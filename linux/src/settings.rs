@@ -141,7 +141,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
             });
         });
     }
-    let lock = adw::ComboRow::new();
+    let lock = ui::combo_row();
     lock.set_title("Lock when idle");
     lock.set_subtitle("Plaintext also locks when you lock the screen.");
     lock.set_model(Some(&gtk::StringList::new(&AUTO_LOCK.map(|a| a.1))));
@@ -153,7 +153,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         m.save_settings();
     });
     security.add(&lock);
-    let clip = adw::ComboRow::new();
+    let clip = ui::combo_row();
     clip.set_title("Clear copied secrets");
     clip.set_model(Some(&gtk::StringList::new(&CLIPBOARD.map(|a| a.1))));
     let cur = model.settings.borrow().clipboard_seconds;
@@ -417,7 +417,7 @@ pub fn name_dialog(parent: &impl IsA<gtk::Widget>, title: &str, yes: &str, curre
     name.set_text(current);
     list.append(&name);
     let accounts = accounts.unwrap_or_default();
-    let pick = adw::ComboRow::new();
+    let pick = ui::combo_row();
     if accounts.len() > 1 {
         pick.set_title("Account");
         pick.set_model(Some(&gtk::StringList::new(&accounts.iter().map(|a| a.1.as_str()).collect::<Vec<_>>())));
@@ -1488,11 +1488,11 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     d.set_content_width(460);
     let body = vbox(12);
     let list = boxed_list();
-    let format = adw::ComboRow::new();
+    let format = ui::combo_row();
     format.set_title("Format");
     format.set_model(Some(&gtk::StringList::new(&FORMATS.map(|f| f.1))));
     list.append(&format);
-    let account = adw::ComboRow::new();
+    let account = ui::combo_row();
     if accounts.len() > 1 {
         account.set_title("Account");
         account.set_model(Some(&gtk::StringList::new(&accounts.iter().map(|a| a.1.as_str()).collect::<Vec<_>>())));
@@ -1505,7 +1505,7 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     // (without it, Choose file… found it gone and did nothing).
     account.set_visible(accounts.len() > 1);
     list.append(&account);
-    let into = adw::ComboRow::new();
+    let into = ui::combo_row();
     into.set_title("Into");
     list.append(&into);
     body.append(&list);
@@ -1609,7 +1609,7 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     d.set_content_width(460);
     let body = vbox(12);
     let list = boxed_list();
-    let choice = adw::ComboRow::new();
+    let choice = ui::combo_row();
     choice.set_title("Export");
     let names: Vec<&str> = std::iter::once("Every vault").chain(vaults.iter().map(|v| v.2.as_str())).collect();
     choice.set_model(Some(&gtk::StringList::new(&names)));

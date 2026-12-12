@@ -100,7 +100,7 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     let words_list = boxed_list();
     let words = adw::SpinRow::with_range(3.0, 10.0, 1.0);
     words.set_title("Words");
-    let sep = adw::ComboRow::new();
+    let sep = ui::combo_row();
     sep.set_title("Separator");
     sep.set_model(Some(&gtk::StringList::new(&SEPARATORS.map(|s| s.1))));
     let capitalize = adw::SwitchRow::new();

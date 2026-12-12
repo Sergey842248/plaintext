@@ -67,7 +67,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
         password.set_title("Password");
     } else {
         let names: Vec<String> = locked.iter().map(|k| k.name()).collect();
-        let row = adw::ComboRow::new();
+        let row = ui::combo_row();
         row.set_title("Account");
         row.set_model(Some(&gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>())));
         let (t, ids, pw) = (target.clone(), locked.clone(), password.clone());

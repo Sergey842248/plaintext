@@ -59,7 +59,7 @@ pub fn verified_badge() -> gtk::Image {
 
 /// A choice row (role, expiry, vault) over `names`.
 pub fn combo(title: &str, names: &[&str]) -> adw::ComboRow {
-    let c = adw::ComboRow::new();
+    let c = ui::combo_row();
     c.set_title(title);
     c.set_model(Some(&gtk::StringList::new(names)));
     c

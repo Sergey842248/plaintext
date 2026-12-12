@@ -359,6 +359,66 @@ pub fn hbox(spacing: i32) -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Horizontal, spacing)
 }
 
+/// A choice row over a `gtk::StringList`. libadwaita's own labels stop at 20 characters ("Credential Exchange (.j…"); these
+/// take the room their text needs and ellipsize only when the window is too narrow. The list marks the chosen one.
+pub fn combo_row() -> adw::ComboRow {
+    let c = adw::ComboRow::new();
+    // The row shows the chosen entry; its list shows them all.
+    for list in [false, true] {
+        let f = gtk::SignalListItemFactory::new();
+        let cw = c.downgrade();
+        f.connect_setup(move |_, li| {
+            let li = li.downcast_ref::<gtk::ListItem>().unwrap();
+            let b = hbox(6);
+            let l = gtk::Label::new(None);
+            l.set_xalign(0.0);
+            l.set_ellipsize(pango::EllipsizeMode::End);
+            l.set_hexpand(list);
+            if list {
+                // A very long vault name wraps instead of stretching the list across the screen.
+                l.set_wrap(true);
+                l.set_wrap_mode(pango::WrapMode::WordChar);
+                l.set_lines(3);
+                l.set_max_width_chars(50);
+            }
+            b.append(&l);
+            if list && let Some(c) = cw.upgrade() {
+                // The chosen entry's check (the list's own selection follows the pointer); opacity, so every entry
+                // keeps its width.
+                let i = gtk::Image::from_icon_name("object-select-symbolic");
+                i.set_accessible_role(gtk::AccessibleRole::Presentation);
+                b.append(&i);
+                let id = Cell::new(Some(c.connect_selected_item_notify(glib::clone!(#[weak] li, #[weak] i, move |c| mark(c, &li, &i)))));
+                i.connect_destroy(glib::clone!(#[weak] c, move |_| if let Some(id) = id.take() { c.disconnect(id) }));
+            }
+            li.set_child(Some(&b));
+        });
+        let cw = c.downgrade();
+        f.connect_bind(move |_, li| {
+            let li = li.downcast_ref::<gtk::ListItem>().unwrap();
+            let Some(b) = li.child() else { return };
+            if let Some(l) = b.first_child().and_downcast::<gtk::Label>() {
+                let text = li.item().and_downcast::<gtk::StringObject>().map(|s| s.string()).unwrap_or_default();
+                l.set_label(&text);
+                // On the row, a short choice ("After 5 minutes") stays whole beside a long subtitle; a long one gives
+                // way below 160 px.
+                if !list {
+                    l.set_size_request(l.create_pango_layout(Some(&text)).pixel_size().0.min(160), -1);
+                }
+            }
+            if let (Some(c), Some(i)) = (cw.upgrade(), b.last_child().and_downcast::<gtk::Image>()) {
+                mark(&c, li, &i);
+            }
+        });
+        if list { c.set_list_factory(Some(&f)) } else { c.set_factory(Some(&f)) }
+    }
+    c
+}
+
+fn mark(c: &adw::ComboRow, li: &gtk::ListItem, i: &gtk::Image) {
+    i.set_opacity(if li.item().is_some() && li.item() == c.selected_item() { 1.0 } else { 0.0 });
+}
+
 pub fn boxed_list() -> gtk::ListBox {
     let l = gtk::ListBox::new();
     l.add_css_class("boxed-list");
