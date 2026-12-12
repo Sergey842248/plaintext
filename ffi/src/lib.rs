@@ -362,7 +362,7 @@ pub struct LeaveCheck {
     pub may_delete: bool,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone)]
 pub struct MemberInfo {
     pub username: String,
     pub role: Role,
@@ -718,7 +718,7 @@ pub struct UserData {
     pub verified: bool,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone)]
 pub struct AgentAccess {
     pub vault_id: String,
     pub vault_name: String,
@@ -733,7 +733,7 @@ pub struct NewAgentKey {
     pub warning: Option<String>,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone)]
 pub struct AgentInfo {
     pub name: String,
     pub disabled: bool,
@@ -742,7 +742,7 @@ pub struct AgentInfo {
     pub last_active: Option<u64>,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone)]
 pub struct AuditData {
     pub ts: u64,
     pub username: String,
@@ -750,7 +750,7 @@ pub struct AuditData {
     pub action: String,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone, PartialEq)]
 pub struct SessionData {
     pub id: String,
     pub device: String,
@@ -759,7 +759,7 @@ pub struct SessionData {
 }
 
 /// The account's security keys for signing in: any at all means a new device needs one.
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone, PartialEq)]
 pub struct SigninKeysData {
     pub keys: Vec<SigninKeyData>,
     pub codes_left: u32,
@@ -770,7 +770,7 @@ pub struct SigninKeysData {
     pub let_in: bool,
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone, PartialEq)]
 pub struct SigninKeyData {
     pub id: Vec<u8>,
     pub name: String,
@@ -2456,7 +2456,7 @@ impl PlaintextApp {
 
     /// This account's agents, their access and last activity.
     pub fn agents(&self, account: String) -> Res<Vec<AgentInfo>> {
-        self.with(&account, |s| {
+        self.peek(&account, |s| {
             Ok(s.agents()?
                 .into_iter()
                 .map(|a| AgentInfo {

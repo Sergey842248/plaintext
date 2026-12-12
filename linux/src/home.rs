@@ -1874,7 +1874,10 @@ struct WatchHeader {
     counts: Vec<(gtk::Label, gtk::Box)>,
     breach: adw::SwitchRow,
     status: gtk::Label,
-    spinner: gtk::Spinner,
+    /// The running check's progress, under `status`.
+    bar: gtk::ProgressBar,
+    /// A check is running and `bar` follows it, a few times a second.
+    ticking: Rc<std::cell::Cell<bool>>,
     retry: gtk::Button,
     fine: gtk::Label,
 }
@@ -1928,8 +1931,6 @@ impl WatchHeader {
         list.append(&breach);
         root.append(&list);
         let line = hbox(8);
-        let spinner = gtk::Spinner::new();
-        line.append(&spinner);
         let status = label("", &[]);
         status.set_hexpand(true);
         line.append(&status);
@@ -1939,10 +1940,21 @@ impl WatchHeader {
         retry.connect_clicked(move |_| m.check_breaches());
         line.append(&retry);
         root.append(&line);
+        let bar = gtk::ProgressBar::new();
+        bar.add_css_class("thin");
+        root.append(&bar);
+        let ticking: Rc<std::cell::Cell<bool>> = Rc::default();
+        // Back on screen mid-check: it follows the check again.
+        let (sw, p, t) = (status.downgrade(), model.breach_progress.clone(), ticking.clone());
+        bar.connect_map(move |bar| {
+            if let Some(status) = sw.upgrade().filter(|_| bar.is_visible()) {
+                breach_ticker(bar, &status, &p, &t);
+            }
+        });
         let fine = label("Nothing to fix. Nice.", &["accent", "heading"]);
         fine.set_margin_top(12);
         root.append(&fine);
-        WatchHeader { root, counts, breach, status, spinner, retry, fine }
+        WatchHeader { root, counts, breach, status, bar, ticking, retry, fine }
     }
 
     fn fill(&self, m: &Model, shown: bool) {
@@ -1972,10 +1984,15 @@ impl WatchHeader {
         }
         let error = m.breach_error.borrow().clone().filter(|_| on && !m.breach_checking.get());
         let checking = on && m.breach_checking.get();
-        self.spinner.set_visible(checking);
-        self.spinner.set_spinning(checking);
+        self.bar.set_visible(checking);
         self.retry.set_visible(error.is_some());
-        self.status.set_text(if checking { "Checking…" } else { error.as_deref().unwrap_or("") });
+        if checking {
+            show_breach_progress(&self.bar, &self.status, &m.breach_progress);
+            breach_ticker(&self.bar, &self.status, &m.breach_progress, &self.ticking);
+        }
+        if !checking {
+            self.status.set_text(error.as_deref().unwrap_or(""));
+        }
         self.status.set_css_classes(if error.is_some() { &["error"] } else { &["muted"] });
         self.status.set_wrap(true);
         self.status.set_xalign(0.0);
@@ -1983,6 +2000,33 @@ impl WatchHeader {
         drop(watch);
         self.fine.set_visible(watch_fine(m));
     }
+}
+
+/// The bar and its words follow the check a few times a second (not the page: a long check costs a few small redraws a
+/// second), while they're on screen; off it, or once the check is over, it stops, and the bar showing again starts it.
+fn breach_ticker(bar: &gtk::ProgressBar, status: &gtk::Label, p: &std::sync::Arc<[std::sync::atomic::AtomicU64; 2]>, ticking: &Rc<std::cell::Cell<bool>>) {
+    if ticking.replace(true) {
+        return;
+    }
+    let (bar, status, p, ticking) = (bar.downgrade(), status.downgrade(), p.clone(), ticking.clone());
+    glib::timeout_add_local(std::time::Duration::from_millis(250), move || match (bar.upgrade(), status.upgrade()) {
+        (Some(bar), Some(status)) if bar.is_visible() && bar.is_mapped() => {
+            show_breach_progress(&bar, &status, &p);
+            glib::ControlFlow::Continue
+        }
+        _ => {
+            ticking.set(false);
+            glib::ControlFlow::Break
+        }
+    });
+}
+
+/// "Checking 40 of 200 passwords", with the bar that far along.
+fn show_breach_progress(bar: &gtk::ProgressBar, status: &gtk::Label, p: &[std::sync::atomic::AtomicU64; 2]) {
+    use std::sync::atomic::Ordering;
+    let (done, total) = (p[0].load(Ordering::SeqCst), p[1].load(Ordering::SeqCst));
+    bar.set_fraction(if total == 0 { 0.0 } else { done as f64 / total as f64 });
+    status.set_text(&if total == 0 { "Checking your passwords…".to_string() } else { format!("Checking {done} of {}", crate::model::count(total, "password", "passwords")) });
 }
 
 /// Watchtower found nothing, and the breach check (when on) has finished.

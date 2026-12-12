@@ -6,7 +6,7 @@ use crate::store::{Keychain, Known, Settings};
 use gtk::gdk;
 use gtk::glib;
 use gtk::prelude::*;
-use plaintext_ffi::{AccountInfo, Finding, ImportFormat, InboxEntry, ItemData, ItemSummary, LoginResult, NoticeInfo, PlaintextApp, PlaintextError, Role, UnlockData, VaultInfo, WatchItem};
+use plaintext_ffi::{AccountInfo, AgentInfo, AuditData, Finding, ImportFormat, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -70,6 +70,24 @@ pub enum Screen {
     Onboarding,
     Locked,
     Main,
+}
+
+/// An account's agents, and the ones it has verified (one it makes is pinned then, on any of its devices). Only these
+/// are given vaults: the server alone could list a stranger as yours.
+pub type AgentsRead = Result<(Vec<AgentInfo>, HashSet<String>), String>;
+
+/// What pages last read from the server in this session, shown at once when they open again while they read it again
+/// behind it (UI.md: what's known shows at once). A lock drops it all, signing out that account's.
+#[derive(Default)]
+pub struct Cache {
+    pub agents: HashMap<String, AgentsRead>,
+    /// Each account's agents reads, numbered as they start, and the newest one that has landed: an older one finishing
+    /// after it doesn't overwrite what it read. Kept through signing out, so a read from before can't pass for a new one.
+    agent_reads: HashMap<String, (u32, u32)>,
+    pub sessions: HashMap<String, Vec<SessionData>>,
+    pub signin_keys: HashMap<String, SigninKeysData>,
+    /// By `account/vault`: its members and, for its owners, its activity.
+    pub members: HashMap<String, (Vec<MemberInfo>, Vec<AuditData>)>,
 }
 
 /// How the window hears about changes.
@@ -149,6 +167,8 @@ pub struct Model {
     live_breached: RefCell<Vec<String>>,
     /// Bumped by a lock or a new check: a check still running stops.
     breach_run: Arc<AtomicU64>,
+    /// How far the running check is: the passwords it has checked, of how many.
+    pub breach_progress: Arc<[AtomicU64; 2]>,
     /// Counts looked up since the last lock, by the password's SHA-256, so checking again after an edit asks only
     /// about the new password.
     breach_seen: Arc<Mutex<HashMap<[u8; 32], u64>>>,
@@ -165,6 +185,7 @@ pub struct Model {
     pub page: Cell<Option<Page>>,
     /// Each unlocked account's Inbox, newest first, as the last sync read it.
     pub inbox: RefCell<HashMap<String, Vec<InboxEntry>>>,
+    pub cache: RefCell<Cache>,
     /// Inbox entries saved or dismissed since the last sync started: gone from the server, so the sync running
     /// meanwhile can't bring them back.
     dropped_inbox: RefCell<HashSet<String>>,
@@ -251,6 +272,7 @@ impl Model {
             breach_items: Cell::new(0),
             live_breached: RefCell::default(),
             breach_run: Arc::default(),
+            breach_progress: Arc::default(),
             breach_seen: Arc::default(),
             changing: Cell::new(false),
             importing: Cell::new(false),
@@ -260,6 +282,7 @@ impl Model {
             picked: RefCell::default(),
             page: Cell::new(None),
             inbox: RefCell::default(),
+            cache: RefCell::default(),
             dropped_inbox: RefCell::default(),
             running: RefCell::default(),
             open_version: RefCell::new(None),
@@ -883,6 +906,7 @@ impl Model {
         *self.filter.borrow_mut() = Filter::All;
         self.page.set(None);
         self.inbox.borrow_mut().clear();
+        *self.cache.borrow_mut() = Cache::default();
         self.query.borrow_mut().clear();
         self.clear_clipboard();
         crate::files::wipe(None);
@@ -920,6 +944,13 @@ impl Model {
         self.keys.forget(id);
         self.store_known(self.known().into_iter().filter(|o| o.id != id).collect());
         self.inbox.borrow_mut().remove(id);
+        {
+            let mut c = self.cache.borrow_mut();
+            c.agents.remove(id);
+            c.sessions.remove(id);
+            c.signin_keys.remove(id);
+            c.members.retain(|k, _| !k.starts_with(&format!("{id}/")));
+        }
         crate::files::wipe(Some(id));
         if self.known().is_empty() {
             self.epoch.set(self.epoch.get() + 1);
@@ -1095,6 +1126,20 @@ impl Model {
             if this.accounts.borrow().is_empty() {
                 this.lock();
             }
+            // Agents opens at once: each account's are read after its first sync, and again when the page opens.
+            let ids: Vec<String> = this
+                .accounts
+                .borrow()
+                .iter()
+                .map(|a| a.id.clone())
+                .filter(|id| {
+                    let c = this.cache.borrow();
+                    !c.agents.contains_key(id) && c.agent_reads.get(id).is_none_or(|(started, landed)| started == landed)
+                })
+                .collect();
+            for id in ids {
+                this.load_agents(&id);
+            }
             match first {
                 Some(x) => this.say(&x),
                 None => this.show_problems(),
@@ -1102,6 +1147,47 @@ impl Model {
             this.show_notice();
             if this.sync_again.get() {
                 this.sync_all(false);
+            }
+        });
+    }
+
+    /// Read an account's agents into `cache` again, then redraw. A read that fails keeps the agents an earlier one read.
+    pub fn load_agents(self: &Rc<Self>, account: &str) {
+        let read = {
+            let mut c = self.cache.borrow_mut();
+            let n = c.agent_reads.entry(account.to_string()).or_default();
+            n.0 += 1;
+            n.0
+        };
+        let (this, a, e) = (self.clone(), account.to_string(), self.epoch.get());
+        glib::spawn_future_local(async move {
+            let a2 = a.clone();
+            let r = this
+                .call(move |c| {
+                    let l = c.agents(a2.clone())?;
+                    let verified = l.iter().filter(|x| c.is_verified(a2.clone(), x.name.clone())).map(|x| x.name.clone()).collect();
+                    Ok::<_, PlaintextError>((l, verified))
+                })
+                .await;
+            if this.epoch.get() != e || this.locked.get() {
+                return;
+            }
+            {
+                let mut c = this.cache.borrow_mut();
+                let Some(n) = c.agent_reads.get_mut(&a).filter(|n| n.1 < read) else { return };
+                n.1 = read;
+                // Signed out of meanwhile: landed, so adding it again reads it again, but not kept.
+                if this.account(&a).is_none() {
+                    return;
+                }
+                if r.is_err() && matches!(c.agents.get(&a), Some(Ok(_))) {
+                    return;
+                }
+                c.agents.insert(a, r.map_err(|e| error_text(&e)));
+            }
+            // Only the Agents page shows them; redrawing the lists for nothing would cost a full refill.
+            if this.page.get() == Some(Page::Agents) {
+                this.redraw();
             }
         });
     }
@@ -1479,11 +1565,14 @@ impl Model {
         self.breach_checking.set(true);
         self.breach_checked.set(false);
         *self.breach_error.borrow_mut() = None;
+        for n in self.breach_progress.iter() {
+            n.store(0, Ordering::SeqCst);
+        }
         self.redraw();
-        let (this, counter, seen) = (self.clone(), self.breach_run.clone(), self.breach_seen.clone());
+        let (this, counter, seen, progress) = (self.clone(), self.breach_run.clone(), self.breach_seen.clone(), self.breach_progress.clone());
         glib::spawn_future_local(async move {
             let c2 = counter.clone();
-            let r = this.call(move |c| breach_counts(c, &c2, run, &seen)).await;
+            let r = this.call(move |c| breach_counts(c, &c2, run, &seen, &progress)).await;
             // Locked, turned off or started again meanwhile: whatever did that has reset the state already.
             if counter.load(Ordering::SeqCst) != run {
                 return;
@@ -1741,13 +1830,16 @@ fn read_import(path: &std::path::Path) -> std::io::Result<Vec<u8>> {
 /// How many breaches each item's password was seen in (those seen at all), asking only about passwords not in `seen`;
 /// `None` when `run` was superseded (a lock, the check turned off, or a newer check). Stops at the first failed lookup:
 /// offline, each of the rest would wait out its own timeout.
-fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashMap<[u8; 32], u64>>) -> Option<Result<HashMap<String, u64>, String>> {
+fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashMap<[u8; 32], u64>>, progress: &[AtomicU64; 2]) -> Option<Result<HashMap<String, u64>, String>> {
     use sha2::{Digest, Sha256};
     let mut found = HashMap::new();
-    for s in c.items(None, None, String::new(), false).into_iter().filter(|s| s.has_password) {
+    let items: Vec<ItemSummary> = c.items(None, None, String::new(), false).into_iter().filter(|s| s.has_password).collect();
+    progress[1].store(items.len() as u64, Ordering::SeqCst);
+    for (done, s) in items.into_iter().enumerate() {
         if now.load(Ordering::SeqCst) != run {
             return None;
         }
+        progress[0].store(done as u64 + 1, Ordering::SeqCst);
         let r = ItemRef::of(&s);
         // Signed out of meanwhile (a lock moves `run` on): the rest still counts.
         let Ok(mut d) = c.item(r.account.clone(), r.vault.clone(), r.item.clone()) else { continue };

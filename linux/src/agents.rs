@@ -9,19 +9,11 @@ use adw::prelude::*;
 use gtk::glib;
 use plaintext_ffi::{AccountInfo, AgentAccess, AgentInfo, Role};
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-
-/// An account's agents, and the ones this account has verified (one it makes is pinned then, on any of its devices).
-/// Only these are given vaults: the server alone could list a stranger as yours.
-type Read = Result<(Vec<AgentInfo>, HashSet<String>), String>;
 
 struct State {
     model: Rc<Model>,
     body: gtk::Box,
-    agents: RefCell<HashMap<String, Read>>,
-    /// Each account's latest read: an older one finishing after it doesn't overwrite what it read.
-    reads: RefCell<HashMap<String, u32>>,
     shown: RefCell<String>,
     /// The vaults when the agents were read: leaving or sharing one elsewhere changes their access, so they're read again.
     vaults: RefCell<String>,
@@ -31,7 +23,7 @@ pub fn pane(model: &Rc<Model>, start: gtk::Widget) -> Pane {
     let (tv, _) = sharing::shell("Agents", &start);
     let body = vbox(12);
     tv.set_content(Some(&ui::page_body(&body, 680)));
-    let st = Rc::new(State { model: model.clone(), body, agents: RefCell::default(), reads: RefCell::default(), shown: RefCell::default(), vaults: RefCell::default() });
+    let st = Rc::new(State { model: model.clone(), body, shown: RefCell::default(), vaults: RefCell::default() });
     st.refresh();
     let s = st.clone();
     Pane { root: tv.upcast(), refresh: Box::new(move || s.refresh()) }
@@ -42,30 +34,9 @@ fn vaults_sig(m: &Model) -> String {
 }
 
 impl State {
+    /// What was read before shows meanwhile (`Model::cache`); the model redraws this once it's read.
     fn load(self: &Rc<Self>, account: &str) {
-        let read = {
-            let mut r = self.reads.borrow_mut();
-            let n = r.entry(account.to_string()).or_default();
-            *n += 1;
-            *n
-        };
-        let (w, m, a) = (Rc::downgrade(self), self.model.clone(), account.to_string());
-        glib::spawn_future_local(async move {
-            let a2 = a.clone();
-            let r = m
-                .call(move |c| {
-                    let l = c.agents(a2.clone())?;
-                    let verified = l.iter().filter(|x| c.is_verified(a2.clone(), x.name.clone())).map(|x| x.name.clone()).collect();
-                    Ok::<_, plaintext_ffi::PlaintextError>((l, verified))
-                })
-                .await;
-            let Some(st) = w.upgrade() else { return };
-            if st.reads.borrow().get(&a) != Some(&read) {
-                return;
-            }
-            st.agents.borrow_mut().insert(a, r.map_err(|e| error_text(&e)));
-            st.refresh();
-        });
+        self.model.load_agents(account);
     }
 
     fn reload_all(self: &Rc<Self>) {
@@ -83,7 +54,8 @@ impl State {
             *self.vaults.borrow_mut() = vs.clone();
             self.reload_all();
         }
-        let agents = self.agents.borrow();
+        let cache = m.cache.borrow();
+        let agents = &cache.agents;
         let sig = format!(
             "{}|{vs}|{}",
             m.accounts
@@ -117,12 +89,8 @@ impl State {
         for a in &accounts {
             b.append(&heading(&if accounts.len() > 1 { account_label(&a.server, &a.username) } else { "Your agents".into() }));
             match agents.get(&a.id) {
-                None => {
-                    let s = gtk::Spinner::new();
-                    s.start();
-                    s.set_halign(gtk::Align::Start);
-                    b.append(&s);
-                }
+                // An agent's card: its icon, name and access, and its switch.
+                None => b.append(&ui::skeleton(3, Some(48))),
                 Some(Err(e)) => b.append(&label(e, &["error"])),
                 Some(Ok((list, verified))) => {
                     for ag in list {
@@ -197,11 +165,17 @@ impl State {
                 let (w, a, n, key, swr) = (w.clone(), a.clone(), n.clone(), key.clone(), sw.downgrade());
                 let d = ui::confirm(sw, &format!("Turn off {n}?"), "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off", move || {
                     let Some(st) = w.upgrade() else { return };
-                    let (a2, n2, w2, a3) = (a.clone(), n.clone(), w.clone(), a.clone());
-                    st.model.act_key(&key, move |c| c.disable_user(a2, n2), move |_, _| {
-                        if let Some(st) = w2.upgrade() {
-                            st.load(&a3);
+                    let (a2, n2, a3, n3) = (a.clone(), n.clone(), a.clone(), n.clone());
+                    st.model.act_key(&key, move |c| c.disable_user(a2, n2), move |m, _| {
+                        // Off at once, not only once they're read again.
+                        if let Some(Ok((l, _))) = m.cache.borrow_mut().agents.get_mut(&a3)
+                            && let Some(ag) = l.iter_mut().find(|x| x.name == n3)
+                        {
+                            ag.disabled = true;
                         }
+                        m.redraw();
+                        // Read again even if the page has been left: what's kept is out of date.
+                        m.load_agents(&a3);
                     });
                 });
                 // Not turned off (yet): the switch stays on until the server says so and it's read again.
@@ -235,12 +209,10 @@ impl State {
                     let (w, a, n, vid) = (w.clone(), a.clone(), n.clone(), x.vault_id.clone());
                     ui::confirm(b, &format!("Take {vault} away from {n}?"), "The vault gets a new key, so its key can't open anything added from now on.", "Remove from vault", move || {
                         let Some(st) = w.upgrade() else { return };
-                        let (a2, v2, n2, w2, a3, n3, vault) = (a.clone(), vid.clone(), n.clone(), w.clone(), a.clone(), n.clone(), vault.clone());
+                        let (a2, v2, n2, a3, n3, vault) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vault.clone());
                         st.model.act_key(&format!("agent/{a}/{n}"), move |c| c.revoke(a2, v2, n2), move |m, _| {
                             m.toast(&format!("Removed {n3} from {vault}"));
-                            if let Some(st) = w2.upgrade() {
-                                st.load(&a3);
-                            }
+                            m.load_agents(&a3);
                         });
                     });
                 });
@@ -273,12 +245,11 @@ impl State {
                         format!("{vname} · {}", role_name(Some(r))),
                         Box::new(move || {
                             let Some(st) = w.upgrade() else { return };
-                            let (a2, v2, n2, w2, a3, n3, vname) = (a.clone(), vid.clone(), n.clone(), w.clone(), a.clone(), n.clone(), vname.clone());
+                            let (a2, v2, n2, a3, n3, vname) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vname.clone());
                             st.model.act_key(&key, move |c| c.share_vault(a2, v2, n2, r, None), move |m, _| {
                                 m.toast(&format!("{n3} can {} {vname} now", if r == Role::Writer { "edit" } else { "view" }));
-                                if let Some(st) = w2.upgrade() {
-                                    st.load(&a3);
-                                }
+                                // Read again even if the page has been left: what's kept is out of date.
+                                m.load_agents(&a3);
                             });
                         }),
                     ));
@@ -361,7 +332,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
             ui::set_busy(b, true, "Create");
             // Not while creating: the key it makes is shown only once.
             d.set_can_close(false);
-            let (m, a, vid, b, w, form, result, error, dw, server, header) = (st.model.clone(), account.clone(), v.id.clone(), b.downgrade(), w.clone(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone());
+            let (m, a, vid, b, form, result, error, dw, server, header) = (st.model.clone(), account.clone(), v.id.clone(), b.downgrade(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone());
             let e = m.epoch();
             glib::spawn_future_local(async move {
                 let (a2, n2) = (a.clone(), n.clone());
@@ -392,9 +363,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
                     }
                 };
                 m.reload();
-                if let Some(st) = w.upgrade() {
-                    st.load(&a);
-                }
+                m.load_agents(&a);
                 let (Some(form), Some(result), Some(d)) = (form.upgrade(), result.upgrade(), dw.upgrade()) else { return };
                 form.set_visible(false);
                 result.append(&heading("Agent key"));

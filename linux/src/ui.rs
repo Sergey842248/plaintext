@@ -112,6 +112,9 @@ const CSS: &str = "
 .lock-page .lock-target.listening:focus-visible:not(.shake) { animation: none; outline-color: alpha(@accent_color, 0.5); }
 .lock-page .lock-target.shake:focus-visible { outline-color: alpha(@accent_color, 0.5); }
 .navigation-sidebar > row.sidebar-gap { min-height: 12px; padding: 0; background: none; }
+.skeleton-block { background: @pt_line; border-radius: 6px; }
+.skeleton-code { border: 1px solid @pt_line; border-radius: 12px; }
+progressbar.thin > trough, progressbar.thin > trough > progress { min-height: 4px; border-radius: 2px; }
 /* The vault under the pointer lights up as items are dragged over the sidebar, not the whole sidebar. */
 .navigation-sidebar:drop(active) { box-shadow: none; }
 .navigation-sidebar > row:drop(active) { background: alpha(@accent_bg_color, 0.2); box-shadow: inset 0 0 0 2px @accent_bg_color; }
@@ -308,16 +311,94 @@ pub fn icon_button(icon: &str, tooltip: &str) -> gtk::Button {
     b
 }
 
-/// A button showing a spinner instead of its label while `busy`.
+/// A button waiting on what it started: greyed out, its label and size as they were (UI.md: no spinners).
 pub fn set_busy(b: &gtk::Button, busy: bool, text: &str) {
-    if busy {
-        let s = gtk::Spinner::new();
-        s.start();
-        b.set_child(Some(&s));
-    } else {
-        b.set_label(text);
-    }
+    b.set_label(text);
     b.set_sensitive(!busy);
+}
+
+/// A soft block `w`×`h` standing in for something still loading.
+pub fn block(w: i32, h: i32) -> gtk::Box {
+    let b = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    b.add_css_class("skeleton-block");
+    b.set_size_request(w, h);
+    b.set_halign(gtk::Align::Start);
+    b.set_valign(gtk::Align::Center);
+    b
+}
+
+/// Shown only once whatever it waits for has taken 200 ms, so a quick load doesn't flash. Nothing to cancel: a widget
+/// the data replaced in the meantime is no longer in a window.
+pub fn reveal_later(w: &impl IsA<gtk::Widget>) {
+    w.set_opacity(0.0);
+    let w = w.upcast_ref::<gtk::Widget>().downgrade();
+    glib::timeout_add_local_once(std::time::Duration::from_millis(200), move || {
+        if let Some(w) = w.upgrade() {
+            w.set_opacity(1.0);
+        }
+    });
+}
+
+/// `rows` rows standing in for a list's rows while it loads (UI.md: no spinners): a block where the icon goes, two for
+/// the title and subtitle and, `suffix` wide, one where a button or switch goes, revealed after 200 ms. Static: an
+/// animated shimmer kept GTK drawing every frame, several times a spinner's CPU with software rendering.
+pub fn skeleton_rows(list: &gtk::ListBox, rows: usize, suffix: Option<i32>) {
+    for i in 0..rows {
+        let row = gtk::ListBoxRow::new();
+        row.set_activatable(false);
+        row.set_selectable(false);
+        row.set_focusable(false);
+        // Said once, not once a row.
+        if i == 0 {
+            row.update_property(&[gtk::accessible::Property::Label("Loading")]);
+        }
+        let h = hbox(12);
+        h.set_margin_top(12);
+        h.set_margin_bottom(12);
+        h.set_margin_start(12);
+        h.set_margin_end(12);
+        h.append(&block(32, 32));
+        let col = vbox(8);
+        col.set_hexpand(true);
+        col.set_valign(gtk::Align::Center);
+        col.append(&block([150, 110, 130, 90, 140][i % 5], 12));
+        col.append(&block([210, 170, 230, 150, 190][i % 5], 10));
+        h.append(&col);
+        if let Some(w) = suffix {
+            h.append(&block(w, 26));
+        }
+        row.set_child(Some(&h));
+        reveal_later(&row);
+        list.append(&row);
+    }
+}
+
+/// A thin bar under words saying what's being done, for work with no count to show (a few requests, not one per item).
+/// It fills a little five times a second, slower as it goes, until it leaves the window: set steps, not `pulse`, whose
+/// sliding block GTK draws every frame. Still while GTK's animations are off.
+pub fn bar() -> gtk::ProgressBar {
+    let b = gtk::ProgressBar::new();
+    b.add_css_class("thin");
+    if gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations()) {
+        let w = b.downgrade();
+        glib::timeout_add_local(std::time::Duration::from_millis(200), move || match w.upgrade() {
+            Some(b) if b.root().is_some() => {
+                b.set_fraction(b.fraction() + (0.9 - b.fraction()) * 0.15);
+                glib::ControlFlow::Continue
+            }
+            _ => glib::ControlFlow::Break,
+        });
+    }
+    b
+}
+
+/// `skeleton_rows` in a list of their own, for a page that adds its list once the data is in.
+pub fn skeleton(rows: usize, suffix: Option<i32>) -> gtk::ListBox {
+    let l = boxed_list();
+    skeleton_rows(&l, rows, suffix);
+    // Its frame too, or a quick load would flash an empty one.
+    reveal_later(&l);
+    l
 }
 
 /// A page's body: a scrolled, centered column.
