@@ -6,7 +6,7 @@ use crate::model::{Filter, ItemRef, Model, Page, account_label, count, date_text
 use crate::ui::{self, boxed_list, hbox, label, vbox};
 use adw::prelude::*;
 use gtk::{glib, pango};
-use plaintext_ffi::{Finding, ItemSummary, Role, WatchItem};
+use plaintext_ffi::{Finding, ItemData, ItemSummary, Role, WatchItem};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -432,8 +432,16 @@ pub fn home(model: &Rc<Model>) -> Home {
             let any = picked.iter().any(|r| m.can_write(&r.account, &r.vault));
             mv.set_sensitive(any);
             del.set_sensitive(any);
+            // An earlier version (open or just closed) belongs to the one item drawn: not after another is picked.
+            let drawn = |r: &ItemRef| picked.len() < 2 && sel.as_ref() == Some(r);
+            if m.open_version.borrow().as_ref().is_some_and(|(r, _)| !drawn(r)) {
+                m.open_version.take();
+            }
+            if m.closed_version.borrow().as_ref().is_some_and(|(r, _)| !drawn(r)) {
+                m.closed_version.take();
+            }
             let fine = watch_fine(&m);
-            let key = format!("{sel:?}|{picked:?}|{}|{fine}", m.version.get());
+            let key = format!("{sel:?}|{picked:?}|{}|{fine}|{:?}", m.version.get(), m.open_version.borrow());
             if *shown.borrow() == key {
                 return;
             }
@@ -987,10 +995,10 @@ pub fn home(model: &Rc<Model>) -> Home {
             top.set(!s.text().is_empty());
             m.reload();
         });
-        // Escape: back to one item when there are several, else the search is cleared.
-        let (l, mw, bw) = (list.downgrade(), Rc::downgrade(model), bin.downgrade());
+        // Escape: back from an earlier version, else to one item when there are several, else the search is cleared.
+        let (l, mw, bw, iw) = (list.downgrade(), Rc::downgrade(model), bin.downgrade(), inner.downgrade());
         search.connect_stop_search(move |s| {
-            if l.upgrade().is_some_and(|l| to_one(&l)) {
+            if (on_item(&iw) && mw.upgrade().is_some_and(|m| crate::history::close(&m))) || l.upgrade().is_some_and(|l| to_one(&l)) {
                 return;
             }
             if !s.text().is_empty() {
@@ -1040,12 +1048,13 @@ pub fn home(model: &Rc<Model>) -> Home {
         // Escape anywhere in the window (the list, the item pane's buttons) goes back to one item, else clears the search.
         // Not on a page (the Inbox, say): its Escape is its own.
         let keys = gtk::EventControllerKey::new();
-        let (l, se, mw) = (list.downgrade(), search.downgrade(), Rc::downgrade(model));
+        let (l, se, mw, iw) = (list.downgrade(), search.downgrade(), Rc::downgrade(model), inner.downgrade());
         keys.connect_key_pressed(move |_, key, _, mods| {
             if key != gtk::gdk::Key::Escape || !(mods & gtk::accelerator_get_default_mod_mask()).is_empty() || mw.upgrade().is_none_or(|m| m.page.get().is_some()) {
                 return glib::Propagation::Proceed;
             }
-            if l.upgrade().is_some_and(|l| to_one(&l)) {
+            // An earlier version open goes back to the item first.
+            if (on_item(&iw) && mw.upgrade().is_some_and(|m| crate::history::close(&m))) || l.upgrade().is_some_and(|l| to_one(&l)) {
                 return glib::Propagation::Stop;
             }
             match se.upgrade().filter(|s| !s.text().is_empty()) {
@@ -1348,6 +1357,14 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
         tv.set_content(Some(&s));
         return (tv.upcast(), "Item".into());
     };
+    // An earlier version open (History): shown in its place while it's still kept.
+    let open = model.open_version.borrow().clone();
+    if let Some((_, at)) = open {
+        match d.history.iter().position(|v| v.updated == at) {
+            Some(i) => return (crate::history::version_page(model, r, &d, i), "Version".into()),
+            None => *model.open_version.borrow_mut() = None,
+        }
+    }
     let title = if d.title.is_empty() { "Untitled".to_string() } else { d.title.clone() };
     let vault = model.vault(&r.account, &r.vault);
     let can_write = model.can_write(&r.account, &r.vault);
@@ -1491,6 +1508,29 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
         notes.append(&inner);
         body.append(&notes);
     }
+    fields(model, &d, &body);
+    crate::files::attachments(model, r, &d, can_edit, &body);
+    passkeys(model, r, can_edit, &body);
+    if !d.password_history.is_empty() {
+        let h = label("Password history", &["heading"]);
+        h.set_margin_top(8);
+        body.append(&h);
+        let g = boxed_list();
+        for p in &d.password_history {
+            g.append(&ui::field_row(model, &date_text(p.changed), &p.password, true, true, true));
+        }
+        body.append(&g);
+    }
+    crate::history::section(model, r, &d, &body);
+    let dates = label(&format!("Created {} · Updated {}", date_text(d.created), date_text(d.updated)), &["muted", "caption"]);
+    dates.set_margin_top(12);
+    body.append(&dates);
+    tv.set_content(Some(&ui::page_body(&body, 640)));
+    (tv.upcast(), title)
+}
+
+/// An item's fields as its page shows them, from the login's to its tags: the item's own or an earlier version's.
+pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
     if !d.username.is_empty() || !d.password.is_empty() || !d.totp.is_empty() || !d.urls.is_empty() {
         let g = boxed_list();
         if !d.username.is_empty() {
@@ -1559,44 +1599,6 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
         }
         body.append(&flow);
     }
-    crate::files::attachments(model, r, &d, can_edit, &body);
-    passkeys(model, r, can_edit, &body);
-    if !d.password_history.is_empty() {
-        let h = label("Password history", &["heading"]);
-        h.set_margin_top(8);
-        body.append(&h);
-        let g = boxed_list();
-        for p in &d.password_history {
-            g.append(&ui::field_row(model, &date_text(p.changed), &p.password, true, true, true));
-        }
-        body.append(&g);
-    }
-    if !d.history.is_empty() && can_edit {
-        let h = label("Earlier versions", &["heading"]);
-        h.set_margin_top(8);
-        body.append(&h);
-        let g = boxed_list();
-        for (i, v) in d.history.iter().enumerate() {
-            let row = adw::ActionRow::new();
-            row.set_title(&glib::markup_escape_text(if v.title.is_empty() { "Untitled" } else { &v.title }));
-            row.set_subtitle(&date_text(v.updated));
-            let b = ui::button("Restore", &["flat"]);
-            b.set_valign(gtk::Align::Center);
-            let (m, rr) = (model.clone(), r.clone());
-            b.connect_clicked(move |_| {
-                let rr = rr.clone();
-                m.act(move |c| c.restore_version(rr.account, rr.vault, rr.item, i as u32), |m, _| m.toast("Version restored"));
-            });
-            row.add_suffix(&b);
-            g.append(&row);
-        }
-        body.append(&g);
-    }
-    let dates = label(&format!("Created {} · Updated {}", date_text(d.created), date_text(d.updated)), &["muted", "caption"]);
-    dates.set_margin_top(12);
-    body.append(&dates);
-    tv.set_content(Some(&ui::page_body(&body, 640)));
-    (tv.upcast(), title)
 }
 
 /// The item's passkeys, each with Delete where the item can be edited. Sites and
@@ -1847,9 +1849,19 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
     });
 }
 
+/// Whether the item pane shows: beside the list, or on its own when folded (not the list in its place).
+fn on_item(inner: &glib::WeakRef<adw::NavigationSplitView>) -> bool {
+    inner.upgrade().is_none_or(|i| !i.is_collapsed() || i.shows_content())
+}
+
 /// Edit the selected item (⌃E).
 pub fn edit_selected(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     if let Some(r) = model.selected.borrow().clone() {
+        // From an earlier version, the item it edits comes back first: only when there's an editor to open.
+        let editable = model.can_write(&r.account, &r.vault) && model.core.item(r.account.clone(), r.vault.clone(), r.item.clone()).is_ok_and(|d| d.trashed == 0);
+        if editable && model.open_version.take().is_some() {
+            model.redraw();
+        }
         editor::edit(parent, model, &r);
     }
 }

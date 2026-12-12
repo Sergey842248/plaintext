@@ -170,6 +170,13 @@ pub struct Model {
     dropped_inbox: RefCell<HashSet<String>>,
     /// Work in flight by key (`act_key`): a second click can't start it again, and pages show it as busy.
     pub running: RefCell<HashSet<String>>,
+    /// The earlier version the item pane shows in place of the item (History): the item and when that version was
+    /// saved, which stays the same as later saves shift the versions' places.
+    pub open_version: RefCell<Option<(ItemRef, u64)>>,
+    /// A History row was just clicked: the version's page takes the keyboard when it's first drawn.
+    pub version_opened: Cell<bool>,
+    /// The version just closed: its History row takes the keyboard, so the page comes back where it was.
+    pub closed_version: RefCell<Option<(ItemRef, u64)>>,
     /// Bumped on every reload, so views reading Rust directly (item detail) re-read too.
     pub version: Cell<u64>,
 
@@ -255,6 +262,9 @@ impl Model {
             inbox: RefCell::default(),
             dropped_inbox: RefCell::default(),
             running: RefCell::default(),
+            open_version: RefCell::new(None),
+            closed_version: RefCell::new(None),
+            version_opened: Cell::new(false),
             version: Cell::new(0),
             syncing: Cell::new(false),
             sync_again: Cell::new(false),
@@ -867,6 +877,8 @@ impl Model {
         // After the run counter moved on, so a lookup finishing now can't put its count back.
         self.forget_breach_lookups();
         *self.selected.borrow_mut() = None;
+        *self.open_version.borrow_mut() = None;
+        *self.closed_version.borrow_mut() = None;
         self.picked.borrow_mut().clear();
         *self.filter.borrow_mut() = Filter::All;
         self.page.set(None);
@@ -1356,6 +1368,25 @@ impl Model {
     /// Copy one field of an item from the list or a shortcut.
     pub fn copy_field(&self, r: &ItemRef, which: &str) {
         let Ok(d) = self.core.item(r.account.clone(), r.vault.clone(), r.item.clone()) else { return };
+        self.copy_from(&d, which);
+    }
+
+    /// The copy shortcuts: from what the item pane shows, an earlier version when one is open.
+    pub fn copy_shown(&self, r: &ItemRef, which: &str) {
+        let Ok(d) = self.core.item(r.account.clone(), r.vault.clone(), r.item.clone()) else { return };
+        let at = self.open_version.borrow().as_ref().filter(|(v, _)| v == r).map(|(_, at)| *at);
+        let i = at.and_then(|at| d.history.iter().position(|v| v.updated == at));
+        match i {
+            Some(i) => {
+                if let Ok(v) = self.core.item_version(r.account.clone(), r.vault.clone(), r.item.clone(), i as u32) {
+                    self.copy_from(&v, which);
+                }
+            }
+            None => self.copy_from(&d, which),
+        }
+    }
+
+    fn copy_from(&self, d: &plaintext_ffi::ItemData, which: &str) {
         match which {
             "username" if !d.username.is_empty() => self.copy(&d.username, "Username", false),
             "totp" => {
