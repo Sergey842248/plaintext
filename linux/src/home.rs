@@ -1705,7 +1705,7 @@ fn move_one(model: &Rc<Model>, rr: ItemRef, to: &plaintext_ffi::VaultInfo) {
 fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &plaintext_ffi::VaultInfo) {
     use plaintext_ffi::MoveStep;
     // One batch at a time.
-    if !model.hold("items-move") {
+    if !model.hold("items-move", "move") {
         return model.toast("Still moving the last items");
     }
     let name = if to.name.is_empty() { "Untitled vault".to_string() } else { to.name.clone() };

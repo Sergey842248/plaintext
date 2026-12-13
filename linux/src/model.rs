@@ -189,8 +189,9 @@ pub struct Model {
     /// Inbox entries saved or dismissed since the last sync started: gone from the server, so the sync running
     /// meanwhile can't bring them back.
     dropped_inbox: RefCell<HashSet<String>>,
-    /// Work in flight by key (`act_key`): a second click can't start it again, and pages show it as busy.
-    pub running: RefCell<HashSet<String>>,
+    /// Work in flight by key (`act_key`): a second click can't start it again, and pages show it as busy. With which
+    /// of the controls it covers started it (only that one says what it's doing: `ui::busy_for`), and when.
+    pub running: RefCell<HashMap<String, (String, std::time::Instant)>>,
     /// The earlier version the item pane shows in place of the item (History): the item and when that version was
     /// saved, which stays the same as later saves shift the versions' places.
     pub open_version: RefCell<Option<(ItemRef, u64)>>,
@@ -1298,10 +1299,11 @@ impl Model {
     pub fn act_key<T: Send + 'static>(
         self: &Rc<Self>,
         key: &str,
+        what: &str,
         work: impl FnOnce(&PlaintextApp) -> Result<T, PlaintextError> + Send + 'static,
         then: impl FnOnce(&Rc<Model>, T) + 'static,
     ) {
-        if !self.running.borrow_mut().insert(key.to_string()) {
+        if !self.start(key, what) {
             return;
         }
         self.redraw();
@@ -1322,9 +1324,19 @@ impl Model {
         });
     }
 
+    /// Mark `key` running, started by `what`, unless it already is.
+    pub fn start(&self, key: &str, what: &str) -> bool {
+        let mut r = self.running.borrow_mut();
+        if r.contains_key(key) {
+            return false;
+        }
+        r.insert(key.to_string(), (what.to_string(), std::time::Instant::now()));
+        true
+    }
+
     /// Mark `key` running (pages grey out what it covers) for work that isn't an `act_key`; false if it already is.
-    pub fn hold(&self, key: &str) -> bool {
-        let new = self.running.borrow_mut().insert(key.to_string());
+    pub fn hold(&self, key: &str, what: &str) -> bool {
+        let new = self.start(key, what);
         if new {
             self.redraw();
         }
@@ -1332,13 +1344,13 @@ impl Model {
     }
 
     pub fn release(&self, key: &str) {
-        if self.running.borrow_mut().remove(key) {
+        if self.running.borrow_mut().remove(key).is_some() {
             self.redraw();
         }
     }
 
     pub fn is_running(&self, key: &str) -> bool {
-        self.running.borrow().contains(key)
+        self.running.borrow().contains_key(key)
     }
 
     /// Redraw without reading Rust again.
@@ -1409,6 +1421,7 @@ impl Model {
         let work: Vec<_> = refs.iter().map(ItemRef::triple).collect();
         self.act_key(
             "items-delete",
+            "delete",
             move |c| Ok::<_, PlaintextError>(c.trash_items(work, true)),
             move |m, results| {
                 m.picked.borrow_mut().clear();
@@ -1643,7 +1656,7 @@ impl Model {
             return self.toast("Still creating the last vault. Try again in a moment.");
         }
         let (a2, n2) = (a.clone(), n.clone());
-        self.act_key(NEW_VAULT, move |c| c.create_vault(a2, n2), move |m, id| {
+        self.act_key(NEW_VAULT, &format!("new/{a}"), move |c| c.create_vault(a2, n2), move |m, id| {
             *m.filter.borrow_mut() = Filter::Vault(a, id.clone());
             *m.selected.borrow_mut() = None;
             m.reload();
@@ -1658,7 +1671,7 @@ impl Model {
             return self.toast("Still busy with this vault. Try again in a moment.");
         }
         let (a, v, n) = (account.to_string(), vault.to_string(), name.trim().to_string());
-        self.act_key(&key, move |c| c.rename_vault(a, v, n), move |m, _| then(m));
+        self.act_key(&key, "rename", move |c| c.rename_vault(a, v, n), move |m, _| then(m));
     }
 
     /// Stop using a vault, with your agents. The server deletes it if nobody else uses it.
@@ -1674,7 +1687,7 @@ impl Model {
         }
         let (a, v, n) = (account.to_string(), vault.to_string(), name.to_string());
         let gone = (a.clone(), v.clone());
-        self.act_key(&key, move |c| c.leave_vault(a, v), move |m, _| {
+        self.act_key(&key, "leave", move |c| c.leave_vault(a, v), move |m, _| {
             // Its sync problem went with it: the others show, as on Android.
             m.drop_stale_leave();
             if m.banner_text.borrow().is_none() {

@@ -205,7 +205,7 @@ fn remove(parent: &gtk::Button, model: &Rc<Model>, k: &Known, name: &str, id: Ve
             Ok(())
         })
     });
-    password_dialog(parent, &format!("Remove {name}?"), &text, None, "Remove", true, run);
+    password_dialog(parent, &format!("Remove {name}?"), &text, None, "Remove", "Removing", true, run);
 }
 
 /// Replace the recovery codes, shown once.
@@ -235,16 +235,16 @@ fn new_codes(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, fill:
             Ok(())
         })
     });
-    password_dialog(parent, "New recovery codes?", "The recovery codes you have now stop working, and the new ones show once.", None, "Make new codes", false, run);
+    password_dialog(parent, "New recovery codes?", "The recovery codes you have now stop working, and the new ones show once.", None, "Make new codes", "Making codes", false, run);
 }
 
 /// Refuse (`on`) or allow sign-ins approved on the server's page. Closing the dialog reloads the group, which also
 /// puts the switch back when nothing changed.
 fn set_direct(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, on: bool, fill: Rc<RefCell<Option<Rc<dyn Fn()>>>>) {
-    let (title, text, yes) = if on {
-        ("Refuse the approval page?", "Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a computer then takes your key itself, or a recovery code.", "Refuse")
+    let (title, text, yes, doing) = if on {
+        ("Refuse the approval page?", "Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a computer then takes your key itself, or a recovery code.", "Refuse", "Refusing")
     } else {
-        ("Allow the approval page again?", "Sign-ins can then be approved on the server's page with your key again.", "Allow")
+        ("Allow the approval page again?", "Sign-ins can then be approved on the server's page with your key again.", "Allow", "Allowing")
     };
     let (m, kk) = (model.clone(), k.clone());
     let run: PasswordRun = Rc::new(move |password| {
@@ -264,7 +264,7 @@ fn set_direct(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, on: 
             Ok(())
         })
     });
-    password_dialog(parent, title, text, None, yes, on, run).connect_closed(move |_| refill(&fill));
+    password_dialog(parent, title, text, None, yes, doing, on, run).connect_closed(move |_| refill(&fill));
 }
 
 /// Add the plugged-in key: its name, the password and the key's PIN, then two touches (one makes the credential, one
@@ -299,14 +299,16 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
     let ready = {
         let (name, pw, go) = (name.downgrade(), pw.downgrade(), go.downgrade());
         move || {
-            if let (Some(n), Some(p), Some(g)) = (name.upgrade(), pw.upgrade(), go.upgrade()) {
+            // Not while it adds.
+            if let (Some(n), Some(p), Some(g)) = (name.upgrade(), pw.upgrade(), go.upgrade().filter(|g| !g.has_css_class("busy"))) {
                 g.set_sensitive(!n.text().trim().is_empty() && !p.text().is_empty());
             }
         }
     };
     let r = ready.clone();
     name.connect_changed(move |_| r());
-    pw.connect_changed(move |_| ready());
+    let r = ready.clone();
+    pw.connect_changed(move |_| r());
     let g = go.downgrade();
     let activate = move || {
         if let Some(g) = g.upgrade().filter(|g| g.is_sensitive()) {
@@ -337,14 +339,14 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
             return ui::set_note(&error, Some("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
         };
         busy.set(true);
-        ui::set_busy(b, true, "Add");
+        ui::busy(b, "Adding");
         ui::set_note(&error, None);
         status.set_visible(true);
         status.set_text("Touch your security key to add it.");
         let key_name = n.text().trim().to_string();
         let password = Zeroizing::new(p.text().to_string());
         let pin = Zeroizing::new(pn.text().to_string());
-        let (m, kk, dd, error, b, busy, fill, exclude, sk, win) = (m.clone(), kk.clone(), dd.clone(), error.clone(), b.clone(), busy.clone(), fill.clone(), exclude.clone(), sk.to_string(), win.clone());
+        let (m, kk, dd, error, b, busy, fill, exclude, sk, win, rd) = (m.clone(), kk.clone(), dd.clone(), error.clone(), b.clone(), busy.clone(), fill.clone(), exclude.clone(), sk.to_string(), win.clone(), ready.clone());
         let e = m.epoch();
         glib::spawn_future_local(async move {
             let id = kk.id.clone();
@@ -365,7 +367,9 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
                 .await;
             let done = |r: Result<Vec<String>, String>| {
                 busy.set(false);
-                ui::set_busy(&b, false, "Add");
+                ui::unbusy(&b);
+                // The fields may have changed meanwhile.
+                rd();
                 status.set_visible(false);
                 if m.epoch() != e {
                     // The first key's recovery codes show only once, and a lock mid-call hid them.

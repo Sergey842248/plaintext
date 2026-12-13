@@ -701,7 +701,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                 return ui::set_note(&error, Some("That isn't a valid one-time code setup."));
             }
             busy.set(true);
-            ui::set_busy(&save, true, "Save");
+            ui::busy(&save, "Saving");
             ui::set_note(&error, None);
             let (a, v, item, new_id) = (account.clone(), vault.clone(), item.clone(), new_id.clone());
             let (m, dialog, error, busy, save) = (m.clone(), dialog.clone(), error.clone(), busy.clone(), save.clone());
@@ -728,7 +728,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                     return;
                 }
                 busy.set(false);
-                ui::set_busy(&save, false, "Save");
+                ui::unbusy(&save);
                 match r {
                     Ok(changed) => {
                         let id = item.unwrap_or(new_id);

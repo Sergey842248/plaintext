@@ -210,7 +210,7 @@ impl State {
             let buttons = hbox(8);
             // Also in Settings → Vaults, with Leave.
             let new = ui::button("New vault", &[]);
-            new.set_sensitive(!m.is_running(NEW_VAULT));
+            ui::busy_for(&new, m, NEW_VAULT, &format!("new/{}", a.id), "Creating");
             let (m2, id) = (m.clone(), a.id.clone());
             new.connect_clicked(move |btn| {
                 let m = m2.clone();
@@ -221,7 +221,7 @@ impl State {
             if a.admin || self.open_servers.borrow().contains(&a.id) {
                 let inv = ui::button("Invite someone", &[]);
                 let key = format!("invite/{}", a.id);
-                inv.set_sensitive(!m.is_running(&key));
+                ui::busy_for(&inv, m, &key, "invite", "Making an invite");
                 let (m, id) = (m.clone(), a.id.clone());
                 inv.connect_clicked(move |btn| invite(btn, &m, &id));
                 buttons.append(&inv);
@@ -309,7 +309,7 @@ impl State {
         let Some(v) = m.vault(&view.account, &view.id) else { return };
         let (account, id) = (view.account.clone(), view.id.clone());
         let revoking = format!("revoke/{account}/{id}/");
-        let busy = m.running.borrow().iter().any(|k| k.starts_with(&revoking));
+        let busy = m.running.borrow().keys().any(|k| k.starts_with(&revoking));
         // Renaming or leaving it.
         let changing = m.is_running(&vault_key(&account, &id));
         let sig = format!(
@@ -340,7 +340,8 @@ impl State {
         if owner {
             let rename = ui::button("Rename", &["flat"]);
             rename.set_halign(gtk::Align::Start);
-            rename.set_sensitive(!busy && !changing);
+            rename.set_sensitive(!busy);
+            ui::busy_for(&rename, m, &vault_key(&account, &id), "rename", "Renaming");
             let (m2, a, i, old) = (m.clone(), account.clone(), id.clone(), v.name.clone());
             rename.connect_clicked(move |btn| {
                 let (m, a, i) = (m2.clone(), a.clone(), i.clone());
@@ -412,6 +413,7 @@ impl State {
                         let rm = ui::button("Remove", &["flat", "error"]);
                         rm.set_valign(gtk::Align::Center);
                         rm.set_sensitive(!busy);
+                        ui::busy_for(&rm, m, &format!("revoke/{account}/{id}/{}", mem.username), "remove", "Removing");
                         let (w, a, i, u) = (Rc::downgrade(self), account.clone(), id.clone(), mem.username.clone());
                         rm.connect_clicked(move |btn| {
                             let w = w.clone();
@@ -425,7 +427,7 @@ impl State {
                                     let Some(st) = w.upgrade() else { return };
                                     let (a2, i2, u2, u3) = (a.clone(), i.clone(), u.clone(), u.clone());
                                     let w2 = w.clone();
-                                    st.model.act_key(&format!("revoke/{a}/{i}/{u}"), move |c| c.revoke(a2, i2, u2), move |m, _| {
+                                    st.model.act_key(&format!("revoke/{a}/{i}/{u}"), "remove", move |c| c.revoke(a2, i2, u2), move |m, _| {
                                         m.toast(&format!("Removed {u3}"));
                                         if let Some(st) = w2.upgrade()
                                             && let Some(v) = st.vault.borrow().clone()
@@ -461,7 +463,8 @@ impl State {
         if !v.is_default {
             let leave = ui::button("Leave vault", &["flat", "error"]);
             leave.set_halign(gtk::Align::Start);
-            leave.set_sensitive(!busy && !changing);
+            leave.set_sensitive(!busy);
+            ui::busy_for(&leave, m, &vault_key(&account, &id), "leave", "Leaving");
             let (m2, a, i) = (m.clone(), account.clone(), id.clone());
             leave.connect_clicked(move |btn| crate::settings::leave(btn, &m2, &a, &i, Rc::new(|| {})));
             b.append(&leave);
@@ -572,7 +575,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
     {
         let (m2, a, u, d, error) = (m.clone(), account.to_string(), username.to_string(), done.clone(), error.downgrade());
         matched.connect_clicked(move |b| {
-            b.set_sensitive(false);
+            ui::busy(b, "Verifying");
             let (m3, a, u, d, b, error) = (m2.clone(), a.clone(), u.clone(), d.clone(), b.downgrade(), error.clone());
             let e = m3.epoch();
             glib::spawn_future_local(async move {
@@ -582,7 +585,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
                     return;
                 }
                 if let Some(b) = b.upgrade() {
-                    b.set_sensitive(true);
+                    ui::unbusy(&b);
                 }
                 match r {
                     Ok(()) => d(&u),
@@ -663,7 +666,7 @@ fn invite(parent: &gtk::Button, m: &Rc<Model>, account: &str) {
     let a = account.to_string();
     // On the window: the button may be redrawn, or the page left, before the invite comes back.
     let p = parent.root().map(|r| r.downgrade());
-    m.act_key(&format!("invite/{account}"), move |c| c.invite(a), move |m, link| {
+    m.act_key(&format!("invite/{account}"), "invite", move |c| c.invite(a), move |m, link| {
         let Some(p) = p.and_then(|p| p.upgrade()) else { return };
         let body = vbox(14);
         body.append(&label("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other. They scan the code with Plaintext as they create their account, or paste it there.", &["muted"]));
@@ -775,7 +778,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
             let r = [Role::Reader, Role::Writer, Role::Owner][role.selected().min(2) as usize];
             let until = if r == Role::Owner { None } else { expires_at(EXPIRIES[expiry.selected().min(3) as usize].0) };
             set_note(&error, None);
-            ui::set_busy(b, true, "Share");
+            ui::busy(b, "Sharing");
             d.set_can_close(false);
             let (a, v, b, error, dw, shared) = (a.clone(), v.clone(), b.downgrade(), error.downgrade(), dw.clone(), shared.clone());
             let e = m.epoch();
@@ -789,7 +792,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
                     d.set_can_close(true);
                 }
                 if let Some(b) = b.upgrade() {
-                    ui::set_busy(&b, false, "Share");
+                    ui::unbusy(&b);
                 }
                 match r {
                     Ok(()) => {
@@ -846,7 +849,7 @@ fn finder(m: &Rc<Model>, account: &str, field: &adw::EntryRow, who: &gtk::Box, e
             }
             *finding.borrow_mut() = Some(u.clone());
             if let Some(b) = fb.upgrade() {
-                ui::set_busy(&b, true, "Find");
+                ui::busy(&b, "Finding");
             }
             let e = m.epoch();
             glib::spawn_future_local(async move {
@@ -856,7 +859,7 @@ fn finder(m: &Rc<Model>, account: &str, field: &adw::EntryRow, who: &gtk::Box, e
                 if finding.borrow().as_deref() == Some(u.as_str()) {
                     finding.borrow_mut().take();
                     if let Some(b) = fb.upgrade() {
-                        ui::set_busy(&b, false, "Find");
+                        ui::unbusy(&b);
                     }
                 }
                 let (Some(field), Some(who), Some(error)) = (field.upgrade(), who.upgrade(), error.upgrade()) else { return };
@@ -1007,10 +1010,10 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     };
     let run = {
         let (m, dw, error) = (m.clone(), d.downgrade(), error.downgrade());
-        move |b: &gtk::Button, text: &'static str, work: Box<dyn FnOnce(&plaintext_ffi::PlaintextApp) -> Result<Option<String>, plaintext_ffi::PlaintextError> + Send>, then: Box<dyn Fn(&Rc<Model>, Option<String>)>| {
+        move |b: &gtk::Button, doing: &'static str, work: Box<dyn FnOnce(&plaintext_ffi::PlaintextApp) -> Result<Option<String>, plaintext_ffi::PlaintextError> + Send>, then: Box<dyn Fn(&Rc<Model>, Option<String>)>| {
             let (Some(d), Some(error)) = (dw.upgrade(), error.upgrade()) else { return };
             set_note(&error, None);
-            ui::set_busy(b, true, text);
+            ui::busy(b, doing);
             settle(true);
             d.set_can_close(false);
             let (m, b, dw, error, settle) = (m.clone(), b.downgrade(), dw.clone(), error.downgrade(), settle.clone());
@@ -1024,7 +1027,7 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
                     d.set_can_close(true);
                 }
                 if let Some(b) = b.upgrade() {
-                    ui::set_busy(&b, false, text);
+                    ui::unbusy(&b);
                 }
                 settle(false);
                 match r {
@@ -1048,7 +1051,7 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
             let dw = dw.clone();
             run(
                 b,
-                "Send",
+                "Sending",
                 // Sealed to the key Find pinned.
                 Box::new(move |c| c.send_item(r.account, r.vault, r.item, u2, until).map(|_| None)),
                 Box::new(move |m, _| {
@@ -1071,7 +1074,7 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
             let (modes, link, made) = (modes.clone(), link.clone(), made.clone());
             run(
                 b,
-                "Create a link",
+                "Creating the link",
                 Box::new(move |c| c.create_link(r.account, r.vault, r.item, page, secs, one).map(Some)),
                 Box::new(move |m, url| {
                     let (Some(url), Some(modes), Some(link), Some(made)) = (url, modes.upgrade(), link.upgrade(), made.upgrade()) else { return };

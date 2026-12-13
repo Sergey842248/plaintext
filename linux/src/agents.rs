@@ -79,7 +79,7 @@ impl State {
                 ))
                 .collect::<Vec<_>>()
                 .join(";"),
-            m.running.borrow().iter().filter(|k| k.starts_with("agent/")).cloned().collect::<Vec<_>>().join(",")
+            m.running.borrow().keys().filter(|k| k.starts_with("agent/")).cloned().collect::<Vec<_>>().join(",")
         );
         if *self.shown.borrow() == sig {
             return;
@@ -174,7 +174,7 @@ impl State {
                 let d = ui::confirm(sw, &format!("Turn off {n}?"), "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off", move || {
                     let Some(st) = w.upgrade() else { return };
                     let (a2, n2, a3, n3) = (a.clone(), n.clone(), a.clone(), n.clone());
-                    st.model.act_key(&key, move |c| c.disable_user(a2, n2), move |m, _| {
+                    st.model.act_key(&key, "off", move |c| c.disable_user(a2, n2), move |m, _| {
                         // Off at once, not only once they're read again.
                         if let Some(Ok((l, _))) = m.cache.borrow_mut().agents.get_mut(&a3)
                             && let Some(ag) = l.iter_mut().find(|x| x.name == n3)
@@ -211,7 +211,7 @@ impl State {
             // Taking it away gives the vault a new key, as for a person.
             if !ag.disabled && managed.iter().any(|v| v.id == x.vault_id) {
                 let rm = ui::button("Remove", &["flat", "error"]);
-                rm.set_sensitive(!busy);
+                ui::busy_for(&rm, m, &key, &format!("remove/{}", x.vault_id), "Removing");
                 let (w, a, n, x) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), AgentAccess { vault_id: x.vault_id.clone(), vault_name: x.vault_name.clone(), role: x.role, expires: x.expires });
                 rm.connect_clicked(move |b| {
                     let vault = vault_name(&x.vault_name).to_string();
@@ -219,7 +219,7 @@ impl State {
                     ui::confirm(b, &format!("Take {vault} away from {n}?"), "The vault gets a new key, so its key can't open anything added from now on.", "Remove from vault", move || {
                         let Some(st) = w.upgrade() else { return };
                         let (a2, v2, n2, a3, n3, vault) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vault.clone());
-                        st.model.act_key(&format!("agent/{a}/{n}"), move |c| c.revoke(a2, v2, n2), move |m, _| {
+                        st.model.act_key(&format!("agent/{a}/{n}"), &format!("remove/{vid}"), move |c| c.revoke(a2, v2, n2), move |m, _| {
                             m.toast(&format!("Removed {n3} from {vault}"));
                             m.load_agents(&a3);
                         });
@@ -257,7 +257,7 @@ impl State {
                         Box::new(move || {
                             let Some(st) = w.upgrade() else { return };
                             let (a2, v2, n2, a3, n3, vname) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vname.clone());
-                            st.model.act_key(&key, move |c| c.share_vault(a2, v2, n2, r, None), move |m, _| {
+                            st.model.act_key(&key, "give", move |c| c.share_vault(a2, v2, n2, r, None), move |m, _| {
                                 m.toast(&format!("{n3} can {} {vname} now", if organizer { "organize" } else if r == Role::Writer { "edit" } else { "view" }));
                                 // Read again even if the page has been left: what's kept is out of date.
                                 m.load_agents(&a3);
@@ -268,7 +268,7 @@ impl State {
             }
             if !choices.is_empty() {
                 let give = ui::menu_button("Give access to a vault", choices);
-                give.set_sensitive(!busy);
+                ui::busy_for(&give, m, &key, "give", "Giving access");
                 give.set_margin_top(4);
                 col.append(&give);
             }
@@ -321,7 +321,8 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
     let ready = owned.len();
     let c = create.downgrade();
     name.connect_changed(move |e| {
-        if let Some(c) = c.upgrade() {
+        // Not while it creates.
+        if let Some(c) = c.upgrade().filter(|c| !c.has_css_class("busy")) {
             c.set_sensitive(ready > 0 && plaintext_ffi::valid_username(e.text().trim().to_lowercase()));
         }
     });
@@ -345,10 +346,10 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
             let r = if role.selected() == 1 { Role::Writer } else { Role::Reader };
             let until = expires_at(EXPIRIES[expiry.selected().min(3) as usize].0);
             set_note(&error, None);
-            ui::set_busy(b, true, "Create");
+            ui::busy(b, "Creating");
             // Not while creating: the key it makes is shown only once.
             d.set_can_close(false);
-            let (m, a, vid, b, form, result, error, dw, server, header) = (st.model.clone(), account.clone(), v.id.clone(), b.downgrade(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone());
+            let (m, a, vid, b, form, result, error, dw, server, header, nw) = (st.model.clone(), account.clone(), v.id.clone(), b.downgrade(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone(), name.downgrade());
             let e = m.epoch();
             glib::spawn_future_local(async move {
                 let (a2, n2) = (a.clone(), n.clone());
@@ -364,7 +365,9 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
                     return;
                 }
                 if let Some(b) = b.upgrade() {
-                    ui::set_busy(&b, false, "Create");
+                    ui::unbusy(&b);
+                    // The name may have changed meanwhile.
+                    b.set_sensitive(nw.upgrade().is_some_and(|n| plaintext_ffi::valid_username(n.text().trim().to_lowercase())));
                 }
                 let made = match made {
                     Ok(x) => x,

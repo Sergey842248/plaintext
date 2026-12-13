@@ -113,6 +113,10 @@ const CSS: &str = "
 .lock-page .lock-target.shake:focus-visible { outline-color: alpha(@accent_color, 0.5); }
 .navigation-sidebar > row.sidebar-gap { min-height: 12px; padding: 0; background: none; }
 .skeleton-block { background: @pt_line; border-radius: 6px; }
+/* A button waiting on what it started (busy()): itself, not greyed out, with dots that light up in turn. */
+button.busy:disabled, menubutton.busy:disabled { filter: none; }
+.busy-dot { min-width: 4px; min-height: 4px; border-radius: 2px; background: currentColor; opacity: 0.3; }
+.busy-dot.on, .still > .busy-dot { opacity: 1; }
 .skeleton-code { border: 1px solid @pt_line; border-radius: 12px; }
 progressbar.thin > trough, progressbar.thin > trough > progress { min-height: 4px; border-radius: 2px; }
 /* The vault under the pointer lights up as items are dragged over the sidebar, not the whole sidebar. */
@@ -311,10 +315,171 @@ pub fn icon_button(icon: &str, tooltip: &str) -> gtk::Button {
     b
 }
 
-/// A button waiting on what it started: greyed out, its label and size as they were (UI.md: no spinners).
-pub fn set_busy(b: &gtk::Button, busy: bool, text: &str) {
-    b.set_label(text);
-    b.set_sensitive(!busy);
+/// How long a wait goes unseen (UI.md "Loading"): a quicker answer shows nothing.
+const BUSY_AFTER: std::time::Duration = std::time::Duration::from_millis(150);
+/// How long each of the busy dots stays lit.
+const BUSY_STEP_MS: i64 = 250;
+
+/// A button (or a menu button) waiting on what it started (UI.md "Loading"). It takes no clicks from now on, but looks
+/// the same for 150 ms, so a quick answer shows nothing. Then its label says what it's doing (`doing`, such as
+/// "Creating"; empty on an icon button) and three small dots after it light up in turn, four steps a second, still when
+/// animations are off. It keeps its size, growing only when the words need more room. `unbusy` puts it back.
+pub fn busy(w: &impl IsA<gtk::Widget>, doing: &str) {
+    busy_since(w, doing, std::time::Instant::now());
+}
+
+/// `busy` for work that started at `since`: a button drawn again while it runs shows it at once once 150 ms are past.
+pub fn busy_since(w: &impl IsA<gtk::Widget>, doing: &str, since: std::time::Instant) {
+    let w = w.upcast_ref::<gtk::Widget>();
+    w.set_sensitive(false);
+    w.add_css_class("busy");
+    w.update_state(&[gtk::accessible::State::Busy(true)]);
+    let left = BUSY_AFTER.saturating_sub(since.elapsed());
+    if left.is_zero() && w.is_mapped() {
+        return show_busy(w, doing);
+    }
+    if left.is_zero() {
+        // Drawn again while it runs: once it's in the window, so its own size can be read first.
+        let (id, doing) = (Rc::new(Cell::new(None)), doing.to_string());
+        let i2 = id.clone();
+        id.set(Some(w.connect_map(move |w| {
+            if let Some(h) = i2.take() {
+                w.disconnect(h);
+            }
+            if w.has_css_class("busy") {
+                show_busy(w, &doing);
+            }
+        })));
+        return;
+    }
+    let (ww, doing) = (w.downgrade(), doing.to_string());
+    glib::timeout_add_local_once(left, move || {
+        if let Some(w) = ww.upgrade().filter(|w| w.has_css_class("busy")) {
+            show_busy(&w, &doing);
+        }
+    });
+}
+
+/// A control that the running `key` covers, as a page draws it: busy with `doing` when `what` started it (the work keeps
+/// its start, so a redraw neither restarts the wait nor flashes it), greyed out when something else on it did.
+pub fn busy_for(w: &impl IsA<gtk::Widget>, m: &Model, key: &str, what: &str, doing: &str) {
+    let run = m.running.borrow().get(key).cloned();
+    match run {
+        Some((x, since)) if x == what => busy_since(w, doing, since),
+        Some(_) => w.set_sensitive(false),
+        None => {}
+    }
+}
+
+/// Back as it was before `busy`: its label or icon, and clickable. Nothing changes on a button that wasn't busy but that.
+pub fn unbusy(b: &gtk::Button) {
+    b.remove_css_class("busy");
+    b.set_size_request(-1, -1);
+    b.update_state(&[gtk::accessible::State::Busy(false)]);
+    b.set_sensitive(true);
+    let Some(c) = b.child().and_downcast::<gtk::Box>().filter(|c| c.has_css_class("busy-content")) else { return };
+    match c.first_child().filter(|o| !o.has_css_class("busy-row")) {
+        // As `set_label` made it, so `label()` reads it again.
+        Some(o) if o.is::<gtk::Label>() => b.set_label(&o.downcast::<gtk::Label>().expect("label").label()),
+        Some(o) if o.downcast_ref::<gtk::Image>().and_then(|i| i.icon_name()).is_some() => {
+            b.set_icon_name(&o.downcast::<gtk::Image>().expect("image").icon_name().expect("icon"));
+        }
+        Some(o) => {
+            c.remove(&o);
+            o.set_visible(true);
+            b.set_child(Some(&o));
+        }
+        None => b.set_child(None::<&gtk::Widget>),
+    }
+}
+
+fn show_busy(w: &gtk::Widget, doing: &str) {
+    let old = if let Some(b) = w.downcast_ref::<gtk::Button>() { b.child() } else { w.downcast_ref::<gtk::MenuButton>().and_then(|b| b.child()) };
+    // Busy already (a second lookup while one runs): just the words.
+    if let Some(c) = old.as_ref().filter(|c| c.has_css_class("busy-content")) {
+        if let Some(l) = c.last_child().and_then(|r| r.first_child()).and_downcast::<gtk::Label>() {
+            l.set_text(doing);
+        }
+        return;
+    }
+    let set_child = |c: Option<&gtk::Box>| {
+        if let Some(b) = w.downcast_ref::<gtk::Button>() {
+            b.set_child(c);
+        } else if let Some(b) = w.downcast_ref::<gtk::MenuButton>() {
+            b.set_child(c);
+        }
+    };
+    // Its size as it was, padding and all (a menu button's label isn't a child it hands out); it grows only when the
+    // words need more room.
+    // Measured, padding and border included (`width()` leaves them out); a button stretched along its line still is.
+    w.set_size_request(w.measure(gtk::Orientation::Horizontal, -1).1, w.measure(gtk::Orientation::Vertical, -1).1);
+    // GTK drops these with a child of our own, and with them the padding of a text or an icon button.
+    let kept: Vec<&str> = ["text-button", "image-button"].into_iter().filter(|c| w.has_css_class(c)).collect();
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    content.add_css_class("busy-content");
+    // The row below centers in it, without making the button take more of its line.
+    content.set_hexpand(false);
+    if let Some(o) = &old {
+        // Kept, hidden, to be put back.
+        set_child(None);
+        o.set_visible(false);
+        content.append(o);
+    }
+    let row = hbox(4);
+    row.add_css_class("busy-row");
+    row.set_hexpand(true);
+    row.set_halign(gtk::Align::Center);
+    row.set_valign(gtk::Align::Center);
+    let dots = hbox(2);
+    if !doing.is_empty() {
+        row.append(&gtk::Label::new(Some(doing)));
+        // On the line the words sit on, as an ellipsis would.
+        dots.set_valign(gtk::Align::End);
+        dots.set_margin_bottom(4);
+    }
+    for _ in 0..3 {
+        let d = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        d.add_css_class("busy-dot");
+        dots.append(&d);
+    }
+    row.append(&dots);
+    content.append(&row);
+    set_child(Some(&content));
+    for c in kept {
+        w.add_css_class(c);
+    }
+    if !gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations()) {
+        dots.add_css_class("still");
+        return;
+    }
+    // Steps, not a CSS animation: GTK would draw every frame (UI.md "Loading"). Which dot is lit comes from the clock,
+    // so one drawn again carries on where the last one was.
+    let light = |dots: &gtk::Box| {
+        let n = (glib::monotonic_time() / 1000 / BUSY_STEP_MS) % 3;
+        let mut d = dots.first_child();
+        let mut i = 0;
+        while let Some(x) = d {
+            if i == n {
+                x.add_css_class("on");
+            } else {
+                x.remove_css_class("on");
+            }
+            d = x.next_sibling();
+            i += 1;
+        }
+    };
+    light(&dots);
+    let dw = dots.downgrade();
+    glib::timeout_add_local(std::time::Duration::from_millis(BUSY_STEP_MS as u64), move || match dw.upgrade() {
+        // Gone with the button, or put back by `unbusy`.
+        None => glib::ControlFlow::Break,
+        Some(d) => {
+            if d.is_mapped() {
+                light(&d);
+            }
+            glib::ControlFlow::Continue
+        }
+    });
 }
 
 /// A soft block `w`×`h` standing in for something still loading.

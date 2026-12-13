@@ -53,7 +53,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
             "{:?}{:?}{:?}{:?}",
             m.known().iter().map(|k| (&k.id, m.account(&k.id).map(|a| a.pending))).collect::<Vec<_>>(),
             // New vault, Rename and Leave are greyed out while they run.
-            m.running.borrow().iter().filter(|k| k.starts_with("vault")).collect::<std::collections::BTreeSet<_>>(),
+            m.running.borrow().keys().filter(|k| k.starts_with("vault")).collect::<std::collections::BTreeSet<_>>(),
             m.vaults.borrow().iter().map(|v| (&v.account_id, &v.id, &v.name, v.item_count, v.role, v.members.len(), v.is_default)).collect::<Vec<_>>(),
             m.settings.borrow().paired.iter().map(|p| (&p.id, &p.name, p.added)).collect::<Vec<_>>()
         );
@@ -370,7 +370,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
         if v.role == Some(Role::Owner) {
             let b = ui::icon_button("document-edit-symbolic", &format!("Rename {}", vault_name(&v.name)));
             b.set_valign(gtk::Align::Center);
-            b.set_sensitive(!model.is_running(&vault_key(&v.account_id, &v.id)));
+            ui::busy_for(&b, model, &vault_key(&v.account_id, &v.id), "rename", "");
             let (m, v2, r) = (model.clone(), v.clone(), refresh.clone());
             b.connect_clicked(move |b| {
                 let (m2, v3, r2) = (m.clone(), v2.clone(), r.clone());
@@ -385,7 +385,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
             let b = ui::icon_button("application-exit-symbolic", &format!("Leave {}", vault_name(&v.name)));
             b.set_valign(gtk::Align::Center);
             let (m, v2, r) = (model.clone(), v.clone(), refresh.clone());
-            b.set_sensitive(!model.is_running(&vault_key(&v.account_id, &v.id)));
+            ui::busy_for(&b, model, &vault_key(&v.account_id, &v.id), "leave", "");
             b.connect_clicked(move |b| leave(b, &m, &v2.account_id, &v2.id, r.clone()));
             row.add_suffix(&b);
         }
@@ -454,7 +454,7 @@ pub fn leave(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: &str, v
     let (m, a, v, r, p, root) = (model.clone(), account.to_string(), vault.to_string(), refresh, parent.upcast_ref::<gtk::Widget>().downgrade(), parent.root().map(|w| w.upcast::<gtk::Widget>().downgrade()));
     // Greys out its Leave and Rename buttons meanwhile (not the banner: another message may come up on it).
     let key = vault_key(account, vault);
-    if !model.hold(&key) {
+    if !model.hold(&key, "leave") {
         return;
     }
     let e = model.epoch();
@@ -723,7 +723,8 @@ pub type PasswordRun = Rc<dyn Fn(Zeroizing<String>) -> std::pin::Pin<Box<dyn std
 /// A dialog that asks for the account's password to confirm `yes`: `text`, then `extra` (shown or hidden by the
 /// caller), the password, and the button. `run` gets the password; Ok closes the dialog, Err shows in it. It can't be
 /// closed while `run` works, since whether it worked shows here.
-pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, extra: Option<&gtk::Widget>, yes: &'static str, destructive: bool, run: PasswordRun) -> adw::Dialog {
+#[allow(clippy::too_many_arguments)]
+pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, extra: Option<&gtk::Widget>, yes: &str, doing: &'static str, destructive: bool, run: PasswordRun) -> adw::Dialog {
     let d = adw::Dialog::new();
     d.set_title(title);
     d.set_content_width(460);
@@ -745,7 +746,8 @@ pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, 
     body.append(&go);
     let g = go.downgrade();
     pw.connect_changed(move |e| {
-        if let Some(g) = g.upgrade() {
+        // Not while it runs.
+        if let Some(g) = g.upgrade().filter(|g| !g.has_css_class("busy")) {
             g.set_sensitive(!e.text().is_empty());
         }
     });
@@ -770,15 +772,17 @@ pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, 
             return;
         }
         busy.set(true);
-        ui::set_busy(b, true, yes);
+        ui::busy(b, doing);
         ui::set_note(&error, None);
         let fut = run(Zeroizing::new(pw.text().to_string()));
         pw.set_text("");
-        let (dd, error, b, busy) = (dd.clone(), error.clone(), b.clone(), busy.clone());
+        let (dd, error, b, busy, pw) = (dd.clone(), error.clone(), b.clone(), busy.clone(), pw.downgrade());
         glib::spawn_future_local(async move {
             let r = fut.await;
             busy.set(false);
-            ui::set_busy(&b, false, yes);
+            ui::unbusy(&b);
+            // As the field says now: it was emptied, and may have been typed in since.
+            b.set_sensitive(pw.upgrade().is_some_and(|p| !p.text().is_empty()));
             match r {
                 Ok(()) => {
                     if let Some(d) = dd.upgrade() {
@@ -835,7 +839,7 @@ fn delete_account(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, 
         })
     });
     let text = delete_text(&k.name(), plan.as_ref().map(|p| p.billed.as_deref()));
-    password_dialog(parent, "Delete account", &text, Some(limited.upcast_ref()), "Delete account", true, run);
+    password_dialog(parent, "Delete account", &text, Some(limited.upcast_ref()), "Delete account", "Deleting", true, run);
 }
 
 /// A locked account: its password, then its security key when it asks for one.
@@ -854,19 +858,22 @@ fn unlock_group(model: &Rc<Model>, k: &Known, refresh: &Rc<dyn Fn()>, again: &Rc
     slot.append(&error);
     g.add(&slot);
     let unlock: Rc<dyn Fn()> = {
-        let (m, kk, pw, error, list, slot, refresh, again, keying) = (model.clone(), k.clone(), pw.downgrade(), error.clone(), list.downgrade(), slot.downgrade(), refresh.clone(), again.clone(), keying.clone());
+        let (m, kk, pw, error, list, slot, refresh, again, keying, go) =
+            (model.clone(), k.clone(), pw.downgrade(), error.clone(), list.downgrade(), slot.downgrade(), refresh.clone(), again.clone(), keying.clone(), go.downgrade());
         Rc::new(move || {
-            let (Some(pw), Some(list), Some(slot)) = (pw.upgrade(), list.upgrade(), slot.upgrade()) else { return };
+            let (Some(pw), Some(list), Some(slot), Some(go)) = (pw.upgrade(), list.upgrade(), slot.upgrade(), go.upgrade()) else { return };
             if pw.text().is_empty() || !pw.is_sensitive() {
                 return;
             }
             ui::set_note(&error, None);
             pw.set_sensitive(false);
+            ui::busy(&go, "Unlocking");
             let password = Zeroizing::new(pw.text().to_string());
             let (m, kk, error, refresh, again, keying) = (m.clone(), kk.clone(), error.clone(), refresh.clone(), again.clone(), keying.clone());
             glib::spawn_future_local(async move {
                 let r = m.unlock(&kk, password.to_string()).await;
                 pw.set_sensitive(true);
+                ui::unbusy(&go);
                 pw.set_text("");
                 match r {
                     Ok(()) => {
@@ -1126,7 +1133,7 @@ fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<
             busy.set(true);
             ui::set_note(&error, None);
             if let Some(g) = go.upgrade() {
-                ui::set_busy(&g, true, "Use this code");
+                ui::busy(&g, "Checking");
             }
             let (m, kk, dd, error, go, busy, parent, gate) = (m.clone(), kk.clone(), dd.clone(), error.clone(), go.clone(), busy.clone(), parent.clone(), gate.clone());
             let e = m.epoch();
@@ -1135,7 +1142,7 @@ fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<
                 let r = m.call(move |c| c.pairing_request(id, code)).await;
                 busy.set(false);
                 if let Some(g) = go.upgrade() {
-                    ui::set_busy(&g, false, "Use this code");
+                    ui::unbusy(&g);
                 }
                 if m.epoch() != e {
                     return;
@@ -1317,7 +1324,7 @@ fn session_rows(l: &gtk::ListBox, m: &Rc<Model>, id: &str, sessions: Vec<plainte
             out.update_property(&[gtk::accessible::Property::Label(&format!("Sign out {}", s.device))]);
             let (m, id, sid, f) = (m.clone(), id.to_string(), s.id.clone(), f.clone());
             out.connect_clicked(move |b| {
-                b.set_sensitive(false);
+                ui::busy(b, "Signing out");
                 let (m, id, sid, f, b) = (m.clone(), id.clone(), sid.clone(), f.clone(), b.downgrade());
                 let e = m.epoch();
                 glib::spawn_future_local(async move {
@@ -1339,7 +1346,7 @@ fn session_rows(l: &gtk::ListBox, m: &Rc<Model>, id: &str, sessions: Vec<plainte
                         }
                         Err(x) => {
                             if let Some(b) = b.upgrade() {
-                                b.set_sensitive(true);
+                                ui::unbusy(&b);
                             }
                             m.show(&x);
                         }
@@ -1386,7 +1393,8 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
     let ready = {
         let (old, new, go) = (old.downgrade(), new.downgrade(), go.downgrade());
         move || {
-            if let (Some(o), Some(n), Some(g)) = (old.upgrade(), new.upgrade(), go.upgrade()) {
+            // Not while it changes it.
+            if let (Some(o), Some(n), Some(g)) = (old.upgrade(), new.upgrade(), go.upgrade().filter(|g| !g.has_css_class("busy"))) {
                 g.set_sensitive(!o.text().is_empty() && plaintext_ffi::password_strength(n.text().to_string()).level >= 1);
             }
         }
@@ -1416,23 +1424,25 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
             d.force_close();
         }
     });
-    let (m, kk, dd, ow, nw, again) = (model.clone(), k.clone(), d.downgrade(), old.downgrade(), new.downgrade(), again.clone());
+    let (m, kk, dd, ow, nw, again, rd) = (model.clone(), k.clone(), d.downgrade(), old.downgrade(), new.downgrade(), again.clone(), ready.clone());
     go.connect_clicked(move |b| {
         let (Some(old), Some(new)) = (ow.upgrade(), nw.upgrade()) else { return };
         let Some(sk) = m.keys.secret_key(&kk.id) else {
             return ui::set_note(&error, Some("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
         };
         busy.set(true);
-        ui::set_busy(b, true, "Change password");
+        ui::busy(b, "Changing");
         ui::set_note(&error, None);
         let (o, n) = (Zeroizing::new(old.text().to_string()), Zeroizing::new(new.text().to_string()));
-        let (m, id, dd, error, b, busy, again, who) = (m.clone(), kk.id.clone(), dd.clone(), error.clone(), b.clone(), busy.clone(), again.clone(), kk.name());
+        let (m, id, dd, error, b, busy, again, who, rd) = (m.clone(), kk.id.clone(), dd.clone(), error.clone(), b.clone(), busy.clone(), again.clone(), kk.name(), rd.clone());
         let e = m.epoch();
         glib::spawn_future_local(async move {
             let sk = sk.to_string();
             let r = m.call(move |c| c.change_password(id, sk, o.to_string(), n.to_string())).await;
             busy.set(false);
-            ui::set_busy(&b, false, "Change password");
+            ui::unbusy(&b);
+            // The fields may have changed meanwhile.
+            rd();
             if m.epoch() != e {
                 // Done on the server all the same: said on the lock screen, where the new one is needed next.
                 if r.is_ok() {
@@ -1664,14 +1674,14 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
             None => (None, None),
         };
         let win = b.root().and_downcast::<gtk::Window>();
-        ui::set_busy(b, true, "Save file…");
+        ui::busy(b, "Exporting");
         ui::set_note(&error, None);
         let (m, dd, b, error) = (m.clone(), dd.clone(), b.clone(), error.clone());
         let epoch = m.epoch();
         glib::spawn_future_local(async move {
             // Made before the Save dialog opens, so a failure never leaves a file.
             let r = m.export(account, vault).await;
-            ui::set_busy(&b, false, "Save file…");
+            ui::unbusy(&b);
             if m.epoch() != epoch {
                 return;
             }

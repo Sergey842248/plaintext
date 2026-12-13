@@ -37,7 +37,7 @@ fn signature(m: &Model) -> String {
     let inbox = m.inbox.borrow();
     let accounts: Vec<String> = m.accounts.borrow().iter().map(|a| format!("{}:{}", a.id, inbox.get(&a.id).map_or(String::new(), |l| l.iter().map(|e| format!("{}{}", e.id, e.verified)).collect::<Vec<_>>().join(",")))).collect();
     let vaults: Vec<String> = m.vaults.borrow().iter().map(|v| format!("{}{}{:?}{}{}", v.id, v.name, v.role, v.is_default, v.with_access.join(","))).collect();
-    let busy: Vec<String> = m.running.borrow().iter().filter(|k| k.starts_with("inbox/")).cloned().collect();
+    let busy: Vec<String> = m.running.borrow().keys().filter(|k| k.starts_with("inbox/")).cloned().collect();
     format!("{}|{}|{}", accounts.join(";"), vaults.join(","), busy.join(","))
 }
 
@@ -70,7 +70,6 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
     let mine = e.from_agent_of_mine && e.verified;
     // One key for everything done to this entry: a second click can't save it twice, or save what's being dismissed.
     let key = format!("inbox/{account}/{}", e.id);
-    let busy = m.is_running(&key);
     let card = vbox(10);
     card.add_css_class("card");
     let col = vbox(10);
@@ -108,12 +107,12 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
 
     let actions = hbox(8);
     let dismiss = ui::button("Dismiss", &["flat", "error"]);
-    dismiss.set_sensitive(!busy);
+    ui::busy_for(&dismiss, m, &key, "dismiss", "Dismissing");
     {
         let (m, a, id, key) = (m.clone(), account.to_string(), e.id.clone(), key.clone());
         dismiss.connect_clicked(move |_| {
             let (a2, id2, a3, id3) = (a.clone(), id.clone(), a.clone(), id.clone());
-            m.act_key(&key, move |c| c.dismiss_message(a2, id2), move |m, _| {
+            m.act_key(&key, "dismiss", move |c| c.dismiss_message(a2, id2), move |m, _| {
                 m.drop_inbox(&a3, &id3);
                 m.sync_all(false);
             });
@@ -137,7 +136,7 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
                     let (m, a, id, key, title) = (m.clone(), account.to_string(), e.id.clone(), key.clone(), if item.title.is_empty() { "Untitled".to_string() } else { item.title.clone() });
                     let f: Box<dyn Fn()> = Box::new(move || {
                         let (a2, id2, vid, a3, id3, title) = (a.clone(), id.clone(), v.id.clone(), a.clone(), id.clone(), title.clone());
-                        m.act_key(&key, move |c| c.save_from_inbox(a2, id2, Some(vid)), move |m, _| {
+                        m.act_key(&key, "save", move |c| c.save_from_inbox(a2, id2, Some(vid)), move |m, _| {
                             m.drop_inbox(&a3, &id3);
                             m.sync_all(false);
                             m.toast(&format!("Saved {title}"));
@@ -147,9 +146,7 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
                 })
                 .collect();
             let save = ui::menu_button("Save to vault", choices);
-            if busy {
-                save.set_sensitive(false);
-            }
+            ui::busy_for(&save, m, &key, "save", "Saving");
             actions.append(&save);
             actions.append(&dismiss);
         }
@@ -178,6 +175,7 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
                                 let (a2, id2, vid, from2, a3, id3, from3, n) = (a.clone(), id.clone(), v.id.clone(), from.clone(), a.clone(), id.clone(), from.clone(), n.clone());
                                 m.act_key(
                                     &key,
+                                    "give",
                                     move |c| {
                                         // Only adds: refused when another device gave it access since this one synced.
                                         c.add_member(a2.clone(), vid, from2, Role::Reader)?;
@@ -194,7 +192,7 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
                         })
                         .collect();
                     let grant = ui::menu_button("Give access to a vault…", choices);
-                    grant.set_sensitive(!busy);
+                    ui::busy_for(&grant, m, &key, "give", "Giving access");
                     actions.append(&grant);
                 }
                 let send = ui::button("Send an item…", &[]);
@@ -274,11 +272,11 @@ fn pick_item(parent: &gtk::Button, m: &Rc<Model>, account: &str, to: &str) {
         let Some((v, id, title)) = list.selected_row().and_then(|r| shown.borrow().get(r.index() as usize).cloned()) else { return };
         let key = format!("send/{a}/{to}");
         // One at a time.
-        if !m.running.borrow_mut().insert(key.clone()) {
+        if !m.start(&key, "send") {
             return;
         }
         set_note(&error, None);
-        b.set_sensitive(false);
+        ui::busy(b, "Sending");
         d.set_can_close(false);
         let (m, a, to, ew, dw, bw, lw) = (m.clone(), a.clone(), to.clone(), ew.clone(), dw.clone(), b.downgrade(), lw.clone());
         let e = m.epoch();
@@ -293,6 +291,7 @@ fn pick_item(parent: &gtk::Button, m: &Rc<Model>, account: &str, to: &str) {
                 d.set_can_close(true);
             }
             if let (Some(b), Some(l)) = (bw.upgrade(), lw.upgrade()) {
+                ui::unbusy(&b);
                 b.set_sensitive(l.selected_row().is_some());
             }
             match r {

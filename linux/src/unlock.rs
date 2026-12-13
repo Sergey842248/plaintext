@@ -411,12 +411,13 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     }
 
     // ---- The password.
+    let apply = ui::icon_button("go-next-symbolic", "Unlock");
     let unlock = {
         // Weak: the field (in the list) holds this through its button.
-        let (m, password, error, target, list, key_slot, stop, stop_face, start) =
-            (model.clone(), password.downgrade(), error.clone(), target.clone(), list.downgrade(), key_slot.clone(), stop.clone(), stop_face.clone(), start.clone());
+        let (m, password, error, target, list, key_slot, stop, stop_face, start, apply) =
+            (model.clone(), password.downgrade(), error.clone(), target.clone(), list.downgrade(), key_slot.clone(), stop.clone(), stop_face.clone(), start.clone(), apply.downgrade());
         Rc::new(move || {
-            let (Some(password), Some(list)) = (password.upgrade(), list.upgrade()) else { return };
+            let (Some(password), Some(list), Some(apply)) = (password.upgrade(), list.upgrade(), apply.upgrade()) else { return };
             let Some(k) = target.borrow().as_ref().and_then(|id| m.known_one(id)) else { return };
             if password.text().is_empty() || !password.is_sensitive() {
                 return;
@@ -425,11 +426,16 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
             stop_face();
             set_note(&error, None);
             password.set_sensitive(false);
+            // Its arrow's dots: an unlock can take a few seconds (the key's derivation, the first sync).
+            ui::busy(&apply, "");
+            apply.update_property(&[gtk::accessible::Property::Label("Unlocking")]);
             let pw = Zeroizing::new(password.text().to_string());
             let (m, password, error, list, key_slot, start) = (m.clone(), password.clone(), error.clone(), list.clone(), key_slot.clone(), start.clone());
             glib::spawn_future_local(async move {
                 let r = m.unlock(&k, pw.to_string()).await;
                 password.set_sensitive(true);
+                ui::unbusy(&apply);
+                apply.update_property(&[gtk::accessible::Property::Label("Unlock")]);
                 password.set_text("");
                 match r {
                     Ok(()) => {}
@@ -465,7 +471,6 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     };
     let u = unlock.clone();
     password.connect_entry_activated(move |_| u());
-    let apply = ui::icon_button("go-next-symbolic", "Unlock");
     apply.connect_clicked(move |_| unlock());
     password.add_suffix(&apply);
     ui::focus_when_shown(&lock_page, &password);

@@ -5,7 +5,7 @@
 use crate::editor::{GenScope, generator};
 use crate::fprint;
 use crate::model::{Model, error_text};
-use crate::ui::{self, boxed_list, hbox, label, pill, set_busy, set_note, vbox};
+use crate::ui::{self, boxed_list, busy, hbox, label, pill, set_note, unbusy, vbox};
 use adw::prelude::*;
 use gtk::glib;
 use plaintext_ffi::{LoginResult, PlaintextError, ServerInfo, SignupResult};
@@ -257,8 +257,11 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             let use_cloud = cloud.is_active();
             custom.set_visible(!use_cloud);
             let ready = use_cloud || !address.text().trim().is_empty();
-            next.set_sensitive(ready);
-            instead.set_sensitive(ready);
+            // Not while it connects (Stop gives it back).
+            if !next.has_css_class("busy") {
+                next.set_sensitive(ready);
+                instead.set_sensitive(ready);
+            }
             let warn = !use_cloud && plaintext_ffi::server_address(address.text().to_string()).is_ok_and(|a| a.insecure);
             set_note(&insecure, warn.then_some("Without https, anyone on your network can see which server you use."));
         }
@@ -293,7 +296,7 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             let a = attempt.get() + 1;
             attempt.set(a);
             let host = addr.url.split_once("://").map_or(addr.url.clone(), |(_, h)| h.to_string());
-            set_busy(&next, true, "Continue");
+            busy(&next, "Connecting");
             let (flow, next, error, slow_box, slow, attempt) = (flow.clone(), next.clone(), error.clone(), slow_box.clone(), slow.clone(), attempt.clone());
             let typed_address = !cloud.is_active();
             let sb = slow_box.clone();
@@ -310,7 +313,7 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                 if attempt.get() != a {
                     return;
                 }
-                set_busy(&next, false, "Continue");
+                unbusy(&next);
                 slow_box.set_visible(false);
                 match r {
                     Ok(info) => {
@@ -341,7 +344,7 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let (next2, at, sb) = (next.clone(), attempt.clone(), slow_box.downgrade());
     stop.connect_clicked(move |_| {
         at.set(at.get() + 1);
-        set_busy(&next2, false, "Continue");
+        unbusy(&next2);
         if let Some(sb) = sb.upgrade() {
             sb.set_visible(false);
         }
@@ -413,7 +416,10 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             let ok = plaintext_ffi::valid_username(u)
                 && plaintext_ffi::password_strength(password.text().to_string()).level >= 1
                 && (!(setup || needs_invite) || !code.text().trim().is_empty());
-            create.set_sensitive(ok);
+            // Not while it creates.
+            if !create.has_css_class("busy") {
+                create.set_sensitive(ok);
+            }
         }
     };
     ready();
@@ -446,16 +452,16 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     });
 
     let f = flow.clone();
-    let (u, p, c, err) = (username.clone(), password.clone(), code.clone(), error.clone());
+    let (u, p, c, err, rd) = (username.clone(), password.clone(), code.clone(), error.clone(), ready.clone());
     create.connect_clicked(move |b| {
         set_note(&err, None);
-        set_busy(b, true, "Create account");
+        busy(b, "Creating your account");
         let server = f.server.borrow().clone();
         let username = u.text().trim().to_lowercase();
         let password = Zeroizing::new(p.text().to_string());
         // A fresh server's first account needs no invite.
         let invite = if first && !setup { String::new() } else { c.text().trim().to_string() };
-        let (f, b, err, p) = (f.clone(), b.clone(), err.clone(), p.clone());
+        let (f, b, err, p, rd) = (f.clone(), b.clone(), err.clone(), p.clone(), rd.clone());
         glib::spawn_future_local(async move {
             let pw = password.clone();
             let r = f
@@ -465,7 +471,9 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                     |r: &SignupResult| (r.account.clone(), r.secret_key.clone(), r.unlock.clone()),
                 )
                 .await;
-            set_busy(&b, false, "Create account");
+            unbusy(&b);
+            // The fields may have changed meanwhile.
+            rd();
             match r {
                 Ok(r) => {
                     // Best effort, with the password still at hand: signup has succeeded either way, and the kit
@@ -1028,13 +1036,13 @@ fn password_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                 return;
             }
             set_note(&error, None);
-            set_busy(&sign_in, true, "Sign in");
+            busy(&sign_in, "Signing in");
             let (server, sk, pw) = (f.server.borrow().clone(), f.secret_key.borrow().to_string(), Zeroizing::new(password.text().to_string()));
             let (f, password, error, sign_in, list, key_slot, actions) = (f.clone(), password.clone(), error.clone(), sign_in.clone(), list.clone(), key_slot.clone(), actions.clone());
             glib::spawn_future_local(async move {
                 let sk2 = sk.clone();
                 let r = f.model.add_account(move |c| c.login(server, sk2, pw.to_string()), move |r: &LoginResult| (r.account.clone(), sk, Some(r.unlock.clone()))).await;
-                set_busy(&sign_in, false, "Sign in");
+                unbusy(&sign_in);
                 password.set_text("");
                 match r {
                     Ok(r) => {
@@ -1185,7 +1193,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
             }
             asked.set(true);
             KEY_ASKING.set(true);
-            set_busy(&use_key, true, "Use my security key");
+            busy(&use_key, "Waiting for your key");
             cont.set_sensitive(false);
             set_note(&error, None);
             let p = Zeroizing::new(pin.text().to_string());
@@ -1209,7 +1217,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
                     }
                     Err(e) => Err(e),
                 };
-                set_busy(&use_key, false, "Use my security key");
+                unbusy(&use_key);
                 cont.set_sensitive(true);
                 pin.set_text("");
                 match r {
@@ -1231,7 +1239,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
     pin.connect_entry_activated(move |_| a());
     let (a, uk, ck) = (alive.clone(), use_key.downgrade(), cancel.downgrade());
     cont.connect_clicked(move |b| {
-        set_busy(b, true, "Continue");
+        busy(b, "Signing in");
         // Not while the server answers: a cancelled sign-in would still finish.
         let others: Vec<gtk::Button> = [uk.upgrade(), ck.upgrade()].into_iter().flatten().collect();
         for o in &others {
@@ -1244,7 +1252,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
         let (b, error, a) = (b.clone(), error.clone(), a.clone());
         glib::spawn_future_local(async move {
             let r = fut.await;
-            set_busy(&b, false, "Continue");
+            unbusy(&b);
             for o in &others {
                 o.set_sensitive(true);
             }

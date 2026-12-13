@@ -122,7 +122,7 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
                     let Some(b) = bw.upgrade() else { return };
                     let (a, id, again) = (a.clone(), id.clone(), again.clone());
                     // Joining syncs, so the plan above shows the team's.
-                    run(&b, &m, format!("You're in {t} now"), move |c| c.join_team(a, id), again);
+                    run(&b, "Joining", &m, format!("You're in {t} now"), move |c| c.join_team(a, id), again);
                 });
                 d.set_response_appearance("yes", adw::ResponseAppearance::Suggested);
                 d.set_default_response(Some("yes"));
@@ -133,7 +133,7 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
             let (m2, a, id, r) = (m.clone(), account.to_string(), i.team, redraw.clone());
             decline.connect_clicked(move |b| {
                 let (a, id) = (a.clone(), id.clone());
-                run(b, &m2, format!("Declined {team}"), move |c| c.decline_team(a, id), r.clone());
+                run(b, "Declining", &m2, format!("Declined {team}"), move |c| c.decline_team(a, id), r.clone());
             });
             row.add_suffix(&join);
             row.add_suffix(&decline);
@@ -170,7 +170,7 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
             ui::confirm(b, &heading, &text, "Leave team", move || {
                 let Some(b) = bw.upgrade() else { return };
                 let a = a.clone();
-                run(&b, &m, format!("You've left {name}"), move |c| c.leave_team(a), r.clone());
+                run(&b, "Leaving", &m, format!("You've left {name}"), move |c| c.leave_team(a), r.clone());
             });
         });
         b.append(&leave);
@@ -237,7 +237,7 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
         let (m, a, u, r) = (m.clone(), account.to_string(), u.clone(), redraw.clone());
         cancel.connect_clicked(move |b| {
             let (a, u2) = (a.clone(), u.clone());
-            run(b, &m, format!("{u} isn't invited any more"), move |c| c.team_uninvite(a, u2), r.clone());
+            run(b, "Cancelling", &m, format!("{u} isn't invited any more"), move |c| c.team_uninvite(a, u2), r.clone());
         });
         row.add_suffix(&cancel);
         people.append(&row);
@@ -281,7 +281,7 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
             move || {
                 let Some(b) = bw.upgrade() else { return };
                 let a = a.clone();
-                run(&b, &m, format!("{name} is deleted"), move |c| c.delete_team(a), r.clone());
+                run(&b, "Deleting", &m, format!("{name} is deleted"), move |c| c.delete_team(a), r.clone());
             },
         );
     });
@@ -289,9 +289,8 @@ fn draw(b: &gtk::Box, m: &Rc<Model>, account: &str, v: TeamState, redraw: &Redra
 }
 
 /// One change from a button: busy meanwhile, then `said` as a toast and `done`, or the error on the banner.
-fn run(b: &gtk::Button, m: &Rc<Model>, said: String, work: impl FnOnce(&PlaintextApp) -> Result<(), PlaintextError> + Send + 'static, done: Redraw) {
-    let text = b.label().map(|l| l.to_string()).unwrap_or_default();
-    ui::set_busy(b, true, &text);
+fn run(b: &gtk::Button, doing: &str, m: &Rc<Model>, said: String, work: impl FnOnce(&PlaintextApp) -> Result<(), PlaintextError> + Send + 'static, done: Redraw) {
+    ui::busy(b, doing);
     let (m, bw) = (m.clone(), b.downgrade());
     let e = m.epoch();
     glib::spawn_future_local(async move {
@@ -307,7 +306,7 @@ fn run(b: &gtk::Button, m: &Rc<Model>, said: String, work: impl FnOnce(&Plaintex
             }
             Err(x) => {
                 if let Some(b) = bw.upgrade() {
-                    ui::set_busy(&b, false, &text);
+                    ui::unbusy(&b);
                 }
                 m.show(&x);
             }
@@ -318,21 +317,22 @@ fn run(b: &gtk::Button, m: &Rc<Model>, said: String, work: impl FnOnce(&Plaintex
 /// A dialog with `body`, then an error line and `go`: `work`, made from the fields when it's clicked, runs off the
 /// main thread; done, the dialog closes with its words as a toast, or the error shows here. `after` runs either way.
 /// Not closed while it runs.
-fn form(m: &Rc<Model>, title: &str, body: &gtk::Box, go: &str, destructive: bool, work: impl Fn() -> Work + 'static, after: impl Fn() + 'static) -> adw::Dialog {
+#[allow(clippy::too_many_arguments)]
+fn form(m: &Rc<Model>, title: &str, body: &gtk::Box, go: &str, doing: &str, destructive: bool, work: impl Fn() -> Work + 'static, after: impl Fn() + 'static) -> adw::Dialog {
     let error = ui::note("error");
     body.append(&error);
     let b = ui::button(go, &["pill", if destructive { "destructive-action" } else { "suggested-action" }]);
     body.append(&b);
     let d = ui::dialog(title, 460, body);
     d.set_default_widget(Some(&b));
-    let (mw, dw, after, go) = (Rc::downgrade(m), d.downgrade(), Rc::new(after), go.to_string());
+    let (mw, dw, after, doing) = (Rc::downgrade(m), d.downgrade(), Rc::new(after), doing.to_string());
     b.connect_clicked(move |b| {
         let (Some(m), Some(d)) = (mw.upgrade(), dw.upgrade()) else { return };
         let work = work();
         ui::set_note(&error, None);
-        ui::set_busy(b, true, &go);
+        ui::busy(b, &doing);
         d.set_can_close(false);
-        let (bw, dw, ew, after, go) = (b.downgrade(), dw.clone(), error.downgrade(), after.clone(), go.clone());
+        let (bw, dw, ew, after) = (b.downgrade(), dw.clone(), error.downgrade(), after.clone());
         let e = m.epoch();
         glib::spawn_future_local(async move {
             let r = m.call(work).await;
@@ -343,7 +343,7 @@ fn form(m: &Rc<Model>, title: &str, body: &gtk::Box, go: &str, destructive: bool
                 d.set_can_close(true);
             }
             if let Some(b) = bw.upgrade() {
-                ui::set_busy(&b, false, &go);
+                ui::unbusy(&b);
             }
             after();
             match r {
@@ -387,6 +387,7 @@ fn new_team(parent: &gtk::Button, m: &Rc<Model>, account: &str, redraw: Redraw) 
         "Make a team",
         &body,
         "Make team",
+        "Making the team",
         false,
         move || {
             let name = n.upgrade().map(|n| n.text().trim().to_string()).unwrap_or_default();
@@ -419,6 +420,7 @@ fn invite(parent: &adw::ActionRow, m: &Rc<Model>, account: &str, redraw: Redraw)
         "Invite to your team",
         &body,
         "Invite",
+        "Inviting",
         false,
         move || {
             let u = n.upgrade().map(|n| n.text().trim().to_lowercase()).unwrap_or_default();
@@ -436,8 +438,7 @@ fn invite(parent: &adw::ActionRow, m: &Rc<Model>, account: &str, redraw: Redraw)
     body.append(&shown);
     let (m, a, sw) = (m.clone(), account.to_string(), shown.downgrade());
     make.connect_clicked(move |b| {
-        const TEXT: &str = "Make an invite link instead";
-        ui::set_busy(b, true, TEXT);
+        ui::busy(b, "Making a link");
         let (m, a, sw, bw) = (m.clone(), a.clone(), sw.clone(), b.downgrade());
         let e = m.epoch();
         glib::spawn_future_local(async move {
@@ -446,7 +447,7 @@ fn invite(parent: &adw::ActionRow, m: &Rc<Model>, account: &str, redraw: Redraw)
             if m.epoch() != e {
                 return;
             }
-            ui::set_busy(&b, false, TEXT);
+            ui::unbusy(&b);
             ui::clear(&shown);
             let link = match r {
                 Ok(l) => l,
@@ -513,12 +514,12 @@ fn remove(parent: &gtk::Button, m: &Rc<Model>, account: &str, username: &str, re
     let (m, a, u) = (m.clone(), account.to_string(), username.to_string());
     let e = m.epoch();
     // A second click while the vaults load would open a second dialog.
-    parent.set_sensitive(false);
+    ui::busy(parent, "Remove");
     glib::spawn_future_local(async move {
         let (a2, u2) = (a.clone(), u.clone());
         let ids = m.call(move |c| c.team_vaults(a2, u2)).await;
-        if let Some(b) = p.upgrade() {
-            b.set_sensitive(true);
+        if let Some(b) = p.upgrade().and_downcast::<gtk::Button>() {
+            ui::unbusy(&b);
         }
         if m.epoch() != e {
             return;
@@ -563,6 +564,7 @@ fn remove(parent: &gtk::Button, m: &Rc<Model>, account: &str, username: &str, re
             &format!("Remove {u}?"),
             &body,
             "Remove",
+            "Removing",
             true,
             move || {
                 let (st, a, u, on) = (state.clone(), a.clone(), u.clone(), aw.upgrade().is_some_and(|c| c.is_active()));
@@ -610,6 +612,7 @@ fn seats_form(m: &Rc<Model>, account: &str, min: f64, now: f64, charges: bool, r
         "Seats",
         &body,
         "Save",
+        "Saving",
         false,
         move || {
             let n = s.upgrade().map_or(now as u32, |s| {
@@ -640,6 +643,7 @@ fn hand_over(m: &Rc<Model>, account: &str, others: Vec<String>, bought: bool, re
         "Hand over the team",
         &body,
         "Hand over",
+        "Handing over",
         false,
         move || {
             let u = pw.upgrade().and_then(|p| others.get(p.selected() as usize).cloned()).unwrap_or_default();
