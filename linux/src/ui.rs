@@ -544,7 +544,19 @@ pub fn concealed(kind: &str) -> bool {
     kind == "concealed" || kind == "ssh_key"
 }
 
-/// Label above value. Activating copies; secrets show dots, with reveal and large-type buttons, never selectable text.
+/// Clicking the row, or Enter on it, runs `f`. Through an action: a row's own `activate` signal is only the keyboard's.
+fn on_activate(row: &gtk::ListBoxRow, f: impl Fn() + 'static) {
+    let a = gtk::gio::SimpleAction::new("activate", None);
+    a.connect_activate(move |_, _| f());
+    let g = gtk::gio::SimpleActionGroup::new();
+    g.add_action(&a);
+    row.insert_action_group("row", Some(&g));
+    row.set_action_name(Some("row.activate"));
+    row.set_activatable(true);
+}
+
+/// Label above value. Clicking the row copies, so the value isn't selectable text; secrets show dots, with reveal and
+/// large-type buttons.
 /// `large`: a secret also gets the Large type button (not notes, which can be long and span lines).
 pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool, mono: bool, large: bool) -> gtk::ListBoxRow {
     let row = gtk::ListBoxRow::new();
@@ -562,8 +574,6 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     if mono {
         val.add_css_class("monospace");
     }
-    // Plain text only: links in notes and fields are never live.
-    val.set_selectable(!secret);
     v.append(&l);
     v.append(&val);
     h.append(&v);
@@ -593,13 +603,12 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     copy.connect_clicked(move |_| m.copy(&value2, &lt, secret));
     h.append(&copy);
     row.set_child(Some(&h));
-    row.set_activatable(true);
     let (m, value2, lt) = (model.clone(), value.to_string(), label_text.to_string());
-    row.connect_activate(move |_| m.copy(&value2, &lt, secret));
+    on_activate(&row, move || m.copy(&value2, &lt, secret));
     row
 }
 
-/// A website: opens in the browser, with a copy button.
+/// A website: clicking the row copies it, the button opens it in the browser.
 pub fn url_row(model: &Rc<Model>, label_text: &str, url: &str) -> gtk::ListBoxRow {
     let row = adw::ActionRow::new();
     row.set_title(&glib::markup_escape_text(label_text));
@@ -613,7 +622,8 @@ pub fn url_row(model: &Rc<Model>, label_text: &str, url: &str) -> gtk::ListBoxRo
     let u = url.to_string();
     open.connect_clicked(move |b| open_url(b, &u));
     row.add_suffix(&open);
-    row.set_activatable_widget(Some(&open));
+    let (m, u, lt) = (model.clone(), url.to_string(), label_text.to_string());
+    on_activate(row.upcast_ref(), move || m.copy(&u, &lt, false));
     row.upcast()
 }
 
@@ -731,8 +741,7 @@ pub fn totp_row(model: &Rc<Model>, spec: &str, label_text: &str) -> gtk::ListBox
     };
     let cc = copy_code.clone();
     copy.connect_clicked(move |_| cc());
-    row.set_activatable(true);
-    row.connect_activate(move |_| copy_code());
+    on_activate(&row, copy_code);
     row
 }
 

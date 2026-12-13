@@ -1455,7 +1455,9 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     top.append(&crate::icons::tile(model, &d.title, &brand, &r.account, &plaintext_ffi::site_icon_host(d.urls.clone()), 56, true));
     let tv2 = vbox(2);
     tv2.set_valign(gtk::Align::Center);
-    tv2.append(&label(&title, &["title-2"]));
+    let t = label(&title, &["title-2"]);
+    t.set_selectable(true);
+    tv2.append(&t);
     let mut info = vec![];
     if let Some(v) = &vault {
         info.push(v.name.clone());
@@ -1568,26 +1570,9 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
         }
         body.append(&g);
     }
-    if !d.notes.is_empty() && d.conceal_notes {
+    if !d.notes.is_empty() {
         let g = boxed_list();
-        g.append(&ui::field_row(model, "Notes", &d.notes, true, false, false));
-        body.append(&g);
-    } else if !d.notes.is_empty() {
-        let g = boxed_list();
-        let row = gtk::ListBoxRow::new();
-        row.set_activatable(false);
-        let v = vbox(4);
-        v.set_margin_top(10);
-        v.set_margin_bottom(10);
-        v.set_margin_start(12);
-        v.set_margin_end(12);
-        v.append(&label("Notes", &["field-label"]));
-        // Plain text only: links in notes are never live.
-        let n = label(&d.notes, &[]);
-        n.set_selectable(true);
-        v.append(&n);
-        row.set_child(Some(&v));
-        g.append(&row);
+        g.append(&ui::field_row(model, "Notes", &d.notes, d.conceal_notes, false, false));
         body.append(&g);
     }
     if !d.tags.is_empty() {
