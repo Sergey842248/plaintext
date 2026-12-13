@@ -11,6 +11,9 @@ use plaintext_ffi::{AccountInfo, AgentAccess, AgentInfo, Role};
 use std::cell::RefCell;
 use std::rc::Rc;
 
+/// What an organizer can and can't do, where one is made and on its card.
+const ORGANIZE: &str = "For an AI assistant that tidies your vaults: it edits, moves, merges and deletes items, and its tools never show it a password, one-time code, note or field value. Its key can still open these vaults, so run it with no shell or file access.";
+
 struct State {
     model: Rc<Model>,
     body: gtk::Box,
@@ -69,7 +72,7 @@ impl State {
                         Some(Err(e)) => e.clone(),
                         Some(Ok((l, v))) => l
                             .iter()
-                            .map(|x| format!("{}{}{}{:?}{}", x.name, x.disabled, v.contains(&x.name), x.last_active, x.access.iter().map(|y| format!("{}{:?}{:?}", y.vault_id, y.role, y.expires)).collect::<String>()))
+                            .map(|x| format!("{}{}{}{}{:?}{}", x.name, x.disabled, x.organizer, v.contains(&x.name), x.last_active, x.access.iter().map(|y| format!("{}{:?}{:?}", y.vault_id, y.role, y.expires)).collect::<String>()))
                             .collect::<Vec<_>>()
                             .join(","),
                     }
@@ -151,6 +154,11 @@ impl State {
         let name = label(&ag.name, &["heading"]);
         name.set_hexpand(true);
         head.append(&name);
+        if ag.organizer {
+            let o = label("Organize", &["caption", "accent"]);
+            o.set_tooltip_text(Some(ORGANIZE));
+            head.append(&o);
+        }
         let on = gtk::Switch::new();
         on.set_active(!ag.disabled);
         on.set_sensitive(!ag.disabled && !busy);
@@ -192,7 +200,8 @@ impl State {
         let managed = m.shareable(account);
         for x in &ag.access {
             let line = hbox(8);
-            let mut text = format!("{}: {}", vault_name(&x.vault_name), role_name(Some(x.role)).to_lowercase());
+            let role = if ag.organizer && x.role == Role::Writer { "organize".to_string() } else { role_name(Some(x.role)).to_lowercase() };
+            let mut text = format!("{}: {role}", vault_name(&x.vault_name));
             if let Some(e) = x.expires {
                 text += &format!(", until {}", day_text(e));
             }
@@ -239,15 +248,17 @@ impl State {
         if !ag.disabled && mine {
             let mut choices: Vec<(String, Box<dyn Fn()>)> = vec![];
             for v in managed.iter().filter(|v| ag.access.iter().all(|x| x.vault_id != v.id)) {
-                for r in [Role::Reader, Role::Writer] {
-                    let (w, a, n, vid, vname, key) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), v.id.clone(), vault_name(&v.name).to_string(), key.clone());
+                // An organizer edits what it can't see: only edit access.
+                for r in if ag.organizer { &[Role::Writer][..] } else { &[Role::Reader, Role::Writer] } {
+                    let r = *r;
+                    let (w, a, n, vid, vname, key, organizer) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), v.id.clone(), vault_name(&v.name).to_string(), key.clone(), ag.organizer);
                     choices.push((
-                        format!("{vname} · {}", role_name(Some(r))),
+                        format!("{vname} · {}", if ag.organizer { "Organize" } else { role_name(Some(r)) }),
                         Box::new(move || {
                             let Some(st) = w.upgrade() else { return };
                             let (a2, v2, n2, a3, n3, vname) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vname.clone());
                             st.model.act_key(&key, move |c| c.share_vault(a2, v2, n2, r, None), move |m, _| {
-                                m.toast(&format!("{n3} can {} {vname} now", if r == Role::Writer { "edit" } else { "view" }));
+                                m.toast(&format!("{n3} can {} {vname} now", if organizer { "organize" } else if r == Role::Writer { "edit" } else { "view" }));
                                 // Read again even if the page has been left: what's kept is out of date.
                                 m.load_agents(&a3);
                             });
@@ -280,7 +291,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
     list.append(&name);
     let names: Vec<&str> = owned.iter().map(|v| vault_name(&v.name)).collect();
     let vault = combo("Vault", &names);
-    let role = combo("Role", &[role_name(Some(Role::Reader)), role_name(Some(Role::Writer))]);
+    let role = combo("Role", &[role_name(Some(Role::Reader)), role_name(Some(Role::Writer)), "Organize: edits, never sees contents"]);
     let expiry = combo("Expires", &EXPIRIES.map(|e| e.1));
     if !owned.is_empty() {
         list.append(&vault);
@@ -288,6 +299,10 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
     list.append(&role);
     list.append(&expiry);
     form.append(&list);
+    let organize_note = label(ORGANIZE, &["muted", "caption"]);
+    organize_note.set_visible(false);
+    form.append(&organize_note);
+    role.connect_selected_notify(glib::clone!(#[weak] organize_note, move |r| organize_note.set_visible(r.selected() == 2)));
     if owned.is_empty() {
         form.append(&label(NO_SHAREABLE_VAULT, &["muted"]));
     }
@@ -326,6 +341,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
             let (Some(st), Some(name), Some(vault), Some(role), Some(expiry), Some(error), Some(d)) = (w.upgrade(), name.upgrade(), vault.upgrade(), role.upgrade(), expiry.upgrade(), error.upgrade(), dw.upgrade()) else { return };
             let Some(v) = owned.get(vault.selected() as usize) else { return };
             let n = name.text().trim().to_lowercase();
+            let organize = role.selected() == 2;
             let r = if role.selected() == 1 { Role::Writer } else { Role::Reader };
             let until = expires_at(EXPIRIES[expiry.selected().min(3) as usize].0);
             set_note(&error, None);
@@ -336,7 +352,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
             let e = m.epoch();
             glib::spawn_future_local(async move {
                 let (a2, n2) = (a.clone(), n.clone());
-                let made = m.call(move |c| c.create_agent(a2, n2, vid, r, until)).await;
+                let made = m.call(move |c| if organize { c.create_organizer(a2, n2, vid, until) } else { c.create_agent(a2, n2, vid, r, until) }).await;
                 if m.epoch() != e {
                     // The server may have made it (the answer is Locked then, as nothing could be saved here), with the
                     // vault, and its key can't be shown again: say so once unlocked. So may a lost answer; a refusal
@@ -378,10 +394,21 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
                 }
                 result.append(&label(&format!("This is the only time it's shown. Store it where the agent runs; anyone with it acts as {n}."), &["muted", "caption"]));
                 result.append(&heading("Use it"));
-                let snippet = label(&format!("export PLAINTEXT_SERVER={server}\nexport PLAINTEXT_AGENT_KEY=…\nAPI_TOKEN=\"pt://Vault/Item/password\" plaintext run -- ./deploy.sh"), &["code", "monospace", "caption"]);
+                let (code, how) = if organize {
+                    (
+                        format!("export PLAINTEXT_SERVER={server}\nexport PLAINTEXT_AGENT_KEY=…\nclaude -p \"Tidy up my vaults\" --tools \"\" \\\n  --strict-mcp-config --allowedTools mcp__plaintext \\\n  --mcp-config '{{\"mcpServers\":{{\"plaintext\":{{\"command\":\"plaintext\",\"args\":[\"mcp\"]}}}}}}'"),
+                        "Give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables), with no shell or file access, as above. Its tools edit, move, merge and delete items and never show it a password, one-time code, note or field value; with a shell it could use the key to read them.",
+                    )
+                } else {
+                    (
+                        format!("export PLAINTEXT_SERVER={server}\nexport PLAINTEXT_AGENT_KEY=…\nAPI_TOKEN=\"pt://Vault/Item/password\" plaintext run -- ./deploy.sh"),
+                        "plaintext run swaps each pt:// reference in the environment for the secret. For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.",
+                    )
+                };
+                let snippet = label(&code, &["code", "monospace", "caption"]);
                 snippet.set_selectable(true);
                 result.append(&snippet);
-                result.append(&label("plaintext run swaps each pt:// reference in the environment for the secret. For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.", &["muted", "caption"]));
+                result.append(&label(how, &["muted", "caption"]));
                 let done = ui::pill("Done", true);
                 let dw2 = d.downgrade();
                 done.connect_clicked(move |_| {

@@ -1,0 +1,425 @@
+//! Organizer agents (DESIGN "Agents"): what an organizer's tools show of an item, and the duplicates, merges and
+//! moves they work with. What's shown is built from an allowlist (names, labels, kinds, sizes), never by hiding
+//! parts of an item, so a value of a password, code, note, field or passkey can't slip through.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use plaintext_core::api::Hex;
+use plaintext_core::item::{Field, Item, OldPassword, SECRET_KINDS, Section};
+use plaintext_core::site;
+use serde_json::{Value, json};
+
+use crate::{AsyncTransport, Error, Result, Session, item_hash};
+
+/// An item as an organizer sees it: no value of any kind, only whether it has a password, code, notes or passkeys.
+pub fn blind(id: &Hex, vault: &str, it: &Item) -> Value {
+    json!({
+        "id": id, "vault": vault, "title": it.title, "kind": it.kind, "username": it.username, "urls": it.urls, "tags": it.tags,
+        "favorite": it.favorite, "archived": it.archived, "created": it.created, "updated": it.updated,
+        "fields": it.sections.iter().flat_map(|s| s.fields.iter().map(move |f| json!({"section": s.title, "label": f.label, "kind": f.kind}))).collect::<Vec<_>>(),
+        "has_password": !it.password.is_empty(), "has_one_time_code": !it.totp.is_empty(), "has_notes": !it.notes.is_empty(), "passkeys": it.passkeys.len(),
+        "files": it.files.iter().map(|f| json!({"name": f.name, "size": f.size})).collect::<Vec<_>>(),
+    })
+}
+
+/// A search on what `blind` shows, and nothing else: matching on values would let the model learn them a character
+/// at a time.
+pub fn matches(it: &Item, query: &str) -> bool {
+    let q = query.to_lowercase();
+    let hit = |s: &str| s.to_lowercase().contains(&q);
+    hit(&it.title) || hit(&it.username) || it.urls.iter().any(|u| hit(u)) || it.tags.iter().any(|t| hit(t)) || it.sections.iter().flat_map(|s| &s.fields).any(|f| hit(&f.label))
+}
+
+/// Likely duplicates among live items: the same password, the same username on the same site, the same title. Each
+/// group is its items' ids with its reasons; the values (or a hash of them) never leave this function.
+pub fn duplicates<'a>(items: impl IntoIterator<Item = (Hex, &'a Item)>) -> Vec<(Vec<Hex>, Vec<&'static str>)> {
+    let mut by: BTreeMap<(&'static str, String), BTreeSet<Hex>> = BTreeMap::new();
+    for (id, it) in items.into_iter().filter(|(_, it)| !it.is_trashed()) {
+        let mut add = |why, key: String| {
+            by.entry((why, key)).or_default().insert(id);
+        };
+        if !it.password.is_empty() {
+            add("same password", it.password.clone());
+        }
+        let user = it.username.trim().to_lowercase();
+        if !user.is_empty() {
+            for s in it.urls.iter().filter_map(|u| site::host(u)).map(|h| site::site(&h)).collect::<BTreeSet<_>>() {
+                add("same username on the same site", format!("{user}\n{s}"));
+            }
+        }
+        let title = it.title.trim().to_lowercase();
+        if !title.is_empty() {
+            add("same title", title);
+        }
+    }
+    let mut groups: BTreeMap<Vec<Hex>, Vec<&'static str>> = BTreeMap::new();
+    for ((why, _), ids) in by.into_iter().filter(|(_, ids)| ids.len() > 1) {
+        let g = groups.entry(ids.into_iter().collect()).or_default();
+        if !g.contains(&why) {
+            g.push(why);
+        }
+    }
+    groups.into_iter().collect()
+}
+
+/// `keep` with `others` merged in, saved as an edit of `keep` (its earlier version goes into its history), and what
+/// was taken from where, in labels and ids only:
+/// - secrets (and the username): keep's, or where keep's is empty, the newest non-empty one of the others; the others'
+///   different passwords go into the password history, their different one-time codes and values of fields keep has
+///   too into fields labelled "<label> (from <title>)", and their different usernames into the notes, so nothing is
+///   lost once they're purged;
+/// - urls, tags, fields (by label), passkeys and attachments: all of them;
+/// - notes: the others' different notes, appended under a "Merged from <title>" line.
+pub fn merged(keep: &Item, others: &[(Hex, &Item)], now_ms: u64) -> (Item, Vec<String>) {
+    let mut next = keep.clone();
+    next.history.clear();
+    let mut plan = vec![];
+    let mut newest: Vec<&(Hex, &Item)> = others.iter().collect();
+    newest.sort_by_key(|(_, o)| std::cmp::Reverse(o.updated));
+    let fill = |plan: &mut Vec<String>, what: &str, mine: &mut String, get: fn(&Item) -> &String| {
+        if mine.is_empty()
+            && let Some((id, o)) = newest.iter().find(|(_, o)| !get(o).is_empty())
+        {
+            mine.clone_from(get(o));
+            plan.push(format!("{what} from {id}"));
+        }
+    };
+    fill(&mut plan, "username", &mut next.username, |i| &i.username);
+    fill(&mut plan, "password", &mut next.password, |i| &i.password);
+    fill(&mut plan, "one-time code", &mut next.totp, |i| &i.totp);
+    let orig: Vec<(usize, usize)> = keep.sections.iter().enumerate().flat_map(|(a, s)| (0..s.fields.len()).map(move |b| (a, b))).collect();
+    let add = |next: &mut Item, section: &str, f: Field| {
+        let at = match next.sections.iter().position(|x| x.title == section) {
+            Some(at) => at,
+            None => {
+                next.sections.push(Section { title: section.to_string(), fields: vec![] });
+                next.sections.len() - 1
+            }
+        };
+        next.sections[at].fields.push(f);
+    };
+    for (id, o) in &newest {
+        for u in o.urls.iter().filter(|u| !next.urls.contains(u)).collect::<Vec<_>>() {
+            next.urls.push(u.clone());
+            plan.push(format!("url {u} from {id}"));
+        }
+        for t in &o.tags {
+            if !next.tags.iter().any(|x| x.eq_ignore_ascii_case(t)) {
+                next.tags.push(t.clone());
+            }
+        }
+        // Named by title, or by id when it has none.
+        let from = if o.title.trim().is_empty() { id.to_string()[..8].to_string() } else { o.title.clone() };
+        for s in &o.sections {
+            for f in &s.fields {
+                // Matched only with keep's own fields: labels may repeat (an import's "other username" twice).
+                let same: Vec<(usize, usize)> = orig.iter().copied().filter(|&(a, b)| next.sections[a].fields[b].label.trim().eq_ignore_ascii_case(f.label.trim())).collect();
+                // Said from labels alone, whatever the values: a plan that told equal values from different ones would
+                // let the model compare secrets it can't see by renaming labels and asking for a dry run.
+                plan.push(if same.is_empty() {
+                    format!("field {} from {id}, unless the same one is there already", f.label)
+                } else {
+                    format!("field {} from {id}: fills an empty {0}, or kept as {0} (from {from}) if different", f.label)
+                });
+                let value = |(a, b): (usize, usize)| next.sections[a].fields[b].value.clone();
+                if f.value.is_empty() || same.iter().any(|&p| value(p) == f.value) {
+                    // The same value: concealed here if it was there.
+                    let equal: Vec<(usize, usize)> = same.iter().copied().filter(|&p| !f.value.is_empty() && value(p) == f.value).collect();
+                    for (a, b) in equal {
+                        if SECRET_KINDS.contains(&f.kind.as_str()) && !SECRET_KINDS.contains(&next.sections[a].fields[b].kind.as_str()) {
+                            next.sections[a].fields[b].kind.clone_from(&f.kind);
+                        }
+                    }
+                    if same.is_empty() && !next.sections.iter().flat_map(|s| &s.fields).any(|x| x.label == f.label) {
+                        add(&mut next, &s.title, f.clone());
+                    }
+                    continue;
+                }
+                if let Some(&(a, b)) = same.iter().find(|&&p| value(p).is_empty()) {
+                    // The stricter kind of the two: a value concealed in either stays concealed.
+                    next.sections[a].fields[b].value.clone_from(&f.value);
+                    if SECRET_KINDS.contains(&f.kind.as_str()) && !SECRET_KINDS.contains(&next.sections[a].fields[b].kind.as_str()) {
+                        next.sections[a].fields[b].kind.clone_from(&f.kind);
+                    }
+                    continue;
+                }
+                let mut g = f.clone();
+                if !same.is_empty() {
+                    g.label = format!("{} (from {from})", f.label);
+                }
+                if !next.sections.iter().flat_map(|s| &s.fields).any(|x| x.label == g.label && x.value == g.value) {
+                    add(&mut next, &s.title, g);
+                }
+            }
+        }
+        // A different one-time code (keep's or the one filled in above) is kept as a field. A different username goes
+        // with the notes instead: the model can set usernames, and a field it set could be compared with a secret one.
+        if !o.totp.is_empty() {
+            plan.push(format!("one-time code from {id}: kept as one-time code (from {from}) if different"));
+        }
+        if !o.totp.is_empty() && o.totp != next.totp {
+            let label = format!("one-time code (from {from})");
+            if !next.sections.iter().flat_map(|s| &s.fields).any(|x| x.label == label && x.value == o.totp) {
+                add(&mut next, "", Field { label, kind: "otp".into(), value: o.totp.clone(), extra: Default::default() });
+            }
+        }
+        let n = o.passkeys.iter().filter(|p| !next.passkeys.iter().any(|x| x.credential_id == p.credential_id)).cloned().collect::<Vec<_>>();
+        if !n.is_empty() {
+            plan.push(format!("{} passkeys from {id}", n.len()));
+            next.passkeys.extend(n);
+        }
+        let n = o.files.iter().filter(|f| !next.files.iter().any(|x| x.id == f.id)).cloned().collect::<Vec<_>>();
+        for f in &n {
+            plan.push(format!("file {} from {id}", f.name));
+        }
+        next.files.extend(n);
+        next.favorite |= o.favorite;
+        // Data kept from an import (passkeys that couldn't be read, say): lists are joined.
+        for (k, v) in &o.extra {
+            match (next.extra.get_mut(k), v) {
+                (Some(serde_json::Value::Array(mine)), serde_json::Value::Array(theirs)) => mine.extend(theirs.iter().filter(|x| !mine.contains(x)).cloned().collect::<Vec<_>>()),
+                (Some(_), _) => {}
+                (None, _) => {
+                    next.extra.insert(k.clone(), v.clone());
+                }
+            }
+        }
+    }
+    let mut seen = vec![keep.notes.trim().to_string()];
+    for (id, o) in others {
+        let from = if o.title.trim().is_empty() { id.to_string()[..8].to_string() } else { o.title.clone() };
+        let mut block = String::new();
+        if !o.username.is_empty() && o.username != next.username {
+            block.push_str(&format!("username: {}\n", o.username));
+            plan.push(format!("username of {id} into the notes"));
+        }
+        let n = o.notes.trim();
+        // Said whether or not they're the same as ones already there: a plan that told them apart would let the model
+        // compare notes it can't see with text it chose.
+        if !n.is_empty() {
+            plan.push(format!("notes of {id} appended, unless the same ones are there already"));
+        }
+        if !n.is_empty() && !seen.iter().any(|s| s == n) {
+            block.push_str(n);
+            next.conceal_notes |= o.conceal_notes;
+            seen.push(n.to_string());
+        }
+        if !block.is_empty() {
+            if !next.notes.is_empty() {
+                next.notes.push_str("\n\n");
+            }
+            next.notes.push_str(&format!("Merged from {from}\n{}", block.trim_end()));
+        }
+    }
+    let mut it = keep.clone();
+    it.edit(next, now_ms);
+    // After the edit, which keeps only keep's password history.
+    for (_, o) in &newest {
+        let olds = std::iter::once(OldPassword { password: o.password.clone(), changed: o.updated }).chain(o.password_history.iter().cloned());
+        for p in olds {
+            if !p.password.is_empty() && p.password != it.password && !it.password_history.iter().any(|x| x.password == p.password) {
+                it.password_history.push(p);
+            }
+        }
+    }
+    // Whether or not any was different, for the same reason as the fields.
+    plan.push("password history: the others' passwords and earlier passwords, where different".into());
+    it.password_history.sort_by_key(|p| std::cmp::Reverse(p.changed));
+    it.created = std::iter::once(keep.created).chain(others.iter().map(|(_, o)| o.created)).filter(|c| *c > 0).min().unwrap_or(keep.created);
+    (it, plan)
+}
+
+impl<T: AsyncTransport> Session<T> {
+    fn live(&self, vault: &Hex, id: &Hex) -> Result<&Item> {
+        self.vaults.get(vault).and_then(|v| v.get(id)).filter(|i| !i.is_trashed()).ok_or(Error::NotFound(format!("item {id} in that vault")))
+    }
+
+    /// `merged` for live items of one vault, without saving it.
+    pub fn merge_plan(&self, vault: &Hex, keep: Hex, others: &[Hex]) -> Result<(Item, Vec<String>)> {
+        if others.is_empty() || others.contains(&keep) || others.iter().collect::<BTreeSet<_>>().len() != others.len() {
+            return Err(Error::Refused("name the item to keep and at least one other, each once".into()));
+        }
+        let o = others.iter().map(|id| Ok((*id, self.live(vault, id)?))).collect::<Result<Vec<_>>>()?;
+        Ok(merged(self.live(vault, &keep)?, &o, self.clocks_ms().1))
+    }
+
+    /// Merge `others` into `keep` (`merged`), all live items of one vault, and move the others to Recently Deleted,
+    /// in one pull and one push. Returns what was taken from where.
+    pub async fn merge_items_async(&mut self, vault: &Hex, keep: Hex, others: &[Hex]) -> Result<Vec<String>> {
+        let (item, plan) = self.merge_plan(vault, keep, others)?;
+        let now = self.clocks_ms().1;
+        let gone: Vec<(Hex, Item)> = others
+            .iter()
+            .map(|id| {
+                let mut it = self.vaults[vault].get(id).expect("checked").clone();
+                it.trash(now);
+                (*id, it)
+            })
+            .collect();
+        self.change_async(vault, |v| {
+            v.put(keep, item);
+            gone.into_iter().for_each(|(id, it)| v.put(id, it));
+        })
+        .await?;
+        Ok(plan)
+    }
+
+    /// Move a live item to another vault as the apps' Move does: a copy (its attachments uploaded again) goes in, then
+    /// the original is deleted, unless it changed meanwhile. Needs writer access to both vaults. Returns the copy's id.
+    pub async fn move_item_async(&mut self, from: &Hex, id: Hex, to: &Hex) -> Result<Hex> {
+        if from == to {
+            return Err(Error::Refused("it's in that vault already".into()));
+        }
+        // Checked first: a reader could copy it out but not delete the original, nor put a copy in.
+        self.writable_async(from).await?;
+        self.writable_async(to).await?;
+        let mut item = self.live(from, &id)?.clone();
+        let hash = item_hash(&item);
+        for f in &mut item.files {
+            let data = zeroize::Zeroizing::new(self.download_file_async(from, f).await?);
+            *f = self.upload_file_async(to, &f.name, &data).await?;
+        }
+        let nid = plaintext_core::new_item_id();
+        self.put_new_async(to, nid, item).await?;
+        let (r, gone) = self.delete_originals_async(from, &[(id, hash)]).await;
+        if !gone.contains(&id) {
+            let why = r.err().map_or("it changed meanwhile".to_string(), |e| e.to_string());
+            return Err(Error::Refused(format!("copied to the other vault as {nid}, but the original stayed where it was ({why})")));
+        }
+        Ok(nid)
+    }
+
+    /// See `merge_items_async`.
+    pub fn merge_items(&mut self, vault: &Hex, keep: Hex, others: &[Hex]) -> Result<Vec<String>> {
+        crate::block_on(self.merge_items_async(vault, keep, others))
+    }
+
+    /// See `move_item_async`.
+    pub fn move_item(&mut self, from: &Hex, id: Hex, to: &Hex) -> Result<Hex> {
+        crate::block_on(self.move_item_async(from, id, to))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use plaintext_core::item::{FileRef, Passkey};
+
+    const SENTINEL: &str = "zq-sentinel";
+
+    /// An item with the sentinel in every value of every kind: password, code, notes, every field kind, passkeys,
+    /// both histories and data kept from an import.
+    fn loaded(kind: &str, n: usize) -> Item {
+        let v = |what: &str| format!("{SENTINEL}-{what}-{n}");
+        let kinds = ["text", "concealed", "url", "email", "phone", "date", "month_year", "otp", "address", "menu", "card_number", "card_type", "ssh_key", "boolean", "password", "pin"];
+        let b = plaintext_core::api::B64(v("bytes").into_bytes());
+        Item {
+            kind: kind.into(),
+            title: format!("Title {n}"),
+            username: format!("user{n}"),
+            password: v("password"),
+            totp: v("totp"),
+            notes: v("notes"),
+            sections: vec![Section { title: "More".into(), fields: kinds.iter().map(|k| Field { label: format!("{k} label"), kind: (*k).into(), value: v(k), extra: Default::default() }).collect() }],
+            passkeys: vec![Passkey { rp_id: v("rp"), credential_id: b.clone(), user_handle: b.clone(), user_name: v("pkuser"), private_key: b.clone(), counter: 0, created: 0, extra: Default::default() }],
+            files: vec![FileRef { id: plaintext_core::new_item_id(), name: "scan.pdf".into(), size: 4, key: b.clone(), hash: b }],
+            password_history: vec![OldPassword { password: v("oldpw"), changed: 1 }],
+            history: vec![json!({"password": v("hist")})],
+            extra: [("bitwarden_passkeys".to_string(), json!([v("extra")]))].into_iter().collect(),
+            created: 1,
+            updated: 2,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn blind_shows_no_value() {
+        for (n, kind) in ["login", "password", "note", "card", "identity", "document", "bank", "database", "server", "ssh_key", "api_credential", "wifi", "passport", "license", "membership", "crypto_wallet"].iter().enumerate() {
+            let it = loaded(kind, n);
+            let id = plaintext_core::new_item_id();
+            let out = blind(&id, "Work", &it).to_string();
+            assert!(!out.contains(SENTINEL), "{out}");
+            // The base64 of the passkey and file bytes too.
+            assert!(!out.contains(&serde_json::to_string(&it.files[0].key).unwrap().trim_matches('"').to_string()));
+            assert!(out.contains("concealed label") && out.contains(r#""has_password":true"#) && out.contains(r#""passkeys":1"#) && out.contains("scan.pdf"), "{out}");
+            assert!(!matches(&it, SENTINEL) && matches(&it, "otp LABEL") && matches(&it, "title"));
+        }
+    }
+
+    #[test]
+    fn duplicates_group_with_reasons() {
+        let it = |title: &str, user: &str, pw: &str, url: &str| Item { title: title.into(), username: user.into(), password: pw.into(), urls: vec![url.into()], ..Default::default() };
+        let ids: Vec<Hex> = (0..5).map(|_| plaintext_core::new_item_id()).collect();
+        let items = [
+            it("GitHub", "alice", "one", "https://github.com/login"),
+            it("github ", "Alice", "two", "https://gist.github.com"),
+            it("Bank", "bob", "one", "https://bank.example"),
+            it("Mail", "carol", "three", "https://mail.example"),
+            it("Gone", "carol", "three", "https://mail.example"),
+        ];
+        let mut items = items.to_vec();
+        items[4].trash(5);
+        let g = duplicates(ids.iter().copied().zip(&items));
+        let find = |a: usize, b: usize| g.iter().find(|(ids_, _)| ids_.len() == 2 && ids_.contains(&ids[a]) && ids_.contains(&ids[b])).map(|(_, w)| w.clone());
+        assert_eq!(find(0, 1), Some(vec!["same title", "same username on the same site"]));
+        assert_eq!(find(0, 2), Some(vec!["same password"]));
+        assert!(g.iter().all(|(i, _)| !i.contains(&ids[4]) && !i.contains(&ids[3])), "trashed items are no one's duplicates: {g:?}");
+        assert!(!format!("{g:?}").contains("one"));
+    }
+
+    #[test]
+    fn merge_keeps_secrets_and_history() {
+        let (a, b) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
+        let keep = Item { title: "GitHub".into(), username: "alice".into(), password: "keep-pw".into(), urls: vec!["https://github.com".into()], notes: "same".into(), updated: 10, ..Default::default() };
+        let older = Item { title: "GitHub old".into(), password: "old-pw".into(), totp: "OLDTOTP".into(), notes: "old notes".into(), updated: 5, created: 3, ..loaded("login", 1) };
+        let newer = Item { title: "GitHub new".into(), totp: "NEWTOTP".into(), notes: "same".into(), tags: vec!["dev".into()], updated: 8, ..Default::default() };
+        let (m, plan) = merged(&keep, &[(a, &older), (b, &newer)], 100);
+        assert_eq!((m.password.as_str(), m.totp.as_str(), m.username.as_str()), ("keep-pw", "NEWTOTP", "alice"), "keep's, else the newest non-empty");
+        assert!(m.urls.len() == 1 && m.tags == ["dev"] && m.passkeys.len() == 1 && m.files.len() == 1);
+        assert_eq!(m.sections[0].fields.len(), 16);
+        assert_eq!(m.notes, "same\n\nMerged from GitHub old\nusername: user1\nold notes");
+        assert!(m.password_history.iter().any(|p| p.password == "old-pw") && m.password_history.iter().any(|p| p.password.contains("oldpw")));
+        assert_eq!((m.history.len(), m.history[0]["title"].as_str(), m.created), (1, Some("GitHub"), 3), "keep's earlier version is in its history");
+        assert!(!plan.join("\n").contains("NEWTOTP") && !plan.join("\n").contains(SENTINEL), "{plan:?}");
+        assert!(m.sections[1].fields.iter().any(|f| f.label == "one-time code (from GitHub old)" && f.value == "OLDTOTP" && f.kind == "otp"));
+        assert!(m.sections.iter().flat_map(|s| &s.fields).all(|f| !f.label.starts_with("username")), "a username never becomes a field");
+        assert!(m.password_history.windows(2).all(|w| w[0].changed >= w[1].changed), "newest first");
+
+        // Repeated labels all come along; a value keep has differently is kept beside it.
+        let field = |label: &str, value: &str| Field { label: label.into(), kind: "text".into(), value: value.into(), extra: Default::default() };
+        let keep = Item { sections: vec![Section { title: String::new(), fields: vec![field("PIN", "1111")] }], ..Default::default() };
+        let other = Item { title: "Dup".into(), sections: vec![Section { title: String::new(), fields: vec![field("other username", "u1"), field("other username", "u2"), field("pin", "2222"), field("PIN", "1111")] }], ..Default::default() };
+        let (m, plan) = merged(&keep, &[(a, &other)], 100);
+        let got: Vec<(&str, &str)> = m.sections[0].fields.iter().map(|f| (f.label.as_str(), f.value.as_str())).collect();
+        assert_eq!(got, [("PIN", "1111"), ("other username", "u1"), ("other username", "u2"), ("pin (from Dup)", "2222")], "{plan:?}");
+
+        // Keep with a label twice, two untitled others with the same value: one "(from …)" each, none for a value keep
+        // has in either field; an empty concealed slot stays concealed; import leftovers are joined.
+        let (c, d) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
+        let mut slot = field("Code", "");
+        slot.kind = "concealed".into();
+        let keep = Item { sections: vec![Section { title: String::new(), fields: vec![field("PIN", "1111"), field("PIN", "2222"), slot] }], extra: [("cxf_credentials".to_string(), json!(["k"]))].into_iter().collect(), ..Default::default() };
+        let one = Item { sections: vec![Section { title: String::new(), fields: vec![field("PIN", "2222"), field("PIN", "3333"), field("Code", "9")] }], extra: [("cxf_credentials".to_string(), json!(["o"]))].into_iter().collect(), ..Default::default() };
+        let two = Item { notes: "n".into(), sections: vec![Section { title: String::new(), fields: vec![field("PIN", "3333")] }], ..Default::default() };
+        let (m, plan) = merged(&keep, &[(c, &one), (d, &two)], 100);
+        let got: Vec<(&str, &str, &str)> = m.sections[0].fields.iter().map(|f| (f.label.as_str(), f.value.as_str(), f.kind.as_str())).collect();
+        let short = |h: Hex| h.to_string()[..8].to_string();
+        assert!(got.contains(&("Code", "9", "concealed")), "{got:?}");
+        assert!(got.iter().any(|f| f.0 == format!("PIN (from {})", short(c)) && f.1 == "3333") && !got.iter().any(|f| f.1 == "2222" && f.0 != "PIN"), "{got:?}");
+        assert_eq!(m.extra["cxf_credentials"], json!(["k", "o"]));
+        let mut hidden = field("PIN", "1111");
+        hidden.kind = "concealed".into();
+        let (h, _) = merged(&keep, &[(c, &Item { sections: vec![Section { title: String::new(), fields: vec![hidden] }], ..Default::default() })], 100);
+        assert_eq!(h.sections[0].fields[0].kind, "concealed", "a value concealed in either stays concealed");
+        assert!(m.notes.starts_with(&format!("Merged from {}\nn", short(d))), "{}", m.notes);
+        // The same line whether or not keep already had those notes.
+        let (_, again) = merged(&Item { notes: "n".into(), ..keep.clone() }, &[(c, &one), (d, &two)], 100);
+        assert_eq!(plan.iter().filter(|l| l.starts_with("notes")).collect::<Vec<_>>(), again.iter().filter(|l| l.starts_with("notes")).collect::<Vec<_>>());
+
+        // The whole plan is the same whether values are equal, different or empty: no comparison of secrets.
+        let with = |v: &str| Item { title: "Dup".into(), password: format!("pw{v}"), totp: format!("T{v}"), sections: vec![Section { title: String::new(), fields: vec![field("PIN", v), field("New", v)] }], ..Default::default() };
+        let keep = Item { password: "pw1".into(), totp: "T1".into(), sections: vec![Section { title: String::new(), fields: vec![field("PIN", "1")] }], ..Default::default() };
+        let plans: Vec<Vec<String>> = ["1", "2", ""].iter().map(|v| merged(&keep, &[(a, &with(v))], 100).1).collect();
+        assert!(plans.windows(2).all(|w| w[0] == w[1]), "{plans:?}");
+    }
+}

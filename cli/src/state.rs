@@ -454,6 +454,16 @@ fn sync(s: &mut S) -> Result<(), Error> {
 /// An unlocked, synced session: an agent from `PLAINTEXT_AGENT_KEY`, or the
 /// signed-in human (asking for the password only once the keychain session lapses).
 pub fn open() -> Res<S> {
+    let s = open_blind()?;
+    // Every command but these few may show or use contents, so an organizer is refused here, for any new one too.
+    if s.keyring.organizer {
+        return Err(format!("{} is an organizer agent: it never sees or uses contents, so only `plaintext mcp` (and `whoami`, `request`) work for it", s.username()).into());
+    }
+    Ok(s)
+}
+
+/// `open` for an organizer agent too (DESIGN "Agents"): only for what never shows or uses contents.
+pub fn open_blind() -> Res<S> {
     if let Ok(key) = std::env::var("PLAINTEXT_AGENT_KEY") {
         let server = std::env::var("PLAINTEXT_SERVER").map_err(|_| "set PLAINTEXT_SERVER along with PLAINTEXT_AGENT_KEY")?;
         let key = AgentKey::parse(&key)?;

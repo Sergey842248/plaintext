@@ -11,7 +11,8 @@ use plaintext_client::plaintext_core::Content;
 use plaintext_client::plaintext_core::item::Item;
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::new_item_id as new_id;
-use plaintext_client::{now, now_ms};
+use plaintext_client::plaintext_core::api::Hex;
+use plaintext_client::{now, now_ms, organize};
 use serde_json::{Value, json};
 
 use crate::state::{self, Res, S};
@@ -198,13 +199,206 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
     })
 }
 
+// ----- Organizer agents (DESIGN "Agents"): only these tools, and none of them shows a value -----
+
+const PAGE: usize = 100;
+
+fn blind_tools() -> Value {
+    let o = |props: Value, required: &[&str]| json!({"type": "object", "properties": props, "required": required});
+    let id = json!({"type": "string", "description": "An item's id, as list_items, search_items and find_duplicates give it"});
+    let cursor = json!({"type": "string", "description": "next_cursor of the answer before, for the next page"});
+    let mut tools: Vec<Value> = tools_list()["tools"].as_array().into_iter().flatten().filter(|t| t["name"] == "list_vaults").cloned().collect();
+    tools.extend([
+        json!({"name": "list_items", "description": "A vault's items, 100 at a time: id, title, kind, username, URLs, tags, field labels and kinds, attachment names and sizes, and whether it has a password, one-time code, notes or passkeys. Never a secret or a field's value. Pages are positions in the list, so after a change, list again from the start.",
+            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &["vault"])}),
+        json!({"name": "search_items", "description": "Items whose title, username, URL, tag or field label contains the query, shown as list_items shows them.",
+            "inputSchema": o(json!({"query": {"type": "string"}, "vault": {"type": "string"}, "cursor": cursor}), &["query"])}),
+        json!({"name": "get_item", "description": "One item, shown as list_items shows it.", "inputSchema": o(json!({"id": id}), &["id"])}),
+        json!({"name": "find_duplicates", "description": "Groups of items that look like duplicates, with why: the same password, the same username on the same site, or the same title. Worked out without showing you any value.",
+            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
+        json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
+            "inputSchema": o(json!({"id": id, "title": {"type": "string"}, "username": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
+                "favorite": {"type": "boolean"}, "archived": {"type": "boolean"}, "rename_fields": {"type": "object", "additionalProperties": {"type": "string"}}}), &["id"])}),
+        json!({"name": "move_item", "description": "Move an item to another vault (you need edit access to both). It gets a new id there, which this returns.",
+            "inputSchema": o(json!({"id": id, "to_vault": {"type": "string"}}), &["id", "to_vault"])}),
+        json!({"name": "delete_item", "description": "Move an item to Recently Deleted, where its owner can restore it for 30 days.", "inputSchema": o(json!({"id": id}), &["id"])}),
+        json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving.",
+            "inputSchema": o(json!({"keep": id, "others": {"type": "array", "items": {"type": "string"}}, "dry_run": {"type": "boolean"}}), &["keep", "others"])}),
+    ]);
+    tools.extend(tools_list()["tools"].as_array().into_iter().flatten().filter(|t| t["name"] == "request_access").cloned());
+    json!({ "tools": tools })
+}
+
+/// One page of `all` under `key`, from the offset in `cursor`.
+fn paged(key: &str, all: Vec<Value>, a: &Value) -> Res<Value> {
+    let at: usize = arg(a, "cursor").map(str::parse).transpose().map_err(|_| "cursor is an answer's next_cursor")?.unwrap_or(0);
+    let total = all.len();
+    let next = (at.saturating_add(PAGE) < total).then(|| (at + PAGE).to_string());
+    Ok(json!({ key: all.into_iter().skip(at).take(PAGE).collect::<Vec<_>>(), "total": total, "next_cursor": next }))
+}
+
+/// A change that didn't reach the server stays queued in memory (only a refusal is undone; an agent keeps nothing on
+/// disk) and goes with the next call's sync: said so,
+/// or a retry would fail on its own earlier, still pending change.
+fn sent<T>(r: plaintext_client::Result<T>) -> Res<T> {
+    r.map_err(|e| match e {
+        plaintext_client::Error::Core(plaintext_client::plaintext_core::Error::ReadOnly) => e.into(),
+        e => format!("{e}. The change waits in this session and goes with your next tool call: list the items again before trying it again").into(),
+    })
+}
+
+/// A live item by its full id, in any vault: titles may repeat or hold a slash, ids don't.
+fn by_id(s: &S, a: &Value, key: &str) -> Res<(Hex, Hex, Item)> {
+    let id: Hex = arg(a, key).ok_or(format!("{key} is required"))?.parse().map_err(|_| format!("{key} is an item's id, as list_items gives it"))?;
+    let (v, i, it) = s.items(None, false).find(|(_, i, _)| *i == id).ok_or(format!("no item {id} (one in Recently Deleted can't be changed)"))?;
+    Ok((v, i, it.clone()))
+}
+
+fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>) -> Vec<Value> {
+    let mut rows = rows;
+    rows.sort_by_key(|(_, id, i)| (i.title.to_lowercase(), *id));
+    rows.into_iter().map(|(v, id, i)| organize::blind(&id, &s.vaults[&v].meta.name, i)).collect()
+}
+
+fn blind_call(s: &mut S, name: &str, a: &Value) -> Res<String> {
+    if matches!(name, "list_vaults" | "request_access") {
+        return call(s, name, a);
+    }
+    match s.sync() {
+        Err(e) if e.held_back() => {}
+        r => r?,
+    }
+    let vault = arg(a, "vault").map(|v| s.vault(v)).transpose()?;
+    let out = match name {
+        "list_items" => {
+            let v = vault.ok_or("vault is required")?;
+            paged("items", shown_rows(s, s.items(Some(&v), false).collect()), a)?
+        }
+        "search_items" => {
+            let q = arg(a, "query").ok_or("query is required")?;
+            paged("items", shown_rows(s, s.items(vault.as_ref(), false).filter(|(_, _, i)| organize::matches(i, q)).collect()), a)?
+        }
+        "get_item" => {
+            let (v, id, it) = by_id(s, a, "id")?;
+            organize::blind(&id, &s.vaults[&v].meta.name, &it)
+        }
+        "find_duplicates" => {
+            let rows: Vec<(Hex, Hex, &Item)> = s.items(vault.as_ref(), false).collect();
+            let at: std::collections::BTreeMap<Hex, (Hex, &Item)> = rows.iter().map(|(v, id, i)| (*id, (*v, *i))).collect();
+            let groups = organize::duplicates(rows.iter().map(|(_, id, i)| (*id, *i)))
+                .into_iter()
+                .map(|(ids, why)| json!({"reasons": why, "items": ids.iter().map(|id| json!({"id": id, "title": at[id].1.title, "vault": s.vaults[&at[id].0].meta.name})).collect::<Vec<_>>()}))
+                .collect();
+            paged("groups", groups, a)?
+        }
+        "update_item" => {
+            const KNOWN: &[&str] = &["id", "title", "username", "urls", "tags", "favorite", "archived", "rename_fields"];
+            if let Some(k) = a.as_object().into_iter().flat_map(|o| o.keys()).find(|k| !KNOWN.contains(&k.as_str())) {
+                return Err(format!("update_item can't change {k}: only the title, username, URLs, tags, favorite, archived and field labels").into());
+            }
+            let (vid, id, old) = by_id(s, a, "id")?;
+            let mut next = old.clone();
+            next.history.clear();
+            // One line each, as the apps take them: a merge writes them into notes, which would let text the model
+            // chose line up with notes it can't see.
+            for (k, v) in [("title", &mut next.title), ("username", &mut next.username)] {
+                let Some(t) = a.get(k) else { continue };
+                let t = t.as_str().ok_or(format!("{k} is text"))?;
+                if t.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')) {
+                    return Err(format!("a {k} is one line, without control characters").into());
+                }
+                if k == "title" && t.trim().is_empty() {
+                    return Err("a title can't be empty".into());
+                }
+                *v = t.trim().into();
+            }
+            // Trimmed, without empty ones, as the apps save them.
+            let list = |v: &Value| -> Res<Vec<String>> { Ok(serde_json::from_value::<Vec<String>>(v.clone())?.iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()) };
+            if let Some(u) = a.get("urls") {
+                next.urls = list(u)?;
+            }
+            if let Some(t) = a.get("tags") {
+                next.tags = list(t)?;
+            }
+            if let Some(f) = a.get("favorite") {
+                next.favorite = f.as_bool().ok_or("favorite is true or false")?;
+            }
+            if let Some(x) = a.get("archived") {
+                next.set_archived(x.as_bool().ok_or("archived is true or false")?);
+            }
+            let renames: std::collections::BTreeMap<String, String> = serde_json::from_value(a.get("rename_fields").cloned().unwrap_or(json!({})))?;
+            // Against the labels as they were, so {"a": "b", "b": "a"} swaps them.
+            let was: Vec<String> = next.sections.iter().flat_map(|s| &s.fields).map(|f| f.label.clone()).collect();
+            // Labels as they'll be. pt:// references find a field by label, ignoring case, after the built-in names.
+            let fin: Vec<String> = was.iter().map(|w| renames.get(w).map_or(w.clone(), |t| t.trim().to_string())).collect();
+            for (from, to) in &renames {
+                if !was.contains(from) {
+                    return Err(format!("no field labelled {from:?} on that item").into());
+                }
+                let low = to.trim().to_lowercase();
+                let taken = fin.iter().zip(&was).any(|(f, w)| f.to_lowercase() == low && w != from);
+                if low.is_empty() || taken || to.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')) || ["title", "username", "password", "notes", "url", "totp", "otp"].contains(&low.as_str()) {
+                    return Err(format!("can't rename {from:?} to {to:?}: a label can't be empty, the name of a built-in part of an item, or one another field will have").into());
+                }
+            }
+            for (f, w) in next.sections.iter_mut().flat_map(|s| s.fields.iter_mut()).zip(&was) {
+                if let Some(to) = renames.get(w) {
+                    f.label = to.trim().to_string();
+                }
+            }
+            if next == (Item { history: vec![], ..old.clone() }) {
+                return Ok(json!({"unchanged": id}).to_string());
+            }
+            let mut it = old;
+            it.edit(next, now_ms());
+            sent(s.put_item(&vid, id, it))?;
+            json!({"saved": id})
+        }
+        "move_item" => {
+            let (from, id, _) = by_id(s, a, "id")?;
+            let to = s.vault(arg(a, "to_vault").ok_or("to_vault is required")?)?;
+            let nid = s.move_item(&from, id, &to)?;
+            json!({"moved": id, "new_id": nid, "vault": s.vaults[&to].meta.name})
+        }
+        "delete_item" => {
+            let (vid, id, _) = by_id(s, a, "id")?;
+            sent(s.set_trashed(&vid, id, true))?;
+            json!({"in_recently_deleted": id})
+        }
+        "merge_items" => {
+            let (vid, keep, _) = by_id(s, a, "keep")?;
+            let mut others = vec![];
+            for o in a.get("others").and_then(Value::as_array).ok_or("others is required: the ids to merge into keep")? {
+                let (v, id, _) = by_id(s, &json!({"id": o}), "id")?;
+                if v != vid {
+                    return Err(format!("{id} is in {}, keep in {}: move it there first", s.vaults[&v].meta.name, s.vaults[&vid].meta.name).into());
+                }
+                others.push(id);
+            }
+            let (merged, plan) = s.merge_plan(&vid, keep, &others)?;
+            if a.get("dry_run").and_then(Value::as_bool).unwrap_or(false) {
+                // Without its fields: how many there'd be depends on which values are equal.
+                let mut would_be = organize::blind(&keep, &s.vaults[&vid].meta.name, &merged);
+                would_be.as_object_mut().map(|o| o.remove("fields"));
+                json!({"would_be": would_be, "taken": plan, "to_recently_deleted": others})
+            } else {
+                let plan = sent(s.merge_items(&vid, keep, &others))?;
+                json!({"merged_into": keep, "taken": plan, "in_recently_deleted": others})
+            }
+        }
+        _ => return Err(format!("unknown tool {name}").into()),
+    };
+    Ok(out.to_string())
+}
+
 pub fn serve() -> Res<()> {
     // Only ever as an agent: a person's own session would hand the model every
     // vault they have, so it isn't offered here (it's tied to a terminal anyway).
     if std::env::var("PLAINTEXT_AGENT_KEY").is_err() {
         return Err("plaintext mcp runs as an agent: set PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY (make a key with `plaintext agent create NAME --vault VAULT`)".into());
     }
-    let mut s = state::open()?;
+    let mut s = state::open_blind()?;
+    let blind = s.keyring.organizer;
     let stdin = std::io::stdin();
     let mut out = std::io::stdout();
     for line in stdin.lock().lines() {
@@ -220,14 +414,20 @@ pub fn serve() -> Res<()> {
                 "protocolVersion": req["params"].get("protocolVersion").cloned().unwrap_or(json!("2025-06-18")),
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
+                "instructions": if blind {
+                    "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+                } else {
+                    "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
+                }
             }),
             "ping" => json!({}),
+            "tools/list" if blind => blind_tools(),
             "tools/list" => tools_list(),
             "tools/call" => {
                 let p = &req["params"];
                 let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
-                match call(&mut s, name, p.get("arguments").unwrap_or(&json!({}))) {
+                let a = p.get("arguments").unwrap_or(&json!({})).clone();
+                match if blind { blind_call(&mut s, name, &a) } else { call(&mut s, name, &a) } {
                     Ok(text) => json!({"content": [{"type": "text", "text": text}]}),
                     Err(e) => json!({"content": [{"type": "text", "text": e.to_string()}], "isError": true}),
                 }

@@ -19,6 +19,7 @@ pub use plaintext_core;
 
 pub mod brands;
 pub mod import;
+pub mod organize;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pqtls;
 
@@ -2567,10 +2568,16 @@ impl<T: AsyncTransport> Session<T> {
         out
     }
 
-    /// See `create_agent`.
-    pub async fn create_agent_async(&mut self, name: &str) -> Result<(plaintext_core::crypto::AgentKey, Result<()>)> {
+    /// See `create_agent`. An organizer (`organize`) is marked in its own keyring, which its client reads at every
+    /// run, and in ours, for the apps' Agents page (DESIGN "Agents").
+    pub async fn create_agent_async(&mut self, name: &str, organize: bool) -> Result<(plaintext_core::crypto::AgentKey, Result<()>)> {
         let mut keyring = self.keyring.clone();
-        let (key, s) = plaintext_core::create_agent(&mut keyring, name)?;
+        let (key, mut s) = plaintext_core::create_agent(&mut keyring, name)?;
+        if organize {
+            s.keyring.organizer = true;
+            s.request.keyring = B64(s.keyring.seal(&s.account));
+            keyring.organizers.insert(name.to_string());
+        }
         if let Err(e) = self.call_async::<()>("POST", "/v1/agents", Some(&s.request)).await {
             // The request may have landed with only the answer lost: the server's entry says.
             if !self.lookup_async(name).await.is_ok_and(|u| u.identity == s.request.identity) {
@@ -2588,7 +2595,9 @@ impl<T: AsyncTransport> Session<T> {
     /// the error: the agent exists then, so its key comes back all the same.
     /// Never the vault made at signup (`check_share`), checked before the agent exists:
     /// one left with no vault is just litter.
-    pub async fn new_agent_async(&mut self, name: &str, vault: &Hex, role: Role, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
+    /// An organizer (`organize`) is always a writer: it edits what it can't see.
+    pub async fn new_agent_async(&mut self, name: &str, vault: &Hex, role: Role, organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
+        let role = if organize { Role::Writer } else { role };
         let name = name.trim().to_lowercase();
         self.check_share(vault, &name)?;
         // Only an owner can share, so anyone else would make an agent with no vault.
@@ -2600,7 +2609,7 @@ impl<T: AsyncTransport> Session<T> {
             return Err(Error::Refused(format!("{name} is taken: pick another name")));
         }
         // Sharing saves the keyring again, so its own failure is the one to tell.
-        let key = self.create_agent_async(&name).await?.0.encode();
+        let key = self.create_agent_async(&name, organize).await?.0.encode();
         let Err(e) = self.share_vault_async(vault, &name, role, expires).await else { return Ok((key, None)) };
         let e = words(e);
         // The roster may have gone out before the failure: read it again.
@@ -2800,6 +2809,7 @@ impl<T: AsyncTransport> Session<T> {
                     })
                     .collect(),
                 last_active: audits.iter().filter(|e| e.username == name).map(|e| e.ts).max(),
+                organizer: self.keyring.organizers.contains(&name),
                 name,
                 disabled,
             })
@@ -2825,6 +2835,8 @@ pub struct AgentInfo {
     pub access: Vec<AgentAccess>,
     /// The latest audit entry by the agent in a vault you own (Unix seconds).
     pub last_active: Option<u64>,
+    /// An organizer: it edits, moves and deletes, and never sees contents (DESIGN "Agents").
+    pub organizer: bool,
 }
 
 /// An audit entry's action in the apps' words ("saved 2 items"), to follow the username.
@@ -3143,12 +3155,17 @@ impl<T: Transport> Session<T> {
     /// only once the server has the agent: a refused name may be a user's we
     /// haven't pinned, who mustn't end up verified with keys nobody holds.
     pub fn create_agent(&mut self, name: &str) -> Result<(plaintext_core::crypto::AgentKey, Result<()>)> {
-        block_on(self.create_agent_async(name))
+        block_on(self.create_agent_async(name, false))
+    }
+
+    /// See `create_agent_async`.
+    pub fn create_organizer(&mut self, name: &str) -> Result<(plaintext_core::crypto::AgentKey, Result<()>)> {
+        block_on(self.create_agent_async(name, true))
     }
 
     /// See `new_agent_async`.
-    pub fn new_agent(&mut self, name: &str, vault: &Hex, role: Role, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
-        block_on(self.new_agent_async(name, vault, role, expires, words))
+    pub fn new_agent(&mut self, name: &str, vault: &Hex, role: Role, organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
+        block_on(self.new_agent_async(name, vault, role, organize, expires, words))
     }
 
     /// See `agents_async`.

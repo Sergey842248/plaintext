@@ -312,6 +312,20 @@ enum Cmd {
     /// Open a share link (https://getplaintext.org/s/#…) and show the item
     Open { link: String },
     /// Serve the Model Context Protocol on stdio, for AI agents
+    ///
+    /// Runs as an agent (PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY). For an organizer agent (`agent create --organize`)
+    /// it runs blind: its tools list, search, update, move, merge and delete items and find duplicates, and show
+    /// titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value.
+    ///
+    /// That's a blind on the tools, not a lock: the agent's key can open every vault it may edit. It keeps contents out
+    /// of the model's context only when the model has nothing but these tools: no shell and no file access, or it can
+    /// find the key and run plaintext itself. For example:
+    ///
+    ///   claude -p "Tidy up my vaults" --tools "" --strict-mcp-config --allowedTools mcp__plaintext
+    ///     --mcp-config '{"mcpServers":{"plaintext":{"command":"plaintext","args":["mcp"]}}}'
+    ///
+    /// `plaintext whoami` says "(organizer agent)" when this binary knows the mark; an older one doesn't run blind.
+    #[command(verbatim_doc_comment)]
     Mcp,
 }
 
@@ -530,8 +544,13 @@ enum AgentCmd {
         name: String,
         #[arg(long)]
         vault: Option<String>,
-        #[arg(long, default_value = "reader")]
-        role: String,
+        /// reader or writer (reader by default)
+        #[arg(long)]
+        role: Option<String>,
+        /// An organizer: edits, moves, merges and deletes items through `plaintext mcp`, and never sees contents
+        /// (a writer; see `plaintext mcp --help` for how to run it locked down)
+        #[arg(long, conflicts_with = "role")]
+        organize: bool,
         #[arg(long)]
         expires: Option<String>,
     },
@@ -788,8 +807,8 @@ fn run(cli: Cli) -> Res<()> {
             say!("Locked.");
         }
         Cmd::Whoami => {
-            let s = state::open()?;
-            say!("{}{}  fingerprint {}", s.username(), if s.admin { " (admin)" } else { "" }, s.me().fingerprint());
+            let s = state::open_blind()?;
+            say!("{}{}  fingerprint {}", s.username(), if s.admin { " (admin)" } else if s.keyring.organizer { " (organizer agent)" } else { "" }, s.me().fingerprint());
         }
         Cmd::Ls { query, vault, json, deleted } => {
             let s = state::open()?;
@@ -909,7 +928,8 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Vault(v) => vault_cmd(v)?,
         Cmd::User(u) => user_cmd(u)?,
         Cmd::Team { cmd } => team_cmd(cmd)?,
-        Cmd::Agent(AgentCmd::Create { name, vault, role: r, expires }) => {
+        Cmd::Agent(AgentCmd::Create { name, vault, role: r, organize, expires }) => {
+            let r = if organize { "writer".to_string() } else { r.unwrap_or_else(|| "reader".into()) };
             let mut s = state::open()?;
             // Check everything that can fail before the account exists, and show the
             // key right after: an agent whose key was never shown is just litter.
@@ -924,7 +944,7 @@ fn run(cli: Cli) -> Res<()> {
                 }
                 None => None,
             };
-            let (key, saved) = s.create_agent(&name)?;
+            let (key, saved) = if organize { s.create_organizer(&name)? } else { s.create_agent(&name)? };
             say!("\nAgent key (shown once; store it in the agent's secret store):\n{}\n", key.encode());
             // Keep its pin here too: an upload that failed goes out with the next one.
             let _ = state::save(&s);
@@ -936,7 +956,15 @@ fn run(cli: Cli) -> Res<()> {
                 s.share_vault(&vid, &name, role, exp)?;
                 say!("{name} can now {} {v}{}.", if role == Role::Reader { "read" } else { "use" }, if exp.is_some() { " until it expires" } else { "" });
             }
-            say!("Use it with:\n  PLAINTEXT_SERVER={} PLAINTEXT_AGENT_KEY=ptk_… plaintext run -- your-command", state::load_config()?.server);
+            let server = state::load_config()?.server;
+            if organize {
+                say!("{name} is an organizer: through `plaintext mcp` it edits, moves, merges and deletes items, and its tools never show it a password, code, note or field value.");
+                say!("Its key can still open every vault it may edit, so give the model only those tools, with no shell or file access:");
+                say!("  PLAINTEXT_SERVER={server} PLAINTEXT_AGENT_KEY=ptk_… claude -p \"Tidy up my vaults\" --tools \"\" --strict-mcp-config \\");
+                say!("    --allowedTools mcp__plaintext --mcp-config '{{\"mcpServers\":{{\"plaintext\":{{\"command\":\"plaintext\",\"args\":[\"mcp\"]}}}}}}'");
+            } else {
+                say!("Use it with:\n  PLAINTEXT_SERVER={server} PLAINTEXT_AGENT_KEY=ptk_… plaintext run -- your-command");
+            }
         }
         Cmd::Send { item, to, expires } => {
             let mut s = state::open()?;
@@ -989,7 +1017,7 @@ fn run(cli: Cli) -> Res<()> {
             state::save(&s)?;
         }
         Cmd::Request { text, to } => {
-            let mut s = state::open()?;
+            let mut s = state::open_blind()?;
             s.send(&to, &Content::Request(text), Some(now() + 7 * 86400))?;
             say!("Asked {to}.");
         }
@@ -1415,6 +1443,10 @@ fn vault_cmd(v: VaultCmd) -> Res<()> {
         VaultCmd::Share { vault, user, role: r, expires } => {
             let id = s.vault(&vault)?;
             let exp = expires.as_deref().map(duration).transpose()?.map(|d| now() + d);
+            // An organizer only edits: read access would give it nothing to do (as on the apps' Agents page).
+            if s.keyring.organizers.iter().any(|o| o.eq_ignore_ascii_case(&user)) && role(&r)? != Role::Writer {
+                return Err(format!("{user} is an organizer, which needs edit access: --role writer").into());
+            }
             s.share_vault(&id, &user, role(&r)?, exp)?;
             let verified = s.keyring.contacts.get(&user).is_some_and(|c| c.verified);
             say!("Shared {vault} with {user} as {r}.");

@@ -44,6 +44,13 @@ pub struct Keyring {
     /// and the only one whose vaults the agent accepts (see `Vault::apply`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
+    /// For an agent: an organizer (DESIGN "Agents"), set by its owner when it was made. Its own client then never
+    /// returns or uses an item's contents, only its names, labels and kinds.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub organizer: bool,
+    /// This account's agents that are organizers, so its apps can say so (the agent's own keyring is sealed for it).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub organizers: std::collections::BTreeSet<String>,
     /// The newest roster version (and its hash) seen for each vault, so a new
     /// device can't be shown a vault as it was before someone was removed.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -122,6 +129,8 @@ impl Keyring {
             invites: BTreeMap::new(),
             default_vault: None,
             owner: None,
+            organizer: false,
+            organizers: Default::default(),
             rosters: BTreeMap::new(),
             creators: BTreeMap::new(),
             extra: Default::default(),
@@ -223,6 +232,8 @@ impl Keyring {
         if self.owner.is_none() {
             self.owner.clone_from(&other.owner);
         }
+        self.organizer |= other.organizer;
+        self.organizers.extend(other.organizers.iter().cloned());
         for (id, (v, h)) in &other.rosters {
             if self.rosters.get(id).is_none_or(|(mine, _)| v > mine) {
                 self.rosters.insert(*id, (*v, h.clone()));
@@ -239,6 +250,8 @@ impl Keyring {
             || self.invites != other.invites
             || self.default_vault != other.default_vault
             || self.owner != other.owner
+            || self.organizer != other.organizer
+            || self.organizers != other.organizers
             || self.rosters != other.rosters
             || self.creators != other.creators
     }

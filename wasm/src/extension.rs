@@ -1001,7 +1001,7 @@ pub async fn create_agent<T: AsyncTransport>(s: &mut Session<T>, name: &str, vau
         return Err(Error::Refused("a name has lowercase letters, digits, dots, dashes or underscores".into()));
     }
     let expires = expires_in.map(|e| now() + u64::from(e));
-    let (key, warning) = s.new_agent_async(name, &vid, role, expires, |e| said(&e)).await.map_err(|e| match e {
+    let (key, warning) = s.new_agent_async(name, &vid, role, false, expires, |e| said(&e)).await.map_err(|e| match e {
         // Its answer may be what got lost, with the agent made: the list says.
         Error::Network(_) => Error::Refused(format!("Couldn't reach your Plaintext server, so it may or may not have made {}. Look for it in your agents before you try again.", name.trim().to_lowercase())),
         e => server_said(e),

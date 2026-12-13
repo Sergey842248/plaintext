@@ -1,0 +1,269 @@
+//! Organizer agents end to end (DESIGN "Agents"): the owner makes one, it tidies vaults through the real `plaintext mcp`
+//! without ever being shown a value, the owner sees the result and the audit log, and the CLI refuses it everything
+//! that shows or uses contents. A plain agent works as before.
+
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Command, Stdio};
+
+use plaintext_client::plaintext_core::api::{B64, Hex, Role};
+use plaintext_client::plaintext_core::item::{Field, Item, OldPassword, Passkey, Section};
+use plaintext_client::{Http, Session};
+use serde_json::{Value, json};
+
+const SENTINEL: &str = "zq-sentinel";
+
+fn server() -> String {
+    let path = std::env::temp_dir().join(format!("plaintext-organizer-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        tokio::runtime::Runtime::new().unwrap().block_on(async move {
+            let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            tx.send(l.local_addr().unwrap()).unwrap();
+            plaintext_server::serve(l, db, Default::default()).await.unwrap();
+        });
+    });
+    format!("http://{}", rx.recv().unwrap())
+}
+
+/// An item with the sentinel in every value: password, code, notes, every field kind, a passkey, both histories and
+/// data kept from an import.
+fn loaded(kind: &str, title: &str, n: usize) -> Item {
+    let v = |what: &str| format!("{SENTINEL}-{what}-{n}");
+    let kinds = ["text", "concealed", "url", "email", "phone", "date", "month_year", "otp", "address", "menu", "card_number", "card_type", "ssh_key", "boolean", "password", "pin"];
+    let b = B64(v("bytes").into_bytes());
+    Item {
+        kind: kind.into(),
+        title: title.into(),
+        username: format!("user{n}"),
+        password: v("password"),
+        totp: v("totp"),
+        notes: v("notes"),
+        urls: vec![format!("https://site{n}.example/login")],
+        sections: vec![Section { title: "More".into(), fields: kinds.iter().map(|k| Field { label: format!("{k} {n}"), kind: (*k).into(), value: v(k), extra: Default::default() }).collect() }],
+        passkeys: vec![Passkey { rp_id: format!("site{n}.example"), credential_id: b.clone(), user_handle: b.clone(), user_name: v("pkuser"), private_key: b.clone(), counter: 0, created: 0, extra: Default::default() }],
+        password_history: vec![OldPassword { password: v("oldpw"), changed: 1 }],
+        history: vec![json!({"title": "was", "password": v("hist")})],
+        extra: [("bitwarden_passkeys".to_string(), json!([v("extra")]))].into_iter().collect(),
+        created: 1000 + n as u64,
+        updated: 2000 + n as u64,
+        ..Default::default()
+    }
+}
+
+struct Mcp {
+    child: std::process::Child,
+    out: BufReader<std::process::ChildStdout>,
+    next: u64,
+    /// Everything it said, to check no value is in it.
+    said: String,
+}
+
+impl Mcp {
+    fn start(url: &str, key: &str, reveal: bool) -> Mcp {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_plaintext"));
+        c.arg("mcp").env("PLAINTEXT_SERVER", url).env("PLAINTEXT_AGENT_KEY", key).stdin(Stdio::piped()).stdout(Stdio::piped());
+        if reveal {
+            c.env("PLAINTEXT_MCP_REVEAL", "1");
+        }
+        let mut child = c.spawn().unwrap();
+        let out = BufReader::new(child.stdout.take().unwrap());
+        let mut m = Mcp { child, out, next: 0, said: String::new() };
+        m.ask("initialize", json!({}));
+        m
+    }
+
+    fn ask(&mut self, method: &str, params: Value) -> Value {
+        self.next += 1;
+        let req = json!({"jsonrpc": "2.0", "id": self.next, "method": method, "params": params});
+        writeln!(self.child.stdin.as_mut().unwrap(), "{req}").unwrap();
+        let mut line = String::new();
+        self.out.read_line(&mut line).unwrap();
+        self.said.push_str(&line);
+        serde_json::from_str::<Value>(&line).unwrap()["result"].clone()
+    }
+
+    /// A tool's answer as (text, is_error).
+    fn tool(&mut self, name: &str, args: Value) -> (String, bool) {
+        let r = self.ask("tools/call", json!({"name": name, "arguments": args}));
+        (r["content"][0]["text"].as_str().unwrap().to_string(), r["isError"] == true)
+    }
+
+    fn ok(&mut self, name: &str, args: Value) -> Value {
+        let (text, err) = self.tool(name, args);
+        assert!(!err, "{name}: {text}");
+        serde_json::from_str(&text).unwrap_or(Value::String(text))
+    }
+
+    fn tool_names(&mut self) -> Vec<String> {
+        self.ask("tools/list", json!({}))["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect()
+    }
+}
+
+impl Drop for Mcp {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+    }
+}
+
+/// The CLI, as the agent: (exit success, stdout + stderr).
+fn cli(url: &str, key: &str, args: &[&str]) -> (bool, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_plaintext")).args(args).env("PLAINTEXT_SERVER", url).env("PLAINTEXT_AGENT_KEY", key).stdin(Stdio::null()).output().unwrap();
+    (out.status.success(), format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+}
+
+fn id(v: &Value) -> Hex {
+    v.as_str().unwrap().parse().unwrap()
+}
+
+#[test]
+fn organizer_tidies_without_seeing() {
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let imported = alice.create_vault("Imported").unwrap();
+    let work = alice.create_vault("Work").unwrap();
+    // Duplicates from two imports (the same title, password and site), and one with an attachment to move.
+    let mut a = loaded("login", "GitHub", 1);
+    let mut b = loaded("login", "GitHub", 1);
+    (a.password, b.password) = (format!("{SENTINEL}-shared"), format!("{SENTINEL}-shared"));
+    b.totp.clear();
+    b.notes = format!("{SENTINEL}-other-notes");
+    b.updated = 5000;
+    let mut c = loaded("login", "Work / VPN", 3);
+    c.files.push(alice.upload_file(&imported, "cert.pem", format!("{SENTINEL}-file").as_bytes()).unwrap());
+    let (ia, ib, ic) = (plaintext_client::plaintext_core::new_item_id(), plaintext_client::plaintext_core::new_item_id(), plaintext_client::plaintext_core::new_item_id());
+    alice.put_item(&imported, ia, a.clone()).unwrap();
+    alice.put_item(&imported, ib, b).unwrap();
+    alice.put_item(&imported, ic, c).unwrap();
+    let kinds = ["password", "note", "card", "identity", "document", "bank", "database", "server", "ssh_key", "api_credential", "wifi", "passport", "license", "membership", "crypto_wallet"];
+    for (n, k) in kinds.iter().enumerate() {
+        alice.put_item(&imported, plaintext_client::plaintext_core::new_item_id(), loaded(k, &format!("{k} item"), 10 + n)).unwrap();
+    }
+    let trash_me = plaintext_client::plaintext_core::new_item_id();
+    alice.put_item(&imported, trash_me, loaded("login", "Old forum", 40)).unwrap();
+
+    // The owner makes an organizer for both vaults; it's a writer whatever role is asked for.
+    let (key, warning) = alice.new_agent("Tidy", &imported, Role::Reader, true, None, |e| e.to_string()).unwrap();
+    assert!(warning.is_none(), "{warning:?}");
+    alice.share_vault(&work, "tidy", Role::Writer, None).unwrap();
+    let ro = alice.create_vault("Shared").unwrap();
+    alice.share_vault(&ro, "tidy", Role::Reader, None).unwrap();
+    let (plain_key, _) = alice.new_agent("ci", &imported, Role::Reader, false, None, |e| e.to_string()).unwrap();
+    let agents = alice.agents().unwrap();
+    let tidy = agents.iter().find(|x| x.name == "tidy").unwrap();
+    assert!(tidy.organizer && tidy.access.iter().filter(|x| x.role == Role::Writer).count() == 2, "{tidy:?}");
+    assert!(!agents.iter().find(|x| x.name == "ci").unwrap().organizer);
+
+    // Its tools: the blind ones only, PLAINTEXT_MCP_REVEAL or not.
+    let mut m = Mcp::start(&url, &key, true);
+    let names = m.tool_names();
+    assert_eq!(names, ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "update_item", "move_item", "delete_item", "merge_items", "request_access"]);
+    for t in ["run_with_secrets", "read_secret", "create_item"] {
+        let (text, err) = m.tool(t, json!({"reference": "pt://Imported/GitHub/password", "command": ["echo"], "env": {}, "title": "x"}));
+        assert!(err && text.contains("unknown tool"), "{t}: {text}");
+    }
+
+    let vaults = m.ok("list_vaults", json!({}));
+    assert_eq!(vaults.as_array().unwrap().iter().filter(|v| v["role"] == "writer").count(), 2, "{vaults}");
+    let list = m.ok("list_items", json!({"vault": "Imported"}));
+    assert_eq!(list["total"], 19);
+    let github = list["items"].as_array().unwrap().iter().find(|i| i["id"] == json!(ia.to_string())).unwrap().clone();
+    assert!(github["has_password"] == true && github["has_one_time_code"] == true && github["has_notes"] == true && github["passkeys"] == 1, "{github}");
+    assert_eq!(github["fields"].as_array().unwrap().len(), 16);
+    let found = m.ok("search_items", json!({"query": "card_number 1"}));
+    assert!(found["items"].as_array().unwrap().iter().any(|i| i["id"] == json!(ia.to_string())), "found by a field label");
+    assert_eq!(m.ok("search_items", json!({"query": SENTINEL}))["total"], 0, "values are never searched");
+    let vpn = m.ok("get_item", json!({"id": ic.to_string()}));
+    assert_eq!((vpn["title"].as_str(), vpn["files"][0]["name"].as_str()), (Some("Work / VPN"), Some("cert.pem")));
+    let (text, err) = m.tool("get_item", json!({"id": "Work / VPN"}));
+    assert!(err && text.contains("id"), "titles aren't ids: {text}");
+
+    let dups = m.ok("find_duplicates", json!({"vault": "Imported"}));
+    let g = dups["groups"].as_array().unwrap().iter().find(|g| g["items"].as_array().unwrap().len() == 2 && g["items"].as_array().unwrap().iter().any(|i| i["id"] == json!(ia.to_string()))).unwrap();
+    let reasons: Vec<&str> = g["reasons"].as_array().unwrap().iter().map(|r| r.as_str().unwrap()).collect();
+    assert_eq!(reasons, ["same password", "same title", "same username on the same site"]);
+
+    // Metadata only: a secret is refused, labels are renamed, the old version stays in the history.
+    for bad in [json!({"username": "user1\nguess"}), json!({"title": "GitHub\u{2028}x"})] {
+        let mut args = bad;
+        args["id"] = json!(ia.to_string());
+        let (text, err) = m.tool("update_item", args);
+        assert!(err && text.contains("one line"), "{text}");
+    }
+    for bad in [json!({"title": " "}), json!({"title": 5}), json!({"favorite": "yes"}), json!({"archived": 1})] {
+        let mut args = bad;
+        args["id"] = json!(ia.to_string());
+        let (text, err) = m.tool("update_item", args);
+        assert!(err && (text.contains("empty") || text.contains("is text") || text.contains("true or false")), "{text}");
+    }
+    assert_eq!(m.ok("list_items", json!({"vault": "Imported", "cursor": usize::MAX.to_string()}))["next_cursor"], Value::Null, "a huge cursor is just past the end");
+    let (text, err) = m.tool("update_item", json!({"id": ia.to_string(), "password": "x"}));
+    assert!(err && text.contains("can't change password"), "{text}");
+    m.ok("update_item", json!({"id": ia.to_string(), "title": "GitHub (alice)", "tags": ["dev"], "favorite": true, "rename_fields": {"text 1": "Recovery email"}}));
+    let (text, err) = m.tool("update_item", json!({"id": ia.to_string(), "rename_fields": {"nope": "x"}}));
+    assert!(err && text.contains("nope"), "{text}");
+    for bad in [json!({"email 1": ""}), json!({"email 1": "phone 1"}), json!({"email 1": "x", "phone 1": " X"}), json!({"email 1": "Password"}), json!({"email 1": "PHONE 1"}), json!({"email 1": "a\tb"})] {
+        let (text, err) = m.tool("update_item", json!({"id": ia.to_string(), "rename_fields": bad}));
+        assert!(err && text.contains("can't rename"), "{text}");
+    }
+    // Swapped, not collapsed into one; and swapped back, which leaves it as it was.
+    m.ok("update_item", json!({"id": ia.to_string(), "rename_fields": {"email 1": "phone 1", "phone 1": "email 1"}}));
+    m.ok("update_item", json!({"id": ia.to_string(), "rename_fields": {"email 1": "phone 1", "phone 1": "email 1"}, "urls": [" https://site1.example/login ", ""]}));
+    assert_eq!(m.ok("update_item", json!({"id": ia.to_string(), "favorite": true}))["unchanged"], json!(ia.to_string()), "no new version for nothing");
+    let (text, err) = m.tool("move_item", json!({"id": ic.to_string(), "to_vault": "Shared"}));
+    assert!(err && m.ok("get_item", json!({"id": ic.to_string()}))["vault"] == "Imported", "a vault it may only read takes nothing: {text}");
+
+    let plan = m.ok("merge_items", json!({"keep": ia.to_string(), "others": [ib.to_string()], "dry_run": true}));
+    assert!(plan["would_be"]["has_notes"] == true && plan["to_recently_deleted"] == json!([ib.to_string()]), "{plan}");
+    assert!(plan["would_be"].get("fields").is_none(), "how many fields there'd be depends on which values are equal: {plan}");
+    let (text, err) = m.tool("merge_items", json!({"keep": ia.to_string(), "others": [ic.to_string(), ia.to_string()]}));
+    assert!(err, "keep isn't one of the others: {text}");
+    m.ok("merge_items", json!({"keep": ia.to_string(), "others": [ib.to_string()]}));
+    let moved = m.ok("move_item", json!({"id": ic.to_string(), "to_vault": "Work"}));
+    let vpn2 = id(&moved["new_id"]);
+    m.ok("delete_item", json!({"id": trash_me.to_string()}));
+    let (text, err) = m.tool("get_item", json!({"id": ib.to_string()}));
+    assert!(err && text.contains("Recently Deleted"), "{text}");
+    assert!(!m.ok("find_duplicates", json!({"vault": "Imported"}))["groups"].as_array().unwrap().iter().any(|g| g.to_string().contains(&ia.to_string())), "merged duplicates are gone");
+    assert!(!m.said.contains(SENTINEL), "a value reached the model: {}", m.said);
+    let cred = serde_json::to_string(&a.passkeys[0].credential_id).unwrap();
+    assert!(!m.said.contains(cred.trim_matches('"')), "nor a passkey's bytes");
+    drop(m);
+
+    // The owner sees it all, with the agent's writes in the vault's log.
+    alice.sync().unwrap();
+    let merged = alice.vaults[&imported].get(&ia).unwrap().clone();
+    assert_eq!((merged.title.as_str(), merged.password.as_str(), merged.totp.as_str()), ("GitHub (alice)", a.password.as_str(), a.totp.as_str()));
+    assert!(merged.favorite && merged.tags == ["dev"] && merged.notes.contains("Merged from GitHub") && merged.notes.contains("other-notes"));
+    assert!(merged.sections[0].fields.iter().any(|f| f.label == "Recovery email" && f.value == a.sections[0].fields[0].value), "renamed, value kept");
+    assert_eq!(merged.history.len(), 5, "the import, three updates and the merge are all versions");
+    let label = |v: &str| merged.sections[0].fields.iter().find(|f| f.value == v).unwrap().label.clone();
+    assert_eq!((label(&format!("{SENTINEL}-email-1")), label(&format!("{SENTINEL}-phone-1"))), ("email 1".into(), "phone 1".into()));
+    assert_eq!(merged.urls, ["https://site1.example/login"]);
+    assert!(alice.files(&ro).unwrap().files.is_empty(), "nothing uploaded to the vault it can't write");
+    assert!(alice.vaults[&imported].get(&ib).unwrap().is_trashed() && alice.vaults[&imported].get(&trash_me).unwrap().is_trashed());
+    assert!(alice.vaults[&imported].get(&ic).is_none());
+    let vpn = alice.vaults[&work].get(&vpn2).unwrap().clone();
+    assert_eq!(alice.download_file(&work, &vpn.files[0]).unwrap(), format!("{SENTINEL}-file").as_bytes(), "the attachment came along");
+    let log = alice.audit(&imported).unwrap();
+    assert!(log.iter().any(|e| e.username == "tidy" && e.action.starts_with("write")), "{log:?}");
+    assert!(alice.audit(&work).unwrap().iter().any(|e| e.username == "tidy" && e.action.starts_with("write")));
+
+    // The CLI refuses an organizer everything that shows or uses contents.
+    for args in [&["read", "pt://Imported/GitHub (alice)/password"][..], &["run", "--", "env"], &["inject", "-i", "/dev/null"], &["export"], &["get", "GitHub"], &["ls"], &["totp", "GitHub"]] {
+        let (ok, out) = cli(&url, &key, args);
+        assert!(!ok && out.contains("organizer agent") && !out.contains(SENTINEL), "{args:?}: {out}");
+    }
+    let (ok, out) = cli(&url, &key, &["whoami"]);
+    assert!(ok && out.contains("tidy (organizer agent)"), "{out}");
+
+    // A plain agent is as before: it reads, and its MCP has the usual tools.
+    let (ok, out) = cli(&url, &plain_key, &["read", "pt://Imported/GitHub (alice)/password"]);
+    assert!(ok && out.trim() == a.password, "{out}");
+    let mut m = Mcp::start(&url, &plain_key, false);
+    assert_eq!(m.tool_names(), ["list_vaults", "search_items", "get_item", "run_with_secrets", "generate_password", "create_item", "request_access"]);
+    let got = m.ok("get_item", json!({"item": "GitHub (alice)", "vault": "Imported"}));
+    assert_eq!(got["password"], "pt://Imported/GitHub (alice)/password");
+}

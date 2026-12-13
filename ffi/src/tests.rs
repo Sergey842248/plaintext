@@ -395,8 +395,11 @@ fn app_end_to_end() {
     // An agent made from the app, and its request in the owner's inbox.
     let made = alice.create_agent(a.clone(), "Deploy-Bot".into(), work.clone(), Role::Reader, Some(now() + 3600)).unwrap();
     assert!(made.key.starts_with("ptk_") && made.warning.is_none());
+    // An organizer is always a writer, and says so.
+    assert!(alice.create_organizer(a.clone(), "tidy".into(), work.clone(), None).unwrap().warning.is_none());
     let agents = alice.agents(a.clone()).unwrap();
-    assert_eq!((agents[0].name.as_str(), agents[0].access[0].role), ("deploy-bot", Role::Reader));
+    assert_eq!((agents[0].name.as_str(), agents[0].access[0].role, agents[0].organizer), ("deploy-bot", Role::Reader, false));
+    assert_eq!((agents[1].name.as_str(), agents[1].access[0].role, agents[1].organizer), ("tidy", Role::Writer, true));
 
     // Restart: unlock from the keychain data, also with the server unreachable.
     alice.lock(false);

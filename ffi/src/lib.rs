@@ -740,6 +740,8 @@ pub struct AgentInfo {
     pub access: Vec<AgentAccess>,
     /// Latest audit entry by the agent in a vault you own (Unix seconds).
     pub last_active: Option<u64>,
+    /// An organizer: it edits and never sees contents (`create_organizer`).
+    pub organizer: bool,
 }
 
 #[derive(uniffi::Record, Clone)]
@@ -1366,6 +1368,29 @@ fn get_item(s: &S, vid: &Hex, iid: &Hex) -> Res<Item> {
 }
 
 impl PlaintextApp {
+    /// `create_agent` and `create_organizer`.
+    fn new_agent(&self, account: String, name: String, vault: String, role: Role, organize: bool, expires: Option<u64>) -> Res<NewAgentKey> {
+        let vid = hex_id(&vault)?;
+
+        let name = name.trim().to_lowercase();
+        let mut made = None;
+        let r = self.with(&account, |s| {
+            let (key, warning) = s.new_agent(&name, &vid, role.into(), organize, expires, |e| PlaintextError::from(e).to_string())?;
+            made = Some(NewAgentKey { key, warning });
+            Ok(())
+        });
+        // Past this point an error is only the save on this device.
+        let Some(mut made) = made else { return Err(r.expect_err("no agent without an error")) };
+        if let Err(e) = r {
+            let w = format!("Saving it on this device failed ({e}).");
+            made.warning = Some(match made.warning {
+                Some(old) => format!("{old} {w}"),
+                None => format!("{name} was made. {w}"),
+            });
+        }
+        Ok(made)
+    }
+
     /// `f` on one stored item.
     fn with_item<T>(&self, account: &str, vault: &str, id: &str, f: impl FnOnce(&Item) -> T) -> Res<T> {
         let rows = self.rows.read().expect("lock");
@@ -2434,24 +2459,13 @@ impl PlaintextApp {
     /// once. The agent exists once it's made, so its key comes back even when
     /// sharing the vault with it or saving the change fails (the warning says so).
     pub fn create_agent(&self, account: String, name: String, vault: String, role: Role, expires: Option<u64>) -> Res<NewAgentKey> {
-        let vid = hex_id(&vault)?;
-        let name = name.trim().to_lowercase();
-        let mut made = None;
-        let r = self.with(&account, |s| {
-            let (key, warning) = s.new_agent(&name, &vid, role.into(), expires, |e| PlaintextError::from(e).to_string())?;
-            made = Some(NewAgentKey { key, warning });
-            Ok(())
-        });
-        // Past this point an error is only the save on this device.
-        let Some(mut made) = made else { return Err(r.expect_err("no agent without an error")) };
-        if let Err(e) = r {
-            let w = format!("Saving it on this device failed ({e}).");
-            made.warning = Some(match made.warning {
-                Some(old) => format!("{old} {w}"),
-                None => format!("{name} was made. {w}"),
-            });
-        }
-        Ok(made)
+        self.new_agent(account, name, vault, role, false, expires)
+    }
+
+    /// An organizer agent with writer access to `vault`: it edits, moves, merges and deletes items through
+    /// `plaintext mcp`, and its tools never show it contents (DESIGN "Agents").
+    pub fn create_organizer(&self, account: String, name: String, vault: String, expires: Option<u64>) -> Res<NewAgentKey> {
+        self.new_agent(account, name, vault, Role::Writer, true, expires)
     }
 
     /// This account's agents, their access and last activity.
@@ -2464,6 +2478,7 @@ impl PlaintextApp {
                     disabled: a.disabled,
                     access: a.access.into_iter().map(|x| AgentAccess { vault_id: x.vault.to_string(), vault_name: x.vault_name, role: x.role.into(), expires: x.expires }).collect(),
                     last_active: a.last_active,
+                    organizer: a.organizer,
                 })
                 .collect())
         })
