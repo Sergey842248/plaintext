@@ -1,51 +1,260 @@
-//! Agents: each account's agents with their vault access, expiry and last activity, and an off switch. New agent walks
-//! through name, vault and role, and expiry, then shows its key once. Access is given and taken per vault.
+//! Agents (UI.md "Agents"): a row per agent with its access in one line, when it was last used and its switch, opening
+//! its own page: its access per vault, more vaults, its recent activity and Remove. The header's + makes one: a name, a
+//! checklist of vaults each with what it may see and change, an expiry, then its key, shown once.
 
 use crate::home::Pane;
 use crate::model::{Model, account_label, date_text, day_text, error_text};
-use crate::sharing::{self, EXPIRIES, NO_SHAREABLE_VAULT, combo, expires_at, heading, role_name, vault_name};
-use crate::ui::{self, boxed_list, hbox, label, set_note, vbox};
+use crate::sharing::{self, EXPIRIES, NO_SHAREABLE_VAULT, combo, expires_at, heading, vault_name};
+use crate::ui::{self, boxed_list, label, set_note, vbox};
 use adw::prelude::*;
 use gtk::glib;
-use plaintext_ffi::{AccountInfo, AgentAccess, AgentInfo, Role};
+use plaintext_ffi::{AccountInfo, AgentAccess, AgentChanges, AgentContents, AgentInfo, AgentPolicy, VaultGrant, VaultInfo};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// What an organizer can and can't do, where one is made and on its card.
-const ORGANIZE: &str = "For an AI assistant that tidies your vaults: it edits, moves, merges and deletes items, and its tools never show it a password, one-time code, note or field value. Its key can still open these vaults, so run it with no shell or file access.";
+/// What enforces what (DESIGN "Agents"), on the agent's page and where one is made.
+const ENFORCED: &str = "Which vaults it's in, whether it may change anything, and adding only are enforced by keys and the server (though someone with its key and code of their own could still leave items out of the vault's sealed list, which other devices then take as deleted, as with anyone who may change it). What it may see and the tags it's limited to are kept by Plaintext's own tools (the CLI, the MCP server, the apps): its key still opens each whole vault, so these hold while it uses Plaintext's tools, not for someone with its key and code of their own.";
+
+const SEE: [&str; 3] = ["Names only", "Use without seeing", "See"];
+const SEE_HELP: [&str; 3] = ["Titles, usernames, websites, tags and field names", "Secrets go into commands, never shown to it", "Everything, as someone who can view"];
+const CHANGE: [&str; 4] = ["Nothing", "Add new items", "Edit", "Edit and delete"];
+const CHANGE_HELP: [&str; 4] = ["It can't change the vault", "Never changes or deletes an item", "Changes items, deletes none", "Deleted items go to Recently Deleted"];
+
+/// A new grant's starting point: secrets used, never shown, nothing changed.
+fn start() -> AgentPolicy {
+    AgentPolicy { contents: AgentContents::Use, changes: AgentChanges::None, tags: vec![] }
+}
+
+fn see_index(p: &AgentPolicy) -> u32 {
+    match p.contents {
+        AgentContents::Names => 0,
+        AgentContents::Use => 1,
+        AgentContents::See => 2,
+    }
+}
+
+fn change_index(p: &AgentPolicy) -> u32 {
+    match p.changes {
+        AgentChanges::None => 0,
+        AgentChanges::Add => 1,
+        AgentChanges::Edit => 2,
+        AgentChanges::Delete => 3,
+    }
+}
+
+/// `s` with a capital first letter.
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+}
+
+/// "Names only · adds items", with the expiry.
+fn summary(p: &AgentPolicy, expires: Option<u64>) -> String {
+    let mut s = capital(&plaintext_ffi::agent_policy_summary(p.clone()));
+    if let Some(e) = expires {
+        s += &format!(" · until {}", day_text(e));
+    }
+    s
+}
+
+/// What it may see and change in one vault, and its tags: three rows for a list or an expander.
+struct Access {
+    see: adw::ComboRow,
+    change: adw::ComboRow,
+    tags: adw::EntryRow,
+}
+
+impl Access {
+    /// An organizer (made so, #1551) sees names only whatever this says, so it can't be changed here.
+    fn new(p: &AgentPolicy, organizer: bool) -> Access {
+        let see = combo("Can see", &SEE);
+        see.set_selected(if organizer { 0 } else { see_index(p) });
+        see.set_sensitive(!organizer);
+        let change = combo("Can change", &CHANGE);
+        change.set_selected(change_index(p));
+        for (row, help) in [(&see, &SEE_HELP[..]), (&change, &CHANGE_HELP[..])] {
+            let help: Vec<&'static str> = help.to_vec();
+            row.set_subtitle(help[row.selected() as usize]);
+            row.connect_selected_notify(move |r| r.set_subtitle(help[(r.selected() as usize).min(help.len() - 1)]));
+        }
+        let tags = adw::EntryRow::new();
+        tags.set_title("Only items tagged (optional)");
+        tags.set_text(&p.tags.join(", "));
+        Access { see, change, tags }
+    }
+
+    fn policy(&self) -> AgentPolicy {
+        AgentPolicy {
+            contents: [AgentContents::Names, AgentContents::Use, AgentContents::See][(self.see.selected() as usize).min(2)],
+            changes: [AgentChanges::None, AgentChanges::Add, AgentChanges::Edit, AgentChanges::Delete][(self.change.selected() as usize).min(3)],
+            tags: self.tags.text().split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
+        }
+    }
+
+    /// `f` each time any of it changes.
+    fn on_change(&self, f: impl Fn() + 'static) {
+        let f = Rc::new(f);
+        let g = f.clone();
+        self.see.connect_selected_notify(move |_| g());
+        let g = f.clone();
+        self.change.connect_selected_notify(move |_| g());
+        self.tags.connect_changed(move |_| f());
+    }
+}
+
+/// Each vault of a checklist, with its row (ticked when its switch is on) and its access.
+type Checklist = Rc<Vec<(VaultInfo, adw::ExpanderRow, Access)>>;
+
+/// `vaults`, none ticked yet, each opening to its own access.
+fn checklist(vaults: &[VaultInfo], organizer: bool) -> (gtk::ListBox, Checklist) {
+    let list = boxed_list();
+    let mut rows = vec![];
+    for v in vaults {
+        let x = adw::ExpanderRow::new();
+        x.set_title(&glib::markup_escape_text(vault_name(&v.name)));
+        x.set_show_enable_switch(true);
+        x.set_enable_expansion(false);
+        x.set_subtitle("Not given");
+        let a = Access::new(&start(), organizer);
+        x.add_row(&a.see);
+        x.add_row(&a.change);
+        x.add_row(&a.tags);
+        let sub = {
+            let (xw, see, change, tags) = (x.downgrade(), a.see.downgrade(), a.change.downgrade(), a.tags.downgrade());
+            Rc::new(move || {
+                let (Some(x), Some(see), Some(change), Some(tags)) = (xw.upgrade(), see.upgrade(), change.upgrade(), tags.upgrade()) else { return };
+                let text = if x.enables_expansion() { summary(&Access { see, change, tags }.policy(), None) } else { "Not given".into() };
+                x.set_subtitle(&glib::markup_escape_text(&text));
+            })
+        };
+        let s2 = sub.clone();
+        a.on_change(move || s2());
+        x.connect_enable_expansion_notify(move |_| sub());
+        list.append(&x);
+        rows.push((v.clone(), x, a));
+    }
+    (list, Rc::new(rows))
+}
+
+/// The ticked vaults and their access.
+fn ticked(c: &Checklist) -> Vec<VaultGrant> {
+    c.iter().filter(|(_, x, _)| x.enables_expansion()).map(|(v, _, a)| VaultGrant { vault_id: v.id.clone(), policy: a.policy() }).collect()
+}
+
+/// The open agent's page: drawn again when what it shows changes.
+struct Open {
+    account: String,
+    name: String,
+    body: gtk::Box,
+    shown: RefCell<String>,
+}
 
 struct State {
     model: Rc<Model>,
+    nav: adw::NavigationView,
     body: gtk::Box,
     shown: RefCell<String>,
     /// The vaults when the agents were read: leaving or sharing one elsewhere changes their access, so they're read again.
     vaults: RefCell<String>,
+    open: RefCell<Option<Rc<Open>>>,
 }
 
 pub fn pane(model: &Rc<Model>, start: gtk::Widget) -> Pane {
-    let (tv, _) = sharing::shell("Agents", &start);
-    let body = vbox(12);
+    let nav = adw::NavigationView::new();
+    let (tv, header) = sharing::shell("Agents", &start);
+    let add = ui::icon_button("list-add-symbolic", "New agent");
+    header.pack_end(&add);
+    let body = vbox(24);
     tv.set_content(Some(&ui::page_body(&body, 680)));
-    let st = Rc::new(State { model: model.clone(), body, shown: RefCell::default(), vaults: RefCell::default() });
+    let root = adw::NavigationPage::new(&tv, "Agents");
+    root.set_tag(Some("agents"));
+    nav.add(&root);
+    let st = Rc::new(State { model: model.clone(), nav: nav.clone(), body, shown: RefCell::default(), vaults: RefCell::default(), open: RefCell::default() });
+    let w = Rc::downgrade(&st);
+    add.connect_clicked(move |b| {
+        if let Some(st) = w.upgrade() {
+            st.add(b);
+        }
+    });
+    let w = Rc::downgrade(&st);
+    nav.connect_popped(move |_, p| {
+        if p.tag().as_deref() == Some("agent")
+            && let Some(st) = w.upgrade()
+        {
+            st.open.borrow_mut().take();
+        }
+    });
     st.refresh();
     let s = st.clone();
-    Pane { root: tv.upcast(), refresh: Box::new(move || s.refresh()) }
+    Pane { root: nav.upcast(), refresh: Box::new(move || s.refresh()) }
 }
 
 fn vaults_sig(m: &Model) -> String {
     m.vaults.borrow().iter().map(|v| format!("{}/{}/{}/{:?}/{}", v.account_id, v.id, v.name, v.role, v.members.join(","))).collect::<Vec<_>>().join(";")
 }
 
-impl State {
-    /// What was read before shows meanwhile (`Model::cache`); the model redraws this once it's read.
-    fn load(self: &Rc<Self>, account: &str) {
-        self.model.load_agents(account);
-    }
+fn agent_sig(x: &AgentInfo) -> String {
+    format!(
+        "{}{}{}{:?}{}{}",
+        x.name,
+        x.disabled,
+        x.organizer,
+        x.last_active,
+        x.access.iter().map(|y| format!("{}{}{:?}{:?}{:?}", y.vault_id, y.vault_name, y.role, y.expires, y.policy)).collect::<String>(),
+        x.activity.iter().take(20).map(|e| format!("{e:?}")).collect::<String>()
+    )
+}
 
+/// Agents worth a row: one removed (turned off, with no vault left) is gone for good.
+fn listed(l: &[AgentInfo]) -> impl Iterator<Item = &AgentInfo> {
+    l.iter().filter(|a| !(a.disabled && a.access.is_empty()))
+}
+
+impl State {
     fn reload_all(self: &Rc<Self>) {
         let ids: Vec<String> = self.model.accounts.borrow().iter().map(|a| a.id.clone()).collect();
         for id in ids {
-            self.load(&id);
+            self.model.load_agents(&id);
+        }
+    }
+
+    fn agent(&self, account: &str, name: &str) -> Option<(AgentInfo, bool)> {
+        match self.model.cache.borrow().agents.get(account) {
+            Some(Ok((l, verified))) => l.iter().find(|a| a.name == name).map(|a| (a.clone(), verified.contains(name))),
+            _ => None,
+        }
+    }
+
+    /// The header's +: New agent for the only account, or a choice of account first.
+    fn add(self: &Rc<Self>, b: &gtk::Button) {
+        let accounts = self.model.accounts.borrow().clone();
+        match accounts.as_slice() {
+            [] => {}
+            [a] => new_agent(b, self, a),
+            _ => {
+                let pop = gtk::Popover::new();
+                pop.set_parent(b);
+                let col = vbox(0);
+                for a in &accounts {
+                    let item = ui::button(&format!("New agent on {}", account_label(&a.server, &a.username)), &["flat"]);
+                    if let Some(l) = item.child().and_downcast::<gtk::Label>() {
+                        l.set_xalign(0.0);
+                    }
+                    let (w, a, pw, bw) = (Rc::downgrade(self), a.clone(), pop.downgrade(), b.downgrade());
+                    item.connect_clicked(move |_| {
+                        if let Some(p) = pw.upgrade() {
+                            p.popdown();
+                        }
+                        if let (Some(st), Some(b)) = (w.upgrade(), bw.upgrade()) {
+                            new_agent(&b, &st, &a);
+                        }
+                    });
+                    col.append(&item);
+                }
+                pop.set_child(Some(&col));
+                pop.connect_closed(|p| p.unparent());
+                pop.popup();
+            }
         }
     }
 
@@ -57,60 +266,306 @@ impl State {
             *self.vaults.borrow_mut() = vs.clone();
             self.reload_all();
         }
-        let cache = m.cache.borrow();
-        let agents = &cache.agents;
-        let sig = format!(
-            "{}|{vs}|{}",
-            m.accounts
-                .borrow()
-                .iter()
-                .map(|a| format!(
-                    "{}:{}",
-                    a.id,
-                    match agents.get(&a.id) {
-                        None => "-".into(),
-                        Some(Err(e)) => e.clone(),
-                        Some(Ok((l, v))) => l
-                            .iter()
-                            .map(|x| format!("{}{}{}{}{:?}{}", x.name, x.disabled, x.organizer, v.contains(&x.name), x.last_active, x.access.iter().map(|y| format!("{}{:?}{:?}", y.vault_id, y.role, y.expires)).collect::<String>()))
-                            .collect::<Vec<_>>()
-                            .join(","),
-                    }
-                ))
-                .collect::<Vec<_>>()
-                .join(";"),
-            m.running.borrow().keys().filter(|k| k.starts_with("agent/")).cloned().collect::<Vec<_>>().join(",")
-        );
-        if *self.shown.borrow() == sig {
-            return;
+        let sig = {
+            let cache = m.cache.borrow();
+            format!(
+                "{}|{vs}|{}",
+                m.accounts
+                    .borrow()
+                    .iter()
+                    .map(|a| format!(
+                        "{}:{}",
+                        a.id,
+                        match cache.agents.get(&a.id) {
+                            None => "-".into(),
+                            Some(Err(e)) => e.clone(),
+                            Some(Ok((l, v))) => l.iter().map(|x| format!("{}{}", agent_sig(x), v.contains(&x.name))).collect::<Vec<_>>().join(","),
+                        }
+                    ))
+                    .collect::<Vec<_>>()
+                    .join(";"),
+                m.running.borrow().keys().filter(|k| k.starts_with("agent/")).cloned().collect::<Vec<_>>().join(",")
+            )
+        };
+        if *self.shown.borrow() != sig {
+            *self.shown.borrow_mut() = sig;
+            self.fill_list();
         }
-        *self.shown.borrow_mut() = sig;
+        let open = self.open.borrow().clone();
+        if let Some(o) = open {
+            let gone = m.account(&o.account).is_none() || matches!(m.cache.borrow().agents.get(&o.account), Some(Ok((l, _))) if !listed(l).any(|a| a.name == o.name));
+            if gone {
+                // Removed, here or elsewhere, or signed out.
+                self.nav.pop_to_tag("agents");
+            } else {
+                self.fill_agent(&o);
+            }
+        }
+    }
+
+    fn fill_list(self: &Rc<Self>) {
+        let m = &self.model;
         let b = &self.body;
         let had = ui::begin_refill(b);
-        b.append(&label("An agent is an account for a script or an AI assistant. It reaches only the vaults you give it, and asks you in the Inbox when it needs more.", &["muted"]));
         let accounts = m.accounts.borrow().clone();
-        for a in &accounts {
-            b.append(&heading(&if accounts.len() > 1 { account_label(&a.server, &a.username) } else { "Your agents".into() }));
-            match agents.get(&a.id) {
-                // An agent's card: its icon, name and access, and its switch.
-                None => b.append(&ui::skeleton(3, Some(48))),
-                Some(Err(e)) => b.append(&label(e, &["error"])),
-                Some(Ok((list, verified))) => {
-                    for ag in list {
-                        b.append(&self.agent(&a.id, ag, verified.contains(&ag.name)));
+        let cache = m.cache.borrow();
+        let none = accounts.iter().all(|a| matches!(cache.agents.get(&a.id), Some(Ok((l, _))) if listed(l).next().is_none()));
+        if none {
+            let s = adw::StatusPage::new();
+            s.set_icon_name(Some("application-x-executable-symbolic"));
+            s.set_title("No agents yet");
+            s.set_description(Some("An account for a script or an AI assistant. It reaches only the vaults you give it, with the access you choose, such as using secrets without seeing them, and asks you in the Inbox for more. Make one with the + button."));
+            s.add_css_class("compact");
+            s.set_vexpand(true);
+            b.append(&s);
+        } else {
+            for a in &accounts {
+                let group = vbox(8);
+                if accounts.len() > 1 {
+                    group.append(&heading(&account_label(&a.server, &a.username)));
+                }
+                match cache.agents.get(&a.id) {
+                    None => group.append(&ui::skeleton(2, Some(48))),
+                    Some(Err(e)) => group.append(&label(e, &["error"])),
+                    Some(Ok((list, verified))) => {
+                        let rows = boxed_list();
+                        for ag in listed(list) {
+                            rows.append(&self.row(&a.id, ag, verified.contains(&ag.name)));
+                        }
+                        if rows.first_child().is_some() {
+                            group.append(&rows);
+                        } else {
+                            group.append(&label("No agents on this account yet.", &["muted"]));
+                        }
                     }
                 }
+                b.append(&group);
             }
-            let new = ui::button("New agent", &[]);
-            new.set_halign(gtk::Align::Start);
-            let (w, a) = (Rc::downgrade(self), a.clone());
-            new.connect_clicked(move |btn| {
-                if let Some(st) = w.upgrade() {
-                    new_agent(btn, &st, &a);
+        }
+        drop(cache);
+        ui::refocus(b, had);
+    }
+
+    /// An agent's row: its name, its access in a line, when it was last used, its switch; it opens its page.
+    fn row(self: &Rc<Self>, account: &str, ag: &AgentInfo, verified: bool) -> adw::ActionRow {
+        let row = adw::ActionRow::new();
+        row.set_title(&glib::markup_escape_text(&ag.name));
+        let access = match ag.access.as_slice() {
+            [] => "No vaults".to_string(),
+            [x] => format!("{} · {}", vault_name(&x.vault_name), plaintext_ffi::agent_policy_summary(x.policy.clone())),
+            l => format!("{} vaults", l.len()),
+        };
+        let used = if ag.disabled {
+            "Turned off".to_string()
+        } else if !verified {
+            "Not verified".to_string()
+        } else {
+            ag.last_active.map_or("Not used yet".into(), |t| format!("Last used {}", date_text(t * 1000)))
+        };
+        row.set_subtitle(&glib::markup_escape_text(&format!("{access}\n{used}")));
+        let icon = gtk::Image::from_icon_name("application-x-executable-symbolic");
+        icon.add_css_class(if ag.disabled { "dim-label" } else { "accent" });
+        row.add_prefix(&icon);
+        row.add_suffix(&self.switch(account, ag));
+        row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        row.set_activatable(true);
+        let (w, a, n) = (Rc::downgrade(self), account.to_string(), ag.name.clone());
+        row.connect_activated(move |_| {
+            if let Some(st) = w.upgrade() {
+                st.open_agent(&a, &n);
+            }
+        });
+        row
+    }
+
+    /// Its on/off switch: off is for good, so it asks first.
+    fn switch(self: &Rc<Self>, account: &str, ag: &AgentInfo) -> gtk::Switch {
+        let key = format!("agent/{account}/{}", ag.name);
+        let on = gtk::Switch::new();
+        on.set_active(!ag.disabled);
+        on.set_sensitive(!ag.disabled && !self.model.is_running(&key));
+        on.set_valign(gtk::Align::Center);
+        on.update_property(&[gtk::accessible::Property::Label(&format!("{} on", ag.name))]);
+        let (w, a, n) = (Rc::downgrade(self), account.to_string(), ag.name.clone());
+        on.connect_state_set(move |sw, state| {
+            if state {
+                return glib::Propagation::Proceed;
+            }
+            let (w, a, n, key, swr) = (w.clone(), a.clone(), n.clone(), key.clone(), sw.downgrade());
+            let d = ui::confirm(sw, &format!("Turn off {n}?"), "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off", move || {
+                let Some(st) = w.upgrade() else { return };
+                let (a2, n2, a3, n3) = (a.clone(), n.clone(), a.clone(), n.clone());
+                st.model.act_key(&key, "off", move |c| c.disable_user(a2, n2), move |m, _| {
+                    // Off at once, not only once they're read again.
+                    if let Some(Ok((l, _))) = m.cache.borrow_mut().agents.get_mut(&a3)
+                        && let Some(ag) = l.iter_mut().find(|x| x.name == n3)
+                    {
+                        ag.disabled = true;
+                    }
+                    m.redraw();
+                    // Read again even if the page has been left: what's kept is out of date.
+                    m.load_agents(&a3);
+                });
+            });
+            // Not turned off (yet): the switch stays on until the server says so and it's read again.
+            d.connect_closed(move |_| {
+                if let Some(sw) = swr.upgrade() {
+                    sw.set_active(true);
                 }
             });
-            b.append(&new);
+            glib::Propagation::Stop
+        });
+        on
+    }
+
+    fn open_agent(self: &Rc<Self>, account: &str, name: &str) {
+        let body = vbox(24);
+        let o = Rc::new(Open { account: account.into(), name: name.into(), body: body.clone(), shown: RefCell::default() });
+        *self.open.borrow_mut() = Some(o.clone());
+        let tv = adw::ToolbarView::new();
+        tv.add_top_bar(&adw::HeaderBar::new());
+        tv.set_content(Some(&ui::page_body(&body, 680)));
+        let page = adw::NavigationPage::new(&tv, name);
+        page.set_tag(Some("agent"));
+        self.fill_agent(&o);
+        self.nav.push(&page);
+    }
+
+    /// The agent's page: whether it's on, its access per vault, more vaults, what it did lately, and Remove.
+    fn fill_agent(self: &Rc<Self>, o: &Rc<Open>) {
+        let m = &self.model;
+        let Some((ag, verified)) = self.agent(&o.account, &o.name) else { return };
+        let busy = m.is_running(&format!("agent/{}/{}", o.account, o.name));
+        let managed = m.shareable(&o.account);
+        let sig = format!("{}{verified}{busy}{}", agent_sig(&ag), managed.iter().map(|v| v.id.as_str()).collect::<String>());
+        if *o.shown.borrow() == sig {
+            return;
         }
+        *o.shown.borrow_mut() = sig;
+        let b = &o.body;
+        let had = ui::begin_refill(b);
+
+        let status = boxed_list();
+        let on = adw::ActionRow::new();
+        on.set_title(if ag.disabled { "Turned off" } else { "On" });
+        on.set_subtitle(&ag.last_active.map_or("Not used yet".into(), |t| format!("Last used {}", date_text(t * 1000))));
+        on.add_suffix(&self.switch(&o.account, &ag));
+        status.append(&on);
+        b.append(&status);
+
+        if !ag.disabled && !verified {
+            let line = vbox(8);
+            line.append(&label("This agent isn't verified, so it can't be given a vault.", &["warning-note"]));
+            let vb = ui::button("Verify", &[]);
+            vb.set_halign(gtk::Align::Start);
+            let (w, a, n) = (Rc::downgrade(self), o.account.clone(), o.name.clone());
+            vb.connect_clicked(move |b| {
+                if let Some(st) = w.upgrade() {
+                    st.verify(b, &a, &n);
+                }
+            });
+            line.append(&vb);
+            b.append(&line);
+        }
+
+        // Its access, a row per vault; one this account manages opens Change.
+        let access = vbox(8);
+        access.append(&heading("Access"));
+        if ag.access.is_empty() {
+            access.append(&label("It has no vaults of yours.", &["muted"]));
+        } else {
+            let list = boxed_list();
+            for x in &ag.access {
+                let row = adw::ActionRow::new();
+                row.set_title(&glib::markup_escape_text(vault_name(&x.vault_name)));
+                row.set_subtitle(&glib::markup_escape_text(&summary(&x.policy, x.expires).replace(" · tagged ", "\nOnly items tagged ")));
+                if !ag.disabled && managed.iter().any(|v| v.id == x.vault_id) {
+                    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+                    row.set_activatable(!busy);
+                    let (w, a, n, x, org) = (Rc::downgrade(self), o.account.clone(), o.name.clone(), x.clone(), ag.organizer);
+                    row.connect_activated(move |r| {
+                        if let Some(st) = w.upgrade() {
+                            change_access(r, &st, &a, &n, &x, org);
+                        }
+                    });
+                }
+                list.append(&row);
+            }
+            access.append(&list);
+        }
+        if !ag.disabled && verified {
+            let more: Vec<VaultInfo> = managed.iter().filter(|v| ag.access.iter().all(|x| x.vault_id != v.id)).cloned().collect();
+            if !more.is_empty() {
+                let give = ui::button("Give access to more vaults", &[]);
+                give.set_halign(gtk::Align::Start);
+                give.set_sensitive(!busy);
+                let (w, a, n, org) = (Rc::downgrade(self), o.account.clone(), o.name.clone(), ag.organizer);
+                give.connect_clicked(move |b| {
+                    if let Some(st) = w.upgrade() {
+                        give_access(b, &st, &a, &n, &more, org);
+                    }
+                });
+                access.append(&give);
+            }
+        }
+        access.append(&label(ENFORCED, &["muted", "caption"]));
+        b.append(&access);
+
+        // What it did lately, from the logs of the vaults you own.
+        let act = vbox(8);
+        act.append(&heading("Recent activity"));
+        if ag.activity.is_empty() {
+            act.append(&label("Nothing yet. What it reads and changes in your vaults shows here.", &["muted"]));
+        } else {
+            let list = boxed_list();
+            for e in ag.activity.iter().take(20) {
+                let row = adw::ActionRow::new();
+                row.set_title(&glib::markup_escape_text(&capital(&e.action)));
+                row.set_subtitle(&glib::markup_escape_text(&format!("{} · {}", vault_name(&e.vault_name), date_text(e.ts * 1000))));
+                list.append(&row);
+            }
+            act.append(&list);
+        }
+        b.append(&act);
+
+        // Remove, at the bottom, asked first: its key stops working and it leaves every vault this account manages.
+        let rm = ui::pill("Remove agent", false);
+        rm.add_css_class("destructive-action");
+        rm.set_halign(gtk::Align::Center);
+        ui::busy_for(&rm, m, &format!("agent/{}/{}", o.account, o.name), "remove", "Removing");
+        let vaults: Vec<(String, String)> = ag.access.iter().filter(|x| managed.iter().any(|v| v.id == x.vault_id)).map(|x| (x.vault_id.clone(), vault_name(&x.vault_name).to_string())).collect();
+        let (w, a, n, off) = (Rc::downgrade(self), o.account.clone(), o.name.clone(), ag.disabled);
+        rm.connect_clicked(move |b| {
+            let text = match vaults.len() {
+                0 => "Its key stops working everywhere. This can't be undone.".to_string(),
+                1 => format!("Its key stops working everywhere, and {} gets a new key. This can't be undone.", vaults[0].1),
+                k => format!("Its key stops working everywhere, and the {k} vaults it's in get new keys. This can't be undone."),
+            };
+            let (w, a, n, vaults) = (w.clone(), a.clone(), n.clone(), vaults.clone());
+            ui::confirm(b, &format!("Remove {n}?"), &text, "Remove", move || {
+                let Some(st) = w.upgrade() else { return };
+                let (a2, n2, a3, n3, vaults) = (a.clone(), n.clone(), a.clone(), n.clone(), vaults.clone());
+                st.model.act_key(
+                    &format!("agent/{a}/{n}"),
+                    "remove",
+                    move |c| {
+                        // Off first: its key stops working at once, whatever happens to the rest. Each vault is tried
+                        // even if one fails, and the page is read again either way, so Remove can simply be tried again.
+                        if !off {
+                            c.disable_user(a2.clone(), n2.clone())?;
+                        }
+                        let failed: Vec<String> = vaults.into_iter().filter_map(|(v, name)| c.revoke(a2.clone(), v, n2.clone()).err().map(|_| name)).collect();
+                        Ok(failed)
+                    },
+                    move |m, failed: Vec<String>| {
+                        m.toast(&if failed.is_empty() { format!("Removed {n3}") } else { format!("{n3} is off, but taking it out of {} failed: try Remove again", failed.join(", ")) });
+                        m.reload();
+                        m.load_agents(&a3);
+                    },
+                );
+            });
+        });
+        b.append(&rm);
         ui::refocus(b, had);
     }
 
@@ -122,7 +577,7 @@ impl State {
             let Some(st) = w.upgrade() else { return };
             st.model.toast(&format!("{who} is verified"));
             st.model.reload();
-            st.load(&a);
+            st.model.load_agents(&a);
             if let Some(d) = d2.borrow().upgrade() {
                 d.close();
             }
@@ -134,178 +589,198 @@ impl State {
         dw.borrow().set(Some(&d));
         d.present(Some(parent));
     }
-
-    fn agent(self: &Rc<Self>, account: &str, ag: &AgentInfo, mine: bool) -> gtk::Widget {
-        let m = &self.model;
-        let key = format!("agent/{account}/{}", ag.name);
-        let busy = m.is_running(&key);
-        let card = vbox(0);
-        card.add_css_class("card");
-        let col = vbox(6);
-        col.set_margin_top(12);
-        col.set_margin_bottom(12);
-        col.set_margin_start(14);
-        col.set_margin_end(14);
-        card.append(&col);
-        let head = hbox(8);
-        let icon = gtk::Image::from_icon_name("application-x-executable-symbolic");
-        icon.add_css_class("accent");
-        head.append(&icon);
-        let name = label(&ag.name, &["heading"]);
-        name.set_hexpand(true);
-        head.append(&name);
-        if ag.organizer {
-            let o = label("Organize", &["caption", "accent"]);
-            o.set_tooltip_text(Some(ORGANIZE));
-            head.append(&o);
-        }
-        let on = gtk::Switch::new();
-        on.set_active(!ag.disabled);
-        on.set_sensitive(!ag.disabled && !busy);
-        on.set_valign(gtk::Align::Center);
-        on.update_property(&[gtk::accessible::Property::Label(&format!("{} on", ag.name))]);
-        {
-            let (w, a, n, key) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), key.clone());
-            on.connect_state_set(move |sw, state| {
-                if state {
-                    return glib::Propagation::Proceed;
-                }
-                let (w, a, n, key, swr) = (w.clone(), a.clone(), n.clone(), key.clone(), sw.downgrade());
-                let d = ui::confirm(sw, &format!("Turn off {n}?"), "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off", move || {
-                    let Some(st) = w.upgrade() else { return };
-                    let (a2, n2, a3, n3) = (a.clone(), n.clone(), a.clone(), n.clone());
-                    st.model.act_key(&key, "off", move |c| c.disable_user(a2, n2), move |m, _| {
-                        // Off at once, not only once they're read again.
-                        if let Some(Ok((l, _))) = m.cache.borrow_mut().agents.get_mut(&a3)
-                            && let Some(ag) = l.iter_mut().find(|x| x.name == n3)
-                        {
-                            ag.disabled = true;
-                        }
-                        m.redraw();
-                        // Read again even if the page has been left: what's kept is out of date.
-                        m.load_agents(&a3);
-                    });
-                });
-                // Not turned off (yet): the switch stays on until the server says so and it's read again.
-                d.connect_closed(move |_| {
-                    if let Some(sw) = swr.upgrade() {
-                        sw.set_active(true);
-                    }
-                });
-                glib::Propagation::Stop
-            });
-        }
-        head.append(&on);
-        col.append(&head);
-        let managed = m.shareable(account);
-        for x in &ag.access {
-            let line = hbox(8);
-            let role = if ag.organizer && x.role == Role::Writer { "organize".to_string() } else { role_name(Some(x.role)).to_lowercase() };
-            let mut text = format!("{}: {role}", vault_name(&x.vault_name));
-            if let Some(e) = x.expires {
-                text += &format!(", until {}", day_text(e));
-            }
-            let l = label(&text, &["muted"]);
-            l.set_hexpand(true);
-            line.append(&l);
-            // Taking it away gives the vault a new key, as for a person.
-            if !ag.disabled && managed.iter().any(|v| v.id == x.vault_id) {
-                let rm = ui::button("Remove", &["flat", "error"]);
-                ui::busy_for(&rm, m, &key, &format!("remove/{}", x.vault_id), "Removing");
-                let (w, a, n, x) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), AgentAccess { vault_id: x.vault_id.clone(), vault_name: x.vault_name.clone(), role: x.role, expires: x.expires });
-                rm.connect_clicked(move |b| {
-                    let vault = vault_name(&x.vault_name).to_string();
-                    let (w, a, n, vid) = (w.clone(), a.clone(), n.clone(), x.vault_id.clone());
-                    ui::confirm(b, &format!("Take {vault} away from {n}?"), "The vault gets a new key, so its key can't open anything added from now on.", "Remove from vault", move || {
-                        let Some(st) = w.upgrade() else { return };
-                        let (a2, v2, n2, a3, n3, vault) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vault.clone());
-                        st.model.act_key(&format!("agent/{a}/{n}"), &format!("remove/{vid}"), move |c| c.revoke(a2, v2, n2), move |m, _| {
-                            m.toast(&format!("Removed {n3} from {vault}"));
-                            m.load_agents(&a3);
-                        });
-                    });
-                });
-                line.append(&rm);
-            }
-            col.append(&line);
-        }
-        if !ag.disabled && !mine {
-            let line = hbox(8);
-            let l = label("This agent isn't verified, so it can't be given a vault.", &["warning-note", "caption"]);
-            l.set_hexpand(true);
-            line.append(&l);
-            let vb = ui::button("Verify", &["flat"]);
-            vb.set_valign(gtk::Align::Center);
-            let (w, a, n) = (Rc::downgrade(self), account.to_string(), ag.name.clone());
-            vb.connect_clicked(move |b| {
-                if let Some(st) = w.upgrade() {
-                    st.verify(b, &a, &n);
-                }
-            });
-            line.append(&vb);
-            col.append(&line);
-        }
-        if !ag.disabled && mine {
-            let mut choices: Vec<(String, Box<dyn Fn()>)> = vec![];
-            for v in managed.iter().filter(|v| ag.access.iter().all(|x| x.vault_id != v.id)) {
-                // An organizer edits what it can't see: only edit access.
-                for r in if ag.organizer { &[Role::Writer][..] } else { &[Role::Reader, Role::Writer] } {
-                    let r = *r;
-                    let (w, a, n, vid, vname, key, organizer) = (Rc::downgrade(self), account.to_string(), ag.name.clone(), v.id.clone(), vault_name(&v.name).to_string(), key.clone(), ag.organizer);
-                    choices.push((
-                        format!("{vname} · {}", if ag.organizer { "Organize" } else { role_name(Some(r)) }),
-                        Box::new(move || {
-                            let Some(st) = w.upgrade() else { return };
-                            let (a2, v2, n2, a3, n3, vname) = (a.clone(), vid.clone(), n.clone(), a.clone(), n.clone(), vname.clone());
-                            st.model.act_key(&key, "give", move |c| c.share_vault(a2, v2, n2, r, None), move |m, _| {
-                                m.toast(&format!("{n3} can {} {vname} now", if organizer { "organize" } else if r == Role::Writer { "edit" } else { "view" }));
-                                // Read again even if the page has been left: what's kept is out of date.
-                                m.load_agents(&a3);
-                            });
-                        }),
-                    ));
-                }
-            }
-            if !choices.is_empty() {
-                let give = ui::menu_button("Give access to a vault", choices);
-                ui::busy_for(&give, m, &key, "give", "Giving access");
-                give.set_margin_top(4);
-                col.append(&give);
-            }
-        }
-        col.append(&label(&ag.last_active.map_or("Not used yet".into(), |t| format!("Last active {}", date_text(t * 1000))), &["muted", "caption"]));
-        card.upcast()
-    }
 }
 
-/// Name, vault and role, expiry; then the key, shown once, with how to use it. Nothing closes it then but Done (or a
-/// lock).
-fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
+/// When it expires: today's first ("Until …") when it has one, then the usual; and the choice as Unix seconds.
+fn expiry_combo(current: Option<u64>) -> (adw::ComboRow, Rc<dyn Fn(u32) -> Option<u64>>) {
+    let mut names: Vec<String> = vec![];
+    if let Some(e) = current {
+        names.push(format!("Until {}", day_text(e)));
+    }
+    names.extend(EXPIRIES.iter().map(|e| e.1.to_string()));
+    let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+    let c = combo("Expires", &refs);
+    let pick: Rc<dyn Fn(u32) -> Option<u64>> = Rc::new(move |i: u32| match (current, i) {
+        (Some(e), 0) => Some(e),
+        (Some(_), i) => expires_at(EXPIRIES[(i as usize - 1).min(3)].0),
+        (None, i) => expires_at(EXPIRIES[(i as usize).min(3)].0),
+    });
+    (c, pick)
+}
+
+/// A dialog's action from its button `b`: busy meanwhile, then the dialog closed with `done`, or the error under it.
+fn run_in_dialog(m: &Rc<Model>, b: &gtk::Button, doing: &'static str, error: &gtk::Label, account: &str, work: impl FnOnce(&plaintext_ffi::PlaintextApp) -> Result<(), plaintext_ffi::PlaintextError> + Send + 'static, done: String) {
+    ui::busy(b, doing);
+    let d = b.ancestor(adw::Dialog::static_type()).and_downcast::<adw::Dialog>();
+    // Open until it's done: closed early, the page could start a Remove that this grant then undoes.
+    if let Some(d) = &d {
+        d.set_can_close(false);
+    }
+    let (m, a, bw, dw, ew, ep) = (m.clone(), account.to_string(), b.downgrade(), d.map(|d| d.downgrade()), error.downgrade(), m.epoch());
+    glib::spawn_future_local(async move {
+        let r = m.call(work).await;
+        let d = dw.and_then(|d| d.upgrade());
+        if let Some(d) = &d {
+            d.set_can_close(true);
+        }
+        if m.epoch() != ep {
+            return;
+        }
+        m.reload();
+        m.load_agents(&a);
+        match r {
+            Ok(()) => {
+                m.toast(&done);
+                if let Some(d) = d {
+                    d.close();
+                }
+            }
+            Err(x) => {
+                if let Some(b) = bw.upgrade() {
+                    ui::unbusy(&b);
+                }
+                if let Some(e) = ew.upgrade() {
+                    set_note(&e, Some(&error_text(&x)));
+                }
+            }
+        }
+    });
+}
+
+/// Change what an agent may do in one vault, or take the vault away.
+fn change_access(parent: &impl IsA<gtk::Widget>, st: &Rc<State>, account: &str, name: &str, x: &AgentAccess, organizer: bool) {
+    let body = vbox(16);
+    let list = boxed_list();
+    let a = Rc::new(Access::new(&x.policy, organizer));
+    list.append(&a.see);
+    list.append(&a.change);
+    list.append(&a.tags);
+    let (exp, pick) = expiry_combo(x.expires);
+    list.append(&exp);
+    body.append(&list);
+    body.append(&label("Taking away all its changes gives the vault a new key, as when someone is removed.", &["muted", "caption"]));
+    let error = ui::note("error");
+    body.append(&error);
+    let save = ui::pill("Save", true);
+    save.set_sensitive(false);
+    body.append(&save);
+    let remove = ui::button(&format!("Take {} away", vault_name(&x.vault_name)), &["flat", "error"]);
+    remove.set_halign(gtk::Align::Center);
+    body.append(&remove);
+    // Not while it saves: the save would finish after the take-away, with the dialog left open.
+    let rw = remove.downgrade();
+    save.connect_css_classes_notify(move |s| {
+        if let Some(r) = rw.upgrade() {
+            r.set_sensitive(!s.has_css_class("busy"));
+        }
+    });
+    let d = ui::dialog(&format!("{name} in {}", vault_name(&x.vault_name)), 440, &body);
+    {
+        // Save once something changed.
+        let (sw, was, ew, aw, pick) = (save.downgrade(), (x.policy.clone(), x.expires), exp.downgrade(), Rc::downgrade(&a), pick.clone());
+        let check = Rc::new(move || {
+            // Not while it saves.
+            let (Some(s), Some(e), Some(a)) = (sw.upgrade().filter(|s| !s.has_css_class("busy")), ew.upgrade(), aw.upgrade()) else { return };
+            s.set_sensitive((a.policy(), pick(e.selected())) != was);
+        });
+        let c2 = check.clone();
+        a.on_change(move || c2());
+        exp.connect_selected_notify(move |_| check());
+    }
+    let (w, acct, n, vid, ew, err) = (Rc::downgrade(st), account.to_string(), name.to_string(), x.vault_id.clone(), exp.downgrade(), error.downgrade());
+    save.connect_clicked(move |b| {
+        let (Some(st), Some(e), Some(err)) = (w.upgrade(), ew.upgrade(), err.upgrade()) else { return };
+        let (p, until, a2, n2, v2) = (a.policy(), pick(e.selected()), acct.clone(), n.clone(), vid.clone());
+        run_in_dialog(&st.model, b, "Saving", &err, &acct, move |c| c.set_agent_access(a2, v2, n2, p, until), format!("Changed what {n} may do"));
+    });
+    let (w, acct, n, vid, vname, dw) = (Rc::downgrade(st), account.to_string(), name.to_string(), x.vault_id.clone(), vault_name(&x.vault_name).to_string(), d.downgrade());
+    remove.connect_clicked(move |b| {
+        let (w, acct, n, vid, vname, dw) = (w.clone(), acct.clone(), n.clone(), vid.clone(), vname.clone(), dw.clone());
+        ui::confirm(b, &format!("Take {vname} away from {n}?"), "The vault gets a new key, so its key can't open anything added from now on.", "Take away", move || {
+            let Some(st) = w.upgrade() else { return };
+            if let Some(d) = dw.upgrade() {
+                d.close();
+            }
+            let (a2, v2, n2, a3, n3, vname) = (acct.clone(), vid.clone(), n.clone(), acct.clone(), n.clone(), vname.clone());
+            st.model.act_key(&format!("agent/{acct}/{n}"), "take", move |c| c.revoke(a2, v2, n2), move |m, _| {
+                m.toast(&format!("Took {vname} away from {n3}"));
+                m.reload();
+                m.load_agents(&a3);
+            });
+        });
+    });
+    d.present(Some(parent));
+}
+
+/// More vaults for an agent: the same checklist as New agent's.
+fn give_access(parent: &gtk::Button, st: &Rc<State>, account: &str, name: &str, vaults: &[VaultInfo], organizer: bool) {
+    let body = vbox(16);
+    body.append(&label("Tick the vaults it may use, and open each to choose what it may do there.", &["muted"]));
+    let (list, rows) = checklist(vaults, organizer);
+    body.append(&list);
+    let more = boxed_list();
+    let (exp, pick) = expiry_combo(None);
+    more.append(&exp);
+    body.append(&more);
+    let error = ui::note("error");
+    body.append(&error);
+    let give = ui::pill("Give access", true);
+    give.set_sensitive(false);
+    body.append(&give);
+    let d = ui::dialog(&format!("More vaults for {name}"), 480, &body);
+    d.set_content_height(560);
+    for (_, x, _) in rows.iter() {
+        let (gw, r) = (give.downgrade(), Rc::downgrade(&rows));
+        x.connect_enable_expansion_notify(move |_| {
+            if let (Some(g), Some(r)) = (gw.upgrade().filter(|g| !g.has_css_class("busy")), r.upgrade()) {
+                g.set_sensitive(!ticked(&r).is_empty());
+            }
+        });
+    }
+    let (w, acct, n, ew, err) = (Rc::downgrade(st), account.to_string(), name.to_string(), exp.downgrade(), error.downgrade());
+    give.connect_clicked(move |b| {
+        let (Some(st), Some(e), Some(err)) = (w.upgrade(), ew.upgrade(), err.upgrade()) else { return };
+        let (grants, until, a2, n2) = (ticked(&rows), pick(e.selected()), acct.clone(), n.clone());
+        run_in_dialog(
+            &st.model,
+            b,
+            "Giving access",
+            &err,
+            &acct,
+            move |c| grants.into_iter().try_for_each(|g| c.set_agent_access(a2.clone(), g.vault_id, n2.clone(), g.policy, until)),
+            format!("Gave {n} more vaults"),
+        );
+    });
+    d.present(Some(parent));
+}
+
+/// Name, the vaults it may use (each with its access), expiry; then the key, shown once, with how to use it. Nothing
+/// closes it then but Done (or a lock).
+fn new_agent(parent: &impl IsA<gtk::Widget>, st: &Rc<State>, a: &AccountInfo) {
     let m = st.model.clone();
     let owned = m.shareable(&a.id);
-    let body = vbox(14);
-    let form = vbox(14);
+    let body = vbox(16);
+    let form = vbox(16);
     let list = boxed_list();
     let name = adw::EntryRow::new();
     name.set_title("Name, such as deploy-bot");
     list.append(&name);
-    let names: Vec<&str> = owned.iter().map(|v| vault_name(&v.name)).collect();
-    let vault = combo("Vault", &names);
-    let role = combo("Role", &[role_name(Some(Role::Reader)), role_name(Some(Role::Writer)), "Organize: edits, never sees contents"]);
-    let expiry = combo("Expires", &EXPIRIES.map(|e| e.1));
-    if !owned.is_empty() {
-        list.append(&vault);
-    }
-    list.append(&role);
-    list.append(&expiry);
     form.append(&list);
-    let organize_note = label(ORGANIZE, &["muted", "caption"]);
-    organize_note.set_visible(false);
-    form.append(&organize_note);
-    role.connect_selected_notify(glib::clone!(#[weak] organize_note, move |r| organize_note.set_visible(r.selected() == 2)));
+    let vaults = vbox(8);
+    vaults.append(&heading("Vaults"));
+    let (checks, rows) = checklist(&owned, false);
     if owned.is_empty() {
-        form.append(&label(NO_SHAREABLE_VAULT, &["muted"]));
+        vaults.append(&label(NO_SHAREABLE_VAULT, &["muted"]));
+    } else {
+        vaults.append(&label("Tick the vaults it may use, and open each to choose what it may do there.", &["muted", "caption"]));
+        vaults.append(&checks);
     }
+    form.append(&vaults);
+    let more = boxed_list();
+    let (expiry, pick) = expiry_combo(None);
+    more.append(&expiry);
+    form.append(&more);
+    form.append(&label(ENFORCED, &["muted", "caption"]));
     let create = ui::pill("Create", true);
     create.set_sensitive(false);
     form.append(&create);
@@ -315,17 +790,24 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
     body.append(&result);
     let error = ui::note("error");
     body.append(&error);
-    let (d, header) = ui::dialog_with_header("New agent", 480, &body);
-    // Room for the key and how to use it, shown in place of the form.
-    d.set_content_height(640);
-    let ready = owned.len();
-    let c = create.downgrade();
-    name.connect_changed(move |e| {
-        // Not while it creates.
-        if let Some(c) = c.upgrade().filter(|c| !c.has_css_class("busy")) {
-            c.set_sensitive(ready > 0 && plaintext_ffi::valid_username(e.text().trim().to_lowercase()));
-        }
-    });
+    let (d, header) = ui::dialog_with_header("New agent", 520, &body);
+    // Room for the vaults and, after, the key and how to use it, shown in place of the form.
+    d.set_content_height(680);
+    let ready = {
+        let (nw, cw, r) = (name.downgrade(), create.downgrade(), Rc::downgrade(&rows));
+        Rc::new(move || {
+            // Not while it creates.
+            if let (Some(n), Some(c), Some(r)) = (nw.upgrade(), cw.upgrade().filter(|c| !c.has_css_class("busy")), r.upgrade()) {
+                c.set_sensitive(!ticked(&r).is_empty() && plaintext_ffi::valid_username(n.text().trim().to_lowercase()));
+            }
+        })
+    };
+    let r2 = ready.clone();
+    name.connect_changed(move |_| r2());
+    for (_, x, _) in rows.iter() {
+        let r3 = ready.clone();
+        x.connect_enable_expansion_notify(move |_| r3());
+    }
     let c = create.downgrade();
     name.connect_entry_activated(move |_| {
         if let Some(c) = c.upgrade()
@@ -335,39 +817,42 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
         }
     });
     {
-        let (w, account, server, name, vault, role, expiry, form, result, error, dw) =
-            (Rc::downgrade(st), a.id.clone(), a.server.clone(), name.downgrade(), vault.downgrade(), role.downgrade(), expiry.downgrade(), form.downgrade(), result.downgrade(), error.downgrade(), d.downgrade());
+        let (w, account, server, name, expiry, form, result, error, dw) =
+            (Rc::downgrade(st), a.id.clone(), a.server.clone(), name.downgrade(), expiry.downgrade(), form.downgrade(), result.downgrade(), error.downgrade(), d.downgrade());
         let header = header.downgrade();
         create.connect_clicked(move |b| {
-            let (Some(st), Some(name), Some(vault), Some(role), Some(expiry), Some(error), Some(d)) = (w.upgrade(), name.upgrade(), vault.upgrade(), role.upgrade(), expiry.upgrade(), error.upgrade(), dw.upgrade()) else { return };
-            let Some(v) = owned.get(vault.selected() as usize) else { return };
+            let ready = ready.clone();
+            let (Some(st), Some(name), Some(expiry), Some(error), Some(d)) = (w.upgrade(), name.upgrade(), expiry.upgrade(), error.upgrade(), dw.upgrade()) else { return };
+            let grants = ticked(&rows);
+            if grants.is_empty() {
+                return;
+            }
+            let blind = grants.iter().all(|g| g.policy.contents == AgentContents::Names);
             let n = name.text().trim().to_lowercase();
-            let organize = role.selected() == 2;
-            let r = if role.selected() == 1 { Role::Writer } else { Role::Reader };
-            let until = expires_at(EXPIRIES[expiry.selected().min(3) as usize].0);
+            let until = pick(expiry.selected());
             set_note(&error, None);
             ui::busy(b, "Creating");
             // Not while creating: the key it makes is shown only once.
             d.set_can_close(false);
-            let (m, a, vid, b, form, result, error, dw, server, header, nw) = (st.model.clone(), account.clone(), v.id.clone(), b.downgrade(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone(), name.downgrade());
+            let (m, a, b, form, result, error, dw, server, header) = (st.model.clone(), account.clone(), b.downgrade(), form.clone(), result.clone(), error.downgrade(), dw.clone(), server.clone(), header.clone());
             let e = m.epoch();
             glib::spawn_future_local(async move {
                 let (a2, n2) = (a.clone(), n.clone());
-                let made = m.call(move |c| if organize { c.create_organizer(a2, n2, vid, until) } else { c.create_agent(a2, n2, vid, r, until) }).await;
+                let made = m.call(move |c| c.create_agent_with(a2, n2, grants, until)).await;
                 if m.epoch() != e {
                     // The server may have made it (the answer is Locked then, as nothing could be saved here), with the
-                    // vault, and its key can't be shown again: say so once unlocked. So may a lost answer; a refusal
+                    // vaults, and its key can't be shown again: say so once unlocked. So may a lost answer; a refusal
                     // made nothing (a taken name is an agent that was already there, not one to turn off).
                     use plaintext_ffi::PlaintextError::*;
                     if matches!(made, Ok(_) | Err(Locked | Network { .. } | Server { code: 500.., .. })) {
-                        m.after_unlock(format!("Plaintext locked while it made the agent {n}, so its key was never shown. If {n} is on the Agents page, turn it off there, and make a new agent if you need one."));
+                        m.after_unlock(format!("Plaintext locked while it made the agent {n}, so its key was never shown. If {n} is on the Agents page, remove it there, and make a new agent if you need one."));
                     }
                     return;
                 }
                 if let Some(b) = b.upgrade() {
                     ui::unbusy(&b);
-                    // The name may have changed meanwhile.
-                    b.set_sensitive(nw.upgrade().is_some_and(|n| plaintext_ffi::valid_username(n.text().trim().to_lowercase())));
+                    // The name and vaults may have changed meanwhile.
+                    ready();
                 }
                 let made = match made {
                     Ok(x) => x,
@@ -389,6 +874,7 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
                 // Not selectable: Copy clears it from the clipboard after a while.
                 result.append(&label(&made.key, &["code", "monospace"]));
                 let copy = ui::pill("Copy", false);
+                copy.set_halign(gtk::Align::Start);
                 let (m2, k) = (m.clone(), made.key.clone());
                 copy.connect_clicked(move |_| m2.copy(&k, "Agent key", true));
                 result.append(&copy);
@@ -397,15 +883,15 @@ fn new_agent(parent: &gtk::Button, st: &Rc<State>, a: &AccountInfo) {
                 }
                 result.append(&label(&format!("This is the only time it's shown. Store it where the agent runs; anyone with it acts as {n}."), &["muted", "caption"]));
                 result.append(&heading("Use it"));
-                let (code, how) = if organize {
+                let (code, how) = if blind {
                     (
                         format!("export PLAINTEXT_SERVER={server}\nexport PLAINTEXT_AGENT_KEY=…\nclaude -p \"Tidy up my vaults\" --tools \"\" \\\n  --strict-mcp-config --allowedTools mcp__plaintext \\\n  --mcp-config '{{\"mcpServers\":{{\"plaintext\":{{\"command\":\"plaintext\",\"args\":[\"mcp\"]}}}}}}'"),
-                        "Give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables), with no shell or file access, as above. Its tools edit, move, merge and delete items and never show it a password, one-time code, note or field value; with a shell it could use the key to read them.",
+                        "It sees names only, so give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables) and no shell or file access, as above: with a shell it could use the key to read contents.",
                     )
                 } else {
                     (
                         format!("export PLAINTEXT_SERVER={server}\nexport PLAINTEXT_AGENT_KEY=…\nAPI_TOKEN=\"pt://Vault/Item/password\" plaintext run -- ./deploy.sh"),
-                        "plaintext run swaps each pt:// reference in the environment for the secret. For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.",
+                        "plaintext run swaps each pt:// reference in the environment for the secret. For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables. It offers only the tools its access allows.",
                     )
                 };
                 let snippet = label(&code, &["code", "monospace", "caption"]);

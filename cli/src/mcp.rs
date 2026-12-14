@@ -11,7 +11,7 @@ use plaintext_client::plaintext_core::Content;
 use plaintext_client::plaintext_core::item::Item;
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::new_item_id as new_id;
-use plaintext_client::plaintext_core::api::Hex;
+use plaintext_client::plaintext_core::api::{Changes, Contents, Hex, Policy};
 use plaintext_client::{now, now_ms, organize};
 use serde_json::{Value, json};
 
@@ -21,31 +21,58 @@ fn reveal() -> bool {
     std::env::var("PLAINTEXT_MCP_REVEAL").is_ok_and(|v| v == "1")
 }
 
-fn tools_list() -> Value {
+/// The tools an agent's policies allow in some vault (DESIGN "Agents"); each call checks its own vault again.
+fn tools_list(pols: &[Policy]) -> Value {
+    let o = |props: Value, required: &[&str]| json!({"type": "object", "properties": props, "required": required});
+    let id = json!({"type": "string", "description": "An item's id, as list_items, search_items and find_duplicates give it"});
+    let cursor = json!({"type": "string", "description": "next_cursor of the answer before, for the next page"});
+    let some = |f: &dyn Fn(&Policy) -> bool| pols.iter().any(f);
     let mut tools = vec![
-        json!({"name": "list_vaults", "description": "Vaults this account can use, with its role in each.", "inputSchema": {"type": "object", "properties": {}}}),
-        json!({"name": "search_items", "description": "Find items by title, username, URL or tag. Returns no secrets.",
-            "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "vault": {"type": "string"}}}}),
-        json!({"name": "get_item", "description": "An item's fields with secret values hidden. Use the returned pt:// references with run_with_secrets.",
-            "inputSchema": {"type": "object", "properties": {"item": {"type": "string"}, "vault": {"type": "string"}}, "required": ["item"]}}),
-        json!({"name": "run_with_secrets", "description": "Run a command (argv, no shell) with environment variables set from pt://Vault/Item/field references. Secret values are scrubbed from the output, so you can use credentials without ever seeing them.",
+        json!({"name": "list_vaults", "description": "Vaults this account can use, with what it may do in each.", "inputSchema": {"type": "object", "properties": {}}}),
+        json!({"name": "list_items", "description": "A vault's items, 100 at a time: id, title, kind, username, URLs, tags, field labels and kinds, attachment names and sizes, and whether it has a password, one-time code, notes or passkeys. Never a secret or a field's value. Pages are positions in the list, so after a change, list again from the start.",
+            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &["vault"])}),
+        json!({"name": "search_items", "description": "Items whose title, username, URL, tag or field label contains the query, shown as list_items shows them.",
+            "inputSchema": o(json!({"query": {"type": "string"}, "vault": {"type": "string"}, "cursor": cursor}), &[])}),
+        json!({"name": "get_item", "description": "One item, by id (or by title, with vault). Where you may use secrets, non-secret field values too, and pt:// references for the secrets, to use with run_with_secrets.",
+            "inputSchema": o(json!({"id": id, "item": {"type": "string", "description": "A title, when you have no id"}, "vault": {"type": "string"}}), &[])}),
+        json!({"name": "find_duplicates", "description": "Groups of items that look like duplicates, with why: the same password, the same username on the same site, or the same title. Worked out without showing you any value.",
+            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
+    ];
+    if some(&|p| p.contents >= Contents::Use) {
+        tools.push(json!({"name": "run_with_secrets", "description": "Run a command (argv, no shell) with environment variables set from pt://Vault/Item/field references. Secret values are scrubbed from the output, so you can use credentials without ever seeing them.",
             "inputSchema": {"type": "object", "properties": {
                 "command": {"type": "array", "items": {"type": "string"}},
                 "env": {"type": "object", "additionalProperties": {"type": "string"}, "description": "VAR → pt://Vault/Item/field"},
-                "cwd": {"type": "string"}}, "required": ["command", "env"]}}),
-        json!({"name": "generate_password", "description": "A strong random password (or memorable words).",
-            "inputSchema": {"type": "object", "properties": {"length": {"type": "integer"}, "words": {"type": "integer"}}}}),
-        json!({"name": "create_item", "description": "Save a new login (for example, an account you just created). Set generate=true to have a strong password made and stored without you seeing it; it's returned as a pt:// reference.",
-            "inputSchema": {"type": "object", "properties": {
-                "title": {"type": "string"}, "username": {"type": "string"}, "password": {"type": "string"}, "generate": {"type": "boolean"},
-                "url": {"type": "string"}, "notes": {"type": "string"}, "vault": {"type": "string"}}, "required": ["title"]}}),
-        json!({"name": "request_access", "description": "Ask a human (usually your owner) for access to something you can't reach. They see it in their Plaintext inbox.",
-            "inputSchema": {"type": "object", "properties": {"to": {"type": "string"}, "text": {"type": "string"}}, "required": ["to", "text"]}}),
-    ];
-    if reveal() {
+                "cwd": {"type": "string"}}, "required": ["command", "env"]}}));
+    }
+    if reveal() && some(&|p| p.contents == Contents::See) {
         tools.push(json!({"name": "read_secret", "description": "The value of one pt://Vault/Item/field reference (one-time codes too: field totp).",
             "inputSchema": {"type": "object", "properties": {"reference": {"type": "string"}}, "required": ["reference"]}}));
     }
+    tools.push(json!({"name": "generate_password", "description": "A strong random password (or memorable words).",
+        "inputSchema": {"type": "object", "properties": {"length": {"type": "integer"}, "words": {"type": "integer"}}}}));
+    if some(&|p| p.changes >= Changes::Add) {
+        tools.push(json!({"name": "create_item", "description": "Save a new login (for example, an account you just created). Set generate=true to have a strong password made and stored without you seeing it; it's returned as a pt:// reference.",
+            "inputSchema": {"type": "object", "properties": {
+                "title": {"type": "string"}, "username": {"type": "string"}, "password": {"type": "string"}, "generate": {"type": "boolean"},
+                "url": {"type": "string"}, "notes": {"type": "string"}, "vault": {"type": "string"}}, "required": ["title"]}}));
+    }
+    if some(&|p| p.changes >= Changes::Edit) {
+        tools.push(json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
+            "inputSchema": o(json!({"id": id, "title": {"type": "string"}, "username": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
+                "favorite": {"type": "boolean"}, "archived": {"type": "boolean"}, "rename_fields": {"type": "object", "additionalProperties": {"type": "string"}}}), &["id"])}));
+    }
+    if some(&|p| p.changes == Changes::Delete) {
+        tools.extend([
+            json!({"name": "move_item", "description": "Move an item to another vault (you need to be allowed to delete in this one and add in that one). It gets a new id there, which this returns.",
+                "inputSchema": o(json!({"id": id, "to_vault": {"type": "string"}}), &["id", "to_vault"])}),
+            json!({"name": "delete_item", "description": "Move an item to Recently Deleted, where its owner can restore it for 30 days.", "inputSchema": o(json!({"id": id}), &["id"])}),
+            json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving.",
+                "inputSchema": o(json!({"keep": id, "others": {"type": "array", "items": {"type": "string"}}, "dry_run": {"type": "boolean"}}), &["keep", "others"])}),
+        ]);
+    }
+    tools.push(json!({"name": "request_access", "description": "Ask a human (usually your owner) for access to something you can't reach. They see it in their Plaintext inbox.",
+        "inputSchema": {"type": "object", "properties": {"to": {"type": "string"}, "text": {"type": "string"}}, "required": ["to", "text"]}}));
     json!({ "tools": tools })
 }
 
@@ -94,11 +121,6 @@ fn spellings(secret: &str, username: &str) -> Vec<String> {
 }
 
 fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
-    // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
-    match s.sync() {
-        Err(e) if e.held_back() => {}
-        r => r?,
-    }
     let vault = arg(a, "vault").map(|v| s.vault(v)).transpose()?;
     Ok(match name {
         "list_vaults" => {
@@ -106,7 +128,7 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             let v: Vec<Value> = s
                 .vaults
                 .values()
-                .map(|v| json!({"name": v.meta.name, "role": v.role(&me, now()), "items": v.items().filter(|(_, i)| !i.is_trashed()).count()}))
+                .map(|v| json!({"name": v.meta.name, "role": v.role(&me, now()), "access": s.policy(&v.id).summary(), "items": s.items(Some(&v.id), false).count()}))
                 .collect();
             let mut out = serde_json::to_string_pretty(&v)?;
             for p in &s.problems {
@@ -114,22 +136,31 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             }
             out
         }
-        "search_items" => {
-            let shown = |(v, _, i): (_, _, &Item)| json!({"title": i.title, "vault": s.vaults[&v].meta.name, "username": i.username, "urls": i.urls, "kind": i.kind});
-            let hits: Vec<Value> = match arg(a, "query") {
-                // Only on what the model may see: searching notes or secret fields would
-                // let it learn them a character at a time.
-                Some(q) => s.items(vault.as_ref(), false).filter(|(_, _, i)| i.matches_shown(q)).map(shown).collect(),
-                None => s.items(vault.as_ref(), false).map(shown).collect(),
-            };
-            serde_json::to_string_pretty(&hits)?
-        }
         "get_item" => {
-            // (secret values come back as pt:// references; see `hide`)
-            let (vid, _, it) = s.one(arg(a, "item").ok_or("item is required")?, vault.as_ref())?;
-            serde_json::to_string_pretty(&hide(&it, &s.vaults[&vid].meta.name))?
+            let (vid, id, it) = match arg(a, "id") {
+                Some(_) => by_id(s, a, "id")?,
+                // By its whole title only: a search would match notes and fields it may not see.
+                None => {
+                    let t = arg(a, "item").ok_or("id is required")?;
+                    let hits: Vec<(Hex, Hex, &Item)> = s.items(vault.as_ref(), false).filter(|(_, _, i)| i.title.to_lowercase() == t.trim().to_lowercase()).collect();
+                    match hits.as_slice() {
+                        [(v, i, it)] => (*v, *i, (*it).clone()),
+                        [] => return Err(format!("no item titled {t:?}; search_items finds them").into()),
+                        _ => return Err(format!("{} items are titled {t:?}: name it by id", hits.len()).into()),
+                    }
+                }
+            };
+            let name = &s.vaults[&vid].meta.name;
+            if s.policy(&vid).contents == Contents::Names {
+                organize::blind(&id, name, &it).to_string()
+            } else {
+                // Secret values come back as pt:// references (`hide`).
+                let mut shown = hide(&it, name);
+                shown["id"] = json!(id);
+                serde_json::to_string_pretty(&shown)?
+            }
         }
-        "read_secret" if reveal() => crate::resolve(s, arg(a, "reference").ok_or("reference is required")?)?,
+        "read_secret" if reveal() => crate::resolve(s, arg(a, "reference").ok_or("reference is required")?, Contents::See)?,
         "run_with_secrets" => {
             let argv: Vec<String> = serde_json::from_value(a.get("command").cloned().unwrap_or_default())?;
             let env: std::collections::BTreeMap<String, String> = serde_json::from_value(a.get("env").cloned().unwrap_or_default())?;
@@ -141,8 +172,8 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             }
             let mut secrets = Vec::new();
             for (k, r) in env {
-                let v = crate::resolve(s, &r)?;
-                let username = crate::resolve(s, &format!("{}/username", r.rsplit_once('/').map_or(r.as_str(), |(item, _)| item))).unwrap_or_default();
+                let v = crate::resolve(s, &r, Contents::Use)?;
+                let username = crate::resolve(s, &format!("{}/username", r.rsplit_once('/').map_or(r.as_str(), |(item, _)| item)), Contents::Use).unwrap_or_default();
                 secrets.extend(spellings(&v, &username));
                 c.env(k, v);
             }
@@ -165,7 +196,13 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
                 None => s.default_vault()?,
             };
             let generated = a.get("generate").and_then(Value::as_bool).unwrap_or(false);
-            let item = Item {
+            // With names only, a value it chose could be compared with the others' (find_duplicates, merges).
+            // Notes too: a merge compares them with ones it can't see.
+            let chose = (!generated && arg(a, "password").is_some_and(|p| !p.is_empty())) || arg(a, "notes").is_some_and(|n| !n.is_empty());
+            if s.policy(&vid).contents == Contents::Names && chose {
+                return Err(format!("{} sees names only in {}: leave out notes, and set generate=true so the password is made without you seeing it", s.username(), s.vaults[&vid].meta.name).into());
+            }
+            let mut item = Item {
                 kind: "login".into(),
                 title: arg(a, "title").ok_or("title is required")?.into(),
                 username: arg(a, "username").unwrap_or_default().into(),
@@ -176,6 +213,7 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
                 updated: now_ms(),
                 ..Default::default()
             };
+            s.within_tags(&vid, &mut item);
             let reference = format!("pt://{}/{}/password", s.vaults[&vid].meta.name, item.title);
             let iid = new_id();
             if let Err(e) = s.put_item(&vid, iid, item) {
@@ -195,39 +233,13 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             s.send(to, &Content::Request(arg(a, "text").ok_or("text is required")?.into()), Some(now() + 7 * 86400))?;
             format!("Asked {to}. They'll see it in their Plaintext inbox.")
         }
-        _ => return Err(format!("unknown tool {name}").into()),
+        _ => return blind_call(s, name, a, vault),
     })
 }
 
 // ----- Organizer agents (DESIGN "Agents"): only these tools, and none of them shows a value -----
 
 const PAGE: usize = 100;
-
-fn blind_tools() -> Value {
-    let o = |props: Value, required: &[&str]| json!({"type": "object", "properties": props, "required": required});
-    let id = json!({"type": "string", "description": "An item's id, as list_items, search_items and find_duplicates give it"});
-    let cursor = json!({"type": "string", "description": "next_cursor of the answer before, for the next page"});
-    let mut tools: Vec<Value> = tools_list()["tools"].as_array().into_iter().flatten().filter(|t| t["name"] == "list_vaults").cloned().collect();
-    tools.extend([
-        json!({"name": "list_items", "description": "A vault's items, 100 at a time: id, title, kind, username, URLs, tags, field labels and kinds, attachment names and sizes, and whether it has a password, one-time code, notes or passkeys. Never a secret or a field's value. Pages are positions in the list, so after a change, list again from the start.",
-            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &["vault"])}),
-        json!({"name": "search_items", "description": "Items whose title, username, URL, tag or field label contains the query, shown as list_items shows them.",
-            "inputSchema": o(json!({"query": {"type": "string"}, "vault": {"type": "string"}, "cursor": cursor}), &["query"])}),
-        json!({"name": "get_item", "description": "One item, shown as list_items shows it.", "inputSchema": o(json!({"id": id}), &["id"])}),
-        json!({"name": "find_duplicates", "description": "Groups of items that look like duplicates, with why: the same password, the same username on the same site, or the same title. Worked out without showing you any value.",
-            "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
-        json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
-            "inputSchema": o(json!({"id": id, "title": {"type": "string"}, "username": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
-                "favorite": {"type": "boolean"}, "archived": {"type": "boolean"}, "rename_fields": {"type": "object", "additionalProperties": {"type": "string"}}}), &["id"])}),
-        json!({"name": "move_item", "description": "Move an item to another vault (you need edit access to both). It gets a new id there, which this returns.",
-            "inputSchema": o(json!({"id": id, "to_vault": {"type": "string"}}), &["id", "to_vault"])}),
-        json!({"name": "delete_item", "description": "Move an item to Recently Deleted, where its owner can restore it for 30 days.", "inputSchema": o(json!({"id": id}), &["id"])}),
-        json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving.",
-            "inputSchema": o(json!({"keep": id, "others": {"type": "array", "items": {"type": "string"}}, "dry_run": {"type": "boolean"}}), &["keep", "others"])}),
-    ]);
-    tools.extend(tools_list()["tools"].as_array().into_iter().flatten().filter(|t| t["name"] == "request_access").cloned());
-    json!({ "tools": tools })
-}
 
 /// One page of `all` under `key`, from the offset in `cursor`.
 fn paged(key: &str, all: Vec<Value>, a: &Value) -> Res<Value> {
@@ -242,7 +254,8 @@ fn paged(key: &str, all: Vec<Value>, a: &Value) -> Res<Value> {
 /// or a retry would fail on its own earlier, still pending change.
 fn sent<T>(r: plaintext_client::Result<T>) -> Res<T> {
     r.map_err(|e| match e {
-        plaintext_client::Error::Core(plaintext_client::plaintext_core::Error::ReadOnly) => e.into(),
+        // Refused (read-only, or past the agent's access there): undone, nothing waits.
+        plaintext_client::Error::Core(plaintext_client::plaintext_core::Error::ReadOnly) | plaintext_client::Error::Refused(_) => e.into(),
         e => format!("{e}. The change waits in this session and goes with your next tool call: list the items again before trying it again").into(),
     })
 }
@@ -260,33 +273,27 @@ fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>) -> Vec<Value> {
     rows.into_iter().map(|(v, id, i)| organize::blind(&id, &s.vaults[&v].meta.name, i)).collect()
 }
 
-fn blind_call(s: &mut S, name: &str, a: &Value) -> Res<String> {
-    if matches!(name, "list_vaults" | "request_access") {
-        return call(s, name, a);
-    }
-    match s.sync() {
-        Err(e) if e.held_back() => {}
-        r => r?,
-    }
-    let vault = arg(a, "vault").map(|v| s.vault(v)).transpose()?;
+/// The tools that never show a value, as #1551's organizers have them; the client checks each change.
+fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<String> {
     let out = match name {
         "list_items" => {
             let v = vault.ok_or("vault is required")?;
             paged("items", shown_rows(s, s.items(Some(&v), false).collect()), a)?
         }
         "search_items" => {
-            let q = arg(a, "query").ok_or("query is required")?;
+            let q = arg(a, "query").unwrap_or_default();
             paged("items", shown_rows(s, s.items(vault.as_ref(), false).filter(|(_, _, i)| organize::matches(i, q)).collect()), a)?
-        }
-        "get_item" => {
-            let (v, id, it) = by_id(s, a, "id")?;
-            organize::blind(&id, &s.vaults[&v].meta.name, &it)
         }
         "find_duplicates" => {
             let rows: Vec<(Hex, Hex, &Item)> = s.items(vault.as_ref(), false).collect();
             let at: std::collections::BTreeMap<Hex, (Hex, &Item)> = rows.iter().map(|(v, id, i)| (*id, (*v, *i))).collect();
-            let groups = organize::duplicates(rows.iter().map(|(_, id, i)| (*id, *i)))
+            // Grouped only within vaults of one contents level: a "same password" match across
+            // them would tell a names-only vault's secret by a vault where it may see or use them.
+            let class = |v: &Hex| s.policy(v).contents;
+            let classes: std::collections::BTreeSet<Contents> = rows.iter().map(|(v, _, _)| class(v)).collect();
+            let groups = classes
                 .into_iter()
+                .flat_map(|c| organize::duplicates(rows.iter().filter(|(v, _, _)| class(v) == c).map(|(_, id, i)| (*id, *i))))
                 .map(|(ids, why)| json!({"reasons": why, "items": ids.iter().map(|id| json!({"id": id, "title": at[id].1.title, "vault": s.vaults[&at[id].0].meta.name})).collect::<Vec<_>>()}))
                 .collect();
             paged("groups", groups, a)?
@@ -398,7 +405,8 @@ pub fn serve() -> Res<()> {
         return Err("plaintext mcp runs as an agent: set PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY (make a key with `plaintext agent create NAME --vault VAULT`)".into());
     }
     let mut s = state::open_blind()?;
-    let blind = s.keyring.organizer;
+    let pols: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
+    let blind = !pols.is_empty() && pols.iter().all(|p| p.contents == Contents::Names);
     let stdin = std::io::stdin();
     let mut out = std::io::stdout();
     for line in stdin.lock().lines() {
@@ -421,13 +429,21 @@ pub fn serve() -> Res<()> {
                 }
             }),
             "ping" => json!({}),
-            "tools/list" if blind => blind_tools(),
-            "tools/list" => tools_list(),
+            "tools/list" => tools_list(&s.vaults.keys().map(|v| s.policy(v)).collect::<Vec<_>>()),
             "tools/call" => {
                 let p = &req["params"];
                 let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
                 let a = p.get("arguments").unwrap_or(&json!({})).clone();
-                match if blind { blind_call(&mut s, name, &a) } else { call(&mut s, name, &a) } {
+                // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
+                // Synced first, so access the owner narrowed since the start counts at once.
+                let synced = match s.sync() {
+                    Err(e) if e.held_back() => Ok(()),
+                    r => r,
+                };
+                // Only what the policy allows now: the other tools are refused before they're looked at.
+                let now: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
+                let offered = tools_list(&now)["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
+                match synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) }) {
                     Ok(text) => json!({"content": [{"type": "text", "text": text}]}),
                     Err(e) => json!({"content": [{"type": "text", "text": e.to_string()}], "isError": true}),
                 }

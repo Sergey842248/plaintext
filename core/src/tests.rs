@@ -335,7 +335,7 @@ fn sharing_roles_and_revocation() {
     log.put(&p);
 
     // Bob as reader: he can read, can't push, and a manifest he signs anyway is refused.
-    let g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     log.roster(&g);
     v.apply(&VaultResponse { counter: log.manifests.len() as u64, rosters: vec![g.roster.clone()], ..Default::default() }, &mut a, 0).unwrap();
     let mut vb = Vault::new(v.id);
@@ -352,7 +352,7 @@ fn sharing_roles_and_revocation() {
     assert_eq!(Vault::new(v.id).apply(&log_forged.full("alice"), &mut a, 0).err(), Some(Error::BadSignature));
 
     // Expiry: after it, bob is treated as removed.
-    let g2 = v.grant(&am, &a, "bob", Role::Writer, Some(100), 0).unwrap();
+    let g2 = v.grant(&am, &a, "bob", Role::Writer, Some(100), None, 0).unwrap();
     log.roster(&g2);
     assert!(Vault::new(v.id).apply(&log.full("bob"), &mut b, 50).is_ok());
     assert_eq!(Vault::new(v.id).apply(&log.full("bob"), &mut b, 100).err(), Some(Error::NotMember));
@@ -374,7 +374,7 @@ fn swapped_identity_key_is_caught() {
     let (mut a, mut b) = pair();
     let am = a.me();
     let (v, nv) = Vault::create(&am, "x").unwrap();
-    let g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     let mut log = Log::new(&nv);
     log.roster(&g);
     // Bob thinks alice has different keys than the roster's.
@@ -382,7 +382,7 @@ fn swapped_identity_key_is_caught() {
     assert_eq!(Vault::new(v.id).apply(&log.full("bob"), &mut b, 0).err(), Some(Error::KeyChanged("alice".into())));
     // Granting to someone not pinned is refused outright.
     a.contacts.remove("bob");
-    assert_eq!(v.grant(&am, &a, "bob", Role::Reader, None, 0).err(), Some(Error::UnknownUser("bob".into())));
+    assert_eq!(v.grant(&am, &a, "bob", Role::Reader, None, None, 0).err(), Some(Error::UnknownUser("bob".into())));
 }
 
 #[test]
@@ -525,7 +525,7 @@ fn expired_writer_history_stays_valid_and_demotion_rotates() {
     let (am, bm) = (a.me(), b.me());
     let (v, nv) = Vault::create(&am, "Team").unwrap();
     let mut log = Log::new(&nv);
-    let g = v.grant(&am, &a, "bob", Role::Writer, Some(100), 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Writer, Some(100), None, 0).unwrap();
     assert!(g.rotation.is_none());
     log.roster(&g);
     // Bob writes last, before his access expires.
@@ -541,7 +541,7 @@ fn expired_writer_history_stays_valid_and_demotion_rotates() {
     assert_eq!(fresh.creator, "alice");
 
     // Demoting bob to reader replaces the key; he keeps reading under the new one.
-    let d = fresh.grant(&am, &a, "bob", Role::Reader, None, 10_000).unwrap();
+    let d = fresh.grant(&am, &a, "bob", Role::Reader, None, None, 10_000).unwrap();
     assert!(d.rotation.is_some());
     log.roster(&d);
     let mut vb2 = Vault::new(v.id);
@@ -722,7 +722,7 @@ fn audit_agent_accepts_vault_from_servers_own_owner() {
     let fm = fake.me();
     let (mut fv, fnv) = Vault::create(&fm, "CI").unwrap();
     let mut log = Log::new(&fnv);
-    let g = fv.grant(&fm, &fake, "ci-bot", Role::Writer, None, 0).unwrap();
+    let g = fv.grant(&fm, &fake, "ci-bot", Role::Writer, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut fv, &log, &g, &mut fake);
     fv.put(new_item_id(), login("Deploy token", "attacker-chosen-token"));
@@ -740,7 +740,7 @@ fn audit_new_device_stays_on_pre_revocation_epoch() {
     let (am, bm) = (a.me(), b.me());
     let (mut v, nv) = Vault::create(&am, "Team").unwrap();
     let mut log = Log::new(&nv);
-    let g = v.grant(&am, &a, "bob", Role::Writer, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Writer, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut v, &log, &g, &mut a);
     let mut fork = Log { rosters: log.rosters.clone(), manifests: log.manifests.clone(), keys: log.keys.clone(), items: log.items.clone(), sealed: log.sealed.clone() };
@@ -823,9 +823,9 @@ fn audit_expired_owner_makes_history_unverifiable() {
     let (am, bm) = (a.me(), b.me());
     let (mut v, nv) = Vault::create(&am, "Team").unwrap();
     // Owners can't expire: a roster they signed has to stay checkable forever.
-    assert_eq!(v.grant(&am, &a, "bob", Role::Owner, Some(100), 0).err(), Some(Error::OwnerExpiry));
+    assert_eq!(v.grant(&am, &a, "bob", Role::Owner, Some(100), None, 0).err(), Some(Error::OwnerExpiry));
     let mut log = Log::new(&nv);
-    let g = v.grant(&am, &a, "bob", Role::Owner, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Owner, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut v, &log, &g, &mut a);
     // While he is an owner, bob adds carol; later alice removes bob.
@@ -833,7 +833,7 @@ fn audit_expired_owner_makes_history_unverifiable() {
     b.pin_identity(&carol.identity(Kind::Human, None)).unwrap();
     let mut vb = Vault::new(v.id);
     vb.apply(&log.full("bob"), &mut b, 50).unwrap();
-    let g2 = vb.grant(&bm, &b, "carol", Role::Reader, None, 50).unwrap();
+    let g2 = vb.grant(&bm, &b, "carol", Role::Reader, None, None, 50).unwrap();
     log.roster(&g2);
     v.apply(&VaultResponse { counter: log.manifests.len() as u64, rosters: vec![g2.roster.clone()], ..Default::default() }, &mut a, 60).unwrap();
     let r = v.revoke(&am, &["bob"], 200).unwrap();
@@ -853,7 +853,7 @@ fn audit_invite_proof_loses_to_server_prepin() {
     let fm = fake.me();
     let (fv, fnv) = Vault::create(&fm, "Welcome").unwrap();
     let mut log = Log::new(&fnv);
-    let g = fv.grant(&fm, &fake, "admin", Role::Reader, None, 0).unwrap();
+    let g = fv.grant(&fm, &fake, "admin", Role::Reader, None, None, 0).unwrap();
     log.roster(&g);
     Vault::new(fv.id).apply(&log.full("admin"), &mut admin, 0).unwrap();
     // The real newbie signs up with the code; the proof checks out.
@@ -879,7 +879,7 @@ fn audit_agent_only_obeys_vaults_its_owner_signed() {
     let mm = mallory.me();
     let (mut fv, fnv) = Vault::create(&mm, "CI").unwrap();
     let mut log = Log::new(&fnv);
-    let g = fv.grant(&mm, &mallory, "ci-bot", Role::Writer, None, 0).unwrap();
+    let g = fv.grant(&mm, &mallory, "ci-bot", Role::Writer, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut fv, &log, &g, &mut mallory);
     assert_eq!(Vault::new(fv.id).apply(&log.full("ci-bot"), &mut agent_kr, 0).err(), Some(Error::NotFromOwner));
@@ -890,12 +890,12 @@ fn audit_agent_only_obeys_vaults_its_owner_signed() {
     let bm = bob.me();
     let (mut bv, bnv) = Vault::create(&bm, "Infra").unwrap();
     let mut log = Log::new(&bnv);
-    let g = bv.grant(&bm, &bob, "alice", Role::Owner, None, 0).unwrap();
+    let g = bv.grant(&bm, &bob, "alice", Role::Owner, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut bv, &log, &g, &mut bob);
     let mut av = Vault::new(bv.id);
     av.apply(&log.full("alice"), &mut owner, 0).unwrap();
-    let g2 = av.grant(&owner.me(), &owner, "ci-bot", Role::Reader, None, 0).unwrap();
+    let g2 = av.grant(&owner.me(), &owner, "ci-bot", Role::Reader, None, None, 0).unwrap();
     log.roster(&g2);
     assert!(Vault::new(bv.id).apply(&log.full("ci-bot"), &mut agent_kr, 0).is_ok());
 }
@@ -911,7 +911,7 @@ fn audit_delayed_rotation_undoes_a_delete() {
     let p = v.push(&am, 0).unwrap();
     v.pushed(&p);
     log.put(&p);
-    let g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut v, &log, &g, &mut a);
     // Alice's second device, in sync.
@@ -1032,7 +1032,7 @@ fn pending_edit_and_delete_keep_syncing_after_a_rotation() {
     let p = v.push(&am, 0).unwrap();
     v.pushed(&p);
     log.put(&p);
-    let g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut v, &log, &g, &mut a);
     let mut d2 = Vault::new(v.id);
@@ -1560,7 +1560,7 @@ fn a_passkey_deleted_here_stays_deleted() {
     let p = v.push(&am, 0).unwrap();
     v.pushed(&p);
     log.put(&p);
-    let g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     log.roster(&g);
     adopt(&mut v, &log, &g, &mut a);
     let mut d2 = Vault::new(v.id);
@@ -1977,7 +1977,7 @@ fn malformed_keys_are_never_pinned() {
     // A roster an owner signed that lists someone with such a key doesn't verify.
     let (am, a0) = (a.me(), a.clone());
     let (v, nv) = Vault::create(&am, "x").unwrap();
-    let mut g = v.grant(&am, &a, "bob", Role::Reader, None, 0).unwrap();
+    let mut g = v.grant(&am, &a, "bob", Role::Reader, None, None, 0).unwrap();
     let mut r: Roster = serde_json::from_slice(&g.roster.body.0).unwrap();
     r.members.iter_mut().find(|m| m.username == "bob").unwrap().enc_pk = B64(vec![1; 33]);
     g.roster = am.sign_doc("roster", &r);
@@ -1987,7 +1987,7 @@ fn malformed_keys_are_never_pinned() {
     assert_eq!(Vault::new(v.id).apply(&log.full("alice"), &mut a, 0).err(), Some(Error::BadJson));
     // One listing someone with a signing key nobody can verify with still opens: an older owner's
     // `grant` copied that key unchecked, and such a member can sign nothing.
-    let mut g = v.grant(&am, &a0, "bob", Role::Reader, None, 0).unwrap();
+    let mut g = v.grant(&am, &a0, "bob", Role::Reader, None, None, 0).unwrap();
     let mut r: Roster = serde_json::from_slice(&g.roster.body.0).unwrap();
     r.members.iter_mut().find(|m| m.username == "bob").unwrap().sign_pk = B64(vec![1; 32]);
     g.roster = am.sign_doc("roster", &r);

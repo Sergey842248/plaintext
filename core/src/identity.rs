@@ -93,7 +93,7 @@ impl Me {
         B64(kem_pk(&self.kem))
     }
     pub fn member(&self, role: Role) -> Member {
-        Member { username: self.username.clone(), sign_pk: self.sign_pk(), enc_pk: self.enc_pk(), kem_pk: self.kem_pk(), role, expires: None }
+        Member { username: self.username.clone(), sign_pk: self.sign_pk(), enc_pk: self.enc_pk(), kem_pk: self.kem_pk(), role, expires: None, policy: None }
     }
     pub fn fingerprint(&self) -> String {
         fingerprint(&self.username, &self.sign_pk().0, &self.enc_pk().0, &self.kem_pk().0)

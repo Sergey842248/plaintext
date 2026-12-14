@@ -1361,7 +1361,7 @@ fn agent_made_before_a_failed_save() {
     set_base(failing(&url, "PUT /v1/account/keyring"));
     let made = app.create_agent(a.clone(), "ci".into(), work.clone(), Role::Reader, None).unwrap();
     let w = made.warning.unwrap();
-    assert!(made.key.starts_with("ptk_") && w.contains("given the vault") && w.contains("next sync"), "{w}");
+    assert!(made.key.starts_with("ptk_") && w.contains("given Work") && w.contains("next sync"), "{w}");
     set_base(url.clone());
     assert_eq!(app.agents(a.clone()).unwrap()[0].access[0].vault_id, work);
     app.sync(a.clone()).unwrap();

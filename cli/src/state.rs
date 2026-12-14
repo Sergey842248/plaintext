@@ -454,12 +454,8 @@ fn sync(s: &mut S) -> Result<(), Error> {
 /// An unlocked, synced session: an agent from `PLAINTEXT_AGENT_KEY`, or the
 /// signed-in human (asking for the password only once the keychain session lapses).
 pub fn open() -> Res<S> {
-    let s = open_blind()?;
-    // Every command but these few may show or use contents, so an organizer is refused here, for any new one too.
-    if s.keyring.organizer {
-        return Err(format!("{} is an organizer agent: it never sees or uses contents, so only `plaintext mcp` (and `whoami`, `request`) work for it", s.username()).into());
-    }
-    Ok(s)
+    // An agent's policy is checked per vault, by each command and the client (DESIGN "Agents").
+    open_blind()
 }
 
 /// `open` for an organizer agent too (DESIGN "Agents"): only for what never shows or uses contents.

@@ -8,7 +8,7 @@ mod state;
 use std::io::{Read, Write};
 
 use clap::{Parser, Subcommand};
-use plaintext_client::plaintext_core::api::{AccountResponse, Hex, Kind, Plan, Role, SigninKeyAction};
+use plaintext_client::plaintext_core::api::{AccountResponse, Changes, Contents, Hex, Kind, Plan, Policy, Role, SigninKeyAction};
 use plaintext_client::plaintext_core::item::{Field, Item, Section};
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::{Content, new_item_id};
@@ -539,21 +539,44 @@ enum TeamCmd {
 
 #[derive(Subcommand)]
 enum AgentCmd {
-    /// Create an agent; optionally give it access to a vault right away
+    /// Create an agent; optionally give it access to vaults right away
     Create {
         name: String,
+        /// A vault, as VAULT or VAULT:LEVEL (repeat for more). LEVEL is what it may see (names, use or see), then what
+        /// it may change (none, add, edit or delete), joined by +, and optionally :tag1,tag2 to limit it to items
+        /// with those tags: CI:use+add, Imported:names+delete, Prod:use:deploy
         #[arg(long)]
-        vault: Option<String>,
-        /// reader or writer (reader by default)
+        vault: Vec<String>,
+        /// For a plain VAULT: reader (see, none: the default) or writer (see+delete)
         #[arg(long)]
         role: Option<String>,
-        /// An organizer: edits, moves, merges and deletes items through `plaintext mcp`, and never sees contents
-        /// (a writer; see `plaintext mcp --help` for how to run it locked down)
+        /// For a plain VAULT: an organizer (names+delete), marked as one in its keyring too; see `plaintext mcp --help`
+        /// for how to run it locked down
         #[arg(long, conflicts_with = "role")]
         organize: bool,
         #[arg(long)]
         expires: Option<String>,
     },
+    /// Show what an agent may do in each of your vaults, or change it: --vault VAULT:LEVEL as for `create` (its tags
+    /// stay unless given; VAULT:LEVEL: with none after the colon takes them away)
+    /// (taking away its changes gives the vault a new key; `plaintext vault revoke VAULT NAME` takes the vault away)
+    Access {
+        name: String,
+        #[arg(long)]
+        vault: Vec<String>,
+        /// 30d, 52w, or never; without it, each vault's end stays as it was (needed where it has no access now)
+        #[arg(long)]
+        expires: Option<String>,
+    },
+}
+
+/// `VAULT` (with `plain`'s levels) or `VAULT:LEVEL` (`AgentCmd::Create`).
+fn vault_policy(s: &S, spec: &str, plain: &str) -> Res<(Hex, Policy)> {
+    if let Ok(v) = s.vault(spec) {
+        return Ok((v, Policy::parse(plain)?));
+    }
+    let (v, level) = spec.split_once(':').ok_or_else(|| format!("no vault {spec}"))?;
+    Ok((s.vault(v)?, Policy::parse(level)?))
 }
 
 fn main() {
@@ -597,6 +620,21 @@ fn password_twice() -> Res<Zeroizing<String>> {
 
 fn vault_opt(s: &S, v: &Option<String>) -> Res<Option<Hex>> {
     Ok(v.as_deref().map(|v| s.vault(v)).transpose()?)
+}
+
+/// With names only, a value it chose could be compared with the others' (`find_duplicates`, a merge's "(from …)"
+/// fields and notes), so it may set only what it sees there, and a password only generated.
+fn chosen_password(s: &S, vid: &Hex, f: &Fields) -> Res<()> {
+    let chose = f.password || f.totp || f.notes.is_some() || !f.field.is_empty() || !f.concealed.is_empty();
+    if chose && s.policy(vid).contents == Contents::Names {
+        return Err(format!(
+            "{} sees names only in {}: it may set the title, username, URLs and tags there, and --generate makes a password without it seeing it",
+            s.username(),
+            s.vaults[vid].meta.name
+        )
+        .into());
+    }
+    Ok(())
 }
 
 fn apply_fields(item: &mut Item, f: &Fields) -> Res<()> {
@@ -711,12 +749,14 @@ fn show(item: &Item, vault: &str) {
 }
 
 /// Resolve `pt://Vault/Item/field` (item by title or id; field by label).
-pub fn resolve(s: &S, reference: &str) -> Res<String> {
+/// A pt:// reference's value, where the agent's policy lets it `use` (`Contents::Use`) or `see` secrets.
+pub fn resolve(s: &S, reference: &str, min: Contents) -> Res<String> {
     let rest = reference.strip_prefix("pt://").ok_or("references look like pt://Vault/Item/field")?;
     // Vault names have no slash; the field is the last segment; titles may contain '/'.
     let (vault, rest) = rest.split_once('/').ok_or("references look like pt://Vault/Item/field")?;
     let (item, field) = rest.rsplit_once('/').ok_or("references look like pt://Vault/Item/field")?;
     let vid = s.vault(vault)?;
+    s.need(&vid, min, Changes::None)?;
     let (_, _, it) = s.one(item, Some(&vid))?;
     if field.eq_ignore_ascii_case("totp") || field.eq_ignore_ascii_case("otp") {
         return Ok(tools::totp(&it.totp, now()).ok_or("no one-time code on that item")?.0);
@@ -833,16 +873,17 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Get { item, field, vault, json, reveal } => {
             let s = state::open()?;
             let (vid, _, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            s.need(&vid, Contents::See, Changes::None)?;
             if !reveal && field.is_none() {
                 hide_notes(&mut it, json);
             }
             match (field, json) {
-                (Some(f), _) => say!("{}", resolve(&s, &format!("pt://{}/{}/{f}", vid, it.title))?),
+                (Some(f), _) => say!("{}", resolve(&s, &format!("pt://{}/{}/{f}", vid, it.title), Contents::See)?),
                 (None, true) => say!("{}", serde_json::to_string_pretty(&it)?),
                 (None, false) => show(&it, &s.vaults[&vid].meta.name),
             }
         }
-        Cmd::Read { reference } => say!("{}", resolve(&state::open()?, &reference)?),
+        Cmd::Read { reference } => say!("{}", resolve(&state::open()?, &reference, Contents::See)?),
         Cmd::Add { title, fields, vault } => {
             let mut s = state::open()?;
             let vid = match vault_opt(&s, &vault)? {
@@ -850,7 +891,9 @@ fn run(cli: Cli) -> Res<()> {
                 None => s.default_vault()?,
             };
             let mut item = Item { kind: "login".into(), title, created: now_ms(), updated: now_ms(), ..Default::default() };
+            chosen_password(&s, &vid, &fields)?;
             apply_fields(&mut item, &fields)?;
+            s.within_tags(&vid, &mut item);
             let id = new_item_id();
             let r = s.put_item(&vid, id, item);
             kept(&s, r)?;
@@ -864,6 +907,7 @@ fn run(cli: Cli) -> Res<()> {
             if let Some(t) = title {
                 next.title = t;
             }
+            chosen_password(&s, &vid, &fields)?;
             apply_fields(&mut next, &fields)?;
             let mut it = old;
             it.edit(next, now_ms());
@@ -903,12 +947,16 @@ fn run(cli: Cli) -> Res<()> {
         }
         Cmd::Totp { item } => {
             let s = state::open()?;
-            let (_, _, it) = s.one(&item, None)?;
+            let (vid, _, it) = s.one(&item, None)?;
+            s.need(&vid, Contents::See, Changes::None)?;
             let (code, left) = tools::totp(&it.totp, now()).ok_or("no one-time code on that item")?;
             say!("{code}  ({left}s left)");
         }
         Cmd::Watchtower { breaches } => {
             let s = state::open()?;
+            for vid in s.vaults.keys() {
+                s.need(vid, Contents::See, Changes::None)?;
+            }
             let all: Vec<(Hex, Hex, &Item)> = s.items(None, false).collect();
             let found = tools::watchtower(all.iter().map(|(_, i, it)| (*i, *it)));
             for (vid, id, it) in &all {
@@ -929,53 +977,98 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::User(u) => user_cmd(u)?,
         Cmd::Team { cmd } => team_cmd(cmd)?,
         Cmd::Agent(AgentCmd::Create { name, vault, role: r, organize, expires }) => {
-            let r = if organize { "writer".to_string() } else { r.unwrap_or_else(|| "reader".into()) };
-            let mut s = state::open()?;
-            // Check everything that can fail before the account exists, and show the
-            // key right after: an agent whose key was never shown is just litter.
-            let grant = match &vault {
-                Some(v) => {
-                    let vid = s.vault(v)?;
-                    if s.vaults[&vid].role(s.username(), now()) != Some(Role::Owner) {
-                        return Err(format!("only an owner of {v} can give an agent access to it").into());
-                    }
-                    s.check_share(&vid, &name)?;
-                    Some((vid, v.clone(), role(&r)?, expires.as_deref().map(duration).transpose()?.map(|d| now() + d)))
-                }
-                None => None,
+            let plain = match (organize, r.as_deref()) {
+                (true, _) => "names+delete",
+                (_, None | Some("reader")) => "see",
+                (_, Some("writer")) => "see+delete",
+                _ => return Err("role is reader or writer; for more, give the vault as VAULT:LEVEL".into()),
             };
-            let (key, saved) = if organize { s.create_organizer(&name)? } else { s.create_agent(&name)? };
-            say!("\nAgent key (shown once; store it in the agent's secret store):\n{}\n", key.encode());
-            // Keep its pin here too: an upload that failed goes out with the next one.
-            let _ = state::save(&s);
-            // Sharing saves the keyring again; without it, a failed save is said now.
-            if grant.is_none() {
-                saved?;
+            if r.is_some() && vault.iter().any(|v| v.contains(':')) {
+                return Err("--role is for a plain VAULT; VAULT:LEVEL says it all (such as CI:see+edit)".into());
             }
-            if let Some((vid, v, role, exp)) = grant {
-                s.share_vault(&vid, &name, role, exp)?;
-                say!("{name} can now {} {v}{}.", if role == Role::Reader { "read" } else { "use" }, if exp.is_some() { " until it expires" } else { "" });
+            let mut s = state::open()?;
+            let exp = expires.as_deref().map(duration).transpose()?.map(|d| now() + d);
+            // Checked before the account exists (and by `new_agent_with`): an agent whose key was never shown is just litter.
+            let grants = vault.iter().map(|v| vault_policy(&s, v, plain)).collect::<Res<Vec<_>>>()?;
+            let key = if grants.is_empty() {
+                let (key, saved) = if organize { s.create_organizer(&name)? } else { s.create_agent(&name)? };
+                // Keep its pin here too: an upload that failed goes out with the next one.
+                let _ = state::save(&s);
+                (key.encode(), saved.err().map(|e| e.to_string()))
+            } else {
+                let r = s.new_agent_with(&name, &grants, organize, exp, |e| e.to_string())?;
+                let _ = state::save(&s);
+                r
+            };
+            say!("\nAgent key (shown once; store it in the agent's secret store):\n{}\n", key.0);
+            if let Some(w) = key.1 {
+                note!("warning: {w}");
+            }
+            for (vid, p) in &grants {
+                say!("{name} in {}: {}{}.", s.vaults[vid].meta.name, p.summary(), if exp.is_some() { ", until it expires" } else { "" });
             }
             let server = state::load_config()?.server;
-            if organize {
-                say!("{name} is an organizer: through `plaintext mcp` it edits, moves, merges and deletes items, and its tools never show it a password, code, note or field value.");
-                say!("Its key can still open every vault it may edit, so give the model only those tools, with no shell or file access:");
+            if !grants.is_empty() && grants.iter().all(|(_, p)| p.contents == Contents::Names) {
+                say!("Its tools never show it a password, code, note or field value, but its key can still open these vaults,");
+                say!("so give the model only Plaintext's tools, with no shell or file access:");
                 say!("  PLAINTEXT_SERVER={server} PLAINTEXT_AGENT_KEY=ptk_… claude -p \"Tidy up my vaults\" --tools \"\" --strict-mcp-config \\");
                 say!("    --allowedTools mcp__plaintext --mcp-config '{{\"mcpServers\":{{\"plaintext\":{{\"command\":\"plaintext\",\"args\":[\"mcp\"]}}}}}}'");
             } else {
                 say!("Use it with:\n  PLAINTEXT_SERVER={server} PLAINTEXT_AGENT_KEY=ptk_… plaintext run -- your-command");
             }
         }
+        Cmd::Agent(AgentCmd::Access { name, vault, expires }) => {
+            let mut s = state::open()?;
+            // All checked before any is changed. Without --expires, an end it has there stays; one that has passed, or a
+            // vault it isn't in now (an owner's sync takes ended ones out of the roster), needs it said again.
+            let mut plan = Vec::new();
+            for spec in &vault {
+                if s.vault(spec).is_ok() || !spec.contains(':') {
+                    return Err(format!("say what {name} may do there: {spec}:LEVEL, such as {spec}:use+add").into());
+                }
+                let (vid, mut p) = vault_policy(&s, spec, "")?;
+                s.check_share(&vid, &name)?;
+                // Its tags stay unless the spec says them (VAULT:LEVEL: with none takes them away).
+                let now_has = s.vaults[&vid].roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == name)).and_then(|m| m.policy.clone());
+                if !spec.split_once(':').is_some_and(|(_, l)| l.contains(':'))
+                    && let Some(was) = now_has
+                {
+                    p.tags = was.tags;
+                }
+                let exp = match expires.as_deref() {
+                    None => match s.vaults[&vid].roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == name)) {
+                        Some(m) if m.expires.is_none_or(|e| e > now()) => m.expires,
+                        _ => return Err(format!("{name} has no access to {} now: say how long it gets with --expires (or --expires never)", s.vaults[&vid].meta.name).into()),
+                    },
+                    Some("never") => None,
+                    Some(d) => Some(now() + duration(d)?),
+                };
+                plan.push((vid, p, exp));
+            }
+            for (vid, p, exp) in plan {
+                s.set_agent_access(&vid, &name, p, exp)?;
+            }
+            state::save(&s)?;
+            let ag = s.agents()?.into_iter().find(|a| a.name == name).ok_or_else(|| format!("{name} isn't one of your agents"))?;
+            if ag.access.is_empty() {
+                say!("{name} has no vaults of yours.");
+            }
+            for x in &ag.access {
+                say!("{:<24} {}{}", x.vault_name, x.policy.summary(), x.expires.map(|e| format!(", until {}", local_day(e))).unwrap_or_default());
+            }
+        }
         Cmd::Send { item, to, expires } => {
             let mut s = state::open()?;
-            let (_, _, it) = s.one(&item, None)?;
+            let (vid, _, it) = s.one(&item, None)?;
+            s.need(&vid, Contents::See, Changes::None)?;
             let exp = expires.as_deref().map(duration).transpose()?.map(|d| now() + d);
             s.send(&to, &Content::Item(Box::new(it.clone())), exp)?;
             say!("Sent {} to {to}. {to}'s fingerprint: {}", it.title, s.fingerprint(&to).unwrap_or_default());
         }
         Cmd::Link { item, expires, views } => {
             let s = state::open()?;
-            let (_, _, it) = s.one(&item, None)?;
+            let (vid, _, it) = s.one(&item, None)?;
+            s.need(&vid, Contents::See, Changes::None)?;
             let cfg = state::load_config()?;
             say!("{}", s.create_link(&std::env::var("PLAINTEXT_LINK_PAGE").unwrap_or_else(|_| plaintext_client::LINK_PAGE.into()), &cfg.server, &it, now() + duration(&expires)?, views)?);
             if !it.files.is_empty() || !it.passkeys.is_empty() || it.extra.contains_key("bitwarden_passkeys") || it.extra.contains_key("cxf_credentials") {
@@ -994,9 +1087,14 @@ fn run(cli: Cli) -> Res<()> {
                                 Some(v) => v,
                                 None => s.default_vault()?,
                             };
+                            if s.policy(&vid).contents == Contents::Names {
+                                // Its values would be compared there with ones it can't see (as `add` refuses).
+                                return Err(format!("{} sees names only in {}: save it in a vault where it may see or use contents", s.username(), s.vaults[&vid].meta.name).into());
+                            }
                             let mut it = (**it).clone();
                             // An older app sends the whole item, from Recently Deleted too.
                             it.untrash();
+                            s.within_tags(&vid, &mut it);
                             s.put_item(&vid, new_item_id(), it.clone())?;
                             s.delete_message(&m.id)?;
                             say!("Saved {} from {from}.", it.title);
@@ -1035,7 +1133,7 @@ fn run(cli: Cli) -> Res<()> {
             c.args(&cmd[1..]);
             for (k, v) in vars {
                 if v.starts_with("pt://") {
-                    c.env(k, resolve(&s, &v)?);
+                    c.env(k, resolve(&s, &v, Contents::Use)?);
                 } else {
                     c.env(k, v);
                 }
@@ -1057,7 +1155,7 @@ fn run(cli: Cli) -> Res<()> {
             while let Some(start) = rest.find("{{") {
                 let end = rest[start..].find("}}").ok_or("unclosed {{")? + start;
                 out.push_str(&rest[..start]);
-                out.push_str(&resolve(&s, rest[start + 2..end].trim())?);
+                out.push_str(&resolve(&s, rest[start + 2..end].trim(), Contents::Use)?);
                 rest = &rest[end + 2..];
             }
             out.push_str(rest);
@@ -1070,6 +1168,10 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Attach { item, file } => {
             let mut s = state::open()?;
             let (vid, id, it) = s.one(&item, None)?;
+            // Checked before the upload, so a refused agent leaves no file behind.
+            if s.keyring.owner.is_some() {
+                s.need(&vid, Contents::Names, Changes::Edit)?;
+            }
             let data = std::fs::read(&file)?;
             let name = std::path::Path::new(&file).file_name().and_then(|n| n.to_str()).unwrap_or("file").to_string();
             attach(&mut s, &vid, id, it, &name, &data)?;
@@ -1079,6 +1181,7 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Download { item, name, output } => {
             let s = state::open()?;
             let (vid, _, it) = s.one(&item, None)?;
+            s.need(&vid, Contents::See, Changes::None)?;
             let f = it.files.iter().find(|f| f.name == name).ok_or("no attachment with that name")?;
             // The name is whatever the item's author chose: never a path.
             let out = output.unwrap_or_else(|| plaintext_client::plaintext_core::item::safe_file_name(&f.name));
@@ -1134,6 +1237,9 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Export { vault } => {
             let s = state::open()?;
             let v = vault_opt(&s, &vault)?;
+            for vid in s.vaults.keys().filter(|id| v.is_none_or(|w| w == **id)) {
+                s.need(vid, Contents::See, Changes::None)?;
+            }
             let items: Vec<&Item> = s.items(v.as_ref(), false).map(|(_, _, i)| i).collect();
             say!("{}", serde_json::to_string_pretty(&import::to_bitwarden(&items))?);
         }
@@ -1430,7 +1536,10 @@ fn vault_cmd(v: VaultCmd) -> Res<()> {
             let id = s.vault(&vault)?;
             for m in s.vaults[&id].roster.as_ref().map(|r| r.members.clone()).unwrap_or_default() {
                 let verified = m.username == s.username() || s.keyring.contacts.get(&m.username).is_some_and(|c| c.verified);
-                let exp = m.expires.map(|e| format!(" until {}", e)).unwrap_or_default();
+                let mut exp = m.expires.map(|e| format!(" until {}", e)).unwrap_or_default();
+                if let Some(p) = &m.policy {
+                    exp += &format!(" ({})", p.summary());
+                }
                 say!(
                     "{:<20} {:<7}{exp}  {}  {}",
                     m.username,

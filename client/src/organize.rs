@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use plaintext_core::api::Hex;
+use plaintext_core::api::{Changes, Contents, Hex};
 use plaintext_core::item::{Field, Item, OldPassword, SECRET_KINDS, Section};
 use plaintext_core::site;
 use serde_json::{Value, json};
@@ -273,6 +273,22 @@ impl<T: AsyncTransport> Session<T> {
         // Checked first: a reader could copy it out but not delete the original, nor put a copy in.
         self.writable_async(from).await?;
         self.writable_async(to).await?;
+        self.need(from, Contents::Names, Changes::Delete)?;
+        self.need(to, Contents::Names, Changes::Add)?;
+        // Only between vaults where it has the same contents: a move would show a names-only vault's secrets where it
+        // may see or use them, or take a value it chose into one where `find_duplicates` and merges compare it.
+        let (a, b) = (self.policy(from).contents, self.policy(to).contents);
+        if a != b {
+            let name = |v: &Hex| self.vaults.get(v).map(|v| v.meta.name.clone()).unwrap_or_default();
+            return Err(Error::Refused(format!(
+                "{} may only move items between vaults where its access to contents is the same: {} in {}, {} in {}",
+                self.username(),
+                a.word(),
+                name(from),
+                b.word(),
+                name(to)
+            )));
+        }
         let mut item = self.live(from, &id)?.clone();
         let hash = item_hash(&item);
         for f in &mut item.files {

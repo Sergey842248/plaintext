@@ -112,6 +112,134 @@ pub struct Member {
     /// Unix seconds; after this the member is treated as removed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires: Option<u64>,
+    /// For an agent: what it may do here beyond what its role's keys allow (DESIGN "Agents"). Signed with the rest of
+    /// the roster, so its owner can change it later, which the agent's own keyring (sealed for the agent) can't do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<Policy>,
+}
+
+/// How much of an item's contents an agent's tools show it (DESIGN "Agents"), least first. A level from a later
+/// version reads as the least.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[serde(rename_all = "lowercase", from = "String")]
+pub enum Contents {
+    /// Titles, usernames, URLs, tags and field names.
+    Names,
+    /// Secrets go into commands, never printed or returned.
+    Use,
+    /// Everything, as a reader.
+    #[default]
+    See,
+}
+
+impl Contents {
+    /// As the access summaries say it: "names only", "uses without seeing", "sees contents".
+    pub fn word(self) -> &'static str {
+        match self {
+            Contents::Names => "names only",
+            Contents::Use => "uses without seeing",
+            Contents::See => "sees contents",
+        }
+    }
+}
+
+/// What an agent may change in a vault, least first. All but `None` need the writer role. A level from a later version
+/// reads as the least.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[serde(rename_all = "lowercase", from = "String")]
+pub enum Changes {
+    None,
+    /// New items only: never change or delete one (the server checks this too).
+    Add,
+    Edit,
+    /// Edit, and move items to Recently Deleted.
+    #[default]
+    Delete,
+}
+
+impl From<String> for Contents {
+    fn from(s: String) -> Self {
+        match s.as_str() {
+            "see" => Contents::See,
+            "use" => Contents::Use,
+            _ => Contents::Names,
+        }
+    }
+}
+
+impl From<String> for Changes {
+    fn from(s: String) -> Self {
+        match s.as_str() {
+            "delete" => Changes::Delete,
+            "edit" => Changes::Edit,
+            "add" => Changes::Add,
+            _ => Changes::None,
+        }
+    }
+}
+
+/// An agent's access to one vault, on its roster entry (`Member::policy`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Default)]
+pub struct Policy {
+    pub contents: Contents,
+    pub changes: Changes,
+    /// Only items with one of these tags (any case); none means every item.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+}
+
+impl Policy {
+    /// The role its keys need: a reader holds the key but can't write.
+    pub fn role(&self) -> Role {
+        if self.changes == Changes::None { Role::Reader } else { Role::Writer }
+    }
+
+    /// Whether an item with `tags` is within this policy's tags.
+    pub fn covers(&self, tags: &[String]) -> bool {
+        self.tags.is_empty() || tags.iter().any(|t| self.tags.iter().any(|p| p.eq_ignore_ascii_case(t.trim())))
+    }
+
+    /// In the apps' words: "names only · can add".
+    pub fn summary(&self) -> String {
+        let c = self.contents.word();
+        let w = match self.changes {
+            Changes::None => "no changes",
+            Changes::Add => "adds items",
+            Changes::Edit => "edits",
+            Changes::Delete => "edits and deletes",
+        };
+        let mut out = format!("{c} · {w}");
+        if !self.tags.is_empty() {
+            out += &format!(" · tagged {}", self.tags.join(", "));
+        }
+        out
+    }
+
+    /// `names`, `use+add`, `see+delete`, with `:tag1,tag2` at the end: the CLI's spelling (`--vault V:LEVEL`).
+    pub fn parse(s: &str) -> Result<Policy, String> {
+        let (levels, tags) = s.split_once(':').unwrap_or((s, ""));
+        let mut p = Policy { contents: Contents::Names, changes: Changes::None, tags: tags.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect() };
+        // What it may see is always said: a default would widen an agent given only "add".
+        let (mut seen, mut changes) = (false, false);
+        for w in levels.split('+').map(|w| w.trim().to_lowercase()) {
+            match w.as_str() {
+                "names" | "use" | "see" if seen => return Err("say once what it may see: names, use or see".into()),
+                "names" => (p.contents, seen) = (Contents::Names, true),
+                "use" => (p.contents, seen) = (Contents::Use, true),
+                "see" => (p.contents, seen) = (Contents::See, true),
+                "none" | "add" | "edit" | "delete" if changes => return Err("say once what it may change: none, add, edit or delete".into()),
+                "none" => (p.changes, changes) = (Changes::None, true),
+                "add" => (p.changes, changes) = (Changes::Add, true),
+                "edit" => (p.changes, changes) = (Changes::Edit, true),
+                "delete" => (p.changes, changes) = (Changes::Delete, true),
+                _ => return Err(format!("{w:?} isn't an access level: names, use or see, then none, add, edit or delete (such as use+add)")),
+            }
+        }
+        if !seen {
+            return Err("say what it may see: names, use or see, then what it may change, such as use+add".into());
+        }
+        Ok(p)
+    }
 }
 
 /// Who may use a vault (domain `roster`). Each version is signed by an owner of

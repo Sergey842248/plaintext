@@ -182,6 +182,10 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "rosters", "counted")? {
         c.execute_batch("ALTER TABLE rosters ADD COLUMN counted INTEGER NOT NULL DEFAULT 0;")?;
     }
+    // An agent that may only add items (DESIGN "Agents"), from its roster entry's policy.
+    if !has_col(&c, "members", "add_only")? {
+        c.execute_batch("ALTER TABLE members ADD COLUMN add_only INTEGER NOT NULL DEFAULT 0;")?;
+    }
     // The subscription a Stripe customer's checkout started, to cancel when its account is deleted.
     if !has_col(&c, "billing", "subscription")? {
         c.execute_batch("ALTER TABLE billing ADD COLUMN subscription TEXT;")?;
@@ -1196,6 +1200,16 @@ fn role(db: &Connection, vault: &[u8], username: &str) -> R<Option<Role>> {
         .map_err(db_err)?;
     Ok(r.and_then(|r| serde_json::from_value(serde_json::Value::String(r)).ok()))
 }
+
+/// Whether `username` may only add to the vault: no item or file it writes may already be there, and it deletes none.
+fn add_only(db: &Connection, vault: &[u8], username: &str) -> R<bool> {
+    db.query_row("SELECT add_only FROM members WHERE vault_id = ? AND username = ?", params![vault, username], |r| r.get(0))
+        .optional()
+        .map(|x| x.unwrap_or(false))
+        .map_err(db_err)
+}
+
+const ADD_ONLY: (StatusCode, &str) = (StatusCode::FORBIDDEN, "you may only add new items to this vault");
 
 fn need_role(db: &Connection, vault: &[u8], username: &str, min: Role) -> R<()> {
     match role(db, vault, username)? {
@@ -2949,9 +2963,10 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
     tx.execute("DELETE FROM members WHERE vault_id = ?", [vault]).map_err(db_err)?;
     for m in &r.members {
         let role = serde_json::to_value(m.role).expect("serializable");
+        let add_only = m.policy.as_ref().is_some_and(|p| p.changes == plaintext_core::api::Changes::Add);
         tx.execute(
-            "INSERT INTO members(vault_id, username, role, expires) VALUES(?,?,?,?)",
-            params![vault, m.username, role.as_str(), m.expires],
+            "INSERT INTO members(vault_id, username, role, expires, add_only) VALUES(?,?,?,?,?)",
+            params![vault, m.username, role.as_str(), m.expires, add_only],
         )
         .map_err(db_err)?;
     }
@@ -3040,6 +3055,27 @@ fn store_put(tx: &Transaction, vault: &[u8], put: &VaultPut, username: &str) -> 
     }
     if put.sealed.0.len() > MAX_MANIFEST {
         return Err((BAD, "manifest size"));
+    }
+    if add_only(tx, vault, username)? {
+        let exists = |id: &[u8]| -> R<bool> { tx.query_row("SELECT COUNT(*) FROM items WHERE vault_id = ? AND id = ?", params![vault, id], |r| r.get(0)).map_err(db_err) };
+        // Deletes of items the server never had (a client taking back an add that didn't go out) change nothing.
+        for id in put.upserts.iter().map(|u| &u.id).chain(&put.deletes) {
+            if exists(&id.0[..])? {
+                return Err(ADD_ONLY);
+            }
+        }
+        if let Some(st) = &put.staged {
+            let over: bool = tx
+                .query_row(
+                    "SELECT COUNT(*) FROM staged s JOIN items i ON i.vault_id = s.vault_id AND i.id = s.id WHERE s.vault_id = ? AND s.username = ? AND s.stage = ?",
+                    params![vault, username, &st.id.0[..]],
+                    |r| r.get(0),
+                )
+                .map_err(db_err)?;
+            if over {
+                return Err(ADD_ONLY);
+            }
+        }
     }
     for u in &put.upserts {
         check_blob(&u.blob)?;
@@ -3476,6 +3512,12 @@ async fn update_roster(
                 return Err((StatusCode::CONFLICT, "someone left the vault: remove them with a new key first"));
             }
         }
+        // An agent that stays keeps its policy: an app from before policies writes rosters without them (its sweep of
+        // expired members does by itself), which would widen the agent to all its role allows.
+        let had_policy = |name: &str| prev.members.iter().any(|p| p.username == name && p.policy.is_some());
+        if r.members.iter().any(|m| m.role != Role::Owner && m.policy.is_none() && had_policy(&m.username)) {
+            return Err((StatusCode::CONFLICT, "this vault has agents whose access was set in a newer app: update Plaintext to change its members"));
+        }
         // Every roster version counts against the quota. One that removes or demotes
         // someone, and adds or promotes nobody, goes through, as long as the items
         // don't grow and it doesn't move the vault onto a signer without room for it
@@ -3550,7 +3592,13 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
     }
     // Replaces the file, if it fits: within the same quota check, so replacing one
     // with one no bigger works over the quota too.
-    let store = |c: &Connection, object: Option<&str>| {
+    let store = |c: &Connection, who: &str, object: Option<&str>| {
+        if add_only(c, &vault, who)? {
+            let there: bool = c.query_row("SELECT COUNT(*) FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]], |r| r.get(0)).map_err(db_err)?;
+            if there {
+                return Err(ADD_ONLY);
+            }
+        }
         within_quota(c, &cfg, creator(c, &vault)?.as_deref(), || {
             c.execute("DELETE FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
             c.execute(
@@ -3565,7 +3613,7 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
         let c = caller(&db, &h)?;
         let tx = db.transaction().map_err(db_err)?;
         need_role(&tx, &vault, &c.username, Role::Writer)?;
-        store(&tx, None)?;
+        store(&tx, &c.username, None)?;
         tx.commit().map_err(db_err)?;
         return Ok(StatusCode::NO_CONTENT);
     };
@@ -3579,7 +3627,7 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
         let mut tx = db.transaction().map_err(db_err)?;
         need_role(&tx, &vault, &c.username, Role::Writer)?;
         let dry = tx.savepoint().map_err(db_err)?;
-        store(&dry, Some(&object))?;
+        store(&dry, &c.username, Some(&object))?;
         drop(dry);
         tx.execute("INSERT INTO gone_objects(object, after) VALUES(?, ?)", params![object, now() + UPLOAD_TTL]).map_err(db_err)?;
         tx.commit().map_err(db_err)?;
@@ -3596,7 +3644,7 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
             let c = caller(&db, &h)?;
             let tx = db.transaction().map_err(db_err)?;
             need_role(&tx, &vault, &c.username, Role::Writer)?;
-            store(&tx, Some(&object))?;
+            store(&tx, &c.username, Some(&object))?;
             // Already due: an upload this slow (over `UPLOAD_TTL`) may be swept as abandoned.
             if tx.execute("DELETE FROM gone_objects WHERE object = ? AND after > ?", params![object, now()]).map_err(db_err)? != 1 {
                 return Err(STORE_DOWN);
@@ -3694,6 +3742,9 @@ async fn delete_file(State(db): State<Db>, h: HeaderMap, Path((id, fid)): Path<(
     let db = lock(&db);
     let c = caller(&db, &h)?;
     need_role(&db, &vault, &c.username, Role::Writer)?;
+    if add_only(&db, &vault, &c.username)? {
+        return Err(ADD_ONLY);
+    }
     db.execute("DELETE FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -4189,7 +4240,7 @@ mod tests {
     #[test]
     fn narrowing_roster_changes() {
         use plaintext_core::api::{B64, Hex, Member, Role, Roster};
-        let m = |name: &str, role, expires| Member { username: name.into(), sign_pk: B64::default(), enc_pk: B64::default(), kem_pk: B64::default(), role, expires };
+        let m = |name: &str, role, expires| Member { username: name.into(), sign_pk: B64::default(), enc_pk: B64::default(), kem_pk: B64::default(), role, expires, policy: None };
         let r = |members| Roster { vault_id: Hex([0; 16]), version: 0, prev: B64::default(), epoch: 0, key_check: B64::default(), members };
         let prev = r(vec![m("alice", Role::Owner, None), m("bob", Role::Writer, Some(100)), m("carol", Role::Reader, None)]);
         let narrows = |members| super::narrows(&prev, &r(members));

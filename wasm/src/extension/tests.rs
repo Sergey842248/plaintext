@@ -1076,7 +1076,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     bob.sync().unwrap();
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
     let made = run(create_agent(&mut s, "helper", &team.to_string(), "reader", None)).unwrap();
-    assert!(made["key"].as_str().unwrap().starts_with("ptk_") && made["warning"].as_str().unwrap().contains("giving it the vault failed"), "{made}");
+    assert!(made["key"].as_str().unwrap().starts_with("ptk_") && made["warning"].as_str().unwrap().contains("was made, but giving it"), "{made}");
     assert!(run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"] == json!([])));
     // Made an owner again, alice gives helper the vault; bob takes ownership back before this tab syncs. The
     // vault's log is refused now, but the list (and its off switches) still shows, without that vault's activity.

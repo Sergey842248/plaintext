@@ -940,12 +940,15 @@ impl Vault {
 
     /// Add someone (or change their role or expiry). Their keys must already be
     /// pinned in `keyring`, which is what makes this safe against a key swap.
-    pub fn grant(&self, me: &Me, keyring: &Keyring, username: &str, role: Role, expires: Option<u64>, now: u64) -> Result<RosterUpdate, Error> {
+    /// `policy` is an agent's (`Member::policy`); its changes then decide the role.
+    #[allow(clippy::too_many_arguments)] // one per part of a roster entry
+    pub fn grant(&self, me: &Me, keyring: &Keyring, username: &str, role: Role, expires: Option<u64>, policy: Option<Policy>, now: u64) -> Result<RosterUpdate, Error> {
+        let role = policy.as_ref().map_or(role, Policy::role);
         if role == Role::Owner && expires.is_some() {
             return Err(Error::OwnerExpiry);
         }
         let c = keyring.contacts.get(username).ok_or(Error::UnknownUser(username.into()))?;
-        let member = Member { username: username.into(), sign_pk: c.sign_pk.clone(), enc_pk: c.enc_pk.clone(), kem_pk: c.kem_pk.clone(), role, expires };
+        let member = Member { username: username.into(), sign_pk: c.sign_pk.clone(), enc_pk: c.enc_pk.clone(), kem_pk: c.kem_pk.clone(), role, expires, policy };
         let mut r = self.next_roster(me, now)?;
         let old = r.members.iter().find(|m| m.username == username).map(|m| (m.role, m.expires.is_some_and(|e| now >= e)));
         r.members.retain(|m| m.username != username);

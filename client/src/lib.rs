@@ -1333,7 +1333,18 @@ impl<T: AsyncTransport> Session<T> {
     async fn change_kept_async(&mut self, id: &Hex, f: impl FnOnce(&mut Vault), log: bool) -> (Result<()>, Vec<Step>) {
         let Some(v) = self.vaults.get_mut(id) else { return (Err(Error::NotFound("vault".into())), vec![]) };
         let before = v.snapshot(&self.account);
+        // An agent's policy (DESIGN "Agents"): checked on what the change did, so no way of making one gets past it.
+        let was: Option<BTreeMap<Hex, Item>> = self.keyring.owner.is_some().then(|| v.items().map(|(i, it)| (*i, it.clone())).collect());
         f(v);
+        if let Some(was) = was
+            && let Err(e) = self.check_change(id, &was)
+        {
+            match Vault::restore(&self.account, *id, &before) {
+                Ok(v) => self.vaults.insert(*id, v),
+                Err(r) => return (Err(r.into()), vec![]),
+            };
+            return (Err(e), vec![]);
+        }
         let (pulled, resp) = match self.pull_kept_async(id).await {
             Ok(resp) => (Ok(()), Some(resp)),
             Err(e) => (Err(e), None),
@@ -1632,7 +1643,8 @@ impl<T: AsyncTransport> Session<T> {
     /// tests move it forward by `skew` seconds.
     async fn collect_files_async(&mut self, vault: &Hex, skew: u64) -> Result<()> {
         let v = self.vaults.get(vault).ok_or(Error::NotFound("vault".into()))?;
-        if v.role(self.username(), now()).is_none_or(|r| r < Role::Writer) {
+        // Housekeeping is the people's: an agent deletes nothing for good, and one that may only add can't.
+        if v.role(self.username(), now()).is_none_or(|r| r < Role::Writer) || self.keyring.owner.is_some() {
             return Ok(());
         }
         let list = self.files_async(vault).await?;
@@ -1779,10 +1791,11 @@ impl<T: AsyncTransport> Session<T> {
     /// ones in it (`trashed`). `vault` narrows it to one vault.
     pub fn items(&self, vault: Option<&Hex>, trashed: bool) -> impl Iterator<Item = (Hex, Hex, &Item)> {
         let vault = vault.copied();
-        self.vaults
-            .iter()
-            .filter(move |(id, _)| vault.is_none_or(|w| w == **id))
-            .flat_map(move |(vid, v)| v.items().filter(move |(_, i)| i.is_trashed() == trashed).map(move |(iid, i)| (*vid, *iid, i)))
+        self.vaults.iter().filter(move |(id, _)| vault.is_none_or(|w| w == **id)).flat_map(move |(vid, v)| {
+            // An agent limited to some tags there sees only those items (DESIGN "Agents").
+            let p = self.policy(vid);
+            v.items().filter(move |(_, i)| i.is_trashed() == trashed && p.covers(&i.tags)).map(move |(iid, i)| (*vid, *iid, i))
+        })
     }
 
     /// Items outside Recently Deleted matching `query` (title, username, URL,
@@ -1796,10 +1809,19 @@ impl<T: AsyncTransport> Session<T> {
         let q = query.to_lowercase();
         let mut exact = Vec::new();
         let mut loose = Vec::new();
+        // An agent with names only there is matched on names only: notes and fields would let it learn them a
+        // character at a time.
+        // One that uses them without seeing is matched on what's shown, never on a secret.
+        let levels: BTreeMap<Hex, Contents> = self.vaults.keys().map(|v| (*v, self.policy(v).contents)).collect();
         for (vid, iid, item) in self.items(vault, trashed) {
+            let hit = match levels.get(&vid).copied().unwrap_or_default() {
+                Contents::Names => organize::matches(item, query),
+                Contents::Use => item.matches_shown(query),
+                Contents::See => item.matches(query),
+            };
             if iid.to_string().starts_with(&q) || item.title.to_lowercase() == q {
                 exact.push((vid, iid, item));
-            } else if item.matches(query) {
+            } else if hit {
                 loose.push((vid, iid, item));
             }
         }
@@ -1836,6 +1858,79 @@ impl<T: AsyncTransport> Session<T> {
             _ => return Err(Error::NotFound(format!("one item for {query} (it matches both in Recently Deleted and not; use its id)"))),
         };
         self.one_in(query, vault, trashed)
+    }
+
+    /// What this account may do in `vault` (DESIGN "Agents"): what its role allows, and for an agent, what its roster
+    /// entry's policy says within that. An agent from before policies may do what its role allows; an organizer
+    /// (its keyring's mark) sees names only.
+    pub fn policy(&self, vault: &Hex) -> Policy {
+        let me = self.username();
+        let v = self.vaults.get(vault);
+        let mut p = if self.keyring.owner.is_some() {
+            v.and_then(|v| v.roster.as_ref()?.members.iter().find(|m| m.username == me)?.policy.clone()).unwrap_or_default()
+        } else {
+            Policy::default()
+        };
+        if v.and_then(|v| v.role(me, now())).is_none_or(|r| r < Role::Writer) {
+            p.changes = Changes::None;
+        }
+        if self.keyring.organizer {
+            p.contents = Contents::Names;
+        }
+        p
+    }
+
+    /// A new item from an agent limited to some tags in `vault` gets the first, so it stays within them.
+    pub fn within_tags(&self, vault: &Hex, item: &mut Item) {
+        let p = self.policy(vault);
+        if !p.covers(&item.tags) {
+            item.tags.push(p.tags[0].clone());
+        }
+    }
+
+    /// Refused, in words, unless the policy in `vault` allows `contents` and `changes`.
+    pub fn need(&self, vault: &Hex, contents: Contents, changes: Changes) -> Result<()> {
+        let p = self.policy(vault);
+        if p.contents >= contents && p.changes >= changes {
+            return Ok(());
+        }
+        let what = if p.contents < contents {
+            if contents == Contents::See { "see secrets" } else { "use secrets" }
+        } else {
+            match changes {
+                Changes::Add => "add items",
+                Changes::Edit => "change items",
+                _ => "delete items",
+            }
+        };
+        let name = self.vaults.get(vault).map_or("that vault", |v| v.meta.name.as_str());
+        Err(Error::Refused(format!("{} may not {what} in {name}: its access there is {} (its owner changes that on the Agents page)", self.username(), p.summary())))
+    }
+
+    /// An agent's change, `was` → the vault now, checked against its policy there: what it added, changed or deleted,
+    /// and that everything it touched is within its tags.
+    fn check_change(&self, vault: &Hex, was: &BTreeMap<Hex, Item>) -> Result<()> {
+        let p = self.policy(vault);
+        let v = &self.vaults[vault];
+        let ids: BTreeSet<&Hex> = was.keys().chain(v.items().map(|(id, _)| id)).collect();
+        for id in ids {
+            let (old, new) = (was.get(id), v.get(id));
+            if old == new {
+                continue;
+            }
+            let changes = match (old, new) {
+                (None, _) => Changes::Add,
+                (Some(o), Some(n)) if o.is_trashed() == n.is_trashed() => Changes::Edit,
+                (Some(_), Some(_)) => Changes::Delete,
+                // Deleting for good is the people's: an agent's deletes go to Recently Deleted.
+                (Some(_), None) => return Err(Error::Refused(format!("{} may only move items to Recently Deleted; people delete them for good", self.username()))),
+            };
+            self.need(vault, Contents::Names, changes)?;
+            if [old, new].into_iter().flatten().any(|i| !p.covers(&i.tags)) {
+                return Err(Error::Refused(format!("{} may only change items tagged {} in {}", self.username(), p.tags.join(", "), v.meta.name)));
+            }
+        }
+        Ok(())
     }
 
     /// Add or replace an item and push it.
@@ -2141,7 +2236,7 @@ impl<T: AsyncTransport> Session<T> {
     /// brings keeps its item (DESIGN "Merge"), as do sign counts alone, which the
     /// hash check sees.
     pub async fn delete_originals_async(&mut self, vault: &Hex, items: &[(Hex, String)]) -> (Result<()>, Vec<Hex>) {
-        if let Err(e) = self.pull_async(vault).await.and_then(|()| self.may_write(vault)) {
+        if let Err(e) = self.pull_async(vault).await.and_then(|()| self.may_write(vault)).and_then(|()| self.need(vault, Contents::Names, Changes::Delete)) {
             return (Err(e), vec![]);
         }
         let v = self.vaults.get_mut(vault).expect("pulled");
@@ -2444,6 +2539,10 @@ impl<T: AsyncTransport> Session<T> {
 
     /// See `rename_vault`.
     pub async fn rename_vault_async(&mut self, id: &Hex, meta: VaultMeta) -> Result<()> {
+        // An agent's renaming needs Edit (people who may only read get ReadOnly, below).
+        if self.keyring.owner.is_some() {
+            self.need(id, Contents::Names, Changes::Edit)?;
+        }
         self.change_async(id, |v| v.set_meta(meta)).await
     }
 
@@ -2472,18 +2571,20 @@ impl<T: AsyncTransport> Session<T> {
     /// See `share_vault`.
     pub async fn share_vault_async(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>) -> Result<()> {
         self.check_share(id, username)?;
-        self.grant_vault_async(id, username, role, expires, true, false).await
+        self.grant_vault_async(id, username, role, expires, None, true, false).await
     }
 
     /// See `add_member`.
     pub async fn add_member_async(&mut self, id: &Hex, username: &str, role: Role) -> Result<()> {
         self.check_share(id, username)?;
-        self.grant_vault_async(id, username, role, None, true, true).await
+        self.grant_vault_async(id, username, role, None, None, true, true).await
     }
 
     /// See `grant_vault`. With `add_only`, refused when the synced roster gives
     /// `username` access already.
-    pub(crate) async fn grant_vault_async(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>, check: bool, add_only: bool) -> Result<()> {
+    /// An agent's `policy` there stays as it was when none is given, with its changes as `role` allows.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn grant_vault_async(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>, policy: Option<Policy>, check: bool, add_only: bool) -> Result<()> {
         if !self.keyring.contacts.contains_key(username) {
             self.pin_user_async(username).await?;
         }
@@ -2513,7 +2614,17 @@ impl<T: AsyncTransport> Session<T> {
                 v.meta.name
             )));
         }
-        let update = v.grant(&self.me(), &self.keyring, username, role, expires, now())?;
+        // Sharing the vault again from its Members (or the Inbox) keeps what an agent may see there.
+        let policy = policy.or_else(|| {
+            let mut p = v.roster.as_ref()?.members.iter().find(|m| m.username == username)?.policy.clone()?;
+            p.changes = match role {
+                Role::Reader => Changes::None,
+                _ if p.changes == Changes::None => Changes::Delete,
+                _ => p.changes,
+            };
+            Some(p)
+        });
+        let update = v.grant(&self.me(), &self.keyring, username, role, expires, policy.filter(|_| role != Role::Owner), now())?;
         self.post_roster_async(id, update).await?;
         self.pull_async(id).await?;
         // Record the new roster in the keyring now, so this account's other
@@ -2742,19 +2853,33 @@ impl<T: AsyncTransport> Session<T> {
     }
 
     /// Make an agent named `name` (lowercased) with access to one vault, as the
-    /// apps do. Gives its `ptk_…` key (show it once) and, when giving it the vault
-    /// failed after the agent was made, a warning that says so, with `words` for
-    /// the error: the agent exists then, so its key comes back all the same.
-    /// Never the vault made at signup (`check_share`), checked before the agent exists:
-    /// one left with no vault is just litter.
-    /// An organizer (`organize`) is always a writer: it edits what it can't see.
+    /// apps did before policies (`new_agent_with_async`). An organizer (`organize`) sees names only and edits and
+    /// deletes, and is marked in its keyring too (DESIGN "Agents").
     pub async fn new_agent_async(&mut self, name: &str, vault: &Hex, role: Role, organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
-        let role = if organize { Role::Writer } else { role };
+        let policy = match (organize, role) {
+            (true, _) => Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![] },
+            (false, Role::Reader) => Policy { changes: Changes::None, ..Policy::default() },
+            _ => Policy::default(),
+        };
+        self.new_agent_with_async(name, &[(*vault, policy)], organize, expires, words).await
+    }
+
+    /// Make an agent named `name` (lowercased) with access to each of `vaults` as its policy there says (DESIGN
+    /// "Agents"). Gives its `ptk_…` key (show it once) and, when giving it a vault failed after the agent was made, a
+    /// warning that says so, with `words` for the error: the agent exists then, so its key comes back all the same.
+    /// Never the vault made at signup (`check_share`), checked before the agent exists: one left with no vault is
+    /// just litter.
+    pub async fn new_agent_with_async(&mut self, name: &str, vaults: &[(Hex, Policy)], organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
         let name = name.trim().to_lowercase();
-        self.check_share(vault, &name)?;
-        // Only an owner can share, so anyone else would make an agent with no vault.
-        if self.vaults.get(vault).and_then(|v| v.role(self.username(), now())) != Some(Role::Owner) {
-            return Err(Error::Refused("only the vault's owners can give it to an agent".into()));
+        if vaults.is_empty() {
+            return Err(Error::Refused("pick at least one vault for the agent".into()));
+        }
+        for (vault, _) in vaults {
+            self.check_share(vault, &name)?;
+            // Only an owner can share, so anyone else would make an agent with no vault.
+            if self.vaults.get(vault).and_then(|v| v.role(self.username(), now())) != Some(Role::Owner) {
+                return Err(Error::Refused("only a vault's owners can give it to an agent".into()));
+            }
         }
         // Someone we know (one of our agents, say), whose keys pinned here an agent can't take over.
         if name == self.username() || self.keyring.contacts.contains_key(&name) {
@@ -2762,16 +2887,39 @@ impl<T: AsyncTransport> Session<T> {
         }
         // Sharing saves the keyring again, so its own failure is the one to tell.
         let key = self.create_agent_async(&name, organize).await?.0.encode();
-        let Err(e) = self.share_vault_async(vault, &name, role, expires).await else { return Ok((key, None)) };
-        let e = words(e);
-        // The roster may have gone out before the failure: read it again.
-        let _ = self.pull_async(vault).await;
-        let warning = if self.vaults.get(vault).and_then(|v| v.role(&name, now())).is_some() {
-            format!("{name} was made and given the vault, but finishing the share failed ({e}). The rest goes out with the next sync.")
-        } else {
-            format!("{name} was made, but giving it the vault failed ({e}). Share the vault with {name} to try again.")
-        };
-        Ok((key, Some(warning)))
+        let mut failed = vec![];
+        for (vault, policy) in vaults {
+            if let Err(e) = self.grant_vault_async(vault, &name, policy.role(), expires, Some(policy.clone()), true, false).await {
+                failed.push((*vault, words(e)));
+            }
+        }
+        if failed.is_empty() {
+            return Ok((key, None));
+        }
+        let mut warning = vec![];
+        for (vault, e) in failed {
+            // The roster may have gone out before the failure: read it again.
+            let _ = self.pull_async(&vault).await;
+            let v = self.vaults.get(&vault);
+            let vname = v.map_or("a vault".to_string(), |v| v.meta.name.clone());
+            warning.push(if v.and_then(|v| v.role(&name, now())).is_some() {
+                format!("{name} was made and given {vname}, but finishing the share failed ({e}). The rest goes out with the next sync.")
+            } else {
+                format!("{name} was made, but giving it {vname} failed ({e}). Give it {vname} again from the Agents page.")
+            });
+        }
+        Ok((key, Some(warning.join(" "))))
+    }
+
+    /// Give one of this account's agents access to `vault` as `policy` says, or change it (DESIGN "Agents"). Taking
+    /// away its changes (a reader again) gives the vault a new key, as for a person.
+    pub async fn set_agent_access_async(&mut self, vault: &Hex, name: &str, policy: Policy, expires: Option<u64>) -> Result<()> {
+        // A person's role is shared from the vault's Members; a policy is only an agent's.
+        if !self.my_agents_async().await?.iter().any(|(n, _)| n == name) {
+            return Err(Error::Refused(format!("{name} isn't one of your agents")));
+        }
+        self.check_share(vault, name)?;
+        self.grant_vault_async(vault, name, policy.role(), expires, Some(policy), true, false).await
     }
 
     /// See `audit`.
@@ -2942,7 +3090,7 @@ impl<T: AsyncTransport> Session<T> {
         for (id, v) in &self.vaults {
             if v.role(&me, now()) == Some(Role::Owner) && v.roster.iter().flat_map(|r| &r.members).any(|m| mine.iter().any(|(n, _)| *n == m.username)) {
                 match self.audit_async(id).await {
-                    Ok(log) => audits.extend(log),
+                    Ok(log) => audits.extend(log.into_iter().map(|e| (v.meta.name.clone(), e))),
                     // The session ended: said, as everywhere.
                     Err(e @ Error::Server(401, _)) => return Err(e),
                     Err(_) => {}
@@ -2957,10 +3105,25 @@ impl<T: AsyncTransport> Session<T> {
                     .iter()
                     .filter_map(|(id, v)| {
                         let m = v.roster.as_ref()?.members.iter().find(|m| m.username == name)?;
-                        Some(AgentAccess { vault: *id, vault_name: v.meta.name.clone(), role: m.role, expires: m.expires })
+                        // As the agent's own client reads it (`Session::policy`).
+                        let mut policy = m.policy.clone().unwrap_or_default();
+                        if m.role == Role::Reader {
+                            policy.changes = Changes::None;
+                        }
+                        if self.keyring.organizers.contains(&name) {
+                            policy.contents = Contents::Names;
+                        }
+                        Some(AgentAccess { vault: *id, vault_name: v.meta.name.clone(), role: m.role, expires: m.expires, policy })
                     })
                     .collect(),
-                last_active: audits.iter().filter(|e| e.username == name).map(|e| e.ts).max(),
+                last_active: audits.iter().filter(|(_, e)| e.username == name).map(|(_, e)| e.ts).max(),
+                activity: {
+                    let mut a: Vec<AgentEvent> =
+                        audits.iter().filter(|(_, e)| e.username == name).map(|(v, e)| AgentEvent { ts: e.ts, vault_name: v.clone(), action: activity(&e.action) }).collect();
+                    a.sort_by_key(|e| std::cmp::Reverse(e.ts));
+                    a.truncate(50);
+                    a
+                },
                 organizer: self.keyring.organizers.contains(&name),
                 name,
                 disabled,
@@ -2977,6 +3140,17 @@ pub struct AgentAccess {
     pub role: Role,
     /// Unix seconds.
     pub expires: Option<u64>,
+    /// What it may do there, as its own client reads it.
+    pub policy: Policy,
+}
+
+/// Something an agent did in a vault you own, newest first (`AgentInfo::activity`).
+#[derive(Serialize, Clone, Debug)]
+pub struct AgentEvent {
+    pub ts: u64,
+    pub vault_name: String,
+    /// In the apps' words (`activity`).
+    pub action: String,
 }
 
 /// One of this account's agents (`Session::agents`).
@@ -2987,6 +3161,8 @@ pub struct AgentInfo {
     pub access: Vec<AgentAccess>,
     /// The latest audit entry by the agent in a vault you own (Unix seconds).
     pub last_active: Option<u64>,
+    /// Its latest 50 audit entries in vaults you own.
+    pub activity: Vec<AgentEvent>,
     /// An organizer: it edits, moves and deletes, and never sees contents (DESIGN "Agents").
     pub organizer: bool,
 }
@@ -3320,6 +3496,16 @@ impl<T: Transport> Session<T> {
         block_on(self.new_agent_async(name, vault, role, organize, expires, words))
     }
 
+    /// See `new_agent_with_async`.
+    pub fn new_agent_with(&mut self, name: &str, vaults: &[(Hex, Policy)], organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
+        block_on(self.new_agent_with_async(name, vaults, organize, expires, words))
+    }
+
+    /// See `set_agent_access_async`.
+    pub fn set_agent_access(&mut self, vault: &Hex, name: &str, policy: Policy, expires: Option<u64>) -> Result<()> {
+        block_on(self.set_agent_access_async(vault, name, policy, expires))
+    }
+
     /// See `agents_async`.
     pub fn agents(&self) -> Result<Vec<AgentInfo>> {
         block_on(self.agents_async())
@@ -3415,7 +3601,7 @@ impl<T: Transport> Session<T> {
     /// a signup vault shared before the check existed.
     #[cfg(test)]
     pub(crate) fn grant_vault(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>, check: bool) -> Result<()> {
-        block_on(self.grant_vault_async(id, username, role, expires, check, false))
+        block_on(self.grant_vault_async(id, username, role, expires, None, check, false))
     }
 
     /// Remove someone and replace the vault key.

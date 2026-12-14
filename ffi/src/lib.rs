@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 
-use plaintext_client::plaintext_core::api::{AccountResponse, ApplePurchase, Hex, PlayPurchase, Role as CoreRole, app_account_token, manage_page, stripe_page};
+use plaintext_client::plaintext_core::api::{AccountResponse, ApplePurchase, Changes, Contents, Hex, PlayPurchase, Policy, Role as CoreRole, app_account_token, manage_page, stripe_page};
 use plaintext_client::plaintext_core::crypto::{SecretKey, derive};
 use plaintext_client::plaintext_core::item::{Field, Item, Section};
 use plaintext_client::plaintext_core::{self as core, Account, Content, tools};
@@ -781,6 +781,97 @@ pub struct AgentAccess {
     pub vault_name: String,
     pub role: Role,
     pub expires: Option<u64>,
+    /// What it may do there (DESIGN "Agents").
+    pub policy: AgentPolicy,
+}
+
+/// How much of an item's contents an agent's tools show it, least first.
+#[derive(uniffi::Enum, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AgentContents {
+    /// Titles, usernames, URLs, tags and field names.
+    Names,
+    /// Secrets go into commands, never shown.
+    Use,
+    See,
+}
+
+/// What an agent may change, least first.
+#[derive(uniffi::Enum, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum AgentChanges {
+    None,
+    Add,
+    Edit,
+    /// Edit, and move items to Recently Deleted.
+    Delete,
+}
+
+/// An agent's access to one vault (`plaintext_core::api::Policy`).
+#[derive(uniffi::Record, Clone, PartialEq, Debug)]
+pub struct AgentPolicy {
+    pub contents: AgentContents,
+    pub changes: AgentChanges,
+    /// Only items with one of these tags; none means every item.
+    pub tags: Vec<String>,
+}
+
+impl From<Policy> for AgentPolicy {
+    fn from(p: Policy) -> Self {
+        AgentPolicy {
+            contents: match p.contents {
+                Contents::Names => AgentContents::Names,
+                Contents::Use => AgentContents::Use,
+                Contents::See => AgentContents::See,
+            },
+            changes: match p.changes {
+                Changes::None => AgentChanges::None,
+                Changes::Add => AgentChanges::Add,
+                Changes::Edit => AgentChanges::Edit,
+                Changes::Delete => AgentChanges::Delete,
+            },
+            tags: p.tags,
+        }
+    }
+}
+
+impl From<AgentPolicy> for Policy {
+    fn from(p: AgentPolicy) -> Self {
+        Policy {
+            contents: match p.contents {
+                AgentContents::Names => Contents::Names,
+                AgentContents::Use => Contents::Use,
+                AgentContents::See => Contents::See,
+            },
+            changes: match p.changes {
+                AgentChanges::None => Changes::None,
+                AgentChanges::Add => Changes::Add,
+                AgentChanges::Edit => Changes::Edit,
+                AgentChanges::Delete => Changes::Delete,
+            },
+            tags: p.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
+        }
+    }
+}
+
+/// One vault for a new agent, and what it may do there (`create_agent_with`).
+#[derive(uniffi::Record, Clone)]
+pub struct VaultGrant {
+    pub vault_id: String,
+    pub policy: AgentPolicy,
+}
+
+/// Something an agent did in a vault you own (`AgentInfo::activity`).
+#[derive(uniffi::Record, Clone, PartialEq, Debug)]
+pub struct AgentEvent {
+    pub ts: u64,
+    pub vault_name: String,
+    /// In the apps' words ("saved 2 items").
+    pub action: String,
+}
+
+/// A policy in the apps' words: "names only · edits and deletes".
+#[uniffi::export]
+pub fn agent_policy_summary(policy: AgentPolicy) -> String {
+    Policy::from(policy).summary()
 }
 
 /// A new agent's key (show it once) and, when giving it the vault failed, why.
@@ -799,6 +890,8 @@ pub struct AgentInfo {
     pub last_active: Option<u64>,
     /// An organizer: it edits and never sees contents (`create_organizer`).
     pub organizer: bool,
+    /// Its latest 50 entries in the audit logs of vaults you own, newest first.
+    pub activity: Vec<AgentEvent>,
 }
 
 #[derive(uniffi::Record, Clone)]
@@ -2549,6 +2642,35 @@ impl PlaintextApp {
         self.new_agent(account, name, vault, Role::Writer, true, expires)
     }
 
+    /// Make an agent with access to each of `vaults` as its policy there says (DESIGN "Agents"), all until
+    /// `expires`. Returns its `ptk_…` key, as `create_agent` does.
+    pub fn create_agent_with(&self, account: String, name: String, vaults: Vec<VaultGrant>, expires: Option<u64>) -> Res<NewAgentKey> {
+        let grants = vaults.into_iter().map(|g| Ok((hex_id(&g.vault_id)?, Policy::from(g.policy)))).collect::<Res<Vec<_>>>()?;
+        let name = name.trim().to_lowercase();
+        let mut made = None;
+        let r = self.with(&account, |s| {
+            let (key, warning) = s.new_agent_with(&name, &grants, false, expires, |e| PlaintextError::from(e).to_string())?;
+            made = Some(NewAgentKey { key, warning });
+            Ok(())
+        });
+        let Some(mut made) = made else { return Err(r.expect_err("no agent without an error")) };
+        if let Err(e) = r {
+            let w = format!("Saving it on this device failed ({e}).");
+            made.warning = Some(match made.warning {
+                Some(old) => format!("{old} {w}"),
+                None => format!("{name} was made. {w}"),
+            });
+        }
+        Ok(made)
+    }
+
+    /// Give one of your agents `vault`, or change what it may do there, until `expires`. Taking away its changes gives
+    /// the vault a new key, as for a person.
+    pub fn set_agent_access(&self, account: String, vault: String, name: String, policy: AgentPolicy, expires: Option<u64>) -> Res<()> {
+        let id = hex_id(&vault)?;
+        self.with(&account, |s| Ok(s.set_agent_access(&id, &name, policy.into(), expires)?))
+    }
+
     /// This account's agents, their access and last activity.
     pub fn agents(&self, account: String) -> Res<Vec<AgentInfo>> {
         self.peek(&account, |s| {
@@ -2557,9 +2679,14 @@ impl PlaintextApp {
                 .map(|a| AgentInfo {
                     name: a.name,
                     disabled: a.disabled,
-                    access: a.access.into_iter().map(|x| AgentAccess { vault_id: x.vault.to_string(), vault_name: x.vault_name, role: x.role.into(), expires: x.expires }).collect(),
+                    access: a
+                        .access
+                        .into_iter()
+                        .map(|x| AgentAccess { vault_id: x.vault.to_string(), vault_name: x.vault_name, role: x.role.into(), expires: x.expires, policy: x.policy.into() })
+                        .collect(),
                     last_active: a.last_active,
                     organizer: a.organizer,
+                    activity: a.activity.into_iter().map(|e| AgentEvent { ts: e.ts, vault_name: e.vault_name, action: e.action }).collect(),
                 })
                 .collect())
         })

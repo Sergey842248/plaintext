@@ -156,14 +156,24 @@ fn organizer_tidies_without_seeing() {
     assert!(tidy.organizer && tidy.access.iter().filter(|x| x.role == Role::Writer).count() == 2, "{tidy:?}");
     assert!(!agents.iter().find(|x| x.name == "ci").unwrap().organizer);
 
-    // Its tools: the blind ones only, PLAINTEXT_MCP_REVEAL or not.
+    // Its tools: none that shows or uses a value, PLAINTEXT_MCP_REVEAL or not.
     let mut m = Mcp::start(&url, &key, true);
     let names = m.tool_names();
-    assert_eq!(names, ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "update_item", "move_item", "delete_item", "merge_items", "request_access"]);
-    for t in ["run_with_secrets", "read_secret", "create_item"] {
-        let (text, err) = m.tool(t, json!({"reference": "pt://Imported/GitHub/password", "command": ["echo"], "env": {}, "title": "x"}));
-        assert!(err && text.contains("unknown tool"), "{t}: {text}");
+    assert_eq!(names, ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "generate_password", "create_item", "update_item", "move_item", "delete_item", "merge_items", "request_access"]);
+    // Tools it isn't offered are refused before they're looked at: no command runs, even with nothing to resolve.
+    for args in [json!({"command": ["sh", "-c", "echo ran"], "env": {}}), json!({"command": ["echo"], "env": {"X": "pt://Imported/GitHub/password"}})] {
+        let (text, err) = m.tool("run_with_secrets", args);
+        assert!(err && text.contains("unknown tool"), "{text}");
     }
+    let (text, err) = m.tool("read_secret", json!({"reference": "pt://Imported/GitHub/password"}));
+    assert!(err && text.contains("unknown tool") && !text.contains(SENTINEL), "{text}");
+    // Names only: a title is found only whole (a search there would match notes and fields), and a new item takes
+    // only a generated password (one it chose could be matched against the others' by find_duplicates).
+    let (text, err) = m.tool("get_item", json!({"item": "other-notes", "vault": "Imported"}));
+    assert!(err && text.contains("no item titled"), "{text}");
+    assert_eq!(m.ok("get_item", json!({"item": "work / vpn", "vault": "Imported"}))["id"], json!(ic.to_string()));
+    let (text, err) = m.tool("create_item", json!({"title": "Guess", "vault": "Imported", "password": "hunter2"}));
+    assert!(err && text.contains("generate=true"), "{text}");
 
     let vaults = m.ok("list_vaults", json!({}));
     assert_eq!(vaults.as_array().unwrap().iter().filter(|v| v["role"] == "writer").count(), 2, "{vaults}");
@@ -251,11 +261,16 @@ fn organizer_tidies_without_seeing() {
     assert!(log.iter().any(|e| e.username == "tidy" && e.action.starts_with("write")), "{log:?}");
     assert!(alice.audit(&work).unwrap().iter().any(|e| e.username == "tidy" && e.action.starts_with("write")));
 
-    // The CLI refuses an organizer everything that shows or uses contents.
-    for args in [&["read", "pt://Imported/GitHub (alice)/password"][..], &["run", "--", "env"], &["inject", "-i", "/dev/null"], &["export"], &["get", "GitHub"], &["ls"], &["totp", "GitHub"]] {
+    // The CLI refuses an organizer everything that shows or uses contents; names it may list.
+    let tpl = std::env::temp_dir().join(format!("plaintext-organizer-{}.tpl", std::process::id()));
+    std::fs::write(&tpl, "{{ pt://Imported/GitHub (alice)/password }}").unwrap();
+    for args in [&["read", "pt://Imported/GitHub (alice)/password"][..], &["inject", "-i", tpl.to_str().unwrap()], &["export"], &["get", "GitHub"], &["totp", "GitHub"]] {
         let (ok, out) = cli(&url, &key, args);
-        assert!(!ok && out.contains("organizer agent") && !out.contains(SENTINEL), "{args:?}: {out}");
+        assert!(!ok && out.contains("names only") && !out.contains(SENTINEL), "{args:?}: {out}");
     }
+    let _ = std::fs::remove_file(&tpl);
+    let (ok, out) = cli(&url, &key, &["ls"]);
+    assert!(ok && out.contains("GitHub (alice)") && !out.contains(SENTINEL), "{out}");
     let (ok, out) = cli(&url, &key, &["whoami"]);
     assert!(ok && out.contains("tidy (organizer agent)"), "{out}");
 
@@ -263,7 +278,110 @@ fn organizer_tidies_without_seeing() {
     let (ok, out) = cli(&url, &plain_key, &["read", "pt://Imported/GitHub (alice)/password"]);
     assert!(ok && out.trim() == a.password, "{out}");
     let mut m = Mcp::start(&url, &plain_key, false);
-    assert_eq!(m.tool_names(), ["list_vaults", "search_items", "get_item", "run_with_secrets", "generate_password", "create_item", "request_access"]);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "request_access"]);
     let got = m.ok("get_item", json!({"item": "GitHub (alice)", "vault": "Imported"}));
     assert_eq!(got["password"], "pt://Imported/GitHub (alice)/password");
+}
+
+/// Access per vault (DESIGN "Agents"), end to end over the real CLI and `plaintext mcp`: one agent with names only in
+/// Docs, and use without seeing plus add new items in CI.
+#[test]
+fn policies_per_vault() {
+    use plaintext_client::plaintext_core::api::{Changes, Contents, Policy};
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let docs = alice.create_vault("Docs").unwrap();
+    let ci = alice.create_vault("CI").unwrap();
+    alice.put_item(&docs, plaintext_client::plaintext_core::new_item_id(), loaded("login", "Wiki", 1)).unwrap();
+    let deploy = plaintext_client::plaintext_core::new_item_id();
+    let mut d = loaded("login", "Deploy", 2);
+    d.password = format!("{SENTINEL}-deploy-password");
+    alice.put_item(&ci, deploy, d.clone()).unwrap();
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] };
+    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![] };
+    // Docs has the same password as Deploy: no vault where it may use secrets tells a names-only one's.
+    let mut probe = loaded("login", "Probe", 3);
+    probe.password = d.password.clone();
+    let probe_id = plaintext_client::plaintext_core::new_item_id();
+    alice.put_item(&docs, probe_id, probe).unwrap();
+    let (key, warning) = alice.new_agent_with("bot", &[(docs, names.clone()), (ci, adder)], false, None, |e| e.to_string()).unwrap();
+    assert!(warning.is_none(), "{warning:?}");
+
+    // Its tools: what some vault allows; reveal or not, nothing shows a secret, since no vault lets it see them.
+    let mut m = Mcp::start(&url, &key, true);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_item", "request_access"]);
+    let vaults = m.ok("list_vaults", json!({}));
+    let access = |n: &str| vaults.as_array().unwrap().iter().find(|v| v["name"] == n).unwrap()["access"].as_str().unwrap().to_string();
+    assert_eq!((access("Docs"), access("CI")), ("names only · no changes".to_string(), "uses without seeing · adds items".to_string()));
+    let wiki = m.ok("get_item", json!({"item": "Wiki", "vault": "Docs"}));
+    assert!(wiki["has_password"] == true && wiki.get("password").is_none(), "names only: no references, {wiki}");
+    let dep = m.ok("get_item", json!({"id": deploy.to_string()}));
+    assert_eq!(dep["password"], "pt://CI/Deploy/password");
+    let ran = m.ok("run_with_secrets", json!({"command": ["sh", "-c", "echo got $X"], "env": {"X": "pt://CI/Deploy/password"}}));
+    assert!(ran.as_str().unwrap().contains("got [secret]"), "{ran}");
+    let (text, err) = m.tool("run_with_secrets", json!({"command": ["sh", "-c", "echo got $X"], "env": {"X": "pt://Docs/Wiki/password"}}));
+    assert!(err && text.contains("may not use secrets in Docs"), "{text}");
+    let (text, err) = m.tool("read_secret", json!({"reference": "pt://CI/Deploy/password"}));
+    assert!(err && text.contains("unknown tool"), "no vault lets it see secrets: {text}");
+    assert!(m.ok("create_item", json!({"title": "Signup", "vault": "CI", "generate": true})).as_str().unwrap().contains("pt://CI/Signup/password"));
+    let (text, err) = m.tool("create_item", json!({"title": "Nope", "vault": "Docs"}));
+    assert!(err, "Docs takes no changes: {text}");
+    let (text, err) = m.tool("update_item", json!({"id": deploy.to_string(), "title": "Renamed"}));
+    assert!(err && text.contains("unknown tool"), "add only: {text}");
+    let dupes = m.ok("find_duplicates", json!({})).to_string();
+    assert!(!dupes.contains(&probe_id.to_string()), "matched across contents levels: {dupes}");
+    // Docs shows no value at all; CI its non-secret field values, never a secret.
+    let leaked: Vec<&str> = ["-1\"", "deploy-password", "-totp-2", "-notes-2", "-concealed-2", "-otp-2", "-password-2", "-pin-2", "-ssh_key-2", "-card_number-2", "-pkuser-2"]
+        .into_iter()
+        .filter(|x| m.said.contains(x))
+        .collect();
+    assert!(leaked.is_empty(), "{leaked:?} reached the model: {}", m.said);
+    drop(m);
+
+    // The CLI: names it may list, CI's secrets it may only put into commands and files, and it may only add there.
+    let dir = std::env::temp_dir().join(format!("plaintext-policy-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (ci_tpl, docs_tpl, out) = (dir.join("ci.tpl"), dir.join("docs.tpl"), dir.join("out"));
+    std::fs::write(&ci_tpl, "{{ pt://CI/Deploy/password }}").unwrap();
+    std::fs::write(&docs_tpl, "{{ pt://Docs/Wiki/password }}").unwrap();
+    let (ok, said) = cli(&url, &key, &["inject", "-i", ci_tpl.to_str().unwrap(), "-o", out.to_str().unwrap()]);
+    assert!(ok && std::fs::read_to_string(&out).unwrap() == d.password, "{said}");
+    let (ok, said) = cli(&url, &key, &["inject", "-i", docs_tpl.to_str().unwrap()]);
+    assert!(!ok && said.contains("may not use secrets in Docs"), "{said}");
+    for args in [&["read", "pt://CI/Deploy/password"][..], &["get", "Deploy"], &["export", "--vault", "CI"]] {
+        let (ok, said) = cli(&url, &key, args);
+        assert!(!ok && said.contains("may not see secrets") && !said.contains(SENTINEL), "{args:?}: {said}");
+    }
+    let (ok, said) = cli(&url, &key, &["ls"]);
+    assert!(ok && said.contains("Wiki") && said.contains("Deploy"), "{said}");
+    let (ok, said) = cli(&url, &key, &["edit", "Deploy", "--title", "Renamed"]);
+    assert!(!ok && said.contains("may not change items"), "{said}");
+    let (ok, said) = cli(&url, &key, &["add", "From the CLI", "--vault", "CI"]);
+    assert!(ok, "{said}");
+    let (ok, said) = cli(&url, &key, &["add", "Nope", "--vault", "Docs"]);
+    assert!(!ok, "{said}");
+    let _ = std::fs::remove_dir_all(&dir);
+
+    alice.sync().unwrap();
+    assert!(alice.find("Signup", Some(&ci)).len() == 1 && alice.find("From the CLI", Some(&ci)).len() == 1);
+    assert_eq!(alice.vaults[&ci].get(&deploy).unwrap().title, "Deploy");
+    assert_eq!(alice.items(Some(&docs), false).count(), 2);
+
+    // Narrowed while its MCP server runs: the tools follow at once. And with names only, a password is generated.
+    let mut m = Mcp::start(&url, &key, true);
+    assert!(m.tool_names().contains(&"run_with_secrets".to_string()));
+    alice.set_agent_access(&ci, "bot", Policy { changes: Changes::Add, ..names }, None).unwrap();
+    let (text, err) = m.tool("run_with_secrets", json!({"command": ["true"], "env": {"X": "pt://CI/Deploy/password"}}));
+    assert!(err && text.contains("unknown tool"), "{text}");
+    drop(m);
+    let (ok, said) = cli(&url, &key, &["add", "Chosen", "--vault", "CI", "--password"]);
+    assert!(!ok && said.contains("names only") && said.contains("--generate"), "{said}");
+    for chosen in [&["--concealed", "PIN=0000"][..], &["--notes", "guess"], &["--field", "code=1234"]] {
+        let (ok, said) = cli(&url, &key, &[&["add", "Chosen", "--vault", "CI"][..], chosen].concat());
+        assert!(!ok && said.contains("names only"), "{chosen:?}: {said}");
+    }
+    let (ok, said) = cli(&url, &key, &["add", "Generated", "--vault", "CI", "--generate"]);
+    assert!(ok, "{said}");
 }

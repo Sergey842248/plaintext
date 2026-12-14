@@ -1478,7 +1478,7 @@ fn storage_quota() {
     assert_eq!(compact_len(), 256 + 41);
     // A roster change carrying fields the server doesn't know (say, from a newer client).
     let padded = |s: &mut Session<Http>, role: Role, pad: usize| {
-        let u = s.vaults[&personal].grant(&s.me(), &s.keyring, "bob", role, None, now()).unwrap();
+        let u = s.vaults[&personal].grant(&s.me(), &s.keyring, "bob", role, None, None, now()).unwrap();
         let mut r: serde_json::Value = serde_json::from_slice(&u.roster.body.0).unwrap();
         r["pad"] = "A".repeat(pad).into();
         let u = RosterUpdate { roster: s.me().sign_doc("roster", &r), ..u };
@@ -1540,7 +1540,7 @@ fn storage_quota() {
     let take_over = |s: &mut Session<Http>| {
         let u = s.vaults[&mine].revoke(&s.me(), &["bob"], now()).unwrap();
         let mut r: Roster = serde_json::from_slice(&u.roster.body.0).unwrap();
-        r.members.push(Member { username: "carol".into(), sign_pk: carol.sign_pk.clone(), enc_pk: carol.enc_pk.clone(), kem_pk: carol.kem_pk.clone(), role: Role::Reader, expires: None });
+        r.members.push(Member { username: "carol".into(), sign_pk: carol.sign_pk.clone(), enc_pk: carol.enc_pk.clone(), kem_pk: carol.kem_pk.clone(), role: Role::Reader, expires: None, policy: None });
         let u = RosterUpdate { roster: s.me().sign_doc("roster", &r), ..u };
         status(s.call::<()>("POST", &format!("/v1/vaults/{mine}/roster"), Some(&u)))
     };
@@ -2122,7 +2122,7 @@ fn leaving_a_vault() {
     assert_eq!(status(bot.call::<VaultResponse>("GET", &format!("/v1/vaults/{fam}"), NONE)), 404);
     // A roster alice's device built before it saw them leave can't bring them back.
     alice.pin_user("carol").unwrap();
-    let stale = alice.vaults[&fam].grant(&alice.me(), &alice.keyring, "carol", Role::Reader, None, now()).unwrap();
+    let stale = alice.vaults[&fam].grant(&alice.me(), &alice.keyring, "carol", Role::Reader, None, None, now()).unwrap();
     assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{fam}/roster"), Some(&stale))), 409);
     alice.sync().unwrap();
     let r = alice.vaults[&fam].roster.clone().unwrap();
@@ -2130,7 +2130,7 @@ fn leaving_a_vault() {
     // Every roster keeps an owner and a real key check.
     let me = alice.me();
     let tweak = |f: &dyn Fn(&mut Roster)| {
-        let u = alice.vaults[&fam].grant(&me, &alice.keyring, "carol", Role::Reader, None, now()).unwrap();
+        let u = alice.vaults[&fam].grant(&me, &alice.keyring, "carol", Role::Reader, None, None, now()).unwrap();
         let mut r: Roster = serde_json::from_slice(&u.roster.body.0).unwrap();
         f(&mut r);
         RosterUpdate { roster: me.sign_doc("roster", &r), ..u }
@@ -2189,7 +2189,7 @@ fn nobody_is_stuck_paying_for_a_vault() {
     mallory.share_vault(&trap, "mallory2", Role::Writer, None).unwrap();
     mallory.pin_user("bob").unwrap();
     let me = mallory.me();
-    let mut u = mallory.vaults[&trap].grant(&me, &mallory.keyring, "bob", Role::Owner, None, now()).unwrap();
+    let mut u = mallory.vaults[&trap].grant(&me, &mallory.keyring, "bob", Role::Owner, None, None, now()).unwrap();
     // Wrapped keys are only for roster members, at the roster's epoch.
     let mut stray = u.clone();
     stray.keys.push(WrappedKey { epoch: 7, ..u.keys[0].clone() });
@@ -2391,7 +2391,7 @@ fn nobody_is_stuck_paying_for_a_vault() {
     let carol_keys = bob.pin_user("carol").unwrap();
     let u = bob.vaults[&alices].revoke(&bob.me(), &["alice"], now()).unwrap();
     let mut r: Roster = serde_json::from_slice(&u.roster.body.0).unwrap();
-    r.members.push(Member { username: "carol".into(), sign_pk: carol_keys.sign_pk.clone(), enc_pk: carol_keys.enc_pk.clone(), kem_pk: carol_keys.kem_pk.clone(), role: Role::Reader, expires: None });
+    r.members.push(Member { username: "carol".into(), sign_pk: carol_keys.sign_pk.clone(), enc_pk: carol_keys.enc_pk.clone(), kem_pk: carol_keys.kem_pk.clone(), role: Role::Reader, expires: None, policy: None });
     let u = RosterUpdate { roster: bob.me().sign_doc("roster", &r), ..u };
     assert_eq!(status(bob.call::<()>("POST", &format!("/v1/vaults/{alices}/roster"), Some(&u))), 507);
     assert_eq!(creator(&alices).as_deref(), Some("alice"));
@@ -2916,7 +2916,7 @@ fn audit_agent_session_trusts_a_vault_the_server_made() {
     fake.pin_identity(&agent_id.identity).unwrap();
     let fm = fake.me();
     let (mut fv, fnv) = Vault::create(&fm, "CI").unwrap();
-    let g = fv.grant(&fm, &fake, "ci-bot", Role::Writer, None, now()).unwrap();
+    let g = fv.grant(&fm, &fake, "ci-bot", Role::Writer, None, None, now()).unwrap();
     fv.apply(&VaultResponse { counter: 1, rosters: vec![g.roster.clone()], ..Default::default() }, &mut fake, now()).unwrap();
     fv.put(plaintext_core::new_item_id(), item("Deploy token", "attacker-deploy-token"));
     let p = fv.push(&fm, now()).unwrap();
@@ -5271,4 +5271,132 @@ fn many_new_items_partway_and_their_originals() {
     assert_eq!(phone.vaults[&v].get(&landed[1]).unwrap().notes, "edited");
     assert!(landed.iter().filter(|id| **id != landed[1]).all(|id| phone.vaults[&v].get(id).is_none()));
     let _ = std::fs::remove_file(&path);
+}
+
+/// DESIGN "Agents": the owner writes an agent's policy on its roster entries, its own client reads it at every run, tag
+/// limits hide other items and keep new ones within them, and an add-only agent is held to adding by the client and,
+/// when its client misbehaves, by the server.
+#[test]
+fn agent_policies() {
+    use plaintext_core::api::{Changes, Contents, Policy};
+    let (url, _) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let docs = alice.create_vault("Docs").unwrap();
+    let ci = alice.create_vault("CI").unwrap();
+    let prod = alice.create_vault("Prod").unwrap();
+    let old = plaintext_core::new_item_id();
+    alice.put_item(&ci, old, item("Old token", "tok-old")).unwrap();
+    let mut deploy = item("Deploy key", "tok-deploy");
+    deploy.tags = vec!["Deploy".into()];
+    let (d, other) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
+    alice.put_item(&prod, d, deploy).unwrap();
+    alice.put_item(&prod, other, item("Root password", "tok-root")).unwrap();
+
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] };
+    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![] };
+    let tagged = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec!["deploy".into()] };
+    let (key, warning) = alice.new_agent_with("Bot", &[(docs, names.clone()), (ci, adder.clone()), (prod, tagged.clone())], false, None, |e| e.to_string()).unwrap();
+    assert!(warning.is_none(), "{warning:?}");
+    // The owner's apps show it as written, with the role each needs.
+    let bot = alice.agents().unwrap().into_iter().find(|a| a.name == "bot").unwrap();
+    let got = |v: &Hex| bot.access.iter().find(|x| x.vault == *v).map(|x| (x.role, x.policy.clone())).unwrap();
+    assert_eq!(got(&docs), (Role::Reader, names.clone()));
+    assert_eq!(got(&ci), (Role::Writer, adder.clone()));
+    assert_eq!(got(&prod), (Role::Writer, tagged.clone()));
+
+    // The agent reads it at every run.
+    let key = AgentKey::parse(&key).unwrap();
+    let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
+    agent.sync().unwrap();
+    assert_eq!((agent.policy(&docs), agent.policy(&ci), agent.policy(&prod)), (names.clone(), adder.clone(), tagged.clone()));
+
+    // Tags: only the deploy item is there for it, and a new one stays within them.
+    let seen: Vec<String> = agent.items(Some(&prod), false).map(|(_, _, i)| i.title.clone()).collect();
+    assert_eq!(seen, ["Deploy key"]);
+    assert!(agent.one("root password", Some(&prod)).is_err());
+    let mut new = item("Staging key", "tok-staging");
+    agent.within_tags(&prod, &mut new);
+    assert_eq!(new.tags, ["deploy"]);
+    let staging = plaintext_core::new_item_id();
+    agent.put_item(&prod, staging, new.clone()).unwrap();
+    let mut untag = new.clone();
+    untag.tags.clear();
+    assert!(matches!(agent.put_item(&prod, staging, untag), Err(Error::Refused(m)) if m.contains("tagged deploy")), "can't take an item out of its tags");
+    assert!(agent.vaults[&prod].get(&staging).unwrap().tags == ["deploy"], "the refused change was undone");
+    assert!(matches!(agent.set_trashed(&prod, d, true), Err(Error::Refused(m)) if m.contains("delete")), "edit, not delete");
+
+    // Add only: a new item goes in; changing or deleting one is refused by the client...
+    agent.put_item(&ci, plaintext_core::new_item_id(), item("New token", "tok-new")).unwrap();
+    let mut edit = agent.vaults[&ci].get(&old).unwrap().clone();
+    edit.password = "tok-changed".into();
+    assert!(matches!(agent.put_item(&ci, old, edit.clone()), Err(Error::Refused(m)) if m.contains("change items")));
+    assert!(matches!(agent.set_trashed(&ci, old, true), Err(Error::Refused(_))));
+    assert!(matches!(agent.put_item(&docs, plaintext_core::new_item_id(), item("x", "y")), Err(Error::Refused(_)) | Err(Error::Core(plaintext_core::Error::ReadOnly))));
+    assert!(matches!(agent.delete_item(&ci, old), Err(Error::Refused(m)) if m.contains("for good")), "agents never delete for good");
+    // A delete queued for an item that never went out (an add taken back) doesn't block the next add.
+    agent.vaults.get_mut(&ci).unwrap().delete(plaintext_core::new_item_id());
+    agent.put_item(&ci, plaintext_core::new_item_id(), item("Another token", "tok-2")).unwrap();
+    // ...and by the server, for a client that doesn't check: no edit, no delete, no file replaced or deleted.
+    let file = alice.upload_file(&ci, "cert.pem", b"cert").unwrap();
+    agent.keyring.owner = None;
+    assert_eq!(status(agent.put_item(&ci, old, edit)), 403);
+    assert_eq!(status(agent.delete_item(&ci, old)), 403);
+    assert_eq!(status(agent.call::<()>("DELETE", &format!("/v1/vaults/{ci}/files/{}", file.id), NONE)), 403);
+    let over = block_on(raw_async(&agent.t, "PUT", &format!("/v1/vaults/{ci}/files/{}", file.id), Some(&agent.token), Some(b"forged".to_vec())));
+    assert_eq!(status(over), 403, "nor a file replaced");
+    agent.keyring.owner = Some("alice".into());
+    // An app from before policies, rewriting the roster without them, is refused rather than widening the agent.
+    let stripped = alice.vaults[&ci].grant(&alice.me(), &alice.keyring, "bot", Role::Writer, None, None, now()).unwrap();
+    let e = alice.call::<()>("POST", &format!("/v1/vaults/{ci}/roster"), Some(&stripped));
+    assert!(matches!(&e, Err(Error::Server(409, m)) if m.contains("newer app")), "{e:?}");
+
+    // The owner sees it all: the item it added, the old one as it was.
+    alice.sync().unwrap();
+    assert_eq!(alice.vaults[&ci].get(&old).unwrap().password, "tok-old");
+    assert!(alice.find("new token", Some(&ci)).len() == 1 && alice.vaults[&prod].get(&staging).is_some());
+    assert_eq!(alice.download_file(&ci, &file).unwrap(), b"cert");
+
+    // Changing it: a share from the vault's Members keeps the policy, set_agent_access replaces it, and taking its
+    // changes away gives the vault a new key.
+    alice.share_vault(&prod, "bot", Role::Writer, None).unwrap();
+    assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == prod).unwrap().policy, tagged);
+    let epoch = alice.vaults[&prod].roster.as_ref().unwrap().epoch;
+    alice.set_agent_access(&prod, "bot", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] }, None).unwrap();
+    assert_eq!(alice.vaults[&prod].roster.as_ref().unwrap().epoch, epoch + 1);
+    let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
+    agent.sync().unwrap();
+    assert_eq!(agent.policy(&prod).contents, Contents::Names);
+    assert_eq!(agent.items(Some(&prod), false).count(), 3, "no tags any more");
+
+    // Moves only between vaults where it has the same contents: names-only Docs to CI, where it uses secrets, would
+    // hand it Docs' secrets.
+    let wiki = plaintext_core::new_item_id();
+    alice.put_item(&docs, wiki, item("Wiki", "tok-wiki")).unwrap();
+    alice.set_agent_access(&docs, "bot", Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![] }, None).unwrap();
+    let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
+    agent.sync().unwrap();
+    let e = agent.move_item(&docs, wiki, &ci).unwrap_err().to_string();
+    assert!(e.contains("same") && e.contains("names only in Docs"), "{e}");
+    alice.sync().unwrap();
+    assert!(alice.vaults[&docs].get(&wiki).is_some() && alice.find("Wiki", Some(&ci)).is_empty());
+}
+
+#[test]
+fn policy_spelling() {
+    use plaintext_core::api::{Changes, Contents, Policy};
+    let p = Policy::parse("use+add:deploy, ci").unwrap();
+    assert_eq!(p, Policy { contents: Contents::Use, changes: Changes::Add, tags: vec!["deploy".into(), "ci".into()] });
+    assert_eq!(Policy::parse("names").unwrap(), Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] });
+    assert!(Policy::parse("see+everything").is_err());
+    assert!(Policy::parse("add").is_err() && Policy::parse("use+see").is_err(), "what it may see is said, once");
+    assert!(Policy::parse("see+none+delete").is_err(), "and what it may change");
+    // On the roster: only when set, so rosters from before read the same, and older apps skip it.
+    let m: plaintext_core::api::Member = serde_json::from_value(serde_json::json!({"username": "a", "sign_pk": "", "enc_pk": "", "kem_pk": "", "role": "writer"})).unwrap();
+    assert!(m.policy.is_none() && !serde_json::to_string(&m).unwrap().contains("policy"));
+    let back: Policy = serde_json::from_str(&serde_json::to_string(&p).unwrap()).unwrap();
+    assert_eq!(back, p);
+    assert!(p.covers(&["CI".into()]) && !p.covers(&[]) && Policy::default().covers(&[]));
+    // A level from a later version reads as the least, never wider.
+    let later: Policy = serde_json::from_value(serde_json::json!({"contents": "glimpse", "changes": "rename"})).unwrap();
+    assert_eq!((later.contents, later.changes), (Contents::Names, Changes::None));
 }
