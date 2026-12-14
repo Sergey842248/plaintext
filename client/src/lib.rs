@@ -767,6 +767,9 @@ pub struct Session<T: AsyncTransport> {
     /// read them now, or the server stopped listing them (`hidden`);
     /// `discard_changes` drops the changes and the warning (`Problem::unsent`).
     pub unsendable: Vec<Hex>,
+    /// For an agent: vaults the last `sync` found waiting for its owner to let this session in (DESIGN "Agents"),
+    /// kept out of `vaults` until then.
+    pub waiting: Vec<Hex>,
     /// `STAGE_PAST`; tests use less.
     stage_past: usize,
     /// The server has a storage quota (as of the last account fetch). Then a push
@@ -889,6 +892,7 @@ impl<T: AsyncTransport> Session<T> {
             gone: BTreeMap::new(), keep: BTreeMap::new(),
             problems: Vec::new(),
             unsendable: Vec::new(),
+            waiting: Vec::new(),
             stage_past: STAGE_PAST,
             quota: acct.quota.is_some(),
             limited: acct.limited(),
@@ -902,7 +906,7 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
         let keyring = Keyring::open(&account, &acct.keyring.0)?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -911,7 +915,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -996,6 +1000,9 @@ impl<T: AsyncTransport> Session<T> {
         // a member removal another device raced, or one too big to send (413); the next sync retries.
         let mut full = None;
         let mut failed = vec![];
+        let mut waiting = vec![];
+        // Turned down for this session: kept for the next one, so not "isn't listed for you any more" either.
+        let mut closed = vec![];
         for id in &acct.vaults {
             if stop() {
                 (self.problems, self.unsendable) = last;
@@ -1018,9 +1025,29 @@ impl<T: AsyncTransport> Session<T> {
                         full = Some(e);
                     }
                 }
+                // An agent's owner hasn't let this session in yet (DESIGN "Agents"): the server sent nothing of
+                // the vault, which waits, out of sight, rather than count as broken.
+                Err(Error::Server(423, _)) if self.keyring.owner.is_some() => {
+                    if let Some(v) = self.vaults.remove(id).filter(|v| v.counter > 0) {
+                        self.hidden.insert(*id, v);
+                    }
+                    waiting.push(*id);
+                }
+                // Its owner turned this session down: the vault stays, for the next session to ask again, so
+                // nothing here offers to leave it.
+                Err(Error::Server(403, m)) if self.keyring.owner.is_some() && m.contains("turned this session down") => {
+                    let name = self.vaults.get(id).filter(|v| v.roster.is_some()).map_or_else(|| id.to_string(), |v| v.meta.name.clone());
+                    if let Some(v) = self.vaults.remove(id).filter(|v| v.counter > 0) {
+                        self.hidden.insert(*id, v);
+                    }
+                    closed.push(*id);
+                    let owner = self.keyring.owner.clone().unwrap_or_default();
+                    self.problems.push(Problem { text: format!("{owner} turned this session down for vault {name}; the next session asks again"), leave: None, vault: Some(*id), unsent: None });
+                }
                 // Anyone can share a vault with you (or an agent); one that doesn't
                 // check out mustn't stop the others. Network and session errors still do.
-                Err(e @ (Error::Core(_) | Error::Server(403 | 404, _) | Error::NotFound(_) | Error::Refused(_))) => {
+                // A person is never asked about (DESIGN "Agents"): a 423 for them is a server's doing, as a 403 is.
+                Err(e @ (Error::Core(_) | Error::Server(403 | 404 | 423, _) | Error::NotFound(_) | Error::Refused(_))) => {
                     let own = self.is_own(id);
                     // Never offer to leave (delete) your own vault (`leavable`).
                     // Before `self.vaults.remove` below, which `leavable` looks at.
@@ -1071,7 +1098,7 @@ impl<T: AsyncTransport> Session<T> {
                 Err(e) => return Err(e),
             }
         }
-        for (id, v) in self.hidden.iter().filter(|(_, v)| v.has_changes()) {
+        for (id, v) in self.hidden.iter().filter(|(id, v)| v.has_changes() && !waiting.contains(id) && !closed.contains(id)) {
             let name = if v.meta.name.is_empty() { id.to_string() } else { v.meta.name.clone() };
             self.problems.push(Problem {
                 text: format!("vault {name} isn't listed for you any more, so this device's changes to it can't be sent unless it's shared with you again"),
@@ -1081,6 +1108,7 @@ impl<T: AsyncTransport> Session<T> {
             });
             self.unsendable.push(*id);
         }
+        self.waiting = waiting;
         // Someone can make you an owner and leave, and the vault counts against you
         // from then on (DESIGN "Leaving"). Name every vault you pay for: one you aren't a
         // current member of always (your own without how to leave it), one you can open
@@ -2132,6 +2160,25 @@ impl<T: AsyncTransport> Session<T> {
         self.call_async("GET", "/v1/sessions", NONE).await
     }
 
+    /// Your agents' sessions waiting for you to let them into a vault they ask you first for (DESIGN "Agents"),
+    /// oldest first. None from a server from before.
+    pub async fn approvals_async(&self) -> Result<Vec<SessionApproval>> {
+        match self.call_async("GET", "/v1/approvals", NONE).await {
+            Err(Error::Server(404, _)) => Ok(vec![]),
+            r => r,
+        }
+    }
+
+    /// Let one of `approvals_async`'s sessions into its vault (for as long as an approval lasts), or turn it down.
+    pub async fn answer_approval_async(&self, id: &Hex, allow: bool) -> Result<()> {
+        self.call_async("POST", &format!("/v1/approvals/{id}"), Some(&ApprovalAnswer { allow })).await
+    }
+
+    /// For an agent that stops waiting: its session's unanswered requests leave its owner's Inbox (DESIGN "Agents").
+    pub async fn withdraw_requests_async(&self) -> Result<()> {
+        self.call_async("DELETE", "/v1/approvals", NONE).await
+    }
+
     /// See `end_session`.
     pub async fn end_session_async(&self, id: &str) -> Result<()> {
         self.call_async("DELETE", &format!("/v1/sessions/{id}"), NONE).await
@@ -2557,6 +2604,7 @@ impl<T: AsyncTransport> Session<T> {
             self.hidden.insert(*id, Vault::new(*id));
         }
         self.unsendable.retain(|v| v != id);
+        self.waiting.retain(|v| v != id);
         // What the last sync said about it no longer applies.
         self.problems.retain(|p| p.vault != Some(*id));
         Ok(())
@@ -2669,6 +2717,13 @@ impl<T: AsyncTransport> Session<T> {
             };
             Some(p)
         });
+        // An owner has no policy, so the server would stop asking about its sessions without a word.
+        if role == Role::Owner && policy.as_ref().is_some_and(|p| p.ask) {
+            return Err(Error::Refused(format!(
+                "{username} asks you first before it opens {}. An owner is never asked about, so turn Ask me first off for it before making it an owner.",
+                v.meta.name
+            )));
+        }
         let update = v.grant(&self.me(), &self.keyring, username, role, expires, policy.filter(|_| role != Role::Owner), now())?;
         self.post_roster_async(id, update).await?;
         self.pull_async(id).await?;
@@ -2902,7 +2957,7 @@ impl<T: AsyncTransport> Session<T> {
     /// deletes, and is marked in its keyring too (DESIGN "Agents").
     pub async fn new_agent_async(&mut self, name: &str, vault: &Hex, role: Role, organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
         let policy = match (organize, role) {
-            (true, _) => Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![] },
+            (true, _) => Policy { contents: Contents::Names, changes: Changes::Delete, ..Policy::default() },
             (false, Role::Reader) => Policy { changes: Changes::None, ..Policy::default() },
             _ => Policy::default(),
         };
@@ -3306,14 +3361,14 @@ impl<T: AsyncTransport> Session<T> {
         }
         let key = self.create_agent_async(&full, false).await?.0;
         let made = async {
-            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![] };
+            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![], ask: false };
             let contact = |n: &str| self.keyring.contacts.get(n).cloned().ok_or(Error::NotFound(n.to_string()));
             let (o, c) = (contact(&owner)?, contact(&full)?);
             let mine = self.me();
             let mut parent = mine.member(Role::Owner);
             // The copies show us no more than the originals do.
             // Nor do they offer it changes: its refresh writes them, never its tools.
-            parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![] });
+            parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false });
             let members = vec![
                 parent,
                 Member { username: owner.clone(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
@@ -3404,9 +3459,18 @@ impl<T: AsyncTransport> Session<T> {
                         {
                             p.contents = Contents::Names;
                         }
-                        sv.get(&src.item)
+                        let want = sv
+                            .get(&src.item)
                             .filter(|it| !it.is_trashed() && p.as_ref().is_some_and(|p| p.contents >= level && p.covers(&it.tags)))
-                            .map(|it| it.child_copy(src.vault, src.item, level))
+                            .map(|it| it.child_copy(src.vault, src.item, level));
+                        // Where the parent asks first, only its own sync (in a session let in) brings a copy up to
+                        // date: the person's would hand both it and the child the new value unasked. Taking one away,
+                        // or values from one (a lower level), still goes.
+                        let only_less = v.get(&cid).map(|h| h.child_copy(src.vault, src.item, level)) == want;
+                        if !agent && want.is_some() && !only_less && p.as_ref().is_some_and(|p| p.ask) {
+                            continue;
+                        }
+                        want
                     }
                 };
                 // A copy taken away comes back once the parent may give it again.
@@ -3582,7 +3646,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
         s.load_vaults(dir);
         Ok(s)
     }
@@ -3876,6 +3940,18 @@ impl<T: Transport> Session<T> {
 
     pub fn end_session(&self, id: &str) -> Result<()> {
         block_on(self.end_session_async(id))
+    }
+
+    pub fn withdraw_requests(&self) -> Result<()> {
+        block_on(self.withdraw_requests_async())
+    }
+
+    pub fn approvals(&self) -> Result<Vec<SessionApproval>> {
+        block_on(self.approvals_async())
+    }
+
+    pub fn answer_approval(&self, id: &Hex, allow: bool) -> Result<()> {
+        block_on(self.answer_approval_async(id, allow))
     }
 
     /// End another session of this same device (one it made itself), keeping the

@@ -5292,9 +5292,9 @@ fn agent_policies() {
     alice.put_item(&prod, d, deploy).unwrap();
     alice.put_item(&prod, other, item("Root password", "tok-root")).unwrap();
 
-    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] };
-    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![] };
-    let tagged = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec!["deploy".into()] };
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false };
+    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![], ask: false };
+    let tagged = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec!["deploy".into()], ask: false };
     let (key, warning) = alice.new_agent_with("Bot", &[(docs, names.clone()), (ci, adder.clone()), (prod, tagged.clone())], false, None, |e| e.to_string()).unwrap();
     assert!(warning.is_none(), "{warning:?}");
     // The owner's apps show it as written, with the role each needs.
@@ -5361,7 +5361,7 @@ fn agent_policies() {
     alice.share_vault(&prod, "bot", Role::Writer, None).unwrap();
     assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == prod).unwrap().policy, tagged);
     let epoch = alice.vaults[&prod].roster.as_ref().unwrap().epoch;
-    alice.set_agent_access(&prod, "bot", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] }, None).unwrap();
+    alice.set_agent_access(&prod, "bot", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false }, None).unwrap();
     assert_eq!(alice.vaults[&prod].roster.as_ref().unwrap().epoch, epoch + 1);
     let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
     agent.sync().unwrap();
@@ -5372,7 +5372,7 @@ fn agent_policies() {
     // hand it Docs' secrets.
     let wiki = plaintext_core::new_item_id();
     alice.put_item(&docs, wiki, item("Wiki", "tok-wiki")).unwrap();
-    alice.set_agent_access(&docs, "bot", Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![] }, None).unwrap();
+    alice.set_agent_access(&docs, "bot", Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: false }, None).unwrap();
     let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
     agent.sync().unwrap();
     let e = agent.move_item(&docs, wiki, &ci).unwrap_err().to_string();
@@ -5385,11 +5385,12 @@ fn agent_policies() {
 fn policy_spelling() {
     use plaintext_core::api::{Changes, Contents, Policy};
     let p = Policy::parse("use+add:deploy, ci").unwrap();
-    assert_eq!(p, Policy { contents: Contents::Use, changes: Changes::Add, tags: vec!["deploy".into(), "ci".into()] });
-    assert_eq!(Policy::parse("names").unwrap(), Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] });
+    assert_eq!(p, Policy { contents: Contents::Use, changes: Changes::Add, tags: vec!["deploy".into(), "ci".into()], ask: false });
+    assert_eq!(Policy::parse("names").unwrap(), Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false });
     assert!(Policy::parse("see+everything").is_err());
     assert!(Policy::parse("add").is_err() && Policy::parse("use+see").is_err(), "what it may see is said, once");
     assert!(Policy::parse("see+none+delete").is_err(), "and what it may change");
+    assert!(Policy::parse("use+ask").unwrap().ask && !Policy::parse("use").unwrap().ask && Policy::parse("ask").is_err());
     // On the roster: only when set, so rosters from before read the same, and older apps skip it.
     let m: plaintext_core::api::Member = serde_json::from_value(serde_json::json!({"username": "a", "sign_pk": "", "enc_pk": "", "kem_pk": "", "role": "writer"})).unwrap();
     assert!(m.policy.is_none() && !serde_json::to_string(&m).unwrap().contains("policy"));
@@ -5399,6 +5400,176 @@ fn policy_spelling() {
     // A level from a later version reads as the least, never wider.
     let later: Policy = serde_json::from_value(serde_json::json!({"contents": "glimpse", "changes": "rename"})).unwrap();
     assert_eq!((later.contents, later.changes), (Contents::Names, Changes::None));
+}
+
+/// DESIGN "Agents", Ask me first: each new session of an agent gets nothing of a vault that asks its owner first (no
+/// roster, manifest, item, key or file, and no audit entry) until the owner lets that session in, from their Inbox;
+/// another session asks again, a turned-down one stays out, and an approval runs out.
+#[test]
+fn agent_sessions_wait_for_their_owner() {
+    use plaintext_core::api::{Changes, Contents, Policy};
+    let (url, path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let invite = alice.invite().unwrap();
+    let (_, bob) = join(Http::new(&url), "bob", "bob pw", Some(&invite), "phone");
+    let ci = alice.create_vault("CI").unwrap();
+    let docs = alice.create_vault("Docs").unwrap();
+    let tok = plaintext_core::new_item_id();
+    let mut it = item("Deploy token", "tok-deploy");
+    let f = alice.upload_file(&ci, "deploy.pem", b"-----KEY-----").unwrap();
+    it.files.push(f.clone());
+    alice.put_item(&ci, tok, it).unwrap();
+    alice.put_item(&docs, plaintext_core::new_item_id(), item("Wiki", "tok-wiki")).unwrap();
+    let ask = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec![], ask: true };
+    let (key, warning) = alice.new_agent_with("bot", &[(ci, ask.clone()), (docs, Policy { changes: Changes::None, ..Policy::default() })], false, None, |e| e.to_string()).unwrap();
+    assert!(warning.is_none(), "{warning:?}");
+    assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == ci).unwrap().policy, ask);
+    let key = AgentKey::parse(&key).unwrap();
+    // An owner is never asked about, so making it one would drop Ask me first without a word.
+    let e = alice.share_vault(&ci, "bot", Role::Owner, None).unwrap_err().to_string();
+    assert!(e.contains("Ask me first"), "{e}");
+    assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == ci).unwrap().policy, ask);
+    // The server refuses it too, from an app that doesn't check.
+    let mut u = alice.vaults[&ci].grant(&alice.me(), &alice.keyring, "bot", Role::Owner, None, None, now()).unwrap();
+    let mut r: plaintext_core::api::Roster = serde_json::from_slice(&u.roster.body.0).unwrap();
+    r.members.iter_mut().find(|m| m.username == "bot").unwrap().policy = Some(ask.clone());
+    u.roster = alice.me().sign_doc("roster", &r);
+    let e = block_on(alice.post_roster_async(&ci, u)).unwrap_err();
+    assert!(matches!(&e, Error::Server(400, m) if m.contains("asks first")), "{e}");
+
+    // A session: the vault that asks waits, the other one opens.
+    let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap();
+    agent.sync().unwrap();
+    assert_eq!(agent.waiting, [ci]);
+    assert!(agent.problems.is_empty(), "{:?}", agent.problems);
+    assert!(!agent.vaults.contains_key(&ci) && agent.vaults.contains_key(&docs));
+    // Every vault route refuses it, whatever its client does, and nothing of the vault comes back.
+    let raw = |s: &Session<Http>, method: &str, p: &str, body: Option<Vec<u8>>| s.t.send(method, p, Some(&s.token), body).unwrap();
+    let fid = f.id;
+    for (method, p, body) in [
+        ("GET", format!("/v1/vaults/{ci}"), None),
+        ("GET", format!("/v1/vaults/{ci}?since=0"), None),
+        ("GET", format!("/v1/vaults/{ci}/files"), None),
+        ("GET", format!("/v1/vaults/{ci}/files/{fid}"), None),
+        ("PUT", format!("/v1/vaults/{ci}/files/{}", plaintext_core::new_item_id()), Some(b"x".to_vec())),
+        ("DELETE", format!("/v1/vaults/{ci}/files/{fid}"), None),
+        ("PUT", format!("/v1/vaults/{ci}"), Some(br#"{"expected_counter":0,"manifest":{"body":"","signer":"bot","sig":""},"upserts":[],"deletes":[]}"#.to_vec())),
+        ("POST", format!("/v1/vaults/{ci}/stage"), Some(format!(r#"{{"stage":"{}","upserts":[]}}"#, plaintext_core::new_item_id()).into_bytes())),
+    ] {
+        let (code, body) = raw(&agent, method, &p, body);
+        assert_eq!(code, 423, "{method} {p}: {}", String::from_utf8_lossy(&body));
+        assert!(!String::from_utf8_lossy(&body).contains("roster"), "{method} {p}");
+    }
+    assert_eq!(raw(&agent, "GET", &format!("/v1/vaults/{ci}/audit"), None).0, 403, "the audit log is the owner's");
+    let roster = br#"{"roster":{"body":"","signer":"bot","sig":""},"keys":[]}"#.to_vec();
+    assert_eq!(raw(&agent, "POST", &format!("/v1/vaults/{ci}/roster"), Some(roster)).0, 403, "and the roster");
+    assert!(alice.audit(&ci).unwrap().iter().all(|e| e.username != "bot"), "nothing read, nothing logged");
+    assert_eq!(count(&path, "SELECT COUNT(*) FROM files"), 1, "the file is still there");
+
+    // The owner's Inbox has it, once for the session; nobody else's does, and nobody else answers it.
+    let waiting = alice.approvals().unwrap();
+    assert_eq!(waiting.len(), 1);
+    assert_eq!((waiting[0].agent.as_str(), waiting[0].vault), ("bot", ci));
+    let code = plaintext_core::api::session_code(&plaintext_core::crypto::sha256(agent.token.as_bytes()));
+    assert!(code.len() == 6 && waiting[0].session == code, "the code the agent prints names its session");
+    assert!(bob.approvals().unwrap().is_empty());
+    assert_eq!(status(bob.answer_approval(&waiting[0].id, true)), 404);
+    assert_eq!(status(agent.approvals()), 403, "an agent never approves");
+    assert_eq!(status(agent.answer_approval(&waiting[0].id, true)), 403);
+    agent.sync().unwrap();
+    assert_eq!(alice.approvals().unwrap(), waiting, "asking again in the same session isn't another request");
+
+    // Allowed: this session gets the vault, its key and its file.
+    alice.answer_approval(&waiting[0].id, true).unwrap();
+    assert!(alice.approvals().unwrap().is_empty());
+    assert_eq!(status(alice.answer_approval(&waiting[0].id, false)), 404, "answered once");
+    agent.sync().unwrap();
+    assert!(agent.waiting.is_empty());
+    assert_eq!(agent.vaults[&ci].get(&tok).unwrap().password, "tok-deploy");
+    assert_eq!(agent.download_file(&ci, &f).unwrap(), b"-----KEY-----");
+    assert!(alice.audit(&ci).unwrap().iter().any(|e| e.username == "bot" && e.action == "read"));
+
+    // Another session (the next run) asks again; turned down, it stays out, without waiting.
+    let mut next = Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap();
+    next.sync().unwrap();
+    assert_eq!(next.waiting, [ci]);
+    let w = alice.approvals().unwrap();
+    assert_eq!(w.len(), 1);
+    alice.answer_approval(&w[0].id, false).unwrap();
+    next.sync().unwrap();
+    assert!(next.waiting.is_empty() && !next.vaults.contains_key(&ci));
+    assert!(next.problems.iter().any(|p| p.text.contains("turned this session down") && p.leave.is_none() && !p.text.contains("vault leave")), "{:?}", next.problems);
+    assert_eq!(raw(&next, "GET", &format!("/v1/vaults/{ci}"), None).0, 403);
+    assert_eq!(raw(&next, "PUT", &format!("/v1/vaults/{ci}/files/{}", plaintext_core::new_item_id()), Some(b"x".to_vec())).0, 403, "nor writes");
+    assert!(alice.approvals().unwrap().is_empty());
+    // The first session still has it, until its approval runs out: then it asks again.
+    agent.sync().unwrap();
+    assert!(agent.vaults.contains_key(&ci));
+    plaintext_server::open_db(path.to_str().unwrap()).unwrap().execute("UPDATE approvals SET until = 1 WHERE answer = 1", []).unwrap();
+    agent.sync().unwrap();
+    assert_eq!(agent.waiting, [ci]);
+    assert!(!agent.vaults.contains_key(&ci), "the vault it had is put away");
+    assert_eq!(alice.approvals().unwrap().len(), 1);
+    // A request left waiting an hour fades; an agent still asking brings the same one back, which an answer still finds.
+    let id = alice.approvals().unwrap()[0].id;
+    plaintext_server::open_db(path.to_str().unwrap()).unwrap().execute("UPDATE approvals SET asked = asked - 3601", []).unwrap();
+    assert!(alice.approvals().unwrap().is_empty());
+    agent.sync().unwrap();
+    assert_eq!(alice.approvals().unwrap().iter().map(|a| a.id).collect::<Vec<_>>(), [id]);
+    // A session whose first request is a write asks too.
+    let writer = Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap();
+    assert_eq!(raw(&writer, "PUT", &format!("/v1/vaults/{ci}/files/{}", plaintext_core::new_item_id()), Some(b"x".to_vec())).0, 423);
+    assert_eq!(alice.approvals().unwrap().len(), 2, "a write first asks too");
+    // A session that stops waiting takes back what's unanswered, and keeps what its owner allowed.
+    let ops = alice.create_vault("Ops").unwrap();
+    alice.set_agent_access(&ops, "bot", ask.clone(), None).unwrap();
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{ops}"), None).0, 423);
+    let ops_ask = alice.approvals().unwrap().into_iter().find(|a| a.vault == ops).unwrap();
+    alice.answer_approval(&ops_ask.id, true).unwrap();
+    writer.withdraw_requests().unwrap();
+    assert_eq!(alice.approvals().unwrap().iter().map(|a| a.id).collect::<Vec<_>>(), [id]);
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{ops}"), None).0, 200, "allowed stays allowed");
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{docs}"), None).0, 200);
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{ci}"), None).0, 423, "allowed into Ops isn't into CI");
+    // A roster change that leaves the agent's access as it was keeps the Allow.
+    alice.share_vault(&ops, "bob", Role::Reader, None).unwrap();
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{ops}"), None).0, 200, "bob joining changes nothing for bot");
+    // Changing its access there takes the Allow back; a reader that writes is refused, not asked about.
+    alice.set_agent_access(&ops, "bot", Policy { changes: Changes::None, ..ask.clone() }, None).unwrap();
+    assert_eq!(raw(&writer, "GET", &format!("/v1/vaults/{ops}"), None).0, 423, "asks again after a change");
+    writer.withdraw_requests().unwrap();
+    assert_eq!(raw(&writer, "PUT", &format!("/v1/vaults/{ops}/files/{}", plaintext_core::new_item_id()), Some(b"x".to_vec())).0, 403);
+    assert!(alice.approvals().unwrap().iter().all(|a| a.vault != ops), "a refused write by a reader asks nobody");
+    // A session that ends takes its request with it.
+    let gone = Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap();
+    assert_eq!(raw(&gone, "GET", &format!("/v1/vaults/{ops}"), None).0, 423);
+    let left = alice.approvals().unwrap().into_iter().find(|a| a.vault == ops).unwrap();
+    gone.logout().unwrap();
+    assert!(alice.approvals().unwrap().iter().all(|a| a.id != left.id));
+    assert_eq!(status(alice.answer_approval(&left.id, true)), 404);
+    // Many sessions don't flood the Inbox.
+    for _ in 0..22 {
+        Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap().sync().unwrap();
+    }
+    agent.sync().unwrap();
+    let shown = alice.approvals().unwrap();
+    assert_eq!(shown.len(), 20);
+    agent.sync().unwrap();
+    assert_eq!(alice.approvals().unwrap(), shown, "asking again doesn't push others out");
+
+    // A human is never asked about, and without Ask me first a new session gets straight in.
+    alice.sync().unwrap();
+    assert!(alice.waiting.is_empty());
+    alice.set_agent_access(&ci, "bot", Policy { ask: false, ..ask }, None).unwrap();
+    let mut free = Session::login(Http::new(&url), &derive_agent(&key), "agent").unwrap();
+    free.sync().unwrap();
+    assert!(free.waiting == [ops] && free.vaults.contains_key(&ci), "Ops still asks");
+    assert!(alice.approvals().unwrap().iter().all(|a| a.vault != ci), "nothing waits on a vault that no longer asks");
+    // A session that waits can still leave the vault.
+    free.leave_vault(&ops).unwrap();
+    assert!(free.waiting.is_empty());
+    assert_eq!(raw(&free, "GET", &format!("/v1/vaults/{ops}"), None).0, 404, "it left Ops");
+    let _ = std::fs::remove_file(&path);
 }
 
 /// Child agents (DESIGN "Agents"): an agent hands a child copies of some of its items, enforced by keys, kept
@@ -5415,7 +5586,7 @@ fn child_agents() {
     alice.put_item(&ai, c, item("AWS", "aws_3")).unwrap();
     alice.put_item(&other, plaintext_core::new_item_id(), item("Bank", "bank_4")).unwrap();
     let pexp = now() + 7 * 86400;
-    let (pkey, _) = alice.new_agent_with("t3", &[(ai, Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] })], false, Some(pexp), |e| e.to_string()).unwrap();
+    let (pkey, _) = alice.new_agent_with("t3", &[(ai, Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false })], false, Some(pexp), |e| e.to_string()).unwrap();
     let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
     parent.sync().unwrap();
 
@@ -5490,8 +5661,8 @@ fn child_agents() {
     alice.sync().unwrap();
     child.sync().unwrap();
     assert_eq!(child.one("stripe", None).unwrap().2.password, "sk_live_3", "the person's sync copied it");
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] };
-    alice.set_agent_access(&ai, "t3", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] }, Some(pexp)).unwrap();
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    alice.set_agent_access(&ai, "t3", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false }, Some(pexp)).unwrap();
     alice.sync().unwrap();
     child.sync().unwrap();
     assert!(child.find("stripe", None).is_empty(), "the parent sees names only now, so the child loses its copy");
@@ -5544,11 +5715,11 @@ fn child_agents() {
         let pin = |n: &str| p.keyring.contacts[n].clone();
         let (o, c) = (pin(owner), pin(child));
         let mut mine = me.member(Role::Owner);
-        mine.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![] });
+        mine.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false });
         vec![
             mine,
             Member { username: owner.into(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
-            Member { username: child.into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role, expires: exp, policy: Some(Policy { contents: level, changes: Changes::None, tags: vec![] }) },
+            Member { username: child.into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role, expires: exp, policy: Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false }) },
         ]
     };
     let post = |p: &Session<Http>, members: Vec<Member>, sources: Vec<Hex>| {
@@ -5569,7 +5740,7 @@ fn child_agents() {
     seeing[0].policy = None;
     assert_eq!(post(&parent, seeing, vec![ai]), 403, "the parent's own entry carries the child's level");
     // Someone else's: another agent's child, or another person as owner.
-    let (okey, _) = alice.new_agent_with("other-bot", &[(ai, Policy { contents: Contents::See, changes: Changes::None, tags: vec![] })], false, None, |e| e.to_string()).unwrap();
+    let (okey, _) = alice.new_agent_with("other-bot", &[(ai, Policy { contents: Contents::See, changes: Changes::None, tags: vec![], ask: false })], false, None, |e| e.to_string()).unwrap();
     let mut obot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&okey).unwrap()), "x").unwrap();
     obot.sync().unwrap();
     obot.pin_user("t3.two").unwrap();
@@ -5588,7 +5759,7 @@ fn child_agents() {
     let two = *parent.child_vaults.iter().find(|(_, v)| v.meta.name == "x").unwrap().0;
     let tv = &parent.child_vaults[&two];
     let refused = |up: RosterUpdate| status(parent.call::<()>("POST", &format!("/v1/vaults/{two}/roster"), Some(&up)));
-    let level = |c| Some(Policy { contents: c, changes: Changes::None, tags: vec![] });
+    let level = |c| Some(Policy { contents: c, changes: Changes::None, tags: vec![], ask: false });
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp + 10), level(Contents::Use), now()).unwrap()), 403, "a later expiry");
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp), level(Contents::See), now()).unwrap()), 403, "a higher level");
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Writer, Some(pexp), None, now()).unwrap()), 403, "a write role");
@@ -5718,7 +5889,7 @@ fn child_copy_removal_passes_a_lapsed_plan() {
     let (a, b) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
     bob.put_item(&ai, a, item("Stripe", "sk_1")).unwrap();
     bob.put_item(&ai, b, item("GitHub", "ghp_2")).unwrap();
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] };
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
     let (pkey, _) = bob.new_agent_with("t3", &[(ai, use_only)], false, Some(now() + 86400), |e| e.to_string()).unwrap();
     let run = || {
         let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
@@ -5741,4 +5912,50 @@ fn child_copy_removal_passes_a_lapsed_plan() {
     child.sync().unwrap();
     assert!(child.find("stripe", None).is_empty(), "the copy taken away went up on its own");
     assert_eq!(child.one("github", None).unwrap().2.password, "ghp_2", "the update waits for a plan");
+}
+
+/// Ask me first and child agents (DESIGN "Agents"): a child is made only in a session let in, and its copies of a
+/// vault that asks first are brought up to date only by its parent's sync in such a session, never by the person's.
+#[test]
+fn ask_first_holds_back_a_childs_copies() {
+    let (url, path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let ci = alice.create_vault("CI").unwrap();
+    let a = plaintext_core::new_item_id();
+    alice.put_item(&ci, a, item("Stripe", "sk_1")).unwrap();
+    let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true };
+    let (pkey, _) = alice.new_agent_with("t3", &[(ci, ask)], false, None, |e| e.to_string()).unwrap();
+    let pkey = AgentKey::parse(&pkey).unwrap();
+    let let_in = |alice: &Session<Http>| {
+        for w in alice.approvals().unwrap() {
+            alice.answer_approval(&w.id, true).unwrap();
+        }
+    };
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
+    parent.sync().unwrap();
+    assert_eq!(parent.waiting, [ci]);
+    assert!(matches!(parent.create_child("deploy", &[(ci, a)], Contents::Use, None), Err(Error::NotFound(_))), "nothing to copy yet");
+    let_in(&alice);
+    parent.sync().unwrap();
+    let (_, ckey) = parent.create_child("deploy", &[(ci, a)], Contents::Use, None).unwrap();
+    let mut child = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    let copy = |child: &mut Session<Http>| {
+        child.sync().unwrap();
+        child.one("stripe", None).unwrap().2.password
+    };
+    assert_eq!(copy(&mut child), "sk_1");
+
+    // The person's change doesn't reach the copy through her own sync, nor through a parent session not let in.
+    alice.put_item(&ci, a, item("Stripe", "sk_2")).unwrap();
+    alice.sync().unwrap();
+    assert_eq!(copy(&mut child), "sk_1");
+    let mut next = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
+    next.sync().unwrap();
+    assert_eq!(next.waiting, [ci]);
+    assert_eq!(copy(&mut child), "sk_1", "a waiting parent leaves the copies as they were");
+    // Let in, the parent's sync brings it up to date.
+    let_in(&alice);
+    next.sync().unwrap();
+    assert_eq!(copy(&mut child), "sk_2");
+    let _ = std::fs::remove_file(&path);
 }

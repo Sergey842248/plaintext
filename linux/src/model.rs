@@ -6,7 +6,7 @@ use crate::store::{Keychain, Known, Settings};
 use gtk::gdk;
 use gtk::glib;
 use gtk::prelude::*;
-use plaintext_ffi::{AccountInfo, AgentInfo, AuditData, Finding, ImportFormat, ImportListener, ImportPart, ImportResult, ImportStep, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
+use plaintext_ffi::{AccountInfo, AgentApproval, AgentInfo, AuditData, Finding, ImportFormat, ImportListener, ImportPart, ImportResult, ImportStep, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -187,6 +187,10 @@ pub struct Model {
     pub page: Cell<Option<Page>>,
     /// Each unlocked account's Inbox, newest first, as the last sync read it.
     pub inbox: RefCell<HashMap<String, Vec<InboxEntry>>>,
+    /// Each unlocked account's agents' sessions waiting to be let into a vault (DESIGN "Agents"), oldest first.
+    pub approvals: RefCell<HashMap<String, Vec<AgentApproval>>>,
+    /// When `poll_approvals` last asked.
+    approvals_read: Cell<Option<std::time::Instant>>,
     pub cache: RefCell<Cache>,
     /// Inbox entries saved or dismissed since the last sync started: gone from the server, so the sync running
     /// meanwhile can't bring them back.
@@ -286,6 +290,8 @@ impl Model {
             picked: RefCell::default(),
             page: Cell::new(None),
             inbox: RefCell::default(),
+            approvals: RefCell::default(),
+            approvals_read: Cell::new(None),
             cache: RefCell::default(),
             dropped_inbox: RefCell::default(),
             running: RefCell::default(),
@@ -910,6 +916,7 @@ impl Model {
         *self.filter.borrow_mut() = Filter::All;
         self.page.set(None);
         self.inbox.borrow_mut().clear();
+        withdraw(self.approvals.take().into_values().flatten());
         *self.cache.borrow_mut() = Cache::default();
         self.query.borrow_mut().clear();
         self.clear_clipboard();
@@ -948,6 +955,7 @@ impl Model {
         self.keys.forget(id);
         self.store_known(self.known().into_iter().filter(|o| o.id != id).collect());
         self.inbox.borrow_mut().remove(id);
+        withdraw(self.approvals.borrow_mut().remove(id).into_iter().flatten());
         {
             let mut c = self.cache.borrow_mut();
             c.agents.remove(id);
@@ -1075,7 +1083,7 @@ impl Model {
                         .map(|id| {
                             let r = c.sync(id.clone());
                             // Not read: the Inbox keeps what it had.
-                            let inbox = if r.is_ok() { c.inbox(id.clone()).ok() } else { None };
+                            let inbox = if r.is_ok() { c.inbox(id.clone()).ok().map(|l| (l, c.approvals(id.clone()).ok())) } else { None };
                             (id, r, inbox)
                         })
                         .collect::<Vec<_>>()
@@ -1088,9 +1096,13 @@ impl Model {
                 this.synced.set(Some(std::time::Instant::now()));
             }
             for (id, r, inbox) in results {
-                if let Some(entries) = inbox.filter(|_| fresh && this.known_one(&id).is_some()) {
-                    let dropped = this.dropped_inbox.borrow();
+                if let Some((entries, approvals)) = inbox.filter(|_| fresh && this.known_one(&id).is_some()) {
+                    // A copy: `set_approvals` redraws.
+                    let dropped = this.dropped_inbox.borrow().clone();
                     this.inbox.borrow_mut().insert(id.clone(), entries.into_iter().filter(|x| !dropped.contains(&x.id)).collect());
+                    if let Some(l) = approvals {
+                        this.set_approvals(&id, l.into_iter().filter(|x| !dropped.contains(&x.id)).collect());
+                    }
                 }
                 match r {
                     Ok(()) | Err(PlaintextError::Locked) => {}
@@ -1104,6 +1116,7 @@ impl Model {
                             this.keys.forget_session(&id);
                         }
                         this.inbox.borrow_mut().remove(&id);
+                        withdraw(this.approvals.borrow_mut().remove(&id).into_iter().flatten());
                         // Named: a fingerprint or face unlock opens every account before this sync finds which one was
                         // signed out.
                         first.get_or_insert_with(|| match this.known_one(&id) {
@@ -1365,7 +1378,59 @@ impl Model {
 
     /// The Inbox's badge: what can be acted on (an unreadable entry has no id), over the unlocked accounts.
     pub fn inbox_count(&self) -> usize {
-        inbox_count(&self.inbox.borrow())
+        inbox_count(&self.inbox.borrow()) + self.approvals.borrow().values().map(Vec::len).sum::<usize>()
+    }
+
+    /// An agent's session waits for its owner while they may not have the window open (the app syncs on focus): read
+    /// the requests every 30 seconds while unlocked, which is one small request per account.
+    pub fn poll_approvals(self: &Rc<Self>) {
+        if self.locked.get() || self.approvals_read.get().is_some_and(|t| t.elapsed() < Duration::from_secs(30)) {
+            return;
+        }
+        self.approvals_read.set(Some(std::time::Instant::now()));
+        let ids: Vec<String> = self.accounts.borrow().iter().map(|a| a.id.clone()).collect();
+        let (this, e) = (self.clone(), self.epoch.get());
+        glib::spawn_future_local(async move {
+            let read = this.call(move |c| ids.into_iter().map(|id| (id.clone(), c.approvals(id).ok())).collect::<Vec<_>>()).await;
+            if this.epoch.get() != e || this.locked.get() {
+                return;
+            }
+            let dropped = this.dropped_inbox.borrow().clone();
+            for (id, l) in read {
+                if let Some(l) = l.filter(|_| this.known_one(&id).is_some()) {
+                    this.set_approvals(&id, l.into_iter().filter(|x| !dropped.contains(&x.id)).collect());
+                }
+            }
+        });
+    }
+
+    /// An account's waiting approvals as just read: a new one is also a desktop notification, one gone is withdrawn.
+    fn set_approvals(&self, account: &str, now: Vec<AgentApproval>) {
+        let was = self.approvals.borrow_mut().insert(account.to_string(), now.clone()).unwrap_or_default();
+        if was == now {
+            return;
+        }
+        if let Some(app) = gtk::gio::Application::default() {
+            for a in now.iter().filter(|a| !was.iter().any(|w| w.id == a.id)) {
+                let vault = if a.vault_name.is_empty() { "a vault" } else { &a.vault_name };
+                let n = gtk::gio::Notification::new(&format!("{} asks to open {vault}", a.agent));
+                n.set_body(Some("Allow or turn down this session in Plaintext's Inbox."));
+                n.set_default_action("app.show-inbox");
+                app.send_notification(Some(&format!("approval-{}", a.id)), &n);
+            }
+        }
+        withdraw(was.into_iter().filter(|w| !now.iter().any(|a| a.id == w.id)));
+        self.changed();
+    }
+
+    /// An approval answered here (`answered`), or found gone: off the Inbox now, not after the next read. One gone may
+    /// come back, as the same request, while the agent still asks.
+    pub fn drop_approval(&self, account: &str, id: &str, answered: bool) {
+        if answered {
+            self.dropped_inbox.borrow_mut().insert(id.to_string());
+        }
+        let left: Vec<AgentApproval> = self.approvals.borrow().get(account).map(|l| l.iter().filter(|x| x.id != id).cloned().collect()).unwrap_or_default();
+        self.set_approvals(account, left);
     }
 
     /// Saved or dismissed: off the Inbox now, not after the next sync.
@@ -1975,6 +2040,15 @@ fn token_only(mut u: UnlockData) -> UnlockData {
 /// `alex@vault.example.com`.
 pub fn account_label(server: &str, username: &str) -> String {
     format!("{username}@{}", server.split_once("://").map_or(server, |(_, h)| h))
+}
+
+/// Take approvals' desktop notifications away: answered, gone, or their account locked or signed out.
+fn withdraw(gone: impl IntoIterator<Item = AgentApproval>) {
+    if let Some(app) = gtk::gio::Application::default() {
+        for a in gone {
+            app.withdraw_notification(&format!("approval-{}", a.id));
+        }
+    }
 }
 
 fn inbox_count(inbox: &HashMap<String, Vec<InboxEntry>>) -> usize {

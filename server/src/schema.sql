@@ -165,6 +165,22 @@ CREATE TABLE IF NOT EXISTS pending_logins(
   expires INTEGER NOT NULL,
   ip TEXT NOT NULL DEFAULT '');
 
+-- An agent session's answer for a vault it must ask its owner for first (DESIGN "Agents"): waiting (answer NULL),
+-- let in until `until`, or turned down. Goes with the session.
+CREATE TABLE IF NOT EXISTS approvals(
+  id BLOB PRIMARY KEY,
+  token_hash BLOB NOT NULL REFERENCES sessions(token_hash) ON DELETE CASCADE,
+  vault_id BLOB NOT NULL REFERENCES vaults(id) ON DELETE CASCADE,
+  agent TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  asked INTEGER NOT NULL,
+  answer INTEGER,
+  until INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(token_hash, vault_id));
+CREATE INDEX IF NOT EXISTS approvals_owner ON approvals(owner);
+CREATE INDEX IF NOT EXISTS approvals_agent ON approvals(agent);
+CREATE INDEX IF NOT EXISTS approvals_vault ON approvals(vault_id);
+
 -- Pairing mailboxes (DESIGN "Signing in by showing a code"): a new device's keys, waiting a
 -- few minutes for a signed-in device's sealed answer, which only the token's holder takes.
 CREATE TABLE IF NOT EXISTS pairings(

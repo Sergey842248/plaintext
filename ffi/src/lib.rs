@@ -812,6 +812,9 @@ pub struct AgentPolicy {
     pub changes: AgentChanges,
     /// Only items with one of these tags; none means every item.
     pub tags: Vec<String>,
+    /// Ask me first: each new session of the agent waits for your approval in the Inbox before it gets this vault.
+    #[uniffi(default = false)]
+    pub ask: bool,
 }
 
 impl From<Policy> for AgentPolicy {
@@ -829,6 +832,7 @@ impl From<Policy> for AgentPolicy {
                 Changes::Delete => AgentChanges::Delete,
             },
             tags: p.tags,
+            ask: p.ask,
         }
     }
 }
@@ -848,8 +852,23 @@ impl From<AgentPolicy> for Policy {
                 AgentChanges::Delete => Changes::Delete,
             },
             tags: p.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
+            ask: p.ask,
         }
     }
+}
+
+/// One of your agents' sessions waiting for you to let it into a vault (`approvals`).
+#[derive(uniffi::Record, Clone, PartialEq, Debug)]
+pub struct AgentApproval {
+    pub id: String,
+    pub agent: String,
+    pub vault_id: String,
+    /// Empty when this device hasn't opened the vault.
+    pub vault_name: String,
+    /// When it asked (Unix seconds).
+    pub asked: u64,
+    /// The session's code, which the agent shows where it waits.
+    pub session: String,
 }
 
 /// One vault for a new agent, and what it may do there (`create_agent_with`).
@@ -2717,6 +2736,31 @@ impl PlaintextApp {
                 })
                 .collect())
         })
+    }
+
+    /// Your agents' sessions waiting for you to let them into a vault that asks you first (DESIGN "Agents"), oldest
+    /// first. Answer each with `answer_approval`.
+    pub fn approvals(&self, account: String) -> Res<Vec<AgentApproval>> {
+        self.peek(&account, |s| {
+            Ok(s.approvals()?
+                .into_iter()
+                .map(|a| AgentApproval {
+                    id: a.id.to_string(),
+                    vault_name: s.vaults.get(&a.vault).map(|v| v.meta.name.clone()).unwrap_or_default(),
+                    vault_id: a.vault.to_string(),
+                    agent: a.agent,
+                    asked: a.asked,
+                    session: a.session,
+                })
+                .collect())
+        })
+    }
+
+    /// Let an agent's session into the vault it waits for (for up to 12 hours, while the session lasts), or turn
+    /// it down for that session.
+    pub fn answer_approval(&self, account: String, id: String, allow: bool) -> Res<()> {
+        let id = hex_id(&id)?;
+        self.peek(&account, |s| Ok(s.answer_approval(&id, allow)?))
     }
 
     /// Remove child agent `name` of one of the account's agents for good: its key stops working and its vault of

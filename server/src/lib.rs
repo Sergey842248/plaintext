@@ -186,6 +186,10 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "members", "add_only")? {
         c.execute_batch("ALTER TABLE members ADD COLUMN add_only INTEGER NOT NULL DEFAULT 0;")?;
     }
+    // An agent whose every session waits for its owner's approval (DESIGN "Agents"), from its roster entry's policy.
+    if !has_col(&c, "members", "ask")? {
+        c.execute_batch("ALTER TABLE members ADD COLUMN ask INTEGER NOT NULL DEFAULT 0;")?;
+    }
     // The subscription a Stripe customer's checkout started, to cancel when its account is deleted.
     if !has_col(&c, "billing", "subscription")? {
         c.execute_batch("ALTER TABLE billing ADD COLUMN subscription TEXT;")?;
@@ -940,6 +944,8 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/vaults/{id}/audit", get(audit))
         .route("/v1/vaults/{id}/files", get(list_files))
         .route("/v1/vaults/{id}/files/{fid}", get(get_file).put(put_file.layer(big(MAX_FILE))).delete(delete_file))
+        .route("/v1/approvals", get(approvals).delete(withdraw_approvals))
+        .route("/v1/approvals/{id}", post(answer_approval))
         .route("/v1/messages", get(inbox).post(send_message.layer(big(BLOB_BODY))))
         .route("/v1/messages/{id}", axum::routing::delete(delete_message))
         .route("/v1/links", post(create_link.layer(big(BLOB_BODY))))
@@ -1248,12 +1254,141 @@ fn add_only(db: &Connection, vault: &[u8], username: &str) -> R<bool> {
 
 const ADD_ONLY: (StatusCode, &str) = (StatusCode::FORBIDDEN, "you may only add new items to this vault");
 
-fn need_role(db: &Connection, vault: &[u8], username: &str, min: Role) -> R<()> {
-    match role(db, vault, username)? {
-        Some(r) if r >= min => Ok(()),
+/// Every vault request but leaving goes through here: the role, and an agent's approval (`need_approval`).
+fn need_role(db: &Connection, vault: &[u8], c: &Caller, min: Role) -> R<()> {
+    match role(db, vault, &c.username)? {
+        Some(r) if r >= min => need_approval(db, vault, c),
         Some(_) => Err(DENIED),
         None => Err((StatusCode::NOT_FOUND, "no such vault")),
     }
+}
+
+/// How long an owner's approval of an agent's session lasts at most, in seconds; then it asks again.
+const APPROVAL_TTL: u64 = 12 * 3600;
+/// How long a request waits unanswered: an agent still trying after that asks afresh, so one that gave up fades away.
+const ASK_TTL: u64 = 3600;
+/// Requests of one agent an owner is shown at once, the newest; the others wait their turn. Each is a session (a
+/// sign-in, which the login limits slow) and a vault, and goes with the session.
+const MAX_ASKING: u64 = 20;
+/// 423, which clients tell from every other refusal: the agent waits, rather than drop the vault.
+const WAITING: (StatusCode, &str) = (StatusCode::LOCKED, "waiting for the agent's owner to approve this session in their Inbox");
+const TURNED_DOWN: (StatusCode, &str) = (StatusCode::FORBIDDEN, "the agent's owner turned this session down for this vault");
+
+/// An agent whose access to `vault` asks its owner first gets nothing of it (roster, manifests, items, key or
+/// files) in a session the owner hasn't let in (DESIGN "Agents"). The first refusal asks them, in their Inbox.
+fn need_approval(db: &Connection, vault: &[u8], c: &Caller) -> R<()> {
+    if c.human {
+        return Ok(());
+    }
+    let ask: bool = db
+        .query_row(
+            "SELECT ask FROM members WHERE vault_id = ? AND username = ? AND (expires IS NULL OR expires > ?)",
+            params![vault, c.username, now()],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(db_err)?
+        .unwrap_or(false);
+    if !ask {
+        return Ok(());
+    }
+    let t = now();
+    let row: Option<(Option<bool>, u64, u64)> = db
+        .query_row("SELECT answer, until, asked FROM approvals WHERE token_hash = ? AND vault_id = ?", params![c.token_hash, vault], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })
+        .optional()
+        .map_err(db_err)?;
+    match row {
+        Some((Some(true), until, _)) if until > t => Ok(()),
+        Some((Some(false), _, _)) => Err(TURNED_DOWN),
+        Some((None, _, asked)) => {
+            // Still asking after an hour: the same request, shown again (its id stays, so an answer still lands).
+            if asked + ASK_TTL <= t {
+                db.execute("UPDATE approvals SET asked = ? WHERE token_hash = ? AND vault_id = ?", params![t, c.token_hash, vault]).map_err(db_err)?;
+            }
+            Err(WAITING)
+        }
+        // Never asked, or let in for longer than an approval lasts: a new request.
+        _ => {
+            db.execute("DELETE FROM approvals WHERE token_hash = ? AND vault_id = ?", params![c.token_hash, vault]).map_err(db_err)?;
+            db.execute(
+                "INSERT INTO approvals(id, token_hash, vault_id, agent, owner, asked) VALUES(?,?,?,?,?,?)",
+                params![&random::<16>()?[..], c.token_hash, vault, c.username, c.payer, t],
+            )
+            .map_err(db_err)?;
+            Err(WAITING)
+        }
+    }
+}
+
+/// `GET /v1/approvals`: your agents' sessions waiting for you (`need_approval`), oldest first.
+async fn approvals(State(db): State<Db>, h: HeaderMap) -> R<Json<Vec<SessionApproval>>> {
+    let db = lock(&db);
+    let c = caller(&db, &h)?;
+    if !c.human {
+        return Err(DENIED);
+    }
+    let t = now();
+    // Only while the session lasts, the agent is still the caller's and still asks there.
+    let list = db
+        .prepare(
+            "SELECT id, agent, vault_id, asked, token_hash FROM (
+               SELECT p.id, p.agent, p.vault_id, p.asked, p.token_hash, p.rowid AS n, ROW_NUMBER() OVER (PARTITION BY p.agent ORDER BY p.asked DESC, p.rowid DESC) AS k
+               FROM approvals p
+               JOIN sessions s ON s.token_hash = p.token_hash
+               JOIN accounts a ON a.username = p.agent
+               JOIN members m ON m.vault_id = p.vault_id AND m.username = p.agent AND (m.expires IS NULL OR m.expires > ?3)
+               WHERE p.owner = ?1 AND a.owner = ?1 AND a.disabled = 0 AND m.ask = 1 AND p.answer IS NULL AND p.asked > ?2 AND s.expires > ?3)
+             WHERE k <= ?4 ORDER BY asked, n",
+        )
+        .map_err(db_err)?
+        .query_map(params![c.username, t.saturating_sub(ASK_TTL), t, MAX_ASKING], |r| {
+            Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, String>(1)?, r.get::<_, Vec<u8>>(2)?, r.get::<_, u64>(3)?, r.get::<_, Vec<u8>>(4)?))
+        })
+        .map_err(db_err)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(db_err)?
+        .into_iter()
+        .filter_map(|(id, agent, vault, asked, th)| {
+            Some(SessionApproval { id: Hex(id.try_into().ok()?), agent, vault: Hex(vault.try_into().ok()?), asked, session: session_code(&th) })
+        })
+        .collect();
+    Ok(Json(list))
+}
+
+/// `DELETE /v1/approvals`: an agent's session takes back its unanswered requests (it stopped waiting), keeping what
+/// its owner already allowed.
+async fn withdraw_approvals(State(db): State<Db>, h: HeaderMap) -> R<StatusCode> {
+    let db = lock(&db);
+    let c = caller(&db, &h)?;
+    db.execute("DELETE FROM approvals WHERE token_hash = ? AND answer IS NULL", [&c.token_hash]).map_err(db_err)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// `POST /v1/approvals/{id}`: let one of your agents' sessions into the vault it waits for, or turn it down.
+async fn answer_approval(State(db): State<Db>, h: HeaderMap, Path(id): Path<String>, Json(a): Json<ApprovalAnswer>) -> R<StatusCode> {
+    let id = hex_id(&id)?;
+    let db = lock(&db);
+    let c = caller(&db, &h)?;
+    if !c.human {
+        return Err(DENIED);
+    }
+    let t = now();
+    let n = db
+        .execute(
+            "UPDATE approvals SET answer = ?1, until = ?2 WHERE id = ?3 AND owner = ?4 AND answer IS NULL AND asked > ?5
+               AND agent IN (SELECT username FROM accounts WHERE owner = ?4 AND disabled = 0)
+               AND token_hash IN (SELECT token_hash FROM sessions WHERE expires > ?6)
+               AND EXISTS (SELECT 1 FROM members m WHERE m.vault_id = approvals.vault_id AND m.username = approvals.agent
+                             AND m.ask = 1 AND (m.expires IS NULL OR m.expires > ?6))",
+            params![a.allow, if a.allow { t + APPROVAL_TTL } else { 0 }, &id[..], c.username, t.saturating_sub(ASK_TTL), t],
+        )
+        .map_err(db_err)?;
+    if n == 0 {
+        return Err((StatusCode::NOT_FOUND, "that request isn't waiting any more: it was answered, or the agent's session ended or stopped asking"));
+    }
+    Ok(StatusCode::NO_CONTENT)
 }
 
 fn audit_log(db: &Connection, vault: &[u8], who: &str, action: &str) -> R<()> {
@@ -3013,6 +3148,10 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
     // A child agent is only ever in its own vault (DESIGN "Agents").
     let child: Option<String> = tx.query_row("SELECT child FROM vaults WHERE id = ?", [vault], |row| row.get(0)).map_err(db_err)?;
     for m in &r.members {
+        // An owner has no policy and is never asked about, so an agent that asks first can't be one (DESIGN "Agents").
+        if m.role == Role::Owner && m.policy.as_ref().is_some_and(|p| p.ask) {
+            return Err((BAD, "an agent that asks first can't be the vault's owner: turn Ask me first off first"));
+        }
         // Disabled accounts may stay listed (they can't sign in); revoke them to change the key.
         let (id, is_child): (String, bool) = tx
             .query_row("SELECT identity, parent IS NOT NULL FROM accounts WHERE username = ?", [&m.username], |row| Ok((row.get(0)?, row.get(1)?)))
@@ -3035,13 +3174,27 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
         .query_row("SELECT COUNT(*) FROM members WHERE vault_id = ? AND username = ?", params![vault, payer], |r| r.get(0))
         .map_err(db_err)?;
     let removed = listed && !r.members.iter().any(|m| Some(&m.username) == payer.as_ref());
+    // What the server enforces for each member (role, add-only, Ask me first), so an agent whose enforced access here
+    // changes asks again (`need_approval`): an Allow given for the old one doesn't carry over. What it may see and its
+    // tags are its own tools' to keep (DESIGN "Agents"), so they leave an Allow as it is.
+    let was: std::collections::HashMap<String, (String, bool, bool)> = tx
+        .prepare("SELECT username, role, add_only, ask FROM members WHERE vault_id = ?1 AND (expires IS NULL OR expires > ?2)")
+        .map_err(db_err)?
+        .query_map(params![vault, now()], |r| Ok((r.get(0)?, (r.get(1)?, r.get(2)?, r.get(3)?))))
+        .map_err(db_err)?
+        .collect::<Result<_, _>>()
+        .map_err(db_err)?;
     tx.execute("DELETE FROM members WHERE vault_id = ?", [vault]).map_err(db_err)?;
     for m in &r.members {
         let role = serde_json::to_value(m.role).expect("serializable");
         let add_only = m.policy.as_ref().is_some_and(|p| p.changes == plaintext_core::api::Changes::Add);
+        let ask = m.policy.as_ref().is_some_and(|p| p.ask);
+        if was.get(&m.username) != Some(&(role.as_str().unwrap_or_default().to_string(), add_only, ask)) {
+            tx.execute("DELETE FROM approvals WHERE vault_id = ? AND agent = ?", params![vault, m.username]).map_err(db_err)?;
+        }
         tx.execute(
-            "INSERT INTO members(vault_id, username, role, expires, add_only) VALUES(?,?,?,?,?)",
-            params![vault, m.username, role.as_str(), m.expires, add_only],
+            "INSERT INTO members(vault_id, username, role, expires, add_only, ask) VALUES(?,?,?,?,?,?)",
+            params![vault, m.username, role.as_str(), m.expires, add_only, ask],
         )
         .map_err(db_err)?;
     }
@@ -3294,6 +3447,8 @@ fn check_child_vault(tx: &Transaction, c: &Caller, nv: &NewVault) -> R<String> {
             None => None,
         };
         let Some(entry) = entry else { return refuse("you can only copy items from vaults you can read") };
+        // Only from a vault this session was let into, where it asks first (DESIGN "Agents").
+        need_approval(tx, &src.0, c)?;
         if entry.expires.is_some_and(|pe| child.expires.is_none_or(|e| e > pe)) {
             return refuse("a child agent's access can't last longer than yours");
         }
@@ -3362,7 +3517,7 @@ async fn get_vault(
     }
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
-    need_role(&db, &vault, &c.username, Role::Reader)?;
+    need_role(&db, &vault, &c, Role::Reader)?;
     let keep = unaffordable(&mut db, &cfg, &vault, &c.username)?;
     let (counter, epoch): (u64, u64) =
         db.query_row("SELECT counter, epoch FROM vaults WHERE id = ?", [&vault[..]], |r| Ok((r.get(0)?, r.get(1)?))).map_err(db_err)?;
@@ -3519,14 +3674,16 @@ async fn put_vault(
     let vault = hex_id(&id)?;
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
-    let res = (|| -> R<()> {
+    // Out of the transaction, so a refused write still asks the owner (`need_approval`); its role first, so a reader
+    // isn't let in only to be refused. A refusal here drops its stage too (below).
+    let res = need_role(&db, &vault, &c, Role::Writer).and_then(|()| {
         let tx = db.transaction().map_err(db_err)?;
-        need_role(&tx, &vault, &c.username, Role::Writer)?;
+        need_role(&tx, &vault, &c, Role::Writer)?;
         push_within_quota(&tx, &cfg, &vault, false, || store_put(&tx, &vault, &put, &c.username))?;
         let written = put.upserts.len() as u64 + put.staged.as_ref().map_or(0, |s| s.count);
         audit_log(&tx, &vault, &c.username, &format!("write {written} items, delete {}", put.deletes.len()))?;
         tx.commit().map_err(db_err)
-    })();
+    });
     // A failed push is never retried with the same stage (the client stages
     // anew), so its staged items would only take up room.
     if let (Err(_), Some(st)) = (&res, put.staged.as_ref()) {
@@ -3585,8 +3742,11 @@ async fn stage(
     }
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
+    // Out of the transaction, so a refused write still asks the owner (`need_approval`); its role first, so a reader
+    // isn't let in only to be refused.
+    need_role(&db, &vault, &c, Role::Writer)?;
     let tx = db.transaction().map_err(db_err)?;
-    need_role(&tx, &vault, &c.username, Role::Writer)?;
+    need_role(&tx, &vault, &c, Role::Writer)?;
     tx.execute("DELETE FROM staged WHERE vault_id = ? AND username = ? AND stage != ?", params![&vault[..], c.username, &req.stage.0[..]])
         .map_err(db_err)?;
     // The stage expires a day after its first part (`store_put` and `cleanup`).
@@ -3640,9 +3800,11 @@ async fn update_roster(
     let vault = hex_id(&id)?;
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
+    // Out of the transaction, so a refused change still asks the owner (`need_approval`).
+    need_role(&db, &vault, &c, Role::Owner)?;
     let res = (|| -> R<()> {
         let tx = db.transaction().map_err(db_err)?;
-        need_role(&tx, &vault, &c.username, Role::Owner)?;
+        need_role(&tx, &vault, &c, Role::Owner)?;
         verify_signed(&tx, &u.roster, "roster", &c.username)?;
         let r: Roster = parse(&u.roster)?;
         let (version, epoch, hash): (u64, u64, Vec<u8>) = tx
@@ -3777,7 +3939,7 @@ async fn audit(State(db): State<Db>, h: HeaderMap, Path(id): Path<String>) -> R<
     let vault = hex_id(&id)?;
     let db = lock(&db);
     let c = caller(&db, &h)?;
-    need_role(&db, &vault, &c.username, Role::Owner)?;
+    need_role(&db, &vault, &c, Role::Owner)?;
     let mut st = db.prepare("SELECT ts, username, action FROM audit WHERE vault_id = ? ORDER BY ts DESC, rowid DESC LIMIT 1000").map_err(db_err)?;
     let list = st
         .query_map([&vault[..]], |r| Ok(AuditEntry { ts: r.get(0)?, username: r.get(1)?, action: r.get(2)? }))
@@ -3813,8 +3975,11 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
     let Some(s3) = cfg.s3.clone() else {
         let mut db = lock(&db);
         let c = caller(&db, &h)?;
+        // Out of the transaction, so a refused write still asks the owner (`need_approval`); its role first, so a
+        // reader isn't let in only to be refused.
+        need_role(&db, &vault, &c, Role::Writer)?;
         let tx = db.transaction().map_err(db_err)?;
-        need_role(&tx, &vault, &c.username, Role::Writer)?;
+        need_role(&tx, &vault, &c, Role::Writer)?;
         store(&tx, &c.username, None)?;
         tx.commit().map_err(db_err)?;
         return Ok(StatusCode::NO_CONTENT);
@@ -3826,8 +3991,11 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
     {
         let mut db = lock(&db);
         let c = caller(&db, &h)?;
+        // Out of the transaction, so a refused write still asks the owner (`need_approval`); its role first, so a
+        // reader isn't let in only to be refused.
+        need_role(&db, &vault, &c, Role::Writer)?;
         let mut tx = db.transaction().map_err(db_err)?;
-        need_role(&tx, &vault, &c.username, Role::Writer)?;
+        need_role(&tx, &vault, &c, Role::Writer)?;
         let dry = tx.savepoint().map_err(db_err)?;
         store(&dry, &c.username, Some(&object))?;
         drop(dry);
@@ -3844,8 +4012,10 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
         .and_then(|()| {
             let mut db = lock(&db);
             let c = caller(&db, &h)?;
+            // Out of the transaction too, so an Allow that ran out during the upload still files its request.
+            need_role(&db, &vault, &c, Role::Writer)?;
             let tx = db.transaction().map_err(db_err)?;
-            need_role(&tx, &vault, &c.username, Role::Writer)?;
+            need_role(&tx, &vault, &c, Role::Writer)?;
             store(&tx, &c.username, Some(&object))?;
             // Already due: an upload this slow (over `UPLOAD_TTL`) may be swept as abandoned.
             if tx.execute("DELETE FROM gone_objects WHERE object = ? AND after > ?", params![object, now()]).map_err(db_err)? != 1 {
@@ -3884,7 +4054,7 @@ async fn list_files(
     let after = q.after.as_deref().map(hex_id).transpose()?;
     let db = lock(&db);
     let c = caller(&db, &h)?;
-    need_role(&db, &vault, &c.username, Role::Writer)?;
+    need_role(&db, &vault, &c, Role::Writer)?;
     // Pages of about a pull page's bytes (an entry is under 64 bytes of JSON), so
     // a vault of many tiny files doesn't hold the database for one huge answer.
     let page = (cfg.pull_page.unwrap_or(PULL_PAGE) / 64).max(1);
@@ -3906,7 +4076,7 @@ async fn get_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
     let row = |audit: bool| -> R<(Vec<u8>, Option<String>)> {
         let db = lock(&db);
         let c = caller(&db, &h)?;
-        need_role(&db, &vault, &c.username, Role::Reader)?;
+        need_role(&db, &vault, &c, Role::Reader)?;
         if audit && !c.human {
             audit_log(&db, &vault, &c.username, "read file")?;
         }
@@ -3943,7 +4113,7 @@ async fn delete_file(State(db): State<Db>, h: HeaderMap, Path((id, fid)): Path<(
     let (vault, file) = (hex_id(&id)?, hex_id(&fid)?);
     let db = lock(&db);
     let c = caller(&db, &h)?;
-    need_role(&db, &vault, &c.username, Role::Writer)?;
+    need_role(&db, &vault, &c, Role::Writer)?;
     if add_only(&db, &vault, &c.username)? {
         return Err(ADD_ONLY);
     }

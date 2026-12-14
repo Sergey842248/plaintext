@@ -299,8 +299,8 @@ fn policies_per_vault() {
     let mut d = loaded("login", "Deploy", 2);
     d.password = format!("{SENTINEL}-deploy-password");
     alice.put_item(&ci, deploy, d.clone()).unwrap();
-    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] };
-    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![] };
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false };
+    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![], ask: false };
     // Docs has the same password as Deploy: no vault where it may use secrets tells a names-only one's.
     let mut probe = loaded("login", "Probe", 3);
     probe.password = d.password.clone();
@@ -384,4 +384,80 @@ fn policies_per_vault() {
     }
     let (ok, said) = cli(&url, &key, &["add", "Generated", "--vault", "CI", "--generate"]);
     assert!(ok, "{said}");
+}
+
+/// Ask me first (DESIGN "Agents"): a CLI run waits for its owner's approval with a message saying so, then goes on; one
+/// turned down goes on without the vault. `plaintext mcp` doesn't wait at start: each answer says what it waits for.
+#[test]
+fn sessions_wait_for_the_owner() {
+    use plaintext_client::plaintext_core::api::{Changes, Contents, Policy};
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let ci = alice.create_vault("CI").unwrap();
+    let mut d = loaded("login", "Deploy", 1);
+    d.password = "tok-deploy".into();
+    alice.put_item(&ci, plaintext_client::plaintext_core::new_item_id(), d).unwrap();
+    let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true };
+    let (key, _) = alice.new_agent_with("bot", &[(ci, ask)], false, None, |e| e.to_string()).unwrap();
+    let dir = std::env::temp_dir().join(format!("plaintext-ask-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (tpl, out) = (dir.join("ci.tpl"), dir.join("out"));
+    std::fs::write(&tpl, "{{ pt://CI/Deploy/password }}").unwrap();
+
+    // Runs `inject`, answers its request once it says it waits (`allow`), and gives (success, what it said).
+    let run = |allow: bool| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_plaintext"))
+            .args(["inject", "-i", tpl.to_str().unwrap(), "-o", out.to_str().unwrap()])
+            .env("PLAINTEXT_SERVER", &url)
+            .env("PLAINTEXT_AGENT_KEY", &key)
+            .stdin(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut err = BufReader::new(child.stderr.take().unwrap());
+        let mut said = String::new();
+        err.read_line(&mut said).unwrap();
+        assert!(said.contains("waiting for alice to approve this session (") && said.contains(") in their Plaintext Inbox: until then 1 vault stays closed"), "{said}");
+        let w = alice.approvals().unwrap();
+        assert_eq!((w.len(), w[0].agent.as_str(), w[0].vault), (1, "bot", ci));
+        assert!(said.contains(&format!("({})", w[0].session)), "the card's code is the one it printed: {said}");
+        alice.answer_approval(&w[0].id, allow).unwrap();
+        let mut rest = String::new();
+        std::io::Read::read_to_string(&mut err, &mut rest).unwrap();
+        (child.wait().unwrap().success(), said + &rest)
+    };
+    let (ok, said) = run(true);
+    assert!(ok && std::fs::read_to_string(&out).unwrap() == "tok-deploy", "{said}");
+    assert!(said.contains("approved"), "{said}");
+    let (ok, said) = run(false);
+    assert!(!ok && said.contains("turned this session down"), "{said}");
+
+    // MCP: up at once, saying why CI is missing, and CI is there once its session is let in.
+    let mut m = Mcp::start(&url, &key, false);
+    assert!(m.tool_names().contains(&"run_with_secrets".to_string()), "every tool while a vault waits: clients read them once");
+    let (text, err) = m.tool("list_vaults", json!({}));
+    assert!(!err && text.contains("Note: waiting for alice to approve this session") && !text.contains("\"CI\""), "{text}");
+    let w = alice.approvals().unwrap();
+    alice.answer_approval(&w[0].id, true).unwrap();
+    let (text, err) = m.tool("list_vaults", json!({}));
+    assert!(!err && text.contains("\"CI\"") && !text.contains("waiting"), "{text}");
+    let ran = m.ok("run_with_secrets", json!({"command": ["sh", "-c", "echo got $X"], "env": {"X": "pt://CI/Deploy/password"}}));
+    assert!(ran.as_str().unwrap().contains("got [secret]"), "{ran}");
+    drop(m);
+    // Saying who it is, or asking for access, opens no vault: nothing waits, and the owner is asked nothing.
+    let (ok, said) = cli(&url, &key, &["whoami"]);
+    assert!(ok && said.starts_with("bot") && !said.contains("waiting"), "{said}");
+    let (ok, said) = cli(&url, &key, &["request", "access to Prod, please", "--to", "alice"]);
+    assert!(ok && said.contains("Asked alice") && !said.contains("waiting"), "{said}");
+    // Neither takes anything back on its way out, so an empty Inbox means none was filed.
+    assert!(alice.approvals().unwrap().is_empty(), "no request filed");
+    // An organizer waiting for a vault still lists no tool that shows or uses a value.
+    let organize = Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: true };
+    let (okey, _) = alice.new_agent_with("tidy", &[(ci, organize)], true, None, |e| e.to_string()).unwrap();
+    let mut o = Mcp::start(&url, &okey, true);
+    let names = o.tool_names();
+    assert!(names.contains(&"merge_items".to_string()) && !names.iter().any(|n| n == "run_with_secrets" || n == "read_secret"), "{names:?}");
+    let _ = std::fs::remove_dir_all(&dir);
 }

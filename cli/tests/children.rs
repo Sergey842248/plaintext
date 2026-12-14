@@ -50,7 +50,7 @@ fn child_agent_end_to_end() {
     alice.put_item(&ai, stripe, login("Stripe", "sk_live_1")).unwrap();
     alice.put_item(&ai, plaintext_client::plaintext_core::new_item_id(), login("GitHub", "ghp_2")).unwrap();
     alice.put_item(&ai, plaintext_client::plaintext_core::new_item_id(), login("AWS", "aws_3")).unwrap();
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] };
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
     let (parent, _) = alice.new_agent_with("t3", &[(ai, use_only)], false, None, |e| e.to_string()).unwrap();
 
     let dir = std::env::temp_dir().join(format!("plaintext-children-{}", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));

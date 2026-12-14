@@ -261,6 +261,7 @@ fn build(app: &adw::Application) {
     let m = model.clone();
     glib::timeout_add_seconds_local(15, move || {
         m.idle_check();
+        m.poll_approvals();
         glib::ControlFlow::Continue
     });
     // Back in front: pick up what changed meanwhile.
@@ -684,6 +685,16 @@ fn add_actions(app: &adw::Application, window: &adw::ApplicationWindow, model: &
             }
         }),
     );
+    // An agent's session waiting for approval: its desktop notification opens the Inbox (`Model::set_approvals`).
+    let show_inbox = gio::SimpleAction::new("show-inbox", None);
+    let w = window.downgrade();
+    show_inbox.connect_activate(move |_, _| {
+        if let Some(w) = w.upgrade() {
+            w.present();
+            let _ = WidgetExt::activate_action(&w, "win.inbox", None);
+        }
+    });
+    app.add_action(&show_inbox);
     let m = model.clone();
     action("lock", &["<Control>l"], Box::new(move || m.lock()));
     let (m, u) = (model.clone(), unlocked.clone());

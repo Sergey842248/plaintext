@@ -460,11 +460,46 @@ pub fn open() -> Res<S> {
 
 /// `open` for an organizer agent too (DESIGN "Agents"): only for what never shows or uses contents.
 pub fn open_blind() -> Res<S> {
-    if let Ok(key) = std::env::var("PLAINTEXT_AGENT_KEY") {
-        let server = std::env::var("PLAINTEXT_SERVER").map_err(|_| "set PLAINTEXT_SERVER along with PLAINTEXT_AGENT_KEY")?;
-        let key = AgentKey::parse(&key)?;
-        let mut s = Session::login(http(&server)?, &derive_agent(&key), "agent")?;
-        sync(&mut s)?;
+    let mut s = open_now()?;
+    wait_for_owner(&mut s)?;
+    // Gone on without: what's still asked leaves the owner's Inbox, and what they allowed stays.
+    done(&s);
+    Ok(s)
+}
+
+/// An agent session that no longer waits (a one-shot command, a run gone on without, `plaintext mcp` ending) takes its
+/// unanswered requests back, so its owner isn't asked about a vault nothing waits for.
+pub fn done(s: &S) {
+    if !s.waiting.is_empty() {
+        let _ = s.withdraw_requests();
+    }
+}
+
+/// A new session for `PLAINTEXT_AGENT_KEY`, not synced; None for a person.
+fn agent_login() -> Res<Option<S>> {
+    let Ok(key) = std::env::var("PLAINTEXT_AGENT_KEY") else { return Ok(None) };
+    let server = std::env::var("PLAINTEXT_SERVER").map_err(|_| "set PLAINTEXT_SERVER along with PLAINTEXT_AGENT_KEY")?;
+    let key = AgentKey::parse(&key)?;
+    Ok(Some(Session::login(http(&server)?, &derive_agent(&key), "agent")?))
+}
+
+/// For what needs no vault (`whoami`, `request`): an agent signs in without opening its vaults, so none that asks
+/// its owner first files a request in their Inbox.
+pub fn open_account() -> Res<S> {
+    match agent_login()? {
+        Some(s) => Ok(s),
+        None => open_now(),
+    }
+}
+
+/// `open_blind`, without waiting for an agent's owner to let this session into the vaults that ask them first.
+pub fn open_now() -> Res<S> {
+    if let Some(mut s) = agent_login()? {
+        if let Err(e) = sync(&mut s) {
+            // Whatever it asked for before failing, nothing waits on now.
+            let _ = s.withdraw_requests();
+            return Err(e.into());
+        }
         return Ok(s);
     }
     let cfg = load_config()?;
@@ -484,6 +519,54 @@ pub fn open_blind() -> Res<S> {
     }
     save(&s)?;
     Ok(s)
+}
+
+/// What an agent waits on while its owner hasn't let this session into a vault that asks them first (DESIGN
+/// "Agents"), or None.
+pub fn waiting(s: &S) -> Option<String> {
+    let n = s.waiting.len();
+    let owner = s.keyring.owner.as_deref().unwrap_or("the agent's owner");
+    (n > 0).then(|| {
+        let vaults = if n == 1 { "1 vault stays".to_string() } else { format!("{n} vaults stay") };
+        let code = plaintext_client::plaintext_core::api::session_code(&sha256(s.token.as_bytes()));
+        format!("waiting for {owner} to approve this session ({code}) in their Plaintext Inbox: until then {vaults} closed to this agent")
+    })
+}
+
+/// How long a command waits for its owner's approval (`wait_for_owner`), in seconds.
+const OWNER_WAIT: u64 = 600;
+
+/// Each run of an agent is a new session, so it waits here for its owner's approval rather than ask again by
+/// running again. A vault turned down, or not let in in time, is left out; the rest goes on.
+fn wait_for_owner(s: &mut S) -> Res<()> {
+    let Some(text) = waiting(s) else { return Ok(()) };
+    eprintln!("plaintext: {text} (for up to {} minutes)…", OWNER_WAIT / 60);
+    let asked = s.waiting.clone();
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(OWNER_WAIT);
+    let owner = s.keyring.owner.clone().unwrap_or_else(|| "the agent's owner".into());
+    while !s.waiting.is_empty() {
+        if std::time::Instant::now() > until {
+            eprintln!("plaintext: warning: {owner} didn't approve this session within {} minutes, so it goes on without {}; run it again to ask again", OWNER_WAIT / 60, if s.waiting.len() == 1 { "that vault" } else { "those vaults" });
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        match s.sync() {
+            Err(e) if e.held_back() => {}
+            Err(e) => {
+                // Ending the session takes its requests off the owner's Inbox: nothing waits on them any more.
+                let _ = s.logout();
+                return Err(e.into());
+            }
+            Ok(()) => {}
+        }
+    }
+    for p in s.problems.iter().filter(|p| p.vault.is_some_and(|v| asked.contains(&v))) {
+        eprintln!("plaintext: warning: {}", crate::clean(p));
+    }
+    if asked.iter().any(|v| s.vaults.contains_key(v)) {
+        eprintln!("plaintext: {owner} approved this session");
+    }
+    Ok(())
 }
 
 pub fn snapshot_dir(s: &S) -> PathBuf {

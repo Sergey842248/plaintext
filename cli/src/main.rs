@@ -545,7 +545,8 @@ enum AgentCmd {
         name: String,
         /// A vault, as VAULT or VAULT:LEVEL (repeat for more). LEVEL is what it may see (names, use or see), then what
         /// it may change (none, add, edit or delete), joined by +, and optionally :tag1,tag2 to limit it to items
-        /// with those tags: CI:use+add, Imported:names+delete, Prod:use:deploy
+        /// with those tags: CI:use+add, Imported:names+delete, Prod:use:deploy. Add +ask to have each of its sessions
+        /// wait for your approval in your Inbox before it gets anything from that vault: CI:use+ask
         #[arg(long)]
         vault: Vec<String>,
         /// For a plain VAULT: reader (see, none: the default) or writer (see+delete)
@@ -878,7 +879,7 @@ fn run(cli: Cli) -> Res<()> {
             say!("Locked.");
         }
         Cmd::Whoami => {
-            let s = state::open_blind()?;
+            let s = state::open_account()?;
             say!("{}{}  fingerprint {}", s.username(), if s.admin { " (admin)" } else if s.keyring.organizer { " (organizer agent)" } else { "" }, s.me().fingerprint());
         }
         Cmd::Ls { query, vault, json, deleted } => {
@@ -1096,7 +1097,9 @@ fn run(cli: Cli) -> Res<()> {
             note!("Made {name}; its key is in the {went}. Use it as PLAINTEXT_AGENT_KEY with plaintext run or plaintext mcp.");
         }
         Cmd::Agent(AgentCmd::Child(ChildCmd::Ls)) => {
-            let s = state::open()?;
+            // Child vaults never ask first, so this waits for nobody.
+            let s = state::open_now()?;
+            state::done(&s);
             let kids = if s.keyring.owner.is_some() { s.children()? } else { s.agents()?.into_iter().flat_map(|a| a.children).collect() };
             if kids.is_empty() {
                 say!("No child agents.");
@@ -1113,7 +1116,8 @@ fn run(cli: Cli) -> Res<()> {
             }
         }
         Cmd::Agent(AgentCmd::Child(ChildCmd::Rm { name })) => {
-            let mut s = state::open()?;
+            let mut s = state::open_now()?;
+            state::done(&s);
             // An agent may leave out its own name and the dot.
             let me = s.username().to_string();
             let name = if s.keyring.owner.is_some() && !name.starts_with(&format!("{me}.")) { format!("{me}.{name}") } else { name };
@@ -1178,7 +1182,8 @@ fn run(cli: Cli) -> Res<()> {
             state::save(&s)?;
         }
         Cmd::Request { text, to } => {
-            let mut s = state::open_blind()?;
+            // Asking for access opens no vault, so it asks the owner nothing.
+            let mut s = state::open_account()?;
             s.send(&to, &Content::Request(text), Some(now() + 7 * 86400))?;
             say!("Asked {to}.");
         }

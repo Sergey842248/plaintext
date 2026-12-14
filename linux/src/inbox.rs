@@ -1,14 +1,15 @@
-//! The Inbox: items people sent (Save to vault, Dismiss) and your agents' access requests (Give access to a vault…,
-//! Send an item…, Dismiss), newest first, as every sync reads them.
+//! The Inbox: your agents' sessions waiting to be let into a vault (Allow, Turn down), then items people sent (Save
+//! to vault, Dismiss) and your agents' access requests (Give access to a vault…, Send an item…, Dismiss), newest
+//! first, as every sync reads them.
 
 use crate::editor::kind_name;
 use crate::home::Pane;
-use crate::model::{Model, account_label, day_text, error_text};
+use crate::model::{Model, account_label, date_text, day_text, error_text};
 use crate::sharing::{self, NO_SHAREABLE_VAULT, heading, vault_name, verified_badge};
 use crate::ui::{self, hbox, label, set_note, vbox};
 use adw::prelude::*;
 use gtk::{glib, pango};
-use plaintext_ffi::{InboxContent, InboxEntry, Role};
+use plaintext_ffi::{AgentApproval, InboxContent, InboxEntry, PlaintextError, Role};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -38,14 +39,17 @@ fn signature(m: &Model) -> String {
     let accounts: Vec<String> = m.accounts.borrow().iter().map(|a| format!("{}:{}", a.id, inbox.get(&a.id).map_or(String::new(), |l| l.iter().map(|e| format!("{}{}", e.id, e.verified)).collect::<Vec<_>>().join(",")))).collect();
     let vaults: Vec<String> = m.vaults.borrow().iter().map(|v| format!("{}{}{:?}{}{}", v.id, v.name, v.role, v.is_default, v.with_access.join(","))).collect();
     let busy: Vec<String> = m.running.borrow().keys().filter(|k| k.starts_with("inbox/")).cloned().collect();
-    format!("{}|{}|{}", accounts.join(";"), vaults.join(","), busy.join(","))
+    let approvals: Vec<String> = m.approvals.borrow().iter().flat_map(|(a, l)| l.iter().map(move |x| format!("{a}/{}", x.id))).collect();
+    format!("{}|{}|{}|{}", accounts.join(";"), vaults.join(","), busy.join(","), approvals.join(","))
 }
 
 fn fill(m: &Rc<Model>, body: &gtk::Box) {
     let had = ui::begin_refill(body);
     let accounts = m.accounts.borrow().clone();
     let inbox = m.inbox.borrow();
-    if accounts.iter().all(|a| inbox.get(&a.id).is_none_or(|l| l.is_empty())) {
+    let approvals = m.approvals.borrow();
+    let none = |a: &str| inbox.get(a).is_none_or(|l| l.is_empty()) && approvals.get(a).is_none_or(|l| l.is_empty());
+    if accounts.iter().all(|a| none(&a.id)) {
         let s = adw::StatusPage::new();
         s.set_icon_name(Some("mail-unread-symbolic"));
         s.set_title("Your Inbox is empty");
@@ -53,12 +57,14 @@ fn fill(m: &Rc<Model>, body: &gtk::Box) {
         s.set_vexpand(true);
         body.append(&s);
     }
-    for a in &accounts {
-        let Some(entries) = inbox.get(&a.id).filter(|l| !l.is_empty()) else { continue };
+    for a in accounts.iter().filter(|a| !none(&a.id)) {
         if accounts.len() > 1 {
             body.append(&heading(&account_label(&a.server, &a.username)));
         }
-        for e in entries {
+        for x in approvals.get(&a.id).into_iter().flatten() {
+            body.append(&approval(m, &a.id, x));
+        }
+        for e in inbox.get(&a.id).into_iter().flatten() {
             body.append(&entry(m, &a.id, e));
         }
     }
@@ -207,6 +213,71 @@ fn entry(m: &Rc<Model>, account: &str, e: &InboxEntry) -> gtk::Widget {
     if actions.first_child().is_some() {
         col.append(&actions);
     }
+    card.upcast()
+}
+
+/// One of your agents' sessions waiting to be let into a vault that asks you first: Allow (for up to 12 hours, while
+/// that session lasts) or Turn down (for that session).
+fn approval(m: &Rc<Model>, account: &str, x: &AgentApproval) -> gtk::Widget {
+    let key = format!("inbox/{account}/{}", x.id);
+    let card = vbox(10);
+    card.add_css_class("card");
+    let col = vbox(10);
+    col.set_margin_top(14);
+    col.set_margin_bottom(14);
+    col.set_margin_start(14);
+    col.set_margin_end(14);
+    card.append(&col);
+    let head = hbox(6);
+    let icon = gtk::Image::from_icon_name("application-x-executable-symbolic");
+    icon.add_css_class("muted");
+    head.append(&icon);
+    let from = label(&x.agent, &["heading"]);
+    from.set_wrap(false);
+    from.set_ellipsize(pango::EllipsizeMode::End);
+    head.append(&from);
+    head.append(&label("your agent", &["muted", "caption"]));
+    let gap = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    gap.set_hexpand(true);
+    head.append(&gap);
+    let when = label(&date_text(x.asked * 1000), &["muted", "caption"]);
+    when.set_wrap(false);
+    head.append(&when);
+    col.append(&head);
+    let vault = if x.vault_name.is_empty() { "a vault".to_string() } else { vault_name(&x.vault_name).to_string() };
+    col.append(&label(&format!("A new session of {} wants to open {vault}, which you asked it to check with you first. Allow it only if you just started it, or expected it to run now.", x.agent), &[]));
+    if !x.session.is_empty() {
+        let code = label(&format!("Session {}: the agent shows the same code where it waits.", x.session), &["muted", "caption"]);
+        code.set_selectable(true);
+        col.append(&code);
+    }
+    let actions = hbox(8);
+    for (text, allow, what, doing, classes) in [
+        ("Allow", true, "allow", "Allowing", &["suggested-action"][..]),
+        ("Turn down", false, "turn down", "Turning down", &["flat", "error"][..]),
+    ] {
+        let b = ui::button(text, classes);
+        ui::busy_for(&b, m, &key, what, doing);
+        let (m, a, id, key, agent, vault) = (m.clone(), account.to_string(), x.id.clone(), key.clone(), x.agent.clone(), vault.clone());
+        b.connect_clicked(move |_| {
+            let (a2, id2, a3, id3, agent, vault) = (a.clone(), id.clone(), a.clone(), id.clone(), agent.clone(), vault.clone());
+            // Gone meanwhile (the session ended, or it asked again): off the Inbox all the same.
+            let work = move |c: &plaintext_ffi::PlaintextApp| match c.answer_approval(a2, id2, allow) {
+                Err(PlaintextError::Server { code: 404, .. } | PlaintextError::NotFound { .. }) => Ok(false),
+                r => r.map(|()| true),
+            };
+            m.act_key(&key, what, work, move |m, answered| {
+                m.drop_approval(&a3, &id3, answered);
+                m.toast(&match (answered, allow) {
+                    (false, _) => format!("{agent}'s session isn't waiting any more"),
+                    (true, true) => format!("{agent} can open {vault} in this session"),
+                    (true, false) => format!("Turned down {agent}'s session"),
+                });
+            });
+        });
+        actions.append(&b);
+    }
+    col.append(&actions);
     card.upcast()
 }
 

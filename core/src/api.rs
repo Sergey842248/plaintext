@@ -186,6 +186,10 @@ pub struct Policy {
     /// Only items with one of these tags (any case); none means every item.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
+    /// Ask me first: each new session of the agent waits for its owner's approval before the server serves it this
+    /// vault (DESIGN "Agents").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ask: bool,
 }
 
 impl Policy {
@@ -212,13 +216,16 @@ impl Policy {
         if !self.tags.is_empty() {
             out += &format!(" · tagged {}", self.tags.join(", "));
         }
+        if self.ask {
+            out += " · asks you first";
+        }
         out
     }
 
-    /// `names`, `use+add`, `see+delete`, with `:tag1,tag2` at the end: the CLI's spelling (`--vault V:LEVEL`).
+    /// `names`, `use+add`, `see+delete+ask`, with `:tag1,tag2` at the end: the CLI's spelling (`--vault V:LEVEL`).
     pub fn parse(s: &str) -> Result<Policy, String> {
         let (levels, tags) = s.split_once(':').unwrap_or((s, ""));
-        let mut p = Policy { contents: Contents::Names, changes: Changes::None, tags: tags.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect() };
+        let mut p = Policy { contents: Contents::Names, changes: Changes::None, tags: tags.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(), ask: false };
         // What it may see is always said: a default would widen an agent given only "add".
         let (mut seen, mut changes) = (false, false);
         for w in levels.split('+').map(|w| w.trim().to_lowercase()) {
@@ -232,7 +239,8 @@ impl Policy {
                 "add" => (p.changes, changes) = (Changes::Add, true),
                 "edit" => (p.changes, changes) = (Changes::Edit, true),
                 "delete" => (p.changes, changes) = (Changes::Delete, true),
-                _ => return Err(format!("{w:?} isn't an access level: names, use or see, then none, add, edit or delete (such as use+add)")),
+                "ask" => p.ask = true,
+                _ => return Err(format!("{w:?} isn't an access level: names, use or see, then none, add, edit or delete, and ask to approve each session first (such as use+add+ask)")),
             }
         }
         if !seen {
@@ -771,6 +779,31 @@ pub struct AccountDelete {
     /// with `LeaveVault::delete`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub delete: Vec<Hex>,
+}
+
+/// A session of one of your agents waiting for you to let it into a vault it asks you first for (DESIGN "Agents"):
+/// `GET /v1/approvals`, answered with `POST /v1/approvals/{id}` (`ApprovalAnswer`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct SessionApproval {
+    pub id: Hex,
+    pub agent: String,
+    pub vault: Hex,
+    /// When it asked (Unix seconds).
+    pub asked: u64,
+    /// The session's code (`session_code`), which the agent shows where it waits, so the owner allows the one they
+    /// started and not another sign-in with the same key.
+    #[serde(default)]
+    pub session: String,
+}
+
+/// A session's short code, from its token: the server's `sessions.token_hash` is `sha256(token)`.
+pub fn session_code(token_hash: &[u8]) -> String {
+    hex::encode_upper(&token_hash[..3.min(token_hash.len())])
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct ApprovalAnswer {
+    pub allow: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

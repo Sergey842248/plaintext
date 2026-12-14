@@ -429,60 +429,81 @@ pub fn serve() -> Res<()> {
     if std::env::var("PLAINTEXT_AGENT_KEY").is_err() {
         return Err("plaintext mcp runs as an agent: set PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY (make a key with `plaintext agent create NAME --vault VAULT`)".into());
     }
-    let mut s = state::open_blind()?;
-    let pols: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
-    let blind = !pols.is_empty() && pols.iter().all(|p| p.contents == Contents::Names);
-    let stdin = std::io::stdin();
-    let mut out = std::io::stdout();
-    for line in stdin.lock().lines() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
+    // Not waiting for its owner's approval here (`state::open_blind`): the client would give up on starting it.
+    let mut s = state::open_now()?;
+    // A vault still waiting for its owner may allow anything once let in, and clients read the tools only once: so
+    // while one waits, every tool is listed (each call still checks its vault's policy).
+    let pols = |s: &S| -> Vec<Policy> {
+        let mut p: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
+        if !s.waiting.is_empty() {
+            // An organizer's tools never show a value, whatever its vault allows.
+            p.push(Policy { contents: if s.keyring.organizer { Contents::Names } else { Contents::See }, ..Policy::default() });
         }
-        let Ok(req) = serde_json::from_str::<Value>(&line) else { continue };
-        let Some(id) = req.get("id").cloned() else { continue }; // notifications need no answer
-        let method = req.get("method").and_then(Value::as_str).unwrap_or_default();
-        let result = match method {
-            "initialize" => json!({
-                "protocolVersion": req["params"].get("protocolVersion").cloned().unwrap_or(json!("2025-06-18")),
-                "capabilities": {"tools": {}},
-                "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
-                "instructions": if blind {
-                    "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
-                } else {
-                    "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
-                }
-            }),
-            "ping" => json!({}),
-            "tools/list" => tools_list(&s.vaults.keys().map(|v| s.policy(v)).collect::<Vec<_>>(), makes_children(&s)),
-            "tools/call" => {
-                let p = &req["params"];
-                let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
-                let a = p.get("arguments").unwrap_or(&json!({})).clone();
-                // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
-                // Synced first, so access the owner narrowed since the start counts at once.
-                let synced = match s.sync() {
-                    Err(e) if e.held_back() => Ok(()),
-                    r => r,
-                };
-                // Only what the policy allows now: the other tools are refused before they're looked at.
-                let now: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
-                let offered = tools_list(&now, makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
-                match synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) }) {
-                    Ok(text) => json!({"content": [{"type": "text", "text": text}]}),
-                    Err(e) => json!({"content": [{"type": "text", "text": e.to_string()}], "isError": true}),
-                }
-            }
-            _ => {
-                writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": "method not found"}}))?;
-                out.flush()?;
+        p
+    };
+    // A vault still waiting counts as one that may show contents, as in the tools listed.
+    let first = pols(&s);
+    let blind = s.keyring.organizer || (!first.is_empty() && first.iter().all(|p| p.contents == Contents::Names));
+    // Every way out takes this session's unanswered requests back: nothing waits on them any more. (One killed outright
+    // leaves them to fade within the hour.)
+    let r = (|| -> Res<()> {
+        let stdin = std::io::stdin();
+        let mut out = std::io::stdout();
+        for line in stdin.lock().lines() {
+            let line = line?;
+            if line.trim().is_empty() {
                 continue;
             }
-        };
-        writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "result": result}))?;
-        out.flush()?;
-    }
-    Ok(())
+            let Ok(req) = serde_json::from_str::<Value>(&line) else { continue };
+            let Some(id) = req.get("id").cloned() else { continue }; // notifications need no answer
+            let method = req.get("method").and_then(Value::as_str).unwrap_or_default();
+            let result = match method {
+                "initialize" => json!({
+                    "protocolVersion": req["params"].get("protocolVersion").cloned().unwrap_or(json!("2025-06-18")),
+                    "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
+                    "instructions": if blind {
+                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+                    } else {
+                        "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
+                    }
+                }),
+                "ping" => json!({}),
+                "tools/list" => tools_list(&pols(&s), makes_children(&s)),
+                "tools/call" => {
+                    let p = &req["params"];
+                    let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
+                    let a = p.get("arguments").unwrap_or(&json!({})).clone();
+                    // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
+                    // Synced first, so access the owner narrowed (or a vault let in) since the start counts at once.
+                    let synced = match s.sync() {
+                        Err(e) if e.held_back() => Ok(()),
+                        r => r,
+                    };
+                    // Only what tools/list offers now: the others are refused before they're looked at.
+                    let offered = tools_list(&pols(&s), makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
+                    let r = synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) });
+                    // Its owner hasn't let this session into a vault yet (DESIGN "Agents"): said with every answer, so
+                    // the model knows why that vault's missing and that asking again later may work.
+                    let note = state::waiting(&s).map_or(String::new(), |w| format!("\n\nNote: {w}. Try again once they have."));
+                    match r {
+                        Ok(text) => json!({"content": [{"type": "text", "text": text + &note}]}),
+                        Err(e) => json!({"content": [{"type": "text", "text": e.to_string() + &note}], "isError": true}),
+                    }
+                }
+                _ => {
+                    writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": "method not found"}}))?;
+                    out.flush()?;
+                    continue;
+                }
+            };
+            writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "result": result}))?;
+            out.flush()?;
+        }
+        Ok(())
+    })();
+    state::done(&s);
+    r
 }
 
 #[cfg(test)]
