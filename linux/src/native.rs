@@ -24,8 +24,8 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 /// The extension's ids: Chrome's first comes from the `key` extension/package.py pins, its second is the Chrome
-/// Web Store's, and Firefox's is its gecko id.
-const CHROME_ORIGINS: [&str; 2] = ["chrome-extension://oiedliedmgidafknmdphlncdppjdiapb/", "chrome-extension://gnnkojaoiihmpgkdnoakmeoiolfecnho/"];
+/// Web Store's, its third Edge Add-ons', and Firefox's is its gecko id.
+const CHROME_ORIGINS: [&str; 3] = ["chrome-extension://oiedliedmgidafknmdphlncdppjdiapb/", "chrome-extension://gnnkojaoiihmpgkdnoakmeoiolfecnho/", "chrome-extension://iifgpbmpdfbmkfomjldgpdnhejollefe/"];
 const FIREFOX_ID: &str = "plaintext@getplaintext.org";
 /// How long a question waits for the person to unlock the app or answer a prompt.
 const WAIT: Duration = Duration::from_secs(120);

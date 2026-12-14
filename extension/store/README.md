@@ -7,21 +7,24 @@ the listing itself, the screenshots and the privacy answers are kept in each sto
 
 | Store | Listing | Id |
 | --- | --- | --- |
-| Chrome Web Store | [gnnkojaoiihmpgkdnoakmeoiolfecnho](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho), 0.1.6 in review since 2026-12-09 | `gnnkojaoiihmpgkdnoakmeoiolfecnho` |
+| Chrome Web Store | [gnnkojaoiihmpgkdnoakmeoiolfecnho](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho), 0.1.6 live since 2026-12-13 | `gnnkojaoiihmpgkdnoakmeoiolfecnho` |
 | Firefox Add-ons | [plaintext-passwords](https://addons.mozilla.org/firefox/addon/plaintext-passwords/) (add-on 3160438), 0.1.6 in review since 2026-12-09 | `plaintext@getplaintext.org` |
-| Edge Add-ons | not created yet (needs a Partner Center account) | |
+| Edge Add-ons | [iifgpbmpdfbmkfomjldgpdnhejollefe](https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe) (product d972282c-e544-4a2f-84cd-35918e8b9be0, Store ID 0RDCKBFFJCNL), 0.1.7 in review since 2026-12-11 | `iifgpbmpdfbmkfomjldgpdnhejollefe` |
 
 The Chrome and Edge stores each give the extension an id of their own, and its `chrome-extension://<id>/` origin
 goes next to the pinned one in `linux/src/native.rs`, `windows/App/ClientPipe.cs` and `apple/Plaintext/Bridge.swift`
 (and its test, `apple/PlaintextTests/BridgeTests.swift`),
-or the store build can't pair with the desktop apps. The Chrome Web Store's is there; Edge's goes in once its listing
-exists.
+or the store build can't pair with the desktop apps. Both stores' origins are there.
 
 An unlisted (self-distributed) 0.1.6.1, built from the v0.1.6 tag with `package.py store 0.1.6.1`, went to AMO
 alongside the listed 0.1.6, so that Firefox users could install a signed copy from getplaintext.org while the
 listed version waits for review. AMO hadn't signed it yet on 2026-12-10, so it isn't hosted anywhere. Firefox keeps
 a copy installed that way on the unlisted channel, which CI doesn't publish to, so it doesn't update itself: once
 the listing is live, point people at it instead.
+
+CI publishes to Edge with Partner Center's Publish API: the repo variables `EDGE_PRODUCT_ID` and `EDGE_CLIENT_ID`
+and the secret `EDGE_API_KEY`. That key (Key_1) expires on 2027-02-23, so make a new one in Partner Center → Edge →
+Publish API before then and replace the secret.
 
 ## Listing
 

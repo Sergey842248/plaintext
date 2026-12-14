@@ -20,8 +20,8 @@ sealed class ClientPipe : IClientPrompts
 {
     const string HostName = "com.borodutch.plaintext";
     /// <summary>The extension's ids: Chrome's first comes from the `key` extension/package.py pins, its second is the
-    /// Chrome Web Store's, and Firefox's is its gecko id.</summary>
-    static readonly string[] ChromeOrigins = ["chrome-extension://oiedliedmgidafknmdphlncdppjdiapb/", "chrome-extension://gnnkojaoiihmpgkdnoakmeoiolfecnho/"];
+    /// Chrome Web Store's, its third Edge Add-ons', and Firefox's is its gecko id.</summary>
+    static readonly string[] ChromeOrigins = ["chrome-extension://oiedliedmgidafknmdphlncdppjdiapb/", "chrome-extension://gnnkojaoiihmpgkdnoakmeoiolfecnho/", "chrome-extension://iifgpbmpdfbmkfomjldgpdnhejollefe/"];
     const string FirefoxId = "plaintext@getplaintext.org";
     /// <summary>Questions are small; anything bigger is refused unread.</summary>
     const int MaxAsk = 64 * 1024;
