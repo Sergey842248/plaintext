@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::api::B64;
+use crate::api::{B64, Hex};
 
 fn is_false(b: &bool) -> bool {
     !*b
@@ -79,6 +79,9 @@ pub struct Item {
     /// Earlier versions of this item (without their own history), newest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub history: Vec<Value>,
+    /// In a child agent's vault: the item this is a copy of, which its parent's syncs copy again (DESIGN "Agents").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub copy_of: Option<CopyOf>,
     /// Unix milliseconds.
     #[serde(default)]
     pub created: u64,
@@ -86,6 +89,13 @@ pub struct Item {
     pub updated: u64,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+}
+
+/// Where a copy in a child vault comes from (`Item::copy_of`).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CopyOf {
+    pub vault: Hex,
+    pub item: Hex,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -230,6 +240,29 @@ impl Item {
             || self.urls.iter().any(|u| hit(u))
             || self.tags.iter().any(|t| hit(t))
             || self.sections.iter().flat_map(|s| &s.fields).any(|f| !SECRET_KINDS.contains(&f.kind.as_str()) && (hit(&f.label) || hit(&f.value)))
+    }
+
+    /// Its copy in a child agent's vault (DESIGN "Agents"): its current fields, without attachments (sealed under
+    /// the source vault), earlier versions or password history, naming where it came from. For a child that sees
+    /// names only, without any value either (its password, one-time code, notes, every field's value, passkeys and
+    /// unknown fields), so its key can't open what its level doesn't show.
+    pub fn child_copy(&self, vault: Hex, item: Hex, level: crate::api::Contents) -> Item {
+        let mut c = self.clone();
+        c.files.clear();
+        c.history.clear();
+        c.password_history.clear();
+        if level == crate::api::Contents::Names {
+            (c.password, c.totp, c.notes) = (String::new(), String::new(), String::new());
+            c.passkeys.clear();
+            c.extra.clear();
+            // What names only shows of a field is its label and kind, never a value (`organize::blind`).
+            for f in c.sections.iter_mut().flat_map(|s| &mut s.fields) {
+                f.value.clear();
+                f.extra.clear();
+            }
+        }
+        c.copy_of = Some(CopyOf { vault, item });
+        c
     }
 
     /// What leaves an account when an item is shared (a link, someone's inbox):

@@ -892,6 +892,22 @@ pub struct AgentInfo {
     pub organizer: bool,
     /// Its latest 50 entries in the audit logs of vaults you own, newest first.
     pub activity: Vec<AgentEvent>,
+    /// The child agents it made (DESIGN "Agents"), by name.
+    pub children: Vec<ChildAgent>,
+}
+
+/// A child agent: one an agent made that reads only copies of a few of its items (DESIGN "Agents").
+#[derive(uniffi::Record, Clone)]
+pub struct ChildAgent {
+    /// `PARENT.NAME`.
+    pub name: String,
+    /// The titles of the items it has.
+    pub items: Vec<String>,
+    pub level: AgentContents,
+    /// Unix seconds.
+    pub expires: Option<u64>,
+    /// Its latest read (Unix seconds).
+    pub last_active: Option<u64>,
 }
 
 #[derive(uniffi::Record, Clone)]
@@ -2687,9 +2703,26 @@ impl PlaintextApp {
                     last_active: a.last_active,
                     organizer: a.organizer,
                     activity: a.activity.into_iter().map(|e| AgentEvent { ts: e.ts, vault_name: e.vault_name, action: e.action }).collect(),
+                    children: a
+                        .children
+                        .into_iter()
+                        .map(|c| ChildAgent {
+                            name: c.name,
+                            items: c.items,
+                            level: AgentPolicy::from(Policy { contents: c.level, ..Policy::default() }).contents,
+                            expires: c.expires,
+                            last_active: c.last_active,
+                        })
+                        .collect(),
                 })
                 .collect())
         })
+    }
+
+    /// Remove child agent `name` of one of the account's agents for good: its key stops working and its vault of
+    /// copies is deleted (DESIGN "Agents").
+    pub fn remove_child(&self, account: String, name: String) -> Res<()> {
+        self.with(&account, |s| Ok(s.remove_child(&name)?))
     }
 
     // ----- Devices -----

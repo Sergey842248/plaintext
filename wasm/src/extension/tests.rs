@@ -228,6 +228,38 @@ fn saving_picks_the_right_login() {
     assert!(rows.iter().all(|r| r["writable"] == true));
 }
 
+/// A child agent's copy of a login (DESIGN "Agents") never reaches the person's extension: not listed, never filled,
+/// and a save goes to the original, which the copy follows.
+#[test]
+fn saving_never_lands_on_a_child_agents_copy() {
+    use plaintext_client::plaintext_core::api::{Changes, Contents, Policy};
+    use plaintext_client::plaintext_core::crypto::{AgentKey, derive_agent};
+    let url = server();
+    let (sk, cli) = Session::signup(Http::new(&url), "eve", "pw", None, "cli").unwrap();
+    let mut cli = cli.unwrap();
+    cli.sync().unwrap();
+    let vault = cli.create_vault("Shopping").unwrap();
+    let id = core::new_item_id();
+    cli.put_item(&vault, id, Item { kind: "login".into(), title: "Shop".into(), username: "eve".into(), password: "old".into(), urls: vec!["https://shop.example".into()], ..Default::default() }).unwrap();
+    let see = Policy { contents: Contents::See, changes: Changes::None, tags: vec![] };
+    let (key, _) = cli.new_agent_with("bot", &[(vault, see)], false, None, |e| e.to_string()).unwrap();
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "x").unwrap();
+    bot.sync().unwrap();
+    let (_, ckey) = bot.create_child("ci", &[(vault, id)], Contents::See, None).unwrap();
+
+    let (mut s, _) = run(add(Later(Http::new(&url)), "pw", &sk.encode(), "x")).unwrap();
+    run(s.sync_async()).unwrap();
+    assert_eq!(s.vaults.len(), 2, "Personal and Shopping: the child's vault isn't one of hers");
+    assert_eq!(list(&s, None, "shop").len(), 1);
+    run(save_login(&mut s, "https://shop.example/login", "eve", "new")).unwrap();
+    assert_eq!(s.vaults[&vault].get(&id).unwrap().password, "new");
+    // Her next sync copies it on.
+    run(s.sync_async()).unwrap();
+    let mut child = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.one("shop", None).unwrap().2.password, "new");
+}
+
 #[test]
 fn local_state_round_trips() {
     let url = server();

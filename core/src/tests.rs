@@ -152,6 +152,7 @@ fn account_response(s: &Signup) -> AccountResponse {
         keyring: s.request.keyring.clone(),
         keyring_counter: 0,
         vaults: vec![],
+        child_vaults: vec![],
         quota: None,
         plan: None,
         plans: false,

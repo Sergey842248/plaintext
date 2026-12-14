@@ -295,6 +295,9 @@ pub struct NewVault {
     /// The first manifest's sealed part (`ManifestEnvelope::sealed_hash`).
     #[serde(default)]
     pub sealed: B64,
+    /// For a child agent's vault, made by its parent: the vaults its copies come from (DESIGN "Agents").
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<Hex>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -605,6 +608,10 @@ pub struct AccountResponse {
     pub keyring: B64,
     pub keyring_counter: u64,
     pub vaults: Vec<Hex>,
+    /// Child agents' vaults this account is an owner of, as a parent agent or as the person who owns the parent
+    /// (DESIGN "Agents"). Kept out of `vaults` so no app lists them; only the copy refresh and the Agents page use them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub child_vaults: Vec<Hex>,
     /// Storage this account may use, in bytes (`None`: unlimited): its plan's, or
     /// the server's.
     #[serde(default)]

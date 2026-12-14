@@ -229,6 +229,17 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "invites", "team")? {
         c.execute_batch("ALTER TABLE invites ADD COLUMN team BLOB;")?;
     }
+    // Child agents (DESIGN "Agents"): the agent that made a child account, and the one whose child vault a vault is.
+    if !has_col(&c, "accounts", "parent")? {
+        c.execute_batch("BEGIN; ALTER TABLE accounts ADD COLUMN parent TEXT; CREATE INDEX accounts_parent ON accounts(parent); COMMIT;")?;
+    }
+    if !has_col(&c, "vaults", "parent")? {
+        c.execute_batch("BEGIN; ALTER TABLE vaults ADD COLUMN parent TEXT; CREATE INDEX vaults_parent ON vaults(parent); COMMIT;")?;
+    }
+    // And the child agent whose vault it is: only that child is ever listed it as a vault.
+    if !has_col(&c, "vaults", "child")? {
+        c.execute_batch("BEGIN; ALTER TABLE vaults ADD COLUMN child TEXT; CREATE INDEX vaults_child ON vaults(child); COMMIT;")?;
+    }
     team::views(&c)?;
     // Plans of accounts deleted before deletion dropped them (foreign keys aren't enforced).
     c.execute("DELETE FROM plans WHERE account_id NOT IN (SELECT id FROM accounts)", [])?;
@@ -352,6 +363,30 @@ fn cleanup(db: &Connection) -> rusqlite::Result<()> {
     db.execute("DELETE FROM trusted_devices WHERE used <= ?", [t.saturating_sub(TRUST_TTL)])?;
     // Used ones stay: the directory finds who joined with whose invite by them (`users`).
     db.execute("DELETE FROM invites WHERE used = 0 AND expires <= ?", [t])?;
+    // Expired child agents' vaults go, and with them the children (DESIGN "Agents")...
+    drop_child_vaults(db, None)?;
+    // ...as do children whose vault never came (its parent's run stopped between the two requests).
+    let off = "parent IS NOT NULL AND disabled = 0 AND created <= ? AND NOT EXISTS (SELECT 1 FROM vaults v WHERE v.child = accounts.username)";
+    db.execute(&format!("DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE {off})"), [t - CHILD_GRACE])?;
+    db.execute(&format!("UPDATE accounts SET disabled = 1 WHERE {off}"), [t - CHILD_GRACE])?;
+    Ok(())
+}
+
+/// How long a new child agent may wait for its vault (seconds), and still get it (`check_child_vault`).
+const CHILD_GRACE: u64 = 3600;
+
+/// Deletes the child vaults that are done, and turns their children off for good (DESIGN "Agents"): a child agent
+/// never outlives its vault, nor its vault the child. Done: its child is off, or one of its three members has left
+/// (or the child's access expired). With `only`, that child vault, whatever its state.
+// ponytail: scans every child vault, fine while there are a few thousand; keep a due list if there are ever many.
+fn drop_child_vaults(db: &Connection, only: Option<&[u8]>) -> rusqlite::Result<()> {
+    let which = "child IS NOT NULL AND (id = ?1 OR (?1 IS NULL AND (child IN (SELECT username FROM accounts WHERE disabled = 1)
+                 OR (SELECT COUNT(*) FROM members m WHERE m.vault_id = vaults.id AND (m.expires IS NULL OR m.expires > ?2)) < 3)))";
+    let p = params![only, now()];
+    let children = format!("SELECT child FROM vaults WHERE {which}");
+    db.execute(&format!("DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE username IN ({children}))"), p)?;
+    db.execute(&format!("UPDATE accounts SET disabled = 1 WHERE username IN ({children})"), p)?;
+    db.execute(&format!("DELETE FROM vaults WHERE {which}"), p)?;
     Ok(())
 }
 
@@ -1129,6 +1164,8 @@ struct Caller {
     token_hash: Vec<u8>,
     /// Whose quota the caller's links and messages count against: an agent's owner.
     payer: String,
+    /// A child agent (DESIGN "Agents"), which makes no agents or vaults.
+    child: bool,
 }
 
 fn caller(db: &Connection, h: &HeaderMap) -> R<Caller> {
@@ -1139,10 +1176,10 @@ fn caller(db: &Connection, h: &HeaderMap) -> R<Caller> {
         .ok_or((StatusCode::UNAUTHORIZED, "no token"))?;
     let th = sha256(token.as_bytes()).to_vec();
     db.query_row(
-        "SELECT a.id, a.username, a.kind, a.admin, COALESCE(a.owner, a.username) FROM sessions s JOIN accounts a ON a.id = s.account_id
+        "SELECT a.id, a.username, a.kind, a.admin, COALESCE(a.owner, a.username), a.parent IS NOT NULL FROM sessions s JOIN accounts a ON a.id = s.account_id
          WHERE s.token_hash = ? AND s.expires > ? AND a.disabled = 0",
         params![&th, now()],
-        |r| Ok(Caller { id: r.get(0)?, username: r.get(1)?, human: r.get::<_, String>(2)? == "human", admin: r.get(3)?, token_hash: th.clone(), payer: r.get(4)? }),
+        |r| Ok(Caller { id: r.get(0)?, username: r.get(1)?, human: r.get::<_, String>(2)? == "human", admin: r.get(3)?, token_hash: th.clone(), payer: r.get(4)?, child: r.get(5)? }),
     )
     .optional()
     .map_err(db_err)?
@@ -1233,7 +1270,8 @@ fn audit_log(db: &Connection, vault: &[u8], who: &str, action: &str) -> R<()> {
 
 // ---------- Accounts ----------
 
-fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Option<&str>, admin: bool) -> R<Identity> {
+/// `parent`: for a child agent, the agent that made it, which its identity names as its owner (DESIGN "Agents").
+fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Option<&str>, parent: Option<&str>, admin: bool) -> R<Identity> {
     check_size(&req.account_key, MAX_ACCOUNT_KEY)?;
     // A new account's keyring is about 600 bytes; one this size counts nowhere (`usage`).
     check_size(&req.keyring, FREE_KEYRING)?;
@@ -1248,7 +1286,8 @@ fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Opti
     if req.identity.signer != id.username
         || !valid_username(&id.username)
         || id.kind != kind
-        || id.owner.as_deref() != owner
+        || id.owner.as_deref() != parent.or(owner)
+        || parent.is_some_and(|p| !id.username.strip_prefix(p).and_then(|n| n.strip_prefix('.')).is_some_and(|n| !n.is_empty() && !n.contains('.')))
         || !plaintext_core::crypto::valid_kem_pk(&id.kem_pk.0)
     {
         return Err((BAD, "bad identity"));
@@ -1256,8 +1295,8 @@ fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Opti
     let (invite_id, proof) = req.invite.as_ref().map(|i| (i.id.0.to_vec(), i.proof.0.clone())).unzip();
     let inserted = tx
         .execute(
-            "INSERT OR IGNORE INTO accounts(id, username, kind, owner, identity, auth_key, account_key, keyring, admin, invite_id, invite_proof, created)
-             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT OR IGNORE INTO accounts(id, username, kind, owner, identity, auth_key, account_key, keyring, admin, invite_id, invite_proof, created, parent)
+             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             params![
                 &req.account_id.0[..],
                 id.username,
@@ -1270,7 +1309,8 @@ fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Opti
                 admin,
                 invite_id,
                 proof,
-                now()
+                now(),
+                parent
             ],
         )
         .map_err(db_err)?;
@@ -1306,7 +1346,7 @@ async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
             return Err((StatusCode::FORBIDDEN, "that invite is used or expired"));
         }
     }
-    let id = insert_account(&tx, &req, Kind::Human, None, first)?;
+    let id = insert_account(&tx, &req, Kind::Human, None, None, first)?;
     if let Some(inv) = &req.invite {
         team::invite_on_signup(&tx, &inv.id.0, &req.account_id.0)?;
     }
@@ -1317,7 +1357,7 @@ async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
         )
             .map_err(db_err)?;
     }
-    insert_vault(&tx, req.vault.as_ref().ok_or((BAD, "a personal vault is required"))?, &id.username)?;
+    insert_vault(&tx, req.vault.as_ref().ok_or((BAD, "a personal vault is required"))?, &id.username, None)?;
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
 }
@@ -1325,21 +1365,28 @@ async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
 async fn create_agent(State(db): State<Db>, h: HeaderMap, Json(req): Json<SignupRequest>) -> R<StatusCode> {
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
-    if !c.human || req.vault.is_some() || req.invite.is_some() {
+    if req.vault.is_some() || req.invite.is_some() {
         return Err(DENIED);
+    }
+    if c.child {
+        return Err((StatusCode::FORBIDDEN, "a child agent can't make agents"));
     }
     let tx = db.transaction().map_err(db_err)?;
     // Disabled ones count only towards a far higher limit: there's no deleting an agent, only disabling it.
+    // A person's children of their agents count towards each agent's own limits (DESIGN "Agents").
+    let (col, max, max_all) = if c.human { ("owner = ? AND parent IS NULL", MAX_AGENTS, MAX_ALL_AGENTS) } else { ("parent = ?", MAX_CHILDREN, MAX_ALL_CHILDREN) };
     let (on, all): (i64, i64) = tx
-        .query_row("SELECT COUNT(*) FILTER (WHERE disabled = 0), COUNT(*) FROM accounts WHERE owner = ?", [&c.username], |r| Ok((r.get(0)?, r.get(1)?)))
+        .query_row(&format!("SELECT COUNT(*) FILTER (WHERE disabled = 0), COUNT(*) FROM accounts WHERE {col}"), [&c.username], |r| Ok((r.get(0)?, r.get(1)?)))
         .map_err(db_err)?;
-    if all >= MAX_ALL_AGENTS {
-        return Err((StatusCode::CONFLICT, "you've made 1000 agents, the most an account can"));
+    if all >= max_all {
+        return Err((StatusCode::CONFLICT, if c.human { "you've made 1000 agents, the most an account can" } else { "you've made 500 child agents, the most an agent can" }));
     }
-    if on >= MAX_AGENTS {
-        return Err((StatusCode::CONFLICT, "you have 100 agents already: disable one you no longer use first"));
+    if on >= max {
+        return Err((StatusCode::CONFLICT, if c.human { "you have 100 agents already: disable one you no longer use first" } else { "you have 50 child agents already: remove one you no longer use first" }));
     }
-    insert_account(&tx, &req, Kind::Agent, Some(&c.username), false)?;
+    // A child belongs to the person (plan, quota, their switch), with the agent that made it as its parent.
+    let parent = (!c.human).then_some(c.username.as_str());
+    insert_account(&tx, &req, Kind::Agent, Some(&c.payer), parent, false)?;
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
 }
@@ -1348,6 +1395,9 @@ async fn create_agent(State(db): State<Db>, h: HeaderMap, Json(req): Json<Signup
 const MAX_AGENTS: i64 = 100;
 /// Agents one person may ever make, disabled ones included.
 const MAX_ALL_AGENTS: i64 = 1000;
+/// Child agents one agent may have that aren't disabled, and ever (DESIGN "Agents").
+const MAX_CHILDREN: i64 = 50;
+const MAX_ALL_CHILDREN: i64 = 500;
 /// The largest sealed Account Key (73 bytes as clients make it).
 const MAX_ACCOUNT_KEY: usize = 4 << 10;
 /// Keyring bytes stored whatever the quota (about 60 contacts), so pinning a contact never
@@ -1785,14 +1835,20 @@ fn account_now(db: &Connection, cfg: &Config, h: &HeaderMap) -> R<(AccountRespon
             Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, Option<String>>(3)?))
         })
         .map_err(db_err)?;
+    // A child agent's vault is listed as a vault only to the child: its parent and the person get it apart, so no
+    // app, the ones that don't know about children included, lists it among theirs (DESIGN "Agents").
     let mut q = db
-        .prepare("SELECT vault_id FROM members WHERE username = ? AND (expires IS NULL OR expires > ?)")
+        .prepare(
+            "SELECT m.vault_id, COALESCE(v.child != m.username, 0) FROM members m JOIN vaults v ON v.id = m.vault_id
+             WHERE m.username = ? AND (m.expires IS NULL OR m.expires > ?)",
+        )
         .map_err(db_err)?;
-    let vaults = q
-        .query_map(params![c.username, now()], |r| r.get::<_, Vec<u8>>(0))
+    let (child_vaults, vaults): (Vec<_>, Vec<_>) = q
+        .query_map(params![c.username, now()], |r| Ok((r.get::<_, Vec<u8>>(0)?, r.get::<_, bool>(1)?)))
         .map_err(db_err)?
-        .filter_map(|v| v.ok()?.try_into().ok().map(Hex))
-        .collect();
+        .filter_map(|v| v.ok().and_then(|(v, child)| Some((Hex(v.try_into().ok()?), child))))
+        .partition(|(_, child)| *child);
+    let (child_vaults, vaults) = (child_vaults.into_iter().map(|(v, _)| v).collect(), vaults.into_iter().map(|(v, _)| v).collect());
     let usage = usage(db, Some(&c.username))?;
     let plan_of = |view: &str| {
         db.query_row(&format!("SELECT name, quota, until FROM {view} WHERE account_id = ?"), [&c.id], |r| Ok(Plan { name: r.get(0)?, quota: r.get(1)?, until: r.get(2)? }))
@@ -1823,7 +1879,8 @@ fn account_now(db: &Connection, cfg: &Config, h: &HeaderMap) -> R<(AccountRespon
         (hex::encode(&c.id), trial_end.filter(|&t| t >= now() + STRIPE_TRIAL_MIN))
     });
     let paid = db
-        .prepare("SELECT id FROM vaults WHERE creator = ?")
+        // Child vaults count against the person too, but no sync offers to leave one (DESIGN "Agents").
+        .prepare("SELECT id FROM vaults WHERE creator = ? AND parent IS NULL")
         .map_err(db_err)?
         .query_map([&c.username], |r| r.get::<_, Vec<u8>>(0))
         .map_err(db_err)?
@@ -1836,6 +1893,7 @@ fn account_now(db: &Connection, cfg: &Config, h: &HeaderMap) -> R<(AccountRespon
         keyring: B64(keyring),
         keyring_counter,
         vaults,
+        child_vaults,
         quota: plan.as_ref().and_then(|p| p.quota).or(cfg.quota),
         plan,
         plans: db.query_row("SELECT EXISTS(SELECT 1 FROM plans)", [], |r| r.get(0)).map_err(db_err)?,
@@ -2214,9 +2272,20 @@ fn erase_account(tx: &Transaction, cfg: &Config, id: &[u8], username: &str, give
         .map_err(db_err)?
         .collect::<Result<_, _>>()
         .map_err(db_err)?;
+    // An agent deleting itself takes its children; a child vault any of them is in goes whole, with its child (DESIGN "Agents").
+    tx.execute("DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE parent = ?)", [username]).map_err(db_err)?;
+    tx.execute("UPDATE accounts SET disabled = 1 WHERE parent = ?", [username]).map_err(db_err)?;
+    let mut rest = vec![];
+    for v in vaults {
+        if tx.query_row("SELECT child IS NOT NULL FROM vaults WHERE id = ?", [&v], |r| r.get(0)).map_err(db_err)? {
+            drop_child_vaults(tx, Some(&v)).map_err(db_err)?;
+        } else {
+            rest.push(v);
+        }
+    }
     // The vaults they're held to go first, so ones they were only handed don't take
     // the room those need and get the deletion refused.
-    let mut vaults = vaults.into_iter().map(|v| Ok((!purge && (give_up(&v) || !held_to(tx, &v, username)?), v))).collect::<R<Vec<_>>>()?;
+    let mut vaults = rest.into_iter().map(|v| Ok((!purge && (give_up(&v) || !held_to(tx, &v, username)?), v))).collect::<R<Vec<_>>>()?;
     vaults.sort();
     for (free, v) in vaults {
         leave_vault(tx, cfg, &v, username, "account deleted", true, !free)?;
@@ -2245,7 +2314,7 @@ fn erase_account(tx: &Transaction, cfg: &Config, id: &[u8], username: &str, give
     // The server can't cancel a store's subscription: the person does, in the store.
     // Forgotten, so the same subscription can pay for an account they make later.
     tx.execute("DELETE FROM store_subs WHERE account_id = ?", [id]).map_err(db_err)?;
-    tx.execute("DELETE FROM accounts WHERE owner = ?1 OR username = ?1", [username]).map_err(db_err)?;
+    tx.execute("DELETE FROM accounts WHERE owner = ?1 OR username = ?1 OR parent = ?1", [username]).map_err(db_err)?;
     customers.extend(team);
     Ok(customers)
 }
@@ -2372,12 +2441,13 @@ const USER_COLS: &str = "SELECT identity, admin, disabled, invite_id, invite_pro
 async fn users(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap) -> R<Json<Vec<UserInfo>>> {
     let db = lock(&db);
     let c = caller(&db, &h)?;
-    let (filter, who) = if cfg.open_signup && !c.admin {
-        (" WHERE owner = ?1 OR invite_id IN (SELECT id FROM invites WHERE created_by = ?1)", c.username)
+    // A child agent is listed only to its parent, so no app offers it as someone to share with (DESIGN "Agents").
+    let filter = if cfg.open_signup && !c.admin {
+        " WHERE parent = ?1 OR (parent IS NULL AND (owner = ?1 OR invite_id IN (SELECT id FROM invites WHERE created_by = ?1)))"
     } else {
-        (" WHERE ?1 = ?1", String::new())
+        " WHERE parent IS NULL OR parent = ?1"
     };
-    Ok(Json(user_rows(&db, &format!("{USER_COLS}{filter} ORDER BY username"), &who)?))
+    Ok(Json(user_rows(&db, &format!("{USER_COLS}{filter} ORDER BY username"), &c.username)?))
 }
 
 /// One person by exact username, on any server.
@@ -2418,18 +2488,19 @@ async fn disable_user(State(db): State<Db>, axum::Extension(cfg): axum::Extensio
 
 fn disable(conn: &Connection, h: &HeaderMap, name: &str) -> R<Vec<(String, Option<String>)>> {
     let c = caller(conn, h)?;
-    // Admins disable anyone but themselves; humans disable the agents they own.
-    let owner: Option<Option<String>> =
-        conn.query_row("SELECT owner FROM accounts WHERE username = ?", [name], |r| r.get(0)).optional().map_err(db_err)?;
-    let Some(owner) = owner else { return Err((StatusCode::NOT_FOUND, "no such user")) };
-    if name == c.username || !(c.admin || owner.as_deref() == Some(c.username.as_str())) {
+    // Admins disable anyone but themselves; humans disable the agents they own, and agents their children.
+    let owner: Option<(Option<String>, Option<String>)> =
+        conn.query_row("SELECT owner, parent FROM accounts WHERE username = ?", [name], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(db_err)?;
+    let Some((owner, parent)) = owner else { return Err((StatusCode::NOT_FOUND, "no such user")) };
+    if name == c.username || !(c.admin || owner.as_deref() == Some(c.username.as_str()) || parent.as_deref() == Some(c.username.as_str())) {
         return Err(DENIED);
     }
     let db = conn.unchecked_transaction().map_err(db_err)?;
-    // Their agents go with them: the person still holds the agents' keys.
-    db.execute(&format!("UPDATE accounts SET disabled = 1 WHERE {}", in_set("username")), [name]).map_err(db_err)?;
-    db.execute(&format!("DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE {})", in_set("username")), [name])
-        .map_err(db_err)?;
+    // Their agents go with them: the person still holds the agents' keys. So do an agent's children, and their vaults.
+    let gone = format!("({} OR parent = ?1)", in_set("username"));
+    db.execute(&format!("UPDATE accounts SET disabled = 1 WHERE {gone}"), [name]).map_err(db_err)?;
+    db.execute(&format!("DELETE FROM sessions WHERE account_id IN (SELECT id FROM accounts WHERE {gone})"), [name]).map_err(db_err)?;
+    drop_child_vaults(&db, None).map_err(db_err)?;
     let mut customers: Vec<(String, Option<String>)> = db
         .prepare("SELECT customer, subscription FROM billing WHERE account_id = (SELECT id FROM accounts WHERE username = ?)")
         .and_then(|mut st| st.query_map([name], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
@@ -2939,17 +3010,21 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
     if r.key_check.0.len() != 32 {
         return Err((BAD, "key check size"));
     }
+    // A child agent is only ever in its own vault (DESIGN "Agents").
+    let child: Option<String> = tx.query_row("SELECT child FROM vaults WHERE id = ?", [vault], |row| row.get(0)).map_err(db_err)?;
     for m in &r.members {
-        let id: Identity = parse(&serde_json::from_str::<Signed>(
-            // Disabled accounts may stay listed (they can't sign in); revoke them to change the key.
-            &tx.query_row("SELECT identity FROM accounts WHERE username = ?", [&m.username], |row| row.get::<_, String>(0))
-                .optional()
-                .map_err(db_err)?
-                .ok_or((BAD, "a member doesn't exist"))?,
-        )
-        .map_err(db_err)?)?;
+        // Disabled accounts may stay listed (they can't sign in); revoke them to change the key.
+        let (id, is_child): (String, bool) = tx
+            .query_row("SELECT identity, parent IS NOT NULL FROM accounts WHERE username = ?", [&m.username], |row| Ok((row.get(0)?, row.get(1)?)))
+            .optional()
+            .map_err(db_err)?
+            .ok_or((BAD, "a member doesn't exist"))?;
+        let id: Identity = parse(&serde_json::from_str::<Signed>(&id).map_err(db_err)?)?;
         if id.sign_pk != m.sign_pk || id.enc_pk != m.enc_pk || id.kem_pk != m.kem_pk {
             return Err((BAD, "a member's keys don't match their identity"));
+        }
+        if is_child && child.as_deref() != Some(m.username.as_str()) {
+            return Err((StatusCode::FORBIDDEN, "a child agent reads only its own vault"));
         }
     }
     tx.execute("INSERT INTO rosters(vault_id, version, signed, counted) VALUES(?,?,?,1)", params![vault, r.version, json(s)])
@@ -3026,6 +3101,18 @@ fn store_keys(tx: &Transaction, vault: &[u8], keys: &[WrappedKey]) -> R<()> {
             params![vault, k.username, k.epoch, k.key.0],
         )
         .map_err(db_err)?;
+    }
+    // A child vault's key opens for all three of its members, so the person can always refresh and remove it.
+    let short: bool = tx
+        .query_row(
+            "SELECT child IS NOT NULL AND (SELECT COUNT(*) FROM members WHERE vault_id = ?1)
+                 != (SELECT COUNT(*) FROM vault_keys WHERE vault_id = ?1 AND epoch = ?2) FROM vaults WHERE id = ?1",
+            params![vault, epoch],
+            |r| r.get(0),
+        )
+        .map_err(db_err)?;
+    if short {
+        return Err((BAD, "a child vault's key is for each of its members"));
     }
     Ok(())
 }
@@ -3114,14 +3201,19 @@ fn store_put(tx: &Transaction, vault: &[u8], put: &VaultPut, username: &str) -> 
     Ok(())
 }
 
-fn insert_vault(tx: &Transaction, nv: &NewVault, username: &str) -> R<()> {
+/// `child`: for a child agent's vault (DESIGN "Agents"), the person it counts against and the child.
+fn insert_vault(tx: &Transaction, nv: &NewVault, username: &str, child: Option<(&str, &str)>) -> R<()> {
     verify_signed(tx, &nv.roster, "roster", username)?;
     let r: Roster = parse(&nv.roster)?;
     if r.version != 0 || !r.prev.0.is_empty() || r.epoch != 0 || !r.members.iter().any(|m| m.username == username && m.role == Role::Owner) {
         return Err((BAD, "bad roster"));
     }
     let vault = r.vault_id.0;
-    tx.execute("INSERT INTO vaults(id, counter, epoch, roster_version, creator) VALUES(?,0,0,0,?)", params![&vault[..], username])
+    let (creator, parent, child) = match child {
+        Some((payer, child)) => (payer, Some(username), Some(child)),
+        None => (username, None, None),
+    };
+    tx.execute("INSERT INTO vaults(id, counter, epoch, roster_version, creator, parent, child) VALUES(?,0,0,0,?,?,?)", params![&vault[..], creator, parent, child])
         .map_err(|_| (StatusCode::CONFLICT, "vault exists"))?;
     store_roster(tx, &vault, &nv.roster, &r)?;
     store_keys(tx, &vault, &nv.keys)?;
@@ -3132,13 +3224,92 @@ fn insert_vault(tx: &Transaction, nv: &NewVault, username: &str) -> R<()> {
 async fn create_vault(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap, Json(nv): Json<NewVault>) -> R<StatusCode> {
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
-    if !c.human {
-        return Err(DENIED);
+    if c.child {
+        return Err((StatusCode::FORBIDDEN, "a child agent can't make vaults"));
     }
     let tx = db.transaction().map_err(db_err)?;
-    within_quota(&tx, &cfg, Some(&c.username), || insert_vault(&tx, &nv, &c.username))?;
+    if c.human {
+        within_quota(&tx, &cfg, Some(&c.username), || insert_vault(&tx, &nv, &c.username, None))?;
+    } else {
+        // An agent makes only child vaults, which count against its owner (DESIGN "Agents").
+        let child = check_child_vault(&tx, &c, &nv)?;
+        within_quota(&tx, &cfg, Some(&c.payer), || insert_vault(&tx, &nv, &c.username, Some((&c.payer, &child))))?;
+    }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
+}
+
+/// The rules for a child vault an agent makes (DESIGN "Agents"): exactly the agent and its owner as owners, and one
+/// child of the agent's with no vault yet as a reader, reading no more, and for no longer, than the agent may in each
+/// vault its copies come from.
+/// Gives the child.
+fn check_child_vault(tx: &Transaction, c: &Caller, nv: &NewVault) -> R<String> {
+    let refuse = |m| Err((StatusCode::FORBIDDEN, m));
+    let r: Roster = parse(&nv.roster)?;
+    if nv.sources.is_empty() || nv.sources.len() > MAX_MEMBERS {
+        return refuse("an agent makes only its child agents' vaults, which name the vaults their copies come from");
+    }
+    let owner = |name: &str| r.members.iter().any(|m| m.username == name && m.role == Role::Owner && m.expires.is_none());
+    let others: Vec<&Member> = r.members.iter().filter(|m| m.username != c.username && m.username != c.payer).collect();
+    if r.members.len() != 3 || !owner(&c.username) || !owner(&c.payer) || others.len() != 1 {
+        return refuse("a child vault lists you and your owner as its owners, and your child as its reader, and nobody else");
+    }
+    let child = others[0];
+    let parent: Option<(Option<String>, u64)> = tx
+        .query_row("SELECT parent, created FROM accounts WHERE username = ? AND disabled = 0", [&child.username], |r| Ok((r.get(0)?, r.get(1)?)))
+        .optional()
+        .map_err(db_err)?;
+    let Some((parent, created)) = parent else { return refuse("that isn't a child agent of yours, or it's been removed") };
+    if parent.as_deref() != Some(c.username.as_str()) {
+        return refuse("that isn't a child agent of yours, or it's been removed");
+    }
+    if child.role != Role::Reader || child.policy.as_ref().is_some_and(|p| p.changes != plaintext_core::api::Changes::None) {
+        return refuse("a child agent only reads");
+    }
+    // One vault, made with the child: one it lost (or never got in time) isn't replaced.
+    let had: bool = tx
+        .query_row("SELECT EXISTS(SELECT 1 FROM members WHERE username = ?1) OR EXISTS(SELECT 1 FROM vaults WHERE child = ?1)", [&child.username], |r| r.get(0))
+        .map_err(db_err)?;
+    if had {
+        return Err((StatusCode::CONFLICT, "that child agent has its vault already"));
+    }
+    if created + CHILD_GRACE <= now() {
+        return Err((StatusCode::CONFLICT, "that child agent was made over an hour ago without its vault: make a new one"));
+    }
+    let level = |p: &Option<plaintext_core::api::Policy>| p.as_ref().map_or(plaintext_core::api::Contents::See, |p| p.contents);
+    // Its copies show the caller no more than the originals do.
+    if r.members.iter().any(|m| m.username == c.username && level(&m.policy) > level(&child.policy)) {
+        return refuse("your own entry in a child vault carries your child's level");
+    }
+    // Each once: a source costs a roster parse under the lock.
+    for src in nv.sources.iter().collect::<std::collections::BTreeSet<_>>() {
+        // Copies come from the originals, never from another child vault (where the caller is an owner for good).
+        let child_vault: bool = tx.query_row("SELECT parent IS NOT NULL FROM vaults WHERE id = ?", [&src.0[..]], |r| r.get(0)).optional().map_err(db_err)?.unwrap_or(false);
+        if child_vault {
+            return refuse("you can only copy items from vaults you can read");
+        }
+        // The caller's entry in the source vault's current roster, while it's still a current member there.
+        let entry = match role(tx, &src.0, &c.username)? {
+            Some(_) => current_roster(tx, &src.0)?.members.into_iter().find(|m| m.username == c.username),
+            None => None,
+        };
+        let Some(entry) = entry else { return refuse("you can only copy items from vaults you can read") };
+        if entry.expires.is_some_and(|pe| child.expires.is_none_or(|e| e > pe)) {
+            return refuse("a child agent's access can't last longer than yours");
+        }
+        if level(&child.policy) > level(&entry.policy) {
+            return refuse("a child agent can't see more than you do");
+        }
+    }
+    Ok(child.username.clone())
+}
+
+/// A vault's current roster.
+fn current_roster(db: &Connection, vault: &[u8]) -> R<Roster> {
+    let s: String = db
+        .query_row("SELECT r.signed FROM rosters r JOIN vaults v ON v.id = r.vault_id AND r.version = v.roster_version WHERE v.id = ?", [vault], |r| r.get(0))
+        .map_err(db_err)?;
+    parse(&serde_json::from_str::<Signed>(&s).map_err(db_err)?)
 }
 
 #[derive(Deserialize)]
@@ -3388,8 +3559,14 @@ async fn leave(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Confi
     if req.vault_id.0 != vault || req.ts.abs_diff(now_ms()) > LOGIN_SKEW_MS {
         return Err((BAD, "the request names another vault or time"));
     }
-    let held = !req.delete && held_to(&tx, &vault, &c.username)?;
-    leave_vault(&tx, &cfg, &vault, &c.username, "left", false, held)?;
+    // Any of its three leaving a child vault removes it, and its child (DESIGN "Agents").
+    let child_vault: bool = tx.query_row("SELECT child IS NOT NULL FROM vaults WHERE id = ?", [&vault[..]], |r| r.get(0)).map_err(db_err)?;
+    if child_vault {
+        drop_child_vaults(&tx, Some(&vault)).map_err(db_err)?;
+    } else {
+        let held = !req.delete && held_to(&tx, &vault, &c.username)?;
+        leave_vault(&tx, &cfg, &vault, &c.username, "left", false, held)?;
+    }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -3485,6 +3662,31 @@ async fn update_roster(
         let prev_signed: Signed = serde_json::from_str(&prev).map_err(db_err)?;
         let prev: Roster = parse(&prev_signed)?;
         let had = |name: &str| prev.members.iter().any(|m| m.username == name);
+        // A child vault keeps its three, the child reading and changing nothing (DESIGN "Agents"): removing one is
+        // leaving it, or removing the child, which deletes it.
+        let (parent, child): (Option<String>, Option<String>) =
+            tx.query_row("SELECT parent, child FROM vaults WHERE id = ?", [&vault[..]], |row| Ok((row.get(0)?, row.get(1)?))).map_err(db_err)?;
+        if let Some(child) = &child {
+            let same = r.members.len() == prev.members.len() && r.members.iter().all(|m| had(&m.username));
+            let reads = r.members.iter().any(|m| &m.username == child && m.role == Role::Reader && m.policy.as_ref().is_none_or(|p| p.changes == plaintext_core::api::Changes::None));
+            if !same || !reads {
+                return Err((StatusCode::FORBIDDEN, "a child vault's members don't change: remove the child agent instead"));
+            }
+        }
+        // In its child vault, an agent only takes access away; the person may change levels and expiry.
+        if parent.as_deref() == Some(c.username.as_str()) {
+            let level = |p: &Option<plaintext_core::api::Policy>| p.as_ref().map_or(plaintext_core::api::Contents::See, |p| p.contents);
+            let no_more = |m: &Member| {
+                prev.members.iter().any(|p| {
+                    p.username == m.username && m.role <= p.role && p.expires.is_none_or(|pe| m.expires.is_some_and(|e| e <= pe)) && level(&m.policy) <= level(&p.policy)
+                })
+            };
+            // And it keeps itself and its owner as owners, so the person always sees and manages it.
+            let owner = |name: &str| r.members.iter().any(|m| m.username == name && m.role == Role::Owner && m.expires.is_none());
+            if !r.members.iter().all(no_more) || !owner(&c.username) || !owner(&c.payer) {
+                return Err((StatusCode::FORBIDDEN, "in a child vault you can only take access away"));
+            }
+        }
         if !r.members.iter().any(|m| m.username == c.username) {
             return Err((BAD, "to stop using a vault, leave it"));
         }
@@ -4217,6 +4419,37 @@ mod tests {
     }
 
     /// Unused invites go once they expire; used ones stay for the directory.
+    #[test]
+    fn cleanup_drops_expired_child_vaults_and_children_without_one() {
+        use rusqlite::params;
+        let db = super::open_db(":memory:").unwrap();
+        let t = super::now();
+        let account = |id: u8, name: &str, parent: Option<&str>, created: u64| {
+            db.execute(
+                "INSERT INTO accounts(id, username, kind, owner, identity, auth_key, account_key, keyring, created, parent) VALUES(?, ?, 'agent', 'alice', '', x'', x'', x'', ?, ?)",
+                params![vec![id], name, created, parent],
+            )
+            .unwrap();
+        };
+        account(1, "t3", None, t);
+        account(2, "t3.old", Some("t3"), t);
+        account(3, "t3.live", Some("t3"), t);
+        account(4, "t3.lost", Some("t3"), t - 2 * super::CHILD_GRACE);
+        account(5, "t3.new", Some("t3"), t);
+        db.execute("INSERT INTO sessions(token_hash, account_id, device, created, expires) VALUES(x'aa', x'02', 'ci', ?1, ?2)", params![t, t + 3600]).unwrap();
+        for (id, child, until) in [(10u8, "t3.old", t - 1), (11, "t3.live", t + 3600)] {
+            db.execute("INSERT INTO vaults(id, counter, epoch, roster_version, creator, parent, child) VALUES(?, 0, 0, 0, 'alice', 't3', ?)", params![vec![id], child]).unwrap();
+            for (m, role, exp) in [("t3", "owner", None), ("alice", "owner", None), (child, "reader", Some(until))] {
+                db.execute("INSERT INTO members(vault_id, username, role, expires) VALUES(?,?,?,?)", params![vec![id], m, role, exp]).unwrap();
+            }
+        }
+        super::cleanup(&db).unwrap();
+        let names = |sql: &str| -> Vec<String> { db.prepare(sql).unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect() };
+        assert_eq!(names("SELECT child FROM vaults"), ["t3.live"], "the expired child's vault is gone");
+        assert_eq!(names("SELECT username FROM accounts WHERE disabled = 1 ORDER BY username"), ["t3.lost", "t3.old"], "and so is the child, as is one that never got a vault");
+        assert!(names("SELECT hex(token_hash) FROM sessions").is_empty());
+    }
+
     #[test]
     fn cleanup_drops_expired_unused_invites() {
         let db = super::open_db(":memory:").unwrap();

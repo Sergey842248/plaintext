@@ -22,7 +22,8 @@ fn reveal() -> bool {
 }
 
 /// The tools an agent's policies allow in some vault (DESIGN "Agents"); each call checks its own vault again.
-fn tools_list(pols: &[Policy]) -> Value {
+/// `children`: whether this account may make child agents (`makes_children`).
+fn tools_list(pols: &[Policy], children: bool) -> Value {
     let o = |props: Value, required: &[&str]| json!({"type": "object", "properties": props, "required": required});
     let id = json!({"type": "string", "description": "An item's id, as list_items, search_items and find_duplicates give it"});
     let cursor = json!({"type": "string", "description": "next_cursor of the answer before, for the next page"});
@@ -70,6 +71,16 @@ fn tools_list(pols: &[Policy]) -> Value {
             json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving.",
                 "inputSchema": o(json!({"keep": id, "others": {"type": "array", "items": {"type": "string"}}, "dry_run": {"type": "boolean"}}), &["keep", "others"])}),
         ]);
+    }
+    if children {
+    tools.push(json!({"name": "create_child_key", "description": "Make a child agent key for an automation that needs only some of your items: it can read only those (copies, kept current), at no higher a level than yours, until your own access ends at the latest. The key is saved where save_to says and never shown to you: don't try to read or print it; point the automation at where it is.",
+        "inputSchema": o(json!({
+            "name": {"type": "string", "description": "A short name; the agent is called YOURNAME.NAME"},
+            "items": {"type": "array", "items": {"type": "string"}, "description": "Items as pt://Vault/Item, or ids"},
+            "level": {"type": "string", "enum": ["names", "use", "see"], "description": "names: titles and such only; use: secrets go into commands, never shown; see: everything. At most, and by default, what you may"},
+            "expires": {"type": "string", "description": "Such as 30d or 12h; at most, and by default, when your own access ends"},
+            "save_to": {"type": "string", "description": "keychain:SERVICE/ACCOUNT (the OS keychain) or file:PATH (a new file only you can read)"}
+        }), &["name", "items", "save_to"])}));
     }
     tools.push(json!({"name": "request_access", "description": "Ask a human (usually your owner) for access to something you can't reach. They see it in their Plaintext inbox.",
         "inputSchema": {"type": "object", "properties": {"to": {"type": "string"}, "text": {"type": "string"}}, "required": ["to", "text"]}}));
@@ -228,6 +239,13 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             state::save(s)?;
             format!("Saved. The password is available as {reference}")
         }
+        "create_child_key" => {
+            // Never standard output: that's this protocol, read by the model.
+            let d = crate::child::dest(arg(a, "save_to").ok_or("save_to is required")?, false)?;
+            let items: Vec<String> = a.get("items").and_then(Value::as_array).ok_or("items is required")?.iter().filter_map(|v| v.as_str().map(String::from)).collect();
+            let (name, went) = crate::child::create(s, arg(a, "name").ok_or("name is required")?, &items, arg(a, "level"), arg(a, "expires"), &d)?;
+            format!("Made {name}. Its key is in the {went}; don't print or read it. Give the automation PLAINTEXT_SERVER and the key as PLAINTEXT_AGENT_KEY.")
+        }
         "request_access" => {
             let to = arg(a, "to").ok_or("to is required")?;
             s.send(to, &Content::Request(arg(a, "text").ok_or("text is required")?.into()), Some(now() + 7 * 86400))?;
@@ -271,6 +289,13 @@ fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>) -> Vec<Value> {
     let mut rows = rows;
     rows.sort_by_key(|(_, id, i)| (i.title.to_lowercase(), *id));
     rows.into_iter().map(|(v, id, i)| organize::blind(&id, &s.vaults[&v].meta.name, i)).collect()
+}
+
+/// Whether this account may make child agents (DESIGN "Agents"): an agent, not an organizer (it never sees what it
+/// would hand on), nor a child itself, named PARENT.NAME after the agent that owns it (a person's agent that happens to
+/// be named like that just isn't offered the tool; the server decides either way).
+fn makes_children(s: &S) -> bool {
+    s.keyring.owner.as_ref().is_some_and(|o| !s.username().starts_with(&format!("{o}."))) && !s.keyring.organizer
 }
 
 /// The tools that never show a value, as #1551's organizers have them; the client checks each change.
@@ -429,7 +454,7 @@ pub fn serve() -> Res<()> {
                 }
             }),
             "ping" => json!({}),
-            "tools/list" => tools_list(&s.vaults.keys().map(|v| s.policy(v)).collect::<Vec<_>>()),
+            "tools/list" => tools_list(&s.vaults.keys().map(|v| s.policy(v)).collect::<Vec<_>>(), makes_children(&s)),
             "tools/call" => {
                 let p = &req["params"];
                 let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
@@ -442,7 +467,7 @@ pub fn serve() -> Res<()> {
                 };
                 // Only what the policy allows now: the other tools are refused before they're looked at.
                 let now: Vec<Policy> = s.vaults.keys().map(|v| s.policy(v)).collect();
-                let offered = tools_list(&now)["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
+                let offered = tools_list(&now, makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
                 match synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) }) {
                     Ok(text) => json!({"content": [{"type": "text", "text": text}]}),
                     Err(e) => json!({"content": [{"type": "text", "text": e.to_string()}], "isError": true}),

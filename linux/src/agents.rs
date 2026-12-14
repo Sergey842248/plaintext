@@ -8,7 +8,7 @@ use crate::sharing::{self, EXPIRIES, NO_SHAREABLE_VAULT, combo, expires_at, head
 use crate::ui::{self, boxed_list, label, set_note, vbox};
 use adw::prelude::*;
 use gtk::glib;
-use plaintext_ffi::{AccountInfo, AgentAccess, AgentChanges, AgentContents, AgentInfo, AgentPolicy, VaultGrant, VaultInfo};
+use plaintext_ffi::{AccountInfo, AgentAccess, AgentChanges, AgentContents, AgentInfo, AgentPolicy, ChildAgent, VaultGrant, VaultInfo};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -202,7 +202,16 @@ fn agent_sig(x: &AgentInfo) -> String {
         x.last_active,
         x.access.iter().map(|y| format!("{}{}{:?}{:?}{:?}", y.vault_id, y.vault_name, y.role, y.expires, y.policy)).collect::<String>(),
         x.activity.iter().take(20).map(|e| format!("{e:?}")).collect::<String>()
-    )
+    ) + &x.children.iter().map(|c| format!("{}{:?}{:?}{:?}{:?}", c.name, c.items, c.level, c.expires, c.last_active)).collect::<String>()
+}
+
+/// A child agent's level, in the page's words.
+fn level_text(l: AgentContents) -> &'static str {
+    match l {
+        AgentContents::Names => "Names only",
+        AgentContents::Use => "Uses without seeing",
+        AgentContents::See => "Sees contents",
+    }
 }
 
 /// Agents worth a row: one removed (turned off, with no vault left) is gone for good.
@@ -355,6 +364,11 @@ impl State {
             [x] => format!("{} · {}", vault_name(&x.vault_name), plaintext_ffi::agent_policy_summary(x.policy.clone())),
             l => format!("{} vaults", l.len()),
         };
+        let access = match ag.children.len() {
+            0 => access,
+            1 => format!("{access} · 1 child agent"),
+            k => format!("{access} · {k} child agents"),
+        };
         let used = if ag.disabled {
             "Turned off".to_string()
         } else if !verified {
@@ -387,12 +401,18 @@ impl State {
         on.set_valign(gtk::Align::Center);
         on.update_property(&[gtk::accessible::Property::Label(&format!("{} on", ag.name))]);
         let (w, a, n) = (Rc::downgrade(self), account.to_string(), ag.name.clone());
+        let text = match ag.children.len() {
+            0 => "Its key stops working everywhere.",
+            1 => "Its key stops working everywhere, and its child agent goes too, with its copies.",
+            _ => "Its key stops working everywhere, and its child agents go too, with their copies.",
+        };
+        let text = format!("{text} This can't be undone; make a new agent if you need one again.");
         on.connect_state_set(move |sw, state| {
             if state {
                 return glib::Propagation::Proceed;
             }
             let (w, a, n, key, swr) = (w.clone(), a.clone(), n.clone(), key.clone(), sw.downgrade());
-            let d = ui::confirm(sw, &format!("Turn off {n}?"), "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off", move || {
+            let d = ui::confirm(sw, &format!("Turn off {n}?"), &text, "Turn off", move || {
                 let Some(st) = w.upgrade() else { return };
                 let (a2, n2, a3, n3) = (a.clone(), n.clone(), a.clone(), n.clone());
                 st.model.act_key(&key, "off", move |c| c.disable_user(a2, n2), move |m, _| {
@@ -511,6 +531,22 @@ impl State {
         access.append(&label(ENFORCED, &["muted", "caption"]));
         b.append(&access);
 
+        // The child agents it made, each reading only copies of a few of its items (DESIGN "Agents").
+        if !ag.children.is_empty() {
+            let kids = vbox(8);
+            kids.append(&heading("Child agents"));
+            let list = boxed_list();
+            for c in &ag.children {
+                list.append(&self.child_row(&o.account, c));
+            }
+            kids.append(&list);
+            kids.append(&label(
+                &format!("{} made these for its scripts. Each reads only copies of the items listed, kept up to date, never more than {} may, and only until {}'s own access ends.", o.name, o.name, o.name),
+                &["muted", "caption"],
+            ));
+            b.append(&kids);
+        }
+
         // What it did lately, from the logs of the vaults you own.
         let act = vbox(8);
         act.append(&heading("Recent activity"));
@@ -535,11 +571,17 @@ impl State {
         ui::busy_for(&rm, m, &format!("agent/{}/{}", o.account, o.name), "remove", "Removing");
         let vaults: Vec<(String, String)> = ag.access.iter().filter(|x| managed.iter().any(|v| v.id == x.vault_id)).map(|x| (x.vault_id.clone(), vault_name(&x.vault_name).to_string())).collect();
         let (w, a, n, off) = (Rc::downgrade(self), o.account.clone(), o.name.clone(), ag.disabled);
+        let kids = ag.children.len();
         rm.connect_clicked(move |b| {
             let text = match vaults.len() {
-                0 => "Its key stops working everywhere. This can't be undone.".to_string(),
-                1 => format!("Its key stops working everywhere, and {} gets a new key. This can't be undone.", vaults[0].1),
-                k => format!("Its key stops working everywhere, and the {k} vaults it's in get new keys. This can't be undone."),
+                0 => "Its key stops working everywhere.".to_string(),
+                1 => format!("Its key stops working everywhere, and {} gets a new key.", vaults[0].1),
+                k => format!("Its key stops working everywhere, and the {k} vaults it's in get new keys."),
+            };
+            let text = match kids {
+                0 => format!("{text} This can't be undone."),
+                1 => format!("{text} Its child agent goes too, with its copies. This can't be undone."),
+                k => format!("{text} Its {k} child agents go too, with their copies. This can't be undone."),
             };
             let (w, a, n, vaults) = (w.clone(), a.clone(), n.clone(), vaults.clone());
             ui::confirm(b, &format!("Remove {n}?"), &text, "Remove", move || {
@@ -567,6 +609,42 @@ impl State {
         });
         b.append(&rm);
         ui::refocus(b, had);
+    }
+
+    /// A child agent's row: its name, items, level, expiry and last use, and Remove. There's no off switch apart
+    /// from that: a child turned off can't come back, so the server deletes its copies with it (DESIGN "Agents").
+    fn child_row(self: &Rc<Self>, account: &str, c: &ChildAgent) -> adw::ActionRow {
+        let row = adw::ActionRow::new();
+        row.set_title(&glib::markup_escape_text(&c.name));
+        let until = c.expires.map(|e| format!(" · until {}", day_text(e))).unwrap_or_default();
+        let used = c.last_active.map_or("Not used yet".into(), |t| format!("Last used {}", date_text(t * 1000)));
+        let items = if c.items.is_empty() { "No items".to_string() } else { c.items.join(", ") };
+        row.set_subtitle(&glib::markup_escape_text(&format!("{items}\n{}{until} · {used}", level_text(c.level))));
+        row.set_subtitle_lines(3);
+        let rm = ui::icon_button("user-trash-symbolic", &format!("Remove {}", c.name));
+        rm.add_css_class("flat");
+        rm.set_valign(gtk::Align::Center);
+        ui::busy_for(&rm, &self.model, &format!("agent/{account}/{}", c.name), "remove", "Removing");
+        let (w, a, n) = (Rc::downgrade(self), account.to_string(), c.name.clone());
+        rm.connect_clicked(move |b| {
+            let (w, a, n2) = (w.clone(), a.clone(), n.clone());
+            ui::confirm(b, &format!("Remove {n}?"), "Its key stops working everywhere and its copies are deleted. This can't be undone.", "Remove", move || {
+                if let Some(st) = w.upgrade() {
+                    st.remove_child(&a, &n2);
+                }
+            });
+        });
+        row.add_suffix(&rm);
+        row
+    }
+
+    /// Remove child agent `name`: its key stops working and its copies go.
+    fn remove_child(self: &Rc<Self>, account: &str, name: &str) {
+        let (a2, n2, a3, n3) = (account.to_string(), name.to_string(), account.to_string(), name.to_string());
+        self.model.act_key(&format!("agent/{account}/{name}"), "remove", move |c| c.remove_child(a2, n2), move |m, ()| {
+            m.toast(&format!("Removed {n3}"));
+            m.load_agents(&a3);
+        });
     }
 
     /// The vault page's Verify, in a dialog: an agent made elsewhere can be verified here, not only from a vault it's in.

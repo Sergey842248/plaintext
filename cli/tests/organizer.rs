@@ -278,7 +278,7 @@ fn organizer_tidies_without_seeing() {
     let (ok, out) = cli(&url, &plain_key, &["read", "pt://Imported/GitHub (alice)/password"]);
     assert!(ok && out.trim() == a.password, "{out}");
     let mut m = Mcp::start(&url, &plain_key, false);
-    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "request_access"]);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_child_key", "request_access"]);
     let got = m.ok("get_item", json!({"item": "GitHub (alice)", "vault": "Imported"}));
     assert_eq!(got["password"], "pt://Imported/GitHub (alice)/password");
 }
@@ -311,7 +311,7 @@ fn policies_per_vault() {
 
     // Its tools: what some vault allows; reveal or not, nothing shows a secret, since no vault lets it see them.
     let mut m = Mcp::start(&url, &key, true);
-    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_item", "request_access"]);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_item", "create_child_key", "request_access"]);
     let vaults = m.ok("list_vaults", json!({}));
     let access = |n: &str| vaults.as_array().unwrap().iter().find(|v| v["name"] == n).unwrap()["access"].as_str().unwrap().to_string();
     assert_eq!((access("Docs"), access("CI")), ("names only · no changes".to_string(), "uses without seeing · adds items".to_string()));

@@ -167,28 +167,35 @@ impl Vault {
 
     /// A new vault owned by `me`, and the request that creates it on the server.
     pub fn create(me: &Me, name: &str) -> Result<(Vault, NewVault), Error> {
+        Self::create_with(me, name, vec![me.member(Role::Owner)])
+    }
+
+    /// A new vault whose roster v0 lists `members`, us among them as an owner: a child agent's (DESIGN "Agents").
+    /// Their keys must be ones we pinned.
+    pub fn create_with(me: &Me, name: &str, members: Vec<Member>) -> Result<(Vault, NewVault), Error> {
         let mut v = Vault::new(Hex(random()));
         let vk = random_key();
-        let roster = Roster {
-            vault_id: v.id,
-            version: 0,
-            prev: B64::default(),
-            epoch: 0,
-            key_check: key_check(&vk, &v.id, 0),
-            members: vec![me.member(Role::Owner)],
-        };
+        let roster = Roster { vault_id: v.id, version: 0, prev: B64::default(), epoch: 0, key_check: key_check(&vk, &v.id, 0), members };
+        if !roster.members.iter().any(|m| m.username == me.username && m.role == Role::Owner && m.sign_pk == me.sign_pk()) {
+            return Err(Error::NotMember);
+        }
+        if roster.members.iter().any(|m| m.role == Role::Owner && m.expires.is_some()) {
+            return Err(Error::OwnerExpiry);
+        }
         let signed = me.sign_doc("roster", &roster);
-        let keys = vec![wrap(&vk, &v.id, 0, &roster.members[0])?];
+        let keys = roster.members.iter().map(|m| wrap(&vk, &v.id, 0, m)).collect::<Result<Vec<_>, _>>()?;
         v.roster_hash = h(&signed.body.0);
-        v.versions.insert(0, (0, BTreeSet::from([me.username.clone()])));
+        v.versions.insert(0, (0, roster.members.iter().filter(|m| m.role >= Role::Writer).map(|m| m.username.clone()).collect()));
         v.creator = me.username.clone();
+        // We signed v0, which an agent accepts as it does its owner's signature.
+        v.owner_signed = true;
         v.roster = Some(roster);
         v.key = Some(B64(vk.to_vec()));
         v.meta.name = name.into();
         v.meta_dirty = true;
         let put = v.push(me, 0)?;
         v.pushed(&put);
-        Ok((v, NewVault { roster: signed, keys, manifest: put.manifest, sealed: put.sealed }))
+        Ok((v, NewVault { roster: signed, keys, manifest: put.manifest, sealed: put.sealed, sources: vec![] }))
     }
 
     fn key(&self) -> Result<Key, Error> {
@@ -481,7 +488,9 @@ impl Vault {
             for m in &r.members {
                 kr_changed |= keyring.pin(&m.username, &m.sign_pk, &m.enc_pk, &m.kem_pk)?;
             }
-            owner_signed |= keyring.owner.as_deref() == Some(s.signer.as_str());
+            owner_signed |= keyring.owner.as_deref() == Some(s.signer.as_str())
+                // Or itself (a child vault, DESIGN "Agents"): only its own key, which no roster can stand in for.
+                || (s.signer == me.username && signer.sign_pk == me.sign_pk());
             if r.version == 0 {
                 creator = s.signer.clone();
             }

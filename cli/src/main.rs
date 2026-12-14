@@ -1,6 +1,7 @@
 //! `plaintext`: the command line for people and agents, and an MCP server.
 
 mod app;
+mod child;
 mod mcp;
 mod seckey;
 mod state;
@@ -568,6 +569,36 @@ enum AgentCmd {
         #[arg(long)]
         expires: Option<String>,
     },
+    /// Child agents: an agent makes one that can read only a few of its items, from a vault of copies of its own
+    #[command(subcommand)]
+    Child(ChildCmd),
+}
+
+#[derive(Subcommand)]
+enum ChildCmd {
+    /// As an agent, make child agent PARENT.NAME that can read only these items. Its key is saved where --save-to
+    /// says and never printed to a terminal; it works like any agent key (PLAINTEXT_AGENT_KEY, run, mcp)
+    Create {
+        name: String,
+        /// An item, as pt://Vault/Item (repeat for more)
+        #[arg(long, required = true)]
+        item: Vec<String>,
+        /// What it may do with them: names, use (secrets go into commands, never shown) or see. At most, and by
+        /// default, what you may
+        #[arg(long)]
+        level: Option<String>,
+        /// At most, and by default, your own access's expiry
+        #[arg(long)]
+        expires: Option<String>,
+        /// keychain:SERVICE/ACCOUNT, file:PATH (a new file, readable only by you), or - for standard output, only
+        /// when that's a pipe (never where a model reads it)
+        #[arg(long)]
+        save_to: String,
+    },
+    /// Your child agents (as an agent), or your agents' (as a person)
+    Ls,
+    /// Remove a child agent for good: its key stops working and its vault of copies is deleted
+    Rm { name: String },
 }
 
 /// `VAULT` (with `plain`'s levels) or `VAULT:LEVEL` (`AgentCmd::Create`).
@@ -1056,6 +1087,38 @@ fn run(cli: Cli) -> Res<()> {
             for x in &ag.access {
                 say!("{:<24} {}{}", x.vault_name, x.policy.summary(), x.expires.map(|e| format!(", until {}", local_day(e))).unwrap_or_default());
             }
+        }
+        Cmd::Agent(AgentCmd::Child(ChildCmd::Create { name, item, level, expires, save_to })) => {
+            // Checked before the child exists: one whose key went nowhere is litter.
+            let d = child::dest(&save_to, true)?;
+            let mut s = state::open()?;
+            let (name, went) = child::create(&mut s, &name, &item, level.as_deref(), expires.as_deref(), &d)?;
+            note!("Made {name}; its key is in the {went}. Use it as PLAINTEXT_AGENT_KEY with plaintext run or plaintext mcp.");
+        }
+        Cmd::Agent(AgentCmd::Child(ChildCmd::Ls)) => {
+            let s = state::open()?;
+            let kids = if s.keyring.owner.is_some() { s.children()? } else { s.agents()?.into_iter().flat_map(|a| a.children).collect() };
+            if kids.is_empty() {
+                say!("No child agents.");
+            }
+            for k in kids {
+                let level = match k.level {
+                    Contents::Names => "names only",
+                    Contents::Use => "uses without seeing",
+                    Contents::See => "sees contents",
+                };
+                let exp = k.expires.map(|e| format!(", until {}", import::days_to_date((e / 86400) as i64))).unwrap_or_default();
+                let used = k.last_active.map_or("never used".to_string(), |t| format!("last used {}", import::days_to_date((t / 86400) as i64)));
+                say!("{}  {level}{exp}, {used}: {}", k.name, k.items.join(", "));
+            }
+        }
+        Cmd::Agent(AgentCmd::Child(ChildCmd::Rm { name })) => {
+            let mut s = state::open()?;
+            // An agent may leave out its own name and the dot.
+            let me = s.username().to_string();
+            let name = if s.keyring.owner.is_some() && !name.starts_with(&format!("{me}.")) { format!("{me}.{name}") } else { name };
+            s.remove_child(&name)?;
+            say!("Removed {name}: its key stopped working and its vault of copies is gone.");
         }
         Cmd::Send { item, to, expires } => {
             let mut s = state::open()?;

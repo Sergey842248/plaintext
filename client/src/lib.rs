@@ -751,6 +751,10 @@ pub struct Session<T: AsyncTransport> {
     /// made here can't be sent: sync says so until `discard_changes` drops them,
     /// keeping only that guard (`Vault::forget`).
     pub hidden: BTreeMap<Hex, Vault>,
+    /// Child agents' vaults we own, as a parent agent or as the person who owns the parent (DESIGN "Agents"): kept
+    /// apart from `vaults`, so nothing that lists vaults or items ever shows them. Only the copy refresh and the
+    /// Agents page read them; pull and push borrow them into `vaults` meanwhile (`lend`).
+    child_vaults: BTreeMap<Hex, Vault>,
     /// Per vault, members whose accounts the server says were deleted.
     gone: BTreeMap<Hex, Vec<String>>,
     /// Per vault, its `VaultResponse::keep` as of the last pull.
@@ -881,6 +885,7 @@ impl<T: AsyncTransport> Session<T> {
             notice: safe_notice(acct.notice.as_ref()),
             vaults: BTreeMap::new(),
             hidden: BTreeMap::new(),
+            child_vaults: BTreeMap::new(),
             gone: BTreeMap::new(), keep: BTreeMap::new(),
             problems: Vec::new(),
             unsendable: Vec::new(),
@@ -897,7 +902,7 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
         let keyring = Keyring::open(&account, &acct.keyring.0)?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -906,7 +911,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -964,6 +969,15 @@ impl<T: AsyncTransport> Session<T> {
         if Some(acct.keyring_counter) != self.keyring_counter {
             self.merge_server_keyring(&acct)?;
         }
+        // Child vaults stay apart (`child_vaults`), even if a sync stopped while one was borrowed; ones no longer listed go.
+        // Only a vault shaped like one (its copies list, sealed under its key): a server listing a real vault there
+        // can't take it out of `vaults` and its rollback guard; one listed both ways stays a real vault.
+        for id in acct.child_vaults.iter().filter(|id| !acct.vaults.contains(id)) {
+            if self.vaults.get(id).is_some_and(|v| !Self::copies(v).is_empty()) {
+                self.take_back(id);
+            }
+        }
+        self.child_vaults.retain(|id, _| acct.child_vaults.contains(id) && !acct.vaults.contains(id));
         let unlisted: Vec<Hex> = self.vaults.keys().filter(|id| !acct.vaults.contains(id)).copied().collect();
         for id in unlisted {
             let v = self.vaults.remove(&id).expect("listed above");
@@ -1094,6 +1108,37 @@ impl<T: AsyncTransport> Session<T> {
             // one problem shows the one that can offer to leave it.
             let at = self.problems.iter().position(|p| p.vault == Some(*id)).unwrap_or(self.problems.len());
             self.problems.insert(at, Problem { text, leave: self.leavable(id).then_some(*id), vault: Some(*id), unsent: None });
+        }
+        // Child vaults (pull and push only: their members never change) and their copies, which follow their originals.
+        // A real vault kept in `hidden` (verified or a rollback guard, no copies list) stays there; a child vault that landed there moves over.
+        let real = |v: &Vault| (v.roster.is_some() || v.counter > 0) && Self::copies(v).is_empty();
+        let kids: Vec<Hex> = acct.child_vaults.iter().filter(|id| !acct.vaults.contains(id) && !self.vaults.contains_key(id) && !self.hidden.get(id).is_some_and(real)).copied().collect();
+        for id in &kids {
+            if let Some(v) = self.hidden.remove(id) {
+                self.child_vaults.entry(*id).or_insert(v);
+            }
+            if stop() {
+                (self.problems, self.unsendable) = last;
+                return Ok(false);
+            }
+            self.child_vaults.entry(*id).or_insert_with(|| Vault::new(*id));
+            self.lend(id);
+            let r = self.sync_vault_async(id).await;
+            self.take_back(id);
+            match r {
+                Ok(()) => {}
+                Err(e @ (Error::Server(401, _) | Error::Network(_))) => return Err(e),
+                Err(e) => {
+                    failed.push(*id);
+                    self.problems.push(format!("a child agent's vault wasn't updated: {e}").into());
+                }
+            }
+        }
+        if let Err(e) = self.refresh_copies_async(&acct.vaults, &failed).await {
+            match e {
+                e @ (Error::Server(401, _) | Error::Network(_)) => return Err(e),
+                e => self.problems.push(format!("child agents' copies weren't updated: {e}").into()),
+            }
         }
         // An expired member left listed because removing them would move the vault onto
         // this account, which has no room (`keep`), keeps the key they had: only the
@@ -3086,6 +3131,8 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn agents_async(&self) -> Result<Vec<AgentInfo>> {
         let me = self.username().to_string();
         let mine = self.my_agents_async().await?;
+        let names: Vec<String> = mine.iter().map(|(n, _)| n.clone()).collect();
+        let children = self.children_of_async(&names).await?;
         let mut audits = Vec::new();
         for (id, v) in &self.vaults {
             if v.role(&me, now()) == Some(Role::Owner) && v.roster.iter().flat_map(|r| &r.members).any(|m| mine.iter().any(|(n, _)| *n == m.username)) {
@@ -3125,10 +3172,272 @@ impl<T: AsyncTransport> Session<T> {
                     a
                 },
                 organizer: self.keyring.organizers.contains(&name),
+                children: children.iter().filter(|c| c.parent == name).cloned().collect(),
                 name,
                 disabled,
             })
             .collect())
+    }
+
+    // ---------- Child agents (DESIGN "Agents") ----------
+
+    /// Child vault `id` into `vaults`, where pull and push work, until `take_back`.
+    fn lend(&mut self, id: &Hex) {
+        if let Some(v) = self.child_vaults.remove(id) {
+            self.vaults.insert(*id, v);
+        }
+    }
+
+    fn take_back(&mut self, id: &Hex) {
+        if let Some(v) = self.vaults.remove(id) {
+            self.child_vaults.insert(*id, v);
+        }
+    }
+
+    /// `push_async` for a child vault.
+    async fn push_child_async(&mut self, id: &Hex) -> Result<()> {
+        self.lend(id);
+        let r = self.push_async(id).await;
+        self.take_back(id);
+        r
+    }
+
+    /// Vault `v`'s child agent, if it's a child vault `parent` made: roster v0 signed by `parent`, and exactly
+    /// `parent` and `person` (its owner) as owners, and one reader named `PARENT.NAME`. Gives the reader's entry.
+    fn child_of<'a>(v: &'a Vault, parent: &str, person: &str) -> Option<&'a Member> {
+        let m = &v.roster.as_ref()?.members;
+        let child = m.iter().find(|m| m.role == Role::Reader)?;
+        let named = child.username.strip_prefix(parent).and_then(|n| n.strip_prefix('.')).is_some_and(|n| !n.is_empty() && !n.contains('.'));
+        let owner = |n: &str| m.iter().any(|m| m.username == n && m.role == Role::Owner && m.expires.is_none());
+        (v.creator == parent && m.len() == 3 && named && owner(parent) && owner(person)).then_some(child)
+    }
+
+    /// Who owns this account's agents: us, or for an agent its owner.
+    fn person(&self) -> String {
+        self.keyring.owner.clone().unwrap_or_else(|| self.username().to_string())
+    }
+
+    /// A child vault's copies, as its parent recorded them when it made it (`VaultMeta`'s `copies`): each original
+    /// with the id of its copy, which may be gone for now (DESIGN "Agents").
+    fn copies(v: &Vault) -> Vec<(plaintext_core::item::CopyOf, Hex)> {
+        #[derive(serde::Deserialize)]
+        struct Rec {
+            vault: Hex,
+            item: Hex,
+            copy: Hex,
+        }
+        let recs: Vec<Rec> = v.meta.extra.get("copies").and_then(|c| serde_json::from_value(c.clone()).ok()).unwrap_or_default();
+        recs.into_iter().map(|r| (plaintext_core::item::CopyOf { vault: r.vault, item: r.item }, r.copy)).collect()
+    }
+
+    /// The child agents `parents` made, from the child vaults this device has (the server keeps only those of
+    /// children still on), with each one's latest read.
+    async fn children_of_async(&self, parents: &[String]) -> Result<Vec<ChildInfo>> {
+        let mut out = vec![];
+        let person = self.person();
+        for (id, v) in &self.child_vaults {
+            let Some((parent, child)) = parents.iter().find_map(|p| Some((p, Self::child_of(v, p, &person)?))) else { continue };
+            let last_active = match self.audit_async(id).await {
+                Ok(log) => log.iter().filter(|e| e.username == child.username).map(|e| e.ts).max(),
+                Err(e @ Error::Server(401, _)) => return Err(e),
+                Err(_) => None,
+            };
+            let mut items: Vec<String> = v.items().filter(|(_, it)| it.copy_of.is_some()).map(|(_, it)| it.title.clone()).collect();
+            items.sort();
+            out.push(ChildInfo {
+                name: child.username.clone(),
+                parent: parent.clone(),
+                vault: *id,
+                items,
+                level: child.policy.as_ref().map_or(Contents::See, |p| p.contents),
+                expires: child.expires,
+                last_active,
+            });
+        }
+        out.sort_by(|a, b| a.name.cmp(&b.name));
+        Ok(out)
+    }
+
+    /// This agent's child agents.
+    pub async fn children_async(&self) -> Result<Vec<ChildInfo>> {
+        self.children_of_async(&[self.username().to_string()]).await
+    }
+
+    /// As an agent, make child agent `PARENT.NAME` that can read only `items` (vault, item id), as copies in a child
+    /// vault of its own, at `level` (no more than ours where each item is), until `expires` (by default, and at
+    /// most, our own earliest expiry in those vaults). Gives its username and `ptk_…` key, which goes no further
+    /// than the caller says (DESIGN "Agents").
+    pub async fn create_child_async(&mut self, name: &str, items: &[(Hex, Hex)], level: Contents, expires: Option<u64>) -> Result<(String, plaintext_core::crypto::AgentKey)> {
+        let me = self.username().to_string();
+        let owner = self.keyring.owner.clone().ok_or_else(|| Error::Refused("only an agent makes child agents (people make agents)".into()))?;
+        let name = name.trim().to_lowercase();
+        let name = name.strip_prefix(&format!("{me}.")).unwrap_or(&name).to_string();
+        let full = format!("{me}.{name}");
+        if name.contains('.') || !plaintext_core::identity::valid_username(&full) {
+            return Err(Error::Refused(format!("{name} won't do as a name: letters, digits, dashes and underscores, up to 32 in all with {me}.")));
+        }
+        if items.is_empty() {
+            return Err(Error::Refused("pick at least one item for the child agent".into()));
+        }
+        let mut until = expires;
+        let mut sources: Vec<Hex> = vec![];
+        let mut copies = vec![];
+        for (vid, iid) in items {
+            // Never a child vault's copy: those aren't among `vaults`.
+            let v = self.vaults.get(vid).ok_or(Error::NotFound("that vault".into()))?;
+            let it = v.get(iid).filter(|it| !it.is_trashed()).ok_or(Error::NotFound("that item".into()))?;
+            let p = self.policy(vid);
+            if p.contents < level || !p.covers(&it.tags) {
+                return Err(Error::Refused(format!("you can't give {} at that level: a child agent never sees more than you do", it.title)));
+            }
+            if let Some(pe) = v.roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == me)).and_then(|m| m.expires) {
+                match expires {
+                    Some(e) if e > pe => return Err(Error::Refused(format!("a child agent's access can't last longer than yours to {}", v.meta.name))),
+                    _ => until = Some(until.map_or(pe, |u| u.min(pe))),
+                }
+            }
+            if !sources.contains(vid) {
+                sources.push(*vid);
+            }
+            copies.push((plaintext_core::new_item_id(), it.child_copy(*vid, *iid, level)));
+        }
+        if !self.keyring.contacts.contains_key(&owner) {
+            return Err(Error::Refused(format!("{owner}'s keys aren't pinned here")));
+        }
+        let key = self.create_agent_async(&full, false).await?.0;
+        let made = async {
+            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![] };
+            let contact = |n: &str| self.keyring.contacts.get(n).cloned().ok_or(Error::NotFound(n.to_string()));
+            let (o, c) = (contact(&owner)?, contact(&full)?);
+            let mine = self.me();
+            let mut parent = mine.member(Role::Owner);
+            // The copies show us no more than the originals do.
+            // Nor do they offer it changes: its refresh writes them, never its tools.
+            parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![] });
+            let members = vec![
+                parent,
+                Member { username: owner.clone(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
+                Member { username: full.clone(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role: Role::Reader, expires: until, policy: Some(child_policy) },
+            ];
+            let (mut v, mut nv) = Vault::create_with(&mine, &full, members)?;
+            nv.sources = sources;
+            self.call_async::<()>("POST", "/v1/vaults", Some(&nv)).await?;
+            // Which copy is of which original, kept with the vault so a copy taken away comes back with access.
+            let mut meta = v.meta.clone();
+            let recs: Vec<serde_json::Value> = copies
+                .iter()
+                .filter_map(|(id, c)| c.copy_of.map(|o| serde_json::json!({"vault": o.vault, "item": o.item, "copy": id})))
+                .collect();
+            meta.extra.insert("copies".into(), recs.into());
+            v.set_meta(meta);
+            // Written as refresh writes them: the parent's own entry there allows its tools no changes.
+            for (cid, c) in copies {
+                v.put(cid, c);
+            }
+            let id = v.id;
+            self.child_vaults.insert(id, v);
+            self.push_child_async(&id).await
+        }
+        .await;
+        if let Err(e) = made {
+            // A child with no vault (or part of one) is litter. Turning it off has the server delete its vault, even
+            // one whose reply never came; failing that, the server turns off a child still without a vault in an hour.
+            let _ = self.disable_user_async(&full).await;
+            self.child_vaults.retain(|_, v| Self::child_of(v, &me, &owner).is_none_or(|c| c.username != full));
+            return Err(e);
+        }
+        Ok((full, key))
+    }
+
+    /// Remove child agent `name` (`PARENT.NAME`) for good, as its parent or the person who owns its parent: its key
+    /// stops working and the server deletes its vault with the copies (DESIGN "Agents").
+    pub async fn remove_child_async(&mut self, name: &str) -> Result<()> {
+        let parent = name.rsplit_once('.').map(|(p, _)| p.to_string()).unwrap_or_default();
+        let person = self.person();
+        // A child by its vault (dots are allowed in any username, so the name alone could be any agent's).
+        let child = self.child_vaults.values().any(|v| Self::child_of(v, &parent, &person).is_some_and(|c| c.username == name));
+        let ours = parent == self.username() || self.my_agents_async().await?.iter().any(|(n, _)| *n == parent);
+        if !ours || !child {
+            return Err(Error::Refused(format!("{name} isn't a child agent of yours or of your agents")));
+        }
+        self.disable_user_async(name).await?;
+        self.child_vaults.retain(|_, v| Self::child_of(v, &parent, &person).is_none_or(|c| c.username != name));
+        Ok(())
+    }
+
+    /// Bring child vaults' copies in line with their originals (DESIGN "Agents"), after a sync that listed `listed`
+    /// and failed on `failed`. An agent refreshes the child vaults it made; a person those of their own agents.
+    async fn refresh_copies_async(&mut self, listed: &[Hex], failed: &[Hex]) -> Result<()> {
+        let me = self.username().to_string();
+        let agent = self.keyring.owner.is_some();
+        let person = self.person();
+        // An agent's own child vaults; a person's, those their agents made (checked below). The server keeps only
+        // those of children still on.
+        let owned = |v: &Vault| v.role(&me, now()) == Some(Role::Owner) && !Self::copies(v).is_empty();
+        if !self.child_vaults.values().any(owned) {
+            return Ok(());
+        }
+        // For a person, which agents are theirs (against the pins).
+        let parents: Vec<String> = if agent { vec![me.clone()] } else { self.my_agents_async().await?.into_iter().map(|(n, _)| n).collect() };
+        let mut changed = vec![];
+        for (id, v) in &self.child_vaults {
+            if failed.contains(id) || !owned(v) {
+                continue;
+            }
+            let Some((parent, child)) = parents.iter().find_map(|p| Some((p.clone(), Self::child_of(v, p, &person)?.clone()))) else { continue };
+            let level = child.policy.as_ref().map_or(Contents::See, |p| p.contents);
+            let copies = Self::copies(v);
+            // Only the listed copies: anything else (a merge's "(conflict)" item, say) would outlive its original.
+            let mut edits: Vec<(Hex, Option<Item>)> = v.items().map(|(i, _)| *i).filter(|i| !copies.iter().any(|(_, c)| c == i)).map(|i| (i, None)).collect();
+            for (src, cid) in copies {
+                let want = match self.vaults.get(&src.vault) {
+                    // Out of reach for now, or (for a person) a vault only the agent sees: left as it is.
+                    _ if failed.contains(&src.vault) => continue,
+                    None if !agent || listed.contains(&src.vault) => continue,
+                    None => None,
+                    Some(sv) => {
+                        // The parent's access there as its own client reads it (`policy`).
+                        let entry = sv.roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == parent)).filter(|m| m.expires.is_none_or(|e| now() < e));
+                        let mut p = entry.map(|m| m.policy.clone().unwrap_or_default());
+                        if let Some(p) = p.as_mut()
+                            && (self.keyring.organizers.contains(&parent) || (agent && self.keyring.organizer))
+                        {
+                            p.contents = Contents::Names;
+                        }
+                        sv.get(&src.item)
+                            .filter(|it| !it.is_trashed() && p.as_ref().is_some_and(|p| p.contents >= level && p.covers(&it.tags)))
+                            .map(|it| it.child_copy(src.vault, src.item, level))
+                    }
+                };
+                // A copy taken away comes back once the parent may give it again.
+                match (want, v.get(&cid)) {
+                    (Some(c), Some(have)) if c == *have => {}
+                    (None, None) => {}
+                    (want, _) => edits.push((cid, want)),
+                }
+            }
+            if !edits.is_empty() {
+                changed.push((*id, edits));
+            }
+        }
+        // One that fails doesn't hold up the others; one another device of ours refreshed meanwhile (409) is
+        // simply done next time.
+        let mut first = Ok(());
+        for (id, edits) in changed {
+            let v = self.child_vaults.get_mut(&id).expect("listed above");
+            for (cid, c) in edits {
+                match c {
+                    Some(c) => v.put(cid, c),
+                    None => v.delete(cid),
+                }
+            }
+            match self.push_child_async(&id).await {
+                Err(Error::Server(409, _)) | Ok(()) => {}
+                Err(e) if first.is_ok() => first = Err(e),
+                Err(_) => {}
+            }
+        }
+        first
     }
 }
 
@@ -3165,6 +3474,25 @@ pub struct AgentInfo {
     pub activity: Vec<AgentEvent>,
     /// An organizer: it edits, moves and deletes, and never sees contents (DESIGN "Agents").
     pub organizer: bool,
+    /// The child agents it made (DESIGN "Agents").
+    pub children: Vec<ChildInfo>,
+}
+
+/// A child agent (DESIGN "Agents"): `Session::children`, `AgentInfo::children`.
+#[derive(Serialize, Clone, Debug)]
+pub struct ChildInfo {
+    /// `PARENT.NAME`.
+    pub name: String,
+    pub parent: String,
+    /// Its child vault.
+    pub vault: Hex,
+    /// The titles of its copies.
+    pub items: Vec<String>,
+    pub level: Contents,
+    /// Unix seconds.
+    pub expires: Option<u64>,
+    /// Its latest read (Unix seconds), from its vault's audit log.
+    pub last_active: Option<u64>,
 }
 
 /// An audit entry's action in the apps' words ("saved 2 items"), to follow the username.
@@ -3254,7 +3582,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
         s.load_vaults(dir);
         Ok(s)
     }
@@ -3275,13 +3603,17 @@ impl<T: Transport> Session<T> {
         for f in entries.flatten() {
             let Some(name) = f.file_name().to_str().and_then(|n| n.strip_suffix(".bin")).map(str::to_owned) else { continue };
             let (name, hidden) = name.strip_suffix(".hidden").map_or((name.as_str(), false), |n| (n, true));
+            // Older builds skip these: `{id}.child` doesn't parse as an id.
+            let (name, child) = name.strip_suffix(".child").map_or((name, false), |n| (n, true));
             let Ok(id) = name.parse::<Hex>() else { continue };
             if let Ok(blob) = std::fs::read(f.path())
                 && let Ok(v) = Vault::restore(&self.account, id, &blob)
             {
-                if hidden { &mut self.hidden } else { &mut self.vaults }.insert(id, v);
+                if child { &mut self.child_vaults } else if hidden { &mut self.hidden } else { &mut self.vaults }.insert(id, v);
             }
         }
+        // A child vault left among the others (a save made while one was borrowed) stays apart.
+        self.vaults.retain(|id, _| !self.child_vaults.contains_key(id));
     }
 
     /// Save this device's state to `dir`, sealed with the Account Key: every vault
@@ -3294,11 +3626,19 @@ impl<T: Transport> Session<T> {
             std::fs::write(&tmp, data)?;
             std::fs::rename(tmp, dir.join(format!("{name}.bin")))
         };
-        for (hidden, list) in [(false, &self.vaults), (true, &self.hidden)] {
+        // A child vault that's gone (its child removed) leaves no copies here.
+        for f in std::fs::read_dir(dir)?.flatten() {
+            let name = f.file_name().to_string_lossy().into_owned();
+            if name.strip_suffix(".child.bin").and_then(|n| n.parse::<Hex>().ok()).is_some_and(|id| !self.child_vaults.contains_key(&id)) {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
+        for (kind, list) in [("", &self.vaults), (".hidden", &self.hidden), (".child", &self.child_vaults)] {
             for (id, v) in list {
-                let (name, other) = if hidden { (format!("{id}.hidden"), id.to_string()) } else { (id.to_string(), format!("{id}.hidden")) };
-                write(name, v.snapshot(&self.account))?;
-                let _ = std::fs::remove_file(dir.join(format!("{other}.bin")));
+                write(format!("{id}{kind}"), v.snapshot(&self.account))?;
+                for other in ["", ".hidden", ".child"].into_iter().filter(|o| *o != kind) {
+                    let _ = std::fs::remove_file(dir.join(format!("{id}{other}.bin")));
+                }
             }
         }
         write("keyring".into(), self.keyring_snapshot())
@@ -3507,6 +3847,15 @@ impl<T: Transport> Session<T> {
     }
 
     /// See `agents_async`.
+    pub fn children(&self) -> Result<Vec<ChildInfo>> {
+        block_on(self.children_async())
+    }
+    pub fn create_child(&mut self, name: &str, items: &[(Hex, Hex)], level: Contents, expires: Option<u64>) -> Result<(String, plaintext_core::crypto::AgentKey)> {
+        block_on(self.create_child_async(name, items, level, expires))
+    }
+    pub fn remove_child(&mut self, name: &str) -> Result<()> {
+        block_on(self.remove_child_async(name))
+    }
     pub fn agents(&self) -> Result<Vec<AgentInfo>> {
         block_on(self.agents_async())
     }

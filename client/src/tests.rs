@@ -5400,3 +5400,345 @@ fn policy_spelling() {
     let later: Policy = serde_json::from_value(serde_json::json!({"contents": "glimpse", "changes": "rename"})).unwrap();
     assert_eq!((later.contents, later.changes), (Contents::Names, Changes::None));
 }
+
+/// Child agents (DESIGN "Agents"): an agent hands a child copies of some of its items, enforced by keys, kept
+/// current, capped by its own access, and every server refusal.
+#[test]
+fn child_agents() {
+    let (url, _path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let ai = alice.create_vault("AI agents").unwrap();
+    let other = alice.create_vault("Other").unwrap();
+    let (a, b, c) = (plaintext_core::new_item_id(), plaintext_core::new_item_id(), plaintext_core::new_item_id());
+    alice.put_item(&ai, a, item("Stripe", "sk_live_1")).unwrap();
+    alice.put_item(&ai, b, item("GitHub", "ghp_2")).unwrap();
+    alice.put_item(&ai, c, item("AWS", "aws_3")).unwrap();
+    alice.put_item(&other, plaintext_core::new_item_id(), item("Bank", "bank_4")).unwrap();
+    let pexp = now() + 7 * 86400;
+    let (pkey, _) = alice.new_agent_with("t3", &[(ai, Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] })], false, Some(pexp), |e| e.to_string()).unwrap();
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    parent.sync().unwrap();
+
+    // The caps, checked before anything is made: no more than the parent sees, for no longer.
+    assert!(matches!(parent.create_child("deploy", &[(ai, a)], Contents::See, None), Err(Error::Refused(m)) if m.contains("never sees more")));
+    assert!(matches!(parent.create_child("deploy", &[(ai, a)], Contents::Use, Some(pexp + 1)), Err(Error::Refused(m)) if m.contains("longer")));
+    assert!(matches!(alice.create_child("deploy", &[(ai, a)], Contents::Use, None), Err(Error::Refused(_))), "people make agents, not children");
+
+    // A parent with 3 items makes a child for 1: by default it expires with the parent.
+    let (name, ckey) = parent.create_child("deploy", &[(ai, a)], Contents::Use, None).unwrap();
+    assert_eq!(name, "t3.deploy");
+    let mut child = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.vaults.len(), 1, "only its child vault");
+    let (cv, _, copy) = child.one("stripe", None).unwrap();
+    assert_eq!(copy.password, "sk_live_1");
+    assert_eq!(child.policy(&cv).contents, Contents::Use);
+    assert!(child.find("github", None).is_empty() && child.find("bank", None).is_empty());
+    // It has no key for anything else: the server won't even serve it the source vault.
+    assert_eq!(status(child.call::<VaultResponse>("GET", &format!("/v1/vaults/{ai}?since=0"), NONE)), 404);
+    let kids = parent.children().unwrap();
+    assert_eq!((kids.len(), kids[0].items.clone(), kids[0].level, kids[0].expires), (1, vec!["Stripe".to_string()], Contents::Use, Some(pexp)));
+    parent.sync().unwrap();
+    assert_eq!(parent.vaults.keys().collect::<Vec<_>>(), [&ai], "its child's vault isn't one of its own");
+    assert_eq!(parent.find("stripe", None).len(), 1);
+    // Names without a dot, and copies only of originals (a child vault isn't among its vaults).
+    assert!(matches!(parent.create_child("a.b", &[(ai, a)], Contents::Use, None), Err(Error::Refused(_))));
+    assert!(matches!(parent.create_child("again", &[(cv, a)], Contents::Use, None), Err(Error::NotFound(_))));
+
+    // The person sees it under the parent, and nowhere else: not among her vaults, items, search (so Watchtower,
+    // export, autofill and the rest, which read those), nor in the account as apps that don't know children read it.
+    alice.sync().unwrap();
+    assert!(!alice.vaults.contains_key(&cv) && !alice.hidden.contains_key(&cv));
+    assert_eq!(alice.find("stripe", None).len(), 1);
+    assert_eq!(alice.items(None, false).filter(|(_, _, i)| i.title == "Stripe").count(), 1);
+    let raw = |s: &Session<Http>| -> serde_json::Value { s.call("GET", "/v1/account", NONE).unwrap() };
+    let has = |v: &serde_json::Value, k: &str| v[k].as_array().is_some_and(|l| l.contains(&serde_json::json!(cv)));
+    let (a_raw, p_raw, c_raw) = (raw(&alice), raw(&parent), raw(&child));
+    assert!(!has(&a_raw, "vaults") && !has(&p_raw, "vaults") && has(&a_raw, "child_vaults") && has(&p_raw, "child_vaults"));
+    assert!(has(&c_raw, "vaults") && !has(&c_raw, "child_vaults"), "the child's own vault is its one vault");
+    // Nor is the child offered to share with: the directory lists it only to its parent.
+    // Saved apart on the device, and opened apart offline.
+    let dir = std::env::temp_dir().join(format!("plaintext-child-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    alice.save_local(&dir).unwrap();
+    assert!(dir.join(format!("{cv}.child.bin")).exists() && !dir.join(format!("{cv}.bin")).exists());
+    let acct = plaintext_core::Account { id: alice.account.id, account_key: alice.account.account_key.clone() };
+    let off = Session::offline(Http::new("http://127.0.0.1:9"), alice.token.clone(), acct, &dir).unwrap();
+    assert!(!off.vaults.contains_key(&cv) && off.child_vaults.contains_key(&cv));
+    let listed = |s: &Session<Http>| s.users().unwrap().iter().any(|u| plaintext_core::identity::check_identity(&u.identity).unwrap().username == "t3.deploy");
+    assert!(!listed(&alice) && listed(&parent));
+    let agents = alice.agents().unwrap();
+    let t3 = agents.iter().find(|x| x.name == "t3").unwrap();
+    assert_eq!(t3.children.len(), 1);
+    assert!(t3.access.iter().all(|x| x.vault == ai), "its child vault is listed with the child only");
+    assert!(alice.agents().unwrap().iter().all(|x| x.name != "t3.deploy"));
+    let acct: AccountResponse = alice.call("GET", "/v1/account", NONE).unwrap();
+    assert!(!acct.paid.contains(&cv));
+    assert!(alice.audit(&cv).unwrap().iter().any(|e| e.username == "t3.deploy" && e.action == "read"));
+
+    // The original changes; the child sees it after the parent's next run.
+    let mut s = alice.vaults[&ai].get(&a).unwrap().clone();
+    s.password = "sk_live_rotated".into();
+    alice.put_item(&ai, a, s).unwrap();
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    parent.sync().unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.one("stripe", None).unwrap().2.password, "sk_live_rotated");
+    // The person's sync refreshes too: once the parent can't see it any more, the copy goes.
+    let mut tagged = alice.vaults[&ai].get(&a).unwrap().clone();
+    tagged.password = "sk_live_3".into();
+    alice.put_item(&ai, a, tagged).unwrap();
+    alice.sync().unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.one("stripe", None).unwrap().2.password, "sk_live_3", "the person's sync copied it");
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] };
+    alice.set_agent_access(&ai, "t3", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![] }, Some(pexp)).unwrap();
+    alice.sync().unwrap();
+    child.sync().unwrap();
+    assert!(child.find("stripe", None).is_empty(), "the parent sees names only now, so the child loses its copy");
+    alice.set_agent_access(&ai, "t3", use_only.clone(), Some(pexp)).unwrap();
+    alice.sync().unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.one("stripe", None).unwrap().2.password, "sk_live_3", "back once the parent may give it again");
+    // Recently Deleted and back, with the parent's own runs this time.
+    let run = || {
+        let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+        p.sync().unwrap();
+        p
+    };
+    alice.set_trashed(&ai, a, true).unwrap();
+    run();
+    child.sync().unwrap();
+    assert!(child.find("stripe", None).is_empty(), "an original in Recently Deleted");
+    alice.set_trashed(&ai, a, false).unwrap();
+    run();
+    child.sync().unwrap();
+    assert!(child.one("stripe", None).is_ok(), "restored");
+    // The parent taken out of the vault: its next run takes the copy away; given the vault again, back it comes.
+    alice.revoke(&ai, "t3").unwrap();
+    run();
+    child.sync().unwrap();
+    assert!(child.find("stripe", None).is_empty(), "the parent can't read it any more");
+    alice.set_agent_access(&ai, "t3", use_only.clone(), Some(pexp)).unwrap();
+    run();
+    child.sync().unwrap();
+    assert!(child.one("stripe", None).is_ok(), "given back");
+    // Only the listed copies stay: a stray item (a merge's "(conflict)" one, say) goes at the next refresh.
+    alice.sync().unwrap();
+    alice.child_vaults.get_mut(&cv).unwrap().put(plaintext_core::new_item_id(), item("Stripe (conflict)", "sk_live_old"));
+    block_on(alice.push_child_async(&cv)).unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.vaults[&cv].items().count(), 2);
+    run();
+    child.sync().unwrap();
+    assert_eq!(child.find("stripe", None).len(), 1, "the stray item is gone");
+
+    // No grandchildren.
+    assert_eq!(status(child.create_vault("mine")), 403);
+
+    // The server's refusals, with requests made by hand.
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    parent.sync().unwrap();
+    parent.create_agent("t3.two").unwrap().1.unwrap();
+    let roster = |p: &Session<Http>, child: &str, role: Role, exp: Option<u64>, level: Contents, owner: &str| {
+        let me = p.me();
+        let pin = |n: &str| p.keyring.contacts[n].clone();
+        let (o, c) = (pin(owner), pin(child));
+        let mut mine = me.member(Role::Owner);
+        mine.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![] });
+        vec![
+            mine,
+            Member { username: owner.into(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
+            Member { username: child.into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role, expires: exp, policy: Some(Policy { contents: level, changes: Changes::None, tags: vec![] }) },
+        ]
+    };
+    let post = |p: &Session<Http>, members: Vec<Member>, sources: Vec<Hex>| {
+        let (_, mut nv) = Vault::create_with(&p.me(), "x", members).unwrap();
+        nv.sources = sources;
+        status(p.call::<()>("POST", "/v1/vaults", Some(&nv)))
+    };
+    let ok = |p: &Session<Http>| roster(p, "t3.two", Role::Reader, Some(pexp), Contents::Use, "alice");
+    assert_eq!(post(&parent, ok(&parent), vec![other]), 403, "more than the parent can read: a vault it isn't in");
+    assert_eq!(post(&parent, ok(&parent), vec![]), 403, "an agent makes no other vaults");
+    assert_eq!(post(&parent, roster(&parent, "t3.two", Role::Writer, Some(pexp), Contents::Use, "alice"), vec![ai]), 403, "a write role");
+    assert_eq!(post(&parent, roster(&parent, "t3.two", Role::Reader, Some(pexp + 1), Contents::Use, "alice"), vec![ai]), 403, "a later expiry");
+    assert_eq!(post(&parent, roster(&parent, "t3.two", Role::Reader, None, Contents::Use, "alice"), vec![ai]), 403, "no expiry under an expiring parent");
+    assert_eq!(post(&parent, roster(&parent, "t3.two", Role::Reader, Some(pexp), Contents::See, "alice"), vec![ai]), 403, "a higher level");
+    assert_eq!(post(&parent, roster(&parent, "t3.deploy", Role::Reader, Some(pexp), Contents::Use, "alice"), vec![ai]), 409, "a child has one vault");
+    assert_eq!(post(&parent, ok(&parent), vec![cv]), 403, "copies come from originals, not another child vault");
+    let mut seeing = ok(&parent);
+    seeing[0].policy = None;
+    assert_eq!(post(&parent, seeing, vec![ai]), 403, "the parent's own entry carries the child's level");
+    // Someone else's: another agent's child, or another person as owner.
+    let (okey, _) = alice.new_agent_with("other-bot", &[(ai, Policy { contents: Contents::See, changes: Changes::None, tags: vec![] })], false, None, |e| e.to_string()).unwrap();
+    let mut obot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&okey).unwrap()), "x").unwrap();
+    obot.sync().unwrap();
+    obot.pin_user("t3.two").unwrap();
+    assert_eq!(post(&obot, roster(&obot, "t3.two", Role::Reader, None, Contents::Use, "alice"), vec![ai]), 403, "another agent's child");
+    let code = alice.invite().unwrap();
+    let (_, _bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    parent.pin_user("bob").unwrap();
+    assert_eq!(post(&parent, roster(&parent, "t3.two", Role::Reader, Some(pexp), Contents::Use, "bob"), vec![ai]), 403, "another person as owner");
+    let (_, mut nv) = Vault::create_with(&parent.me(), "x", ok(&parent)).unwrap();
+    nv.sources = vec![ai];
+    nv.keys.retain(|k| k.username != "alice");
+    assert_eq!(status(parent.call::<()>("POST", "/v1/vaults", Some(&nv))), 400, "the vault key opens for the person too");
+    assert_eq!(post(&parent, ok(&parent), vec![ai]), 200, "within the rules");
+    // In its child vault, the parent only takes access away.
+    parent.sync().unwrap();
+    let two = *parent.child_vaults.iter().find(|(_, v)| v.meta.name == "x").unwrap().0;
+    let tv = &parent.child_vaults[&two];
+    let refused = |up: RosterUpdate| status(parent.call::<()>("POST", &format!("/v1/vaults/{two}/roster"), Some(&up)));
+    let level = |c| Some(Policy { contents: c, changes: Changes::None, tags: vec![] });
+    assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp + 10), level(Contents::Use), now()).unwrap()), 403, "a later expiry");
+    assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp), level(Contents::See), now()).unwrap()), 403, "a higher level");
+    assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Writer, Some(pexp), None, now()).unwrap()), 403, "a write role");
+    assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "bob", Role::Reader, None, None, now()).unwrap()), 403, "someone new");
+    assert_eq!(refused(tv.revoke(&parent.me(), &["alice"], now()).unwrap()), 403, "the person stays an owner");
+    // A grandchild account, and the cap.
+    let mut gchild = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    let (_, g) = plaintext_core::create_agent(&mut gchild.keyring.clone(), "t3.deploy.x").unwrap();
+    assert_eq!(status(gchild.call::<()>("POST", "/v1/agents", Some(&g.request))), 403);
+    let _ = &mut gchild;
+    for i in 2..50 {
+        let (_, s) = plaintext_core::create_agent(&mut parent.keyring.clone(), &format!("t3.c{i}")).unwrap();
+        assert_eq!(status(parent.call::<()>("POST", "/v1/agents", Some(&s.request))), 200);
+    }
+    let (_, s) = plaintext_core::create_agent(&mut parent.keyring.clone(), "t3.toomany").unwrap();
+    assert_eq!(status(parent.call::<()>("POST", "/v1/agents", Some(&s.request))), 409);
+    // These have no vault, so they aren't children to `remove_child` (a dot is allowed in any name): turned off as accounts.
+    assert!(matches!(parent.remove_child("t3.c2"), Err(Error::Refused(_))));
+    parent.disable_user("t3.c2").unwrap();
+    for bad in ["notmine", "t3.a.b"] {
+        let (_, s) = plaintext_core::create_agent(&mut parent.keyring.clone(), bad).unwrap();
+        assert_eq!(status(parent.call::<()>("POST", "/v1/agents", Some(&s.request))), 400, "a child is named PARENT.NAME: {bad}");
+    }
+
+    for i in 3..50 {
+        parent.disable_user(&format!("t3.c{i}")).unwrap();
+    }
+
+    // The person keeps a child vault's members as they are, and a child is in no other vault.
+    alice.sync().unwrap();
+    let up = alice.child_vaults[&cv].revoke(&alice.me(), &["t3.deploy"], now()).unwrap();
+    assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{cv}/roster"), Some(&up))), 403, "removing the child is removing it");
+    alice.pin_user("bob").unwrap();
+    let up = alice.child_vaults[&cv].grant(&alice.me(), &alice.keyring, "bob", Role::Reader, None, None, now()).unwrap();
+    assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{cv}/roster"), Some(&up))), 403, "someone new");
+    let up = alice.vaults[&other].grant(&alice.me(), &alice.keyring, "t3.deploy", Role::Reader, None, None, now()).unwrap();
+    assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{other}/roster"), Some(&up))), 403, "a child in someone's own vault");
+
+    // Every way a child vault goes takes the child with it, and the other way round: nothing is left behind.
+    let child_vaults = |s: &Session<Http>| -> Vec<Hex> { serde_json::from_value(raw(s)["child_vaults"].clone()).unwrap_or_default() };
+    let login = |k: &AgentKey| Session::login(Http::new(&url), &derive_agent(k), "ci");
+    let fresh = |n: &str| -> (Hex, AgentKey) {
+        let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+        p.sync().unwrap();
+        let k = p.create_child(n, &[(ai, b)], Contents::Names, None).unwrap().1;
+        let mut c = login(&k).unwrap();
+        c.sync().unwrap();
+        (*c.vaults.keys().next().unwrap(), k)
+    };
+    let leave = |s: &Session<Http>, id: &Hex| {
+        let req = s.me().sign_doc("leave", &LeaveVault { vault_id: *id, ts: now_ms(), delete: true });
+        status(s.call::<()>("POST", &format!("/v1/vaults/{id}/leave"), Some(&req)))
+    };
+    // A names-only copy carries no value at all: no secret, nor any field's.
+    let mut gh = alice.vaults[&ai].get(&b).unwrap().clone();
+    let mut field = plaintext_core::item::Field { label: "region".into(), kind: "text".into(), value: "us-east-1".into(), ..Default::default() };
+    field.extra.insert("future".into(), "a value a newer app keeps here".into());
+    gh.sections = vec![plaintext_core::item::Section { fields: vec![field], ..Default::default() }];
+    alice.put_item(&ai, b, gh).unwrap();
+    let (v3, k3) = fresh("three");
+    let mut c3 = login(&k3).unwrap();
+    c3.sync().unwrap();
+    let g = c3.one("github", None).unwrap().2;
+    assert!(g.title == "GitHub" && g.password.is_empty() && g.sections[0].fields[0].label == "region" && g.sections[0].fields[0].value.is_empty() && g.sections[0].fields[0].extra.is_empty());
+    // The parent removes one.
+    parent.remove_child("t3.two").unwrap();
+    assert!(!child_vaults(&alice).contains(&two));
+    // The person removes one.
+    alice.remove_child("t3.deploy").unwrap();
+    assert_eq!(status(child.sync()), 401);
+    assert!(!child_vaults(&alice).contains(&cv) && !alice.child_vaults.contains_key(&cv));
+    // The parent, the person or the child leaves it.
+    assert_eq!(leave(&Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap(), &v3), 200);
+    assert_eq!(status(login(&k3)), 401, "a child without its vault is off");
+    let (v4, k4) = fresh("four");
+    assert_eq!(leave(&alice, &v4), 200);
+    assert_eq!(status(login(&k4)), 401);
+    let (v5, k5) = fresh("five");
+    assert_eq!(leave(&login(&k5).unwrap(), &v5), 200);
+    assert_eq!(status(login(&k5)), 401);
+    assert!(child_vaults(&alice).is_empty());
+    // A vault for a child that lost one, or never got one in time, is refused: here, made by hand, with the reply lost.
+    let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    p.sync().unwrap();
+    p.pin_user("t3.five").unwrap();
+    assert_eq!(post(&p, roster(&p, "t3.five", Role::Reader, Some(pexp), Contents::Use, "alice"), vec![ai]), 403, "a removed child gets no vault again");
+    p.create_agent("t3.six").unwrap().1.unwrap();
+    assert_eq!(post(&p, roster(&p, "t3.six", Role::Reader, Some(pexp), Contents::Use, "alice"), vec![ai]), 200);
+    assert_eq!(child_vaults(&alice).len(), 1);
+    p.disable_user("t3.six").unwrap();
+    assert!(child_vaults(&alice).is_empty(), "the server knows whose it was");
+
+    // Removing the parent removes its children and their vaults.
+    let (_, k7) = fresh("seven");
+    alice.sync().unwrap();
+    assert_eq!(alice.agents().unwrap().into_iter().flat_map(|x| x.children).map(|c| c.name).collect::<Vec<_>>(), ["t3.seven"]);
+    alice.disable_user("t3").unwrap();
+    assert_eq!(status(login(&k7)), 401);
+    assert!(child_vaults(&alice).is_empty());
+    alice.sync().unwrap();
+    assert!(alice.child_vaults.is_empty());
+    // Once the person syncs, a removed child vault's copies leave the device too.
+    alice.save_local(&dir).unwrap();
+    assert!(!dir.join(format!("{cv}.child.bin")).exists());
+    let _ = std::fs::remove_dir_all(&dir);
+
+    // An agent that deletes its own account takes its children and their vaults.
+    let (bkey, _) = alice.new_agent_with("bot", &[(ai, use_only.clone())], false, None, |e| e.to_string()).unwrap();
+    let bderived = derive_agent(&AgentKey::parse(&bkey).unwrap());
+    let mut bot = Session::login(Http::new(&url), &bderived, "x").unwrap();
+    bot.sync().unwrap();
+    let k8 = bot.create_child("eight", &[(ai, b)], Contents::Use, None).unwrap().1;
+    assert_eq!(child_vaults(&alice).len(), 1);
+    bot.delete_account(&bderived).unwrap();
+    assert_eq!(status(login(&k8)), 401);
+    assert!(child_vaults(&alice).is_empty());
+}
+
+/// A lapsed (or full) account refuses a refresh's push that grows, but the copies it takes away still go: the push
+/// sends deletes on their own after a 507 (`push_async`).
+#[test]
+fn child_copy_removal_passes_a_lapsed_plan() {
+    let (url, _path) = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
+    let (_, admin) = join(Http::new(&url), "alice", "alice pw", None, "t");
+    let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", None, "t");
+    let ai = bob.create_vault("AI agents").unwrap();
+    let (a, b) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
+    bob.put_item(&ai, a, item("Stripe", "sk_1")).unwrap();
+    bob.put_item(&ai, b, item("GitHub", "ghp_2")).unwrap();
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![] };
+    let (pkey, _) = bob.new_agent_with("t3", &[(ai, use_only)], false, Some(now() + 86400), |e| e.to_string()).unwrap();
+    let run = || {
+        let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+        let _ = p.sync();
+        p
+    };
+    let ckey = run().create_child("deploy", &[(ai, a), (ai, b)], Contents::Use, None).unwrap().1;
+    let mut child = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    child.sync().unwrap();
+    assert_eq!(child.find("stripe", None).len() + child.find("github", None).len(), 2);
+
+    // One original goes to Recently Deleted and the other grows; then his plan lapses before the parent's next run.
+    bob.set_trashed(&ai, a, true).unwrap();
+    let mut g = bob.vaults[&ai].get(&b).unwrap().clone();
+    g.password = "x".repeat(4000);
+    bob.put_item(&ai, b, g).unwrap();
+    let lapsed = Plan { name: "personal".into(), quota: None, until: Some(1) };
+    assert_eq!(status(admin.call::<()>("PUT", "/v1/users/bob/plan", Some(&Some(lapsed)))), 200);
+    run();
+    child.sync().unwrap();
+    assert!(child.find("stripe", None).is_empty(), "the copy taken away went up on its own");
+    assert_eq!(child.one("github", None).unwrap().2.password, "ghp_2", "the update waits for a plan");
+}
