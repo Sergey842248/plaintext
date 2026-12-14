@@ -8,7 +8,7 @@
 #   apple/release.sh --upload  also uploads both builds to App Store Connect for TestFlight, from main only.
 #                              Only on Nikita's word. The upload may stall if the app record has no version for
 #                              that platform yet (as Plain Wallet's did).
-# The build number is the commit count of HEAD, which only grows on main; the version is Cargo.toml's.
+# The build number is the commit count of HEAD, which only grows on main; the version is Cargo.toml's (or VERSION).
 # ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH (absolute) pick another API key. Needs rustup with the Apple targets.
 set -eu
 cd "$(dirname "$0")/.."
@@ -27,8 +27,9 @@ team=ACWP4F58HZ
   { echo "--upload builds only from main (HEAD must be on origin/main)" >&2; exit 1; }
 [ -z "$upload" ] || [ -z "$(git status --porcelain)" ] || { echo "--upload needs a clean checkout" >&2; exit 1; }
 build=$(git rev-list --count HEAD)
-# The version is the workspace's (Cargo.toml), whatever the Xcode project says.
-version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+# The version is the workspace's (Cargo.toml), whatever the Xcode project says. VERSION=x.y.z overrides it for an
+# Apple-only release ahead of the others (the next full release then needs a later one for the App Store).
+version=${VERSION:-$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)}
 [ -n "$version" ] || { echo "No version in Cargo.toml's [workspace.package]" >&2; exit 1; }
 out=$PWD/apple/build/release
 log=$out/xcodebuild.log

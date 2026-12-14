@@ -13,6 +13,7 @@
 # With FOLD=1 it folds and unfolds an iPhone Duo with an item open, in the editor and in Watchtower: really on a Duo
 # simulator with HINGE=<duo-hinge> (github.com/tosbaha/duo-fold-control, tools/duo-hinge.m: clang -fobjc-arc
 # -framework Foundation -o duo-hinge duo-hinge.m), else by turning any iPhone simulator sideways.
+# STORE=1 with HINGE on a Duo simulator also keeps its inner display: inner-1 (Watchtower) and inner-2 (an item).
 # With STORE=1 it takes the App Store screenshots: alice joins an admin's server on a trial with the App
 # Store's plans and some demo items. The Simulator's StoreKit shows the plans' real prices, so the plan shot is also
 # the subscriptions' App Review screenshot.
@@ -142,7 +143,7 @@ if [ "${PAIR:-}" = 1 ]; then
   for _ in $(seq 30); do grep -q '^plaintext:pair:' "$tmp/pair.log" && break; sleep 1; done
   export TEST_RUNNER_PT_PAIR="$(grep -o '^plaintext:pair:[^[:space:]]*' "$tmp/pair.log")"
 fi
-if [ "${FOLD:-}" = 1 ] && [ -n "${HINGE:-}" ]; then
+if [ -n "${HINGE:-}" ]; then
   # The test writes the hinge's next state here; the test runner won't start on an unfolded Duo.
   "$HINGE" -d "$sim" closed >/dev/null
   export TEST_RUNNER_PT_HINGE="$tmp/hinge"

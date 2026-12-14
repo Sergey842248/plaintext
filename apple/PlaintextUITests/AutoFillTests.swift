@@ -217,11 +217,21 @@ final class AutoFillTests: XCTestCase {
         first.tap()
         _ = wait(app.staticTexts["octo.alice"])
         shot("store-item")
-        let tabs = app.tabBars.firstMatch.exists
-        if tabs { app.tabBars.buttons["Watchtower"].tap() } else { wait(app.staticTexts["Watchtower"]).tap() }
+        // The phone's tabs (on an iPhone Duo's cover display a rail, which isn't a tab bar to XCUITest), or the sidebar.
+        let tabs = app.buttons["Items"].exists
+        if tabs { app.buttons["Watchtower"].firstMatch.tap() } else { wait(app.staticTexts["Watchtower"]).tap() }
         sleep(2)
         shot("store-watchtower")
-        if tabs { app.tabBars.buttons["Settings"].tap() } else { wait(app.buttons["Settings"].firstMatch).tap() }
+        if env["PT_HINGE"] != nil {
+            // An iPhone Duo's inner display, which autofill.sh keeps at each unfold (inner-1, inner-2): Watchtower
+            // beside the item, then the item beside the list.
+            fold(true)
+            fold(false)
+            app.buttons["Items"].tap()
+            fold(true)
+            fold(false)
+        }
+        if tabs { app.buttons["Settings"].firstMatch.tap() } else { wait(app.buttons["Settings"].firstMatch).tap() }
         wait(app.staticTexts["alice"]).tap()
         let restore = app.buttons["Restore Purchases"]
         for _ in 0..<4 where !(restore.exists && restore.isHittable) { app.swipeUp() }
@@ -229,26 +239,27 @@ final class AutoFillTests: XCTestCase {
         shot("store-plan")
     }
 
+    /// Folds or unfolds an iPhone Duo. With PT_HINGE, autofill.sh turns the simulator's hinge: the test writes "flat"
+    /// or "closed" there and the script takes the file away once done. Without it, on any iPhone, the app
+    /// (-foldOnTurn, Debug) takes turning it sideways for unfolding.
+    func fold(_ open: Bool) {
+        if let hinge = env["PT_HINGE"] {
+            try? (open ? "flat" : "closed").write(toFile: hinge, atomically: true, encoding: .utf8)
+            for _ in 0..<30 where FileManager.default.fileExists(atPath: hinge) { sleep(1) }
+            sleep(3)
+        } else {
+            XCUIDevice.shared.orientation = open ? .landscapeLeft : .portrait
+            sleep(2)
+        }
+    }
+
     /// iPhone Duo (FOLD=1): folding switches between the tabs and the sidebar with columns while the app runs, and keeps
-    /// the open item, the editor with what's typed in it, and Watchtower. On a Duo simulator with HINGE, the test asks
-    /// autofill.sh to turn the hinge (PT_HINGE: it writes "flat" or "closed" there and the script takes the file away
-    /// once done). Without it, on any iPhone, the app (-foldOnTurn, Debug) takes turning it sideways for unfolding.
+    /// the open item, the editor with what's typed in it, and Watchtower (`fold` says how it folds).
     func testFoldKeepsThePlace() throws {
-        let hinge = env["PT_HINGE"]
-        if hinge == nil {
+        if env["PT_HINGE"] == nil {
             app.launchArguments = ["-foldOnTurn"]
             XCUIDevice.shared.orientation = .portrait
             addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
-        }
-        let fold = { (open: Bool) in
-            if let hinge {
-                try? (open ? "flat" : "closed").write(toFile: hinge, atomically: true, encoding: .utf8)
-                for _ in 0..<30 where FileManager.default.fileExists(atPath: hinge) { sleep(1) }
-                sleep(3)
-            } else {
-                XCUIDevice.shared.orientation = open ? .landscapeLeft : .portrait
-                sleep(2)
-            }
         }
         // The phone's tabs (on the Duo's cover display a rail at the side, which isn't a tab bar to XCUITest).
         let tabs = app.buttons["Items"]

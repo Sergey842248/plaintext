@@ -29,7 +29,7 @@ The App Store sells `com.borodutch.plaintext.cloud.monthly` and `.yearly` (subsc
 
 ## Store screenshots
 
-- **iPhone and iPad:** `STORE=1 apple/autofill.sh <simulator> <dir>` on an iPhone 6.9" and a 13" iPad simulator. The plan shot is also the subscriptions' App Review screenshot.
+- **iPhone and iPad:** `STORE=1 apple/autofill.sh <simulator> <dir>` on an iPhone 6.9" and a 13" iPad simulator. The plan shot is also the subscriptions' App Review screenshot. On an iPhone Duo simulator add `HINGE=<duo-hinge>` (below): the cover display's shots come out as usual, and `inner-1.png` (Watchtower) and `inner-2.png` (an item) are the inner display's, 2853×2007. App Store Connect takes both sizes in the `APP_IPHONE_DUO` set. `xcrun simctl status_bar <sim> override --time 9:41` first.
 - **Mac:** after `apple/build-rust.sh`, `apple/mac-store-shots.sh <dir>` takes 01-items, 02-shared-vault and 03-watchtower at 1440×900 (2880×1800 on a Retina display), sizes the Mac App Store takes. The Debug app signs in to a local demo account (`PT_SIGNIN`, ShotDriver.swift) and its real window shows on screen for about half a minute, in the system's light or dark appearance.
 
 ## Mac unit tests
