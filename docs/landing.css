@@ -523,3 +523,20 @@ footer a { color: var(--body); }
   .get-label { font-size: 1rem; }
   .get-btn { gap: 0.6rem; }
 }
+
+/* Every place to get Plaintext, right under the hero button: store channels link to their store,
+   the rest to their card in #download. Add Firefox and Edge here once their listings are live.
+   One row of ten when the column is wide enough, five by two on phones. */
+.avail { margin-top: 1.75rem; container-type: inline-size; }
+.avail p { margin: 0; color: var(--muted); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.avail ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem 0; margin: 0.6rem 0 0 -0.25rem; padding: 0; list-style: none; }
+@container (min-width: 32rem) { .avail ul { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+.avail a {
+  display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+  padding: 0.6rem 0 0.5rem; border-radius: 12px;
+  color: var(--body); font-size: 0.78rem; line-height: 1; white-space: nowrap; text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.avail svg { width: 28px; height: 28px; color: var(--fg); transition: color 0.2s ease, transform 0.2s ease; }
+.avail a:hover, .avail a:focus-visible { color: var(--fg); background: var(--accent-soft); }
+.avail a:hover svg, .avail a:focus-visible svg { color: var(--accent-ink); transform: translateY(-2px); }
