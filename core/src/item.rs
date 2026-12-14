@@ -343,7 +343,9 @@ impl Item {
 
     /// What changed from `older` to this item, as lines to show ("Password
     /// changed", "Renamed from “Bank”"). Names what changed, never a secret's
-    /// value: titles, field labels, tags and attachment names only.
+    /// value: titles, field labels, tags and attachment names only. Agents
+    /// that may see no value get these lines too (`organize::with_history`,
+    /// which only takes out a passkey's site), so a line never carries one.
     pub fn changes(&self, older: &Item) -> Vec<String> {
         let (new, old) = (self, older);
         let mut out: Vec<String> = vec![];
@@ -380,27 +382,28 @@ impl Item {
             (0, 1) => out.push("Website removed".into()),
             (_, r) => out.push(format!("{r} websites removed")),
         }
-        // Fields by section, label and which of that name it is; empty ones count as absent.
+        // Fields by section, label and which of that name it is; empty ones count as absent. By the label as it is, so
+        // one without a label (shown as "Field") is never compared with one labelled "Field".
         let fields = |it: &Item| {
             let mut seen: Vec<(String, String, usize, String)> = vec![];
             for s in &it.sections {
                 for f in s.fields.iter().filter(|f| !f.value.is_empty()) {
-                    let label = if f.label.is_empty() { "Field".to_string() } else { f.label.clone() };
-                    let nth = seen.iter().filter(|(t, l, ..)| *t == s.title && *l == label).count();
-                    seen.push((s.title.clone(), label, nth, f.value.clone()));
+                    let nth = seen.iter().filter(|(t, l, ..)| *t == s.title && *l == f.label).count();
+                    seen.push((s.title.clone(), f.label.clone(), nth, f.value.clone()));
                 }
             }
             seen
         };
+        let shown = |l: &str| if l.is_empty() { "Field".to_string() } else { l.to_string() };
         let (was, is) = (fields(old), fields(new));
         let find = |list: &[(String, String, usize, String)], k: &(String, String, usize, String)| {
             list.iter().find(|x| (&x.0, &x.1, x.2) == (&k.0, &k.1, k.2)).map(|x| x.3.clone()).unwrap_or_default()
         };
         for k in &is {
-            said(&mut out, &k.1, &find(&was, k), &k.3, "changed");
+            said(&mut out, &shown(&k.1), &find(&was, k), &k.3, "changed");
         }
         for k in was.iter().filter(|k| find(&is, k).is_empty()) {
-            said(&mut out, &k.1, &k.3, "", "changed");
+            said(&mut out, &shown(&k.1), &k.3, "", "changed");
         }
         said(&mut out, "Notes", &old.notes, &new.notes, "edited");
         if new.conceal_notes != old.conceal_notes {
@@ -740,6 +743,20 @@ mod tests {
         let mut t = a.clone();
         t.trash(5);
         assert_eq!(t.changes(&a), ["Edited"]);
+    }
+
+    #[test]
+    fn unlabelled_field_is_never_compared_with_one_labelled_field() {
+        // Renaming "Field" away must not compare its value with the unlabelled one's, equal or not.
+        let field = |label: &str, value: &str| Field { label: label.into(), kind: "text".into(), value: value.into(), extra: Default::default() };
+        for (a, b) in [("same", "same"), ("one", "two")] {
+            for order in [[("Field", a), ("", b)], [("", b), ("Field", a)]] {
+                let old = Item { sections: vec![Section { title: String::new(), fields: order.iter().map(|(l, v)| field(l, v)).collect() }], ..Default::default() };
+                let mut new = old.clone();
+                new.sections[0].fields.iter_mut().filter(|f| f.label == "Field").for_each(|f| f.label = "z".into());
+                assert_eq!(new.changes(&old), ["z added", "Field removed"], "{order:?}");
+            }
+        }
     }
 
     #[test]

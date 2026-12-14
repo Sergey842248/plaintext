@@ -13,7 +13,7 @@ use plaintext_client::plaintext_core::api::{AccountResponse, Changes, Contents, 
 use plaintext_client::plaintext_core::item::{Field, Item, Section};
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::{Content, new_item_id};
-use plaintext_client::{Http, Session, import, now, now_ms};
+use plaintext_client::{Http, Session, import, now, now_ms, organize};
 use state::{Config, Res, S};
 use zeroize::Zeroizing;
 
@@ -925,7 +925,7 @@ fn run(cli: Cli) -> Res<()> {
             if json {
                 let out: Vec<_> = rows
                     .iter()
-                    .map(|(vid, id, i)| serde_json::json!({"id": id, "vault": s.vaults[vid].meta.name, "title": i.title, "kind": i.kind, "username": i.username, "urls": i.urls}))
+                    .map(|(vid, id, i)| organize::with_history(serde_json::json!({"id": id, "vault": s.vaults[vid].meta.name, "title": i.title, "kind": i.kind, "username": i.username, "urls": i.urls}), i))
                     .collect();
                 say!("{}", serde_json::to_string_pretty(&out)?);
             } else {
@@ -936,14 +936,29 @@ fn run(cli: Cli) -> Res<()> {
         }
         Cmd::Get { item, field, vault, json, reveal } => {
             let s = state::open()?;
-            let (vid, _, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            let (vid, id, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            // An agent that may not see its values gets what MCP's get_item shows with names only: no value, history
+            // masked (DESIGN "Agents").
+            if json && field.is_none() && !reveal && s.policy(&vid).contents < Contents::See {
+                say!("{}", serde_json::to_string_pretty(&organize::blind(&id, &s.vaults[&vid].meta.name, &it))?);
+                return Ok(());
+            }
             s.need(&vid, Contents::See, Changes::None)?;
+            // has_history and versions as every level shows them, from the item before its hidden notes are taken out.
+            let history = organize::with_history(serde_json::json!({}), &it);
             if !reveal && field.is_none() {
                 hide_notes(&mut it, json);
             }
             match (field, json) {
                 (Some(f), _) => say!("{}", resolve(&s, &format!("pt://{}/{}/{f}", vid, it.title), Contents::See)?),
-                (None, true) => say!("{}", serde_json::to_string_pretty(&it)?),
+                (None, true) => {
+                    // The whole item, values and all (its own password_history is the passwords themselves).
+                    let mut shown = serde_json::to_value(&it)?;
+                    for k in ["has_history", "versions"] {
+                        shown[k] = history[k].clone();
+                    }
+                    say!("{}", serde_json::to_string_pretty(&shown)?)
+                }
                 (None, false) => show(&it, &s.vaults[&vid].meta.name),
             }
         }

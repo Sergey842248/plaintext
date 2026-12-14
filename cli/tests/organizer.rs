@@ -132,6 +132,7 @@ fn organizer_tidies_without_seeing() {
     b.notes = format!("{SENTINEL}-other-notes");
     b.updated = 5000;
     let mut c = loaded("login", "Work / VPN", 3);
+    c.sections[0].fields.push(Field { label: String::new(), kind: "text".into(), value: format!("{SENTINEL}-unlabelled"), extra: Default::default() });
     c.files.push(alice.upload_file(&imported, "cert.pem", format!("{SENTINEL}-file").as_bytes()).unwrap());
     let (ia, ib, ic) = (plaintext_client::plaintext_core::new_item_id(), plaintext_client::plaintext_core::new_item_id(), plaintext_client::plaintext_core::new_item_id());
     alice.put_item(&imported, ia, a.clone()).unwrap();
@@ -218,9 +219,14 @@ fn organizer_tidies_without_seeing() {
         let (text, err) = m.tool("update_item", json!({"id": ia.to_string(), "rename_fields": bad}));
         assert!(err && text.contains("can't rename"), "{text}");
     }
-    // Swapped, not collapsed into one; and swapped back, which leaves it as it was.
-    m.ok("update_item", json!({"id": ia.to_string(), "rename_fields": {"email 1": "phone 1", "phone 1": "email 1"}}));
-    m.ok("update_item", json!({"id": ia.to_string(), "rename_fields": {"email 1": "phone 1", "phone 1": "email 1"}, "urls": [" https://site1.example/login ", ""]}));
+    // Not swapped in one go: the history would say whether the two values are equal ("Edited") or not.
+    for bad in [json!({"email 1": "phone 1", "phone 1": "email 1"}), json!({"email 1": "phone 1", "phone 1": "x"})] {
+        let (text, err) = m.tool("update_item", json!({"id": ia.to_string(), "rename_fields": bad}));
+        assert!(err && text.contains("can't rename"), "{text}");
+    }
+    // A new case is fine, and so is "Field", which the history calls a field without a label but never compares with one.
+    m.ok("update_item", json!({"id": ic.to_string(), "rename_fields": {"text 3": "Text 3", "url 3": "Field"}}));
+    m.ok("update_item", json!({"id": ia.to_string(), "urls": [" https://site1.example/login ", ""]}));
     assert_eq!(m.ok("update_item", json!({"id": ia.to_string(), "favorite": true}))["unchanged"], json!(ia.to_string()), "no new version for nothing");
     let (text, err) = m.tool("move_item", json!({"id": ic.to_string(), "to_vault": "Shared"}));
     assert!(err && m.ok("get_item", json!({"id": ic.to_string()}))["vault"] == "Imported", "a vault it may only read takes nothing: {text}");
@@ -228,6 +234,7 @@ fn organizer_tidies_without_seeing() {
     let plan = m.ok("merge_items", json!({"keep": ia.to_string(), "others": [ib.to_string()], "dry_run": true}));
     assert!(plan["would_be"]["has_notes"] == true && plan["to_recently_deleted"] == json!([ib.to_string()]), "{plan}");
     assert!(plan["would_be"].get("fields").is_none(), "how many fields there'd be depends on which values are equal: {plan}");
+    assert!(["has_history", "password_history", "versions"].iter().all(|k| plan["would_be"].get(k).is_none()), "nor its history: {plan}");
     let (text, err) = m.tool("merge_items", json!({"keep": ia.to_string(), "others": [ic.to_string(), ia.to_string()]}));
     assert!(err, "keep isn't one of the others: {text}");
     m.ok("merge_items", json!({"keep": ia.to_string(), "others": [ib.to_string()]}));
@@ -248,7 +255,7 @@ fn organizer_tidies_without_seeing() {
     assert_eq!((merged.title.as_str(), merged.password.as_str(), merged.totp.as_str()), ("GitHub (alice)", a.password.as_str(), a.totp.as_str()));
     assert!(merged.favorite && merged.tags == ["dev"] && merged.notes.contains("Merged from GitHub") && merged.notes.contains("other-notes"));
     assert!(merged.sections[0].fields.iter().any(|f| f.label == "Recovery email" && f.value == a.sections[0].fields[0].value), "renamed, value kept");
-    assert_eq!(merged.history.len(), 5, "the import, three updates and the merge are all versions");
+    assert_eq!(merged.history.len(), 3, "the import, the update and the merge are all versions (the URLs were already so)");
     let label = |v: &str| merged.sections[0].fields.iter().find(|f| f.value == v).unwrap().label.clone();
     assert_eq!((label(&format!("{SENTINEL}-email-1")), label(&format!("{SENTINEL}-phone-1"))), ("email 1".into(), "phone 1".into()));
     assert_eq!(merged.urls, ["https://site1.example/login"]);
@@ -277,6 +284,10 @@ fn organizer_tidies_without_seeing() {
     // A plain agent is as before: it reads, and its MCP has the usual tools.
     let (ok, out) = cli(&url, &plain_key, &["read", "pt://Imported/GitHub (alice)/password"]);
     assert!(ok && out.trim() == a.password, "{out}");
+    // At See, `get --json` is the whole item, with has_history and versions as every level shows them.
+    let (ok, out) = cli(&url, &plain_key, &["get", "GitHub (alice)", "--vault", "Imported", "--json"]);
+    let got: Value = serde_json::from_str(&out).unwrap_or_else(|_| panic!("{out}"));
+    assert!(ok && got["password"] == a.password.as_str() && got["has_history"] == true && got["versions"].as_array().is_some_and(|v| v.len() > 1), "{out}");
     let mut m = Mcp::start(&url, &plain_key, false);
     assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "list_tags", "watchtower", "run_with_secrets", "generate_password", "create_child_key", "request_access"]);
     let got = m.ok("get_item", json!({"item": "GitHub (alice)", "vault": "Imported"}));
@@ -306,6 +317,22 @@ fn policies_per_vault() {
     probe.password = d.password.clone();
     let probe_id = plaintext_client::plaintext_core::new_item_id();
     alice.put_item(&docs, probe_id, probe).unwrap();
+    // Its password is gone but not its history (#1568): every value of it, now and before, says zq-blank (its passkey's
+    // site is site4.example, which may not show either).
+    const MARCH: u64 = 1_742_947_200_000;
+    let mut was = loaded("login", "Blank", 4);
+    (was.history, was.password_history, was.updated) = (vec![], vec![], MARCH - 1000);
+    let was: Item = serde_json::from_str(&serde_json::to_string(&was).unwrap().replace(SENTINEL, "zq-blank")).unwrap();
+    let blank = Item {
+        kind: "login".into(),
+        title: "Blank".into(),
+        password_history: vec![OldPassword { password: "zq-blank-oldpw".into(), changed: MARCH }],
+        history: vec![serde_json::to_value(&was).unwrap()],
+        created: was.created,
+        updated: MARCH,
+        ..Default::default()
+    };
+    alice.put_item(&docs, plaintext_client::plaintext_core::new_item_id(), blank).unwrap();
     let (key, warning) = alice.new_agent_with("bot", &[(docs, names.clone()), (ci, adder)], false, None, |e| e.to_string()).unwrap();
     assert!(warning.is_none(), "{warning:?}");
 
@@ -317,8 +344,23 @@ fn policies_per_vault() {
     assert_eq!((access("Docs"), access("CI")), ("names only · no changes".to_string(), "uses without seeing · adds items".to_string()));
     let wiki = m.ok("get_item", json!({"item": "Wiki", "vault": "Docs"}));
     assert!(wiki["has_password"] == true && wiki.get("password").is_none(), "names only: no references, {wiki}");
+    // With names only, an item whose password is blank shows its history: counts, dates and labels, no value.
+    let history = |b: &Value| {
+        assert!(b["has_password"] != true && b["has_history"] == true, "{b}");
+        assert_eq!(b["password_history"], json!({"count": 1, "changed": [MARCH]}), "{b}");
+        let saves = b["versions"].as_array().unwrap();
+        assert_eq!((saves.len(), &saves[0]["saved"], &saves[1]["saved"], &saves[1]["changes"]), (2, &json!(MARCH), &json!(MARCH - 1000), &json!(["Created"])), "{b}");
+        let changes: Vec<&str> = saves[0]["changes"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect();
+        assert!(["Password removed", "One-time code removed", "Notes removed", "concealed 4 removed", "Website removed", "Passkey removed"].iter().all(|c| changes.contains(c)), "{changes:?}");
+    };
+    let list = m.ok("list_items", json!({"vault": "Docs"}));
+    history(list["items"].as_array().unwrap().iter().find(|i| i["title"] == "Blank").unwrap());
+    assert!(list["items"].as_array().unwrap().iter().all(|i| i.get("has_history").is_some()));
+    history(&m.ok("search_items", json!({"query": "blank"}))["items"][0]);
+    history(&m.ok("get_item", json!({"item": "Blank", "vault": "Docs"})));
     let dep = m.ok("get_item", json!({"id": deploy.to_string()}));
     assert_eq!(dep["password"], "pt://CI/Deploy/password");
+    assert!(dep["has_history"] == true && dep["password_history"]["count"] == 1 && dep["versions"].as_array().unwrap().len() == 2, "and where it uses them: {dep}");
     let ran = m.ok("run_with_secrets", json!({"command": ["sh", "-c", "echo got $X"], "env": {"X": "pt://CI/Deploy/password"}}));
     assert!(ran.as_str().unwrap().contains("got [secret]"), "{ran}");
     let (text, err) = m.tool("run_with_secrets", json!({"command": ["sh", "-c", "echo got $X"], "env": {"X": "pt://Docs/Wiki/password"}}));
@@ -333,11 +375,12 @@ fn policies_per_vault() {
     let dupes = m.ok("find_duplicates", json!({})).to_string();
     assert!(!dupes.contains(&probe_id.to_string()), "matched across contents levels: {dupes}");
     // Docs shows no value at all; CI its non-secret field values, never a secret.
-    let leaked: Vec<&str> = ["-1\"", "deploy-password", "-totp-2", "-notes-2", "-concealed-2", "-otp-2", "-password-2", "-pin-2", "-ssh_key-2", "-card_number-2", "-pkuser-2"]
+    let leaked: Vec<&str> = ["-1\"", "zq-blank", "-oldpw-", "-hist-", "deploy-password", "-totp-2", "-notes-2", "-concealed-2", "-otp-2", "-password-2", "-pin-2", "-ssh_key-2", "-card_number-2", "-pkuser-2"]
         .into_iter()
         .filter(|x| m.said.contains(x))
         .collect();
     assert!(leaked.is_empty(), "{leaked:?} reached the model: {}", m.said);
+    assert!(!m.said.contains("site4.example") && !m.said.contains("Passkey for"), "a passkey's site: {}", m.said);
     drop(m);
 
     // The CLI: names it may list, CI's secrets it may only put into commands and files, and it may only add there.
@@ -356,6 +399,25 @@ fn policies_per_vault() {
     }
     let (ok, said) = cli(&url, &key, &["ls"]);
     assert!(ok && said.contains("Wiki") && said.contains("Deploy"), "{said}");
+    // The CLI's JSON shows the same history, no value; below see, `get` shows only that.
+    let (ok, said) = cli(&url, &key, &["ls", "--json"]);
+    assert!(ok && !said.contains("zq-blank") && !said.contains(SENTINEL), "{said}");
+    let rows: Value = serde_json::from_str(&said).unwrap();
+    history(rows.as_array().unwrap().iter().find(|i| i["title"] == "Blank").unwrap());
+    for vault in ["Docs", "CI"] {
+        let item = if vault == "Docs" { "Blank" } else { "Deploy" };
+        let (ok, said) = cli(&url, &key, &["get", item, "--json", "--vault", vault]);
+        assert!(ok && !said.contains("zq-blank") && !said.contains(SENTINEL), "{said}");
+        let got: Value = serde_json::from_str(&said).unwrap();
+        assert!(got["has_history"] == true && got["password_history"]["count"] == 1, "{got}");
+        if vault == "Docs" {
+            history(&got);
+        }
+    }
+    for args in [&["get", "Blank"][..], &["get", "Blank", "--json", "--reveal"]] {
+        let (ok, said) = cli(&url, &key, args);
+        assert!(!ok && said.contains("may not see secrets"), "{args:?}: {said}");
+    }
     let (ok, said) = cli(&url, &key, &["edit", "Deploy", "--title", "Renamed"]);
     assert!(!ok && said.contains("may not change items"), "{said}");
     let (ok, said) = cli(&url, &key, &["add", "From the CLI", "--vault", "CI"]);
@@ -367,7 +429,7 @@ fn policies_per_vault() {
     alice.sync().unwrap();
     assert!(alice.find("Signup", Some(&ci)).len() == 1 && alice.find("From the CLI", Some(&ci)).len() == 1);
     assert_eq!(alice.vaults[&ci].get(&deploy).unwrap().title, "Deploy");
-    assert_eq!(alice.items(Some(&docs), false).count(), 2);
+    assert_eq!(alice.items(Some(&docs), false).count(), 3);
 
     // Narrowed while its MCP server runs: the tools follow at once. And with names only, a password is generated.
     let mut m = Mcp::start(&url, &key, true);

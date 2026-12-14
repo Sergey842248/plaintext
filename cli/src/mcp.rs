@@ -30,11 +30,11 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
     let some = |f: &dyn Fn(&Policy) -> bool| pols.iter().any(f);
     let mut tools = vec![
         json!({"name": "list_vaults", "description": "Vaults this account can use, with what it may do in each.", "inputSchema": {"type": "object", "properties": {}}}),
-        json!({"name": "list_items", "description": "A vault's items, 100 at a time: id, title, kind, username, URLs, tags, field labels and kinds, attachment names and sizes, and whether it has a password, one-time code, notes or passkeys. Never a secret or a field's value. Pages are positions in the list, so after a change, list again from the start.",
+        json!({"name": "list_items", "description": "A vault's items, 100 at a time: id, title, kind, username, URLs, tags, field labels and kinds, attachment names and sizes, whether it has a password, one-time code, notes or passkeys, and its history with every value left out: has_history, password_history (how many earlier passwords, and the date of each) and versions (each save, newest first, the first being the item as it is now: when, and what it changed, by name or label). Never a secret or a field's value. An item with no password, fields or notes isn't empty when password_history.count is above 0 or versions say Password removed or LABEL removed: it had a password or values once. Pages are positions in the list, so after a change, list again from the start.",
             "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &["vault"])}),
         json!({"name": "search_items", "description": "Items whose title, username, URL, tag or field label contains the query, shown as list_items shows them.",
             "inputSchema": o(json!({"query": {"type": "string"}, "vault": {"type": "string"}, "cursor": cursor}), &[])}),
-        json!({"name": "get_item", "description": "One item, by id (or by title, with vault). Where you may use secrets, non-secret field values too, and pt:// references for the secrets, to use with run_with_secrets.",
+        json!({"name": "get_item", "description": "One item, by id (or by title, with vault). Its history as list_items shows it, values left out at every level. Where you may use secrets, non-secret field values too, and pt:// references for the secrets, to use with run_with_secrets.",
             "inputSchema": o(json!({"id": id, "item": {"type": "string", "description": "A title, when you have no id"}, "vault": {"type": "string"}}), &[])}),
         json!({"name": "find_duplicates", "description": "Groups of items that look like duplicates, with why: the same password, the same username on the same site, or the same title. Worked out without showing you any value.",
             "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
@@ -69,7 +69,7 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
             json!({"name": "remove_tag", "description": "Take a tag off every item that has it, archived ones too, in vault, or else in every vault where you may change items. The items stay; each one's earlier version stays in its history.",
                 "inputSchema": o(json!({"tag": {"type": "string"}, "vault": {"type": "string"}}), &["tag"])}),
         ]);
-        tools.push(json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
+        tools.push(json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}; not to a label another field has or will have, so no swaps in one call). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
             "inputSchema": o(json!({"id": id, "title": {"type": "string"}, "username": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
                 "favorite": {"type": "boolean"}, "archived": {"type": "boolean"}, "rename_fields": {"type": "object", "additionalProperties": {"type": "string"}}}), &["id"])}));
     }
@@ -78,7 +78,7 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
             json!({"name": "move_item", "description": "Move an item to another vault (you need to be allowed to delete in this one and add in that one). It gets a new id there, which this returns.",
                 "inputSchema": o(json!({"id": id, "to_vault": {"type": "string"}}), &["id", "to_vault"])}),
             json!({"name": "delete_item", "description": "Move an item to Recently Deleted, where its owner can restore it for 30 days.", "inputSchema": o(json!({"id": id}), &["id"])}),
-            json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving.",
+            json!({"name": "merge_items", "description": "Make one item of duplicates in one vault (move them there first). It keeps keep's password, one-time code and username, or where keep's is empty the newest of the others'; the URLs, tags, fields (by label), passkeys and attachments of all; and the others' different notes, appended. The others' different passwords go into its password history, their different one-time codes and field values into fields labelled \"<label> (from <title>)\", their different usernames into the notes, and the others to Recently Deleted. dry_run shows the plan without saving, without the fields or history, which depend on which values are equal.",
                 "inputSchema": o(json!({"keep": id, "others": {"type": "array", "items": {"type": "string"}}, "dry_run": {"type": "boolean"}}), &["keep", "others"])}),
         ]);
     }
@@ -176,7 +176,7 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
                 organize::blind(&id, name, &it).to_string()
             } else {
                 // Secret values come back as pt:// references (`hide`).
-                let mut shown = hide(&it, name);
+                let mut shown = organize::with_history(hide(&it, name), &it);
                 shown["id"] = json!(id);
                 serde_json::to_string_pretty(&shown)?
             }
@@ -270,11 +270,11 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
 const PAGE: usize = 100;
 
 /// One page of `all` under `key`, from the offset in `cursor`.
-fn paged(key: &str, all: Vec<Value>, a: &Value) -> Res<Value> {
+fn paged<T>(key: &str, all: Vec<T>, a: &Value, show: impl Fn(T) -> Value) -> Res<Value> {
     let at: usize = arg(a, "cursor").map(str::parse).transpose().map_err(|_| "cursor is an answer's next_cursor")?.unwrap_or(0);
     let total = all.len();
     let next = (at.saturating_add(PAGE) < total).then(|| (at + PAGE).to_string());
-    Ok(json!({ key: all.into_iter().skip(at).take(PAGE).collect::<Vec<_>>(), "total": total, "next_cursor": next }))
+    Ok(json!({ key: all.into_iter().skip(at).take(PAGE).map(show).collect::<Vec<_>>(), "total": total, "next_cursor": next }))
 }
 
 /// A change that didn't reach the server stays queued in memory (only a refusal is undone; an agent keeps nothing on
@@ -295,10 +295,11 @@ fn by_id(s: &S, a: &Value, key: &str) -> Res<(Hex, Hex, Item)> {
     Ok((v, i, it.clone()))
 }
 
-fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>) -> Vec<Value> {
+/// Items in list order, shown (`organize::blind`) a page at a time: their histories take some working out.
+fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>, a: &Value) -> Res<Value> {
     let mut rows = rows;
     rows.sort_by_key(|(_, id, i)| (i.title.to_lowercase(), *id));
-    rows.into_iter().map(|(v, id, i)| organize::blind(&id, &s.vaults[&v].meta.name, i)).collect()
+    paged("items", rows, a, |(v, id, i)| organize::blind(&id, &s.vaults[&v].meta.name, i))
 }
 
 /// Whether this account may make child agents (DESIGN "Agents"): an agent, not an organizer (it never sees what it
@@ -313,11 +314,11 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
     let out = match name {
         "list_items" => {
             let v = vault.ok_or("vault is required")?;
-            paged("items", shown_rows(s, s.items(Some(&v), false).collect()), a)?
+            shown_rows(s, s.items(Some(&v), false).collect(), a)?
         }
         "search_items" => {
             let q = arg(a, "query").unwrap_or_default();
-            paged("items", shown_rows(s, s.items(vault.as_ref(), false).filter(|(_, _, i)| organize::matches(i, q)).collect()), a)?
+            shown_rows(s, s.items(vault.as_ref(), false).filter(|(_, _, i)| organize::matches(i, q)).collect(), a)?
         }
         "find_duplicates" => {
             let rows: Vec<(Hex, Hex, &Item)> = s.items(vault.as_ref(), false).collect();
@@ -331,7 +332,7 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
                 .flat_map(|c| organize::duplicates(rows.iter().filter(|(v, _, _)| class(v) == c).map(|(_, id, i)| (*id, *i))))
                 .map(|(ids, why)| json!({"reasons": why, "items": ids.iter().map(|id| json!({"id": id, "title": at[id].1.title, "vault": s.vaults[&at[id].0].meta.name})).collect::<Vec<_>>()}))
                 .collect();
-            paged("groups", groups, a)?
+            paged("groups", groups, a, |g| g)?
         }
         "list_tags" => {
             let mut rows = vec![];
@@ -358,7 +359,7 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
         }
         "watchtower" => {
             let breaches = a.get("breaches").and_then(Value::as_bool).unwrap_or(false).then(|| plaintext_client::Http::new(plaintext_client::BREACH_API));
-            paged("items", s.watchtower(vault.as_ref(), breaches.as_ref())?, a)?
+            paged("items", s.watchtower(vault.as_ref(), breaches.as_ref())?, a, |w| w)?
         }
         "update_item" => {
             const KNOWN: &[&str] = &["id", "title", "username", "urls", "tags", "favorite", "archived", "rename_fields"];
@@ -396,7 +397,6 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
                 next.set_archived(x.as_bool().ok_or("archived is true or false")?);
             }
             let renames: std::collections::BTreeMap<String, String> = serde_json::from_value(a.get("rename_fields").cloned().unwrap_or(json!({})))?;
-            // Against the labels as they were, so {"a": "b", "b": "a"} swaps them.
             let was: Vec<String> = next.sections.iter().flat_map(|s| &s.fields).map(|f| f.label.clone()).collect();
             // Labels as they'll be. pt:// references find a field by label, ignoring case, after the built-in names.
             let fin: Vec<String> = was.iter().map(|w| renames.get(w).map_or(w.clone(), |t| t.trim().to_string())).collect();
@@ -405,9 +405,11 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
                     return Err(format!("no field labelled {from:?} on that item").into());
                 }
                 let low = to.trim().to_lowercase();
-                let taken = fin.iter().zip(&was).any(|(f, w)| f.to_lowercase() == low && w != from);
+                // Nor one another field has now: a swap ({"a": "b", "b": "a"}) would show in the item's history as
+                // "Edited" when the two values are equal and "a changed", "b changed" when not (`organize::with_history`).
+                let taken = fin.iter().chain(&was).zip(was.iter().chain(&was)).any(|(f, w)| f.to_lowercase() == low && w != from);
                 if low.is_empty() || taken || to.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')) || ["title", "username", "password", "notes", "url", "totp", "otp"].contains(&low.as_str()) {
-                    return Err(format!("can't rename {from:?} to {to:?}: a label can't be empty, the name of a built-in part of an item, or one another field will have").into());
+                    return Err(format!("can't rename {from:?} to {to:?}: a label can't be empty, the name of a built-in part of an item, or one another field has or will have").into());
                 }
             }
             for (f, w) in next.sections.iter_mut().flat_map(|s| s.fields.iter_mut()).zip(&was) {
@@ -448,7 +450,10 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
             if a.get("dry_run").and_then(Value::as_bool).unwrap_or(false) {
                 // Without its fields: how many there'd be depends on which values are equal.
                 let mut would_be = organize::blind(&keep, &s.vaults[&vid].meta.name, &merged);
-                would_be.as_object_mut().map(|o| o.remove("fields"));
+                // Its history too: which passwords and values go in depends on which are equal.
+                for k in ["fields", "has_history", "password_history", "versions"] {
+                    would_be.as_object_mut().map(|o| o.remove(k));
+                }
                 json!({"would_be": would_be, "taken": plan, "to_recently_deleted": others})
             } else {
                 let plan = sent(s.merge_items(&vid, keep, &others))?;
@@ -500,7 +505,7 @@ pub fn serve() -> Res<()> {
                     "capabilities": {"tools": {}},
                     "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
                     "instructions": if blind {
-                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, and each item's history as dates, counts and what changed, never a password, one-time code, note or field value: an item with no password but an earlier one in its history isn't empty. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
                     } else {
                         "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
                     }

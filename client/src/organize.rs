@@ -12,15 +12,36 @@ use serde_json::{Value, json};
 
 use crate::{AsyncTransport, Error, Result, Session, item_hash};
 
-/// An item as an organizer sees it: no value of any kind, only whether it has a password, code, notes or passkeys.
+/// An item as an organizer sees it: no value of any kind, only whether it has a password, code, notes or passkeys,
+/// and its history as `with_history` shows it.
 pub fn blind(id: &Hex, vault: &str, it: &Item) -> Value {
-    json!({
+    with_history(json!({
         "id": id, "vault": vault, "title": it.title, "kind": it.kind, "username": it.username, "urls": it.urls, "tags": it.tags,
         "favorite": it.favorite, "archived": it.archived, "created": it.created, "updated": it.updated,
         "fields": it.sections.iter().flat_map(|s| s.fields.iter().map(move |f| json!({"section": s.title, "label": f.label, "kind": f.kind}))).collect::<Vec<_>>(),
         "has_password": !it.password.is_empty(), "has_one_time_code": !it.totp.is_empty(), "has_notes": !it.notes.is_empty(), "passkeys": it.passkeys.len(),
         "files": it.files.iter().map(|f| json!({"name": f.name, "size": f.size})).collect::<Vec<_>>(),
-    })
+    }), it)
+}
+
+/// `shown` with the item's history as any agent may see it (DESIGN "Agents"), values masked: how many earlier
+/// passwords and the date of each, and every save, newest first (the first is the item as it is now), with when and
+/// what it changed (`Item::history_lines`: titles, labels, tags and attachment names, as `blind` shows them, never a
+/// value; a passkey without its site, as `blind` counts them). An item with no current password can still have one
+/// here: it isn't empty.
+pub fn with_history(mut shown: Value, it: &Item) -> Value {
+    let saves = it.history_lines();
+    let earlier = it.history.iter().filter_map(|h| h.get("passkeys")?.as_array()).flatten().filter_map(|p| p.get("rp_id")?.as_str());
+    let sites: BTreeSet<&str> = it.passkeys.iter().map(|p| p.rp_id.as_str()).chain(earlier).collect();
+    let masked = |line: String| {
+        let site = |w: &str| sites.iter().any(|r| line == format!("Passkey for {r} {w}"));
+        ["added", "removed"].into_iter().find(|w| site(w)).map_or(line.clone(), |w| format!("Passkey {w}"))
+    };
+    let saves: Vec<(u64, Vec<String>)> = saves.into_iter().map(|(at, lines)| (at, lines.into_iter().map(masked).collect())).collect();
+    shown["has_history"] = json!(!it.history.is_empty() || !it.password_history.is_empty());
+    shown["password_history"] = json!({"count": it.password_history.len(), "changed": it.password_history.iter().map(|p| p.changed).collect::<Vec<_>>()});
+    shown["versions"] = saves.into_iter().map(|(saved, changes)| json!({"saved": saved, "changes": changes})).collect();
+    shown
 }
 
 /// A search on what `blind` shows, and nothing else: matching on values would let the model learn them a character
@@ -502,6 +523,8 @@ mod tests {
             assert!(!out.contains(&serde_json::to_string(&it.files[0].key).unwrap().trim_matches('"').to_string()));
             assert!(out.contains("concealed label") && out.contains(r#""has_password":true"#) && out.contains(r#""passkeys":1"#) && out.contains("scan.pdf"), "{out}");
             assert!(!matches(&it, SENTINEL) && matches(&it, "otp LABEL") && matches(&it, "title"));
+            let shown = blind(&id, "Work", &it);
+            assert!(shown["has_history"] == true && shown["password_history"] == json!({"count": 1, "changed": [1]}) && out.contains("Passkey added") && !out.contains("Passkey for"), "{out}");
         }
     }
 
