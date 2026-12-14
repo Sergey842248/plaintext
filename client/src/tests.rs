@@ -3644,6 +3644,85 @@ fn restored_session_saves_its_keyring_before_any_sync() {
     assert_eq!(login(&url, "pw", &sk).keyring.invites.len(), 3, "all three pins are on the server");
 }
 
+/// An import's plan (where each source vault goes) and progress: the stages come
+/// in order, each one's counts reach its totals, and a stop keeps what it saved.
+#[test]
+fn import_plan_and_progress() {
+    let (url, _path) = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "phone").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let mine = alice.default_vault().unwrap();
+    let fam = alice.create_vault("Family").unwrap();
+    let file = |n: &str, len: usize| (n.to_string(), vec![7u8; len]);
+    let parts = || {
+        vec![
+            import::Imported { name: "Personal".into(), items: vec![(item("A", "a"), vec![]), (item("B", "b"), vec![file("b.txt", 10), file("b2.txt", 20)])] },
+            import::Imported { name: " Work ".into(), items: vec![(item("C", "c"), vec![file("c.txt", 5)]), (item("D", "d"), vec![])] },
+            import::Imported { name: "family".into(), items: vec![(item("E", "e"), vec![])] },
+            import::Imported { name: String::new(), items: vec![(item("F", "f"), vec![])] },
+        ]
+    };
+    let plan = alice.import_plan(&parts());
+    let to: Vec<_> = plan.iter().map(|p| (p.name.as_str(), p.items, p.attachments, p.bytes, p.to)).collect();
+    assert_eq!(to, [("Personal", 2, 2, 30, Some(mine)), ("Work", 2, 1, 5, None), ("family", 1, 0, 0, Some(fam)), ("", 1, 0, 0, Some(mine))]);
+
+    let mut steps = Vec::new();
+    let r = alice
+        .import_progress(parts(), None, |p| {
+            steps.push(p.clone());
+            true
+        })
+        .unwrap();
+    assert_eq!((r.items, r.stopped), (6, false));
+    let stages: Vec<_> = steps.iter().map(|s| s.stage).collect();
+    assert!(stages.is_sorted(), "the stages come in order: {stages:?}");
+    let last = |st: ImportStage| steps.iter().rfind(|s| s.stage == st).unwrap().clone();
+    assert_eq!((last(ImportStage::Vaults).done, last(ImportStage::Vaults).total), (1, 1));
+    assert_eq!((last(ImportStage::Items).done, last(ImportStage::Items).total), (4, 4));
+    let a = last(ImportStage::Attachments);
+    assert_eq!((a.done, a.total, a.bytes, a.bytes_total), (3, 3, 35, 35));
+    assert_eq!((last(ImportStage::Sync).done, last(ImportStage::Sync).total), (3, 3));
+    assert!(steps.iter().any(|s| s.stage == ImportStage::Vaults && s.vault == "Work"), "it names the vault it makes");
+    let work = alice.own_vault("Work").expect("Work was made");
+    assert_eq!(steps.iter().find(|s| s.stage == ImportStage::Sync).unwrap().vault, alice.vaults[&mine].meta.name, "it names the vault it syncs");
+    assert_eq!(alice.vaults[&work].items().count(), 2);
+    assert_eq!(alice.vaults[&fam].items().count(), 1);
+    assert!(alice.vaults.values().all(|v| !v.has_changes()), "all of it reached the server");
+
+    // Stopped once the attachments start: the items without any are saved and sent, the others aren't.
+    let before = alice.items(None, false).count();
+    let r = alice.import_progress(parts(), Some(fam), |p| p.stage != ImportStage::Attachments).unwrap();
+    assert_eq!((r.items, r.stopped), (4, true));
+    assert_eq!(alice.items(None, false).count(), before + 4);
+    assert!(!alice.vaults[&fam].has_changes());
+
+    // A stop that comes with the last upload left nothing out (that item is saved with it): not stopped.
+    let r = alice.import_progress(parts(), Some(fam), |p| !(p.stage == ImportStage::Attachments && p.total > 0 && p.done == p.total)).unwrap();
+    assert_eq!((r.items, r.stopped), (6, false));
+}
+
+/// The throttle: every Vaults and Sync step goes through, items in between at most every 100 ms, and a `false` is a stop.
+#[test]
+fn import_throttle() {
+    let mut got = Vec::new();
+    let mut t = Throttle { progress: |p: &ImportProgress| { got.push((p.stage, p.done)); p.done != 9 }, last: None, at: 0, stop: false };
+    let step = |stage, done, total| ImportProgress { stage, done, total, ..Default::default() };
+    for d in 0..=3 {
+        t.send(&step(ImportStage::Items, d, 3));
+    }
+    for d in 0..=3 {
+        t.send(&step(ImportStage::Sync, d, 3));
+    }
+    assert!(!t.stop);
+    t.send(&step(ImportStage::Sync, 9, 10));
+    assert!(t.stop, "a false from it is a stop");
+    // The middle items go only if 100 ms passed (a stalled machine): not asserted.
+    let (items, sync): (Vec<_>, Vec<_>) = got.into_iter().partition(|(s, _)| *s == ImportStage::Items);
+    assert_eq!((items.first(), items.last()), (Some(&(ImportStage::Items, 0)), Some(&(ImportStage::Items, 3))));
+    assert_eq!(sync.iter().map(|s| s.1).collect::<Vec<_>>(), [0, 1, 2, 3, 9], "every Sync step");
+}
+
 /// What an app keeps on the device: snapshots that survive a restart (with the
 /// rollback guard), an offline open that queues edits, and imports.
 #[test]

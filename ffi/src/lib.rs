@@ -192,6 +192,63 @@ pub struct ImportResult {
     /// A push or an upload failed: what went wrong, and that importing the
     /// file again would add the items twice.
     pub warning: Option<String>,
+    /// The listener stopped it before the end: `items` are what it saved (and sent).
+    pub stopped: bool,
+    /// Attachments left out after an upload failed (the warning names them).
+    pub skipped: u32,
+}
+
+/// One source vault in a file to import (`import_preview`).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct ImportPart {
+    /// Its name in the file, or empty (items without a vault).
+    pub name: String,
+    /// The items it keeps (not ones nesting deeper than Plaintext keeps).
+    pub items: u32,
+    pub attachments: u32,
+    /// The attachments' size in bytes.
+    pub bytes: u64,
+    /// Where `import_items` with no `vault` puts it: one of the account's vaults,
+    /// or None for a new vault named `name`. "Personal" and unnamed parts go to
+    /// the default vault: None on one of those means this device can't name it
+    /// (the server isn't listing it), not a new vault.
+    pub vault: Option<String>,
+}
+
+/// What an import is doing, in this order.
+#[derive(uniffi::Enum, Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ImportStage {
+    /// Making the vaults it needs.
+    Vaults,
+    /// Saving the items without attachments (quick: only on this device).
+    Items,
+    /// Uploading attachments, saving each item once its own are up.
+    Attachments,
+    /// Sending each vault to the server.
+    Sync,
+}
+
+/// Where an import stands: `done` of `total` in `stage` (vaults, items, attachments, vaults).
+#[derive(uniffi::Record, Clone, PartialEq, Debug)]
+pub struct ImportStep {
+    pub stage: ImportStage,
+    pub done: u32,
+    pub total: u32,
+    /// Attachments: how many bytes of them are uploaded, of `bytes_total`.
+    pub bytes: u64,
+    pub bytes_total: u64,
+    /// Vaults and Sync: the vault being made or synced (empty once Sync is done).
+    pub vault: String,
+}
+
+/// Told how an import goes (`import_items_with_progress`): each vault it makes or
+/// syncs, and the items and attachments at most about ten a second, on the import's thread
+/// while it holds the account: hand the step to the UI thread and return, without
+/// calling back into this `PlaintextApp` (that waits for the import), and don't throw.
+#[uniffi::export(callback_interface)]
+pub trait ImportListener: Send + Sync {
+    /// False stops the import before its next item; what it saved still syncs.
+    fn progress(&self, step: ImportStep) -> bool;
 }
 
 #[derive(uniffi::Record)]
@@ -854,6 +911,16 @@ pub enum ImportFormat {
     /// through the OS: Android's `ImportCredentialsResponse.responseJson`, or
     /// Apple's `ASExportedCredentialData` encoded with dates as Unix seconds.
     Cxf,
+}
+
+/// The file's items, split into its vaults.
+fn parse_import(format: ImportFormat, data: &[u8]) -> Result<Vec<import::Imported>, import::ImportError> {
+    match format {
+        ImportFormat::OnePux => import::onepux(data),
+        ImportFormat::Bitwarden => import::bitwarden(data),
+        ImportFormat::Csv => import::csv(&String::from_utf8_lossy(data)),
+        ImportFormat::Cxf => import::cxf(data),
+    }
 }
 
 #[derive(uniffi::Record, Debug, PartialEq)]
@@ -2126,20 +2193,34 @@ impl PlaintextApp {
     /// Every item is saved on this device before anything is pushed, so a failed
     /// push or upload comes back as a warning.
     pub fn import_items(&self, account: String, format: ImportFormat, data: Vec<u8>, vault: Option<String>) -> Res<ImportResult> {
+        self.import_inner(account, format, data, vault, |_| true)
+    }
+
+    /// `import_items`, telling `listener` how it goes (see `ImportListener`).
+    pub fn import_items_with_progress(&self, account: String, format: ImportFormat, data: Vec<u8>, vault: Option<String>, listener: Box<dyn ImportListener>) -> Res<ImportResult> {
+        self.import_inner(account, format, data, vault, |p| {
+            let n = |x: usize| u32::try_from(x).unwrap_or(u32::MAX);
+            let stage = match p.stage {
+                plaintext_client::ImportStage::Vaults => ImportStage::Vaults,
+                plaintext_client::ImportStage::Items => ImportStage::Items,
+                plaintext_client::ImportStage::Attachments => ImportStage::Attachments,
+                plaintext_client::ImportStage::Sync => ImportStage::Sync,
+            };
+            listener.progress(ImportStep { stage, done: n(p.done), total: n(p.total), bytes: p.bytes, bytes_total: p.bytes_total, vault: p.vault.clone() })
+        })
+    }
+
+    /// What importing this file would do, before anything is written: each
+    /// vault in it, with its counts and where it goes (`ImportPart`).
+    pub fn import_preview(&self, account: String, format: ImportFormat, data: Vec<u8>) -> Res<Vec<ImportPart>> {
         let data = Zeroizing::new(data);
-        let cxf = matches!(format, ImportFormat::Cxf);
-        let imported = match format {
-            ImportFormat::OnePux => import::onepux(&data)?,
-            ImportFormat::Bitwarden => import::bitwarden(&data)?,
-            ImportFormat::Csv => import::csv(&String::from_utf8_lossy(&data))?,
-            ImportFormat::Cxf => import::cxf(&data)?,
-        };
-        let unread = import::unread(&imported);
-        let into = vault.as_deref().map(hex_id).transpose()?;
-        self.with(&account, |s| {
-            let r = s.import(imported, into)?;
-            let items = r.items as u32;
-            Ok(ImportResult { items, warning: r.warning(unread, cxf, |e| PlaintextError::from(e).to_string()) })
+        let imported = parse_import(format, &data)?;
+        self.peek(&account, |s| {
+            let n = |x: usize| u32::try_from(x).unwrap_or(u32::MAX);
+            Ok(s.import_plan(&imported)
+                .into_iter()
+                .map(|p| ImportPart { name: p.name, items: n(p.items), attachments: n(p.attachments), bytes: p.bytes, vault: p.to.map(|v| v.to_string()) })
+                .collect())
         })
     }
 
@@ -3356,6 +3437,20 @@ impl PlaintextApp {
             vs.sort_by_key(|v| (order(&v.account_id), !v.is_default, v.name.to_lowercase()));
         }
         Ok(saved?)
+    }
+
+    /// `import_items`, telling `progress` how it goes.
+    fn import_inner(&self, account: String, format: ImportFormat, data: Vec<u8>, vault: Option<String>, progress: impl FnMut(&plaintext_client::ImportProgress) -> bool) -> Res<ImportResult> {
+        let data = Zeroizing::new(data);
+        let cxf = matches!(format, ImportFormat::Cxf);
+        let imported = parse_import(format, &data)?;
+        let unread = import::unread(&imported);
+        let into = vault.as_deref().map(hex_id).transpose()?;
+        self.with(&account, |s| {
+            let r = s.import_progress(imported, into, progress)?;
+            let (items, stopped, skipped) = (r.items as u32, r.stopped, r.skipped.len() as u32);
+            Ok(ImportResult { items, warning: r.warning(unread, cxf, |e| PlaintextError::from(e).to_string()), stopped, skipped })
+        })
     }
 
     /// Run `f` on one account's session, then persist whatever it changed (also

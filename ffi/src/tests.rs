@@ -317,8 +317,26 @@ fn app_end_to_end() {
     let f = alice.item(a.clone(), work.clone(), moved.clone()).unwrap().files[0].id.clone();
     assert_eq!(alice.download_file(a.clone(), work.clone(), moved.clone(), f).unwrap(), b"recovery codes");
 
-    // 1PUX import.
-    assert_eq!(alice.import_items(a.clone(), ImportFormat::OnePux, onepux_fixture(), None).unwrap().items, 8);
+    // 1PUX import: what it would do first, then with progress.
+    let parts = alice.import_preview(a.clone(), ImportFormat::OnePux, onepux_fixture()).unwrap();
+    let to: Vec<_> = parts.iter().map(|p| (p.name.as_str(), p.attachments, p.vault.clone())).collect();
+    assert_eq!(to, [("Personal", 1, Some(personal.clone())), ("Shared", 0, None)]);
+    assert_eq!(parts.iter().map(|p| p.items).sum::<u32>(), 8);
+    struct Steps(std::sync::Mutex<Vec<ImportStep>>);
+    impl ImportListener for std::sync::Arc<Steps> {
+        fn progress(&self, step: ImportStep) -> bool {
+            self.0.lock().unwrap().push(step);
+            true
+        }
+    }
+    let steps = std::sync::Arc::new(Steps(Default::default()));
+    let done = alice.import_items_with_progress(a.clone(), ImportFormat::OnePux, onepux_fixture(), None, Box::new(steps.clone())).unwrap();
+    assert_eq!((done.items, done.stopped), (8, false));
+    let steps = steps.0.lock().unwrap();
+    assert_eq!(steps.first().unwrap().stage, ImportStage::Vaults);
+    let last = steps.last().unwrap();
+    assert_eq!((last.stage, last.done, last.total), (ImportStage::Sync, 2, 2));
+    assert!(steps.iter().any(|s| s.stage == ImportStage::Attachments && s.done == 1 && s.total == 1 && s.bytes == s.bytes_total));
     assert!(alice.vaults().iter().any(|v| v.name == "Shared"));
 
     // Export: one vault, or everything, as Bitwarden JSON the importer reads back.

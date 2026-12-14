@@ -336,18 +336,31 @@ fn build(app: &adw::Application) {
         Rc::new(move |w| {
             // A signup or sign-in still waiting for the server: its account (and Emergency Kit) must not be lost.
             let adding = m.adding.get() > 0;
+            // An import cut short leaves vaults made and files uploaded with none of the items that go with them.
+            let importing = m.importing.get();
             // A Secret Key this computer couldn't store is gone once Plaintext quits: its Emergency Kit is the only copy.
             let unsaved: Vec<_> = m.known().into_iter().filter(|k| unsaved_kit(&m, &k.id)).collect();
-            if !adding && (unsaved.is_empty() || quit_anyway.get()) {
+            if !adding && !importing && (unsaved.is_empty() || quit_anyway.get()) {
                 return false;
             }
             if asking.get() {
                 return true;
             }
-            let d = if adding {
-                // A dialog, as the Add account dialog would cover a toast.
-                let a = adw::AlertDialog::new(Some("Still adding your account"), Some("Close Plaintext once that's done, so this computer keeps its Secret Key."));
+            let d = if adding || importing {
+                // A dialog, as the Add account or Import dialog would cover a toast.
+                let (heading, body) = if adding {
+                    ("Still adding your account", "Close Plaintext once that's done, so this computer keeps its Secret Key.")
+                } else {
+                    ("Still importing", "Close Plaintext once the import is done, so nothing is left half-imported. Stopping it ends it after the item it's on.")
+                };
+                let a = adw::AlertDialog::new(Some(heading), Some(body));
                 a.add_response("ok", "OK");
+                if importing {
+                    // Its dialog may be gone (a lock closes it): stopping is offered here too.
+                    a.add_response("stop", "Stop importing");
+                    let m = m.clone();
+                    a.connect_response(Some("stop"), move |_, _| m.stop_import());
+                }
                 a.present(Some(w));
                 a
             } else {
@@ -399,9 +412,9 @@ fn build(app: &adw::Application) {
     let (m, app, qa) = (model.clone(), app.clone(), quit_anyway.clone());
     window.connect_close_request(move |w| {
         // With a tray to come back from (Settings → Quick Access): locked as a screen lock would, and hidden. Its
-        // sessions stay, as after any lock; Quit in the tray's menu closes for real. Not mid-signup or sign-in.
+        // sessions stay, as after any lock; Quit in the tray's menu closes for real. Not mid-signup, sign-in or import.
         let quit = quitting.get() || qa.get();
-        if !quit && tray::shown() && m.settings.borrow().keep_running && m.adding.get() == 0 && !m.busy() && m.screen() != Screen::Onboarding {
+        if !quit && tray::shown() && m.settings.borrow().keep_running && m.adding.get() == 0 && !m.importing.get() && !m.busy() && m.screen() != Screen::Onboarding {
             close_dialogs(w);
             quick.hide();
             m.lock();
@@ -513,7 +526,7 @@ fn unsaved_kit(m: &Model, id: &str) -> bool {
 }
 
 /// Ending the session or the process skips `close_request`, so while quitting would lose an account (a signup or
-/// sign-in in flight, or a Secret Key kept only in memory with its kit unsaved) Plaintext asks the session manager to
+/// sign-in in flight, or a Secret Key kept only in memory with its kit unsaved) or cut an import short, Plaintext asks the session manager to
 /// hold off a logout or shutdown (GNOME's, which names it and the reason) and holds a logind block inhibitor (`systemctl
 /// poweroff` refuses with the reason); SIGTERM asks as closing does (`build`). A compositor that just exits, SIGKILL or
 /// a forced shutdown still end it.
@@ -533,6 +546,8 @@ fn guard_exit(app: &adw::Application, window: &adw::ApplicationWindow, model: &R
                 Some("Adding an account: its Secret Key isn't stored yet")
             } else if m.known().iter().any(|k| unsaved_kit(&m, &k.id)) {
                 Some("Save the Emergency Kit first: the Secret Key is only in memory")
+            } else if m.importing.get() {
+                Some("Importing: stopping now would leave it half-imported")
             } else {
                 None
             };
@@ -562,7 +577,7 @@ fn guard_exit(app: &adw::Application, window: &adw::ApplicationWindow, model: &R
     let check = Rc::new(check);
     let c = check.clone();
     model.hooks.borrow_mut().at_risk = Some(Box::new(move || c()));
-    // ponytail: polled, not hooked into every place a Secret Key or kit changes; a second at most behind.
+    // ponytail: polled, not hooked into every place a Secret Key, kit or import changes; a second at most behind.
     glib::timeout_add_seconds_local(1, move || {
         check();
         glib::ControlFlow::Continue

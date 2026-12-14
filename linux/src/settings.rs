@@ -4,13 +4,13 @@
 
 use crate::editor::{GenScope, generator};
 use crate::fprint::{Outcome, Verify};
-use crate::model::{Model, NEW_VAULT, account_label, count, error_text, vault_key};
+use crate::model::{ImportWatch, Model, NEW_VAULT, account_label, count, error_text, grouped, vault_key};
 use crate::onboarding::{KeyFinish, fingerprint_missing, key_step, onboarding};
 use crate::store::Known;
 use crate::ui::{self, boxed_list, label, vbox};
 use adw::prelude::*;
 use gtk::glib;
-use plaintext_ffi::{ImportFormat, PlaintextError, PlanInfo, Role};
+use plaintext_ffi::{ImportFormat, ImportPart, ImportResult, ImportStage, ImportStep, PlaintextError, PlanInfo, Role};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use zeroize::Zeroizing;
@@ -1480,28 +1480,96 @@ const FORMATS: [(ImportFormat, &str); 4] = [
     (ImportFormat::Cxf, "Credential Exchange (.json)"),
 ];
 
-/// Where the chosen format's items go: into the vault chosen under Into, or else vaults with the same names
-/// (Credential Exchange has no vaults, so everything lands in Personal).
-fn import_note(f: ImportFormat, chosen: bool) -> &'static str {
-    match (f, chosen) {
-        (ImportFormat::Cxf, false) => "Items go into your Personal vault, with the other app's collections as tags.",
-        (ImportFormat::Cxf, true) => "Items go into the vault you chose, with the other app's collections as tags.",
-        (_, false) => "Items go into vaults with the same names as in your old password manager. From KeePass or KeePassXC, export a CSV file.",
-        (_, true) => "Items go into the vault you chose. From KeePass or KeePassXC, export a CSV file.",
-    }
-}
-
 /// The account the Account row picks (the only one when there's no row).
 fn import_account(accounts: &[(String, String)], row: &adw::ComboRow) -> String {
     accounts.get(row.selected() as usize).or(accounts.first()).map(|a| a.0.clone()).unwrap_or_default()
 }
 
-/// Into's first choice: vaults with the same names, or the default vault for Credential Exchange (it has no vaults).
-fn same_names(f: ImportFormat) -> &'static str {
-    if matches!(f, ImportFormat::Cxf) { "Your Personal vault" } else { "Vaults with the same names" }
+/// A source vault that gets a vault of its own name: not "Personal" or unnamed ones, which go to the default vault.
+fn named_part(p: &ImportPart) -> bool {
+    !p.name.is_empty() && !p.name.eq_ignore_ascii_case("personal")
 }
 
-/// Import: the format, the account, Into (starting on the vault in view when it takes items), then the file.
+/// "300 items, 4 attachments (24.0 MB)".
+fn part_counts(items: u64, attachments: u64, bytes: u64) -> String {
+    let mut s = count(items, "item", "items");
+    if attachments > 0 {
+        s += &format!(", {} ({})", count(attachments, "attachment", "attachments"), glib::format_size(bytes));
+    }
+    s
+}
+
+/// The vaults an import into vaults of the same names makes, each once (as the import does). Personal and unnamed
+/// parts go to the default vault, even when this device can't name it.
+fn new_vaults(parts: &[ImportPart]) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for p in parts.iter().filter(|p| p.vault.is_none() && named_part(p)) {
+        if !names.iter().any(|n| n.eq_ignore_ascii_case(&p.name)) {
+            names.push(p.name.clone());
+        }
+    }
+    names
+}
+
+/// "Work", "Work and Family", "Work, Family and Shared".
+fn and_list(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+/// The Import button's words: what pressing it does.
+fn import_button(new: usize, into: Option<&str>) -> String {
+    match (into, new) {
+        (Some(name), _) => format!("Import into {name}"),
+        (None, 0) => "Import".into(),
+        (None, 1) => "Create 1 vault and import".into(),
+        (None, n) => format!("Create {n} vaults and import"),
+    }
+}
+
+/// How far an import is, 0 to 1. Each stage with anything to do gets a share of the bar (the uploads and the pushes,
+/// the slow parts, the most), filled as its count goes. `vaults`, `attachments`: whether it makes any, has any.
+fn import_fraction(s: &ImportStep, vaults: bool, attachments: bool) -> f64 {
+    let weights = [if vaults { 1.0 } else { 0.0 }, 1.0, if attachments { 6.0 } else { 0.0 }, 3.0];
+    let i = s.stage as usize;
+    let part = match s.stage {
+        ImportStage::Attachments if s.bytes_total > 0 => s.bytes as f64 / s.bytes_total as f64,
+        _ if s.total == 0 => 1.0,
+        _ => s.done as f64 / s.total as f64,
+    };
+    (weights[..i].iter().sum::<f64>() + weights[i] * part.min(1.0)) / weights.iter().sum::<f64>()
+}
+
+/// "Saving items 412 of 1,252", "Uploading attachments 3 of 17 (24.0 MB of 130.0 MB)", "Syncing Work…".
+fn import_status(s: &ImportStep) -> String {
+    match s.stage {
+        ImportStage::Vaults => "Making vaults…".into(),
+        ImportStage::Items => format!("Saving items {} of {}", grouped(s.done), grouped(s.total)),
+        ImportStage::Attachments => {
+            format!("Uploading attachments {} of {} ({} of {})", grouped(s.done), grouped(s.total), glib::format_size(s.bytes), glib::format_size(s.bytes_total))
+        }
+        ImportStage::Sync if s.vault.is_empty() => "Syncing…".into(),
+        ImportStage::Sync => format!("Syncing {}…", vault_name(&s.vault)),
+    }
+}
+
+/// Where a part of the file goes: a vault we have, one the import makes, or the default vault when this device can't
+/// name it (Personal and unnamed parts).
+#[derive(Clone, Copy, PartialEq)]
+enum To {
+    Have,
+    New,
+    Default,
+}
+
+/// Where an import puts things, for its last step: (vault, items, attachments, bytes, where).
+type Destinations = Vec<(String, u64, u64, u64, To)>;
+
+/// Import, in one dialog: the format (and account), then the file; what's in it and where it goes, before anything is
+/// written; a progress bar while it imports; and what it did.
 pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     let accounts: Vec<(String, String)> = model.accounts.borrow().iter().map(|a| (a.id.clone(), account_label(&a.server, &a.username))).collect();
     if accounts.is_empty() {
@@ -1517,7 +1585,7 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
         _ => None,
     };
     let in_view = shown.clone().filter(|(a, v)| model.can_write(a, v));
-    let view_only = shown.as_ref().filter(|_| in_view.is_none()).and_then(|(a, v)| model.vault(a, v)).map(|v| v.name);
+    let view_only = shown.as_ref().filter(|_| in_view.is_none()).and_then(|(a, v)| model.vault(a, v).map(|v| (a.clone(), v.name)));
     let d = adw::Dialog::new();
     d.set_title("Import");
     d.set_content_width(460);
@@ -1540,87 +1608,331 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     // (without it, Choose file… found it gone and did nothing).
     account.set_visible(accounts.len() > 1);
     list.append(&account);
-    let into = ui::combo_row();
-    into.set_title("Into");
-    list.append(&into);
     body.append(&list);
-    if let Some(name) = view_only {
-        body.append(&label(&format!("You can only view {}, so Into starts on vaults with the same names.", vault_name(&name)), &["muted", "caption"]));
-    }
-    let note = label("", &["muted", "caption"]);
-    body.append(&note);
-    // The chosen account's vaults that take items, behind Into's first choice. The handlers below reach the other rows
-    // weakly: each row keeps its handler, so a strong one would keep the dialog's widgets forever.
-    let targets: Rc<RefCell<Vec<String>>> = Rc::default();
-    let accounts = Rc::new(accounts);
-    let fill_into = {
-        let (m, targets, accounts) = (model.clone(), targets.clone(), accounts.clone());
-        move |format: &adw::ComboRow, account: &adw::ComboRow, into: &adw::ComboRow, start: Option<&str>| {
-            let a = import_account(&accounts, account);
-            let vaults = m.writable(&a);
-            let f = FORMATS[format.selected() as usize % FORMATS.len()].0;
-            let names: Vec<&str> = std::iter::once(same_names(f)).chain(vaults.iter().map(|v| vault_name(&v.name))).collect();
-            into.set_model(Some(&gtk::StringList::new(&names)));
-            into.set_selected(start.and_then(|s| vaults.iter().position(|v| v.id == s)).map_or(0, |i| i as u32 + 1));
-            *targets.borrow_mut() = vaults.into_iter().map(|v| v.id).collect();
-        }
-    };
-    let set_note = |note: &gtk::Label, format: &adw::ComboRow, into: &adw::ComboRow| note.set_text(import_note(FORMATS[format.selected() as usize % FORMATS.len()].0, into.selected() > 0));
-    fill_into(&format, &account, &into, in_view.as_ref().map(|(_, v)| v.as_str()));
-    set_note(&note, &format, &into);
-    {
-        let (fill_into, account, into, note) = (fill_into.clone(), account.downgrade(), into.downgrade(), note.downgrade());
-        // The first choice's words follow the format; the vault chosen stays.
-        format.connect_selected_notify(move |format| {
-            let (Some(account), Some(into), Some(note)) = (account.upgrade(), into.upgrade(), note.upgrade()) else { return };
-            let keep = into.selected();
-            fill_into(format, &account, &into, None);
-            into.set_selected(keep);
-            set_note(&note, format, &into);
-        });
-    }
-    {
-        let (format, into) = (format.downgrade(), into.downgrade());
-        account.connect_selected_notify(move |account| {
-            if let (Some(format), Some(into)) = (format.upgrade(), into.upgrade()) {
-                fill_into(&format, account, &into, None);
-            }
-        });
-    }
-    {
-        let (note, format) = (note.downgrade(), format.downgrade());
-        into.connect_selected_notify(move |into| {
-            if let (Some(note), Some(format)) = (note.upgrade(), format.upgrade()) {
-                set_note(&note, &format, into);
-            }
-        });
-    }
+    body.append(&label("Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.", &["muted", "caption"]));
     body.append(&label("Export unencrypted from your old password manager, import here, then delete the export file.", &["warning-note"]));
+    let error = ui::note("error");
+    body.append(&error);
     let go = ui::pill("Choose file…", true);
     body.append(&go);
-    let (m, dd, format, account, into) = (model.clone(), d.downgrade(), format.downgrade(), account.downgrade(), into.downgrade());
+    let page = vbox(0);
+    page.append(&body);
+    let tv = adw::ToolbarView::new();
+    tv.add_top_bar(&adw::HeaderBar::new());
+    tv.set_content(Some(&ui::page_body(&page, 460)));
+    let (m, dd, pagew, format, account, error) = (model.clone(), d.downgrade(), page.downgrade(), format.downgrade(), account.downgrade(), error.downgrade());
     go.connect_clicked(move |b| {
-        let (Some(format), Some(account), Some(into)) = (format.upgrade(), account.upgrade(), into.upgrade()) else { return };
-        let f = FORMATS[format.selected() as usize].0;
+        let (Some(format), Some(account)) = (format.upgrade(), account.upgrade()) else { return };
+        let f = FORMATS[format.selected() as usize % FORMATS.len()].0;
         let a = import_account(&accounts, &account);
-        let vault = (into.selected() as usize).checked_sub(1).and_then(|i| targets.borrow().get(i).cloned());
+        let start = in_view.clone().filter(|(x, _)| *x == a).map(|(_, v)| v);
+        let view_only = view_only.clone().filter(|(x, _)| *x == a).map(|(_, n)| n);
         let win = b.root().and_downcast::<gtk::Window>();
-        if let Some(d) = dd.upgrade() {
-            d.close();
-        }
         let epoch = m.epoch();
-        let m = m.clone();
+        let (m, b, dd, pagew, error) = (m.clone(), b.downgrade(), dd.clone(), pagew.clone(), error.clone());
         gtk::FileDialog::new().open(win.as_ref(), gtk::gio::Cancellable::NONE, move |r| {
             // Not after a lock meanwhile.
             let Some(path) = r.ok().and_then(|f| f.path()).filter(|_| m.epoch() == epoch && !m.locked.get()) else { return };
-            m.import(a, f, path, vault);
+            let (Some(b), Some(error)) = (b.upgrade(), error.upgrade()) else { return };
+            ui::busy(&b, "Reading");
+            ui::set_note(&error, None);
+            glib::spawn_future_local(async move {
+                let r = m.import_preview(a.clone(), f, path.clone()).await;
+                let (Some(d), Some(page)) = (dd.upgrade(), pagew.upgrade()) else { return };
+                if m.epoch() != epoch || m.locked.get() {
+                    return;
+                }
+                match r {
+                    Err(e) => {
+                        ui::unbusy(&b);
+                        ui::set_note(&error, Some(&e));
+                    }
+                    Ok(parts) => import_summary(&d, &page, &m, a, f, path, parts, start, view_only),
+                }
+            });
         });
     });
-    let tv = adw::ToolbarView::new();
-    tv.add_top_bar(&adw::HeaderBar::new());
-    tv.set_content(Some(&ui::page_body(&body, 460)));
     d.set_child(Some(&tv));
     d.present(Some(parent));
+}
+
+/// The file's vaults, with their counts and where each goes, before anything is written. A file with vaults besides
+/// Personal starts on making the ones that are missing; any file can go into one vault instead, starting on the vault
+/// in view (`start`), else the default one.
+#[allow(clippy::too_many_arguments)]
+fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, format: ImportFormat, path: std::path::PathBuf, parts: Vec<ImportPart>, start: Option<String>, view_only: Option<String>) {
+    let vaults = m.writable(&account);
+    let body = vbox(12);
+    let (items, files, bytes) = parts.iter().fold((0, 0, 0), |(i, f, b), p| (i + p.items as u64, f + p.attachments as u64, b + p.bytes));
+    let file = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    body.append(&label(&format!("{} in {file}", part_counts(items, files, bytes)), &["heading"]));
+    let named = parts.iter().any(named_part);
+    let new = new_vaults(&parts);
+    let first = start.as_ref().and_then(|s| vaults.iter().position(|v| &v.id == s)).or_else(|| vaults.iter().position(|v| v.is_default)).unwrap_or(0);
+    let into = ui::combo_row();
+    into.set_model(Some(&gtk::StringList::new(&vaults.iter().map(|v| vault_name(&v.name)).collect::<Vec<_>>())));
+    into.set_selected(first as u32);
+    let same = gtk::CheckButton::new();
+    let rows: Vec<adw::ActionRow> = parts
+        .iter()
+        .map(|p| {
+            let row = adw::ActionRow::new();
+            row.set_use_markup(false);
+            row.set_title(if p.name.is_empty() { "Without a vault" } else { &p.name });
+            row
+        })
+        .collect();
+    if named {
+        let list = boxed_list();
+        rows.iter().for_each(|r| list.append(r));
+        body.append(&list);
+        body.append(&label("Where it goes", &["heading"]));
+        let choice = boxed_list();
+        let a = adw::ActionRow::new();
+        a.set_use_markup(false);
+        a.set_title("Vaults with the same names");
+        if !new.is_empty() {
+            a.set_subtitle(&format!("Makes {}", and_list(&new)));
+        }
+        same.set_active(true);
+        a.add_prefix(&same);
+        a.set_activatable_widget(Some(&same));
+        let other = gtk::CheckButton::new();
+        other.set_group(Some(&same));
+        into.add_prefix(&other);
+        into.set_title("Put everything into");
+        choice.append(&a);
+        choice.append(&into);
+        body.append(&choice);
+        // Picking a vault picks that choice too.
+        let other = other.downgrade();
+        into.connect_selected_notify(move |_| {
+            if let Some(o) = other.upgrade() {
+                o.set_active(true);
+            }
+        });
+    } else {
+        into.set_title("Into");
+        let list = boxed_list();
+        list.append(&into);
+        body.append(&list);
+        if let Some(name) = view_only {
+            body.append(&label(&format!("You can only view {}, so Into starts on {}.", vault_name(&name), vaults.get(first).map_or("your default vault", |v| vault_name(&v.name))), &["muted", "caption"]));
+        }
+    }
+    let go = ui::pill("", true);
+    go.set_sensitive(!vaults.is_empty());
+    body.append(&go);
+    let name_of = {
+        let (m, account) = (m.clone(), account.clone());
+        move |id: &str| m.vault(&account, id).map_or_else(|| "your vault".to_string(), |v| vault_name(&v.name).to_string())
+    };
+    // The chosen vault, when everything goes into one.
+    let chosen = {
+        let (vaults, same, into) = (vaults.clone(), same.downgrade(), into.downgrade());
+        move || {
+            let into = into.upgrade()?;
+            // `same` is only on screen (and alive) for a file with vaults.
+            if named && same.upgrade()?.is_active() {
+                return None;
+            }
+            vaults.get(into.selected() as usize).cloned()
+        }
+    };
+    // Where each part goes now, as (vault, which kind).
+    let dest = {
+        let chosen = chosen.clone();
+        move |p: &ImportPart| match (chosen(), &p.vault) {
+            (Some(v), _) => (vault_name(&v.name).to_string(), To::Have),
+            (None, Some(id)) => (name_of(id), To::Have),
+            (None, None) if !named_part(p) => ("Your default vault".to_string(), To::Default),
+            (None, None) => (p.name.clone(), To::New),
+        }
+    };
+    let refresh: Rc<dyn Fn()> = {
+        let (rows, parts, go, chosen, dest) = (rows.iter().map(|r| r.downgrade()).collect::<Vec<_>>(), parts.clone(), go.downgrade(), chosen.clone(), dest.clone());
+        let new = new.len();
+        Rc::new(move || {
+            for (row, p) in rows.iter().zip(&parts) {
+                let (Some(row), (to, made)) = (row.upgrade(), dest(p)) else { continue };
+                let to = match made {
+                    To::New => format!("new vault {to}"),
+                    To::Default => "your default vault".into(),
+                    To::Have => format!("your vault {to}"),
+                };
+                row.set_subtitle(&format!("{} → {to}", part_counts(p.items as u64, p.attachments as u64, p.bytes)));
+            }
+            if let Some(go) = go.upgrade() {
+                let to = chosen();
+                go.set_label(&import_button(if to.is_some() { 0 } else { new }, to.as_ref().map(|v| vault_name(&v.name))));
+            }
+        })
+    };
+    refresh();
+    let r = refresh.clone();
+    same.connect_active_notify(move |_| r());
+    let r = refresh.clone();
+    into.connect_selected_notify(move |_| r());
+    let (m, dd, pagew) = (m.clone(), d.downgrade(), page.downgrade());
+    go.connect_clicked(move |_| {
+        let (Some(d), Some(page)) = (dd.upgrade(), pagew.upgrade()) else { return };
+        if m.importing.get() {
+            return m.toast("Still importing the last file");
+        }
+        let to = chosen();
+        let mut out: Destinations = Vec::new();
+        for p in &parts {
+            let (name, made) = dest(p);
+            match out.iter_mut().find(|o| o.0.eq_ignore_ascii_case(&name) && o.4 == made) {
+                Some(o) => (o.1, o.2, o.3) = (o.1 + p.items as u64, o.2 + p.attachments as u64, o.3 + p.bytes),
+                None => out.push((name, p.items as u64, p.attachments as u64, p.bytes, made)),
+            }
+        }
+        let makes = to.is_none() && !new.is_empty();
+        import_run(&d, &page, &m, account.clone(), format, path.clone(), to.map(|v| v.id), out, makes, files > 0);
+    });
+    show_step(page, &body);
+}
+
+/// The import itself: a bar and what it's doing until it's done, then what it did. Closing the dialog meanwhile asks
+/// whether to stop; a stop comes after the item it's on, and what it imported by then stays and is said.
+#[allow(clippy::too_many_arguments)]
+fn import_run(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, format: ImportFormat, path: std::path::PathBuf, vault: Option<String>, out: Destinations, makes: bool, attachments: bool) {
+    let body = vbox(12);
+    let status = label(if makes { "Making vaults…" } else { "Importing…" }, &["heading"]);
+    let bar = gtk::ProgressBar::new();
+    body.append(&status);
+    body.append(&bar);
+    body.append(&label("Keep Plaintext open until it's done.", &["muted", "caption"]));
+    show_step(page, &body);
+    d.set_can_close(false);
+    let watch = ImportWatch::default();
+    let asking: Rc<RefCell<Option<adw::AlertDialog>>> = Rc::default();
+    {
+        let (watch, asking, status) = (watch.clone(), asking.clone(), status.downgrade());
+        d.connect_close_attempt(move |d| {
+            // Stopping already (here, or from the Still importing question): it ends after the item it's on.
+            if watch.stop.load(std::sync::atomic::Ordering::Relaxed) {
+                return;
+            }
+            let a = adw::AlertDialog::new(
+                Some("Stop importing?"),
+                Some("It stops after the item it's on. What it imported by then stays in your vaults, so importing this file again would add those items twice."),
+            );
+            a.add_response("keep", "Keep importing");
+            a.add_response("stop", "Stop");
+            a.set_response_appearance("stop", adw::ResponseAppearance::Destructive);
+            a.set_default_response(Some("keep"));
+            a.set_close_response("keep");
+            let (watch, status) = (watch.clone(), status.clone());
+            a.connect_response(Some("stop"), move |_, _| {
+                watch.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+                if let Some(s) = status.upgrade() {
+                    s.set_text("Stopping after this item…");
+                }
+            });
+            // Answered, it's gone: nothing to close at the end.
+            let gone = asking.clone();
+            a.connect_closed(move |_| {
+                gone.borrow_mut().take();
+            });
+            a.present(Some(d));
+            *asking.borrow_mut() = Some(a);
+        });
+    }
+    // The bar follows the import ten times a second, while it runs.
+    let running = Rc::new(Cell::new(true));
+    {
+        let (watch, running, bar, status) = (watch.clone(), running.clone(), bar.downgrade(), status.downgrade());
+        glib::timeout_add_local(std::time::Duration::from_millis(100), move || {
+            let (true, Some(bar), Some(status)) = (running.get(), bar.upgrade(), status.upgrade()) else { return glib::ControlFlow::Break };
+            if let Some(s) = watch.step.lock().expect("lock").clone() {
+                bar.set_fraction(import_fraction(&s, makes, attachments));
+                status.set_text(&if watch.stop.load(std::sync::atomic::Ordering::Relaxed) { "Stopping after this item…".into() } else { import_status(&s) });
+            }
+            glib::ControlFlow::Continue
+        });
+    }
+    let (dd, pagew) = (d.downgrade(), page.downgrade());
+    m.import(account, format, path, vault, watch, move |r| {
+        running.set(false);
+        // Taken first: closing it runs its closed handler, which takes it too.
+        let a = asking.borrow_mut().take();
+        if let Some(a) = a {
+            a.force_close();
+        }
+        let (Some(d), Some(page)) = (dd.upgrade(), pagew.upgrade()) else { return false };
+        d.set_can_close(true);
+        import_report(&d, &page, r, &out);
+        true
+    });
+}
+
+/// One step of the Import dialog in place of the last.
+fn show_step(page: &gtk::Box, body: &gtk::Box) {
+    while let Some(c) = page.first_child() {
+        page.remove(&c);
+    }
+    page.append(body);
+    // A dialog is sized once, to its first step: each later one sets its own height, as tall as it is at full width.
+    if let Some(d) = page.ancestor(adw::Dialog::static_type()).and_downcast::<adw::Dialog>()
+        && let Some(c) = d.child()
+    {
+        d.set_content_height(c.measure(gtk::Orientation::Vertical, d.content_width()).1);
+    }
+}
+
+/// What an import did: what went where (unless it stopped), and what it left out.
+fn import_report(d: &adw::Dialog, page: &gtk::Box, r: Result<&ImportResult, String>, out: &Destinations) {
+    let body = vbox(12);
+    match &r {
+        Ok(r) if r.stopped => {
+            let total: u64 = out.iter().map(|o| o.1).sum();
+            body.append(&label(&format!("Stopped after {} of {}", grouped(r.items), count(total, "item", "items")), &["title-3"]));
+            let made: Vec<String> = out.iter().filter(|o| o.4 == To::New).map(|o| o.0.clone()).collect();
+            let vaults = match made.len() {
+                0 => String::new(),
+                1 => format!(" It made the vault {}.", made[0]),
+                _ => format!(" It made the vaults {}.", and_list(&made)),
+            };
+            let text = if r.items == 0 {
+                format!("Nothing was imported.{vaults} You can import this file again.")
+            } else {
+                format!("They're in your vaults.{vaults} Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again.")
+            };
+            body.append(&label(&text, &[]));
+        }
+        Ok(r) => {
+            body.append(&label(&format!("Imported {}", count(r.items, "item", "items")), &["title-3"]));
+            let list = boxed_list();
+            for (name, items, files, bytes, made) in out {
+                let row = adw::ActionRow::new();
+                row.set_use_markup(false);
+                row.set_title(name);
+                // After a failed upload the warning below says which attachments are missing, so no counts of them here.
+                let what = if r.skipped > 0 { count(*items, "item", "items") } else { part_counts(*items, *files, *bytes) };
+                row.set_subtitle(&format!("{what}{}", if *made == To::New { " · new vault" } else { "" }));
+                list.append(&row);
+            }
+            body.append(&list);
+        }
+        Err(e) => {
+            body.append(&label("Couldn't import", &["title-3"]));
+            body.append(&label(e, &[]));
+        }
+    }
+    if let Some(w) = r.ok().and_then(|r| r.warning.as_deref()) {
+        body.append(&label(w, &["warning-note"]));
+    }
+    let done = ui::pill("Done", true);
+    let dd = d.downgrade();
+    done.connect_clicked(move |_| {
+        if let Some(d) = dd.upgrade() {
+            d.close();
+        }
+    });
+    body.append(&done);
+    show_step(page, &body);
 }
 
 /// Export: every vault or one, as unencrypted Bitwarden JSON, like `plaintext export`.
@@ -1756,4 +2068,40 @@ pub fn kit_dialog(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, sk: &str, s
     tv.set_content(Some(&ui::page_body(&body, 460)));
     d.set_child(Some(&tv));
     d.present(Some(parent));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn import_summary_words_and_bar() {
+        let part = |name: &str, vault: Option<&str>| ImportPart { name: name.into(), items: 1, attachments: 0, bytes: 0, vault: vault.map(String::from) };
+        let parts = [part("Personal", Some("p")), part("Work", None), part("work", None), part("Family", Some("f")), part("Shared", None)];
+        assert_eq!(new_vaults(&parts), ["Work", "Shared"], "each new vault once, as the import makes it");
+        assert!(new_vaults(&[part("", None), part("personal", None)]).is_empty(), "the default vault, even unnamed here");
+        assert!(named_part(&parts[1]) && !named_part(&parts[0]) && !named_part(&part("", None)));
+        assert_eq!(and_list(&["Work".into(), "Family".into(), "Shared".into()]), "Work, Family and Shared");
+        assert_eq!(import_button(2, None), "Create 2 vaults and import");
+        assert_eq!(import_button(0, None), "Import");
+        assert_eq!(import_button(2, Some("Family")), "Import into Family");
+        assert_eq!(part_counts(1252, 17, 0), "1,252 items, 17 attachments (0 bytes)");
+
+        // The bar only goes forward through the stages, and is full at the end.
+        let step = |stage, done, total, bytes| ImportStep { stage, done, total, bytes, bytes_total: 100, vault: String::new() };
+        let steps = [
+            step(ImportStage::Vaults, 0, 2, 0),
+            step(ImportStage::Vaults, 2, 2, 0),
+            step(ImportStage::Items, 5, 10, 0),
+            step(ImportStage::Attachments, 1, 3, 40),
+            step(ImportStage::Attachments, 3, 3, 100),
+            step(ImportStage::Sync, 1, 2, 0),
+            step(ImportStage::Sync, 2, 2, 0),
+        ];
+        let bar: Vec<f64> = steps.iter().map(|s| import_fraction(s, true, true)).collect();
+        assert!(bar.is_sorted() && bar[0] == 0.0 && bar[6] == 1.0, "{bar:?}");
+        assert_eq!(import_fraction(&step(ImportStage::Sync, 2, 2, 0), false, false), 1.0);
+        assert_eq!(import_status(&steps[2]), "Saving items 5 of 10");
+        assert_eq!(import_status(&ImportStep { vault: "Work".into(), ..steps[5].clone() }), "Syncing Work…");
+    }
 }

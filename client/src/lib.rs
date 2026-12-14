@@ -80,6 +80,77 @@ pub struct ImportReport {
     pub sync_error: Option<Error>,
     /// Items left out because their data nests deeper than Plaintext keeps (`plaintext_core::too_deep`).
     pub too_deep: usize,
+    /// Stopped before the end (`import_progress_async`): `items` are what it saved.
+    pub stopped: bool,
+}
+
+/// One source vault of an import, as `Session::import_plan` sees it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ImportPart {
+    /// Its name in the file (trimmed), or empty.
+    pub name: String,
+    pub items: usize,
+    pub attachments: usize,
+    /// The attachments' size.
+    pub bytes: u64,
+    /// The vault it goes to, or None for a new vault named `name`. On a Personal
+    /// or unnamed part (the default vault's), None means this device can't name
+    /// the default vault, not a new one.
+    pub to: Option<Hex>,
+}
+
+/// What an import is doing (`Session::import_progress_async`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ImportStage {
+    /// Making the vaults it needs.
+    #[default]
+    Vaults,
+    /// Saving the items without attachments.
+    Items,
+    /// Uploading attachments, saving each item once its own are up.
+    Attachments,
+    /// Sending each vault to the server.
+    Sync,
+}
+
+/// Where an import stands: `done` of `total` in `stage` (vaults, items,
+/// attachments, vaults).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ImportProgress {
+    pub stage: ImportStage,
+    pub done: usize,
+    pub total: usize,
+    /// Attachments: how many bytes of them are done, of `bytes_total`.
+    pub bytes: u64,
+    pub bytes_total: u64,
+    /// Vaults and Sync: the vault being made or synced (empty once Sync is done).
+    pub vault: String,
+}
+
+/// Passes on an import's progress: every Vaults and Sync step (a few per vault,
+/// so a long push never shows the vault before it), each stage's first and last
+/// step, and the other Items and Attachments steps at most every 100 ms.
+/// Remembers a `false` from it as a stop.
+struct Throttle<F> {
+    progress: F,
+    last: Option<ImportStage>,
+    at: u64,
+    stop: bool,
+}
+
+impl<F: FnMut(&ImportProgress) -> bool> Throttle<F> {
+    fn send(&mut self, p: &ImportProgress) {
+        let t = now_ms();
+        // A clock set back counts as time gone by, so updates (and a stop) don't wait for it to catch up.
+        let many = matches!(p.stage, ImportStage::Items | ImportStage::Attachments);
+        if many && self.last == Some(p.stage) && p.done < p.total && t >= self.at && t - self.at < 100 {
+            return;
+        }
+        (self.last, self.at) = (Some(p.stage), t);
+        if !(self.progress)(p) {
+            self.stop = true;
+        }
+    }
 }
 
 impl ImportReport {
@@ -2091,6 +2162,37 @@ impl<T: AsyncTransport> Session<T> {
         (r, gone)
     }
 
+    /// Where an import with no `into` puts a source vault named `name`: a vault we
+    /// have, or (Err) the name of one it makes. "Personal" and unnamed ones go to
+    /// the default vault.
+    fn import_target(&self, name: &str) -> Result<std::result::Result<Hex, String>> {
+        // As vaults are named (`create_vault_async` trims), so a second import finds the first's.
+        let name = name.trim();
+        Ok(if name.is_empty() || name.eq_ignore_ascii_case("personal") { Ok(self.default_vault()?) } else { self.own_vault(name).ok_or_else(|| name.to_string()) })
+    }
+
+    /// What `import_async` with no `into` would do with each source vault,
+    /// before anything is written: its items (those it keeps), attachments and
+    /// where they go (`to`: a vault we have, or None for a new one of that name;
+    /// see `ImportPart::to` for Personal and unnamed parts).
+    pub fn import_plan(&self, imported: &[import::Imported]) -> Vec<ImportPart> {
+        imported
+            .iter()
+            .map(|v| {
+                let kept = || v.items.iter().filter(|(it, _)| !plaintext_core::too_deep(it));
+                ImportPart {
+                    name: v.name.trim().to_string(),
+                    items: kept().count(),
+                    attachments: kept().map(|(_, f)| f.len()).sum(),
+                    bytes: kept().flat_map(|(_, f)| f).map(|(_, b)| b.len() as u64).sum(),
+                    // No default vault to name (the server isn't listing it): None; the import itself says why
+                    // it can't, unless everything goes into a vault chosen instead.
+                    to: self.import_target(&v.name).ok().and_then(|t| t.ok()),
+                }
+            })
+            .collect()
+    }
+
     /// Save imported items: each source vault goes to our own vault of that name
     /// (made if needed; "Personal" and unnamed ones to the default vault), or all
     /// to `into`. Every item goes into this device's copy
@@ -2099,18 +2201,25 @@ impl<T: AsyncTransport> Session<T> {
     /// fails, the remaining attachments are left out and listed. Refused before
     /// anything changes if we may only read an existing target (see `writable`).
     pub async fn import_async(&mut self, imported: Vec<import::Imported>, into: Option<Hex>) -> Result<ImportReport> {
+        self.import_progress_async(imported, into, |_| true).await
+    }
+
+    /// `import_async`, telling `progress` where it stands: each vault it makes or
+    /// syncs, and the items and attachments at most about ten a second. The stages come in
+    /// order: vaults made, items without attachments saved, attachments uploaded
+    /// (each item saved once its own are), vaults synced. `progress` returning
+    /// false stops it before the next item: what's saved so far still syncs, and
+    /// the report says it `stopped`.
+    pub async fn import_progress_async(&mut self, imported: Vec<import::Imported>, into: Option<Hex>, progress: impl FnMut(&ImportProgress) -> bool) -> Result<ImportReport> {
         // Where each part goes: a vault we have, or (Err) one to make. Kept, so a
         // pull here that renames a vault can't send items to an unchecked one.
         let mut targets = Vec::new();
         let mut checked = Vec::new();
         let mut deep = 0;
         for v in imported {
-            // As vaults are named (`create_vault_async` trims), so a second import finds the first's.
-            let name = v.name.trim().to_string();
             let to = match into {
                 Some(id) => Ok(id),
-                None if name.is_empty() || name.eq_ignore_ascii_case("personal") => Ok(self.default_vault()?),
-                None => self.own_vault(&name).ok_or(name),
+                None => self.import_target(&v.name)?,
             };
             if let Ok(id) = to
                 && !checked.contains(&id)
@@ -2123,46 +2232,89 @@ impl<T: AsyncTransport> Session<T> {
             deep += before - items.len();
             targets.push((to, items));
         }
+        let mut tell = Throttle { progress, last: None, at: 0, stop: false };
         // The vaults first: if one can't be made, nothing is imported yet.
+        let new: Vec<String> = targets.iter().filter_map(|(to, _)| to.as_ref().err().cloned()).collect();
+        let mut step = ImportProgress { stage: ImportStage::Vaults, total: new.len(), ..Default::default() };
+        tell.send(&step);
         let mut made = Vec::new();
         for (to, items) in targets {
             let vid = match to {
                 Ok(id) => id,
-                Err(name) => match self.own_vault(&name) {
-                    Some(id) => id,
-                    None => self.create_vault_async(&name).await?,
-                },
+                Err(name) => {
+                    step.vault = name.clone();
+                    tell.send(&step);
+                    let id = match self.own_vault(&name) {
+                        Some(id) => id,
+                        None => self.create_vault_async(&name).await?,
+                    };
+                    step.done += 1;
+                    tell.send(&step);
+                    id
+                }
             };
             made.push((vid, items));
         }
         let mut r = ImportReport { too_deep: deep, ..Default::default() };
-        let mut vids = Vec::new();
-        for (vid, items) in made {
-            for (mut it, files) in items {
-                for (name, bytes) in files {
-                    if r.upload_error.is_none() {
-                        match self.upload_file_async(&vid, &name, &bytes).await {
-                            Ok(f) => {
-                                it.files.push(f);
-                                continue;
-                            }
-                            Err(e) => r.upload_error = Some(e),
-                        }
-                    }
-                    r.skipped.push(format!("{}: {name}", it.title));
-                }
-                self.vaults.get_mut(&vid).ok_or(Error::NotFound("vault".into()))?.put(plaintext_core::new_item_id(), it);
-                r.items += 1;
-            }
-            if !vids.contains(&vid) {
-                vids.push(vid);
+        let mut vids: Vec<Hex> = Vec::new();
+        for (vid, _) in &made {
+            if !vids.contains(vid) {
+                vids.push(*vid);
             }
         }
+        // Then the items without attachments, which only go into this device's copy (quick), and
+        // then the ones with, each once its uploads are done: the stages don't take turns, and a
+        // stop never leaves an item without the attachments it got.
+        let kept = made.iter().map(|(_, items)| items.len()).sum::<usize>();
+        let (plain, with): (Vec<_>, Vec<_>) = made.into_iter().flat_map(|(vid, items)| items.into_iter().map(move |i| (vid, i))).partition(|(_, (_, f))| f.is_empty());
+        let files = with.iter().flat_map(|(_, (_, f))| f);
+        step = ImportProgress { stage: ImportStage::Items, total: plain.len(), ..Default::default() };
+        let (attachments, bytes_total) = (files.clone().count(), files.map(|(_, b)| b.len() as u64).sum());
+        tell.send(&step);
+        for (vid, (it, _)) in plain {
+            if tell.stop {
+                break;
+            }
+            self.vaults.get_mut(&vid).ok_or(Error::NotFound("vault".into()))?.put(plaintext_core::new_item_id(), it);
+            r.items += 1;
+            step.done += 1;
+            tell.send(&step);
+        }
+        step = ImportProgress { stage: ImportStage::Attachments, total: attachments, bytes_total, ..Default::default() };
+        tell.send(&step);
+        for (vid, (mut it, files)) in with {
+            if tell.stop {
+                break;
+            }
+            for (name, bytes) in files {
+                if r.upload_error.is_none() {
+                    match self.upload_file_async(&vid, &name, &bytes).await {
+                        Ok(f) => it.files.push(f),
+                        Err(e) => r.upload_error = Some(e),
+                    }
+                }
+                if r.upload_error.is_some() {
+                    r.skipped.push(format!("{}: {name}", it.title));
+                }
+                step.done += 1;
+                step.bytes += bytes.len() as u64;
+                tell.send(&step);
+            }
+            self.vaults.get_mut(&vid).ok_or(Error::NotFound("vault".into()))?.put(plaintext_core::new_item_id(), it);
+            r.items += 1;
+        }
+        r.stopped = tell.stop && r.items < kept;
+        step = ImportProgress { stage: ImportStage::Sync, total: vids.len(), ..Default::default() };
         for vid in &vids {
+            step.vault = self.vaults.get(vid).map(|v| v.meta.name.clone()).unwrap_or_default();
+            tell.send(&step);
             if let Err(e) = self.sync_vault_async(vid).await {
                 r.sync_error.get_or_insert(e);
             }
+            step.done += 1;
         }
+        step.vault.clear();
+        tell.send(&step);
         Ok(r)
     }
 
@@ -3327,6 +3479,11 @@ impl<T: Transport> Session<T> {
     /// See `import_async`.
     pub fn import(&mut self, imported: Vec<import::Imported>, into: Option<Hex>) -> Result<ImportReport> {
         block_on(self.import_async(imported, into))
+    }
+
+    /// See `import_progress_async`.
+    pub fn import_progress(&mut self, imported: Vec<import::Imported>, into: Option<Hex>, progress: impl FnMut(&ImportProgress) -> bool) -> Result<ImportReport> {
+        block_on(self.import_progress_async(imported, into, progress))
     }
 
     // ---------- Files ----------

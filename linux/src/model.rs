@@ -6,7 +6,7 @@ use crate::store::{Keychain, Known, Settings};
 use gtk::gdk;
 use gtk::glib;
 use gtk::prelude::*;
-use plaintext_ffi::{AccountInfo, AgentInfo, AuditData, Finding, ImportFormat, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
+use plaintext_ffi::{AccountInfo, AgentInfo, AuditData, Finding, ImportFormat, ImportListener, ImportPart, ImportResult, ImportStep, InboxEntry, ItemData, ItemSummary, LoginResult, MemberInfo, NoticeInfo, PlaintextApp, PlaintextError, Role, SessionData, SigninKeysData, UnlockData, VaultInfo, WatchItem};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -176,6 +176,8 @@ pub struct Model {
     changing: Cell<bool>,
     /// An import is on its way to the server: importing the file again would add its items twice.
     pub importing: Cell<bool>,
+    /// The running import's progress and stop switch.
+    import_watch: RefCell<Option<ImportWatch>>,
     pub filter: RefCell<Filter>,
     pub query: RefCell<String>,
     pub selected: RefCell<Option<ItemRef>>,
@@ -277,6 +279,7 @@ impl Model {
             breach_seen: Arc::default(),
             changing: Cell::new(false),
             importing: Cell::new(false),
+            import_watch: RefCell::default(),
             filter: RefCell::new(Filter::All),
             query: RefCell::default(),
             selected: RefCell::default(),
@@ -1712,43 +1715,71 @@ impl Model {
         }
     }
 
-    /// Import a 1Password, Bitwarden, CSV or Credential Exchange export into `account`: into `vault`, or with None into
-    /// its vaults of the same names (Credential Exchange's into the default vault). A lock doesn't stop an
-    /// import already sent, so it says what happened rather than dropping the result, since importing again adds the
-    /// items twice.
-    pub fn import(self: &Rc<Self>, account: String, format: ImportFormat, path: std::path::PathBuf, vault: Option<String>) {
-        if self.importing.replace(true) {
-            return self.toast("Still importing the last file");
+    /// What importing the file at `path` into `account` would do (`import_preview`), or what to say instead: a file
+    /// that's too big, can't be read, or isn't that format.
+    pub async fn import_preview(&self, account: String, format: ImportFormat, path: std::path::PathBuf) -> Result<Vec<ImportPart>, String> {
+        match self.call(move |c| read_import(&path).map(|data| c.import_preview(account, format, data))).await {
+            Ok(r) => r.map_err(|e| error_text(&e)),
+            Err(e) if e.kind() == std::io::ErrorKind::FileTooLarge => Err("That file is over 1 GB, too big to be an export. Check that you picked the right one.".into()),
+            Err(_) => Err("Couldn't read that file. Check that you can open it, then try again.".into()),
         }
-        self.toast("Importing…");
+    }
+
+    /// Import a 1Password, Bitwarden, CSV or Credential Exchange export into `account`: into `vault`, or with None into
+    /// its vaults of the same names (Credential Exchange's into the default vault), telling `watch` how it goes (kept in
+    /// `import_watch` meanwhile, so it can be stopped without the dialog). `done` gets its outcome (or what to say
+    /// instead) unless a lock came first, and says whether it showed it (the Import dialog may be gone). A lock doesn't
+    /// stop an import already sent, so it says what happened rather than dropping the result, since importing again
+    /// adds the items twice.
+    pub fn import(
+        self: &Rc<Self>,
+        account: String,
+        format: ImportFormat,
+        path: std::path::PathBuf,
+        vault: Option<String>,
+        watch: ImportWatch,
+        done: impl FnOnce(Result<&ImportResult, String>) -> bool + 'static,
+    ) {
+        if self.importing.replace(true) {
+            let text = "Still importing the last file";
+            if !done(Err(text.into())) {
+                self.toast(text);
+            }
+            return;
+        }
+        *self.import_watch.borrow_mut() = Some(watch.clone());
         let e = self.epoch.get();
         let this = self.clone();
         glib::spawn_future_local(async move {
-            let r = this.call(move |c| read_import(&path).map(|data| c.import_items(account, format, data, vault))).await;
+            let r = this.call(move |c| read_import(&path).map(|data| c.import_items_with_progress(account, format, data, vault, Box::new(watch)))).await;
             this.importing.set(false);
+            this.import_watch.borrow_mut().take();
             let r = match r {
                 Ok(r) => r,
                 Err(_) if this.locked.get() => return,
-                Err(e) if e.kind() == std::io::ErrorKind::FileTooLarge => {
-                    return this.say("That file is over 1 GB, too big to be an export. Check that you picked the right one.");
+                // The file changed since the summary read it (deleted, moved, grown).
+                Err(e) => {
+                    let text = if e.kind() == std::io::ErrorKind::FileTooLarge {
+                        "That file is over 1 GB, too big to be an export. Check that you picked the right one."
+                    } else {
+                        "Couldn't read that file. Check that you can open it, then try again."
+                    };
+                    if !done(Err(text.into())) {
+                        this.say(text);
+                    }
+                    return;
                 }
-                Err(_) => return this.say("Couldn't read that file. Check that you can open it, then try again."),
             };
             let locked = this.epoch.get() != e;
             if !this.locked.get() {
                 this.reload();
             }
+            if r.is_ok() {
+                this.imported();
+            }
             match r {
-                Ok(r) if !locked => {
-                    this.imported();
-                    this.toast(&format!("Imported {}", count(r.items, "item", "items")));
-                    if let Some(w) = r.warning {
-                        this.warn(&w);
-                    }
-                }
-                // Said on the lock screen too, which names nothing from the vaults (the warning may name files).
-                Ok(r) => {
-                    this.imported();
+                Ok(r) if locked => {
+                    // Said on the lock screen too, which names nothing from the vaults (the warning may name files).
                     this.warn(&format!(
                         "Plaintext imported {} before it locked.{}",
                         count(r.items, "item", "items"),
@@ -1756,9 +1787,28 @@ impl Model {
                     ))
                 }
                 Err(_) if locked => this.warn("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then."),
-                Err(x) => this.show(&x),
+                Ok(r) => {
+                    if !done(Ok(&r)) {
+                        this.toast(&format!("Imported {}", count(r.items, "item", "items")));
+                        if let Some(w) = r.warning {
+                            this.warn(&w);
+                        }
+                    }
+                }
+                Err(x) => {
+                    if !done(Err(error_text(&x))) {
+                        this.show(&x);
+                    }
+                }
             }
         });
+    }
+
+    /// Stop the running import after the item it's on (from the Still importing question, once its dialog is gone).
+    pub fn stop_import(&self) {
+        if let Some(w) = &*self.import_watch.borrow() {
+            w.stop.store(true, Ordering::Relaxed);
+        }
     }
 
     /// Unencrypted Bitwarden JSON of one vault or every open one, made before the Save dialog opens.
@@ -1770,7 +1820,12 @@ impl Model {
 /// "1 item", "3 items", "9,644,130 breaches".
 pub fn count(n: impl Into<u64>, one: &str, many: &str) -> String {
     let n: u64 = n.into();
-    let digits = n.to_string();
+    format!("{} {}", grouped(n), if n == 1 { one } else { many })
+}
+
+/// "9,644,130".
+pub fn grouped(n: impl Into<u64>) -> String {
+    let digits = n.into().to_string();
     let mut grouped = String::new();
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
@@ -1778,7 +1833,22 @@ pub fn count(n: impl Into<u64>, one: &str, many: &str) -> String {
         }
         grouped.push(c);
     }
-    format!("{grouped} {}", if n == 1 { one } else { many })
+    grouped
+}
+
+/// An import's latest step, filled in on its thread for the Import dialog to show, and whether to stop it. Clones
+/// share both.
+#[derive(Default, Clone)]
+pub struct ImportWatch {
+    pub step: Arc<Mutex<Option<ImportStep>>>,
+    pub stop: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl ImportListener for ImportWatch {
+    fn progress(&self, step: ImportStep) -> bool {
+        *self.step.lock().expect("lock") = Some(step);
+        !self.stop.load(Ordering::Relaxed)
+    }
 }
 
 /// Wipe an item read only to look at: its password, old passwords, notes, one-time code setup and fields.
