@@ -49,7 +49,7 @@ final class BridgeTests: XCTestCase {
         for b in ["Google/Chrome", "BraveSoftware/Brave-Browser"] {
             try FileManager.default.createDirectory(at: support.appendingPathComponent(b), withIntermediateDirectories: true)
         }
-        let written = Manifests.write(root: root, host: "/Applications/Plaintext.app/Contents/MacOS/plaintext-native-host").map(\.path)
+        let written = Manifests.write(support: support, host: "/Applications/Plaintext.app/Contents/MacOS/plaintext-native-host").map(\.path)
         // Only Chromium browsers that have run here; Firefox's always (the sandbox can't see its folder).
         XCTAssertEqual(Set(written.map { $0.replacingOccurrences(of: support.path + "/", with: "") }), [
             "Google/Chrome/NativeMessagingHosts/com.borodutch.plaintext.json",

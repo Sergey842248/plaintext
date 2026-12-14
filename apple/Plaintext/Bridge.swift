@@ -579,9 +579,10 @@ final class BridgeListener: @unchecked Sendable {
 }
 
 /// The browsers' native-messaging manifests, pointing at the host inside this app, in each browser's own folder
-/// for this user, for browsers that have run here, and rewritten only when they'd change. The app's sandbox may
-/// write only these folders (temporary exceptions in Plaintext.entitlements). An update or a move of the app
-/// rewrites them at its next start.
+/// for this user, for browsers that have run here, and rewritten only when they'd change. The sandbox lets the app
+/// write there only once the person picks ~/Library/Application Support in an Open panel (Settings → Browsers and
+/// the CLI → Connect browsers): App Review refuses the temporary exception that wrote them by itself (2.4.5(i),
+/// Mac 0.1.6). The store keeps the app at one path, so the manifests stay right across updates.
 enum Manifests {
     /// The account's home, not the sandbox container's.
     static func realHome() -> URL? {
@@ -593,21 +594,43 @@ enum Manifests {
     static let chromium = ["Google/Chrome", "Google/Chrome Beta", "Google/Chrome Dev", "Google/Chrome Canary", "Chromium", "Microsoft Edge", "Microsoft Edge Beta",
                            "Microsoft Edge Dev", "Microsoft Edge Canary", "BraveSoftware/Brave-Browser", "BraveSoftware/Brave-Browser-Beta", "BraveSoftware/Brave-Browser-Nightly", "Vivaldi"]
 
+    static var host: String? { Bundle.main.url(forAuxiliaryExecutable: "plaintext-native-host")?.path }
+
+    /// A Debug build writes them by itself, only under a test folder it's given, never over the installed app's.
     static func install() {
         #if DEBUG
-        // Never over the installed app's: a Debug build writes only under a test folder it's given.
-        guard let root = ProcessInfo.processInfo.environment["PLAINTEXT_MANIFESTS_HOME"].map({ URL(fileURLWithPath: $0, isDirectory: true) }) else { return }
-        #else
-        guard let root = realHome() else { return }
+        guard let root = ProcessInfo.processInfo.environment["PLAINTEXT_MANIFESTS_HOME"], let host else { return }
+        write(support: URL(fileURLWithPath: root, isDirectory: true).appendingPathComponent("Library/Application Support", isDirectory: true), host: host)
         #endif
-        guard let host = Bundle.main.url(forAuxiliaryExecutable: "plaintext-native-host") else { return }
-        write(root: root, host: host.path)
     }
 
-    /// Writes into `root`/Library/Application Support; returns the manifests written or already current.
+    /// Asks for ~/Library/Application Support in an Open panel and writes the manifests there: how many browsers
+    /// were connected, or nil when the panel was cancelled. Throws when another folder was picked.
+    @MainActor
+    static func connect() throws -> Int? {
+        guard let home = realHome(), let host else { return nil }
+        let support = home.appendingPathComponent("Library/Application Support", isDirectory: true)
+        let panel = NSOpenPanel()
+        panel.directoryURL = support
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Connect"
+        panel.message = "Choose Application Support and click Connect, so Plaintext can tell Chrome, Firefox, Edge and Brave where it is."
+        guard panel.runModal() == .OK, let picked = panel.url else { return nil }
+        guard picked.resolvingSymlinksInPath().path == support.resolvingSymlinksInPath().path else { throw ConnectError.otherFolder }
+        return write(support: picked, host: host).count
+    }
+
+    enum ConnectError: LocalizedError {
+        case otherFolder
+        var errorDescription: String? { "That's another folder. Choose Application Support, the one the panel opens at." }
+    }
+
+    /// Writes into `support` (a Library/Application Support); returns the manifests written or already current.
     @discardableResult
-    static func write(root: URL, host: String) -> [URL] {
-        let support = root.appendingPathComponent("Library/Application Support", isDirectory: true)
+    static func write(support: URL, host: String) -> [URL] {
         let fm = FileManager.default
         let description = "Plaintext for Mac"
         let chrome: [String: Any] = ["name": Bridge.hostName, "description": description, "path": host, "type": "stdio", "allowed_origins": Bridge.chromeOrigins]
@@ -644,9 +667,24 @@ enum Manifests {
 /// Settings → Browsers and the CLI: what's paired, and Remove.
 struct PairedClientsSection: View {
     @ObservedObject private var bridge = Bridge.shared
+    @AppStorage("browsersConnected") private var connected = 0
+    @State private var connectError: String?
 
     var body: some View {
         Section {
+            HStack {
+                Text(connected > 0 ? "Connected to \(connected) browser\(connected == 1 ? "" : "s")" : "Let Chrome, Firefox, Edge and Brave find Plaintext")
+                    .foregroundStyle(Palette.fg)
+                Spacer()
+                Button(connected > 0 ? "Connect Again…" : "Connect Browsers…") {
+                    do {
+                        if let n = try Manifests.connect() { connected = n; connectError = nil }
+                    } catch {
+                        connectError = error.localizedDescription
+                    }
+                }
+            }
+            if let connectError { Text(connectError).font(.caption).foregroundStyle(.red) }
             if bridge.paired.isEmpty {
                 Text("Nothing is paired yet.").foregroundStyle(Palette.muted)
             }
@@ -663,7 +701,7 @@ struct PairedClientsSection: View {
         } header: {
             Text("Browsers and the CLI")
         } footer: {
-            Text("Chrome, Firefox, Edge and Brave fill from Plaintext here once you choose “Use the Plaintext app” in the extension's settings, and `plaintext pair` lets the CLI unlock through it. Each one pairs once, showing the same code here, and Plaintext asks you before it unlocks.")
+            Text("Chrome, Firefox, Edge and Brave fill from Plaintext here once you connect them (again after installing another browser) and choose “Use the Plaintext app” in the extension's settings, and `plaintext pair` lets the CLI unlock through it. Each one pairs once, showing the same code here, and Plaintext asks you before it unlocks.")
         }
     }
 }

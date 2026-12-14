@@ -132,6 +132,11 @@ codesign -d --entitlements - --xml "$out/mac/Plaintext.app/Contents/MacOS/plaint
   { echo "The exported Mac app's plaintext-native-host lost its entitlements (apple/Host.entitlements)" >&2; exit 1; }
 codesign -dv "$out/mac/Plaintext.app/Contents/MacOS/plaintext-native-host" 2>&1 | grep -q "^TeamIdentifier=$team$" ||
   { echo "The exported Mac app's plaintext-native-host isn't signed by team $team, so it can't reach the app's group" >&2; exit 1; }
+# App Review refuses sandbox temporary exceptions (2.4.5(i), Mac 0.1.6): none in any of the Mac app's code.
+for f in "$out/mac/Plaintext.app" "$out"/mac/Plaintext.app/Contents/PlugIns/*.appex "$out/mac/Plaintext.app/Contents/MacOS/plaintext-native-host"; do
+  ! codesign -d --entitlements - --xml "$f" 2>/dev/null | grep -q 'temporary-exception' ||
+    { echo "$f has a sandbox temporary exception, which App Review refuses" >&2; exit 1; }
+done
 ditto -c -k --keepParent "$out/mac/Plaintext.app" "$out/mac/Plaintext.zip" # for a Mac that gets it as a download
 if [ -n "$upload" ]; then
   export_archive ios app-store-connect
