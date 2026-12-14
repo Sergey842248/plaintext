@@ -38,6 +38,10 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
             "inputSchema": o(json!({"id": id, "item": {"type": "string", "description": "A title, when you have no id"}, "vault": {"type": "string"}}), &[])}),
         json!({"name": "find_duplicates", "description": "Groups of items that look like duplicates, with why: the same password, the same username on the same site, or the same title. Worked out without showing you any value.",
             "inputSchema": o(json!({"vault": {"type": "string"}, "cursor": cursor}), &[])}),
+        json!({"name": "list_tags", "description": "Each tag with how many items in each vault have it (archived ones too, not Recently Deleted). Tags are told apart exactly: \"Work\" and \"work\" are two.",
+            "inputSchema": o(json!({"vault": {"type": "string"}}), &[])}),
+        json!({"name": "watchtower", "description": "Items Watchtower flags, 100 at a time, by id and title, with only the names of the checks each fails: weak (an easily guessed password), reused (its password is another item's too; reused_with lists their ids), unsecured (an http:// address), no_two_factor (a login with a website and no one-time code saved; the site may not offer one) and, with breaches=true, breached (its password is in Have I Been Pwned; only a 5-character hash prefix leaves this computer, one request per distinct password, so it's slower, and each page asks again: narrow it to a vault). Never a value, length or score. Reuse is told only among vaults where your access to contents is the same. Findings the owner dismissed and archived items are left out.",
+            "inputSchema": o(json!({"vault": {"type": "string"}, "breaches": {"type": "boolean"}, "cursor": cursor}), &[])}),
     ];
     if some(&|p| p.contents >= Contents::Use) {
         tools.push(json!({"name": "run_with_secrets", "description": "Run a command (argv, no shell) with environment variables set from pt://Vault/Item/field references. Secret values are scrubbed from the output, so you can use credentials without ever seeing them.",
@@ -59,6 +63,12 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
                 "url": {"type": "string"}, "notes": {"type": "string"}, "vault": {"type": "string"}}, "required": ["title"]}}));
     }
     if some(&|p| p.changes >= Changes::Edit) {
+        tools.extend([
+            json!({"name": "rename_tag", "description": "Rename a tag on every item that has it, archived ones too; renaming onto a tag that exists merges the two (an item with both keeps one). In vault, or else in every vault where you may change items (the answer names those you may not). Each item's earlier version stays in its history. Tags are matched exactly, as list_tags shows them.",
+                "inputSchema": o(json!({"from": {"type": "string"}, "to": {"type": "string"}, "vault": {"type": "string"}}), &["from", "to"])}),
+            json!({"name": "remove_tag", "description": "Take a tag off every item that has it, archived ones too, in vault, or else in every vault where you may change items. The items stay; each one's earlier version stays in its history.",
+                "inputSchema": o(json!({"tag": {"type": "string"}, "vault": {"type": "string"}}), &["tag"])}),
+        ]);
         tools.push(json!({"name": "update_item", "description": "Change an item's title, username, URLs, tags, favorite or archived, or rename its fields (rename_fields: {\"old label\": \"new label\"}). Never a secret or a field's value. The earlier version stays in the item's history. Scripts may name items and fields in pt://Vault/Title/label references, which a new title or label breaks.",
             "inputSchema": o(json!({"id": id, "title": {"type": "string"}, "username": {"type": "string"}, "urls": {"type": "array", "items": {"type": "string"}}, "tags": {"type": "array", "items": {"type": "string"}},
                 "favorite": {"type": "boolean"}, "archived": {"type": "boolean"}, "rename_fields": {"type": "object", "additionalProperties": {"type": "string"}}}), &["id"])}));
@@ -323,6 +333,33 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
                 .collect();
             paged("groups", groups, a)?
         }
+        "list_tags" => {
+            let mut rows = vec![];
+            for v in s.vaults.keys().filter(|v| vault.is_none_or(|w| w == **v)) {
+                let name = &s.vaults[v].meta.name;
+                for (tag, n) in organize::tag_counts(s.items(Some(v), false).map(|(_, _, i)| i)) {
+                    rows.push(json!({"tag": tag, "vault": name, "items": n}));
+                }
+            }
+            rows.sort_by_cached_key(|r| (r["tag"].as_str().unwrap_or_default().to_lowercase(), r["tag"].as_str().unwrap_or_default().to_string(), r["vault"].as_str().unwrap_or_default().to_string()));
+            json!({ "tags": rows })
+        }
+        "rename_tag" | "remove_tag" => {
+            let (from, to) = match name {
+                "rename_tag" => (arg(a, "from").ok_or("from is required")?, Some(arg(a, "to").ok_or("to is required")?)),
+                _ => (arg(a, "tag").ok_or("tag is required")?, None),
+            };
+            let (changed, not) = sent(s.retag(vault.as_ref(), from, to))?;
+            let name = |v: &Hex| s.vaults[v].meta.name.clone();
+            json!({
+                "items_changed": changed.iter().map(|(v, n)| (name(v), json!(n))).collect::<serde_json::Map<_, _>>(),
+                "not_changed": not.iter().map(name).collect::<Vec<_>>(),
+            })
+        }
+        "watchtower" => {
+            let breaches = a.get("breaches").and_then(Value::as_bool).unwrap_or(false).then(|| plaintext_client::Http::new(plaintext_client::BREACH_API));
+            paged("items", s.watchtower(vault.as_ref(), breaches.as_ref())?, a)?
+        }
         "update_item" => {
             const KNOWN: &[&str] = &["id", "title", "username", "urls", "tags", "favorite", "archived", "rename_fields"];
             if let Some(k) = a.as_object().into_iter().flat_map(|o| o.keys()).find(|k| !KNOWN.contains(&k.as_str())) {
@@ -463,7 +500,7 @@ pub fn serve() -> Res<()> {
                     "capabilities": {"tools": {}},
                     "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
                     "instructions": if blind {
-                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, never a password, one-time code, note or field value. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
                     } else {
                         "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
                     }

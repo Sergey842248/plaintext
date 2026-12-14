@@ -159,7 +159,7 @@ fn organizer_tidies_without_seeing() {
     // Its tools: none that shows or uses a value, PLAINTEXT_MCP_REVEAL or not.
     let mut m = Mcp::start(&url, &key, true);
     let names = m.tool_names();
-    assert_eq!(names, ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "generate_password", "create_item", "update_item", "move_item", "delete_item", "merge_items", "request_access"]);
+    assert_eq!(names, ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "list_tags", "watchtower", "generate_password", "create_item", "rename_tag", "remove_tag", "update_item", "move_item", "delete_item", "merge_items", "request_access"]);
     // Tools it isn't offered are refused before they're looked at: no command runs, even with nothing to resolve.
     for args in [json!({"command": ["sh", "-c", "echo ran"], "env": {}}), json!({"command": ["echo"], "env": {"X": "pt://Imported/GitHub/password"}})] {
         let (text, err) = m.tool("run_with_secrets", args);
@@ -278,7 +278,7 @@ fn organizer_tidies_without_seeing() {
     let (ok, out) = cli(&url, &plain_key, &["read", "pt://Imported/GitHub (alice)/password"]);
     assert!(ok && out.trim() == a.password, "{out}");
     let mut m = Mcp::start(&url, &plain_key, false);
-    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_child_key", "request_access"]);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "list_tags", "watchtower", "run_with_secrets", "generate_password", "create_child_key", "request_access"]);
     let got = m.ok("get_item", json!({"item": "GitHub (alice)", "vault": "Imported"}));
     assert_eq!(got["password"], "pt://Imported/GitHub (alice)/password");
 }
@@ -311,7 +311,7 @@ fn policies_per_vault() {
 
     // Its tools: what some vault allows; reveal or not, nothing shows a secret, since no vault lets it see them.
     let mut m = Mcp::start(&url, &key, true);
-    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "run_with_secrets", "generate_password", "create_item", "create_child_key", "request_access"]);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "list_tags", "watchtower", "run_with_secrets", "generate_password", "create_item", "create_child_key", "request_access"]);
     let vaults = m.ok("list_vaults", json!({}));
     let access = |n: &str| vaults.as_array().unwrap().iter().find(|v| v["name"] == n).unwrap()["access"].as_str().unwrap().to_string();
     assert_eq!((access("Docs"), access("CI")), ("names only · no changes".to_string(), "uses without seeing · adds items".to_string()));
@@ -384,6 +384,126 @@ fn policies_per_vault() {
     }
     let (ok, said) = cli(&url, &key, &["add", "Generated", "--vault", "CI", "--generate"]);
     assert!(ok, "{said}");
+}
+
+/// Tags and Watchtower for agents (DESIGN "Agents"), over the real `plaintext mcp` and CLI: an agent with names only and
+/// edit in Imported, and use without seeing and no changes in Docs, lists and tidies tags where it may edit, and gets
+/// Watchtower's flags without a value; a reader changes no tag.
+#[test]
+fn tags_and_watchtower_at_every_level() {
+    use plaintext_client::plaintext_core::api::{Changes, Contents, Policy};
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let imported = alice.create_vault("Imported").unwrap();
+    let docs = alice.create_vault("Docs").unwrap();
+    let tags = |t: &[&str]| t.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+    let shared = format!("{SENTINEL}-shared-Long-enough-to-be-strong-9");
+    let put = |alice: &mut Session<Http>, vault: &Hex, it: Item| {
+        let id = plaintext_client::plaintext_core::new_item_id();
+        alice.put_item(vault, id, it).unwrap();
+        id
+    };
+    let login = |title: &str, password: &str, url: &str, t: &[&str]| Item { kind: "login".into(), title: title.into(), password: password.into(), urls: vec![url.into()], tags: tags(t), ..Default::default() };
+    let r1 = put(&mut alice, &imported, login("Reused one", &shared, "https://one.example", &["Starter Kit", "Work"]));
+    let r2 = put(&mut alice, &imported, login("Reused two", &shared, "https://two.example", &["Starter Kit"]));
+    let weak = put(&mut alice, &imported, login("Weak", "hunter2", "https://weak.example", &["Work"]));
+    let http = put(&mut alice, &imported, login("Plain http", &format!("{SENTINEL}-http-Strong-enough-0"), "http://router.example", &["CSV Import 2021-10-28"]));
+    let mut old = login("Old", &format!("{SENTINEL}-old-Strong-enough-1"), "https://old.example", &["Starter Kit"]);
+    old.archived = true;
+    let old = put(&mut alice, &imported, old);
+    // Docs has Reused one's password: no vault where it may use secrets tells a names-only one's.
+    let probe = put(&mut alice, &docs, login("Probe", &shared, "https://probe.example", &["Starter Kit"]));
+    let names = Policy { contents: Contents::Names, changes: Changes::Edit, tags: vec![], ask: false };
+    let user = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let (key, _) = alice.new_agent_with("tidy", &[(imported, names), (docs, user)], false, None, |e| e.to_string()).unwrap();
+
+    let mut m = Mcp::start(&url, &key, true);
+    assert_eq!(m.tool_names(), ["list_vaults", "list_items", "search_items", "get_item", "find_duplicates", "list_tags", "watchtower", "run_with_secrets", "generate_password", "create_item", "rename_tag", "remove_tag", "update_item", "create_child_key", "request_access"]);
+    // Flags only, by name; reused names the other item in its own level, not the probe.
+    let wt = m.ok("watchtower", json!({}));
+    let row = |id: Hex| wt["items"].as_array().unwrap().iter().find(|r| r["id"] == json!(id.to_string())).cloned();
+    let r1row = row(r1).unwrap();
+    assert_eq!((&r1row["flags"], &r1row["reused_with"]), (&json!(["reused", "no_two_factor"]), &json!([r2.to_string()])), "{wt}");
+    assert_eq!(row(weak).unwrap()["flags"], json!(["weak", "no_two_factor"]));
+    assert_eq!(row(http).unwrap()["flags"], json!(["unsecured", "no_two_factor"]));
+    assert!(row(old).is_none(), "archived items are left out");
+    let p = row(probe).unwrap();
+    assert!(p["flags"] == json!(["no_two_factor"]) && p["reused_with"] == json!([]), "matched across contents levels: {p}");
+    let only_docs = m.ok("watchtower", json!({"vault": "Docs"}));
+    assert_eq!(only_docs["total"], 1, "{only_docs}");
+    assert!(wt["items"].as_array().unwrap().iter().all(|r| r.as_object().unwrap().keys().all(|k| ["id", "vault", "title", "flags", "reused_with"].contains(&k.as_str()))), "{wt}");
+
+    // Tags: counted per vault, archived items too.
+    let listed = m.ok("list_tags", json!({}));
+    assert_eq!(
+        listed["tags"],
+        json!([
+            {"tag": "CSV Import 2021-10-28", "vault": "Imported", "items": 1},
+            {"tag": "Starter Kit", "vault": "Docs", "items": 1},
+            {"tag": "Starter Kit", "vault": "Imported", "items": 3},
+            {"tag": "Work", "vault": "Imported", "items": 2},
+        ])
+    );
+    // Renamed onto an existing tag: merged, in every vault it may edit; Docs it names as not changed.
+    let renamed = m.ok("rename_tag", json!({"from": "Starter Kit", "to": "Work"}));
+    assert_eq!(renamed, json!({"items_changed": {"Imported": 3}, "not_changed": ["Docs"]}));
+    assert_eq!(m.ok("remove_tag", json!({"tag": "CSV Import 2021-10-28", "vault": "Imported"}))["items_changed"], json!({"Imported": 1}));
+    for bad in [json!({"from": "Work", "to": "Job", "vault": "Docs"}), json!({"from": "Starter Kit", "to": "Kit"})] {
+        let (text, err) = m.tool("rename_tag", bad);
+        assert!(err && text.contains("may not change items"), "{text}");
+    }
+    let (text, err) = m.tool("rename_tag", json!({"from": "Work", "to": " ", "vault": "Imported"}));
+    assert!(err && text.contains("can't be empty"), "{text}");
+    let (text, err) = m.tool("rename_tag", json!({"from": "Work", "to": "Work "}));
+    assert!(err && text.contains("already called"), "{text}");
+    let (text, err) = m.tool("remove_tag", json!({"tag": "Nope", "vault": "Imported"}));
+    assert!(err && text.contains("no item in Imported is tagged"), "{text}");
+    // update_item sets tags at names level too.
+    m.ok("update_item", json!({"id": weak.to_string(), "tags": ["Personal", "Work"]}));
+    assert!(!m.said.contains(SENTINEL) && !m.said.contains("hunter2"), "a value reached the model: {}", m.said);
+    drop(m);
+
+    // The CLI: Watchtower at names level, flags only; a reader's rename is refused.
+    let (ok, out) = cli(&url, &key, &["watchtower", "--json"]);
+    assert!(ok && out.contains("\"weak\"") && out.contains(&r2.to_string()) && !out.contains(SENTINEL) && !out.contains("hunter2"), "{out}");
+    let (ok, out) = cli(&url, &key, &["watchtower", "--vault", "Imported"]);
+    assert!(ok && out.contains("Weak") && out.contains("no 2FA code saved") && !out.contains("Probe"), "{out}");
+    let (ok, out) = cli(&url, &key, &["tag", "ls"]);
+    assert!(ok && out.contains("Personal") && out.contains("Starter Kit") && !out.contains("CSV Import"), "{out}");
+    let (ok, out) = cli(&url, &key, &["tag", "rename", "Starter Kit", "Kit", "--vault", "Docs"]);
+    assert!(!ok && out.contains("may not change items"), "{out}");
+    let (ro, _) = alice.new_agent("ro", &docs, Role::Reader, false, None, |e| e.to_string()).unwrap();
+    let mut m = Mcp::start(&url, &ro, false);
+    assert!(!m.tool_names().iter().any(|t| t.ends_with("_tag") && t != "list_tags"));
+    let (text, err) = m.tool("remove_tag", json!({"tag": "Starter Kit"}));
+    assert!(err && text.contains("unknown tool"), "{text}");
+    drop(m);
+    let (ok, out) = cli(&url, &ro, &["tag", "rm", "Starter Kit"]);
+    assert!(!ok && out.contains("may not change items"), "{out}");
+
+    // Limited to the tag in Docs (ignoring case) but not in Spare: a removal that would take Probe out of its reach
+    // changes neither vault. Spare's id sorts first, so it would be pushed before Docs refused.
+    let spare = loop {
+        let v = alice.create_vault("Spare").unwrap();
+        if v < docs {
+            break v;
+        }
+    };
+    let s1 = put(&mut alice, &spare, login("Spare one", &format!("{SENTINEL}-spare-Strong-enough-2"), "https://spare.example", &["Starter Kit"]));
+    let scoped = Policy { contents: Contents::Names, changes: Changes::Edit, tags: tags(&["starter kit"]), ask: false };
+    let free = Policy { contents: Contents::Names, changes: Changes::Edit, tags: vec![], ask: false };
+    let (sk, _) = alice.new_agent_with("scoped", &[(docs, scoped), (spare, free)], false, None, |e| e.to_string()).unwrap();
+    let (ok, out) = cli(&url, &sk, &["tag", "rm", "Starter Kit"]);
+    assert!(!ok && out.contains("may only change items tagged starter kit in Docs, and that would take \"Probe\""), "checked before any push: {out}");
+
+    alice.sync().unwrap();
+    assert_eq!(alice.vaults[&spare].get(&s1).unwrap().tags, tags(&["Starter Kit"]), "Spare unchanged too");
+    let t = |v: &Hex, id: &Hex| alice.vaults[v].get(id).unwrap().tags.clone();
+    assert_eq!((t(&imported, &r1), t(&imported, &r2), t(&imported, &old)), (tags(&["Work"]), tags(&["Work"]), tags(&["Work"])), "merged, each once");
+    assert_eq!((t(&imported, &http), t(&imported, &weak), t(&docs, &probe)), (tags(&[]), tags(&["Personal", "Work"]), tags(&["Starter Kit"])));
+    assert!(alice.vaults[&imported].get(&old).unwrap().archived && alice.vaults[&imported].get(&r1).unwrap().history.len() == 1, "a new version each");
 }
 
 /// Ask me first (DESIGN "Agents"): a CLI run waits for its owner's approval with a message saying so, then goes on; one

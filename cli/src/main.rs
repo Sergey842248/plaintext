@@ -214,11 +214,19 @@ enum Cmd {
     },
     /// The current one-time code for an item
     Totp { item: String },
-    /// Weak, reused and unsecured passwords; --breaches also checks Have I Been Pwned
+    /// Weak, reused and unsecured passwords; --breaches also checks Have I Been Pwned. Works at every agent level: it says which checks an item fails, never a value
     Watchtower {
         #[arg(long)]
         breaches: bool,
+        #[arg(long)]
+        vault: Option<String>,
+        /// [{id, vault, title, flags, reused_with}], flags by name: weak, reused, unsecured, no_two_factor, breached
+        #[arg(long)]
+        json: bool,
     },
+    /// Tags: list them, rename one (onto an existing tag merges the two) or take one off every item
+    #[command(subcommand)]
+    Tag(TagCmd),
     /// Your accounts, on one server or several
     #[command(subcommand)]
     Account(AccountCmd),
@@ -424,6 +432,30 @@ enum AccountCmd {
     Notice {
         #[arg(long)]
         ok: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum TagCmd {
+    /// Each tag with how many items have it, per vault (archived ones too)
+    Ls {
+        #[arg(long)]
+        vault: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Rename a tag on every item that has it, in --vault or every vault you may edit; onto a tag that exists, the two become one
+    Rename {
+        from: String,
+        to: String,
+        #[arg(long)]
+        vault: Option<String>,
+    },
+    /// Take a tag off every item that has it, in --vault or every vault you may edit
+    Rm {
+        tag: String,
+        #[arg(long)]
+        vault: Option<String>,
     },
 }
 
@@ -984,26 +1016,36 @@ fn run(cli: Cli) -> Res<()> {
             let (code, left) = tools::totp(&it.totp, now()).ok_or("no one-time code on that item")?;
             say!("{code}  ({left}s left)");
         }
-        Cmd::Watchtower { breaches } => {
+        Cmd::Watchtower { breaches, vault, json } => {
             let s = state::open()?;
-            for vid in s.vaults.keys() {
-                s.need(vid, Contents::See, Changes::None)?;
+            let http = breaches.then(|| Http::new(plaintext_client::BREACH_API));
+            let rows = s.watchtower(vault_opt(&s, &vault)?.as_ref(), http.as_ref())?;
+            if json {
+                say!("{}", serde_json::to_string_pretty(&rows)?);
             }
-            let all: Vec<(Hex, Hex, &Item)> = s.items(None, false).collect();
-            let found = tools::watchtower(all.iter().map(|(_, i, it)| (*i, *it)));
-            for (vid, id, it) in &all {
-                let mut f: Vec<String> = found.get(id).map(|f| f.iter().map(|x| format!("{x:?}").to_lowercase()).collect()).unwrap_or_default();
-                if breaches && !it.password.is_empty() {
-                    let n = plaintext_client::breach_count(&Http::new(plaintext_client::BREACH_API), &it.password)?;
-                    if n > 0 {
-                        f.insert(0, format!("breached ({n} times)"));
-                    }
-                }
-                if !f.is_empty() {
-                    say!("{:<32} {:<12} {}", it.title, s.vaults[vid].meta.name, f.join(", ").replace("notwofactor", "no 2FA code saved"));
+            for r in rows.iter().filter(|_| !json) {
+                let f: Vec<&str> = r["flags"].as_array().into_iter().flatten().filter_map(serde_json::Value::as_str).map(|f| if f == "no_two_factor" { "no 2FA code saved" } else { f }).collect();
+                say!("{:<32} {:<12} {}", r["title"].as_str().unwrap_or_default(), r["vault"].as_str().unwrap_or_default(), f.join(", "));
+            }
+        }
+        Cmd::Tag(TagCmd::Ls { vault, json }) => {
+            let s = state::open()?;
+            let v = vault_opt(&s, &vault)?;
+            let mut rows: Vec<(&str, &str, usize)> = vec![];
+            for (vid, meta) in s.vaults.iter().filter(|(id, _)| v.is_none_or(|w| w == **id)).map(|(id, x)| (id, &x.meta)) {
+                rows.extend(plaintext_client::organize::tag_counts(s.items(Some(vid), false).map(|(_, _, i)| i)).into_iter().map(|(t, n)| (t, meta.name.as_str(), n)));
+            }
+            rows.sort_by_key(|(t, v, _)| (t.to_lowercase(), *t, *v));
+            if json {
+                say!("{}", serde_json::to_string_pretty(&rows.iter().map(|(t, v, n)| serde_json::json!({"tag": t, "vault": v, "items": n})).collect::<Vec<_>>())?);
+            } else {
+                for (t, v, n) in rows {
+                    say!("{t:<32} {v:<16} {n}");
                 }
             }
         }
+        Cmd::Tag(TagCmd::Rename { from, to, vault }) => retag(&from, Some(&to), &vault)?,
+        Cmd::Tag(TagCmd::Rm { tag, vault }) => retag(&tag, None, &vault)?,
         Cmd::Account(a) => account_cmd(a)?,
         Cmd::Vault(v) => vault_cmd(v)?,
         Cmd::User(u) => user_cmd(u)?,
@@ -1936,6 +1978,24 @@ fn local_day(t: u64) -> String {
 /// or not answered (offline, a proxy's 5xx), as in the apps.
 fn waits(e: &plaintext_client::Error) -> bool {
     e.held_back() || matches!(e, plaintext_client::Error::Network(_) | plaintext_client::Error::Server(500..=599, _))
+}
+
+/// `plaintext tag rename` and `tag rm`.
+fn retag(from: &str, to: Option<&str>, vault: &Option<String>) -> Res<()> {
+    let mut s = state::open()?;
+    let v = vault_opt(&s, vault)?;
+    let (changed, not) = match s.retag(v.as_ref(), from, to) {
+        Ok(r) => r,
+        Err(e) => return kept(&s, Err(e)),
+    };
+    kept(&s, Ok(()))?;
+    for (vid, n) in changed {
+        say!("{}: {n} item{} {}.", s.vaults[&vid].meta.name, if n == 1 { "" } else { "s" }, if to.is_some() { "retagged" } else { "untagged" });
+    }
+    for vid in not {
+        note!("{}: not changed, you may not change items there", s.vaults[&vid].meta.name);
+    }
+    Ok(())
 }
 
 /// Save the session after a change, sent or waiting; the command still fails if the

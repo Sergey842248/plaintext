@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use plaintext_core::api::{Changes, Contents, Hex};
 use plaintext_core::item::{Field, Item, OldPassword, SECRET_KINDS, Section};
 use plaintext_core::site;
+use plaintext_core::tools::{self, Finding};
 use serde_json::{Value, json};
 
 use crate::{AsyncTransport, Error, Result, Session, item_hash};
@@ -229,6 +230,33 @@ pub fn merged(keep: &Item, others: &[(Hex, &Item)], now_ms: u64) -> (Item, Vec<S
     (it, plan)
 }
 
+/// What `retag` did: each vault it changed with how many items, and the vaults with the tag where it may not change items.
+pub type Retagged = (Vec<(Hex, usize)>, Vec<Hex>);
+
+/// Each tag of `items` with how many of them carry it (tags are told apart exactly, as the apps' sidebar does).
+pub fn tag_counts<'a>(items: impl IntoIterator<Item = &'a Item>) -> BTreeMap<&'a str, usize> {
+    let mut out = BTreeMap::new();
+    for it in items {
+        for t in it.tags.iter().map(String::as_str).collect::<BTreeSet<_>>() {
+            *out.entry(t).or_default() += 1;
+        }
+    }
+    out
+}
+
+/// `tags` with `from` renamed to `to`, or taken off (`to` None), each tag once: renaming onto a tag the item has
+/// already merges the two. None when that changes nothing.
+pub fn retagged(tags: &[String], from: &str, to: Option<&str>) -> Option<Vec<String>> {
+    let mut out: Vec<String> = vec![];
+    for t in tags {
+        let t = if t == from { to } else { Some(t.as_str()) };
+        if let Some(t) = t.filter(|t| !out.iter().any(|o| o == t)) {
+            out.push(t.to_string());
+        }
+    }
+    (tags.iter().any(|t| t == from) && out != tags).then_some(out)
+}
+
 impl<T: AsyncTransport> Session<T> {
     fn live(&self, vault: &Hex, id: &Hex) -> Result<&Item> {
         self.vaults.get(vault).and_then(|v| v.get(id)).filter(|i| !i.is_trashed()).ok_or(Error::NotFound(format!("item {id} in that vault")))
@@ -262,6 +290,121 @@ impl<T: AsyncTransport> Session<T> {
         })
         .await?;
         Ok(plan)
+    }
+
+    /// Tag `from` renamed to `to` (or taken off, `to` None) on every live item that has it, archived ones too, each a new
+    /// version of its item, in one pull and one push per vault: in `vault`, or else in every vault where an item has
+    /// it. Returns each vault it changed with how many items, and the vaults with the tag where it may not change items.
+    pub async fn retag_async(&mut self, vault: Option<&Hex>, from: &str, to: Option<&str>) -> Result<Retagged> {
+        let to = to.map(str::trim);
+        if to.is_some_and(|t| t.is_empty() || t.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}'))) {
+            return Err(Error::Refused("a tag is one line, and can't be empty".into()));
+        }
+        if to == Some(from) {
+            return Err(Error::Refused(format!("the tag is already called {from:?}")));
+        }
+        let vaults: Vec<Hex> = match vault {
+            Some(v) => {
+                self.need(v, Contents::Names, Changes::Edit)?;
+                if !self.items(Some(v), false).any(|(_, _, i)| i.tags.iter().any(|t| t == from)) {
+                    return Err(Error::Refused(format!("no item in {} is tagged {from:?}", self.vaults[v].meta.name)));
+                }
+                vec![*v]
+            }
+            None => self.items(None, false).filter(|(_, _, i)| i.tags.iter().any(|t| t == from)).map(|(v, _, _)| v).collect::<BTreeSet<_>>().into_iter().collect(),
+        };
+        let (mine, not): (Vec<Hex>, Vec<Hex>) = vaults.into_iter().partition(|v| self.policy(v).changes >= Changes::Edit);
+        if vault.is_none() && mine.is_empty() {
+            return Err(Error::Refused(match not.is_empty() {
+                true => format!("no item is tagged {from:?}"),
+                false => format!("{} may not change items in any vault with items tagged {from:?}", self.username()),
+            }));
+        }
+        let now = self.clocks_ms().1;
+        // Every vault's edits made and checked against its tags before any is pushed: a refusal in one (an agent
+        // limited to the tag it renames, say) changes none.
+        let mut all = vec![];
+        for v in mine {
+            let p = self.policy(&v);
+            let mut edits: Vec<(Hex, Item)> = vec![];
+            for (_, id, old) in self.items(Some(&v), false) {
+                let Some(tags) = retagged(&old.tags, from, to) else { continue };
+                if !p.covers(&tags) {
+                    return Err(Error::Refused(format!("{} may only change items tagged {} in {}, and that would take {:?} out of them", self.username(), p.tags.join(", "), self.vaults[&v].meta.name, old.title)));
+                }
+                let mut next = old.clone();
+                next.history.clear();
+                next.tags = tags;
+                let mut it = old.clone();
+                it.edit(next, now);
+                edits.push((id, it));
+            }
+            all.push((v, edits));
+        }
+        let mut changed = vec![];
+        for (v, edits) in all {
+            let n = edits.len();
+            if n > 0 {
+                self.change_async(&v, |x| edits.into_iter().for_each(|(id, it)| x.put(id, it))).await?;
+            }
+            changed.push((v, n));
+        }
+        Ok((changed, not))
+    }
+
+    /// Watchtower as an agent sees it (DESIGN "Agents"), at every level, names only too: each flagged live item (by
+    /// title) with the checks it fails, by name, and the ids of the items it shares its password with. Never a value,
+    /// a length, a score or a breach count: the rows are built here from an allowlist, as `blind` is. Reuse is told
+    /// only among vaults where its contents level is the same, as `find_duplicates`' is, so a vault where it may see or
+    /// use secrets never tells a names-only one's; `vault` narrows what's shown, not what's compared. With `breaches`
+    /// (a transport for `BREACH_API`), "breached" too, one range query per distinct password.
+    pub async fn watchtower_async<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>) -> Result<Vec<Value>> {
+        let rows: Vec<(Hex, Hex, &Item)> = self.items(None, false).collect();
+        let level: BTreeMap<Hex, Contents> = self.vaults.keys().map(|v| (*v, self.policy(v).contents)).collect();
+        let mut out = vec![];
+        for c in level.values().collect::<BTreeSet<_>>() {
+            // Per level, like reuse: one shared with another level would skip a request when a password is the same
+            // as one there, which the timing would tell.
+            let mut breached: BTreeMap<&str, bool> = BTreeMap::new();
+            let mine: Vec<&(Hex, Hex, &Item)> = rows.iter().filter(|(v, _, _)| level[v] == *c).collect();
+            let found = tools::watchtower(mine.iter().map(|(_, id, it)| (*id, *it)));
+            let mut sharing: BTreeMap<&str, Vec<Hex>> = BTreeMap::new();
+            for (_, id, it) in mine.iter().filter(|(_, _, it)| !it.archived && !it.password.is_empty()) {
+                sharing.entry(it.password.as_str()).or_default().push(*id);
+            }
+            for (v, id, it) in mine.into_iter().filter(|(v, _, _)| vault.is_none_or(|w| w == v)) {
+                let mut flags: Vec<&str> = found.get(id).map(|f| f.iter().map(Finding::name).collect()).unwrap_or_default();
+                if let Some(b) = breaches.filter(|_| !it.archived && !it.password.is_empty()) {
+                    let hit = match breached.get(it.password.as_str()) {
+                        Some(h) => *h,
+                        None => *breached.entry(it.password.as_str()).or_insert(crate::breach_count_async(b, &it.password).await? > 0),
+                    };
+                    if hit {
+                        flags.insert(0, "breached");
+                    }
+                }
+                if flags.is_empty() {
+                    continue;
+                }
+                let reused_with: Vec<&Hex> = match flags.contains(&Finding::Reused.name()) {
+                    true => sharing[it.password.as_str()].iter().filter(|x| *x != id).collect(),
+                    false => vec![],
+                };
+                out.push(json!({"id": id, "vault": self.vaults[v].meta.name, "title": it.title, "flags": flags, "reused_with": reused_with}));
+            }
+        }
+        out.sort_by_cached_key(|r| (r["title"].as_str().unwrap_or_default().to_lowercase(), r["id"].as_str().unwrap_or_default().to_string()));
+        Ok(out)
+    }
+
+    /// See `retag_async`.
+    pub fn retag(&mut self, vault: Option<&Hex>, from: &str, to: Option<&str>) -> Result<Retagged> {
+        crate::block_on(self.retag_async(vault, from, to))
+    }
+
+    /// See `watchtower_async`.
+    pub fn watchtower<B: AsyncTransport>(&self, vault: Option<&Hex>, breaches: Option<&B>) -> Result<Vec<Value>> {
+        crate::block_on(self.watchtower_async(vault, breaches))
     }
 
     /// Move a live item to another vault as the apps' Move does: a copy (its attachments uploaded again) goes in, then
@@ -360,6 +503,20 @@ mod tests {
             assert!(out.contains("concealed label") && out.contains(r#""has_password":true"#) && out.contains(r#""passkeys":1"#) && out.contains("scan.pdf"), "{out}");
             assert!(!matches(&it, SENTINEL) && matches(&it, "otp LABEL") && matches(&it, "title"));
         }
+    }
+
+    #[test]
+    fn tags_rename_merge_and_count() {
+        let v = |t: &[&str]| t.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        // Onto a tag it has already: the two become one, where the first of them was.
+        assert_eq!(retagged(&v(&["a", "Starter Kit", "b"]), "Starter Kit", Some("a")), Some(v(&["a", "b"])));
+        assert_eq!(retagged(&v(&["x", "old"]), "old", Some("new")), Some(v(&["x", "new"])));
+        assert_eq!(retagged(&v(&["x", "old"]), "old", None), Some(v(&["x"])));
+        assert_eq!(retagged(&v(&["x", "Old"]), "old", None), None, "told apart exactly, as the sidebar does");
+        assert_eq!(retagged(&v(&["x"]), "x", Some("x")), None, "nothing changes, so no new version");
+        let a = Item { tags: v(&["dev", "dev", "ops"]), ..Default::default() };
+        let b = Item { tags: v(&["dev"]), ..Default::default() };
+        assert_eq!(tag_counts([&a, &b]).into_iter().collect::<Vec<_>>(), [("dev", 2), ("ops", 1)]);
     }
 
     #[test]

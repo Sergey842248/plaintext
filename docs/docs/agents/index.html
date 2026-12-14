@@ -85,6 +85,8 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Run a command with secrets in its environment, with their plain, base64 and percent-encoded forms scrubbed from the output.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Generate a password and return it.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Save a new login; with <code>generate=true</code> it stores a generated password the model never sees.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>List each tag with how many items have it, and where the agent may edit, rename a tag on every item (onto an existing tag merges the two) or take it off.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Name the items with weak, reused or breached passwords, <code>http://</code> addresses or no one-time code, at every access level, names only too. It gives only which checks an item fails, never a value.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Ask the owner for access; the request lands in their inbox and expires after seven days.</td></tr>
 </tbody>
 </table>

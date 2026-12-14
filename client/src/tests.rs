@@ -5959,3 +5959,49 @@ fn ask_first_holds_back_a_childs_copies() {
     assert_eq!(copy(&mut child), "sk_2");
     let _ = std::fs::remove_file(&path);
 }
+
+/// Watchtower's breach check for agents (DESIGN "Agents"): the flag only, never the count, and one cache per contents
+/// level, so a names-only vault's password isn't told by a request a vault where it may use secrets skipped.
+#[test]
+fn agent_watchtower_breached_flag_only() {
+    use plaintext_core::api::{Changes, Contents, Policy};
+    struct Hibp(std::cell::Cell<u32>, String);
+    impl Transport for Hibp {
+        fn send(&self, _: &str, path: &str, _: Option<&str>, _: Option<Vec<u8>>) -> Result<(u16, Vec<u8>)> {
+            self.0.set(self.0.get() + 1);
+            assert!(path.starts_with("/range/") && path.len() == 12, "only a 5-character prefix leaves: {path}");
+            Ok((200, format!("{}:987654321\r\n", self.1).into_bytes()))
+        }
+        fn host(&self) -> String {
+            "hibp".into()
+        }
+    }
+    let (url, path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let blind = alice.create_vault("Imported").unwrap();
+    let used = alice.create_vault("CI").unwrap();
+    let pw = "Breached-but-Long-enough-to-be-strong-7";
+    let ids: Vec<Hex> = [(&blind, "One"), (&blind, "Two"), (&used, "Three")]
+        .into_iter()
+        .map(|(v, t)| {
+            let id = plaintext_core::new_item_id();
+            alice.put_item(v, id, item(t, pw)).unwrap();
+            id
+        })
+        .collect();
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false };
+    let user = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let (key, _) = alice.new_agent_with("bot", &[(blind, names), (used, user)], false, None, |e| e.to_string()).unwrap();
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "x").unwrap();
+    bot.sync().unwrap();
+    let hibp = Hibp(std::cell::Cell::new(0), plaintext_core::tools::breach_prefix(pw).1);
+    let rows = bot.watchtower(None, Some(&hibp)).unwrap();
+    assert_eq!(hibp.0.get(), 2, "one request per distinct password in each level, none shared between them");
+    for id in &ids {
+        let r = rows.iter().find(|r| r["id"] == serde_json::json!(id.to_string())).unwrap();
+        assert_eq!(r["flags"][0], "breached", "{r}");
+    }
+    let out = serde_json::to_string(&rows).unwrap();
+    assert!(!out.contains("987654321") && !out.contains(pw), "{out}");
+    let _ = std::fs::remove_file(&path);
+}
