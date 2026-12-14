@@ -61,6 +61,13 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
             "inputSchema": {"type": "object", "properties": {
                 "title": {"type": "string"}, "username": {"type": "string"}, "password": {"type": "string"}, "generate": {"type": "boolean"},
                 "url": {"type": "string"}, "notes": {"type": "string"}, "vault": {"type": "string"}}, "required": ["title"]}}));
+        tools.push(json!({"name": "create_wallet", "description": "Make a new crypto wallet and save it in a vault. You get its addresses and a pt:// reference, never the recovery phrase or a key: hand those to a command with run_with_secrets (fields \"Recovery phrase\" and \"Private key\"). evm is one key for Ethereum and every EVM chain.",
+            "inputSchema": o(json!({
+                "chain": {"type": "string", "enum": crate::wallet::CHAINS.iter().map(|c| c.id).collect::<Vec<_>>()},
+                "vault": {"type": "string"}, "title": {"type": "string"}, "purpose": {"type": "string", "description": "What it's for, kept with it"},
+                "count": {"type": "integer", "description": "Addresses (accounts of the same phrase) to keep; 1 by default"},
+                "prefix": {"type": "string", "description": "Cosmos only: the address prefix of another chain on coin type 118", "enum": crate::wallet::COSMOS_PREFIXES}
+            }), &["chain"])}));
     }
     if some(&|p| p.changes >= Changes::Edit) {
         tools.extend([
@@ -248,6 +255,23 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             }
             state::save(s)?;
             format!("Saved. The password is available as {reference}")
+        }
+        "create_wallet" => {
+            let chain = crate::wallet::chain(arg(a, "chain").ok_or("chain is required")?)?;
+            let count = match a.get("count") {
+                None | Some(Value::Null) => 1,
+                Some(n) => n.as_u64().and_then(|n| u32::try_from(n).ok()).ok_or("count is a whole number from 1 to 100")?,
+            };
+            let m = crate::wallet::make(s, chain, vault, arg(a, "title"), arg(a, "purpose"), count, arg(a, "prefix"))?;
+            let mut out = json!({
+                "saved": m.reference, "chain": m.chain.id, "recovery_phrase": format!("{}/Recovery phrase", m.reference),
+                "private_key": m.has_key.then(|| format!("{}/Private key", m.reference)),
+                "addresses": m.accounts.iter().map(|(address, path)| json!({"address": address, "path": path})).collect::<Vec<_>>(),
+            });
+            if let Some((label, address)) = m.also {
+                out[label] = json!(address);
+            }
+            out.to_string()
         }
         "create_child_key" => {
             // Never standard output: that's this protocol, read by the model.

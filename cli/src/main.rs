@@ -5,6 +5,7 @@ mod child;
 mod mcp;
 mod seckey;
 mod state;
+mod wallet;
 
 use std::io::{Read, Write};
 
@@ -212,6 +213,9 @@ enum Cmd {
         #[arg(long)]
         pin: Option<u32>,
     },
+    /// Crypto wallets made and kept in the vault: the recovery phrase and keys never leave this process
+    #[command(subcommand)]
+    Wallet(wallet::Cmd),
     /// The current one-time code for an item
     Totp { item: String },
     /// Weak, reused and unsecured passwords; --breaches also checks Have I Been Pwned. Works at every agent level: it says which checks an item fails, never a value
@@ -1063,6 +1067,7 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Tag(TagCmd::Rm { tag, vault }) => retag(&tag, None, &vault)?,
         Cmd::Account(a) => account_cmd(a)?,
         Cmd::Vault(v) => vault_cmd(v)?,
+        Cmd::Wallet(w) => wallet::run(w)?,
         Cmd::User(u) => user_cmd(u)?,
         Cmd::Team { cmd } => team_cmd(cmd)?,
         Cmd::Agent(AgentCmd::Create { name, vault, role: r, organize, expires }) => {

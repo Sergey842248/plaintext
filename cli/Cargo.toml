@@ -22,6 +22,26 @@ zeroize = "1"
 base64 = "0.22"
 # `signin --qr` draws its code in the terminal.
 qrcode = { version = "0.15", default-features = false }
+# `wallet new` (wallet.rs, DESIGN "Crypto wallets"): curves, hashes and encodings only from these.
+bip39 = { version = "2", default-features = false, features = ["std", "zeroize"] }
+bip32 = { version = "0.6", features = ["alloc"] }
+k256 = { version = "0.14", default-features = false, features = ["arithmetic", "std"] }
+ed25519-dalek = { version = "2", features = ["zeroize"] }
+ed25519-dalek-bip32 = "0.3"
+schnorrkel = "0.11"
+substrate-bip39 = "0.6"
+ed25519-bip32 = "0.5"
+sha2 = "0.10"
+sha3 = "0.12"
+ripemd = "0.2"
+blake2 = "0.10"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+bech32 = "0.11"
+bs58 = { version = "0.5", features = ["check"] }
+stellar-strkey = "1"
+crc = "3"
+data-encoding = "2"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
