@@ -2,14 +2,45 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject var model: AppModel
-    @Environment(\.horizontalSizeClass) private var size
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
+    // Above the switch, so a fold keeps them; a launch or an unlock starts on Items as ever.
+    @State private var tab = PhoneTab.items
+    @State private var watchPath: [ItemRef] = []
+
+    /// Sidebar and columns wherever the window is regular both ways (iPad, iPhone Duo's inner display, the Mac),
+    /// tabs otherwise: size classes, never the device, so folding a Duo or resizing an iPad window switches live.
+    /// A phone turned sideways (regular width on the big ones, compact height) keeps its tabs.
+    private var split: Bool { width != .compact && height != .compact }
 
     var body: some View {
         Group {
-            if Device.isPhone || size == .compact {
-                PhoneHome()
-            } else {
+            if split {
                 SplitHome()
+            } else {
+                PhoneHome(tab: $tab, watchPath: $watchPath)
+            }
+        }
+        .environment(\.split, split)
+        // Folding or unfolding keeps the place: the sidebar's Watchtower or Inbox is that tab and back, the open item
+        // stays open (the phone's Items stack follows model.selection; one opened from Watchtower is selected under All
+        // items, as the columns' Watchtower does), and the editor's sheet hangs above the switch.
+        .onChange(of: split) { _, split in
+            if split {
+                switch tab {
+                case .watchtower:
+                    if let r = watchPath.last { model.nav = .all; model.selection = r.id } else { model.nav = .watchtower }
+                case .inbox: model.nav = .inbox
+                default: break
+                }
+                watchPath = []
+            } else {
+                switch model.nav {
+                case .watchtower?: tab = .watchtower; model.nav = .all
+                case .inbox?: tab = .inbox; model.nav = .all
+                case .agents?, .vaults?: tab = .settings; model.nav = .all
+                default: tab = .items
+                }
             }
         }
         .sheet(item: $model.editor) { req in
@@ -23,27 +54,36 @@ struct HomeView: View {
 
 // MARK: Phone
 
+enum PhoneTab: String { case items, watchtower, inbox, settings }
+
 struct PhoneHome: View {
     @EnvironmentObject var model: AppModel
+    @Binding var tab: PhoneTab
+    @Binding var watchPath: [ItemRef]
 
     var body: some View {
-        TabView {
-            NavigationStack {
+        TabView(selection: $tab) {
+            // The open item is the selection, as in the columns, so it stays open across a fold.
+            NavigationStack(path: Binding(get: { model.summary(model.selection).map { [$0.ref] } ?? [] }, set: { model.selection = $0.last?.id })) {
                 ItemList()
                     .navigationDestination(for: ItemRef.self) { ItemDetail(ref: $0) }
             }
             .tabItem { Label("Items", systemImage: "key.horizontal") }
-            NavigationStack {
+            .tag(PhoneTab.items)
+            NavigationStack(path: $watchPath) {
                 WatchtowerView()
                     .navigationDestination(for: ItemRef.self) { ItemDetail(ref: $0) }
             }
             .tabItem { Label("Watchtower", systemImage: "binoculars") }
             .badge(model.watch.count)
+            .tag(PhoneTab.watchtower)
             NavigationStack { InboxView() }
                 .tabItem { Label("Inbox", systemImage: "tray") }
                 .badge(model.inboxCount)
+                .tag(PhoneTab.inbox)
             NavigationStack { SettingsView() }
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(PhoneTab.settings)
         }
     }
 }
@@ -121,6 +161,8 @@ struct SplitHome: View {
                 }
             }
         }
+        // Unfolded with an item open: the list and the item, not the sidebar over them (it's a tap away).
+        .onAppear { if model.selection != nil { columns = .doubleColumn } }
     }
 }
 
@@ -183,8 +225,7 @@ struct ItemList: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var searchFocused: Bool
     @State private var importing = false
-
-    private var split: Bool { !Device.isPhone }
+    @Environment(\.split) private var split
 
     var body: some View {
         let favorites = model.nav == .all && model.query.isEmpty ? model.items.filter(\.favorite) : []
@@ -253,7 +294,11 @@ struct ItemList: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Palette.bg)
+        #if os(macOS)
+        // Type to search on the Mac. Not on a touch screen, where it would put the keyboard over the list at each
+        // launch and each unfold of an iPhone Duo (⌘F still finds on an iPad's keyboard).
         .onAppear { searchFocused = true }
+        #endif
     }
 
     @ViewBuilder
