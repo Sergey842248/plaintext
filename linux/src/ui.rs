@@ -433,10 +433,9 @@ fn show_busy(w: &gtk::Widget, doing: &str) {
     let dots = hbox(2);
     if !doing.is_empty() {
         row.append(&gtk::Label::new(Some(doing)));
-        // On the line the words sit on, as an ellipsis would.
-        dots.set_valign(gtk::Align::End);
-        dots.set_margin_bottom(4);
     }
+    // Centred on the words' line: at the bottom they sank below the text (#1567).
+    dots.set_valign(gtk::Align::Center);
     for _ in 0..3 {
         let d = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         d.add_css_class("busy-dot");
