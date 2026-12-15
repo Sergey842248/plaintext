@@ -501,9 +501,9 @@ impl Item {
     }
 
     /// What an editor's save makes of this item: its editable fields from
-    /// `next` (URLs and tags trimmed, empty ones and empty sections dropped),
-    /// and everything else (attachments, passkeys, unknown fields, the exact-host
-    /// setting, Recently Deleted) as it is here. Attachments change only on their own, so an
+    /// `next` (URLs and tags trimmed, empty ones and empty sections dropped, the
+    /// exact-host setting), and everything else (attachments, passkeys, unknown
+    /// fields, Recently Deleted) as it is here. Attachments change only on their own, so an
     /// editor open meanwhile can't drop a file another device just attached.
     /// Pass the result to `edit` to keep this version in the history.
     pub fn edited(&self, next: Item) -> Item {
