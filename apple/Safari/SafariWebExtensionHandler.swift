@@ -119,6 +119,14 @@ final class Vaults {
         case "fill":
             let f = try core.fillLogin(account: str("key"), vault: str("vault"), id: str("id"), page: str("page"))
             return ["username": f.username, "password": f.password]
+        // A login submitted (or a generated password filled) in Safari: what to offer, then saving it once the
+        // person says so in the popup.
+        case "saveOffer":
+            guard let o = core.saveOffer(page: str("page"), username: str("username"), password: str("password")) else { return NSNull() }
+            return ["key": o.account, "offer": o.offer, "username": o.username]
+        case "saveLogin":
+            try core.saveLogin(account: str("key"), page: str("page"), username: str("username"), password: str("password"))
+            return true
         default:
             throw Refused("Do this in the Plaintext app.")
         }

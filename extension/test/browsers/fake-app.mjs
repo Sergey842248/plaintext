@@ -1,6 +1,6 @@
 // A stand-in for the Plaintext app's extension handler (apple/Safari/SafariWebExtensionHandler.swift),
 // as a native-messaging host: it answers the messages safari.js sends, for two logins on
-// localhost:8090, and appends each question's action, page and copied text to $FAKE_APP_LOG.
+// localhost:8090, and appends each question's action, page, username and copied text to $FAKE_APP_LOG.
 // With the file $FAKE_APP_OLD present it's an app from before the native copy.
 import { appendFileSync, existsSync } from 'node:fs'
 import { codes, totpSecret } from './totp.mjs'
@@ -30,12 +30,20 @@ function answer(m) {
       return { title: it.title, kind: 'login', username: it.username, password: it.password, totp: it.totp, urls: ['http://localhost:8090'], notes: '', sections: [] }
     case 'totp':
       return [codes()[0], 30 - (Math.floor(Date.now() / 1000) % 30)]
+    case 'generate':
+      return { password: 'Generated-pw-1234567890!', bits: 120 }
     case 'copied':
       return { count: 0, seconds: 90 }
     case 'copy':
       if (existsSync(process.env.FAKE_APP_OLD)) break
       return { count: 7, seconds: 60 }
     case 'open':
+      return true
+    // A login submitted or generated on a page: a new one when it has a username.
+    case 'saveOffer':
+      return m.username ? { key: ACCOUNT, offer: 'new', username: m.username } : null
+    case 'saveLogin':
+      if (m.key !== ACCOUNT || !m.password) throw { name: 'refused', message: 'bad save' }
       return true
   }
   throw { name: 'refused', message: 'Do this in the Plaintext app.' }
@@ -47,7 +55,7 @@ process.stdin.on('data', (chunk) => {
   buf = Buffer.concat([buf, chunk])
   if (buf.length < 4 || buf.length < 4 + buf.readUInt32LE(0)) return
   const m = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)))
-  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, text: m.text })}\n`)
+  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text })}\n`)
   let r
   try {
     r = { ok: answer(m) ?? null }

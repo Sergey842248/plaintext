@@ -1117,6 +1117,16 @@ pub struct PasskeyRegistration {
     pub attestation_object: Vec<u8>,
 }
 
+/// What a paired browser offers to save after a sign-in or sign-up (`save_offer`).
+#[derive(uniffi::Record)]
+pub struct SaveOffer {
+    pub account: String,
+    /// `new` or `update`.
+    pub offer: String,
+    /// The username to show: the saved login's, when it updates one.
+    pub username: String,
+}
+
 /// What a browser extension fills into a page.
 #[derive(uniffi::Record)]
 pub struct LoginFill {
@@ -2993,6 +3003,36 @@ impl PlaintextApp {
             return Err(PlaintextError::Invalid { message: format!("{} isn't saved for this site", r.item.title) });
         }
         Ok(LoginFill { username: r.item.username.clone(), password: r.item.password.clone(), code: tools::totp(&r.item.totp, now()).map(|(c, _)| c) })
+    }
+
+    /// What a paired browser should offer for a login submitted (or a generated password filled) on `page`:
+    /// none when it's saved already or there's nothing it could be; otherwise the account that has this login,
+    /// or the first one, as the extension picks on its own.
+    pub fn save_offer(&self, page: String, username: String, password: String) -> Option<SaveOffer> {
+        let mut pick: Option<SaveOffer> = None;
+        for a in self.accounts.read().expect("lock").clone() {
+            let s = a.lock();
+            match s.save_offer(&page, &username, &password) {
+                "known" => return None,
+                "none" => continue,
+                offer => {
+                    if pick.is_none() || offer == "update" {
+                        let shown = s.save_target(&page, &username).unwrap_or_else(|| username.clone());
+                        pick = Some(SaveOffer { account: a.id.clone(), offer: offer.into(), username: shown });
+                    }
+                }
+            }
+        }
+        pick
+    }
+
+    /// Save a login a paired browser offered (`save_offer`): a new password for the login it updates, or a new
+    /// login in the account's default vault. Offline, it's kept on this device and sent at the next sync.
+    pub fn save_login(&self, account: String, page: String, username: String, password: String) -> Res<()> {
+        let password = Zeroizing::new(password);
+        let found = self.acct(&account)?.lock().login_to_save(&page, &username, &password);
+        let (vid, iid, item, _) = found?;
+        self.local_first(&account, &vid, |s| Ok(s.put_item(&vid, iid, item)?))
     }
 
     /// Passkeys for the relying party `rp_id`.

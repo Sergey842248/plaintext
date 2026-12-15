@@ -53,14 +53,14 @@ writeFileSync(join(profile, 'NativeMessagingHosts', 'com.borodutch.plaintext.jso
 const worker = await (await browser.waitForTarget((t) => t.type() === 'service_worker' && t.url().startsWith(`chrome-extension://${id}`))).worker()
 
 const site = await browser.newPage()
-async function popup() {
+async function popup(ready = '.row') {
   await worker.evaluate(async () => {
     const [t] = await chrome.tabs.query({ url: ['http://localhost/*', 'http://127.0.0.1/*'] })
     await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
   })
   const p = await (await browser.waitForTarget((t) => t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
   await p.setViewport({ width: 360, height: 560 })
-  await p.waitForSelector('.row', { timeout: 15000 })
+  await p.waitForSelector(ready, { timeout: 15000 })
   return p
 }
 /** Fill the login titled `title` from the popup: the first row's title, and what the popup said if it stayed open. */
@@ -112,6 +112,34 @@ check(offsite.error?.name === 'refused' && (await field('otp')) === '' && codeAs
   await p.click('[aria-label="Open Plaintext"]')
   for (let t = 0; t < 50 && !asked().some((a) => a.action === 'open'); t++) await sleep(100)
   check(asked().some((a) => a.action === 'open'), 'Open Plaintext asks the app to open')
+  await p.close().catch(() => {})
+}
+
+// A sign-up with a generated password is offered for saving as soon as it's filled (the page's own submit may
+// never be seen), and again after the submit; the popup's Save has the app save it (#1574).
+{
+  await site.goto(`${SITE}/signup`)
+  await site.type('[name=email]', 'new@example.com')
+  await site.focus('[name=pw1]')
+  let p = await popup('.generated')
+  await p.waitForFunction(() => document.querySelector('.generated')?.textContent.length >= 20, { timeout: 15000 })
+  const generated = await p.$eval('.generated', (e) => e.textContent)
+  await p.click('.buttons .primary')
+  for (let t = 0; t < 50 && !asked().some((a) => a.action === 'saveOffer'); t++) await sleep(100)
+  await p.close().catch(() => {})
+  check((await field('pw1')) === generated && asked().some((a) => a.action === 'saveOffer' && a.username === 'new@example.com'), 'a generated password is offered for saving once filled, before the submit')
+  await site.bringToFront()
+  await site.click('button[type=submit]')
+  await site.waitForSelector('#got')
+  p = await popup()
+  await p.waitForSelector('.banner.offer', { timeout: 10000 })
+  await p.screenshot({ path: `${shots}/02-popup-save-offer.png` })
+  await p.click('.banner.offer button.primary')
+  for (let t = 0; t < 50 && !asked().some((a) => a.action === 'saveLogin'); t++) await sleep(100)
+  await sleep(300)
+  check(asked().some((a) => a.action === 'saveLogin' && a.username === 'new@example.com'), 'the popup’s Save has the app save the new login')
+  const left = await worker.evaluate(() => chrome.storage.session.get(null))
+  check(!Object.keys(left).some((k) => k.startsWith('pending:')), 'nothing waits once saved')
   await p.close().catch(() => {})
 }
 

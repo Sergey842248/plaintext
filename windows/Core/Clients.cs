@@ -174,6 +174,20 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                     var f = await model.Call(c => c.FillLogin(account, vault, item, page));
                     return new JsonObject { ["username"] = f.Username, ["password"] = f.Password };
                 }
+            // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
+            // the person says so in the popup.
+            case "saveOffer":
+                {
+                    var (page, username, password) = (Str(msg, "page"), Str(msg, "username"), Str(msg, "password"));
+                    var o = await model.Call(c => c.SaveOffer(page, username, password));
+                    return o is null ? null : new JsonObject { ["key"] = o.Account, ["offer"] = o.Offer, ["username"] = o.Username };
+                }
+            case "saveLogin":
+                {
+                    var (page, username, password) = (Str(msg, "page"), Str(msg, "username"), Str(msg, "password"));
+                    await model.Call(c => c.SaveLogin(account, page, username, password));
+                    return true;
+                }
         }
         throw new Refusal("refused", "Do this in the Plaintext app.");
     }

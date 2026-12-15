@@ -20,7 +20,7 @@
 import init, { Account, PendingSignIn, generate, insecureUrl, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { send } from './lib/net.js'
-import { fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, rememberFill, tabPage } from './lib/tabs.js'
+import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, tabPage } from './lib/tabs.js'
 import './lib/fields.js'
 
 const ready = init({ module_or_path: chrome.runtime.getURL('pkg/plaintext_wasm_bg.wasm') })
@@ -30,7 +30,6 @@ const DEVICE = `${FIREFOX ? 'Firefox' : 'Chrome'} extension`
 const BROWSER = FIREFOX ? 'Firefox' : navigator.userAgentData?.brands?.some((b) => b.brand === 'Microsoft Edge') ? 'Edge' : 'Chrome'
 const HOST = 'com.borodutch.plaintext'
 const CLEAR_AFTER_S = 90
-const PENDING_FOR_MS = 3 * 60_000
 /** The server forgets a sign-in waiting for its security key after 5 minutes. */
 const SIGNIN_FOR_MS = 5 * 60_000
 /** The RP ID of the credentials that unlock: a host no web page can have (RFC 6761
@@ -268,25 +267,22 @@ function wipe() {
 
 // ---------- Saving a submitted login ----------
 
-// The offer shows as a badge on the toolbar button and is confirmed in the
-// popup: nothing in the page, so a page can't learn what's saved from it or
-// trick a click on it.
-async function badge(tabId, on) {
-  await chrome.action.setBadgeBackgroundColor({ color: '#1f7a4d', tabId }).catch(() => {})
-  await chrome.action.setBadgeText({ text: on ? '1' : '', tabId }).catch(() => {})
-}
-
-async function pending(tabId) {
-  const p = await session(`pending:${tabId}`)
-  if (p && Date.now() - p.at <= PENDING_FOR_MS) return p
-  if (p) await chrome.storage.session.remove(`pending:${tabId}`)
-  return null
+/** What to offer for a login on `page`: the account that already has this login, otherwise the first one. */
+async function offerFor(page, username, password) {
+  let pick = null
+  for (const [a, acct] of await unlocked()) {
+    const offer = acct.saveOffer(page, username, password)
+    if (offer === 'known') return null
+    // `none`: no username, and no single login of this site it could be for.
+    if (offer === 'none') continue
+    if (!pick || offer === 'update') pick = { key: a.key, offer, shown: acct.saveTarget(page, username) ?? username }
+  }
+  return pick
 }
 
 async function savePending(tabId, yes) {
   const p = await pending(tabId)
-  await chrome.storage.session.remove(`pending:${tabId}`)
-  await badge(tabId, false)
+  await dropPending(tabId)
   if (!yes || !p) return null
   const [a, acct] = (await unlocked()).find(([x]) => x.key === p.key) ?? []
   if (!acct) throw fail('locked', 'Unlock Plaintext first, then sign in on the page again to save the login.')
@@ -522,6 +518,9 @@ async function fromPage(msg) {
       if (!(await tabPage(msg.tabId))) throw fail('refused', 'Plaintext fills only web pages (http and https).')
       const r = await fillTab(msg.tabId, { action: 'fillNew', password: msg.password })
       if (r?.result !== 'filled') throw fail('no_form', "This page has no new-password field to fill.")
+      // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
+      const page = await tabPage(msg.tabId)
+      if (page) await offerSave(msg.tabId, page, r.username, msg.password, (u, pw) => offerFor(page, u, pw))
       return true
     }
     case 'generate': {
@@ -992,32 +991,13 @@ async function fromContent(msg, sender) {
   // origin is opaque whatever its address (Chrome says; content.js doesn't run there at all).
   if (tabId == null || sender.frameId !== 0 || !/^https?:/.test(sender.url ?? '')) return null
   if (sender.origin && sender.origin !== new URL(sender.url).origin) return null
-  // Paired with the app, which saves logins itself.
-  if (msg.action === 'submitted' && (await local('app'))) return null
   await lockIfIdle()
   const page = sender.url
   switch (msg.action) {
-    case 'submitted': {
-      // A newer submit replaces any older offer, even when there's nothing to save.
-      await chrome.storage.session.remove(`pending:${tabId}`)
-      await badge(tabId, false)
-      const username = String(msg.username ?? '').slice(0, 512)
-      const password = String(msg.password ?? '')
-      if (!password || password.length > 4096) return null
-      // Prefer the account that already has this login; otherwise the first one.
-      let pick = null
-      for (const [a, acct] of await unlocked()) {
-        const offer = acct.saveOffer(page, username, password)
-        if (offer === 'known') return null
-        // `none`: no username, and no single login of this site it could be for.
-        if (offer === 'none') continue
-        if (!pick || offer === 'update') pick = { key: a.key, offer, shown: acct.saveTarget(page, username) ?? username }
-      }
-      if (!pick) return null
-      await chrome.storage.session.set({ [`pending:${tabId}`]: { ...pick, page, username, password, at: Date.now() } })
-      await badge(tabId, true)
-      return null
-    }
+    case 'submitted':
+      // Paired with the app: it says what to offer and saves it.
+      if (await local('app')) return viaApp.offerSave(tabId, page, msg.username, msg.password)
+      return offerSave(tabId, page, msg.username, msg.password, (u, pw) => offerFor(page, u, pw))
     case 'loaded':
       // Browsers clear a tab's badge when it navigates, which most sign-ins do.
       await badge(tabId, Boolean(await pending(tabId)))

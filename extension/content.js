@@ -315,7 +315,8 @@
     if (TOP && msg.action === 'fillNew') {
       const fields = newPasswordFields()
       for (const f of fields) setValue(f, msg.password)
-      reply({ result: fields.length ? 'filled' : 'no-form' })
+      // Who the new login is for, if the page has it already, so it can be offered for saving now.
+      reply({ result: fields.length ? 'filled' : 'no-form', username: fields.length ? (usernameFor(fields[0])?.value ?? '') : '' })
     }
     return false
   })

@@ -181,6 +181,19 @@ final class Bridge: ObservableObject {
         case "fill":
             let f = try await model.call { try $0.fillLogin(account: key, vault: vault, id: item, page: page) }
             out = ["username": f.username, "password": f.password]
+        // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
+        // the person says so in the popup.
+        case "saveOffer":
+            let (u, pw) = (str("username"), str("password"))
+            if let o = try await model.call({ $0.saveOffer(page: page, username: u, password: pw) }) {
+                out = ["key": o.account, "offer": o.offer, "username": o.username]
+            } else {
+                out = NSNull()
+            }
+        case "saveLogin":
+            let (u, pw) = (str("username"), str("password"))
+            try await model.call { try $0.saveLogin(account: key, page: page, username: u, password: pw) }
+            out = true
         default: throw Fail.refused
         }
         // Locked or removed while it read: nothing goes out.

@@ -1815,6 +1815,29 @@ fn fill_login_refuses_a_trashed_item() {
     assert!(app.fill_login(a, personal, id, "https://example.com/".into()).is_err());
 }
 
+/// A paired browser's sign-up is offered and saved by the app (#1574), and a new password updates that login.
+#[test]
+fn paired_browser_saves_a_new_login() {
+    let url = server();
+    let (app, _dir) = app();
+    let a = app.signup(url, "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let page = "https://opencode.example/signup?next=/";
+    let o = app.save_offer(page.into(), "a@b.c".into(), "pw1".into()).unwrap();
+    assert_eq!((o.account.as_str(), o.offer.as_str(), o.username.as_str()), (a.as_str(), "new", "a@b.c"));
+    // No username and nothing saved for the site: nothing to offer.
+    assert!(app.save_offer(page.into(), String::new(), "pw1".into()).is_none());
+    app.save_login(a.clone(), page.into(), "a@b.c".into(), "pw1".into()).unwrap();
+    assert!(app.save_offer("https://opencode.example/login".into(), "a@b.c".into(), "pw1".into()).is_none(), "saved already");
+    let rows = app.logins_for("https://opencode.example/".into());
+    assert_eq!(rows.len(), 1);
+    // A password-only change form updates the site's only login.
+    let o = app.save_offer(page.into(), String::new(), "pw2".into()).unwrap();
+    assert_eq!((o.offer.as_str(), o.username.as_str()), ("update", "a@b.c"));
+    app.save_login(a.clone(), page.into(), String::new(), "pw2".into()).unwrap();
+    let r = &app.logins_for("https://opencode.example/".into())[0];
+    assert_eq!(app.item(a, r.vault_id.clone(), r.id.clone()).unwrap().password, "pw2");
+}
+
 /// DESIGN "Deleting an account", as the apps' Settings → Account → Delete account does it.
 #[test]
 fn deleting_an_account() {

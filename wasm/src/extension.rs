@@ -15,7 +15,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use plaintext_client::plaintext_core::api::{Hex, Role, manage_page, stripe_page};
 use plaintext_client::plaintext_core::crypto::{self, SecretKey};
 use plaintext_client::plaintext_core::item::Item;
-use plaintext_client::plaintext_core::{self as core, Account as Keys, Vault, site};
+use plaintext_client::plaintext_core::{self as core, Account as Keys, Vault};
 use plaintext_client::{AsyncTransport, Error, Pending, Problem, Session, SignIn, import, now, now_ms};
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
@@ -177,65 +177,19 @@ pub fn item<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str) -> Result<
     Ok(serde_json::to_value(it).expect("serializable"))
 }
 
-/// The writable login a submit on `page` would update: the same username's
-/// (of several, the one saved for this very host), or with no username (a
-/// password-only step, a change-password form) the site's only writable login.
-fn target<'a, T: AsyncTransport>(s: &'a Session<T>, page: &str, username: &str) -> Option<(Hex, Hex, &'a Item)> {
-    let host = site::host(page);
-    let mut found = s
-        .vaults
-        .iter()
-        .filter(|(_, v)| writable(s, v))
-        .flat_map(|(vid, v)| v.items().map(move |(iid, it)| (*vid, *iid, it)))
-        .filter(|(_, _, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username));
-    if username.is_empty() {
-        let one = found.next()?;
-        return found.next().is_none().then_some(one);
-    }
-    found.max_by_key(|(_, _, it)| it.urls.iter().any(|u| site::host(u) == host))
-}
-
-/// What to offer after a login form was submitted on `page`: `known` (saved
-/// already), `update` (another password for a saved login), `new`, or `none`
-/// (no username and no single login it could be for).
+/// `Session::save_offer`.
 pub fn save_offer<T: AsyncTransport>(s: &Session<T>, page: &str, username: &str, password: &str) -> &'static str {
-    let known = s.vaults.values().flat_map(|v| v.items()).any(|(_, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username) && it.password == password);
-    match (known, target(s, page, username)) {
-        (true, _) => "known",
-        (_, Some(_)) => "update",
-        _ if username.is_empty() => "none",
-        _ => "new",
-    }
+    s.save_offer(page, username, password)
 }
 
-/// The username of the login `save_login` would update, for the confirm.
+/// `Session::save_target`.
 pub fn save_target<T: AsyncTransport>(s: &Session<T>, page: &str, username: &str) -> Option<String> {
-    target(s, page, username).map(|(_, _, it)| it.username.clone())
+    s.save_target(page, username)
 }
 
-/// Save a login submitted on `page`: a new password for the login `target`
-/// picks; otherwise a new item in this account's default vault (never one
-/// someone else shared with us). With no username there must be a target.
+/// Save a login submitted on `page` (`Session::login_to_save`).
 pub async fn save_login<T: AsyncTransport>(s: &mut Session<T>, page: &str, username: &str, password: &str) -> Result<Value, Error> {
-    let existing = target(s, page, username).map(|(v, i, it)| (v, i, it.clone()));
-    let (vid, iid, item) = match existing {
-        Some((vid, iid, mut it)) => {
-            let next = Item { password: password.into(), ..it.clone() };
-            it.edit(next, now_ms());
-            (vid, iid, it)
-        }
-        None if username.is_empty() => {
-            return Err(Error::Refused("there's no single saved login on this site for that password".into()));
-        }
-        None => {
-            let host = site::host(page).ok_or_else(|| Error::Refused("this page has no web address to save".into()))?;
-            let origin = page.split(['?', '#']).next().unwrap_or(page);
-            let origin = origin.match_indices('/').nth(2).map_or(origin, |(i, _)| &origin[..i]);
-            let now = now_ms();
-            let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], exact_host: true, created: now, updated: now, ..Default::default() };
-            (s.default_vault()?, core::new_item_id(), it)
-        }
-    };
+    let (vid, iid, item, _) = s.login_to_save(page, username, password)?;
     s.put_item_async(&vid, iid, item).await?;
     Ok(json!({ "vault": vid.to_string(), "id": iid.to_string() }))
 }

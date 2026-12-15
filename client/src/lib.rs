@@ -930,6 +930,65 @@ impl<T: AsyncTransport> Session<T> {
         &self.keyring.username
     }
 
+    /// The writable login a submit on `page` would update: the same username's
+    /// (of several, the one saved for this very host), or with no username (a
+    /// password-only step, a change-password form) the site's only writable login.
+    fn save_target_item(&self, page: &str, username: &str) -> Option<(Hex, Hex, &Item)> {
+        let host = plaintext_core::site::host(page);
+        let me = self.username();
+        let mut found = self
+            .vaults
+            .iter()
+            .filter(|(_, v)| v.role(me, now()).is_some_and(|r| r >= Role::Writer))
+            .flat_map(|(vid, v)| v.items().map(move |(iid, it)| (*vid, *iid, it)))
+            .filter(|(_, _, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username));
+        if username.is_empty() {
+            let one = found.next()?;
+            return found.next().is_none().then_some(one);
+        }
+        found.max_by_key(|(_, _, it)| it.urls.iter().any(|u| plaintext_core::site::host(u) == host))
+    }
+
+    /// What to offer after a login form was submitted on `page` (or a generated
+    /// password was filled there): `known` (saved already), `update` (another
+    /// password for a saved login), `new`, or `none` (no username and no single
+    /// login it could be for).
+    pub fn save_offer(&self, page: &str, username: &str, password: &str) -> &'static str {
+        let known = self.vaults.values().flat_map(|v| v.items()).any(|(_, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username) && it.password == password);
+        match (known, self.save_target_item(page, username)) {
+            (true, _) => "known",
+            (_, Some(_)) => "update",
+            _ if username.is_empty() => "none",
+            _ => "new",
+        }
+    }
+
+    /// The username of the login `login_to_save` would update, for the confirm.
+    pub fn save_target(&self, page: &str, username: &str) -> Option<String> {
+        self.save_target_item(page, username).map(|(_, _, it)| it.username.clone())
+    }
+
+    /// The login to save for a submit on `page`, as (vault, item id, item, whether it's new): a new password for
+    /// the login `save_target` names (kept in its history), otherwise a new item in this account's default vault
+    /// (never one someone else shared with us). With no username there must be a target.
+    pub fn login_to_save(&self, page: &str, username: &str, password: &str) -> Result<(Hex, Hex, Item, bool)> {
+        if let Some((vid, iid, it)) = self.save_target_item(page, username) {
+            let mut it = it.clone();
+            let next = Item { password: password.into(), ..it.clone() };
+            it.edit(next, now_ms());
+            return Ok((vid, iid, it, false));
+        }
+        if username.is_empty() {
+            return Err(Error::Refused("there's no single saved login on this site for that password".into()));
+        }
+        let host = plaintext_core::site::host(page).ok_or_else(|| Error::Refused("this page has no web address to save".into()))?;
+        let origin = page.split(['?', '#']).next().unwrap_or(page);
+        let origin = origin.match_indices('/').nth(2).map_or(origin, |(i, _)| &origin[..i]);
+        let now = now_ms();
+        let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], exact_host: true, created: now, updated: now, ..Default::default() };
+        Ok((self.default_vault()?, plaintext_core::new_item_id(), it, true))
+    }
+
     /// Pull every vault, verify, merge, push local changes, and sync the keyring.
     pub async fn sync_async(&mut self) -> Result<()> {
         self.sync_until_async(|| false).await.map(drop)

@@ -321,6 +321,18 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
             let f = model.call(move |c| c.fill_login(key, vault, item, page)).await?;
             json!({ "username": f.username, "password": f.password })
         }
+        // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
+        // the person says so in the popup.
+        "saveOffer" => {
+            let (page, username, password) = (str("page"), str("username"), str("password"));
+            let o = model.call(move |c| c.save_offer(page, username, password)).await;
+            o.map_or(Value::Null, |o| json!({ "key": o.account, "offer": o.offer, "username": o.username }))
+        }
+        "saveLogin" => {
+            let (page, username, password) = (str("page"), str("username"), str("password"));
+            model.call(move |c| c.save_login(key, page, username, password)).await?;
+            json!(true)
+        }
         _ => return Err(refused()),
     };
     // Locked or removed while it read: nothing goes out.

@@ -13,6 +13,48 @@ export async function tabPage(tabId) {
   return /^https?:/.test(tab.url ?? '') ? tab.url : null
 }
 
+// ---------- A login waiting to be saved ----------
+
+// A sign-up may wait on an emailed code before the person gets to the popup.
+const PENDING_FOR_MS = 15 * 60_000
+
+// The offer shows as a badge on the toolbar button and is confirmed in the
+// popup: nothing in the page, so a page can't learn what's saved from it or
+// trick a click on it.
+export async function badge(tabId, on) {
+  await chrome.action.setBadgeBackgroundColor({ color: '#1f7a4d', tabId }).catch(() => {})
+  await chrome.action.setBadgeText({ text: on ? '1' : '', tabId }).catch(() => {})
+}
+
+/** The login waiting to be saved on this tab: `{ key, offer, shown, page, username, password, at }`. */
+export async function pending(tabId) {
+  const k = `pending:${tabId}`
+  const p = (await chrome.storage.session.get(k))[k]
+  if (p && Date.now() - p.at <= PENDING_FOR_MS) return p
+  if (p) await chrome.storage.session.remove(k)
+  return null
+}
+
+/** Drop the tab's offer (a newer submit replaces it, even when there's nothing to save). */
+export async function dropPending(tabId) {
+  await chrome.storage.session.remove(`pending:${tabId}`)
+  await badge(tabId, false)
+}
+
+/** Offer to save a login submitted on `page`, or a password the generator filled there. `offer(username, password)`
+ *  gives `{ key, offer, shown }`, or null when it's saved already or could be nothing. */
+export async function offerSave(tabId, page, username, password, offer) {
+  await dropPending(tabId)
+  username = String(username ?? '').slice(0, 512)
+  password = String(password ?? '')
+  if (!password || password.length > 4096) return null
+  const pick = await offer(username, password)
+  if (!pick) return null
+  await chrome.storage.session.set({ [`pending:${tabId}`]: { ...pick, page, username, password, at: Date.now() } })
+  await badge(tabId, true)
+  return null
+}
+
 export function hostOf(url) {
   try {
     return new URL(url).host
