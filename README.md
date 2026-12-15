@@ -120,7 +120,7 @@ Agents (and people) can make crypto wallets inside the vault, so the key never p
 claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp
 ```
 
-Claude Desktop (`claude_desktop_config.json`) and Cursor (`~/.cursor/mcp.json`) take the same server under `mcpServers`: `{"plaintext": {"command": "plaintext", "args": ["mcp"], "env": {"PLAINTEXT_SERVER": "https://vault.example.com", "PLAINTEXT_AGENT_KEY": "ptk_…"}}}`. Use the full path to `plaintext` if the app doesn't see your shell's PATH.
+Claude Desktop (`claude_desktop_config.json`) and Cursor (`~/.cursor/mcp.json`) take the same server under `mcpServers`: `{"plaintext": {"command": "plaintext", "args": ["mcp"], "env": {"PLAINTEXT_SERVER": "https://vault.example.com", "PLAINTEXT_AGENT_KEY": "ptk_…"}}}`. Use the full path to `plaintext` if the app doesn't see your shell's PATH. The server is in the official MCP Registry as `org.getplaintext/plaintext`, and releases after 0.1.8 also carry `plaintext-mcp.mcpb`, an MCP bundle with the command line for every platform, which Claude Desktop installs in one go, asking for the server and the agent key. Started without an agent key, `plaintext mcp` still lists its tools, and every call answers with how to set one. `packaging/mcp` has the bundle's manifest and the registry entry, which the release workflow publishes.
 
 ## Linux desktop app
 

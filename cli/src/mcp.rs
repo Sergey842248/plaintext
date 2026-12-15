@@ -489,11 +489,57 @@ fn blind_call(s: &mut S, name: &str, a: &Value, vault: Option<Hex>) -> Res<Strin
     Ok(out.to_string())
 }
 
+const NO_KEY: &str = "plaintext mcp runs as an agent: set PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY (make a key with `plaintext agent create NAME --vault VAULT`, or on the Agents page of the Plaintext app)";
+
+/// JSON-RPC over stdio, one message a line: `answer` gives a request's result, or None for a method it doesn't know.
+/// Notifications need no answer.
+fn rpc(mut answer: impl FnMut(&str, &Value) -> Res<Option<Value>>) -> Res<()> {
+    let mut out = std::io::stdout();
+    for line in std::io::stdin().lock().lines() {
+        let line = line?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        let Ok(req) = serde_json::from_str::<Value>(&line) else { continue };
+        let Some(id) = req.get("id").cloned() else { continue };
+        let method = req.get("method").and_then(Value::as_str).unwrap_or_default();
+        let msg = match answer(method, &req)? {
+            Some(result) => json!({"jsonrpc": "2.0", "id": id, "result": result}),
+            None => json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": "method not found"}}),
+        };
+        writeln!(out, "{msg}")?;
+        out.flush()?;
+    }
+    Ok(())
+}
+
+fn initialize(req: &Value, instructions: &str) -> Value {
+    json!({
+        "protocolVersion": req["params"].get("protocolVersion").cloned().unwrap_or(json!("2025-06-18")),
+        "capabilities": {"tools": {}},
+        "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
+        "instructions": instructions
+    })
+}
+
+/// With no agent key: every tool is listed, so a client (or a directory that checks servers) sees what it offers, and
+/// each call says how to set it up. Nothing is signed in to, so nothing can be reached.
+fn unconfigured(method: &str, req: &Value) -> Option<Value> {
+    Some(match method {
+        "initialize" => initialize(req, NO_KEY),
+        "ping" => json!({}),
+        "tools/list" => tools_list(&[Policy::default()], true),
+        "tools/call" => json!({"content": [{"type": "text", "text": NO_KEY}], "isError": true}),
+        _ => return None,
+    })
+}
+
 pub fn serve() -> Res<()> {
     // Only ever as an agent: a person's own session would hand the model every
     // vault they have, so it isn't offered here (it's tied to a terminal anyway).
-    if std::env::var("PLAINTEXT_AGENT_KEY").is_err() {
-        return Err("plaintext mcp runs as an agent: set PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY (make a key with `plaintext agent create NAME --vault VAULT`)".into());
+    if std::env::var("PLAINTEXT_AGENT_KEY").map_or(true, |k| k.is_empty()) {
+        eprintln!("{NO_KEY}");
+        return rpc(|method, req| Ok(unconfigured(method, req)));
     }
     // Not waiting for its owner's approval here (`state::open_blind`): the client would give up on starting it.
     let mut s = state::open_now()?;
@@ -512,68 +558,64 @@ pub fn serve() -> Res<()> {
     let blind = s.keyring.organizer || (!first.is_empty() && first.iter().all(|p| p.contents == Contents::Names));
     // Every way out takes this session's unanswered requests back: nothing waits on them any more. (One killed outright
     // leaves them to fade within the hour.)
-    let r = (|| -> Res<()> {
-        let stdin = std::io::stdin();
-        let mut out = std::io::stdout();
-        for line in stdin.lock().lines() {
-            let line = line?;
-            if line.trim().is_empty() {
-                continue;
+    let r = rpc(|method, req| {
+        Ok(Some(match method {
+            "initialize" => initialize(req, if blind {
+                "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, and each item's history as dates, counts and what changed, never a password, one-time code, note or field value: an item with no password but an earlier one in its history isn't empty. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+            } else {
+                "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
+            }),
+            "ping" => json!({}),
+            "tools/list" => tools_list(&pols(&s), makes_children(&s)),
+            "tools/call" => {
+                let p = &req["params"];
+                let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
+                let a = p.get("arguments").unwrap_or(&json!({})).clone();
+                // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
+                // Synced first, so access the owner narrowed (or a vault let in) since the start counts at once.
+                let synced = match s.sync() {
+                    Err(e) if e.held_back() => Ok(()),
+                    r => r,
+                };
+                // Only what tools/list offers now: the others are refused before they're looked at.
+                let offered = tools_list(&pols(&s), makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
+                let r = synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) });
+                // Its owner hasn't let this session into a vault yet (DESIGN "Agents"): said with every answer, so
+                // the model knows why that vault's missing and that asking again later may work.
+                let note = state::waiting(&s).map_or(String::new(), |w| format!("\n\nNote: {w}. Try again once they have."));
+                match r {
+                    Ok(text) => json!({"content": [{"type": "text", "text": text + &note}]}),
+                    Err(e) => json!({"content": [{"type": "text", "text": e.to_string() + &note}], "isError": true}),
+                }
             }
-            let Ok(req) = serde_json::from_str::<Value>(&line) else { continue };
-            let Some(id) = req.get("id").cloned() else { continue }; // notifications need no answer
-            let method = req.get("method").and_then(Value::as_str).unwrap_or_default();
-            let result = match method {
-                "initialize" => json!({
-                    "protocolVersion": req["params"].get("protocolVersion").cloned().unwrap_or(json!("2025-06-18")),
-                    "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "plaintext", "version": env!("CARGO_PKG_VERSION")},
-                    "instructions": if blind {
-                        "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, and each item's history as dates, counts and what changed, never a password, one-time code, note or field value: an item with no password but an earlier one in its history isn't empty. find_duplicates groups likely duplicates; merge_items, move_item, update_item and delete_item tidy them (deleted items stay restorable for 30 days). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
-                    } else {
-                        "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
-                    }
-                }),
-                "ping" => json!({}),
-                "tools/list" => tools_list(&pols(&s), makes_children(&s)),
-                "tools/call" => {
-                    let p = &req["params"];
-                    let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
-                    let a = p.get("arguments").unwrap_or(&json!({})).clone();
-                    // A change held back (a full account, a race) waits, as in the CLI; the rest still work.
-                    // Synced first, so access the owner narrowed (or a vault let in) since the start counts at once.
-                    let synced = match s.sync() {
-                        Err(e) if e.held_back() => Ok(()),
-                        r => r,
-                    };
-                    // Only what tools/list offers now: the others are refused before they're looked at.
-                    let offered = tools_list(&pols(&s), makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
-                    let r = synced.map_err(Into::into).and_then(|()| if offered { call(&mut s, name, &a) } else { Err(format!("unknown tool {name}").into()) });
-                    // Its owner hasn't let this session into a vault yet (DESIGN "Agents"): said with every answer, so
-                    // the model knows why that vault's missing and that asking again later may work.
-                    let note = state::waiting(&s).map_or(String::new(), |w| format!("\n\nNote: {w}. Try again once they have."));
-                    match r {
-                        Ok(text) => json!({"content": [{"type": "text", "text": text + &note}]}),
-                        Err(e) => json!({"content": [{"type": "text", "text": e.to_string() + &note}], "isError": true}),
-                    }
-                }
-                _ => {
-                    writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "error": {"code": -32601, "message": "method not found"}}))?;
-                    out.flush()?;
-                    continue;
-                }
-            };
-            writeln!(out, "{}", json!({"jsonrpc": "2.0", "id": id, "result": result}))?;
-            out.flush()?;
-        }
-        Ok(())
-    })();
+            _ => return Ok(None),
+        }))
+    });
     state::done(&s);
     r
 }
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
+    #[test]
+    fn unconfigured_lists_every_tool_and_refuses_calls() {
+        let req = json!({"params": {"protocolVersion": "2025-11-25"}});
+        let init = super::unconfigured("initialize", &req).unwrap();
+        assert_eq!(init["protocolVersion"], "2025-11-25");
+        assert_eq!(init["instructions"], super::NO_KEY);
+        let tools = super::unconfigured("tools/list", &req).unwrap();
+        let names: Vec<_> = tools["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+        for t in ["run_with_secrets", "create_item", "create_wallet", "delete_item", "create_child_key", "request_access"] {
+            assert!(names.contains(&t), "{t} missing from {names:?}");
+        }
+        let call = super::unconfigured("tools/call", &json!({"params": {"name": "list_vaults"}})).unwrap();
+        assert_eq!(call["isError"], true);
+        assert_eq!(call["content"][0]["text"], super::NO_KEY);
+        assert!(super::unconfigured("resources/list", &req).is_none());
+    }
+
     #[test]
     fn scrubs_encoded_secrets() {
         let curl_v = "> Authorization: Basic YWxpY2U6aHVudGVyMi1pcy1sb25n\n> GET /?token=s3cr%3At HTTP/1.1";

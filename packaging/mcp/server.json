@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "org.getplaintext/plaintext",
+  "title": "Plaintext",
+  "description": "Use secrets from a Plaintext vault in commands an agent runs, without the model seeing them.",
+  "websiteUrl": "https://getplaintext.org/docs/agents/",
+  "repository": {
+    "url": "https://github.com/backmeupplz/plaintext",
+    "source": "github"
+  },
+  "icons": [
+    {"src": "https://getplaintext.org/favicon.svg", "mimeType": "image/svg+xml", "sizes": ["any"]}
+  ],
+  "version": "VERSION",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/backmeupplz/plaintext/releases/download/vVERSION/plaintext-mcp.mcpb",
+      "fileSha256": "SHA256",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PLAINTEXT_SERVER",
+          "description": "Your Plaintext server's address. Plaintext Cloud is https://vault.getplaintext.org.",
+          "default": "https://vault.getplaintext.org",
+          "isRequired": true
+        },
+        {
+          "name": "PLAINTEXT_AGENT_KEY",
+          "description": "The ptk_… key of an agent you made in the app's Agents page. Not your own password: the server only runs as an agent.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

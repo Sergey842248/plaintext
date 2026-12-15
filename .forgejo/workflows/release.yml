@@ -17,6 +17,9 @@
 #                       version is submitted by hand, with the reviewer notes later ones carry over
 #     Edge Add-ons      once vars EDGE_PRODUCT_ID and EDGE_CLIENT_ID and secret EDGE_API_KEY exist
 #   Set STORE_CHROME_PAUSED, STORE_FIREFOX_PAUSED or STORE_EDGE_PAUSED to true to leave a store out of a release.
+#   MCP Registry  org.getplaintext/plaintext, at the release's version, with plaintext-mcp.mcpb: the MCP bundle of the
+#                 command line for every platform (packaging/mcp), one of the release's files. Signed in through the TXT
+#                 record on getplaintext.org, whose Ed25519 key is the secret MCP_PRIVATE_KEY.
 # The release also carries the Linux app (linux/packaging/build.sh: a tarball and an AppImage) and the .deb and .rpm
 # packages of the command line and the app (packaging/linux-packages.sh), all in the signed SHA256SUMS; each amd64
 # package installs and runs on clean Debian, Ubuntu and Fedora, and the AppImage on a clean Arch, before anything is
@@ -60,6 +63,11 @@
 #   but no checksum here pins, and a release waits on them: an outage of one holds the release back until it's re-run.
 # - The Flatpak (linux/packaging/flatpak/build.sh) isn't built here: bubblewrap can't make namespaces in these runners'
 #   containers, not even privileged ones (rootless Docker). It needs a runner that can.
+# - MCP clients check plaintext-mcp.mcpb against the SHA-256 the MCP Registry keeps, not against SHA256SUMS.sig, so
+#   MCP_PRIVATE_KEY, with the GitHub release's file replaced, is a second way to ship a binary. A registry version never
+#   changes: re-running the whole workflow after mcp-registry has run rebuilds the bundle, and leaves the registry with
+#   the earlier bundle's SHA-256, which clients then refuse until the next release. mcp-registry says so if it runs again
+#   (re-running the release job alone reuses the bundle, so the SHA-256 still matches).
 # - AMO_JWT_ISSUER/SECRET is the account's one AMO key, shared with Plain Wallet, so whoever can push here can also
 #   publish to Plain Wallet's Firefox listing.
 name: release
@@ -332,9 +340,47 @@ jobs:
           chmod +x "$app"
           linux/packaging/smoke.sh "$app" --appimage-extract-and-run
 
+  # The MCP bundle, from the command line's builds; the Linux one in it answers an MCP client as it starts there.
+  mcpb:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: https://code.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+        with:
+          pattern: plaintext-*-*-* # the five builds by target, not the app or the packages
+          path: dist
+          merge-multiple: true
+      - run: |
+          command -v zip && command -v unzip ||
+            for i in 1 2 3; do
+              s=; [ "$(id -u)" = 0 ] || s=sudo
+              $s apt-get update && $s apt-get install -y zip unzip && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+      - name: plaintext-mcp.mcpb, and its Linux command line starts as its manifest says, with no key yet
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          packaging/mcp/bundle.sh "$version" dist
+          mkdir bundle && unzip -q dist/plaintext-mcp.mcpb -d bundle
+          grep -q "\"version\": \"$version\"" bundle/manifest.json
+          [ "$(/bin/sh bundle/server/plaintext.sh --version)" = "plaintext $version" ]
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' |
+            env -u PLAINTEXT_AGENT_KEY /bin/sh bundle/server/plaintext.sh mcp > answers
+          cat answers
+          grep -q '"name":"run_with_secrets"' answers
+          unzip -l dist/plaintext-mcp.mcpb
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: plaintext-mcpb
+          path: dist/plaintext-mcp.mcpb
+
   # One job publishes every file at once, so releases/latest/download/* never 404s mid-release.
   release:
-    needs: [build, packages-check, appimage-check]
+    needs: [build, mcpb, packages-check, appimage-check]
     if: github.event_name == 'release'
     runs-on: ubuntu-24.04
     permissions:
@@ -564,6 +610,55 @@ jobs:
           fi
           [ "$code" = 200 ] || { echo "the registry answered $code"; exit 1; }
           packaging/forgejo-packages.sh "$GITHUB_SERVER_URL" backmeupplz dist
+
+  # The release in the MCP Registry (packaging/mcp/server.json), with its bundle's SHA-256 from the signed SHA256SUMS.
+  mcp-registry:
+    needs: release
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ssh-keygen && command -v jq ||
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y openssh-client jq && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+      - name: mcp-publisher, pinned by checksum because it gets the signing key
+        env:
+          MCP_PUBLISHER_URL: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
+          MCP_PUBLISHER_SHA256: ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59
+        run: |
+          curl -sSfL "$MCP_PUBLISHER_URL" -o "$RUNNER_TEMP/mcp-publisher.tar.gz"
+          echo "$MCP_PUBLISHER_SHA256  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/mcp-publisher" && tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP/mcp-publisher" mcp-publisher
+          echo "$RUNNER_TEMP/mcp-publisher" >> "$GITHUB_PATH"
+      - name: org.getplaintext/plaintext at the release's version
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }} # mcp-publisher reads it from here
+        run: |
+          version=${TAG#v}
+          curl -fsSL --retry 5 -o SHA256SUMS "https://github.com/$GH_REPO/releases/download/$TAG/SHA256SUMS"
+          curl -fsSL --retry 5 -o SHA256SUMS.sig "https://github.com/$GH_REPO/releases/download/$TAG/SHA256SUMS.sig"
+          packaging/verify.sh SHA256SUMS
+          sha=$(awk '$2 == "plaintext-mcp.mcpb" { print $1 }' SHA256SUMS | grep -Ex '[0-9a-f]{64}')
+          code=$(curl -sS -o published.json -w '%{http_code}' \
+            "https://registry.modelcontextprotocol.io/v0.1/servers/org.getplaintext%2Fplaintext/versions/$version")
+          if [ "$code" = 200 ]; then
+            [ "$(jq -r '.server.packages[0].fileSha256' published.json)" = "$sha" ] && { echo "$version is in the registry already"; exit 0; }
+            echo "::error::The MCP Registry has $version with another bundle's SHA-256, as the release job ran again after it was published there. A registry version never changes, so MCP clients refuse this release's bundle; the next release fixes it."
+            exit 1
+          fi
+          [ "$code" = 404 ] || { echo "::error::The MCP Registry answered $code"; exit 1; }
+          jq --arg v "$version" --arg sha "$sha" \
+            '.version = $v | .packages[0].identifier |= sub("VERSION"; $v) | .packages[0].fileSha256 = $sha' \
+            packaging/mcp/server.json > server.json
+          if grep -E 'VERSION|SHA256"' server.json; then exit 1; fi
+          mcp-publisher login dns --domain getplaintext.org
+          mcp-publisher publish server.json
 
   # The stores' build of the extension (wasm/build.sh, then package.py at the tag's version, without the Chrome `key`).
   # Pull requests and pushes that run `build` above run this too, and ci.yml builds and lints the store packages on

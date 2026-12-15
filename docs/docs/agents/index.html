@@ -108,6 +108,8 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
     }
   }
 }</code></pre>
+<p>The server is listed in the official MCP Registry as <code>org.getplaintext/plaintext</code>. Releases after 0.1.8 also carry <code>plaintext-mcp.mcpb</code>, an MCP bundle with the command line for Mac, Windows and Linux inside. Open it in Claude Desktop and it asks for your server's address and the agent's key, with nothing else to install.</p>
+<p>Started without an agent key, <code>plaintext mcp</code> still lists its tools, so a client can show what it offers, and every call answers with how to set the key.</p>
 
 <h2 id="boundary">Where the boundary is</h2>
 <p>Keeping secrets out of the model's replies prevents leaks by accident; it is not a wall against a model that wants a secret, because a command can transform a secret before printing it. The real boundary is which vaults the agent account can read, so give each agent only the vaults it needs, with an expiry. Every agent read and every write is in the vault's audit log (<code>plaintext vault audit Infra</code>).</p>
