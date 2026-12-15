@@ -1442,10 +1442,10 @@ impl Model {
         self.changed();
     }
 
-    /// Vaults an account can share, or give an agent: ones it manages, never the one made at signup (it holds the
+    /// Vaults an account can share, or give an agent: ones it manages, never the Account vault (it holds the
     /// account's own login).
     pub fn shareable(&self, account: &str) -> Vec<VaultInfo> {
-        self.vaults.borrow().iter().filter(|v| v.account_id == account && v.role == Some(Role::Owner) && !v.is_default).cloned().collect()
+        self.vaults.borrow().iter().filter(|v| v.account_id == account && v.role == Some(Role::Owner) && !v.is_account).cloned().collect()
     }
 
     /// Vaults an account can add items to (an Inbox item saved there, say).

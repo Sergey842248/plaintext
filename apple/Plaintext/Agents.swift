@@ -75,7 +75,7 @@ struct AgentsView: View {
 struct IdBox: Identifiable { let id: String }
 
 /// Shown where a vault to share is picked and there is none but Personal.
-let noShareableVault = "Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account."
+let noShareableVault = "Make another vault to share first. Your Account vault can't be shared: it holds the login for your Plaintext account."
 func alreadyInAll(_ name: String) -> String { "\(name) already has access to every vault you can share. To change what it can do, share that vault with it again from the vault's Members." }
 
 /// Name → vault and role → expiry → the key, shown once.
@@ -95,7 +95,7 @@ struct NewAgent: View {
 
     private var server: String { model.account(account)?.server ?? "" }
     /// Never Personal: it holds this account's own login.
-    private var shareable: [VaultInfo] { model.vaults.filter { $0.accountId == account && $0.role == .owner && !$0.isDefault } }
+    private var shareable: [VaultInfo] { model.vaults.filter { $0.accountId == account && $0.role == .owner && !$0.isAccount } }
 
     var body: some View {
         NavigationStack {

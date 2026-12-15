@@ -117,7 +117,7 @@ struct InboxRow: View {
     }
 
     /// Never Personal: it holds this account's own login.
-    private var shareable: [VaultInfo] { model.vaults.filter { $0.accountId == account && $0.role == .owner && !$0.isDefault } }
+    private var shareable: [VaultInfo] { model.vaults.filter { $0.accountId == account && $0.role == .owner && !$0.isAccount } }
     /// Not the ones it's in already: giving it view access there would lower a writer and replace the vault key.
     private var offered: [VaultInfo] { shareable.filter { !$0.withAccess.contains(entry.from) } }
 

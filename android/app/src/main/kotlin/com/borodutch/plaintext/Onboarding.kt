@@ -90,7 +90,7 @@ private class Flow {
     var invite by mutableStateOf("")
     var secretKey by mutableStateOf("")
     var signup: SignupResult? = null
-    /** Saving the new account's login in its Personal vault: whether the kit got attached, or why it failed. */
+    /** Saving the new account's login in its Account vault: whether the kit got attached, or why it failed. */
     var accountLogin by mutableStateOf<Result<Boolean>?>(null)
     var login: LoginResult? = null
     fun go(s: Step) = path.add(s)
@@ -314,7 +314,7 @@ private fun CreateStep(flow: Flow) {
                         if (res.exceptionOrNull() is PlaintextException.Locked) return@launch
                         flow.accountLogin = res
                         // Past the kit step already: its note isn't there to say so (and nothing over the lock screen).
-                        if (res.isFailure && !model.locked && flow.path.lastOrNull() != Step.Kit) model.say("Plaintext couldn't save a login for this account in your Personal vault. You can add it yourself.")
+                        if (res.isFailure && !model.locked && flow.path.lastOrNull() != Step.Kit) model.say("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.")
                     }
                 }
                 flow.password = ""
@@ -403,8 +403,8 @@ private fun KitStep(flow: Flow) {
         LabeledValue("Username", r.account.username)
         r.warning?.let { Note(it, icon = Icons.Rounded.Warning) }
         flow.accountLogin?.fold(
-            { attached -> Note("Your password and Secret Key are also in a login in your Personal vault${if (attached) ", with this kit attached" else ", but the kit couldn't be attached to it"}. Keep the kit outside the vault too: a copy inside can't open it.", P.muted) },
-            { Note("Plaintext couldn't save a login for this account in your Personal vault. Save the kit as usual; you can add the login yourself later.", icon = Icons.Rounded.Warning) },
+            { attached -> Note("Your password and Secret Key are also in a login in your Account vault${if (attached) ", with this kit attached" else ", but the kit couldn't be attached to it"}. Keep the kit outside the vault too: a copy inside can't open it.", P.muted) },
+            { Note("Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.", icon = Icons.Rounded.Warning) },
         )
     }
 }

@@ -86,7 +86,7 @@ final class Flow: ObservableObject {
     @Published var hasInvite = false
     @Published var secretKey = ""
     var signup: SignupResult?
-    /// Saving the new account's login in its Personal vault: whether the kit got
+    /// Saving the new account's login in its Account vault: whether the kit got
     /// attached, or why it failed.
     @Published var accountLogin: Result<Bool, Error>?
     /// The kit rendered for that login, reused by the kit step.
@@ -440,7 +440,7 @@ struct CreateStep: View {
                         } catch {
                             flow.accountLogin = .failure(error)
                             // Past the kit step already: its note isn't there to say so (and nothing over the lock screen).
-                            if flow.path.last != .kit && !model.locked { model.banner = "Plaintext couldn't save a login for this account in your Personal vault. You can add it yourself." }
+                            if flow.path.last != .kit && !model.locked { model.banner = "Plaintext couldn't save a login for this account in your Account vault. You can add it yourself." }
                         }
                     }
                 }
@@ -479,9 +479,9 @@ struct KitStep: View {
                 if let w = r.warning { Note(text: w, icon: "exclamationmark.triangle", color: Palette.warn) }
                 switch flow.accountLogin {
                 case .success(let attached):
-                    Note(text: "Your password and Secret Key are also in a login in your Personal vault\(attached ? ", with this kit attached" : ", but the kit couldn't be attached to it"). Keep the kit outside the vault too: a copy inside can't open it.", icon: "info.circle", color: Palette.muted)
+                    Note(text: "Your password and Secret Key are also in a login in your Account vault\(attached ? ", with this kit attached" : ", but the kit couldn't be attached to it"). Keep the kit outside the vault too: a copy inside can't open it.", icon: "info.circle", color: Palette.muted)
                 case .failure:
-                    Note(text: "Plaintext couldn't save a login for this account in your Personal vault. Save the kit as usual; you can add the login yourself later.")
+                    Note(text: "Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.")
                 case nil:
                     EmptyView()
                 }

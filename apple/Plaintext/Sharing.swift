@@ -155,10 +155,10 @@ struct VaultDetail: View {
                         if owner && !m.isMe { Button("Remove from vault", role: .destructive) { removing = m } }
                     }
                 }
-                if owner && info?.isDefault == false {
+                if owner && info?.isAccount == false {
                     Button { sharing = true } label: { Label("Share vault", systemImage: "person.badge.plus") }.listRowBackground(Palette.surface)
                 } else if owner {
-                    Text("This vault can't be shared: it was made when you signed up and holds the login for your Plaintext account.")
+                    Text("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.")
                         .foregroundStyle(Palette.muted).listRowBackground(Palette.surface)
                 }
             } header: {
@@ -173,8 +173,8 @@ struct VaultDetail: View {
                 }
                 .listRowBackground(Palette.surface)
             }
-            // Not the default vault: new items go there.
-            if info?.isDefault == false {
+            // Not the default vault (new items go there), nor the Account vault (it holds the account's own login).
+            if info?.isDefault == false && info?.isAccount == false {
                 Section {
                     Button("Leave vault", role: .destructive) { Task { leaving = await model.leaveRequest(account: account, vault: vault) } }
                 }

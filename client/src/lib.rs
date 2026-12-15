@@ -194,9 +194,19 @@ impl ImportReport {
 /// items); more go in further pushes.
 const STAGE_PAST: usize = 16 << 20;
 
-/// Why `share_vault` refused the vault made at signup (`check_share`).
-const PERSONAL_UNSHARED: &str =
-    "Your Personal vault (the one made when you signed up) can't be shared: it holds the login for your Plaintext account. Make another vault to share.";
+/// Why `share_vault` refused the Account vault (`check_share`).
+const ACCOUNT_UNSHARED: &str = "Your Account vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.";
+/// Why `check_share` refused the vault made at signup: its key may still open the account's own login.
+const PERSONAL_NOT_READY: &str =
+    "Your Personal vault can't be shared yet: your Plaintext account's own login has to move out of it into your Account vault first, and that hasn't finished. Sync and try again.";
+/// In a vault's details (`VaultMeta::extra`), sealed under its key: this is the account's Account vault
+/// (DESIGN "The account's own login").
+const ACCOUNT_MARK: &str = "account";
+/// In the Account vault's details: the first key epoch of the Personal vault whose key never sealed the account's login.
+const PERSONAL_EPOCH: &str = "personal_epoch";
+
+/// Why `leave_vault_async` refused the Account vault: leaving deletes it, and the account's login with it.
+const ACCOUNT_KEPT: &str = "Your Account vault can't be left: it holds the login for your Plaintext account, with its Secret Key.";
 /// Why a pull gave up: the vault kept changing between its pages (`pull_pages_async`).
 const BUSY: &str = "it kept changing while it was pulled (someone kept writing to it); try again in a moment";
 
@@ -1253,6 +1263,12 @@ impl<T: AsyncTransport> Session<T> {
                 ).into());
             }
         }
+        // Best effort: until it's done the login stays where it was, and sharing that vault tries again. Not when Personal
+        // failed to sync, nor a vault this device can't open (it may be an Account vault it would make again).
+        let unsure = failed.iter().any(|id| Some(*id) == self.personal() || !self.vaults.contains_key(id));
+        if !self.lapsed && !unsure && !stop() {
+            drop(self.move_account_login_async(false).await);
+        }
         self.save_keyring_async().await?;
         full.map_or(Ok(true), Err)
     }
@@ -1898,7 +1914,7 @@ impl<T: AsyncTransport> Session<T> {
     /// Accounts with no default recorded fall back to a vault only they are in.
     pub fn default_vault(&self) -> Result<Hex> {
         let me = self.username().to_string();
-        let own = |v: &&Vault| v.creator == me && v.role(&me, now()).is_some_and(|r| r >= Role::Writer);
+        let own = |v: &&Vault| v.creator == me && v.role(&me, now()).is_some_and(|r| r >= Role::Writer) && !self.is_my_account_vault(v);
         let found = match self.keyring.default_vault {
             Some(id) => self.vaults.get(&id).filter(own),
             None => self.vaults.values().filter(own).find(|v| v.roster.as_ref().is_some_and(|r| r.members.len() == 1)),
@@ -1910,7 +1926,7 @@ impl<T: AsyncTransport> Session<T> {
     /// we shared: any writer in it can rename it to the name an import looks for.
     pub fn own_vault(&self, name: &str) -> Option<Hex> {
         let me = self.username();
-        self.vaults.values().find(|v| v.creator == me && v.meta.name.eq_ignore_ascii_case(name) && self.private_vault(&v.id)).map(|v| v.id)
+        self.vaults.values().find(|v| v.creator == me && v.meta.name.eq_ignore_ascii_case(name) && self.private_vault(&v.id) && !self.is_my_account_vault(v)).map(|v| v.id)
     }
 
     /// Whether this account is the only member of vault `id`, so nobody else reads what goes in.
@@ -2645,6 +2661,9 @@ impl<T: AsyncTransport> Session<T> {
     /// key. The vault is deleted if nobody else uses it; as its only owner, you
     /// leave the others a vault whose members and key can't change any more.
     pub async fn leave_vault_async(&mut self, id: &Hex) -> Result<()> {
+        if self.vaults.get(id).is_some_and(|v| self.is_my_account_vault(v)) {
+            return Err(Error::Refused(ACCOUNT_KEPT.into()));
+        }
         // Only a limit holds anyone to a vault, and only the one it counts against
         // (the server's list: a device without our `creators` record can't tell).
         // (`self.limited` is a guess until the first sync of a restored session.)
@@ -2676,7 +2695,12 @@ impl<T: AsyncTransport> Session<T> {
         if name.trim().is_empty() {
             return Err(Error::Refused("a vault needs a name".into()));
         }
-        let (v, nv) = Vault::create(&self.me(), name.trim())?;
+        self.create_vault_meta_async(VaultMeta { name: name.trim().into(), ..Default::default() }).await
+    }
+
+    async fn create_vault_meta_async(&mut self, meta: VaultMeta) -> Result<Hex> {
+        let me = self.me();
+        let (v, nv) = Vault::create_meta(&me, meta, vec![me.member(Role::Owner)])?;
         self.call_async::<()>("POST", "/v1/vaults", Some(&nv)).await?;
         let id = v.id;
         self.vaults.insert(id, v);
@@ -2708,27 +2732,303 @@ impl<T: AsyncTransport> Session<T> {
         self.rename_vault_async(id, meta).await
     }
 
-    /// Refused for the vault made at signup when `username` isn't in it already:
-    /// it holds the account's own login (password and Secret Key), so sharing it
-    /// would hand over the account. Members it has (shared before this check)
-    /// can still have their role changed or be removed.
+    /// Refused, when `username` isn't in it already, for the Account vault, which
+    /// holds the account's own login (password and Secret Key), and for the vault
+    /// made at signup until that login has moved out of it and it has a key that
+    /// never sealed it (`move_account_login_async`; `check_share_async` does that
+    /// first). Members a vault has (shared before this check) can still have their
+    /// role changed or be removed.
     pub fn check_share(&self, id: &Hex, username: &str) -> Result<()> {
-        let member = self.vaults.get(id).is_some_and(|v| v.role(username, now()).is_some());
-        if self.keyring.default_vault == Some(*id) && !member {
-            return Err(Error::Refused(PERSONAL_UNSHARED.into()));
+        let v = self.vaults.get(id);
+        if v.is_some_and(|v| v.role(username, now()).is_some()) {
+            return Ok(());
+        }
+        if v.is_some_and(|v| self.is_my_account_vault(v)) {
+            return Err(Error::Refused(ACCOUNT_UNSHARED.into()));
+        }
+        if self.personal() == Some(*id) && !self.personal_clean() {
+            return Err(Error::Refused(PERSONAL_NOT_READY.into()));
         }
         Ok(())
     }
 
+    /// `check_share`, first moving the account's own login out of the vault made at signup if that's what it needs.
+    pub async fn check_share_async(&mut self, id: &Hex, username: &str) -> Result<()> {
+        if self.personal() == Some(*id) {
+            // What our Account vaults owe as the server has it: another device may have moved the login since.
+            let ours: Vec<Hex> = self.vaults.values().filter(|v| self.is_my_account_vault(v)).map(|v| v.id).collect();
+            for a in ours {
+                self.sync_vault_async(&a).await?;
+            }
+            if self.check_share(id, username).is_err() {
+                self.move_account_login_async(true).await?;
+            }
+        }
+        self.check_share(id, username)
+    }
+
+    /// Whether `v` is an Account vault of ours (DESIGN "The account's own login"): one we created and own, that
+    /// nobody else could ever write in (so its details, mark and all, are ours alone), whose details mark it so. Never
+    /// the vault made at signup. A mark on a vault anyone else could write in means nothing.
+    pub fn is_my_account_vault(&self, v: &Vault) -> bool {
+        let me = self.username();
+        v.creator == me
+            && v.role(me, now()) == Some(Role::Owner)
+            && v.only_written_by(me)
+            && self.private_vault(&v.id)
+            && Some(v.id) != self.keyring.default_vault
+            && v.meta.extra.get(ACCOUNT_MARK) == Some(&serde_json::Value::Bool(true))
+    }
+
+    /// The vault made at signup, or for an account with none recorded, where its new items go (`default_vault`).
+    /// None for an agent, which has no such vault.
+    fn personal(&self) -> Option<Hex> {
+        if self.keyring.owner.is_some() {
+            return None;
+        }
+        self.keyring.default_vault.or_else(|| self.default_vault().ok())
+    }
+
+    /// The Account vault: if two devices each made one at once, the lower id.
+    pub fn account_vault(&self) -> Option<Hex> {
+        self.vaults.values().filter(|v| self.is_my_account_vault(v)).map(|v| v.id).min()
+    }
+
+    /// Whether `it` is this very account's own login: it holds the account's Secret Key anywhere (a field, the
+    /// notes, an earlier version, the device code), whatever its username or website became, or it's a login under
+    /// this account's username on this server's host.
+    /// `by_name` (a vault only we ever wrote in): a login under this account's username on this server's host counts
+    /// too; where others could write, they could plant one to push their files into the Account vault.
+    fn own_login(&self, it: &Item, by_name: bool) -> bool {
+        let host = self.t.login_host();
+        if by_name && it.username == self.username() && it.urls.iter().any(|u| plaintext_core::crypto::server_host(u) == host) {
+            return true;
+        }
+        fn strings<'a>(v: &'a serde_json::Value, out: &mut Vec<&'a str>) {
+            match v {
+                serde_json::Value::String(s) => out.push(s),
+                serde_json::Value::Array(a) => a.iter().for_each(|v| strings(v, out)),
+                serde_json::Value::Object(o) => o.values().for_each(|v| strings(v, out)),
+                _ => {}
+            }
+        }
+        let v = serde_json::to_value(it).unwrap_or_default();
+        let mut all = Vec::new();
+        strings(&v, &mut all);
+        // A Secret Key is "A1" and 28 more letters and digits, with dashes or spaces between groups (`SecretKey::parse`),
+        // wherever it starts in the text.
+        let ours_at = |s: &str, i: usize| {
+            let mut n = 0;
+            for (j, c) in s[i..].char_indices() {
+                if c.is_ascii_alphanumeric() {
+                    n += 1;
+                    if n == 30 {
+                        return SecretKey::parse(&s[i..=i + j]).is_ok_and(|sk| plaintext_core::crypto::account_id(&sk) == self.account.id);
+                    }
+                } else if c != '-' && c != ' ' {
+                    return false;
+                }
+            }
+            false
+        };
+        all.iter().any(|s| s.char_indices().any(|(i, _)| s[i..].get(..2).is_some_and(|p| p.eq_ignore_ascii_case("a1")) && ours_at(s, i)))
+    }
+
+    /// The vault made at signup's key epoch, and the items in it that are this account's own login.
+    fn personal_logins(&self) -> Option<(u64, Vec<(Hex, Item)>)> {
+        let v = self.vaults.get(&self.personal()?)?;
+        let by_name = v.only_written_by(self.username());
+        let logins = v.items().filter(|(_, it)| self.own_login(it, by_name)).map(|(id, it)| (*id, it.clone())).collect();
+        Some((v.roster.as_ref()?.epoch, logins))
+    }
+
+    /// The first epoch of the vault made at signup whose key never sealed the account's login, as our Account vaults
+    /// record it (the highest, if there are two).
+    fn personal_epoch(&self) -> u64 {
+        self.vaults.values().filter(|v| self.is_my_account_vault(v)).filter_map(|v| v.meta.extra.get(PERSONAL_EPOCH)?.as_u64()).max().unwrap_or(0)
+    }
+
+    /// Whether the vault made at signup may be shared: an Account vault exists, the account's login isn't in it, and
+    /// its key is one that never sealed the login.
+    fn personal_clean(&self) -> bool {
+        match (self.account_vault(), self.personal_logins()) {
+            (Some(_), Some((epoch, logins))) => logins.is_empty() && epoch >= self.personal_epoch(),
+            _ => false,
+        }
+    }
+
+    /// The Account vault, made now if there's none. Its details say which key of Personal's never sealed the login:
+    /// the next one, unless this is signup (`signup`) and Personal is as new as signup left it (empty, its first key).
+    async fn account_vault_async(&mut self, signup: bool) -> Result<Hex> {
+        if let Some(a) = self.account_vault() {
+            return Ok(a);
+        }
+        let fresh = signup && self.personal().and_then(|id| self.vaults.get(&id)).is_some_and(|v| v.items().next().is_none() && v.roster.as_ref().is_some_and(|r| r.epoch == 0));
+        let epoch = self.personal_logins().map_or(0, |(e, _)| e);
+        let mut meta = VaultMeta { name: "Account".into(), ..Default::default() };
+        meta.extra.insert(ACCOUNT_MARK.into(), true.into());
+        meta.extra.insert(PERSONAL_EPOCH.into(), (if fresh { epoch } else { epoch + 1 }).into());
+        self.create_vault_meta_async(meta).await
+    }
+
+    /// Raise the first epoch of Personal's that never sealed the login to at least `epoch`, never lowering it.
+    async fn owe_personal_key_async(&mut self, account: &Hex, epoch: u64) -> Result<()> {
+        if self.personal_epoch() >= epoch {
+            return Ok(());
+        }
+        let Some(v) = self.vaults.get(account) else { return Ok(()) };
+        let mut meta = v.meta.clone();
+        meta.extra.insert(PERSONAL_EPOCH.into(), epoch.into());
+        self.change_async(account, |v| v.set_meta(meta)).await
+    }
+
+    /// Move this account's own login (`own_login`) out of the vault made at signup into the Account vault, made if
+    /// need be, attachments and all (one that can't be downloaded any more stays behind), then give that vault a new
+    /// key: its old one sealed the login, and the server (or its backups) may keep that ciphertext for whoever gets
+    /// the key next. Older clients still save the login there at signup, so every sync looks; `eager` (before
+    /// sharing it) also makes the Account vault and the new key when there's no login to move. Only a person's own
+    /// device, which owns the vault, does it.
+    pub async fn move_account_login_async(&mut self, eager: bool) -> Result<()> {
+        let Some(personal) = self.personal().filter(|_| self.keyring.owner.is_none()) else { return Ok(()) };
+        if self.vaults.get(&personal).and_then(|v| v.role(self.username(), now())) != Some(Role::Owner) {
+            return Ok(());
+        }
+        // An account with none recorded: the vault its new items go to stays Personal from now on, shared or not.
+        if self.keyring.default_vault.is_none() {
+            self.keyring.default_vault = Some(personal);
+            self.keyring_dirty = true;
+            self.save_keyring_async().await?;
+        }
+        let needed = |s: &Self| {
+            let Some((epoch, logins)) = s.personal_logins() else { return false };
+            let account = s.account_vault();
+            !logins.is_empty() || account.is_some_and(|_| epoch < s.personal_epoch()) || (account.is_none() && eager)
+        };
+        if !needed(self) {
+            return Ok(());
+        }
+        // As the server has them now: a key that changed meanwhile may be the one that sealed the login.
+        self.sync_vault_async(&personal).await?;
+        let account = self.account_vault_async(false).await?;
+        self.sync_vault_async(&account).await?;
+        let Some((epoch, logins)) = self.personal_logins() else { return Ok(()) };
+        if !logins.is_empty() {
+            // Owed before the login leaves: a run that stops after the delete still makes the new key next time.
+            self.owe_personal_key_async(&account, epoch + 1).await?;
+            // An item with its attachments by name and size: a copy's are uploaded anew, under other ids and keys.
+            // A copy an earlier run left before it stopped: the same but for attachments (uploaded anew, under other ids
+            // and keys), with no file the original lacks, by name and size. Gives the original's files the copy lacks.
+            // Earlier versions' files too: their refs point at other ids once moved.
+            let bare = |i: &Item| {
+                let mut i = Item { files: vec![], ..i.clone() };
+                i.history.iter_mut().filter_map(serde_json::Value::as_object_mut).for_each(|h| drop(h.remove("files")));
+                i
+            };
+            let made = |copy: &Item, it: &Item| {
+                let mut left: Vec<FileRef> = it.files.clone();
+                let same = bare(copy) == bare(it)
+                    && copy.files.iter().all(|f| left.iter().position(|x| (&x.name, x.size) == (&f.name, f.size)).map(|i| left.swap_remove(i)).is_some());
+                same.then_some(left)
+            };
+            let gone = |e: &Error| matches!(e, Error::Server(404, _) | Error::NotFound(_) | Error::Core(plaintext_core::Error::Tampered));
+            let mut copies = Vec::new();
+            'login: for (_, it) in &logins {
+                let lacking: Vec<Vec<FileRef>> = self.vaults.get(&account).map(|v| v.items().filter_map(|(_, a)| made(a, it)).collect()).unwrap_or_default();
+                for files in lacking {
+                    // Only if what it lacks is gone from the server, as it was when that copy was made.
+                    let mut ok = true;
+                    for f in &files {
+                        ok &= self.download_file_async(&personal, f).await.map(zeroize::Zeroizing::new).is_err_and(|e| gone(&e));
+                    }
+                    if ok {
+                        continue 'login;
+                    }
+                }
+                let mut it = it.clone();
+                // Its files and its earlier versions' (`Item::file_ids`), each once, all downloaded before any upload,
+                // so a failed download leaves nothing behind in the Account vault.
+                let history = it.history.iter().filter_map(|h| h.get("files")?.as_array()).flatten().filter_map(|f| serde_json::from_value::<FileRef>(f.clone()).ok());
+                let mut files: Vec<(FileRef, zeroize::Zeroizing<Vec<u8>>)> = Vec::new();
+                for f in it.files.clone().into_iter().chain(history) {
+                    if files.iter().any(|(g, _)| g.id == f.id) {
+                        continue;
+                    }
+                    match self.download_file_async(&personal, &f).await {
+                        Ok(data) => files.push((f, zeroize::Zeroizing::new(data))),
+                        // Gone from the server, or not what was uploaded: nothing to keep. Any other error stops
+                        // before the original goes.
+                        Err(e) if gone(&e) => {}
+                        Err(e) => return Err(e),
+                    }
+                }
+                let mut moved = BTreeMap::new();
+                for (f, data) in files {
+                    moved.insert(f.id, self.upload_file_async(&account, &f.name, &data).await?);
+                }
+                // Every ref to a moved file now points at its copy; one to a file that's gone is dropped (one it
+                // can't read stays as it was).
+                it.files = it.files.iter().filter_map(|f| moved.get(&f.id).cloned()).collect();
+                for fs in it.history.iter_mut().filter_map(|h| h.get_mut("files")?.as_array_mut()) {
+                    let new = |f: &serde_json::Value| match serde_json::from_value::<FileRef>(f.clone()) {
+                        Ok(r) => moved.get(&r.id).and_then(|n| serde_json::to_value(n).ok()),
+                        Err(_) => Some(f.clone()),
+                    };
+                    *fs = fs.iter().filter_map(new).collect();
+                }
+                copies.push((plaintext_core::new_item_id(), it));
+            }
+            if !copies.is_empty() {
+                self.change_async(&account, |v| copies.into_iter().for_each(|(id, it)| v.put(id, it))).await?;
+            }
+            // Only once the server has every copy: one held back on this device (413, 507) isn't safe yet.
+            if self.vaults.get(&account).is_none_or(|v| v.has_changes()) {
+                return Err(Error::Refused("the account's login hasn't reached your Account vault on the server yet".into()));
+            }
+            let originals: Vec<(Hex, String)> = logins.iter().map(|(id, it)| (*id, item_hash(it))).collect();
+            self.delete_originals_async(&personal, &originals).await.0?;
+            // Its key changed between the sync above and the delete: that one sealed the login too.
+            if let Some((now_epoch, _)) = self.personal_logins() {
+                self.owe_personal_key_async(&account, now_epoch + 1).await?;
+            }
+        }
+        if self.personal_logins().is_some_and(|(e, _)| e < self.personal_epoch()) {
+            // A new key waits for the vault's unsent changes.
+            self.sync_vault_async(&personal).await?;
+            let update = self.vaults.get(&personal).expect("checked above").revoke(&self.me(), &[], now())?;
+            self.post_roster_async(&personal, update).await?;
+            self.pull_async(&personal).await?;
+        }
+        Ok(())
+    }
+
+    /// Right after signup, while the password is still at hand: save `account_login` in the Account vault, made
+    /// now, with `kit`, the Emergency Kit PDF, attached. Gives whether the kit got attached: a failed upload still
+    /// saves the login. On an error the login isn't saved (`put_new_async`).
+    pub async fn save_account_login_async(&mut self, server: &str, password: &str, secret_key: &str, kit: Option<&[u8]>) -> Result<bool> {
+        // Signup's own sync may have failed: one more try before giving up.
+        if self.personal_logins().is_none() {
+            self.sync_async().await?;
+        }
+        let vid = self.account_vault_async(true).await?;
+        let mut it = account_login(server, self.username(), password, secret_key);
+        if let Some(k) = kit {
+            let name = format!("Plaintext Emergency Kit - {}.pdf", self.username());
+            it.files.extend(self.upload_file_async(&vid, &name, k).await.ok());
+        }
+        let attached = !it.files.is_empty();
+        self.put_new_async(&vid, plaintext_core::new_item_id(), it).await?;
+        Ok(attached)
+    }
+
     /// See `share_vault`.
     pub async fn share_vault_async(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>) -> Result<()> {
-        self.check_share(id, username)?;
+        self.check_share_async(id, username).await?;
         self.grant_vault_async(id, username, role, expires, None, true, false).await
     }
 
     /// See `add_member`.
     pub async fn add_member_async(&mut self, id: &Hex, username: &str, role: Role) -> Result<()> {
-        self.check_share(id, username)?;
+        self.check_share_async(id, username).await?;
         self.grant_vault_async(id, username, role, None, None, true, true).await
     }
 
@@ -3026,7 +3326,7 @@ impl<T: AsyncTransport> Session<T> {
     /// Make an agent named `name` (lowercased) with access to each of `vaults` as its policy there says (DESIGN
     /// "Agents"). Gives its `ptk_…` key (show it once) and, when giving it a vault failed after the agent was made, a
     /// warning that says so, with `words` for the error: the agent exists then, so its key comes back all the same.
-    /// Never the vault made at signup (`check_share`), checked before the agent exists: one left with no vault is
+    /// Never the Account vault (`check_share`), checked before the agent exists: one left with no vault is
     /// just litter.
     pub async fn new_agent_with_async(&mut self, name: &str, vaults: &[(Hex, Policy)], organize: bool, expires: Option<u64>, words: impl Fn(Error) -> String) -> Result<(String, Option<String>)> {
         let name = name.trim().to_lowercase();
@@ -3034,7 +3334,7 @@ impl<T: AsyncTransport> Session<T> {
             return Err(Error::Refused("pick at least one vault for the agent".into()));
         }
         for (vault, _) in vaults {
-            self.check_share(vault, &name)?;
+            self.check_share_async(vault, &name).await?;
             // Only an owner can share, so anyone else would make an agent with no vault.
             if self.vaults.get(vault).and_then(|v| v.role(self.username(), now())) != Some(Role::Owner) {
                 return Err(Error::Refused("only a vault's owners can give it to an agent".into()));
@@ -3077,7 +3377,7 @@ impl<T: AsyncTransport> Session<T> {
         if !self.my_agents_async().await?.iter().any(|(n, _)| n == name) {
             return Err(Error::Refused(format!("{name} isn't one of your agents")));
         }
-        self.check_share(vault, name)?;
+        self.check_share_async(vault, name).await?;
         self.grant_vault_async(vault, name, policy.role(), expires, Some(policy), true, false).await
     }
 
@@ -4058,8 +4358,23 @@ impl<T: Transport> Session<T> {
         block_on(self.rename_vault_to_async(id, name))
     }
 
+    /// See `check_share_async`.
+    pub fn ready_to_share(&mut self, id: &Hex, username: &str) -> Result<()> {
+        block_on(self.check_share_async(id, username))
+    }
+
+    /// See `save_account_login_async`.
+    pub fn save_account_login(&mut self, server: &str, password: &str, secret_key: &str, kit: Option<&[u8]>) -> Result<bool> {
+        block_on(self.save_account_login_async(server, password, secret_key, kit))
+    }
+
+    /// See `move_account_login_async`.
+    pub fn move_account_login(&mut self, eager: bool) -> Result<()> {
+        block_on(self.move_account_login_async(eager))
+    }
+
     /// Give `username` access to a vault. Pins them first if they're new to us.
-    /// Never the vault made at signup (`check_share`).
+    /// Never the Account vault, nor the vault made at signup before the account's login left it (`check_share`).
     pub fn share_vault(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>) -> Result<()> {
         block_on(self.share_vault_async(id, username, role, expires))
     }

@@ -25,7 +25,7 @@ sealed class InboxPage
 
     public UIElement View => host;
 
-    const string NoShareableVault = "Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account.";
+    const string NoShareableVault = "Make another vault to share first. Your Account vault can't be shared: it holds the login for your Plaintext account.";
 
     /// <summary>Drawn again only when what it shows changed, so a sync doesn't close an open menu.</summary>
     public void Refresh()

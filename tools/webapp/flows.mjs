@@ -182,7 +182,7 @@ try {
   check(/^A1-/.test(secretKey), 'the kit shows the Secret Key')
   const done = page.getByRole('button', { name: 'I’ve saved it' })
   check(await done.isDisabled(), 'the kit must be saved before going on')
-  await page.getByText('also in a login in your Personal vault, with this kit attached').waitFor()
+  await page.getByText('also in a login in your Account vault, with this kit attached').waitFor()
   await shot(page, '03-kit')
   if (!CHROME) await page.evaluate(() => (window.print = () => {}))
   await page.getByRole('button', { name: 'Print or save as PDF' }).click()
@@ -868,7 +868,7 @@ try {
   await kp.getByLabel('Username').fill('dana')
   await kp.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await kp.getByRole('button', { name: 'Create account' }).click()
-  await kp.getByText('also in a login in your Personal vault').waitFor()
+  await kp.getByText('also in a login in your Account vault').waitFor()
   const danaKey = (await kp.locator('.secret-key').textContent()).trim()
   // A copied kit may be the only copy of the Secret Key: neither the 90 s clear nor locking wipes it.
   if (CHROME) await kp.getByRole('button', { name: 'Copy as text' }).click()
@@ -1030,7 +1030,8 @@ try {
   check(true, 'an earlier version comes back, and the one it replaced is kept')
   await ap.getByRole('button', { name: 'Move', exact: true }).click()
   await shot(ap, '13-move')
-  await ap.locator('dialog[open] .target', { hasText: `dana on ${new URL(elsewhere).host}` }).click()
+  // dana's Personal, not the Account vault her signup made beside it.
+  await ap.locator('dialog[open] .target', { hasText: `dana on ${new URL(elsewhere).host}` }).filter({ hasText: 'Personal' }).click()
   await ap.getByText('Moved to').waitFor()
   check((await ap.locator('.item p.muted').textContent()).startsWith('Personal') && (await ap.locator('.row', { hasText: 'Visa' }).count()) === 1, 'an item moves to another account’s vault, once')
   check((await fetched(ap, 'receipt.txt')).toString() === 'paid in full', 'a moved item’s attachment comes along')
@@ -1105,7 +1106,7 @@ try {
   const na = ap.locator('dialog[open]')
   await na.getByLabel('Name').waitFor()
   // Shared is the one the 1PUX import made.
-  check(JSON.stringify((await na.getByLabel('Vault').locator('option').allTextContents()).sort()) === '["Deploy","Shared"]', 'New agent offers the vaults alice owns, never Personal')
+  check(JSON.stringify((await na.getByLabel('Vault').locator('option').allTextContents()).sort()) === '["Deploy","Personal","Shared"]', 'New agent offers the vaults alice owns, never Account')
   await na.getByLabel('Name').fill('Deploy-Bot')
   await na.getByLabel('Vault').selectOption({ label: 'Deploy' })
   await na.getByLabel('Access expires').selectOption({ label: 'In a week' })
@@ -1345,10 +1346,10 @@ try {
   await bp.getByRole('button', { name: /^Personal/ }).waitFor()
   check(!(await bp.getByRole('button', { name: /^Family vault/ }).count()), 'a removed member loses the vault')
 
-  // Personal: Members, no Share, and nothing stray (a false the DOM would write out).
-  await al.getByRole('button', { name: /^Personal/ }).click()
-  await al.locator('.vault-bar', { hasText: 'Personal' }).waitFor()
-  check(!(await al.locator('.vault-bar').getByRole('button', { name: 'Share' }).count()) && !/false|null/.test(await al.locator('.vault-bar').textContent()), 'Personal can’t be shared, and says nothing stray')
+  // Account (the account's own login): Members, no Share, and nothing stray (a false the DOM would write out).
+  await al.getByRole('button', { name: /^Account/ }).click()
+  await al.locator('.vault-bar', { hasText: 'Account' }).waitFor()
+  check(!(await al.locator('.vault-bar').getByRole('button', { name: 'Share' }).count()) && !/false|null/.test(await al.locator('.vault-bar').textContent()), 'Account can’t be shared, and says nothing stray')
   // Leaving a vault of your own deletes it when nobody else uses it.
   await al.getByRole('button', { name: 'New vault' }).click()
   await al.locator('dialog[open]').getByLabel('Name').fill('Scratch')

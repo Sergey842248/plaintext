@@ -460,7 +460,7 @@ sealed class AccountPage
                 await model.ChangePassword(known.Id, old, password);
                 model.Flash("Password changed");
                 // The login signup saved isn't edited along with it.
-                model.Warn("If your Personal vault has a login for this Plaintext account, update its password there too.");
+                model.Warn("If your Account vault has a login for this Plaintext account, update its password there too.");
                 working = false;
                 Close();
                 // The server ended the other sessions.

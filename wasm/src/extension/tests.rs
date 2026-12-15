@@ -516,16 +516,18 @@ fn the_web_app_signs_up_and_edits_items() {
     let kit = super::kit::pdf(&r.secret_key, &url, "alice", "December 3, 2026");
     assert!(run(save_account_login(&mut s, &url, "pw", &r.secret_key, Some(&kit))).unwrap(), "the kit is attached");
 
+    // The login went to the Account vault; Personal, listed first, is where new items go.
     let vs = vaults(&s);
-    assert_eq!(vs.len(), 1);
-    assert_eq!((vs[0]["default"].as_bool(), vs[0]["role"].as_str(), vs[0]["writable"].as_bool(), vs[0]["items"].as_u64()), (Some(true), Some("owner"), Some(true), Some(1)));
-    let vault = vs[0]["id"].as_str().unwrap().to_string();
+    assert_eq!(vs.len(), 2);
+    assert_eq!((vs[0]["default"].as_bool(), vs[0]["account"].as_bool(), vs[0]["role"].as_str(), vs[0]["writable"].as_bool(), vs[0]["items"].as_u64()), (Some(true), Some(false), Some("owner"), Some(true), Some(0)));
+    assert_eq!((vs[1]["default"].as_bool(), vs[1]["account"].as_bool(), vs[1]["name"].as_str(), vs[1]["items"].as_u64()), (Some(false), Some(true), Some("Account"), Some(1)));
+    let (vault, acct) = (vs[0]["id"].as_str().unwrap().to_string(), vs[1]["id"].as_str().unwrap().to_string());
     let own = &items(&s, "", "all", None)[0];
     assert_eq!((own["title"].as_str(), own["subtitle"].as_str()), (Some(format!("Plaintext ({})", crypto::server_host(&url)).as_str()), Some("alice")));
     assert!(own.get("password").is_none());
-    let login: Item = serde_json::from_value(item(&s, &vault, own["id"].as_str().unwrap()).unwrap()).unwrap();
+    let login: Item = serde_json::from_value(item(&s, &acct, own["id"].as_str().unwrap()).unwrap()).unwrap();
     assert_eq!(login.files[0].name, "Plaintext Emergency Kit - alice.pdf");
-    assert_eq!(run(download_file(&s, &vault, own["id"].as_str().unwrap(), &login.files[0].id.to_string())).unwrap(), kit);
+    assert_eq!(run(download_file(&s, &acct, own["id"].as_str().unwrap(), &login.files[0].id.to_string())).unwrap(), kit);
 
     // A new card from its template, then an edit that keeps the old version.
     let mut card: Item = serde_json::from_str(&crate::extension::item_template("card".into())).unwrap();
@@ -952,8 +954,10 @@ fn the_web_app_shares_and_reads_its_inbox() {
     let fam = run(create_vault(&mut alice, " Family ")).unwrap();
     assert!(run(create_vault(&mut alice, "  ")).is_err());
     run(rename_vault(&mut alice, &fam, "Home")).unwrap();
-    let personal = vaults(&alice).iter().find(|v| v["default"] == true).unwrap()["id"].as_str().unwrap().to_string();
-    assert!(matches!(run(share_vault(&mut alice, &personal, "bob", "reader", None)), Err(Error::Refused(_))));
+    // Never the Account vault, which holds the account's own login.
+    run(save_account_login(&mut alice, &url, "alice pw", &a.secret_key, None)).unwrap();
+    let account = vaults(&alice).iter().find(|v| v["account"] == true).unwrap()["id"].as_str().unwrap().to_string();
+    assert!(matches!(run(share_vault(&mut alice, &account, "bob", "reader", None)), Err(Error::Refused(_))));
     assert!(matches!(run(share_vault(&mut alice, &fam, "bob", "boss", None)), Err(Error::Refused(_))));
     run(share_vault(&mut alice, &fam, " Bob ", "writer", Some(now() + 86400))).unwrap();
     let ms = members(&alice, &fam).unwrap();
@@ -1060,10 +1064,12 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     let t = || Later(Http::new(&url));
     let r = run(signup(t, "alice", "pw", None, "Web")).unwrap();
     let mut s = r.session.unwrap();
+    run(save_account_login(&mut s, &url, "pw", &r.secret_key, None)).unwrap();
     let personal = vaults(&s)[0]["id"].as_str().unwrap().to_string();
+    let account = vaults(&s).iter().find(|v| v["account"] == true).unwrap()["id"].as_str().unwrap().to_string();
 
-    // Never the vault made at signup, refused before the agent exists; nor a role or name an agent can't have.
-    assert!(matches!(run(create_agent(&mut s, "ci", &personal, "reader", None)), Err(Error::Refused(_))));
+    // Never the Account vault, refused before the agent exists; nor a role or name an agent can't have.
+    assert!(matches!(run(create_agent(&mut s, "ci", &account, "reader", None)), Err(Error::Refused(_))));
     assert!(matches!(run(create_agent(&mut s, "ci", &personal, "owner", None)), Err(Error::Refused(_))));
     assert!(matches!(run(create_agent(&mut s, "not a name", &personal, "reader", None)), Err(Error::Refused(_))));
     assert_eq!(run(agents(&s)).unwrap(), json!([]));

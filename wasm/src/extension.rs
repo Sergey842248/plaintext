@@ -352,30 +352,15 @@ pub async fn wait_pairing<T: AsyncTransport>(p: &plaintext_client::Pairing<T>) -
 }
 
 /// Right after signup, while the password is still in hand: a login for the
-/// account in its Personal vault (UI.md "First run"), with `kit`, the Emergency
+/// account in its Account vault (UI.md "First run"), with `kit`, the Emergency
 /// Kit's PDF (`kit::pdf`), attached. Gives whether the kit got attached: a failed
 /// upload still saves the login, as in the apps.
 pub async fn save_account_login<T: AsyncTransport>(s: &mut Session<T>, server: &str, password: &str, secret_key: &str, kit: Option<&[u8]>) -> Result<bool, Error> {
-    // Signup's own sync may have failed: one more try before giving up.
-    let vid = match s.default_vault() {
-        Ok(v) => v,
-        Err(_) => {
-            s.sync_async().await?;
-            s.default_vault()?
-        }
-    };
-    let mut it = plaintext_client::account_login(server, s.username(), password, secret_key);
-    if let Some(k) = kit {
-        let name = format!("Plaintext Emergency Kit - {}.pdf", s.username());
-        it.files.extend(s.upload_file_async(&vid, &name, k).await.ok());
-    }
-    let attached = !it.files.is_empty();
-    s.put_item_async(&vid, core::new_item_id(), it).await?;
-    Ok(attached)
+    s.save_account_login_async(server, password, secret_key, kit).await
 }
 
-/// Every vault this device can open: `{id, name, role, writable, items, default, members}`,
-/// the default vault first, then by name.
+/// Every vault this device can open: `{id, name, role, writable, items, default, account, members}`
+/// (`account`: the Account vault, never shared or left), the default vault first, then by name.
 pub fn vaults<T: AsyncTransport>(s: &Session<T>) -> Vec<Value> {
     let default = s.default_vault().ok();
     let mut out: Vec<_> = s.vaults.values().collect();
@@ -384,7 +369,7 @@ pub fn vaults<T: AsyncTransport>(s: &Session<T>) -> Vec<Value> {
         .map(|v| {
             let role = v.role(s.username(), now());
             let items = v.items().filter(|(_, it)| !it.archived).count(); // as the list counts: not archived or deleted
-            json!({ "id": v.id.to_string(), "name": v.meta.name, "role": role, "writable": writable(s, v), "items": items, "default": Some(v.id) == default, "members": v.roster.as_ref().map_or(0, |r| r.members.len()) })
+            json!({ "id": v.id.to_string(), "name": v.meta.name, "role": role, "writable": writable(s, v), "items": items, "default": Some(v.id) == default, "account": s.is_my_account_vault(v), "members": v.roster.as_ref().map_or(0, |r| r.members.len()) })
         })
         .collect()
 }

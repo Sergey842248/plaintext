@@ -859,13 +859,12 @@ fn run(cli: Cli) -> Res<()> {
             say!("Your Secret Key is saved on this computer.\nYour fingerprint: {}", s.me().fingerprint());
             // Best effort: the account is made either way. Not saved on failure, so a
             // copy that didn't reach the server never goes out later.
-            let item = plaintext_client::account_login(&cfg.server, &username, &pw, &sk.encode());
-            match s.default_vault().or_else(|_| s.sync().and_then(|()| s.default_vault())).and_then(|v| s.put_item(&v, new_item_id(), item)) {
-                Ok(()) => {
+            match s.save_account_login(&cfg.server, &pw, &sk.encode(), None) {
+                Ok(_) => {
                     let _ = state::save(&s);
-                    say!("A login for this account, with your Secret Key, is in your Personal vault. Keep the Secret Key outside it too: a copy in the vault can't open the vault.");
+                    say!("A login for this account, with your Secret Key, is in your Account vault. Keep the Secret Key outside it too: a copy in the vault can't open the vault.");
                 }
-                Err(e) => note!("\nCouldn't save a login for this account in your Personal vault ({e}). Your account is ready anyway."),
+                Err(e) => note!("\nCouldn't save a login for this account in your Account vault ({e}). Your account is ready anyway."),
             }
             // Checked after the account exists, so a mismatch never costs the Secret Key.
             if let Some(e) = invite.as_deref().filter(|c| c.contains('.')).and_then(|c| s.trust_inviter(c).err()) {
@@ -1113,7 +1112,8 @@ fn run(cli: Cli) -> Res<()> {
         }
         Cmd::Agent(AgentCmd::Access { name, vault, expires }) => {
             let mut s = state::open()?;
-            // All checked before any is changed. Without --expires, an end it has there stays; one that has passed, or a
+            // All checked before any access is changed (sharing Personal may first move the account's own login out of
+            // it, with a new key: DESIGN "The account's own login"). Without --expires, an end it has there stays; one that has passed, or a
             // vault it isn't in now (an owner's sync takes ended ones out of the roster), needs it said again.
             let mut plan = Vec::new();
             for spec in &vault {
@@ -1121,7 +1121,7 @@ fn run(cli: Cli) -> Res<()> {
                     return Err(format!("say what {name} may do there: {spec}:LEVEL, such as {spec}:use+add").into());
                 }
                 let (vid, mut p) = vault_policy(&s, spec, "")?;
-                s.check_share(&vid, &name)?;
+                s.ready_to_share(&vid, &name)?;
                 // Its tags stay unless the spec says them (VAULT:LEVEL: with none takes them away).
                 let now_has = s.vaults[&vid].roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == name)).and_then(|m| m.policy.clone());
                 if !spec.split_once(':').is_some_and(|(_, l)| l.contains(':'))
@@ -1375,7 +1375,7 @@ fn run(cli: Cli) -> Res<()> {
         }
         Cmd::Passwd => {
             // The signup login isn't edited automatically (#1248).
-            const REMIND_LOGIN: &str = "If your Personal vault has a login for this Plaintext account, update its password there too.";
+            const REMIND_LOGIN: &str = "If your Account vault has a login for this Plaintext account, update its password there too.";
             let s = state::open()?;
             let cfg = state::load_config()?;
             let sk = state::secret_key(&cfg)?;

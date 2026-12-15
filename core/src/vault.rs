@@ -173,6 +173,11 @@ impl Vault {
     /// A new vault whose roster v0 lists `members`, us among them as an owner: a child agent's (DESIGN "Agents").
     /// Their keys must be ones we pinned.
     pub fn create_with(me: &Me, name: &str, members: Vec<Member>) -> Result<(Vault, NewVault), Error> {
+        Self::create_meta(me, VaultMeta { name: name.into(), ..Default::default() }, members)
+    }
+
+    /// `create_with`, with all of the vault's details (`VaultMeta::extra` too) in its first manifest.
+    pub fn create_meta(me: &Me, meta: VaultMeta, members: Vec<Member>) -> Result<(Vault, NewVault), Error> {
         let mut v = Vault::new(Hex(random()));
         let vk = random_key();
         let roster = Roster { vault_id: v.id, version: 0, prev: B64::default(), epoch: 0, key_check: key_check(&vk, &v.id, 0), members };
@@ -191,7 +196,7 @@ impl Vault {
         v.owner_signed = true;
         v.roster = Some(roster);
         v.key = Some(B64(vk.to_vec()));
-        v.meta.name = name.into();
+        v.meta = meta;
         v.meta_dirty = true;
         let put = v.push(me, 0)?;
         v.pushed(&put);
@@ -367,6 +372,11 @@ impl Vault {
     pub fn set_meta(&mut self, meta: VaultMeta) {
         self.meta = meta;
         self.meta_dirty = true;
+    }
+
+    /// Whether no roster version ever let anyone but `user` write here, so every manifest (its details too) is theirs.
+    pub fn only_written_by(&self, user: &str) -> bool {
+        self.versions.values().all(|(_, w)| w.iter().all(|u| u == user))
     }
 
     pub fn has_changes(&self) -> bool {

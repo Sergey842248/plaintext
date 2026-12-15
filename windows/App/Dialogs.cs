@@ -154,8 +154,8 @@ static class Dialogs
             rename.Click += (_, _) => Run(model, () => Rename(model, root(), v));
             m.Items.Add(rename);
         }
-        // Not the default vault: new items go there.
-        if (!v.IsDefault)
+        // Not the default vault (new items go there), nor the Account vault (it holds the account's own login).
+        if (!v.IsDefault && !v.IsAccount)
         {
             var leave = new MenuFlyoutItem { Text = "Leave vault…", Foreground = P.Danger, Icon = new SymbolIcon(Symbol.LeaveChat) };
             leave.Click += (_, _) => Leave(model, root(), v.AccountId, v.Id);

@@ -169,8 +169,8 @@ sealed class SharingPage
         col.Children.Add(Icon(Symbol.Back, "Vaults and sharing", Back).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         col.Children.Add(Title(v.Name.Length == 0 ? "Untitled vault" : v.Name, 26));
         col.Children.Add(Muted($"{v.ItemCount} {(v.ItemCount == 1 ? "item" : "items")} · {Text.RoleName(v.Role)}"));
-        if (owner && !v.IsDefault) col.Children.Add(Primary("Share vault", () => _ = ShareVault(model, host.XamlRoot, account, id, () => { if (open == (account, id)) _ = Load(account, id); })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
-        if (owner && v.IsDefault) col.Children.Add(Muted("This vault can't be shared: it was made when you signed up and holds the login for your Plaintext account."));
+        if (owner && !v.IsAccount) col.Children.Add(Primary("Share vault", () => _ = ShareVault(model, host.XamlRoot, account, id, () => { if (open == (account, id)) _ = Load(account, id); })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
+        if (owner && v.IsAccount) col.Children.Add(Muted("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key."));
         if (model.Running.Any(r => r.StartsWith($"revoke/{account}/{id}/")))
             col.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted("Replacing the vault key…")));
 

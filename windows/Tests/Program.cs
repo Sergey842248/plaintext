@@ -516,10 +516,10 @@ Check(await mb.Added(bs.Account, bs.Unlock, bs.SecretKey, useHello: false), "bob
 var bob = bs.Account.Id;
 var bobCode = await mb.Call(c => c.MyVerifyCode(bob));
 await m.Call(c => c.Sync(acct)); // picks up the invite's proof
-Check(m.Shareable(acct).Length == 0, "the vault made at signup can't be shared");
+Check(m.Shareable(acct).Any(v => v.IsDefault) && m.Shareable(acct).All(v => !v.IsAccount), "the vault made at signup can be shared, never the Account vault");
 var family = await m.Call(c => c.CreateVault(acct, "Family"));
 m.Reload();
-Check(m.Shareable(acct).Select(v => v.Id).SequenceEqual([family]), "a new vault can");
+Check(m.Shareable(acct).Any(v => v.Id == family), "a new vault can");
 await m.Call(c => c.ShareVault(acct, family, "bob", Role.Writer, Model.ExpiresAt(86_400)));
 var members = await m.Call(c => c.Members(acct, family));
 Check(members.Any(x => x.Username == "bob" && x.Role == Role.Writer && x.Verified && x.Expires > 0) && members.Any(x => x.IsMe),

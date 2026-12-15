@@ -171,7 +171,7 @@ private fun InboxRow(account: String, e: InboxEntry) {
         text = {
             Column {
                 // Never Personal: it holds this account's own login.
-                val shareable = model.vaults.filter { it.accountId == account && it.role == Role.OWNER && !it.isDefault }
+                val shareable = model.vaults.filter { it.accountId == account && it.role == Role.OWNER && !it.isAccount }
                 // Not the ones it's in already: giving it view access there would lower a writer and replace the vault key.
                 val offered = shareable.filter { e.from !in it.withAccess }
                 if (shareable.isEmpty()) Text(NO_SHAREABLE_VAULT, color = P.muted)
@@ -282,7 +282,7 @@ fun AgentsScreen() {
     }
 }
 
-private const val NO_SHAREABLE_VAULT = "Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account."
+private const val NO_SHAREABLE_VAULT = "Make another vault to share first. Your Account vault can't be shared: it holds the login for your Plaintext account."
 private fun alreadyInAll(name: String) = "$name already has access to every vault you can share. To change what it can do, share that vault with it again from the vault's Members."
 
 /** Name → vault and role → expiry → the key, shown once. */
@@ -291,7 +291,7 @@ private fun alreadyInAll(name: String) = "$name already has access to every vaul
 private fun NewAgentSheet(account: String, onDismiss: () -> Unit) {
     val model = LocalContext.current.model
     // Never Personal: it holds this account's own login.
-    val owned = model.vaults.filter { it.accountId == account && it.role == Role.OWNER && !it.isDefault }
+    val owned = model.vaults.filter { it.accountId == account && it.role == Role.OWNER && !it.isAccount }
     var name by remember { mutableStateOf("") }
     var vault by remember { mutableStateOf(owned.firstOrNull()?.id ?: "") }
     var role by remember { mutableStateOf(Role.READER) }

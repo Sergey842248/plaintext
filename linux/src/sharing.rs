@@ -32,7 +32,7 @@ pub fn expires_at(seconds: u64) -> Option<u64> {
     (seconds > 0).then(|| glib::real_time() as u64 / 1_000_000 + seconds)
 }
 
-pub const NO_SHAREABLE_VAULT: &str = "Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account.";
+pub const NO_SHAREABLE_VAULT: &str = "Make another vault to share first. Your Account vault can't be shared: it holds the login for your Plaintext account.";
 
 pub fn vault_name(name: &str) -> &str {
     if name.is_empty() { "Untitled vault" } else { name }
@@ -349,7 +349,7 @@ impl State {
             });
             b.append(&rename);
         }
-        if owner && !v.is_default {
+        if owner && !v.is_account {
             let share = ui::pill("Share vault", true);
             share.set_halign(gtk::Align::Start);
             let w = Rc::downgrade(self);
@@ -367,8 +367,8 @@ impl State {
             });
             b.append(&share);
         }
-        if owner && v.is_default {
-            b.append(&label("This vault can't be shared: it was made when you signed up and holds the login for your Plaintext account.", &["muted"]));
+        if owner && v.is_account {
+            b.append(&label("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.", &["muted"]));
         }
         if busy {
             // No count to show: it's a few requests, not one per item.
@@ -459,8 +459,9 @@ impl State {
             b.append(&list);
         }
         drop(audit);
-        // Not the vault made at signup: new items go there. Also the way to turn down a vault shared with you.
-        if !v.is_default {
+        // Not the vault made at signup (new items go there), nor the Account vault (it holds the account's own
+        // login). Also the way to turn down a vault shared with you.
+        if !v.is_default && !v.is_account {
             let leave = ui::button("Leave vault", &["flat", "error"]);
             leave.set_halign(gtk::Align::Start);
             leave.set_sensitive(!busy);

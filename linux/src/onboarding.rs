@@ -29,7 +29,7 @@ struct Flow {
     secret_key: RefCell<Zeroizing<String>>,
     signup: RefCell<Option<SignupResult>>,
     login: RefCell<Option<LoginResult>>,
-    /// Saving the new account's login in its Personal vault: whether the kit got attached, or that it failed.
+    /// Saving the new account's login in its Account vault: whether the kit got attached, or that it failed.
     account_login: RefCell<Option<Result<bool, ()>>>,
     /// The kit step's note about that login, while it's on screen.
     kit_note: RefCell<Option<gtk::Label>>,
@@ -494,7 +494,7 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                             match f2.kit_note.borrow().as_ref() {
                                 Some(l) => set_kit_note(&f2, l),
                                 None if f2.account_login.borrow().as_ref().is_some_and(|r| r.is_err()) && !f2.model.locked.get() => {
-                                    f2.model.say("Plaintext couldn't save a login for this account in your Personal vault. You can add it yourself.")
+                                    f2.model.say("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.")
                                 }
                                 None => {}
                             }
@@ -534,13 +534,13 @@ fn set_kit_note(flow: &Flow, l: &gtk::Label) {
         Some(Ok(attached)) => {
             l.remove_css_class("warning-note");
             format!(
-                "Your password and Secret Key are also in a login in your Personal vault{}. Keep the kit outside the vault too: a copy inside can't open it.",
+                "Your password and Secret Key are also in a login in your Account vault{}. Keep the kit outside the vault too: a copy inside can't open it.",
                 if *attached { ", with this kit attached" } else { ", but the kit couldn't be attached to it" }
             )
         }
         Some(Err(())) => {
             l.add_css_class("warning-note");
-            "Plaintext couldn't save a login for this account in your Personal vault. Save the kit as usual; you can add the login yourself later.".into()
+            "Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.".into()
         }
     };
     set_note(l, Some(&text));

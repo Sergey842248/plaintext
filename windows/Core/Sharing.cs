@@ -23,8 +23,8 @@ internal sealed partial class Model
         Notify();
     }
 
-    /// <summary>Vaults an account can share, or give an agent: ones it manages, never the one made at signup (it holds the account's own login).</summary>
-    public VaultInfo[] Shareable(string account) => [.. Vaults.Where(v => v.AccountId == account && v.Role == Role.Owner && !v.IsDefault)];
+    /// <summary>Vaults an account can share, or give an agent: ones it manages, never the Account vault (it holds the account's own login).</summary>
+    public VaultInfo[] Shareable(string account) => [.. Vaults.Where(v => v.AccountId == account && v.Role == Role.Owner && !v.IsAccount)];
 
     /// <summary>Vaults an account can add items to (an Inbox item saved there, say).</summary>
     public VaultInfo[] Writable(string account) => [.. Vaults.Where(v => v.AccountId == account && v.Role is Role r && r != Role.Reader)];

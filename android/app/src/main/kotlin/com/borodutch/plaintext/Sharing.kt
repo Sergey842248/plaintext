@@ -194,8 +194,8 @@ fun VaultScreen(account: String, id: String) {
         actions = { if (owner) TextButton(onClick = { renaming = true; name = v.name }) { Text("Rename") } },
     ) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (owner && !v.isDefault) PrimaryButton("Share vault", { sharing = true })
-            if (owner && v.isDefault) Text("This vault can't be shared: it was made when you signed up and holds the login for your Plaintext account.", color = P.muted)
+            if (owner && !v.isAccount) PrimaryButton("Share vault", { sharing = true })
+            if (owner && v.isAccount) Text("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.", color = P.muted)
             if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("Replacing the vault key…", color = P.muted)
             }
@@ -221,7 +221,7 @@ fun VaultScreen(account: String, id: String) {
             }
             if (owner) Group { NavRow("Activity", "Who read it, saved or deleted items, and changed who has access") { model.push(Route.Activity(account, id)) } }
             // Not the default vault: new items go there.
-            if (!v.isDefault) TextButton(onClick = { model.askLeave(account, id) }) { Text("Leave vault", color = P.danger) }
+            if (!v.isDefault && !v.isAccount) TextButton(onClick = { model.askLeave(account, id) }) { Text("Leave vault", color = P.danger) }
         }
     }
     if (sharing) ShareVaultSheet(account, id) { sharing = false }

@@ -93,9 +93,11 @@ fn family_agent_and_sharing() {
     alice.sync().unwrap();
     assert_eq!(alice.vaults[&fam].get(&nid).unwrap().notes, "shared login, don't change");
     assert!(bob.one("bank of nowhere", None).is_err(), "bob can't see alice's personal vault");
-    // Personal holds the account's own login, so it's never shared with anyone new.
-    assert!(matches!(alice.share_vault(&personal, "bob", Role::Reader, None), Err(Error::Refused(_))));
-    assert!(alice.vaults[&personal].role("bob", now()).is_none());
+    // The Account vault holds the account's own login, so it's never shared with anyone new.
+    alice.save_account_login(&url, "alice pw", &ask.encode(), None).unwrap();
+    let account = alice.account_vault().unwrap();
+    assert!(matches!(alice.share_vault(&account, "bob", Role::Reader, None), Err(Error::Refused(_))));
+    assert!(alice.vaults[&account].role("bob", now()).is_none());
 
     // Removing bob replaces the key; he loses the vault and can't fetch it.
     alice.revoke(&fam, "bob").unwrap();
@@ -192,12 +194,20 @@ struct Evil {
     files_now: std::cell::Cell<Option<u64>>,
     /// File listings asked for (pages).
     listings: std::cell::Cell<u32>,
+    /// Answer this method on exactly this path with this status instead.
+    fail: std::cell::RefCell<Option<(&'static str, String, u16)>>,
 }
 
 impl Transport for Evil {
     fn send(&self, method: &str, path: &str, token: Option<&str>, body: Option<Vec<u8>>) -> Result<(u16, Vec<u8>)> {
         if method == "GET" && path.split('?').next().is_some_and(|p| p.ends_with("/files")) {
             self.listings.set(self.listings.get() + 1);
+        }
+        if let Some((m, p, status)) = &*self.fail.borrow()
+            && method == *m
+            && path == p
+        {
+            return Ok((*status, br#"{"error":"not now"}"#.to_vec()));
         }
         if let Some((prefix, bytes)) = &*self.replay.borrow()
             && method == "GET"
@@ -233,23 +243,234 @@ impl Transport for Evil {
     }
 }
 
+/// The account's own login lives in the Account vault, which is never shared; Personal is shared like any other
+/// vault once the login has left it and its key has changed (DESIGN "The account's own login").
 #[test]
-fn personal_is_never_shared_with_anyone_new() {
+fn personal_shared_once_the_account_login_leaves_it() {
     let (url, _path) = server();
-    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
     let code = alice.invite().unwrap();
     let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
     alice.sync().unwrap();
     let personal = alice.default_vault().unwrap();
-    // A member from before the rule can have their role changed.
+    let epoch = |s: &Session<Http>, v: &Hex| s.vaults[v].roster.as_ref().unwrap().epoch;
+    let holds_login = |s: &Session<Http>| {
+        s.vaults.values().any(|v| v.items().any(|(_, it)| it.password == "alice pw" || serde_json::to_string(it).unwrap().contains(&sk.encode())))
+    };
+    // An older client saved the login in Personal at signup, kit and all, and Personal was shared before the rule.
+    let mut own = account_login(&url, "alice", "alice pw", &sk.encode());
+    own.files.push(alice.upload_file(&personal, "kit.pdf", b"%PDF kit").unwrap());
+    alice.put_item(&personal, plaintext_core::new_item_id(), own.clone()).unwrap();
+    alice.put_item(&personal, plaintext_core::new_item_id(), item("Bank", "bank pw")).unwrap();
     alice.grant_vault(&personal, "bob", Role::Reader, None, false).unwrap();
-    alice.share_vault(&personal, "bob", Role::Writer, None).unwrap();
-    // Once he's left, a copy that still lists him doesn't let him back in.
+    let sealed = epoch(&alice, &personal);
+    assert!(alice.account_vault().is_none() && matches!(alice.check_share(&personal, "carol"), Err(Error::Refused(_))));
+
+    // The next sync moves it into a new Account vault, attachment too, and gives Personal a new key.
+    alice.sync().unwrap();
+    let account = alice.account_vault().unwrap();
+    assert!(epoch(&alice, &personal) > sealed, "Personal got a new key");
+    assert!(alice.find_in("plaintext", Some(&personal), false).is_empty() && alice.find_in("plaintext", Some(&personal), true).is_empty());
+    let (_, _, moved) = alice.one("plaintext", Some(&account)).unwrap();
+    assert_eq!((moved.password.as_str(), moved.files.len()), ("alice pw", 1));
+    assert_eq!(alice.download_file(&account, &moved.files[0]).unwrap(), b"%PDF kit");
+    // New items still go to Personal; another device finds the same Account vault and makes none.
+    assert_eq!(alice.default_vault().unwrap(), personal);
+    let mut laptop2 = login(&url, "alice pw", &sk);
+    laptop2.sync().unwrap();
+    assert_eq!((laptop2.account_vault(), laptop2.vaults.len()), (Some(account), 2));
+    // The member from before the rule keeps Personal, under its new key, without the login.
     bob.sync().unwrap();
-    bob.leave_vault(&personal).unwrap();
-    assert!(alice.vaults[&personal].role("bob", now()).is_some(), "alice hasn't synced");
-    assert!(matches!(alice.share_vault(&personal, "bob", Role::Writer, None), Err(Error::Refused(_))));
-    assert!(alice.vaults[&personal].role("bob", now()).is_none());
+    assert!(bob.one("bank", None).is_ok() && !holds_login(&bob));
+
+    // Personal can now be given to an agent, which can't read the login: it has no key to the Account vault.
+    let key = AgentKey::parse(&alice.create_agent("cleanup").unwrap().0.encode()).unwrap();
+    alice.share_vault(&personal, "cleanup", Role::Reader, None).unwrap();
+    let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "audit").unwrap();
+    agent.sync().unwrap();
+    assert_eq!(agent.one("bank", None).unwrap().2.password, "bank pw");
+    assert!(!agent.vaults.contains_key(&account) && !holds_login(&agent));
+    assert_ne!(status(agent.call::<VaultResponse>("GET", &format!("/v1/vaults/{account}?since=0"), NONE)), 200);
+    // The Account vault is never shared, with an agent or a person.
+    for who in ["cleanup", "bob"] {
+        assert!(matches!(alice.share_vault(&account, who, Role::Reader, None), Err(Error::Refused(m)) if m.contains("Account vault")));
+    }
+    assert!(alice.new_agent("auditor", &account, Role::Reader, false, None, |e| e.to_string()).is_err());
+    // Nor left: that would delete it, and the login with it.
+    assert!(matches!(alice.leave_vault(&account), Err(Error::Refused(m)) if m.contains("Account vault")));
+    assert!(alice.vaults.contains_key(&account));
+
+    // An older client saves the login in Personal again: the next sync moves it out again, with another new key.
+    let before = epoch(&alice, &personal);
+    alice.put_item(&personal, plaintext_core::new_item_id(), own).unwrap();
+    alice.sync().unwrap();
+    assert!(epoch(&alice, &personal) > before && alice.find_in("plaintext", Some(&personal), false).is_empty());
+    assert_eq!(alice.vaults[&account].items().filter(|(_, it)| it.password == "alice pw").count(), 1, "the same login isn't copied twice");
+    agent.sync().unwrap();
+    assert!(!holds_login(&agent));
+    // An older client shares it anyway: then it's no Account vault, and no login moves into it again.
+    alice.grant_vault(&account, "bob", Role::Reader, None, false).unwrap();
+    assert_ne!(alice.account_vault(), Some(account));
+}
+
+/// A new account saves its login straight into the Account vault, and Personal is shared with no new key: its first
+/// one never sealed the login.
+#[test]
+fn new_account_login_goes_to_the_account_vault() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    assert!(!alice.save_account_login(&url, "alice pw", &sk.encode(), None).unwrap(), "no kit to attach");
+    let account = alice.account_vault().unwrap();
+    let personal = alice.default_vault().unwrap();
+    assert!(alice.one("plaintext", Some(&account)).is_ok() && alice.find_in("plaintext", Some(&personal), false).is_empty());
+    alice.share_vault(&personal, "bob", Role::Reader, None).unwrap();
+    assert!(alice.vaults[&personal].role("bob", now()).is_some());
+    assert_eq!(alice.vaults[&personal].roster.as_ref().unwrap().epoch, 0);
+}
+
+/// Moving the login never loses it: a download that fails for now, or a copy the server holds back, keeps the
+/// original, the next sync finishes with one copy, and the files of its earlier versions move too.
+#[test]
+fn the_account_login_move_keeps_the_original_until_its_copy_is_safe() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(evil(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    alice.sync().unwrap();
+    let personal = alice.default_vault().unwrap();
+    // An older client's login, edited once: the old kit lives on in its earlier version.
+    let mut own = account_login(&url, "alice", "alice pw", &sk.encode());
+    let old_kit = alice.upload_file(&personal, "old kit.pdf", b"%PDF old").unwrap();
+    own.files.push(old_kit.clone());
+    let mut next = Item { files: vec![alice.upload_file(&personal, "kit.pdf", b"%PDF new").unwrap()], ..own.clone() };
+    next.notes = "edited".into();
+    own.edit(next, now_ms());
+    alice.put_item(&personal, plaintext_core::new_item_id(), own).unwrap();
+    let logins = |s: &Session<Evil>, v: &Hex| s.vaults.get(v).map_or(0, |v| v.items().filter(|(_, it)| it.password == "alice pw").count());
+
+    // The old kit can't be downloaded for now: nothing moves.
+    *alice.t.fail.borrow_mut() = Some(("GET", format!("/v1/vaults/{personal}/files/{}", old_kit.id), 500));
+    alice.sync().unwrap();
+    let account = alice.account_vault().unwrap();
+    assert_eq!((logins(&alice, &personal), logins(&alice, &account)), (1, 0));
+
+    // The server holds the copy back: the original stays.
+    *alice.t.fail.borrow_mut() = Some(("PUT", format!("/v1/vaults/{account}"), 507));
+    let _ = alice.sync();
+    assert_eq!(logins(&alice, &personal), 1);
+
+    // Then it goes through: one copy, both kits with it, and the original gone.
+    *alice.t.fail.borrow_mut() = None;
+    alice.sync().unwrap();
+    assert_eq!((logins(&alice, &personal), logins(&alice, &account)), (0, 1));
+    let (_, _, moved) = alice.one("plaintext", Some(&account)).unwrap();
+    assert_eq!(alice.download_file(&account, &moved.files[0]).unwrap(), b"%PDF new");
+    let earlier = moved.version(0).unwrap();
+    assert_ne!(earlier.files[0].id, old_kit.id);
+    assert_eq!(alice.download_file(&account, &earlier.files[0]).unwrap(), b"%PDF old");
+    let mut laptop2 = login(&url, "alice pw", &sk);
+    laptop2.sync().unwrap();
+    assert_eq!(laptop2.vaults[&account].items().count(), 1);
+}
+
+/// The login is found by its Secret Key whatever its username or website became, and a key Personal got from
+/// another device after this one last looked (with the login still in it) is replaced too.
+#[test]
+fn the_account_login_found_by_its_secret_key_and_a_racing_key_replaced() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    alice.sync().unwrap();
+    let personal = alice.default_vault().unwrap();
+    // Renamed, another username, no website: only the Secret Key in its notes says what it is.
+    let edited = Item { kind: "login".into(), title: "My stuff".into(), username: "me".into(), notes: format!("my key:\n{}.", sk.encode().replace('-', " ")), ..Default::default() };
+    alice.put_item(&personal, plaintext_core::new_item_id(), edited).unwrap();
+    alice.put_item(&personal, plaintext_core::new_item_id(), item("Bank", "bank pw")).unwrap();
+    // Another device gives Personal a new key while the login is still in it; this one hasn't seen that.
+    let mut phone = login(&url, "alice pw", &sk);
+    phone.vaults.insert(personal, Vault::new(personal));
+    phone.pull(&personal).unwrap();
+    let rotate = phone.vaults[&personal].revoke(&phone.me(), &[], now()).unwrap();
+    phone.post_roster(&personal, rotate).unwrap();
+    phone.pull(&personal).unwrap();
+    let raced = phone.vaults[&personal].roster.as_ref().unwrap().epoch;
+    assert!(alice.vaults[&personal].roster.as_ref().unwrap().epoch < raced);
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    alice.share_vault(&personal, "bob", Role::Reader, None).unwrap();
+    assert!(alice.vaults[&personal].roster.as_ref().unwrap().epoch > raced, "the key that sealed the login was replaced");
+    let account = alice.account_vault().unwrap();
+    assert!(alice.one("my stuff", Some(&account)).is_ok() && alice.find_in("my stuff", Some(&personal), false).is_empty());
+    assert!(alice.one("bank", Some(&personal)).is_ok());
+}
+
+/// A writer who marks a vault they share (or Personal) as an Account vault, with a huge Personal epoch, gets nothing:
+/// the login moves into a real Account vault, Personal stays the default, and its key changes only once.
+#[test]
+fn a_planted_account_mark_means_nothing() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    alice.sync().unwrap();
+    let personal = alice.default_vault().unwrap();
+    let fam = alice.create_vault("Family").unwrap();
+    alice.share_vault(&fam, "bob", Role::Writer, None).unwrap();
+    // Shared before the rule, with the login an older client saved in it.
+    alice.put_item(&personal, plaintext_core::new_item_id(), account_login(&url, "alice", "alice pw", &sk.encode())).unwrap();
+    alice.grant_vault(&personal, "bob", Role::Writer, None, false).unwrap();
+    bob.sync().unwrap();
+    for v in [fam, personal] {
+        let mut meta = bob.vaults[&v].meta.clone();
+        meta.extra.insert("account".into(), true.into());
+        meta.extra.insert("personal_epoch".into(), u64::MAX.into());
+        bob.vaults.get_mut(&v).unwrap().set_meta(meta);
+    }
+    bob.sync().unwrap();
+
+    alice.sync().unwrap();
+    let account = alice.account_vault().unwrap();
+    assert!(account != fam && account != personal);
+    assert!(alice.one("plaintext", Some(&account)).is_ok());
+    assert!(alice.find_in("plaintext", Some(&fam), false).is_empty() && alice.find_in("plaintext", Some(&personal), false).is_empty());
+    assert_eq!(alice.default_vault().unwrap(), personal);
+    let epoch = |s: &Session<Http>| s.vaults[&personal].roster.as_ref().unwrap().epoch;
+    let keyed = epoch(&alice);
+    alice.sync().unwrap();
+    assert_eq!(epoch(&alice), keyed, "a planted epoch doesn't re-key Personal on every sync");
+    // Nor does it keep Personal from being shared.
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "carol", "carol pw", Some(&code), "tablet");
+    alice.share_vault(&personal, "carol", Role::Reader, None).unwrap();
+    bob.sync().unwrap();
+    assert!(bob.vaults.values().all(|v| v.items().all(|(_, it)| it.password != "alice pw")));
+}
+
+/// An account with no default vault recorded (signed up before there was one) keeps the vault its new items go to as
+/// Personal once it's shared, so the key Personal owes isn't asked of another vault.
+#[test]
+fn personal_without_a_recorded_default_stays_put() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    alice.sync().unwrap();
+    let personal = alice.default_vault().unwrap();
+    // As the server has it for such an account, so no device gets it back from there.
+    alice.keyring.default_vault = None;
+    alice.keyring_dirty = true;
+    block_on(alice.save_keyring_async()).unwrap();
+    alice.share_vault(&personal, "bob", Role::Reader, None).unwrap();
+    // Another vault only alice is in would be the fallback now that Personal is shared.
+    alice.create_vault("Solo").unwrap();
+    assert_eq!((alice.keyring.default_vault, alice.default_vault().unwrap()), (Some(personal), personal));
+    let epoch = |s: &Session<Http>| s.vaults.values().map(|v| (v.id, v.roster.as_ref().unwrap().epoch)).collect::<Vec<_>>();
+    let before = epoch(&alice);
+    alice.sync().unwrap();
+    assert_eq!(epoch(&alice), before, "no vault gets a new key it doesn't owe");
+    // Another device takes the same vault as Personal from the server.
+    let mut phone = login(&url, "alice pw", &sk);
+    phone.sync().unwrap();
+    assert_eq!(phone.keyring.default_vault, Some(personal));
 }
 
 #[test]
@@ -277,7 +498,7 @@ fn add_member_never_lowers() {
 }
 
 fn evil(url: &str) -> Evil {
-    Evil { inner: Http::new(url), old_keyring: Default::default(), hide: Default::default(), replay: Default::default(), files_now: Default::default(), listings: Default::default() }
+    Evil { inner: Http::new(url), old_keyring: Default::default(), hide: Default::default(), replay: Default::default(), files_now: Default::default(), listings: Default::default(), fail: Default::default() }
 }
 
 #[test]

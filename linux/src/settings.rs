@@ -54,7 +54,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
             m.known().iter().map(|k| (&k.id, m.account(&k.id).map(|a| a.pending))).collect::<Vec<_>>(),
             // New vault, Rename and Leave are greyed out while they run.
             m.running.borrow().keys().filter(|k| k.starts_with("vault")).collect::<std::collections::BTreeSet<_>>(),
-            m.vaults.borrow().iter().map(|v| (&v.account_id, &v.id, &v.name, v.item_count, v.role, v.members.len(), v.is_default)).collect::<Vec<_>>(),
+            m.vaults.borrow().iter().map(|v| (&v.account_id, &v.id, &v.name, v.item_count, v.role, v.members.len(), v.is_default, v.is_account)).collect::<Vec<_>>(),
             m.settings.borrow().paired.iter().map(|p| (&p.id, &p.name, p.added)).collect::<Vec<_>>()
         );
         if *shown.borrow() == key {
@@ -381,7 +381,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
             });
             row.add_suffix(&b);
         }
-        if !v.is_default {
+        if !v.is_default && !v.is_account {
             let b = ui::icon_button("application-exit-symbolic", &format!("Leave {}", vault_name(&v.name)));
             b.set_valign(gtk::Align::Center);
             let (m, v2, r) = (model.clone(), v.clone(), refresh.clone());
@@ -1459,7 +1459,7 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
                     again();
                     m.toast("Password changed");
                     // The login signup saved isn't edited along with it.
-                    m.warn("If your Personal vault has a login for this Plaintext account, update its password there too.");
+                    m.warn("If your Account vault has a login for this Plaintext account, update its password there too.");
                 }
                 Err(x) => ui::set_note(&error, Some(&error_text(&x))),
             }

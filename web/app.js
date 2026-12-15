@@ -328,8 +328,8 @@ function kitStep(r, password) {
   if (r.key) {
     // While the kit shows: a slow network never holds it back.
     ask('saveAccountLogin', { key: r.key, password, secretKey: r.secretKey })
-      .then((attached) => (loginNote.textContent = `Your password and Secret Key are also in a login in your Personal vault${attached ? ', with this kit attached' : ', but the kit couldn’t be attached to it'}. Keep the kit outside the vault too: a copy inside can’t open it.`))
-      .catch(() => (loginNote.textContent = 'Plaintext couldn’t save a login for this account in your Personal vault. Save the kit as usual; you can add the login yourself later.'))
+      .then((attached) => (loginNote.textContent = `Your password and Secret Key are also in a login in your Account vault${attached ? ', with this kit attached' : ', but the kit couldn’t be attached to it'}. Keep the kit outside the vault too: a copy inside can’t open it.`))
+      .catch(() => (loginNote.textContent = 'Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.'))
   }
   const text = kitText(r)
   show(
@@ -1642,7 +1642,7 @@ function renderVaultBar() {
   const v = ui.which === 'all' && ui.vault && vaultOf(ui.key, ui.vault)
   vaultBar.hidden = !v
   if (!v) return vaultBar.replaceChildren()
-  const shareable = v.role === 'owner' && !v.default
+  const shareable = v.role === 'owner' && !v.account
   fill(
     vaultBar,
     el('span', { class: 'row-text' }, el('span', { class: 'title' }, v.name || 'Unnamed vault'), el('span', { class: 'sub' }, `${ROLES[v.role] ?? 'No access'} · ${members(v.members)}`)),
@@ -1767,7 +1767,7 @@ function vaultSheet(key, id) {
   const d = sheet(
     title,
     el('p', { class: 'note' }, `${ROLES[v.role] ?? 'No access'} · ${v.items} item${v.items === 1 ? '' : 's'}`),
-    v.default && el('p', { class: 'note' }, 'This vault can’t be shared: it was made when you signed up and holds the login for your Plaintext account.'),
+    v.account && el('p', { class: 'note' }, 'This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key.'),
     el('h3', {}, 'Members'),
     list,
     status,
@@ -1775,9 +1775,9 @@ function vaultSheet(key, id) {
     el(
       'div',
       { class: 'actions' },
-      owner && !v.default && el('button', { type: 'button', class: 'primary', onclick: () => shareSheet(key, id, { done: draw }) }, icon('user-plus'), 'Share vault'),
+      owner && !v.account && el('button', { type: 'button', class: 'primary', onclick: () => shareSheet(key, id, { done: draw }) }, icon('user-plus'), 'Share vault'),
       owner && el('button', { type: 'button', onclick: rename }, icon('pen-line'), 'Rename'),
-      !v.default && el('button', { type: 'button', class: 'danger', onclick: (e) => leave(e.currentTarget) }, icon('log-out'), 'Leave vault'),
+      !v.default && !v.account && el('button', { type: 'button', class: 'danger', onclick: (e) => leave(e.currentTarget) }, icon('log-out'), 'Leave vault'),
       el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, 'Done'),
     ),
   )
@@ -2179,9 +2179,9 @@ function message(m, several) {
   return li
 }
 
-/** Give the agent that asked access to one of your vaults (never Personal: it holds your account's own login). */
+/** Give the agent that asked access to one of your vaults (never Account: it holds your account's own login). */
 function grantDialog(m, drop) {
-  const vs = (ui.vaults?.find((a) => a.key === m.key)?.vaults ?? []).filter((v) => v.role === 'owner' && !v.default)
+  const vs = (ui.vaults?.find((a) => a.key === m.key)?.vaults ?? []).filter((v) => v.role === 'owner' && !v.account)
   const err = el('p', { class: 'error', role: 'alert' })
   const go = async (v, b) => {
     for (const x of d.querySelectorAll('.target')) x.disabled = true
@@ -2228,7 +2228,7 @@ function grantDialog(m, drop) {
   })
   const d = sheet(
     `Give ${m.from} access to`,
-    vs.length ? el('p', { class: 'note' }, 'It can view the vault you pick. Change that, or take it back, from the vault’s Members.') : el('p', { class: 'note' }, 'You don’t manage a vault you can share. Make a new vault first: your Personal vault holds your account’s own login, so it can’t be shared.'),
+    vs.length ? el('p', { class: 'note' }, 'It can view the vault you pick. Change that, or take it back, from the vault’s Members.') : el('p', { class: 'note' }, 'You don’t manage a vault you can share. Make a new vault first: your Account vault holds your account’s own login, so it can’t be shared.'),
     el('div', { class: 'stack targets' }, targets),
     err,
     el('div', { class: 'actions' }, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, 'Cancel')),
@@ -2611,7 +2611,7 @@ function accountPage(key) {
       showCode,
       code,
       el('h3', {}, 'Emergency Kit and password'),
-      ui.changed === key && el('p', { class: 'warn' }, 'Your password changed. If your Personal vault has a login for this Plaintext account, update its password there too.'),
+      ui.changed === key && el('p', { class: 'warn' }, 'Your password changed. If your Account vault has a login for this Plaintext account, update its password there too.'),
       el(
         'div',
         { class: 'actions' },
@@ -3573,8 +3573,8 @@ function agentsPage() {
       if (!activity.isConnected) return
       const owned = list.flatMap((a) => a.vaults.filter((v) => v.role === 'owner').map((v) => ({ ...v, key: a.key, label: several ? `${v.name} (${a.username} on ${hostOf(a.server)})` : v.name })))
       const timeline = el('div', { class: 'timeline-box' })
-      // First a vault others (or agents) may use: the one made at signup is the account's own.
-      const first = Math.max(0, owned.findIndex((v) => !v.default))
+      // First a vault others (or agents) may use: not the one made at signup, nor the Account vault (never shared).
+      const first = Math.max(0, owned.findIndex((v) => !v.default && !v.account))
       const pick = el(
         'select',
         { onchange: () => drawAudit(timeline, owned[pick.selectedIndex]) },
@@ -3670,7 +3670,7 @@ async function newAgent(a, box, button, done) {
     .finally(() => (button.disabled = false))
   // Locked, or another page opened, meanwhile: the Agents page this opened from is gone.
   if (!box.isConnected) return
-  const vs = list.find((x) => x.key === a.key)?.vaults.filter((v) => v.role === 'owner' && !v.default) ?? []
+  const vs = list.find((x) => x.key === a.key)?.vaults.filter((v) => v.role === 'owner' && !v.account) ?? []
   const name = input({ autocapitalize: 'none', placeholder: 'deploy-bot', required: true })
   const vault = el('select', {}, vs.map((v) => el('option', { value: v.id }, v.name || 'Unnamed vault')))
   const role = el('select', {}, el('option', { value: 'reader' }, 'Can view'), el('option', { value: 'writer' }, 'Can edit'))

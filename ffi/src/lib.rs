@@ -402,6 +402,8 @@ pub struct VaultInfo {
     /// Made by this account (the only kind new items go to by default).
     pub own: bool,
     pub is_default: bool,
+    /// The Account vault, which holds this account's own login: it's never shared or left.
+    pub is_account: bool,
 }
 
 /// What leaving a vault would do, to say before it happens.
@@ -2215,7 +2217,7 @@ impl PlaintextApp {
     }
 
     /// Right after `signup`, while the password is still at hand: save a login for
-    /// the new account in its Personal vault (username, password, server, the Secret
+    /// the new account in its Account vault (username, password, server, the Secret
     /// Key in a concealed field), with `kit`, the Emergency Kit PDF, attached. Returns
     /// whether the kit got attached: a failed upload still saves the login. On an
     /// error nothing is saved, here or later, except `Locked`: a lock mid-save may
@@ -2223,19 +2225,7 @@ impl PlaintextApp {
     pub fn save_account_login(&self, account: String, password: String, secret_key: String, kit: Option<Vec<u8>>) -> Res<bool> {
         let (password, secret_key, kit) = (Zeroizing::new(password), Zeroizing::new(secret_key), kit.map(Zeroizing::new));
         let server = self.acct(&account)?.info.read().expect("lock").server.clone();
-        self.with(&account, |s| {
-            // Signup's own sync may have failed: one more try before giving up.
-            let vid = match s.default_vault() {
-                Ok(v) => v,
-                Err(_) => s.sync().and_then(|()| s.default_vault())?,
-            };
-            let mut it = plaintext_client::account_login(&server, s.username(), &password, &secret_key);
-            let name = format!("Plaintext Emergency Kit - {}.pdf", s.username());
-            it.files.extend(kit.and_then(|k| s.upload_file(&vid, &name, &k).ok()));
-            let attached = !it.files.is_empty();
-            put_new(s, &vid, core::new_item_id(), it)?;
-            Ok(attached)
-        })
+        self.with(&account, |s| Ok(s.save_account_login(&server, &password, &secret_key, kit.as_deref().map(|k| k.as_slice()))?))
     }
 
     pub fn attach_file(&self, account: String, vault: String, id: String, name: String, data: Vec<u8>) -> Res<()> {
@@ -3672,6 +3662,7 @@ impl PlaintextApp {
             roster_version: v.roster.as_ref().map_or(0, |r| r.version),
             own: v.creator == me,
             is_default: default == Some(*id),
+            is_account: s.is_my_account_vault(v),
         });
         // Holding the account list keeps a concurrent `lock` from being undone.
         let accounts = self.accounts.read().expect("lock");

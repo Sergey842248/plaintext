@@ -697,7 +697,7 @@ const handlers = {
     return { secretKey, server, username: username.trim(), key: added?.key ?? null, problems: added?.problems ?? [], warning }
   },
 
-  /** Right after signup, the account's own login in its Personal vault (UI.md "First run"), with the
+  /** Right after signup, the account's own login in its Account vault (UI.md "First run"), with the
    *  kit's PDF attached. Gives whether the kit got attached. */
   saveAccountLogin({ key, password, secretKey }) {
     // As URL writes it: a host typed in another script in its ASCII form, which the kit's PDF can print.
