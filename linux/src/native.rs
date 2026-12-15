@@ -326,7 +326,7 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
         "saveOffer" => {
             let (page, username, password) = (str("page"), str("username"), str("password"));
             let o = model.call(move |c| c.save_offer(page, username, password)).await;
-            o.map_or(Value::Null, |o| json!({ "key": o.account, "offer": o.offer, "username": o.username }))
+            o.map_or(Value::Null, |o| json!({ "key": o.account, "offer": o.offer, "username": o.username, "vault": o.vault }))
         }
         "saveLogin" => {
             let (page, username, password) = (str("page"), str("username"), str("password"));

@@ -186,7 +186,7 @@ final class Bridge: ObservableObject {
         case "saveOffer":
             let (u, pw) = (str("username"), str("password"))
             if let o = try await model.call({ $0.saveOffer(page: page, username: u, password: pw) }) {
-                out = ["key": o.account, "offer": o.offer, "username": o.username]
+                out = ["key": o.account, "offer": o.offer, "username": o.username, "vault": o.vault]
             } else {
                 out = NSNull()
             }

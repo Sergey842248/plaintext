@@ -275,7 +275,7 @@ async function offerFor(page, username, password) {
     if (offer === 'known') return null
     // `none`: no username, and no single login of this site it could be for.
     if (offer === 'none') continue
-    if (!pick || offer === 'update') pick = { key: a.key, offer, shown: acct.saveTarget(page, username) ?? username }
+    if (!pick || offer === 'update') pick = { key: a.key, offer, shown: acct.saveTarget(page, username) ?? username, vault: acct.saveVault(page, username) ?? null }
   }
   return pick
 }
@@ -464,7 +464,7 @@ async function fromPage(msg) {
     }
     case 'pending': {
       const p = await pending(msg.tabId)
-      return p && { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page) }
+      return p && { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page), vault: p.vault ?? null }
     }
     case 'savePending':
       return savePending(msg.tabId, msg.save)

@@ -48,9 +48,11 @@ sealed class ClientPipe : IClientPrompts
     {
         var name = $"{HostName}-{WindowsIdentity.GetCurrent().User!.Value}";
         // The first instance must be the pipe's first: one that someone else (another Windows user) made first would
-        // let them in. A listening instance is always open from then on, so the name stays the app's.
+        // let them in. An instance of the app's is always open from then on, so the name stays the app's: a connected
+        // one is answered (and so maybe closed, when its client has left already) only once the next one listens.
         var first = PipeOptions.FirstPipeInstance;
         NamedPipeServerStream? failed = null; // kept until its replacement holds the name
+        NamedPipeServerStream? taken = null; // connected, and kept unanswered until its replacement holds the name
         while (true)
         {
             NamedPipeServerStream server;
@@ -62,15 +64,19 @@ sealed class ClientPipe : IClientPrompts
                 failed?.Dispose();
                 failed = null;
                 first = PipeOptions.FirstPipeInstance;
+                if (taken != null) _ = Talk(taken);
+                taken = null;
                 await Task.Delay(TimeSpan.FromSeconds(5));
                 continue;
             }
             failed?.Dispose();
             failed = null;
             first = PipeOptions.None;
+            if (taken != null) _ = Talk(taken);
+            taken = null;
             try { await server.WaitForConnectionAsync(); }
             catch (Exception) { failed = server; continue; } // a client that left before it was taken
-            _ = Talk(server);
+            taken = server;
         }
     }
 
