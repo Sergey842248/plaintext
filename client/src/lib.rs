@@ -1110,7 +1110,7 @@ impl<T: AsyncTransport> Session<T> {
                         self.hidden.insert(*id, v);
                     }
                     closed.push(*id);
-                    let owner = self.keyring.owner.clone().unwrap_or_default();
+                    let owner = self.keyring.approver().unwrap_or_default();
                     self.problems.push(Problem { text: format!("{owner} turned this session down for vault {name}; the next session asks again"), leave: None, vault: Some(*id), unsent: None });
                 }
                 // Anyone can share a vault with you (or an agent); one that doesn't
@@ -1225,13 +1225,17 @@ impl<T: AsyncTransport> Session<T> {
             match r {
                 Ok(()) => {}
                 Err(e @ (Error::Server(401, _) | Error::Network(_))) => return Err(e),
+                // A parent waits in its child vault while it waits in a vault the copies come from (DESIGN
+                // "Agents"), which says so itself: the copies are left as they are.
+                Err(Error::Server(423, _)) if self.keyring.owner.is_some() => failed.push(*id),
+                Err(Error::Server(403, m)) if self.keyring.owner.is_some() && m.contains("turned this session down") => failed.push(*id),
                 Err(e) => {
                     failed.push(*id);
                     self.problems.push(format!("a child agent's vault wasn't updated: {e}").into());
                 }
             }
         }
-        if let Err(e) = self.refresh_copies_async(&acct.vaults, &failed).await {
+        if let Err(e) = self.refresh_copies_async(&acct.vaults, &failed, acct.parents_ask).await {
             match e {
                 e @ (Error::Server(401, _) | Error::Network(_)) => return Err(e),
                 e => self.problems.push(format!("child agents' copies weren't updated: {e}").into()),
@@ -3297,8 +3301,12 @@ impl<T: AsyncTransport> Session<T> {
         let (key, mut s) = plaintext_core::create_agent(&mut keyring, name)?;
         if organize {
             s.keyring.organizer = true;
-            s.request.keyring = B64(s.keyring.seal(&s.account));
             keyring.organizers.insert(name.to_string());
+        }
+        // A child agent (made by an agent) is told who answers for it: the person who owns us (DESIGN "Agents").
+        s.keyring.person = self.keyring.owner.clone();
+        if organize || s.keyring.person.is_some() {
+            s.request.keyring = B64(s.keyring.seal(&s.account));
         }
         if let Err(e) = self.call_async::<()>("POST", "/v1/agents", Some(&s.request)).await {
             // The request may have landed with only the answer lost: the server's entry says.
@@ -3626,6 +3634,16 @@ impl<T: AsyncTransport> Session<T> {
         (v.creator == parent && m.len() == 3 && named && owner(parent) && owner(person)).then_some(child)
     }
 
+    /// A vault's name as an Inbox request about it says it: for a child agent's vault, which is named after the child
+    /// and is never one of ours to show (DESIGN "Agents"), whose copies it holds. None for a vault not opened here.
+    pub fn vault_title(&self, id: &Hex) -> Option<String> {
+        if let Some(v) = self.vaults.get(id) {
+            return Some(v.meta.name.clone());
+        }
+        let v = self.child_vaults.get(id).filter(|v| v.roster.is_some())?;
+        Some(format!("the items {} gave it", v.creator))
+    }
+
     /// Who owns this account's agents: us, or for an agent its owner.
     fn person(&self) -> String {
         self.keyring.owner.clone().unwrap_or_else(|| self.username().to_string())
@@ -3664,6 +3682,7 @@ impl<T: AsyncTransport> Session<T> {
                 vault: *id,
                 items,
                 level: child.policy.as_ref().map_or(Contents::See, |p| p.contents),
+                ask: child.policy.as_ref().is_some_and(|p| p.ask),
                 expires: child.expires,
                 last_active,
             });
@@ -3674,6 +3693,12 @@ impl<T: AsyncTransport> Session<T> {
 
     /// This agent's child agents.
     pub async fn children_async(&self) -> Result<Vec<ChildInfo>> {
+        // The server keeps a session that waits, or was turned down, out of all of them (`create_child_async`), so none
+        // can be told.
+        if self.keyring.owner.is_some() && self.child_vaults.values().any(|v| v.roster.is_none()) {
+            let who = self.keyring.approver().unwrap_or("your owner");
+            return Err(Error::Refused(format!("some of your child agents' vaults didn't open in this session, most often because {who} hasn't let it into every vault where you ask first: run it again once they do")));
+        }
         self.children_of_async(&[self.username().to_string()]).await
     }
 
@@ -3693,7 +3718,16 @@ impl<T: AsyncTransport> Session<T> {
         if items.is_empty() {
             return Err(Error::Refused("pick at least one item for the child agent".into()));
         }
+        // The server makes a child and its vault only in a session let into every vault where we ask first (and a
+        // vault we wait in isn't here to copy from); which ones count only it can tell (`POST /v1/agents`'s 423).
+        let who = self.keyring.approver().unwrap_or("your owner").to_string();
+        let waits = || Error::Refused(format!("{who} hasn't let this session into every vault where you ask first, which a child agent's vault needs: run it again once they do"));
+        if items.iter().any(|(v, _)| self.waiting.contains(v)) {
+            return Err(waits());
+        }
         let mut until = expires;
+        // Where we ask our owner first, so does the child, with each new session (DESIGN "Agents").
+        let mut ask = false;
         let mut sources: Vec<Hex> = vec![];
         let mut copies = vec![];
         for (vid, iid) in items {
@@ -3701,6 +3735,7 @@ impl<T: AsyncTransport> Session<T> {
             let v = self.vaults.get(vid).ok_or(Error::NotFound("that vault".into()))?;
             let it = v.get(iid).filter(|it| !it.is_trashed()).ok_or(Error::NotFound("that item".into()))?;
             let p = self.policy(vid);
+            ask |= p.ask;
             if p.contents < level || !p.covers(&it.tags) {
                 return Err(Error::Refused(format!("you can't give {} at that level: a child agent never sees more than you do", it.title)));
             }
@@ -3718,15 +3753,19 @@ impl<T: AsyncTransport> Session<T> {
         if !self.keyring.contacts.contains_key(&owner) {
             return Err(Error::Refused(format!("{owner}'s keys aren't pinned here")));
         }
-        let key = self.create_agent_async(&full, false).await?.0;
+        let key = match self.create_agent_async(&full, false).await {
+            Err(Error::Server(423, _)) => return Err(waits()),
+            r => r?.0,
+        };
         let made = async {
-            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![], ask: false };
+            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![], ask };
             let contact = |n: &str| self.keyring.contacts.get(n).cloned().ok_or(Error::NotFound(n.to_string()));
             let (o, c) = (contact(&owner)?, contact(&full)?);
             let mine = self.me();
             let mut parent = mine.member(Role::Owner);
             // The copies show us no more than the originals do.
-            // Nor do they offer it changes: its refresh writes them, never its tools.
+            // Nor do they offer it changes: its refresh writes them, never its tools. An owner is never asked about:
+            // the server lets us in only in a session let into the vaults they come from that ask first.
             parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false });
             let members = vec![
                 parent,
@@ -3769,19 +3808,24 @@ impl<T: AsyncTransport> Session<T> {
         let parent = name.rsplit_once('.').map(|(p, _)| p.to_string()).unwrap_or_default();
         let person = self.person();
         // A child by its vault (dots are allowed in any username, so the name alone could be any agent's).
-        let child = self.child_vaults.values().any(|v| Self::child_of(v, &parent, &person).is_some_and(|c| c.username == name));
+        let child = self.child_vaults.values().any(|v| Self::child_of(v, &parent, &person).is_some_and(|c| c.username == name))
+            // The server lets an agent turn off only its own children, whose vaults it may not open while it waits for
+            // its owner in a vault their copies come from.
+            || (self.keyring.owner.is_some() && parent == self.username() && self.child_vaults.values().any(|v| v.roster.is_none()));
         let ours = parent == self.username() || self.my_agents_async().await?.iter().any(|(n, _)| *n == parent);
         if !ours || !child {
             return Err(Error::Refused(format!("{name} isn't a child agent of yours or of your agents")));
         }
         self.disable_user_async(name).await?;
-        self.child_vaults.retain(|_, v| Self::child_of(v, &parent, &person).is_none_or(|c| c.username != name));
+        // One this session couldn't open may be its: the next sync brings back those still listed.
+        self.child_vaults.retain(|_, v| v.roster.is_some() && Self::child_of(v, &parent, &person).is_none_or(|c| c.username != name));
         Ok(())
     }
 
     /// Bring child vaults' copies in line with their originals (DESIGN "Agents"), after a sync that listed `listed`
     /// and failed on `failed`. An agent refreshes the child vaults it made; a person those of their own agents.
-    async fn refresh_copies_async(&mut self, listed: &[Hex], failed: &[Hex]) -> Result<()> {
+    /// `parents_ask`: the server holds a waiting parent out of its child vaults (`AccountResponse::parents_ask`).
+    async fn refresh_copies_async(&mut self, listed: &[Hex], failed: &[Hex], parents_ask: bool) -> Result<()> {
         let me = self.username().to_string();
         let agent = self.keyring.owner.is_some();
         let person = self.person();
@@ -3822,11 +3866,16 @@ impl<T: AsyncTransport> Session<T> {
                             .get(&src.item)
                             .filter(|it| !it.is_trashed() && p.as_ref().is_some_and(|p| p.contents >= level && p.covers(&it.tags)))
                             .map(|it| it.child_copy(src.vault, src.item, level));
-                        // Where the parent asks first, only its own sync (in a session let in) brings a copy up to
-                        // date: the person's would hand both it and the child the new value unasked. Taking one away,
-                        // or values from one (a lower level), still goes.
+                        // Where the parent asks first, a child that doesn't (made before children took that over)
+                        // gets a copy up to date only from the parent's own sync, in a session let in: the person's
+                        // would hand the child the new value unasked. So does any child on a server that lets a
+                        // waiting parent read its child vaults (from before `parents_ask`). Taking one away, or values
+                        // from one (a lower level), still goes. A child that asks waits as the parent does, which the
+                        // server makes wait in its child vaults too until it's let into every vault where it asks
+                        // whose roster we signed (`asks_owner`): the others hold it out of nothing, so neither of them.
                         let only_less = v.get(&cid).map(|h| h.child_copy(src.vault, src.item, level)) == want;
-                        if !agent && want.is_some() && !only_less && p.as_ref().is_some_and(|p| p.ask) {
+                        let child_waits = parents_ask && child.policy.as_ref().is_some_and(|p| p.ask) && (sv.creator == person || sv.owner_signed());
+                        if !agent && want.is_some() && !only_less && p.as_ref().is_some_and(|p| p.ask) && !child_waits {
                             continue;
                         }
                         want
@@ -3912,6 +3961,9 @@ pub struct ChildInfo {
     /// The titles of its copies.
     pub items: Vec<String>,
     pub level: Contents,
+    /// Each new session of it waits for the person to let it in, since a vault its copies come from asks the parent
+    /// first (DESIGN "Agents").
+    pub ask: bool,
     /// Unix seconds.
     pub expires: Option<u64>,
     /// Its latest read (Unix seconds), from its vault's audit log.

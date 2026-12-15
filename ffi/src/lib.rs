@@ -934,6 +934,8 @@ pub struct ChildAgent {
     pub expires: Option<u64>,
     /// Its latest read (Unix seconds).
     pub last_active: Option<u64>,
+    /// Each new session of it waits for the person in their Inbox, as its parent does where its copies come from.
+    pub ask: bool,
 }
 
 #[derive(uniffi::Record, Clone)]
@@ -2736,6 +2738,7 @@ impl PlaintextApp {
                             level: AgentPolicy::from(Policy { contents: c.level, ..Policy::default() }).contents,
                             expires: c.expires,
                             last_active: c.last_active,
+                            ask: c.ask,
                         })
                         .collect(),
                 })
@@ -2751,7 +2754,7 @@ impl PlaintextApp {
                 .into_iter()
                 .map(|a| AgentApproval {
                     id: a.id.to_string(),
-                    vault_name: s.vaults.get(&a.vault).map(|v| v.meta.name.clone()).unwrap_or_default(),
+                    vault_name: s.vault_title(&a.vault).unwrap_or_default(),
                     vault_id: a.vault.to_string(),
                     agent: a.agent,
                     asked: a.asked,

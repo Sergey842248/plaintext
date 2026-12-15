@@ -145,3 +145,49 @@ fn child_agent_end_to_end() {
     assert!(has(&url, &ci, "pt://t3.ci/GitHub/password", "ghp_2"), "the other child is untouched");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A child made from a vault where its parent asks first waits for the person, not its parent, as a run of it says
+/// (DESIGN "Agents").
+#[test]
+fn a_child_waits_for_the_person() {
+    use plaintext_client::plaintext_core::crypto::{AgentKey, derive_agent};
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let ci = alice.create_vault("CI").unwrap();
+    let stripe = plaintext_client::plaintext_core::new_item_id();
+    alice.put_item(&ci, stripe, login("Stripe", "sk_1")).unwrap();
+    let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true };
+    let (pkey, _) = alice.new_agent_with("t3", &[(ci, ask)], false, None, |e| e.to_string()).unwrap();
+    let let_in = |alice: &Session<Http>| {
+        for w in alice.approvals().unwrap() {
+            alice.answer_approval(&w.id, true).unwrap();
+        }
+    };
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    parent.sync().unwrap();
+    let_in(&alice);
+    parent.sync().unwrap();
+    let (_, key) = parent.create_child("deploy", &[(ci, stripe)], Contents::Use, None).unwrap();
+    let mut run = Command::new(env!("CARGO_BIN_EXE_plaintext"))
+        .args(["run", "--", "sh", "-c", "test \"$X\" = sk_1"])
+        .env("X", "pt://t3.deploy/Stripe/password")
+        .env("PLAINTEXT_SERVER", &url)
+        .env("PLAINTEXT_AGENT_KEY", key.encode())
+        .stdin(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut err = BufReader::new(run.stderr.take().unwrap());
+    let mut said = String::new();
+    err.read_line(&mut said).unwrap();
+    assert!(said.contains("waiting for alice to approve this session ("), "{said}");
+    let w = alice.approvals().unwrap();
+    assert_eq!(w.iter().map(|w| w.agent.as_str()).collect::<Vec<_>>(), ["t3.deploy"]);
+    let_in(&alice);
+    let mut rest = String::new();
+    std::io::Read::read_to_string(&mut err, &mut rest).unwrap();
+    assert!(run.wait().unwrap().success(), "{said}{rest}");
+    assert!(rest.contains("alice approved this session"), "{rest}");
+}

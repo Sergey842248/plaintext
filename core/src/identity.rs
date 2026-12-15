@@ -44,6 +44,10 @@ pub struct Keyring {
     /// and the only one whose vaults the agent accepts (see `Vault::apply`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
+    /// For a child agent: the person who owns its parent (`owner`), who answers its sessions' requests to open a vault
+    /// that asks first (DESIGN "Agents"). Set by the parent when it makes the child.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<String>,
     /// For an agent: an organizer (DESIGN "Agents"), set by its owner when it was made. Its own client then never
     /// returns or uses an item's contents, only its names, labels and kinds.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -129,12 +133,19 @@ impl Keyring {
             invites: BTreeMap::new(),
             default_vault: None,
             owner: None,
+            person: None,
             organizer: false,
             organizers: Default::default(),
             rosters: BTreeMap::new(),
             creators: BTreeMap::new(),
             extra: Default::default(),
         }
+    }
+
+    /// For an agent: who answers its sessions' requests, its owner or, for a child agent, the person who owns its
+    /// parent.
+    pub fn approver(&self) -> Option<&str> {
+        self.person.as_deref().or(self.owner.as_deref())
     }
 
     pub fn me(&self) -> Me {
@@ -232,6 +243,9 @@ impl Keyring {
         if self.owner.is_none() {
             self.owner.clone_from(&other.owner);
         }
+        if self.person.is_none() {
+            self.person.clone_from(&other.person);
+        }
         self.organizer |= other.organizer;
         self.organizers.extend(other.organizers.iter().cloned());
         for (id, (v, h)) in &other.rosters {
@@ -250,6 +264,7 @@ impl Keyring {
             || self.invites != other.invites
             || self.default_vault != other.default_vault
             || self.owner != other.owner
+            || self.person != other.person
             || self.organizer != other.organizer
             || self.organizers != other.organizers
             || self.rosters != other.rosters

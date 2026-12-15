@@ -212,7 +212,7 @@ fn agent_sig(x: &AgentInfo) -> String {
         x.last_active,
         x.access.iter().map(|y| format!("{}{}{:?}{:?}{:?}", y.vault_id, y.vault_name, y.role, y.expires, y.policy)).collect::<String>(),
         x.activity.iter().take(20).map(|e| format!("{e:?}")).collect::<String>()
-    ) + &x.children.iter().map(|c| format!("{}{:?}{:?}{:?}{:?}", c.name, c.items, c.level, c.expires, c.last_active)).collect::<String>()
+    ) + &x.children.iter().map(|c| format!("{}{:?}{:?}{:?}{:?}", c.name, c.items, c.level, c.expires, c.last_active) + if c.ask { "+ask" } else { "" }).collect::<String>()
 }
 
 /// A child agent's level, in the page's words.
@@ -629,7 +629,8 @@ impl State {
         let until = c.expires.map(|e| format!(" · until {}", day_text(e))).unwrap_or_default();
         let used = c.last_active.map_or("Not used yet".into(), |t| format!("Last used {}", date_text(t * 1000)));
         let items = if c.items.is_empty() { "No items".to_string() } else { c.items.join(", ") };
-        row.set_subtitle(&glib::markup_escape_text(&format!("{items}\n{}{until} · {used}", level_text(c.level))));
+        let ask = if c.ask { " · asks you first" } else { "" };
+        row.set_subtitle(&glib::markup_escape_text(&format!("{items}\n{}{ask}{until} · {used}", level_text(c.level))));
         row.set_subtitle_lines(3);
         let rm = ui::icon_button("user-trash-symbolic", &format!("Remove {}", c.name));
         rm.add_css_class("flat");

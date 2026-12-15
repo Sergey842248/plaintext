@@ -245,7 +245,7 @@ fn approval(m: &Rc<Model>, account: &str, x: &AgentApproval) -> gtk::Widget {
     head.append(&when);
     col.append(&head);
     let vault = if x.vault_name.is_empty() { "a vault".to_string() } else { vault_name(&x.vault_name).to_string() };
-    col.append(&label(&format!("A new session of {} wants to open {vault}, which you asked it to check with you first. Allow it only if you just started it, or expected it to run now.", x.agent), &[]));
+    col.append(&label(&format!("A new session of {} wants to open {vault} and checks with you first. Allow it only if you just started it, or expected it to run now.", x.agent), &[]));
     if !x.session.is_empty() {
         let code = label(&format!("Session {}: the agent shows the same code where it waits.", x.session), &["muted", "caption"]);
         code.set_selectable(true);

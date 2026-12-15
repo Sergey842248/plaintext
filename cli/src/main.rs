@@ -1159,9 +1159,9 @@ fn run(cli: Cli) -> Res<()> {
             note!("Made {name}; its key is in the {went}. Use it as PLAINTEXT_AGENT_KEY with plaintext run or plaintext mcp.");
         }
         Cmd::Agent(AgentCmd::Child(ChildCmd::Ls)) => {
-            // Child vaults never ask first, so this waits for nobody.
-            let s = state::open_now()?;
-            state::done(&s);
+            // A parent reads a child vault only in a session let into the vaults its copies come from that ask first,
+            // so this waits for its owner as other commands do.
+            let s = state::open()?;
             let kids = if s.keyring.owner.is_some() { s.children()? } else { s.agents()?.into_iter().flat_map(|a| a.children).collect() };
             if kids.is_empty() {
                 say!("No child agents.");
@@ -1174,7 +1174,8 @@ fn run(cli: Cli) -> Res<()> {
                 };
                 let exp = k.expires.map(|e| format!(", until {}", import::days_to_date((e / 86400) as i64))).unwrap_or_default();
                 let used = k.last_active.map_or("never used".to_string(), |t| format!("last used {}", import::days_to_date((t / 86400) as i64)));
-                say!("{}  {level}{exp}, {used}: {}", k.name, k.items.join(", "));
+                let ask = if k.ask { ", asks first" } else { "" };
+                say!("{}  {level}{ask}{exp}, {used}: {}", k.name, k.items.join(", "));
             }
         }
         Cmd::Agent(AgentCmd::Child(ChildCmd::Rm { name })) => {

@@ -525,7 +525,7 @@ pub fn open_now() -> Res<S> {
 /// "Agents"), or None.
 pub fn waiting(s: &S) -> Option<String> {
     let n = s.waiting.len();
-    let owner = s.keyring.owner.as_deref().unwrap_or("the agent's owner");
+    let owner = s.keyring.approver().unwrap_or("the agent's owner");
     (n > 0).then(|| {
         let vaults = if n == 1 { "1 vault stays".to_string() } else { format!("{n} vaults stay") };
         let code = plaintext_client::plaintext_core::api::session_code(&sha256(s.token.as_bytes()));
@@ -543,7 +543,7 @@ fn wait_for_owner(s: &mut S) -> Res<()> {
     eprintln!("plaintext: {text} (for up to {} minutes)…", OWNER_WAIT / 60);
     let asked = s.waiting.clone();
     let until = std::time::Instant::now() + std::time::Duration::from_secs(OWNER_WAIT);
-    let owner = s.keyring.owner.clone().unwrap_or_else(|| "the agent's owner".into());
+    let owner = s.keyring.approver().unwrap_or("the agent's owner").to_string();
     while !s.waiting.is_empty() {
         if std::time::Instant::now() > until {
             eprintln!("plaintext: warning: {owner} didn't approve this session within {} minutes, so it goes on without {}; run it again to ask again", OWNER_WAIT / 60, if s.waiting.len() == 1 { "that vault" } else { "those vaults" });

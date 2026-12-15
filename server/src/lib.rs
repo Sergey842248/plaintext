@@ -244,6 +244,8 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "vaults", "child")? {
         c.execute_batch("BEGIN; ALTER TABLE vaults ADD COLUMN child TEXT; CREATE INDEX vaults_child ON vaults(child); COMMIT;")?;
     }
+    // Who signed each roster version, for `asks_owner`, which a vault's creator could otherwise slow with many versions.
+    c.execute_batch("CREATE INDEX IF NOT EXISTS rosters_signer ON rosters(vault_id, json_extract(signed, '$.signer'));")?;
     team::views(&c)?;
     // Plans of accounts deleted before deletion dropped them (foreign keys aren't enforced).
     c.execute("DELETE FROM plans WHERE account_id NOT IN (SELECT id FROM accounts)", [])?;
@@ -1254,7 +1256,8 @@ fn add_only(db: &Connection, vault: &[u8], username: &str) -> R<bool> {
 
 const ADD_ONLY: (StatusCode, &str) = (StatusCode::FORBIDDEN, "you may only add new items to this vault");
 
-/// Every vault request but leaving goes through here: the role, and an agent's approval (`need_approval`).
+/// Every vault request but leaving goes through here: the role, and an agent's approval (`need_approval`). Leaving
+/// checks the approval only where it would let a parent into its child vaults (`leave`).
 fn need_role(db: &Connection, vault: &[u8], c: &Caller, min: Role) -> R<()> {
     match role(db, vault, &c.username)? {
         Some(r) if r >= min => need_approval(db, vault, c),
@@ -1279,6 +1282,10 @@ const TURNED_DOWN: (StatusCode, &str) = (StatusCode::FORBIDDEN, "the agent's own
 fn need_approval(db: &Connection, vault: &[u8], c: &Caller) -> R<()> {
     if c.human {
         return Ok(());
+    }
+    let parent: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM vaults WHERE id = ? AND parent = ?)", params![vault, c.username], |r| r.get(0)).map_err(db_err)?;
+    if parent {
+        let_in_everywhere(db, c)?;
     }
     let ask: bool = db
         .query_row(
@@ -1320,6 +1327,46 @@ fn need_approval(db: &Connection, vault: &[u8], c: &Caller) -> R<()> {
             Err(WAITING)
         }
     }
+}
+
+/// A parent agent reads and writes its child vaults' copies only in a session let into every vault where it asks first
+/// (`asks_owner`, DESIGN "Agents"): the copies may come from any of them (what a child vault holds is sealed, and the
+/// sources it declares are only its word), and those vaults' own requests are what its owner answers, so the copies
+/// never ask about it themselves. One turned down turns it down here too. Making a child agent or its vault needs the same.
+fn let_in_everywhere(db: &Connection, c: &Caller) -> R<()> {
+    let mut first = Ok(());
+    for v in asks_owner(db, c)? {
+        match need_approval(db, &v, c) {
+            Err(e) if e == TURNED_DOWN => {
+                return Err((StatusCode::FORBIDDEN, "the agent's owner turned this session down for a vault where it asks first, so it can't make child agents or use their vaults"));
+            }
+            // On through the rest, so each one asks.
+            Err(e) if e == WAITING => {
+                if first.is_ok() {
+                    first = Err((StatusCode::LOCKED, "waiting for the agent's owner to approve this session in their Inbox, for every vault where it asks first"));
+                }
+            }
+            r => r?,
+        }
+    }
+    first
+}
+
+/// The vaults where agent `c` asks its owner first that hold it out of its child vaults (`let_in_everywhere`) and that
+/// it doesn't leave while it waits (`leave`): never a child vault (the person may leave an agent's entry there asking),
+/// and only one whose roster its owner (or it) signed at some point, the vaults its client accepts (`Vault::apply`).
+/// Anyone may list an agent in a vault of theirs, asking first: that holds it out of nothing else.
+fn asks_owner(db: &Connection, c: &Caller) -> R<Vec<Vec<u8>>> {
+    db.prepare(
+        "SELECT m.vault_id FROM members m JOIN vaults v ON v.id = m.vault_id
+         WHERE m.username = ?1 AND m.ask = 1 AND (m.expires IS NULL OR m.expires > ?2) AND v.parent IS NULL
+           AND EXISTS(SELECT 1 FROM rosters r WHERE r.vault_id = m.vault_id AND json_extract(r.signed, '$.signer') IN (?1, ?3))",
+    )
+    .map_err(db_err)?
+    .query_map(params![c.username, now(), c.payer], |r| r.get(0))
+    .map_err(db_err)?
+    .collect::<Result<_, _>>()
+    .map_err(db_err)
 }
 
 /// `GET /v1/approvals`: your agents' sessions waiting for you (`need_approval`), oldest first.
@@ -1505,6 +1552,10 @@ async fn create_agent(State(db): State<Db>, h: HeaderMap, Json(req): Json<Signup
     }
     if c.child {
         return Err((StatusCode::FORBIDDEN, "a child agent can't make agents"));
+    }
+    // A child is no use without its vault, which needs this (`create_vault`): checked first, so none is made for nothing.
+    if !c.human {
+        let_in_everywhere(&db, &c)?;
     }
     let tx = db.transaction().map_err(db_err)?;
     // Disabled ones count only towards a far higher limit: there's no deleting an agent, only disabling it.
@@ -2029,6 +2080,7 @@ fn account_now(db: &Connection, cfg: &Config, h: &HeaderMap) -> R<(AccountRespon
         keyring_counter,
         vaults,
         child_vaults,
+        parents_ask: true,
         quota: plan.as_ref().and_then(|p| p.quota).or(cfg.quota),
         plan,
         plans: db.query_row("SELECT EXISTS(SELECT 1 FROM plans)", [], |r| r.get(0)).map_err(db_err)?,
@@ -3380,6 +3432,11 @@ async fn create_vault(State(db): State<Db>, axum::Extension(cfg): axum::Extensio
     if c.child {
         return Err((StatusCode::FORBIDDEN, "a child agent can't make vaults"));
     }
+    // A child vault's parent goes in only let in everywhere it asks first; out of the transaction, so a refusal still
+    // asks the owner (`need_approval`).
+    if !c.human {
+        let_in_everywhere(&db, &c)?;
+    }
     let tx = db.transaction().map_err(db_err)?;
     if c.human {
         within_quota(&tx, &cfg, Some(&c.username), || insert_vault(&tx, &nv, &c.username, None))?;
@@ -3454,6 +3511,10 @@ fn check_child_vault(tx: &Transaction, c: &Caller, nv: &NewVault) -> R<String> {
         }
         if level(&child.policy) > level(&entry.policy) {
             return refuse("a child agent can't see more than you do");
+        }
+        // Its copies ask the person first as the originals do, with each new session of the child.
+        if entry.policy.as_ref().is_some_and(|p| p.ask) && !child.policy.as_ref().is_some_and(|p| p.ask) {
+            return refuse("a vault you copy from asks your owner first, so your child agent must ask too: update plaintext");
         }
     }
     Ok(child.username.clone())
@@ -3704,6 +3765,13 @@ async fn leave(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Confi
     let vault = hex_id(&id)?;
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
+    // A parent session waiting for its owner (or turned down) doesn't leave a vault where it asks first and that holds
+    // it out of its child vaults, which would let it in; any other agent may. Out of the transaction, so the refusal
+    // still asks the owner.
+    let parent: bool = !c.human && db.query_row("SELECT EXISTS(SELECT 1 FROM vaults WHERE parent = ?)", [&c.username], |r| r.get(0)).map_err(db_err)?;
+    if parent && asks_owner(&db, &c)?.iter().any(|v| v[..] == vault[..]) {
+        need_approval(&db, &vault, &c)?;
+    }
     let tx = db.transaction().map_err(db_err)?;
     let listed: bool = tx
         .query_row(&format!("SELECT COUNT(*) FROM members WHERE vault_id = ?2 AND {}", in_set("username")), params![c.username, &vault[..]], |r| r.get(0))
@@ -3840,7 +3908,12 @@ async fn update_roster(
             let level = |p: &Option<plaintext_core::api::Policy>| p.as_ref().map_or(plaintext_core::api::Contents::See, |p| p.contents);
             let no_more = |m: &Member| {
                 prev.members.iter().any(|p| {
-                    p.username == m.username && m.role <= p.role && p.expires.is_none_or(|pe| m.expires.is_some_and(|e| e <= pe)) && level(&m.policy) <= level(&p.policy)
+                    p.username == m.username
+                        && m.role <= p.role
+                        && p.expires.is_none_or(|pe| m.expires.is_some_and(|e| e <= pe))
+                        && level(&m.policy) <= level(&p.policy)
+                        // Nor does it stop its child asking the person first.
+                        && (m.policy.as_ref().is_some_and(|q| q.ask) || !p.policy.as_ref().is_some_and(|q| q.ask))
                 })
             };
             // And it keeps itself and its owner as owners, so the person always sees and manages it.

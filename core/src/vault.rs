@@ -214,6 +214,11 @@ impl Vault {
         self.roster.as_ref().is_some_and(|r| note_creator(keyring, r, &self.roster_hash, &self.creator))
     }
 
+    /// Some roster version this device verified was signed by the agent's owner, or by us (`apply`).
+    pub fn owner_signed(&self) -> bool {
+        self.owner_signed
+    }
+
     pub fn role(&self, username: &str, now: u64) -> Option<Role> {
         self.roster.as_ref()?.members.iter().find(|m| m.username == username && active(m, now)).map(|m| m.role)
     }

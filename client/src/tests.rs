@@ -6135,17 +6135,19 @@ fn child_copy_removal_passes_a_lapsed_plan() {
     assert_eq!(child.one("github", None).unwrap().2.password, "ghp_2", "the update waits for a plan");
 }
 
-/// Ask me first and child agents (DESIGN "Agents"): a child is made only in a session let in, and its copies of a
-/// vault that asks first are brought up to date only by its parent's sync in such a session, never by the person's.
+/// A child agent made from a vault where its parent asks first asks first too (DESIGN "Agents"): each new session of it
+/// waits for the person, and a parent session waits in the child vault, asking nothing of its own, until it's let into
+/// the vault the copies come from. So the person's sync keeps those copies current; a child that doesn't ask (made
+/// before its parent's vault did) gets new values only from its parent's sync in a session let in.
 #[test]
-fn ask_first_holds_back_a_childs_copies() {
+fn a_child_asks_first_where_its_parent_does() {
     let (url, path) = server();
     let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
     let ci = alice.create_vault("CI").unwrap();
     let a = plaintext_core::new_item_id();
     alice.put_item(&ci, a, item("Stripe", "sk_1")).unwrap();
     let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true };
-    let (pkey, _) = alice.new_agent_with("t3", &[(ci, ask)], false, None, |e| e.to_string()).unwrap();
+    let (pkey, _) = alice.new_agent_with("t3", &[(ci, ask.clone())], false, None, |e| e.to_string()).unwrap();
     let pkey = AgentKey::parse(&pkey).unwrap();
     let let_in = |alice: &Session<Http>| {
         for w in alice.approvals().unwrap() {
@@ -6155,29 +6157,157 @@ fn ask_first_holds_back_a_childs_copies() {
     let mut parent = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
     parent.sync().unwrap();
     assert_eq!(parent.waiting, [ci]);
-    assert!(matches!(parent.create_child("deploy", &[(ci, a)], Contents::Use, None), Err(Error::NotFound(_))), "nothing to copy yet");
+    assert!(matches!(parent.create_child("deploy", &[(ci, a)], Contents::Use, None), Err(Error::Refused(_))), "a waiting session makes no child");
     let_in(&alice);
     parent.sync().unwrap();
+    // Someone else's vault that lists t3 asking first holds it out of nothing of Alice's, turned down or not.
+    let code = alice.invite().unwrap();
+    let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    bob.pin_user("t3").unwrap();
+    let bv = bob.create_vault("Bob's").unwrap();
+    let up = bob.vaults[&bv].grant(&bob.me(), &bob.keyring, "t3", Role::Reader, None, Some(ask.clone()), now()).unwrap();
+    assert_eq!(status(bob.call::<()>("POST", &format!("/v1/vaults/{bv}/roster"), Some(&up))), 200);
+    parent.sync().unwrap();
+    assert_eq!(parent.waiting, [bv]);
+    for w in alice.approvals().unwrap() {
+        alice.answer_approval(&w.id, false).unwrap();
+    }
+
+    // The server won't take a child vault whose child doesn't ask, from a vault where the parent does.
+    parent.create_agent("t3.bare").unwrap().1.unwrap();
+    let me = parent.me();
+    let pin = |n: &str| parent.keyring.contacts[n].clone();
+    let (o, c) = (pin("alice"), pin("t3.bare"));
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let mut mine = me.member(Role::Owner);
+    mine.policy = Some(use_only.clone());
+    let members = vec![
+        mine,
+        Member { username: "alice".into(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
+        Member { username: "t3.bare".into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role: Role::Reader, expires: None, policy: Some(use_only.clone()) },
+    ];
+    let (_, mut nv) = Vault::create_with(&me, "x", members).unwrap();
+    nv.sources = vec![ci];
+    assert_eq!(status(parent.call::<()>("POST", "/v1/vaults", Some(&nv))), 403);
+
     let (_, ckey) = parent.create_child("deploy", &[(ci, a)], Contents::Use, None).unwrap();
+    let cv = *parent.child_vaults.keys().next().unwrap();
+    assert!(parent.children().unwrap()[0].ask);
+    assert_eq!(status(parent.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 200);
+    parent.leave_vault(&bv).unwrap();
     let mut child = Session::login(Http::new(&url), &derive_agent(&ckey), "ci").unwrap();
+    assert_eq!(child.keyring.approver(), Some("alice"), "the person answers for a child, not its parent");
+    child.sync().unwrap();
+    assert_eq!(child.waiting, [cv]);
+    alice.sync().unwrap();
+    let asks = alice.approvals().unwrap();
+    assert_eq!(asks.iter().map(|w| (w.agent.as_str(), w.vault)).collect::<Vec<_>>(), [("t3.deploy", cv)], "the parent, let in, doesn't ask");
+    assert_eq!(alice.vault_title(&cv).as_deref(), Some("the items t3 gave it"));
+    assert!(alice.agents().unwrap()[0].children[0].ask);
+    let_in(&alice);
     let copy = |child: &mut Session<Http>| {
         child.sync().unwrap();
         child.one("stripe", None).unwrap().2.password
     };
     assert_eq!(copy(&mut child), "sk_1");
 
-    // The person's change doesn't reach the copy through her own sync, nor through a parent session not let in.
+    // The person's change reaches the copy through her own sync: the child and the parent both wait for her.
     alice.put_item(&ci, a, item("Stripe", "sk_2")).unwrap();
     alice.sync().unwrap();
-    assert_eq!(copy(&mut child), "sk_1");
+    assert_eq!(copy(&mut child), "sk_2");
+    // A new parent session waits in the child vault as well, without asking about it.
     let mut next = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
     next.sync().unwrap();
     assert_eq!(next.waiting, [ci]);
-    assert_eq!(copy(&mut child), "sk_1", "a waiting parent leaves the copies as they were");
-    // Let in, the parent's sync brings it up to date.
+    assert!(next.problems.is_empty(), "{:?}", next.problems.iter().map(|p| p.text.clone()).collect::<Vec<_>>());
+    assert_eq!(status(next.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 423);
+    assert!(alice.approvals().unwrap().iter().all(|w| w.vault == ci && w.agent == "t3"));
+    // Nor does it get in by leaving CI.
+    assert!(matches!(next.leave_vault(&ci), Err(Error::Server(423, _))));
+    assert_eq!(status(next.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 423);
+    assert!(matches!(next.children(), Err(Error::Refused(_))), "its child vault waits too");
     let_in(&alice);
     next.sync().unwrap();
-    assert_eq!(copy(&mut child), "sk_2");
+    assert_eq!(next.children().unwrap().len(), 1);
+    // Let in, it can't stop the child asking.
+    let up = next.child_vaults[&cv].grant(&next.me(), &next.keyring, "t3.deploy", Role::Reader, None, Some(use_only.clone()), now()).unwrap();
+    assert_eq!(status(next.call::<()>("POST", &format!("/v1/vaults/{cv}/roster"), Some(&up))), 403);
+    // Turned down for the vault the copies come from, it's turned down in the child vault too.
+    let mut third = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
+    third.sync().unwrap();
+    for w in alice.approvals().unwrap() {
+        alice.answer_approval(&w.id, false).unwrap();
+    }
+    assert_eq!(status(third.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 403);
+    assert!(matches!(third.leave_vault(&ci), Err(Error::Server(403, _))), "nor does it leave");
+    third.sync().unwrap();
+    assert!(third.problems.iter().all(|p| !p.text.contains("child agent")), "only CI's own problem says so");
+    assert!(matches!(third.children(), Err(Error::Refused(_))), "nor are its children listed as none");
+    // Nor does it make a child: not even the account.
+    let (_, late) = plaintext_core::create_agent(&mut third.keyring.clone(), "t3.late").unwrap();
+    assert_eq!(status(third.call::<()>("POST", "/v1/agents", Some(&late.request))), 403);
+    // The person may leave the parent asking in the child vault, as a writer: the server doesn't go round in circles.
+    alice.sync().unwrap();
+    let up = alice.child_vaults[&cv].grant(&alice.me(), &alice.keyring, "t3", Role::Writer, None, Some(Policy { changes: Changes::Edit, ..ask.clone() }), now()).unwrap();
+    assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{cv}/roster"), Some(&up))), 200);
+    assert_eq!(status(third.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 403);
+    let mut fourth = Session::login(Http::new(&url), &derive_agent(&pkey), "mac").unwrap();
+    for _ in 0..2 {
+        fourth.sync().unwrap();
+        let_in(&alice);
+    }
+    assert_eq!(status(fourth.call::<serde_json::Value>("GET", &format!("/v1/vaults/{cv}"), NONE)), 200, "let into CI and the child vault");
+    third.remove_child("t3.deploy").unwrap();
+    assert!(Session::login(Http::new(&url), &derive_agent(&ckey), "ci").is_err(), "removed");
+
+    // A child made before its parent's vault asked doesn't ask: only the parent's sync, let in, updates its copies.
+    let docs = alice.create_vault("Docs").unwrap();
+    alice.put_item(&docs, plaintext_core::new_item_id(), item("Wiki", "w_1")).unwrap();
+    let (bkey, _) = alice.new_agent_with("bot", &[(ci, use_only.clone()), (docs, use_only.clone())], false, None, |e| e.to_string()).unwrap();
+    let bkey = AgentKey::parse(&bkey).unwrap();
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&bkey), "mac").unwrap();
+    bot.sync().unwrap();
+    let (_, okey) = bot.create_child("old", &[(ci, a)], Contents::Use, None).unwrap();
+    let wiki = bot.find("wiki", None)[0].1;
+    bot.create_child("wiki", &[(docs, wiki)], Contents::Use, None).unwrap();
+    let kids: Vec<Hex> = bot.child_vaults.keys().copied().collect();
+    alice.set_agent_access(&ci, "bot", ask.clone(), None).unwrap();
+    let mut old = Session::login(Http::new(&url), &derive_agent(&okey), "ci").unwrap();
+    assert_eq!(copy(&mut old), "sk_2");
+    alice.put_item(&ci, a, item("Stripe", "sk_3")).unwrap();
+    alice.sync().unwrap();
+    assert_eq!(copy(&mut old), "sk_2", "the person's sync leaves it as it was");
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&bkey), "mac").unwrap();
+    bot.sync().unwrap();
+    assert_eq!(bot.waiting, [ci]);
+    // Waiting in a vault her roster lists it in, asking first, it makes no child, even from a vault that doesn't ask:
+    // the server refuses the account (423), and the client says whom it waits for.
+    assert!(matches!(bot.create_child("w2", &[(docs, wiki)], Contents::Use, None), Err(Error::Refused(m)) if m.contains("alice")));
+    bot.sync().unwrap();
+    // A waiting parent is held out of every child vault of its own, whatever vaults their copies came from (the server
+    // can't see that): one made before, and one of a vault that doesn't ask.
+    for kid in &kids {
+        assert_eq!(status(bot.call::<serde_json::Value>("GET", &format!("/v1/vaults/{kid}"), NONE)), 423);
+    }
+    assert_eq!(copy(&mut old), "sk_2", "a waiting parent leaves the copies as they were");
+    let_in(&alice);
+    bot.sync().unwrap();
+    assert_eq!(copy(&mut old), "sk_3");
+    // Let in, the parent may make the old child ask: the person's sync then keeps its copies current, which a waiting
+    // parent session still can't read.
+    let ov = *kids.iter().find(|k| bot.child_vaults[*k].roster.as_ref().unwrap().members.iter().any(|m| m.username == "bot.old")).unwrap();
+    let up = bot.child_vaults[&ov].grant(&bot.me(), &bot.keyring, "bot.old", Role::Reader, None, Some(ask.clone()), now()).unwrap();
+    assert_eq!(status(bot.call::<()>("POST", &format!("/v1/vaults/{ov}/roster"), Some(&up))), 200);
+    alice.put_item(&ci, a, item("Stripe", "sk_4")).unwrap();
+    alice.sync().unwrap();
+    let mut late = Session::login(Http::new(&url), &derive_agent(&bkey), "mac").unwrap();
+    late.sync().unwrap();
+    assert_eq!(status(late.call::<serde_json::Value>("GET", &format!("/v1/vaults/{ov}"), NONE)), 423);
+    let mut old = Session::login(Http::new(&url), &derive_agent(&okey), "ci").unwrap();
+    old.sync().unwrap();
+    assert_eq!(old.waiting, [ov]);
+    let_in(&alice);
+    assert_eq!(copy(&mut old), "sk_4");
     let _ = std::fs::remove_file(&path);
 }
 

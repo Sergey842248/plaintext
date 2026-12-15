@@ -620,6 +620,11 @@ pub struct AccountResponse {
     /// (DESIGN "Agents"). Kept out of `vaults` so no app lists them; only the copy refresh and the Agents page use them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub child_vaults: Vec<Hex>,
+    /// The server holds a parent agent's sessions out of its child vaults until they're let into every vault where it
+    /// asks first (DESIGN "Agents"), so the person's apps may keep copies current for a child that asks too. Left out by
+    /// servers from before that.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub parents_ask: bool,
     /// Storage this account may use, in bytes (`None`: unlimited): its plan's, or
     /// the server's.
     #[serde(default)]
