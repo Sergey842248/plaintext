@@ -2026,6 +2026,8 @@ impl<T: AsyncTransport> Session<T> {
         if v.and_then(|v| v.role(me, now())).is_none_or(|r| r < Role::Writer) {
             p.changes = Changes::None;
         }
+        // Comparing values is for names only: where it may use secrets it could save a value it chose and compare it.
+        p.compare &= p.contents == Contents::Names;
         if self.keyring.organizer {
             p.contents = Contents::Names;
         }
@@ -3758,7 +3760,7 @@ impl<T: AsyncTransport> Session<T> {
             r => r?.0,
         };
         let made = async {
-            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![], ask };
+            let child_policy = Policy { contents: level, changes: Changes::None, tags: vec![], ask, compare: false };
             let contact = |n: &str| self.keyring.contacts.get(n).cloned().ok_or(Error::NotFound(n.to_string()));
             let (o, c) = (contact(&owner)?, contact(&full)?);
             let mine = self.me();
@@ -3766,7 +3768,7 @@ impl<T: AsyncTransport> Session<T> {
             // The copies show us no more than the originals do.
             // Nor do they offer it changes: its refresh writes them, never its tools. An owner is never asked about:
             // the server lets us in only in a session let into the vaults they come from that ask first.
-            parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false });
+            parent.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false, compare: false });
             let members = vec![
                 parent,
                 Member { username: owner.clone(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },

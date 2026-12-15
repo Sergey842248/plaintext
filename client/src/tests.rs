@@ -5513,9 +5513,9 @@ fn agent_policies() {
     alice.put_item(&prod, d, deploy).unwrap();
     alice.put_item(&prod, other, item("Root password", "tok-root")).unwrap();
 
-    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false };
-    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![], ask: false };
-    let tagged = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec!["deploy".into()], ask: false };
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false, compare: false };
+    let adder = Policy { contents: Contents::Use, changes: Changes::Add, tags: vec![], ask: false, compare: false };
+    let tagged = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec!["deploy".into()], ask: false, compare: false };
     let (key, warning) = alice.new_agent_with("Bot", &[(docs, names.clone()), (ci, adder.clone()), (prod, tagged.clone())], false, None, |e| e.to_string()).unwrap();
     assert!(warning.is_none(), "{warning:?}");
     // The owner's apps show it as written, with the role each needs.
@@ -5582,7 +5582,7 @@ fn agent_policies() {
     alice.share_vault(&prod, "bot", Role::Writer, None).unwrap();
     assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == prod).unwrap().policy, tagged);
     let epoch = alice.vaults[&prod].roster.as_ref().unwrap().epoch;
-    alice.set_agent_access(&prod, "bot", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false }, None).unwrap();
+    alice.set_agent_access(&prod, "bot", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false, compare: false }, None).unwrap();
     assert_eq!(alice.vaults[&prod].roster.as_ref().unwrap().epoch, epoch + 1);
     let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
     agent.sync().unwrap();
@@ -5593,7 +5593,7 @@ fn agent_policies() {
     // hand it Docs' secrets.
     let wiki = plaintext_core::new_item_id();
     alice.put_item(&docs, wiki, item("Wiki", "tok-wiki")).unwrap();
-    alice.set_agent_access(&docs, "bot", Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: false }, None).unwrap();
+    alice.set_agent_access(&docs, "bot", Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: false, compare: false }, None).unwrap();
     let mut agent = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
     agent.sync().unwrap();
     let e = agent.move_item(&docs, wiki, &ci).unwrap_err().to_string();
@@ -5606,12 +5606,19 @@ fn agent_policies() {
 fn policy_spelling() {
     use plaintext_core::api::{Changes, Contents, Policy};
     let p = Policy::parse("use+add:deploy, ci").unwrap();
-    assert_eq!(p, Policy { contents: Contents::Use, changes: Changes::Add, tags: vec!["deploy".into(), "ci".into()], ask: false });
-    assert_eq!(Policy::parse("names").unwrap(), Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false });
+    assert_eq!(p, Policy { contents: Contents::Use, changes: Changes::Add, tags: vec!["deploy".into(), "ci".into()], ask: false, compare: false });
+    assert_eq!(Policy::parse("names").unwrap(), Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false, compare: false });
     assert!(Policy::parse("see+everything").is_err());
     assert!(Policy::parse("add").is_err() && Policy::parse("use+see").is_err(), "what it may see is said, once");
     assert!(Policy::parse("see+none+delete").is_err(), "and what it may change");
     assert!(Policy::parse("use+ask").unwrap().ask && !Policy::parse("use").unwrap().ask && Policy::parse("ask").is_err());
+    // Comparing values only with names only: where it may use secrets it could compare a value it chose.
+    let c = Policy::parse("names+delete+compare").unwrap();
+    assert!(c.compare && !Policy::parse("names").unwrap().compare && c.summary().ends_with("· compares values"));
+    assert!(Policy::parse("use+compare").is_err() && Policy::parse("see+compare").is_err());
+    assert!(!Policy { contents: Contents::Use, ..c.clone() }.summary().contains("compares"));
+    assert_eq!(serde_json::to_value(&c).unwrap()["compare"], true);
+    assert!(!serde_json::to_string(&Policy::parse("names").unwrap()).unwrap().contains("compare"), "off is left out, as older apps write it");
     // On the roster: only when set, so rosters from before read the same, and older apps skip it.
     let m: plaintext_core::api::Member = serde_json::from_value(serde_json::json!({"username": "a", "sign_pk": "", "enc_pk": "", "kem_pk": "", "role": "writer"})).unwrap();
     assert!(m.policy.is_none() && !serde_json::to_string(&m).unwrap().contains("policy"));
@@ -5641,7 +5648,7 @@ fn agent_sessions_wait_for_their_owner() {
     it.files.push(f.clone());
     alice.put_item(&ci, tok, it).unwrap();
     alice.put_item(&docs, plaintext_core::new_item_id(), item("Wiki", "tok-wiki")).unwrap();
-    let ask = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec![], ask: true };
+    let ask = Policy { contents: Contents::Use, changes: Changes::Edit, tags: vec![], ask: true, compare: false };
     let (key, warning) = alice.new_agent_with("bot", &[(ci, ask.clone()), (docs, Policy { changes: Changes::None, ..Policy::default() })], false, None, |e| e.to_string()).unwrap();
     assert!(warning.is_none(), "{warning:?}");
     assert_eq!(alice.agents().unwrap()[0].access.iter().find(|x| x.vault == ci).unwrap().policy, ask);
@@ -5807,7 +5814,7 @@ fn child_agents() {
     alice.put_item(&ai, c, item("AWS", "aws_3")).unwrap();
     alice.put_item(&other, plaintext_core::new_item_id(), item("Bank", "bank_4")).unwrap();
     let pexp = now() + 7 * 86400;
-    let (pkey, _) = alice.new_agent_with("t3", &[(ai, Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false })], false, Some(pexp), |e| e.to_string()).unwrap();
+    let (pkey, _) = alice.new_agent_with("t3", &[(ai, Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false })], false, Some(pexp), |e| e.to_string()).unwrap();
     let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
     parent.sync().unwrap();
 
@@ -5882,8 +5889,8 @@ fn child_agents() {
     alice.sync().unwrap();
     child.sync().unwrap();
     assert_eq!(child.one("stripe", None).unwrap().2.password, "sk_live_3", "the person's sync copied it");
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
-    alice.set_agent_access(&ai, "t3", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false }, Some(pexp)).unwrap();
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
+    alice.set_agent_access(&ai, "t3", Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false, compare: false }, Some(pexp)).unwrap();
     alice.sync().unwrap();
     child.sync().unwrap();
     assert!(child.find("stripe", None).is_empty(), "the parent sees names only now, so the child loses its copy");
@@ -5936,11 +5943,11 @@ fn child_agents() {
         let pin = |n: &str| p.keyring.contacts[n].clone();
         let (o, c) = (pin(owner), pin(child));
         let mut mine = me.member(Role::Owner);
-        mine.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false });
+        mine.policy = Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false, compare: false });
         vec![
             mine,
             Member { username: owner.into(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
-            Member { username: child.into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role, expires: exp, policy: Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false }) },
+            Member { username: child.into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role, expires: exp, policy: Some(Policy { contents: level, changes: Changes::None, tags: vec![], ask: false, compare: false }) },
         ]
     };
     let post = |p: &Session<Http>, members: Vec<Member>, sources: Vec<Hex>| {
@@ -5961,7 +5968,7 @@ fn child_agents() {
     seeing[0].policy = None;
     assert_eq!(post(&parent, seeing, vec![ai]), 403, "the parent's own entry carries the child's level");
     // Someone else's: another agent's child, or another person as owner.
-    let (okey, _) = alice.new_agent_with("other-bot", &[(ai, Policy { contents: Contents::See, changes: Changes::None, tags: vec![], ask: false })], false, None, |e| e.to_string()).unwrap();
+    let (okey, _) = alice.new_agent_with("other-bot", &[(ai, Policy { contents: Contents::See, changes: Changes::None, tags: vec![], ask: false, compare: false })], false, None, |e| e.to_string()).unwrap();
     let mut obot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&okey).unwrap()), "x").unwrap();
     obot.sync().unwrap();
     obot.pin_user("t3.two").unwrap();
@@ -5980,7 +5987,7 @@ fn child_agents() {
     let two = *parent.child_vaults.iter().find(|(_, v)| v.meta.name == "x").unwrap().0;
     let tv = &parent.child_vaults[&two];
     let refused = |up: RosterUpdate| status(parent.call::<()>("POST", &format!("/v1/vaults/{two}/roster"), Some(&up)));
-    let level = |c| Some(Policy { contents: c, changes: Changes::None, tags: vec![], ask: false });
+    let level = |c| Some(Policy { contents: c, changes: Changes::None, tags: vec![], ask: false, compare: false });
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp + 10), level(Contents::Use), now()).unwrap()), 403, "a later expiry");
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Reader, Some(pexp), level(Contents::See), now()).unwrap()), 403, "a higher level");
     assert_eq!(refused(tv.grant(&parent.me(), &parent.keyring, "t3.two", Role::Writer, Some(pexp), None, now()).unwrap()), 403, "a write role");
@@ -6110,7 +6117,7 @@ fn child_copy_removal_passes_a_lapsed_plan() {
     let (a, b) = (plaintext_core::new_item_id(), plaintext_core::new_item_id());
     bob.put_item(&ai, a, item("Stripe", "sk_1")).unwrap();
     bob.put_item(&ai, b, item("GitHub", "ghp_2")).unwrap();
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
     let (pkey, _) = bob.new_agent_with("t3", &[(ai, use_only)], false, Some(now() + 86400), |e| e.to_string()).unwrap();
     let run = || {
         let mut p = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
@@ -6146,7 +6153,7 @@ fn a_child_asks_first_where_its_parent_does() {
     let ci = alice.create_vault("CI").unwrap();
     let a = plaintext_core::new_item_id();
     alice.put_item(&ci, a, item("Stripe", "sk_1")).unwrap();
-    let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true };
+    let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true, compare: false };
     let (pkey, _) = alice.new_agent_with("t3", &[(ci, ask.clone())], false, None, |e| e.to_string()).unwrap();
     let pkey = AgentKey::parse(&pkey).unwrap();
     let let_in = |alice: &Session<Http>| {
@@ -6178,7 +6185,7 @@ fn a_child_asks_first_where_its_parent_does() {
     let me = parent.me();
     let pin = |n: &str| parent.keyring.contacts[n].clone();
     let (o, c) = (pin("alice"), pin("t3.bare"));
-    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
     let mut mine = me.member(Role::Owner);
     mine.policy = Some(use_only.clone());
     let members = vec![
@@ -6340,8 +6347,8 @@ fn agent_watchtower_breached_flag_only() {
             id
         })
         .collect();
-    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false };
-    let user = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false };
+    let names = Policy { contents: Contents::Names, changes: Changes::None, tags: vec![], ask: false, compare: false };
+    let user = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
     let (key, _) = alice.new_agent_with("bot", &[(blind, names), (used, user)], false, None, |e| e.to_string()).unwrap();
     let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "x").unwrap();
     bot.sync().unwrap();

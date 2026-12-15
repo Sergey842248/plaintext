@@ -822,6 +822,10 @@ pub struct AgentPolicy {
     /// Ask me first: each new session of the agent waits for your approval in the Inbox before it gets this vault.
     #[uniffi(default = false)]
     pub ask: bool,
+    /// Let it compare values: with names only, it sees a fingerprint of each value, so it can tell which items share
+    /// one, never the value.
+    #[uniffi(default = false)]
+    pub compare: bool,
 }
 
 impl From<Policy> for AgentPolicy {
@@ -840,6 +844,7 @@ impl From<Policy> for AgentPolicy {
             },
             tags: p.tags,
             ask: p.ask,
+            compare: p.compare,
         }
     }
 }
@@ -860,6 +865,8 @@ impl From<AgentPolicy> for Policy {
             },
             tags: p.tags.iter().map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
             ask: p.ask,
+            // Only with names only (`Policy::parse`): where it may use secrets it could compare a value it chose.
+            compare: p.compare && matches!(p.contents, AgentContents::Names),
         }
     }
 }

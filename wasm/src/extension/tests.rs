@@ -244,7 +244,7 @@ fn saving_never_lands_on_a_child_agents_copy() {
     let vault = cli.create_vault("Shopping").unwrap();
     let id = core::new_item_id();
     cli.put_item(&vault, id, Item { kind: "login".into(), title: "Shop".into(), username: "eve".into(), password: "old".into(), urls: vec!["https://shop.example".into()], ..Default::default() }).unwrap();
-    let see = Policy { contents: Contents::See, changes: Changes::None, tags: vec![], ask: false };
+    let see = Policy { contents: Contents::See, changes: Changes::None, tags: vec![], ask: false, compare: false };
     let (key, _) = cli.new_agent_with("bot", &[(vault, see)], false, None, |e| e.to_string()).unwrap();
     let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "x").unwrap();
     bot.sync().unwrap();
