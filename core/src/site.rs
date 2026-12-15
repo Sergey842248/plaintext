@@ -5,7 +5,8 @@
 //! By default a login matches every page on the same site: the registrable
 //! domain, or eTLD+1 (`accounts.google.com` and `mail.google.com` share
 //! `google.com`; `a.github.io` and `b.github.io` don't, since `github.io` is a
-//! public suffix). An item can ask for its exact host instead (`Item::exact_host`).
+//! public suffix). An item can ask for its exact host instead (`Item::exact_host`,
+//! on for new logins), where `www.` still counts as the same host.
 
 use std::collections::HashSet;
 use std::sync::OnceLock;
@@ -116,7 +117,8 @@ pub fn matches(saved: &str, page: &str, exact_host: bool) -> bool {
     if !web(&p_scheme) || !web(&s_scheme) || (p_scheme == "http" && s_scheme != "http") {
         return false;
     }
-    if exact_host { s_host == p_host && s_port == p_port } else { site(&s_host) == site(&p_host) }
+    let bare = |h: &str| h.strip_prefix("www.").unwrap_or(h).to_string();
+    if exact_host { bare(&s_host) == bare(&p_host) && s_port == p_port } else { site(&s_host) == site(&p_host) }
 }
 
 /// The host of a page URL, for naming a new login after it (`www.` dropped).

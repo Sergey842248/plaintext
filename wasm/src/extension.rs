@@ -232,7 +232,7 @@ pub async fn save_login<T: AsyncTransport>(s: &mut Session<T>, page: &str, usern
             let origin = page.split(['?', '#']).next().unwrap_or(page);
             let origin = origin.match_indices('/').nth(2).map_or(origin, |(i, _)| &origin[..i]);
             let now = now_ms();
-            let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], created: now, updated: now, ..Default::default() };
+            let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], exact_host: true, created: now, updated: now, ..Default::default() };
             (s.default_vault()?, core::new_item_id(), it)
         }
     };

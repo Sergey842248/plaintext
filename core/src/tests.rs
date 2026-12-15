@@ -2135,3 +2135,29 @@ fn the_depth_cap_is_what_a_snapshot_holds() {
     v.put(Hex([2; 16]), at(n + 1));
     assert!(Vault::restore(&account, v.id, &v.snapshot(&account)).is_err(), "one level more breaks the snapshot");
 }
+
+#[test]
+fn new_logins_fill_only_on_their_exact_host() {
+    let on = |it: &Item, page: &str| it.matches_page(page);
+    let mut it = item::template("login");
+    assert!(it.exact_host);
+    it.urls = vec!["https://login.example.com".into()];
+    assert!(on(&it, "https://login.example.com/x"));
+    assert!(on(&it, "https://www.login.example.com/"));
+    assert!(!on(&it, "https://example.com/"));
+    assert!(!on(&it, "https://app.example.com/"));
+    assert!(!on(&it, "https://login.example.com:8443/"));
+    // `www.` is the same host either way.
+    let www = Item { urls: vec!["www.example.com".into()], ..it.clone() };
+    assert!(on(&www, "https://example.com/") && !on(&www, "https://mail.example.com/"));
+    // Unticked, the whole site.
+    let site = it.edited(Item { exact_host: false, ..it.clone() });
+    assert!(!site.exact_host && on(&site, "https://app.example.com/"));
+    // Editing keeps what the editor says, and the history names the flip.
+    let back = site.edited(it.clone());
+    assert!(back.exact_host);
+    assert_eq!(back.changes(&site), ["Fills only on its exact websites"]);
+    // Items from before the flag stay site-wide.
+    let old: Item = serde_json::from_str(r#"{"kind":"login","urls":["https://login.example.com"]}"#).unwrap();
+    assert!(!old.exact_host && on(&old, "https://example.com/"));
+}

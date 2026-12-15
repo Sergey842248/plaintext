@@ -457,6 +457,15 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
             }
         });
         body.append(&add);
+        let exact = adw::SwitchRow::new();
+        exact.set_title("Fill only on these exact websites");
+        exact.set_subtitle("Not on other subdomains of their sites");
+        exact.set_active(d.borrow().exact_host);
+        let dd = d.clone();
+        exact.connect_active_notify(move |r| dd.borrow_mut().exact_host = r.is_active());
+        let exact_list = boxed_list();
+        exact_list.append(&exact);
+        body.append(&exact_list);
         let otp = boxed_list();
         let t = adw::PasswordEntryRow::new();
         t.set_title("One-time code (otpauth:// link or setup key)");

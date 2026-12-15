@@ -106,6 +106,7 @@ struct ItemEditor: View {
                         }
                     }
                     Button { d.urls.append("") } label: { Label("Add website", systemImage: "plus") }
+                    Toggle("Fill only on these exact websites, not other subdomains of their sites", isOn: $d.exactHost)
                 }
                 Section("One-time code") {
                     TextField("Paste an otpauth:// link or the setup key", text: $d.totp).plainInput().font(.body.monospaced())

@@ -599,6 +599,9 @@ pub struct ItemData {
     pub username: String,
     pub password: String,
     pub urls: Vec<String>,
+    /// Fill only on the websites' exact hosts, not the rest of their sites
+    /// (on in `item_template`).
+    pub exact_host: bool,
     pub totp: String,
     pub notes: String,
     /// Show the notes hidden until revealed, like a concealed field.
@@ -627,6 +630,7 @@ fn item_data(i: &Item) -> ItemData {
         username: i.username.clone(),
         password: i.password.clone(),
         urls: i.urls.clone(),
+        exact_host: i.exact_host,
         totp: i.totp.clone(),
         notes: i.notes.clone(),
         conceal_notes: i.conceal_notes,
@@ -679,6 +683,7 @@ fn apply(base: &Item, d: ItemData) -> Item {
         username: d.username,
         password: d.password,
         urls: d.urls,
+        exact_host: d.exact_host,
         totp: d.totp,
         notes: d.notes,
         conceal_notes: d.conceal_notes,

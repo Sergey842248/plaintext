@@ -1497,6 +1497,7 @@ function editor(e) {
       )
     drawUrls()
     parts.push(el('div', { class: 'field' }, el('span', { class: 'label' }, 'Websites'), list))
+    parts.push(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!it.exact_host, onchange: (x) => (it.exact_host = x.target.checked) }), 'Fill only on these exact websites, not other subdomains of their sites'))
   }
   if (login || it.totp) parts.push(field('One-time code', input({ class: 'mono', value: it.totp ?? '', placeholder: 'otpauth:// link or secret', oninput: (x) => (it.totp = x.target.value) }), 'Paste the otpauth:// link or the secret the site shows when you turn on two-factor sign-in.'))
   const sections = el('div', { class: 'stack' })

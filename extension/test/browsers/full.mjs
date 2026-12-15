@@ -93,8 +93,9 @@ try {
   // ---------- Popup: add a login for the page ----------
   await p.getByRole('button', { name: 'New login' }).click()
   await p.getByRole('heading', { name: 'New login' }).waitFor()
-  check((await p.getByLabel('Website').inputValue()) === new URL(SITE).origin && (await p.getByLabel('Title').inputValue()) === 'localhost', 'a new login starts with the page’s address and name')
+  check((await p.getByLabel('Website', { exact: true }).inputValue()) === new URL(SITE).origin && (await p.getByLabel('Title').inputValue()) === 'localhost', 'a new login starts with the page’s address and name')
   check((await p.getByLabel('Password', { exact: true }).inputValue()).length >= 16, 'and a generated password')
+  check(await p.getByLabel('Fill only on this exact website', { exact: false }).isChecked(), 'and fills only on its exact website')
   await p.getByLabel('Title').fill('Demo site')
   await p.getByLabel('Username').fill('alice@example.com')
   await p.getByLabel('Password', { exact: true }).fill('site-pass-1')

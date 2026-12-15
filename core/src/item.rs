@@ -33,7 +33,8 @@ pub struct Item {
     pub password: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub urls: Vec<String>,
-    /// Offer this login only on its URLs' exact hosts, not their whole site.
+    /// Offer this login only on its URLs' exact hosts (`www.` aside), not their
+    /// whole site. Off for items from before it; `template` turns it on.
     #[serde(default, skip_serializing_if = "is_false")]
     pub exact_host: bool,
     /// `otpauth://` URI or a base32 secret.
@@ -382,6 +383,9 @@ impl Item {
             (0, 1) => out.push("Website removed".into()),
             (_, r) => out.push(format!("{r} websites removed")),
         }
+        if new.exact_host != old.exact_host {
+            out.push(if new.exact_host { "Fills only on its exact websites" } else { "Fills anywhere on its websites' sites" }.into());
+        }
         // Fields by section, label and which of that name it is; empty ones count as absent. By the label as it is, so
         // one without a label (shown as "Field") is never compared with one labelled "Field".
         let fields = |it: &Item| {
@@ -511,6 +515,7 @@ impl Item {
         it.username = next.username;
         it.password = next.password;
         it.urls = next.urls.into_iter().map(|u| u.trim().to_string()).filter(|u| !u.is_empty()).collect();
+        it.exact_host = next.exact_host;
         it.totp = next.totp.trim().to_string();
         it.notes = next.notes;
         it.conceal_notes = next.conceal_notes;
@@ -658,7 +663,8 @@ pub fn template(kind: &str) -> Item {
         let f = Field { label: (*label).into(), kind: (*ty).into(), value: String::new(), extra: Map::new() };
         sections.last_mut().expect("pushed above").fields.push(f);
     }
-    Item { kind: kind.into(), sections, ..Default::default() }
+    // New logins fill only on the host they're for, not the rest of its site (the editors' checkbox).
+    Item { kind: kind.into(), sections, exact_host: kind == "login", ..Default::default() }
 }
 
 /// `https://www.example.com/login` → `www.example.com`.

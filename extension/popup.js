@@ -786,7 +786,8 @@ async function editor(r = null) {
   }
   /** What the save may replace: the copy this editor opened. */
   let was = it && JSON.stringify(it)
-  const item = it ? structuredClone(it) : { kind: 'login', title: '', created: 0, updated: 0 }
+  // New logins fill only on their own host, as every app's editor starts them.
+  const item = it ? structuredClone(it) : { kind: 'login', title: '', exact_host: true, created: 0, updated: 0 }
   if (!r) {
     if (!vaults.length) return say('None of your vaults can take new logins.', 'error')
     // The page under the popup: its address and name, if it's a web page.
@@ -806,6 +807,7 @@ async function editor(r = null) {
   const [userLabel, username] = box('e-user', 'Username', item.username, { autocapitalize: 'none' })
   const [passLabel, password] = box('e-pass', 'Password', item.password, { type: 'password', class: 'mono' })
   const [urlLabel, website] = box('e-url', 'Website', item.urls?.[0], { inputmode: 'url', placeholder: 'example.com' })
+  const exact = el('input', { type: 'checkbox', id: 'e-exact', checked: !!item.exact_host })
   const notes = el('textarea', { id: 'e-notes', rows: 3 }, item.notes ?? '')
   const shown = iconButton('eye', 'Show password', () => {
     const open = password.type === 'password'
@@ -832,6 +834,7 @@ async function editor(r = null) {
     const url = website.value.trim()
     item.urls = [...(url ? [url] : []), ...(item.urls ?? []).slice(1)]
     item.notes = notes.value || undefined
+    item.exact_host = exact.checked
     if (!item.title && !url) return (err.textContent = 'Give it a title or a website.')
     const at = r ? { key: r.account, vault: r.vault, id: r.id } : (made ??= { key: into().key, vault: into().id, id: newId })
     if (where) where.disabled = true
@@ -863,6 +866,7 @@ async function editor(r = null) {
       el('div', { class: 'with-actions' }, password, shown, wand),
       urlLabel,
       website,
+      el('label', { class: 'check', for: 'e-exact' }, exact, 'Fill only on this exact website, not other subdomains of its site'),
       el('label', { for: 'e-notes' }, 'Notes'),
       notes,
       where && el('label', { for: 'e-vault' }, 'Vault'),

@@ -57,6 +57,7 @@ sealed class Editor
 
     static bool Same(ItemData a, ItemData b) =>
         a.Title == b.Title && a.Username == b.Username && a.Password == b.Password && a.Totp == b.Totp && a.Notes == b.Notes && a.ConcealNotes == b.ConcealNotes
+        && a.ExactHost == b.ExactHost
         && a.Urls.SequenceEqual(b.Urls) && a.Tags.SequenceEqual(b.Tags)
         && a.Sections.Length == b.Sections.Length && a.Sections.Zip(b.Sections).All(p => p.First.Title == p.Second.Title && p.First.Fields.SequenceEqual(p.Second.Fields));
 
@@ -122,6 +123,9 @@ sealed class Editor
                     col.Children.Add(Spread(url, Icon(Symbol.Remove, "Remove website", () => { d = d with { Urls = [.. d.Urls.Where((_, j) => j != index)] }; Build(); }).Also(b => b.VerticalAlignment = VerticalAlignment.Bottom)));
                 }
                 col.Children.Add(Link("Add website", () => { d = d with { Urls = [.. d.Urls, ""] }; Build(); }).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
+                var exact = new CheckBox { Content = "Fill only on these exact websites, not other subdomains of their sites", IsChecked = d.ExactHost };
+                exact.Click += (_, _) => d = d with { ExactHost = exact.IsChecked == true };
+                col.Children.Add(exact);
                 col.Children.Add(Field("One-time code", d.Totp, x => d = d with { Totp = x }, "Paste an otpauth:// link or the setup key", mono: true));
             }
         }
