@@ -63,6 +63,7 @@ async fn main() {
             .inspect(|o| assert!(plaintext_server::web_origin_ok(o), "PLAINTEXT_WEB_ORIGINS lists origins as a browser sends them, lowercase scheme://host[:port] with nothing after it: {o:?} isn't one"))
             .collect(),
         web: env("PLAINTEXT_WEB").is_some_and(|v| v == "1"),
+        web_moved: env("PLAINTEXT_WEB").is_some_and(|v| v == "moved"),
         checkout: env("PLAINTEXT_CHECKOUT_URL").inspect(|u| assert!(plaintext_server::checkout_url_ok(u), "PLAINTEXT_CHECKOUT_URL is an https:// address without a #fragment")),
         stripe_success: env("PLAINTEXT_STRIPE_SUCCESS_URL").inspect(|u| assert!(plaintext_server::checkout_url_ok(u), "PLAINTEXT_STRIPE_SUCCESS_URL is an https:// address without a #fragment")),
         stripe_managed: env("PLAINTEXT_STRIPE_MANAGED_PAYMENTS").is_some_and(|v| v == "1"),

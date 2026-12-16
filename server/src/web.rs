@@ -1,6 +1,7 @@
 //! The web app's side of the server (DESIGN "The web app"): CORS for the
 //! origins it's served from, and, only when the operator asks for it
-//! (`PLAINTEXT_WEB=1`), the same static bundle getplaintext.org serves, at `/app/`.
+//! (`PLAINTEXT_WEB=1`), the same static bundle getplaintext.org serves, at `/app/`
+//! (`PLAINTEXT_WEB=moved` sends `/app/` to getplaintext.org's copy instead).
 
 use std::sync::Arc;
 
@@ -35,7 +36,15 @@ macro_rules! bundle {
 }
 const FILES: &[(&str, &[u8])] = include!("web_bundle.rs");
 
-pub fn routes(on: bool) -> Router {
+/// Where `/app/` sends people on a server that served the web app once and stopped.
+const MOVED: &str = "https://getplaintext.org/app/";
+
+pub fn routes(on: bool, moved: bool) -> Router {
+    if moved {
+        // Temporary, so a browser asks again if the operator turns the app back on.
+        let go = || async { Redirect::temporary(MOVED) };
+        return Router::new().route("/app", get(go)).route("/app/", get(go)).route("/app/{*path}", get(go));
+    }
     if !on {
         return Router::new();
     }
@@ -108,12 +117,16 @@ mod tests {
 
     /// A server on a free port, and a client that hands back any status.
     fn start(web: bool) -> (String, ureq::Agent, tokio::runtime::Runtime) {
+        start_with(web, false)
+    }
+
+    fn start_with(web: bool, web_moved: bool) -> (String, ureq::Agent, tokio::runtime::Runtime) {
         let rt = tokio::runtime::Runtime::new().unwrap();
         let l = rt.block_on(tokio::net::TcpListener::bind("127.0.0.1:0")).unwrap();
         let url = format!("http://{}", l.local_addr().unwrap());
         let path = std::env::temp_dir().join(format!("plaintext-web-{}.db", hex::encode(getrandom_bytes())));
         let db = crate::open_db(path.to_str().unwrap()).unwrap();
-        let cfg = crate::Config { web_origins: vec![ORIGIN.into(), "https://vault.example".into()], web, ..Default::default() };
+        let cfg = crate::Config { web_origins: vec![ORIGIN.into(), "https://vault.example".into()], web, web_moved, ..Default::default() };
         rt.spawn(crate::serve(l, db, cfg));
         (url, ureq::Agent::config_builder().http_status_as_error(false).max_idle_connections(0).timeout_global(Some(std::time::Duration::from_secs(30))).build().into(), rt)
     }
@@ -207,6 +220,22 @@ mod tests {
         let r = send(&agent, "GET", &format!("{url}/app"), &[]);
         assert!(r.status().is_redirection() || r.status() == 200);
     }
+    #[test]
+    fn a_moved_app_sends_people_to_getplaintext_org() {
+        let (url, _, _rt) = start_with(false, true);
+        let agent: ureq::Agent = ureq::Agent::config_builder().max_redirects(0).max_redirects_will_error(false).http_status_as_error(false).build().into();
+        for path in ["/app", "/app/", "/app/index.html", "/app/a/b.js"] {
+            let r = send(&agent, "GET", &format!("{url}{path}"), &[]);
+            assert_eq!((r.status().as_u16(), r.headers()["location"].to_str().unwrap()), (307, super::MOVED), "{path}");
+        }
+        // The server's own address shows its page, and the API still answers.
+        assert_eq!(send(&agent, "GET", &format!("{url}/"), &[]).status(), 200);
+        assert_eq!(send(&agent, "GET", &format!("{url}/v1/info"), &[]).status(), 200);
+        // A server that never served it has nothing there.
+        let (url, agent, _rt) = start(false);
+        assert_eq!(send(&agent, "GET", &format!("{url}/app/"), &[]).status(), 404);
+    }
+
     #[test]
     fn origins() {
         for ok in [ORIGIN, "http://127.0.0.1:18082", "https://vault.example", "https://[::1]:8080", "http://[::1]", "https://my-box.tail1234.ts.net"] {

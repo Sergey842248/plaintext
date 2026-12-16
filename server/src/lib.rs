@@ -741,6 +741,9 @@ pub struct Config {
     pub web_origins: Vec<String>,
     /// Serve the web app's static bundle at `/app/` (`PLAINTEXT_WEB=1`).
     pub web: bool,
+    /// `/app/` sends people to the copy at getplaintext.org instead (`PLAINTEXT_WEB=moved`):
+    /// for a server that served the app and stopped.
+    pub web_moved: bool,
     /// Where Stripe sends people once they've paid. With it, instead of `checkout`,
     /// the server makes a Stripe Checkout Session for each person it offers one to
     /// (`checkout_session`), with `stripe_key` (which may then create Checkout Sessions too).
@@ -991,7 +994,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         });
     }
     let hsts = cfg.hsts;
-    let web = cfg.web;
+    let (web, web_moved) = (cfg.web, cfg.web_moved);
     let home: Arc<str> = home_page(&cfg).into();
     let origins = Arc::new(cfg.web_origins.clone());
     let limiter = Arc::new(Limiter::new(cfg.limit_clock.unwrap_or(now)));
@@ -1075,7 +1078,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .layer(axum::Extension(limiter))
         .layer(axum::Extension(Takers::default()))
         .with_state(db)
-        .merge(web::routes(web))
+        .merge(web::routes(web, web_moved))
         // Outer, so preflights never reach the routes, and refusals carry it too.
         .layer(axum::middleware::from_fn_with_state(origins, web::cors))
         // Outermost, so 404s and body-limit refusals carry it too.
