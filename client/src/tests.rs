@@ -1704,12 +1704,13 @@ fn store_billing() {
     assert_eq!(notify("DID_FAIL_TO_RENEW", at(serde_json::json!({})), grace.clone()), 200);
     alice.sync().unwrap();
     assert!(!alice.lapsed && alice.plan.clone().unwrap().until.unwrap() > now() + 16 * 86400);
+    let key = AgentKey::parse(&alice.create_agent("alice-bot").unwrap().0.encode()).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(2));
     assert_eq!(notify("REFUND", at(serde_json::json!({ "revocationDate": now() * 1000 })), grace), 200);
     alice.sync().unwrap();
     assert!(alice.lapsed);
+    assert_eq!(status(alice.create_agent("alice-bot2")), 507, "an agent's account counts against its person");
     // Agents use their owner's plan.
-    let key = AgentKey::parse(&alice.create_agent("alice-bot").unwrap().0.encode()).unwrap();
     let mut bot = Session::login(Http::new(&url), &derive_agent(&key), "ci").unwrap();
     assert_eq!(buy(&bot, tx(&alice.account.id, serde_json::json!({ "originalTransactionId": "2000000899999999" }))), 403);
     bot.sync().unwrap();
@@ -2406,9 +2407,17 @@ fn leaving_a_vault() {
     alice.pin_user("carol").unwrap();
     let stale = alice.vaults[&fam].grant(&alice.me(), &alice.keyring, "carol", Role::Reader, None, None, now()).unwrap();
     assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{fam}/roster"), Some(&stale))), 409);
+    let left = format!("SELECT someone_left FROM vaults WHERE id = x'{fam}'");
+    assert_eq!(count(&path, &left), 1);
+    let pulled: VaultResponse = alice.call("GET", &format!("/v1/vaults/{fam}"), NONE).unwrap();
+    assert_eq!(pulled.gone, ["bob", "bob-bot"]);
     alice.sync().unwrap();
     let r = alice.vaults[&fam].roster.clone().unwrap();
     assert_eq!((r.epoch, r.members.len()), (1, 1));
+    // Her new roster leaves nobody gone, so pulls parse no roster again.
+    assert_eq!(count(&path, &left), 0);
+    let pulled: VaultResponse = alice.call("GET", &format!("/v1/vaults/{fam}"), NONE).unwrap();
+    assert!(pulled.gone.is_empty());
     // Every roster keeps an owner and a real key check.
     let me = alice.me();
     let tweak = |f: &dyn Fn(&mut Roster)| {
@@ -6688,4 +6697,95 @@ fn a_strangers_child_shaped_vault_stays_a_vault() {
     alice.t.as_child.set(None);
     alice.sync().unwrap();
     assert!(alice.is_child(alice.vaults.get(&id).or(alice.hidden.get(&id)).unwrap()));
+}
+
+/// An upload's sender is refused before it sends the file: no write access (as a reader or not a member), no room in
+/// the account it counts against, or larger than any file. A client that waits to be asked for the body
+/// (`Expect: 100-continue`) is answered on the headers alone; one already sending it gets the same answer.
+#[test]
+fn uploads_are_refused_before_their_body() {
+    let (url, _path) = server_with(plaintext_server::Config { setup_code: Some("first-run-code".into()), quota: Some(1 << 20), ..Default::default() });
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    let (_, bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    alice.pin_user("bob").unwrap();
+    let shared = alice.create_vault("Shared").unwrap();
+    let mine = alice.create_vault("Mine").unwrap();
+    let up = alice.vaults[&shared].grant(&alice.me(), &alice.keyring, "bob", Role::Reader, None, None, now()).unwrap();
+    assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{shared}/roster"), Some(&up))), 200);
+    let host = url.trim_start_matches("http://").to_string();
+    let first = |token: &str, method: &str, path: &str, len: usize| -> u16 {
+        use std::io::{Read, Write};
+        let mut s = std::net::TcpStream::connect(&host).unwrap();
+        s.set_read_timeout(Some(std::time::Duration::from_secs(10))).unwrap();
+        s.write_all(format!("{method} {path} HTTP/1.1\r\nhost: {host}\r\nauthorization: Bearer {token}\r\ncontent-length: {len}\r\nexpect: 100-continue\r\n\r\n").as_bytes()).unwrap();
+        let mut head = [0u8; 12];
+        s.read_exact(&mut head).unwrap();
+        std::str::from_utf8(&head[9..12]).unwrap().parse().unwrap()
+    };
+    let file = |v: &Hex| format!("/v1/vaults/{v}/files/{}", hex::encode(plaintext_core::crypto::random::<16>()));
+    assert_eq!(first("nobody", "PUT", &file(&shared), 1000), 401);
+    assert_eq!(first(&bob.token, "PUT", &file(&shared), 1000), 403, "a reader");
+    assert_eq!(first(&bob.token, "PUT", &file(&mine), 1000), 404, "not a member");
+    assert_eq!(first(&alice.token, "PUT", &file(&shared), 2 << 20), 507, "past the quota");
+    assert_eq!(first(&alice.token, "PUT", &file(&shared), (64 << 20) + 1), 413, "past the largest file");
+    assert_eq!(first(&bob.token, "PUT", &format!("/v1/vaults/{shared}"), 1000), 403, "a reader's push");
+    assert_eq!(first(&bob.token, "POST", &format!("/v1/vaults/{shared}/stage"), 1000), 403, "a reader's stage");
+    assert_eq!(first(&bob.token, "POST", &format!("/v1/vaults/{shared}/roster"), 1000), 403, "a reader's roster change");
+    // A client sending the body at once reads the refusal too, not a broken connection.
+    let send = |s: &Session<Http>, path: &str, n: usize| s.t.send("PUT", path, Some(&s.token), Some(vec![0; n])).unwrap().0;
+    assert_eq!(send(&alice, &file(&shared), 4 << 20), 507);
+    assert_eq!(send(&bob, &file(&shared), 4 << 20), 403);
+    // One that fits is read and stored; replacing it counts only what it adds, so it passes where a new one doesn't (100: send it).
+    let big = file(&shared);
+    assert_eq!(send(&alice, &big, 600 << 10), 204);
+    assert_eq!(first(&alice.token, "PUT", &file(&shared), 600 << 10), 507);
+    assert_eq!(first(&alice.token, "PUT", &big, 600 << 10), 100);
+    // An agent that may only add replaces nothing.
+    let adds = Policy { contents: Contents::See, changes: Changes::Add, tags: vec![], ask: false, compare: false };
+    let (akey, _) = alice.new_agent_with("alice-adds", &[(shared, adds)], false, None, |e| e.to_string()).unwrap();
+    let agent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&akey).unwrap()), "ci").unwrap();
+    assert_eq!(first(&agent.token, "PUT", &big, 1000), 403);
+    assert_eq!(first(&agent.token, "PUT", &file(&shared), 600 << 10), 507, "a new one still needs room");
+}
+
+/// An agent let into no vault of someone else's that lists it asking first, naming that vault as a child vault's
+/// source, is refused until the person lets it in, and the refusal asks her (it isn't rolled back with the refusal).
+#[test]
+fn a_child_vaults_source_asks_the_person() {
+    let (url, path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let ci = alice.create_vault("CI").unwrap();
+    let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
+    let (pkey, _) = alice.new_agent_with("t3", &[(ci, use_only.clone())], false, None, |e| e.to_string()).unwrap();
+    let code = alice.invite().unwrap();
+    let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    bob.pin_user("t3").unwrap();
+    let bv = bob.create_vault("Bob's").unwrap();
+    let ask = Policy { ask: true, ..use_only.clone() };
+    let up = bob.vaults[&bv].grant(&bob.me(), &bob.keyring, "t3", Role::Reader, None, Some(ask.clone()), now()).unwrap();
+    assert_eq!(status(bob.call::<()>("POST", &format!("/v1/vaults/{bv}/roster"), Some(&up))), 200);
+    // Never synced, so nothing has asked about Bob's vault yet.
+    let mut parent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&pkey).unwrap()), "mac").unwrap();
+    parent.create_agent("t3.kid").unwrap().1.unwrap();
+    let pin = |n: &str| parent.keyring.contacts[n].clone();
+    let (o, c) = (pin("alice"), pin("t3.kid"));
+    let mut mine = parent.me().member(Role::Owner);
+    mine.policy = Some(use_only.clone());
+    let members = vec![
+        mine,
+        Member { username: "alice".into(), sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None },
+        Member { username: "t3.kid".into(), sign_pk: c.sign_pk, enc_pk: c.enc_pk, kem_pk: c.kem_pk, role: Role::Reader, expires: None, policy: Some(ask) },
+    ];
+    let (_, mut nv) = Vault::create_with(&parent.me(), "x", members).unwrap();
+    nv.sources = vec![bv];
+    assert_eq!(status(parent.call::<()>("POST", "/v1/vaults", Some(&nv))), 423);
+    let asks = alice.approvals().unwrap();
+    assert_eq!(asks.iter().map(|w| (w.agent.as_str(), w.vault)).collect::<Vec<_>>(), [("t3", bv)]);
+    alice.answer_approval(&asks[0].id, true).unwrap();
+    // A level the server doesn't know (an older server's row) reads as the least.
+    exec(&path, "UPDATE members SET contents = NULL WHERE username = 't3'");
+    assert_eq!(status(parent.call::<()>("POST", "/v1/vaults", Some(&nv))), 403);
+    exec(&path, "UPDATE members SET contents = 'use' WHERE username = 't3'");
+    assert_eq!(status(parent.call::<()>("POST", "/v1/vaults", Some(&nv))), 200);
 }

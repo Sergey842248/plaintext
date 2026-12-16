@@ -22,6 +22,7 @@ use plaintext_core::crypto::{
 };
 use plaintext_core::identity::valid_username;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
@@ -190,6 +191,36 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "members", "ask")? {
         c.execute_batch("ALTER TABLE members ADD COLUMN ask INTEGER NOT NULL DEFAULT 0;")?;
     }
+    // What an agent's tools show it of a vault's items (its roster entry's policy), so a child vault's sources are
+    // checked without parsing their rosters (`check_child_vault`). Filled from each vault's current roster in the same
+    // transaction; a row without it (written by an older server, say) reads as the least, so none reads as more than
+    // its roster gives.
+    if !has_col(&c, "members", "contents")? {
+        c.execute_batch("BEGIN; ALTER TABLE members ADD COLUMN contents TEXT;")?;
+        let mut rosters = c.prepare("SELECT v.id, r.signed FROM vaults v JOIN rosters r ON r.vault_id = v.id AND r.version = v.roster_version")?;
+        let mut rows = rosters.query([])?;
+        while let Some(row) = rows.next()? {
+            let (vault, signed): (Vec<u8>, String) = (row.get(0)?, row.get(1)?);
+            let roster = serde_json::from_str::<Signed>(&signed).ok().and_then(|s| parse::<Roster>(&s).ok());
+            let Some(roster) = roster else {
+                // Unreadable (never stored so): the least, so it gives nobody more.
+                c.execute("UPDATE members SET contents = 'names' WHERE vault_id = ?", [&vault])?;
+                continue;
+            };
+            for m in &roster.members {
+                c.execute("UPDATE members SET contents = ? WHERE vault_id = ? AND username = ?", params![contents(m), vault, m.username])?;
+            }
+        }
+        drop(rows);
+        drop(rosters);
+        c.execute_batch("COMMIT;")?;
+    }
+    // Whether a member of a vault's current roster may have left it since (`leave_vault`), which a pull then names
+    // (`gone`) by parsing the roster: never, until someone does, so pulls don't parse it under the lock. Unknown (1)
+    // for a vault from before, until its next roster or a pull that finds nobody gone.
+    if !has_col(&c, "vaults", "someone_left")? {
+        c.execute_batch("ALTER TABLE vaults ADD COLUMN someone_left INTEGER NOT NULL DEFAULT 1;")?;
+    }
     // The subscription a Stripe customer's checkout started, to cancel when its account is deleted.
     if !has_col(&c, "billing", "subscription")? {
         c.execute_batch("ALTER TABLE billing ADD COLUMN subscription TEXT;")?;
@@ -269,6 +300,15 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     // A disabled person's agents are disabled with them (databases from before that rule).
     c.execute("UPDATE accounts SET disabled = 1 WHERE disabled = 0 AND owner IN (SELECT username FROM accounts WHERE disabled = 1)", [])?;
     Ok(c)
+}
+
+/// A roster entry's level as `members.contents` keeps it: with no policy, everything.
+fn contents(m: &Member) -> &'static str {
+    match m.policy.as_ref().map_or(plaintext_core::api::Contents::See, |p| p.contents) {
+        plaintext_core::api::Contents::Names => "names",
+        plaintext_core::api::Contents::Use => "use",
+        plaintext_core::api::Contents::See => "see",
+    }
 }
 
 fn has_col(c: &Connection, table: &str, col: &str) -> rusqlite::Result<bool> {
@@ -917,7 +957,8 @@ fn app(db: Connection, cfg: Config) -> Router {
     let origins = Arc::new(cfg.web_origins.clone());
     let limiter = Arc::new(Limiter::new(cfg.limit_clock.unwrap_or(now)));
     let limits = axum::middleware::from_fn(rate_limit);
-    let big = |n: usize| (axum::middleware::from_fn_with_state(db.clone(), signed_in), DefaultBodyLimit::max(n));
+    let gate = Arc::new(Gate::new(BODIES_KIB, BODIES_KIB_EACH));
+    let big = |max: usize, role: Option<Role>| (axum::middleware::from_fn_with_state(Big { db: db.clone(), gate: gate.clone(), max, role }, signed_in), DefaultBodyLimit::max(max));
     Router::new()
         .route("/v1/signup", post(signup).layer(limits.clone()))
         .route("/v1/agents", post(create_agent))
@@ -934,7 +975,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/account/trust/revoke", post(revoke_trust))
         .route("/v1/account", get(account).delete(delete_account))
         .route("/v1/account/notice", post(dismiss_notice))
-        .route("/v1/account/keyring", put(put_keyring.layer(big(VAULT_BODY))))
+        .route("/v1/account/keyring", put(put_keyring.layer(big(VAULT_BODY, None))))
         .route("/v1/account/password", post(change_password))
         .route("/v1/sessions", get(sessions))
         .route("/v1/sessions/{id}", axum::routing::delete(end_session))
@@ -957,19 +998,19 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/team/members/{name}", axum::routing::delete(team::remove_member))
         .route("/v1/team/seats", put(team::set_seats))
         .route("/v1/team/owner", put(team::set_owner))
-        .route("/v1/vaults", post(create_vault.layer(big(VAULT_BODY))))
-        .route("/v1/vaults/{id}", get(get_vault).put(put_vault.layer(big(VAULT_BODY))))
-        .route("/v1/vaults/{id}/roster", post(update_roster.layer(big(VAULT_BODY))))
-        .route("/v1/vaults/{id}/stage", post(stage.layer(big(VAULT_BODY))))
+        .route("/v1/vaults", post(create_vault.layer(big(VAULT_BODY, None))))
+        .route("/v1/vaults/{id}", get(get_vault).put(put_vault.layer(big(VAULT_BODY, Some(Role::Writer)))))
+        .route("/v1/vaults/{id}/roster", post(update_roster.layer(big(VAULT_BODY, Some(Role::Owner)))))
+        .route("/v1/vaults/{id}/stage", post(stage.layer(big(VAULT_BODY, Some(Role::Writer)))))
         .route("/v1/vaults/{id}/leave", post(leave))
         .route("/v1/vaults/{id}/audit", get(audit))
         .route("/v1/vaults/{id}/files", get(list_files))
-        .route("/v1/vaults/{id}/files/{fid}", get(get_file).put(put_file.layer(big(MAX_FILE))).delete(delete_file))
+        .route("/v1/vaults/{id}/files/{fid}", get(get_file).put(put_file.layer(big(MAX_FILE, Some(Role::Writer)))).delete(delete_file))
         .route("/v1/approvals", get(approvals).delete(withdraw_approvals))
         .route("/v1/approvals/{id}", post(answer_approval))
-        .route("/v1/messages", get(inbox).post(send_message.layer(big(BLOB_BODY))))
+        .route("/v1/messages", get(inbox).post(send_message.layer(big(BLOB_BODY, None))))
         .route("/v1/messages/{id}", axum::routing::delete(delete_message))
-        .route("/v1/links", post(create_link.layer(big(BLOB_BODY))))
+        .route("/v1/links", post(create_link.layer(big(BLOB_BODY, None))))
         // HEAD would otherwise run the GET handler and use up a view.
         .route("/v1/links/{id}", get(open_link).head(|| async { StatusCode::METHOD_NOT_ALLOWED }).delete(delete_link))
         .route("/health", get(|| async { "ok" }))
@@ -1007,12 +1048,197 @@ fn app(db: Connection, cfg: Config) -> Router {
 /// Apple's associated-domains file: the app (team ACWP4F58HZ) may use this host's passkeys and security keys.
 pub const APPLE_APP_SITE_ASSOCIATION: &str = r#"{"webcredentials":{"apps":["ACWP4F58HZ.com.borodutch.plaintext"]}}"#;
 
-/// Refuses a request without a valid session before its body is read.
-async fn signed_in(State(db): State<Db>, req: Request, next: axum::middleware::Next) -> Response {
-    if let Err(e) = caller(&lock(&db), req.headers()) {
-        return e.into_response();
+/// Bytes of large request bodies the server holds at once, in KiB (`Gate`); parsing one takes a few times its size.
+const BODIES_KIB: u32 = 512 << 10;
+/// One person's share of that, their agents' requests included: room for the largest body (`MAX_FILE`).
+const BODIES_KIB_EACH: u32 = 128 << 10;
+/// The slowest a large body may come, in bytes a second after a first half minute, counted from its start; nor may it
+/// pause for half a minute. One that falls behind or stops (a stalled upload, a client that went away) fails and gives
+/// its room in the `Gate` back.
+const BODY_RATE: u64 = 16 << 10;
+
+/// Holds the large request bodies being read and handled to a total, and each person to a share of it: a request
+/// waits for room before its body is read, so parallel uploads from signed-in accounts can't fill the memory.
+struct Gate {
+    all: Arc<Semaphore>,
+    each_kib: u32,
+    each: Mutex<HashMap<String, Arc<Semaphore>>>,
+}
+
+/// Room a request holds in the `Gate` until every copy (the request's, an upload's) is dropped; none for a body of at
+/// most `SMALL_BODY`, which any route takes anyway.
+#[derive(Clone)]
+struct Held(#[allow(dead_code)] Option<Arc<(OwnedSemaphorePermit, OwnedSemaphorePermit)>>);
+
+impl Gate {
+    fn new(all_kib: u32, each_kib: u32) -> Self {
+        Gate { all: Arc::new(Semaphore::new(all_kib as usize)), each_kib, each: Mutex::default() }
     }
-    next.run(req).await
+
+    /// Waits for room for `bytes` of `payer`'s, theirs first, so one person waiting never holds up the rest.
+    async fn admit(&self, payer: &str, bytes: usize) -> Held {
+        let kib = (bytes.div_ceil(1024).max(1) as u32).min(self.each_kib);
+        let mine = {
+            let mut each = lock(&self.each);
+            // Shares nobody holds or waits for go, now and then.
+            if each.len() >= 1000 {
+                each.retain(|_, s| Arc::strong_count(s) > 1);
+            }
+            each.entry(payer.to_owned()).or_insert_with(|| Arc::new(Semaphore::new(self.each_kib as usize))).clone()
+        };
+        let mine = mine.acquire_many_owned(kib).await.expect("never closed");
+        let all = self.all.clone().acquire_many_owned(kib).await.expect("never closed");
+        Held(Some(Arc::new((mine, all))))
+    }
+}
+
+/// When a body started at `start` must have brought more than `read` bytes (`BODY_RATE`).
+fn body_deadline(start: tokio::time::Instant, read: u64) -> tokio::time::Instant {
+    start + std::time::Duration::from_secs(30) + std::time::Duration::from_millis(read * 1000 / BODY_RATE)
+}
+
+/// A request body that fails once it falls behind `BODY_RATE` (a whole body of `len` bytes comes by
+/// `body_deadline(start, len)`) or brings nothing for half a minute.
+struct Timed {
+    body: axum::body::Body,
+    start: tokio::time::Instant,
+    read: u64,
+    until: std::pin::Pin<Box<tokio::time::Sleep>>,
+}
+
+impl Timed {
+    fn new(body: axum::body::Body) -> Self {
+        let start = tokio::time::Instant::now();
+        Timed { body, start, read: 0, until: Box::pin(tokio::time::sleep_until(body_deadline(start, 0))) }
+    }
+}
+
+impl axum::body::HttpBody for Timed {
+    type Data = Bytes;
+    type Error = axum::Error;
+
+    fn poll_frame(self: std::pin::Pin<&mut Self>, cx: &mut std::task::Context<'_>) -> std::task::Poll<Option<Result<http_body::Frame<Bytes>, axum::Error>>> {
+        let this = self.get_mut();
+        if this.until.as_mut().poll(cx).is_ready() {
+            return std::task::Poll::Ready(Some(Err(axum::Error::new("the request body came too slowly"))));
+        }
+        let frame = std::pin::Pin::new(&mut this.body).poll_frame(cx);
+        if let std::task::Poll::Ready(Some(Ok(f))) = &frame {
+            this.read += f.data_ref().map_or(0, |d| d.len() as u64);
+            let idle = tokio::time::Instant::now() + std::time::Duration::from_secs(30);
+            this.until.as_mut().reset(body_deadline(this.start, this.read).min(idle));
+        }
+        frame
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.body.is_end_stream()
+    }
+
+    fn size_hint(&self) -> http_body::SizeHint {
+        self.body.size_hint()
+    }
+}
+
+/// Reads and drops what's left of a refused request's body, up to `max` and as long as it keeps up (`Timed`), holding
+/// none of it, so a client still sending it then reads the refusal rather than a broken connection. Not when the
+/// client waits to be asked for it (`Expect: 100-continue`): it then gets the refusal before it sends anything.
+async fn drain(req: Request, max: usize) {
+    if req.headers().get(header::EXPECT).is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"100-continue")) {
+        return;
+    }
+    let mut body = Timed::new(req.into_body());
+    while body.read <= max as u64 {
+        match std::future::poll_fn(|cx| axum::body::HttpBody::poll_frame(std::pin::Pin::new(&mut body), cx)).await {
+            Some(Ok(_)) => {}
+            _ => return,
+        }
+    }
+}
+
+/// A large-body route's checks before its body is read (`signed_in`): bodies up to `max`, and with `role`, that
+/// role in the vault the path names.
+#[derive(Clone)]
+struct Big {
+    db: Db,
+    gate: Arc<Gate>,
+    max: usize,
+    role: Option<Role>,
+}
+
+/// Refuses a request without a valid session before its body is read, and with `Big::role`, one without that role
+/// in the path's vault, and a file the account it counts against has no room for. Then waits for room to hold the
+/// body (`Gate`), which the handler keeps as `Held`, and reads it against a deadline (`BODY_RATE`).
+async fn signed_in(State(big): State<Big>, req: Request, next: axum::middleware::Next) -> Response {
+    let len = req.headers().get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()?.parse::<usize>().ok());
+    if len.is_some_and(|n| n > big.max) {
+        // In the words axum uses once the body is read.
+        return (StatusCode::PAYLOAD_TOO_LARGE, "Failed to buffer the request body: length limit exceeded").into_response();
+    }
+    let checked = (|| -> R<String> {
+        let db = lock(&big.db);
+        let c = caller(&db, req.headers())?;
+        // /v1/vaults/{id}, and /files/{fid} for a file.
+        let path: Vec<&str> = req.uri().path().split('/').collect();
+        if let (Some(min), Some(id)) = (big.role, path.get(3)) {
+            let vault = hex_id(id)?;
+            // The role only: an agent's approval is the handler's to ask for.
+            if let Err(e) = has_role(&db, &vault, &c, min) {
+                // As `put_vault` does with a refused push: its stage is never used again.
+                if req.method() == axum::http::Method::PUT && path.len() == 4 {
+                    db.execute("DELETE FROM staged WHERE vault_id = ? AND username = ?", params![&vault[..], c.username]).map_err(db_err)?;
+                }
+                return Err(e);
+            }
+            // Not for an agent whose access here asks first: its approval comes first, in the handler.
+            let asks: bool = !c.human
+                && db.query_row("SELECT ask FROM members WHERE vault_id = ? AND username = ?", params![&vault[..], c.username], |r| r.get(0)).map_err(db_err)?;
+            if let (Some(&"files"), Some(fid), Some(n), Some(cfg), false) = (path.get(4), path.get(5), len, req.extensions().get::<Config>(), asks) {
+                file_fits(&db, cfg, &vault, &hex_id(fid)?, n, &c.username)?;
+            }
+        }
+        Ok(c.payer)
+    })();
+    let payer = match checked {
+        Ok(p) => p,
+        Err(e) => {
+            // The refusal goes out at once, to a client that reads it before sending the rest too.
+            tokio::spawn(drain(req, big.max));
+            return e.into_response();
+        }
+    };
+    // A small body (a keyring, most pushes) waits for nobody: any route takes that much anyway. Not a file, whose
+    // upload to the bucket goes on holding it after the client has gone (`put_file`).
+    let held = match len {
+        Some(n) if n <= SMALL_BODY && big.max < MAX_FILE => Held(None),
+        _ => big.gate.admit(&payer, len.unwrap_or(big.max)).await,
+    };
+    let (mut parts, body) = req.into_parts();
+    // Kept here as well: a handler's extractors drop the request's extensions before it runs.
+    parts.extensions.insert(held.clone());
+    let res = next.run(Request::from_parts(parts, axum::body::Body::new(Timed::new(body)))).await;
+    drop(held);
+    res
+}
+
+/// Whether `len` bytes replacing `file` (if it's there) fit the account `vault` counts against, as `put_file` judges
+/// the upload once it's read (an add-only member replaces nothing), so it's refused before it's sent.
+fn file_fits(db: &Connection, cfg: &Config, vault: &[u8], file: &[u8], len: usize, who: &str) -> R<()> {
+    let old: Option<u64> = db
+        .query_row(&format!("SELECT {FILE_SIZE} FROM files WHERE vault_id = ? AND id = ?"), params![vault, file], |r| r.get(0))
+        .optional()
+        .map_err(db_err)?;
+    if old.is_some() && add_only(db, vault, who)? {
+        return Err(ADD_ONLY);
+    }
+    let payer = creator(db, vault)?;
+    let Some((quota, full)) = limit(db, cfg, payer.as_deref())? else { return Ok(()) };
+    let before = usage(db, payer.as_deref())?;
+    let after = before.saturating_sub(old.unwrap_or(0)) + len as u64;
+    if after > quota && after > before {
+        return Err(full);
+    }
+    Ok(())
 }
 
 // ---------- Rate limits ----------
@@ -1283,8 +1509,14 @@ const ADD_ONLY: (StatusCode, &str) = (StatusCode::FORBIDDEN, "you may only add n
 /// Every vault request but leaving goes through here: the role, and an agent's approval (`need_approval`). Leaving
 /// checks the approval only where it would let a parent into its child vaults (`leave`).
 fn need_role(db: &Connection, vault: &[u8], c: &Caller, min: Role) -> R<()> {
+    has_role(db, vault, c, min)?;
+    need_approval(db, vault, c)
+}
+
+/// `need_role` without the approval.
+fn has_role(db: &Connection, vault: &[u8], c: &Caller, min: Role) -> R<()> {
     match role(db, vault, &c.username)? {
-        Some(r) if r >= min => need_approval(db, vault, c),
+        Some(r) if r >= min => Ok(()),
         Some(_) => Err(DENIED),
         None => Err((StatusCode::NOT_FOUND, "no such vault")),
     }
@@ -1490,7 +1722,7 @@ fn audit_log(db: &Connection, vault: &[u8], who: &str, action: &str) -> R<()> {
 /// `parent`: for a child agent, the agent that made it, which its identity names as its owner (DESIGN "Agents").
 fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Option<&str>, parent: Option<&str>, admin: bool) -> R<Identity> {
     check_size(&req.account_key, MAX_ACCOUNT_KEY)?;
-    // A new account's keyring is about 600 bytes; one this size counts nowhere (`usage`).
+    // A new account's keyring is about 600 bytes; a person's this size never counts (`usage`).
     check_size(&req.keyring, FREE_KEYRING)?;
     if req.identity.body.0.len() > max_body("identity") {
         return Err((BAD, "document too large"));
@@ -1579,7 +1811,7 @@ async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
     Ok(StatusCode::CREATED)
 }
 
-async fn create_agent(State(db): State<Db>, h: HeaderMap, Json(req): Json<SignupRequest>) -> R<StatusCode> {
+async fn create_agent(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap, Json(req): Json<SignupRequest>) -> R<StatusCode> {
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
     if req.vault.is_some() || req.invite.is_some() {
@@ -1607,7 +1839,8 @@ async fn create_agent(State(db): State<Db>, h: HeaderMap, Json(req): Json<Signup
     }
     // A child belongs to the person (plan, quota, their switch), with the agent that made it as its parent.
     let parent = (!c.human).then_some(c.username.as_str());
-    insert_account(&tx, &req, Kind::Agent, Some(&c.payer), parent, false)?;
+    // Its account counts against the person in full (`usage`).
+    within_quota(&tx, &cfg, Some(&c.payer), || insert_account(&tx, &req, Kind::Agent, Some(&c.payer), parent, false))?;
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
 }
@@ -1621,9 +1854,10 @@ const MAX_CHILDREN: i64 = 50;
 const MAX_ALL_CHILDREN: i64 = 500;
 /// The largest sealed Account Key (73 bytes as clients make it).
 const MAX_ACCOUNT_KEY: usize = 4 << 10;
-/// Keyring bytes stored whatever the quota (about 60 contacts), so pinning a contact never
-/// fails on a full or lapsed account: only what a keyring holds past it counts (`usage`),
-/// and growing it then needs room (`put_keyring`).
+/// Keyring bytes a person stores whatever the quota (about 60 contacts), so pinning a contact
+/// never fails on a full or lapsed account: only what their keyring holds past it counts
+/// (`usage`), and growing it then needs room (`put_keyring`). People only: an agent's
+/// account counts in full, so making agents never multiplies it.
 const FREE_KEYRING: usize = 256 << 10;
 
 async fn login(
@@ -2298,8 +2532,8 @@ async fn put_keyring(State(db): State<Db>, axum::Extension(cfg): axum::Extension
         }
         Ok(())
     };
-    // What it holds past FREE_KEYRING counts against the quota (an agent's against its owner's).
-    if req.keyring.0.len() > FREE_KEYRING { within_quota(&tx, &cfg, Some(&c.payer), write)? } else { write()? }
+    // What a person's keyring holds past FREE_KEYRING counts against their quota, and an agent's in full against its person's.
+    if !c.human || req.keyring.0.len() > FREE_KEYRING { within_quota(&tx, &cfg, Some(&c.payer), write)? } else { write()? }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -2373,6 +2607,7 @@ fn leave_vault(tx: &Transaction, cfg: &Config, vault: &[u8], username: &str, why
     for table in ["members", "vault_keys", "staged"] {
         tx.execute(&format!("DELETE FROM {table} WHERE vault_id = ?2 AND {}", in_set("username")), params![username, vault]).map_err(db_err)?;
     }
+    tx.execute("UPDATE vaults SET someone_left = 1 WHERE id = ?", [vault]).map_err(db_err)?;
     if hand_off(tx, cfg, username, Some(vault), held)? {
         return Ok(());
     }
@@ -3123,9 +3358,9 @@ async fn create_invite(State(db): State<Db>, axum::Extension(cfg): axum::Extensi
 
 /// Bytes `account` stores: items, files, staged items, every roster version and
 /// manifest (with the latest one's sealed part) of the vaults it pays for, the
-/// share links and messages it and its agents sent, and what its and its agents'
-/// keyrings hold past `FREE_KEYRING` (a disabled agent's in full, so only enabled agents
-/// multiply the free allowance). Rosters and manifests stored
+/// share links and messages it and its agents sent, what its keyring holds past
+/// `FREE_KEYRING`, and its agents' accounts in full (keyring, identity and sealed Account
+/// Key: agents are only ever disabled, never deleted). Rosters and manifests stored
 /// before history counted (`rosters.counted`, `manifests.sealed` NULL) count only
 /// while they're the latest: nobody can delete them.
 // ponytail: sums the whole history on most writes; keep a running total per vault if that gets slow.
@@ -3145,7 +3380,8 @@ fn usage_sql() -> String {
                      WHERE v.creator = ?1 AND (m.sealed IS NOT NULL OR m.counter = v.counter))
                   + (SELECT COALESCE(SUM(length(blob)), 0) FROM links WHERE {})
                   + (SELECT COALESCE(SUM(octet_length(signed)), 0) FROM messages WHERE {})
-                  + (SELECT COALESCE(SUM(MAX(length(keyring) - IIF(disabled AND kind = 'agent', 0, {FREE_KEYRING}), 0)), 0) FROM accounts WHERE {})",
+                  + (SELECT COALESCE(SUM(IIF(kind = 'agent', length(keyring) + octet_length(identity) + length(account_key), MAX(length(keyring) - {FREE_KEYRING}, 0))), 0)
+                     FROM accounts WHERE {})",
         in_set("creator"),
         in_set("sender"),
         in_set("username")
@@ -3326,8 +3562,8 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
             tx.execute("DELETE FROM approvals WHERE vault_id = ? AND agent = ?", params![vault, m.username]).map_err(db_err)?;
         }
         tx.execute(
-            "INSERT INTO members(vault_id, username, role, expires, add_only, ask) VALUES(?,?,?,?,?,?)",
-            params![vault, m.username, role.as_str(), m.expires, add_only, ask],
+            "INSERT INTO members(vault_id, username, role, expires, add_only, ask, contents) VALUES(?,?,?,?,?,?,?)",
+            params![vault, m.username, role.as_str(), m.expires, add_only, ask, contents(m)],
         )
         .map_err(db_err)?;
     }
@@ -3339,7 +3575,7 @@ fn store_roster(tx: &Transaction, vault: &[u8], s: &Signed, r: &Roster) -> R<()>
     )
     .map_err(db_err)?;
     tx.execute(
-        "UPDATE vaults SET roster_version = ?, roster_hash = ?, epoch = ? WHERE id = ?",
+        "UPDATE vaults SET roster_version = ?, roster_hash = ?, epoch = ?, someone_left = 0 WHERE id = ?",
         params![r.version, &sha256(&s.body.0)[..], r.epoch, vault],
     )
     .map_err(db_err)?;
@@ -3513,10 +3749,21 @@ async fn create_vault(State(db): State<Db>, axum::Extension(cfg): axum::Extensio
     if c.child {
         return Err((StatusCode::FORBIDDEN, "a child agent can't make vaults"));
     }
-    // A child vault's parent goes in only let in everywhere it asks first; out of the transaction, so a refusal still
-    // asks the owner (`need_approval`).
+    // A child vault's parent goes in only let in everywhere it asks first, and into each vault its copies come from
+    // that asks first; out of the transaction, so a refusal still asks the owner (`need_approval`), for each of them.
     if !c.human {
-        let_in_everywhere(&db, &c)?;
+        if nv.sources.len() > MAX_MEMBERS {
+            return Err((StatusCode::FORBIDDEN, "a child vault's copies come from at most 1000 vaults"));
+        }
+        let mut first = let_in_everywhere(&db, &c);
+        for src in sources(&nv) {
+            // Not a child vault, which `check_child_vault` refuses as a source anyway.
+            let child_vault: bool = db.query_row("SELECT parent IS NOT NULL FROM vaults WHERE id = ?", [&src.0[..]], |r| r.get(0)).optional().map_err(db_err)?.unwrap_or(false);
+            if !child_vault && role(&db, &src.0, &c.username)?.is_some() {
+                first = first.and(need_approval(&db, &src.0, &c));
+            }
+        }
+        first?;
     }
     let tx = db.transaction().map_err(db_err)?;
     if c.human {
@@ -3572,41 +3819,43 @@ fn check_child_vault(tx: &Transaction, c: &Caller, nv: &NewVault) -> R<String> {
     if r.members.iter().any(|m| m.username == c.username && level(&m.policy) > level(&child.policy)) {
         return refuse("your own entry in a child vault carries your child's level");
     }
-    // Each once: a source costs a roster parse under the lock.
-    for src in nv.sources.iter().collect::<std::collections::BTreeSet<_>>() {
+    for src in sources(nv) {
         // Copies come from the originals, never from another child vault (where the caller is an owner for good).
         let child_vault: bool = tx.query_row("SELECT parent IS NOT NULL FROM vaults WHERE id = ?", [&src.0[..]], |r| r.get(0)).optional().map_err(db_err)?.unwrap_or(false);
         if child_vault {
             return refuse("you can only copy items from vaults you can read");
         }
-        // The caller's entry in the source vault's current roster, while it's still a current member there.
-        let entry = match role(tx, &src.0, &c.username)? {
-            Some(_) => current_roster(tx, &src.0)?.members.into_iter().find(|m| m.username == c.username),
-            None => None,
-        };
-        let Some(entry) = entry else { return refuse("you can only copy items from vaults you can read") };
-        // Only from a vault this session was let into, where it asks first (DESIGN "Agents").
+        // The caller's entry in the source vault's current roster, while it's still a current member there: kept
+        // with its membership (`store_roster`), so no roster is parsed under the lock.
+        let entry: Option<(Option<u64>, bool, Option<String>)> = tx
+            .query_row(
+                "SELECT expires, ask, contents FROM members WHERE vault_id = ? AND username = ? AND (expires IS NULL OR expires > ?)",
+                params![&src.0[..], c.username, now()],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()
+            .map_err(db_err)?;
+        let Some((expires, ask, contents)) = entry else { return refuse("you can only copy items from vaults you can read") };
+        // Only from a vault this session was let into, where it asks first (DESIGN "Agents"); asked in `create_vault`.
         need_approval(tx, &src.0, c)?;
-        if entry.expires.is_some_and(|pe| child.expires.is_none_or(|e| e > pe)) {
+        if expires.is_some_and(|pe| child.expires.is_none_or(|e| e > pe)) {
             return refuse("a child agent's access can't last longer than yours");
         }
-        if level(&child.policy) > level(&entry.policy) {
+        // None (an older server's row) or unknown: the least.
+        if level(&child.policy) > contents.map_or(plaintext_core::api::Contents::Names, plaintext_core::api::Contents::from) {
             return refuse("a child agent can't see more than you do");
         }
         // Its copies ask the person first as the originals do, with each new session of the child.
-        if entry.policy.as_ref().is_some_and(|p| p.ask) && !child.policy.as_ref().is_some_and(|p| p.ask) {
+        if ask && !child.policy.as_ref().is_some_and(|p| p.ask) {
             return refuse("a vault you copy from asks your owner first, so your child agent must ask too: update plaintext");
         }
     }
     Ok(child.username.clone())
 }
 
-/// A vault's current roster.
-fn current_roster(db: &Connection, vault: &[u8]) -> R<Roster> {
-    let s: String = db
-        .query_row("SELECT r.signed FROM rosters r JOIN vaults v ON v.id = r.vault_id AND r.version = v.roster_version WHERE v.id = ?", [vault], |r| r.get(0))
-        .map_err(db_err)?;
-    parse(&serde_json::from_str::<Signed>(&s).map_err(db_err)?)
+/// The vaults a child vault's copies come from, each once.
+fn sources(nv: &NewVault) -> std::collections::BTreeSet<&Hex> {
+    nv.sources.iter().collect()
 }
 
 #[derive(Deserialize)]
@@ -3740,22 +3989,37 @@ async fn get_vault(
         .optional()
         .map_err(db_err)?
         .map(B64);
-    // Roster members the server no longer serves: they left, or their accounts were deleted.
-    let (roster,): (String,) = db
-        .query_row(
-            "SELECT signed FROM rosters WHERE vault_id = ?1 AND version = (SELECT roster_version FROM vaults WHERE id = ?1)",
-            [&vault[..]],
-            |r| Ok((r.get(0)?,)),
-        )
-        .map_err(db_err)?;
-    let roster: Roster = parse(&serde_json::from_str::<Signed>(&roster).map_err(db_err)?)?;
+    // Roster members the server no longer serves: they left, or their accounts were deleted. Only once someone has
+    // (`someone_left`), so a pull parses no roster under the lock otherwise; only its names, then.
     let mut gone = Vec::new();
-    for m in roster.members {
-        let kept: bool = db
-            .query_row("SELECT COUNT(*) FROM members WHERE vault_id = ? AND username = ?", params![&vault[..], m.username], |r| r.get(0))
+    let roster: Option<String> = db
+        .query_row(
+            "SELECT r.signed FROM vaults v JOIN rosters r ON r.vault_id = v.id AND r.version = v.roster_version WHERE v.id = ? AND v.someone_left",
+            [&vault[..]],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(db_err)?;
+    if let Some(roster) = roster {
+        #[derive(Deserialize)]
+        struct Names {
+            members: Vec<Named>,
+        }
+        #[derive(Deserialize)]
+        struct Named {
+            username: String,
+        }
+        let roster: Names = parse(&serde_json::from_str::<Signed>(&roster).map_err(db_err)?)?;
+        let kept: std::collections::HashSet<String> = db
+            .prepare("SELECT username FROM members WHERE vault_id = ?")
+            .map_err(db_err)?
+            .query_map([&vault[..]], |r| r.get(0))
+            .map_err(db_err)?
+            .collect::<Result<_, _>>()
             .map_err(db_err)?;
-        if !kept {
-            gone.push(m.username);
+        gone = roster.members.into_iter().map(|m| m.username).filter(|u| !kept.contains(u)).collect();
+        if gone.is_empty() {
+            db.execute("UPDATE vaults SET someone_left = 0 WHERE id = ?", [&vault[..]]).map_err(db_err)?;
         }
     }
     Ok(Json(VaultResponse { counter, manifests, rosters, key, items, gone, keep, more: page.full, sealed }))
@@ -4103,7 +4367,14 @@ async fn audit(State(db): State<Db>, h: HeaderMap, Path(id): Path<String>) -> R<
     Ok(Json(list))
 }
 
-async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap, Path((id, fid)): Path<(String, String)>, body: Bytes) -> R<StatusCode> {
+async fn put_file(
+    State(db): State<Db>,
+    axum::Extension(cfg): axum::Extension<Config>,
+    axum::Extension(held): axum::Extension<Held>,
+    h: HeaderMap,
+    Path((id, fid)): Path<(String, String)>,
+    body: Bytes,
+) -> R<StatusCode> {
     let (vault, file) = (hex_id(&id)?, hex_id(&fid)?);
     if body.is_empty() || body.len() > MAX_FILE {
         return Err((BAD, "file size"));
@@ -4157,7 +4428,13 @@ async fn put_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
         tx.commit().map_err(db_err)?;
     }
     let (o, b) = (object.clone(), body.clone());
-    let up = tokio::task::spawn_blocking(move || s3.put(&o, &b)).await.unwrap_or_else(|e| Err(e.to_string()));
+    // Holds its room in the `Gate` while it runs, even after the client goes.
+    let up = tokio::task::spawn_blocking(move || {
+        let _held = held;
+        s3.put(&o, &b)
+    })
+    .await
+    .unwrap_or_else(|e| Err(e.to_string()));
     let done = up
         .map_err(|e| {
             eprintln!("storing a file: {e}");
@@ -4682,6 +4959,125 @@ mod tests {
         assert_eq!(usage(), before + 10);
     }
 
+    /// Only a person's own keyring has the free allowance: their agents' accounts count in full, so making an agent
+    /// or an agent's keyring growing needs room in the person's account.
+    #[test]
+    fn agents_count_against_their_owner() {
+        let (url, token, mut keyring, web, _rt) = alice(super::Config { quota: Some(100 << 10), ..Default::default() });
+        let usage = || call(&web, "GET", &format!("{url}/v1/account"), &token, serde_json::Value::Null).1["usage"].as_u64().unwrap();
+        let put = |token: &str, n: usize, counter: u64| call(&web, "PUT", &format!("{url}/v1/account/keyring"), token, serde_json::json!({ "expected_counter": counter, "keyring": plaintext_core::api::B64(vec![7; n]) })).0;
+        let agent = |keyring: &mut plaintext_core::identity::Keyring, name: &str| {
+            let (key, a) = plaintext_core::create_agent(keyring, name).unwrap();
+            (key, call(&web, "POST", &format!("{url}/v1/agents"), &token, serde_json::to_value(&a.request).unwrap()).0)
+        };
+        assert_eq!(put(&token, super::FREE_KEYRING, 0), 204, "hers is free up to the allowance");
+        let before = usage();
+        let (key, made) = agent(&mut keyring, "alice-a");
+        assert_eq!(made, 201);
+        let account = usage() - before;
+        assert!(account > 1000, "its keyring, identity and sealed key count: {account}");
+        let login = plaintext_core::login_request(&plaintext_core::crypto::derive_agent(&key), super::now_ms(), "t", &plaintext_core::crypto::server_host(&url));
+        let (status, body) = call(&web, "POST", &format!("{url}/v1/login"), "", serde_json::to_value(&login).unwrap());
+        assert_eq!(status, 200);
+        let agent_token = body["token"].as_str().unwrap().to_owned();
+        assert_eq!(put(&agent_token, 50_000, 0), 204, "within her quota");
+        assert!(usage() > before + 50_000);
+        assert_eq!(put(&agent_token, 150_000, 1), 507, "past her quota, an agent's keyring grows no more");
+        assert_eq!(put(&agent_token, 40_000, 1), 204, "smaller");
+        // Full, she makes no more agents.
+        let room = (100 << 10) - usage() as usize;
+        assert_eq!(put(&token, super::FREE_KEYRING + room - 100, 1), 204);
+        assert_eq!(agent(&mut keyring, "alice-b").1, 507);
+    }
+
+    /// A request waits for room for its body: in the person's share first, so one person waiting holds up nobody
+    /// else, then in the server's total.
+    #[tokio::test]
+    async fn large_bodies_wait_for_room() {
+        let gate = super::Gate::new(4, 2);
+        async fn pending(f: impl std::future::Future<Output = super::Held>) -> bool {
+            tokio::time::timeout(std::time::Duration::from_millis(50), f).await.is_err()
+        }
+        let a = gate.admit("alice", 2048).await;
+        assert!(pending(gate.admit("alice", 1)).await, "alice's share is taken");
+        let b = gate.admit("bob", 100 << 20).await;
+        assert!(pending(gate.admit("carol", 1)).await, "the total is taken; a body counts as at most a share");
+        drop(a);
+        let _c = gate.admit("carol", 1).await;
+        let _a = gate.admit("alice", 1024).await;
+        let held = b.clone();
+        drop(b);
+        assert!(pending(gate.admit("bob", 1)).await, "held until every copy goes");
+        drop(held);
+        let _b = gate.admit("bob", 1).await;
+    }
+
+    /// A body that falls behind, or stops coming, fails about half a minute after it does, which ends its request and
+    /// gives its room back, even after it came fast at first.
+    #[tokio::test(start_paused = true)]
+    async fn a_stalled_body_fails() {
+        struct Stalls(Option<axum::body::Bytes>);
+        impl axum::body::HttpBody for Stalls {
+            type Data = axum::body::Bytes;
+            type Error = axum::Error;
+            fn poll_frame(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<Option<Result<http_body::Frame<Self::Data>, Self::Error>>> {
+                match self.get_mut().0.take() {
+                    Some(b) => std::task::Poll::Ready(Some(Ok(http_body::Frame::data(b)))),
+                    None => std::task::Poll::Pending,
+                }
+            }
+        }
+        for first in [None, Some(axum::body::Bytes::from(vec![0; 8 << 20]))] {
+            let start = tokio::time::Instant::now();
+            let body = axum::body::Body::new(super::Timed::new(axum::body::Body::new(Stalls(first))));
+            assert!(axum::body::to_bytes(body, 64 << 20).await.is_err());
+            assert_eq!(start.elapsed().as_secs(), 30, "half a minute after it stops, not when 8 MiB would be due (8.5 min)");
+        }
+        let start = tokio::time::Instant::now();
+        assert!(super::body_deadline(start, 64 << 20) < start + std::time::Duration::from_secs(70 * 60), "a 64 MiB file gets under 70 minutes");
+    }
+
+
+    /// A database from before `members.contents` gets each member's level from the vault's current roster.
+    #[test]
+    fn contents_migration() {
+        use plaintext_core::api::{B64, Changes, Contents, Hex, Member, Policy, Role, Roster, Signed};
+        let path = std::env::temp_dir().join(format!("plaintext-contents-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let old = rusqlite::Connection::open(&path).unwrap();
+        old.execute_batch(include_str!("schema.sql")).unwrap();
+        let member = |name: &str, contents: Option<Contents>| Member {
+            username: name.into(),
+            sign_pk: B64(vec![]),
+            enc_pk: B64(vec![]),
+            kem_pk: B64(vec![]),
+            role: Role::Reader,
+            expires: None,
+            policy: contents.map(|contents| Policy { contents, changes: Changes::None, tags: vec![], ask: false, compare: false }),
+        };
+        let roster = |version: u64, bot: Contents| {
+            let r = Roster { vault_id: Hex([1; 16]), version, prev: B64(vec![]), epoch: 0, key_check: B64(vec![]), members: vec![member("alice", None), member("alice-bot", Some(bot))] };
+            serde_json::to_string(&Signed { body: B64(serde_json::to_vec(&r).unwrap()), signer: "alice".into(), sig: B64(vec![]) }).unwrap()
+        };
+        old.execute("INSERT INTO vaults(id, counter, epoch, roster_version) VALUES (x'01', 0, 0, 1), (x'02', 0, 0, 0)", []).unwrap();
+        for (v, version, signed) in [(1u8, 0, roster(0, Contents::See)), (1, 1, roster(1, Contents::Use)), (2, 0, r#"{"body":"","signer":"x","sig":""}"#.into())] {
+            old.execute("INSERT INTO rosters(vault_id, version, signed) VALUES (?, ?, ?)", rusqlite::params![vec![v], version, signed]).unwrap();
+        }
+        old.execute_batch("INSERT INTO members(vault_id, username, role) VALUES (x'01', 'alice', 'owner'), (x'01', 'alice-bot', 'reader'), (x'02', 'x-bot', 'reader')")
+            .unwrap();
+        drop(old);
+        for _ in 0..2 {
+            let db = super::open_db(path.to_str().unwrap()).unwrap();
+            let rows: Vec<(String, Option<String>)> =
+                db.prepare("SELECT username, contents FROM members ORDER BY username").unwrap().query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().map(Result::unwrap).collect();
+            let rows: Vec<_> = rows.iter().map(|(u, c)| (u.as_str(), c.as_deref())).collect();
+            assert_eq!(rows, [("alice", Some("see")), ("alice-bot", Some("use")), ("x-bot", Some("names"))], "the current roster's; an unreadable one gives the least");
+            let unknown: i64 = db.query_row("SELECT COUNT(*) FROM vaults WHERE someone_left = 1", [], |r| r.get(0)).unwrap();
+            assert_eq!(unknown, 2, "until a pull finds nobody gone, whether anyone left is unknown");
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
     /// Agents, open invites and failed purchase checks are limited per person or address.
     #[test]
     fn agents_invites_and_purchase_checks_have_limits() {
@@ -4694,9 +5090,8 @@ mod tests {
         let more = serde_json::to_value(&more.request).unwrap();
         assert_eq!(call(&web, "POST", &format!("{url}/v1/agents"), &token, more.clone()).0, 409);
         let usage = || call(&web, "GET", &format!("{url}/v1/account"), &token, serde_json::Value::Null).1["usage"].as_u64().unwrap();
-        let before = usage();
+        assert!(usage() > 100 * 10_000, "agents' accounts count in full");
         assert_eq!(call(&web, "POST", &format!("{url}/v1/users/alice-a0/disable"), &token, serde_json::Value::Null).0, 204);
-        assert!(usage() > before, "a disabled agent's keyring counts in full");
         assert_eq!(call(&web, "POST", &format!("{url}/v1/agents"), &token, more).0, 201, "a disabled agent frees its place");
 
         let invite = || call(&web, "POST", &format!("{url}/v1/invites"), &token, serde_json::json!({ "id": hex::encode(plaintext_core::crypto::random::<16>()) })).0;
