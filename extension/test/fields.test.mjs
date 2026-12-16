@@ -244,3 +244,13 @@ test("an edit is the person's only when it put in just what the browser said, at
   assert.ok(!edited(at('mysecret', '', 'deleteContentBackward'), 'mysecr'))
   assert.ok(!edited(at('ab', 'か', 'insertCompositionText', { base: null }), 'abか'))
 })
+
+test('a button that moves a sign-in on, in ten languages, and never one that goes another way', () => {
+  const { movesOn, signingUp, signsIn } = globalThis.plaintextFields
+  for (const s of ['Next', 'Sign in', 'Log in', 'Continue', 'Verify', 'Submit form', 'Weiter', 'Anmelden', 'Se connecter', 'Suivant', 'Iniciar sesión', 'Siguiente', 'Próximo', 'Accedi', 'Volgende', 'Zaloguj się', 'Далее', 'Войти', 'Продолжить', 'Увійти', 'Далі'])
+    assert.ok(movesOn(s), s)
+  for (const s of ['Forgot password?', 'Create account', 'Sign in with Google', 'Next step: pay', 'Nextcloud', 'Signing', 'Konto löschen', 'Weiter mit Google', 'Weiter zur Kasse', 'Passwort vergessen', 'Créer un compte', 'Continuer avec Apple', 'Continuar con Apple', 'Continuar com Google', 'Doorgaan met Google', 'Удалить аккаунт', 'Подтвердить', 'Забыли пароль?', 'Продолжить через Google', 'Pagar', 'Zapłać'])
+    assert.ok(!movesOn(s), s)
+  assert.ok(signsIn('Вход в аккаунт') && signsIn('Anmeldung') && signsIn('Sign in to GitHub') && !signsIn('Design'))
+  assert.ok(signingUp('Регистрация') && signingUp('Créer un compte') && signingUp('Sign up') && !signingUp('Sign in'))
+})

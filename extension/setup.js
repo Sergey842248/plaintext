@@ -401,6 +401,20 @@ $('lock').addEventListener('change', () => {
   })
 })
 
+// Signing in (lib/auto.js): kept in storage.local, where the background reads them, paired with the app or not.
+const AUTOFILL = { auto: false, picker: true }
+chrome.storage.local.get('autofill').then(({ autofill }) => {
+  const now = { ...AUTOFILL, ...autofill }
+  $('auto').checked = now.auto
+  $('picker').checked = now.picker
+}, () => {})
+for (const id of ['auto', 'picker']) {
+  $(id).addEventListener('change', () => {
+    $('fill-msg').textContent = ''
+    chrome.storage.local.set({ autofill: { auto: $('auto').checked, picker: $('picker').checked } }).catch((x) => ($('fill-msg').textContent = `That setting wasn’t saved: ${x.message}`))
+  })
+}
+
 // Firefox for Android has no keyboard shortcuts, so the paragraph stays empty there.
 chrome.commands?.getAll().then((cmds) => {
   const keys = cmds.find((c) => c.name === 'fill')?.shortcut

@@ -4,6 +4,7 @@
 // which answers it; nothing is kept here, not even while unlocked, except a
 // login waiting to be saved (memory only, as in background.js). Signing in,
 // syncing and saving logins happen in the app.
+import { best, noteFill } from './auto.js'
 import { dropPending, fail, filledFirst, fillLogin, fillTab, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
 
 /** The page messages answered by asking the app with `native(action, args)`;
@@ -15,13 +16,17 @@ export function appMode(native, copied) {
     return { page: page && hostOf(page), rows: await filledFirst(tabId, rows), several }
   }
 
-  async function fill(tabId, key, vault, id) {
+  /** `opts`: lib/auto.js's (`submit`, `remember`); nothing here counts as activity anyway (the app keeps the time). */
+  async function fill(tabId, key, vault, id, opts = {}) {
+    // The login's own code, by its ids: on a code step on its own (Google's 2-Step Verification), the login chosen
+    // on the step before, whose `fill` the app has just checked against this page.
     const code = async () => {
       const { totp: spec } = await native('item', { key, vault, id })
       return spec ? ((await native('totp', { spec }))?.[0] ?? null) : null
     }
-    await fillLogin(tabId, (page) => native('fill', { key, vault, id, page }), code)
-    await rememberFill(tabId, key, vault, id)
+    const { page, username } = await fillLogin(tabId, (page) => native('fill', { key, vault, id, page }), code, opts)
+    await rememberFill(tabId, key, vault, id, { username, ...opts.remember })
+    await noteFill(tabId, page, key, vault, id, username)
     return true
   }
 
@@ -108,11 +113,14 @@ export function appMode(native, copied) {
   /** The keyboard shortcut: the page's best login, or the popup. */
   async function fillBest(tabId) {
     const { rows } = await list(tabId, '')
-    const best = rows.find((r) => r.here && r.has_password)
-    return best ? fill(tabId, best.account, best.vault, best.id) : chrome.action.openPopup()
+    const r = (await best(tabId, rows)) ?? rows.find((r) => r.here && r.has_password)
+    return r ? fill(tabId, r.account, r.vault, r.id) : chrome.action.openPopup()
   }
 
-  return { fromPage, fillBest, offerSave }
+  /** What lib/auto.js signs in with. `unlock` asks the app, which asks the person (a finger, Windows Hello). */
+  const ops = { list: (tabId) => list(tabId, ''), fill, unlock: () => native('unlock') }
+
+  return { fromPage, fillBest, offerSave, ops }
 }
 
 /** The 8 digits the extension and the app both show while pairing: the first 32

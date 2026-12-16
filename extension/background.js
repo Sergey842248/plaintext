@@ -19,6 +19,7 @@
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
 import init, { Account, PendingSignIn, generate, insecureUrl, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
+import { best, fromPicker, noteFill, onAccountClick, onGoogleClick, onKey, onMark, onPickerPort, onSignedOut, onStep } from './lib/auto.js'
 import { send } from './lib/net.js'
 import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, shownPending, stale, tabPage, updates } from './lib/tabs.js'
 import './lib/fields.js'
@@ -314,17 +315,38 @@ async function savePending(tabId, yes) {
 
 // ---------- Pages ----------
 
-async function fill(tabId, key, vault, id) {
+/** `opts`: lib/auto.js's (`submit`, `remember`, and `quiet` for a sign-in a page load started, which isn't someone
+ *  using Plaintext, so the idle lock isn't put off). */
+async function fill(tabId, key, vault, id, opts = {}) {
   const [, acct] = (await unlocked()).find(([a]) => a.key === key) ?? []
   if (!acct) throw fail('locked', 'Unlock Plaintext first.')
   const code = () => {
     const spec = JSON.parse(acct.item(vault, id)).totp
     return spec ? (JSON.parse(totp(spec, Date.now() / 1000) ?? 'null')?.[0] ?? null) : null
   }
-  await fillLogin(tabId, (page) => JSON.parse(acct.fill(vault, id, page)), code)
-  await rememberFill(tabId, key, vault, id)
-  await touch()
+  const { page, username } = await fillLogin(tabId, (page) => JSON.parse(acct.fill(vault, id, page)), code, opts)
+  await rememberFill(tabId, key, vault, id, { username, ...opts.remember })
+  await noteFill(tabId, page, key, vault, id, username)
+  if (!opts.quiet) await touch()
   return true
+}
+
+/** What lib/auto.js signs in with: this browser's own accounts, one core call at a time. A page load's checks
+ *  never unlock, nor put off the idle lock. */
+const own = {
+  list: (tabId) =>
+    serial(async () => {
+      await lockIfIdle()
+      if (!(await unlocked()).length) throw fail((await accounts()).length ? 'locked' : 'none', 'Unlock Plaintext first.')
+      return list(tabId, '')
+    }),
+  fill: (tabId, key, vault, id, opts) =>
+    serial(async () => {
+      await lockIfIdle()
+      return fill(tabId, key, vault, id, opts)
+    }),
+  // The password is typed into the popup, never into a page's frame.
+  unlock: null,
 }
 
 /** The page's logins first; every unlocked account's items. */
@@ -1193,7 +1215,47 @@ async function passkey(msg, sender) {
   }
 }
 
+/** The account picker's frame (picker.html) in a tab: an extension page, but one a page could load too, so it gets
+ *  only lib/auto.js's picker answers, for the tab it's in, and only with the nonce the tab's content script was
+ *  given. Its address may be Chrome's per-session one (`use_dynamic_url`), so it's known by its path. */
+function pickerFrame(sender) {
+  try {
+    const u = new URL(sender.url)
+    return sender.tab?.id != null && /^(chrome|moz)-extension:$/.test(u.protocol) && u.pathname === '/picker.html'
+  } catch {
+    return false
+  }
+}
+
+/** The top frame of a web page, as the browser reports it (never a sandboxed one: content.js doesn't run there). */
+const topPage = (sender) => sender.tab?.id != null && sender.frameId === 0 && /^https?:/.test(sender.url ?? '') && (!sender.origin || sender.origin === new URL(sender.url).origin)
+
+/** The content script's login steps and clicks (lib/auto.js), outside `serial`: `own` takes its turn for each call. */
+const AUTO = new Set(['loginStep', 'pickerOpen', 'pickerKey', 'googleClicked', 'googleAccount', 'signedOut'])
+
+async function autoFromContent(msg, sender) {
+  if (!topPage(sender)) return null
+  const ops = (await local('app')) ? viaApp.ops : own
+  const tabId = sender.tab.id
+  switch (msg.action) {
+    case 'loginStep':
+      return onStep(ops, tabId, sender.url, msg)
+    case 'pickerOpen':
+      return onMark(tabId, msg)
+    case 'pickerKey':
+      return onKey(tabId, msg.key).then(() => null)
+    case 'signedOut':
+      return onSignedOut(tabId, sender.url).then(() => null)
+    case 'googleClicked':
+      return onGoogleClick(tabId, sender.url).then(() => null)
+    case 'googleAccount':
+      return onAccountClick(tabId, sender.url, msg.email).then(() => null)
+  }
+}
+
 async function answer(msg, sender) {
+  if (pickerFrame(sender)) return msg?.action === 'picker' ? fromPicker((await local('app')) ? viaApp.ops : own, sender.tab.id, msg) : null
+  if (AUTO.has(msg?.action) && /^https?:/.test(sender.url ?? '')) return autoFromContent(msg, sender)
   const mine = (sender.url ?? '').startsWith(chrome.runtime.getURL(''))
   if (mine && PAIRING.has(msg?.action)) return pairing(msg)
   // Not one at a time: the app's prompt may wait for the person.
@@ -1204,6 +1266,8 @@ async function answer(msg, sender) {
   if (mine && msg?.action === 'touch') return touchFromView(!!msg.busy)
   return serial(() => (mine ? fromPage(msg) : fromContent(msg, sender)))
 }
+
+chrome.runtime.onConnect.addListener((port) => port.name === 'picker' && port.sender?.id === chrome.runtime.id && pickerFrame(port.sender) && onPickerPort(port))
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || msg?.action === 'wipe-clipboard') return false
@@ -1223,14 +1287,15 @@ chrome.commands?.onCommand.addListener(async (command, tab) => {
   serial(async () => {
     await lockIfIdle()
     const { rows } = await list(tab.id, '')
-    const best = rows.find((r) => r.here && r.has_password)
-    if (!best) return chrome.action.openPopup().catch(() => {})
-    return fill(tab.id, best.account, best.vault, best.id)
+    // The login the page's step points at (the email it shows, the login of the step before), else its first.
+    const r = (await best(tab.id, rows)) ?? rows.find((r) => r.here && r.has_password)
+    if (!r) return chrome.action.openPopup().catch(() => {})
+    return fill(tab.id, r.account, r.vault, r.id)
   }).catch(() => {})
 })
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  chrome.storage.session.remove([`pending:${tabId}`, `filled:${tabId}`])
+  chrome.storage.session.remove([`pending:${tabId}`, `filled:${tabId}`, `picker:${tabId}`, `idp:${tabId}`, `out:${tabId}`])
   passkeyCancel(tabId)
 })
 

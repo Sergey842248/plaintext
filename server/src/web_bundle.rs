@@ -5,7 +5,7 @@ bundle![
     "core.597401df52680add.js",
     "favicon.svg",
     "index.html",
-    "lib/icons.e7ba14f5c78c5629.js",
+    "lib/icons.33a79f2a1c8eb72a.js",
     "lib/net.cd9b749ae9c61107.js",
     "lib/style.87a0d5f37202d28c.css",
     "lib/ui.ca933b5594280ec2.js",
