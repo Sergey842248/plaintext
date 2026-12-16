@@ -434,7 +434,7 @@ It protects the key from everything outside the CLI process: the shell, the term
 
 | | |
 |---|---|
-| `POST /v1/signup` | `SignupRequest`; first account free, then an invite proof |
+| `POST /v1/signup` | `SignupRequest`; first account free, then an invite proof. `?c=<campaign>` (`[A-Za-z0-9_-]{1,64}`, anything else ignored): the code the sign-up link carried, which only adds one to that code's count for the day (`GET /v1/stats`), never to the account |
 | `POST /v1/agents` | `SignupRequest` for an agent, by its owner's session |
 | `POST /v1/login`, `/v1/logout` | signed for the server's host; optional `ttl` (seconds, at most 30 days); `keys`, `trust` (see "Signing in with a security key") |
 | `POST /v1/account/trust/revoke` | `{trust}`: stop trusting a device's token, by value; no session needed, 204 for any token |
@@ -449,6 +449,7 @@ It protects the key from everything outside the CLI process: the shell, the term
 | `DELETE /v1/account` | signed by the current login key (see "Deleting an account") |
 | `GET /v1/sessions`, `DELETE /v1/sessions/{id}` | |
 | `GET /v1/info` | public: version, open signup, no accounts yet, setup code needed |
+| `GET /v1/stats` | bearer `PLAINTEXT_STATS_TOKEN` (404 without it, or unset): `{accounts: [{day, count}], campaigns: [{day, campaign, count}]}`, new people a day and per campaign code over the last 90 UTC days and today, bare counters (`signup_counts`, at most 200 codes a day) that Plaintext Cloud's marketing reads instead of analytics. Not public: a made-up code sent to one person would show whoever polled it whether they signed up |
 | `POST /v1/pairing`, `POST /v1/pairing/{id}/take` | a new device's mailbox for a signed-in one's answer, and waiting for it (no session; see "Signing in by showing a code") |
 | `GET`/`PUT /v1/pairing/{id}` | the mailbox's keys and device name, and the answer, once (a person's session) |
 | `GET /v1/users`, `GET /v1/users/{name}` | directory (limited on open servers, see "Servers and accounts"); exact lookup |

@@ -1,8 +1,8 @@
 // Every file in docs/app, written by wasm/web.sh.
 bundle![
     "SHA256SUMS",
-    "app.4acf7976028f42e3.js",
-    "core.2400959b050a6cf9.js",
+    "app.f6c1ea36e48aa4d0.js",
+    "core.597401df52680add.js",
     "favicon.svg",
     "index.html",
     "lib/icons.e7ba14f5c78c5629.js",

@@ -761,6 +761,66 @@ fn hosted_server_and_several_servers() {
     assert_eq!(status(Session::login(Http::new(&url2), &derive("other pw", &sk2), "t")), 401);
 }
 
+/// A sign-up link's campaign code (`?c=`) is only a per-day counter: the stats count every new person, and those that
+/// came with a valid code, but never agents, nothing on the account keeps it, and only the stats token reads them.
+#[test]
+fn signup_counts() {
+    struct Campaign(&'static str, &'static str);
+    impl Transport for Campaign {
+        fn send(&self, method: &str, path: &str, token: Option<&str>, body: Option<Vec<u8>>) -> Result<(u16, Vec<u8>)> {
+            Http::new(self.0).send(method, &if path == "/v1/signup" { format!("{path}?{}", self.1) } else { path.into() }, token, body)
+        }
+
+        fn host(&self) -> String {
+            Http::new(self.0).host()
+        }
+    }
+    const TOKEN: &str = "a-stats-token-of-at-least-32-chars";
+    let (url, path) = server_with(plaintext_server::Config { open_signup: true, stats_token: Some(TOKEN.into()), ..Default::default() });
+    let url: &'static str = url.leak();
+    let stats = |token: &str| {
+        let (code, body) = Http::new(url).send("GET", "/v1/stats", Some(token), None).unwrap();
+        (code, serde_json::from_slice::<serde_json::Value>(&body).unwrap_or_default())
+    };
+    let (_, mut ann) = join(Campaign(url, "c=tp1-a"), "ann", "ann pw", None, "t");
+    join(Campaign(url, "x=1&c=tp1-a&c=other"), "bob", "bob pw", None, "t");
+    join(Campaign(url, "c=no%20spaces"), "cat", "cat pw", None, "t");
+    join(Campaign(url, "c="), "dan", "dan pw", None, "t");
+    join(Http::new(url), "eve", "eve pw", None, "t");
+    ann.create_agent("ann-bot").unwrap().1.unwrap();
+    assert_eq!(status(Session::signup(Campaign(url, "c=tp1-a"), "eve", "pw", None, "t")), 409, "a failed sign-up counts nothing");
+    assert_eq!(stats(&TOKEN[1..]).0, 404, "not without the token");
+    assert_eq!(Http::new(url).send("GET", "/v1/stats", None, None).unwrap().0, 404);
+    let (code, stats) = stats(TOKEN);
+    assert_eq!(code, 200);
+    let today = stats["accounts"][0]["day"].as_str().unwrap().to_string();
+    assert_eq!(stats, serde_json::json!({"accounts": [{"day": today, "count": 5}], "campaigns": [{"day": today, "campaign": "tp1-a", "count": 2}]}));
+    assert_eq!(count(&path, "SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name LIKE '%campaign%'"), 0);
+
+    // A day's distinct codes stop at 200; the accounts are still counted.
+    let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
+    for i in 1..200 {
+        db.execute("INSERT INTO signup_counts VALUES(date('now'), ?, 1)", [format!("x{i}")]).unwrap();
+    }
+    drop(db);
+    join(Campaign(url, "c=late"), "fay", "fay pw", None, "t");
+    join(Campaign(url, "c=tp1-a"), "gus", "gus pw", None, "t");
+    assert_eq!(count(&path, "SELECT count FROM signup_counts WHERE campaign = '' AND day = date('now')"), 7);
+    assert_eq!(count(&path, "SELECT COUNT(*) FROM signup_counts WHERE campaign = 'late'"), 0);
+    assert_eq!(count(&path, "SELECT count FROM signup_counts WHERE campaign = 'tp1-a'"), 3);
+
+    // Without a token nobody reads them; a new table starts from the people already there.
+    let (url2, path2) = server();
+    join(Http::new(&url2), "admin", "admin pw", Some("first-run-code"), "t");
+    assert_eq!(Http::new(&url2).send("GET", "/v1/stats", Some(""), None).unwrap().0, 404);
+    let (url3, _) = server_with(plaintext_server::Config { stats_token: Some(String::new()), ..Default::default() });
+    assert_eq!(Http::new(&url3).send("GET", "/v1/stats", None, None).unwrap().0, 404, "an empty token opens nothing");
+    let db = plaintext_server::open_db(path2.to_str().unwrap()).unwrap();
+    db.execute_batch("DROP TABLE signup_counts").unwrap();
+    drop(db);
+    assert_eq!(count(&path2, "SELECT count FROM signup_counts WHERE campaign = ''"), 1);
+}
+
 /// A proxy that rewrites `Host` makes the login after signup fail, but the
 /// account exists by then, so its Secret Key still comes back and works.
 #[test]

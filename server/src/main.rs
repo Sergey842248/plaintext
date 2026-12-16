@@ -69,6 +69,7 @@ async fn main() {
         // `\n` starts a new line: env files and single-line editors can't hold a real one.
         notice: env("PLAINTEXT_NOTICE").map(|t| plaintext_server::notice(&t.replace("\\n", "\n"), env("PLAINTEXT_NOTICE_URL").as_deref())),
         teams: env("PLAINTEXT_TEAMS").is_some_and(|v| v == "1"),
+        stats_token: env("PLAINTEXT_STATS_TOKEN").inspect(|t| assert!(t.len() >= 32, "PLAINTEXT_STATS_TOKEN is at least 32 characters")),
         purge_since: env("PLAINTEXT_PURGE_SINCE").map(|v| v.parse().expect("PLAINTEXT_PURGE_SINCE is a time in seconds since 1970")),
         mailgun: env("PLAINTEXT_MAILGUN_API_KEY").zip(env("PLAINTEXT_MAILGUN_DOMAIN")),
         mailgun_api: None,

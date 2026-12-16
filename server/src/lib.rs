@@ -324,6 +324,16 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     }
     // A disabled person's agents are disabled with them (databases from before that rule).
     c.execute("UPDATE accounts SET disabled = 1 WHERE disabled = 0 AND owner IN (SELECT username FROM accounts WHERE disabled = 1)", [])?;
+    // New accounts a day (`campaign` ''), and those whose sign-up link carried a campaign code (`signup`), as bare
+    // counters: nothing on the account says how it came (`stats`). A new table starts from the accounts there are.
+    if !c.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name = 'signup_counts')", [], |r| r.get::<_, bool>(0))? {
+        c.execute_batch(
+            "BEGIN;
+             CREATE TABLE signup_counts(day TEXT NOT NULL, campaign TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(day, campaign)) WITHOUT ROWID;
+             INSERT INTO signup_counts SELECT date(created, 'unixepoch'), '', COUNT(*) FROM accounts WHERE kind = 'human' GROUP BY 1;
+             COMMIT;",
+        )?;
+    }
     Ok(c)
 }
 
@@ -771,6 +781,9 @@ pub struct Config {
     /// Teams (`PLAINTEXT_TEAMS=1`, DESIGN "Teams"): one person pays for others,
     /// per seat through Stripe. Off: every `/v1/team` route is 404.
     pub teams: bool,
+    /// `PLAINTEXT_STATS_TOKEN`: the bearer token `GET /v1/stats` asks for. Unset: that route is 404. Not public,
+    /// since a made-up campaign code sent to one person would tell whoever polled it whether they signed up.
+    pub stats_token: Option<String>,
 }
 
 // ---------- Pairing (DESIGN "Signing in by showing a code") ----------
@@ -1007,6 +1020,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/sessions", get(sessions))
         .route("/v1/sessions/{id}", axum::routing::delete(end_session))
         .route("/v1/info", get(info))
+        .route("/v1/stats", get(stats))
         .route("/v1/users", get(users))
         .route("/v1/users/{name}", get(user))
         .route("/v1/users/{name}/disable", post(disable_user))
@@ -1815,7 +1829,20 @@ async fn info(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config
     Ok(Json(ServerInfo { version: env!("CARGO_PKG_VERSION").into(), open: cfg.open_signup, setup: empty && cfg.setup_code.is_some(), first: empty }))
 }
 
-async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, Json(req): Json<SignupRequest>) -> R<StatusCode> {
+/// The campaign code a sign-up link carried (`POST /v1/signup?c=`), as Radiant writes them: anything else counts the
+/// account without one, and never fails the sign-up.
+fn campaign(q: Option<&str>) -> &str {
+    q.into_iter().flat_map(|q| q.split('&')).find_map(|p| p.strip_prefix("c=")).filter(|c| {
+        (1..=64).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    }).unwrap_or("")
+}
+
+async fn signup(
+    State(db): State<Db>,
+    axum::Extension(cfg): axum::Extension<Config>,
+    axum::extract::RawQuery(q): axum::extract::RawQuery,
+    Json(req): Json<SignupRequest>,
+) -> R<StatusCode> {
     let mut db = lock(&db);
     let tx = db.transaction().map_err(db_err)?;
     let first = !tx.query_row("SELECT EXISTS(SELECT 1 FROM accounts)", [], |r| r.get::<_, bool>(0)).map_err(db_err)?;
@@ -1847,8 +1874,44 @@ async fn signup(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
             .map_err(db_err)?;
     }
     insert_vault(&tx, req.vault.as_ref().ok_or((BAD, "a personal vault is required"))?, &id.username, None)?;
+    // A day's distinct campaigns stop at 200, so made-up codes can't grow the table without bound.
+    let tag = campaign(q.as_deref());
+    for c in std::iter::once("").chain(Some(tag).filter(|t| !t.is_empty())) {
+        tx.execute(
+            "INSERT INTO signup_counts(day, campaign, count) SELECT date('now'), ?1, 1
+             WHERE ?1 = '' OR (SELECT COUNT(*) FROM signup_counts WHERE day = date('now') AND campaign != '') < 200
+               OR EXISTS(SELECT 1 FROM signup_counts WHERE day = date('now') AND campaign = ?1)
+             ON CONFLICT(day, campaign) DO UPDATE SET count = count + 1",
+            [c],
+        )
+        .map_err(db_err)?;
+    }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
+}
+
+#[derive(serde::Serialize)]
+struct DayCount {
+    day: String,
+    #[serde(skip_serializing_if = "str::is_empty")]
+    campaign: String,
+    count: u64,
+}
+
+/// New accounts a day, and per campaign code, over the last 90 days and today so far (UTC), for whoever holds
+/// `Config::stats_token` (Plaintext Cloud's marketing). Nothing in them is about anyone.
+async fn stats(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap) -> R<Json<serde_json::Value>> {
+    let given = h.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or_default();
+    if !cfg.stats_token.as_ref().is_some_and(|t| !t.is_empty() && bool::from(subtle::ConstantTimeEq::ct_eq(given.as_bytes(), t.as_bytes()))) {
+        return Err((StatusCode::NOT_FOUND, "not found"));
+    }
+    let db = lock(&db);
+    let mut s = db
+        .prepare("SELECT day, campaign, count FROM signup_counts WHERE day >= date('now', '-90 days') ORDER BY day, campaign")
+        .map_err(db_err)?;
+    let rows = s.query_map([], |r| Ok(DayCount { day: r.get(0)?, campaign: r.get(1)?, count: r.get(2)? })).map_err(db_err)?;
+    let (accounts, campaigns): (Vec<_>, Vec<_>) = rows.collect::<Result<Vec<_>, _>>().map_err(db_err)?.into_iter().partition(|r| r.campaign.is_empty());
+    Ok(Json(serde_json::json!({ "accounts": accounts, "campaigns": campaigns })))
 }
 
 async fn create_agent(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Config>, h: HeaderMap, Json(req): Json<SignupRequest>) -> R<StatusCode> {
