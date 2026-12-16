@@ -901,6 +901,12 @@ internal sealed partial class Model
         return Core.AddDeviceCode(id, sk);
     }
 
+    /// <summary>
+    /// Settings → Emergency Kit's Save as PDF, Print and Copy as text: the kit holds the Secret Key, so Windows Hello
+    /// confirms it's the PC's owner first where it's set up, as for the sign-in code. False when it didn't.
+    /// </summary>
+    public async Task<bool> ConfirmKit() => !HelloAvailable || await hello.Confirm("Confirm it's you to get your Emergency Kit");
+
     // ----- Data -----
 
     public void SetFilter(Filter f) { Filter = f; Reload(); }

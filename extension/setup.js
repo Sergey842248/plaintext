@@ -86,6 +86,9 @@ async function pairApp() {
   }
   busy(btn, true)
   try {
+    // The app may ask to be unlocked first. Wait for the code: a pairing prompt that's up before it shows here may
+    // be another program's.
+    msg.textContent = "Plaintext may ask you to unlock it first. Don't choose Pair there until a code shows here."
     code.textContent = await ask('pairCode')
     code.hidden = false
     msg.textContent = 'The Plaintext app asks whether to pair with this browser. Choose Pair there only if it shows this code.'

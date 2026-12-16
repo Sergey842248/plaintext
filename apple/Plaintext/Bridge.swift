@@ -32,20 +32,32 @@ final class Bridge: ObservableObject {
     /// How long a question waits for the person to unlock the app or answer a prompt.
     nonisolated static let wait: TimeInterval = 120
 
-    @Published private(set) var paired: [PairedClient]
+    @Published private(set) var paired: [PairedClient] = []
     private weak var model: AppModel?
     /// Pairing id → the lock generation it was unlocked in: any lock since locks it again.
     private var unlocked: [String: Int] = [:]
     /// One prompt at a time.
     private var asking = false
+    /// The keychain answered for the paired list; until it does, requests are refused and nothing is saved over it.
+    private var pairedRead = false
+    /// Pairings whose prompt is up, by id: the person's answer, which `pairWait` waits for.
+    private var pending: [String: Task<Void, Never>] = [:]
     /// The prompts, replaced in tests.
     var prompts: BridgePrompts = SystemPrompts()
     private var listener: BridgeListener?
 
-    private static let pairedKey = "bridgePaired"
-
     private init() {
-        paired = UserDefaults.standard.data(forKey: Bridge.pairedKey).flatMap { try? JSONDecoder().decode([PairedClient].self, from: $0) } ?? []
+        // Earlier versions kept the list in the defaults, where any process of this user could add to it: those
+        // pairings are dropped, and the programs pair again.
+        UserDefaults.standard.removeObject(forKey: "bridgePaired")
+        readPaired()
+    }
+
+    private func readPaired() {
+        let (data, ok) = Keychain.bridgePairedRead()
+        guard ok else { return }
+        pairedRead = true
+        paired = data.flatMap { try? JSONDecoder().decode([PairedClient].self, from: $0) } ?? []
     }
 
     /// Where the app listens: the app group's container. Debug builds (signed ad hoc, without the group) only
@@ -140,7 +152,21 @@ final class Bridge: ObservableObject {
         let client = msg["client"] as? [String: Any] ?? [:]
         let (id, secret) = (client["id"] as? String ?? "", client["secret"] as? String ?? "")
         let action = str("action")
-        if action == "pair" { return try await pair(name: str("name"), id: id, secret: secret, cli: str("kind") == "cli") }
+        // The keychain didn't answer at start (or since): read again, and refuse until it does, rather than tell a
+        // paired program it's unpaired, which makes it forget its side.
+        if !pairedRead { readPaired() }
+        guard pairedRead else { throw Fail("locked", "Plaintext can't read its paired programs right now. Try again.") }
+        switch action {
+        case "pairStart": return try await pairStart(name: str("name"), id: id, secret: secret, cli: str("kind") == "cli")
+        case "pairWait":
+            await pending[id]?.value
+            guard Bridge.find(paired, id: id, secret: secret) != nil else { throw Fail("refused", "Plaintext didn't pair with it.") }
+            return true
+        // Clients from before pairStart, whose code came from their own secret alone: another program that saw the
+        // code could make up a secret with the same one.
+        case "pair": throw Fail("refused", "This version can't pair with the Plaintext app. Update it, then pair again.")
+        default: break
+        }
         // Nothing, not even which accounts are here, for a program that isn't paired.
         guard let p = Bridge.find(paired, id: id, secret: secret) else { throw Fail.unpaired }
         switch action {
@@ -202,20 +228,32 @@ final class Bridge: ObservableObject {
         return out
     }
 
-    private func pair(name: String, id: String, secret: String, cli: Bool) async throws -> Any {
+    /// Ask the person whether to pair, showing a code made with a nonce the app picks only now that the program's
+    /// secret is here (DESIGN "Pairing"); answers with the nonce, so the program can show the code too, while the
+    /// prompt stays up.
+    private func pairStart(name: String, id: String, secret: String, cli: Bool) async throws -> Any {
         guard Bridge.hex(id, bytes: 16), Bridge.hex(secret, bytes: 32) else { throw Fail("refused", "That pairing request is malformed.") }
         let name = Bridge.cleanName(name, cli: cli)
-        let gen = lockGen
         try await turn()
-        defer { asking = false }
-        let yes = await prompts.pair(name: name, code: Bridge.code(secret), valid: { [weak self] in self?.lockGen == gen })
-        guard yes else { throw lockGen != gen ? Fail.lockedMeanwhile : Fail("refused", "Plaintext didn't pair with it.") }
-        // A new pairing under an old id starts locked: whoever holds it now hasn't unlocked yet.
-        unlocked[id] = nil
-        paired.removeAll { $0.id == id }
-        paired.append(PairedClient(id: id, name: name, hash: Bridge.hash(secret), added: UInt64(Date().timeIntervalSince1970), cli: cli))
-        save()
-        return true
+        var n = [UInt8](repeating: 0, count: 16)
+        guard SecRandomCopyBytes(kSecRandomDefault, n.count, &n) == errSecSuccess else {
+            asking = false
+            throw Fail("refused", "Plaintext couldn't start pairing. Try again.")
+        }
+        let nonce = Bridge.hexString(Data(n))
+        let (gen, code, hash) = (lockGen, Bridge.code(secret, nonce: nonce), Bridge.hash(secret))
+        pending[id] = Task {
+            defer { asking = false }
+            if await prompts.pair(name: name, code: code, valid: { [weak self] in self?.lockGen == gen }) {
+                // A new pairing under an old id starts locked: whoever holds it now hasn't unlocked yet.
+                unlocked[id] = nil
+                paired.removeAll { $0.id == id }
+                paired.append(PairedClient(id: id, name: name, hash: hash, added: UInt64(Date().timeIntervalSince1970), cli: cli))
+                save()
+            }
+            pending[id] = nil
+        }
+        return ["nonce": nonce]
     }
 
     private func status(_ p: PairedClient) -> [String: Any] {
@@ -324,7 +362,10 @@ final class Bridge: ObservableObject {
         save()
     }
 
-    private func save() { UserDefaults.standard.set(try? JSONEncoder().encode(paired), forKey: Bridge.pairedKey) }
+    private func save() {
+        guard pairedRead else { return }
+        if let data = try? JSONEncoder().encode(paired) { Keychain.saveBridgePaired(data) }
+    }
 
     /// The app's window to the front; a reopen event makes one when none is open.
     static func showApp() {
@@ -338,9 +379,10 @@ final class Bridge: ObservableObject {
 
     // MARK: Pairing
 
-    /// The 8 digits both sides show while pairing: the first 32 bits of the secret's SHA-256, as cli/src/app.rs makes them.
-    static func code(_ secret: String) -> String {
-        let h = Array(SHA256.hash(data: Data(secret.utf8)))
+    /// The 8 digits both sides show while pairing: the first 32 bits of the SHA-256 of the secret and then the app's
+    /// nonce, as cli/src/app.rs makes them.
+    static func code(_ secret: String, nonce: String) -> String {
+        let h = Array(SHA256.hash(data: Data((secret + nonce).utf8)))
         let n = (UInt32(h[0]) << 24 | UInt32(h[1]) << 16 | UInt32(h[2]) << 8 | UInt32(h[3])) % 100_000_000
         return String(format: "%04u %04u", n / 10_000, n % 10_000)
     }

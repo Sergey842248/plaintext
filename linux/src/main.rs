@@ -37,6 +37,11 @@ use std::rc::Rc;
 const APP_ID: &str = "com.borodutch.Plaintext";
 
 fn main() -> glib::ExitCode {
+    // No core dump of an unlocked app. Not PR_SET_DUMPABLE, which would also keep other processes of this user from
+    // attaching to it: the desktop portals refuse every call from a process that isn't dumpable, as they can't open its
+    // /proc/PID/root (xdg-desktop-portal 1.20), and the style, shortcuts and file dialogs go through them.
+    // SAFETY: setrlimit only reads the struct it's given.
+    unsafe { libc::setrlimit(libc::RLIMIT_CORE, &libc::rlimit { rlim_cur: 0, rlim_max: 0 }) };
     let app = adw::Application::builder().application_id(APP_ID).build();
     // For a key bound in the desktop's own settings where its portal can't add one (shortcut.rs): handed to the
     // Plaintext that runs, or, with none running, this one starts as usual.

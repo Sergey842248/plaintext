@@ -1054,26 +1054,35 @@ const viaApp = appMode(toApp, async () => {
   return seconds
 })
 
+async function toHost(msg) {
+  try {
+    return await chrome.runtime.sendNativeMessage(HOST, msg)
+  } catch {
+    throw fail('no_app', "Plaintext couldn't find the Plaintext app on this computer. Install it and open it once, then try again.")
+  }
+}
+
 /** Settings' "Use the Plaintext app": the code to compare with the app's, then the pairing itself. */
 async function pairing(msg) {
   switch (msg.action) {
     case 'appState':
       return { paired: Boolean(await local('app')) }
+    // The app shows its pairing prompt and answers with its nonce, which goes into the code both show.
     case 'pairCode': {
       const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('')
-      const p = { id: hex(16), secret: hex(32) }
-      await chrome.storage.session.set({ pairing: p })
-      return pairingCode(p.secret)
+      const client = { id: hex(16), secret: hex(32) }
+      await chrome.storage.session.set({ pairing: client })
+      const r = await toHost({ action: 'pairStart', name: BROWSER, kind: 'browser', client })
+      // An app from before pairStart answers it as a message from a program it doesn't know.
+      if (r?.error?.name === 'unpaired') throw fail('refused', 'The Plaintext app on this computer is too old to pair with this browser. Update it, then try again.')
+      if (r?.error) throw fail(r.error.name, r.error.message)
+      if (!/^[0-9a-f]{32}$/i.test(r?.ok?.nonce ?? '')) throw fail('refused', "The Plaintext app's answer is malformed.")
+      return pairingCode(client.secret, r.ok.nonce)
     }
     case 'pairApp': {
       const client = await session('pairing')
       if (!client) throw fail('refused', 'Start pairing again.')
-      let r
-      try {
-        r = await chrome.runtime.sendNativeMessage(HOST, { action: 'pair', name: BROWSER, kind: 'browser', client })
-      } catch {
-        throw fail('no_app', "Plaintext couldn't find the Plaintext app on this computer. Install it and open it once, then try again.")
-      }
+      const r = await toHost({ action: 'pairWait', client })
       if (r?.error) throw fail(r.error.name, r.error.message)
       await chrome.storage.session.remove('pairing')
       // This browser's own accounts lock: from now on the app's vaults fill.

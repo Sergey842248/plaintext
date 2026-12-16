@@ -116,9 +116,10 @@ export function appMode(native, copied) {
 }
 
 /** The 8 digits the extension and the app both show while pairing: the first 32
- *  bits of the SHA-256 of the secret (as hex text), as cli/src/app.rs makes them. */
-export async function pairingCode(secret) {
-  const h = new DataView(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)))
+ *  bits of the SHA-256 of the secret and then the app's nonce (as hex text), as
+ *  cli/src/app.rs makes them. The nonce comes only once the secret is sent. */
+export async function pairingCode(secret, nonce) {
+  const h = new DataView(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret + nonce)))
   const n = String(h.getUint32(0) % 100_000_000).padStart(8, '0')
   return `${n.slice(0, 4)} ${n.slice(4)}`
 }
