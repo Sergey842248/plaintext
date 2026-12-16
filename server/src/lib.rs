@@ -98,7 +98,7 @@ const TAKES_ON: (StatusCode, &str) = (
 );
 /// 507, not 413: clients tell a full account from a request that's too big.
 const FULL: (StatusCode, &str) =
-    (StatusCode::INSUFFICIENT_STORAGE, "the account this counts against is out of storage: delete items (larger ones first: each deletion stores a small record, so deleting a tiny item may free nothing), share links or sent messages, or leave a vault someone handed you, to make room (attachments are freed about a week later, by a device that syncs the vault)");
+    (StatusCode::INSUFFICIENT_STORAGE, "the account this counts against is out of storage: delete items (larger ones first: each deletion stores a small record, so deleting a tiny item may free nothing), share links or sent messages, or leave a vault someone handed you, to make room (attachments are freed about two weeks later, by a device that syncs the vault)");
 /// A lapsed plan's refusal: 507 too, so clients keep the change for later as when full.
 /// The only 507 text that says "plan": the client and the extension tell it apart from the others by that word.
 const LAPSED: (StatusCode, &str) = (
@@ -256,6 +256,31 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
          CREATE TRIGGER IF NOT EXISTS files_gone AFTER DELETE ON files WHEN OLD.object IS NOT NULL
            BEGIN INSERT OR REPLACE INTO gone_objects(object, after) VALUES(OLD.object, 0); END;",
     )?;
+    // Deleted files, held for `FILE_HOLD` so a device can bring them back (`restore_file`), as `files` holds them.
+    c.execute_batch(
+        "CREATE TABLE IF NOT EXISTS held_files(
+           vault_id BLOB NOT NULL REFERENCES vaults(id) ON DELETE CASCADE,
+           id BLOB NOT NULL,
+           blob BLOB NOT NULL,
+           size INTEGER NOT NULL,
+           object TEXT,
+           until INTEGER NOT NULL,
+           PRIMARY KEY(vault_id, id));
+         CREATE INDEX IF NOT EXISTS held_files_until ON held_files(until);
+         CREATE TRIGGER IF NOT EXISTS held_files_gone AFTER DELETE ON held_files WHEN OLD.object IS NOT NULL
+           BEGIN INSERT OR REPLACE INTO gone_objects(object, after) VALUES(OLD.object, 0); END;",
+    )?;
+    // The keyring as it stood before the session that last wrote it first did (`put_keyring`), and that session.
+    if !has_col(&c, "accounts", "keyring_prev")? {
+        c.execute_batch(
+            "BEGIN;
+             ALTER TABLE accounts ADD COLUMN keyring_prev BLOB;
+             ALTER TABLE accounts ADD COLUMN keyring_by BLOB;
+             -- Once, whatever its size, so a keyring already past FREE_KEYRING has one kept too.
+             UPDATE accounts SET keyring_prev = keyring;
+             COMMIT;",
+        )?;
+    }
     // Until when a person who left a team keeps its cover (DESIGN "Teams"; 0: never in one).
     if !has_col(&c, "accounts", "team_grace")? {
         c.execute_batch("ALTER TABLE accounts ADD COLUMN team_grace INTEGER NOT NULL DEFAULT 0;")?;
@@ -362,7 +387,7 @@ fn sweep(db: &Mutex<Connection>, s3: &S3) {
 pub fn move_files_to_s3(db: &Connection, s3: &S3) -> Result<(u64, u64), String> {
     let (mut n, mut bytes, mut last) = (0, 0, 0i64);
     loop {
-        // A file replaced meanwhile goes to the bucket itself, with the server
+        // A file uploaded meanwhile goes to the bucket itself, with the server
         // running with `PLAINTEXT_S3_*` as it should.
         let next = db
             .query_row("SELECT rowid, vault_id, id, blob FROM files WHERE object IS NULL AND rowid > ? ORDER BY rowid LIMIT 1", [last], |r| {
@@ -413,6 +438,7 @@ fn cleanup(db: &Connection) -> rusqlite::Result<()> {
     db.execute("DELETE FROM messages WHERE expires <= ?", [t])?;
     db.execute("DELETE FROM sessions WHERE expires <= ?", [t])?;
     db.execute("DELETE FROM staged WHERE created <= ?", [t - STAGE_TTL])?;
+    db.execute("DELETE FROM held_files WHERE until <= ?", [t])?;
     db.execute("DELETE FROM pending_logins WHERE expires <= ?", [t])?;
     db.execute("DELETE FROM pairings WHERE expires <= ?", [t])?;
     db.execute("DELETE FROM trusted_devices WHERE used <= ?", [t.saturating_sub(TRUST_TTL)])?;
@@ -976,6 +1002,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/account", get(account).delete(delete_account))
         .route("/v1/account/notice", post(dismiss_notice))
         .route("/v1/account/keyring", put(put_keyring.layer(big(VAULT_BODY, None))))
+        .route("/v1/account/keyring/previous", get(previous_keyring))
         .route("/v1/account/password", post(change_password))
         .route("/v1/sessions", get(sessions))
         .route("/v1/sessions/{id}", axum::routing::delete(end_session))
@@ -983,6 +1010,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/users", get(users))
         .route("/v1/users/{name}", get(user))
         .route("/v1/users/{name}/disable", post(disable_user))
+        .route("/v1/users/{name}/enable", post(enable_user))
         .route("/v1/users/{name}/plan", put(set_plan))
         .route("/v1/billing/stripe", post(stripe.layer(DefaultBodyLimit::max(BLOB_BODY))))
         .route("/v1/billing/play", post(store::play))
@@ -1006,6 +1034,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/vaults/{id}/audit", get(audit))
         .route("/v1/vaults/{id}/files", get(list_files))
         .route("/v1/vaults/{id}/files/{fid}", get(get_file).put(put_file.layer(big(MAX_FILE, Some(Role::Writer)))).delete(delete_file))
+        .route("/v1/vaults/{id}/files/{fid}/restore", post(restore_file))
         .route("/v1/approvals", get(approvals).delete(withdraw_approvals))
         .route("/v1/approvals/{id}", post(answer_approval))
         .route("/v1/messages", get(inbox).post(send_message.layer(big(BLOB_BODY, None))))
@@ -1194,7 +1223,7 @@ async fn signed_in(State(big): State<Big>, req: Request, next: axum::middleware:
             let asks: bool = !c.human
                 && db.query_row("SELECT ask FROM members WHERE vault_id = ? AND username = ?", params![&vault[..], c.username], |r| r.get(0)).map_err(db_err)?;
             if let (Some(&"files"), Some(fid), Some(n), Some(cfg), false) = (path.get(4), path.get(5), len, req.extensions().get::<Config>(), asks) {
-                file_fits(&db, cfg, &vault, &hex_id(fid)?, n, &c.username)?;
+                file_fits(&db, cfg, &vault, &hex_id(fid)?, n)?;
             }
         }
         Ok(c.payer)
@@ -1221,20 +1250,30 @@ async fn signed_in(State(big): State<Big>, req: Request, next: axum::middleware:
     res
 }
 
-/// Whether `len` bytes replacing `file` (if it's there) fit the account `vault` counts against, as `put_file` judges
-/// the upload once it's read (an add-only member replaces nothing), so it's refused before it's sent.
-fn file_fits(db: &Connection, cfg: &Config, vault: &[u8], file: &[u8], len: usize, who: &str) -> R<()> {
-    let old: Option<u64> = db
-        .query_row(&format!("SELECT {FILE_SIZE} FROM files WHERE vault_id = ? AND id = ?"), params![vault, file], |r| r.get(0))
-        .optional()
+/// Never a file over one that's there or held (`delete_file`): clients upload each file under a new id, so only a
+/// stolen session would replace one, and the sealed bytes an item's hash names would be gone.
+fn file_new(db: &Connection, vault: &[u8], file: &[u8]) -> R<()> {
+    let there: bool = db
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM files WHERE vault_id = ?1 AND id = ?2) OR EXISTS (SELECT 1 FROM held_files WHERE vault_id = ?1 AND id = ?2)",
+            params![vault, file],
+            |r| r.get(0),
+        )
         .map_err(db_err)?;
-    if old.is_some() && add_only(db, vault, who)? {
-        return Err(ADD_ONLY);
+    if there {
+        return Err((StatusCode::CONFLICT, "this file is already stored"));
     }
+    Ok(())
+}
+
+/// Whether a new `file` of `len` bytes fits the account `vault` counts against, as `put_file` judges the upload once
+/// it's read, so it's refused before it's sent.
+fn file_fits(db: &Connection, cfg: &Config, vault: &[u8], file: &[u8], len: usize) -> R<()> {
+    file_new(db, vault, file)?;
     let payer = creator(db, vault)?;
     let Some((quota, full)) = limit(db, cfg, payer.as_deref())? else { return Ok(()) };
     let before = usage(db, payer.as_deref())?;
-    let after = before.saturating_sub(old.unwrap_or(0)) + len as u64;
+    let after = before + len as u64;
     if after > quota && after > before {
         return Err(full);
     }
@@ -1744,8 +1783,9 @@ fn insert_account(tx: &Transaction, req: &SignupRequest, kind: Kind, owner: Opti
     let (invite_id, proof) = req.invite.as_ref().map(|i| (i.id.0.to_vec(), i.proof.0.clone())).unzip();
     let inserted = tx
         .execute(
-            "INSERT OR IGNORE INTO accounts(id, username, kind, owner, identity, auth_key, account_key, keyring, admin, invite_id, invite_proof, created, parent)
-             VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            // The keyring kept too (`put_keyring`), from the start: an agent's first write then grows nothing it pays for.
+            "INSERT OR IGNORE INTO accounts(id, username, kind, owner, identity, auth_key, account_key, keyring, admin, invite_id, invite_proof, created, parent, keyring_prev)
+             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?8)",
             params![
                 &req.account_id.0[..],
                 id.username,
@@ -2523,8 +2563,15 @@ async fn put_keyring(State(db): State<Db>, axum::Extension(cfg): axum::Extension
     let write = || {
         let n = tx
             .execute(
-                "UPDATE accounts SET keyring = ?, keyring_counter = keyring_counter + 1 WHERE id = ? AND keyring_counter = ?",
-                params![req.keyring.0, c.id, req.expected_counter],
+                // The first write of each session keeps what it replaces (`previous_keyring`), so a stolen session
+                // writing bytes that don't open can't take the last copy another session wrote. Only one within
+                // FREE_KEYRING (a person's copy counts against no quota): past that, the one kept before stays (it still
+                // holds the keys). Nor what a device replaces because it didn't open (`keep_previous`), so a repair keeps
+                // no junk. But always when none is kept yet (a row an older server made, signup stores one): a junk
+                // first write must leave the keyring it replaces kept, whatever the writer claims.
+                "UPDATE accounts SET keyring_prev = IIF(keyring_prev IS NOT NULL AND (keyring_by IS ?4 OR ?6 OR length(keyring) > ?5), keyring_prev, keyring), keyring_by = ?4,
+                   keyring = ?1, keyring_counter = keyring_counter + 1 WHERE id = ?2 AND keyring_counter = ?3",
+                params![req.keyring.0, c.id, req.expected_counter, &c.token_hash[..], FREE_KEYRING, req.keep_previous],
             )
             .map_err(db_err)?;
         if n == 0 {
@@ -2532,10 +2579,29 @@ async fn put_keyring(State(db): State<Db>, axum::Extension(cfg): axum::Extension
         }
         Ok(())
     };
-    // What a person's keyring holds past FREE_KEYRING counts against their quota, and an agent's in full against its person's.
-    if !c.human || req.keyring.0.len() > FREE_KEYRING { within_quota(&tx, &cfg, Some(&c.payer), write)? } else { write()? }
+    // What a person's keyring holds past FREE_KEYRING counts against their quota, and an agent's in full (with the copy
+    // kept) against its person's. Not an agent's keyring no bigger than the two it has: keeping a copy may grow what
+    // counts, but only up to twice its largest keyring, and a full or lapsed account's agent still repairs a stolen
+    // session's junk (`keep_previous`).
+    let grows = || -> R<bool> {
+        tx.query_row("SELECT MAX(length(keyring), COALESCE(length(keyring_prev), 0)) < ? FROM accounts WHERE id = ?", params![req.keyring.0.len(), c.id], |r| r.get(0))
+            .map_err(db_err)
+    };
+    if req.keyring.0.len() > FREE_KEYRING || (!c.human && grows()?) { within_quota(&tx, &cfg, Some(&c.payer), write)? } else { write()? }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// The keyring as it stood before the session that last wrote it first did, for a device the current one doesn't
+/// open for: a stolen session's bytes (DESIGN "Known limits"). 404 when none is kept (an older server's row).
+async fn previous_keyring(State(db): State<Db>, h: HeaderMap) -> R<Json<B64>> {
+    let db = lock(&db);
+    let c = caller(&db, &h)?;
+    db.query_row("SELECT keyring_prev FROM accounts WHERE id = ? AND keyring_prev IS NOT NULL", [&c.id], |r| r.get(0))
+        .optional()
+        .map_err(db_err)?
+        .map(|k| Json(B64(k)))
+        .ok_or((StatusCode::NOT_FOUND, "no earlier keyring"))
 }
 
 async fn change_password(State(db): State<Db>, h: HeaderMap, Json(req): Json<PasswordChange>) -> R<StatusCode> {
@@ -2987,8 +3053,13 @@ fn disable(conn: &Connection, h: &HeaderMap, name: &str) -> R<Vec<(String, Optio
     let owner: Option<(Option<String>, Option<String>)> =
         conn.query_row("SELECT owner, parent FROM accounts WHERE username = ?", [name], |r| Ok((r.get(0)?, r.get(1)?))).optional().map_err(db_err)?;
     let Some((owner, parent)) = owner else { return Err((StatusCode::NOT_FOUND, "no such user")) };
-    if name == c.username || !(c.admin || owner.as_deref() == Some(c.username.as_str()) || parent.as_deref() == Some(c.username.as_str())) {
+    let mine = owner.as_deref() == Some(c.username.as_str()) || parent.as_deref() == Some(c.username.as_str());
+    if name == c.username || !(c.admin || mine) {
         return Err(DENIED);
+    }
+    // Only the admin flag lets this one in: as with changing the keys, not a session a phished approval made.
+    if !mine {
+        key_let_in(conn, &c)?;
     }
     let db = conn.unchecked_transaction().map_err(db_err)?;
     // Their agents go with them: the person still holds the agents' keys. So do an agent's children, and their vaults.
@@ -3005,6 +3076,49 @@ fn disable(conn: &Connection, h: &HeaderMap, name: &str) -> R<Vec<(String, Optio
     customers.extend(team::erase(&db, &id)?);
     db.commit().map_err(db_err)?;
     Ok(customers)
+}
+
+/// The admin turns a disabled account back on (DESIGN "Servers and accounts"): only that one, since a disabled
+/// person's agents can't be told from those they had turned off themselves. Not a child agent (its vault is gone)
+/// nor an agent of a disabled person, which `open_db` would turn off again.
+async fn enable_user(State(db): State<Db>, h: HeaderMap, Path(name): Path<String>) -> R<StatusCode> {
+    let mut db = lock(&db);
+    let c = caller(&db, &h)?;
+    if !c.admin {
+        return Err(DENIED);
+    }
+    key_let_in(&db, &c)?;
+    let tx = db.transaction().map_err(db_err)?;
+    let row: Option<(Option<String>, Option<String>, bool)> =
+        tx.query_row("SELECT owner, parent, disabled FROM accounts WHERE username = ?", [&name], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional().map_err(db_err)?;
+    let Some((owner, parent, disabled)) = row else { return Err((StatusCode::NOT_FOUND, "no such user")) };
+    // Not one that's on: that would only push back `purge`'s year for an account nobody signs in to.
+    if !disabled {
+        return Err((StatusCode::CONFLICT, "this account isn't disabled"));
+    }
+    if parent.is_some() {
+        return Err((StatusCode::CONFLICT, "a child agent is off for good: its vault was deleted with it"));
+    }
+    if let Some(owner) = owner {
+        let (off, on): (bool, i64) = tx
+            .query_row(
+                "SELECT disabled, (SELECT COUNT(*) FROM accounts WHERE owner = ?1 AND parent IS NULL AND disabled = 0) FROM accounts WHERE username = ?1",
+                [&owner],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(db_err)?;
+        if off {
+            return Err((StatusCode::CONFLICT, "its owner is disabled: enable them first"));
+        }
+        if on >= MAX_AGENTS {
+            return Err((StatusCode::CONFLICT, "its owner has 100 agents already"));
+        }
+    }
+    // As a sign-in for `purge`'s year, so an account disabled long ago isn't deleted before they can sign in (minus the
+    // skew a login may lag by, which this also guards against replays).
+    tx.execute("UPDATE accounts SET disabled = 0, last_login = MAX(last_login, ?) WHERE username = ?", params![now_ms() - LOGIN_SKEW_MS, name]).map_err(db_err)?;
+    tx.commit().map_err(db_err)?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 // ---------- Plans ----------
@@ -3359,8 +3473,8 @@ async fn create_invite(State(db): State<Db>, axum::Extension(cfg): axum::Extensi
 /// Bytes `account` stores: items, files, staged items, every roster version and
 /// manifest (with the latest one's sealed part) of the vaults it pays for, the
 /// share links and messages it and its agents sent, what its keyring holds past
-/// `FREE_KEYRING`, and its agents' accounts in full (keyring, identity and sealed Account
-/// Key: agents are only ever disabled, never deleted). Rosters and manifests stored
+/// `FREE_KEYRING`, and its agents' accounts in full (keyring and the copy kept of it, identity
+/// and sealed Account Key: agents are only ever disabled, never deleted). Rosters and manifests stored
 /// before history counted (`rosters.counted`, `manifests.sealed` NULL) count only
 /// while they're the latest: nobody can delete them.
 // ponytail: sums the whole history on most writes; keep a running total per vault if that gets slow.
@@ -3373,6 +3487,7 @@ fn usage_sql() -> String {
     format!(
             "SELECT (SELECT COALESCE(SUM(length(blob)), 0) FROM items WHERE vault_id IN (SELECT id FROM vaults WHERE creator = ?1))
                   + (SELECT COALESCE(SUM({FILE_SIZE}), 0) FROM files WHERE vault_id IN (SELECT id FROM vaults WHERE creator = ?1))
+                  + (SELECT COALESCE(SUM({FILE_SIZE}), 0) FROM held_files WHERE vault_id IN (SELECT id FROM vaults WHERE creator = ?1))
                   + (SELECT COALESCE(SUM(length(blob)), 0) FROM staged WHERE vault_id IN (SELECT id FROM vaults WHERE creator = ?1))
                   + (SELECT COALESCE(SUM(octet_length(r.signed)), 0) FROM rosters r JOIN vaults v ON v.id = r.vault_id
                      WHERE v.creator = ?1 AND (r.counted OR r.version = v.roster_version))
@@ -3380,7 +3495,7 @@ fn usage_sql() -> String {
                      WHERE v.creator = ?1 AND (m.sealed IS NOT NULL OR m.counter = v.counter))
                   + (SELECT COALESCE(SUM(length(blob)), 0) FROM links WHERE {})
                   + (SELECT COALESCE(SUM(octet_length(signed)), 0) FROM messages WHERE {})
-                  + (SELECT COALESCE(SUM(IIF(kind = 'agent', length(keyring) + octet_length(identity) + length(account_key), MAX(length(keyring) - {FREE_KEYRING}, 0))), 0)
+                  + (SELECT COALESCE(SUM(IIF(kind = 'agent', length(keyring) + COALESCE(length(keyring_prev), 0) + octet_length(identity) + length(account_key), MAX(length(keyring) - {FREE_KEYRING}, 0))), 0)
                      FROM accounts WHERE {})",
         in_set("creator"),
         in_set("sender"),
@@ -4379,17 +4494,9 @@ async fn put_file(
     if body.is_empty() || body.len() > MAX_FILE {
         return Err((BAD, "file size"));
     }
-    // Replaces the file, if it fits: within the same quota check, so replacing one
-    // with one no bigger works over the quota too.
-    let store = |c: &Connection, who: &str, object: Option<&str>| {
-        if add_only(c, &vault, who)? {
-            let there: bool = c.query_row("SELECT COUNT(*) FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]], |r| r.get(0)).map_err(db_err)?;
-            if there {
-                return Err(ADD_ONLY);
-            }
-        }
+    let store = |c: &Connection, object: Option<&str>| {
+        file_new(c, &vault, &file)?;
         within_quota(c, &cfg, creator(c, &vault)?.as_deref(), || {
-            c.execute("DELETE FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
             c.execute(
                 "INSERT INTO files(vault_id, id, blob, size, object) VALUES(?,?,?,?,?)",
                 params![&vault[..], &file[..], if object.is_some() { &[][..] } else { &body[..] }, body.len(), object],
@@ -4405,7 +4512,7 @@ async fn put_file(
         need_role(&db, &vault, &c, Role::Writer)?;
         let tx = db.transaction().map_err(db_err)?;
         need_role(&tx, &vault, &c, Role::Writer)?;
-        store(&tx, &c.username, None)?;
+        store(&tx, None)?;
         tx.commit().map_err(db_err)?;
         return Ok(StatusCode::NO_CONTENT);
     };
@@ -4422,7 +4529,7 @@ async fn put_file(
         let mut tx = db.transaction().map_err(db_err)?;
         need_role(&tx, &vault, &c, Role::Writer)?;
         let dry = tx.savepoint().map_err(db_err)?;
-        store(&dry, &c.username, Some(&object))?;
+        store(&dry, Some(&object))?;
         drop(dry);
         tx.execute("INSERT INTO gone_objects(object, after) VALUES(?, ?)", params![object, now() + UPLOAD_TTL]).map_err(db_err)?;
         tx.commit().map_err(db_err)?;
@@ -4447,7 +4554,7 @@ async fn put_file(
             need_role(&db, &vault, &c, Role::Writer)?;
             let tx = db.transaction().map_err(db_err)?;
             need_role(&tx, &vault, &c, Role::Writer)?;
-            store(&tx, &c.username, Some(&object))?;
+            store(&tx, Some(&object))?;
             // Already due: an upload this slow (over `UPLOAD_TTL`) may be swept as abandoned.
             if tx.execute("DELETE FROM gone_objects WHERE object = ? AND after > ?", params![object, now()]).map_err(db_err)? != 1 {
                 return Err(STORE_DOWN);
@@ -4542,13 +4649,53 @@ async fn get_file(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Co
 
 async fn delete_file(State(db): State<Db>, h: HeaderMap, Path((id, fid)): Path<(String, String)>) -> R<StatusCode> {
     let (vault, file) = (hex_id(&id)?, hex_id(&fid)?);
-    let db = lock(&db);
+    let mut db = lock(&db);
     let c = caller(&db, &h)?;
     need_role(&db, &vault, &c, Role::Writer)?;
     if add_only(&db, &vault, &c.username)? {
         return Err(ADD_ONLY);
     }
-    db.execute("DELETE FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
+    let tx = db.transaction().map_err(db_err)?;
+    // Held for `FILE_HOLD` rather than deleted: a session token alone may delete, so a writer's device whose items
+    // still list the file brings it back (`restore_file`). It counts against the quota meanwhile.
+    tx.execute(
+        "INSERT INTO held_files(vault_id, id, blob, size, object, until) SELECT vault_id, id, blob, size, object, ?3 FROM files WHERE vault_id = ?1 AND id = ?2",
+        params![&vault[..], &file[..], now() + FILE_HOLD],
+    )
+    .map_err(db_err)?;
+    tx.execute("DELETE FROM files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
+    // `files_gone` queued its object; the held row keeps it, and `held_files_gone` queues it when that goes.
+    tx.execute("DELETE FROM gone_objects WHERE object IN (SELECT object FROM held_files WHERE vault_id = ? AND id = ?)", params![&vault[..], &file[..]])
+        .map_err(db_err)?;
+    tx.commit().map_err(db_err)?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// How long a deleted file is held (seconds): the week a device waits before collecting one, so a file deleted
+/// any other way gets as long to be brought back.
+const FILE_HOLD: u64 = 7 * 86400;
+
+/// Puts back a file held since its deletion (`delete_file`), for a writer's device whose items still list it. Its
+/// bytes counted against the quota all along, so this needs no room.
+async fn restore_file(State(db): State<Db>, h: HeaderMap, Path((id, fid)): Path<(String, String)>) -> R<StatusCode> {
+    let (vault, file) = (hex_id(&id)?, hex_id(&fid)?);
+    let mut db = lock(&db);
+    let c = caller(&db, &h)?;
+    need_role(&db, &vault, &c, Role::Writer)?;
+    let tx = db.transaction().map_err(db_err)?;
+    let back = tx
+        .execute(
+            "INSERT INTO files(vault_id, id, blob, size, object) SELECT vault_id, id, blob, size, object FROM held_files WHERE vault_id = ?1 AND id = ?2",
+            params![&vault[..], &file[..]],
+        )
+        .map_err(db_err)?;
+    if back == 0 {
+        return Err((StatusCode::NOT_FOUND, "no such file held"));
+    }
+    tx.execute("DELETE FROM held_files WHERE vault_id = ? AND id = ?", params![&vault[..], &file[..]]).map_err(db_err)?;
+    tx.execute("DELETE FROM gone_objects WHERE object IN (SELECT object FROM files WHERE vault_id = ? AND id = ?)", params![&vault[..], &file[..]])
+        .map_err(db_err)?;
+    tx.commit().map_err(db_err)?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -4643,9 +4790,13 @@ async fn open_link(State(db): State<Db>, Path(id): Path<String>) -> Response {
         let id = hex_id(&id)?;
         let db = lock(&db);
         let (blob, views): (Vec<u8>, Option<u32>) = db
-            .query_row("SELECT blob, views_left FROM links WHERE id = ? AND expires > ? AND views_left IS NOT 0", params![&id[..], now()], |r| {
-                Ok((r.get(0)?, r.get(1)?))
-            })
+            // Not a disabled account's: they come back if it's enabled again, until they expire.
+            .query_row(
+                "SELECT blob, views_left FROM links WHERE id = ? AND expires > ? AND views_left IS NOT 0
+                 AND NOT EXISTS (SELECT 1 FROM accounts WHERE username = links.creator AND disabled = 1)",
+                params![&id[..], now()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
             .optional()
             .map_err(db_err)?
             .ok_or((StatusCode::NOT_FOUND, "this link has expired or doesn't exist"))?;
@@ -5178,6 +5329,21 @@ mod tests {
         assert_eq!(left, ["02", "03"]);
     }
 
+    /// A deleted file's hold ends after its week; an object it kept is queued for the bucket then, not before.
+    #[test]
+    fn cleanup_ends_file_holds() {
+        let db = super::open_db(":memory:").unwrap();
+        db.execute_batch(
+            "INSERT INTO vaults(id, counter, epoch, roster_version, creator) VALUES(x'01', 0, 0, 0, 'alice');
+             INSERT INTO held_files(vault_id, id, blob, size, object, until) VALUES (x'01', x'01', x'', 5, 'o1', 0), (x'01', x'02', x'', 5, 'o2', 9999999999);",
+        )
+        .unwrap();
+        assert_eq!(super::usage(&db, Some("alice")).unwrap(), 10, "held files count");
+        super::cleanup(&db).unwrap();
+        let left: Vec<String> = db.prepare("SELECT object FROM held_files UNION ALL SELECT object FROM gone_objects").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
+        assert_eq!(left, ["o2", "o1"]);
+    }
+
     /// Every storage sum looks an account's agents up by index: without it, each account
     /// fetch read the whole accounts table twice (a third of the sign-ins a second at 4k accounts).
     #[test]
@@ -5315,6 +5481,32 @@ mod tests {
             let got: (bool, String) = db.query_row("SELECT direct_keys, (SELECT ip FROM pending_logins) FROM accounts", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
             assert_eq!(got, (false, String::new()));
         }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// An existing database gets `held_files` and every account's keyring kept as it was, once: a later open keeps
+    /// what was kept since.
+    #[test]
+    fn keyring_prev_migration() {
+        let path = std::env::temp_dir().join(format!("plaintext-migrate-prev-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let old = super::open_db(path.to_str().unwrap()).unwrap();
+        old.execute_batch(
+            "INSERT INTO accounts(id, username, kind, identity, auth_key, account_key, keyring, created) VALUES (x'a1', 'alice', 'human', '', x'', x'', x'0102', 0);
+             DROP TABLE held_files;
+             ALTER TABLE accounts DROP COLUMN keyring_prev;
+             ALTER TABLE accounts DROP COLUMN keyring_by;",
+        )
+        .unwrap();
+        drop(old);
+        let db = super::open_db(path.to_str().unwrap()).unwrap();
+        let kept: Vec<u8> = db.query_row("SELECT keyring_prev FROM accounts", [], |r| r.get(0)).unwrap();
+        assert_eq!(kept, [1, 2]);
+        db.execute_batch("UPDATE accounts SET keyring_prev = x'03'; SELECT COUNT(*) FROM held_files;").unwrap();
+        drop(db);
+        let db = super::open_db(path.to_str().unwrap()).unwrap();
+        let kept: Vec<u8> = db.query_row("SELECT keyring_prev FROM accounts", [], |r| r.get(0)).unwrap();
+        assert_eq!(kept, [3]);
         let _ = std::fs::remove_file(&path);
     }
 

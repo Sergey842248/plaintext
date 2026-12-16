@@ -513,6 +513,9 @@ enum UserCmd {
     },
     /// Stop an account (admins, or the owner of an agent)
     Disable { user: String },
+    /// Turn a disabled account back on (admins). Its agents stay off; its
+    /// cancelled subscriptions, team and child agents don't come back.
+    Enable { user: String },
     /// Set a person's plan on a hosted server (admins): once it lapses their
     /// account is read-only. --remove gives them the server's quota for good.
     Plan {
@@ -1841,6 +1844,10 @@ fn user_cmd(u: UserCmd) -> Res<()> {
             } else {
                 say!("Compare this with {user}'s `plaintext whoami`; if it matches, run again with --yes.");
             }
+        }
+        UserCmd::Enable { user } => {
+            s.enable_user(&user)?;
+            say!("Enabled {user}: they can sign in again.");
         }
         UserCmd::Disable { user } => {
             s.disable_user(&user)?;

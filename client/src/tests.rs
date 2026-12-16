@@ -1148,9 +1148,17 @@ fn plans() {
     assert_eq!(set(Some(lapsed.clone())), 200);
     let err = bob.put_item(&v, plaintext_core::new_item_id(), item("New", "n3w")).unwrap_err();
     assert!(matches!(&err, Error::Server(507, m) if m.contains("plan")), "{err}");
-    let mut bot = Session::login(Http::new(&url), &derive_agent(&bot), "ci").unwrap();
+    let bot_key = bot;
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&bot_key), "ci").unwrap();
     bot.sync().unwrap();
     assert_eq!(status(bot.put_item(&v, plaintext_core::new_item_id(), item("Bot", "b0t"))), 507, "an agent writes into its owner's account");
+    // A stolen session's bytes in the agent's keyring are put back even so: the repair outgrows neither copy it has.
+    let thief = Session::login(Http::new(&url), &derive_agent(&bot_key), "ci").unwrap();
+    let acct: AccountResponse = thief.call("GET", "/v1/account", NONE).unwrap();
+    thief.call::<()>("PUT", "/v1/account/keyring", Some(&KeyringPut { expected_counter: acct.keyring_counter, keyring: B64(vec![7; 300]), keep_previous: false })).unwrap();
+    // (The sync reports the 507 of the bot's addition still waiting.)
+    let _ = bot.sync();
+    assert!(Keyring::open(&bot.account, &bot.call::<AccountResponse>("GET", "/v1/account", NONE).unwrap().keyring.0).is_ok());
     // Reports the 507 of the addition still waiting, but the delete is sent on its own.
     let _ = bob.delete_item(&v, gone);
     assert_eq!(items(), 1, "deleting still works");
@@ -1856,6 +1864,10 @@ fn storage_quota() {
     assert_eq!(alice.download_file(&personal, &big).unwrap().len(), 300_000);
     alice.collect_files(&personal, FILE_GRACE).unwrap();
     assert_eq!(status(alice.download_file(&personal, &big)), 404);
+    // The server holds it a week more, still counted, in case it was deleted by someone else's hand.
+    assert_eq!(status(alice.sync()), 507);
+    assert_eq!(count(&path, "SELECT COUNT(*) FROM held_files"), 1);
+    exec(&path, "DELETE FROM held_files"); // the week over (`cleanup`)
     alice.sync().unwrap();
     assert!(!alice.vaults[&personal].has_changes(), "the room went to the refused change");
     let acct: AccountResponse = alice.call("GET", "/v1/account", NONE).unwrap();
@@ -2916,7 +2928,7 @@ fn only_the_vaults_current_creator_owner_is_held_to_it() {
 /// it counts against (#996).
 #[test]
 fn a_shut_out_or_expired_payer_jams_nobody() {
-    let (url, path) = server_with(plaintext_server::Config { open_signup: true, quota: Some(450_000), ..Default::default() });
+    let (url, path) = server_with(plaintext_server::Config { open_signup: true, quota: Some(460_000), ..Default::default() });
     join(Http::new(&url), "admin", "admin pw", None, "t");
     let (_, mut bob) = join(Http::new(&url), "bob", "bob pw", None, "t");
     let (csk, mut carol) = join(Http::new(&url), "carol", "carol pw", None, "t");
@@ -4590,13 +4602,120 @@ fn an_older_snapshot_drops_a_delete_the_server_already_applied() {
     let _ = std::fs::remove_file(&path);
 }
 
+/// What a stolen session token alone can do is undone or held back (DESIGN "Known limits", #1604): an account the
+/// admin disables can be turned back on, a disabled account's links stop opening, keyring bytes that don't open
+/// lock nobody out, and an attachment deleted while its item still lists it comes back.
+#[test]
+fn stolen_session_damage_is_undone() {
+    let (url, path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    let (bsk, mut bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "phone");
+    bob.sync().unwrap();
+
+    // Disabled, bob's links stop opening; enabled again, they open, and he signs in. His agents stay off.
+    bob.create_agent("bob-bot").unwrap().1.unwrap();
+    bob.create_agent("bob-kid").unwrap().1.unwrap();
+    exec(&path, "UPDATE accounts SET parent = 'bob-bot' WHERE username = 'bob-kid'");
+    let link = bob.create_link(LINK_PAGE, &url, &item("Door code", "4711-door"), now() + 600, None).unwrap();
+    let rest = link.split('#').nth(1).unwrap();
+    let parts: Vec<&str> = rest.rsplitn(3, '/').collect();
+    let (frag, lid) = (parts[0], parts[1].parse::<Hex>().unwrap());
+    alice.disable_user("bob").unwrap();
+    assert_eq!(status(open_link(&Http::new(&url), &lid, frag)), 404);
+    assert_eq!(status(Session::login(Http::new(&url), &derive("bob pw", &bsk), "t")), 401);
+    assert_eq!(status(alice.enable_user("bob-bot")), 409, "not while its owner is off");
+    assert_eq!(status(alice.enable_user("nobody")), 404);
+    alice.enable_user("bob").unwrap();
+    assert_eq!(status(alice.enable_user("bob")), 409, "only a disabled one");
+    let mut bob = login(&url, "bob pw", &bsk);
+    bob.sync().unwrap();
+    assert_eq!(open_link(&Http::new(&url), &lid, frag).unwrap().password, "4711-door");
+    assert_eq!(status(bob.enable_user("bob-bot")), 403, "admins only");
+    assert_eq!(status(alice.enable_user("bob-kid")), 409, "a child agent is off for good");
+    assert_eq!(count(&path, "SELECT COUNT(*) FROM accounts WHERE username LIKE 'bob-%' AND disabled = 0"), 0);
+    alice.enable_user("bob-bot").unwrap();
+
+    // Keyring bytes that don't open, however often a stolen session writes them, lock nobody out: the server kept
+    // the copy from before that session first wrote, which the next save puts back.
+    let junk_of = |s: &Session<Http>, n: usize| {
+        for _ in 0..2 {
+            let acct: AccountResponse = s.call("GET", "/v1/account", NONE).unwrap();
+            s.call::<()>("PUT", "/v1/account/keyring", Some(&KeyringPut { expected_counter: acct.keyring_counter, keyring: B64(vec![7; n]), keep_previous: false })).unwrap();
+        }
+    };
+    let junk = |s: &Session<Http>| junk_of(s, 300);
+    let opens = |s: &Session<Http>| Keyring::open(&s.account, &s.call::<AccountResponse>("GET", "/v1/account", NONE).unwrap().keyring.0).is_ok();
+    junk(&bob);
+    assert!(!opens(&bob));
+    let mut b2 = login(&url, "bob pw", &bsk);
+    b2.sync().unwrap();
+    assert!(opens(&b2));
+    // What another session saved last is what comes back.
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "carol", "carol pw", Some(&code), "t");
+    b2.pin_user("carol").unwrap();
+    b2.save_keyring().unwrap();
+    junk(&bob);
+    let mut b3 = login(&url, "bob pw", &bsk);
+    assert!(b3.keyring.contacts.contains_key("carol"));
+    // Putting it back keeps no junk, so the thief's next write still leaves a good copy kept, and a keyring past the
+    // free 256 KiB (these bytes stand in for a big one) isn't kept either: the copy kept before stays.
+    b3.sync().unwrap();
+    assert!(opens(&b3));
+    junk_of(&b3, 300_000);
+    junk(&bob);
+    assert!(login(&url, "bob pw", &bsk).keyring.contacts.contains_key("carol"));
+    // An account none is kept for yet (made after the migration seeded them, an agent that never pinned anyone) keeps
+    // the keyring a first junk write replaces, even one that claims to replace junk.
+    let code = alice.invite().unwrap();
+    let (dsk, dave) = join(Http::new(&url), "dave", "dave pw", Some(&code), "t");
+    exec(&path, "UPDATE accounts SET keyring_prev = NULL, keyring_by = NULL WHERE username = 'dave'");
+    for _ in 0..2 {
+        let acct: AccountResponse = dave.call("GET", "/v1/account", NONE).unwrap();
+        dave.call::<()>("PUT", "/v1/account/keyring", Some(&KeyringPut { expected_counter: acct.keyring_counter, keyring: B64(vec![7; 300]), keep_previous: true })).unwrap();
+    }
+    assert!(!opens(&dave));
+    login(&url, "dave pw", &dsk).sync().unwrap();
+    assert!(opens(&dave));
+    // A session that holds the keyring already puts its own copy back; so does one resumed.
+    junk(&bob);
+    bob.sync().unwrap();
+    assert!(opens(&bob));
+    junk(&bob);
+    let account = Account { id: bob.account.id, account_key: bob.account.account_key.clone() };
+    Session::resume(Http::new(&url), bob.token.clone(), account).unwrap().sync().unwrap();
+    assert!(opens(&bob));
+
+    // An attachment deleted by a stolen session comes back with bob's next listing, as long as an item lists it; its
+    // bytes can't be swapped either.
+    let personal = bob.default_vault().unwrap();
+    let f = bob.upload_file(&personal, "id.pdf", b"passport").unwrap();
+    bob.put_item(&personal, plaintext_core::new_item_id(), Item { files: vec![f.clone()], ..item("ID", "x") }).unwrap();
+    let path_f = format!("/v1/vaults/{personal}/files/{}", f.id);
+    assert_eq!(status(block_on(raw_async(&bob.t, "PUT", &path_f, Some(&bob.token), Some(b"forged".to_vec())))), 409);
+    let gone = bob.upload_file(&personal, "unlisted.pdf", b"junk").unwrap();
+    for id in [&f.id, &gone.id] {
+        bob.call::<()>("DELETE", &format!("/v1/vaults/{personal}/files/{id}"), NONE).unwrap();
+    }
+    let listed = |s: &Session<Http>| s.files(&personal).unwrap().files.into_iter().map(|f| f.id).collect::<Vec<_>>();
+    assert!(!listed(&bob).contains(&f.id));
+    bob.files_listed.clear();
+    bob.sync().unwrap();
+    assert!(listed(&bob).contains(&f.id) && !listed(&bob).contains(&gone.id), "one no item lists stays deleted");
+    assert_eq!(bob.download_file(&personal, &f).unwrap(), b"passport");
+    let _ = std::fs::remove_file(&path);
+}
+
 /// DESIGN "Signing in with a security key": a key, the approval page, recovery
 /// codes and trusted devices, over real HTTP with a software key.
 #[test]
 fn security_key_for_sign_in() {
     use plaintext_core::crypto::{rp_id, signin_key_add_challenge};
     let (url, path) = server();
-    let (sk, alice) = join(Http::new(&url), "alice", "pw-a", Some("first-run-code"), "laptop");
+    let (sk, mut alice) = join(Http::new(&url), "alice", "pw-a", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    join(Http::new(&url), "bob", "pw-b", Some(&code), "phone");
     let d = derive("pw-a", &sk);
     let host = Http::new(&url).host();
     let rp = rp_id(&host);
@@ -4821,6 +4940,9 @@ fn security_key_for_sign_in() {
     assert_eq!(t.send("POST", &format!("/v1/login/approve/{c}"), None, Some(a)).unwrap().0, 204);
     let (approved, _) = p.finish(None, None).unwrap();
     assert_eq!(status(approved.change_signin_keys(&d, login_ms(), &SigninKeyAction::DirectOnly { on: false })), 403);
+    // Nor use the admin's flag to turn anyone off, or on (#1604).
+    assert_eq!(status(approved.disable_user("bob")), 403);
+    assert_eq!(status(approved.enable_user("bob")), 403);
     // Turning it on ends that session; the recovery codes stay.
     let codes_left = alice.signin_keys().unwrap().codes_left;
     alice.change_signin_keys(&d, login_ms(), &SigninKeyAction::DirectOnly { on: true }).unwrap();
@@ -5186,24 +5308,36 @@ fn files_in_a_bucket() {
     assert_eq!(count(&path, "SELECT COUNT(*) FROM files"), 2);
     assert_eq!(alice.download_file(&personal, &a).unwrap().len(), 60_000);
 
-    // Replacing a file swaps its object; deleting it deletes it.
+    // A file is never replaced (each upload has an id of its own), so a stolen session can't swap its bytes.
     let web: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).build().into();
     let put = |body: &[u8]| {
         web.put(format!("{url}/v1/vaults/{personal}/files/{}", a.id)).header("authorization", format!("Bearer {}", alice.token)).send(body).unwrap().status().as_u16()
     };
-    assert_eq!(put(b"replaced"), 204);
-    settles(2);
-    assert!(objects.lock().unwrap().values().any(|b| b == b"replaced"));
-    // Replacing it with something bigger than the room left is refused, and the file stays as it was.
-    assert_eq!(put(&vec![3u8; 99_000]), 507);
-    assert!(objects.lock().unwrap().values().any(|b| b == b"replaced"));
+    assert_eq!(put(b"replaced"), 409);
+    assert_eq!(alice.download_file(&personal, &a).unwrap().len(), 60_000);
+    // Deleting one holds its object for the week, still counted, and its id can't be uploaded again meanwhile.
     alice.delete_file(&personal, &a.id).unwrap();
+    assert!(!alice.files(&personal).unwrap().files.iter().any(|f| f.id == a.id));
+    assert_eq!(put(b"replaced"), 409);
+    assert_eq!(status(alice.upload_file(&personal, "b.pdf", &vec![2u8; 60_000])), 507);
+    std::thread::sleep(std::time::Duration::from_secs(1));
+    assert_eq!(n(), 2, "held");
+    assert_eq!(status(alice.download_file(&personal, &a)), 404);
+    let restore = format!("/v1/vaults/{personal}/files/{}/restore", a.id);
+    alice.call::<()>("POST", &restore, NONE).unwrap();
+    assert_eq!(alice.download_file(&personal, &a).unwrap().len(), 60_000);
+    assert_eq!(status(alice.call::<()>("POST", &restore, NONE)), 404, "nothing held any more");
+    // Once the hold ends, the object goes.
+    alice.delete_file(&personal, &a.id).unwrap();
+    exec(&path, "DELETE FROM held_files"); // the week over (`cleanup`)
     settles(1);
 
-    // A vault deleted with its last member takes its files' objects along.
+    // A vault deleted with its last member takes its files' objects along, held ones too.
     let other = alice.create_vault("Other").unwrap();
     alice.upload_file(&other, "o.pdf", b"other").unwrap();
-    assert_eq!(n(), 2);
+    let held = alice.upload_file(&other, "h.pdf", b"held").unwrap();
+    alice.delete_file(&other, &held.id).unwrap();
+    assert_eq!(n(), 3);
     alice.leave_vault(&other).unwrap();
     settles(1);
     // And so does a deleted account.
@@ -5686,7 +5820,7 @@ fn agent_policies() {
     assert_eq!(status(agent.delete_item(&ci, old)), 403);
     assert_eq!(status(agent.call::<()>("DELETE", &format!("/v1/vaults/{ci}/files/{}", file.id), NONE)), 403);
     let over = block_on(raw_async(&agent.t, "PUT", &format!("/v1/vaults/{ci}/files/{}", file.id), Some(&agent.token), Some(b"forged".to_vec())));
-    assert_eq!(status(over), 403, "nor a file replaced");
+    assert_eq!(status(over), 409, "nor a file replaced");
     agent.keyring.owner = Some("alice".into());
     // An app from before policies, rewriting the roster without them, is refused rather than widening the agent.
     let stripped = alice.vaults[&ci].grant(&alice.me(), &alice.keyring, "bot", Role::Writer, None, None, now()).unwrap();
@@ -6736,16 +6870,16 @@ fn uploads_are_refused_before_their_body() {
     let send = |s: &Session<Http>, path: &str, n: usize| s.t.send("PUT", path, Some(&s.token), Some(vec![0; n])).unwrap().0;
     assert_eq!(send(&alice, &file(&shared), 4 << 20), 507);
     assert_eq!(send(&bob, &file(&shared), 4 << 20), 403);
-    // One that fits is read and stored; replacing it counts only what it adds, so it passes where a new one doesn't (100: send it).
+    // One that fits is read and stored, and nothing replaces it, before its body too.
     let big = file(&shared);
     assert_eq!(send(&alice, &big, 600 << 10), 204);
     assert_eq!(first(&alice.token, "PUT", &file(&shared), 600 << 10), 507);
-    assert_eq!(first(&alice.token, "PUT", &big, 600 << 10), 100);
-    // An agent that may only add replaces nothing.
+    assert_eq!(first(&alice.token, "PUT", &big, 600 << 10), 409);
+    // Nor does an agent that may only add.
     let adds = Policy { contents: Contents::See, changes: Changes::Add, tags: vec![], ask: false, compare: false };
     let (akey, _) = alice.new_agent_with("alice-adds", &[(shared, adds)], false, None, |e| e.to_string()).unwrap();
     let agent = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&akey).unwrap()), "ci").unwrap();
-    assert_eq!(first(&agent.token, "PUT", &big, 1000), 403);
+    assert_eq!(first(&agent.token, "PUT", &big, 1000), 409);
     assert_eq!(first(&agent.token, "PUT", &file(&shared), 600 << 10), 507, "a new one still needs room");
 }
 

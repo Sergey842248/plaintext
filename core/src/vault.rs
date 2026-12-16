@@ -371,7 +371,7 @@ impl Vault {
     }
 
     /// The files the items here refer to, and the server's copies of pending changes.
-    fn used_files(&self) -> BTreeSet<Hex> {
+    pub fn used_files(&self) -> BTreeSet<Hex> {
         let pending = self.base_files.iter().filter(|(id, _)| self.dirty.contains(id) || self.deleted.contains(id));
         self.items().flat_map(|(_, i)| i.file_ids()).chain(pending.flat_map(|(_, f)| f.iter().copied())).collect()
     }

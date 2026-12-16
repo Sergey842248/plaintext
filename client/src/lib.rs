@@ -805,6 +805,8 @@ pub struct Session<T: AsyncTransport> {
     /// The server's clock minus this device's (ms), from the last file listing:
     /// Recently Deleted's 30 days run on it and the device's (`clocks_ms`).
     clock_offset: Option<i64>,
+    /// The server's keyring didn't open: the next save replaces it with `KeyringPut::keep_previous`.
+    keyring_junk: bool,
     /// The account as opening the session fetched it, for `sync_opened`; any
     /// other sync drops it.
     fetched: Option<Box<AccountResponse>>,
@@ -848,6 +850,30 @@ impl std::fmt::Display for Problem {
     }
 }
 
+/// The account's keyring as the server serves it, or, where that doesn't open with the Account Key, the one it kept
+/// from before the session that wrote those bytes (`/v1/account/keyring/previous`): a stolen session token can write
+/// any bytes there, but not past another session's last copy (DESIGN "Known limits"). `true` when it's the earlier
+/// one, which the next keyring save puts back. Only a failure to decrypt counts: bytes that open but don't parse may
+/// be a newer client's.
+async fn server_keyring<T: AsyncTransport>(t: &T, token: &str, account: &Account, acct: &AccountResponse) -> Result<(Keyring, bool)> {
+    let (keyring, earlier) = match Keyring::open(account, &acct.keyring.0) {
+        Err(plaintext_core::Error::Tampered) => {
+            let prev: B64 = match call_async(t, "GET", "/v1/account/keyring/previous", Some(token), NONE).await {
+                Ok(p) => p,
+                // None kept (or a server from before it kept one): it fails as it would have.
+                Err(Error::Server(404, _)) => return Err(plaintext_core::Error::Tampered.into()),
+                Err(e) => return Err(e),
+            };
+            (Keyring::open(account, &prev.0)?, true)
+        }
+        k => (k?, false),
+    };
+    if keyring.username != acct.username {
+        return Err(plaintext_core::Error::Tampered.into());
+    }
+    Ok((keyring, earlier))
+}
+
 /// The logic, written once. Browsers call these through an `AsyncTransport`;
 /// everything else uses the blocking methods below, which run the same code.
 impl<T: AsyncTransport> Session<T> {
@@ -878,20 +904,23 @@ impl<T: AsyncTransport> Session<T> {
         Ok(Self::opened(t, token, account, keyring, &acct))
     }
 
-    async fn fetch_account(t: &T, account_id: &plaintext_core::crypto::Id, unlock_key: &plaintext_core::crypto::Key, token: &str) -> Result<(Account, Keyring, AccountResponse)> {
+    async fn fetch_account(t: &T, account_id: &plaintext_core::crypto::Id, unlock_key: &plaintext_core::crypto::Key, token: &str) -> Result<(Account, (Keyring, bool), AccountResponse)> {
         let acct: AccountResponse = call_async(t, "GET", "/v1/account", Some(token), NONE).await?;
-        let (account, keyring) = plaintext_core::unlock_with(account_id, unlock_key, &acct)?;
+        let account = plaintext_core::open_account(account_id, unlock_key, &acct)?;
+        let keyring = server_keyring(t, token, &account, &acct).await?;
         Ok((account, keyring, acct))
     }
 
-    fn opened(t: T, token: String, account: Account, keyring: Keyring, acct: &AccountResponse) -> Self {
+    /// With `keyring.1`, the keyring is the server's earlier one (`server_keyring`), uploaded again on the next save.
+    fn opened(t: T, token: String, account: Account, keyring: (Keyring, bool), acct: &AccountResponse) -> Self {
+        let (keyring, keyring_dirty) = keyring;
         Session {
             t,
             token,
             account,
             keyring,
             keyring_counter: Some(acct.keyring_counter),
-            keyring_dirty: false,
+            keyring_dirty,
             pinned: BTreeSet::new(),
             admin: acct.admin,
             plan: acct.plan.clone(),
@@ -914,7 +943,7 @@ impl<T: AsyncTransport> Session<T> {
             stage_past: STAGE_PAST,
             quota: acct.quota.is_some(),
             limited: acct.limited(),
-            files_listed: BTreeMap::new(), clock_offset: None,
+            files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty,
             fetched: Some(Box::new(acct.clone())),
         }
     }
@@ -923,8 +952,8 @@ impl<T: AsyncTransport> Session<T> {
     /// without re-entering the password.
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
-        let keyring = Keyring::open(&account, &acct.keyring.0)?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
+        let (keyring, keyring_dirty) = server_keyring(&t, &token, &account, &acct).await?;
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty, fetched: Some(Box::new(acct)) })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -933,7 +962,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -1829,6 +1858,15 @@ impl<T: AsyncTransport> Session<T> {
         }
         let list = self.files_async(vault).await?;
         let listed_at = now_ms();
+        // A file an item here still lists but the server doesn't, deleted in the last week (by a stolen session, say),
+        // comes back while the server holds it (404 once it doesn't, or from an older server).
+        let listed_ids: BTreeSet<Hex> = list.files.iter().map(|f| f.id).collect();
+        for f in self.vaults[vault].used_files().difference(&listed_ids) {
+            match self.call_async::<()>("POST", &format!("/v1/vaults/{vault}/files/{f}/restore"), NONE).await {
+                Ok(()) | Err(Error::Server(404 | 405, _)) => {}
+                Err(e) => return Err(e),
+            }
+        }
         let listed: Vec<Hex> = list.files.into_iter().map(|f| f.id).collect();
         let due = self.vaults.get_mut(vault).expect("checked above").collect_files(&listed, list.now + skew, FILE_GRACE);
         for f in &due {
@@ -1913,11 +1951,12 @@ impl<T: AsyncTransport> Session<T> {
                     sealed = self.keyring.seal(&self.account);
                 }
             }
-            let put = KeyringPut { expected_counter: counter, keyring: B64(sealed) };
+            let put = KeyringPut { expected_counter: counter, keyring: B64(sealed), keep_previous: self.keyring_junk };
             match raw_async(&self.t, "PUT", "/v1/account/keyring", Some(&self.token), Some(serde_json::to_vec(&put).expect("serializable"))).await {
                 Ok(_) => {
                     self.keyring_counter = Some(counter + 1);
                     self.keyring_dirty = false;
+                    self.keyring_junk = false;
                 }
                 Err(Error::Server(409, _)) => {
                     let acct: AccountResponse = self.call_async("GET", "/v1/account", NONE).await?;
@@ -1929,10 +1968,17 @@ impl<T: AsyncTransport> Session<T> {
         Ok(())
     }
 
-    /// Fold the server's keyring into ours and take its counter.
+    /// Fold the server's keyring into ours and take its counter. One that doesn't open with our Account Key (a
+    /// stolen session's bytes, DESIGN "Known limits") is replaced with ours.
     fn merge_server_keyring(&mut self, acct: &AccountResponse) -> Result<()> {
-        let server = Keyring::open(&self.account, &acct.keyring.0)?;
-        self.keyring_dirty |= self.keyring.merge_from(&server);
+        match Keyring::open(&self.account, &acct.keyring.0) {
+            Ok(server) => {
+                self.keyring_dirty |= self.keyring.merge_from(&server);
+                self.keyring_junk = false;
+            }
+            Err(plaintext_core::Error::Tampered) => (self.keyring_dirty, self.keyring_junk) = (true, true),
+            Err(e) => return Err(e.into()),
+        }
         self.keyring_counter = Some(acct.keyring_counter);
         Ok(())
     }
@@ -2684,6 +2730,20 @@ impl<T: AsyncTransport> Session<T> {
         Ok(plaintext_core::open_file(&key, &vault.0, &f.id.0, f.size, &blob)?.to_vec())
     }
 
+    /// `download_file_async`, first bringing back a file the server holds since its deletion (`collect_files_async`):
+    /// for a copy whose original is deleted after, which mustn't take a 404 for gone while the file is still held.
+    async fn download_held_async(&self, vault: &Hex, f: &FileRef) -> Result<Vec<u8>> {
+        match self.download_file_async(vault, f).await {
+            Err(e @ Error::Server(404, _)) => match self.call_async::<()>("POST", &format!("/v1/vaults/{vault}/files/{}/restore", f.id), NONE).await {
+                Ok(()) => self.download_file_async(vault, f).await,
+                // Not held (or a server from before holds): gone. Anything else may still be held, so it stops the move.
+                Err(Error::Server(404 | 405, _)) => Err(e),
+                Err(other) => Err(other),
+            },
+            r => r,
+        }
+    }
+
     /// Whether we're the only owner of vault `id` and others would keep using it
     /// without us, as the server counts them: current members other than us, our
     /// agents, and disabled or deleted accounts.
@@ -3035,7 +3095,7 @@ impl<T: AsyncTransport> Session<T> {
                     // Only if what it lacks is gone from the server, as it was when that copy was made.
                     let mut ok = true;
                     for f in &files {
-                        ok &= self.download_file_async(&personal, f).await.map(zeroize::Zeroizing::new).is_err_and(|e| gone(&e));
+                        ok &= self.download_held_async(&personal, f).await.map(zeroize::Zeroizing::new).is_err_and(|e| gone(&e));
                     }
                     if ok {
                         continue 'login;
@@ -3050,7 +3110,7 @@ impl<T: AsyncTransport> Session<T> {
                     if files.iter().any(|(g, _)| g.id == f.id) {
                         continue;
                     }
-                    match self.download_file_async(&personal, &f).await {
+                    match self.download_held_async(&personal, &f).await {
                         Ok(data) => files.push((f, zeroize::Zeroizing::new(data))),
                         // Gone from the server, or not what was uploaded: nothing to keep. Any other error stops
                         // before the original goes.
@@ -3498,6 +3558,11 @@ impl<T: AsyncTransport> Session<T> {
     /// See `disable_user`.
     pub async fn disable_user_async(&self, username: &str) -> Result<()> {
         self.call_async("POST", &format!("/v1/users/{username}/disable"), NONE).await
+    }
+
+    /// See `enable_user`.
+    pub async fn enable_user_async(&self, username: &str) -> Result<()> {
+        self.call_async("POST", &format!("/v1/users/{username}/enable"), NONE).await
     }
 
     // ---------- Sharing one item ----------
@@ -4172,7 +4237,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None };
         s.load_vaults(dir);
         Ok(s)
     }
@@ -4390,6 +4455,11 @@ impl<T: Transport> Session<T> {
 
     pub fn disable_user(&self, username: &str) -> Result<()> {
         block_on(self.disable_user_async(username))
+    }
+
+    /// Turn a disabled account back on (admins). Their agents stay off, and what disabling ended stays ended.
+    pub fn enable_user(&self, username: &str) -> Result<()> {
+        block_on(self.enable_user_async(username))
     }
 
     /// See `people_async`.

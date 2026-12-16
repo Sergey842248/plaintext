@@ -88,7 +88,7 @@ async fn main() {
         eprintln!("PLAINTEXT_PLAY_PACKAGE needs PLAINTEXT_PLAY_PRODUCTS, and PLAINTEXT_APPLE_BUNDLE_ID needs PLAINTEXT_APPLE_PRODUCTS: the subscription product ids a plan is sold under, comma-separated");
         std::process::exit(1);
     }
-    if cfg.s3.is_none() && db.query_row("SELECT EXISTS(SELECT 1 FROM files WHERE object IS NOT NULL)", [], |r| r.get::<_, bool>(0)).expect("read database") {
+    if cfg.s3.is_none() && db.query_row("SELECT EXISTS(SELECT 1 FROM files WHERE object IS NOT NULL) OR EXISTS(SELECT 1 FROM held_files WHERE object IS NOT NULL)", [], |r| r.get::<_, bool>(0)).expect("read database") {
         eprintln!("this database keeps attachments in a bucket: set PLAINTEXT_S3_BUCKET and the rest of PLAINTEXT_S3_* as before");
         std::process::exit(1);
     }

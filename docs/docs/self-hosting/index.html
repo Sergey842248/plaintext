@@ -125,7 +125,7 @@ docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /
 docker start plaintext</code></pre>
 
 <h2 id="admin">Looking after people</h2>
-<p>An admin invites people with <code>plaintext user invite</code>, lists them with <code>plaintext user ls</code> and can disable an account with <code>plaintext user disable</code>, which ends its sessions and disables the agents it owns. Nobody, including the admin, can recover an account or read a vault: a lost password, or a lost Secret Key together with every device, means that account's data is gone, because any recovery would be a copy of the keys somewhere else.</p>
+<p>An admin invites people with <code>plaintext user invite</code>, lists them with <code>plaintext user ls</code> and can disable an account with <code>plaintext user disable</code>, which ends its sessions and disables the agents it owns. If that was a mistake, <code>plaintext user enable</code> lets the person sign in again, though their agents stay off and any Stripe subscription that disabling cancelled stays cancelled. Nobody, including the admin, can recover an account or read a vault: a lost password, or a lost Secret Key together with every device, means that account's data is gone, because any recovery would be a copy of the keys somewhere else.</p>
     <nav class="next" aria-label="Previous and next"><a href="/docs/">&larr; Overview</a><a href="/docs/apps/">Apps &rarr;</a></nav>
   </article>
 </main>
