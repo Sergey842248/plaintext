@@ -3,7 +3,7 @@
 # for every platform docs/install supports, and attaches them with SHA256SUMS and its signature SHA256SUMS.sig to that
 # release and to the same release on the GitHub mirror, where the installer and Homebrew download from. Then:
 #   Homebrew  Formula/plaintext.rb in backmeupplz/homebrew-tap on git.borodutch.com     (secrets FJ_PUSH_TOKEN, GH_READ_TOKEN)
-#   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GH_MIRROR_TOKEN), and the
+#   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GHCR_TOKEN), and the
 #             same image as docker.io/backmeupplz/plaintext-server on Docker Hub (secret DOCKERHUB_TOKEN, an access token
 #             of the Docker Hub account backmeupplz)
 #   npm, crates.io  published from .github/workflows/release.yml on the GitHub mirror when this run publishes the GitHub
@@ -27,7 +27,7 @@
 #   Windows package managers, from packaging/{winget,scoop,chocolatey} (see the jobs below):
 #     Scoop       plaintext and plaintext-desktop in backmeupplz/scoop-bucket on git.borodutch.com (secret FJ_PUSH_TOKEN)
 #     Chocolatey  plaintext and plaintext-desktop, through moderation (secret CHOCOLATEY_API_KEY)
-#     winget      BorodutchLabs.Plaintext.CLI, a pull request to microsoft/winget-pkgs (secret GH_MIRROR_TOKEN)
+#     winget      BorodutchLabs.Plaintext.CLI, a pull request to microsoft/winget-pkgs (secret WINGET_TOKEN)
 #   Set STORE_CHROME_PAUSED, STORE_FIREFOX_PAUSED, STORE_EDGE_PAUSED, STORE_SCOOP_PAUSED, STORE_CHOCOLATEY_PAUSED or
 #   STORE_WINGET_PAUSED to true to leave a store out of a release.
 #   MCP Registry  org.getplaintext/plaintext, at the release's version, with plaintext-mcp.mcpb: the MCP bundle of the
@@ -42,8 +42,11 @@
 # the `key=` line in docs/install and is shown on the landing page. The installer, the Homebrew job and the Docker job
 # all refuse files the key didn't sign, so replacing release assets on GitHub isn't enough to ship a binary. The private
 # key is the secret RELEASE_SIGNING_KEY and is only used by the release job, which runs in a fresh container.
-# GH_MIRROR_TOKEN is a GitHub PAT (repo, write:packages): it creates the GitHub Release, since the repo there is a
-# read-only mirror, and pushes the image to GHCR.
+# GH_MIRROR_TOKEN is a fine-grained GitHub token for backmeupplz/plaintext alone (Contents: read and write): it creates
+# the GitHub Release, since the repo there is a read-only mirror. GHCR_TOKEN is a classic one with only write:packages,
+# which pushes the image to GHCR (fine-grained tokens can't), and WINGET_TOKEN a classic one with only public_repo, which
+# forks microsoft/winget-pkgs and opens the pull request there (fine-grained tokens can't either). Until those two
+# secrets exist, their steps use GH_MIRROR_TOKEN, as they did when it was one classic token (repo, write:packages).
 # GH_READ_TOKEN is a fine-grained GitHub token that can only read public repositories: the Homebrew job downloads the
 # release with it, and windows.yml's app job polls the GitHub build with it.
 #
@@ -74,7 +77,8 @@
 #   list of accounts that can push branches here (backmeupplz and our bots), not just the release job.
 # - The installer checks that a release was signed, not that it is the newest, so someone who can replace the GitHub
 #   release files could serve an older signed release as the latest one.
-# - GH_MIRROR_TOKEN can push to the GitHub mirrors, which serve docs/install through Pages and the Homebrew tap.
+# - GH_MIRROR_TOKEN can push to the GitHub mirror of this repository, which serves docs/install (and the web app) through
+#   Pages, and WINGET_TOKEN to every public repository of the account, that mirror and the Homebrew tap's included.
 # - The Linux app's jobs install from Debian's, Ubuntu's, Fedora's and Arch's own repositories, which their package managers check
 #   but no checksum here pins, and a release waits on them: an outage of one holds the release back until it's re-run.
 # - The Flatpak (linux/packaging/flatpak/build.sh) isn't built here: bubblewrap can't make namespaces in these runners'
@@ -582,12 +586,13 @@ jobs:
           echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
       - name: ghcr.io/backmeupplz/plaintext-server from the release's own signed Linux binaries
         env:
-          GH_TOKEN: ${{ secrets.GH_MIRROR_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_READ_TOKEN }} # only reads the public release
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || secrets.GH_MIRROR_TOKEN }}
         run: |
           gh release download "$TAG" -p 'plaintext-server-*-linux-musl.tar.gz' -p SHA256SUMS -p SHA256SUMS.sig -D dist
           packaging/verify.sh dist/SHA256SUMS
           (cd dist && sha256sum -c --ignore-missing SHA256SUMS)
-          printf '%s' "$GH_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
+          printf '%s' "$GHCR_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
           packaging/image.sh ghcr.io/backmeupplz/plaintext-server "${TAG#v}" dist
       - name: The same image on Docker Hub, docker.io/backmeupplz/plaintext-server
         env:
@@ -626,12 +631,13 @@ jobs:
           echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
       - name: ghcr.io/backmeupplz/plaintext-server:<version>-cloudron, and the packages at this release
         env:
-          GH_TOKEN: ${{ secrets.GH_MIRROR_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_READ_TOKEN }} # only reads the public release
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || secrets.GH_MIRROR_TOKEN }}
         run: |
           gh release download "$TAG" -p 'plaintext-server-x86_64-unknown-linux-musl.tar.gz' -p SHA256SUMS -p SHA256SUMS.sig -D dist
           packaging/verify.sh dist/SHA256SUMS
           (cd dist && sha256sum -c --ignore-missing SHA256SUMS)
-          printf '%s' "$GH_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
+          printf '%s' "$GHCR_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
           cloudron=$(packaging/cloudron/image.sh ghcr.io/backmeupplz/plaintext-server "${TAG#v}" dist | tail -1)
           packaging/selfhost.sh "${TAG#v}" "$(crane digest "ghcr.io/backmeupplz/plaintext-server:${TAG#v}")" "$cloudron" dist/SHA256SUMS out
       - name: backmeupplz/plaintext-apps on git.borodutch.com (mirrored to GitHub, where people add it)
@@ -876,7 +882,7 @@ jobs:
             done
       - name: The pull request
         env:
-          GH_TOKEN: ${{ secrets.GH_MIRROR_TOKEN }}
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN || secrets.GH_MIRROR_TOKEN }}
         run: |
           packaging/windows-packages.sh "${TAG#v}" out winget
           for d in out/winget/*/; do packaging/winget/submit.sh "${d%/}"; done
