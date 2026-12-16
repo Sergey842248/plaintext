@@ -246,6 +246,15 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     }
     // Who signed each roster version, for `asks_owner`, which a vault's creator could otherwise slow with many versions.
     c.execute_batch("CREATE INDEX IF NOT EXISTS rosters_signer ON rosters(vault_id, json_extract(signed, '$.signer'));")?;
+    // How far the team's current subscription has paid by itself (`team::more_seats`). Teams from
+    // before count their whole paid time as their subscription's.
+    if !has_col(&c, "teams", "sub_until")? {
+        c.execute_batch("BEGIN; ALTER TABLE teams ADD COLUMN sub_until INTEGER NOT NULL DEFAULT 0; UPDATE teams SET sub_until = until; COMMIT;")?;
+    }
+    // When a rule that refuses what was taken before starts to (seconds): the first start of the
+    // server that has it, and an hour for the one before, still answering while it starts. `checkout_metadata`:
+    // personal Checkout Sessions made since count only with the account in their metadata (`stripe`).
+    c.execute("INSERT OR IGNORE INTO rules_since(rule, since) VALUES('checkout_metadata', ?)", [now() + 3600])?;
     team::views(&c)?;
     // Plans of accounts deleted before deletion dropped them (foreign keys aren't enforced).
     c.execute("DELETE FROM plans WHERE account_id NOT IN (SELECT id FROM accounts)", [])?;
@@ -2223,6 +2232,10 @@ fn checkout_session(cfg: &Config, account: &str, trial_end: Option<u64>, team: O
     if let Some(t) = trial_end {
         form.push(("subscription_data[trial_end]", t.to_string()));
     }
+    // Who it's for, where nobody paying can set it (`stripe` checks it against `client_reference_id`).
+    if team.is_none() {
+        form.push(("metadata[account]", account.to_owned()));
+    }
     if let (Some((n, buyer)), Some(id)) = (&team, account.strip_prefix("team_")) {
         let made = now().to_string();
         form.extend([
@@ -2552,7 +2565,14 @@ fn erase_account(tx: &Transaction, cfg: &Config, id: &[u8], username: &str, give
         .collect::<Result<_, _>>()
         .map_err(db_err)?;
     // The server can't cancel a store's subscription: the person does, in the store.
-    // Forgotten, so the same subscription can pay for an account they make later.
+    // Forgotten, so the same subscription can pay for an account they make later, but
+    // only by what the store says after this (`store_gone`), not a transaction kept from before a refund.
+    tx.execute(
+        "INSERT INTO store_gone(store, id, signed) SELECT store, id, signed FROM store_subs WHERE account_id = ?
+           ON CONFLICT(store, id) DO UPDATE SET signed = MAX(signed, excluded.signed)",
+        [id],
+    )
+    .map_err(db_err)?;
     tx.execute("DELETE FROM store_subs WHERE account_id = ?", [id]).map_err(db_err)?;
     tx.execute("DELETE FROM accounts WHERE owner = ?1 OR username = ?1 OR parent = ?1", [username]).map_err(db_err)?;
     customers.extend(team);
@@ -2841,12 +2861,20 @@ async fn stripe(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Conf
     match kind {
         _ if checkout => {
             let Some(account) = o["client_reference_id"].as_str().and_then(|s| hex::decode(s).ok()) else { return unused("no client_reference_id") };
+            // The server makes the checkouts (`checkout_session`), so only one it made counts: it
+            // wrote the account into the metadata too, which a Payment Link's payer can't set
+            // (only `client_reference_id`, and anyone may learn an account's id). Ones made before
+            // it did are taken until they've all expired (`rules_since`).
+            let created = o["created"].as_i64().unwrap_or(0);
+            let since: i64 = db.query_row("SELECT since FROM rules_since WHERE rule = 'checkout_metadata'", [], |r| r.get(0)).map_err(db_err)?;
+            if cfg.stripe_success.is_some() && created >= since && o["metadata"]["account"].as_str().and_then(|s| hex::decode(s).ok()).as_ref() != Some(&account) {
+                return unused("not a checkout this server made for that account");
+            }
             // Its subscription, to cancel if the account is deleted: kept only for the account it's tied to.
             let sub = o["subscription"].as_str().filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'));
-            // When the checkout was made: of an account's subscriptions, the latest checkout's
+            // When the checkout was made (`created`): of an account's subscriptions, the latest checkout's
             // survives, whatever order their events arrive in (Stripe retries a failed delivery
             // for days). Two in the same second go by subscription id.
-            let created = o["created"].as_i64().unwrap_or(0);
             // A redelivered checkout whose subscription a later one already replaced (its
             // customer untied, the subscription kept) changes nothing.
             if let Some(sub) = sub

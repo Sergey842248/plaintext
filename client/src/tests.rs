@@ -1376,6 +1376,8 @@ fn checkout() {
 
     // Paying through the link starts a new subscription under a new customer: the one
     // it replaces, which may still be retrying its renewal, is cancelled and untied.
+    // (A link can't carry the metadata a server-made session has, so no checkout needs it here, however late.)
+    plaintext_server::open_db(path.to_str().unwrap()).unwrap().execute("UPDATE rules_since SET since = 0", []).unwrap();
     let checkout = serde_json::json!({ "type": "checkout.session.completed", "data": { "object": { "mode": "subscription", "payment_status": "paid", "created": 200, "customer": "cus_2", "client_reference_id": hex::encode(bob.account.id), "subscription": "sub_new" } } });
     assert_eq!(send_stripe(&url, &checkout, now(), secret), 200);
     let call = stripe_calls.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
@@ -1526,7 +1528,7 @@ fn checkout_sessions() {
     let call = calls.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
     assert!(call.starts_with("post /v1/checkout/sessions ") && call.contains("\r\nauthorization: bearer rk_test\r\n"), "{call}");
     let trial_end = format!("subscription_data%5Btrial_end%5D={}", trial.until.unwrap() - 7200);
-    for p in ["mode=subscription", "line_items%5B0%5D%5Bprice%5D=price_month", &format!("client_reference_id={bob_id}"), "success_url=https%3A%2F%2Fgetplaintext.org%2Fsubscribed%2F", &trial_end] {
+    for p in ["mode=subscription", "line_items%5B0%5D%5Bprice%5D=price_month", &format!("client_reference_id={bob_id}"), &format!("metadata%5Baccount%5D={bob_id}"), "success_url=https%3A%2F%2Fgetplaintext.org%2Fsubscribed%2F", &trial_end] {
         assert!(call.contains(p), "{p}: {call}");
     }
     bob.sync().unwrap();
@@ -1546,8 +1548,25 @@ fn checkout_sessions() {
 
     // A Stripe trial's checkout costs nothing yet: it ties the customer (no second checkout), but the trial stays.
     assert_eq!(set(trial.clone()), 200);
-    let checkout = serde_json::json!({ "type": "checkout.session.completed", "data": { "object": { "mode": "subscription", "payment_status": "no_payment_required", "created": 100, "customer": "cus_t", "client_reference_id": bob_id, "subscription": "sub_t" } } });
+    let made = |customer: &str, created: u64, meta: serde_json::Value| serde_json::json!({ "type": "checkout.session.completed", "data": { "object": {
+        "mode": "subscription", "payment_status": "no_payment_required", "created": created, "customer": customer, "client_reference_id": bob_id, "subscription": format!("sub_{customer}"), "metadata": meta } } });
+    // Checkouts made from an hour after the server first started with the rule on (sessions made
+    // before it lack the metadata).
+    let later = now() + 2 * 86400;
+    // Only a checkout the server made counts: one from anywhere else on the Stripe account (a
+    // Payment Link or trial link naming bob's id, say) lacks the account it writes into the metadata.
+    for meta in [serde_json::json!({}), serde_json::json!({ "account": hex::encode(alice.account.id) })] {
+        assert_eq!(send_stripe(&url, &made("cus_f", later, meta), now(), secret), 200);
+        bob.sync().unwrap();
+        assert_eq!(bob.checkout, session, "not tied");
+    }
+    // One made before then still counts, and a later one replaces it.
+    assert_eq!(send_stripe(&url, &made("cus_old", 100, serde_json::Value::Null), now(), secret), 200);
+    bob.sync().unwrap();
+    assert_eq!(bob.checkout, None);
+    let checkout = made("cus_t", later, serde_json::json!({ "account": bob_id }));
     assert_eq!(send_stripe(&url, &checkout, now(), secret), 200);
+    assert!(calls.recv_timeout(std::time::Duration::from_secs(5)).unwrap().starts_with("delete /v1/subscriptions/sub_cus_old "));
     bob.sync().unwrap();
     assert_eq!(bob.plan, Some(trial.clone()));
     assert_eq!((bob.checkout.clone(), quota(&bob)), (None, Some(MB)));
@@ -5433,6 +5452,58 @@ fn teams() {
     carol.team().unwrap();
     assert!(wait().starts_with("post /v1/checkout/sessions "), "a new one");
     db().execute("UPDATE teams SET subscription = 'sub_carol'", []).unwrap();
+
+    // Time paid for fewer seats isn't sold again for more (1 seat for a year, then 100 for a
+    // month): a new subscription for more seats gives the team what that one pays for,
+    // whichever of its events comes first.
+    let until = || -> u64 { db().query_row("SELECT until FROM teams", [], |r| r.get(0)).unwrap() };
+    for (i, invoice_first) in [false, true].into_iter().enumerate() {
+        let (sub, made) = (format!("sub_more{i}"), (6000 + i).to_string());
+        db().execute("UPDATE teams SET until = ?", [now() + 365 * 86400]).unwrap();
+        let mut more = theirs(&sub, &carol_hex, &made);
+        more["data"]["object"]["metadata"]["seats"] = "3".into();
+        let month = now() + 30 * 86400;
+        let mut paid = invoice(&sub, "subscription_create", 3, month, now());
+        paid["data"]["object"]["customer"] = format!("cus_{sub}").into();
+        paid["data"]["object"]["parent"]["subscription_details"]["metadata"] = serde_json::json!({ "team": team, "buyer": carol_hex, "made": made });
+        drain();
+        if invoice_first {
+            assert_eq!(send_stripe(&url, &paid, now(), secret), 200);
+            assert!(wait().starts_with("delete /v1/subscriptions/sub_more0 "));
+        } else {
+            assert_eq!(send_stripe(&url, &more, now(), secret), 200);
+            assert!(wait().starts_with("delete /v1/subscriptions/sub_carol "));
+            assert!(until() <= now() + 3 * 86400, "the year paid for fewer seats is gone; a renewal's grace until the invoice comes");
+        }
+        for ev in if invoice_first { [&more, &paid] } else { [&paid, &more] } {
+            assert_eq!(send_stripe(&url, ev, now(), secret), 200);
+        }
+        assert_eq!(until(), month + 3 * 86400, "invoice first: {invoice_first}");
+        assert_eq!(carol.team().unwrap().team.unwrap().seats, 3);
+        db().execute("UPDATE teams SET seats = 2, asked = 2", []).unwrap();
+    }
+    // Fewer seats than before keeps what was paid.
+    db().execute("UPDATE teams SET until = ?", [now() + 365 * 86400]).unwrap();
+    drain();
+    assert_eq!(send_stripe(&url, &theirs("sub_fewer", &carol_hex, "7000"), now(), secret), 200);
+    assert!(wait().starts_with("delete /v1/subscriptions/sub_more1 "));
+    assert!(until() > now() + 300 * 86400);
+    // Nor by raising the seats of a subscription that has paid less by itself (1 seat for a year,
+    // cancelled, then a monthly one for as many seats, raised): its prorated charge covers its month.
+    let month = now() + 30 * 86400;
+    db().execute("UPDATE teams SET subscription = 'sub_ok', sub_until = ?", [month]).unwrap();
+    drain();
+    carol.set_team_seats(5).unwrap();
+    assert_eq!((carol.team().unwrap().team.unwrap().seats, until()), (5, month));
+    carol.set_team_seats(4).unwrap();
+    assert_eq!(until(), month, "fewer seats change nothing");
+    // A renewal for more seats (changed elsewhere) cuts it too, then pays its own period.
+    db().execute("UPDATE teams SET until = ?, subscription = 'sub_cycle'", [now() + 365 * 86400]).unwrap();
+    let next = month + 30 * 86400;
+    assert_eq!(send_stripe(&url, &invoice("sub_cycle", "subscription_cycle", 6, next, now() + 10), now(), secret), 200);
+    assert_eq!((carol.team().unwrap().team.unwrap().seats, until()), (6, next + 3 * 86400));
+    db().execute("UPDATE teams SET seats = 2, asked = 2", []).unwrap();
+    db().execute("UPDATE teams SET subscription = 'sub_carol', customer = 'cus_sub_carol', sub_made = 5000", []).unwrap();
 
     // An invite code can bring someone new in, who then chooses whether to join.
     let code = carol.invite_code(true).unwrap();
