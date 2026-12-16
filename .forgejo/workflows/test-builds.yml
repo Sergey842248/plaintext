@@ -28,9 +28,10 @@ concurrency:
 jobs:
   linux:
     if: ${{ github.event_name == 'pull_request' || startsWith(github.event.release.tag_name, 'apps-') }}
-    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
-    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
-    runs-on: ubuntu-24.04
+    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
+    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
+    # taking builds while a job uploads.
+    runs-on: ${{ github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate","claude","radiant"]'), github.event.pull_request.user.login) && 'linux-fast' || 'ubuntu-24.04' }}
     # release.yml's desktop job builds the same from scratch and ran past 60 minutes on a busy runner (2026-12-14).
     timeout-minutes: 120
     outputs:

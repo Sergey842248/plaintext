@@ -209,9 +209,10 @@ jobs:
   # minutes on 2026-12-14), so it gets two.
   desktop:
     if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)
-    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
-    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
-    runs-on: ubuntu-24.04
+    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
+    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
+    # taking builds while a job uploads.
+    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -258,9 +259,10 @@ jobs:
   packages:
     needs: [build, desktop]
     if: ${{ !cancelled() && needs.desktop.result == 'success' }}
-    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
-    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
-    runs-on: ubuntu-24.04
+    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
+    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
+    # taking builds while a job uploads.
+    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
