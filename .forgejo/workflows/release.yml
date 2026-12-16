@@ -20,7 +20,12 @@
 #                       key: an account has one, so never regenerate it), once var AMO_LISTED is true: the first listed
 #                       version is submitted by hand, with the reviewer notes later ones carry over
 #     Edge Add-ons      once vars EDGE_PRODUCT_ID and EDGE_CLIENT_ID and secret EDGE_API_KEY exist
-#   Set STORE_CHROME_PAUSED, STORE_FIREFOX_PAUSED or STORE_EDGE_PAUSED to true to leave a store out of a release.
+#   Windows package managers, from packaging/{winget,scoop,chocolatey} (see the jobs below):
+#     Scoop       plaintext and plaintext-desktop in backmeupplz/scoop-bucket on git.borodutch.com (secret FJ_PUSH_TOKEN)
+#     Chocolatey  plaintext and plaintext-desktop, through moderation (secret CHOCOLATEY_API_KEY)
+#     winget      BorodutchLabs.Plaintext.CLI, a pull request to microsoft/winget-pkgs (secret GH_MIRROR_TOKEN)
+#   Set STORE_CHROME_PAUSED, STORE_FIREFOX_PAUSED, STORE_EDGE_PAUSED, STORE_SCOOP_PAUSED, STORE_CHOCOLATEY_PAUSED or
+#   STORE_WINGET_PAUSED to true to leave a store out of a release.
 #   MCP Registry  org.getplaintext/plaintext, at the release's version, with plaintext-mcp.mcpb: the MCP bundle of the
 #                 command line for every platform (packaging/mcp), one of the release's files. Signed in through the TXT
 #                 record on getplaintext.org, whose Ed25519 key is the secret MCP_PRIVATE_KEY.
@@ -75,6 +80,9 @@
 #   changes: re-running the whole workflow after mcp-registry has run rebuilds the bundle, and leaves the registry with
 #   the earlier bundle's SHA-256, which clients then refuse until the next release. mcp-registry says so if it runs again
 #   (re-running the release job alone reuses the bundle, so the SHA-256 still matches).
+#   Chocolatey and winget keep a version's checksums the same way: after a whole-workflow re-run, a Chocolatey version
+#   pushed before keeps the earlier zip's sum (chocolatey warns on its 409), and winget's job fails once the merged
+#   manifest's sum differs. Fix either with a new release.
 # - AMO_JWT_ISSUER/SECRET is the account's one AMO key, shared with Plain Wallet, so whoever can push here can also
 #   publish to Plain Wallet's Firefox listing.
 name: release
@@ -744,6 +752,121 @@ jobs:
           fi
           [ "$code" = 200 ] || { echo "the registry answered $code"; exit 1; }
           packaging/forgejo-packages.sh "$GITHUB_SERVER_URL" backmeupplz dist
+
+  # The Windows package managers, from packaging/{winget,scoop,chocolatey} filled in by packaging/windows-packages.sh:
+  # the command line from the signed SHA256SUMS, the app from its zip, which is attached to the release by hand (so the
+  # Scoop and Chocolatey jobs publish the command line first, then wait up to two hours for the app's zip; a re-run picks
+  # up where a run stopped).
+  # Scoop: plaintext and plaintext-desktop in the bucket backmeupplz/scoop-bucket on git.borodutch.com, mirrored to
+  # GitHub (secret FJ_PUSH_TOKEN).
+  scoop:
+    needs: release
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && vars.STORE_SCOOP_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ssh-keygen ||
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y openssh-client && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+      - name: bucket/plaintext.json and bucket/plaintext-desktop.json
+        env:
+          FJ_PUSH_TOKEN: ${{ secrets.FJ_PUSH_TOKEN }}
+        run: |
+          git clone --depth 1 "https://backmeupplz:$FJ_PUSH_TOKEN@git.borodutch.com/backmeupplz/scoop-bucket.git" bucket
+          for p in plaintext plaintext-desktop; do
+            WAIT_MINUTES=120 packaging/windows-packages.sh "${TAG#v}" out "scoop/$p.json"
+            cp "out/scoop/$p.json" bucket/bucket/
+            git -C bucket add bucket
+            git -C bucket diff --cached --quiet && continue
+            git -C bucket -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "$p ${TAG#v}"
+            git -C bucket push
+          done
+
+  # Chocolatey: plaintext (the command line) and plaintext-desktop (the app), packed and pushed with Chocolatey's own
+  # image (secret CHOCOLATEY_API_KEY). Each version waits for Chocolatey's moderation before it's listed. Pull requests
+  # pack the latest release's, so a release is never the packages' first build.
+  chocolatey:
+    needs: release
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && vars.STORE_CHOCOLATEY_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    container: "chocolatey/choco:v2.8.0@sha256:311cec48ebfbee122be655d6ea5ecf2ce9f2cc0910842febe9720f75a9cab654" # 2.8.0 on Mono
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl openssh-client unzip
+      - name: The sources at this commit (actions/checkout needs a newer Node than the image has)
+        run: curl -fsSL --retry 5 "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" | tar xz --strip-components=1
+      - name: Pack and push
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: |
+          [ -n "$CHOCOLATEY_API_KEY" ] || { echo "::error::The CHOCOLATEY_API_KEY secret is missing"; exit 1; }
+          for p in plaintext plaintext-desktop; do
+            WAIT_MINUTES=120 packaging/windows-packages.sh "${TAG#v}" out "chocolatey/$p"
+            choco pack "out/chocolatey/$p/$p.nuspec" --outputdirectory out
+            unzip -l "out/$p.${TAG#v}.nupkg" | grep -q 'tools/chocolateyinstall\.ps1' || { echo "$p's package has no tools/chocolateyinstall.ps1"; exit 1; }
+            # a version is pushed once: a re-run finds it there (409) and goes on
+            if log=$(choco push "out/$p.${TAG#v}.nupkg" --source https://push.chocolatey.org/ --api-key "$CHOCOLATEY_API_KEY" 2>&1); then
+              echo "$log"
+            else
+              echo "$log"
+              echo "$log" | grep -qw 409 || exit 1
+              echo "::warning::Chocolatey has $p ${TAG#v} already: if this run rebuilt the archives, it keeps the earlier sum"
+            fi
+          done
+
+  chocolatey-pack:
+    if: github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: "chocolatey/choco:v2.8.0@sha256:311cec48ebfbee122be655d6ea5ecf2ce9f2cc0910842febe9720f75a9cab654" # 2.8.0 on Mono
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl openssh-client unzip
+      - name: The sources at this commit (actions/checkout needs a newer Node than the image has)
+        run: curl -fsSL --retry 5 "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz" | tar xz --strip-components=1
+      - name: Every channel's files for the latest release, and the Chocolatey packages
+        run: |
+          tag=$(curl -fsS "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases/latest" | sed -n 's/.*"tag_name":"v\([0-9.]*\)".*/\1/p')
+          packaging/windows-packages.sh "$tag" out
+          if grep -rn '@[A-Z0-9_]*@' out; then exit 1; fi # a placeholder left over
+          for p in plaintext plaintext-desktop; do
+            choco pack "out/chocolatey/$p/$p.nuspec" --outputdirectory out
+            unzip -l "out/$p.$tag.nupkg" | grep -q 'tools/chocolateyinstall\.ps1' || { echo "$p's package has no tools/chocolateyinstall.ps1"; exit 1; }
+          done
+          ls -l out/*.nupkg
+
+  # winget: BorodutchLabs.Plaintext.CLI, a pull request to microsoft/winget-pkgs from backmeupplz's fork (secret
+  # GH_MIRROR_TOKEN). The app joins once it has a signed MSIX: as a zip, winget can only link to its exe, and the .NET
+  # host then looks for the app's files next to the link.
+  winget:
+    needs: release
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && vars.STORE_WINGET_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ssh-keygen && command -v gh && command -v jq ||
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y openssh-client gh jq && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+      - name: The pull request
+        env:
+          GH_TOKEN: ${{ secrets.GH_MIRROR_TOKEN }}
+        run: |
+          packaging/windows-packages.sh "${TAG#v}" out winget
+          for d in out/winget/*/; do packaging/winget/submit.sh "${d%/}"; done
 
   # The release in the MCP Registry (packaging/mcp/server.json), with its bundle's SHA-256 from the signed SHA256SUMS.
   mcp-registry:
