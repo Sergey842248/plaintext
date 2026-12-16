@@ -2874,11 +2874,21 @@ impl<T: AsyncTransport> Session<T> {
     }
 
     /// The passwords of this account's own login (`own_login`, by name too: a stranger's planted copy only spares a
-    /// password a check), wherever it's kept, Recently Deleted included. The breach checks of the CLI, MCP, the web app
-    /// and the extension never ask about them: the account password guards everything, so not even 5 characters of its
-    /// hash leave, for this or any item that shares it.
+    /// password a check), wherever it's kept, Recently Deleted included. The breach checks of the CLI, MCP, the web app,
+    /// the extension and the native apps (ffi `breach_items`) never ask about them: the account password guards
+    /// everything, so not even 5 characters of its hash leave, for this or any item that shares it.
     pub fn own_passwords(&self) -> BTreeSet<String> {
         self.vaults.values().flat_map(|v| v.items()).filter(|(_, it)| !it.password.is_empty() && self.own_login(it, true)).map(|(_, it)| it.password.clone()).collect()
+    }
+
+    /// Whether `password` is one of `own_passwords`, looking only at the items that have it.
+    pub fn is_own_password(&self, password: &str) -> bool {
+        self.vaults.values().flat_map(|v| v.items()).any(|(_, it)| it.password == password && self.own_login(it, true))
+    }
+
+    /// `own_login` for an item kept in another account's vaults (the apps' breach check, with several accounts open).
+    pub fn is_own_login(&self, it: &Item) -> bool {
+        self.own_login(it, true)
     }
 
     /// Whether `it` is this very account's own login: it holds the account's Secret Key anywhere (a field, the

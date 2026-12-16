@@ -1055,8 +1055,9 @@ class Model(val context: Context) {
         val e = epoch
         val found = mutableMapOf<String, ULong>()
         val seen = mutableMapOf<String, ULong>()
-        for (s in core.items(null, null, "", false).filter { it.hasPassword }) {
-            val pw = runCatching { core.item(s.accountId, s.vaultId, s.id).password }.getOrNull() ?: continue
+        for (s in withContext(Dispatchers.IO) { core.breachItems() }) {
+            // Read now, not when listed: one that has become the account password meanwhile is skipped too.
+            val pw = withContext(Dispatchers.IO) { core.breachPassword(s.accountId, s.vaultId, s.id) } ?: continue
             // Stops at the first failed lookup: offline, each of the rest would wait out its own timeout.
             val n = seen[pw] ?: try {
                 withContext(Dispatchers.IO) { breachCount(pw) }
