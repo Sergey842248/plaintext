@@ -194,6 +194,10 @@ impl ImportReport {
 /// items); more go in further pushes.
 const STAGE_PAST: usize = 16 << 20;
 
+/// Past this many bytes, a sync saving the sealed keyring first drops pins nothing needs (`prune_contacts`), well under the
+/// server's 16 MiB cap, which a keyring that only grew would otherwise hit and never be saved again.
+const KEYRING_BUDGET: usize = 12 << 20;
+
 /// Why `share_vault` refused the Account vault (`check_share`).
 const ACCOUNT_UNSHARED: &str = "Your Account vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.";
 /// Why `check_share` refused the vault made at signup: its key may still open the account's own login.
@@ -738,6 +742,9 @@ pub struct Session<T: AsyncTransport> {
     /// The server keyring's counter this copy last matched; `None` after `restore`.
     keyring_counter: Option<u64>,
     keyring_dirty: bool,
+    /// Who this session pinned from the directory: kept when an oversized keyring drops pins (`prune_contacts`), since
+    /// it's about to seal to them, show their fingerprint or mark them verified.
+    pinned: BTreeSet<String>,
     pub admin: bool,
     /// The account's plan on a hosted server, as of the last account fetch (DESIGN "Plans").
     pub plan: Option<Plan>,
@@ -885,6 +892,7 @@ impl<T: AsyncTransport> Session<T> {
             keyring,
             keyring_counter: Some(acct.keyring_counter),
             keyring_dirty: false,
+            pinned: BTreeSet::new(),
             admin: acct.admin,
             plan: acct.plan.clone(),
             // Plain https links only (the CLI prints them as they are; the apps check for Stripe's page themselves),
@@ -916,7 +924,7 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
         let keyring = Keyring::open(&account, &acct.keyring.0)?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty: false, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, fetched: Some(Box::new(acct)) })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -925,7 +933,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -1291,7 +1299,9 @@ impl<T: AsyncTransport> Session<T> {
         if !self.lapsed && !unsure && !stop() {
             drop(self.move_account_login_async(false).await);
         }
-        self.save_keyring_async().await?;
+        // Every listed vault was tried, so the rosters here are the account's (one that failed and never opened has
+        // nobody to keep pinned).
+        self.save_keyring_with(true).await?;
         full.map_or(Ok(true), Err)
     }
 
@@ -1877,6 +1887,13 @@ impl<T: AsyncTransport> Session<T> {
     /// Upload the keyring if pins changed. On a conflict, merge with the server's
     /// copy: pins are only ever added, and a pin this device made wins.
     pub async fn save_keyring_async(&mut self) -> Result<()> {
+        self.save_keyring_with(false).await
+    }
+
+    /// `save_keyring_async`, and with `prune`, past the budget, first drop the pins nothing needs (`prune_contacts`).
+    /// Only sync's own save prunes, once it has been through every vault the account lists: before that, the vaults
+    /// here are this device's cached ones, and the members of any it hasn't seen yet would lose their pins.
+    async fn save_keyring_with(&mut self, prune: bool) -> Result<()> {
         for _ in 0..5 {
             if !self.keyring_dirty {
                 return Ok(());
@@ -1887,7 +1904,16 @@ impl<T: AsyncTransport> Session<T> {
                 self.merge_server_keyring(&acct)?;
                 continue;
             };
-            let put = KeyringPut { expected_counter: counter, keyring: B64(self.keyring.seal(&self.account)) };
+            let mut sealed = self.keyring.seal(&self.account);
+            if prune && sealed.len() > KEYRING_BUDGET {
+                // A message waiting is opened with its sender's pin; without the list, nothing is dropped.
+                if let Ok(list) = self.call_async::<Vec<Signed>>("GET", "/v1/messages", NONE).await
+                    && self.prune_contacts(list.into_iter().map(|s| s.signer).collect())
+                {
+                    sealed = self.keyring.seal(&self.account);
+                }
+            }
+            let put = KeyringPut { expected_counter: counter, keyring: B64(sealed) };
             match raw_async(&self.t, "PUT", "/v1/account/keyring", Some(&self.token), Some(serde_json::to_vec(&put).expect("serializable"))).await {
                 Ok(_) => {
                     self.keyring_counter = Some(counter + 1);
@@ -1909,6 +1935,21 @@ impl<T: AsyncTransport> Session<T> {
         self.keyring_dirty |= self.keyring.merge_from(&server);
         self.keyring_counter = Some(acct.keyring_counter);
         Ok(())
+    }
+
+    /// Drop the pins nothing needs: unverified ones of people in no roster here (vaults, hidden ones, child agents'),
+    /// with no message waiting (`waiting` names its senders) and not just pinned by this session. Only pins grow otherwise, and older apps pinned every
+    /// member of every vault shared with this account, whose owners may list whoever they like. A person dropped is
+    /// pinned again from the directory when next shared with. Gives whether any went.
+    fn prune_contacts(&mut self, mut waiting: BTreeSet<String>) -> bool {
+        let rosters = self.vaults.values().chain(self.hidden.values()).chain(self.child_vaults.values()).filter_map(|v| v.roster.as_ref());
+        waiting.extend(rosters.flat_map(|r| r.members.iter().map(|m| m.username.clone())));
+        waiting.extend(self.keyring.owner.iter().chain(&self.keyring.person).chain(&self.keyring.organizers).chain(&self.pinned).cloned());
+        let before = self.keyring.contacts.len();
+        self.keyring.contacts.retain(|name, c| c.verified || waiting.contains(name));
+        let pruned = self.keyring.contacts.len() != before;
+        self.keyring_dirty |= pruned;
+        pruned
     }
 
     pub fn fingerprint(&self, username: &str) -> Option<String> {
@@ -1963,7 +2004,7 @@ impl<T: AsyncTransport> Session<T> {
     /// one holding a login with the person's username for a site and wait for "Update the saved password?".
     pub fn trusted_vault(&self, id: &Hex) -> bool {
         let me = self.username();
-        self.vaults.get(id).is_some_and(|v| v.roster.as_ref().is_some_and(|r| v.creator == me || r.members.iter().all(|m| m.username == me || self.is_verified(&m.username))))
+        self.vaults.get(id).is_some_and(|v| v.roster.as_ref().is_some_and(|r| v.creator == me || r.members.iter().all(|m| self.member_verified(m))))
     }
 
     /// Every item (vault id, item id, item) outside Recently Deleted, or only the
@@ -2206,6 +2247,11 @@ impl<T: AsyncTransport> Session<T> {
 
     /// See `mark_verified`.
     pub async fn mark_verified_async(&mut self, username: &str) -> Result<()> {
+        // Rosters pin nobody, so someone seen only in a vault's members has no pin yet: marking keys the person never
+        // saw would trust whatever the directory says. Verify shows the fingerprint (`person_fingerprint`) first.
+        if username != self.username() && !self.keyring.contacts.contains_key(username) {
+            return Err(Error::Refused(format!("Look at {username}'s fingerprint again and compare it before marking them verified.")));
+        }
         self.keyring_dirty |= self.keyring.mark_verified(username);
         self.save_keyring_async().await
     }
@@ -3070,7 +3116,8 @@ impl<T: AsyncTransport> Session<T> {
     /// An agent's `policy` there stays as it was when none is given, with its changes as `role` allows.
     #[allow(clippy::too_many_arguments)]
     pub(crate) async fn grant_vault_async(&mut self, id: &Hex, username: &str, role: Role, expires: Option<u64>, policy: Option<Policy>, check: bool, add_only: bool) -> Result<()> {
-        if !self.keyring.contacts.contains_key(username) {
+        // As in `send_async`: an unverified pin must still be the directory's before the vault key is sealed to it.
+        if !self.is_verified(username) {
             self.pin_user_async(username).await?;
         }
         // A change the server holds back (the account is full) waits; promoting
@@ -3145,13 +3192,19 @@ impl<T: AsyncTransport> Session<T> {
                 username: m.username.clone(),
                 role: m.role,
                 expires: m.expires,
-                verified: m.username == me || self.is_verified(&m.username),
-                fingerprint: self.fingerprint(&m.username).unwrap_or_default(),
+                verified: self.member_verified(m),
+                fingerprint: plaintext_core::crypto::fingerprint(&m.username, &m.sign_pk.0, &m.enc_pk.0, &m.kem_pk.0),
                 is_me: m.username == me,
             })
             .collect();
         out.sort_by_key(|m| (!m.is_me, std::cmp::Reverse(m.role), m.username.clone()));
         Ok(out)
+    }
+
+    /// Whether a vault's member is us, or someone verified (`is_verified`) under the keys the roster lists for them.
+    /// Rosters aren't pinned, so another owner's vault may list a verified name with other keys.
+    pub fn member_verified(&self, m: &Member) -> bool {
+        m.username == self.username() || self.keyring.contacts.get(&m.username).is_some_and(|c| c.verified && (&c.sign_pk, &c.enc_pk, &c.kem_pk) == (&m.sign_pk, &m.enc_pk, &m.kem_pk))
     }
 
     /// Whether `username`'s keys are pinned and were compared (by fingerprint, a
@@ -3166,6 +3219,7 @@ impl<T: AsyncTransport> Session<T> {
         let before = self.keyring.contacts.contains_key(username);
         let id = self.keyring.pin_identity(&u.identity)?;
         self.keyring_dirty |= !before;
+        self.pinned.insert(id.username.clone());
         self.save_keyring_async().await?;
         Ok(id)
     }
@@ -3432,7 +3486,9 @@ impl<T: AsyncTransport> Session<T> {
 
     /// See `send`.
     pub async fn send_async(&mut self, to: &str, content: &Content, expires: Option<u64>) -> Result<()> {
-        if !self.keyring.contacts.contains_key(to) {
+        // Not verified: the pin may be an older app's, taken from a roster anyone could write, so it must still be
+        // what the directory says (`KeyChanged` if not) before anything is sealed to it.
+        if !self.is_verified(to) {
             self.pin_user_async(to).await?;
         }
         let msg = plaintext_core::send(&self.me(), &self.keyring, to, content, expires)?;
@@ -3557,10 +3613,10 @@ impl<T: AsyncTransport> Session<T> {
             .users_async()
             .await?
             .into_iter()
-            // Signed by its own key and the keys pinned when it was made, so a server can't list anyone else as ours.
+            // Signed by its own key and the keys pinned and verified when it was made, so a server can't list anyone else as ours.
             .filter_map(|u| Some((plaintext_core::identity::check_identity(&u.identity).ok()?, u.disabled)))
             .filter(|(i, _)| i.kind == Kind::Agent && i.owner.as_deref() == Some(me))
-            .filter(|(i, _)| self.keyring.contacts.get(&i.username).is_some_and(|c| c.sign_pk == i.sign_pk && c.enc_pk == i.enc_pk && c.kem_pk == i.kem_pk))
+            .filter(|(i, _)| self.keyring.contacts.get(&i.username).is_some_and(|c| c.verified && c.sign_pk == i.sign_pk && c.enc_pk == i.enc_pk && c.kem_pk == i.kem_pk))
             .map(|(i, d)| (i.username, d))
             .collect())
     }
@@ -3666,10 +3722,13 @@ impl<T: AsyncTransport> Session<T> {
     /// Whether `v` is a child vault of this account's by what its owners signed, not by where the server lists it:
     /// the roster `child_of` asks for, made by this agent or, for a person, by someone else with the person as the
     /// other owner, and the copies list its parent wrote. A vault the person made, or one with other members, never
-    /// is, whatever a writer puts in its sealed name.
+    /// is, whatever a writer puts in its sealed name. For a person, its maker must be someone they verified (their
+    /// own agents are, from the start): a stranger can make a vault shaped like one, with them as the other owner.
     fn is_child(&self, v: &Vault) -> bool {
         let agent = self.keyring.owner.is_some();
-        (agent || v.creator != self.username()) && !Self::copies(v).is_empty() && Self::child_of(v, if agent { self.username() } else { &v.creator }, &self.person()).is_some()
+        let parent = if agent { self.username() } else { &v.creator };
+        let made_by_ours = || agent || v.roster.as_ref().and_then(|r| r.members.iter().find(|m| m.username == *parent)).is_some_and(|m| self.member_verified(m));
+        (agent || v.creator != self.username()) && !Self::copies(v).is_empty() && Self::child_of(v, parent, &self.person()).is_some() && made_by_ours()
     }
 
     /// A vault's name as an Inbox request about it says it: for a child agent's vault, which is named after the child
@@ -4095,7 +4154,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, fetched: None };
         s.load_vaults(dir);
         Ok(s)
     }

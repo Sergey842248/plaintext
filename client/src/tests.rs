@@ -196,6 +196,8 @@ struct Evil {
     listings: std::cell::Cell<u32>,
     /// A vault to list as a child agent's (`child_vaults`) instead of among the account's own.
     as_child: std::cell::Cell<Option<Hex>>,
+    /// A vault to list among the account's own, which it may not be in (its pulls `replay` a forged one).
+    listed: std::cell::Cell<Option<Hex>>,
     /// Answer this method on exactly this path with this status instead.
     fail: std::cell::RefCell<Option<(&'static str, String, u16)>>,
 }
@@ -229,6 +231,9 @@ impl Transport for Evil {
             if let Some(c) = self.as_child.get() {
                 acct.vaults.retain(|v| *v != c);
                 acct.child_vaults.push(c);
+            }
+            if let Some(l) = self.listed.get().filter(|l| !acct.vaults.contains(l) && self.as_child.get() != Some(*l)) {
+                acct.vaults.push(l);
             }
             return Ok((status, serde_json::to_vec(&acct).unwrap()));
         }
@@ -504,7 +509,7 @@ fn add_member_never_lowers() {
 }
 
 fn evil(url: &str) -> Evil {
-    Evil { inner: Http::new(url), old_keyring: Default::default(), hide: Default::default(), replay: Default::default(), files_now: Default::default(), listings: Default::default(), as_child: Default::default(), fail: Default::default() }
+    Evil { inner: Http::new(url), old_keyring: Default::default(), hide: Default::default(), replay: Default::default(), files_now: Default::default(), listings: Default::default(), as_child: Default::default(), listed: Default::default(), fail: Default::default() }
 }
 
 /// A server can't shake off a vault's rollback guard by listing the vault as a child agent's and then as a real
@@ -6060,6 +6065,9 @@ fn child_agents() {
     alice.pin_user("bob").unwrap();
     let up = alice.child_vaults[&cv].grant(&alice.me(), &alice.keyring, "bob", Role::Reader, None, None, now()).unwrap();
     assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{cv}/roster"), Some(&up))), 403, "someone new");
+    // A child vault's roster pins nobody (#1611): its keys come from the directory, as anyone's do.
+    assert!(!alice.keyring.contacts.contains_key("t3.deploy"));
+    alice.pin_user("t3.deploy").unwrap();
     let up = alice.vaults[&other].grant(&alice.me(), &alice.keyring, "t3.deploy", Role::Reader, None, None, now()).unwrap();
     assert_eq!(status(alice.call::<()>("POST", &format!("/v1/vaults/{other}/roster"), Some(&up))), 403, "a child in someone's own vault");
 
@@ -6418,4 +6426,195 @@ fn agent_watchtower_breached_flag_only() {
     let out = serde_json::to_string(&rows).unwrap();
     assert!(!out.contains("987654321") && !out.contains(pw), "{out}");
     let _ = std::fs::remove_file(&path);
+}
+
+/// A vault the server serves `to` as one with these members, signed by `owner` (who holds `owner_kr`), and with an item
+/// written by `writer` (a member whose keyring it is) when given. Nothing is checked against the directory: the server
+/// made it up. Gives its id and the response, which the Evil transport replays.
+fn forged_vault(owner_kr: &Keyring, meta: VaultMeta, members: Vec<Member>, writer: Option<&Keyring>, to: &str) -> (Hex, Vec<u8>) {
+    let (_, nv) = Vault::create_meta(&owner_kr.me(), meta, members).unwrap();
+    let key_for = |u: &str| nv.keys.iter().find(|k| k.username == u).map(|k| k.key.clone());
+    let mut resp = VaultResponse { counter: 1, manifests: vec![nv.manifest.clone()], rosters: vec![nv.roster.clone()], key: key_for(to), sealed: Some(nv.sealed.clone()), ..Default::default() };
+    let id = serde_json::from_slice::<Roster>(&nv.roster.body.0).unwrap().vault_id;
+    if let Some(w) = writer {
+        let mut kr = w.clone();
+        let mut v = Vault::new(id);
+        v.apply(&VaultResponse { key: key_for(&w.username), ..resp.clone() }, &mut kr, now()).unwrap();
+        v.put(plaintext_core::new_item_id(), item("Planted", "planted-pw"));
+        let put = v.push(&kr.me(), now()).unwrap();
+        resp.counter = 2;
+        resp.manifests.push(put.manifest);
+        resp.sealed = Some(put.sealed);
+        resp.items = put.upserts;
+    }
+    (id, serde_json::to_vec(&resp).unwrap())
+}
+
+/// A vault's roster pins nobody (#1611): a server (or anyone owning a vault, with it) can list a made-up "carol" with
+/// keys it holds, whose manifests still verify there, but sharing with carol later seals to the directory's keys, the
+/// real carol's are taken, and a verified carol is shown verified only under her own keys.
+#[test]
+fn a_roster_pins_nobody() {
+    let (url, _path) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let (_, mut bob) = join(evil(&url), "bob", "bob pw", Some(&alice.invite().unwrap()), "phone");
+    let (_, mut carol) = join(Http::new(&url), "carol", "carol pw", Some(&alice.invite().unwrap()), "phone");
+    let (_, mallory) = join(Http::new(&url), "mallory", "mallory pw", Some(&alice.invite().unwrap()), "phone");
+    bob.sync().unwrap();
+    let pinned_before: Vec<String> = bob.keyring.contacts.keys().cloned().collect();
+
+    // Mallory's vault, as the server serves it to bob: carol is in it as a writer, under keys mallory holds, and wrote an item.
+    let fake = Keyring::new("carol");
+    let members = vec![mallory.me().member(Role::Owner), bob.me().member(Role::Reader), fake.me().member(Role::Writer)];
+    let (trap, forged) = forged_vault(&mallory.keyring, VaultMeta { name: "Trap".into(), ..Default::default() }, members, Some(&fake), "bob");
+    bob.t.listed.set(Some(trap));
+    *bob.t.replay.borrow_mut() = Some((format!("/v1/vaults/{trap}?"), forged));
+    bob.sync().unwrap();
+    assert!(bob.vaults[&trap].items().any(|(_, i)| i.password == "planted-pw"), "carol's manifest verifies by the roster's keys: {:?}", bob.problems);
+    assert_eq!(bob.keyring.contacts.keys().cloned().collect::<Vec<_>>(), pinned_before, "nobody in it was pinned");
+    let listed = bob.members(&trap).unwrap();
+    let c = listed.iter().find(|m| m.username == "carol").unwrap();
+    assert!(!c.verified && c.fingerprint == fake.me().fingerprint(), "the members show the keys the roster lists");
+    assert!(!bob.trusted_vault(&trap));
+
+    // Sharing an item and a vault with carol seals to her own keys, from the directory. An older app on another of
+    // bob's devices pinned the trap's carol, though: unverified, that pin is checked against the directory first.
+    let mine = bob.default_vault().unwrap();
+    let iid = plaintext_core::new_item_id();
+    bob.put_item(&mine, iid, item("For carol", "carol-only")).unwrap();
+    let fm = fake.me();
+    bob.keyring.contacts.insert("carol".into(), plaintext_core::identity::Contact { sign_pk: fm.sign_pk(), enc_pk: fm.enc_pk(), kem_pk: fm.kem_pk(), verified: false });
+    assert!(matches!(bob.send_item(&mine, &iid, "carol", None), Err(Error::Core(plaintext_core::Error::KeyChanged(_)))));
+    let shared = bob.create_vault("For carol").unwrap();
+    assert!(matches!(bob.share_vault(&shared, "carol", Role::Reader, None), Err(Error::Core(plaintext_core::Error::KeyChanged(_)))));
+    bob.keyring.contacts.remove("carol");
+    bob.send_item(&mine, &iid, "carol", None).unwrap();
+    assert_eq!(bob.fingerprint("carol"), Some(carol.me().fingerprint()));
+    let got = carol.inbox_entries().unwrap();
+    assert!(matches!(&got[0].content, Ok(Content::Item(i)) if i.password == "carol-only"), "{:?}", got[0].content);
+    bob.put_item(&shared, plaintext_core::new_item_id(), item("Shared", "shared-pw")).unwrap();
+    bob.share_vault(&shared, "carol", Role::Reader, None).unwrap();
+    carol.sync().unwrap();
+    assert!(carol.vaults[&shared].items().any(|(_, i)| i.password == "shared-pw"));
+
+    // Verified by fingerprint, carol is verified only where she's listed under her own keys.
+    bob.verify_fingerprint("carol", &carol.me().fingerprint()).unwrap();
+    assert!(bob.members(&shared).unwrap().iter().any(|m| m.username == "carol" && m.verified));
+    assert!(bob.members(&trap).unwrap().iter().any(|m| m.username == "carol" && !m.verified), "the trap's carol isn't her");
+}
+
+/// Pins only grew, and older apps pinned every member of every vault shared with the account: past a budget, a sync
+/// saving the keyring drops the unverified pins nothing needs (#1611), so it never reaches the server's cap. Kept:
+/// verified people, members of the vaults here and senders of messages waiting, also with another device's pins merged.
+#[test]
+fn an_oversized_keyring_drops_pins_nothing_needs() {
+    let (url, _path) = server();
+    let (ask, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    join(Http::new(&url), "bob", "bob pw", Some(&alice.invite().unwrap()), "phone");
+    let (_, mut dave) = join(Http::new(&url), "dave", "dave pw", Some(&alice.invite().unwrap()), "phone");
+    join(Http::new(&url), "erin", "erin pw", Some(&alice.invite().unwrap()), "phone");
+    join(Http::new(&url), "frank", "frank pw", Some(&alice.invite().unwrap()), "phone");
+    // Only bob is someone she verified: the others' invites (only an admin may invite here) are as good as unsent.
+    alice.sync().unwrap();
+    for n in ["dave", "erin", "frank"] {
+        alice.keyring.contacts.remove(n);
+    }
+    alice.keyring_dirty = true;
+    alice.save_keyring().unwrap();
+    let shared = alice.create_vault("Shared").unwrap();
+    alice.share_vault(&shared, "erin", Role::Reader, None).unwrap();
+    // Dave, whom alice doesn't know, leaves her a message; bob is verified (her invite).
+    let did = plaintext_core::new_item_id();
+    dave.sync().unwrap();
+    let dv = dave.default_vault().unwrap();
+    dave.put_item(&dv, did, item("For alice", "from-dave")).unwrap();
+    dave.send_item(&dv, &did, "alice", None).unwrap();
+    alice.inbox_entries().unwrap();
+    alice.sync().unwrap();
+    assert!(alice.keyring.contacts["bob"].verified && !alice.keyring.contacts["dave"].verified && !alice.keyring.contacts["erin"].verified);
+
+    // About 7 MiB of made-up members each, as an older app pinned them: one device saves its share (under the budget,
+    // nothing goes), so the other's sync, with its own share, merges them in first and only then is over it.
+    let junk = |kr: &mut Keyring, from: usize| {
+        for i in from..from + 1600 {
+            let c = plaintext_core::identity::Contact { sign_pk: B64(vec![i as u8; 2000]), enc_pk: B64(vec![1; 32]), kem_pk: B64(vec![2; 1184]), verified: false };
+            kr.contacts.insert(format!("made-up-{i}"), c);
+        }
+    };
+    let on_server = |s: &Session<Http>| Keyring::open(&s.account, &s.call::<AccountResponse>("GET", "/v1/account", NONE).unwrap().keyring.0).unwrap();
+    let mut laptop = login(&url, "alice pw", &ask);
+    junk(&mut laptop.keyring, 0);
+    laptop.pin_user("frank").unwrap();
+    assert!(on_server(&alice).contacts.contains_key("made-up-0") && on_server(&alice).contacts.contains_key("frank"));
+    junk(&mut alice.keyring, 1600);
+    alice.keyring_dirty = true;
+    alice.sync().unwrap();
+    let kept = on_server(&alice);
+    assert!(!kept.contacts.keys().any(|n| n.starts_with("made-up-")), "the made-up pins went");
+    for n in ["bob", "dave", "erin"] {
+        assert!(kept.contacts.contains_key(n), "{n} stays: verified, a message waiting, a member of a vault here");
+    }
+    assert!(!kept.contacts.contains_key("frank"), "the other device's unverified pin of someone in no vault here went too");
+    assert_eq!(kept.contacts, alice.keyring.contacts);
+    // Once the message is gone and erin leaves, they go too, next time it's over the budget.
+    let mid = alice.inbox_entries().unwrap()[0].id.unwrap();
+    alice.delete_message(&mid).unwrap();
+    alice.revoke(&shared, "erin").unwrap();
+    // In a new session: this one pinned them itself, so it keeps them while it runs. Only a sync prunes, once it
+    // has seen every vault: other saves, such as one right after signing in, keep everything.
+    let mut alice = login(&url, "alice pw", &ask);
+    junk(&mut alice.keyring, 0);
+    junk(&mut alice.keyring, 1600);
+    alice.keyring_dirty = true;
+    alice.save_keyring().unwrap();
+    assert!(on_server(&alice).contacts.contains_key("made-up-0") && on_server(&alice).contacts.contains_key("erin"));
+    alice.sync().unwrap();
+    junk(&mut alice.keyring, 0);
+    junk(&mut alice.keyring, 1600);
+    alice.keyring_dirty = true;
+    alice.sync().unwrap();
+    let kept = on_server(&alice);
+    assert_eq!(kept.contacts.keys().cloned().collect::<Vec<_>>(), vec!["bob".to_string()]);
+    // Over the budget again, someone new this session sent to keeps the pin it took through the next sync.
+    junk(&mut alice.keyring, 0);
+    junk(&mut alice.keyring, 1600);
+    let mine = alice.default_vault().unwrap();
+    let iid = plaintext_core::new_item_id();
+    alice.put_item(&mine, iid, item("For frank", "for-frank")).unwrap();
+    alice.send_item(&mine, &iid, "frank", None).unwrap();
+    alice.keyring_dirty = true;
+    alice.sync().unwrap();
+    assert!(alice.keyring.contacts.contains_key("frank") && !alice.keyring.contacts.contains_key("made-up-0"));
+}
+
+/// A person takes a vault for a child agent's (kept apart, never listed) only if its maker is someone they verified,
+/// such as their own agent (#1611): a stranger can make one shaped like it, with them as the other owner.
+#[test]
+fn a_strangers_child_shaped_vault_stays_a_vault() {
+    let (url, _path) = server();
+    let (_, mut alice) = join(evil(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    let (_, mallory) = join(Http::new(&url), "mallory", "mallory pw", Some(&code), "phone");
+    // Not by her invite, for this: a stranger.
+    alice.keyring.invites.clear();
+    alice.sync().unwrap();
+    assert!(!alice.keyring.contacts.contains_key("mallory"));
+    let kid = Keyring::new("mallory.kid");
+    let mut meta = VaultMeta { name: "Copies".into(), ..Default::default() };
+    meta.extra.insert("copies".into(), serde_json::json!([{"vault": Hex(plaintext_core::crypto::random()), "item": plaintext_core::new_item_id(), "copy": plaintext_core::new_item_id()}]));
+    let members = vec![mallory.me().member(Role::Owner), alice.me().member(Role::Owner), kid.me().member(Role::Reader)];
+    let (id, forged) = forged_vault(&mallory.keyring, meta, members, None, "alice");
+    alice.t.listed.set(Some(id));
+    *alice.t.replay.borrow_mut() = Some((format!("/v1/vaults/{id}?"), forged));
+    alice.sync().unwrap();
+    assert!(alice.vaults.contains_key(&id), "{:?}", alice.problems);
+    assert!(!alice.is_child(&alice.vaults[&id]), "shaped like a child vault, by a stranger");
+    alice.t.as_child.set(Some(id));
+    alice.sync().unwrap();
+    assert!(!alice.child_vaults.contains_key(&id), "not taken for a child's");
+    // Made by someone she verified, it would be.
+    alice.verify_fingerprint("mallory", &mallory.me().fingerprint()).unwrap();
+    alice.t.as_child.set(None);
+    alice.sync().unwrap();
+    assert!(alice.is_child(alice.vaults.get(&id).or(alice.hidden.get(&id)).unwrap()));
 }

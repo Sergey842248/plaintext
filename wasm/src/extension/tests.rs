@@ -258,6 +258,7 @@ fn saving_never_lands_in_a_strangers_vault() {
     assert_eq!(s.vaults[&trap].get(&bank).unwrap().password, "junk");
 
     // Once she has verified him, his vault can take an update, and the confirm names it...
+    run(s.person_fingerprint_async("mal")).unwrap();
     run(s.mark_verified_async("mal")).unwrap();
     assert!(s.trusted_vault(&trap));
     assert_eq!(save_offer(&s, "https://shop.example/", "vic", "pw2"), "update");
