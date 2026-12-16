@@ -44,6 +44,7 @@ async fn main() {
         setup_code: env("PLAINTEXT_SETUP_CODE"),
         open_signup: env("PLAINTEXT_SIGNUP").is_some_and(|v| v == "open"),
         hosts: env("PLAINTEXT_URL").map(|v| v.split(',').map(plaintext_core::crypto::server_host).collect()).unwrap_or_default(),
+        urls: env("PLAINTEXT_URL").map(|v| v.split(',').map(|u| u.trim().to_string()).filter(|u| !u.is_empty()).collect()).unwrap_or_default(),
         quota: env("PLAINTEXT_QUOTA_MB").map(|v| v.parse::<u64>().ok().and_then(|mb| mb.checked_mul(1 << 20)).expect("PLAINTEXT_QUOTA_MB is a whole number of megabytes")),
         trust_proxy: env("PLAINTEXT_TRUST_PROXY").is_some_and(|v| v == "1"),
         hsts: env("PLAINTEXT_URL").is_some_and(|v| plaintext_server::https_url(&v)),

@@ -612,6 +612,8 @@ pub struct Config {
     /// signed for any other host are refused. Empty: the request's Host header,
     /// which is weaker if the port is also reachable directly.
     pub hosts: Vec<String>,
+    /// `PLAINTEXT_URL`'s addresses as given, which the page at `/` lists.
+    pub urls: Vec<String>,
     /// Bytes of items and files each account may keep in the vaults it created.
     /// `None`: unlimited (the self-hosting default).
     pub quota: Option<u64>,
@@ -902,6 +904,7 @@ fn app(db: Connection, cfg: Config) -> Router {
     }
     let hsts = cfg.hsts;
     let web = cfg.web;
+    let home: Arc<str> = home_page(&cfg).into();
     let origins = Arc::new(cfg.web_origins.clone());
     let limiter = Arc::new(Limiter::new(cfg.limit_clock.unwrap_or(now)));
     let limits = axum::middleware::from_fn(rate_limit);
@@ -961,6 +964,11 @@ fn app(db: Connection, cfg: Config) -> Router {
         // HEAD would otherwise run the GET handler and use up a view.
         .route("/v1/links/{id}", get(open_link).head(|| async { StatusCode::METHOD_NOT_ALLOWED }).delete(delete_link))
         .route("/health", get(|| async { "ok" }))
+        // What a browser opening the server's address sees, as self-hosting dashboards do: where the web app is
+        // served here, the app; otherwise a static page saying how to connect.
+        .route("/", get(move || async move {
+            if web { axum::response::Redirect::to("/app/").into_response() } else { page(home.as_ref().to_owned(), "text/html; charset=utf-8") }
+        }))
         // Lets Plaintext's iPhone, iPad and Mac app ask a security key for this host's RP ID, where the app
         // names it among its associated domains (Plaintext Cloud: DESIGN "Where security keys work").
         // Harmless elsewhere: Apple reads it only for the domains an app's own signature lists.
@@ -1875,9 +1883,27 @@ async fn approve(State(db): State<Db>, axum::Extension(cfg): axum::Extension<Con
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// The page at `/`: how to connect, with the addresses logins are accepted for.
+fn home_page(cfg: &Config) -> String {
+    let escape = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
+    let address = if cfg.urls.is_empty() {
+        "this server's address. It doesn't know that address yet, so for now only apps on this machine can sign in: set <code>PLAINTEXT_URL</code> to the address your devices use.".to_string()
+    } else {
+        let list: String = cfg.urls.iter().map(|u| format!("<li><code>{}</code></li>", escape(u))).collect();
+        format!("one of the addresses it accepts sign-ins for:</p>\n  <ul>{list}</ul>\n  <p>Connecting by any other address, such as its IP address, needs that address added to <code>PLAINTEXT_URL</code> first.")
+    };
+    let join = if cfg.open_signup {
+        "Anyone can create an account here."
+    } else {
+        "The first account created here becomes the server's admin, so if nobody has one yet, create yours now. Everyone after that joins with an invite from an admin."
+    };
+    // JOIN first, so an address that happens to contain the word can't pull the sentence into the list
+    include_str!("home.html").replace("JOIN", join).replace("ADDRESS", &address)
+}
+
 /// The approval page: static, it asks the security key for this server's own
 /// relying party and touches nothing else (DESIGN "Signing in with a security key").
-fn page(body: &'static str, kind: &'static str) -> Response {
+fn page(body: impl IntoResponse, kind: &'static str) -> Response {
     let csp = "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
     ([(header::CONTENT_TYPE, kind), (header::CONTENT_SECURITY_POLICY, csp), (header::X_FRAME_OPTIONS, "DENY"), (header::REFERRER_POLICY, "no-referrer")], body).into_response()
 }

@@ -4,6 +4,10 @@
 # release and to the same release on the GitHub mirror, where the installer and Homebrew download from. Then:
 #   Homebrew  Formula/plaintext.rb in backmeupplz/homebrew-tap on git.borodutch.com     (secrets FJ_PUSH_TOKEN, GH_READ_TOKEN)
 #   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GH_MIRROR_TOKEN)
+#   Self-hosting dashboards: the Cloudron image ghcr.io/backmeupplz/plaintext-server:<version>-cloudron, then Umbrel's
+#             community store, the Unraid template and CloudronVersions.json in backmeupplz/plaintext-apps, and the
+#             YunoHost package in backmeupplz/plaintext_ynh, both on git.borodutch.com (packaging/README.md; secrets
+#             GH_MIRROR_TOKEN, FJ_PUSH_TOKEN)
 #   AUR       plaintext-bin, from linux/packaging/aur-cli (secret AUR_SSH_PRIVATE_KEY; PRs test it in test-builds.yml), and
 #             plaintext-desktop-bin, from linux/packaging/aur
 #   apt, dnf  the .deb and .rpm files, in the Debian and RPM registries of backmeupplz on git.borodutch.com (secret
@@ -535,6 +539,74 @@ jobs:
           (cd dist && sha256sum -c --ignore-missing SHA256SUMS)
           printf '%s' "$GH_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
           packaging/image.sh ghcr.io/backmeupplz/plaintext-server "${TAG#v}" dist
+
+  # The server in the self-hosting dashboards (packaging/README.md): the Cloudron image, then Umbrel's community store,
+  # the Unraid template and CloudronVersions.json in backmeupplz/plaintext-apps and the YunoHost package in
+  # backmeupplz/plaintext_ynh, all at this release.
+  selfhost:
+    needs: docker
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          command -v ssh-keygen && command -v gh ||
+            for i in 1 2 3; do
+              sudo apt-get update && sudo apt-get install -y openssh-client gh && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+      - name: crane, pinned by checksum because it gets the registry token
+        env:
+          CRANE_URL: https://github.com/google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_Linux_x86_64.tar.gz
+          CRANE_SHA256: 0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+        run: |
+          curl -sSfL "$CRANE_URL" -o "$RUNNER_TEMP/crane.tar.gz"
+          echo "$CRANE_SHA256  $RUNNER_TEMP/crane.tar.gz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/crane" && tar -xzf "$RUNNER_TEMP/crane.tar.gz" -C "$RUNNER_TEMP/crane" crane
+          echo "$RUNNER_TEMP/crane" >> "$GITHUB_PATH"
+      - name: ghcr.io/backmeupplz/plaintext-server:<version>-cloudron, and the packages at this release
+        env:
+          GH_TOKEN: ${{ secrets.GH_MIRROR_TOKEN }}
+        run: |
+          gh release download "$TAG" -p 'plaintext-server-x86_64-unknown-linux-musl.tar.gz' -p SHA256SUMS -p SHA256SUMS.sig -D dist
+          packaging/verify.sh dist/SHA256SUMS
+          (cd dist && sha256sum -c --ignore-missing SHA256SUMS)
+          printf '%s' "$GH_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
+          cloudron=$(packaging/cloudron/image.sh ghcr.io/backmeupplz/plaintext-server "${TAG#v}" dist | tail -1)
+          packaging/selfhost.sh "${TAG#v}" "$(crane digest "ghcr.io/backmeupplz/plaintext-server:${TAG#v}")" "$cloudron" dist/SHA256SUMS out
+      - name: backmeupplz/plaintext-apps on git.borodutch.com (mirrored to GitHub, where people add it)
+        env:
+          FJ_PUSH_TOKEN: ${{ secrets.FJ_PUSH_TOKEN }}
+        run: |
+          git clone --depth 1 "https://backmeupplz:$FJ_PUSH_TOKEN@git.borodutch.com/backmeupplz/plaintext-apps.git" apps
+          # Everything but the versions Cloudron has seen comes from this release, so files dropped from packaging go too
+          find apps -mindepth 1 -maxdepth 1 ! -name .git ! -name CloudronVersions.json -exec rm -rf {} +
+          cp -R out/umbrel/. out/unraid/. packaging/apps-repo/. apps/
+          cp LICENSE apps/LICENSE
+          python3 packaging/cloudron/versions.py out/cloudron/CloudronManifest.json apps/CloudronVersions.json
+          cd apps
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "plaintext ${TAG#v}"
+          git push
+      - name: backmeupplz/plaintext_ynh on git.borodutch.com (mirrored to GitHub, where YunoHost's catalog points)
+        env:
+          FJ_PUSH_TOKEN: ${{ secrets.FJ_PUSH_TOKEN }}
+        run: |
+          git clone --depth 1 "https://backmeupplz:$FJ_PUSH_TOKEN@git.borodutch.com/backmeupplz/plaintext_ynh.git" ynh
+          find ynh -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R out/yunohost/. ynh/
+          cp LICENSE ynh/LICENSE
+          cd ynh
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Plaintext ${TAG#v}~ynh1"
+          git push
 
   # plaintext-bin on the AUR (plaintext-desktop-bin only suggests it). Secret AUR_SSH_PRIVATE_KEY: a key of the AUR
   # account borodutch (Vaultwarden has it), the one test-builds.yml pushes plaintext-desktop-bin with.

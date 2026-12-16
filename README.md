@@ -13,6 +13,10 @@ docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
 
 The image (amd64 and arm64) holds only the static server binary, and `docker build -t plaintext .` builds an image from source instead. Each [release](https://github.com/backmeupplz/plaintext/releases/latest) also has `plaintext-server` binaries for Linux (static) and macOS, which read the same settings as the image.
 
+On Umbrel, add the community app store `https://github.com/backmeupplz/plaintext-apps` (App Store menu, *Community App Stores*) and install Plaintext from it; it already knows your Umbrel's name on your home network, and on umbrelOS 2.0 or later any other address you connect by, such as its IP address, goes under the app's settings, next to that name.
+
+On TrueNAS, install Plaintext from the community apps in the Apps catalog and give it the address your devices use, such as `http://truenas.local:30727` with your server's name.
+
 Put it behind HTTPS at any address you like (your own domain, a LAN address or a Tailscale name) and set `PLAINTEXT_URL` to that address. The port above only listens on the machine itself, so drop the `127.0.0.1:` if your proxy runs somewhere else. The first account to sign up becomes the admin, with no code to type, so create yours as soon as the server is up; everyone after that needs an invite from an admin (`plaintext user invite`). Settings, all optional except `PLAINTEXT_URL` on anything but your own machine:
 
 | Variable | |

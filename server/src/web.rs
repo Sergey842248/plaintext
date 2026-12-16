@@ -164,11 +164,28 @@ mod tests {
 
         // The bundle only when the operator asks for it.
         assert_eq!(send(&agent, "GET", &format!("{url}/app/"), &[]).status(), 404);
+        // The server's own address shows how to connect instead.
+        let r = send(&agent, "GET", &format!("{url}/"), &[]);
+        assert_eq!((r.status().as_u16(), r.headers()["content-type"].to_str().unwrap()), (200, "text/html; charset=utf-8"));
+        assert!(r.into_body().read_to_string().unwrap().contains("My own server"));
+    }
+
+    /// The page at `/` lists the addresses sign-ins are accepted for, escaped, and says who may join.
+    #[test]
+    fn the_home_page_names_the_addresses() {
+        let cfg = crate::Config { urls: vec!["http://nas.local:8327".into(), "https://a<b>&\"".into(), "http://JOIN.lan".into()], ..Default::default() };
+        let page = crate::home_page(&cfg);
+        assert!(page.contains("<li><code>http://nas.local:8327</code></li>") && page.contains("https://a&lt;b&gt;&amp;&quot;") && page.contains("<li><code>http://JOIN.lan</code></li>"), "{page}");
+        assert!(page.contains("invite from an admin") && !page.contains("ADDRESS") && !page.contains("<p>JOIN</p>"));
+        let open = crate::home_page(&crate::Config { open_signup: true, ..Default::default() });
+        assert!(open.contains("Anyone can create an account") && !open.contains("invite") && open.contains("PLAINTEXT_URL"), "{open}");
     }
 
     #[test]
     fn the_bundle_is_served_when_asked() {
         let (url, agent, _rt) = start(true);
+        // The server's own address opens the app.
+        assert!(send(&agent, "GET", &format!("{url}/"), &[]).into_body().read_to_string().unwrap().contains("data-src="));
         let r = send(&agent, "GET", &format!("{url}/app/"), &[]);
         assert_eq!(r.status(), 200);
         assert_eq!(r.headers()["content-type"], "text/html; charset=utf-8");

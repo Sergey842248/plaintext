@@ -6,7 +6,7 @@ This document is the protocol (v1). `core/` implements all of it and is the only
 
 ## Threat model
 
-The server is untrusted, not merely the database dump. It can lie in any response, replay old data, drop or reorder items, hand out wrong public keys, and log everything it receives. The clients are trusted: native apps, signed store builds and the web app at getplaintext.org, which is built reproducibly from this repository and served from there, never from a vault server (see "The web app"). A server serves code that touches keys only when its operator turns its own copy of the web app on, for people who chose to trust that server. The one other page it serves, for approving a sign-in with a security key, sees no password, Secret Key, Account Key or session token (see "Signing in with a security key").
+The server is untrusted, not merely the database dump. It can lie in any response, replay old data, drop or reorder items, hand out wrong public keys, and log everything it receives. The clients are trusted: native apps, signed store builds and the web app at getplaintext.org, which is built reproducibly from this repository and served from there, never from a vault server (see "The web app"). A server serves code that touches keys only when its operator turns its own copy of the web app on, for people who chose to trust that server. Otherwise it serves only static pages: one at its own address that says how to connect (or sends the browser to its copy of the web app, where it serves one), and one for approving a sign-in with a security key, which sees no password, Secret Key, Account Key or session token (see "Signing in with a security key").
 
 | The server can | The server cannot |
 |---|---|
