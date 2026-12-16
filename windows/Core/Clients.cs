@@ -32,7 +32,7 @@ internal sealed record Paired(string Id, string Name, string Hash, long Added, b
 /// The other programs on this PC that use the app's vaults (DESIGN "Unlocking through the desktop app"): the browser
 /// extension through its native-messaging host, and the CLI. Each pairs once, both sides showing the same code, and
 /// every message then carries its pairing secret; an unpaired program gets nothing but a pairing prompt. A paired
-/// one unlocks after Windows Hello (or the app's own prompt) names it, and stays unlocked until the app locks. The
+/// browser is unlocked whenever the app is (once its pairing's signature checks out), with no prompt of its own. The
 /// extension only asks questions (the shapes of Safari's handler: status, list, fill, item, totp), so no key or token
 /// reaches the browser; the CLI asks for the app's session of one account, with a prompt every time.
 /// </summary>
@@ -44,7 +44,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
     public static TimeSpan Wait = TimeSpan.FromMinutes(2);
     const string Key = "pairedClients";
 
-    /// <summary>Pairing id → the lock epoch it was unlocked in, and the pairing as it was checked: any lock since locks it again.</summary>
+    /// <summary>Pairing id → the lock epoch its signature was checked in, and the pairing as it was checked: any lock since checks it again.</summary>
     readonly Dictionary<string, (int Epoch, Paired P)> unlocked = [];
     /// <summary>Pairings whose prompt is up, by id: the person's answer, which <c>pairWait</c> waits for.</summary>
     readonly Dictionary<string, Task> pending = [];
@@ -96,7 +96,22 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         return p != null && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(p.Hash), hash) ? p : null;
     }
 
-    bool Open(Paired p) => !model.Locked && unlocked.TryGetValue(p.Id, out var e) && e.Epoch == model.Epoch && e.P == p;
+    bool Open(Paired p) => !p.Cli && !model.Locked && unlocked.TryGetValue(p.Id, out var e) && e.Epoch == model.Epoch && e.P == p;
+
+    /// <summary>
+    /// A paired browser reads the vaults whenever the app is unlocked, once <see cref="Trust"/> finds its pairing signed
+    /// (checked once each unlock). It used to need a prompt of its own after the app's unlock (Windows Hello again,
+    /// right after the one that unlocked the app); but that guarded nothing the pairing doesn't: between that prompt
+    /// and the app's next lock its secret alone was enough anyway (DESIGN "What it guarantees").
+    /// </summary>
+    async Task Admit(Paired p)
+    {
+        if (p.Cli || model.Locked || Open(p)) return;
+        var epoch = model.Epoch;
+        await Trust(p);
+        Still(p);
+        if (!model.Locked && model.Epoch == epoch) unlocked[p.Id] = (epoch, p);
+    }
 
     /// <summary>This pairing's HMAC under <paramref name="account"/>'s Account Key.</summary>
     async Task<byte[]> Mac(string account, Paired p)
@@ -181,10 +196,18 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         var p = Find(id, secret) ?? throw new Refusal("unpaired", "This isn't paired with the Plaintext app. Pair it again.");
         switch (action)
         {
-            case "status": return Status(p);
+            case "status":
+                // Signed by an account that's locked: locked to it, until that account unlocks too.
+                try { await Admit(p); }
+                catch (Refusal r) when (r.Name == "locked") { }
+                return Status(p);
             // A browser's secret sits in its profile: it never gets a session, and the CLI never reads items.
             case "unlock" when !p.Cli: return await Unlock(p);
-            case "lock": unlocked.Remove(p.Id); return true; // this program only: the app stays as it is
+            // The popup's Lock: a browser is unlocked whenever the app is, so locking it locks the app. (The CLI keeps
+            // the session it was lent, and forgets it on its own.)
+            case "lock":
+                if (!p.Cli && !model.Locked) model.Lock();
+                return true;
             case "unpair": Remove(p.Id); return true;
             // The popup's Open Plaintext: the window comes forward and stays, as the person asked for it.
             case "open": prompts.ShowUnlock(); prompts.KeepShown(); return true;
@@ -205,6 +228,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         // Everything below reads the vaults. None of it counts as activity: a program could otherwise keep the app
         // from locking itself.
         if (p.Cli) throw new Refusal("refused", "Do this in the Plaintext app.");
+        await Admit(p);
         if (!Open(p)) throw new Refusal("locked", "Unlock Plaintext first.");
         var (account, vault, item) = (Str(msg, "key"), Str(msg, "vault"), Str(msg, "id"));
         switch (action)
@@ -379,14 +403,12 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         // The app locks whenever another window comes to the front, the browser's included: nothing could ever fill.
         if (model.Store.AutoLockMinutes == 0)
             throw new Refusal("refused", $"Plaintext locks as soon as you switch apps, so {p.Name} can't fill from it. In Plaintext's Settings, set Auto-lock to a time instead of Immediately.");
+        // With the app locked, its window comes up and the person unlocks it there, which unlocks the browser too.
         if (!Open(p))
         {
-            var epoch = await Unlocked();
-            await Trust(p);
-            // Asked only if another of its questions didn't unlock it meanwhile.
-            await Allowed($"Let {p.Name} fill from your Plaintext vaults until Plaintext locks?", epoch, () => Open(p));
-            Still(p);
-            unlocked[p.Id] = (epoch, p);
+            await Unlocked();
+            await Admit(p);
+            if (!Open(p)) throw new Refusal("locked", "Plaintext locked meanwhile. Try again.");
         }
         return new JsonArray([.. model.Accounts.Select(a => (JsonNode?)new JsonObject { ["key"] = a.Id, ["ok"] = true })]);
     }

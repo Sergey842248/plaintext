@@ -4,8 +4,8 @@
 //! runtime folder, and only this user's processes may talk to it.
 //!
 //! Each program pairs once, both sides showing the same code, and every message then carries its pairing secret; an
-//! unpaired program gets nothing but a pairing prompt. A paired browser unlocks after the person allows it (with a
-//! finger or the system's prompt when those are set up) and stays unlocked until the app locks; it only asks the
+//! unpaired program gets nothing but a pairing prompt. A paired browser is unlocked whenever the app is (pairing it
+//! was the person's say-so, and the app's own unlock is the finger or password), with no prompt of its own; it only asks the
 //! questions Safari's handler answers on the Mac (status, list, fill, item, totp, generate), with the same shapes, so
 //! no key or token reaches the browser. The CLI only asks for the app's session of one account, with a prompt every
 //! time. A port of windows/Core/Clients.cs.
@@ -35,8 +35,6 @@ const MAX_CONNECTIONS: u32 = 32;
 const IDLE: Duration = Duration::from_secs(300);
 
 thread_local! {
-    /// Pairing id → the lock epoch it was unlocked in: any lock since locks it again.
-    static UNLOCKED: RefCell<HashMap<String, u64>> = RefCell::default();
     /// One prompt at a time: a second dialog would hide the first, and the reader takes one check.
     static ASKING: Cell<bool> = const { Cell::new(false) };
     static CONNECTIONS: Cell<u32> = const { Cell::new(0) };
@@ -228,7 +226,6 @@ fn clean_name(name: &str, cli: bool) -> String {
 
 /// Settings' Remove: the program gets nothing from now on, and pairs again to come back.
 pub fn remove(model: &Model, id: &str) {
-    UNLOCKED.with(|u| u.borrow_mut().remove(id));
     model.settings.borrow_mut().paired.retain(|p| p.id != id);
     model.save_settings();
     model.redraw();
@@ -239,8 +236,11 @@ pub fn app_unlocked(model: &Model) -> bool {
     !model.locked.get() && !model.closing.get() && model.screen() == Screen::Main
 }
 
+/// A paired browser reads the vaults whenever the app is unlocked. It used to need a prompt of its own after the app's
+/// unlock (a second finger, right after the one that unlocked the app); but that guarded nothing the pairing doesn't:
+/// between that prompt and the app's next lock its secret alone was enough anyway (DESIGN "What it guarantees").
 fn open(model: &Model, p: &Paired) -> bool {
-    app_unlocked(model) && UNLOCKED.with(|u| u.borrow().get(&p.id) == Some(&model.epoch()))
+    !p.cli && app_unlocked(model)
 }
 
 /// Still paired as it was when it asked: not removed, nor paired again under its id, while it waited.
@@ -266,9 +266,12 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
         "status" => return Ok(status(model, &p)),
         // A browser's secret sits in its profile: it never gets a session, and the CLI never reads items.
         "unlock" if !p.cli => return unlock(model, window, &p).await,
-        // This program only: the app stays as it is.
+        // The popup's Lock: a browser is unlocked whenever the app is, so locking it locks the app. (The CLI keeps
+        // the session it was lent, and forgets it on its own.)
         "lock" => {
-            UNLOCKED.with(|u| u.borrow_mut().remove(&p.id));
+            if !p.cli && app_unlocked(model) {
+                model.lock();
+            }
             return Ok(json!(true));
         }
         "unpair" => {
@@ -386,8 +389,6 @@ async fn pair_start(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWi
         let yes = ask_pair(&w, &name, &code).await;
         drop(turn);
         if yes {
-            // A new pairing under an old id starts locked: whoever holds it now hasn't unlocked yet.
-            UNLOCKED.with(|u| u.borrow_mut().remove(&id));
             let added = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
             {
                 let mut s = model.settings.borrow_mut();
@@ -492,13 +493,12 @@ async fn allowed(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindo
     Ok(())
 }
 
+/// The extension's Unlock: with the app locked, its window comes up and the person unlocks it there, which unlocks
+/// the browser too, with nothing more to answer.
 async fn unlock(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, p: &Paired) -> Result<Value, Fail> {
     if !open(model, p) {
-        let epoch = unlocked(model, window).await?;
-        // Asked only if another of its questions didn't unlock it meanwhile.
-        allowed(model, window, &format!("Let {} fill from your Plaintext vaults until Plaintext locks?", p.name), "", None, epoch, || open(model, p)).await?;
+        unlocked(model, window).await?;
         still(model, p)?;
-        UNLOCKED.with(|u| u.borrow_mut().insert(p.id.clone(), epoch));
     }
     Ok(model.accounts.borrow().iter().map(|a| json!({ "key": a.id, "ok": true })).collect())
 }

@@ -12,8 +12,8 @@ import SwiftUI
 /// processes may talk to it. A port of linux/src/native.rs (itself one of windows/Core/Clients.cs).
 ///
 /// Each program pairs once, both sides showing the same code, and every message then carries its pairing secret; an
-/// unpaired program gets nothing but a pairing prompt. A paired browser unlocks after the system's prompt (Touch ID,
-/// an Apple Watch or the Mac's password) names it, and stays unlocked until the app locks; it only asks the
+/// unpaired program gets nothing but a pairing prompt. A paired browser is unlocked whenever the app is (pairing it
+/// was the person's say-so, and the app's own unlock is Touch ID or the password), with no prompt of its own; it only asks the
 /// questions Safari's handler answers (status, list, fill, item, totp, generate), with the same shapes, so no key or
 /// token reaches the browser. The CLI only asks for the app's session of one account, with a prompt every time.
 @MainActor
@@ -34,8 +34,6 @@ final class Bridge: ObservableObject {
 
     @Published private(set) var paired: [PairedClient] = []
     private weak var model: AppModel?
-    /// Pairing id → the lock generation it was unlocked in: any lock since locks it again.
-    private var unlocked: [String: Int] = [:]
     /// One prompt at a time.
     private var asking = false
     /// The keychain answered for the paired list; until it does, requests are refused and nothing is saved over it.
@@ -140,7 +138,10 @@ final class Bridge: ObservableObject {
 
     private var lockGen: Int { model?.lockGen ?? -1 }
 
-    private func isOpen(_ p: PairedClient) -> Bool { appUnlocked && unlocked[p.id] == lockGen }
+    /// A paired browser reads the vaults whenever the app is unlocked. It used to need a prompt of its own after the
+    /// app's unlock (Touch ID again, right after the one that unlocked the app); but that guarded nothing the pairing
+    /// doesn't: between that prompt and the app's next lock its secret alone was enough anyway (DESIGN "What it guarantees").
+    private func isOpen(_ p: PairedClient) -> Bool { !p.cli && appUnlocked }
 
     /// Still paired as it was when it asked: not removed, nor paired again under its id, while it waited.
     private func still(_ p: PairedClient) throws {
@@ -173,9 +174,10 @@ final class Bridge: ObservableObject {
         case "status": return status(p)
         // A browser's secret sits in its profile: it never gets a session, and the CLI never reads items.
         case "unlock" where !p.cli: return try await unlock(p)
-        // This program only: the app stays as it is.
+        // The popup's Lock: a browser is unlocked whenever the app is, so locking it locks the app. (The CLI keeps the
+        // session it was lent, and forgets it on its own.)
         case "lock":
-            unlocked[p.id] = nil
+            if !p.cli && appUnlocked { model?.lock() }
             return true
         case "unpair":
             remove(p.id)
@@ -245,8 +247,6 @@ final class Bridge: ObservableObject {
         pending[id] = Task {
             defer { asking = false }
             if await prompts.pair(name: name, code: code, valid: { [weak self] in self?.lockGen == gen }) {
-                // A new pairing under an old id starts locked: whoever holds it now hasn't unlocked yet.
-                unlocked[id] = nil
                 paired.removeAll { $0.id == id }
                 paired.append(PairedClient(id: id, name: name, hash: hash, added: UInt64(Date().timeIntervalSince1970), cli: cli))
                 save()
@@ -321,11 +321,9 @@ final class Bridge: ObservableObject {
             if locksAtOnce {
                 throw Fail("refused", "Plaintext locks as soon as you switch to another app. Choose another Auto-lock time in Plaintext's Settings to use it from \(p.name).")
             }
-            let gen = try await waitUnlocked()
-            // Asked only if another of its questions didn't unlock it meanwhile.
-            try await allowed("let \(p.name) fill from your Plaintext vaults until Plaintext locks", gen: gen) { isOpen(p) }
+            // With the app locked, its window comes up and the person unlocks it there, which unlocks the browser too.
+            _ = try await waitUnlocked()
             try still(p)
-            unlocked[p.id] = gen
         }
         return (model?.accounts ?? []).map { ["key": $0.id, "ok": true] }
     }
@@ -357,7 +355,6 @@ final class Bridge: ObservableObject {
 
     /// Settings' Remove: the program gets nothing from now on, and pairs again to come back.
     func remove(_ id: String) {
-        unlocked[id] = nil
         paired.removeAll { $0.id == id }
         save()
     }
