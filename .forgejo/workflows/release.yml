@@ -843,7 +843,9 @@ jobs:
 
   chocolatey-pack:
     if: github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
-    runs-on: ubuntu-24.04
+    # our PRs on the fast runners (Renovate's stay on Hetzner, like its other jobs): on ubuntu-24.04 this one job sat
+    # ~40 min in Hetzner's queue and held every packaging PR's run open
+    runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     container: "chocolatey/choco:v2.8.0@sha256:311cec48ebfbee122be655d6ea5ecf2ce9f2cc0910842febe9720f75a9cab654" # 2.8.0 on Mono
     steps:
