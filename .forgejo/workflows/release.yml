@@ -3,7 +3,11 @@
 # for every platform docs/install supports, and attaches them with SHA256SUMS and its signature SHA256SUMS.sig to that
 # release and to the same release on the GitHub mirror, where the installer and Homebrew download from. Then:
 #   Homebrew  Formula/plaintext.rb in backmeupplz/homebrew-tap on git.borodutch.com     (secrets FJ_PUSH_TOKEN, GH_READ_TOKEN)
-#   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GH_MIRROR_TOKEN)
+#   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GH_MIRROR_TOKEN), and the
+#             same image as docker.io/backmeupplz/plaintext-server on Docker Hub (secret DOCKERHUB_TOKEN, an access token
+#             of the Docker Hub account backmeupplz)
+#   npm, crates.io  published from .github/workflows/release.yml on the GitHub mirror when this run publishes the GitHub
+#             release (both registries take trusted publishing only from GitHub's own CI)
 #   Self-hosting dashboards: the Cloudron image ghcr.io/backmeupplz/plaintext-server:<version>-cloudron, then Umbrel's
 #             community store, the Unraid template and CloudronVersions.json in backmeupplz/plaintext-apps, and the
 #             YunoHost package in backmeupplz/plaintext_ynh, both on git.borodutch.com (packaging/README.md; secrets
@@ -83,6 +87,8 @@
 #   Chocolatey and winget keep a version's checksums the same way: after a whole-workflow re-run, a Chocolatey version
 #   pushed before keeps the earlier zip's sum (chocolatey warns on its 409), and winget's job fails once the merged
 #   manifest's sum differs. Fix either with a new release.
+# - npm and crates.io trust .github/workflows/release.yml on any ref of the GitHub mirror, not the release key, so whoever
+#   can push there (GH_MIRROR_TOKEN included) can publish plaintext-cli to both, like it can change docs/install.
 # - AMO_JWT_ISSUER/SECRET is the account's one AMO key, shared with Plain Wallet, so whoever can push here can also
 #   publish to Plain Wallet's Firefox listing.
 name: release
@@ -583,6 +589,13 @@ jobs:
           (cd dist && sha256sum -c --ignore-missing SHA256SUMS)
           printf '%s' "$GH_TOKEN" | crane auth login ghcr.io -u backmeupplz --password-stdin
           packaging/image.sh ghcr.io/backmeupplz/plaintext-server "${TAG#v}" dist
+      - name: The same image on Docker Hub, docker.io/backmeupplz/plaintext-server
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" | crane auth login index.docker.io -u backmeupplz --password-stdin
+          crane copy "ghcr.io/backmeupplz/plaintext-server:${TAG#v}" "docker.io/backmeupplz/plaintext-server:${TAG#v}"
+          crane tag "docker.io/backmeupplz/plaintext-server:${TAG#v}" latest
 
   # The server in the self-hosting dashboards (packaging/README.md): the Cloudron image, then Umbrel's community store,
   # the Unraid template and CloudronVersions.json in backmeupplz/plaintext-apps and the YunoHost package in
