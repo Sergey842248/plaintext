@@ -417,13 +417,19 @@ fn build(app: &adw::Application) {
     // Closing the window quits: lock first, so the clipboard is cleared and sessions nothing can resume end.
     let (m, app, qa) = (model.clone(), app.clone(), quit_anyway.clone());
     window.connect_close_request(move |w| {
-        // With a tray to come back from (Settings → Quick Access): locked as a screen lock would, and hidden. Its
-        // sessions stay, as after any lock; Quit in the tray's menu closes for real. Not mid-signup, sign-in or import.
+        // With a tray to come back from (Settings → Quick Access): hidden, and Quit in the tray's menu closes for real.
+        // Not mid-signup, sign-in or import. It stays unlocked, so paired browsers keep filling (they ask this process,
+        // which a lock here would lock for them too): the idle time (from the last key or pointer move in the window;
+        // the browsers' requests don't count), a screen lock, sleep and the tray's Lock still lock it. With "Lock when
+        // the window closes" (`lock_on_close`) it's locked as a screen lock would; its sessions stay, as after any lock.
+        // Dialogs close either way: one left over a hidden window would come back, stale, with it.
         let quit = quitting.get() || qa.get();
         if !quit && tray::shown() && m.settings.borrow().keep_running && m.adding.get() == 0 && !m.importing.get() && !m.busy() && m.screen() != Screen::Onboarding {
             close_dialogs(w);
             quick.hide();
-            m.lock();
+            if m.settings.borrow().lock_on_close {
+                m.lock();
+            }
             tray::set_background(true);
             w.set_visible(false);
             return glib::Propagation::Stop;
