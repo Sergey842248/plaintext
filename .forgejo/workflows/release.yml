@@ -44,12 +44,15 @@
 # Pull requests that touch the release tooling run the build job only, so a release is never its first build.
 # Dependency updates run it once merged, on main: these builds take far longer than PR CI may (ci.yml builds and tests
 # every change), and a dependency that breaks a target then shows up hours, not minutes, before a release.
-# Actions are pinned to commits and every downloaded tool to a checksum, except rustup and the Rust toolchain, which
-# come over HTTPS from rustup's own servers.
+# Actions are pinned to commits and every downloaded tool to a checksum, rustup-init too (packaging/rustup-init.sh).
+# The Rust toolchain is pinned by version (RUST below) and comes from rustup's own servers over HTTPS, which check it
+# against that release's manifest; bump RUST by hand, as wasm/build.sh's.
 #
 # The Mac runners are a shared host where every job runs as the same user, so an earlier job (another repo's, or a
-# pull request's) could leave files behind that change a later build, such as a .cargo/config.toml with a
-# rustc-wrapper in a parent directory. The build job therefore clones into a new temporary directory with git's own
+# pull request's) could leave files behind that change a later build, such as a .cargo/config.toml with a rustc-wrapper
+# in a parent directory. This repo keeps outsiders' pull requests and Renovate's dependency updates off
+# them (they run on the Linux runners, and Renovate leaves dependency updates here for someone to review and merge,
+# renovate.json5; the build job below takes only its container-image changes), but other repos' jobs and our own pull requests still run there. The build job therefore clones into a new temporary directory with git's own
 # config switched off, stops if Cargo or rustup config sits in any parent of it or in $HOME, installs Rust next to it
 # and builds with an empty environment and a system-only PATH. What it can't rule out is a job that tampered with the
 # runner program itself, the node it runs actions with (upload-artifact) or anything else that user can write outside
@@ -94,11 +97,14 @@ concurrency:
 env:
   GH_REPO: ${{ github.repository }} # gh talks to github.com/backmeupplz/plaintext, not to the Forgejo remote
   TAG: ${{ github.event.release.tag_name }}
+  RUST: 1.100.1 # what the release binaries and the Linux app are built with
 jobs:
   build:
     # only v* releases and pushes to main build (later jobs need this one and only run on releases); outsiders' pull
-    # requests don't get the Mac runners
-    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)
+    # requests don't get the Mac runners. Renovate's do, unlike in the other workflows, but only the ones that change
+    # nothing but container images (the digests here, the Dockerfiles' base images): the first step checks that, so
+    # the Mac builds compile main's crates, never a dependency update nobody has reviewed.
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
     strategy:
       matrix:
         include:
@@ -107,11 +113,33 @@ jobs:
           - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, server: true }
           - { os: ubuntu-24.04, target: aarch64-unknown-linux-musl, server: true }
           - { os: ubuntu-24.04, target: x86_64-pc-windows-gnu, server: false }
-    runs-on: ${{ github.event_name == 'pull_request' && matrix.os == 'ubuntu-24.04' && 'linux-fast' || matrix.os }} # PR checks on the fast runner (see linux.yml)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && matrix.os == 'ubuntu-24.04' && 'linux-fast' || matrix.os }} # PR checks on the fast runner (see linux.yml)
     env:
       TARGET: ${{ matrix.target }}
       SERVER: ${{ matrix.server }}
     steps:
+      - name: A Renovate pull request changes only container images
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'renovate'
+        env:
+          FILES: ${{ github.server_url }}/api/v1/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?limit=50
+        run: |
+          json=$(/usr/bin/curl -fsS --max-time 60 "$FILES")
+          case "$json" in
+            *"/commit/$GITHUB_SHA/"*) ;;
+            *) echo "::error::Forgejo's list of this pull request's files isn't for $GITHUB_SHA, the commit this builds: re-run the job"; exit 1 ;;
+          esac
+          # renamed files by both names
+          files=$(printf '%s' "$json" | grep -oE '"(previous_)?filename": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
+          printf '%s\n' "$files"
+          n=$(printf '%s\n' "$files" | grep -c .) || true
+          [ "$n" -gt 0 ] && [ "$n" -lt 50 ] || { echo "::error::couldn't list this pull request's files ($n)"; exit 1; }
+          rc=0; other=$(printf '%s\n' "$files" | grep -Ev '^\.forgejo/workflows/[^/]+\.yml$|(^|/)[^/]*Dockerfile$') || rc=$?
+          [ "$rc" -le 1 ] || exit 1
+          [ -z "$other" ] || {
+            printf '%s\n' "$other"
+            echo "::error::These files are more than container images, which Renovate's pull requests don't build on the Mac runners before review"
+            exit 1
+          }
       - name: A fresh clone in a new directory, without the runner's git config
         env:
           GIT_CONFIG_GLOBAL: /dev/null
@@ -134,7 +162,7 @@ jobs:
           [ "v$version" = "$TAG" ] || { echo "Cargo.toml says $version, the tag is $TAG"; exit 1; }
       - name: No Cargo or rustup config left behind by earlier jobs
         run: '"$SRC/packaging/check-build-dir.sh" "$SRC"'
-      - name: Rust stable (and zig with cargo-zigbuild, and libudev-zero's source, on Linux) next to the clone
+      - name: Rust (and zig with cargo-zigbuild, and libudev-zero's source, on Linux) next to the clone
         env:
           ZIG_URL: https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
           ZIG_SHA256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
@@ -144,9 +172,9 @@ jobs:
           LIBUDEV_SHA256: 0bd89b657d62d019598e6c7ed726ff8fed80e8ba092a83b484d66afb80b77da5
         run: |
           tools=$(dirname "$SRC")
-          /usr/bin/curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o "$tools/rustup-init.sh"
+          env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$SRC/packaging/rustup-init.sh" "$tools"
           env -i xcrun_nocache=1 HOME="$tools" PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" \
-            sh "$tools/rustup-init.sh" -y --no-modify-path --profile minimal --default-toolchain stable --target "$TARGET"
+            "$tools/rustup-init" -y --no-modify-path --profile minimal --default-toolchain "$RUST" --target "$TARGET"
           [ "$RUNNER_OS" = Linux ] || exit 0
           /usr/bin/curl -sSfL "$ZIG_URL" -o "$tools/zig.tar.xz"
           /usr/bin/curl -sSfL "$ZIGBUILD_URL" -o "$tools/zigbuild.tar.xz"
@@ -212,19 +240,23 @@ jobs:
   # A container of its own from scratch, with no cache: that takes about an hour on a busy runner (twice past 60
   # minutes on 2026-12-14), so it gets two.
   desktop:
-    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
     # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
     # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
     # taking builds while a job uploads.
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; the stable branch is rebuilt on top of it, so its commits get orphaned
-        with:
-          toolchain: stable
+      - name: Rust, RUST above
+        run: |
+          packaging/rustup-init.sh "$RUNNER_TEMP"
+          export CARGO_HOME="$RUNNER_TEMP/cargo" RUSTUP_HOME="$RUNNER_TEMP/rustup"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain "$RUST"
+          printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\n' "$CARGO_HOME" "$RUSTUP_HOME" >> "$GITHUB_ENV"
+          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
       # Only for pull requests: what's published is built from scratch.
       - if: github.event_name == 'pull_request'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
@@ -266,7 +298,7 @@ jobs:
     # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
     # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
     # taking builds while a job uploads.
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -306,8 +338,12 @@ jobs:
     needs: packages
     strategy:
       matrix:
-        image: ["debian:trixie", "ubuntu:24.04", "fedora:latest"]
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+        # by digest, which renovate.json5 has Renovate bump
+        image:
+          - "debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2"
+          - "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
+          - "fedora:latest@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c"
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     container: ${{ matrix.image }}
     steps:
       - name: Node for the actions below, and a compositor and Mesa for linux/packaging/smoke.sh
@@ -350,8 +386,8 @@ jobs:
   # The AppImage starts on an Arch with no GTK, as in test-builds.yml.
   appimage-check:
     needs: desktop
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
-    container: archlinux:latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    container: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
     steps:
       - run: pacman -Syu --noconfirm --needed nodejs # for the actions below
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -372,7 +408,7 @@ jobs:
   # The MCP bundle, from the command line's builds; the Linux one in it answers an MCP client as it starts there.
   mcpb:
     needs: build
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -614,7 +650,7 @@ jobs:
     needs: release
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-24.04
-    container: archlinux:latest
+    container: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
     steps:
       - run: pacman -Syu --noconfirm --needed nodejs git openssh base-devel namcap diffutils # nodejs for the action below, diffutils for cmp
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -641,7 +677,7 @@ jobs:
     needs: release
     if: github.event_name == 'release' && !github.event.release.prerelease
     runs-on: ubuntu-24.04
-    container: archlinux:latest
+    container: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
     steps:
       - run: pacman -Syu --noconfirm --needed nodejs git openssh base-devel namcap diffutils sway mesa # sway and mesa for smoke.sh
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -762,8 +798,8 @@ jobs:
   # Pull requests and pushes that run `build` above run this too, and ci.yml builds and lints the store packages on
   # every pull request, so a release is never their first build.
   extension:
-    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -776,9 +812,11 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: rustup (wasm/build.sh installs its pinned toolchain through it)
         run: |
-          command -v rustup && exit 0
-          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          packaging/rustup-init.sh "$RUNNER_TEMP"
+          export CARGO_HOME="$RUNNER_TEMP/cargo" RUSTUP_HOME="$RUNNER_TEMP/rustup"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain none
+          printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\n' "$CARGO_HOME" "$RUSTUP_HOME" >> "$GITHUB_ENV"
+          echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
       - run: wasm/build.sh extension
       - run: python3 extension/package.py store "$VERSION"
       - if: github.event_name != 'pull_request' # only the store jobs, which run on releases, download it
