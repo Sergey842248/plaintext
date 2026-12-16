@@ -2873,6 +2873,14 @@ impl<T: AsyncTransport> Session<T> {
         self.vaults.values().filter(|v| self.is_my_account_vault(v)).map(|v| v.id).min()
     }
 
+    /// The passwords of this account's own login (`own_login`, by name too: a stranger's planted copy only spares a
+    /// password a check), wherever it's kept, Recently Deleted included. The breach checks of the CLI, MCP, the web app
+    /// and the extension never ask about them: the account password guards everything, so not even 5 characters of its
+    /// hash leave, for this or any item that shares it.
+    pub fn own_passwords(&self) -> BTreeSet<String> {
+        self.vaults.values().flat_map(|v| v.items()).filter(|(_, it)| !it.password.is_empty() && self.own_login(it, true)).map(|(_, it)| it.password.clone()).collect()
+    }
+
     /// Whether `it` is this very account's own login: it holds the account's Secret Key anywhere (a field, the
     /// notes, an earlier version, the device code), whatever its username or website became, or it's a login under
     /// this account's username on this server's host.

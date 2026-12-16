@@ -2,6 +2,8 @@
 # Checks that a copy of the web app serves exactly the files this checkout's docs/app/SHA256SUMS lists, byte for
 # byte: getplaintext.org/app/ by default, or a self-hosted server's /app/ (DESIGN "The web app"). Check out the
 # commit you mean to trust first; wasm/build.sh web rebuilds docs/app from source, and CI fails if it differs.
+# The address itself (…/app/, as people open it) must serve index.html's bytes too. Files a server serves besides
+# these can't be listed from outside; the page loads only the ones it names, whose bytes are checked here.
 #   tools/verify-webapp.sh [https://vault.example/app/]
 set -eu
 url=${1:-https://getplaintext.org/app/}
@@ -14,6 +16,8 @@ while read -r _ f; do
   # A query string past any cache in between (GitHub's own CDN ignores it, so the names' hashes do the rest).
   curl -fsS --compressed -H 'Cache-Control: no-cache' -o "$tmp/$f" "$url/$f?verify=$$" || { echo "$url/$f didn't download" >&2; exit 1; }
 done <SHA256SUMS
+curl -fsS --compressed -H 'Cache-Control: no-cache' -o "$tmp/address.html" "$url/?verify=$$" || { echo "$url/ didn't download" >&2; exit 1; }
+cmp -s "$tmp/address.html" index.html || { echo "$url/ doesn't serve this checkout's docs/app/index.html" >&2; exit 1; }
 cp SHA256SUMS "$tmp/"
 cd "$tmp"
 sha256sum -c --quiet SHA256SUMS || { echo "$url doesn't serve what this checkout's docs/app/SHA256SUMS lists" >&2; exit 1; }

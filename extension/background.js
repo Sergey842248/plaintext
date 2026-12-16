@@ -20,7 +20,7 @@
 import init, { Account, PendingSignIn, generate, insecureUrl, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { send } from './lib/net.js'
-import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, tabPage } from './lib/tabs.js'
+import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, shownPending, stale, tabPage, updates } from './lib/tabs.js'
 import './lib/fields.js'
 
 const ready = init({ module_or_path: chrome.runtime.getURL('pkg/plaintext_wasm_bg.wasm') })
@@ -287,6 +287,13 @@ async function savePending(tabId, yes) {
   if (!yes || !p) return null
   const [a, acct] = (await unlocked()).find(([x]) => x.key === p.key) ?? []
   if (!acct) throw fail('locked', 'Unlock Plaintext first, then sign in on the page again to save the login.')
+  // A password the person didn't make was offered as a new login, and only ever saves one: should a login for it have
+  // been saved since, it's refused, and should it be known by now (in any vault, a shared one's too), nothing is saved.
+  if (!p.typed) {
+    const now = acct.saveOffer(p.page, p.username, p.password)
+    if (now === 'known') return null
+    if (!updates({ offer: now }, false)) throw stale()
+  }
   try {
     await acct.saveLogin(p.page, p.username, p.password)
   } catch (e) {
@@ -465,7 +472,7 @@ async function fromPage(msg) {
     }
     case 'pending': {
       const p = await pending(msg.tabId)
-      return p && { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page), vault: p.vault ?? null }
+      return p && shownPending(p)
     }
     case 'savePending':
       return savePending(msg.tabId, msg.save)
@@ -521,7 +528,7 @@ async function fromPage(msg) {
       if (r?.result !== 'filled') throw fail('no_form', "This page has no new-password field to fill.")
       // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
       const page = await tabPage(msg.tabId)
-      if (page) await offerSave(msg.tabId, page, r.username, msg.password, (u, pw) => offerFor(page, u, pw))
+      if (page) await offerSave(msg.tabId, page, r.username, msg.password, (u, pw) => offerFor(page, u, pw), true)
       return true
     }
     case 'generate': {
@@ -997,8 +1004,8 @@ async function fromContent(msg, sender) {
   switch (msg.action) {
     case 'submitted':
       // Paired with the app: it says what to offer and saves it.
-      if (await local('app')) return viaApp.offerSave(tabId, page, msg.username, msg.password)
-      return offerSave(tabId, page, msg.username, msg.password, (u, pw) => offerFor(page, u, pw))
+      if (await local('app')) return viaApp.offerSave(tabId, page, msg.username, msg.password, msg.typed)
+      return offerSave(tabId, page, msg.username, msg.password, (u, pw) => offerFor(page, u, pw), msg.typed)
     case 'loaded':
       // Browsers clear a tab's badge when it navigates, which most sign-ins do.
       await badge(tabId, Boolean(await pending(tabId)))

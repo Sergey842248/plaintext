@@ -42,17 +42,34 @@ export async function dropPending(tabId) {
 }
 
 /** Offer to save a login submitted on `page`, or a password the generator filled there. `offer(username, password)`
- *  gives `{ key, offer, shown }`, or null when it's saved already or could be nothing. */
-export async function offerSave(tabId, page, username, password, offer) {
+ *  gives `{ key, offer, shown }`, or null when it's saved already or could be nothing. `typed`: the password is
+ *  the person's own, typed or pasted into the page (or filled by Plaintext); only such a password may update a saved
+ *  login, so a page can't put one of its own choosing in place of the person's (`updates` checks it again where the
+ *  offer is made later). */
+export async function offerSave(tabId, page, username, password, offer, typed) {
   await dropPending(tabId)
   username = String(username ?? '').slice(0, 512)
   password = String(password ?? '')
   if (!password || password.length > 4096) return null
   const pick = await offer(username, password)
-  if (!pick) return null
-  await chrome.storage.session.set({ [`pending:${tabId}`]: { ...pick, page, username, password, at: Date.now() } })
+  if (!pick || !updates(pick, typed)) return null
+  await chrome.storage.session.set({ [`pending:${tabId}`]: { ...pick, page, username, password, typed: typed === true, at: Date.now() } })
   await badge(tabId, true)
   return null
+}
+
+/** Whether an offer may stand: anything but an update, or an update of a password the person made. */
+export const updates = (pick, typed) => pick.offer !== 'update' || typed === true
+
+/** Refusing a save offered as new, when a login for it was saved since and the password isn't one the person made. */
+export const stale = () => fail('refused', "A login for this was saved since, so Plaintext won't put this password in its place. If it's your new password, update the login yourself.")
+
+/** The waiting login as the popup shows it: never the password, only its first and last characters and its length,
+ *  so the person can tell it's the one they just typed (a short one, its length alone). */
+export function shownPending(p) {
+  const pw = [...p.password]
+  const hint = pw.length >= 8 ? `${pw[0]}${'•'.repeat(6)}${pw.at(-1)}, ${pw.length} characters` : `${pw.length} characters`
+  return { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page), vault: p.vault ?? null, hint }
 }
 
 export function hostOf(url) {
@@ -165,7 +182,8 @@ export async function fillForm(tabId, { kind, values }) {
   }
   if (r?.result === 'insecure') throw fail('refused', 'Plaintext fills cards only into secure (https) pages.')
   if (r?.result === 'moved') throw fail('refused', 'The page changed before Plaintext could fill it. Try again.')
-  if (r?.result !== 'filled') throw fail('no_form', kind === 'card' ? "Plaintext couldn't find card fields on this page." : "Plaintext couldn't find name or address fields on this page.")
+  // Fields fill only in view, in the form the person is in: they may just be further down, or in another form.
+  if (r?.result !== 'filled') throw fail('no_form', `Plaintext couldn't find ${kind === 'card' ? 'card' : 'name or address'} fields in view on this page. Scroll to them, click one, then fill again.`)
 }
 
 /** The kinds of item besides logins the tab's page has fields for ('card', 'identity'). */

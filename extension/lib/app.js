@@ -4,7 +4,7 @@
 // which answers it; nothing is kept here, not even while unlocked, except a
 // login waiting to be saved (memory only, as in background.js). Signing in,
 // syncing and saving logins happen in the app.
-import { dropPending, fail, filledFirst, fillLogin, fillTab, hostOf, offerSave as keepOffer, pending, rememberFill, tabPage } from './tabs.js'
+import { dropPending, fail, filledFirst, fillLogin, fillTab, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
 
 /** The page messages answered by asking the app with `native(action, args)`;
  *  `copied()` arranges for a copied secret to be cleared. */
@@ -36,8 +36,8 @@ export function appMode(native, copied) {
     }
   }
 
-  /** A login submitted on the tab, or a generated password filled there. */
-  const offerSave = (tabId, page, username, password) => keepOffer(tabId, page, username, password, offerFor(page))
+  /** A login submitted on the tab, or a generated password filled there (`typed`: see tabs.js `offerSave`). */
+  const offerSave = (tabId, page, username, password, typed) => keepOffer(tabId, page, username, password, offerFor(page), typed)
 
   async function fromPage(msg) {
     switch (msg.action) {
@@ -65,7 +65,7 @@ export function appMode(native, copied) {
         if (r?.result !== 'filled') throw fail('no_form', 'This page has no new-password field to fill.')
         // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
         const page = await tabPage(msg.tabId)
-        if (page) await offerSave(msg.tabId, page, r.username, msg.password)
+        if (page) await offerSave(msg.tabId, page, r.username, msg.password, true)
         return true
       }
       // The app syncs and saves logins; nothing waits for a security key here.
@@ -78,15 +78,24 @@ export function appMode(native, copied) {
         if (p && !p.offer) {
           // Kept while the app was locked: ask now.
           const o = await offerFor(p.page)(p.username, p.password)
-          if (!o?.offer) return dropPending(msg.tabId).then(() => null)
+          if (!o?.offer || !updates(o, p.typed)) return dropPending(msg.tabId).then(() => null)
           p = { ...p, ...o }
           await chrome.storage.session.set({ [`pending:${msg.tabId}`]: p })
         }
-        return p && { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page), vault: p.vault ?? null }
+        return p && shownPending(p)
       }
       case 'savePending': {
         const p = await pending(msg.tabId)
         if (!msg.save || !p?.offer) return dropPending(msg.tabId).then(() => null)
+        // A password the person didn't make only ever saves a new login (background.js `savePending`): known by now,
+        // nothing is saved; a login for it saved since, refused; the app not answering, kept for the next try.
+        if (!p.typed) {
+          const now = await offerFor(p.page)(p.username, p.password)
+          if (now && now.offer == null) throw fail('locked', 'Unlock the Plaintext app first, then save the login again.')
+          if (!now || !updates(now, false)) await dropPending(msg.tabId)
+          if (!now) return null
+          if (!updates(now, false)) throw stale()
+        }
         // Kept until the app has it, so a failed save is offered again next time the popup opens.
         await native('saveLogin', { key: p.key, page: p.page, username: p.username, password: p.password })
         await dropPending(msg.tabId)

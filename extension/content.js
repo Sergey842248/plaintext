@@ -52,9 +52,66 @@
     return named ?? (pw ? (texty[0] ?? null) : null)
   }
 
-  function setValue(el, value) {
+  // Each field's value as the person last made it, typing or pasting text in (or as Plaintext filled its password),
+  // so a password a page's script put there is never offered as an update of a saved login. The page's own listeners
+  // can run before and after these and change the field, or the caret, around the person's edit, so an edit counts
+  // only when what it leaves is exactly what the field held before it, as the person made it, with the text the
+  // browser said was going in added at the end, or taken off the end (`edited`): nothing else. Setting the value never
+  // counts, nor execCommand, whose input event is trusted but comes with no beforeinput.
+  const made = new WeakMap()
+  const edits = new WeakMap()
+  const composing = new WeakMap()
+  // An empty field is clean too, whoever emptied it (a sign-in page clears a refused password): what's typed into it is
+  // all the person's.
+  const clean = (t) => t.value === '' || made.get(t) === t.value
+  document.addEventListener(
+    'compositionstart',
+    (e) => {
+      const t = e.target
+      if (!e.isTrusted || !(t instanceof HTMLInputElement)) return
+      const all = t.value && t.selectionStart === 0 && t.selectionEnd === t.value.length
+      composing.set(t, all ? '' : clean(t) && t.selectionStart === t.value.length && t.selectionEnd === t.value.length ? t.value : null)
+    },
+    true,
+  )
+  document.addEventListener(
+    'beforeinput',
+    (e) => {
+      const t = e.target
+      if (!e.isTrusted || !(t instanceof HTMLInputElement)) return
+      // Dropped text is the page's choice (it sets what a drag carries), so it never counts. A field drops the line
+      // breaks a paste ends with and makes the others spaces, so they're taken the same way here.
+      const raw = e.inputType === 'insertFromDrop' ? null : (e.data ?? e.dataTransfer?.getData('text/plain') ?? (/^delete/.test(e.inputType) ? '' : null))
+      const data = raw?.replace(/[\r\n]+$/, '').replace(/\r\n|\r|\n/g, ' ') ?? null
+      // The last edit never went in (the page cancelled it, or a maxlength held it back): what's left isn't all the
+      // person typed.
+      if (edits.get(t)) made.delete(t)
+      edits.set(t, data == null ? null : { before: t.value, data, start: t.selectionStart, end: t.selectionEnd, clean: clean(t), type: e.inputType, base: composing.get(t) })
+    },
+    true,
+  )
+  document.addEventListener(
+    'input',
+    (e) => {
+      const t = e.target
+      if (!(t instanceof HTMLInputElement) || !e.isTrusted) return
+      const edit = edits.get(t)
+      edits.delete(t)
+      // A paste the field's maxlength cut short went in as far as it fits.
+      const fits = edit && t.maxLength > 0 && t.value.length === t.maxLength && { ...edit, data: edit.data.slice(0, t.maxLength - (edit.start === 0 && edit.end === edit.before.length ? 0 : edit.before.length)) }
+      if (edit && (FIELDS.edited(edit, t.value) || (fits && FIELDS.edited(fits, t.value)))) made.set(t, t.value)
+      else made.delete(t)
+    },
+    true,
+  )
+
+  /** `mine`: a password Plaintext filled, which counts as the person's (a username or code it filled doesn't, so a
+   *  page that makes that field a password field can't have it offered as one). */
+  function setValue(el, value, mine) {
     el.focus()
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value)
+    if (mine) made.set(el, value)
+    else made.delete(el)
     el.dispatchEvent(new Event('input', { bubbles: true }))
     el.dispatchEvent(new Event('change', { bubbles: true }))
   }
@@ -118,7 +175,7 @@
     // A code step on its own, for a login without a code.
     if (!pw && !user && !code) return { result: 'no-code' }
     if (user && username) setValue(user, username)
-    if (pw && password) setValue(pw, password)
+    if (pw && password) setValue(pw, password, true)
     if (otp && code) setValue(otp, code)
     return { result: 'filled' }
   }
@@ -148,12 +205,13 @@
   // ---------- Cards, identities and addresses (lib/fields.js) ----------
 
   const FIELDS = globalThis.plaintextFields
-  /** Seen, not just laid out: no field that's transparent or nearly, hidden by style, tiny, clipped away by what
-   *  holds it, off the side of the page, outside its own form's box or (where it's in view) covered by something that
-   *  takes clicks, which a page could use to collect more than the person sees going in. A field further down the
-   *  page, out of view, still counts, but in a frame it must show within the frame's view, and the frame itself is
-   *  held to the same, where the field is, in its parent and up to the top: these frames have the page's own origin,
-   *  so their parents can be read, and a frame whose parent can't be (one inside another site's frame) fills nothing. */
+  /** Seen, not just laid out: no field that's transparent or nearly, hidden by style, tiny, in tiny or see-through
+   *  text or text the colour of what's behind it, clipped away by what holds it, outside its own form's box, or
+   *  mostly out of the window now or covered by something that takes clicks, which a page could use to collect more than the person
+   *  sees going in. So a field further down the page fills only once it's scrolled into view. In a frame it must show
+   *  within the frame's view, and the frame itself is held to the same, where the field is, in its parent and up to
+   *  the top: these frames have the page's own origin, so their parents can be read, and a frame whose parent can't
+   *  be (one inside another site's frame) fills nothing. */
   function seen(el) {
     let r = el.getBoundingClientRect()
     if (!inView(el, r)) return false
@@ -194,13 +252,10 @@
     if (r.width < 8 || r.height < 8 || w.getComputedStyle(el).visibility === 'hidden') return false
     if (!(el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }) ?? true)) return false
     const doc = d.documentElement
-    // The page's width, or the window's when the page can't be scrolled sideways. (Not so down the page: an app
-    // that scrolls in a box of its own, or a dialog over a page held still, keeps its fields further down.)
     const hides = (o) => o === 'hidden' || o === 'clip'
-    // (A script can still scroll such a page sideways, so that's measured in the window, as it shows now.)
-    const sideways = [doc, d.body].some((a) => a && hides(w.getComputedStyle(a).overflowX))
-    const across = sideways ? r.right <= 0 || r.left >= w.innerWidth : r.right + w.scrollX <= 0 || r.left + w.scrollX >= Math.max(doc.scrollWidth, w.innerWidth)
-    if (across || r.bottom + w.scrollY <= 0) return false
+    // 9 points across it, for the cover check below: one out of the window as it shows now counts as covered.
+    const points = [0.25, 0.5, 0.75].flatMap((fx) => [0.25, 0.5, 0.75].map((fy) => [r.left + r.width * fx, r.top + r.height * fy]))
+    const out = ([x, y]) => x < 0 || y < 0 || x >= w.innerWidth || y >= w.innerHeight
     // Text drawn in a (nearly) transparent colour can't be read going in. Not a frame's: its own page draws its text.
     const alpha = (c) => {
       if (!c || c === 'transparent') return 0
@@ -209,7 +264,17 @@
     }
     const clear = (c) => !(alpha(c) >= 0.1) // NaN too: an alpha of `none` draws nothing
     const own = w.getComputedStyle(el)
-    if (el.localName !== 'iframe' && (clear(own.color) || (own.webkitTextFillColor && clear(own.webkitTextFillColor)))) return false
+    if (el.localName !== 'iframe') {
+      if (clear(own.color) || (own.webkitTextFillColor && clear(own.webkitTextFillColor))) return false
+      // Nor text too small to read: its size as drawn, a transform's scale (the smaller way, if squashed) included.
+      const box = el.getBoundingClientRect()
+      const drawn = Math.min(el.offsetHeight ? box.height / el.offsetHeight : 1, el.offsetWidth ? box.width / el.offsetWidth : 1)
+      if (parseFloat(own.fontSize) * drawn < 6) return false
+      // Nor text the colour of what's behind it, or nearly. (A colour that can't be read here isn't held against it.)
+      const ink = colour(own.webkitTextFillColor || own.color)
+      const backs = ink && backdrop(el, box)
+      if (backs === false || backs?.some((back) => FIELDS.contrast(FIELDS.over(ink, back), back) < 1.5)) return false
+    }
     // Inside its own form's box: not moved far away from the form it sits in (a field 20000px below it, say).
     // (A field joined to a form from elsewhere with form="…" isn't inside its box, and isn't held to it.)
     const box = el.form?.contains(el) && el.form.getBoundingClientRect()
@@ -230,9 +295,9 @@
         if (Math.min(r.right, b.right) - Math.max(r.left, b.left) < 8 || Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) < 8) return false
       }
     }
-    // Not covered: of 9 points across it that are in the window, at most half have something drawn over the field
-    // there. Only its own labels may sit over it (a floating label), and only where they paint nothing (no
-    // background, border, shadow or image, nor one of their own pieces that does). Out of the window, it isn't checked.
+    // In view and not covered: of the 9 points across it, at most half are out of the window or have something drawn
+    // over the field there. Only its own labels may sit over it (a floating label), and only where they paint nothing
+    // (no background, border, shadow or image, nor one of their own pieces that does).
     const labels = [...(el.labels ?? [])]
     const paints = (a) =>
       /^(img|svg|canvas|video|picture|object|embed|iframe)$/.test(a.localName) ||
@@ -241,34 +306,92 @@
         const border = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs[`border${s}Width`]) > 0 && !clear(cs[`border${s}Color`]))
         return !clear(cs.backgroundColor) || cs.backgroundImage !== 'none' || (p === undefined && (border || cs.boxShadow !== 'none' || (cs.backdropFilter ?? 'none') !== 'none'))
       })
-    let [points, covered] = [0, 0]
-    for (const fx of [0.25, 0.5, 0.75]) {
-      for (const fy of [0.25, 0.5, 0.75]) {
-        const [x, y] = [r.left + r.width * fx, r.top + r.height * fy]
-        if (x < 0 || y < 0 || x >= w.innerWidth || y >= w.innerHeight) continue
-        points++
-        for (const a of d.elementsFromPoint(x, y)) {
-          if (a === el || el.contains(a)) break // (a list box's option is drawn over it)
-          if (!labels.some((l) => l.contains(a)) || paints(a)) {
-            covered++
-            break
-          }
+    let covered = points.filter(out).length
+    for (const [x, y] of points.filter((pt) => !out(pt))) {
+      for (const a of d.elementsFromPoint(x, y)) {
+        if (a === el || el.contains(a)) break // (a list box's option is drawn over it)
+        if (!labels.some((l) => l.contains(a)) || paints(a)) {
+          covered++
+          break
         }
       }
     }
-    if (covered * 2 > points) return false
-    return true
+    return covered * 2 <= points.length
+  }
+  /** A computed colour as [r, g, b, a], whatever its colour space (a canvas converts what isn't rgb()), or null. */
+  let pen = null
+  function colour(c) {
+    const quick = FIELDS.rgba(c)
+    if (quick) return quick
+    try {
+      pen ??= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+      pen.clearRect(0, 0, 1, 1)
+      pen.fillStyle = '#010203'
+      pen.fillStyle = c
+      if (pen.fillStyle === '#010203') return null // not a colour the canvas knows
+      pen.fillRect(0, 0, 1, 1)
+      const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data
+      return [r, g, b, a / 255]
+    } catch {
+      return null
+    }
+  }
+  /** The opaque colours that may be behind `el`'s text: its own background over those drawn below it where it is
+   *  (in its box `r`, its middle or another point of it in the window), composited up from the first opaque one, or
+   *  the page's canvas; one for each colour a gradient among them may draw there (false when that's more than 64).
+   *  An image (or a colour that can't be read) is past telling, so then null. */
+  function backdrop(el, r) {
+    const d = el.ownerDocument
+    const w = d.defaultView
+    const at = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.75], [0.25, 0.75], [0.75, 0.25]].map(([fx, fy]) => [r.left + r.width * fx, r.top + r.height * fy]).find(([x, y]) => x >= 0 && y >= 0 && x < w.innerWidth && y < w.innerHeight)
+    const stack = at ? d.elementsFromPoint(...at) : []
+    const below = stack.includes(el) ? stack.slice(stack.indexOf(el)) : [el]
+    // Each layer, top first, as the colours it may draw there: a gradient may draw any of its colours (and where it's
+    // sized smaller than its box, none of them).
+    const layers = []
+    for (const a of below) {
+      const cs = w.getComputedStyle(a)
+      const image = cs.backgroundImage
+      const c = colour(cs.backgroundColor)
+      if (!c) return null
+      if (image !== 'none') {
+        if (/url\(|image-set|element\(|paint\(|cross-fade/.test(image)) return null
+        const stops = [...image.matchAll(/(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|transparent/g)].map((m) => colour(m[0]))
+        if (!stops.length || stops.some((x) => !x)) return null
+        const each = [...new Map(stops.map((x) => [x.join(), x])).values()]
+        layers.push(/^auto( auto)?$/.test(cs.backgroundSize) ? each : [...each, [0, 0, 0, 0]])
+      }
+      if (c[3] > 0) layers.push([c])
+      if (c[3] >= 1) break
+    }
+    // The canvas is dark where the page asks for a dark colour scheme (by CSS or its <meta>) and the person prefers
+    // dark, or the page has only a dark one.
+    const css = w.getComputedStyle(d.documentElement).colorScheme
+    const scheme = css && css !== 'normal' ? css : (d.querySelector('meta[name="color-scheme" i]')?.content ?? '')
+    const dark = /dark/.test(scheme) && (!/light/.test(scheme) || w.matchMedia('(prefers-color-scheme: dark)').matches)
+    // Every combination of the layers' colours; more than 64 is a page making it hard to tell, so the field isn't seen.
+    const backs = layers.reduceRight((unders, tops) => (unders.length * tops.length > 64 ? [] : unders.flatMap((u) => tops.map((t) => FIELDS.over(t, u)))), [dark ? [18, 18, 18, 1] : [255, 255, 255, 1]])
+    return backs.length ? backs : false
   }
   function describe(el) {
     const label = [...(el.labels ?? [])].map((l) => l.textContent).join(' ') || el.getAttribute('aria-label') || ''
     return { tag: el.localName, type: el.localName === 'input' ? el.type : undefined, autocomplete: el.getAttribute('autocomplete') ?? '', name: el.name, id: el.id, label: label.trim().slice(0, 100), placeholder: el.placeholder ?? '', maxLength: el.maxLength }
   }
-  /** The page's fields for `kind` ('card' or 'identity'), each with its token. */
+  /** The page's fields for `kind` ('card' or 'identity'), each with its token: only those of the form the person is
+   *  in (the focused field's, even one with none of them, a search box's say), or with no field focused, of the only
+   *  form that has any, so a page can't
+   *  have a fill reach another form than the one in front of the person. Fields in no form count as one form. */
   function profileFields(kind) {
-    return [...document.querySelectorAll('input, select, textarea')]
+    const found = [...document.querySelectorAll('input, select, textarea')]
       .filter((el) => !el.disabled && !el.readOnly && seen(el) && !(el.localName === 'input' && codeLike(el)))
       .map((el) => [el, FIELDS.classify(describe(el))])
       .filter(([, t]) => t && FIELDS.KIND[t] === kind)
+    // A focused button or box to tick isn't where the person types, so it doesn't choose the form.
+    const focused = document.activeElement
+    const typing = focused?.matches?.('input:not([type=button], [type=submit], [type=reset], [type=image], [type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea')
+    const forms = new Set(found.map(([el]) => el.form))
+    const form = typing ? focused.form : forms.size === 1 ? [...forms][0] : undefined
+    return found.filter(([el]) => el.form === form)
   }
   const setters = new Map([HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement].map((C) => [C.prototype, Object.getOwnPropertyDescriptor(C.prototype, 'value').set]))
   function setAny(el, value) {
@@ -314,7 +437,7 @@
     if (TOP && msg.action === 'signupField') reply(signupField(document.activeElement))
     if (TOP && msg.action === 'fillNew') {
       const fields = newPasswordFields()
-      for (const f of fields) setValue(f, msg.password)
+      for (const f of fields) setValue(f, msg.password, true)
       // Who the new login is for, if the page has it already, so it can be offered for saving now.
       reply({ result: fields.length ? 'filled' : 'no-form', username: fields.length ? (usernameFor(fields[0])?.value ?? '') : '' })
     }
@@ -334,10 +457,12 @@
     // Sign-up and change forms: the new password (the marked one, or the last).
     const pw = filled.find((p) => p.autocomplete === 'new-password') ?? filled[filled.length - 1]
     const username = usernameFor(pw)?.value ?? ''
-    const key = `${username}\n${pw.value}`
+    // `typed`: the person's own (or Plaintext's), so it may update a saved login; a new one is only ever saved.
+    const typed = made.get(pw) === pw.value && !edits.get(pw)
+    const key = `${username}\n${pw.value}\n${typed}`
     if (key === lastSent) return
     lastSent = key
-    ask({ action: 'submitted', username, password: pw.value })
+    ask({ action: 'submitted', username, password: pw.value, typed })
   }
   document.addEventListener('submit', (e) => e.isTrusted && submitted(e.target), true)
   document.addEventListener(

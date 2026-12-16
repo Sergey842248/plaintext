@@ -1,5 +1,5 @@
-// Cards, identities and addresses: what a page's field is for, what of an item goes into it, and in what format.
-// A plain script with no state and no DOM: the content script loads it just before content.js (the same isolated
+// Cards, identities and addresses: what a page's field is for, what of an item goes into it, and in what format,
+// the colour maths that tells whether its text can be read, and whether a field's new value is the person's edit. A plain script with no state and no DOM: the content script loads it just before content.js (the same isolated
 // world), background.js imports it, and test/fields.test.mjs runs it under Node.
 globalThis.plaintextFields = (() => {
   const CARD = ['cc-name', 'cc-given-name', 'cc-family-name', 'cc-number', 'cc-csc', 'cc-exp', 'cc-exp-month', 'cc-exp-year', 'cc-type']
@@ -253,5 +253,37 @@ globalThis.plaintextFields = (() => {
     return options.findIndex((o) => new RegExp(`^0?${Number(text)}\\b`).test(norm(o.text)))
   }
 
-  return { classify, profile, value, option, KIND }
+  /** A computed `rgb()`/`rgba()` colour → [r, g, b, a] (0-255, alpha 0-1), else null (other colour spaces). */
+  function rgba(c) {
+    const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(String(c ?? '').trim())
+    return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4] / (m[5] ? 100 : 1)] : null
+  }
+  /** `top` drawn over the opaque `under`, both [r, g, b, a]: the opaque result. */
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1)
+  /** WCAG's contrast ratio of two opaque colours, 1 (the same) to 21. */
+  function contrast(a, b) {
+    const lum = (c) => c.slice(0, 3).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0)
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+    return (x + 0.05) / (y + 0.05)
+  }
+
+  /** Whether `after` is what the person's own edit `e` leaves, and nothing anyone else chose: `e` is the field as the
+   *  edit began (`before`, the selection `start`..`end`, whether `before` is what the person made, `clean`), the
+   *  edit's `type` and the text it puts in (`data`), and for an input method's text, the value it started on
+   *  (`base`). Only at the end of the value, so a page moving the caret can't have the person's characters land in
+   *  another order: typing on (the caret at the end), deleting back from the end (one character, with Backspace), an
+   *  input method's text after what was there, or with all of the field selected, replacing it. */
+  function edited(e, after) {
+    const { before, data, start, end, clean, type, base } = e
+    if (/Composition/.test(type)) return base != null && after === base + data
+    const insert = /^insert/.test(type)
+    if (before.length && start === 0 && end === before.length) return after === (insert ? data : '')
+    if (!clean || start !== end || end !== before.length) return false
+    if (after === before) return true
+    if (insert) return after === before + data
+    if (!/^delete.*Backward$/.test(type) || !before.startsWith(after) || after.length === before.length) return false
+    return type !== 'deleteContentBackward' || [...before.slice(after.length)].length === 1
+  }
+
+  return { classify, profile, value, option, KIND, rgba, over, contrast, edited }
 })()
