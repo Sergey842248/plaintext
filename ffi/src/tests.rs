@@ -193,6 +193,9 @@ fn first_account_on_a_fresh_server() {
     let (alice, dir) = app();
     let r = alice.signup(url.clone(), "alice".into(), "alice pw".into(), None).unwrap();
     assert!(r.account.admin && r.warning.is_none());
+    // The app tells an account it already has from its Secret Key alone, before signing in.
+    assert_eq!(secret_key_account(r.secret_key.to_lowercase()).unwrap(), r.account.id);
+    assert!(secret_key_account("nope".into()).is_err());
     assert!(!server_info(url.clone()).unwrap().first);
     let (bob, bdir) = app();
     assert!(bob.signup(url, "bob".into(), "bob pw".into(), None).is_err(), "the second account needs an invite");

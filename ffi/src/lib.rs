@@ -1241,6 +1241,13 @@ pub fn normalize_secret_key(secret_key: String) -> Res<String> {
     Ok(SecretKey::parse(&secret_key)?.encode())
 }
 
+/// The id of the account a Secret Key opens (it depends on the key alone, see
+/// `account_id`), so an app can tell one it already has before any server sees the key.
+#[uniffi::export]
+pub fn secret_key_account(secret_key: String) -> Res<String> {
+    Ok(hex::encode(core::crypto::account_id(&SecretKey::parse(&secret_key)?)))
+}
+
 #[uniffi::export]
 pub fn valid_username(username: String) -> bool {
     core::identity::valid_username(&username)
