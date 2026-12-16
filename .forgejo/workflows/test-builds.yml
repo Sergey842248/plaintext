@@ -28,7 +28,9 @@ concurrency:
 jobs:
   linux:
     if: ${{ github.event_name == 'pull_request' || startsWith(github.event.release.tag_name, 'apps-') }}
-    runs-on: ${{ github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate","claude","radiant"]'), github.event.pull_request.user.login) && 'linux-fast' || 'ubuntu-24.04' }} # see linux.yml
+    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
+    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
+    runs-on: ubuntu-24.04
     # release.yml's desktop job builds the same from scratch and ran past 60 minutes on a busy runner (2026-12-14).
     timeout-minutes: 120
     outputs:
@@ -51,8 +53,9 @@ jobs:
       - name: GTK 4, libadwaita, and what the packages carry or are checked with
         run: |
           s=; [ "$(id -u)" = 0 ] || s=sudo
-          # The runner's job image (forgejo-ci/ubuntu:24.04) has these baked in, so this skips apt when they're there.
-          dpkg -s libgtk-4-dev libadwaita-1-dev libdbus-1-dev libudev-dev pkg-config librsvg2-common adwaita-icon-theme libglib2.0-bin desktop-file-utils appstream patchelf file curl jq >/dev/null 2>&1 ||
+          # Pull requests skip apt when the job image already has these (forgejo-ci/ubuntu:24.04 bakes them in). apps-*
+          # releases always install, so the AppImage bundles the current libraries, not the image's.
+          { [ "$GITHUB_EVENT_NAME" = pull_request ] && dpkg -s libgtk-4-dev libadwaita-1-dev libdbus-1-dev libudev-dev pkg-config librsvg2-common adwaita-icon-theme libglib2.0-bin desktop-file-utils appstream patchelf file curl jq >/dev/null 2>&1; } ||
           for i in 1 2 3; do
             $s apt-get update -qq && $s apt-get install -y -qq libgtk-4-dev libadwaita-1-dev libdbus-1-dev libudev-dev pkg-config \
               librsvg2-common adwaita-icon-theme libglib2.0-bin desktop-file-utils appstream patchelf file curl jq && break
@@ -88,7 +91,9 @@ jobs:
       - if: steps.attached.outputs.reused != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: linux/packaging/build.sh "$VERSION" dist
+        run: | # pull requests: no LTO and parallel codegen (see release.yml's build); releases keep the release profile
+          [ "$GITHUB_EVENT_NAME" = pull_request ] && export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+          linux/packaging/build.sh "$VERSION" dist
       - id: build
         env:
           VERSION: ${{ steps.version.outputs.version }}

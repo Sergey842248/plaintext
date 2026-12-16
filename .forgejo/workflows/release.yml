@@ -177,8 +177,11 @@ jobs:
           esac
           "$SRC/packaging/check-build-dir.sh" "$SRC" # again, since a job running alongside could have planted one since
           cd "$SRC"
+          # Pull requests only check that it builds and packages: no LTO and parallel codegen, about half the build.
+          # Releases keep Cargo.toml's release profile (lto, codegen-units = 1).
+          fast=(); [ "$GITHUB_EVENT_NAME" = pull_request ] && fast=(CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
           env -i xcrun_nocache=1 HOME="$tools" PATH="$tools/cargo/bin:$tools/zig:/usr/bin:/bin:/usr/sbin:/sbin" \
-            CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" "${udev[@]}" \
+            CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" "${udev[@]}" "${fast[@]}" \
             cargo $build --release --locked --target "$TARGET" $packages
           out="$SRC/target/$TARGET/release"
           case "$TARGET" in
@@ -206,7 +209,9 @@ jobs:
   # minutes on 2026-12-14), so it gets two.
   desktop:
     if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate","claude"]'), github.event.pull_request.user.login)
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
+    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -215,9 +220,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; the stable branch is rebuilt on top of it, so its commits get orphaned
         with:
           toolchain: stable
+      # Only for pull requests: what's published is built from scratch.
+      - if: github.event_name == 'pull_request'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: linux
       - name: GTK 4, libadwaita, and what the packages carry or are checked with
         run: |
           s=; [ "$(id -u)" = 0 ] || s=sudo
+          # Pull requests skip apt when the job image already has them (forgejo-ci/ubuntu:24.04 bakes them in). Releases
+          # always install, so the AppImage bundles the current libraries, not the image's.
+          { [ "$GITHUB_EVENT_NAME" = pull_request ] && dpkg -s libgtk-4-dev libadwaita-1-dev libdbus-1-dev libudev-dev pkg-config \
+              librsvg2-common adwaita-icon-theme libglib2.0-bin desktop-file-utils appstream patchelf file curl >/dev/null 2>&1; } ||
           for i in 1 2 3; do
             $s apt-get update -qq && $s apt-get install -y -qq libgtk-4-dev libadwaita-1-dev libdbus-1-dev libudev-dev pkg-config \
               librsvg2-common adwaita-icon-theme libglib2.0-bin desktop-file-utils appstream patchelf file curl && break
@@ -229,6 +243,9 @@ jobs:
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
           app=$(sed -n 's/^version = "\(.*\)"$/\1/p' linux/Cargo.toml | head -1)
           [ "$app" = "$version" ] || { echo "linux/Cargo.toml says $app, Cargo.toml $version: bump both"; exit 1; }
+          # Pull requests only check that it builds and packages: no LTO and parallel codegen, about half the build.
+          # Releases keep Cargo.toml's release profile (lto, codegen-units = 1).
+          [ "$GITHUB_EVENT_NAME" = pull_request ] && export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
           linux/packaging/build.sh "$version" dist
       - uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
@@ -241,7 +258,9 @@ jobs:
   packages:
     needs: [build, desktop]
     if: ${{ !cancelled() && needs.desktop.result == 'success' }}
-    runs-on: ${{ github.event_name == 'pull_request' && 'linux-fast' || 'ubuntu-24.04' }}
+    # Uploads a big artifact, so it stays on Hetzner: the PC (linux-fast) uploads at ~160 KB/s over the home line, and
+    # that held its slots and every other upload back. Jobs that only download run on linux-fast.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -377,7 +396,8 @@ jobs:
           cat answers
           grep -q '"name":"run_with_secrets"' answers
           unzip -l dist/plaintext-mcp.mcpb
-      - uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+      - if: github.event_name != 'pull_request' # only the release job downloads it
+        uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
           name: plaintext-mcpb
           path: dist/plaintext-mcp.mcpb
@@ -687,7 +707,8 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - run: wasm/build.sh extension
       - run: python3 extension/package.py store "$VERSION"
-      - uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+      - if: github.event_name != 'pull_request' # only the store jobs, which run on releases, download it
+        uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
           name: extension
           path: extension/dist/plaintext-*
