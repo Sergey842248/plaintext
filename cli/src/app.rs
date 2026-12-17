@@ -25,7 +25,7 @@ fn entry() -> Res<crate::state::Store> {
     if std::env::var("PLAINTEXT_KEYCHAIN").is_ok_and(|v| v == "file") {
         return Ok(crate::state::Store::File(home().join("secrets").join("desktop app pairing")));
     }
-    Ok(crate::state::Store::Os(keyring::Entry::new("plaintext", "desktop app pairing")?))
+    Ok(crate::state::Store::Os(crate::state::os_entry("plaintext", "desktop app pairing")?))
 }
 
 fn pairing() -> Option<Pairing> {

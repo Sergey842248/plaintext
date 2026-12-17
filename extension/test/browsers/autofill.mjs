@@ -51,7 +51,7 @@ const browser = await puppeteer.launch({
     'layout.css.prefers-color-scheme.content-override': theme === 'dark' ? 0 : 1,
   },
 })
-const id = await browser.installExtension(dist)
+const { id } = await browser.installExtension(dist) // an Extension since puppeteer 26
 if (PAIRED) {
   const host = join(tmp, 'fake-app.sh')
   writeFileSync(host, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, 'fake-app.mjs')}" "$@"\n`)
@@ -59,7 +59,7 @@ if (PAIRED) {
   mkdirSync(join(profile, 'NativeMessagingHosts'), { recursive: true })
   writeFileSync(join(profile, 'NativeMessagingHosts', 'com.borodutch.plaintext.json'), JSON.stringify({ name: 'com.borodutch.plaintext', description: 'fake Plaintext app', path: host, type: 'stdio', allowed_origins: [`chrome-extension://${id}/`] }))
 }
-const setup = await (await browser.waitForTarget((t) => t.url().endsWith('/setup.html'), { timeout: 15000 })).asPage()
+const setup = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().endsWith('/setup.html'), { timeout: 15000 })).asPage()
 await setup.setViewport({ width: 800, height: 1000 })
 await setup.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }]).catch(() => {})
 /** Run `fn` in the settings page, an extension page with the background's storage. */
@@ -227,7 +227,7 @@ await ext(async () => {
   const [t] = await chrome.tabs.query({ url: ['http://localhost/*'] })
   await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
 })
-const p = await (await browser.waitForTarget((t) => t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
+const p = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
 await p.waitForSelector('.row', { timeout: 15000 })
 await p.evaluate(() => [...document.querySelectorAll('.row')].find((r) => r.querySelector('.title').textContent === 'Demo shop')?.querySelector('button.primary')?.click())
 await sleep(1500)

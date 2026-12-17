@@ -9,7 +9,7 @@ description = "Plaintext password manager: the client that syncs with the server
 
 [dependencies]
 plaintext-core.workspace = true
-base64 = "0.22"
+base64 = "0.23"
 hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -24,7 +24,7 @@ ureq = { version = "3", default-features = false, features = ["rustls-no-provide
 # X25519MLKEM768 for ureq's TLS (pqtls.rs), from the same ML-KEM and X25519 crates as the core.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 ml-kem = { version = "0.3.4", default-features = false }
-x25519-dalek = { version = "2", features = ["static_secrets"] }
+x25519-dalek = { version = "3", features = ["static_secrets"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = "0.3"

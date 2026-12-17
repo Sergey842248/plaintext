@@ -97,7 +97,7 @@ pub fn home() -> PathBuf {
 /// The OS keychain, or with `PLAINTEXT_KEYCHAIN=file` a 0600 file under
 /// PLAINTEXT_HOME (for CI and headless machines without a keychain; weaker).
 pub(crate) enum Store {
-    Os(keyring::Entry),
+    Os(keyring_core::Entry),
     File(PathBuf),
 }
 
@@ -112,7 +112,7 @@ impl Store {
     pub(crate) fn find(&self) -> Res<Option<String>> {
         match self {
             Store::Os(e) => match e.get_password() {
-                Err(keyring::Error::NoEntry) => Ok(None),
+                Err(keyring_core::Error::NoEntry) => Ok(None),
                 r => Ok(Some(r?)),
             },
             Store::File(p) => match std::fs::read_to_string(p) {
@@ -135,7 +135,7 @@ impl Store {
     pub(crate) fn delete(&self) -> Res<()> {
         match self {
             Store::Os(e) => match e.delete_credential() {
-                Err(keyring::Error::NoEntry) => Ok(()),
+                Err(keyring_core::Error::NoEntry) => Ok(()),
                 r => Ok(r?),
             },
             Store::File(p) => match std::fs::remove_file(p) {
@@ -146,12 +146,26 @@ impl Store {
     }
 }
 
+/// An item in the OS keychain, named as keyring 3 named it (service and account on macOS, `account.service` on
+/// Windows; the service, username and target=default attributes in the Secret Service), so what an older CLI kept is
+/// found and an older CLI finds what this one keeps. A store per item, as keyring 3 connected per call: a Secret
+/// Service that starts later is used once it's up.
+pub(crate) fn os_entry(service: &str, account: &str) -> keyring_core::Result<keyring_core::Entry> {
+    use keyring_core::api::CredentialStoreApi;
+    #[cfg(target_os = "macos")]
+    return apple_native_keyring_store::keychain::Store::new()?.build(service, account, None);
+    #[cfg(windows)]
+    return windows_native_keyring_store::Store::new()?.build(service, account, None);
+    #[cfg(all(unix, not(target_os = "macos")))]
+    return dbus_secret_service_keyring_store::Store::new()?.build(service, account, Some(&[("target", "default")].into()));
+}
+
 pub(crate) fn entry(cfg: &Config, what: &str) -> Res<Store> {
     if std::env::var("PLAINTEXT_KEYCHAIN").is_ok_and(|v| v == "file") {
         let name: String = cfg.name().chars().map(|c| if c.is_ascii_alphanumeric() || "@.-_".contains(c) { c } else { '_' }).collect();
         return Ok(Store::File(home().join("secrets").join(format!("{name} {what}"))));
     }
-    Ok(Store::Os(keyring::Entry::new("plaintext", &format!("{}@{} {what}", cfg.username, cfg.server))?))
+    Ok(Store::Os(os_entry("plaintext", &format!("{}@{} {what}", cfg.username, cfg.server))?))
 }
 
 pub fn load_accounts() -> Res<Accounts> {

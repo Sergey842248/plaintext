@@ -13,9 +13,9 @@
       },
       "System.Formats.Cbor": {
         "type": "Direct",
-        "requested": "[10.0.16, )",
-        "resolved": "10.0.16",
-        "contentHash": "vJ67m0kqEDWG59y8K1wYYLkcXXGfaoAILB2nG5KK4DgGspZXvlmwDtQcxRq4RCzaG1ad2wK9Q8nvhMtrYLMF9A=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "8trLF3kGan4H65o4+Rim1nRKZ7G8asrujlhzaJHtPBsbNYhgZH90c+UvimY7ctoMcXxnc/AjPzc0RB7qortkfA=="
       },
       "ZXing.Net": {
         "type": "Direct",

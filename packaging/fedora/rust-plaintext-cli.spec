@@ -70,7 +70,7 @@ License:        MIT AND Apache-2.0 AND BSD-3-Clause AND CDLA-Permissive-2.0 AND 
 %autosetup -n %{crate}-%{version} -p1 -a1
 %cargo_prep -v vendor
 cp -p %{SOURCE2} .
-# keyring's "vendored" feature builds libdbus from source; link the system's instead.
+# The Secret Service store's "vendored" feature builds libdbus from source; link the system's instead.
 sed -i '/^    "vendored",$/d' Cargo.toml
 
 %build

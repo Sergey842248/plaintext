@@ -9,7 +9,7 @@ bundle![
     "lib/net.cd9b749ae9c61107.js",
     "lib/style.87a0d5f37202d28c.css",
     "lib/ui.b159b9ad234f9cc8.js",
-    "pkg/plaintext_wasm.2e19cbe1ae52fd2a.js",
-    "pkg/plaintext_wasm_bg.cb3b79262e2f1272.wasm",
+    "pkg/plaintext_wasm.97c50a645ecde5cf.js",
+    "pkg/plaintext_wasm_bg.1e8718f4a9e5377d.wasm",
     "style.c15de366215e178c.css",
 ]

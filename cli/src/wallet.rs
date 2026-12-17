@@ -342,7 +342,7 @@ fn ton_words(phrase: &str) -> Res<Zeroizing<String>> {
 
 /// `@ton/crypto`'s mnemonicToEntropy, without a password.
 fn ton_entropy(phrase: &str) -> Zeroizing<[u8; 64]> {
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     let mut m = Hmac::<sha2::Sha512>::new_from_slice(phrase.as_bytes()).expect("HMAC takes any key");
     m.update(b"");
     Zeroizing::new(m.finalize().into_bytes().into())
@@ -442,13 +442,15 @@ fn hash160(b: &[u8]) -> [u8; 20] {
     ripemd::Ripemd160::digest(sha256(b)).into()
 }
 
-fn blake2b<const N: usize>(parts: &[&[u8]]) -> [u8; N] {
-    use blake2::digest::{Update, VariableOutput};
-    let mut h = blake2::Blake2bVar::new(N).expect("1 to 64 bytes");
+/// BLAKE2b with an `O`-byte output (digest_length `O`, as Blake2bVar gave).
+fn blake2b<O>(parts: &[&[u8]]) -> blake2::digest::Output<blake2::Blake2b<O>>
+where
+    O: blake2::digest::array::ArraySize + blake2::digest::typenum::IsLessOrEqual<blake2::digest::consts::U64, Output = blake2::digest::typenum::True>,
+{
+    use blake2::Digest;
+    let mut h = blake2::Blake2b::<O>::new();
     parts.iter().for_each(|p| h.update(p));
-    let mut out = [0u8; N];
-    h.finalize_variable(&mut out).expect("sized above");
-    out
+    h.finalize()
 }
 
 fn sha512_256(b: &[u8]) -> [u8; 32] {
@@ -541,7 +543,9 @@ fn cashaddr(prefix: &str, payload: &[u8]) -> String {
 
 fn slip10(seed: &[u8], path: &str) -> Res<ed25519_dalek::SigningKey> {
     let p: ed25519_dalek_bip32::DerivationPath = path.parse().map_err(|_| "bad derivation path")?;
-    Ok(ed25519_dalek_bip32::ExtendedSigningKey::from_seed(seed)?.derive(&p)?.signing_key)
+    // ed25519-dalek-bip32 still hands out an ed25519-dalek 2 key: the same 32-byte seed.
+    let k = ed25519_dalek_bip32::ExtendedSigningKey::from_seed(seed)?.derive(&p)?.signing_key;
+    Ok(ed25519_dalek::SigningKey::from_bytes(&Zeroizing::new(k.to_bytes())))
 }
 
 /// The ed25519 (SLIP-10) chains.
@@ -559,10 +563,10 @@ fn ed25519(id: &str, k: &ed25519_dalek::SigningKey) -> Res<Account> {
             account(format!("0x{}", hex::encode(sha3::Sha3_256::digest([&pk[..], &[0]].concat()))), key(format!("0x{}", hex::encode(&seed[..]))))
         }
         "sui" => account(
-            format!("0x{}", hex::encode(blake2b::<32>(&[&[0], &pk]))),
+            format!("0x{}", hex::encode(blake2b::<blake2::digest::consts::U32>(&[&[0], &pk]))),
             key(bech32::encode::<bech32::Bech32>(hrp("suiprivkey")?, &Zeroizing::new([&[0u8][..], &*seed].concat()))?),
         ),
-        "xtz" => account(b58check(&[&[6, 161, 159], &blake2b::<20>(&[&pk])]), key(b58check(&[&[13, 15, 58, 7], &*seed]))),
+        "xtz" => account(b58check(&[&[6, 161, 159], &blake2b::<blake2::digest::consts::U20>(&[&pk])]), key(b58check(&[&[13, 15, 58, 7], &*seed]))),
         _ => unreachable!("every ed25519 chain is above"),
     })
 }
@@ -572,7 +576,7 @@ fn polkadot(entropy: &[u8]) -> Account {
     let mini = substrate_bip39::mini_secret_from_entropy(entropy, "").expect("BIP39 entropy is 16 to 32 bytes");
     let pk = mini.expand_to_keypair(schnorrkel::ExpansionMode::Ed25519).public.to_bytes();
     let data = [&[0u8][..], &pk].concat();
-    let check = blake2b::<64>(&[b"SS58PRE", &data]);
+    let check = blake2b::<blake2::digest::consts::U64>(&[b"SS58PRE", &data]);
     account(bs58::encode([&data[..], &check[..2]].concat()).into_string(), Some(Zeroizing::new(format!("0x{}", hex::encode(&Zeroizing::new(mini.to_bytes())[..])))))
 }
 
@@ -584,7 +588,7 @@ fn cardano(entropy: &[u8], i: u32) -> Account {
     pbkdf2::pbkdf2_hmac::<sha2::Sha512>(b"", entropy, 4096, &mut *raw);
     let h = 0x8000_0000;
     let acct = XPrv::normalize_bytes_force3rd(*raw).derive(V2, h | 1852).derive(V2, h | 1815).derive(V2, h | i);
-    let key = |role: u32| blake2b::<28>(&[&acct.derive(V2, role).derive(V2, 0).public().public_key()]);
+    let key = |role: u32| blake2b::<blake2::digest::consts::U28>(&[&acct.derive(V2, role).derive(V2, 0).public().public_key()]);
     let addr = [&[0x01u8][..], &key(0), &key(2)].concat();
     account(bech32::encode::<bech32::Bech32>(bech32::Hrp::parse_unchecked("addr"), &addr).expect("short enough"), None)
 }

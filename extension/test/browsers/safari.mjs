@@ -43,7 +43,7 @@ const browser = await puppeteer.launch({
   env: { ...process.env, FAKE_APP_LOG: appLog, FAKE_APP_OLD: oldApp },
   args: ['--window-size=1200,900'],
 })
-const id = await browser.installExtension(dist)
+const { id } = await browser.installExtension(dist) // an Extension since puppeteer 26
 // The app's native-messaging host, for this profile only.
 const host = join(tmp, 'fake-app.sh')
 writeFileSync(host, `#!/bin/sh\nexec "${process.execPath}" "${join(import.meta.dirname, 'fake-app.mjs')}" "$@"\n`)
@@ -58,7 +58,7 @@ async function popup(ready = '.row') {
     const [t] = await chrome.tabs.query({ url: ['http://localhost/*', 'http://127.0.0.1/*'] })
     await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
   })
-  const p = await (await browser.waitForTarget((t) => t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
+  const p = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
   await p.setViewport({ width: 360, height: 560 })
   await p.waitForSelector(ready, { timeout: 15000 })
   return p

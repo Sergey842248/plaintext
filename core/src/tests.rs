@@ -2204,3 +2204,5 @@ fn new_logins_fill_only_on_their_exact_host() {
     let old: Item = serde_json::from_str(r#"{"kind":"login","urls":["https://login.example.com"]}"#).unwrap();
     assert!(!old.exact_host && on(&old, "https://example.com/"));
 }
+
+mod golden;

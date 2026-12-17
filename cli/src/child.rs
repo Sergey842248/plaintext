@@ -101,12 +101,12 @@ fn keychain_has(service: &str, account: &str) -> bool {
 /// Anything but "no such item" (a locked keychain, say) counts as there: never risk writing over a key.
 #[cfg(not(target_os = "macos"))]
 fn keychain_has(service: &str, account: &str) -> bool {
-    !matches!(keyring::Entry::new(service, account).and_then(|e| e.get_password()), Err(keyring::Error::NoEntry))
+    !matches!(crate::state::os_entry(service, account).and_then(|e| e.get_password()), Err(keyring_core::Error::NoEntry))
 }
 
 #[cfg(not(target_os = "macos"))]
 fn keychain(service: &str, account: &str, key: &str) -> Res<()> {
-    keyring::Entry::new(service, account)?.set_password(key)?;
+    crate::state::os_entry(service, account)?.set_password(key)?;
     Ok(())
 }
 

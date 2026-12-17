@@ -156,11 +156,11 @@ pub fn totp(spec: &str, now: u64) -> Option<(String, u64)> {
     }
     let key = base32_rfc4648(&secret)?;
     let counter = (now / period).to_be_bytes();
-    use hmac::{Hmac, Mac};
+    use hmac::{Hmac, KeyInit, Mac};
     let mac = match algo.as_str() {
-        "SHA1" => <Hmac<sha1::Sha1> as Mac>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
-        "SHA256" => <Hmac<sha2::Sha256> as Mac>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
-        "SHA512" => <Hmac<sha2::Sha512> as Mac>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
+        "SHA1" => <Hmac<sha1::Sha1> as KeyInit>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
+        "SHA256" => <Hmac<sha2::Sha256> as KeyInit>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
+        "SHA512" => <Hmac<sha2::Sha512> as KeyInit>::new_from_slice(&key).ok()?.chain_update(counter).finalize().into_bytes().to_vec(),
         _ => return None,
     };
     let off = (mac[mac.len() - 1] & 0xf) as usize;

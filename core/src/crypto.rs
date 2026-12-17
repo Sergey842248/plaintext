@@ -253,7 +253,7 @@ pub fn derive_agent(k: &AgentKey) -> Derived {
 
 pub fn hmac(key: &[u8], data: &[u8]) -> [u8; 32] {
     use hmac::Mac;
-    let mut m = <hmac::Hmac<Sha256> as Mac>::new_from_slice(key).expect("any key length");
+    let mut m = <hmac::Hmac<Sha256> as hmac::KeyInit>::new_from_slice(key).expect("any key length");
     m.update(data);
     m.finalize().into_bytes().into()
 }
@@ -261,7 +261,7 @@ pub fn hmac(key: &[u8], data: &[u8]) -> [u8; 32] {
 /// Whether `tag` is `hmac(key, data)`, compared in constant time.
 pub fn hmac_ok(key: &[u8], data: &[u8], tag: &[u8]) -> bool {
     use hmac::Mac;
-    let mut m = <hmac::Hmac<Sha256> as Mac>::new_from_slice(key).expect("any key length");
+    let mut m = <hmac::Hmac<Sha256> as hmac::KeyInit>::new_from_slice(key).expect("any key length");
     m.update(data);
     m.verify_slice(tag).is_ok()
 }
@@ -570,8 +570,8 @@ pub fn ad(kind: &str, ids: &[&Id]) -> Vec<u8> {
 pub fn seal(key: &Key, ad: &[u8], plaintext: &[u8]) -> Vec<u8> {
     let nonce: [u8; 24] = random();
     let aad = [&[V1][..], ad].concat();
-    let ct = XChaCha20Poly1305::new(key.as_ref().into())
-        .encrypt(XNonce::from_slice(&nonce), Payload { msg: plaintext, aad: &aad })
+    let ct = XChaCha20Poly1305::new((&**key).into())
+        .encrypt(&XNonce::from(nonce), Payload { msg: plaintext, aad: &aad })
         .expect("encrypt");
     [&[V1][..], &nonce, &ct].concat()
 }
@@ -581,8 +581,8 @@ pub fn open(key: &Key, ad: &[u8], blob: &[u8]) -> Result<Zeroizing<Vec<u8>>, Err
         return Err(Error::Tampered);
     }
     let aad = [&[V1][..], ad].concat();
-    XChaCha20Poly1305::new(key.as_ref().into())
-        .decrypt(XNonce::from_slice(&blob[1..25]), Payload { msg: &blob[25..], aad: &aad })
+    XChaCha20Poly1305::new((&**key).into())
+        .decrypt(&XNonce::try_from(&blob[1..25]).expect("24 bytes"), Payload { msg: &blob[25..], aad: &aad })
         .map(Zeroizing::new)
         .map_err(|_| Error::Tampered)
 }

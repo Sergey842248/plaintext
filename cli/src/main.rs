@@ -672,7 +672,7 @@ fn main() {
     if let Err(e) = run(Cli::parse()) {
         note!("plaintext: {e}");
         // snapd doesn't connect the snap to the keyring by itself.
-        if in_snap() && e.to_string().contains("secure storage") {
+        if in_snap() && ["Platform failure", "platform storage"].iter().any(|m| e.to_string().contains(m)) {
             note!("The snap can reach your keyring once you run: sudo snap connect plaintext:password-manager-service");
         }
         std::process::exit(1);

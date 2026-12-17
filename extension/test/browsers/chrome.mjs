@@ -18,7 +18,7 @@ const browser = await puppeteer.launch({
   args: browserName === 'chrome' ? ['--window-size=1200,900'] : [],
   extraPrefsFirefox: { 'extensions.webextensions.uuids': JSON.stringify({ 'plaintext@getplaintext.org': 'b7d3f0a2-1c4e-4f5a-9b8c-0d1e2f3a4b5c' }), 'extensions.openPopupWithoutUserGesture.enabled': true, 'ui.systemUsesDarkTheme': process.env.DARK ? 1 : 0 },
 })
-const id = await browser.installExtension(dist)
+const { id } = await browser.installExtension(dist) // an Extension since puppeteer 26
 const base = browserName === 'chrome' ? `chrome-extension://${id}` : 'moz-extension://b7d3f0a2-1c4e-4f5a-9b8c-0d1e2f3a4b5c'
 log('installed', id)
 
@@ -36,7 +36,7 @@ const theme = process.env.DARK ? 'dark' : 'light'
 
 // Settings page (opens itself in Firefox via the extension's own URL).
 // The extension opens its settings on install.
-const setupTarget = await browser.waitForTarget((t) => t.url().endsWith('/setup.html'), { timeout: 15000 })
+const setupTarget = await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().endsWith('/setup.html'), { timeout: 15000 })
 const setup = await setupTarget.asPage()
 log('extension base', base)
 await setup.setViewport({ width: 800, height: 900 })
@@ -54,7 +54,7 @@ await setup.screenshot({ path: `${shots}/02-settings-signed-in-${theme}.png` })
 
 async function popup() {
   await setup.evaluate(async () => { const [t] = await chrome.tabs.query({ url: ['http://localhost/*', 'http://127.0.0.1/*'] }); await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false }) })
-  const t = await browser.waitForTarget((t) => t.url().includes('/popup.html'), { timeout: 10000 })
+  const t = await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })
   const p = await t.asPage()
   await p.setViewport({ width: 360, height: 560 })
   await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }])
@@ -580,7 +580,7 @@ for (const round of [1, 2]) {
   check(button.includes('Use my security key'), `the locked popup offers the security key (round ${round})`)
   if (round === 1) {
     await p.screenshot({ path: `${shots}/17-popup-locked-key-${theme}.png` })
-    const handed = browser.waitForTarget((t) => t.url().endsWith('/setup.html#unlock'), { timeout: 10000 })
+    const handed = browser.waitForTarget((t) => t.type() !== 'tab' && t.url().endsWith('/setup.html#unlock'), { timeout: 10000 })
     await p.$$eval('button', (b) => b.find((x) => x.textContent === 'Use my security key').click())
     await (await (await handed).asPage()).close()
     check(true, 'the popup hands unlocking with the key to a settings tab')
@@ -671,7 +671,7 @@ check(/Green/.test(await setup.$eval(bob, (e) => e.textContent)), 'add a securit
 p = await popup()
 await p.waitForSelector('.locked-account', { timeout: 30000 })
 await p.click('.locked-account button.small:not(.primary)')
-const handedOne = browser.waitForTarget((t) => t.url().endsWith(`/setup.html#unlock=${aliceKey}`), { timeout: 10000 })
+const handedOne = browser.waitForTarget((t) => t.type() !== 'tab' && t.url().endsWith(`/setup.html#unlock=${aliceKey}`), { timeout: 10000 })
 await p.$$eval('.locked-account button', (b) => b.find((x) => x.textContent === 'Use my security key').click())
 await (await (await handedOne).asPage()).close()
 check(true, "a locked account's key button hands that account to the settings tab")

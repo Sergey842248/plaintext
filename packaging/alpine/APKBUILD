@@ -20,10 +20,10 @@ options="net" # cargo fetch
 prepare() {
 	default_prepare
 	cargo fetch --target="$CTARGET" --locked
-	# keyring's "vendored" feature builds its own libdbus; use the system's. That only
+	# The Secret Service store's "vendored" feature builds its own libdbus; use the system's. That only
 	# drops packages from Cargo.lock, so the builds below run --offline, not --frozen.
 	sed -i 's/, "vendored"\]/]/' cli/Cargo.toml
-	! grep -q '"vendored"' cli/Cargo.toml || die "keyring's vendored feature is still on"
+	! grep -q '"vendored"' cli/Cargo.toml || die "the vendored libdbus is still on"
 }
 
 build() {

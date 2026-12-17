@@ -26,7 +26,11 @@ plaintext-ffi = { path = "../ffi", features = ["usb-key", "brands"] }
 plaintext-host = { path = "../host" }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
 adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
-keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "vendored"] }
+# The Secret Service as keyring 3 reached it (libdbus built in, Rust crypto), through keyring-core: the same items.
+keyring-core = "1"
+dbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust", "vendored"] }
+# Whether the Secret Service has a default collection (the store's own backend).
+dbus-secret-service = "4.2"
 qrcode = { version = "0.15", default-features = false }
 rqrr = "0.11"
 cairo = { package = "cairo-rs", version = "0.22", features = ["pdf", "png"] }
@@ -35,9 +39,9 @@ kurbo = "0.13"
 pangocairo = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-base64 = "0.22"
+base64 = "0.23"
 zeroize = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 libc = "0.2"
 glib-unix = "0.22"
 # Waiting for a portal request's answer (gio already builds it).

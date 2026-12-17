@@ -380,7 +380,12 @@ impl Keychain {
         let due = self.probed.lock().unwrap_or_else(|e| e.into_inner()).is_none_or(|t| t.elapsed() > std::time::Duration::from_secs(wait));
         if !self.secret_service.load(SeqCst) && !self.forced_file && due {
             // A read of an entry that isn't there answers NoEntry when the service works, an error when there is none.
-            let up = matches!(keyring::Entry::new(SERVICE, "probe").and_then(|e| e.get_password()), Ok(_) | Err(keyring::Error::NoEntry));
+            let up = match Self::entry_named("probe").and_then(|e| e.get_password()) {
+                Ok(_) => true,
+                // Only with a default collection to keep items in, as keyring 3 answered (WSL can run a service without one).
+                Err(keyring_core::Error::NoEntry) => dbus_secret_service::SecretService::connect(dbus_secret_service::EncryptionType::Plain).is_ok_and(|ss| ss.get_default_collection().is_ok()),
+                Err(_) => false,
+            };
             // From when it answered: a hung activation can take longer than the wait.
             *self.probed.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
             // Never back to false once seen working (two asking at once).
@@ -389,8 +394,16 @@ impl Keychain {
         self.secret_service.load(SeqCst)
     }
 
-    fn entry(account: &str, what: &str) -> keyring::Result<keyring::Entry> {
-        keyring::Entry::new(SERVICE, &format!("{account} {what}"))
+    fn entry(account: &str, what: &str) -> keyring_core::Result<keyring_core::Entry> {
+        Self::entry_named(&format!("{account} {what}"))
+    }
+
+    /// Named as keyring 3 named it (the service, username and target=default attributes), so what an older build kept
+    /// is found and an older build finds what this one keeps. A connection per item, as keyring 3 had: a Secret
+    /// Service that starts later is used once it's up.
+    fn entry_named(name: &str) -> keyring_core::Result<keyring_core::Entry> {
+        use keyring_core::api::CredentialStoreApi;
+        dbus_secret_service_keyring_store::Store::new()?.build(SERVICE, name, Some(&[("target", "default")].into()))
     }
 
     fn file(account: &str) -> PathBuf {
@@ -451,7 +464,7 @@ impl Keychain {
 
     pub fn has_session(&self, account: &str) -> bool {
         // Only whether it's there: no secret leaves the Secret Service for this.
-        self.has_secret_service() && Self::entry(account, "session").and_then(|e| e.get_attributes()).is_ok()
+        self.has_secret_service() && Self::entry(account, "session").and_then(|e| e.get_credential()).is_ok()
     }
 
     pub fn forget_session(&self, account: &str) {
