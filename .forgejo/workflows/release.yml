@@ -71,7 +71,9 @@
 # release downloads either.
 # Our own pull requests and pushes to main build on linux-fast (the home machines, falling back to Hetzner); releases,
 # Renovate's pull requests and outsiders' run on ubuntu-24.04 (Hetzner), and so do desktop, packages and ppa, whose
-# big uploads failed over the home uplink (#1639).
+# big uploads failed over the home uplink (#1639). Releases' packages-check, appimage-check and ppa-check run on
+# linux-fast too (#1651): they hold no secrets and upload nothing, and ppa-check's two from-scratch builds kept
+# Hetzner's four slots full for an hour while v0.1.10's publishing jobs waited. They keep the bare images.
 # Dependency updates run it once merged, on main: these builds take far longer than PR CI may (ci.yml builds and tests
 # every change), and a dependency that breaks a target then shows up hours, not minutes, before a release.
 # Actions are pinned to commits and every downloaded tool to a checksum, rustup-init too (packaging/rustup-init.sh).
@@ -427,12 +429,13 @@ jobs:
       matrix:
         # By digest, which renovate.json5 has Renovate bump. On linux-fast, forgejo-ci/pkgcheck:<pkgcheck> instead: the
         # same image with the first step's packages already in, which ci-fleet's images/pkgcheck-* build on each of those
-        # machines (bump its digests there too). Releases and Renovate's pull requests take the bare image.
+        # machines (bump its digests there too). Releases (on linux-fast too) and Renovate's pull requests take the bare
+        # image.
         include:
           - { image: "debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2", pkgcheck: debian-trixie }
           - { image: "ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18", pkgcheck: ubuntu-24.04 }
           - { image: "fedora:latest@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c", pkgcheck: fedora }
-    runs-on: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     container: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && format('forgejo-ci/pkgcheck:{0}', matrix.pkgcheck) || matrix.image }}
     steps:
       - name: Node for the actions below, and a compositor and Mesa for linux/packaging/smoke.sh
@@ -480,7 +483,7 @@ jobs:
   appimage-check:
     needs: [changes, desktop]
     if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.appimage == 'true') }}
-    runs-on: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     strategy:
       matrix: # one, so Renovate finds the digest as it does in packages-check, whose pkgcheck images this works like
         include:
@@ -582,7 +585,7 @@ jobs:
           # by digest, which renovate.json5 has Renovate bump
           - { image: "ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18", release: noble }
           - { image: "ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd", release: resolute }
-    runs-on: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     container: ${{ matrix.image }}
     timeout-minutes: 90
     steps:
