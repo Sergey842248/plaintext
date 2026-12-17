@@ -289,7 +289,9 @@ static class Ui
     /// <summary>A scrolling page with a readable width.</summary>
     public static ScrollViewer Page(UIElement content, double maxWidth = 640, double padding = 24) => new()
     {
-        Content = new Border { Child = content, MaxWidth = maxWidth, Padding = new Thickness(padding), HorizontalAlignment = HorizontalAlignment.Stretch },
+        // In a Grid: the ScrollViewer's own presenter doesn't center a child narrower than the window, so in a wide window
+        // the page sat off to the right and ran past its edge.
+        Content = new Grid { Children = { new Border { Child = content, MaxWidth = maxWidth, Padding = new Thickness(padding), HorizontalAlignment = HorizontalAlignment.Stretch } } },
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
 

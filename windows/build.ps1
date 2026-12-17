@@ -1,17 +1,18 @@
 # Builds the Windows app from windows/Generated (made by windows/build-rust.sh on any machine with Rust and zig) into
 # windows/dist/Plaintext, a self-contained folder that runs as it is, and zips it as windows/dist/plaintext-windows-x64.zip.
 #   powershell -ExecutionPolicy Bypass -File windows\build.ps1 [-Screenshots] [-Msix <test build number>]
-#   powershell -ExecutionPolicy Bypass -File windows\build.ps1 -StoreName <name> -StorePublisher <CN=...> -StorePublisherName <name>
+#   powershell -ExecutionPolicy Bypass -File windows\build.ps1 -StoreName <name> -StorePublisher <CN=...> -StorePublisherName <name> -StoreDisplayName <reserved name>
 # -Screenshots builds in PLAINTEXT_SCREENSHOTS (see README.md), for checking the UI; never ship that build.
 # -Msix N also packs that folder into windows/dist/plaintext-windows-x64.msix as version <csproj Version>.N (an MSIX
 # installs only over an older version), signed with the PFX file in $env:PLAINTEXT_MSIX_PFX whose password is in
 # $env:PLAINTEXT_MSIX_PASSWORD. Its subject must be App/AppxManifest.xml's Publisher.
 # -StoreName packs windows/dist/plaintext-windows-x64-store.msix for the Microsoft Store instead: unsigned, since the
 # Store signs it, with the package identity Partner Center shows for the reserved name (Product identity:
-# Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName), as version
+# Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName) and the reserved name as
+# its DisplayName, as version
 # <csproj Version>.0, since the Store wants the last number 0. windows/store/README.md has the listing.
 # Needs the .NET 10 SDK (dotnet-install.ps1 installs it without admin rights). Nothing else: no Visual Studio.
-param([switch]$Screenshots, [ValidateRange(1, 65535)][int]$Msix, [string]$StoreName, [string]$StorePublisher, [string]$StorePublisherName)
+param([switch]$Screenshots, [ValidateRange(1, 65535)][int]$Msix, [string]$StoreName, [string]$StorePublisher, [string]$StorePublisherName, [string]$StoreDisplayName)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dotnet = if ($env:DOTNET) { $env:DOTNET } else { 'dotnet' }
@@ -28,7 +29,7 @@ foreach ($f in 'plaintext_ffi.dll', 'plaintext_ffi.cs') {
 }
 if ($Msix -and $Screenshots) { throw "-Msix makes a build to ship, and -Screenshots one never to ship: pick one." }
 if ($StoreName -and ($Msix -or $Screenshots)) { throw "-StoreName makes the Store's build: leave out -Msix and -Screenshots." }
-if ($StoreName -and -not ($StorePublisher -match '^CN=' -and $StorePublisherName)) { throw "-StoreName needs -StorePublisher (CN=...) and -StorePublisherName from Partner Center." }
+if ($StoreName -and -not ($StorePublisher -match '^CN=' -and $StorePublisherName -and $StoreDisplayName)) { throw "-StoreName needs -StorePublisher (CN=...), -StorePublisherName and -StoreDisplayName (the reserved name) from Partner Center." }
 if ($Msix) {
     if (-not ($env:PLAINTEXT_MSIX_PFX -and $env:PLAINTEXT_MSIX_PASSWORD)) { throw "-Msix needs PLAINTEXT_MSIX_PFX and PLAINTEXT_MSIX_PASSWORD." }
     # Checked before the build, so a wrong PFX or password fails at once.
@@ -61,6 +62,7 @@ if ($Msix -or $StoreName) {
         $xml.Package.Identity.Name = $StoreName
         $xml.Package.Identity.Publisher = $StorePublisher
         $xml.Package.Properties.PublisherDisplayName = $StorePublisherName
+        $xml.Package.Properties.DisplayName = $StoreDisplayName # Partner Center refuses a name that isn't reserved
     }
     $xml.Save($m)
 }

@@ -10,7 +10,7 @@ the listing itself, the screenshots and the privacy answers are kept in each sto
 | --- | --- | --- |
 | Chrome Web Store | [gnnkojaoiihmpgkdnoakmeoiolfecnho](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho), 0.1.6 live since 2026-12-13 | `gnnkojaoiihmpgkdnoakmeoiolfecnho` |
 | Firefox Add-ons | [plaintext-passwords](https://addons.mozilla.org/firefox/addon/plaintext-passwords/) (add-on 3160438), 0.1.6 in review since 2026-12-09 | `plaintext@getplaintext.org` |
-| Edge Add-ons | [iifgpbmpdfbmkfomjldgpdnhejollefe](https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe) (product d972282c-e544-4a2f-84cd-35918e8b9be0, Store ID 0RDCKBFFJCNL), 0.1.7 in review since 2026-12-11 | `iifgpbmpdfbmkfomjldgpdnhejollefe` |
+| Edge Add-ons | [iifgpbmpdfbmkfomjldgpdnhejollefe](https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe) (product d972282c-e544-4a2f-84cd-35918e8b9be0, Store ID 0RDCKBFFJCNL), 0.1.7 live since 2026-12-16 | `iifgpbmpdfbmkfomjldgpdnhejollefe` |
 | Opera add-ons | [plaintext](https://addons.opera.com/extensions/details/plaintext/) (package 310595), 0.1.8 in moderation since 2026-12-15 | `hkhblccfbkjfhlmcdpkcdabggjnejhfd` |
 
 The Chrome, Edge and Opera stores each give the extension an id of their own, and its `chrome-extension://<id>/` origin
