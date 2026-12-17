@@ -286,15 +286,41 @@ impl Settings {
         })
     }
 
+    /// Written off the window's thread, as the file is synced to the disk, which can take a while (on an encrypted
+    /// btrfs, say): selecting an item saves it too. In order: a save still writing never overwrites a later one.
     pub fn save(&self) {
-        if self.read_only {
-            return;
-        }
-        let json = serde_json::to_vec_pretty(self).expect("settings serialize");
-        if let Err(e) = write_private(&config_dir().join("settings.json"), &json) {
-            eprintln!("plaintext: couldn't save the settings: {e}");
+        if let Some((n, json)) = self.to_save() {
+            std::thread::spawn(move || write_settings(n, &json));
         }
     }
+
+    /// `save` before quitting, waiting for it (and any save still writing).
+    pub fn save_now(&self) {
+        if let Some((n, json)) = self.to_save() {
+            write_settings(n, &json);
+        }
+    }
+
+    fn to_save(&self) -> Option<(u64, Vec<u8>)> {
+        if self.read_only {
+            return None;
+        }
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        Some((NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst), serde_json::to_vec_pretty(self).expect("settings serialize")))
+    }
+}
+
+/// Save number `n` of the settings, unless a later one is written already.
+fn write_settings(n: u64, json: &[u8]) {
+    static WRITTEN: std::sync::Mutex<u64> = std::sync::Mutex::new(0);
+    let mut written = WRITTEN.lock().unwrap_or_else(|e| e.into_inner());
+    if *written > n {
+        return;
+    }
+    if let Err(e) = write_private(&config_dir().join("settings.json"), json) {
+        eprintln!("plaintext: couldn't save the settings: {e}");
+    }
+    *written = n;
 }
 
 /// Whether this is the plaintext snap. Not just `SNAP`: classic snaps (an editor's terminal, say) pass that on to
@@ -309,14 +335,18 @@ pub fn safe_name(account: &str) -> String {
 }
 
 /// The Secret Service, or 0600 files where there's none (`PLAINTEXT_KEYCHAIN=file` forces them, as in the CLI).
+/// Every call into the Secret Service is a blocking D-Bus round trip (the first one also sets up an encrypted
+/// session, which took over a second while the keyring was starting), so the reads an unlock waits for run off the
+/// window's thread (`model.rs`), and Plaintext asks once at start, in the background (`warm`). Writes stay in the
+/// order they're made, on the window's thread.
 pub struct Keychain {
     forced_file: bool,
     /// Seen working; until then it's asked again now and then, since it may start after Plaintext does.
-    secret_service: std::cell::Cell<bool>,
-    probed: std::cell::Cell<Option<std::time::Instant>>,
+    secret_service: std::sync::atomic::AtomicBool,
+    probed: std::sync::Mutex<Option<std::time::Instant>>,
     /// Secret Keys that couldn't be stored (a keyring prompt dismissed, say): kept until Plaintext quits, so a lock
     /// before the Emergency Kit is saved doesn't lose the account.
-    kept: std::cell::RefCell<HashMap<String, Zeroizing<String>>>,
+    kept: std::sync::Mutex<HashMap<String, Zeroizing<String>>>,
 }
 
 const SERVICE: &str = "plaintext-desktop";
@@ -324,7 +354,17 @@ const SERVICE: &str = "plaintext-desktop";
 impl Keychain {
     pub fn new() -> Keychain {
         let forced_file = std::env::var("PLAINTEXT_KEYCHAIN").is_ok_and(|v| v == "file");
-        Keychain { forced_file, secret_service: std::cell::Cell::new(false), probed: std::cell::Cell::new(None), kept: Default::default() }
+        Keychain { forced_file, secret_service: Default::default(), probed: Default::default(), kept: Default::default() }
+    }
+
+    /// Ask whether the Secret Service works now, off the window's thread, so the first unlock finds the answer.
+    pub fn warm(self: &std::sync::Arc<Self>) {
+        let k = self.clone();
+        std::thread::spawn(move || k.probe(0));
+    }
+
+    fn kept(&self) -> std::sync::MutexGuard<'_, HashMap<String, Zeroizing<String>>> {
+        self.kept.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// Fingerprint and face unlock keep sessions only here.
@@ -336,15 +376,17 @@ impl Keychain {
     /// often (a probe is a blocking D-Bus call, and starting a missing service can hang a while), 2 for reads and
     /// deletes (one action asks once), 0 before a write, so a secret never lands in a file needlessly.
     fn probe(&self, wait: u64) -> bool {
-        let due = self.probed.get().is_none_or(|t| t.elapsed() > std::time::Duration::from_secs(wait));
-        if !self.secret_service.get() && !self.forced_file && due {
+        use std::sync::atomic::Ordering::SeqCst;
+        let due = self.probed.lock().unwrap_or_else(|e| e.into_inner()).is_none_or(|t| t.elapsed() > std::time::Duration::from_secs(wait));
+        if !self.secret_service.load(SeqCst) && !self.forced_file && due {
             // A read of an entry that isn't there answers NoEntry when the service works, an error when there is none.
             let up = matches!(keyring::Entry::new(SERVICE, "probe").and_then(|e| e.get_password()), Ok(_) | Err(keyring::Error::NoEntry));
             // From when it answered: a hung activation can take longer than the wait.
-            self.probed.set(Some(std::time::Instant::now()));
-            self.secret_service.set(up);
+            *self.probed.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
+            // Never back to false once seen working (two asking at once).
+            self.secret_service.fetch_or(up, SeqCst);
         }
-        self.secret_service.get()
+        self.secret_service.load(SeqCst)
     }
 
     fn entry(account: &str, what: &str) -> keyring::Result<keyring::Entry> {
@@ -361,7 +403,7 @@ impl Keychain {
         } else {
             write_private(&Self::file(account), sk.as_bytes()).map_err(|e| e.to_string())
         };
-        let mut kept = self.kept.borrow_mut();
+        let mut kept = self.kept();
         match r {
             Ok(()) => kept.remove(account),
             Err(_) => kept.insert(account.to_string(), Zeroizing::new(sk.to_string())),
@@ -372,17 +414,17 @@ impl Keychain {
     /// From the Secret Service, the file kept while there was none, or memory when neither could store it.
     pub fn secret_key(&self, account: &str) -> Option<Zeroizing<String>> {
         let stored = if self.probe(2) { Self::entry(account, "secret-key").and_then(|e| e.get_password()).ok() } else { None };
-        stored.or_else(|| std::fs::read_to_string(Self::file(account)).ok()).map(Zeroizing::new).or_else(|| self.kept.borrow().get(account).cloned())
+        stored.or_else(|| std::fs::read_to_string(Self::file(account)).ok()).map(Zeroizing::new).or_else(|| self.kept().get(account).cloned())
     }
 
     /// Only in memory: it's gone once Plaintext quits.
     pub fn secret_key_unstored(&self, account: &str) -> bool {
-        self.kept.borrow().contains_key(account)
+        self.kept().contains_key(account)
     }
 
     /// The in-memory copy of a Secret Key that couldn't be stored (no keyring call, unlike `secret_key`).
     pub fn unstored_secret_key(&self, account: &str) -> Option<Zeroizing<String>> {
-        self.kept.borrow().get(account).cloned()
+        self.kept().get(account).cloned()
     }
 
     /// Keep a session for fingerprint or face unlock.
@@ -420,7 +462,7 @@ impl Keychain {
 
     /// Sign-out: the Secret Key and the session go.
     pub fn forget(&self, account: &str) {
-        self.kept.borrow_mut().remove(account);
+        self.kept().remove(account);
         self.forget_session(account);
         if self.probe(2) {
             let _ = Self::entry(account, "secret-key").and_then(|e| e.delete_credential());
@@ -477,6 +519,10 @@ mod tests {
         assert!(!s.read_only);
         assert!(!path.exists());
         assert!(config_dir().join("settings.json.bad").exists());
+        // Saves land in order: one that reaches the disk late (its thread was slow) never overwrites a later one.
+        write_settings(u64::MAX - 1, b"newer");
+        write_settings(u64::MAX - 2, b"older");
+        assert_eq!(std::fs::read(&path).unwrap(), b"newer");
         let _ = std::fs::remove_dir_all(&home);
     }
 
@@ -500,7 +546,7 @@ mod tests {
     fn an_unstored_secret_key_stays_in_memory_until_forgotten() {
         let k = Keychain { forced_file: true, ..Keychain::new() };
         let id = format!("unstored-test-{}", std::process::id());
-        k.kept.borrow_mut().insert(id.clone(), Zeroizing::new("A3-KEY".into()));
+        k.kept().insert(id.clone(), Zeroizing::new("A3-KEY".into()));
         assert_eq!(k.secret_key(&id).as_deref().map(String::as_str), Some("A3-KEY"));
         assert!(k.secret_key_unstored(&id));
         k.forget(&id);

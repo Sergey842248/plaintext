@@ -2,6 +2,9 @@
 //! while Settings' "Website icons" is on, then the monogram. Icons are asked a few at a time, the open item's first,
 //! then in the order rows are made (the top of the list first), and only while unlocked; the Rust side (`fetch_site_icon`) does the asking,
 //! the decoding and the sealed copy on disk. Only the PNG it made is drawn here, never the site's own bytes.
+//! Nothing here reads the sealed copies or decodes a PNG on the window's thread: the first look after an unlock opens
+//! the whole sealed file, and a list of hundreds decodes as many PNGs. The copies kept are looked up in batches off
+//! it (`look_up`), and each PNG becomes pixels there too (`Pixels`).
 
 use crate::model::Model;
 use crate::ui;
@@ -24,6 +27,9 @@ struct State {
     queue: VecDeque<(String, String)>,
     /// Hosts asked for since the last `clear`.
     asked: HashSet<String>,
+    /// Hosts whose kept copy is to be looked up (`look_up`), and whether a batch is on its way.
+    lookups: Vec<(String, String)>,
+    looking: bool,
     running: u32,
     /// Fetched since the last save.
     unsaved: u32,
@@ -82,21 +88,14 @@ fn want(model: &Rc<Model>, account: &str, host: &str, d: &gtk::DrawingArea, firs
     if model.locked.get() {
         return;
     }
-    let known = STATE.with_borrow_mut(|s| {
+    let queued = STATE.with_borrow_mut(|s| {
         let tiles = s.tiles.entry(host.to_string()).or_default();
         tiles.retain(|t| t.upgrade().is_some());
         tiles.push(d.downgrade());
-        s.icons.contains_key(host)
-    });
-    if !known
-        && let Some(png) = model.core.site_icon(account.into(), host.into())
-    {
-        // The copy kept here, however old, while the site is asked again (when it's due).
-        STATE.with_borrow_mut(|s| s.icons.insert(host.to_string(), surface(&png)));
-    }
-    let queued = STATE.with_borrow_mut(|s| {
         let job = (account.to_string(), host.to_string());
         if s.asked.insert(host.to_string()) {
+            // The copy kept here, however old, while the site is asked again (when it's due).
+            s.lookups.push(job.clone());
             if first { s.queue.push_front(job) } else { s.queue.push_back(job) }
             return true;
         }
@@ -108,7 +107,66 @@ fn want(model: &Rc<Model>, account: &str, host: &str, d: &gtk::DrawingArea, firs
         false
     });
     if queued {
+        look_up(model);
         pump(model);
+    }
+}
+
+/// The kept copies of the hosts waiting in `lookups`, in one call off the window's thread, once this redraw is over.
+fn look_up(model: &Rc<Model>) {
+    if STATE.with_borrow_mut(|s| std::mem::replace(&mut s.looking, true)) {
+        return;
+    }
+    let (m, run) = (model.clone(), RUN.get());
+    glib::spawn_future_local(async move {
+        let jobs = STATE.with_borrow_mut(|s| std::mem::take(&mut s.lookups));
+        let found = m.call(move |c| jobs.into_iter().filter_map(|(a, h)| Some((h.clone(), Pixels::of(&c.site_icon(a, h)?)?))).collect::<Vec<_>>()).await;
+        if RUN.get() != run {
+            return;
+        }
+        let tiles: Vec<_> = STATE.with_borrow_mut(|s| {
+            s.looking = false;
+            found
+                .into_iter()
+                .filter_map(|(h, p)| {
+                    // Not over what the site sent meanwhile.
+                    s.icons.entry(h.clone()).or_insert(p.surface());
+                    s.tiles.get(&h).cloned()
+                })
+                .flatten()
+                .collect()
+        });
+        for t in tiles.iter().filter_map(|t| t.upgrade()) {
+            t.queue_draw();
+        }
+        // More asked for while that ran.
+        if STATE.with_borrow(|s| !s.lookups.is_empty()) {
+            look_up(&m);
+        }
+    });
+}
+
+/// A PNG the Rust side made (never a site's own bytes), decoded off the window's thread: cairo's surfaces can't move
+/// between threads, their pixels can.
+struct Pixels {
+    data: Vec<u8>,
+    format: cairo::Format,
+    width: i32,
+    height: i32,
+    stride: i32,
+}
+
+impl Pixels {
+    fn of(png: &[u8]) -> Option<Pixels> {
+        let mut s = cairo::ImageSurface::create_from_png(&mut std::io::Cursor::new(png)).ok()?;
+        s.flush();
+        let (width, height, stride, format) = (s.width(), s.height(), s.stride(), s.format());
+        let data = s.data().ok()?.to_vec();
+        Some(Pixels { data, format, width, height, stride })
+    }
+
+    fn surface(self) -> Option<cairo::ImageSurface> {
+        cairo::ImageSurface::create_for_data(self.data, self.format, self.width, self.height, self.stride).ok()
     }
 }
 
@@ -118,14 +176,14 @@ fn pump(model: &Rc<Model>) {
         let (m, run) = (model.clone(), RUN.get());
         glib::spawn_future_local(async move {
             let h = host.clone();
-            let png = m.call(move |c| c.fetch_site_icon(account, h)).await;
+            let png = m.call(move |c| c.fetch_site_icon(account, h).as_deref().and_then(Pixels::of)).await;
             if RUN.get() != run {
                 return;
             }
             let (tiles, save) = STATE.with_borrow_mut(|s| {
                 s.running -= 1;
                 s.unsaved += 1;
-                match png.as_deref().and_then(surface) {
+                match png.and_then(Pixels::surface) {
                     Some(icon) => {
                         s.icons.insert(host.clone(), Some(icon));
                     }
@@ -149,11 +207,6 @@ fn pump(model: &Rc<Model>) {
             }
         });
     }
-}
-
-/// The PNG the Rust side made (never a site's own bytes).
-fn surface(png: &[u8]) -> Option<cairo::ImageSurface> {
-    cairo::ImageSurface::create_from_png(&mut std::io::Cursor::new(png)).ok()
 }
 
 fn rgb(cr: &cairo::Context, c: u32) {

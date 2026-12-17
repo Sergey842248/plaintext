@@ -114,7 +114,10 @@ const CSS: &str = "
 .navigation-sidebar > row.sidebar-gap { min-height: 12px; padding: 0; background: none; }
 .skeleton-block { background: @pt_line; border-radius: 6px; }
 /* A button waiting on what it started (busy()): itself, not greyed out, with dots that light up in turn. */
-button.busy:disabled, menubutton.busy:disabled { filter: none; }
+button.busy:disabled, menubutton.busy:disabled, row.busy:disabled { filter: none; }
+/* Any other button that can't be pressed looks the same whatever its color, in light and dark: the dimmed neutral
+   button. Faded accent and red read as other colors (a pastel green, a muddy dark one), not as a button to wait for. */
+button.suggested-action:disabled:not(.busy), button.destructive-action:disabled:not(.busy) { background-color: alpha(currentColor, 0.1); color: @window_fg_color; }
 .busy-dot { min-width: 4px; min-height: 4px; border-radius: 2px; background: currentColor; opacity: 0.3; }
 .busy-dot.on, .still > .busy-dot { opacity: 1; }
 .skeleton-code { border: 1px solid @pt_line; border-radius: 12px; }
@@ -323,7 +326,8 @@ const BUSY_STEP_MS: i64 = 250;
 /// A button (or a menu button) waiting on what it started (UI.md "Loading"). It takes no clicks from now on, but looks
 /// the same for 150 ms, so a quick answer shows nothing. Then its label says what it's doing (`doing`, such as
 /// "Creating"; empty on an icon button) and three small dots after it light up in turn, four steps a second, still when
-/// animations are off. It keeps its size, growing only when the words need more room. `unbusy` puts it back.
+/// animations are off. It keeps its exact size: a button too narrow for the words shows only the dots (they're still
+/// its accessible state). `unbusy` puts it back.
 pub fn busy(w: &impl IsA<gtk::Widget>, doing: &str) {
     busy_since(w, doing, std::time::Instant::now());
 }
@@ -409,12 +413,14 @@ fn show_busy(w: &gtk::Widget, doing: &str) {
             b.set_child(c);
         }
     };
-    // Its size as it was, padding and all (a menu button's label isn't a child it hands out); it grows only when the
-    // words need more room.
+    // Its size as it was, padding and all (a menu button's label isn't a child it hands out), kept exactly.
     // Measured, padding and border included (`width()` leaves them out); a button stretched along its line still is.
-    w.set_size_request(w.measure(gtk::Orientation::Horizontal, -1).1, w.measure(gtk::Orientation::Vertical, -1).1);
-    // GTK drops these with a child of our own, and with them the padding of a text or an icon button.
-    let kept: Vec<&str> = ["text-button", "image-button"].into_iter().filter(|c| w.has_css_class(c)).collect();
+    let width = w.measure(gtk::Orientation::Horizontal, -1).1;
+    w.set_size_request(width, w.measure(gtk::Orientation::Vertical, -1).1);
+    // GTK drops these with a child of our own, and with them the padding of a text or an icon button. A menu button's
+    // are on the button inside it (without its `image-button`, a busy menu button grew by 2 px).
+    let styled = if w.is::<gtk::MenuButton>() { w.first_child().unwrap_or_else(|| w.clone()) } else { w.clone() };
+    let kept: Vec<&str> = ["text-button", "image-button"].into_iter().filter(|c| styled.has_css_class(c)).collect();
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     content.add_css_class("busy-content");
     // The row below centers in it, without making the button take more of its line.
@@ -430,10 +436,26 @@ fn show_busy(w: &gtk::Widget, doing: &str) {
     row.set_hexpand(true);
     row.set_halign(gtk::Align::Center);
     row.set_valign(gtk::Align::Center);
-    let dots = hbox(2);
     if !doing.is_empty() {
         row.append(&gtk::Label::new(Some(doing)));
     }
+    row.append(&dots());
+    content.append(&row);
+    set_child(Some(&content));
+    for c in kept {
+        styled.add_css_class(c);
+    }
+    // Wider than it was with the words ("Save" saying "Saving"): only the dots, so nothing beside it moves.
+    if !doing.is_empty() && w.measure(gtk::Orientation::Horizontal, -1).0 > width
+        && let Some(l) = row.first_child()
+    {
+        row.remove(&l);
+    }
+}
+
+/// The three dots of a control that's busy, lighting up in turn (UI.md "Loading").
+fn dots() -> gtk::Box {
+    let dots = hbox(2);
     // Centred on the words' line: at the bottom they sank below the text (#1567).
     dots.set_valign(gtk::Align::Center);
     for _ in 0..3 {
@@ -441,15 +463,9 @@ fn show_busy(w: &gtk::Widget, doing: &str) {
         d.add_css_class("busy-dot");
         dots.append(&d);
     }
-    row.append(&dots);
-    content.append(&row);
-    set_child(Some(&content));
-    for c in kept {
-        w.add_css_class(c);
-    }
     if !gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations()) {
         dots.add_css_class("still");
-        return;
+        return dots;
     }
     // Steps, not a CSS animation: GTK would draw every frame (UI.md "Loading"). Which dot is lit comes from the clock,
     // so one drawn again carries on where the last one was.
@@ -477,6 +493,27 @@ fn show_busy(w: &gtk::Widget, doing: &str) {
                 light(&d);
             }
             glib::ControlFlow::Continue
+        }
+    });
+    dots
+}
+
+/// `busy_for` for a row that acts as a button (Add attachment): it takes no clicks while `key` runs, and once 150 ms
+/// are past since `what` started it, its title says what it's doing (`doing`) with the dots after it.
+pub fn busy_row_for(row: &adw::ActionRow, m: &Model, key: &str, what: &str, doing: &str) {
+    let run = m.running.borrow().get(key).cloned();
+    let Some((x, since)) = run else { return };
+    row.set_sensitive(false);
+    if x != what {
+        return;
+    }
+    row.upcast_ref::<gtk::Widget>().update_state(&[gtk::accessible::State::Busy(true)]);
+    let (rw, doing) = (row.downgrade(), doing.to_string());
+    glib::timeout_add_local_once(BUSY_AFTER.saturating_sub(since.elapsed()), move || {
+        if let Some(r) = rw.upgrade() {
+            r.add_css_class("busy");
+            r.set_title(&doing);
+            r.add_suffix(&dots());
         }
     });
 }

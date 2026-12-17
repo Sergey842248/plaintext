@@ -326,7 +326,7 @@ fn build(app: &adw::Application) {
     guard_exit(app, &window, &model);
     // The item last selected (saved a moment after the selection settles) isn't lost to a quick quit.
     let m = model.clone();
-    app.connect_shutdown(move |_| m.save_settings());
+    app.connect_shutdown(move |_| m.settings.borrow().save_now());
     // Quit was chosen over a Secret Key kept only in memory; asked again once the window is shown again.
     let quit_anyway = Rc::new(std::cell::Cell::new(false));
     let (q, qt) = (quit_anyway.clone(), quitting.clone());
@@ -711,6 +711,12 @@ fn add_actions(app: &adw::Application, window: &adw::ApplicationWindow, model: &
     action("lock", &["<Control>l"], Box::new(move || m.lock()));
     let (m, u) = (model.clone(), unlocked.clone());
     action("sync", &["F5", "<Control>r"], Box::new(move || if u() { m.sync_all(true) }));
+    // F5 before anything inside gets it: with the item list or the sidebar focused, the search's typing-anywhere
+    // capture took it, so it synced only from the item pane (Ctrl+R, with its modifier, always worked).
+    let f5 = gtk::ShortcutController::new();
+    f5.set_propagation_phase(gtk::PropagationPhase::Capture);
+    f5.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string("F5"), Some(gtk::NamedAction::new("win.sync"))));
+    window.add_controller(f5);
     let (m, w, u) = (model.clone(), window.clone(), unlocked.clone());
     action("settings", &["<Control>comma"], Box::new(move || if u() { settings::settings(&w, &m) }));
     let (m, w, u) = (model.clone(), window.clone(), unlocked.clone());

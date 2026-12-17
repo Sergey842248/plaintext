@@ -8,6 +8,7 @@ use adw::prelude::*;
 use gtk::{glib, pango};
 use plaintext_ffi::{Finding, ItemData, ItemSummary, Role, WatchItem};
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 /// The widgets the window's actions reach (find, copy, edit).
@@ -145,6 +146,12 @@ pub fn home(model: &Rc<Model>) -> Home {
     search_bar.set_margin_bottom(6);
     search_bar.append(&search);
     list_tv.add_top_bar(&search_bar);
+    // A sync asked for by hand (F5, Sync now): what it's doing, over a thin bar (`fill_list`).
+    let syncing = vbox(4);
+    syncing.set_margin_start(12);
+    syncing.set_margin_end(12);
+    syncing.set_margin_bottom(6);
+    list_tv.add_top_bar(&syncing);
     list_tv.set_content(Some(&list_stack));
     // Several selected while list and item are one page at a time: what the item pane offers, under the list.
     let many_bar = gtk::ActionBar::new();
@@ -451,7 +458,14 @@ pub fn home(model: &Rc<Model>) -> Home {
                 m.closed_version.take();
             }
             let fine = watch_fine(&m);
-            let key = format!("{sel:?}|{picked:?}|{}|{fine}|{:?}", m.version.get(), m.open_version.borrow());
+            // What's running on the item drawn (`ItemRef::busy_key`, its files, an attachment being added): drawn
+            // again as it starts and ends, so its button shows it (UI.md "Loading").
+            let mut busy: Vec<String> = sel.as_ref().map_or(vec![], |r| {
+                let k = r.key();
+                m.running.borrow().iter().filter(|(x, _)| x.contains(&k)).map(|(x, (w, _))| format!("{x}={w}")).collect()
+            });
+            busy.sort();
+            let key = format!("{sel:?}|{picked:?}|{}|{fine}|{:?}|{busy:?}", m.version.get(), m.open_version.borrow());
             if *shown.borrow() == key {
                 return;
             }
@@ -516,24 +530,29 @@ pub fn home(model: &Rc<Model>) -> Home {
         let (empty_actions, nomatch, span_title, setup, span_setup, content_w) = (empty_actions.clone(), nomatch.clone(), span_title.clone(), setup.clone(), span_setup.clone(), content.downgrade());
         let search_w = search.downgrade();
         let (inner_w, want_top, auto) = (inner.downgrade(), want_top.clone(), auto.clone());
+        let syncing = syncing.clone();
+        // The rows in the list, by `Row::key`, and the ones taken out (a search, say), kept to be put back.
+        let drawn: RefCell<HashMap<String, gtk::ListBoxRow>> = RefCell::default();
+        let spares: RefCell<HashMap<String, gtk::ListBoxRow>> = RefCell::default();
         move || {
             filling.set(true);
-            while let Some(c) = list.first_child() {
-                list.remove(&c);
+            // Kept while it runs, so the bar doesn't start again with each redraw meanwhile.
+            match (m.running.borrow().contains_key(crate::model::SYNC), syncing.first_child()) {
+                (true, None) => {
+                    syncing.append(&label("Syncing…", &["caption", "muted"]));
+                    syncing.append(&ui::bar());
+                    ui::reveal_later(&syncing);
+                }
+                (false, Some(_)) => {
+                    while let Some(c) = syncing.first_child() {
+                        syncing.remove(&c);
+                    }
+                }
+                _ => {}
             }
             let items = m.items.borrow().clone();
             let filter = m.filter.borrow().clone();
-            let mut rs = vec![];
-            let heading = |text: &str| {
-                let h = label(text, &["heading", "muted"]);
-                h.set_margin_top(8);
-                h.set_margin_start(6);
-                let r = gtk::ListBoxRow::new();
-                r.set_child(Some(&h));
-                r.set_activatable(false);
-                r.set_selectable(false);
-                r
-            };
+            let mut rows: Vec<Row> = vec![];
             watch.fill(&m, filter == Filter::Watchtower);
             if filter == Filter::Watchtower {
                 // Items changed under a finished check (an import, a sync): check again, once this redraw is over. Not
@@ -546,12 +565,8 @@ pub fn home(model: &Rc<Model>) -> Home {
                     if group.is_empty() {
                         continue;
                     }
-                    list.append(&heading(title));
-                    rs.push(None);
-                    for (s, sub, act) in group {
-                        list.append(&watch_row(&m, &s, &sub, act));
-                        rs.push(Some(ItemRef::of(&s)));
-                    }
+                    rows.push(Row::Heading(title));
+                    rows.extend(group.into_iter().map(|(s, sub, act)| Row::Watch(s, sub, act)));
                 }
             }
             // Favorites first, as their own section, in the full list.
@@ -562,15 +577,51 @@ pub fn home(model: &Rc<Model>) -> Home {
                 if group.is_empty() {
                     continue;
                 }
-                if !h.is_empty() || (filter == Filter::All && !rs.is_empty()) {
-                    list.append(&heading(if h.is_empty() { "All items" } else { h }));
-                    rs.push(None);
+                if !h.is_empty() || (filter == Filter::All && !rows.is_empty()) {
+                    rows.push(Row::Heading(if h.is_empty() { "All items" } else { h }));
                 }
-                for s in group {
-                    list.append(&item_row(&m, s));
-                    rs.push(Some(ItemRef::of(s)));
+                rows.extend(group.into_iter().map(|s| Row::Item(s.clone())));
+            }
+            let rs: Vec<Option<ItemRef>> = rows.iter().map(Row::item).collect();
+            // Only the rows that changed are made again: the rest stay as they are, where they are (`Row::key` says
+            // what a row shows). With hundreds of items, making and laying out every row held the window up for a
+            // third of a second and more, and a sync, an action or a search key redrew them all.
+            let keys: Vec<String> = rows.iter().map(|r| r.key(&m)).collect();
+            let mut old = std::mem::take(&mut *drawn.borrow_mut());
+            let mut spare = std::mem::take(&mut *spares.borrow_mut());
+            // ponytail: spares only ever grow (edited items leave their old rows); dropped when there are far more
+            // than any list shows. A lock builds the screen afresh anyway.
+            if spare.len() > 4 * keys.len().max(1000) {
+                spare.clear();
+            }
+            {
+                let wanted: std::collections::HashSet<&String> = keys.iter().collect();
+                for (k, r) in std::mem::take(&mut old) {
+                    if wanted.contains(&k) {
+                        old.insert(k, r);
+                    } else {
+                        list.remove(&r);
+                        spare.insert(k, r);
+                    }
                 }
             }
+            let mut now = HashMap::with_capacity(keys.len());
+            for (i, (mut k, row)) in keys.into_iter().zip(&rows).enumerate() {
+                // The same row twice (never expected): one of its own.
+                if now.contains_key(&k) {
+                    k = format!("{k}\u{1f}{i}");
+                }
+                let r = old.remove(&k).or_else(|| spare.remove(&k)).unwrap_or_else(|| row.make(&m));
+                if list.row_at_index(i as i32).as_ref() != Some(&r) {
+                    if r.parent().is_some() {
+                        list.remove(&r);
+                    }
+                    list.insert(&r, i as i32);
+                }
+                now.insert(k, r);
+            }
+            *drawn.borrow_mut() = now;
+            *spares.borrow_mut() = spare;
             // Recently Deleted's items open one at a time; the other lists take a selection of many.
             list.set_selection_mode(if filter == Filter::Trash { gtk::SelectionMode::Single } else { gtk::SelectionMode::Multiple });
             list.unselect_all();
@@ -1282,6 +1333,71 @@ fn many(model: &Rc<Model>, refs: &[ItemRef]) -> gtk::Widget {
     in_pane(&s)
 }
 
+/// A row of the item list, as `fill_list` plans it.
+enum Row {
+    Heading(&'static str),
+    Item(ItemSummary),
+    /// In a Watchtower group: why it's there, and its button.
+    Watch(ItemSummary, String, WatchAct),
+}
+
+impl Row {
+    fn item(&self) -> Option<ItemRef> {
+        match self {
+            Row::Heading(_) => None,
+            Row::Item(s) | Row::Watch(s, ..) => Some(ItemRef::of(s)),
+        }
+    }
+
+    /// Everything the row shows and does, so a row drawn before with the same key can stay.
+    fn key(&self, m: &Model) -> String {
+        let item = |s: &ItemSummary, sub: &str| {
+            // Its tile asks for the website's icon only with the setting on.
+            let icons = m.settings.borrow().site_icons;
+            let flags = [s.favorite, s.has_username, s.has_password, s.has_totp, s.trashed > 0, icons].map(|b| if b { '1' } else { '0' });
+            let flags: String = flags.iter().collect();
+            format!("{}/{}/{}\u{1f}{}\u{1f}{sub}\u{1f}{}\u{1f}{}\u{1f}{flags}", s.account_id, s.vault_id, s.id, s.title, s.brand, s.icon_host)
+        };
+        match self {
+            Row::Heading(t) => format!("h\u{1f}{t}"),
+            Row::Item(s) => format!("i\u{1f}{}", item(s, &row_subtitle(m, s))),
+            Row::Watch(s, sub, act) => {
+                let button = if *act == WatchAct::None || !m.can_write(&s.account_id, &s.vault_id) { 0 } else { *act as u8 + 1 };
+                format!("w\u{1f}{button}\u{1f}{}", item(s, sub))
+            }
+        }
+    }
+
+    fn make(&self, m: &Rc<Model>) -> gtk::ListBoxRow {
+        match self {
+            Row::Heading(text) => {
+                let h = label(text, &["heading", "muted"]);
+                h.set_margin_top(8);
+                h.set_margin_start(6);
+                let r = gtk::ListBoxRow::new();
+                r.set_child(Some(&h));
+                r.set_activatable(false);
+                r.set_selectable(false);
+                r
+            }
+            Row::Item(s) => item_row(m, s),
+            Row::Watch(s, sub, act) => watch_row(m, s, sub, *act),
+        }
+    }
+}
+
+/// The line under an item's title in the list.
+fn row_subtitle(model: &Model, s: &ItemSummary) -> String {
+    let multi = model.accounts.borrow().len() > 1 || model.vaults.borrow().len() > 1;
+    if s.trashed > 0 {
+        format!("Deleted {}", date_text(s.trashed))
+    } else if multi && *model.filter.borrow() == Filter::All && s.subtitle.is_empty() {
+        s.vault_name.clone()
+    } else {
+        s.subtitle.clone()
+    }
+}
+
 /// A list row: monogram, title, the secondary line, and copy buttons on hover.
 fn item_row(model: &Rc<Model>, s: &ItemSummary) -> gtk::ListBoxRow {
     let row = gtk::ListBoxRow::new();
@@ -1308,14 +1424,7 @@ fn item_row(model: &Rc<Model>, s: &ItemSummary) -> gtk::ListBoxRow {
         }
         cut
     });
-    let multi = model.accounts.borrow().len() > 1 || model.vaults.borrow().len() > 1;
-    let sub = if s.trashed > 0 {
-        format!("Deleted {}", date_text(s.trashed))
-    } else if multi && *model.filter.borrow() == Filter::All && s.subtitle.is_empty() {
-        s.vault_name.clone()
-    } else {
-        s.subtitle.clone()
-    };
+    let sub = row_subtitle(model, s);
     if !sub.is_empty() {
         let l = label(&sub, &["muted", "caption"]);
         l.set_ellipsize(pango::EllipsizeMode::End);
@@ -1385,10 +1494,12 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     if trashed {
         if can_write {
             let restore = ui::button("Restore", &[]);
+            ui::busy_for(&restore, model, &r.busy_key(), "restore", "Restoring");
             let (m, rr) = (model.clone(), r.clone());
             restore.connect_clicked(move |_| m.restore(&rr));
             header.pack_end(&restore);
             let purge = ui::button("Delete for good", &["destructive-action"]);
+            ui::busy_for(&purge, model, &r.busy_key(), "purge", "Deleting");
             let (m, rr, t) = (model.clone(), r.clone(), title.clone());
             purge.connect_clicked(move |b| {
                 let (m, rr) = (m.clone(), rr.clone());
@@ -1406,6 +1517,8 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
         let more = gtk::MenuButton::new();
         more.set_icon_name("view-more-symbolic");
         more.set_tooltip_text(Some("More actions"));
+        // Its Move to vault… (or a version brought back from History) running: dots here.
+        ui::busy_for(&more, model, &r.busy_key(), "move", "");
         let pop = gtk::Popover::new();
         let pv = vbox(0);
         let add_action = |text: &str, classes: &[&str], f: Box<dyn Fn(&gtk::Button)>| {
@@ -1702,7 +1815,8 @@ fn move_dialog(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>) {
 fn move_one(model: &Rc<Model>, rr: ItemRef, to: &plaintext_ffi::VaultInfo) {
     let (va, vi, name) = (to.account_id.clone(), to.id.clone(), to.name.clone());
     let (va2, vi2) = (va.clone(), vi.clone());
-    model.act(move |c| c.move_item(rr.account, rr.vault, rr.item, va2, vi2), move |m, nid| {
+    let key = rr.busy_key();
+    model.act_key(&key, "move", move |c| c.move_item(rr.account, rr.vault, rr.item, va2, vi2), move |m, nid| {
         *m.selected.borrow_mut() = Some(ItemRef { account: va, vault: vi, item: nid });
         m.reload();
         m.toast(&format!("Moved to {name}"));

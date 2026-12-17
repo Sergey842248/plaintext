@@ -118,6 +118,7 @@ pub fn version_page(model: &Rc<Model>, r: &ItemRef, d: &ItemData, index: usize) 
     };
     if model.can_write(&r.account, &r.vault) && d.trashed == 0 {
         let restore = ui::button("Restore…", &["suggested-action"]);
+        ui::busy_for(&restore, model, &r.busy_key(), "version", "Restoring");
         let (m, rr) = (model.clone(), r.clone());
         restore.connect_clicked(move |b| confirm_restore(b, &m, &rr, at));
         header.pack_end(&restore);
@@ -147,7 +148,9 @@ fn confirm_restore(w: &gtk::Button, model: &Rc<Model>, r: &ItemRef, at: u64) {
         "Restore",
         move || {
             let rr = rr.clone();
-            m.act(
+            m.act_key(
+                &rr.busy_key(),
+                "version",
                 // Found by its date where it runs: a sync meanwhile may have moved it.
                 move |c| {
                     let d = c.item(rr.account.clone(), rr.vault.clone(), rr.item.clone())?;

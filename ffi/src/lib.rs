@@ -3746,10 +3746,16 @@ impl PlaintextApp {
                 play: s.play.clone(), apple: s.apple.clone(), buyer: hex::encode(s.account.id), app_account_token: app_account_token(&s.account.id),
             });
         }
-        let rows = s.vaults.iter().flat_map(|(vid, v)| {
-            let trusted = s.trusted_vault(vid);
-            v.items().map(move |(id, item)| Row { account: a.id.clone(), vault: *vid, vault_name: v.meta.name.clone(), trusted, id: *id, item: item.clone() })
-        });
+        // Made before taking the lists' locks, not as they're filled: copying every item (with its history) under
+        // `rows`' write lock held up the app's reads of the list (`items`, on its window's thread) for as long.
+        let rows: Vec<Row> = s
+            .vaults
+            .iter()
+            .flat_map(|(vid, v)| {
+                let trusted = s.trusted_vault(vid);
+                v.items().map(move |(id, item)| Row { account: a.id.clone(), vault: *vid, vault_name: v.meta.name.clone(), trusted, id: *id, item: item.clone() })
+            })
+            .collect();
         let default = s.default_vault().ok();
         let vaults = s.vaults.iter().filter(|(_, v)| v.roster.is_some()).map(|(id, v)| VaultInfo {
             account_id: a.id.clone(),
@@ -3764,7 +3770,7 @@ impl PlaintextApp {
             is_default: default == Some(*id),
             trusted: s.trusted_vault(id),
             is_account: s.is_my_account_vault(v),
-        });
+        }).collect::<Vec<_>>();
         // Holding the account list keeps a concurrent `lock` from being undone.
         let accounts = self.accounts.read().expect("lock");
         if let Some(pos) = accounts.iter().position(|x| Arc::ptr_eq(x, a)) {

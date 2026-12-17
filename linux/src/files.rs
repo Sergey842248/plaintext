@@ -50,6 +50,10 @@ pub fn attachments(model: &Rc<Model>, r: &ItemRef, d: &ItemData, can_edit: bool,
         row.add_prefix(&gtk::Image::from_icon_name("mail-attachment-symbolic"));
         let open = ui::icon_button("document-open-symbolic", &format!("Open {}", f.name));
         let save = ui::icon_button("document-save-symbolic", &format!("Save {}", f.name));
+        // Decrypting it (and downloading it first) takes a moment: the button that asked shows it.
+        let key = file_key(r, &f.id);
+        ui::busy_for(&open, model, &key, "open", "");
+        ui::busy_for(&save, model, &key, "save", "");
         row.add_suffix(&open);
         row.add_suffix(&save);
         let (m, rr, ff) = (model.clone(), r.clone(), f.clone());
@@ -58,12 +62,13 @@ pub fn attachments(model: &Rc<Model>, r: &ItemRef, d: &ItemData, can_edit: bool,
         save.connect_clicked(move |b| save_file(b, &m, &rr, &ff));
         if can_edit {
             let rm = ui::icon_button("user-trash-symbolic", &format!("Remove {}", f.name));
+            ui::busy_for(&rm, model, &key, "remove", "");
             let (m, rr, ff) = (model.clone(), r.clone(), f.clone());
             rm.connect_clicked(move |b| {
                 let (m, rr, id) = (m.clone(), rr.clone(), ff.id.clone());
                 ui::confirm(b, &format!("Remove {}?", ff.name), "It's taken off this item on all your devices.", "Remove", move || {
                     let (rr, id) = (rr.clone(), id.clone());
-                    m.act(move |c| c.remove_file(rr.account, rr.vault, rr.item, id), |_, _| {});
+                    m.act_key(&file_key(&rr, &id), "remove", move |c| c.remove_file(rr.account, rr.vault, rr.item, id), |_, _| {});
                 });
             });
             row.add_suffix(&rm);
@@ -76,6 +81,7 @@ pub fn attachments(model: &Rc<Model>, r: &ItemRef, d: &ItemData, can_edit: bool,
         row.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
         row.set_activatable(true);
         row.add_css_class("accent");
+        ui::busy_row_for(&row, model, &format!("attach/{}", r.key()), "attach", "Attaching");
         let (m, rr) = (model.clone(), r.clone());
         row.connect_activated(move |b| add_file(b, &m, &rr));
         g.append(&row);
@@ -83,14 +89,20 @@ pub fn attachments(model: &Rc<Model>, r: &ItemRef, d: &ItemData, can_edit: bool,
     body.append(&g);
 }
 
-fn download(model: &Rc<Model>, r: &ItemRef, f: &FileData, then: impl FnOnce(&Rc<Model>, Vec<u8>) + 'static) {
+/// What `act_key` runs under for one attachment.
+fn file_key(r: &ItemRef, file: &str) -> String {
+    format!("file/{}/{file}", r.key())
+}
+
+/// `what`: the button that asked ("open" or "save"), which shows it's busy meanwhile.
+fn download(model: &Rc<Model>, r: &ItemRef, f: &FileData, what: &str, then: impl FnOnce(&Rc<Model>, Vec<u8>) + 'static) {
     let (rr, id) = (r.clone(), f.id.clone());
-    model.act(move |c| c.download_file(rr.account, rr.vault, rr.item, id), then);
+    model.act_key(&file_key(r, &f.id), what, move |c| c.download_file(rr.account, rr.vault, rr.item, id), then);
 }
 
 fn open_file(w: &gtk::Button, model: &Rc<Model>, r: &ItemRef, f: &FileData) {
     let (w, name, rr) = (w.clone(), f.name.clone(), r.clone());
-    download(model, r, f, move |m, bytes| {
+    download(model, r, f, "open", move |m, bytes| {
         if m.locked.get() || m.known_one(&rr.account).is_none() {
             return; // locked or signed out while downloading: nothing goes on disk
         }
@@ -125,7 +137,7 @@ fn save_file(w: &gtk::Button, model: &Rc<Model>, r: &ItemRef, f: &FileData) {
     d.save(win.as_ref(), gio::Cancellable::NONE, move |res| {
         let Some(path) = res.ok().and_then(|f| f.path()) else { return };
         let name = ff.name.clone();
-        download(&m, &rr, &ff, move |m, bytes| match crate::store::write_owner_only(&path, &bytes) {
+        download(&m, &rr, &ff, "save", move |m, bytes| match crate::store::write_owner_only(&path, &bytes) {
             Ok(()) => m.toast(&format!("Saved {name}")),
             Err(_) => m.say("Couldn't save the file there. Try another place."),
         });
@@ -141,7 +153,9 @@ fn add_file(w: &adw::ActionRow, model: &Rc<Model>, r: &ItemRef) {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "attachment".into());
         let rr = rr.clone();
         let n2 = name.clone();
-        m.act(
+        m.act_key(
+            &format!("attach/{}", rr.key()),
+            "attach",
             move |c| {
                 // At most one byte past the limit, so a huge file never fills memory.
                 let max = plaintext_ffi::max_attachment();

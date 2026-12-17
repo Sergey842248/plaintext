@@ -23,6 +23,13 @@ pub fn pane(model: &Rc<Model>, start: gtk::Widget) -> Pane {
     let shown = RefCell::new(String::new());
     let m = model.clone();
     let refresh = move || {
+        // Busy while a sync asked for by hand runs (F5 too).
+        let since = m.running.borrow().get(crate::model::SYNC).map(|(_, t)| *t);
+        match since {
+            Some(t) if !sync.has_css_class("busy") => ui::busy_since(&sync, "", t),
+            None if sync.has_css_class("busy") => ui::unbusy(&sync),
+            _ => {}
+        }
         // Drawn again only when what it shows changed, so a sync doesn't close an open menu or lose the focus.
         let sig = signature(&m);
         if *shown.borrow() != sig {

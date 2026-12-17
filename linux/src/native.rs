@@ -319,8 +319,10 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
     let out = match action.as_str() {
         "list" => {
             let (page, query) = (msg["page"].as_str().map(String::from), str("query"));
-            let (all, here) = model.call(move |c| (c.items(None, None, query, false), page.map(|p| c.logins_for(p)).unwrap_or_default())).await;
-            list(model, all, here)
+            // The answer is made off the window's thread too: a few hundred items take a while to turn into JSON.
+            let names: HashMap<String, String> = model.known().into_iter().map(|k| (k.id.clone(), account_label(&k.server, &k.username))).collect();
+            let several = model.accounts.borrow().len() > 1;
+            model.call(move |c| list(&names, c.items(None, None, query, false), page.map(|p| c.logins_for(p)).unwrap_or_default(), several)).await
         }
         "item" => {
             let d = model.call(move |c| c.item(key, vault, item)).await?;
@@ -784,8 +786,7 @@ async fn passkey_create(model: &Rc<Model>, window: &glib::WeakRef<adw::Applicati
 }
 
 /// The page's logins first, then everything matching the search, as many as fit in one message.
-fn list(model: &Rc<Model>, all: Vec<ItemSummary>, here: Vec<ItemSummary>) -> Value {
-    let names: HashMap<String, String> = model.known().into_iter().map(|k| (k.id.clone(), account_label(&k.server, &k.username))).collect();
+fn list(names: &HashMap<String, String>, all: Vec<ItemSummary>, here: Vec<ItemSummary>, several: bool) -> Value {
     let here: std::collections::HashSet<(String, String, String)> = here.into_iter().map(|s| (s.account_id, s.vault_id, s.id)).collect();
     let (mut first, mut rest) = (vec![], vec![]);
     for s in all {
@@ -806,7 +807,7 @@ fn list(model: &Rc<Model>, all: Vec<ItemSummary>, here: Vec<ItemSummary>) -> Val
             size < MAX_REPLY
         })
         .collect();
-    json!({ "rows": rows, "several": model.accounts.borrow().len() > 1 })
+    json!({ "rows": rows, "several": several })
 }
 
 // ----- The prompts -----

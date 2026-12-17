@@ -36,11 +36,20 @@ impl ItemRef {
         format!("{}/{}/{}", self.account, self.vault, self.item)
     }
 
+    /// What `act_key` runs under for a change to the item itself (restoring, deleting for good, moving, a version
+    /// brought back): its pane's buttons show it (`ui::busy_for`), and one runs at a time.
+    pub fn busy_key(&self) -> String {
+        format!("item/{}", self.key())
+    }
+
     /// As the core's batch calls take it (`move_items`, `trash_items`).
     pub fn triple(&self) -> (String, String, String) {
         (self.account.clone(), self.vault.clone(), self.item.clone())
     }
 }
+
+/// What `running` holds while a sync asked for by hand runs (`sync_all`).
+pub const SYNC: &str = "sync";
 
 /// What the item list shows.
 #[derive(Clone, Debug, PartialEq)]
@@ -112,7 +121,7 @@ pub struct Hooks {
 
 pub struct Model {
     pub core: Arc<PlaintextApp>,
-    pub keys: Keychain,
+    pub keys: Arc<Keychain>,
     pub settings: RefCell<Settings>,
     pub hooks: RefCell<Hooks>,
 
@@ -241,13 +250,15 @@ impl Model {
         let _ = std::fs::set_permissions(&dir, std::os::unix::fs::PermissionsExt::from_mode(0o700));
         let device = glib::host_name().to_string();
         let device = if device.is_empty() || device == "localhost" { "Linux".to_string() } else { device };
+        let keys = Arc::new(Keychain::new());
+        keys.warm();
         Rc::new(Model {
             core: Arc::new({
                 let core = PlaintextApp::new(dir.to_string_lossy().into_owned(), device);
                 core.set_site_icons(settings.site_icons);
                 core
             }),
-            keys: Keychain::new(),
+            keys,
             settings: RefCell::new(settings),
             hooks: RefCell::default(),
             locked: Cell::new(true),
@@ -731,7 +742,9 @@ impl Model {
                 if this.epoch.get() != e {
                     break;
                 }
-                let Some(u) = this.keys.session(&k.id) else { continue };
+                // A Secret Service read: off the window's thread (`Keychain`).
+                let (keys, id) = (this.keys.clone(), k.id.clone());
+                let Some(u) = gtk::gio::spawn_blocking(move || keys.session(&id)).await.ok().flatten() else { continue };
                 any = true;
                 if this.account(&k.id).is_some() {
                     continue;
@@ -776,15 +789,20 @@ impl Model {
 
     /// Unlock one account with its password; the Secret Key is kept on this computer.
     pub async fn unlock(self: &Rc<Self>, k: &Known, password: String) -> Result<(), PlaintextError> {
-        let sk = self.keys.secret_key(&k.id).ok_or(PlaintextError::Invalid {
-            message: "This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit".into(),
-        })?;
+        // Both before the Secret Service read below: a lock while it runs moves the epoch only with `opening` up
+        // (`lock`), and then `unlocked_with` keeps the app locked.
+        let e = self.epoch.get();
+        self.opening.set(self.opening.get() + 1);
+        // A Secret Service read: off the window's thread (`Keychain`).
+        let (keys, id) = (self.keys.clone(), k.id.clone());
+        let Some(sk) = gtk::gio::spawn_blocking(move || keys.secret_key(&id)).await.ok().flatten() else {
+            self.opening.set(self.opening.get() - 1);
+            return Err(PlaintextError::Invalid { message: "This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit".into() });
+        };
         // Kept only in memory since storing it failed (a lock on the kit step, say): try again.
         if self.keys.secret_key_unstored(&k.id) {
             let _ = self.keys.save_secret_key(&k.id, &sk);
         }
-        let e = self.epoch.get();
-        self.opening.set(self.opening.get() + 1);
         let (server, sk) = (k.server.clone(), sk.to_string());
         let r = self.call(move |c| c.login(server, sk, password)).await;
         self.opening.set(self.opening.get() - 1);
@@ -1060,10 +1078,14 @@ impl Model {
         self.redraw();
     }
 
-    /// Sync every open account; `asked` (a refresh by hand) also says when the server can't be reached.
+    /// Sync every open account; `asked` (a refresh by hand) also says when the server can't be reached, and shows it's
+    /// syncing until it's done (`SYNC`: a bar under the search, the Inbox's button).
     pub fn sync_all(self: &Rc<Self>, asked: bool) {
         if self.locked.get() {
             return;
+        }
+        if asked {
+            self.hold(SYNC, "asked");
         }
         if self.syncing.get() {
             self.sync_again.set(true);
@@ -1090,6 +1112,10 @@ impl Model {
                 })
                 .await;
             this.syncing.set(false);
+            // One asked for meanwhile runs next, and shows it until it's done.
+            if !this.sync_again.get() {
+                this.release(SYNC);
+            }
             let mut first: Option<String> = None;
             let fresh = this.epoch.get() == e && !this.locked.get();
             if fresh && results.iter().all(|(_, r, _)| r.is_ok()) {
@@ -1521,12 +1547,12 @@ impl Model {
 
     pub fn restore(self: &Rc<Self>, r: &ItemRef) {
         let r = r.clone();
-        self.act(move |c| c.restore_item(r.account, r.vault, r.item), |_, _| {});
+        self.act_key(&r.busy_key(), "restore", move |c| c.restore_item(r.account, r.vault, r.item), |_, _| {});
     }
 
     pub fn delete_for_good(self: &Rc<Self>, r: &ItemRef) {
         let r2 = r.clone();
-        self.act(move |c| c.purge_item(r2.account, r2.vault, r2.item), |m, _| {
+        self.act_key(&r.busy_key(), "purge", move |c| c.purge_item(r2.account, r2.vault, r2.item), |m, _| {
             *m.selected.borrow_mut() = None;
             m.reload();
         });
@@ -2207,3 +2233,4 @@ mod tests {
         assert_eq!(after_warning(None, w, "Offline."), "Offline.");
     }
 }
+
