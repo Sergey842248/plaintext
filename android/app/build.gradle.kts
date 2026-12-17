@@ -5,21 +5,26 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// The release key lives outside git (Vaultwarden "Plaintext: Android release keystore"): android/keystore.properties
+// The release's version, committed by the version bump, so a build from a tag (F-Droid's) gets the same one.
+val version = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+
+// The release key lives outside git ("Plaintext: Android release keystore" in Plaintext's AI agents vault): android/keystore.properties
 // and the .jks it names. Without it, release builds come out unsigned (CI).
 val keys = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
 
 android {
     namespace = "com.borodutch.plaintext"
     compileSdk = 37
+    ndkVersion = "28.2.13676358" // build.sh's, so the libraries Gradle strips again come out the same everywhere
     defaultConfig {
         applicationId = "com.borodutch.plaintext"
         minSdk = 29
         targetSdk = 36
-        // Minutes since the epoch, so every build installs over the last one without a bump. CI pins it
-        // (ORG_GRADLE_PROJECT_versionCode), or each new minute would rebuild everything from the manifest on.
+        // Minutes since the epoch, so every build installs over the last one without a bump. Release builds pass the
+        // release's (android/version.properties) as ORG_GRADLE_PROJECT_versionCode, and CI pins it, or each new minute
+        // would rebuild everything from the manifest on.
         versionCode = providers.gradleProperty("versionCode").map { it.toInt() }.getOrElse((System.currentTimeMillis() / 60_000).toInt())
-        versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
+        versionName = providers.gradleProperty("versionName").getOrElse(version.getProperty("versionName"))
         // The ABIs build.sh compiles Rust for; dependencies' other ABIs would install on phones the app can't run on.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
@@ -31,7 +36,16 @@ android {
             keyPassword = keys.getProperty("keyPassword")
         }
     }
+    // play: Google Play's build, with its billing and Credential Exchange import (which runs in Play services).
+    // foss: everywhere else (F-Droid, the release's APK), without Google's libraries; pays through Stripe.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") { dimension = "store"; buildConfigField("boolean", "PLAY", "true") }
+        create("foss") { dimension = "store"; buildConfigField("boolean", "PLAY", "false") }
+    }
     buildFeatures { compose = true; buildConfig = true }
+    // Reproducible: F-Droid rebuilds the release's APK from its tag and must get the same bytes, so nothing about
+    // the build machine or checkout goes in.
     dependenciesInfo { includeInApk = false }
     // build.sh puts the Rust libraries and their Kotlin bindings here.
     sourceSets["main"].kotlin.srcDir("build/generated/uniffi")
@@ -42,6 +56,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+            vcsInfo { include = false }
         }
         debug { applicationIdSuffix = ".debug" }
     }
@@ -56,13 +71,13 @@ dependencies {
     implementation("androidx.credentials:credentials:1.6.0") // passkeys: the Credential Manager provider (Android 14+)
     // Credential Exchange import: the system's "move from another app" sheet, which runs in Play Services.
     implementation("androidx.credentials.providerevents:providerevents:1.0.0-beta01")
-    implementation("androidx.credentials.providerevents:providerevents-play-services:1.0.0-beta01")
+    "playImplementation"("androidx.credentials.providerevents:providerevents-play-services:1.0.0-beta01")
     implementation("androidx.fragment:fragment:1.8.9") // biometric pulls an old one that breaks activity results
     implementation("androidx.camera:camera-camera2:1.5.1")
     implementation("androidx.camera:camera-lifecycle:1.5.1")
     implementation("androidx.camera:camera-view:1.5.1")
-    // Google Play's billing, used only when Google Play installed the app (Play.kt).
-    implementation("com.android.billingclient:billing:9.1.0")
+    // Google Play's billing, used only when Google Play installed the app (src/play/…/Play.kt).
+    "playImplementation"("com.android.billingclient:billing:9.1.0")
     implementation("com.google.zxing:core:3.5.4") // QR codes: draw and decode, no Play Services
     // Security keys over NFC and USB (CTAP), for adding one to sign in with; no Play Services, so GrapheneOS too.
     implementation("com.yubico.yubikit:android:3.3.0")

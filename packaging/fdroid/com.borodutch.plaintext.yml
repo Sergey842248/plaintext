@@ -1,0 +1,46 @@
+Categories:
+  - Password & 2FA
+License: MIT
+AuthorName: Plaintext
+AuthorEmail: support@borodutch.com
+WebSite: https://getplaintext.org
+SourceCode: https://git.borodutch.com/backmeupplz/plaintext
+IssueTracker: https://git.borodutch.com/backmeupplz/plaintext/issues
+Changelog: https://git.borodutch.com/backmeupplz/plaintext/releases
+
+AutoName: Plaintext
+
+RepoType: git
+Repo: https://git.borodutch.com/backmeupplz/plaintext.git
+Binaries: 
+  https://git.borodutch.com/backmeupplz/plaintext/releases/download/v%v/plaintext-android-%v.apk
+
+Builds:
+  - versionName: 0.1.8
+    versionCode: 29950041
+    commit: COMMIT
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential
+    output: build/outputs/apk/foss/release/app-foss-release-unsigned.apk
+    rm:
+      - docs/app/pkg
+      - docs/s
+      - web/pkg
+    prebuild:
+      - ../../packaging/rustup-init.sh "$HOME"
+      - $HOME/rustup-init -y --no-modify-path --profile minimal --default-toolchain
+        1.100.1
+      - $HOME/.cargo/bin/cargo install cargo-ndk --locked --version 4.1.2
+    build: ORG_GRADLE_PROJECT_versionCode=$$VERCODE$$ GRADLE=gradle TASK=assembleFossRelease
+      ../build.sh
+    ndk: r28c
+
+AllowedAPKSigningKeys: abab15d02cbf496093962d9447b1798e3ad449559881f4e867e985cccfcb21e5
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: android/version.properties|versionCode=(\d+)|.|versionName=(.+)
+CurrentVersion: 0.1.8
+CurrentVersionCode: 29950041

@@ -1,0 +1,1 @@
+An open-source, post-quantum password manager that encrypts on your device.

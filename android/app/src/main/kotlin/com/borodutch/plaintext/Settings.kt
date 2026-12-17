@@ -425,8 +425,12 @@ private fun deletePlanText(billed: String?): String = when (billed) {
     else -> "Its plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with."
 }
 
-/** Google Play requires its own billing in apps it installed, so the link to pay outside the app shows only in other installs (F-Droid, a downloaded APK). */
+/**
+ * Google Play requires its own billing in apps it installed, so the link to pay outside the app shows only in other
+ * installs (a downloaded APK), and always in the build without Google's libraries (F-Droid).
+ */
 fun linksOut(context: Context): Boolean {
+    if (!BuildConfig.PLAY) return true
     val pm = context.packageManager
     val from = runCatching {
         if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(context.packageName).installingPackageName
@@ -679,7 +683,7 @@ fun ImportScreen() {
                 val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: throw UserError("Couldn't read that file.")
                 val r = model.call { it.importItems(a, f, bytes, null) }
                 bytes.fill(0)
-                done = "Imported ${r.items} items." + if (f == ImportFormat.ONE_PUX) " 1Password's export file doesn't include passkeys. To bring them over, use Import from another app." else ""
+                done = "Imported ${r.items} items." + if (f == ImportFormat.ONE_PUX) " 1Password's export file doesn't include passkeys." + (if (BuildConfig.PLAY) " To bring them over, use Import from another app." else "") else ""
                 error = r.warning
                 model.reload()
             } catch (e: Exception) { error = errorText(e) } finally { busy = false }
@@ -750,9 +754,12 @@ fun ImportScreen() {
             Text(if (format == ImportFormat.CXF) "Items go into your default vault." else "Items go into vaults with the same names as in your old password manager.", color = P.muted, style = MaterialTheme.typography.bodySmall)
             Note("Export unencrypted from your old password manager, import here, then delete the export file.")
             PrimaryButton("Choose file…", { model.external = true; pick.launch(arrayOf("*/*")) }, busy = busy, enabled = account.isNotEmpty())
-            Text("From another app", color = P.muted, style = MaterialTheme.typography.labelLarge)
-            Text("Password managers that support Credential Exchange, such as 1Password, Bitwarden and Google Password Manager, can move your passwords and passkeys here directly, without an export file. Items go into your default vault.", color = P.muted, style = MaterialTheme.typography.bodySmall)
-            SecondaryButton("Import from another app", { fromApp() }, enabled = !busy && account.isNotEmpty())
+            // Credential Exchange runs in Google Play services: the build without Google's libraries has no way in.
+            if (BuildConfig.PLAY) {
+                Text("From another app", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                Text("Password managers that support Credential Exchange, such as 1Password, Bitwarden and Google Password Manager, can move your passwords and passkeys here directly, without an export file. Items go into your default vault.", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                SecondaryButton("Import from another app", { fromApp() }, enabled = !busy && account.isNotEmpty())
+            }
             done?.let { Text(it, color = P.accent, fontWeight = FontWeight.SemiBold) }
             ErrorNote(error)
             Spacer(Modifier.size(8.dp))
