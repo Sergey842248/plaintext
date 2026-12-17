@@ -63,15 +63,19 @@
 # Pull requests that touch the release tooling run the jobs that check what they change, so a release is never its first
 # build: the changes job picks them (packaging/release-pr-jobs.py has the paths each job covers; an edit to a job in this
 # file runs that job, what it needs and what needs it, and an edit outside the jobs runs them all). Releases and pushes
-# to main run every job. What a pull request doesn't check: the publishing jobs (release and everything after it), the
-# Mac builds' uploads and the bundle's Mac builds, the server and arm64 packages' uploads, and the files only those jobs
-# use (Homebrew, the image, the self-hosting dashboards, the Linux distributions' recipes), the uploads of builds no job
-# it runs downloads, and the bare images' install steps in packages-check and appimage-check (ci-fleet's pkgcheck images
-# have those packages; only Renovate's pull requests and releases install them). Pushes to main don't upload what only a
-# release downloads either.
+# to main run every job. A pull request uploads nothing: the home runners' uplink took minutes for a few MB and failed
+# on bigger artifacts (#1639, #1648), so the desktop job builds what packages, packages-check, appimage-check, snap
+# and mcpb take from the build job and each other, and checks it in the same images, through `docker://` steps that
+# share its workspace; each ppa-check leg makes its own source package. What a pull request doesn't check: the
+# publishing jobs (release and everything after it), the jobs above as releases and pushes run them (their uploads and
+# downloads, and the YAML around the scripts both share), the bundle's Mac builds, the arm64 packages' install (they're
+# only built), and the files only the publishing jobs use (Homebrew, the image, the self-hosting dashboards, the
+# Linux distributions' recipes), and the bare images' install steps (ci-fleet's pkgcheck images have those packages;
+# only Renovate's pull requests and releases install them). Pushes to main don't upload what only a release downloads
+# either.
 # Our own pull requests and pushes to main build on linux-fast (the home machines, falling back to Hetzner); releases,
-# Renovate's pull requests and outsiders' run on ubuntu-24.04 (Hetzner), and so do desktop, packages and ppa, whose
-# big uploads failed over the home uplink (#1639). Releases' packages-check, appimage-check and ppa-check run on
+# Renovate's pull requests and outsiders' run on ubuntu-24.04 (Hetzner), and so do pushes' desktop, packages and ppa,
+# whose big uploads failed over the home uplink (#1639). Releases' packages-check, appimage-check and ppa-check run on
 # linux-fast too (#1651): they hold no secrets and upload nothing, and ppa-check's two from-scratch builds kept
 # Hetzner's four slots full for an hour while v0.1.10's publishing jobs waited. They keep the bare images.
 # Dependency updates run it once merged, on main: these builds take far longer than PR CI may (ci.yml builds and tests
@@ -150,6 +154,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       targets: ${{ steps.jobs.outputs.targets }}
+      cli: ${{ steps.jobs.outputs.cli }}
       desktop: ${{ steps.jobs.outputs.desktop }}
       packages: ${{ steps.jobs.outputs.packages }}
       appimage: ${{ steps.jobs.outputs.appimage }}
@@ -308,8 +313,8 @@ jobs:
             /tmp/release-pr/src/target
           key: ${{ steps.key.outputs.key }}
       # Outside a release only mcpb downloads the Mac builds, and it leaves them out there, so they aren't uploaded over
-      # the Mac's slow uplink; a pull request uploads only the builds a job it runs downloads (upload, from changes).
-      - if: github.event_name == 'release' || github.event_name == 'push' && runner.os != 'macOS' || matrix.upload
+      # the Mac's slow uplink; a pull request uploads nothing (the desktop job builds what its checks take).
+      - if: github.event_name == 'release' || github.event_name == 'push' && runner.os != 'macOS'
         uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
           name: plaintext-${{ matrix.target }}
@@ -319,21 +324,90 @@ jobs:
         run: '[ -z "${SRC:-}" ] || rm -rf "$(dirname "$SRC")"'
 
   # The Linux app, as test-builds.yml builds it for apps-* releases, on the oldest GTK, libadwaita and glibc it supports.
-  # A container of its own, from scratch for releases (pull requests restore rust-cache.yml's cache): that takes about
-  # an hour on a busy runner (twice past 60 minutes on 2026-12-14), so it gets two.
+  # A container of its own, from scratch for releases (our pull requests restore rust-cache.yml's cache): that takes
+  # about an hour on a busy runner (twice past 60 minutes on 2026-12-14), so it gets three, which a pull request also
+  # needs: it builds the command line too and checks what packages, packages-check, appimage-check, snap and mcpb check.
   desktop:
     needs: changes
-    if: ${{ !cancelled() && ((github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || needs.changes.outputs.desktop == 'true') }}
-    # On Hetzner for pull requests too, where the upload stays local. From the PC (linux-fast) its ~48 MB artifact
-    # went over the home uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (2026-12-17, #1639);
-    # Hetzner builds it 2-3x slower, which still beats that. rust-cache.yml warms its cache there.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    if: ${{ !cancelled() && ((github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || needs.changes.outputs.desktop == 'true' || needs.changes.outputs.mcpb == 'true') }}
+    # Releases and pushes on Hetzner, where the upload stays local: from the PC (linux-fast) its ~48 MB artifact went
+    # over the home uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (2026-12-17, #1639). Pull
+    # requests upload nothing, so ours build at home. The name keeps it off the MacBook's Linux VM (ci-fleet's
+    # skip_jobs), whose Rosetta can't run linuxdeploy, Fedora or Arch.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    timeout-minutes: 180
+    env:
+      # the images packages-check, appimage-check and snap run in, which a pull request's checks below run in: by
+      # digest, as there (the self-test in release-pr-jobs.py keeps them the same)
+      DEBIAN_IMAGE: "debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2"
+      UBUNTU_IMAGE: "ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18"
+      FEDORA_IMAGE: "fedora:latest@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c"
+      ARCH_IMAGE: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
+      SNAPCRAFT_IMAGE: "ghcr.io/canonical/snapcraft:8_core24@sha256:f51fc5081f844bece0bb69d7b19a9c543f4666685da630dd9f9f7d0fb74e08f5"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Pull requests: the command line's Linux builds that the packages, the snap and the MCP bundle below take, as the
+      # build job makes them, from its cache (ours; Renovate's build cold, as there); release-pr-cli.sh has the rest.
+      - name: The version, and the build job's cache keys
+        id: key
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: | # the keys as the build job's
+          echo "PR_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)" >> "$GITHUB_ENV"
+          [ "$AUTHOR" != renovate ] || exit 0
+          tools=$(cat packaging/release-tools.sh packaging/rustup-init.sh | sha256sum | cut -c1-16)
+          lock=$(cat Cargo.lock Cargo.toml packaging/release-build.sh packaging/libudev-pkg-config.sh | sha256sum | cut -c1-16)
+          for t in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-pc-windows-gnu; do
+            echo "${t%%-*}-${t##*-}=release-pr-$t-$RUST-$tools-" >> "$GITHUB_OUTPUT"
+          done
+          echo "lock=$lock" >> "$GITHUB_OUTPUT"
+      - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'x86_64-unknown-linux-musl')
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: | # the build job's, path for path
+            /tmp/release-pr/rustup/toolchains
+            /tmp/release-pr/rustup/update-hashes
+            /tmp/release-pr/cargo/registry/index
+            /tmp/release-pr/cargo/registry/cache
+            /tmp/release-pr/downloads
+            /tmp/release-pr/src/target
+          key: ${{ steps.key.outputs.x86_64-musl }}${{ steps.key.outputs.lock }}
+          restore-keys: ${{ steps.key.outputs.x86_64-musl }}
+      - if: contains(needs.changes.outputs.cli, 'x86_64-unknown-linux-musl')
+        run: packaging/release-pr-cli.sh x86_64-unknown-linux-musl true dist
+      - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'aarch64-unknown-linux-musl')
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            /tmp/release-pr/rustup/toolchains
+            /tmp/release-pr/rustup/update-hashes
+            /tmp/release-pr/cargo/registry/index
+            /tmp/release-pr/cargo/registry/cache
+            /tmp/release-pr/downloads
+            /tmp/release-pr/src/target
+          key: ${{ steps.key.outputs.aarch64-musl }}${{ steps.key.outputs.lock }}
+          restore-keys: ${{ steps.key.outputs.aarch64-musl }}
+      - if: contains(needs.changes.outputs.cli, 'aarch64-unknown-linux-musl')
+        run: packaging/release-pr-cli.sh aarch64-unknown-linux-musl true dist
+      - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'x86_64-pc-windows-gnu')
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            /tmp/release-pr/rustup/toolchains
+            /tmp/release-pr/rustup/update-hashes
+            /tmp/release-pr/cargo/registry/index
+            /tmp/release-pr/cargo/registry/cache
+            /tmp/release-pr/downloads
+            /tmp/release-pr/src/target
+          key: ${{ steps.key.outputs.x86_64-gnu }}${{ steps.key.outputs.lock }}
+          restore-keys: ${{ steps.key.outputs.x86_64-gnu }}
+      - if: contains(needs.changes.outputs.cli, 'x86_64-pc-windows-gnu')
+        run: packaging/release-pr-cli.sh x86_64-pc-windows-gnu false dist
       - name: Rust, RUST above
+        if: github.event_name != 'pull_request' || needs.changes.outputs.desktop == 'true'
         run: |
           packaging/rustup-init.sh "$RUNNER_TEMP"
           export CARGO_HOME="$RUNNER_TEMP/cargo" RUSTUP_HOME="$RUNNER_TEMP/rustup"
@@ -342,12 +416,13 @@ jobs:
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
       # Only for pull requests: what's published is built from scratch. rust-cache.yml warms it on main, and
       # test-builds.yml's linux job shares it.
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' && needs.changes.outputs.desktop == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: linux
           shared-key: desktop
       - name: GTK 4, libadwaita, and what the packages carry or are checked with
+        if: github.event_name != 'pull_request' || needs.changes.outputs.desktop == 'true'
         run: |
           s=; [ "$(id -u)" = 0 ] || s=sudo
           # Pull requests skip apt when the job image already has them (forgejo-ci/ubuntu:24.04 bakes them in). Releases
@@ -361,6 +436,7 @@ jobs:
             echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
           done
       - name: Build it, the version the command line has
+        if: github.event_name != 'pull_request' || needs.changes.outputs.desktop == 'true'
         run: |
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
           app=$(sed -n 's/^version = "\(.*\)"$/\1/p' linux/Cargo.toml | head -1)
@@ -369,21 +445,74 @@ jobs:
           # Releases keep Cargo.toml's release profile (lto, codegen-units = 1).
           [ "$GITHUB_EVENT_NAME" = pull_request ] && export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
           linux/packaging/build.sh "$version" dist
-      # a pull request uploads it only for the jobs it runs that download it
-      - if: github.event_name != 'pull_request' || needs.changes.outputs.packages == 'true' || needs.changes.outputs.appimage == 'true' || needs.changes.outputs.snap == 'true'
+      - if: github.event_name != 'pull_request'
         uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
           name: plaintext-desktop
           path: dist/plaintext-linux-*
+      # Pull requests from here on: what the jobs below check on releases and pushes, from the builds above. Each
+      # docker:// step is a container of that image with this job's workspace: ci-fleet's pkgcheck images for ours,
+      # with what the scripts would install already in (by the same digests), and the bare ones for Renovate's.
+      - name: packages' .deb and .rpm packages
+        if: github.event_name == 'pull_request' && needs.changes.outputs.packages == 'true'
+        env:
+          NFPM_URL: https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
+          NFPM_SHA256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
+        run: |
+          curl -sSfL "$NFPM_URL" -o "$RUNNER_TEMP/nfpm.tar.gz"
+          echo "$NFPM_SHA256  $RUNNER_TEMP/nfpm.tar.gz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/nfpm" && tar -xzf "$RUNNER_TEMP/nfpm.tar.gz" -C "$RUNNER_TEMP/nfpm" nfpm
+          PATH="$RUNNER_TEMP/nfpm:$PATH" packaging/linux-packages.sh "$PR_VERSION" dist
+      - name: packages-check on Debian
+        if: github.event_name == 'pull_request' && needs.changes.outputs.packages == 'true'
+        uses: docker://${{ github.event.pull_request.user.login != 'renovate' && 'forgejo-ci.invalid/pkgcheck:debian-trixie' || env.DEBIAN_IMAGE }}
+        with:
+          entrypoint: bash
+          args: packaging/check-packages.sh dist
+      - name: packages-check on Ubuntu
+        if: github.event_name == 'pull_request' && needs.changes.outputs.packages == 'true'
+        uses: docker://${{ github.event.pull_request.user.login != 'renovate' && 'forgejo-ci.invalid/pkgcheck:ubuntu-24.04' || env.UBUNTU_IMAGE }}
+        with:
+          entrypoint: bash
+          args: packaging/check-packages.sh dist
+      - name: packages-check on Fedora
+        if: github.event_name == 'pull_request' && needs.changes.outputs.packages == 'true'
+        uses: docker://${{ github.event.pull_request.user.login != 'renovate' && 'forgejo-ci.invalid/pkgcheck:fedora' || env.FEDORA_IMAGE }}
+        with:
+          entrypoint: bash
+          args: packaging/check-packages.sh dist
+      - name: appimage-check on Arch
+        if: github.event_name == 'pull_request' && needs.changes.outputs.appimage == 'true'
+        uses: docker://${{ github.event.pull_request.user.login != 'renovate' && 'forgejo-ci.invalid/pkgcheck:arch' || env.ARCH_IMAGE }}
+        with:
+          entrypoint: bash
+          args: linux/packaging/check-appimage.sh dist
+      - name: snap, in snapcraft's image
+        if: github.event_name == 'pull_request' && needs.changes.outputs.snap == 'true'
+        uses: docker://${{ env.SNAPCRAFT_IMAGE }}
+        with:
+          entrypoint: bash
+          args: -c "packaging/snap/prepare.sh && packaging/snap/build.sh ${{ env.PR_VERSION }} dist snap"
+      - name: mcpb
+        if: github.event_name == 'pull_request' && needs.changes.outputs.mcpb == 'true'
+        run: | # zip and unzip as in the mcpb job
+          command -v zip && command -v unzip ||
+            for i in 1 2 3; do
+              s=; [ "$(id -u)" = 0 ] || s=sudo
+              $s apt-get update && $s apt-get install -y zip unzip && break
+              [ "$i" -lt 3 ] || exit 1
+              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
+            done
+          NO_MACOS=1 packaging/mcp/check.sh dist
 
   # The .deb and .rpm packages, from the command line's static binaries and the app's tarball. Only the Linux builds
-  # matter here (linux-packages.sh fails without them), so a Mac build failing doesn't keep a pull request from testing
-  # the packages; the release job still needs every build.
+  # matter here (linux-packages.sh fails without them), so a Mac build failing doesn't keep a push from testing the
+  # packages; the release job still needs every build. Pull requests make and check them in the desktop job.
   packages:
-    needs: [changes, build, desktop]
-    if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.packages == 'true') }}
-    # On Hetzner for pull requests too, like desktop: its ~17 MB of packages would take the PC's home uplink about an
-    # hour at the 4-10 KB/s it managed on 2026-12-17 (#1639), close to when the upload link expires.
+    needs: [build, desktop]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && github.event_name != 'pull_request' }}
+    # On Hetzner, like desktop: its ~17 MB of packages would take the PC's home uplink about an hour at the 4-10 KB/s
+    # it managed on 2026-12-17 (#1639), close to when the upload link expires.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -427,16 +556,16 @@ jobs:
     needs: packages
     strategy:
       matrix:
-        # By digest, which renovate.json5 has Renovate bump. On linux-fast, forgejo-ci/pkgcheck:<pkgcheck> instead: the
-        # same image with the first step's packages already in, which ci-fleet's images/pkgcheck-* build on each of those
-        # machines (bump its digests there too). Releases (on linux-fast too) and Renovate's pull requests take the bare
-        # image.
+        # By digest, which renovate.json5 has Renovate bump (desktop's env has each too). On linux-fast,
+        # forgejo-ci.invalid/pkgcheck:<pkgcheck> instead: the same image with the first step's packages already in,
+        # which ci-fleet's images/pkgcheck-* build on each of those machines (bump its digests there too). Releases (on
+        # linux-fast too) take the bare image, and so do Renovate's pull requests, in desktop.
         include:
           - { image: "debian:trixie@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2", pkgcheck: debian-trixie }
           - { image: "ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18", pkgcheck: ubuntu-24.04 }
           - { image: "fedora:latest@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c", pkgcheck: fedora }
     runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
-    container: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && format('forgejo-ci/pkgcheck:{0}', matrix.pkgcheck) || matrix.image }}
+    container: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && format('forgejo-ci.invalid/pkgcheck:{0}', matrix.pkgcheck) || matrix.image }}
     steps:
       - name: Node for the actions below, and a compositor and Mesa for linux/packaging/smoke.sh
         run: |
@@ -461,34 +590,18 @@ jobs:
           name: plaintext-packages
           path: dist
       - name: Install them, run the command line and start the app
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
-          if command -v apt-get; then
-            # their dependencies come from the mirrors, which can be out of sync like in the first step
-            for i in 1 2 3; do
-              apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-                "./dist/plaintext-$version-amd64.deb" "./dist/plaintext-desktop-$version-amd64.deb" && break
-              [ "$i" -lt 3 ] || exit 1
-              echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
-            done
-          else
-            dnf install -y -q --setopt=zchunk=False "dist/plaintext-$version-x86_64.rpm" "dist/plaintext-desktop-$version-x86_64.rpm"
-          fi
-          [ "$(plaintext --version)" = "plaintext $version" ]
-          test -x /usr/bin/plaintext-desktop; test -x /usr/bin/plaintext-native-host # each fails the step (bash -e)
-          if ldd /usr/bin/plaintext-desktop /usr/bin/plaintext-native-host | grep 'not found'; then exit 1; fi
-          linux/packaging/smoke.sh plaintext-desktop
+        run: packaging/check-packages.sh dist
 
   # The AppImage starts on an Arch with no GTK, as in test-builds.yml.
   appimage-check:
-    needs: [changes, desktop]
-    if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.appimage == 'true') }}
+    needs: desktop
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ${{ github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     strategy:
       matrix: # one, so Renovate finds the digest as it does in packages-check, whose pkgcheck images this works like
         include:
           - { image: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c", pkgcheck: arch }
-    container: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && format('forgejo-ci/pkgcheck:{0}', matrix.pkgcheck) || matrix.image }}
+    container: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && format('forgejo-ci.invalid/pkgcheck:{0}', matrix.pkgcheck) || matrix.image }}
     steps:
       - run: | # for the actions below
           command -v node || { pacman -Syu --noconfirm --needed nodejs && echo SYNCED=1 >> "$GITHUB_ENV"; }
@@ -499,35 +612,28 @@ jobs:
         with:
           name: plaintext-desktop
           path: dist
-      - run: |
-          # what every desktop has, and AppImages leave out, and a compositor to start it in
-          # the pkgcheck image's package list is as old as the image, so it syncs here (the bare one did above)
-          pacman -S$([ -n "${SYNCED:-}" ] || echo yu) --noconfirm --needed fontconfig freetype2 harfbuzz fribidi e2fsprogs libglvnd mesa libx11 wayland sway
-          if pacman -Q gtk4; then echo 'GTK is installed, so this proves nothing'; exit 1; fi
-          app=$(ls dist/plaintext-linux-*-x86_64.AppImage)
-          chmod +x "$app"
-          linux/packaging/smoke.sh "$app" --appimage-extract-and-run
+      # the pkgcheck image's package list is as old as the image, so it syncs there (the bare one did above)
+      - run: linux/packaging/check-appimage.sh dist
 
   # The snap (packaging/snap), from the x86_64 command line and the app, in snapcraft's own image, whose extension
   # files sit where snapcraft doesn't look for them. Not published from here: snap-store does that once released.
   snap:
-    needs: [changes, build, desktop]
-    if: ${{ !cancelled() && needs.desktop.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.snap == 'true') }}
+    needs: [build, desktop]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     container: "ghcr.io/canonical/snapcraft:8_core24@sha256:f51fc5081f844bece0bb69d7b19a9c543f4666685da630dd9f9f7d0fb74e08f5"
     steps:
-      - name: Node for the actions below, and the packages snapcraft's gnome extension builds with
+      - name: Node for the actions below
         run: |
           for i in 1 2 3; do
             apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs && break
             [ "$i" -lt 3 ] || exit 1
             echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
           done
-          [ -e /usr/share/snapcraft/extensions/desktop ] ||
-            ln -s /usr/lib/python3.12/site-packages/extensions/desktop /usr/share/snapcraft/extensions/desktop
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: packaging/snap/prepare.sh
       - uses: https://code.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
         with:
           name: plaintext-x86_64-unknown-linux-musl
@@ -543,11 +649,11 @@ jobs:
           name: snap # not plaintext-*: the release job attaches every artifact named that
           path: snap/*.snap
 
-  # The PPA's source packages (packaging/ppa/source.sh), which Launchpad builds once ppa-launchpad uploads them.
+  # The PPA's source packages (packaging/ppa/source.sh), which Launchpad builds once ppa-launchpad uploads them. Pull
+  # requests make them in ppa-check instead.
   ppa:
-    needs: changes
-    if: ${{ !cancelled() && ((github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || needs.changes.outputs.ppa == 'true') }}
-    # Uploads ~90 MB (the vendored crates, twice), so like desktop and packages it runs on Hetzner, pull requests too.
+    if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push'
+    # Uploads ~90 MB (the vendored crates, twice), so like desktop and packages it runs on Hetzner.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -575,9 +681,11 @@ jobs:
           path: ppa/*
 
   # Each release's source package builds as Launchpad builds it (from the source alone, its crates vendored), installs,
-  # and the command line runs and the app starts.
+  # and the command line runs and the app starts. A pull request makes its own leg's source package here, so nothing
+  # is uploaded (the name carries the image, ubuntu:26 included, which ci-fleet's skip_jobs keeps off the Mac's VM).
   ppa-check:
-    needs: ppa
+    needs: [changes, ppa]
+    if: ${{ !cancelled() && (needs.ppa.result == 'success' || github.event_name == 'pull_request' && needs.changes.outputs.ppa == 'true') }}
     strategy:
       fail-fast: false
       matrix:
@@ -591,19 +699,29 @@ jobs:
     steps:
       - name: Node for the actions below, the tools a build needs, and a compositor and Mesa for linux/packaging/smoke.sh
         run: |
+          # and on a pull request, what source.sh and rustup need (git for the checkout that git archive takes)
+          more=; [ "$GITHUB_EVENT_NAME" != pull_request ] || more="git curl ca-certificates"
           for i in 1 2 3; do
             apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-              nodejs dpkg-dev devscripts equivs sway dbus libgl1-mesa-dri && break
+              nodejs dpkg-dev devscripts equivs sway dbus libgl1-mesa-dri $more && break
             [ "$i" -lt 3 ] || exit 1
             echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
           done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: https://code.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
+      - if: github.event_name != 'pull_request'
+        uses: https://code.forgejo.org/forgejo/download-artifact@d8d0a99033603453ad2255e58720b460a0555e1e # v4
         with:
           name: ppa
           path: ppa
+      - name: This release's source package, as ppa makes it, with a Rust of its own for cargo vendor
+        if: github.event_name == 'pull_request'
+        run: |
+          packaging/rustup-init.sh "$RUNNER_TEMP"
+          export CARGO_HOME="$RUNNER_TEMP/cargo" RUSTUP_HOME="$RUNNER_TEMP/rustup"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain "$RUST"
+          PATH="$CARGO_HOME/bin:$PATH" packaging/ppa/source.sh "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)" ppa ${{ matrix.release }}
       - name: Build it, install it, run the command line and start the app
         run: |
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
@@ -618,8 +736,8 @@ jobs:
 
   # The MCP bundle, from the command line's builds; the Linux one in it answers an MCP client as it starts there.
   mcpb:
-    needs: [changes, build]
-    if: ${{ !cancelled() && needs.build.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.mcpb == 'true') }}
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ${{ github.event_name != 'release' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -639,19 +757,9 @@ jobs:
               echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
             done
       - name: plaintext-mcp.mcpb, and its Linux command line starts as its manifest says, with no key yet
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
-          # only releases upload the Mac builds (see build)
+        run: | # only releases upload the Mac builds (see build)
           [ "$GITHUB_EVENT_NAME" != release ] && export NO_MACOS=1
-          packaging/mcp/bundle.sh "$version" dist
-          mkdir bundle && unzip -q dist/plaintext-mcp.mcpb -d bundle
-          grep -q "\"version\": \"$version\"" bundle/manifest.json
-          [ "$(/bin/sh bundle/server/plaintext.sh --version)" = "plaintext $version" ]
-          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' |
-            env -u PLAINTEXT_AGENT_KEY /bin/sh bundle/server/plaintext.sh mcp > answers
-          cat answers
-          grep -q '"name":"run_with_secrets"' answers
-          unzip -l dist/plaintext-mcp.mcpb
+          packaging/mcp/check.sh dist
       - if: github.event_name == 'release' # only the release job downloads it
         uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:

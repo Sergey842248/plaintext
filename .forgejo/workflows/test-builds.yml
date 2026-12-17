@@ -4,13 +4,15 @@
 # apps-* releases it also builds the Linux app (linux/packaging/build.sh: a tarball and an AppImage, about 25 minutes),
 # attaches it to both releases and updates the AUR package plaintext-desktop-bin to the new tarball. A re-run keeps the Linux files an
 # earlier run attached, so the AUR's checksum stays right; to rebuild them, delete them from the release first.
-# (plaintext-bin, the command line's AUR package, is release.yml's; the arch job builds it on pull requests, so changes to it are tested.)
+# (plaintext-bin, the command line's AUR package, is release.yml's; pull requests build it on Arch, so changes to it are tested.)
 # Create the release as a draft, attach the files, then publish it, so this run sees all of them:
 #   tea release create --repo backmeupplz/plaintext --tag apps-… --target <sha> --title apps-… --draft --prerelease --asset …
 #   tea release edit --repo backmeupplz/plaintext --draft=false apps-…
 # The tag's version is the last release's (apps-0.1.5-test.N after v0.1.5). A test build tagged with a version not
 # released yet (0.1.6_test.N) stays on the AUR until that release replaces it. v* releases are release.yml's. These files aren't in a signed SHA256SUMS: they're test builds, not CI-built releases.
-# Pull requests that change the Linux packaging build it and install it on Arch, without publishing anything.
+# Pull requests that change the Linux packaging build it and install it on Arch, without publishing anything: in one job,
+# the Arch checks in a docker:// step that shares its workspace, so nothing is uploaded over the home runners' uplink
+# (#1648).
 name: test builds
 on:
   release:
@@ -29,16 +31,19 @@ jobs:
   linux:
     # this name keeps it off the MacBook's Linux VM (ci-fleet's skip_jobs): Rosetta can't run the linuxdeploy AppImage
     name: linux-appimage
-    # not for outsiders' pull requests (nor the arch job, which needs this one): only the *-outside jobs run their code
+    # not for outsiders' pull requests (nor the Arch checks): only the *-outside jobs run their code
     if: ${{ (github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate","radiant"]'), github.event.pull_request.user.login)) || startsWith(github.event.release.tag_name, 'apps-') }}
-    # On Hetzner for pull requests too, like release.yml's desktop job, which builds the same: from the PC (linux-fast)
-    # the ~48 MB artifact went over the home uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (#1639).
-    runs-on: ubuntu-24.04
+    # Releases on Hetzner, where the upload stays local: from the PC (linux-fast) the ~48 MB artifact went over the home
+    # uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (#1639). Pull requests upload nothing, so ours
+    # build at home (Renovate's stay on Hetzner, see linux.yml).
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
     # release.yml's desktop job builds the same from scratch and ran past 60 minutes on a busy runner (2026-12-14).
     timeout-minutes: 120
     outputs:
       version: ${{ steps.version.outputs.version }}
       sha256: ${{ steps.build.outputs.sha256 }}
+    env:
+      ARCH_IMAGE: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c" # arch's, for pull requests
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -110,10 +115,18 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: echo "sha256=$(sha256sum "dist/plaintext-linux-$VERSION-x86_64.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+      - if: github.event_name == 'release'
+        uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
         with:
           name: linux
           path: dist/plaintext-linux-*
+      # Pull requests: arch's checks, in its image (a container of it with this job's workspace), and plaintext-bin's too
+      - name: The Arch checks (arch's, and the command line's AUR package)
+        if: github.event_name == 'pull_request'
+        uses: docker://${{ env.ARCH_IMAGE }}
+        with:
+          entrypoint: bash
+          args: linux/packaging/check-aur.sh ${{ steps.version.outputs.version }} ${{ steps.build.outputs.sha256 }} dist --cli
 
   # A job of its own, so the build, which runs the pull request's code, never holds a token that can write.
   attach:
@@ -140,16 +153,18 @@ jobs:
             curl -fsS -o /dev/null -H "Authorization: token $FJ_TOKEN" -F "attachment=@$f" "$ASSETS?name=$name"
           done
 
-  # The tarball as the AUR package installs it, on Arch; the AppImage on an Arch with no GTK.
+  # The tarball as the AUR package installs it, on Arch; the AppImage on an Arch with no GTK (linux/packaging/check-aur.sh).
+  # Releases only: the linux job runs these on pull requests.
   arch:
-    # like linux-appimage's: this name keeps it off the MacBook's Linux VM, where Rosetta can't start the AppImage
     name: arch-appimage
     needs: linux
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }} # see linux.yml
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
     container: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
     env:
       VERSION: ${{ needs.linux.outputs.version }}
       SHA256: ${{ needs.linux.outputs.sha256 }}
+      SYNCED: 1 # the first step synced pacman's package list
     steps:
       - run: pacman -Syu --noconfirm --needed nodejs # for the actions below
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -159,43 +174,7 @@ jobs:
         with:
           name: linux
           path: dist
-      - name: The AppImage starts without GTK on the system
-        run: |
-          # what every desktop has, and AppImages leave out, and a compositor to start it in
-          pacman -S --noconfirm --needed fontconfig freetype2 harfbuzz fribidi e2fsprogs libglvnd mesa libx11 wayland sway
-          if pacman -Q gtk4; then echo 'GTK is installed, so this proves nothing'; exit 1; fi
-          chmod +x "dist/plaintext-linux-$VERSION-x86_64.AppImage"
-          linux/packaging/smoke.sh "dist/plaintext-linux-$VERSION-x86_64.AppImage" --appimage-extract-and-run
-      - name: The AUR package builds, passes namcap, installs and starts
-        run: |
-          pacman -S --noconfirm --needed base-devel namcap
-          useradd -m builder
-          mkdir pkg
-          sed -e "s/@PKGVER@/${VERSION//-/_}/" -e "s/@SHA256@/$SHA256/" -e "s/@TAG@/apps-$VERSION/" linux/packaging/aur/PKGBUILD > pkg/PKGBUILD
-          cp "dist/plaintext-linux-$VERSION-x86_64.tar.gz" "pkg/plaintext-linux-$VERSION-1-x86_64.tar.gz" # makepkg takes it from here rather than downloading it
-          chown -R builder pkg
-          su builder -c 'cd pkg && makepkg --nodeps --noconfirm && makepkg --printsrcinfo > .SRCINFO'
-          pacman -U --noconfirm pkg/*.pkg.tar.zst
-          # after installing, so it sees which packages the libraries come from
-          namcap pkg/PKGBUILD pkg/*.pkg.tar.zst | tee namcap.txt
-          if grep ' E: ' namcap.txt; then exit 1; fi
-          test -x /usr/bin/plaintext-desktop; test -x /usr/bin/plaintext-native-host # each fails the step (bash -e)
-          if ldd /usr/bin/plaintext-desktop /usr/bin/plaintext-native-host | grep 'not found'; then exit 1; fi
-          linux/packaging/smoke.sh plaintext-desktop
-      # plaintext-bin, the command line, for the newest stable release (release.yml publishes it). Pull requests only, so
-      # an apps-* release never waits on GitHub's copy of a v* release.
-      - name: The command line's AUR package builds, passes namcap, installs and runs
-        if: github.event_name == 'pull_request'
-        run: |
-          pacman -S --noconfirm --needed openssh
-          latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/backmeupplz/plaintext/releases/latest)
-          linux/packaging/aur-cli/pkgbuild.sh "${latest##*/v}" aurcli
-          chown -R builder aurcli
-          su builder -c 'cd aurcli && makepkg --noconfirm && makepkg --printsrcinfo > .SRCINFO'
-          pacman -U --noconfirm aurcli/*.pkg.tar.zst
-          namcap aurcli/PKGBUILD aurcli/*.pkg.tar.zst | tee namcap.txt
-          if grep ' E: ' namcap.txt; then exit 1; fi
-          [ "$(plaintext --version)" = "plaintext ${latest##*/v}" ]
+      - run: linux/packaging/check-aur.sh "$VERSION" "$SHA256" dist
 
   # Right away, without waiting for the Linux build, so the other apps reach testers as soon as the release is out.
   mirror:
