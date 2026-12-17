@@ -1,6 +1,14 @@
 #[tokio::main]
 async fn main() {
     let addr = std::env::var("PLAINTEXT_ADDR").unwrap_or_else(|_| "0.0.0.0:8080".into());
+    // A container healthcheck's command: the distroless image has no shell, curl or wget to run one.
+    if std::env::args().nth(1).as_deref() == Some("health") {
+        if !health(&addr) {
+            eprintln!("unhealthy: GET /health on {addr} didn't answer 200");
+            std::process::exit(1);
+        }
+        return;
+    }
     let db_path = std::env::var("PLAINTEXT_DB").unwrap_or_else(|_| "plaintext.db".into());
     let db = plaintext_server::open_db(&db_path).expect("open database");
     let env = |k: &str| std::env::var(k).ok().filter(|s| !s.is_empty());
@@ -149,4 +157,54 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
     println!("plaintext listening on {addr}, database {db_path}");
     plaintext_server::serve(listener, db, cfg).await.expect("serve");
+}
+
+/// Whether the server listening on `addr` answers `GET /health` with 200 within a few seconds.
+fn health(addr: &str) -> bool {
+    use std::io::{Read, Write};
+    let wait = std::time::Duration::from_secs(3);
+    let Ok(addrs) = std::net::ToSocketAddrs::to_socket_addrs(addr) else { return false };
+    addrs.map(health_target).any(|a| {
+        let Ok(mut s) = std::net::TcpStream::connect_timeout(&a, wait) else { return false };
+        let _ = (s.set_read_timeout(Some(wait)), s.set_write_timeout(Some(wait)));
+        if s.write_all(format!("GET /health HTTP/1.1\r\nHost: {a}\r\nConnection: close\r\n\r\n").as_bytes()).is_err() {
+            return false;
+        }
+        // Only the status line matters; a failed or timed-out read keeps what came before it.
+        let mut head = Vec::new();
+        let _ = s.take(64).read_to_end(&mut head);
+        status_ok(&head)
+    })
+}
+
+/// Where to reach a server bound to `a`: a wildcard bind (0.0.0.0, [::]) on loopback.
+fn health_target(mut a: std::net::SocketAddr) -> std::net::SocketAddr {
+    if a.ip().is_unspecified() {
+        a.set_ip(if a.is_ipv4() { std::net::Ipv4Addr::LOCALHOST.into() } else { std::net::Ipv6Addr::LOCALHOST.into() });
+    }
+    a
+}
+
+/// Whether an HTTP response starts with a 200 status line.
+fn status_ok(head: &[u8]) -> bool {
+    let line = head.split(|&b| b == b'\n').next().unwrap_or_default();
+    let mut parts = line.split(|&b| b == b' ');
+    parts.next().is_some_and(|v| v.starts_with(b"HTTP/1.")) && parts.next() == Some(b"200".as_slice())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn health_parts() {
+        assert!(super::status_ok(b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\n"));
+        assert!(super::status_ok(b"HTTP/1.1 200 OK"));
+        assert!(!super::status_ok(b"HTTP/1.1 503 Service Unavailable\r\n"));
+        assert!(!super::status_ok(b"HTTP/1.1 2000 OK\r\n"));
+        assert!(!super::status_ok(b"SSH-2.0 200\r\n"));
+        assert!(!super::status_ok(b""));
+        let t = |a: &str| super::health_target(a.parse().unwrap()).to_string();
+        assert_eq!(t("0.0.0.0:8080"), "127.0.0.1:8080");
+        assert_eq!(t("[::]:8080"), "[::1]:8080");
+        assert_eq!(t("192.168.1.5:443"), "192.168.1.5:443");
+    }
 }

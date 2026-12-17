@@ -13,6 +13,15 @@ docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
 
 The image (amd64 and arm64) holds only the static server binary and is on Docker Hub too, as `backmeupplz/plaintext-server`, and `docker build -t plaintext .` builds an image from source instead. Each [release](https://github.com/backmeupplz/plaintext/releases/latest) also has `plaintext-server` binaries for Linux (static) and macOS, which read the same settings as the image.
 
+The image has no shell, curl or wget, so a container healthcheck runs the server binary itself (version 0.1.11 and later): `/plaintext-server health` requests `/health` at `PLAINTEXT_ADDR` (on loopback when that's a wildcard such as `0.0.0.0`) and exits 0 if it answers 200 within a few seconds, 1 otherwise. In Docker Compose:
+
+```yaml
+healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s
+```
+
 On Umbrel, add the community app store `https://github.com/backmeupplz/plaintext-apps` (App Store menu, *Community App Stores*) and install Plaintext from it; it already knows your Umbrel's name on your home network, and on umbrelOS 2.0 or later any other address you connect by, such as its IP address, goes under the app's settings, next to that name.
 
 On TrueNAS, install Plaintext from the community apps in the Apps catalog and give it the address your devices use, such as `http://truenas.local:30727` with your server's name.
