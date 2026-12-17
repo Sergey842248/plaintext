@@ -271,14 +271,14 @@ jobs:
         run: '[ -z "${SRC:-}" ] || rm -rf "$(dirname "$SRC")"'
 
   # The Linux app, as test-builds.yml builds it for apps-* releases, on the oldest GTK, libadwaita and glibc it supports.
-  # A container of its own from scratch, with no cache: that takes about an hour on a busy runner (twice past 60
-  # minutes on 2026-12-14), so it gets two.
+  # A container of its own, from scratch for releases (pull requests restore rust-cache.yml's cache): that takes about
+  # an hour on a busy runner (twice past 60 minutes on 2026-12-14), so it gets two.
   desktop:
     if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
-    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
-    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
-    # taking builds while a job uploads.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    # On Hetzner for pull requests too, where the upload stays local. From the PC (linux-fast) its ~48 MB artifact
+    # went over the home uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (2026-12-17, #1639);
+    # Hetzner builds it 2-3x slower, which still beats that. rust-cache.yml warms its cache there.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -331,10 +331,9 @@ jobs:
   packages:
     needs: [build, desktop]
     if: ${{ !cancelled() && needs.desktop.result == 'success' }}
-    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
-    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
-    # taking builds while a job uploads.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    # On Hetzner for pull requests too, like desktop: its ~17 MB of packages would take the PC's home uplink about an
+    # hour at the 4-10 KB/s it managed on 2026-12-17 (#1639), close to when the upload link expires.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -482,8 +481,8 @@ jobs:
   # The PPA's source packages (packaging/ppa/source.sh), which Launchpad builds once ppa-launchpad uploads them.
   ppa:
     if: (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || github.event_name == 'push' || contains(fromJSON('["backmeupplz","renovate"]'), github.event.pull_request.user.login)
-    # Uploads ~90 MB (the vendored crates, twice), but like desktop and packages it runs on linux-fast for pull requests.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    # Uploads ~90 MB (the vendored crates, twice), so like desktop and packages it runs on Hetzner, pull requests too.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

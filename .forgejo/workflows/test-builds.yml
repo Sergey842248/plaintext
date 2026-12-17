@@ -29,10 +29,9 @@ jobs:
   linux:
     # not for outsiders' pull requests (nor the arch job, which needs this one): only the *-outside jobs run their code
     if: ${{ (github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate","radiant"]'), github.event.pull_request.user.login)) || startsWith(github.event.release.tag_name, 'apps-') }}
-    # On linux-fast for pull requests even though it uploads a big artifact over the ~160 KB/s home line: on Hetzner
-    # (2014 CPU, shared with prod) it took 2-3x longer (desktop 32 vs 12 min), and the PC's overflow runner keeps
-    # taking builds while a job uploads.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }}
+    # On Hetzner for pull requests too, like release.yml's desktop job, which builds the same: from the PC (linux-fast)
+    # the ~48 MB artifact went over the home uplink at 4-10 KB/s and failed after 70 minutes with "link expired" (#1639).
+    runs-on: ubuntu-24.04
     # release.yml's desktop job builds the same from scratch and ran past 60 minutes on a busy runner (2026-12-14).
     timeout-minutes: 120
     outputs:

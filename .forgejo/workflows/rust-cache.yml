@@ -2,7 +2,8 @@ name: Rust cache
 # Warms the Rust cache that pull requests' Linux app builds restore: release.yml's desktop job and test-builds.yml's
 # linux job, which build the same thing (linux/packaging/build.sh). Forgejo keeps a cache a pull request saves to that
 # pull request, so on their own most of them started cold; a cache saved on main reaches the pull requests that run on
-# the machine that saved it (each linux-fast machine, the PC, the MacBook's VM and Hetzner, has its own cache server).
+# the machine that saved it (the PC, the MacBook's VM and Hetzner each have their own cache server). Those jobs run on
+# Hetzner (ubuntu-24.04: their big uploads failed over the PC's home uplink, #1639), so this does too.
 # This builds with what those jobs have when the cache step runs (the same Rust, CARGO_HOME, RUSTUP_HOME, RUST and
 # shared-key, so the same cache key) and their pull-request profile (no LTO, 16 codegen units), and builds and saves
 # only when the cache server of the machine it lands on doesn't have the key: when linux/Cargo.toml,
@@ -24,7 +25,7 @@ concurrency: # one at a time
 jobs:
   desktop:
     if: github.ref == 'refs/heads/main' # a dispatch can pick any branch, and this saves where every PR reads
-    runs-on: linux-fast # main, which is trusted (see linux.yml)
+    runs-on: ubuntu-24.04 # Hetzner, where the jobs that restore it run
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
