@@ -12,7 +12,8 @@ tools=$(dirname "$SRC")
 build=build; [ "$(uname -s)" = Linux ] && build=zigbuild
 packages="-p plaintext-cli"; [ "$SERVER" = true ] && packages="$packages -p plaintext-server"
 # The CLI's security keys go through hidapi, which links libudev: here libudev-zero, built by the same zig
-# for the target, and found through packaging/libudev-pkg-config.sh.
+# for the target, and found through packaging/libudev-pkg-config.sh. Device names come from the system's usb.ids
+# (hwdata's path; without the file they're just missing).
 udev=()
 case "$TARGET" in
   *-linux-musl)
@@ -21,7 +22,7 @@ case "$TARGET" in
     cp "$tools/libudev-zero/udev.h" "$u/include/libudev.h"
     for c in "$tools"/libudev-zero/udev*.c; do
       (cd "$u/obj" && env -i HOME="$tools" PATH="$tools/zig:/usr/bin:/bin" \
-        zig cc -target "${TARGET%%-*}-linux-musl" -std=c99 -D_XOPEN_SOURCE=700 -O2 -fPIC -c "$c")
+        zig cc -target "${TARGET%%-*}-linux-musl" -std=c99 -D_XOPEN_SOURCE=700 -DUSB_IDS_PATH='"/usr/share/hwdata/usb.ids"' -O2 -fPIC -c "$c")
     done
     env -i HOME="$tools" PATH="$tools/zig:/usr/bin:/bin" zig ar rc "$u/lib/libudev.a" "$u"/obj/*.o
     udev=("PKG_CONFIG_$t=$SRC/packaging/libudev-pkg-config.sh" "LIBUDEV_DIR=$u" LIBUDEV_STATIC=1 "CFLAGS_$t=-I$u/include")

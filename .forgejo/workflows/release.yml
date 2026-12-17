@@ -258,7 +258,7 @@ jobs:
           echo "key=release-pr-$TARGET-$RUST-$tools-$lock" >> "$GITHUB_OUTPUT"
       - id: restore
         if: steps.key.outputs.key
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: | # rust-cache.yml's, path for path (a cache's version hashes them)
             /tmp/release-pr/rustup/toolchains
@@ -302,7 +302,7 @@ jobs:
       # ponytail: a restore by the prefix keeps the older dependencies' builds in target/ and saves them again; bounded
       # per pull request (main's saves start empty), a cache entry of its own without restore-keys if it ever matters
       - if: steps.key.outputs.key && steps.restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /tmp/release-pr/rustup/toolchains
@@ -365,7 +365,7 @@ jobs:
           done
           echo "lock=$lock" >> "$GITHUB_OUTPUT"
       - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'x86_64-unknown-linux-musl')
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: | # the build job's, path for path
             /tmp/release-pr/rustup/toolchains
@@ -379,7 +379,7 @@ jobs:
       - if: contains(needs.changes.outputs.cli, 'x86_64-unknown-linux-musl')
         run: packaging/release-pr-cli.sh x86_64-unknown-linux-musl true dist
       - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'aarch64-unknown-linux-musl')
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /tmp/release-pr/rustup/toolchains
@@ -393,7 +393,7 @@ jobs:
       - if: contains(needs.changes.outputs.cli, 'aarch64-unknown-linux-musl')
         run: packaging/release-pr-cli.sh aarch64-unknown-linux-musl true dist
       - if: steps.key.outputs.lock && contains(needs.changes.outputs.cli, 'x86_64-pc-windows-gnu')
-        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /tmp/release-pr/rustup/toolchains
@@ -456,8 +456,8 @@ jobs:
       - name: packages' .deb and .rpm packages
         if: github.event_name == 'pull_request' && needs.changes.outputs.packages == 'true'
         env:
-          NFPM_URL: https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
-          NFPM_SHA256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
+          NFPM_URL: https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+          NFPM_SHA256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
         run: |
           curl -sSfL "$NFPM_URL" -o "$RUNNER_TEMP/nfpm.tar.gz"
           echo "$NFPM_SHA256  $RUNNER_TEMP/nfpm.tar.gz" | sha256sum -c
@@ -533,8 +533,8 @@ jobs:
           path: dist
       - name: nfpm, pinned by checksum
         env:
-          NFPM_URL: https://github.com/goreleaser/nfpm/releases/download/v2.49.0/nfpm_2.49.0_Linux_x86_64.tar.gz
-          NFPM_SHA256: 2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
+          NFPM_URL: https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+          NFPM_SHA256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
         run: |
           curl -sSfL "$NFPM_URL" -o "$RUNNER_TEMP/nfpm.tar.gz"
           echo "$NFPM_SHA256  $RUNNER_TEMP/nfpm.tar.gz" | sha256sum -c
@@ -1212,8 +1212,8 @@ jobs:
             done
       - name: mcp-publisher, pinned by checksum because it gets the signing key
         env:
-          MCP_PUBLISHER_URL: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
-          MCP_PUBLISHER_SHA256: ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59
+          MCP_PUBLISHER_URL: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz
+          MCP_PUBLISHER_SHA256: 30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692
         run: |
           curl -sSfL "$MCP_PUBLISHER_URL" -o "$RUNNER_TEMP/mcp-publisher.tar.gz"
           echo "$MCP_PUBLISHER_SHA256  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum -c
@@ -1361,7 +1361,7 @@ jobs:
           name: extension
           path: extension/dist
       - id: google
-        uses: google-github-actions/auth@ba79af03959ebeac9769e648f473a284504d9193 # v2.1.10
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GOOGLE_WIF_PROVIDER }}
           service_account: ${{ vars.CHROME_GOOGLE_SERVICE_ACCOUNT }}

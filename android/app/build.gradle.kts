@@ -14,7 +14,7 @@ val keys = Properties().apply { rootProject.file("keystore.properties").takeIf {
 
 android {
     namespace = "com.borodutch.plaintext"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } } // Compose 1.13 asks for 37.1 or later
     ndkVersion = "28.2.13676358" // build.sh's, so the libraries Gradle strips again come out the same everywhere
     defaultConfig {
         applicationId = "com.borodutch.plaintext"
@@ -63,25 +63,25 @@ android {
 }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended") // R8 strips the unused ones
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     implementation("androidx.credentials:credentials:1.6.0") // passkeys: the Credential Manager provider (Android 14+)
     // Credential Exchange import: the system's "move from another app" sheet, which runs in Play Services.
     implementation("androidx.credentials.providerevents:providerevents:1.0.0-beta01")
     "playImplementation"("androidx.credentials.providerevents:providerevents-play-services:1.0.0-beta01")
-    implementation("androidx.fragment:fragment:1.8.9") // biometric pulls an old one that breaks activity results
-    implementation("androidx.camera:camera-camera2:1.5.1")
-    implementation("androidx.camera:camera-lifecycle:1.5.1")
-    implementation("androidx.camera:camera-view:1.5.1")
+    implementation("androidx.fragment:fragment:1.9.2") // biometric pulls an old one that breaks activity results
+    implementation("androidx.camera:camera-camera2:1.7.0")
+    implementation("androidx.camera:camera-lifecycle:1.7.0")
+    implementation("androidx.camera:camera-view:1.7.0")
     // Google Play's billing, used only when Google Play installed the app (src/play/…/Play.kt).
-    "playImplementation"("com.android.billingclient:billing:9.1.0")
+    "playImplementation"("com.android.billingclient:billing:9.2.1")
     implementation("com.google.zxing:core:3.5.4") // QR codes: draw and decode, no Play Services
     // Security keys over NFC and USB (CTAP), for adding one to sign in with; no Play Services, so GrapheneOS too.
-    implementation("com.yubico.yubikit:android:3.3.0")
-    implementation("com.yubico.yubikit:fido:3.3.0")
-    implementation("net.java.dev.jna:jna:5.18.1@aar") // what UniFFI's Kotlin bindings call Rust through
+    implementation("com.yubico.yubikit:android:3.4.0")
+    implementation("com.yubico.yubikit:fido:3.4.0")
+    implementation("net.java.dev.jna:jna:5.19.1@aar") // what UniFFI's Kotlin bindings call Rust through
     testImplementation("junit:junit:4.13.2")
 }

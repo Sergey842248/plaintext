@@ -145,7 +145,7 @@ On Linux x86_64 or an Apple-silicon Mac, with rustup, curl, python3 and sha256su
     wasm/build.sh extension
     python3 extension/package.py store <version>
 
-The first command installs the pinned Rust toolchain (1.99.1, with the wasm32-unknown-unknown target) through
+The first command installs the pinned Rust toolchain (1.100.1, with the wasm32-unknown-unknown target) through
 rustup, downloads wasm-bindgen 0.2.130 and binaryen 133 from their GitHub releases (checked against the SHA-256
 sums in the script), builds `plaintext-wasm` from the crates pinned in `Cargo.lock` and writes `extension/pkg/`.
 The second writes `extension/dist/plaintext-firefox-<version>.xpi` and `plaintext-chrome-<version>.zip`, with

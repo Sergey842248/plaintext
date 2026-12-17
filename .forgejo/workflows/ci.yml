@@ -47,10 +47,10 @@ jobs:
       # nextest runs every test binary's tests side by side; `cargo test` runs the binaries one after another.
       - name: cargo-nextest
         run: |
-          case "$(cargo nextest --version 2>/dev/null)" in "cargo-nextest 0.9.152 "*) exit 0 ;; esac
+          case "$(cargo nextest --version 2>/dev/null)" in "cargo-nextest 0.9.154 "*) exit 0 ;; esac
           t=$(mktemp -d)
-          curl -fsSL -o "$t/nextest.tgz" https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-universal-apple-darwin.tar.gz
-          echo "2fadf57df4243e691f088ee3bff4f4ab9af16da0c95a1db84b5cb1685e098a76  $t/nextest.tgz" | shasum -a 256 -c
+          curl -fsSL -o "$t/nextest.tgz" https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-universal-apple-darwin.tar.gz
+          echo "0418664e66de28e13d9e2cf8c3e0db947b2f59c6d5133c593538aef4e23f4ca8  $t/nextest.tgz" | shasum -a 256 -c
           tar -xzf "$t/nextest.tgz" -C "$CARGO_HOME/bin"
       # Clippy runs alongside, in a target dir of its own. The runner kills the step's process group when a job is
       # cancelled; the trap does the same when a step fails, so nothing keeps running on the persistent runner.
@@ -137,10 +137,10 @@ jobs:
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
       - name: cargo-nextest
         run: |
-          case "$(cargo nextest --version 2>/dev/null)" in "cargo-nextest 0.9.152 "*) exit 0 ;; esac
+          case "$(cargo nextest --version 2>/dev/null)" in "cargo-nextest 0.9.154 "*) exit 0 ;; esac
           t=$(mktemp -d)
-          curl -fsSL -o "$t/nextest.tgz" https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.152/cargo-nextest-0.9.152-universal-apple-darwin.tar.gz
-          echo "2fadf57df4243e691f088ee3bff4f4ab9af16da0c95a1db84b5cb1685e098a76  $t/nextest.tgz" | shasum -a 256 -c
+          curl -fsSL -o "$t/nextest.tgz" https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-universal-apple-darwin.tar.gz
+          echo "0418664e66de28e13d9e2cf8c3e0db947b2f59c6d5133c593538aef4e23f4ca8  $t/nextest.tgz" | shasum -a 256 -c
           tar -xzf "$t/nextest.tgz" -C "$CARGO_HOME/bin"
       # The wasm builds in a target dir of its own while the test builds: one target dir is one build at a time.
       - name: Extension core and its test
@@ -203,7 +203,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; the stable branch is rebuilt on top of it, so its commits get orphaned
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master; the stable branch is rebuilt on top of it, so its commits get orphaned
         with:
           toolchain: stable
           components: clippy
@@ -234,9 +234,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master; the stable branch is rebuilt on top of it, so its commits get orphaned
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master; the stable branch is rebuilt on top of it, so its commits get orphaned
         with:
-          toolchain: 1.99.1 # RUST in wasm/build.sh
+          toolchain: 1.100.1 # RUST in wasm/build.sh
           targets: wasm32-unknown-unknown
       - run: wasm/build.sh && wasm/build.sh web
       - name: docs/s and docs/app match the source

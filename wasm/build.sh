@@ -16,7 +16,7 @@
 # which yields the same bytes; other hosts rerun this in a linux/amd64 container.
 set -eu
 
-RUST=1.99.1
+RUST=1.100.1
 BINDGEN=0.2.130 # same as the wasm-bindgen crate in wasm/Cargo.toml
 BINARYEN=133
 
@@ -40,7 +40,7 @@ if [ -z "${bindgen_os:-}" ]; then
   mkdir -p "$root/target/linux-amd64"
   exec docker run --rm --platform linux/amd64 -v "$root:/src" -w /src \
     -v "$root/target/linux-amd64:/src/target" -v plaintext-wasm-cargo:/usr/local/cargo/registry \
-    "rust:$RUST-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd" sh -c 'command -v curl >/dev/null || { apt-get update -qq && apt-get install -qq -y curl; } >/dev/null; wasm/build.sh "$0"' "$mode"
+    "rust:$RUST-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc" sh -c 'command -v curl >/dev/null || { apt-get update -qq && apt-get install -qq -y curl; } >/dev/null; wasm/build.sh "$0"' "$mode"
 fi
 
 tools="$root/target/wasm-tools"

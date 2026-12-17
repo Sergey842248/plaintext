@@ -97,21 +97,23 @@ pub fn home() -> PathBuf {
 /// The OS keychain, or with `PLAINTEXT_KEYCHAIN=file` a 0600 file under
 /// PLAINTEXT_HOME (for CI and headless machines without a keychain; weaker).
 pub(crate) enum Store {
-    Os(keyring_core::Entry),
+    /// Service and account: the item is opened at each use, as keyring 3 did (opening one connects to the Secret
+    /// Service), so a caller that shrugs off a failed read still gets its store.
+    Os(String, String),
     File(PathBuf),
 }
 
 impl Store {
     pub(crate) fn get(&self) -> Res<String> {
         Ok(match self {
-            Store::Os(e) => e.get_password()?,
+            Store::Os(s, a) => os_entry(s, a)?.get_password()?,
             Store::File(p) => std::fs::read_to_string(p)?,
         })
     }
     /// None only when nothing is stored; any other failure is an error.
     pub(crate) fn find(&self) -> Res<Option<String>> {
         match self {
-            Store::Os(e) => match e.get_password() {
+            Store::Os(s, a) => match os_entry(s, a).and_then(|e| e.get_password()) {
                 Err(keyring_core::Error::NoEntry) => Ok(None),
                 r => Ok(Some(r?)),
             },
@@ -123,7 +125,7 @@ impl Store {
     }
     pub(crate) fn set(&self, v: &str) -> Res<()> {
         match self {
-            Store::Os(e) => e.set_password(v)?,
+            Store::Os(s, a) => os_entry(s, a)?.set_password(v)?,
             Store::File(p) => {
                 std::fs::create_dir_all(p.parent().unwrap_or(&home()))?;
                 crate::write_private(p, v.as_bytes())?;
@@ -134,7 +136,7 @@ impl Store {
     /// Deleting what isn't there succeeds.
     pub(crate) fn delete(&self) -> Res<()> {
         match self {
-            Store::Os(e) => match e.delete_credential() {
+            Store::Os(s, a) => match os_entry(s, a).and_then(|e| e.delete_credential()) {
                 Err(keyring_core::Error::NoEntry) => Ok(()),
                 r => Ok(r?),
             },
@@ -165,7 +167,7 @@ pub(crate) fn entry(cfg: &Config, what: &str) -> Res<Store> {
         let name: String = cfg.name().chars().map(|c| if c.is_ascii_alphanumeric() || "@.-_".contains(c) { c } else { '_' }).collect();
         return Ok(Store::File(home().join("secrets").join(format!("{name} {what}"))));
     }
-    Ok(Store::Os(os_entry("plaintext", &format!("{}@{} {what}", cfg.username, cfg.server))?))
+    Ok(Store::Os("plaintext".into(), format!("{}@{} {what}", cfg.username, cfg.server)))
 }
 
 pub fn load_accounts() -> Res<Accounts> {

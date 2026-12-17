@@ -13,7 +13,7 @@
     <Compile Include="../Core/*.cs" />
     <Compile Include="../Generated/plaintext_ffi.cs" />
     <None Include="../Generated/libplaintext_ffi.*" CopyToOutputDirectory="PreserveNewest" />
-    <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="System.Formats.Cbor" Version="11.0.1" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>

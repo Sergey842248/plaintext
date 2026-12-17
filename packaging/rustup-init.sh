@@ -6,10 +6,10 @@
 # static.rust-lang.org/rustup/archive/VERSION/TRIPLE/rustup-init.sha256.
 #   packaging/rustup-init.sh "$RUNNER_TEMP"
 set -eu
-version=1.29.3
+version=1.29.4
 case "$(uname -s)/$(uname -m)" in
-  Darwin/arm64) triple=aarch64-apple-darwin sum=63752a1919a3a4793173ec70f8f212621a7ce38ba6a246095984482f4de20f9f ;;
-  Linux/x86_64) triple=x86_64-unknown-linux-gnu sum=b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55 ;;
+  Darwin/arm64) triple=aarch64-apple-darwin sum=217d1f3386b158fa54c14e234bf59b060abfb955d511e2603e94ace0467796f8 ;;
+  Linux/x86_64) triple=x86_64-unknown-linux-gnu sum=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13 ;;
   *) echo "no pinned rustup-init for $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 f=$1/rustup-init

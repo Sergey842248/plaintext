@@ -154,7 +154,8 @@ for (const old of [false, true]) {
     navigator.clipboard.writeText = async (t) => void window.wrote.push(t)
   })
   const n = asked().length
-  await p.click('[aria-label="Copy password for Demo shop"]')
+  // A locator: the list can render again under a plain click (puppeteer 26 scrolls and checks first), detaching it.
+  await p.locator('[aria-label="Copy password for Demo shop"]').click()
   for (let t = 0; t < 50 && !(await p.$eval('#status', (e) => e.textContent)); t++) await sleep(100)
   const said = await p.$eval('#status', (e) => e.textContent)
   const wrote = await p.evaluate(() => window.wrote)

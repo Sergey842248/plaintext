@@ -2,6 +2,6 @@
   "private": true,
   "description": "web-ext, which lints the Firefox package as AMO does (ci.yml), with its whole dependency tree locked",
   "devDependencies": {
-    "web-ext": "10.8.0"
+    "web-ext": "10.10.0"
   }
 }

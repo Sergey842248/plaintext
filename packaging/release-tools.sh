@@ -28,8 +28,8 @@ while read -r name sum url; do
   printf '%s  %s\n' "$sum" "$f" | sha256sum -c
 done <<EOF
 zig.tar.xz 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
-zigbuild.tar.xz f09b180a517af0e4dd4bffc921bb88e5ab705452a9dd948c61e489b3020c68c2 https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.24.1/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz
-libudev.tar.gz 0bd89b657d62d019598e6c7ed726ff8fed80e8ba092a83b484d66afb80b77da5 https://github.com/illiliti/libudev-zero/archive/refs/tags/1.0.3.tar.gz
+zigbuild.tar.xz f9cc0d0a3d055ff276f097bf5fe0c879c674f27f1bd815fced4bdb0937264cb8 https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.25.0/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz
+libudev.tar.gz bf4372f79ddbe6b0e266a3d2994ffac7018a7edf4f87632aecb5176565d96138 https://github.com/illiliti/libudev-zero/archive/refs/tags/1.0.5.tar.gz
 EOF
 mkdir "$tools/zig" "$tools/libudev-zero"
 tar -xJf "$tools/downloads/zig.tar.xz" -C "$tools/zig" --strip-components 1

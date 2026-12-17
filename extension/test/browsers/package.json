@@ -3,8 +3,8 @@
   "description": "Browser tests for the Plaintext extension (run.sh)",
   "type": "module",
   "devDependencies": {
-    "playwright-core": "1.64.1",
-    "puppeteer-core": "26.1.0",
-    "selenium-webdriver": "4.54.0"
+    "playwright-core": "1.66.0",
+    "puppeteer-core": "26.3.0",
+    "selenium-webdriver": "4.55.0"
   }
 }

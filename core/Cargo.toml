@@ -13,7 +13,8 @@ passkey = ["dep:p256"]
 [dependencies]
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
 base64 = "0.23"
-chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
+# `zeroize`: 0.11 wipes the key copy it holds only with it (0.10 always did).
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
 ed25519-dalek = { version = "3", features = ["zeroize"] }
 getrandom = "0.4"
 hex = "0.4"
