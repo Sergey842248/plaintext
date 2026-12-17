@@ -19,7 +19,8 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 
 # The browser build (wasm/) sends through fetch and reads the clock from JavaScript.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-ureq = { version = "3", default-features = false, features = ["rustls"] }
+# Without ureq's own crypto provider (3.6 made it aws-lc, a C build): every agent gets pqtls.rs's, on ring.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 # X25519MLKEM768 for ureq's TLS (pqtls.rs), from the same ML-KEM and X25519 crates as the core.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 ml-kem = { version = "0.3.4", default-features = false }

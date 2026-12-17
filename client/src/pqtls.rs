@@ -19,8 +19,14 @@ const CT_LEN: usize = 1088;
 
 /// rustls's ring provider with X25519MLKEM768 first.
 pub fn provider() -> Arc<CryptoProvider> {
+    // rustls 0.23.48 deprecated this for "no support for post-quantum algorithms": the group below is that support.
+    // Its signature algorithms, random source and key loader aren't exported on their own, so there's no other way in.
+    #[allow(deprecated)]
     let mut p = rustls::crypto::ring::default_provider();
-    p.kx_groups.insert(0, &X25519MlKem768);
+    // Then X25519, as before 0.23.48 put P-384 ahead of it: only the hybrid's X25519 half goes out as a key share, so
+    // a classical server that picks by the client's order would otherwise cost a retry.
+    use rustls::crypto::ring::kx_group::{SECP256R1, SECP384R1, X25519};
+    p.kx_groups = vec![&X25519MlKem768, X25519, SECP256R1, SECP384R1];
     Arc::new(p)
 }
 
@@ -111,5 +117,12 @@ mod tests {
         assert_eq!(ours.secret_bytes(), [&ss_m[..], ss_x.as_bytes()].concat());
         // Truncated or wrong-length shares are refused.
         assert!(X25519MlKem768.start().unwrap().complete(&ct[..]).is_err());
+    }
+
+    /// The hybrid leads, so it's the key share every handshake sends first; X25519 (its other share) comes next.
+    #[test]
+    fn hybrid_first() {
+        let names: Vec<_> = provider().kx_groups.iter().map(|g| g.name()).collect();
+        assert_eq!(names, [NamedGroup::X25519MLKEM768, NamedGroup::X25519, NamedGroup::secp256r1, NamedGroup::secp384r1]);
     }
 }

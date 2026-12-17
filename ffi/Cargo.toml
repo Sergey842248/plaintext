@@ -23,7 +23,7 @@ serde_json = "1"
 uniffi = "0.33"
 zeroize = "1"
 # Website icons (site_icons.rs): asked from each site, and the images it sends decoded here, PNG, ICO, JPEG and WebP only.
-ureq = { version = "3", default-features = false, features = ["rustls"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] } # pqtls.rs's provider, as the client
 image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "webp"] }
 
 # A USB security key asked by the Mac app itself (`usb_key`), as the CLI does; the Linux app turns it on with `usb-key`
