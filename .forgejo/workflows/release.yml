@@ -393,7 +393,9 @@ jobs:
               echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
             done
           else
-            dnf install -y -q nodejs sway dbus-daemon mesa-dri-drivers
+            # zchunk off: on the home runners plain-HTTP goes through apt-cacher-ng (http_proxy), which answers zchunk's
+            # multi-range requests with the first range only, so dnf fails with "Unable to validate zchunk checksums"
+            dnf install -y -q --setopt=zchunk=False nodejs sway dbus-daemon mesa-dri-drivers
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -414,7 +416,7 @@ jobs:
               echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
             done
           else
-            dnf install -y -q "dist/plaintext-$version-x86_64.rpm" "dist/plaintext-desktop-$version-x86_64.rpm"
+            dnf install -y -q --setopt=zchunk=False "dist/plaintext-$version-x86_64.rpm" "dist/plaintext-desktop-$version-x86_64.rpm"
           fi
           [ "$(plaintext --version)" = "plaintext $version" ]
           test -x /usr/bin/plaintext-desktop; test -x /usr/bin/plaintext-native-host # each fails the step (bash -e)

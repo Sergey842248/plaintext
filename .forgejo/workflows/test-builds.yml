@@ -27,6 +27,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   linux:
+    # this name keeps it off the MacBook's Linux VM (ci-fleet's skip_jobs): Rosetta can't run the linuxdeploy AppImage
+    name: linux-appimage
     # not for outsiders' pull requests (nor the arch job, which needs this one): only the *-outside jobs run their code
     if: ${{ (github.event_name == 'pull_request' && contains(fromJSON('["backmeupplz","renovate","radiant"]'), github.event.pull_request.user.login)) || startsWith(github.event.release.tag_name, 'apps-') }}
     # On Hetzner for pull requests too, like release.yml's desktop job, which builds the same: from the PC (linux-fast)
@@ -140,6 +142,8 @@ jobs:
 
   # The tarball as the AUR package installs it, on Arch; the AppImage on an Arch with no GTK.
   arch:
+    # like linux-appimage's: this name keeps it off the MacBook's Linux VM, where Rosetta can't start the AppImage
+    name: arch-appimage
     needs: linux
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'renovate' && 'linux-fast' || 'ubuntu-24.04' }} # see linux.yml
     container: "archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c"
