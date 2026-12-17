@@ -9,11 +9,22 @@ name: Rust cache
 # only when the cache server of the machine it lands on doesn't have the key: when linux/Cargo.toml,
 # linux/Cargo.lock's crates.io dependencies or the Rust version changed, or when that server dropped it (7 days unused,
 # 30 days old; a lookup doesn't count as a use), which a daily run catches on the machine it lands on.
-# Releases never restore it: what's published is built from scratch.
+# Releases never restore it: what's published is built from scratch. The release-tools job does the same for the
+# downloads and the build of release.yml's build job, on linux-fast, where that job's pull-request Linux legs run.
 on:
   push:
     branches: [main]
-    paths: [linux/Cargo.toml, linux/Cargo.lock, .forgejo/workflows/release.yml, .forgejo/workflows/rust-cache.yml]
+    paths:
+      - linux/Cargo.toml
+      - linux/Cargo.lock
+      - Cargo.lock
+      - Cargo.toml
+      - packaging/release-tools.sh
+      - packaging/rustup-init.sh
+      - packaging/release-build.sh
+      - packaging/libudev-pkg-config.sh
+      - .forgejo/workflows/release.yml
+      - .forgejo/workflows/rust-cache.yml
   schedule:
     - cron: "17 5 * * *" # UTC, after the nightly backups
   workflow_dispatch:
@@ -64,3 +75,61 @@ jobs:
         run: |
           export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
           cargo build --release --locked --manifest-path linux/Cargo.toml
+
+  # What release.yml's build job downloads and builds on pull requests on Linux (the Rust toolchain with the target, zig,
+  # cargo-zigbuild, libudev-zero's source, the crates and the build, with release-build.sh and the pull requests'
+  # profile, in the same directory), saved under its cache key and paths, since a cache a pull request saves stays with
+  # that pull request. Main is trusted, like the desktop job's build above.
+  release-tools:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, server: true }
+          - { target: aarch64-unknown-linux-musl, server: true }
+          - { target: x86_64-pc-windows-gnu, server: false }
+    runs-on: linux-fast
+    timeout-minutes: 90
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: key
+        run: | # the same as release.yml's build job
+          rust=$(sed -n 's/^  RUST: \([0-9][0-9.]*\).*/\1/p' .forgejo/workflows/release.yml)
+          [ -n "$rust" ] || { echo "no RUST: line in release.yml's env"; exit 1; }
+          echo "RUST=$rust" >> "$GITHUB_ENV"
+          tools=$(cat packaging/release-tools.sh packaging/rustup-init.sh | sha256sum | cut -c1-16)
+          lock=$(cat Cargo.lock Cargo.toml packaging/release-build.sh packaging/libudev-pkg-config.sh | sha256sum | cut -c1-16)
+          echo "key=release-pr-$TARGET-$rust-$tools-$lock" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: | # release.yml's, path for path
+            /tmp/release-pr/rustup/toolchains
+            /tmp/release-pr/rustup/update-hashes
+            /tmp/release-pr/cargo/registry/index
+            /tmp/release-pr/cargo/registry/cache
+            /tmp/release-pr/downloads
+            /tmp/release-pr/src/target
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir /tmp/release-pr
+          cp -R "$GITHUB_WORKSPACE" /tmp/release-pr/src # where the build job's clone is
+          /tmp/release-pr/src/packaging/release-tools.sh /tmp/release-pr "$TARGET"
+          FAST=1 /tmp/release-pr/src/packaging/release-build.sh /tmp/release-pr/src "$TARGET" ${{ matrix.server }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: |
+            /tmp/release-pr/rustup/toolchains
+            /tmp/release-pr/rustup/update-hashes
+            /tmp/release-pr/cargo/registry/index
+            /tmp/release-pr/cargo/registry/cache
+            /tmp/release-pr/downloads
+            /tmp/release-pr/src/target
+          key: ${{ steps.key.outputs.key }}

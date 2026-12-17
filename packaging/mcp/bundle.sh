@@ -2,6 +2,7 @@
 # Makes the MCP bundle (MCPB: a zip with manifest.json, which an MCP client installs in one go) from the release's
 # command-line archives in DIST, for Macs (both processors), Windows and Linux:
 #   packaging/mcp/bundle.sh 0.1.9 dist   # writes dist/plaintext-mcp.mcpb
+# NO_MACOS=1 leaves the Macs out, for a pull request's check (release.yml doesn't upload their builds there).
 set -eu
 version=$1
 dist=$(cd "$2" && pwd)
@@ -9,8 +10,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/server"
-for t in darwin-aarch64:aarch64-apple-darwin darwin-x86_64:x86_64-apple-darwin linux-aarch64:aarch64-unknown-linux-musl \
-  linux-x86_64:x86_64-unknown-linux-musl; do
+macs="darwin-aarch64:aarch64-apple-darwin darwin-x86_64:x86_64-apple-darwin"
+[ "${NO_MACOS:-}" != 1 ] || macs=
+for t in $macs linux-aarch64:aarch64-unknown-linux-musl linux-x86_64:x86_64-unknown-linux-musl; do
   mkdir "$stage/server/${t%%:*}"
   tar -xzf "$dist/plaintext-${t#*:}.tar.gz" -C "$stage/server/${t%%:*}" plaintext
 done

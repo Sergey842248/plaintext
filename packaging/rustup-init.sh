@@ -13,6 +13,8 @@ case "$(uname -s)/$(uname -m)" in
   *) echo "no pinned rustup-init for $(uname -s) $(uname -m)" >&2; exit 1 ;;
 esac
 f=$1/rustup-init
+# one already there (release.yml's pull-request cache) that matches is used again
+if [ -f "$f" ] && [ "$( (/usr/bin/shasum -a 256 "$f" 2>/dev/null || sha256sum "$f") | cut -d' ' -f1)" = "$sum" ]; then chmod +x "$f"; exit 0; fi
 /usr/bin/curl --retry 3 --retry-all-errors --proto '=https' --tlsv1.2 -sSf -o "$f" "https://static.rust-lang.org/rustup/archive/$version/$triple/rustup-init"
 got=$( (/usr/bin/shasum -a 256 "$f" 2>/dev/null || sha256sum "$f") | cut -d' ' -f1)
 [ "$got" = "$sum" ] || { echo "rustup-init $version for $triple has SHA-256 $got, not $sum" >&2; rm -f "$f"; exit 1; }

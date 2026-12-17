@@ -2,7 +2,9 @@
 // refresh), for Plaintext:
 // - The container images the workflows run jobs in, pinned by digest as "name:tag@sha256:…", get their new digests
 //   (patches only for a versioned tag like ubuntu:24.04, the oldest the packages support). They merge themselves
-//   once CI passes, like the Dockerfile's base image: neither brings code onto the Mac runners.
+//   once CI passes, like the Dockerfile's base image: neither brings code onto the Mac runners. release.yml's
+//   packages-check and appimage-check images have copies with their packages in for linux-fast (ci-fleet's
+//   images/pkgcheck-*), which need the same new digest there by hand.
 // - Everything else (security fixes in Cargo, npm, Gradle or NuGet dependencies, the lockfile refresh) waits for
 //   someone to review and merge it. Until then it runs only on the Linux runners (the *-outside jobs and the Linux
 //   ones), never on the Mac runners that also build the release binaries (DESIGN "Who is trusted").
