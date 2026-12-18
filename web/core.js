@@ -690,7 +690,7 @@ const handlers = {
     checkServer(server)
     const at = locks
     const code = invite?.trim().startsWith('plaintext:invite:') ? invite.trim().slice(17).split(':')[0] : invite
-    // A campaign code rides on the sign-up request alone, where the server only counts it (`/v1/stats`).
+    // A campaign code rides on the sign-up request alone, where the server counts it and keeps it on the account (`/v1/stats`).
     const via = /^[\w-]{1,64}$/.test(campaign ?? '') ? (m, url, ...rest) => net(m, url.endsWith('/v1/signup') ? `${url}?c=${campaign}` : url, ...rest) : net
     const r = await serial(() => (fresh(), Account.signup(via, server, username, password, code || null, DEVICE)))
     const secretKey = r.secretKey()

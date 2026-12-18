@@ -9,9 +9,30 @@ const toastBox = document.getElementById('toast')
 const MAC = /^Mac|iPhone|iPad/.test(navigator.platform)
 const MOD = MAC ? '⌘' : 'Ctrl+'
 const KINDS = new Map()
-/** The campaign code the link that opened the app carried (`?c=`, or `utm_campaign=`), passed on with a sign-up so
- *  the server can add one to that code's count for the day (privacy page). The app never writes it anywhere. */
-const CAMPAIGN = ((q) => [q.get('c'), q.get('utm_campaign')].find((c) => /^[\w-]{1,64}$/.test(c ?? '')))(new URLSearchParams(location.search))
+/** getplaintext.org's count of how far a visit to its site got (privacy page): the site's count.js starts the visit in
+ *  this tab's sessionStorage, and the app adds only its sign-up steps for a Plaintext Cloud account to it, there and
+ *  nowhere else, with only the visit's source and campaign. */
+const VISIT = 'plaintext-visit'
+const CLOUD = 'https://vault.getplaintext.org'
+function counted(step, server) {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(VISIT))
+    if (location.origin !== 'https://getplaintext.org' || server !== CLOUD || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || !v?.dims || v.sent.includes(step)) return
+    v.sent.push(step)
+    sessionStorage.setItem(VISIT, JSON.stringify(v))
+    // fetch, not sendBeacon: under this page's no-referrer policy a beacon would say it came from no origin (`null`).
+    fetch(`${CLOUD}/v1/count`, { method: 'POST', body: JSON.stringify({ step, source: v.dims.source, campaign: v.dims.campaign }), keepalive: true }).catch(() => {})
+  } catch {}
+}
+/** The campaign code the link that opened the app carried (`?c=`, or `utm_campaign=`), else for Plaintext Cloud the
+ *  site visit's, passed on with a sign-up so the server can add one to that code's count for the day and keep it with
+ *  the account (privacy page). */
+function campaignFor(server) {
+  const q = new URLSearchParams(location.search)
+  let v = null
+  try { v = JSON.parse(sessionStorage.getItem(VISIT)) } catch {}
+  return [q.get('c'), q.get('utm_campaign'), location.origin === 'https://getplaintext.org' && server === CLOUD && v?.dims?.campaign].find((c) => /^[\w-]{1,64}$/.test(c || ''))
+}
 const SECRET = new Set(['concealed', 'password', 'ssh_key', 'card_number', 'otp', 'pin'])
 
 /** What the home page shows: which list, the search, the selected item, and sync problems. */
@@ -273,6 +294,7 @@ function serverStep(next, adding) {
 }
 
 function createStep(info, adding) {
+  counted('signup_open', info.server)
   const username = input({ autocomplete: 'username', autocapitalize: 'none', placeholder: 'alex', required: true })
   const pw = passwordField({ scope: 'account', autocomplete: 'new-password', placeholder: t('A long, memorable password') })
   const needsInvite = !info.open && !info.first
@@ -293,7 +315,8 @@ function createStep(info, adding) {
         if ((info.setup || needsInvite) && !code.value.trim()) return (err.textContent = info.setup ? t('Type the setup code.') : t('Paste the invite code you were sent.'))
         busy(go, true)
         try {
-          const r = await ask('signup', { server: info.server, username: username.value, password: pw.input.value, invite: code.value, campaign: CAMPAIGN })
+          const r = await ask('signup', { server: info.server, username: username.value, password: pw.input.value, invite: code.value, campaign: campaignFor(info.server) })
+          counted('signup', info.server)
           kitStep(r, pw.input.value)
         } catch (x) {
           err.textContent = explain(x)
