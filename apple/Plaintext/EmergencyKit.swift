@@ -102,11 +102,12 @@ private struct KitExporter: ViewModifier {
                 }
             }
             .alert("The Emergency Kit wasn't saved", isPresented: Binding(get: { failed != nil }, set: { if !$0 { failed = nil } })) {} message: {
-                Text("\(failed ?? "") Try saving it again, or print it.")
+                Text(t("{error} Try saving it again, or print it.", ["error": failed ?? ""]))
             }
     }
 }
 
+/// The printed page stays English (UI.md "Languages"): its words are verbatim, not looked up.
 private struct KitPage: View {
     let secretKey: String
     let server: String
@@ -116,36 +117,36 @@ private struct KitPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack {
-                (Text("plain").foregroundColor(.black) + Text("text").foregroundColor(Color(red: 0x1f / 255, green: 0x7a / 255, blue: 0x4d / 255)))
+                (Text(verbatim: "plain").foregroundColor(.black) + Text(verbatim: "text").foregroundColor(Color(red: 0x1f / 255, green: 0x7a / 255, blue: 0x4d / 255)))
                     .font(.system(size: 30, weight: .bold, design: .monospaced))
                 Spacer()
-                Text("Emergency Kit").font(.system(size: 20, weight: .semibold))
+                Text(verbatim: "Emergency Kit").font(.system(size: 20, weight: .semibold))
             }
-            Text("Created for \(username) on \(Date.now.formatted(date: .long, time: .omitted)).").font(.system(size: 12)).foregroundColor(.gray)
-            Text("Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server. Keep this page somewhere safe, like with your passport.")
+            Text(verbatim: "Created for \(username) on \(Date.now.formatted(date: .long, time: .omitted)).").font(.system(size: 12)).foregroundColor(.gray)
+            Text(verbatim: "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server. Keep this page somewhere safe, like with your passport.")
                 .font(.system(size: 13))
                 .fixedSize(horizontal: false, vertical: true)
             row("Server", server)
             row("Username", username)
             VStack(alignment: .leading, spacing: 6) {
-                Text("SECRET KEY").font(.system(size: 10, weight: .semibold)).foregroundColor(.gray)
+                Text(verbatim: "SECRET KEY").font(.system(size: 10, weight: .semibold)).foregroundColor(.gray)
                 Text(secretKey).font(.system(size: 20, weight: .semibold, design: .monospaced))
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(red: 0.94, green: 0.93, blue: 0.9))
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("PASSWORD").font(.system(size: 10, weight: .semibold)).foregroundColor(.gray)
+                Text(verbatim: "PASSWORD").font(.system(size: 10, weight: .semibold)).foregroundColor(.gray)
                 Rectangle().fill(.black).frame(height: 1).padding(.top, 34)
-                Text("Write it here, by hand, only if you keep this page locked away.").font(.system(size: 10)).foregroundColor(.gray)
+                Text(verbatim: "Write it here, by hand, only if you keep this page locked away.").font(.system(size: 10)).foregroundColor(.gray)
             }
             HStack(alignment: .top, spacing: 18) {
                 if let img = QRImage.cgImage(qr) {
                     Image(decorative: img, scale: 1).interpolation(.none).resizable().frame(width: 130, height: 130)
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Sign in on a new device").font(.system(size: 13, weight: .semibold))
-                    Text("Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.")
+                    Text(verbatim: "Sign in on a new device").font(.system(size: 13, weight: .semibold))
+                    Text(verbatim: "Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.")
                         .font(.system(size: 12))
                         .fixedSize(horizontal: false, vertical: true)
                 }

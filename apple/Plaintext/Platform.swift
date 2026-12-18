@@ -92,7 +92,7 @@ enum Feedback {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(mail.text, forType: .string)
             #endif
-            model.flash("No mail app opened, so the address and details are copied: paste them into an email.", icon: "doc.on.clipboard", long: true)
+            model.flash(t("No mail app opened, so the address and details are copied: paste them into an email."), icon: "doc.on.clipboard", long: true)
         }
         #if os(iOS)
         UIApplication.shared.open(url) { ok in if !ok { copy() } }

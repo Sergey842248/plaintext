@@ -16,11 +16,11 @@ struct WatchtowerView: View {
         List {
             Section {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
-                    stat("Weak", items(.weak).count)
-                    stat("Reused", items(.reused).count)
-                    stat("Breached", breachCheck && breachError == nil && !checking ? breachedItems.count : nil)
-                    stat("Unsecured", items(.unsecured).count)
-                    stat("No 2FA", items(.noTwoFactor).count)
+                    stat(t("Weak"), items(.weak).count)
+                    stat(t("Reused"), items(.reused).count)
+                    stat(t("Breached"), breachCheck && breachError == nil && !checking ? breachedItems.count : nil)
+                    stat(t("Unsecured"), items(.unsecured).count)
+                    stat(t("No 2FA"), items(.noTwoFactor).count)
                 }
                 .padding(.vertical, 6)
             }
@@ -44,11 +44,11 @@ struct WatchtowerView: View {
                 #endif
             }
             .listRowBackground(Palette.surface)
-            group("Breached", breachedItems.map { s in WatchItem(accountId: s.accountId, vaultId: s.vaultId, id: s.id, title: s.title, subtitle: "Seen in \(model.breached[s.key] ?? 0) breaches", findings: [], reusedWith: 0) })
-            group("Weak passwords", items(.weak))
-            group("Reused passwords", items(.reused))
-            group("Unsecured websites", items(.unsecured))
-            group("Two-factor available", items(.noTwoFactor))
+            group(t("Breached"), breachedItems.map { s in WatchItem(accountId: s.accountId, vaultId: s.vaultId, id: s.id, title: s.title, subtitle: t("Seen in {n} breaches", n: Int(model.breached[s.key] ?? 0)), findings: [], reusedWith: 0) })
+            group(t("Weak passwords"), items(.weak))
+            group(t("Reused passwords"), items(.reused))
+            group(t("Unsecured websites"), items(.unsecured), fixable: false)
+            group(t("Two-factor available"), items(.noTwoFactor), fixable: false)
             // Not while the breach check runs or after it failed: it hasn't said so yet.
             if model.watch.isEmpty && breachedItems.isEmpty && !(breachCheck && (checking || breachError != nil)) {
                 Section {
@@ -78,7 +78,7 @@ struct WatchtowerView: View {
     }
 
     @ViewBuilder
-    private func group(_ title: String, _ list: [WatchItem]) -> some View {
+    private func group(_ title: String, _ list: [WatchItem], fixable: Bool = true) -> some View {
         if !list.isEmpty {
             Section(title) {
                 ForEach(list, id: \.id) { w in
@@ -91,7 +91,7 @@ struct WatchtowerView: View {
                                 Button { model.nav = .all; model.selection = ref.id } label: { row(w) }.buttonStyle(.plain)
                             }
                         }
-                        if title != "Two-factor available" && title != "Unsecured websites" && model.canEdit(ref) {
+                        if fixable && model.canEdit(ref) {
                             Button("Change") { fix(ref) }.buttonStyle(.borderless).font(.subheadline)
                         }
                     }
@@ -106,7 +106,7 @@ struct WatchtowerView: View {
             Monogram(title: w.title, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(w.title).foregroundStyle(Palette.fg)
-                Text(w.reusedWith > 0 ? "Used in \(w.reusedWith) other \(w.reusedWith == 1 ? "item" : "items")" : w.subtitle).font(.caption).foregroundStyle(Palette.muted)
+                Text(w.reusedWith > 0 ? t("Used in {n} other items", n: Int(w.reusedWith)) : w.subtitle).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
         }
@@ -155,7 +155,7 @@ struct WatchtowerView: View {
             do {
                 try await model.runBreachCheck()
             } catch PlaintextError.Network {
-                breachError = "Couldn't reach Have I Been Pwned, so the breach check didn't finish. Check your connection and try again."
+                breachError = t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.")
             } catch {
                 breachError = errorText(error)
             }
@@ -172,13 +172,13 @@ struct WatchBanner: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let b = breached { Note(text: "This password appeared in \(b) data breaches. Change it.") }
+            if let b = breached { Note(text: t("This password appeared in {n} data breaches. Change it.", n: Int(b))) }
             ForEach(item.findings, id: \.self) { f in
                 switch f {
-                case .weak: Note(text: "This password is easy to guess. Change it.")
-                case .reused: Note(text: "This password is reused in \(item.reusedWith) other \(item.reusedWith == 1 ? "item" : "items"). Change it.")
-                case .unsecured: Note(text: "This website address doesn't use https.")
-                case .noTwoFactor: Note(text: "This site offers two-factor authentication. Add a one-time code.", icon: "lock.badge.clock")
+                case .weak: Note(text: t("This password is easy to guess. Change it."))
+                case .reused: Note(text: t("This password is reused in {n} other items. Change it.", n: Int(item.reusedWith)))
+                case .unsecured: Note(text: t("This website address doesn't use https."))
+                case .noTwoFactor: Note(text: t("This site offers two-factor authentication. Add a one-time code."), icon: "lock.badge.clock")
                 }
             }
         }

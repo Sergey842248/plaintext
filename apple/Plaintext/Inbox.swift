@@ -9,7 +9,7 @@ struct InboxView: View {
             if empty {
                 VStack(spacing: 12) {
                     Image(systemName: "tray").font(.system(size: 40, weight: .light)).foregroundStyle(Palette.accent)
-                    Text("Items people send you and your agents' requests show up here.").multilineTextAlignment(.center).foregroundStyle(Palette.muted).frame(maxWidth: 300)
+                    Text("Items people send you and your agents’ requests show up here.").multilineTextAlignment(.center).foregroundStyle(Palette.muted).frame(maxWidth: 300)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Palette.bg)
@@ -56,7 +56,7 @@ struct InboxRow: View {
                 if entry.verified { Image(systemName: "checkmark.seal.fill").font(.caption).foregroundStyle(Palette.accent).accessibilityLabel("Verified") }
                 if entry.fromAgentOfMine { Text("your agent").font(.caption).foregroundStyle(Palette.muted) }
                 Spacer()
-                if busy { ProgressView().controlSize(.small) } else if let e = entry.expires { Text("until \(date(seconds: e))").font(.caption).foregroundStyle(Palette.muted) }
+                if busy { ProgressView().controlSize(.small) } else if let e = entry.expires { Text(t("until {date}", ["date": date(seconds: e)])).font(.caption).foregroundStyle(Palette.muted) }
             }
             switch entry.content {
             case .item(let item):
@@ -70,7 +70,7 @@ struct InboxRow: View {
                 HStack {
                     Menu("Save to vault") {
                         ForEach(model.vaults.filter { $0.accountId == account && $0.role != nil && $0.role != .reader }, id: \.key) { v in
-                            Button(v.name) { save(into: v.id) }
+                            Button(vaultName(v.name)) { save(into: v.id) }
                         }
                     }
                     .fixedSize()
@@ -92,14 +92,14 @@ struct InboxRow: View {
                 .buttonStyle(.borderless)
                 .font(.subheadline)
             case .unreadable(let reason):
-                Note(text: reason)
+                Note(text: t(reason))
             }
         }
         .padding(.vertical, 6)
         .disabled(busy)
-        .confirmationDialog("Give \(entry.from) access to", isPresented: $granting) {
+        .confirmationDialog(t("Give {name} access to", ["name": entry.from]), isPresented: $granting) {
             ForEach(offered, id: \.key) { v in
-                Button("\(v.name) (can view)") { grant(v.id) }
+                Button(t("{name} (can view)", ["name": vaultName(v.name)])) { grant(v.id) }
             }
         } message: {
             if shareable.isEmpty { Text(noShareableVault) } else if offered.isEmpty { Text(alreadyInAll(entry.from)) }
@@ -112,7 +112,7 @@ struct InboxRow: View {
             _ = try await model.call { try $0.saveFromInbox(account: account, message: entry.id, vault: vault) }
             drop()
             await model.syncAll()
-            model.flash("Saved")
+            model.flash(t("Saved"))
         }
     }
 
@@ -128,7 +128,7 @@ struct InboxRow: View {
             try await model.call { try $0.dismissMessage(account: account, message: entry.id) }
             drop()
             await model.syncAll()
-            model.flash("\(entry.from) can view it now")
+            model.flash(t("{name} can view it now", ["name": entry.from]))
         }
     }
 
@@ -180,7 +180,7 @@ struct PickItemSheet: View {
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger).padding().frame(maxWidth: .infinity, alignment: .leading).background(Palette.bg) }
             }
             .searchable(text: $query)
-            .navigationTitle("Send to \(to)")
+            .navigationTitle(t("Send to {name}", ["name": to]))
             .inlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) } }
         }
@@ -199,7 +199,7 @@ struct PickItemSheet: View {
             defer { busy = false }
             do {
                 try await model.call { try $0.sendItem(account: account, vault: s.vaultId, id: s.id, to: to, expires: nil) }
-                model.flash("Sent \(s.title) to \(to)")
+                model.flash(t("Sent {title} to {name}", ["title": s.title, "name": to]))
                 dismiss()
             } catch { self.error = errorText(error) }
         }

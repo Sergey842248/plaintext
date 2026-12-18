@@ -26,7 +26,7 @@ struct UnlockView: View {
             Wordmark(size: 36)
             // Which account this opens; with several, the picker below names each.
             if model.known.count == 1, let k = target {
-                Text("\(k.username) on \(k.host)")
+                Text(t("{name} on {host}", ["name": k.username, "host": k.host]))
                     .font(.headline)
                     .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
@@ -38,7 +38,7 @@ struct UnlockView: View {
                     VStack(spacing: 10) {
                         // Past the prompt, opening the accounts takes a moment (a slow server, without this device's copies).
                         if model.unlocking { ProgressView().frame(height: 62) } else { Image(systemName: Biometrics.icon).font(.system(size: 52, weight: .light)) }
-                        Text("Unlock with \(Biometrics.name ?? Biometrics.fallback)").font(.headline)
+                        Text(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])).font(.headline)
                     }
                     .foregroundStyle(Palette.accent)
                     .frame(minWidth: 200, minHeight: 120)
@@ -58,7 +58,7 @@ struct UnlockView: View {
                     KeyStepView { r in model.unlocked(k, r, since: keyGen) }
                 } else {
                 HStack {
-                    SecureField(model.known.count > 1 ? "Password for \(target?.username ?? "")" : "Password", text: $password)
+                    SecureField(model.known.count > 1 ? t("Password for {name}", ["name": target?.username ?? ""]) : t("Password"), text: $password)
                         .textContentType(.password)
                         .focused($focused)
                         .onSubmit(unlock)
@@ -80,10 +80,10 @@ struct UnlockView: View {
                 // No passcode, so no lock-screen sign-in: an account this device can't
                 // open any more (its Secret Key is gone) can at least be removed.
                 if keyLost, let k = target {
-                    Button("Remove \(k.name) from this device", role: .destructive) { confirmRemove = true }
+                    Button(t("Remove {name} from this device", ["name": k.name]), role: .destructive) { confirmRemove = true }
                         .font(.footnote)
                         .buttonStyle(.plain)
-                        .confirmationDialog("Remove \(k.name) from this device?", isPresented: $confirmRemove, titleVisibility: .visible) {
+                        .confirmationDialog(t("Remove {name} from this device?", ["name": k.name]), isPresented: $confirmRemove, titleVisibility: .visible) {
                             Button("Remove", role: .destructive) {
                                 error = nil
                                 keyLost = false
@@ -199,16 +199,16 @@ struct KeyStepView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(asking || busy)
-                Text(route == .nfc ? "Hold your key to the top of your iPhone when asked."
-                    : route == .usb ? "Plug in your key, then touch it when it blinks."
-                    : "Plug in your key or hold it to the device when asked, then touch it.")
+                Text(route == .nfc ? t("Hold your key to the top of your iPhone when asked.")
+                    : route == .usb ? t("Plug in your key, then touch it when it blinks.")
+                    : t("Plug in your key or hold it to the device when asked, then touch it."))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
             }
             if direct {
                 Text(route == nil
-                    ? "This account refuses sign-ins approved on your server's page, and this device can't ask your key itself here, so only one of your recovery codes signs in on it."
-                    : "This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here.")
+                    ? t("This account refuses sign-ins approved on your server's page, and this device can't ask your key itself here, so only one of your recovery codes signs in on it.")
+                    : t("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here."))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
             } else {
@@ -218,14 +218,14 @@ struct KeyStepView: View {
                         openURL(u)
                     }
                 } label: {
-                    Label(route == nil ? "Approve with my security key" : "Approve on my server's page instead", systemImage: route == nil ? "key" : "safari")
+                    Label(route == nil ? t("Approve with my security key") : t("Approve on my server’s page instead"), systemImage: route == nil ? "key" : "safari")
                 }
                 .disabled(asking && route != .usb) // a USB ask can't be cancelled: the page stays open meanwhile
                 Text("That opens a page on your server in the browser, which asks your key: hold it to the device or plug it in. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this device will ask for the key again at its next sign-in.")
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
             }
-            TextField(direct ? "Recovery code" : "Or a recovery code", text: $code)
+            TextField(direct ? t("Recovery code") : t("Or a recovery code"), text: $code)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -275,7 +275,7 @@ struct KeyStepView: View {
         guard let r = request, let route, !asking, !busy else { return }
         #if os(macOS)
         if route == .usb && Self.usbAsking {
-            error = "Your security key is still busy with an earlier sign-in. Touch it or wait a moment, then try again."
+            error = t("Your security key is still busy with an earlier sign-in. Touch it or wait a moment, then try again.")
             return
         }
         #endif
@@ -327,7 +327,7 @@ struct KeyStepView: View {
                 if NfcKey.cancelled(error) || SecurityKey.cancelled(error) { return }
                 if NfcKey.wantsPin(error) {
                     wantsPin = true
-                    self.error = "This key wants its PIN. Type it, then tap Use my security key."
+                    self.error = t("This key wants its PIN. Type it, then tap Use my security key.")
                     return
                 }
                 self.error = NfcKey.text(error) ?? SecurityKey.text(error)

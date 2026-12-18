@@ -32,36 +32,36 @@ struct ItemDetail: View {
                     header(d)
                     if trashed {
                         Section {
-                            Label("Deleted \(date(d.trashed)). It's deleted for good 30 days after that.", systemImage: "trash").foregroundStyle(Palette.muted)
+                            Label(t("Deleted {date}. It’s deleted for good 30 days after that.", ["date": date(d.trashed)]), systemImage: "trash").foregroundStyle(Palette.muted)
                         }
                     }
                     if let f = findings { Section { WatchBanner(item: f, breached: model.breached[ref.id]) } }
                     Section {
-                        if !d.username.isEmpty { FieldRow(label: "username", value: d.username, kind: "text", largeType: $largeType) }
-                        if !d.password.isEmpty { FieldRow(label: "password", value: d.password, kind: "concealed", largeType: $largeType) }
+                        if !d.username.isEmpty { FieldRow(label: t("username"), value: d.username, kind: "text", largeType: $largeType) }
+                        if !d.password.isEmpty { FieldRow(label: t("password"), value: d.password, kind: "concealed", largeType: $largeType) }
                         if !d.totp.isEmpty { TotpRow(spec: d.totp) }
                         ForEach(Array(d.urls.enumerated()), id: \.offset) { i, u in
-                            FieldRow(label: i == 0 ? "website" : "website \(i + 1)", value: u, kind: "url", largeType: $largeType)
+                            FieldRow(label: i == 0 ? t("website") : t("website {number}", ["number": i + 1]), value: u, kind: "url", largeType: $largeType)
                         }
                     }
                     ForEach(Array(d.sections.enumerated()), id: \.offset) { _, s in
                         let fields = s.fields.filter { !$0.value.isEmpty }
                         if !fields.isEmpty {
-                            Section(s.title) {
+                            Section(t(s.title)) {
                                 ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
-                                    FieldRow(label: f.label, value: f.value, kind: f.kind, largeType: $largeType)
+                                    FieldRow(label: t(f.label), value: f.value, kind: f.kind, largeType: $largeType)
                                 }
                             }
                         }
                     }
                     if !d.notes.isEmpty && d.concealNotes {
-                        Section { FieldRow(label: "notes", value: d.notes, kind: "concealed", largeType: $largeType, prose: true) }
+                        Section { FieldRow(label: t("notes"), value: d.notes, kind: "concealed", largeType: $largeType, prose: true) }
                     } else if !d.notes.isEmpty {
                         Section("Notes") {
                             // Plain text: a link in a shared note never acts on its own.
                             Text(verbatim: d.notes)
                                 .foregroundStyle(Palette.fg)
-                                .contextMenu { Button { model.copy(d.notes, what: "Notes") } label: { Label("Copy", systemImage: "doc.on.doc") } }
+                                .contextMenu { Button { model.copy(d.notes, what: t("Notes")) } label: { Label("Copy", systemImage: "doc.on.doc") } }
                         }
                     }
                     if !d.tags.isEmpty {
@@ -106,7 +106,7 @@ struct ItemDetail: View {
                     if !d.passwordHistory.isEmpty {
                         Section("Password history") {
                             ForEach(Array(d.passwordHistory.enumerated()), id: \.offset) { _, p in
-                                FieldRow(label: "until \(date(p.changed))", value: p.password, kind: "concealed", largeType: $largeType)
+                                FieldRow(label: t("until {date}", ["date": date(p.changed)]), value: p.password, kind: "concealed", largeType: $largeType)
                             }
                         }
                     }
@@ -129,7 +129,7 @@ struct ItemDetail: View {
                         }
                     }
                     Section {
-                        Text("Created \(date(d.created)) · Updated \(date(d.updated))").font(.footnote).foregroundStyle(Palette.muted)
+                        Text(t("Created {created} · Updated {updated}", ["created": date(d.created), "updated": date(d.updated)])).font(.footnote).foregroundStyle(Palette.muted)
                     }
                     .listRowBackground(Color.clear)
                 }
@@ -171,14 +171,14 @@ struct ItemDetail: View {
                     } else if let s = summary {
                         if canEdit {
                             Button { model.setFlags(ref, favorite: !s.favorite, archived: s.archived) } label: {
-                                Label(s.favorite ? "Remove from Favorites" : "Add to Favorites", systemImage: s.favorite ? "star.slash" : "star")
+                                Label(s.favorite ? t("Remove from Favorites") : t("Add to Favorites"), systemImage: s.favorite ? "star.slash" : "star")
                             }
                         }
                         Button { sharing = true } label: { Label("Share…", systemImage: "square.and.arrow.up") }
                         if canEdit {
                             Button { moving = true } label: { Label("Move to vault…", systemImage: "folder") }
                             Button { model.setFlags(ref, favorite: s.favorite, archived: !s.archived) } label: {
-                                Label(s.archived ? "Unarchive" : "Archive", systemImage: "archivebox")
+                                Label(s.archived ? t("Unarchive") : t("Archive"), systemImage: "archivebox")
                             }
                             Divider()
                             Button(role: .destructive) {
@@ -202,8 +202,8 @@ struct ItemDetail: View {
             HStack(spacing: 14) {
                 Monogram(title: d.title, size: 56)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(d.title.isEmpty ? "Untitled" : d.title).font(.title2.bold()).foregroundStyle(Palette.fg)
-                    Label("\(vault?.name ?? "") · \(kindName(d.kind))", systemImage: kindIcon(d.kind))
+                    Text(d.title.isEmpty ? t("Untitled") : d.title).font(.title2.bold()).foregroundStyle(Palette.fg)
+                    Label((vault.map { vaultName($0.name) } ?? "") + " · " + kindName(d.kind), systemImage: kindIcon(d.kind))
                         .font(.subheadline)
                         .foregroundStyle(Palette.muted)
                 }
@@ -226,7 +226,7 @@ struct ItemDetail: View {
                 try await model.call { [ref] in try $0.restoreVersion(account: ref.account, vault: ref.vault, id: ref.item, index: UInt32(i)) }
                 model.reload()
                 load()
-                model.flash("Version restored")
+                model.flash(t("Version restored"))
             } catch { model.show(error) }
         }
     }
@@ -236,7 +236,7 @@ struct ItemDetail: View {
         // The server takes files up to 64 MiB, sealed.
         guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, UInt64(size) <= maxAttachment() else {
             if ok { url.stopAccessingSecurityScopedResource() }
-            model.banner = "Attachments can be up to 64 MB."
+            model.banner = t("Attachments can be up to 64 MB.")
             return
         }
         let name = url.lastPathComponent
@@ -250,7 +250,7 @@ struct ItemDetail: View {
                 try await model.call { [ref] in try $0.attachFile(account: ref.account, vault: ref.vault, id: ref.item, name: name, data: try Data(contentsOf: url)) }
                 model.reload()
                 load()
-                model.flash("Attached \(name)")
+                model.flash(t("Attached {name}", ["name": name]))
             } catch { model.show(error) }
         }
     }
@@ -264,7 +264,7 @@ struct ItemDetail: View {
                 try await model.call { [ref] in try $0.removeFile(account: ref.account, vault: ref.vault, id: ref.item, file: f.id) }
                 model.reload()
                 load()
-                model.flash("Removed \(f.name)", icon: "trash")
+                model.flash(t("Removed {name}", ["name": f.name]), icon: "trash")
             } catch { model.show(error) }
         }
     }
@@ -320,6 +320,9 @@ struct FieldRow: View {
 
     private var secret: Bool { ["concealed", "ssh_key", "card_number"].contains(kind) }
     private var mono: Bool { !prose && (secret || ["otp", "card_number"].contains(kind)) }
+    /// Isolated (FSI…PDI), so a value with no letters at its edges, like the password `123!`, keeps its order in
+    /// Arabic (UI.md "Right-to-left"); a value in Arabic still reads right to left. Copy takes `value` itself.
+    private var shown: String { prose ? value : "\u{2068}\(value)\u{2069}" }
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -329,9 +332,9 @@ struct FieldRow: View {
                     if secret && !revealed {
                         Text(String(repeating: "•", count: min(max(value.count, 8), 16))).accessibilityLabel("Hidden")
                     } else if kind == "url" {
-                        Text(value).foregroundStyle(Palette.accent)
+                        Text(shown).foregroundStyle(Palette.accent).accessibilityLabel(Text(verbatim: value))
                     } else {
-                        Text(value)
+                        Text(shown).accessibilityLabel(Text(verbatim: value))
                     }
                 }
                 .font(mono ? .body.monospaced() : .body)
@@ -341,14 +344,14 @@ struct FieldRow: View {
             Spacer(minLength: 0)
             if secret {
                 Button { revealed.toggle() } label: { Image(systemName: revealed ? "eye.slash" : "eye") }
-                    .accessibilityLabel(revealed ? "Hide \(label)" : "Reveal \(label)")
+                    .accessibilityLabel(revealed ? t("Hide {label}", ["label": lower(label)]) : t("Reveal {label}", ["label": lower(label)]))
             }
             if secret && !prose {
                 Button { largeType = value } label: { Image(systemName: "textformat.size") }
-                    .accessibilityLabel("Show \(label) in large type")
+                    .accessibilityLabel(t("Show {label} in large type", ["label": lower(label)]))
             }
             Button { model.copy(value, what: label.prefix(1).uppercased() + label.dropFirst()) } label: { Image(systemName: "doc.on.doc") }
-                .accessibilityLabel("Copy \(label)")
+                .accessibilityLabel(t("Copy {label}", ["label": lower(label)]))
         }
         .buttonStyle(.borderless)
         .foregroundStyle(Palette.accent)
@@ -374,7 +377,7 @@ struct TotpRow: View {
                         Text("one-time code").font(.caption).foregroundStyle(Palette.muted)
                         Text(grouped(c.code)).font(.title3.monospaced().weight(.semibold)).foregroundStyle(Palette.fg)
                         if c.remaining <= 5 {
-                            Text("Next: \(grouped(c.next))").font(.caption.monospaced()).foregroundStyle(Palette.muted)
+                            Text(t("Next: {code}", ["code": grouped(c.next)])).font(.caption.monospaced()).foregroundStyle(Palette.muted)
                         }
                     }
                     Spacer()
@@ -385,20 +388,20 @@ struct TotpRow: View {
                             .stroke(c.remaining <= 5 ? Palette.warn : Palette.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                             .animation(.linear(duration: 1), value: c.remaining)
-                        Text("\(c.remaining)").font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
+                        Text(String(c.remaining)).font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
                     }
                     .frame(width: 30, height: 30)
-                    .accessibilityLabel("\(c.remaining) seconds left")
-                    Button { model.copy(c.code, what: "One-time code") } label: { Image(systemName: "doc.on.doc") }
+                    .accessibilityLabel(t("{n} seconds left", n: Int(c.remaining)))
+                    Button { model.copy(c.code, what: t("One-time code")) } label: { Image(systemName: "doc.on.doc") }
                         .buttonStyle(.borderless)
                         .foregroundStyle(Palette.accent)
                         .accessibilityLabel("Copy one-time code")
                 }
                 .frame(minHeight: 52)
                 .contentShape(Rectangle())
-                .onTapGesture { model.copy(c.code, what: "One-time code") }
+                .onTapGesture { model.copy(c.code, what: t("One-time code")) }
             } else {
-                FieldRow(label: "one-time code", value: "That one-time code setup isn't valid.", kind: "text", largeType: .constant(nil))
+                FieldRow(label: t("one-time code"), value: t("That one-time code setup isn't valid."), kind: "text", largeType: .constant(nil))
             }
         }
         .listRowBackground(Palette.surface)
@@ -423,11 +426,11 @@ struct LargeType: View {
                             Text(String(ch))
                                 .font(.system(size: 34, weight: .medium, design: .monospaced))
                                 .foregroundStyle(ch.isNumber ? Palette.accent : (ch.isLetter ? Palette.fg : Palette.warn))
-                            Text("\(i + 1)").font(.caption2).foregroundStyle(Palette.muted)
+                            Text(String(i + 1)).font(.caption2).foregroundStyle(Palette.muted)
                         }
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .background(i % 2 == 0 ? Palette.surface : Palette.code, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .accessibilityLabel("\(i + 1): \(String(ch))")
+                        .accessibilityLabel(String(i + 1) + ": " + String(ch))
                     }
                 }
                 .padding(16)
@@ -458,7 +461,7 @@ struct MoveSheet: View {
                 ForEach(model.accounts, id: \.id) { a in
                     Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : "") {
                         ForEach(model.vaults.filter { $0.accountId == a.id && $0.role != nil && $0.role != .reader && !($0.accountId == ref.account && $0.id == ref.vault) }, id: \.key) { v in
-                            Button { move(to: v) } label: { Label(v.name, systemImage: "folder").foregroundStyle(Palette.fg) }
+                            Button { move(to: v) } label: { Label(vaultName(v.name), systemImage: "folder").foregroundStyle(Palette.fg) }
                         }
                     }
                 }
@@ -485,7 +488,7 @@ struct MoveSheet: View {
                 let id = try await model.call { try $0.moveItem(account: ref.account, vault: ref.vault, id: ref.item, toAccount: v.accountId, toVault: v.id) }
                 model.reload()
                 model.selection = ItemRef(account: v.accountId, vault: v.id, item: id).id
-                model.flash("Moved to \(v.name)")
+                model.flash(t("Moved to {vault}", ["vault": vaultName(v.name)]))
                 dismiss()
             } catch { self.error = errorText(error) }
         }

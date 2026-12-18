@@ -255,6 +255,7 @@
 			buildPhases = (
 				B2000000000000000000000A /* Sources */,
 				B20000000000000000000009 /* Frameworks */,
+				B2000000000000000000000B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -276,6 +277,7 @@
 			buildPhases = (
 				B3000000000000000000000A /* Sources */,
 				B30000000000000000000009 /* Frameworks */,
+				B3000000000000000000000B /* Resources */,
 				B3000000000000000000000C /* Extension files */,
 			);
 			buildRules = (
@@ -316,6 +318,27 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
+				de,
+				es,
+				fr,
+				hi,
+				id,
+				it,
+				ja,
+				ko,
+				nl,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ru,
+				sv,
+				th,
+				tr,
+				uk,
+				vi,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = B10000000000000000000006;
 			minimizedProjectReferenceProxies = 1;
@@ -338,6 +361,20 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		B10000000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2000000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B3000000000000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (

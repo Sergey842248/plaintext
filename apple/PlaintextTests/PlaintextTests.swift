@@ -3,6 +3,21 @@ import XCTest
 
 /// The Swift side of the bridge: the shared formats and tools the screens rely on.
 final class PlaintextTests: XCTestCase {
+    /// t() and the String Catalog tools/i18n.py writes (L10n.swift): plural forms, placeholders, and each language built in.
+    func testTranslations() throws {
+        try XCTSkipUnless(appLanguage == "en", "the English strings, on a Mac set to English")
+        XCTAssertEqual(t("Used in {n} other items", n: 1), "Used in 1 other item")
+        XCTAssertEqual(t("Used in {n} other items", n: 3), "Used in 3 other items")
+        XCTAssertEqual(t("Strength: {strength}", ["strength": "Strong"]), "Strength: Strong")
+        XCTAssertEqual(t("not a key {x}", ["x": 1]), "not a key 1")
+        XCTAssertEqual(t("not a key {a} {b}", ["a": "{b}", "b": "B"]), "not a key {b} B")
+        XCTAssertEqual(vaultName("Family"), "Family")
+        let ru = try XCTUnwrap(Bundle.main.path(forResource: "ru", ofType: "lproj").flatMap(Bundle.init(path:)))
+        let form = ru.localizedString(forKey: "Used in {n} other items", value: nil, table: nil)
+        XCTAssertNotEqual(String(format: form, locale: Locale(identifier: "ru"), 1), String(format: form, locale: Locale(identifier: "ru"), 5))
+        XCTAssertEqual(Set(Bundle.main.localizations).intersection(languages.map(\.code)).count, languages.count)
+    }
+
     func testServerAddresses() throws {
         XCTAssertEqual(try serverAddress(address: "vault.example.com").url, "https://vault.example.com")
         XCTAssertTrue(try serverAddress(address: "http://192.168.1.4:7878").insecure)

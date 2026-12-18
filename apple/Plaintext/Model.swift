@@ -254,7 +254,7 @@ final class AppModel: ObservableObject {
 
     func copy(_ text: String, what: String) {
         Clipboard.copy(text, seconds: Prefs.clipboard)
-        flash("\(what) copied")
+        flash(t("{label} copied", ["label": what]))
     }
 
     // MARK: Accounts
@@ -321,7 +321,7 @@ final class AppModel: ObservableObject {
             Keychain.forget(k, sessionOnly: true)
         } else if !Keychain.saveSession(u, for: k, protected: true) {
             // The password still works: say why the next unlock asks for it.
-            banner = "This device couldn't set up unlocking with \(Biometrics.name ?? Biometrics.fallback), so use your password for now. Try turning it off and on again in Settings."
+            banner = t("This device couldn't set up unlocking with {name}, so use your password for now. Try turning it off and on again in Settings.", ["name": Biometrics.name ?? Biometrics.fallback])
         }
     }
 
@@ -370,7 +370,7 @@ final class AppModel: ObservableObject {
     /// Face ID / Touch ID or the device passcode: otherwise anyone holding the
     /// device could add their own account and reach the app's settings.
     func confirmOwnerToAdd() async -> Bool {
-        guard await authenticate(reason: "Confirm it's you to add an account") != nil else { return false }
+        guard await authenticate(reason: t("Confirm it's you to add an account")) != nil else { return false }
         // Read after the prompt: it can deactivate the app (a lock with "Immediately").
         ownerGen = lockGen
         Activity.reset()
@@ -434,7 +434,7 @@ final class AppModel: ObservableObject {
     private func authenticate(reason: String) async -> LAContext? {
         let ctx = LAContext()
         #if os(iOS)
-        ctx.localizedFallbackTitle = "Use Passcode"
+        ctx.localizedFallbackTitle = t("Use Passcode")
         #endif
         do {
             try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
@@ -449,7 +449,7 @@ final class AppModel: ObservableObject {
         guard locked, !unlocking, known.contains(where: Keychain.hasSession) else { return }
         unlocking = true
         defer { unlocking = false }
-        guard let ctx = await authenticate(reason: "Unlock your vaults") else { return }
+        guard let ctx = await authenticate(reason: t("Unlock your vaults")) else { return }
         // Read after the prompt: it can deactivate the app (a lock with "Immediately"),
         // and nothing was opened before it.
         await resumeAll(context: ctx, gen: lockGen)
@@ -465,7 +465,7 @@ final class AppModel: ObservableObject {
                 _ = try await call { try $0.resumeLocal(server: k.server, unlock: u) }
             } catch PlaintextError.SignedOut {
                 Keychain.forget(k, sessionOnly: true)
-                errors.append("\(k.name) was signed out. Enter its password to sign in again.")
+                errors.append(t("{name} was signed out. Enter its password to sign in again.", ["name": k.name]))
             } catch {
                 errors.append(errorText(error))
             }
@@ -489,8 +489,8 @@ final class AppModel: ObservableObject {
     func unlock(_ k: KnownAccount, password: String) async throws {
         guard let sk = Keychain.secretKey(for: k) else {
             throw PlaintextError.BadSecretKey(message: Biometrics.available
-                ? "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."
-                : "This device lost its copy of the Secret Key. Remove the account from this device, then sign in to it again with your Emergency Kit.")
+                ? t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")
+                : t("This device lost its copy of the Secret Key. Remove the account from this device, then sign in to it again with your Emergency Kit."))
         }
         let gen = lockGen
         let r = try await login(server: k.server, secretKey: sk, password: password)
@@ -518,7 +518,7 @@ final class AppModel: ObservableObject {
         // A sign-in finished for another account than this screen started: keep nothing under the wrong name.
         guard r.account.id == k.id else {
             lock()
-            banner = "That sign-in was for another account. Unlock again."
+            banner = t("That sign-in was for another account. Unlock again.")
             return
         }
         saveSession(r.unlock, for: k)
@@ -585,7 +585,7 @@ final class AppModel: ObservableObject {
         // mustn't close a new sign-in sheet.
         if !flow.closed { addAborted += 1 }
         if locked { closeCore() }
-        if gen != lockGen, locked { banner = "Plaintext locked before the account was ready. Enter its password to open it." }
+        if gen != lockGen, locked { banner = t("Plaintext locked before the account was ready. Enter its password to open it.") }
         return true
     }
 
@@ -714,7 +714,7 @@ final class AppModel: ObservableObject {
                         core.forget(account: id)
                         inbox[id] = nil
                         // Named: a biometric unlock opens every account before this sync finds which one was signed out.
-                        firstError = firstError ?? PlaintextError.SignedOut(message: "\(k.name) was signed out. Enter its password to sign in again.")
+                        firstError = firstError ?? PlaintextError.SignedOut(message: t("{name} was signed out. Enter its password to sign in again.", ["name": k.name]))
                     }
                     firstError = firstError ?? err
                 }
@@ -798,7 +798,7 @@ final class AppModel: ObservableObject {
             reload()
             if wasProblem, banner == shown, !isProblem(shown) { banner = nil }
             showProblems()
-            flash("Left \(r.check.name ?? "the vault")")
+            flash(r.check.name.map { t("Left {name}", ["name": vaultName($0)]) } ?? t("Left the vault"))
         } catch {
             // The server may have taken the leave before a local save failed.
             reload()
@@ -821,7 +821,7 @@ final class AppModel: ObservableObject {
             if lockedSince(gen) { return }
             reload()
             showProblems()
-            flash(n == 0 ? "Nothing was left to drop" : "Dropped \(n) unsent change\(n == 1 ? "" : "s")")
+            flash(n == 0 ? t("Nothing was left to drop") : t("Dropped {n} unsent changes", n: Int(n)))
         } catch {
             if lockedSince(gen) { return }
             reload()
@@ -830,19 +830,20 @@ final class AppModel: ObservableObject {
     }
 
     /// The client's text can end with a CLI hint; the app has its own Verify screen and Leave action.
-    func problemText(_ p: String) -> String { capitalized(p.components(separatedBy: " (plaintext ").first ?? p) }
+    /// Looked up like `errorText`: one with a value in it (most name a vault) stays English.
+    func problemText(_ p: String) -> String { t(capitalized(p.components(separatedBy: " (plaintext ").first ?? p)) }
 
     private func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 
     var navTitle: String {
         switch nav ?? .all {
-        case .all: return "All items"
-        case .favorites: return "Favorites"
-        case .archive: return "Archive"
-        case .trash: return "Recently Deleted"
-        case .vault(let a, let v): return vault(account: a, id: v)?.name ?? "Vault"
+        case .all: return t("All items")
+        case .favorites: return t("Favorites")
+        case .archive: return t("Archive")
+        case .trash: return t("Recently Deleted")
+        case .vault(let a, let v): return vault(account: a, id: v).map { vaultName($0.name) } ?? t("Vault")
         case .tag(let t): return "#\(t)"
-        default: return "Items"
+        default: return t("Items")
         }
     }
 
@@ -869,7 +870,7 @@ final class AppModel: ObservableObject {
 
     func newItem(kind: String = "login") {
         guard let (a, v) = newItemTarget() else {
-            banner = "There's no vault you can add items to yet."
+            banner = t("There's no vault you can add items to yet.")
             return
         }
         var data = itemTemplate(kind: kind)
@@ -919,7 +920,7 @@ final class AppModel: ObservableObject {
                 // Locked meanwhile (offline, the call can wait out a timeout): nothing to show.
                 guard gen == lockGen else { return }
                 reload()
-                flash("Moved \(title.isEmpty ? "Untitled" : title) to Recently Deleted", icon: "trash", undo: { [weak self] in self?.restore(ref) })
+                flash(t("Moved {title} to Recently Deleted", ["title": title.isEmpty ? t("Untitled") : title]), icon: "trash", undo: { [weak self] in self?.restore(ref) })
             } catch { show(error) }
         }
     }
@@ -954,9 +955,9 @@ final class AppModel: ObservableObject {
     func copyField(_ ref: ItemRef, _ which: String) {
         guard let d = try? core.item(account: ref.account, vault: ref.vault, id: ref.item) else { return }
         switch which {
-        case "username": if !d.username.isEmpty { copy(d.username, what: "Username") }
-        case "totp": if let c = totpCode(spec: d.totp) { copy(c.code, what: "One-time code") }
-        default: if !d.password.isEmpty { copy(d.password, what: "Password") }
+        case "username": if !d.username.isEmpty { copy(d.username, what: t("Username")) }
+        case "totp": if let c = totpCode(spec: d.totp) { copy(c.code, what: t("One-time code")) }
+        default: if !d.password.isEmpty { copy(d.password, what: t("Password")) }
         }
     }
 

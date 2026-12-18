@@ -116,8 +116,8 @@ final class AutoFillModel: ObservableObject {
         defer { unlocking = false }
         let reason: String
         switch request {
-        case .register(let rp, _, _, _): reason = "Save a passkey for \(rp)"
-        default: reason = "Fill from Plaintext"
+        case .register(let rp, _, _, _): reason = t("Save a passkey for {site}", ["site": rp])
+        default: reason = t("Fill from Plaintext")
         }
         problem = await AppGroup.unlock(core, reason: reason)
         unlocked = problem == nil
@@ -129,7 +129,7 @@ final class AutoFillModel: ObservableObject {
             if !core.isUnlocked() {
                 unlocked = false
                 signedOut = true
-                problem = "This device was signed out of Plaintext. Open the app and sign in again."
+                problem = t("This device was signed out of Plaintext. Open the app and sign in again.")
             }
         }
         // Picked from the QuickType bar or the passkey sheet: hand it over right
@@ -144,7 +144,7 @@ final class AutoFillModel: ObservableObject {
             // without the item it went into.
             let find = { self.core.passkeysFor(rpId: rp).first(where: { $0.credentialId == credentialID }) }
             if find() == nil { await caughtUp.value }
-            guard let p = find() else { return missing("passkey") }
+            guard let p = find() else { return missing(passkey: true) }
             await signIn(p, hash: hash)
         default: break
         }
@@ -155,8 +155,8 @@ final class AutoFillModel: ObservableObject {
         return p.count == 3 ? (p[0], p[1], p[2]) : nil
     }
 
-    private func missing(_ what: String? = nil) {
-        problem = problem ?? "That \(what ?? (wantsCode ? "one-time code" : "login")) isn't in Plaintext any more."
+    private func missing(passkey: Bool = false) {
+        problem = problem ?? (passkey ? t("That passkey isn't in Plaintext any more.") : wantsCode ? t("That one-time code isn't in Plaintext any more.") : t("That login isn't in Plaintext any more."))
     }
 
     /// The lists or the save screen; the others hand their answer over unseen.
@@ -220,7 +220,7 @@ final class AutoFillModel: ObservableObject {
         }
         guard #available(iOS 18, macOS 15, *), !d.totp.isEmpty else { return missing() }
         guard let c = totpCode(spec: d.totp) else {
-            problem = "Plaintext can't work out the one-time code for \(d.title). Check its setup in the app."
+            problem = t("Plaintext can't work out the one-time code for {title}. Check its setup in the app.", ["title": d.title])
             return
         }
         context.completeOneTimeCodeRequest(using: ASOneTimeCodeCredential(code: c.code), completionHandler: nil)
@@ -264,8 +264,8 @@ final class AutoFillModel: ObservableObject {
     private static func sheetError(_ e: Error, saving: Bool) -> String {
         switch e as? PlaintextError {
         case .some(.Network):
-            return saving ? "Couldn't reach your server, so the passkey wasn't saved. Try again when you're online." : "Couldn't reach your server. Try again when you're online."
-        case .some(.SignedOut): return "Open Plaintext and sign in again."
+            return saving ? t("Couldn't reach your server, so the passkey wasn't saved. Try again when you're online.") : t("Couldn't reach your server. Try again when you're online.")
+        case .some(.SignedOut): return t("Open Plaintext and sign in again.")
         default: return errorText(e)
         }
     }

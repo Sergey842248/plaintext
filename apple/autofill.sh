@@ -16,6 +16,9 @@
 # simulator with HINGE=<duo-hinge> (github.com/tosbaha/duo-fold-control, tools/duo-hinge.m: clang -fobjc-arc
 # -framework Foundation -o duo-hinge duo-hinge.m), else by turning any iPhone simulator sideways.
 # STORE=1 with HINGE on a Duo simulator also keeps its inner display: inner-1 (Watchtower) and inner-2 (an item).
+# With LANG_PICK=1 it picks Deutsch in Settings → Language and checks the app speaks German when it opens again.
+# With SHOT_LANG=<code> (and STORE=1 for its demo items) it takes screenshots in that language: first run, the items,
+# an item, Watchtower, Settings and the account.
 # With STORE=1 it takes the App Store screenshots: alice joins an admin's server on a trial with the App
 # Store's plans and some demo items. The Simulator's StoreKit shows the plans' real prices, so the plan shot is also
 # the subscriptions' App Review screenshot.
@@ -137,6 +140,8 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${STORE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testStoreScreens
 [ "${FOLD:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFoldKeepsThePlace
 [ "${FEEDBACK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFeedback
+[ "${LANG_PICK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguagePicker
+[ -n "${SHOT_LANG:-}" ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguageScreens && export TEST_RUNNER_PT_LANG=$SHOT_LANG
 if [ "${PAIR:-}" = 1 ]; then
   tests=-only-testing:PlaintextUITests/AutoFillTests/testScanANewDevicesCode
   # The new device waits for the app, then types alice's password.

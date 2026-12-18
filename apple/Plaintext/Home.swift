@@ -99,10 +99,10 @@ struct VaultMenu: View {
                 Label("Favorites", systemImage: "star").tag(Nav?.some(.favorites))
             }
             ForEach(model.accounts, id: \.id) { a in
-                Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : "Vaults") {
+                Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : t("Vaults")) {
                     Picker("Vaults", selection: $model.nav) {
                         ForEach(model.vaults.filter { $0.accountId == a.id }, id: \.key) { v in
-                            Label(v.name, systemImage: v.members.count > 1 ? "person.2" : "lock").tag(Nav?.some(.vault(account: v.accountId, id: v.id)))
+                            Label(vaultName(v.name), systemImage: v.members.count > 1 ? "person.2" : "lock").tag(Nav?.some(.vault(account: v.accountId, id: v.id)))
                         }
                     }
                 }
@@ -120,7 +120,7 @@ struct VaultMenu: View {
             }
             .foregroundStyle(Palette.fg)
         }
-        .accessibilityLabel("Vault: \(title)")
+        .accessibilityLabel(t("Vault: {name}", ["name": title]))
     }
 
     var title: String { model.navTitle }
@@ -154,7 +154,7 @@ struct SplitHome: View {
                 } else {
                     VStack(spacing: 12) {
                         Wordmark(size: 28).opacity(0.5)
-                        Text(model.items.isEmpty ? " " : "Select an item").foregroundStyle(Palette.muted)
+                        Text(model.items.isEmpty ? " " : t("Select an item")).foregroundStyle(Palette.muted)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Palette.bg)
@@ -176,13 +176,13 @@ struct Sidebar: View {
                 Label("Favorites", systemImage: "star").tag(Nav.favorites)
             }
             ForEach(model.accounts, id: \.id) { a in
-                Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : "Vaults") {
+                Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : t("Vaults")) {
                     ForEach(model.vaults.filter { $0.accountId == a.id }, id: \.key) { v in
                         Label {
                             HStack {
-                                Text(v.name)
+                                Text(vaultName(v.name))
                                 Spacer()
-                                Text("\(v.itemCount)").foregroundStyle(Palette.muted).font(.caption)
+                                Text(verbatim: "\(v.itemCount)").foregroundStyle(Palette.muted).font(.caption)
                             }
                         } icon: {
                             Image(systemName: v.members.count > 1 ? "person.2" : "lock")
@@ -223,7 +223,7 @@ struct Sidebar: View {
         .toolbar {
             #if os(iOS)
             ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape") }.accessibilityLabel("Settings")
+                NavigationLink { SettingsView() } label: { Image(systemName: "gearshape") }.accessibilityLabel("Settings").accessibilityIdentifier("settings")
             }
             #endif
         }
@@ -249,7 +249,7 @@ struct ItemList: View {
                     if !favorites.isEmpty {
                         Section("Favorites") { ForEach(favorites, id: \.key) { row($0) } }
                     }
-                    Section(favorites.isEmpty ? "" : "All items") { ForEach(rest, id: \.key) { row($0) } }
+                    Section(favorites.isEmpty ? "" : t("All items")) { ForEach(rest, id: \.key) { row($0) } }
                     if model.nav == .trash {
                         #if os(macOS)
                         // A Mac List draws a section footer like a header: one bold line, cut with "…". A row wraps.
@@ -344,11 +344,11 @@ struct ItemList: View {
                 Button { model.restore(s.ref) } label: { Label("Restore", systemImage: "arrow.uturn.backward") }.tint(Palette.accent)
             } else if model.canEdit(s.ref) {
             Button { model.setFlags(s.ref, favorite: !s.favorite, archived: s.archived) } label: {
-                Label(s.favorite ? "Unfavorite" : "Favorite", systemImage: s.favorite ? "star.slash" : "star")
+                Label(s.favorite ? t("Unfavorite") : t("Favorite"), systemImage: s.favorite ? "star.slash" : "star")
             }
             .tint(.yellow)
             Button { model.setFlags(s.ref, favorite: s.favorite, archived: !s.archived) } label: {
-                Label(s.archived ? "Unarchive" : "Archive", systemImage: "archivebox")
+                Label(s.archived ? t("Unarchive") : t("Archive"), systemImage: "archivebox")
             }
             .tint(Palette.muted)
             }
@@ -360,7 +360,7 @@ private struct PhoneSearch: ViewModifier {
     let enabled: Bool
     @Binding var query: String
     func body(content: Content) -> some View {
-        if enabled { content.searchable(text: $query, prompt: "Search") } else { content }
+        if enabled { content.searchable(text: $query, prompt: t("Search")) } else { content }
     }
 }
 
@@ -379,7 +379,7 @@ struct QuickActions: View {
         } else if model.canEdit(item.ref) {
             Divider()
             Button { model.setFlags(item.ref, favorite: !item.favorite, archived: item.archived) } label: {
-                Label(item.favorite ? "Remove from Favorites" : "Add to Favorites", systemImage: "star")
+                Label(item.favorite ? t("Remove from Favorites") : t("Add to Favorites"), systemImage: "star")
             }
             Button { model.edit(item.ref) } label: { Label("Edit", systemImage: "pencil") }
             Button(role: .destructive) { model.delete(item.ref, title: item.title) } label: { Label("Delete", systemImage: "trash") }
@@ -396,7 +396,7 @@ struct ItemRow: View {
             Monogram(title: item.title)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(item.title.isEmpty ? "Untitled" : item.title).font(.body.weight(.medium)).foregroundStyle(Palette.fg).lineLimit(1)
+                    Text(item.title.isEmpty ? t("Untitled") : item.title).font(.body.weight(.medium)).foregroundStyle(Palette.fg).lineLimit(1)
                     if item.favorite { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow).accessibilityLabel("Favorite") }
                 }
                 Text(secondary).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
@@ -412,12 +412,12 @@ struct ItemRow: View {
         if case .vault = model.nav ?? .all { return item.subtitle }
         let multi = model.accounts.count > 1 || model.vaults.count > 1
         guard multi else { return item.subtitle }
-        return [item.subtitle, item.vaultName].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [item.subtitle, item.vaultName.isEmpty ? "" : vaultName(item.vaultName)].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
 struct EmptyItems: View {
-    static let trashNote = "Deleted items stay here for 30 days, then they're deleted for good."
+    static var trashNote: String { t("Deleted items stay here for 30 days, then they're deleted for good.") }
     @EnvironmentObject var model: AppModel
     @Binding var importing: Bool
 
@@ -437,7 +437,7 @@ struct EmptyItems: View {
                 }
                 .frame(maxWidth: 280)
             } else {
-                Text("Nothing matches “\(model.query)”.").foregroundStyle(Palette.muted)
+                Text(t("Nothing matches “{query}”.", ["query": model.query])).foregroundStyle(Palette.muted)
             }
         }
         .padding(24)

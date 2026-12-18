@@ -38,26 +38,26 @@ enum Purchases {
         _ = try? await model.call { try $0.sync(account: id) }
         model.reload()
         guard model.accounts.first(where: { $0.id == id })?.plan?.apple.contains(product.id) == true else {
-            model.banner = "This account already has a subscription, or one is waiting on a payment. Its plan is shown above."
+            model.banner = t("This account already has a subscription, or one is waiting on a payment. Its plan is shown above.")
             return
         }
         for await v in StoreKit.Transaction.currentEntitlements {
-            guard case .verified(let t) = v, plan.apple.contains(t.productID) else { continue }
-            if t.appAccountToken.map(token) == plan.appAccountToken {
+            guard case .verified(let tx) = v, plan.apple.contains(tx.productID) else { continue }
+            if tx.appAccountToken.map(token) == plan.appAccountToken {
                 await hand(model, v, loud: true)
-            } else if t.appAccountToken == nil {
-                model.banner = "This Apple Account already has a Plaintext subscription. Manage it in the App Store's subscriptions, or buy with another Apple Account."
+            } else if tx.appAccountToken == nil {
+                model.banner = t("This Apple Account already has a Plaintext subscription. Manage it in the App Store's subscriptions, or buy with another Apple Account.")
             } else {
-                model.banner = "This Apple Account already pays for another Plaintext account. Cancel that subscription under Manage subscription in that account first, or buy with another Apple Account."
+                model.banner = t("This Apple Account already pays for another Plaintext account. Cancel that subscription under Manage subscription in that account first, or buy with another Apple Account.")
             }
             return
         }
         do {
             switch try await product.purchase(options: [.appAccountToken(mine)]) {
             case .success(.unverified):
-                model.banner = "The App Store couldn't confirm this purchase. If you were charged, use Restore Purchases."
+                model.banner = t("The App Store couldn't confirm this purchase. If you were charged, use Restore Purchases.")
             case .success(let v): await hand(model, v, loud: true)
-            case .pending: model.flash("Waiting for approval. The plan starts once the purchase goes through", icon: "hourglass")
+            case .pending: model.flash(t("Waiting for approval. The plan starts once the purchase goes through"), icon: "hourglass")
             case .userCancelled: break
             @unknown default: break
             }
@@ -77,7 +77,7 @@ enum Purchases {
             found = true
             await hand(model, v, loud: true)
         }
-        if !found { model.banner = "This Apple Account has no App Store subscription for this Plaintext account." }
+        if !found { model.banner = t("This Apple Account has no App Store subscription for this Plaintext account.") }
     }
 
     /// A transaction to the server of the unlocked account it was bought for, then finished. One
@@ -85,20 +85,20 @@ enum Purchases {
     /// back with every sync; Restore Purchases can still send it. `loud`: one the person just
     /// bought or restored, whose failure they see.
     private static func hand(_ model: AppModel, _ v: VerificationResult<StoreKit.Transaction>, loud: Bool) async {
-        guard case .verified(let t) = v, let buyer = t.appAccountToken.map(token),
+        guard case .verified(let tx) = v, let buyer = tx.appAccountToken.map(token),
               let account = model.accounts.first(where: { $0.plan?.appAccountToken == buyer }) else { return }
         do {
             try await model.call { try $0.buyApple(account: account.id, transaction: v.jwsRepresentation) }
-            await t.finish()
+            await tx.finish()
             model.reload()
         } catch {
             // Refused for good (`buy_apple`): finished, and Restore Purchases can still send it.
             let refused: Bool
             if case PlaintextError.Invalid = error { refused = true } else { refused = false }
-            if refused { await t.finish() }
+            if refused { await tx.finish() }
             guard loud else { return }
             model.show(error)
-            if !refused, let b = model.banner { model.banner = b + " The App Store has the purchase, and the app sends it to your server again with each sync." }
+            if !refused, let b = model.banner { model.banner = b + " " + t("The App Store has the purchase, and the app sends it to your server again with each sync.") }
         }
     }
 
@@ -116,7 +116,7 @@ struct AppStoreRows: View {
         Group {
             ForEach(products ?? [], id: \.id) { p in
                 Button { Task { await Purchases.buy(model, p, for: plan) } } label: {
-                    Label("Subscribe for \(p.displayPrice) \(per(p.subscription?.subscriptionPeriod))", systemImage: "creditcard")
+                    Label(subscribe(p.displayPrice, p.subscription?.subscriptionPeriod), systemImage: "creditcard")
                 }
             }
             if products?.isEmpty == true {
@@ -130,16 +130,17 @@ struct AppStoreRows: View {
         .task(id: plan.apple) { products = await Purchases.products(plan.apple) }
     }
 
-    /// "a month", "3 months".
-    private func per(_ p: Product.SubscriptionPeriod?) -> String {
-        guard let p else { return "" }
-        let unit = switch p.unit {
-        case .day: "day"
-        case .week: "week"
-        case .month: "month"
-        case .year: "year"
-        @unknown default: "period"
+    /// "Subscribe for $0.99 a month", "Subscribe for $2.49 3 months".
+    private func subscribe(_ price: String, _ p: Product.SubscriptionPeriod?) -> String {
+        let v = ["price": price]
+        guard let p else { return t("Subscribe for {price}", v) }
+        let one = p.value == 1
+        return switch p.unit {
+        case .day: one ? t("Subscribe for {price} a day", v) : t("Subscribe for {price} every {n} days", n: p.value, v)
+        case .week: one ? t("Subscribe for {price} a week", v) : t("Subscribe for {price} every {n} weeks", n: p.value, v)
+        case .month: one ? t("Subscribe for {price} a month", v) : t("Subscribe for {price} every {n} months", n: p.value, v)
+        case .year: one ? t("Subscribe for {price} a year", v) : t("Subscribe for {price} every {n} years", n: p.value, v)
+        @unknown default: one ? t("Subscribe for {price} a period", v) : t("Subscribe for {price} every {n} periods", n: p.value, v)
         }
-        return p.value == 1 ? "a \(unit)" : "\(p.value) \(unit)s"
     }
 }

@@ -70,7 +70,7 @@ struct CodeScanner: View {
                 }
                 #endif
                 Text(prompt).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                Field(label: "Or paste the code") {
+                Field(label: t("Or paste the code")) {
                     TextField("plaintext:…", text: $pasted).plainInput().font(.body.monospaced()).onSubmit { submit(pasted) }
                 }
                 #if os(macOS)
@@ -93,7 +93,7 @@ struct CodeScanner: View {
                 guard case .success(let url) = r else { return }
                 let ok = url.startAccessingSecurityScopedResource()
                 defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                if let code = QRImage.read(url) { submit(code) } else { error = "There's no QR code in that image." }
+                if let code = QRImage.read(url) { submit(code) } else { error = t("There's no QR code in that image.") }
             }
         }
         #if os(macOS)

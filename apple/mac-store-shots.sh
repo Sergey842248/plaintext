@@ -4,6 +4,7 @@
 # 1440×900 window (2880×1800 on a Retina display; the store takes both), captured with screencapture
 # as 01-items, 02-shared-vault and 03-watchtower JPEGs.
 #   apple/mac-store-shots.sh <output dir>
+# SHOT_LANG=<code> takes them in that language (de, ar…).
 # Needs apple/build-rust.sh first (TARGETS=aarch64-apple-darwin is enough). The window shows on screen
 # for about half a minute, in the system's appearance. Uses port 7994 and a temporary folder.
 #
@@ -82,9 +83,11 @@ pt vault create Family >/dev/null
 pt add "Disney+" --username family.martin@gmail.com --url https://disneyplus.com --generate --vault Family >/dev/null
 pt add "Electricity" --username martin.home --url https://power.example --generate --vault Family --tag bills >/dev/null
 
+# Arabic: the app's own AppleTextDirection, which Settings → Language would write (LanguageSection.matchDirection).
+[ "${SHOT_LANG:-}" = ar ] && rtl="-AppleTextDirection YES"
 # The Debug app signs in only while it knows no account.
 forget
-open -n --stderr "$tmp/app.log" --env "PT_SIGNIN=$url	$sk	$pw" "$app"
+open -n --stderr "$tmp/app.log" --env "PT_SIGNIN=$url	$sk	$pw" "$app" ${SHOT_LANG:+--args -AppleLanguages "($SHOT_LANG)"} ${rtl:-}
 n=0 seen=""
 while [ $n -lt 120 ]; do
   sleep 0.5; n=$((n + 1))

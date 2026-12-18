@@ -38,7 +38,7 @@ enum SecurityKey {
 
     /// The challenge inside a clientDataJSON the ffi made, which Apple's API wants by itself.
     static func challenge(in clientData: Data) throws -> Data {
-        let bad = PlaintextError.Invalid(message: "the security key's answer is malformed")
+        let bad = PlaintextError.Invalid(message: "The security key's answer is malformed.")
         guard let o = try? JSONSerialization.jsonObject(with: clientData) as? [String: Any], var c = o["challenge"] as? String else { throw bad }
         c = c.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         c += String(repeating: "=", count: (4 - c.count % 4) % 4)
@@ -61,7 +61,7 @@ enum SecurityKey {
             r.excludedCredentials = exclude.map { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor(credentialID: $0, transports: ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport.allSupported) }
         }
         guard let c = try await perform(r) as? ASAuthorizationSecurityKeyPublicKeyCredentialRegistration, let att = c.rawAttestationObject else {
-            throw PlaintextError.Invalid(message: "the security key's answer is malformed")
+            throw PlaintextError.Invalid(message: "The security key's answer is malformed.")
         }
         return att
     }
@@ -81,7 +81,7 @@ enum SecurityKey {
         r.allowedCredentials = allowed.map { ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor(credentialID: $0, transports: ASAuthorizationSecurityKeyPublicKeyCredentialDescriptor.Transport.allSupported) }
         r.userVerificationPreference = .discouraged
         guard let c = try await perform(r) as? ASAuthorizationSecurityKeyPublicKeyCredentialAssertion else {
-            throw PlaintextError.Invalid(message: "the security key's answer is malformed")
+            throw PlaintextError.Invalid(message: "The security key's answer is malformed.")
         }
         return Assertion(credentialId: c.credentialID, authData: c.rawAuthenticatorData, signature: c.signature, clientData: c.rawClientDataJSON)
     }
@@ -93,13 +93,13 @@ enum SecurityKey {
     static func text(_ e: Error) -> String {
         guard let a = e as? ASAuthorizationError else { return errorText(e) }
         if #available(iOS 18, macOS 15, *), a.code == .matchedExcludedCredential {
-            return "That security key is already one this account signs in with."
+            return t("That security key is already one this account signs in with.")
         }
         switch a.code {
-        case .canceled: return "Cancelled. Try again when your key is at hand."
-        case .notInteractive, .notHandled: return "The security key prompt didn't open. Try again."
+        case .canceled: return t("Cancelled. Try again when your key is at hand.")
+        case .notInteractive, .notHandled: return t("The security key prompt didn't open. Try again.")
         // Also an app whose associated domain Apple hasn't confirmed (a test build).
-        default: return "The security key didn't answer. Try again."
+        default: return t("The security key didn't answer. Try again.")
         }
     }
 

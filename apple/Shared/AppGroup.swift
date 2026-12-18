@@ -44,21 +44,21 @@ enum AppGroup {
     /// `catchUp`). Returns what to tell the person when nothing opened.
     static func unlock(_ core: PlaintextApp, reason: String) async -> String? {
         let known = accounts
-        guard !known.isEmpty else { return "Open Plaintext and sign in first." }
+        guard !known.isEmpty else { return t("Open Plaintext and sign in first.") }
         guard known.contains(where: Keychain.hasSession) else {
-            return "Turn on “Unlock with \(Biometrics.name ?? Biometrics.fallback)” in Plaintext's settings, then unlock Plaintext once."
+            return t("Turn on “{unlock}” in Plaintext's settings, then unlock Plaintext once.", ["unlock": t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])])
         }
         let ctx = LAContext()
         do {
             try await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
         } catch {
-            return "Plaintext stays locked."
+            return t("Plaintext stays locked.")
         }
         for k in known {
             guard let u = Keychain.session(for: k, context: ctx) else { continue }
             _ = try? core.openLocal(server: k.server, unlock: u)
         }
-        return core.isUnlocked() ? nil : "Plaintext couldn't open your vaults here. Open the app and unlock it once."
+        return core.isUnlocked() ? nil : t("Plaintext couldn't open your vaults here. Open the app and unlock it once.")
     }
 
     /// Catch every open account up with the server, in memory, all at once, so

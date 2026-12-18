@@ -13,6 +13,8 @@ final class AutoFillTests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // The tests find controls by their English labels, whatever the simulator's language.
+        app.launchArguments = ["-AppleLanguages", "(en)"]
     }
 
     func shot(_ name: String) {
@@ -266,6 +268,74 @@ final class AutoFillTests: XCTestCase {
         shot("store-plan")
     }
 
+    /// One language's screens (SHOT_LANG=<code> with STORE=1, for the layout with long or right-to-left text):
+    /// first run, then after a relaunch in that language the items, an item, Watchtower and Settings. Sign-in goes
+    /// in English; the rest goes by position and by the items' titles, which aren't translated.
+    func testLanguageScreens() throws {
+        let lang = ["-AppleLanguages", "(\(try XCTUnwrap(env["PT_LANG"])))"]
+        app.launchArguments = lang
+        app.launch()
+        sleep(3)
+        shot("welcome")
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)"]
+        try signIn(autoFill: false)
+        app.terminate()
+        app.launchArguments = lang
+        app.launch()
+        let first = wait(app.staticTexts["GitHub"], 60)
+        sleep(2)
+        shot("items")
+        first.tap()
+        _ = wait(app.staticTexts["octo.alice"])
+        shot("item")
+        let tabs = app.tabBars.buttons
+        if tabs.count > 0 { tabs.element(boundBy: 1).tap() } else { wait(app.staticTexts["Watchtower"]).tap() }
+        sleep(2)
+        shot("watchtower")
+        if tabs.count > 0 { tabs.element(boundBy: tabs.count - 1).tap() } else { wait(app.buttons["settings"]).tap() }
+        sleep(2)
+        shot("settings")
+        app.swipeUp()
+        app.swipeUp()
+        shot("settings-more")
+        app.swipeDown()
+        app.swipeDown()
+        wait(app.staticTexts["alice"]).tap()
+        sleep(2)
+        shot("account")
+    }
+
+    /// Settings → Language (LANG_PICK=1): choosing Deutsch makes the app speak German once it opens again, with no
+    /// launch argument, and choosing the device's language again goes back.
+    func testLanguagePicker() throws {
+        try signIn(autoFill: false)
+        wait(app.tabBars.buttons["Settings"], 30).tap()
+        // A menu picker's label carries its value ("Language, Same as this device").
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Language'")).firstMatch
+        for _ in 0..<8 where !picker.exists { app.swipeUp() }
+        if !picker.isHittable { app.swipeDown() }
+        wait(picker).tap()
+        wait(app.buttons["Deutsch"]).tap()
+        _ = wait(app.staticTexts["Plaintext speaks it the next time it opens."])
+        shot("picked")
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        let settings = wait(app.tabBars.buttons["Einstellungen"], 60)
+        shot("german")
+        settings.tap()
+        let sprache = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sprache'")).firstMatch
+        for _ in 0..<8 where !sprache.exists { app.swipeUp() }
+        if !sprache.isHittable { app.swipeDown() }
+        wait(sprache).tap()
+        wait(app.buttons["Wie dieses Gerät"]).tap()
+        app.terminate()
+        app.launch()
+        _ = wait(app.tabBars.buttons["Settings"], 60)
+        shot("english-again")
+    }
+
     /// Folds or unfolds an iPhone Duo. With PT_HINGE, autofill.sh turns the simulator's hinge: the test writes "flat"
     /// or "closed" there and the script takes the file away once done. Without it, on any iPhone, the app
     /// (-foldOnTurn, Debug) takes turning it sideways for unfolding.
@@ -284,7 +354,7 @@ final class AutoFillTests: XCTestCase {
     /// the open item, the editor with what's typed in it, and Watchtower (`fold` says how it folds).
     func testFoldKeepsThePlace() throws {
         if env["PT_HINGE"] == nil {
-            app.launchArguments = ["-foldOnTurn"]
+            app.launchArguments += ["-foldOnTurn"]
             XCUIDevice.shared.orientation = .portrait
             addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         }

@@ -12,6 +12,7 @@ extension PlaintextError {
     }
 }
 
+/// The error's sentence in the app's language: the core's are looked up, so one with a value in it stays English.
 func errorText(_ e: Error) -> String {
-    (e as? PlaintextError)?.message ?? e.localizedDescription
+    (e as? PlaintextError).map { t($0.message) } ?? e.localizedDescription
 }

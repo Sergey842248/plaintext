@@ -22,7 +22,7 @@ struct GenOptions: Codable, Equatable {
     var capitalize = false
     var number = false
 
-    static let separators = [("-", "Hyphens"), (".", "Periods"), ("_", "Underscores"), (" ", "Spaces"), (",", "Commas")]
+    static let separators = [("-", t("Hyphens")), (".", t("Periods")), ("_", t("Underscores")), (" ", t("Spaces")), (",", t("Commas"))]
 
     var recipe: Recipe {
         switch kind {
@@ -112,38 +112,38 @@ struct GeneratorSheet: View {
                         Button(action: regenerate) { Label("Another one", systemImage: "arrow.clockwise") }
                         Spacer()
                         Button {
-                            model.copy(password, what: "Password")
+                            model.copy(password, what: t("Password"))
                             copied = true
-                        } label: { Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") }
+                        } label: { Label(copied ? t("Copied") : t("Copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                     }
                     .buttonStyle(.borderless)
                 }
                 Section {
                     Picker("Type", selection: $opts.kind) {
                         ForEach(scope.kinds, id: \.self) { k in
-                            Text(k == .random ? "Characters" : k == .words ? "Words" : "PIN").tag(k)
+                            Text(k == .random ? t("Characters") : k == .words ? t("Words") : t("PIN")).tag(k)
                         }
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     switch opts.kind {
                     case .random:
-                        slider("Length", $opts.length, 8...64)
+                        slider(t("Length"), $opts.length, 8...64)
                         Toggle("Digits", isOn: $opts.digits)
                         Toggle("Symbols", isOn: $opts.symbols)
                     case .words:
-                        slider("Words", $opts.words, 3...10)
+                        slider(t("Words"), $opts.words, 3...10)
                         Picker("Separator", selection: $opts.separator) {
                             ForEach(GenOptions.separators, id: \.0) { Text($0.1).tag($0.0) }
                         }
                         Toggle("Capitalize", isOn: $opts.capitalize)
                         Toggle("Add a number", isOn: $opts.number)
                     case .pin:
-                        slider("Length", $opts.pinLength, 4...12)
+                        slider(t("Length"), $opts.pinLength, 4...12)
                     }
                 }
                 if tooWeak {
-                    Note(text: "Too weak for your account password. Make it longer or add digits or symbols.")
+                    Note(text: t("Too weak for your account password. Make it longer or add digits or symbols."))
                 }
             }
             .formStyle(.grouped)
@@ -174,10 +174,10 @@ struct GeneratorSheet: View {
 
     private func slider(_ label: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack {
-            Text("\(label) \(Int(value.wrappedValue))").monospacedDigit().frame(width: 96, alignment: .leading)
+            Text(verbatim: "\(label) \(Int(value.wrappedValue))").monospacedDigit().frame(width: 96, alignment: .leading)
             Slider(value: value, in: range, step: 1)
                 .accessibilityLabel(label)
-                .accessibilityValue("\(Int(value.wrappedValue))")
+                .accessibilityValue(String(Int(value.wrappedValue)))
         }
     }
 

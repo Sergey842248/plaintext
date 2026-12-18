@@ -1,0 +1,554 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NFCReaderUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Plaintext تقنية NFC للتواصل مع مفتاح الأمان عند إضافته إلى حسابك أو تسجيل الدخول به."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext verwendet NFC, um mit deinem Sicherheitsschlüssel zu kommunizieren, wenn du ihn zu deinem Konto hinzufügst oder dich damit anmeldest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext uses NFC to talk to your security key when you add it to your account or sign in with it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext usa NFC para comunicarse con tu llave de seguridad cuando la añades a tu cuenta o inicias sesión con ella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext utilise le NFC pour communiquer avec votre clé de sécurité quand vous l’ajoutez à votre compte ou que vous vous connectez avec."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप अपनी सुरक्षा कुंजी को अपने खाते में जोड़ते हैं या उससे साइन इन करते हैं, तो Plaintext उससे बात करने के लिए NFC इस्तेमाल करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext memakai NFC untuk berkomunikasi dengan kunci keamanan Anda saat Anda menambahkannya ke akun atau masuk dengannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext usa l’NFC per comunicare con la tua chiave di sicurezza quando la aggiungi al tuo account o accedi con essa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextは、セキュリティキーをアカウントに追加するときや、セキュリティキーでサインインするときに、NFCを使ってセキュリティキーと通信します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext는 계정에 보안 키를 추가하거나 보안 키로 로그인할 때 NFC를 사용해 보안 키와 통신해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext gebruikt NFC om met je beveiligingssleutel te communiceren als je die aan je account toevoegt of ermee inlogt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext używa NFC do komunikacji z Twoim kluczem bezpieczeństwa, gdy dodajesz go do konta lub logujesz się nim."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext usa NFC para se comunicar com sua chave de segurança quando você a adiciona à sua conta ou entra com ela."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext usa NFC para comunicar com a sua chave de segurança quando a adiciona à sua conta ou inicia sessão com ela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext использует NFC для связи с ключом безопасности, когда вы добавляете его в аккаунт или входите с его помощью."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext använder NFC för att kommunicera med din säkerhetsnyckel när du lägger till den på ditt konto eller loggar in med den."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ใช้ NFC เพื่อสื่อสารกับคีย์ความปลอดภัยของคุณเมื่อคุณเพิ่มคีย์ลงในบัญชีหรือลงชื่อเข้าใช้ด้วยคีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext, güvenlik anahtarınızı hesabınıza eklediğinizde veya onunla oturum açtığınızda anahtarla iletişim kurmak için NFC kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext використовує NFC для зв’язку з вашим ключем безпеки, коли ви додаєте його до облікового запису або входите з ним."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext dùng NFC để giao tiếp với khóa bảo mật khi bạn thêm khóa vào tài khoản hoặc đăng nhập bằng khóa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你将安全密钥添加到账户或用它登录时，Plaintext 会使用 NFC 与它通信。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當你將安全金鑰新增到帳號或用它登入時，Plaintext 會使用 NFC 與它通訊。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم Plaintext الكاميرا لمسح رموز QR: لتسجيل الدخول على هذا الجهاز، والتحقق من الأشخاص، وإضافة الرموز لمرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext verwendet die Kamera zum Scannen von QR-Codes: zum Anmelden auf diesem Gerät, zum Verifizieren von Personen und zum Hinzufügen von Einmalcodes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext uses the camera to scan QR codes: signing in on this device, verifying people and adding one-time codes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext usa la cámara para escanear códigos QR: para iniciar sesión en este dispositivo, verificar a personas y añadir códigos de un solo uso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext utilise la caméra pour scanner des codes QR : connexion sur cet appareil, vérification de personnes et ajout de codes à usage unique."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext QR कोड स्कैन करने के लिए कैमरा इस्तेमाल करता है: इस डिवाइस पर साइन इन करने, लोगों को सत्यापित करने और वन-टाइम कोड जोड़ने के लिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext memakai kamera untuk memindai kode QR: untuk masuk di perangkat ini, memverifikasi orang, dan menambahkan kode sekali pakai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext usa la fotocamera per scansionare i codici QR: per accedere su questo dispositivo, verificare le persone e aggiungere codici monouso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextは、QRコードのスキャン（このデバイスでのサインイン、相手の確認、ワンタイムコードの追加）にカメラを使います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext는 이 기기에서 로그인하거나, 사람을 확인하거나, 일회용 코드를 추가할 때 카메라로 QR 코드를 스캔해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext gebruikt de camera om QR-codes te scannen: om op dit apparaat in te loggen, personen te verifiëren en eenmalige codes toe te voegen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext używa kamery do skanowania kodów QR: przy logowaniu na tym urządzeniu, weryfikowaniu osób i dodawaniu kodów jednorazowych."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext usa a câmera para escanear códigos QR: para entrar neste dispositivo, verificar pessoas e adicionar códigos de uso único."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext usa a câmara para digitalizar códigos QR: iniciar sessão neste dispositivo, verificar pessoas e adicionar códigos de utilização única."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext использует камеру для сканирования QR-кодов: для входа на этом устройстве, проверки людей и добавления одноразовых кодов."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext använder kameran för att skanna QR-koder: för att logga in på den här enheten, verifiera personer och lägga till engångskoder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ใช้กล้องเพื่อสแกนรหัส QR สำหรับการลงชื่อเข้าใช้บนอุปกรณ์นี้ การยืนยันบุคคล และการเพิ่มรหัสใช้ครั้งเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext, QR kodlarını taramak için kamerayı kullanır: bu cihazda oturum açmak, kişileri doğrulamak ve tek kullanımlık kod eklemek için."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext використовує камеру для сканування QR-кодів: для входу на цьому пристрої, перевірки людей і додавання одноразових кодів."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext dùng camera để quét mã QR: đăng nhập trên thiết bị này, xác minh mọi người và thêm mã dùng một lần."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 使用相机扫描 QR 码：用于在此设备上登录、验证他人以及添加一次性验证码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 使用相機掃描 QR 碼：用於在這台裝置上登入、驗證他人，以及新增一次性驗證碼。"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قفل Plaintext باستخدام Face ID بدلًا من كتابة كلمة مرورك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperre Plaintext mit Face ID, statt dein Passwort einzugeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Plaintext with Face ID instead of typing your password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea Plaintext con Face ID en lugar de escribir tu contraseña."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouillez Plaintext avec Face ID au lieu de saisir votre mot de passe."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना पासवर्ड लिखने के बजाय Face ID से Plaintext अनलॉक करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci Plaintext dengan Face ID alih-alih mengetik kata sandi Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca Plaintext con Face ID invece di inserire la tua password."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードを入力する代わりに、Face IDでPlaintextのロックを解除します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비밀번호를 입력하는 대신 Face ID로 Plaintext를 잠금 해제하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontgrendel Plaintext met Face ID in plaats van je wachtwoord te typen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odblokowuj Plaintext przez Face ID zamiast wpisywać hasło."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueie o Plaintext com o Face ID em vez de digitar sua senha."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueie o Plaintext com Face ID em vez de escrever a sua palavra-passe."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте Plaintext с помощью Face ID, не вводя пароль."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp Plaintext med Face ID i stället för att skriva ditt lösenord."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลดล็อก Plaintext ด้วย Face ID แทนการพิมพ์รหัสผ่าน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parolanızı yazmak yerine Face ID ile Plaintext’in kilidini açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблоковуйте Plaintext за допомогою Face ID замість введення пароля."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa Plaintext bằng Face ID thay vì nhập mật khẩu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Face ID 解锁 Plaintext，无需输入密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 Face ID 解鎖 Plaintext，不必輸入密碼。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتصل Plaintext بالخادم الذي تشغّله أنت أو عائلتك على شبكتك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext verbindet sich mit dem Server, den du oder deine Familie in deinem Netzwerk betreibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext connects to the server you or your family run on your network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext se conecta al servidor de tu red que gestionas tú o tu familia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext se connecte au serveur que vous ou votre famille faites fonctionner sur votre réseau."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext आपके नेटवर्क पर उस सर्वर से कनेक्ट होता है जिसे आप या आपका परिवार चलाता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext terhubung ke server yang Anda atau keluarga Anda jalankan di jaringan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext si connette al server che tu o la tua famiglia gestite sulla tua rete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextは、自分や家族がネットワーク上で運用しているサーバーに接続します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext는 내 네트워크에서 나나 가족이 운영하는 서버에 연결해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext maakt verbinding met de server die jij of je gezin op je netwerk beheert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext łączy się z serwerem, który Ty lub Twoja rodzina prowadzicie w Twojej sieci."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext se conecta ao servidor que você ou sua família mantêm na sua rede."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext liga-se ao servidor que gere, ou que a sua família gere, na sua rede."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext подключается к серверу, который вы или ваша семья запускаете в своей сети."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ansluter till servern som du eller din familj driver i ditt nätverk."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext เชื่อมต่อกับเซิร์ฟเวอร์ที่คุณหรือครอบครัวของคุณใช้งานในเครือข่ายของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext, sizin veya ailenizin ağınızda çalıştırdığı sunucuya bağlanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext підключається до сервера у вашій мережі, яким керуєте ви або ваша родина."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext kết nối với máy chủ mà bạn hoặc gia đình bạn vận hành trong mạng của mình."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 会连接你或家人在你网络中运行的服务器。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 會連線到你或家人在你網路上執行的伺服器。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -15,9 +15,17 @@
   "one": "After {n} minute",
   "other": "After {n} minutes"
  },
+ "Connected to {n} browsers": {
+  "one": "Connected to {n} browser",
+  "other": "Connected to {n} browsers"
+ },
  "Copied secrets clear from the clipboard after {n} seconds.": {
   "one": "Copied secrets clear from the clipboard after {n} second.",
   "other": "Copied secrets clear from the clipboard after {n} seconds."
+ },
+ "Dropped {n} unsent changes": {
+  "one": "Dropped {n} unsent change",
+  "other": "Dropped {n} unsent changes"
  },
  "Dropped {n} unsent changes to {name}.": {
   "one": "Dropped {n} unsent change to {name}.",
@@ -38,6 +46,30 @@
  "Seen in {n} breaches": {
   "one": "Seen in {n} breach",
   "other": "Seen in {n} breaches"
+ },
+ "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.": {
+  "one": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery code left.",
+  "other": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left."
+ },
+ "Subscribe for {price} every {n} days": {
+  "one": "Subscribe for {price} every {n} day",
+  "other": "Subscribe for {price} every {n} days"
+ },
+ "Subscribe for {price} every {n} months": {
+  "one": "Subscribe for {price} every {n} month",
+  "other": "Subscribe for {price} every {n} months"
+ },
+ "Subscribe for {price} every {n} periods": {
+  "one": "Subscribe for {price} every {n} period",
+  "other": "Subscribe for {price} every {n} periods"
+ },
+ "Subscribe for {price} every {n} weeks": {
+  "one": "Subscribe for {price} every {n} week",
+  "other": "Subscribe for {price} every {n} weeks"
+ },
+ "Subscribe for {price} every {n} years": {
+  "one": "Subscribe for {price} every {n} year",
+  "other": "Subscribe for {price} every {n} years"
  },
  "This password appeared in {n} data breaches. Change it.": {
   "one": "This password appeared in {n} data breach. Change it.",
@@ -78,6 +110,10 @@
  "{n} seats paid for": {
   "one": "{n} seat paid for",
   "other": "{n} seats paid for"
+ },
+ "{n} seconds left": {
+  "one": "{n} second left",
+  "other": "{n} seconds left"
  },
  "{n}s left": {
   "one": "{n}s left",

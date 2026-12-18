@@ -32,7 +32,7 @@ struct AutoFillView: View {
                 .sheet(isPresented: $generating) {
                     GeneratorSheet(model: model)
                 }
-                .alert(confirming.map { s in model.sites.first.map { "Fill \(s.title)? It isn't saved for \(host($0))." } ?? "Fill \(s.title)? This app doesn't say which website it signs in to." } ?? "",
+                .alert(confirming.map { s in model.sites.first.map { t("Fill {title}? It isn't saved for {host}.", ["title": s.title, "host": host($0)]) } ?? t("Fill {title}? This app doesn't say which website it signs in to.", ["title": s.title]) } ?? "",
                        isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }), presenting: confirming) { s in
                     Button("Fill") { model.fill(account: s.accountId, vault: s.vaultId, item: s.id) }
                     Button("Cancel", role: .cancel) {}
@@ -57,9 +57,9 @@ struct AutoFillView: View {
                 }
             }
         } else if !model.unlocked {
-            Message(icon: Biometrics.icon, text: "Unlock Plaintext to fill") {
+            Message(icon: Biometrics.icon, text: t("Unlock Plaintext to fill")) {
                 Button { Task { await model.unlock() } } label: {
-                    if model.unlocking { ProgressView().tint(Palette.accentFg) } else { Text("Unlock with \(Biometrics.name ?? Biometrics.fallback)") }
+                    if model.unlocking { ProgressView().tint(Palette.accentFg) } else { Text(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])) }
                 }
                 .buttonStyle(PrimaryButtonStyle(busy: model.unlocking))
                 .disabled(model.unlocking)
@@ -76,7 +76,7 @@ struct AutoFillView: View {
     private var list: some View {
         List {
             if let p = model.passkeyRequest {
-                Section("Passkeys for \(p.rp)") {
+                Section(t("Passkeys for {site}", ["site": p.rp])) {
                     let keys = model.passkeys
                     if keys.isEmpty {
                         Text("No passkey for this site is saved in Plaintext.").foregroundStyle(Palette.muted)
@@ -86,19 +86,19 @@ struct AutoFillView: View {
                         Button { Task { await model.signIn(k, hash: p.clientDataHash) } } label: {
                             Row(title: k.title.isEmpty ? k.rpId : k.title, subtitle: k.userName, icon: "person.badge.key")
                         }
-                        .accessibilityLabel("Sign in with the passkey for \(k.userName)")
+                        .accessibilityLabel(t("Sign in with the passkey for {username}", ["username": k.userName]))
                     }
                 }
             }
             if model.query.isEmpty, !model.suggested.isEmpty {
-                Section(model.sites.first.map { "Saved for \(host($0))" } ?? "Saved for this site") {
+                Section(model.sites.first.map { t("Saved for {host}", ["host": host($0)]) } ?? t("Saved for this site")) {
                     rows(model.suggested, saved: true)
                 }
             }
-            Section(model.query.isEmpty ? (model.wantsCode ? "All one-time codes" : "All logins") : "Results") {
+            Section(model.query.isEmpty ? (model.wantsCode ? t("All one-time codes") : t("All logins")) : t("Results")) {
                 let all = model.all
                 if all.isEmpty {
-                    Text(model.query.isEmpty ? (model.wantsCode ? "No one-time codes yet." : "No logins yet.") : "Nothing matches “\(model.query)”.").foregroundStyle(Palette.muted)
+                    Text(model.query.isEmpty ? (model.wantsCode ? t("No one-time codes yet.") : t("No logins yet.")) : t("Nothing matches “{query}”.", ["query": model.query])).foregroundStyle(Palette.muted)
                 }
                 // Without a site (an app that names none) there's nothing to check against: each one asks, so an app
                 // posing as another gets nothing with one tap.
@@ -108,7 +108,7 @@ struct AutoFillView: View {
         .disabled(model.busy)
         // Signing in with a passkey.
         .overlay { if model.busy { ProgressView() } }
-        .searchable(text: $model.query, prompt: model.wantsCode ? "Search one-time codes" : "Search logins")
+        .searchable(text: $model.query, prompt: model.wantsCode ? t("Search one-time codes") : t("Search logins"))
     }
 
     /// Logins (or their one-time codes) to fill; ones not `saved` for this site ask first (a look-alike
@@ -127,14 +127,14 @@ struct AutoFillView: View {
             } label: {
                 Row(title: s.title, subtitle: s.subtitle, icon: nil)
             }
-            .accessibilityLabel("Fill \(s.title)\(s.subtitle.isEmpty ? "" : ", \(s.subtitle)")")
+            .accessibilityLabel(t("Fill {title}", ["title": s.title + (s.subtitle.isEmpty ? "" : ", \(s.subtitle)")]))
         }
     }
 
     private func register(rp: String, user: String) -> some View {
         VStack(spacing: 16) {
             Image(systemName: "person.badge.key").font(.system(size: 44)).foregroundStyle(Palette.accent)
-            Text("Save a passkey for \(rp)?").font(.title3.bold()).multilineTextAlignment(.center)
+            Text(t("Save a passkey for {site}?", ["site": rp])).font(.title3.bold()).multilineTextAlignment(.center)
             if !user.isEmpty { Text(user).foregroundStyle(Palette.muted) }
             Text("It goes into your login for this site, or a new one in your default vault, and syncs to your other devices.")
                 .font(.callout).foregroundStyle(Palette.muted).multilineTextAlignment(.center)

@@ -102,7 +102,8 @@ final class Bridge: ObservableObject {
         } catch let f as Fail {
             out = Bridge.error(f.name, f.text)
         } catch {
-            out = Bridge.error(Bridge.errorName(error), errorText(error))
+            // The core's English: the CLI stays English, and the extension translates by looking the English up.
+            out = Bridge.error(Bridge.errorName(error), (error as? PlaintextError)?.message ?? error.localizedDescription)
         }
         return Bridge.frame(out)
     }
@@ -336,13 +337,13 @@ final class Bridge: ObservableObject {
         guard matching() != nil else { throw Fail("not_found", "The Plaintext app isn't signed in to \(username) on \(host).") }
         // A lock ends the sessions it hands out unless Touch ID keeps them, so "Immediately" would end this one at once.
         if locksAtOnce && !(UserDefaults.standard.bool(forKey: Prefs.biometrics) && Biometrics.available) {
-            throw Fail("refused", "Plaintext locks as soon as you switch to another app. Choose another Auto-lock time in Plaintext's Settings, or turn on “Unlock with \(Biometrics.name ?? Biometrics.fallback)”, to unlock the CLI from it.")
+            throw Fail("refused", "Plaintext locks as soon as you switch to another app. Choose another Auto-lock time in Plaintext's Settings, or turn on “Unlock with \(Biometrics.name ?? "your Mac password")”, to unlock the CLI from it.")
         }
         let gen = try await waitUnlocked()
         guard let k = matching(), model?.account(k.id) != nil else {
             throw Fail("locked", "\(username) on \(host) is locked in Plaintext. Unlock it there, then try again.")
         }
-        try await allowed("let \(p.name) unlock \(k.name) for 12 hours", gen: gen)
+        try await allowed(t("let {name} unlock {account} for 12 hours", ["name": p.name, "account": k.name]), gen: gen)
         // Locks once the answer is built (Touch ID, which "Immediately" needs here, keeps the session handed out).
         defer { lockIfLeft() }
         try still(p)
@@ -429,9 +430,9 @@ protocol BridgePrompts {
 struct SystemPrompts: BridgePrompts {
     func pair(name: String, code: String, valid: @escaping () -> Bool) async -> Bool {
         await PromptWindow().run(
-            message: "Pair \(name) with Plaintext?",
-            detail: "Pair only if \(name) shows the same code:\n\n\(code)\n\nOnce paired, it can ask Plaintext to unlock, and Plaintext asks you each time.",
-            ok: "Pair", cancel: "Don't Pair", valid: valid)
+            message: t("Pair {name} with Plaintext?", ["name": name]),
+            detail: t("Pair only if {name} shows the same code:\n\n{code}\n\nOnce paired, it can ask Plaintext to unlock, and Plaintext asks you each time.", ["name": name, "code": code]),
+            ok: t("Pair"), cancel: t("Don't Pair"), valid: valid)
     }
 
     func allow(reason: String, valid: @escaping () -> Bool) async -> Bool {
@@ -668,8 +669,8 @@ enum Manifests {
         panel.canChooseFiles = false
         panel.canCreateDirectories = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Connect"
-        panel.message = "Choose Application Support and click Connect, so Plaintext can tell Chrome, Firefox, Edge and Brave where it is."
+        panel.prompt = t("Connect")
+        panel.message = t("Choose Application Support and click Connect, so Plaintext can tell Chrome, Firefox, Edge and Brave where it is.")
         guard panel.runModal() == .OK, let picked = panel.url else { return nil }
         guard picked.resolvingSymlinksInPath().path == support.resolvingSymlinksInPath().path else { throw ConnectError.otherFolder }
         return write(support: picked, host: host).count
@@ -677,7 +678,7 @@ enum Manifests {
 
     enum ConnectError: LocalizedError {
         case otherFolder
-        var errorDescription: String? { "That's another folder. Choose Application Support, the one the panel opens at." }
+        var errorDescription: String? { t("That's another folder. Choose Application Support, the one the panel opens at.") }
     }
 
     /// Writes into `support` (a Library/Application Support); returns the manifests written or already current.
@@ -725,10 +726,10 @@ struct PairedClientsSection: View {
     var body: some View {
         Section {
             HStack {
-                Text(connected > 0 ? "Connected to \(connected) browser\(connected == 1 ? "" : "s")" : "Let Chrome, Firefox, Edge and Brave find Plaintext")
+                Text(connected > 0 ? t("Connected to {n} browsers", n: connected) : t("Let Chrome, Firefox, Edge and Brave find Plaintext"))
                     .foregroundStyle(Palette.fg)
                 Spacer()
-                Button(connected > 0 ? "Connect Again…" : "Connect Browsers…") {
+                Button(connected > 0 ? t("Connect Again…") : t("Connect Browsers…")) {
                     do {
                         if let n = try Manifests.connect() { connected = n; connectError = nil }
                     } catch {
@@ -744,7 +745,7 @@ struct PairedClientsSection: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.name).foregroundStyle(Palette.fg)
-                        Text("Paired \(Date(timeIntervalSince1970: TimeInterval(p.added)).formatted(date: .abbreviated, time: .omitted))").font(.caption).foregroundStyle(Palette.muted)
+                        Text(t("Paired {date}", ["date": Date(timeIntervalSince1970: TimeInterval(p.added)).formatted(date: .abbreviated, time: .omitted)])).font(.caption).foregroundStyle(Palette.muted)
                     }
                     Spacer()
                     Button("Remove", role: .destructive) { bridge.remove(p.id) }

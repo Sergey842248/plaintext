@@ -2,10 +2,10 @@ import SwiftUI
 
 func roleName(_ r: Role?) -> String {
     switch r {
-    case .owner: return "Can manage"
-    case .writer: return "Can edit"
-    case .reader: return "Can view"
-    case nil: return "Access ended"
+    case .owner: return t("Can manage")
+    case .writer: return t("Can edit")
+    case .reader: return t("Can view")
+    case nil: return t("Access ended")
     }
 }
 
@@ -24,9 +24,9 @@ struct Avatars: View {
                     .overlay(Text(n.prefix(1).uppercased()).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted))
                     .frame(width: 22, height: 22)
             }
-            if names.count > 4 { Text("+\(names.count - 4)").font(.caption2).foregroundStyle(Palette.muted).padding(.leading, 8) }
+            if names.count > 4 { Text(verbatim: "+\(names.count - 4)").font(.caption2).foregroundStyle(Palette.muted).padding(.leading, 8) }
         }
-        .accessibilityLabel("Shared with \(names.joined(separator: ", "))")
+        .accessibilityLabel(t("Shared with {names}", ["names": names.joined(separator: ", ")]))
     }
 }
 
@@ -46,8 +46,8 @@ struct VaultsView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: v.members.count > 1 ? "person.2.fill" : "lock.fill").foregroundStyle(Palette.accent).frame(width: 28)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(v.name).foregroundStyle(Palette.fg)
-                                    Text("\(v.itemCount) items · \(roleName(v.role))").font(.subheadline).foregroundStyle(Palette.muted)
+                                    Text(vaultName(v.name)).foregroundStyle(Palette.fg)
+                                    Text(t("{n} items", n: Int(v.itemCount)) + " · " + roleName(v.role)).font(.subheadline).foregroundStyle(Palette.muted)
                                 }
                                 Spacer()
                                 if v.members.count > 1 { Avatars(names: v.members) }
@@ -73,7 +73,7 @@ struct VaultsView: View {
                         .disabled(busy)
                         .listRowBackground(Palette.surface)
                 } header: {
-                    Text(model.accounts.count > 1 ? accountLabel(a) : "Vaults")
+                    Text(model.accounts.count > 1 ? accountLabel(a) : t("Vaults"))
                 }
             }
         }
@@ -131,12 +131,12 @@ struct VaultDetail: View {
                             .overlay(Text(m.username.prefix(1).uppercased()).font(.headline).foregroundStyle(Palette.muted))
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
-                                Text(m.isMe ? "\(m.username) (you)" : m.username).foregroundStyle(Palette.fg)
+                                Text(m.isMe ? m.username + " " + t("(you)") : m.username).foregroundStyle(Palette.fg)
                                 if m.verified && !m.isMe {
                                     Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent).font(.caption).accessibilityLabel("Verified")
                                 }
                             }
-                            Text([roleName(m.role), m.expires.map { "until \(date(seconds: $0))" }].compactMap { $0 }.joined(separator: " · "))
+                            Text([roleName(m.role), m.expires.map { t("until {date}", ["date": date(seconds: $0)]) }].compactMap { $0 }.joined(separator: " · "))
                                 .font(.subheadline).foregroundStyle(Palette.muted)
                         }
                         Spacer()
@@ -158,7 +158,7 @@ struct VaultDetail: View {
                 if owner && info?.isAccount == false {
                     Button { sharing = true } label: { Label("Share vault", systemImage: "person.badge.plus") }.listRowBackground(Palette.surface)
                 } else if owner {
-                    Text("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.")
+                    Text("This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key.")
                         .foregroundStyle(Palette.muted).listRowBackground(Palette.surface)
                 }
             } header: {
@@ -183,7 +183,7 @@ struct VaultDetail: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle(info?.name ?? "Vault")
+        .navigationTitle(info.map { vaultName($0.name) } ?? t("Vault"))
         .overlay { if !loaded { ProgressView() } }
         .task {
             await load()
@@ -201,7 +201,7 @@ struct VaultDetail: View {
             }
         }
         .sheet(isPresented: $sharing, onDismiss: { Task { await load() } }) { ShareVaultSheet(account: account, vault: vault) }
-        .confirmationDialog("Remove \(removing?.username ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(t("Remove {name}?", ["name": removing?.username ?? ""]), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             Button("Remove", role: .destructive) { if let m = removing { remove(m) } }
         } message: {
             Text("The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices.")
@@ -219,7 +219,7 @@ struct VaultDetail: View {
 
     private func rename(_ n: String) {
         guard working == nil else { return }
-        working = "Renaming the vault…"
+        working = t("Renaming the vault…")
         Task {
             defer { working = nil }
             do { try await model.call { try $0.renameVault(account: account, vault: vault, name: n) }; model.reload() } catch { model.show(error) }
@@ -228,14 +228,14 @@ struct VaultDetail: View {
 
     private func remove(_ m: MemberInfo) {
         guard working == nil else { return }
-        working = "Replacing the vault key…"
+        working = t("Replacing the vault key…")
         Task {
             defer { working = nil }
             do {
                 try await model.call { try $0.revoke(account: account, vault: vault, username: m.username) }
                 model.reload()
                 await load()
-                model.flash("Removed \(m.username)")
+                model.flash(t("Removed {name}", ["name": m.username]))
             } catch { model.show(error) }
         }
     }
@@ -265,7 +265,7 @@ struct ShareVaultSheet: View {
                     }
                     if let found {
                         VStack(alignment: .leading, spacing: 4) {
-                            Label(foundVerified ? "Verified" : "Not verified yet", systemImage: "checkmark.seal")
+                            Label(foundVerified ? t("Verified") : t("Not verified yet"), systemImage: "checkmark.seal")
                                 .foregroundStyle(foundVerified ? Palette.accent : Palette.warn)
                                 .font(.subheadline)
                             Text(found).font(.caption.monospaced()).foregroundStyle(Palette.muted)
@@ -275,7 +275,7 @@ struct ShareVaultSheet: View {
                 } header: {
                     Text("Person")
                 } footer: {
-                    Text("People are found by their exact username on \(accountLabel(model.account(account)).components(separatedBy: "@").last ?? "this server").")
+                    Text(t("People are found by their exact username on {server}.", ["server": accountLabel(model.account(account)).components(separatedBy: "@").last ?? t("this server")]))
                 }
                 if !people.isEmpty {
                     Section("Everyone on this server") {
@@ -361,7 +361,7 @@ struct ShareVaultSheet: View {
             do {
                 try await model.call { try $0.shareVault(account: account, vault: vault, username: u, role: r, expires: exp) }
                 model.reload()
-                model.flash("Shared with \(u)")
+                model.flash(t("Shared with {name}", ["name": u]))
                 dismiss()
             } catch { self.error = errorText(error) }
         }
@@ -383,11 +383,11 @@ struct VerifyView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("This makes sure your server can't swap their key for its own. Compare the numbers in person or on a call, or scan each other's code.")
+                Text("This makes sure your server can’t swap their key for its own. Compare the numbers in person or on a call, or scan each other’s code.")
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(username)'s fingerprint").font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                    Text(t("{name}’s fingerprint", ["name": username])).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     CodeBlock(text: theirs, size: .title3)
                 }
                 VStack(alignment: .leading, spacing: 6) {
@@ -396,10 +396,10 @@ struct VerifyView: View {
                 }
                 if !myCode.isEmpty {
                     QRImage(text: myCode).frame(maxWidth: 220).frame(maxWidth: .infinity)
-                    Text("Let \(username) scan this.").font(.footnote).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
+                    Text(t("Let {name} scan this.", ["name": username])).font(.footnote).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
                 }
                 if verified {
-                    Label("\(username) is verified", systemImage: "checkmark.seal.fill").foregroundStyle(Palette.accent).font(.headline)
+                    Label(t("{name} is verified", ["name": username]), systemImage: "checkmark.seal.fill").foregroundStyle(Palette.accent).font(.headline)
                 } else {
                     Button { scanning = true } label: { Label("Scan their code", systemImage: "qrcode.viewfinder") }.buttonStyle(PrimaryButtonStyle())
                     Button { mark() } label: {
@@ -414,7 +414,7 @@ struct VerifyView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Palette.bg)
-        .navigationTitle("Verify \(username)")
+        .navigationTitle(t("Verify {name}", ["name": username]))
         .inlineTitle()
         .task {
             // Without theirs there's nothing to compare: say why.
@@ -424,11 +424,11 @@ struct VerifyView: View {
             verified = (try? await model.call { $0.isVerified(account: account, username: username) }) ?? false
         }
         .sheet(isPresented: $scanning) {
-            CodeScanner(title: "Scan their code", prompt: "Ask \(username) to open Verify on their device.") { code in
+            CodeScanner(title: t("Scan their code"), prompt: t("Ask {name} to open Verify on their device.", ["name": username])) { code in
                 do {
                     let who = try await model.call { try $0.verifyScanned(account: account, code: code) }
                     if who == username { verified = true }
-                    model.flash("\(who) is verified")
+                    model.flash(t("{name} is verified", ["name": who]))
                     return nil
                 } catch { return errorText(error) }
             }
@@ -458,7 +458,7 @@ struct AuditView: View {
     var body: some View {
         List(Array(entries.enumerated()), id: \.offset) { _, e in
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(e.username) \(e.action)").foregroundStyle(Palette.fg)
+                Text(verbatim: "\(e.username) \(e.action)").foregroundStyle(Palette.fg)
                 Text(date(seconds: e.ts)).font(.caption).foregroundStyle(Palette.muted)
             }
             .listRowBackground(Palette.surface)
@@ -510,7 +510,7 @@ struct ShareItemSheet: View {
                         if let found {
                             HStack(spacing: 6) {
                                 Text(found.name).fontWeight(.semibold).foregroundStyle(Palette.fg)
-                                Label(found.verified ? "Verified" : "Not verified yet", systemImage: "checkmark.seal")
+                                Label(found.verified ? t("Verified") : t("Not verified yet"), systemImage: "checkmark.seal")
                                     .foregroundStyle(found.verified ? Palette.accent : Palette.warn)
                                     .font(.subheadline)
                             }
@@ -527,7 +527,7 @@ struct ShareItemSheet: View {
                     Section {
                         Text(link).font(.footnote.monospaced()).lineLimit(4)
                         ShareLink(item: link) { Label("Share link", systemImage: "square.and.arrow.up") }
-                        Button { model.copy(link, what: "Link") } label: { Label("Copy link", systemImage: "doc.on.doc") }
+                        Button { model.copy(link, what: t("Link")) } label: { Label("Copy link", systemImage: "doc.on.doc") }
                     } footer: {
                         Text("Anyone with this link can see this item until it expires.")
                     }
@@ -547,10 +547,10 @@ struct ShareItemSheet: View {
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
             }
             .formStyle(.grouped)
-            .navigationTitle("Share \(title)")
+            .navigationTitle(t("Share {title}", ["title": title]))
             .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(link == nil ? "Cancel" : "Done") { dismiss() }.disabled(busy) }
+                ToolbarItem(placement: .cancellationAction) { Button(link == nil ? t("Cancel") : t("Done")) { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
                     if busy {
                         ProgressView().controlSize(.small)
@@ -602,7 +602,7 @@ struct ShareItemSheet: View {
             defer { busy = false }
             do {
                 try await model.call { try $0.sendItem(account: ref.account, vault: ref.vault, id: ref.item, to: u, expires: exp) }
-                model.flash("Sent to \(u)")
+                model.flash(t("Sent to {name}", ["name": u]))
                 dismiss()
             } catch { self.error = errorText(error) }
         }

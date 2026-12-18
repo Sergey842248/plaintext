@@ -196,9 +196,9 @@ enum Biometrics {
     /// What unlocks when `name` is nil.
     static var fallback: String {
         #if os(macOS)
-        "your Mac password"
+        t("your Mac password")
         #else
-        "your passcode"
+        t("your passcode")
         #endif
     }
 

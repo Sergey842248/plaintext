@@ -43,7 +43,7 @@ enum Palette {
 struct Wordmark: View {
     var size: CGFloat = 34
     var body: some View {
-        (Text("plain").foregroundColor(Palette.fg) + Text("text").foregroundColor(Palette.accent))
+        (Text(verbatim: "plain").foregroundColor(Palette.fg) + Text(verbatim: "text").foregroundColor(Palette.accent))
             .font(.system(size: size, weight: .bold, design: .monospaced))
             .accessibilityLabel("Plaintext")
     }
@@ -95,7 +95,7 @@ func kindIcon(_ kind: String) -> String {
 }
 
 func kindName(_ kind: String) -> String {
-    itemKinds().first { $0.id == kind }?.name ?? kind.replacingOccurrences(of: "_", with: " ").capitalized
+    itemKinds().first { $0.id == kind }.map { t($0.name) } ?? kind.replacingOccurrences(of: "_", with: " ").capitalized
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
@@ -152,7 +152,7 @@ struct StrengthMeter: View {
     let password: String
     var body: some View {
         let s = passwordStrength(password: password)
-        let words = ["Weak", "Fair", "Good", "Strong"]
+        let words = [t("Weak"), t("Fair"), t("Good"), t("Strong")]
         let colors = [Palette.danger, Palette.warn, Palette.accent, Palette.accent]
         HStack(spacing: 8) {
             HStack(spacing: 3) {
@@ -163,6 +163,6 @@ struct StrengthMeter: View {
             Text(password.isEmpty ? " " : words[Int(s.level)]).font(.caption).foregroundStyle(Palette.muted).frame(width: 48, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(password.isEmpty ? "No password yet" : "Strength: \(words[Int(s.level)])")
+        .accessibilityLabel(password.isEmpty ? t("No password yet") : t("Strength: {strength}", ["strength": words[Int(s.level)]]))
     }
 }

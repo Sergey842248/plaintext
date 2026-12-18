@@ -17,7 +17,7 @@ struct AgentsView: View {
             }
             .listRowBackground(Color.clear)
             ForEach(model.accounts, id: \.id) { a in
-                Section(model.accounts.count > 1 ? accountLabel(a) : "Your agents") {
+                Section(model.accounts.count > 1 ? accountLabel(a) : t("Your agents")) {
                     ForEach(agents[a.id] ?? [], id: \.name) { ag in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
@@ -26,13 +26,13 @@ struct AgentsView: View {
                                 Toggle("On", isOn: Binding(get: { !ag.disabled }, set: { if !$0 { disabling = (a.id, ag.name) } }))
                                     .labelsHidden()
                                     .disabled(ag.disabled || busy)
-                                    .accessibilityLabel(ag.disabled ? "\(ag.name) is off" : "Turn off \(ag.name)")
+                                    .accessibilityLabel(ag.disabled ? t("{name} is off", ["name": ag.name]) : t("Turn off {name}", ["name": ag.name]))
                             }
                             ForEach(ag.access, id: \.vaultId) { x in
-                                Text("\(x.vaultName): \(roleName(x.role).lowercased())\(x.expires.map { ", until \(date(seconds: $0))" } ?? "")")
+                                Text(x.expires.map { t("{vault}: {role}, until {date}", ["vault": vaultName(x.vaultName), "role": lower(roleName(x.role)), "date": date(seconds: $0)]) } ?? t("{vault}: {role}", ["vault": vaultName(x.vaultName), "role": lower(roleName(x.role))]))
                                     .font(.subheadline).foregroundStyle(Palette.muted)
                             }
-                            Text(ag.lastActive.map { "Last active \(date(seconds: $0))" } ?? "Not used yet").font(.caption).foregroundStyle(Palette.muted)
+                            Text(ag.lastActive.map { t("Last active {date}", ["date": date(seconds: $0)]) } ?? t("Not used yet")).font(.caption).foregroundStyle(Palette.muted)
                         }
                         .padding(.vertical, 4)
                         .listRowBackground(Palette.surface)
@@ -51,7 +51,7 @@ struct AgentsView: View {
         }
         .refreshable { await load() }
         .sheet(item: Binding(get: { creating.map { IdBox(id: $0) } }, set: { creating = $0?.id }), onDismiss: { Task { await load() } }) { NewAgent(account: $0.id) }
-        .confirmationDialog("Turn off \(disabling?.1 ?? "")?", isPresented: Binding(get: { disabling != nil }, set: { if !$0 { disabling = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(t("Turn off {name}?", ["name": disabling?.1 ?? ""]), isPresented: Binding(get: { disabling != nil }, set: { if !$0 { disabling = nil } }), titleVisibility: .visible) {
             Button("Turn off", role: .destructive) {
                 guard let (a, name) = disabling, !busy else { return }
                 busy = true
@@ -75,8 +75,8 @@ struct AgentsView: View {
 struct IdBox: Identifiable { let id: String }
 
 /// Shown where a vault to share is picked and there is none but Personal.
-let noShareableVault = "Make another vault to share first.\n\nYour Account vault can't be shared: it holds the login for your Plaintext account."
-func alreadyInAll(_ name: String) -> String { "\(name) already has access to every vault you can share.\n\nTo change what it can do, share that vault with it again from the vault's Members." }
+let noShareableVault = t("Make another vault to share first.\n\nYour Account vault can't be shared: it holds the login for your Plaintext account.")
+func alreadyInAll(_ name: String) -> String { t("{name} already has access to every vault you can share.\n\nTo change what it can do, share that vault with it again from the vault's Members.", ["name": name]) }
 
 /// Name → vault and role → expiry → the key, shown once.
 struct NewAgent: View {
@@ -103,15 +103,15 @@ struct NewAgent: View {
                 if let key {
                     Section {
                         Text(key).font(.callout.monospaced())
-                        Button { model.copy(key, what: "Agent key") } label: { Label("Copy", systemImage: "doc.on.doc") }
+                        Button { model.copy(key, what: t("Agent key")) } label: { Label("Copy", systemImage: "doc.on.doc") }
                         if let warning { Note(text: warning) }
                     } header: {
                         Text("Agent key")
                     } footer: {
-                        Text("This is the only time it's shown. Store it where the agent runs; anyone with it acts as \(name.lowercased()).")
+                        Text(t("This is the only time it's shown. Store it where the agent runs; anyone with it acts as {name}.", ["name": name.lowercased()]))
                     }
                     Section("Use it") {
-                        Text("PLAINTEXT_SERVER=\(server) PLAINTEXT_AGENT_KEY=… API_TOKEN=\"pt://Vault/Item/password\" plaintext run -- ./deploy.sh")
+                        Text(verbatim: "PLAINTEXT_SERVER=\(server) PLAINTEXT_AGENT_KEY=… API_TOKEN=\"pt://Vault/Item/password\" plaintext run -- ./deploy.sh")
                             .font(.caption.monospaced()).textSelection(.enabled)
                         Text("For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.")
                             .font(.caption).foregroundStyle(Palette.muted)
@@ -125,7 +125,7 @@ struct NewAgent: View {
                             Text(noShareableVault).foregroundStyle(Palette.muted)
                         } else {
                             Picker("Vault", selection: $vault) {
-                                ForEach(shareable, id: \.id) { Text($0.name).tag($0.id) }
+                                ForEach(shareable, id: \.id) { Text(vaultName($0.name)).tag($0.id) }
                             }
                         }
                         Picker("Role", selection: $role) {
@@ -147,7 +147,7 @@ struct NewAgent: View {
             .inlineTitle()
             .toolbar {
                 // Not while creating: the agent's key shows only once, here.
-                ToolbarItem(placement: .cancellationAction) { Button(key == nil ? "Cancel" : "Done") { dismiss() }.disabled(busy) }
+                ToolbarItem(placement: .cancellationAction) { Button(key == nil ? t("Cancel") : t("Done")) { dismiss() }.disabled(busy) }
                 if key == nil {
                     ToolbarItem(placement: .confirmationAction) {
                         if busy { ProgressView().controlSize(.small) } else { Button("Create", action: create).disabled(!validUsername(username: name.lowercased()) || vault.isEmpty) }
@@ -173,7 +173,7 @@ struct NewAgent: View {
                 let made = try await model.call { try $0.createAgent(account: account, name: n, vault: v, role: r, expires: exp) }
                 key = made.key
                 // In this sheet: the banner behind it would be gone before the key is put away.
-                warning = made.warning
+                warning = made.warning.map { t($0) }
                 model.reload()
             } catch { self.error = errorText(error) }
         }

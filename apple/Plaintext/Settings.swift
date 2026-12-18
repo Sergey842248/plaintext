@@ -3,6 +3,51 @@ import StoreKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Settings → Language (UI.md "Languages"): the system's language, or one chosen just for Plaintext, kept in the
+/// app's own AppleLanguages as the system's per-app language is, so it applies when the app next opens.
+struct LanguageSection: View {
+    private static let key = "AppleLanguages"
+    /// The app's own choice, not the system's list the same key also reads.
+    private static var saved: String {
+        // The system's per-app setting may write a regional tag (en-GB, de-AT): show the language it picks.
+        let tag = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?[key] as? [String])?.first ?? ""
+        return tag.isEmpty ? "" : Bundle.preferredLocalizations(from: languages.map(\.code), forPreferences: [tag]).first ?? ""
+    }
+    @State private var picked = LanguageSection.saved
+    /// The language the app opened in, for the note that a change applies next time.
+    private static let atLaunch = saved
+
+    #if os(macOS)
+    /// AppKit mirrors a Mac app for a right-to-left language only when the Mac itself speaks one, or with
+    /// AppleTextDirection: keep it in step with the app's own language, here and at launch (a choice made in System
+    /// Settings → Language & Region), for the next time the app opens.
+    /// Called at launch first, which also pins `atLaunch` there.
+    static func matchDirection() {
+        _ = atLaunch
+        // No choice of its own: the Mac's direction. A left-to-right one stays so on a right-to-left Mac.
+        let k = "AppleTextDirection", lang = saved
+        if lang.isEmpty { UserDefaults.standard.removeObject(forKey: k) } else { UserDefaults.standard.set(Locale.Language(identifier: lang).characterDirection == .rightToLeft, forKey: k) }
+    }
+    #endif
+
+    var body: some View {
+        Section {
+            Picker("Language", selection: $picked) {
+                Text("Same as this device").tag("")
+                ForEach(languages, id: \.code) { Text(verbatim: $0.name).tag($0.code) }
+            }
+            .onChange(of: picked) { _, l in
+                if l.isEmpty { UserDefaults.standard.removeObject(forKey: Self.key) } else { UserDefaults.standard.set([l], forKey: Self.key) }
+                #if os(macOS)
+                Self.matchDirection()
+                #endif
+            }
+        } footer: {
+            if picked != Self.atLaunch { Text("Plaintext speaks it the next time it opens.") }
+        }
+    }
+}
+
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoLockMinutes) private var autoLock = 10
@@ -49,7 +94,7 @@ struct SettingsView: View {
                 }
                 .onChange(of: autoLock) { _, _ in Prefs.shareWithExtensions() }
                 if Biometrics.available {
-                    Toggle("Unlock with \(Biometrics.name ?? Biometrics.fallback)", isOn: $biometrics)
+                    Toggle(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback]), isOn: $biometrics)
                         .onChange(of: biometrics) { _, _ in model.biometricsChanged() }
                 }
                 Picker("Clear copied secrets", selection: $clipboard) {
@@ -67,7 +112,7 @@ struct SettingsView: View {
             }
             Section {
                 if autoFillOn == true {
-                    LabeledContent("AutoFill", value: "On")
+                    LabeledContent("AutoFill", value: t("On"))
                 } else {
                     Button {
                         Task {
@@ -80,7 +125,7 @@ struct SettingsView: View {
             } header: {
                 Text("AutoFill")
             } footer: {
-                Text("Fill passwords and passkeys in Safari and other apps after you unlock with \(Biometrics.name ?? Biometrics.fallback). It needs “Unlock with \(Biometrics.name ?? Biometrics.fallback)” on.")
+                Text(t("Fill passwords and passkeys in Safari and other apps after you unlock with {name}. It needs “{unlock}” on.", ["name": Biometrics.name ?? Biometrics.fallback, "unlock": t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])]))
             }
             // Turned on in the system's settings meanwhile.
             .task(id: phase) { autoFillOn = await AutoFillStore.isOn() }
@@ -90,7 +135,7 @@ struct SettingsView: View {
             Section("Items") {
                 Toggle("Sort by recently changed", isOn: $sortRecent).onChange(of: sortRecent) { _, _ in model.reload() }
                 Button { importing = true } label: { Label("Import from 1Password, Bitwarden, CSV or Credential Exchange", systemImage: "square.and.arrow.down") }
-                Button { Task { if await model.confirmOwner(reason: "export your vaults to a file"), !model.locked { exporting = true } } } label: { Label("Export to a Bitwarden file", systemImage: "square.and.arrow.up") }
+                Button { Task { if await model.confirmOwner(reason: t("export your vaults to a file")), !model.locked { exporting = true } } } label: { Label("Export to a Bitwarden file", systemImage: "square.and.arrow.up") }
                 NavigationLink { VaultsView() } label: { Label("Vaults and sharing", systemImage: "person.2") }
                 NavigationLink { AgentsView() } label: { Label("Agents", systemImage: "cpu") }
             }
@@ -102,10 +147,11 @@ struct SettingsView: View {
             } footer: {
                 Text("The page that opens shared links. If you host your own copy, put its address here; never host it on your vault server.")
             }
+            LanguageSection()
             Section {
                 LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 ForEach(servers, id: \.self) { s in
-                    LabeledContent(servers.count > 1 ? "Server \(host(of: s))" : "Server version", value: serverVersions[s] ?? (checked.contains(s) ? "Not reachable" : "Checking…"))
+                    LabeledContent(servers.count > 1 ? t("Server {host}", ["host": host(of: s)]) : t("Server version"), value: serverVersions[s] ?? (checked.contains(s) ? t("Not reachable") : t("Checking…")))
                 }
                 Button("Send feedback…") { Feedback.send(model) }
                 Link("Source code", destination: URL(string: "https://github.com/backmeupplz/plaintext")!)
@@ -151,7 +197,7 @@ struct SettingsView: View {
 }
 
 /// An open account whose Secret Key the keychain no longer has.
-private let lostSecretKey = "This device lost its copy of the Secret Key. Sign in to this account again with Add account in Settings, using your Emergency Kit or a code from another device. You don't need to sign out first."
+private let lostSecretKey = t("This device lost its copy of the Secret Key. Sign in to this account again with Add account in Settings, using your Emergency Kit or a code from another device. You don't need to sign out first.")
 
 struct AccountSettings: View {
     @EnvironmentObject var model: AppModel
@@ -202,7 +248,7 @@ struct AccountSettings: View {
                     LabeledContent("Plan", value: planText(plan))
                     if !plan.apple.isEmpty { AppStoreRows(plan: plan) }
                     if let url = outsideLink(plan.checkout, linkOut: linkOut) {
-                        Link(destination: url) { Label("Subscribe at \(url.host() ?? "")", systemImage: "creditcard") }
+                        Link(destination: url) { Label(t("Subscribe at {host}", ["host": url.host() ?? ""]), systemImage: "creditcard") }
                     }
                     // Stripe's portal only where linking out is allowed, like Subscribe.
                     if let url = outsideLink(plan.manage, linkOut: plan.billed != "stripe" || linkOut) {
@@ -244,19 +290,19 @@ struct AccountSettings: View {
                 Section {
                     // Each shows the Secret Key, so each asks for the owner first, as an unlocked device may not be with them.
                     Button {
-                        owner("show a code with your Secret Key") { sk in
+                        owner(t("show a code with your Secret Key")) { sk in
                             do { deviceCode = try model.core.addDeviceCode(account: known.id, secretKey: sk) } catch { model.show(error) }
                         }
                     } label: {
                         Label("Add a device", systemImage: "qrcode")
                     }
                     Button {
-                        owner("show your Emergency Kit") { kit = EmergencyKit.pdf(secretKey: $0, server: known.server, username: known.username) }
+                        owner(t("show your Emergency Kit")) { kit = EmergencyKit.pdf(secretKey: $0, server: known.server, username: known.username) }
                     } label: { Label("Emergency Kit", systemImage: "doc.text") }
                     Button {
-                        owner("copy your Emergency Kit") { model.copy(EmergencyKit.text(secretKey: $0, server: known.server, username: known.username), what: "Emergency Kit") }
+                        owner(t("copy your Emergency Kit")) { model.copy(EmergencyKit.text(secretKey: $0, server: known.server, username: known.username), what: t("Emergency Kit")) }
                     } label: { Label("Copy the kit as text", systemImage: "doc.on.doc") }
-                    Button { owner("show your Secret Key") { largeKey = $0 } } label: { Label("Secret Key in large type", systemImage: "textformat.size") }
+                    Button { owner(t("show your Secret Key")) { largeKey = $0 } } label: { Label("Secret Key in large type", systemImage: "textformat.size") }
                     if let kit {
                         Button { savingKit = true } label: { Label("Save the kit as PDF", systemImage: "square.and.arrow.down") }
                             .kitExporter(isPresented: $savingKit, pdf: kit, username: known.username)
@@ -270,7 +316,7 @@ struct AccountSettings: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(s.device).foregroundStyle(Palette.fg)
-                                Text(s.current ? "This device" : "Since \(date(seconds: s.created))").font(.caption).foregroundStyle(Palette.muted)
+                                Text(s.current ? t("This device") : t("Since {date}", ["date": date(seconds: s.created)])).font(.caption).foregroundStyle(Palette.muted)
                             }
                             Spacer()
                             if !s.current {
@@ -286,13 +332,13 @@ struct AccountSettings: View {
                             QRImage(text: invite).frame(maxWidth: 200).frame(maxWidth: .infinity)
                             Text(invite).font(.caption.monospaced())
                             ShareLink(item: invite) { Label("Share invite", systemImage: "square.and.arrow.up") }
-                            Button { model.copy(invite, what: "Invite") } label: { Label("Copy invite", systemImage: "doc.on.doc") }
+                            Button { model.copy(invite, what: t("Invite")) } label: { Label("Copy invite", systemImage: "doc.on.doc") }
                         }
                         if info?.admin == true {
                             ForEach(users.filter { $0.username != known.username }, id: \.username) { u in
                                 HStack {
                                     Text(u.username).foregroundStyle(u.disabled ? Palette.muted : Palette.fg)
-                                    if u.isAgent { Text("agent of \(u.owner ?? "")").font(.caption).foregroundStyle(Palette.muted) }
+                                    if u.isAgent { Text(t("agent of {name}", ["name": u.owner ?? ""])).font(.caption).foregroundStyle(Palette.muted) }
                                     Spacer()
                                     if u.disabled { Text("Disabled").font(.caption).foregroundStyle(Palette.muted) } else {
                                         Button("Disable", role: .destructive) { disable(u.username) }.buttonStyle(.borderless).disabled(busy)
@@ -333,7 +379,7 @@ struct AccountSettings: View {
         .sheet(isPresented: $deleting, onDismiss: { if model.known(known.id) == nil { dismiss() } }) { DeleteAccount(known: known) }
         .sheet(isPresented: Binding(get: { largeKey != nil }, set: { if !$0 { largeKey = nil } })) { LargeType(text: largeKey ?? "") }
         .alert("No Secret Key", isPresented: $lostKey) {} message: { Text(lostSecretKey) }
-        .confirmationDialog("Sign out of \(known.name)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+        .confirmationDialog(t("Sign out of {name}?", ["name": known.name]), isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) {
                 model.signOut(known.id)
                 dismiss()
@@ -345,10 +391,11 @@ struct AccountSettings: View {
 
     /// "Trial, until Dec 29, 2026" or "Personal, ended Dec 29, 2026".
     private func planText(_ p: PlanInfo) -> String {
-        let name = p.name.prefix(1).uppercased() + p.name.dropFirst()
+        // The plans' names, for the catalog: t("Trial"), t("Personal"), t("Team")
+        let name = t(p.name.prefix(1).uppercased() + p.name.dropFirst())
         guard let until = p.until else { return name }
         let day = Date(timeIntervalSince1970: Double(until)).formatted(date: .abbreviated, time: .omitted)
-        return "\(name), \(p.lapsed ? "ended" : "until") \(day)"
+        return p.lapsed ? t("{plan}, ended {date}", ["plan": name, "date": day]) : t("{plan}, until {date}", ["plan": name, "date": day])
     }
 
     /// The Secret Key this device keeps, or a message that it's gone (here: the
@@ -468,7 +515,7 @@ struct AddDeviceSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 if captured {
-                    Note(text: "The code stays hidden while your screen is recorded or shared.", icon: "eye.slash")
+                    Note(text: t("The code stays hidden while your screen is recorded or shared."), icon: "eye.slash")
                 } else if shown {
                     // It holds the Secret Key: shown for a minute at a time.
                     QRImage(text: code).frame(maxWidth: 260)
@@ -492,8 +539,8 @@ struct AddDeviceSheet: View {
             .inlineTitle()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .sheet(isPresented: $scanning, onDismiss: { (ask, scanned) = (scanned, nil) }) {
-                CodeScanner(title: "Scan the new device's code", prompt: "On the new device, choose Sign in, then Show a code to scan.") { c in
-                    guard isPairingCode(code: c) else { return "That isn't a code from a new device's sign-in screen." }
+                CodeScanner(title: t("Scan the new device’s code"), prompt: t("On the new device, choose Sign in, then Show a code to scan.")) { c in
+                    guard isPairingCode(code: c) else { return t("That isn't a code from a new device's sign-in screen.") }
                     do {
                         scanned = try await model.call { [known] in try $0.pairingRequest(account: known.id, code: c) }
                         return nil
@@ -501,14 +548,14 @@ struct AddDeviceSheet: View {
                 }
             }
             .alert(
-                "Sign in \(ask?.device() ?? "") as \(known.name)?",
+                t("Sign in {device} as {name}?", ["device": ask?.device() ?? "", "name": known.name]),
                 isPresented: Binding(get: { ask != nil }, set: { if !$0 { ask = nil } }),
                 presenting: ask
             ) { a in
                 Button("Sign it in") { answer(a) }
                 Button("Cancel", role: .cancel) {}
             } message: { a in
-                Text("Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password." + (a.ip().isEmpty ? "" : " It asked from \(a.ip())."))
+                Text(t("Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password.") + (a.ip().isEmpty ? "" : " " + t("It asked from {ip}.", ["ip": a.ip()])))
             }
         }
         #if os(macOS)
@@ -520,16 +567,16 @@ struct AddDeviceSheet: View {
 extension AddDeviceSheet {
     private func answer(_ a: PairingAsk) {
         error = nil
-        guard let sk = Keychain.secretKey(for: known) else { return error = "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit." }
+        guard let sk = Keychain.secretKey(for: known) else { return error = t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.") }
         answering = true
         Task {
             defer { answering = false }
-            guard await model.confirmOwner(reason: "Sign in \(a.device())"), !model.locked else { return }
+            guard await model.confirmOwner(reason: t("Sign in {device}", ["device": a.device()])), !model.locked else { return }
             do {
                 try await model.call { try $0.answerPairing(ask: a, secretKey: sk) }
                 // The toast shows under this sheet: close it first.
                 dismiss()
-                model.flash("\(a.device()) is signing in: type your password there")
+                model.flash(t("{device} is signing in: type your password there", ["device": a.device()]))
             } catch { self.error = errorText(error) }
         }
     }
@@ -552,13 +599,13 @@ struct ChangePassword: View {
                 Section {
                     HStack {
                         Group {
-                            if reveal { RevealedPassword(title: "New password", text: $new).plainInput().font(.body.monospaced()) } else { SecureField("New password", text: $new) }
+                            if reveal { RevealedPassword(title: t("New password"), text: $new).plainInput().font(.body.monospaced()) } else { SecureField("New password", text: $new) }
                         }
                         .textContentType(.oneTimeCode) // no "Strong Password" for the one to remember (Onboarding)
                         Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                             .buttonStyle(.borderless)
                             .foregroundStyle(Palette.muted)
-                            .accessibilityLabel(reveal ? "Hide password" : "Show password")
+                            .accessibilityLabel(reveal ? t("Hide password") : t("Show password"))
                         GenerateOne(scope: .account) {
                             new = $0
                             reveal = true
@@ -600,9 +647,9 @@ struct ChangePassword: View {
             defer { busy = false }
             do {
                 try await model.call { [known] in try $0.changePassword(account: known.id, secretKey: sk, oldPassword: o, newPassword: n) }
-                model.flash("Password changed")
+                model.flash(t("Password changed"))
                 // The signup login isn't edited automatically (#1248).
-                model.banner = "If your Account vault has a login for this Plaintext account, update its password there too."
+                model.banner = t("If your Account vault has a login for this Plaintext account, update its password there too.")
                 dismiss()
             } catch { self.error = errorText(error) }
         }
@@ -624,7 +671,7 @@ struct DeleteAccount: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("This deletes \(known.name) for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data.")
+                    Text(t("This deletes {account} for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data.", ["account": known.name]))
                     if let plan = model.account(known.id)?.plan {
                         switch plan.billed {
                         case "play": Text("Its plan ends with it, but its Google Play subscription doesn't: cancel it first under Manage subscription, or it keeps renewing.")
@@ -677,7 +724,7 @@ struct DeleteAccount: View {
             do {
                 try await model.call { [known] in try $0.deleteAccount(account: known.id, secretKey: sk, password: pw) }
                 model.signOut(known.id, deleted: true)
-                model.flash("Deleted \(known.name)")
+                model.flash(t("Deleted {name}", ["name": known.name]))
                 dismiss()
             } catch { self.error = errorText(error) }
         }
@@ -700,15 +747,15 @@ struct ExportView: View {
                     Picker("Export", selection: $vault) {
                         Text("Every vault").tag("")
                         ForEach(model.vaults.filter { $0.role != nil }, id: \.key) { v in
-                            Text(model.accounts.count > 1 ? "\(v.name) (\(model.account(v.accountId)?.username ?? ""))" : v.name).tag(v.key)
+                            Text(model.accounts.count > 1 ? "\(vaultName(v.name)) (\(model.account(v.accountId)?.username ?? ""))" : vaultName(v.name)).tag(v.key)
                         }
                     }
                 } footer: {
                     Text("A Bitwarden JSON file, which most password managers can import. It leaves out attachments, passkeys, tags, password history, earlier versions and vault names. Archived items come out like the rest, and cards, identities and other kinds become logins that keep their fields but not their section headings.")
                 }
-                Note(text: "The file isn't encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it.")
+                Note(text: t("The file isn’t encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it."))
                 if vault.isEmpty, !model.lockedAccounts.isEmpty {
-                    Note(text: "Locked accounts aren't in it: \(model.lockedAccounts.map(\.name).joined(separator: ", ")). Unlock them first to include them.", icon: "lock")
+                    Note(text: t("Locked accounts aren't in it: {names}. Unlock them first to include them.", ["names": model.lockedAccounts.map(\.name).joined(separator: ", ")]), icon: "lock")
                 }
                 if saved { Label("Saved.", systemImage: "checkmark.circle.fill").foregroundStyle(Palette.accent) }
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
@@ -717,7 +764,7 @@ struct ExportView: View {
             .navigationTitle("Export")
             .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(saved ? "Done" : "Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(saved ? t("Done") : t("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save file…") {
                         let p = vault.split(separator: "/").map(String.init)
@@ -778,12 +825,12 @@ struct ImportView: View {
                         .onChange(of: account) { _, _ in into = "" }
                     }
                     Picker("Into", selection: $into) {
-                        Text(exchange == nil && format != .cxf ? "Vaults with the same names" : "Your default vault").tag("")
-                        ForEach(model.vaults.filter { $0.accountId == account && $0.role != nil && $0.role != .reader }, id: \.id) { Text($0.name).tag($0.id) }
+                        Text(exchange == nil && format != .cxf ? t("Vaults with the same names") : t("Your default vault")).tag("")
+                        ForEach(model.vaults.filter { $0.accountId == account && $0.role != nil && $0.role != .reader }, id: \.id) { Text(vaultName($0.name)).tag($0.id) }
                     }
                 } footer: {
                     if exchange == nil {
-                        Text("Export unencrypted from your old password manager, import here, then delete the export file." + (receivesExchange ? " Apple's Passwords and some other password managers, such as 1Password and Bitwarden, can also move your passwords and passkeys here directly: look for Export to another app." : ""))
+                        Text(t("Export unencrypted from your old password manager, import here, then delete the export file.") + (receivesExchange ? " " + t("Apple's Passwords and some other password managers, such as 1Password and Bitwarden, can also move your passwords and passkeys here directly: look for Export to another app.") : ""))
                     } else {
                         Text("Another app is ready to move its passwords, passkeys and other items to Plaintext.")
                     }
@@ -796,7 +843,7 @@ struct ImportView: View {
             .navigationTitle("Import")
             .inlineTitle()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(done == nil ? "Cancel" : "Done") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(done == nil ? t("Cancel") : t("Done")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     if let exchange {
                         Button("Import") { receive(exchange) }.disabled(busy || account.isEmpty)
@@ -823,7 +870,7 @@ struct ImportView: View {
     private func load(_ url: URL) {
         let ok = url.startAccessingSecurityScopedResource()
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { error = "Couldn't read that file."; return }
+        guard let data = try? Data(contentsOf: url) else { error = t("Couldn't read that file."); return }
         let (a, f, v) = (account, format, into.isEmpty ? nil : into)
         busy = true
         error = nil
@@ -831,8 +878,8 @@ struct ImportView: View {
             defer { busy = false }
             do {
                 let r = try await model.call { try $0.importItems(account: a, format: f, data: data, vault: v) }
-                done = "Imported \(r.items) items." + (f != .onePux ? "" : receivesExchange ? " 1Password's export file doesn't include passkeys. To bring them over, choose Export to another app in 1Password on an iPhone or iPad and pick Plaintext." : " 1Password's export file doesn't include passkeys, so create new ones on the sites where you used them.")
-                error = r.warning
+                done = t("Imported {n} items.", n: Int(r.items)) + (f != .onePux ? "" : " " + (receivesExchange ? t("1Password's export file doesn't include passkeys. To bring them over, choose Export to another app in 1Password on an iPhone or iPad and pick Plaintext.") : t("1Password's export file doesn't include passkeys, so create new ones on the sites where you used them.")))
+                error = r.warning.map { t($0) }
                 model.reload()
             } catch { self.error = errorText(error) }
         }
@@ -856,10 +903,10 @@ struct ImportView: View {
                 model.exchangeToken = nil
                 do {
                     let r = try await model.call { try $0.importItems(account: a, format: .cxf, data: data, vault: v) }
-                    model.flash("Imported \(r.items) items.")
-                    if let w = r.warning { model.banner = w }
+                    model.flash(t("Imported {n} items.", n: Int(r.items)))
+                    if let w = r.warning { model.banner = t(w) }
                     model.reload()
-                } catch { model.banner = errorText(error) + " Export from the other app again to try once more." }
+                } catch { model.banner = errorText(error) + " " + t("Export from the other app again to try once more.") }
             } catch { self.error = errorText(error) }
         }
     }

@@ -43,7 +43,7 @@ struct ItemEditor: View {
             Group {
                 if pickingKind { KindPicker { kind in choose(kind) } } else { form }
             }
-            .navigationTitle(request.item == nil ? "New \(kindName(d.kind))" : "Edit")
+            .navigationTitle(request.item == nil ? t("New {kind}", ["kind": kindName(d.kind)]) : t("Edit"))
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -68,8 +68,8 @@ struct ItemEditor: View {
         // there's something to save. Otherwise it shows after Save or Cancel.
         .onChange(of: model.exchangeToken) { _, t in if t != nil && !busy && !(dirty && !pickingKind) { dismiss() } }
         .sheet(isPresented: $scanning) {
-            CodeScanner(title: "Add a one-time code", prompt: "Scan the QR code the website shows when you turn on two-factor authentication.") { code in
-                guard totpCode(spec: code) != nil else { return "That isn't a one-time code setup." }
+            CodeScanner(title: t("Add a one-time code"), prompt: t("Scan the QR code the website shows when you turn on two-factor authentication.")) { code in
+                guard totpCode(spec: code) != nil else { return t("That isn't a one-time code setup.") }
                 d.totp = code
                 return nil
             }
@@ -86,7 +86,7 @@ struct ItemEditor: View {
                         (account, vault) = (p[0], p[1])
                     })) {
                         ForEach(model.vaults.filter { $0.role != nil && $0.role != .reader }, id: \.key) { v in
-                            Text(model.accounts.count > 1 ? "\(v.name) (\(model.account(v.accountId)?.username ?? ""))" : v.name).tag(v.key)
+                            Text(model.accounts.count > 1 ? "\(vaultName(v.name)) (\(model.account(v.accountId)?.username ?? ""))" : vaultName(v.name)).tag(v.key)
                         }
                     }
                 }
@@ -110,7 +110,7 @@ struct ItemEditor: View {
                 }
                 Section("One-time code") {
                     TextField("Paste an otpauth:// link or the setup key", text: $d.totp).plainInput().font(.body.monospaced())
-                    if !d.totp.isEmpty && totpCode(spec: d.totp) == nil { Note(text: "That isn't a valid one-time code setup.") }
+                    if !d.totp.isEmpty && totpCode(spec: d.totp) == nil { Note(text: t("That isn't a valid one-time code setup.")) }
                     Button { scanning = true } label: { Label("Scan QR code", systemImage: "qrcode.viewfinder") }
                 }
             }
@@ -123,7 +123,7 @@ struct ItemEditor: View {
                     .onMove { d.sections[si].fields.move(fromOffsets: $0, toOffset: $1) }
                     Menu {
                         ForEach(FieldEditor.kinds, id: \.0) { k in
-                            Button(k.1) { d.sections[si].fields.append(FieldData(label: k.1, kind: k.0, value: "", extraJson: "")) }
+                            Button(k.2) { d.sections[si].fields.append(FieldData(label: k.1, kind: k.0, value: "", extraJson: "")) }
                         }
                     } label: { Label("Add field", systemImage: "plus") }
                 }
@@ -178,7 +178,7 @@ struct ItemEditor: View {
                 }
                 model.reload()
                 model.selection = ItemRef(account: a, vault: v, item: id ?? newId).id
-                model.flash("Saved")
+                model.flash(t("Saved"))
                 dismiss()
             } catch {
                 if id == nil, (try? model.core.item(account: a, vault: v, id: newId)) != nil { tried = true }
@@ -199,7 +199,7 @@ struct KindPicker: View {
                     Button { pick(k.id) } label: {
                         VStack(spacing: 8) {
                             Image(systemName: kindIcon(k.id)).font(.title2).foregroundStyle(Palette.accent)
-                            Text(k.name).font(.footnote.weight(.medium)).foregroundStyle(Palette.fg).multilineTextAlignment(.center).lineLimit(2)
+                            Text(t(k.name)).font(.footnote.weight(.medium)).foregroundStyle(Palette.fg).multilineTextAlignment(.center).lineLimit(2)
                         }
                         .frame(maxWidth: .infinity, minHeight: 92)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -224,7 +224,7 @@ struct PasswordEditor: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Group {
-                    if reveal { RevealedPassword(title: "Password", text: $password) } else { SecureField("Password", text: $password) }
+                    if reveal { RevealedPassword(title: t("Password"), text: $password) } else { SecureField("Password", text: $password) }
                 }
                 .plainInput()
                 // The vault's passwords stay out of iCloud Keychain: with the app's associated domain, iOS would offer
@@ -232,7 +232,7 @@ struct PasswordEditor: View {
                 .textContentType(.oneTimeCode)
                 .font(.body.monospaced())
                 Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
-                    .accessibilityLabel(reveal ? "Hide password" : "Show password")
+                    .accessibilityLabel(reveal ? t("Hide password") : t("Show password"))
                 Button {
                     password = generateFor(.item)
                     reveal = true
@@ -254,9 +254,12 @@ struct FieldEditor: View {
     let remove: () -> Void
     @State private var reveal = false
 
-    static let kinds: [(String, String)] = [
-        ("text", "Text"), ("concealed", "Password"), ("email", "Email"), ("url", "URL"), ("phone", "Phone"), ("date", "Date"),
-        ("month_year", "Month and year"), ("address", "Address"), ("otp", "One-time code"), ("card_number", "Card number"), ("ssh_key", "SSH key"),
+    /// Kind, the label a new field gets (stored, so English), and its name as shown.
+    static let kinds: [(String, String, String)] = [
+        ("text", "Text", t("Text")), ("concealed", "Password", t("Password")), ("email", "Email", t("Email")), ("url", "URL", t("URL")),
+        ("phone", "Phone", t("Phone")), ("date", "Date", t("Date")), ("month_year", "Month and year", t("Month and year")),
+        ("address", "Address", t("Address")), ("otp", "One-time code", t("One-time code")), ("card_number", "Card number", t("Card number")),
+        ("ssh_key", "SSH key", t("SSH key")),
     ]
 
     private var secret: Bool { ["concealed", "ssh_key"].contains(field.kind) }
@@ -267,7 +270,7 @@ struct FieldEditor: View {
                 TextField("Label", text: $field.label).font(.caption).foregroundStyle(Palette.muted)
                 Menu {
                     Picker("Type", selection: $field.kind) {
-                        ForEach(Self.kinds, id: \.0) { Text($0.1).tag($0.0) }
+                        ForEach(Self.kinds, id: \.0) { Text($0.2).tag($0.0) }
                         if !Self.kinds.contains(where: { $0.0 == field.kind }) { Text(field.kind).tag(field.kind) }
                     }
                     Button(role: .destructive, action: remove) { Label("Remove field", systemImage: "trash") }
@@ -285,7 +288,7 @@ struct FieldEditor: View {
                     } else if field.kind == "ssh_key" || field.kind == "address" {
                         TextField("Value", text: $field.value, axis: .vertical)
                     } else if secret {
-                        RevealedPassword(title: "Value", text: $field.value)
+                        RevealedPassword(title: t("Value"), text: $field.value)
                     } else {
                         TextField("Value", text: $field.value)
                     }
@@ -296,7 +299,7 @@ struct FieldEditor: View {
                 if secret {
                     Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel(reveal ? "Hide" : "Reveal")
+                        .accessibilityLabel(reveal ? t("Hide") : t("Reveal"))
                 }
                 if field.kind == "concealed", field.label.localizedCaseInsensitiveContains("password") {
                     GenerateOne(scope: .item) {

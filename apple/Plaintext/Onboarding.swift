@@ -152,7 +152,7 @@ struct Welcome: View {
             Spacer()
             Image(systemName: "lock.shield").font(.system(size: 44, weight: .light)).foregroundStyle(Palette.accent).accessibilityHidden(true)
             Wordmark(size: 40)
-            Text(adding ? "Add an account on any server: your family's, your work's, or Plaintext Cloud." : "Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext.")
+            Text(adding ? t("Add an account on any server: your family’s, your work’s, or Plaintext Cloud.") : t("Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext."))
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Palette.muted)
@@ -198,19 +198,19 @@ struct ServerStep: View {
 
     var body: some View {
         StepPage(
-            title: flow.signInRoot ? "Sign in to your account" : "Where are your vaults?",
-            subtitle: flow.signInRoot ? "Start with the server your account is on. Your Emergency Kit names it." : "Pick the server that keeps your encrypted vaults. You can add accounts on other servers later."
+            title: flow.signInRoot ? t("Sign in to your account") : t("Where are your vaults?"),
+            subtitle: flow.signInRoot ? t("Start with the server your account is on. Your Emergency Kit names it.") : t("Pick the server that keeps your encrypted vaults. You can add accounts on other servers later.")
         ) {
-            choice(cloud: true, title: "Plaintext Cloud", detail: "We run the server, so there's nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them.", icon: "cloud")
-            choice(cloud: false, title: "My own server", detail: "The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them.", icon: "server.rack")
+            choice(cloud: true, title: t("Plaintext Cloud"), detail: t("We run the server, so there’s nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them."), icon: "cloud")
+            choice(cloud: false, title: t("My own server"), detail: t("The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them."), icon: "server.rack")
             if !flow.useCloud {
-                Field(label: "Server address", note: "A domain, an IP address or a Tailscale name, with a port if it needs one.") {
+                Field(label: t("Server address"), note: t("A domain, an IP address or a Tailscale name, with a port if it needs one.")) {
                     TextField("vault.example.com", text: $flow.custom)
                         .plainInput()
                         .urlKeyboard()
                         .onSubmit { next() }
                 }
-                if insecure { Note(text: "Without https, anyone on your network can see which server you use.") }
+                if insecure { Note(text: t("Without https, anyone on your network can see which server you use.")) }
                 if !recents.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Recent").font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
@@ -241,7 +241,7 @@ struct ServerStep: View {
                 .disabled(busy || !ready)
             }
             if busy && slow {
-                Text("Still connecting to \(checking)…").font(.footnote).foregroundStyle(Palette.muted)
+                Text(t("Still connecting to {server}…", ["server": checking])).font(.footnote).foregroundStyle(Palette.muted)
                 Button("Stop waiting", action: cancel).buttonStyle(SecondaryButtonStyle())
             }
         }
@@ -336,15 +336,15 @@ struct CreateStep: View {
     }
 
     var body: some View {
-        StepPage(title: "Create your account", subtitle: "on \(flow.server.components(separatedBy: "://").last ?? flow.server)") {
-            Field(label: "Username", note: "Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.") {
+        StepPage(title: t("Create your account"), subtitle: t("on {server}", ["server": flow.server.components(separatedBy: "://").last ?? flow.server])) {
+            Field(label: t("Username"), note: t("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.")) {
                 TextField("alex", text: $flow.username).plainInput().textContentType(.username)
             }
             VStack(alignment: .leading, spacing: 8) {
-                Field(label: "Password") {
+                Field(label: t("Password")) {
                     HStack {
                         Group {
-                            if reveal { RevealedPassword(title: "A long, memorable password", text: $flow.password) } else { SecureField("A long, memorable password", text: $flow.password) }
+                            if reveal { RevealedPassword(title: t("A long, memorable password"), text: $flow.password) } else { SecureField("A long, memorable password", text: $flow.password) }
                         }
                         .plainInput()
                         // Not .newPassword: with the app's associated domain, iOS would offer a random "Strong
@@ -354,7 +354,7 @@ struct CreateStep: View {
                         Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
                             .buttonStyle(.plain)
                             .foregroundStyle(Palette.muted)
-                            .accessibilityLabel(reveal ? "Hide password" : "Show password")
+                            .accessibilityLabel(reveal ? t("Hide password") : t("Show password"))
                         GenerateOne(scope: .account) {
                             flow.password = $0
                             reveal = true
@@ -362,14 +362,14 @@ struct CreateStep: View {
                     }
                 }
                 StrengthMeter(password: flow.password)
-                Text("Not sure? The wand next to the eye suggests one that's easy to remember.").font(.footnote).foregroundStyle(Palette.muted)
+                Text("Not sure? The wand next to the eye suggests one that’s easy to remember.").font(.footnote).foregroundStyle(Palette.muted)
             }
             if setup {
-                Field(label: "Setup code", note: "The code the person who runs this server set, so nobody else can claim it first.") {
+                Field(label: t("Setup code"), note: t("The code the person who runs this server set, so nobody else can claim it first.")) {
                     TextField("Setup code", text: $flow.invite).plainInput()
                 }
             } else if needsInvite || (flow.hasInvite && !first) {
-                Field(label: needsInvite ? "Invite code" : "Invite code (optional)", note: "From the person who invited you. It also confirms who they are.") {
+                Field(label: needsInvite ? t("Invite code") : t("Invite code (optional)"), note: t("From the person who invited you. It also confirms who they are.")) {
                     HStack {
                         TextField("Paste the invite code", text: $flow.invite).plainInput().font(.body.monospaced())
                         Button { scanning = true } label: { Image(systemName: "qrcode.viewfinder") }
@@ -384,7 +384,7 @@ struct CreateStep: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(Palette.accent)
             }
-            if first { Note(text: "Nobody has an account on this server yet, so yours becomes its admin.", icon: "info.circle", color: Palette.muted) }
+            if first { Note(text: t("Nobody has an account on this server yet, so yours becomes its admin."), icon: "info.circle", color: Palette.muted) }
             if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
         } actions: {
             Button(action: create) {
@@ -394,10 +394,10 @@ struct CreateStep: View {
             .disabled(!ready || busy)
         }
         .sheet(isPresented: $scanning) {
-            CodeScanner(title: "Scan an invite", prompt: "Scan the invite code the person who invited you shows, or paste their invite link.") { code in
-                guard let l = parseInviteLink(link: code) else { return "That isn't a Plaintext invite." }
+            CodeScanner(title: t("Scan an invite"), prompt: t("Scan the invite code the person who invited you shows, or paste their invite link.")) { code in
+                guard let l = parseInviteLink(link: code) else { return t("That isn't a Plaintext invite.") }
                 if let s = l.server, (try? serverAddress(address: s))?.url != flow.server {
-                    return "This invite is for \(s). Go back and choose that server."
+                    return t("This invite is for {server}. Go back and choose that server.", ["server": s])
                 }
                 flow.invite = l.code
                 return nil
@@ -414,7 +414,7 @@ struct CreateStep: View {
         let gen = model.lockGen
         // A lock since the owner's check (the lock screen's sheet) or since unlocking.
         guard model.mayAdd(since: gen) else {
-            error = "Plaintext locked. Unlock it first, then add the account."
+            error = t("Plaintext locked. Unlock it first, then add the account.")
             busy = false
             return
         }
@@ -441,7 +441,7 @@ struct CreateStep: View {
                         } catch {
                             flow.accountLogin = .failure(error)
                             // Past the kit step already: its note isn't there to say so (and nothing over the lock screen).
-                            if flow.path.last != .kit && !model.locked { model.banner = "Plaintext couldn't save a login for this account in your Account vault. You can add it yourself." }
+                            if flow.path.last != .kit && !model.locked { model.banner = t("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.") }
                         }
                     }
                 }
@@ -464,25 +464,25 @@ struct KitStep: View {
 
     var body: some View {
         let r = flow.signup
-        StepPage(title: "Save your Emergency Kit", subtitle: "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe.") {
+        StepPage(title: t("Save your Emergency Kit"), subtitle: t("Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe.")) {
             if let r {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Secret Key").font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     CodeBlock(text: r.secretKey, size: .title2)
-                        .accessibilityLabel("Secret Key \(r.secretKey.map { String($0) }.joined(separator: " "))")
+                        .accessibilityLabel(t("Secret Key {key}", ["key": r.secretKey.map { String($0) }.joined(separator: " ")]))
                     Button { largeKey = true } label: { Label("Large type", systemImage: "textformat.size") }
                         .font(.subheadline.weight(.medium))
                         .buttonStyle(.plain)
                         .foregroundStyle(Palette.accent)
                 }
-                LabeledRow(label: "Server", value: r.account.server)
-                LabeledRow(label: "Username", value: r.account.username)
+                LabeledRow(label: t("Server"), value: r.account.server)
+                LabeledRow(label: t("Username"), value: r.account.username)
                 if let w = r.warning { Note(text: w, icon: "exclamationmark.triangle", color: Palette.warn) }
                 switch flow.accountLogin {
                 case .success(let attached):
-                    Note(text: "Your password and Secret Key are also in a login in your Account vault\(attached ? ", with this kit attached" : ", but the kit couldn't be attached to it"). Keep the kit outside the vault too: a copy inside can't open it.", icon: "info.circle", color: Palette.muted)
+                    Note(text: attached ? t("Your password and Secret Key are also in a login in your Account vault, with this kit attached. Keep the kit outside the vault too: a copy inside can’t open it.") : t("Your password and Secret Key are also in a login in your Account vault, but the kit couldn’t be attached to it. Keep the kit outside the vault too: a copy inside can’t open it."), icon: "info.circle", color: Palette.muted)
                 case .failure:
-                    Note(text: "Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.")
+                    Note(text: t("Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later."))
                 case nil:
                     EmptyView()
                 }
@@ -499,9 +499,9 @@ struct KitStep: View {
             }
             // Also without the PDF (it didn't render): the kit can still be copied.
             if let r {
-                Button { model.copy(EmergencyKit.text(secretKey: r.secretKey, server: r.account.server, username: r.account.username), what: "Emergency Kit"); saved = true } label: { Label("Copy as text", systemImage: "doc.on.doc") }
+                Button { model.copy(EmergencyKit.text(secretKey: r.secretKey, server: r.account.server, username: r.account.username), what: t("Emergency Kit")); saved = true } label: { Label("Copy as text", systemImage: "doc.on.doc") }
                     .buttonStyle(SecondaryButtonStyle())
-                Button("I've saved it") { flow.path.append(.biometrics) }
+                Button("I’ve saved it") { flow.path.append(.biometrics) }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!saved)
                 if !saved {
@@ -541,7 +541,7 @@ struct BiometricsStep: View {
 
     var body: some View {
         let name = Biometrics.name ?? Biometrics.fallback
-        StepPage(title: "Unlock with \(name)", subtitle: "Open Plaintext with \(name) instead of typing your Plaintext password each time. This doesn't store your password; the keys stay in this device's keychain.") {
+        StepPage(title: t("Unlock with {name}", ["name": name]), subtitle: t("Open Plaintext with {name} instead of typing your Plaintext password each time. This doesn't store your password; the keys stay in this device's keychain.", ["name": name])) {
             HStack {
                 Spacer()
                 Image(systemName: Biometrics.icon).font(.system(size: 72, weight: .light)).foregroundStyle(Palette.accent).padding(.vertical, 24)
@@ -550,7 +550,7 @@ struct BiometricsStep: View {
             .accessibilityHidden(true)
         } actions: {
             if Biometrics.available {
-                Button(["Face ID", "Touch ID", "Optic ID"].contains(name) ? "Turn on \(name)" : "Turn on unlocking with \(name)") { done(true) }.buttonStyle(PrimaryButtonStyle())
+                Button(["Face ID", "Touch ID", "Optic ID"].contains(name) ? t("Turn on {name}", ["name": name]) : t("Turn on unlocking with {name}", ["name": name])) { done(true) }.buttonStyle(PrimaryButtonStyle())
             }
             Button("Not now") { done(false) }.buttonStyle(SecondaryButtonStyle())
         }
@@ -580,8 +580,8 @@ struct UsernameStep: View {
     @State private var scanning = false
 
     var body: some View {
-        StepPage(title: "Sign in", subtitle: "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.") {
-            Field(label: "Username") {
+        StepPage(title: t("Sign in"), subtitle: t("Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.")) {
+            Field(label: t("Username")) {
                 TextField("alex", text: $flow.username).plainInput().textContentType(.username)
             }
         } actions: {
@@ -594,9 +594,9 @@ struct UsernameStep: View {
                 .disabled(!validUsername(username: flow.username.lowercased()))
         }
         .sheet(isPresented: $scanning) {
-            CodeScanner(title: "Scan from another device", prompt: "Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.") { code in
-                if isPairingCode(code: code) { return "That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device." }
-                guard let d = parseDeviceCode(code: code) else { return "That isn't a Plaintext sign-in code." }
+            CodeScanner(title: t("Scan from another device"), prompt: t("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.")) { code in
+                if isPairingCode(code: code) { return t("That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device.") }
+                guard let d = parseDeviceCode(code: code) else { return t("That isn't a Plaintext sign-in code.") }
                 (flow.server, flow.username, flow.secretKey) = (d.server, d.username, d.secretKey)
                 scanning = false
                 flow.path.append(.password)
@@ -617,7 +617,7 @@ struct ShowCodeStep: View {
     @State private var attempt = 0
 
     var body: some View {
-        StepPage(title: "Scan this code with your phone", subtitle: "On a phone or tablet that's signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you'll type it next.") {
+        StepPage(title: t("Scan this code with your phone"), subtitle: t("On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.")) {
             VStack(spacing: 16) {
                 if let code {
                     QRImage(text: code).frame(maxWidth: 260)
@@ -666,8 +666,8 @@ struct SecretKeyStep: View {
     @State private var error: String?
 
     var body: some View {
-        StepPage(title: "Enter your Secret Key", subtitle: "It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter.") {
-            Field(label: "Secret Key") {
+        StepPage(title: t("Enter your Secret Key"), subtitle: t("It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter.")) {
+            Field(label: t("Secret Key")) {
                 TextField("A1-XXXXXX-XXXXXX-XXXXX-XXXXX-XXXXX-XXXXX", text: $flow.secretKey, axis: .vertical)
                     .plainInput()
                     .font(.body.monospaced())
@@ -704,11 +704,11 @@ struct PasswordStep: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        StepPage(title: "Enter your password", subtitle: "\(flow.username)@\(flow.server.components(separatedBy: "://").last ?? flow.server)") {
+        StepPage(title: t("Enter your password"), subtitle: "\(flow.username)@\(flow.server.components(separatedBy: "://").last ?? flow.server)") {
             if model.keyPage != nil && model.keyPage == keyOwn && !keySecret.isEmpty {
                 KeyStepView { l in signedIn(l, secretKey: keySecret, since: keyGen) }
             } else {
-                Field(label: "Password") {
+                Field(label: t("Password")) {
                     SecureField("Password", text: $flow.password).textContentType(.password).focused($focused).onSubmit(signIn)
                 }
             }
@@ -731,7 +731,7 @@ struct PasswordStep: View {
         let gen = model.lockGen
         // A lock since the owner's check (the lock screen's sheet) or since unlocking.
         guard model.mayAdd(since: gen) else {
-            error = "Plaintext locked. Unlock it first, then add the account."
+            error = t("Plaintext locked. Unlock it first, then add the account.")
             busy = false
             return
         }

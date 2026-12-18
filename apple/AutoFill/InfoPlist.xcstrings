@@ -1,0 +1,143 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "املأ كلمات المرور ومفاتيح المرور من Plaintext بعد استخدام Face ID."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fülle nach Face ID Passwörter und Passkeys von Plaintext aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill passwords and passkeys from Plaintext after Face ID."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rellena contraseñas y llaves de acceso de Plaintext tras usar Face ID."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplissez les mots de passe et les clés d’accès de Plaintext après Face ID."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID के बाद Plaintext से पासवर्ड और पासकी भरें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isi kata sandi dan kunci sandi dari Plaintext setelah Face ID."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compila password e passkey da Plaintext dopo Face ID."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face IDで認証した後、Plaintextのパスワードとパスキーを入力します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID 인증 후 Plaintext에서 비밀번호와 패스키를 채워요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vul na Face ID wachtwoorden en toegangssleutels uit Plaintext in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wypełniaj hasła i klucze dostępu z Plaintext po użyciu Face ID."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preencha senhas e chaves de acesso do Plaintext depois do Face ID."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preencha palavras-passe e chaves de acesso do Plaintext depois do Face ID."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполняйте пароли и ключи доступа из Plaintext после Face ID."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fyll i lösenord och lösennycklar från Plaintext efter Face ID."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ป้อนรหัสผ่านและพาสคีย์จาก Plaintext หลังจากใช้ Face ID"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID’den sonra Plaintext’teki parolaları ve geçiş anahtarlarını doldurun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заповнюйте паролі та ключі доступу з Plaintext після Face ID."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điền mật khẩu và khóa truy cập từ Plaintext sau khi dùng Face ID."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 Face ID 后，从 Plaintext 填充密码和通行密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通過 Face ID 後，從 Plaintext 填入密碼和密碼金鑰。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

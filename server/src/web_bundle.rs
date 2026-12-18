@@ -14,7 +14,7 @@ bundle![
     "lib/i18n/hi.f934c1fde2743fdc.js",
     "lib/i18n/id.078bdf6e65b06953.js",
     "lib/i18n/it.1d213f7592a973fc.js",
-    "lib/i18n/ja.72b6361fcb8c90d2.js",
+    "lib/i18n/ja.ee94f30522aea6e1.js",
     "lib/i18n/ko.d9231680a2f7609f.js",
     "lib/i18n/nl.500c99b4143c7072.js",
     "lib/i18n/pl.e8d5479ad88b1eb0.js",

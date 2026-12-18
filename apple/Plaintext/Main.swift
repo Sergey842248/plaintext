@@ -13,6 +13,9 @@ struct PlaintextMain: App {
     #endif
 
     init() {
+        #if os(macOS)
+        LanguageSection.matchDirection()
+        #endif
         #if DEBUG && os(macOS)
         ShotDriver.start()
         #endif
@@ -82,7 +85,7 @@ struct RootView: View {
             if let n = model.notice { NoticeSheet(account: n.account, notice: n.notice).environmentObject(model) }
         }
         .confirmationDialog(
-            "Delete \(model.purging.map { $0.title.isEmpty ? "Untitled" : $0.title } ?? "this item") for good?",
+            model.purging.map { t("Delete {title} for good?", ["title": $0.title.isEmpty ? t("Untitled") : $0.title]) } ?? t("Delete this item for good?"),
             isPresented: Binding(get: { model.purging != nil }, set: { if !$0 { model.purging = nil } }),
             titleVisibility: .visible,
             presenting: model.purging
@@ -108,14 +111,14 @@ struct NoticeSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("A notice from \(account.server.components(separatedBy: "://").last ?? account.server)").font(.headline)
+            Text(t("A notice from {server}", ["server": account.server.components(separatedBy: "://").last ?? account.server])).font(.headline)
             ScrollView {
                 Text(verbatim: notice.text).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
             }
             HStack {
                 Spacer()
                 if let url = notice.url.flatMap(URL.init(string:)), let host = url.host() {
-                    Button("Read more on \(host)") {
+                    Button(t("Read more on {host}", ["host": host])) {
                         model.dismissNotice(account: account.id, id: notice.id)
                         openURL(url)
                     }
@@ -147,7 +150,7 @@ struct SettingsRoot: View {
             ContentUnavailableView {
                 Label("Plaintext is locked", systemImage: "lock.fill")
             } description: {
-                Text(model.known.isEmpty || model.onboarding ? "Finish setting up Plaintext in its main window first." : "Unlock it in the main window to change settings.")
+                Text(model.known.isEmpty || model.onboarding ? t("Finish setting up Plaintext in its main window first.") : t("Unlock it in the main window to change settings."))
             }
             .background(Palette.bg)
         } else {
@@ -241,11 +244,11 @@ struct ToastView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if let t = model.toast {
+        if let toast = model.toast {
             HStack(spacing: 10) {
-                Image(systemName: t.icon).foregroundStyle(Palette.accent).symbolEffect(.bounce, value: t.id)
-                Text(t.text).font(.subheadline.weight(.medium)).lineLimit(2)
-                if let undo = t.undo {
+                Image(systemName: toast.icon).foregroundStyle(Palette.accent).symbolEffect(.bounce, value: toast.id)
+                Text(toast.text).font(.subheadline.weight(.medium)).lineLimit(2)
+                if let undo = toast.undo {
                     Button("Undo") {
                         undo()
                         model.toast = nil
@@ -259,10 +262,10 @@ struct ToastView: View {
             .overlay(Capsule().stroke(Palette.line))
             .padding(.bottom, 24)
             .transition(.move(edge: .bottom).combined(with: .opacity))
-            .task(id: t.id) {
-                AccessibilityNotification.Announcement(t.undo == nil ? t.text : "\(t.text). Undo is available.").post()
-                try? await Task.sleep(for: .seconds(t.undo == nil && !t.long ? 2 : Device.undoSeconds))
-                withAnimation(.easeIn(duration: 0.2)) { if model.toast?.id == t.id { model.toast = nil } }
+            .task(id: toast.id) {
+                AccessibilityNotification.Announcement(toast.undo == nil ? toast.text : t("{text}. Undo is available.", ["text": toast.text])).post()
+                try? await Task.sleep(for: .seconds(toast.undo == nil && !toast.long ? 2 : Device.undoSeconds))
+                withAnimation(.easeIn(duration: 0.2)) { if model.toast?.id == toast.id { model.toast = nil } }
             }
             .accessibilityAddTraits(.updatesFrequently)
         }
@@ -287,7 +290,7 @@ private struct LeaveDialog: ViewModifier {
 
     func body(content: Content) -> some View {
         content.confirmationDialog(
-            "Leave \(request?.check.name ?? "this vault")?",
+            request?.check.name.map { t("Leave {name}?", ["name": vaultName($0)]) } ?? t("Leave this vault?"),
             isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } }),
             titleVisibility: .visible,
             presenting: request
@@ -301,11 +304,11 @@ private struct LeaveDialog: ViewModifier {
     private func warning(_ r: AppModel.LeaveRequest) -> String {
         let c = r.check
         // A vault this device can't open has no name here: say which one by its id.
-        var s = c.name == nil ? "Vault \(r.vault). " : ""
-        s += "This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it."
-        if c.onlyOwner { s += " You're its only owner: the others keep it, but nobody can add people to it or replace its key any more." }
-        if c.mayDelete { s += " It counts against your storage: if none of the others has room for it, it's deleted for everyone." }
-        if c.unsent { s += " Changes to it that haven't reached the server yet are lost." }
+        var s = c.name == nil ? t("Vault {id}.", ["id": r.vault]) + " " : ""
+        s += t("This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.")
+        if c.onlyOwner { s += " " + t("You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.") }
+        if c.mayDelete { s += " " + t("It counts against your storage: if none of the others has room for it, it's deleted for everyone.") }
+        if c.unsent { s += " " + t("Changes to it that haven't reached the server yet are lost.") }
         return s
     }
 }
@@ -316,7 +319,7 @@ private struct UnsentDialog: ViewModifier {
 
     func body(content: Content) -> some View {
         content.confirmationDialog(
-            "Drop changes to \(request?.changes.name ?? "this vault")?",
+            (request?.changes.name).map { t("Drop changes to {name}?", ["name": vaultName($0)]) } ?? t("Drop changes to this vault?"),
             isPresented: Binding(get: { request != nil }, set: { if !$0 { request = nil } }),
             titleVisibility: .visible,
             presenting: request
@@ -328,18 +331,21 @@ private struct UnsentDialog: ViewModifier {
     }
 
     private func summary(_ c: UnsentChanges) -> String {
-        let why = c.unlisted ? "\(c.name) isn't shared with you any more" : "You can only read \(c.name) now"
-        var lines = ["\(why), so these changes on this device can't be sent:"]
+        // Ends with a colon when the lines below list the changes.
+        let listed = !c.changed.isEmpty || c.deleted > 0 || c.renamed
+        let name = ["name": vaultName(c.name)]
+        var lines = [c.unlisted
+            ? (listed ? t("{name} isn't shared with you any more, so these changes on this device can't be sent:", name) : t("{name} isn't shared with you any more, so these changes on this device can't be sent.", name))
+            : (listed ? t("You can only read {name} now, so these changes on this device can't be sent:", name) : t("You can only read {name} now, so these changes on this device can't be sent.", name))]
         if !c.changed.isEmpty {
-            let more = c.changed.count > 8 ? " and \(c.changed.count - 8) more" : ""
-            lines.append("Added or edited: \(c.changed.prefix(8).joined(separator: ", "))\(more)")
+            let items = c.changed.prefix(8).joined(separator: ", ")
+            lines.append(c.changed.count > 8 ? t("Added or edited: {items} and {n} more", n: c.changed.count - 8, ["items": items]) : t("Added or edited: {items}", ["items": items]))
         }
-        if c.deleted > 0 { lines.append(c.deleted == 1 ? "1 item deleted" : "\(c.deleted) items deleted") }
-        if c.renamed { lines.append("The vault's name or description changed") }
-        if lines.count == 1 { lines[0] = String(lines[0].dropLast()) + "." }
+        if c.deleted > 0 { lines.append(t("{n} items deleted", n: Int(c.deleted))) }
+        if c.renamed { lines.append(t("The vault's name or description changed")) }
         lines.append(c.unlisted
-            ? "This device has the only copy of these changes, so they can't be recovered once dropped."
-            : "Dropping them downloads the vault again from the server. Copy out anything you want to keep first.")
+            ? t("This device has the only copy of these changes, so they can't be recovered once dropped.")
+            : t("Dropping them downloads the vault again from the server. Copy out anything you want to keep first."))
         return lines.joined(separator: "\n")
     }
 }

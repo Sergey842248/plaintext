@@ -17,8 +17,13 @@ lookup), the text and aria-label/title/placeholder of elements marked data-i18n 
 own messages (MESSAGES, for the manifest and the content script, through chrome.i18n), and from the Rust core
 the item kinds and built-in field names and its complete static messages (the pages translate them by lookup).
 
+The Apple apps' strings are t("…") calls in their Swift, and the literals SwiftUI looks up itself (Text("…"),
+Button("…"), .navigationTitle("…")…, see SWIFTUI), plus the errors the core sends them, which errorText() translates
+by lookup: the ffi's own sentences, and its refusals as it capitalizes them.
+
 Generated: extension/lib/i18n/<lang>.js (web app + extension pages), extension/_locales/<locale>/messages.json,
-viewer/i18n.js (the share-link page, every language in one file).
+viewer/i18n.js (the share-link page, every language in one file), apple/Shared/Localizable.xcstrings and
+apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the Apple apps' String Catalogs).
 """
 import html.parser
 import json
@@ -60,6 +65,17 @@ VIEWER = ["viewer"]
 RUST = ["wasm/src/extension.rs", "client/src/lib.rs", "core/src/lib.rs"]
 # Refusals only a bug or another program would see, which stay English.
 INTERNAL = {"bad JSON from the extension", "bad recipe", "not a team action", "request failed", "another call is still running"}
+
+SWIFT = ["apple/Plaintext", "apple/Shared", "apple/AutoFill", "apple/Safari"]
+SWIFT_SKIP = {"ShotDriver.swift"}  # a DEBUG-only screenshot driver
+# The SwiftUI calls whose first string literal is a LocalizedStringKey, which SwiftUI looks up in the catalog itself.
+SWIFTUI = re.compile(r"(?:(?<![\w.])(?:Text|Button|Label|Toggle|Section|TextField|SecureField|Picker|Menu|LabeledContent|Link|"
+                     r"NavigationLink|ProgressView|ContentUnavailableView|CommandMenu|GroupBox|DisclosureGroup)|"
+                     r"\.(?:navigationTitle|help|accessibilityLabel|accessibilityHint|accessibilityValue|alert|confirmationDialog|badge))"
+                     r"\(\s*(\"(?:[^\"\\\n]|\\.)*\")")
+SWIFT_T = re.compile(r"(?<![\w.])t\(\s*(\"(?:[^\"\\\n]|\\.)*\")")
+# The usage strings iOS and macOS show when the app asks for a permission (Info.plist and the project's INFOPLIST_KEY_s).
+PLIST_KEYS = ("NSCameraUsageDescription", "NSFaceIDUsageDescription", "NFCReaderUsageDescription", "NSLocalNetworkUsageDescription")
 
 STR = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`"""
 T_CALL = re.compile(r"(?<![\w$])(?:(?<=\.\.\.)|(?<!\.))t\(\s*(" + STR + r")")
@@ -133,6 +149,73 @@ def rust_keys():
     return out
 
 
+def swift_unquote(s):
+    return re.sub(r"\\(u\{[0-9a-fA-F]+\}|.)", lambda m: {"n": "\n", "t": "\t", "0": "\0"}.get(m[1], chr(int(m[1][2:-1], 16)) if m[1][0] == "u" and len(m[1]) > 1 else m[1]), s[1:-1])
+
+
+def swift_files():
+    for d in SWIFT:
+        yield from (p for p in sorted((root / d).glob("*.swift")) if p.name not in SWIFT_SKIP)
+
+
+def swift_keys():
+    """[(where, key)] in the Swift, and [(where, problem)] for strings the catalog can't hold."""
+    out, bad = [], []
+    for p in swift_files():
+        src = p.read_text(encoding="utf-8")
+        for rx in (SWIFT_T, SWIFTUI):
+            for m in rx.finditer(src):
+                where = f"{p.relative_to(root)}:{src.count(chr(10), 0, m.start()) + 1}"
+                if "\\(" in m[1]:
+                    bad.append((where, f"{m[1]} interpolates: write t(\"… {{name}} …\", [\"name\": x]) instead"))
+                elif m[1] != '""':
+                    out.append((where, swift_unquote(m[1])))
+    return out, bad
+
+
+def sentence(s):
+    """A refusal as the ffi shows it (PlaintextError::Invalid's capitalize())."""
+    s = s[:1].upper() + s[1:]
+    return s if s.endswith(".") else s + "."
+
+
+# The core's errors the ffi passes on as PlaintextError::Invalid: not the ones it maps to a variant of its own.
+CORE_INVALID = r'Error::(?!BadSecretKey|BadInvite|BadUsername|Tampered|Rollback|ManifestMismatch|ReadOnly)\w+ => f\.write_str\("((?:[^"\\]|\\.)*)"\)'
+
+
+def apple_rust_keys():
+    """The core's errors as the Apple apps get them, through the ffi's PlaintextError."""
+    out = []
+    ffi = (root / "ffi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    shown = ffi[ffi.index("impl std::fmt::Display for PlaintextError"):]
+    for m in re.finditer(r'f\.write_str\("((?:[^"\\]|\\.)*)"\)', shown[:shown.index("\n}\n")]):
+        out.append(("ffi/src/lib.rs", m[1].replace('\\"', '"')))
+    # Refusals and the core's own errors, which reach the app as PlaintextError::Invalid (capitalized, with a period).
+    for f, rx in (("ffi/src/lib.rs", r'Invalid \{ message: "((?:[^"\\]|\\.)*)"'), ("client/src/lib.rs", r'Refused\("((?:[^"\\]|\\.)*)"'),
+                  ("core/src/lib.rs", CORE_INVALID), ("client/src/import.rs", r'(?<![\w.])err\("((?:[^"\\]|\\.)*)"\)')):
+        src = (root / f).read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        out += [(f, sentence(("couldn't import: " if f.endswith("import.rs") else "") + m[1].replace('\\"', '"'))) for m in re.finditer(rx, src) if "{" not in m[1]]
+    # Sync problems with no value in them, as problemText() shows them (capitalized, no period added).
+    for f in ("ffi/src/lib.rs", "client/src/lib.rs"):
+        src = (root / f).read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        out += [(f, m[1][:1].upper() + m[1][1:]) for m in re.finditer(r'problems\.push\("((?:[^"\\]|\\.)*)"', src) if "{" not in m[1]]
+    return out
+
+
+def plist_strings(target="Plaintext"):
+    """{key: English} of a target's permission strings (Plaintext or AutoFill): its Info.plist and its build settings."""
+    out = {}
+    pbx = (root / "apple/Plaintext.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+    plist = (root / ("apple/Info.plist" if target == "Plaintext" else f"apple/{target}-Info.plist")).read_text(encoding="utf-8")
+    # The target's build configurations: the XCBuildConfiguration blocks whose INFOPLIST_FILE is its plist.
+    configs = [b for b in re.findall(r"buildSettings = \{(.*?)\n\t\t\t\};", pbx, re.S) if re.search(rf'INFOPLIST_FILE = "?{"Info" if target == "Plaintext" else target + "-Info"}\.plist', b)]
+    for k in PLIST_KEYS:
+        m = re.search(rf"<key>{k}</key>\s*<string>([^<]*)</string>", plist) or next(filter(None, (re.search(rf'INFOPLIST_KEY_{k} = "((?:[^"\\]|\\.)*)";', c) for c in configs)), None)
+        if m:
+            out[k] = m[1]
+    return out
+
+
 def keys():
     """{surface: {key: first place it's used}} for the surfaces whose files are generated."""
     js, viewer = {}, {}
@@ -152,7 +235,15 @@ def keys():
             viewer.setdefault(s, f)
     viewer.setdefault("Shared item · Plaintext", "viewer/index.html")
     ext = {s: f"tools/i18n.py MESSAGES[{n}]" for n, s in MESSAGES.items()}
-    return {"js": js, "viewer": viewer, "ext": ext}
+    apple = {}
+    for where, s in swift_keys()[0]:
+        apple.setdefault(s, where)
+    for f, s in [*rust_keys(), *apple_rust_keys()]:
+        apple.setdefault(s, f)
+    for target in ("Plaintext", "AutoFill"):
+        for k, s in plist_strings(target).items():
+            apple.setdefault(s, f"apple {target} Info.plist {k}")
+    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple}
 
 
 def all_keys(k):
@@ -192,7 +283,34 @@ def generated(k):
     viewer["en"] = {s: v for s, v in load("en").items() if s in k["viewer"]}
     tpl = (root / "tools/i18n-viewer.js").read_text(encoding="utf-8")
     out["viewer/i18n.js"] = tpl.replace("/*STRINGS*/{}", json.dumps(viewer, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+    out["apple/Shared/Localizable.xcstrings"] = catalog({s: s for s in k["apple"]})
+    out["apple/Plaintext/InfoPlist.xcstrings"] = catalog(plist_strings())
+    out["apple/AutoFill/InfoPlist.xcstrings"] = catalog(plist_strings("AutoFill"))
     return out
+
+
+def catalog(entries):
+    """A String Catalog of {key: English}, every language from the memory. A string with {n} gets its plural forms
+    as a format with %lld for {n}, which t() fills (apple/Shared/L10n.swift); other {name}s stay for t() too."""
+    def unit(v):
+        return {"stringUnit": {"state": "translated", "value": v}}
+
+    def forms(v):
+        return {"variations": {"plural": {c: unit(f.replace("%", "%%").replace("{n}", "%lld")) for c, f in sorted(v.items())}}}
+
+    langs = {lang: load(lang) for lang in ["en", *LANGS]}
+    strings = {}
+    for key, s in sorted(entries.items()):
+        loc = {}
+        for lang, d in langs.items():
+            # English needs its own entry for plural forms, and in the Info.plist catalogs, whose keys aren't the text.
+            v = d.get(s) if lang != "en" or "{n}" in s else (s if key != s else None)
+            if isinstance(v, dict):
+                loc[lang] = forms(v)
+            elif isinstance(v, str):
+                loc[lang] = unit(v)
+        strings[key] = {"extractionState": "manual", "localizations": loc} if loc else {"extractionState": "manual"}
+    return json.dumps({"sourceLanguage": "en", "strings": strings, "version": "1.0"}, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
 def gen(k):
@@ -253,6 +371,7 @@ def check(k):
         desc = d.get(MESSAGES["description"], "")
         if len(desc) > DESCRIPTION_MAX:
             errors.append(f"{lang}: the extension's description is {len(desc)} characters, over {DESCRIPTION_MAX}")
+    errors += [f"{where}: {problem}" for where, problem in swift_keys()[1]]
     made = generated(k)
     for path, content in made.items():
         p = root / path

@@ -20,7 +20,7 @@ struct SigninKeysSection: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.name).foregroundStyle(Palette.fg)
-                            Text("Added \(date(seconds: s.added))").font(.caption).foregroundStyle(Palette.muted)
+                            Text(t("Added {date}", ["date": date(seconds: s.added)])).font(.caption).foregroundStyle(Palette.muted)
                         }
                         Spacer()
                         if k.letIn { Button("Remove", role: .destructive) { removing = s }.buttonStyle(.borderless) }
@@ -39,18 +39,18 @@ struct SigninKeysSection: View {
         } footer: {
             if let k = keys {
                 Text((k.keys.isEmpty
-                    ? "Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too."
-                    : "Signing in on a new device needs one of these keys, besides your password and Secret Key. \(k.codesLeft) recovery codes left.")
+                    ? t("Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too.")
+                    : t("Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.", n: Int(k.codesLeft)))
                     + (!k.letIn
-                        ? " This device's sign-in can't change your keys (it was approved on the server's page, or started before the account had keys): sign in here again with a recovery code, or change them from a device that can."
+                        ? " " + t("This device's sign-in can't change your keys (it was approved on the server's page, or started before the account had keys): sign in here again with a recovery code, or change them from a device that can.")
                         : AddSigninKey.route(known, first: k.keys.isEmpty) != nil ? ""
-                        : " Add a key with `plaintext signin-key add` in the CLI, in the web app at your server's own address, or in the Android, Windows or Linux app."))
+                        : " " + t("Add a key with `plaintext signin-key add` in the CLI, in the web app at your server's own address, or in the Android, Windows or Linux app.")))
             }
         }
         .task(id: known.id) { await load() }
         .sheet(isPresented: $adding) {
             AddSigninKey(known: known, have: keys?.keys ?? []) {
-                model.flash("Security key added")
+                model.flash(t("Security key added"))
                 Task { await load() }
             }
             .environmentObject(model)
@@ -58,7 +58,7 @@ struct SigninKeysSection: View {
         .sheet(item: $removing) { key in
             RemoveSigninKey(known: known, key: key, last: keys?.keys.count == 1) {
                 removing = nil
-                model.flash("Removed \(key.name)")
+                model.flash(t("Removed {name}", ["name": key.name]))
                 Task { await load() }
             }
             .environmentObject(model)
@@ -92,14 +92,14 @@ private struct RemoveSigninKey: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(last ? "It's the last one, so signing in won't need a key any more, and the recovery codes stop working." : "Signing in won't take this key any more.")
+                    Text(last ? t("It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.") : t("Signing in won't take this key any more."))
                     SecureField("Password", text: $password).textContentType(.password).onSubmit(remove)
                 } footer: {
                     if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Remove \(key.name)?")
+            .navigationTitle(t("Remove {name}?", ["name": key.name]))
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
@@ -118,7 +118,7 @@ private struct RemoveSigninKey: View {
     private func remove() {
         guard !busy, !password.isEmpty else { return }
         guard let sk = Keychain.secretKey(for: known) else {
-            error = "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."
+            error = t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")
             return
         }
         let (id, account, pw) = (key.id, known.id, password)
@@ -175,7 +175,7 @@ private struct AddSigninKey: View {
                         Button("Copy") {
                             // Kept through a lock: going to Notes to paste them may lock the app, and these show only once.
                             Clipboard.copy(codes.joined(separator: "\n"), seconds: Prefs.clipboard, lockClears: false)
-                            model.flash("Recovery codes copied")
+                            model.flash(t("Recovery codes copied"))
                         }
                     } footer: {
                         Text("Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.")
@@ -192,8 +192,8 @@ private struct AddSigninKey: View {
                                 Text("The key PIN is the key's own FIDO2 PIN, not your password: the key asks for it before it makes a login. Leave it empty if your key has none.")
                             }
                             Text(have.isEmpty
-                                ? "Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it."
-                                : "Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same.")
+                                ? t("Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it.")
+                                : t("Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same."))
                             if let step { Label(step, systemImage: "key").foregroundStyle(Palette.fg) }
                             if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
                         }
@@ -201,7 +201,7 @@ private struct AddSigninKey: View {
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle(codes == nil ? "Add a security key" : "Recovery codes")
+            .navigationTitle(codes == nil ? t("Add a security key") : t("Recovery codes"))
             .inlineTitle()
             .toolbar {
                 if codes != nil {
@@ -226,19 +226,19 @@ private struct AddSigninKey: View {
         guard step == nil, !password.isEmpty else { return }
         // What the server would refuse anyway, before the two touches.
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        if trimmed.isEmpty || trimmed.utf8.count > 64 { return error = "Name the key in 1 to 64 characters." }
-        if have.contains(where: { $0.name == trimmed }) { return error = "You already have a security key with that name." }
-        if have.count >= 10 { return error = "An account can have at most 10 security keys." }
+        if trimmed.isEmpty || trimmed.utf8.count > 64 { return error = t("Name the key in 1 to 64 characters.") }
+        if have.contains(where: { $0.name == trimmed }) { return error = t("You already have a security key with that name.") }
+        if have.count >= 10 { return error = t("An account can have at most 10 security keys.") }
         guard let sk = Keychain.secretKey(for: known) else {
-            error = "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."
+            error = t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")
             return
         }
         let (account, pw, keyName, keyPin) = (known.id, password, trimmed, pin)
         let route = Self.route(known, first: have.isEmpty)
         error = nil
-        step = route == .nfc ? "Hold your key to the top of your iPhone (1 of 2)."
-            : route == .usb ? "Plug in your key, then touch it when it blinks (1 of 2)."
-            : "Use your key when asked (1 of 2)."
+        step = route == .nfc ? t("Hold your key to the top of your iPhone (1 of 2).")
+            : route == .usb ? t("Plug in your key, then touch it when it blinks (1 of 2).")
+            : t("Use your key when asked (1 of 2).")
         Task {
             defer { step = nil }
             do {
@@ -252,7 +252,7 @@ private struct AddSigninKey: View {
                 if route == .nfc {
                     let reg = try await NfcKey.register(req, exclude: exclude, pin: keyPin)
                     proof = try await model.call { try $0.signinKeyProof(account: account, registration: reg) }
-                    step = "Hold your key to your iPhone once more (2 of 2)."
+                    step = t("Hold your key to your iPhone once more (2 of 2).")
                     answer = try await NfcKey.prove(rpId: req.rpId, proof: proof, pin: keyPin)
                 } else {
                     (proof, answer) = try await viaApple(account: account, req: req, exclude: exclude)
@@ -261,13 +261,13 @@ private struct AddSigninKey: View {
                 if route == .usb {
                     let reg = try await Task.detached { try usbKeyRegister(request: req, exclude: exclude, pin: keyPin) }.value
                     proof = try await model.call { try $0.signinKeyProof(account: account, registration: reg) }
-                    step = "Touch your key once more (2 of 2)."
+                    step = t("Touch your key once more (2 of 2).")
                     answer = try await Task.detached { [proof] in try usbKeyProve(rpId: req.rpId, proof: proof, pin: keyPin) }.value
                 } else {
                     (proof, answer) = try await viaApple(account: account, req: req, exclude: exclude)
                 }
                 #endif
-                step = "Saving…"
+                step = t("Saving…")
                 let new = try await model.call { try $0.addSigninKey(account: account, secretKey: sk, password: pw, name: keyName, proof: proof, answer: answer) }
                 onAdded()
                 if new.isEmpty { dismiss() } else { codes = new }
@@ -285,7 +285,7 @@ private struct AddSigninKey: View {
     private func viaApple(account: String, req: SigninKeyRequest, exclude: [Data]) async throws -> (SigninKeyProof, SigninKeyAnswer) {
         let att = try await model.throughPrompt(lockAfter: false) { try await SecurityKey.register(rpId: req.rpId, userId: req.userId, userName: req.userName, exclude: exclude) }
         var proof = try await model.call { try $0.signinKeyProof(account: account, registration: attestationAuthData(attestationObject: att)) }
-        step = "Use your key once more (2 of 2)."
+        step = t("Use your key once more (2 of 2).")
         let challenge = try SecurityKey.challenge(in: proof.clientData)
         let a = try await model.throughPrompt(lockAfter: false) { try await SecurityKey.assert(rpId: req.rpId, challenge: challenge, allowed: [proof.credentialId]) }
         proof.clientData = a.clientData

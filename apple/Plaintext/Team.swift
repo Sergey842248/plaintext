@@ -12,19 +12,18 @@ func outsideLink(_ link: String?, linkOut: Bool) -> URL? {
 /// only where paying outside the app is allowed. Otherwise it only changes what *Pay for N seats* sells.
 func offersSeats(_ t: TeamInfo, linkOut: Bool) -> Bool { linkOut || !(t.paid && t.bought) }
 
-private let leaving = "They keep the team's cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs."
+private let leaving = t("They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.")
 
 /// "Dec 29, 2026": the team's times are seconds since 1970.
 private func day(_ seconds: UInt64) -> String {
     Date(timeIntervalSince1970: Double(seconds)).formatted(date: .abbreviated, time: .omitted)
 }
 
-private func paidText(_ t: TeamInfo) -> String {
-    guard let until = t.until else { return "not paid for yet" }
-    return t.paid ? "paid until \(day(until))" : "its payment ran out on \(day(until))"
+/// `s`, from t() with its `{team}` left in, with the team's name there in bold.
+private func withTeam(_ s: String, team: String) -> Text {
+    let p = s.components(separatedBy: "{team}")
+    return p.dropFirst().reduce(Text(verbatim: p[0])) { $0 + Text(verbatim: team).bold() + Text(verbatim: $1) }
 }
-
-private func plural(_ n: UInt32) -> String { "\(n) seat\(n == 1 ? "" : "s")" }
 
 /// Account → Team (UI.md "Team"): the owner's members, seats, invites and payment; a member's team and Leave; an
 /// invitee's Join and Decline. Paying follows *Subscribe* under Plan: only on the App Store's US storefront.
@@ -73,7 +72,7 @@ struct TeamView: View {
                     if t.isOwner { owner(t) } else { member(t) }
                 } else if s.invites.isEmpty {
                     Section {
-                        Text("Pay for your family or team: one person pays for everyone's plan, and nobody can see anyone else's items.")
+                        Text("Pay for your family or team: one person pays for everyone’s plan, and nobody can see anyone else’s items.")
                             .foregroundStyle(Palette.muted)
                         Button { sheet = .make } label: { Label("Make a team", systemImage: "person.2") }
                     }
@@ -109,9 +108,9 @@ struct TeamView: View {
             Button("Create") { makeVault() }
             Button("Cancel", role: .cancel) { vaultName = "" }
         }
-        .confirmationDialog("Join \(joining?.owner ?? "")'s team \(joining?.name ?? "")?", isPresented: Binding(get: { joining != nil }, set: { if !$0 { joining = nil } }), titleVisibility: .visible, presenting: joining) { i in
+        .confirmationDialog(t("Join {owner}'s team {team}?", ["owner": joining?.owner ?? "", "team": joining?.name ?? ""]), isPresented: Binding(get: { joining != nil }, set: { if !$0 { joining = nil } }), titleVisibility: .visible, presenting: joining) { i in
             Button("Join") {
-                run("You're in \(i.owner)'s team \(i.name) now.") {
+                run(t("You’re in {owner}’s team {team} now.", ["owner": i.owner, "team": i.name])) {
                     try await model.call { [account] in try $0.joinTeam(account: account, team: i.team) }
                     // Joining synced: the plan is the team's now.
                     model.reload()
@@ -120,19 +119,19 @@ struct TeamView: View {
         } message: { _ in
             Text("It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.")
         }
-        .confirmationDialog("Leave \(state?.team?.owner ?? "")'s team \(state?.team?.name ?? "")?", isPresented: $leavingTeam, titleVisibility: .visible) {
+        .confirmationDialog(t("Leave {owner}'s team {team}?", ["owner": state?.team?.owner ?? "", "team": state?.team?.name ?? ""]), isPresented: $leavingTeam, titleVisibility: .visible) {
             Button("Leave team", role: .destructive) {
                 let name = state?.team?.name ?? ""
-                run("You've left \(name).") { try await model.call { [account] in try $0.leaveTeam(account: account) } }
+                run(t("You’ve left {team}.", ["team": name])) { try await model.call { [account] in try $0.leaveTeam(account: account) } }
             }
         } message: {
-            Text("It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours."
-                + (state?.team?.bought == true ? " Your subscription for it is cancelled, so it runs out unless its owner subscribes." : ""))
+            Text(t("It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours.")
+                + (state?.team?.bought == true ? " " + t("Your subscription for it is cancelled, so it runs out unless its owner subscribes.") : ""))
         }
-        .confirmationDialog("Delete \(state?.team?.name ?? "")?", isPresented: $deleting, titleVisibility: .visible) {
+        .confirmationDialog(t("Delete {team}?", ["team": state?.team?.name ?? ""]), isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete team", role: .destructive) {
                 let name = state?.team?.name ?? ""
-                run("\(name) is deleted.") { try await model.call { [account] in try $0.deleteTeam(account: account) } }
+                run(t("{team} is deleted.", ["team": name])) { try await model.call { [account] in try $0.deleteTeam(account: account) } }
             }
         } message: {
             Text("Its subscription is cancelled, and everyone in it keeps its cover for as long as they were in it, up to 30 days. Nobody's items or vaults change.")
@@ -143,37 +142,42 @@ struct TeamView: View {
 
     private func invite(_ i: TeamInviteInfo) -> some View {
         Section {
-            Text("\(i.owner)'s team \(Text(verbatim: i.name).bold()) invites you.")
+            withTeam(t("{owner}’s team {team} invites you.", ["owner": i.owner]), team: i.name)
             Button { joining = i } label: { Label("Join", systemImage: "person.2") }.disabled(busy)
             Button("Decline") {
-                run("Declined \(i.owner)'s team \(i.name).") { try await model.call { [account] in try $0.declineTeam(account: account, team: i.team) } }
+                run(t("Declined {owner}’s team {team}.", ["owner": i.owner, "team": i.name])) { try await model.call { [account] in try $0.declineTeam(account: account, team: i.team) } }
             }
             .disabled(busy)
         }
     }
 
-    @ViewBuilder private func member(_ t: TeamInfo) -> some View {
+    @ViewBuilder private func member(_ team: TeamInfo) -> some View {
+        let v = ["owner": team.owner, "date": team.until.map(day) ?? ""]
         Section {
-            Text("You're in \(t.owner)'s team \(Text(verbatim: t.name).bold()), \(paidText(t)).")
+            withTeam(team.until == nil ? t("You’re in {owner}’s team {team}, not paid for yet.", v) : team.paid ? t("You’re in {owner}’s team {team}, paid until {date}.", v)
+                : t("You’re in {owner}’s team {team}, its payment ran out on {date}.", v), team: team.name)
             // A former owner whose card still pays for it (a handover) manages that subscription, and leaving cancels it.
-            manageLink(t)
+            manageLink(team)
             Button(role: .destructive) { leavingTeam = true } label: { Label("Leave team", systemImage: "rectangle.portrait.and.arrow.right") }
                 .disabled(busy)
         }
     }
 
-    @ViewBuilder private func owner(_ t: TeamInfo) -> some View {
-        let others = t.members.filter { !$0.isMe }
+    @ViewBuilder private func owner(_ team: TeamInfo) -> some View {
+        let others = team.members.filter { !$0.isMe }
+        let seats = t("{n} seats paid for", n: Int(team.seats)) + (team.asked != team.seats ? " " + t("({count} asked for)", ["count": team.asked]) : "")
+        let v = ["seats": seats, "date": team.until.map(day) ?? ""]
         Section {
-            Text("\(Text(verbatim: t.name).bold()): \(plural(t.seats)) paid for\(t.asked != t.seats ? " (\(t.asked) asked for)" : ""), \(paidText(t)).")
-            if let url = outsideLink(t.checkout, linkOut: linkOut) {
-                Link(destination: url) { Label("Pay for \(plural(t.asked)) at \(url.host() ?? "")", systemImage: "creditcard") }
+            withTeam(team.until == nil ? t("{team}: {seats}, not paid for yet.", v) : team.paid ? t("{team}: {seats}, paid until {date}.", v)
+                : t("{team}: {seats}, its payment ran out on {date}.", v), team: team.name)
+            if let url = outsideLink(team.checkout, linkOut: linkOut) {
+                Link(destination: url) { Label(t("Pay for {n} seats at {host}", n: Int(team.asked), ["host": url.host() ?? ""]), systemImage: "creditcard") }
             }
-            if t.until == nil { Text("Once it's paid for, invite the people it pays for.").foregroundStyle(Palette.muted) }
-            manageLink(t)
+            if team.until == nil { Text("Once it’s paid for, invite the people it pays for.").foregroundStyle(Palette.muted) }
+            manageLink(team)
         }
         Section("Members") {
-            ForEach(t.members, id: \.username) { m in
+            ForEach(team.members, id: \.username) { m in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(m.username).foregroundStyle(Palette.fg)
@@ -185,16 +189,16 @@ struct TeamView: View {
                     } else {
                         Button("Verify") { verifying = m.username }
                             .buttonStyle(.borderless).foregroundStyle(Palette.warn).fixedSize()
-                            .accessibilityLabel("Verify \(m.username)")
+                            .accessibilityLabel(t("Verify {name}", ["name": m.username]))
                     }
                     if !m.isMe {
                         Button("Remove", role: .destructive) { remove(m.username) }
                             .buttonStyle(.borderless).fixedSize().disabled(busy)
-                            .accessibilityLabel("Remove \(m.username)")
+                            .accessibilityLabel(t("Remove {name}", ["name": m.username]))
                     }
                 }
             }
-            ForEach(t.invited, id: \.self) { u in
+            ForEach(team.invited, id: \.self) { u in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(u).foregroundStyle(Palette.fg)
@@ -202,7 +206,7 @@ struct TeamView: View {
                     }
                     Spacer()
                     Button("Cancel invite") {
-                        run("\(u) isn't invited any more.") { try await model.call { [account] in try $0.teamUninvite(account: account, username: u) } }
+                        run(t("{name} isn’t invited any more.", ["name": u])) { try await model.call { [account] in try $0.teamUninvite(account: account, username: u) } }
                     }
                     .buttonStyle(.borderless).fixedSize().disabled(busy)
                 }
@@ -211,7 +215,7 @@ struct TeamView: View {
         Section {
             Button { sheet = .invite } label: { Label("Invite", systemImage: "person.badge.plus") }
             Button { naming = true } label: { Label("Team vault", systemImage: "folder.badge.plus") }
-            if offersSeats(t, linkOut: linkOut) {
+            if offersSeats(team, linkOut: linkOut) {
                 Button { sheet = .seats } label: { Label("Seats", systemImage: "person.3") }
             }
             if !others.isEmpty {
@@ -223,15 +227,15 @@ struct TeamView: View {
     }
 
     /// *Manage subscription* (Stripe's portal), for whoever bought the team's subscription, owner or not.
-    @ViewBuilder private func manageLink(_ t: TeamInfo) -> some View {
-        if let url = outsideLink(t.manage, linkOut: linkOut) {
-            Link(destination: url) { Label("Manage subscription at \(url.host() ?? "")", systemImage: "creditcard") }
+    @ViewBuilder private func manageLink(_ team: TeamInfo) -> some View {
+        if let url = outsideLink(team.manage, linkOut: linkOut) {
+            Link(destination: url) { Label(t("Manage subscription at {host}", ["host": url.host() ?? ""]), systemImage: "creditcard") }
         }
     }
 
     private func about(_ m: TeamMemberInfo) -> String {
-        let seen = m.lastActive.map { "last signed in \(day($0))" } ?? "never signed in"
-        let about = (m.isMe ? ["you, the owner"] : ["joined \(day(m.joined))", seen]) + (m.covered ? [] : ["No seat"])
+        let seen = m.lastActive.map { t("last signed in {date}", ["date": day($0)]) } ?? t("never signed in")
+        let about = (m.isMe ? [t("you, the owner")] : [t("joined {date}", ["date": day(m.joined)]), seen]) + (m.covered ? [] : [t("No seat")])
         let s = about.joined(separator: " · ")
         return s.prefix(1).uppercased() + s.dropFirst()
     }
@@ -270,7 +274,7 @@ struct TeamView: View {
             defer { busy = false }
             do {
                 let ids = try await model.call { [account] in try $0.teamVaults(account: account, username: username) }
-                removing = Removal(username: username, vaults: ids.map { id in (id, model.vault(account: account, id: id).flatMap { $0.name.isEmpty ? nil : $0.name } ?? "Unnamed vault") })
+                removing = Removal(username: username, vaults: ids.map { id in (id, model.vault(account: account, id: id).flatMap { $0.name.isEmpty ? nil : $0.name } ?? t("Unnamed vault")) })
             } catch { model.show(error) }
         }
     }
@@ -351,20 +355,20 @@ private struct MakeTeamSheet: View {
 
     var body: some View {
         let n = name.trimmingCharacters(in: .whitespaces)
-        FormSheet(title: "Make a team", go: "Make team", ready: !n.isEmpty) {
+        FormSheet(title: t("Make a team"), go: t("Make team"), ready: !n.isEmpty) {
             try await model.call { [account, seats] in try $0.createTeam(account: account, name: n, seats: UInt32(seats)) }
             done()
         } content: {
             Section {
                 TextField("Name", text: $name).onChange(of: name) { _, v in if v.count > 64 { name = String(v.prefix(64)) } }
             } footer: {
-                Text("For your family or team. You pay for everyone's plan, and nobody can see anyone else's items.")
+                Text("For your family or team. You pay for everyone’s plan, and nobody can see anyone else’s items.")
             }
             Section {
                 Stepper(value: $seats, in: 1...100_000) { LabeledContent("People", value: "\(seats)") }
             } footer: {
                 // The price only where the App Store allows buying outside the app.
-                Text(linkOut ? "You count as one. On Plaintext Cloud each costs $0.99 a month or $3.49 a year." : "You count as one.")
+                Text(linkOut ? t("You count as one. On Plaintext Cloud each costs $0.99 a month or $3.49 a year.") : t("You count as one."))
             }
         }
     }
@@ -382,9 +386,9 @@ private struct InviteSheet: View {
 
     var body: some View {
         let u = username.trimmingCharacters(in: .whitespaces).lowercased()
-        FormSheet(title: "Invite to your team", go: "Invite", ready: !u.isEmpty) {
+        FormSheet(title: t("Invite to your team"), go: t("Invite"), ready: !u.isEmpty) {
             try await model.call { [account] in try $0.teamInvite(account: account, username: u) }
-            model.flash("Invited \(u).")
+            model.flash(t("Invited {name}.", ["name": u]))
             done()
         } content: {
             Section {
@@ -401,7 +405,7 @@ private struct InviteSheet: View {
                 if let link {
                     QRImage(text: link).frame(maxWidth: 200).frame(maxWidth: .infinity)
                     Text(link).font(.caption.monospaced()).textSelection(.enabled)
-                    Button { model.copy(link, what: "Invite") } label: { Label("Copy invite", systemImage: "doc.on.doc") }
+                    Button { model.copy(link, what: t("Invite")) } label: { Label("Copy invite", systemImage: "doc.on.doc") }
                     ShareLink(item: link) { Label("Share invite", systemImage: "square.and.arrow.up") }
                 }
             } footer: {
@@ -439,7 +443,7 @@ private struct SeatsSheet: View {
 
     var body: some View {
         // Shown at all, on a team your card pays for, only where paying outside the app is allowed (`offersSeats`).
-        FormSheet(title: "Seats", go: "Save") {
+        FormSheet(title: t("Seats"), go: t("Save")) {
             try await model.call { [account, seats] in try $0.setTeamSeats(account: account, seats: UInt32(seats)) }
             done()
         } content: {
@@ -447,9 +451,9 @@ private struct SeatsSheet: View {
                 Stepper(value: $seats, in: max(1, team.members.count)...100_000) { LabeledContent("People", value: "\(seats)") }
             } footer: {
                 Text(team.paid && team.bought
-                    ? "Your card is charged or credited the difference right away. Remove someone first to go below the people in it."
-                    : linkOut ? "What paying for the team buys. Remove someone first to go below the people in it."
-                    : "Remove someone first to go below the people in it.")
+                    ? t("Your card is charged or credited the difference right away. Remove someone first to go below the people in it.")
+                    : linkOut ? t("What paying for the team buys. Remove someone first to go below the people in it.")
+                    : t("Remove someone first to go below the people in it."))
             }
         }
     }
@@ -465,9 +469,9 @@ private struct OwnerSheet: View {
 
     var body: some View {
         let others = team.members.filter { !$0.isMe }.map(\.username)
-        FormSheet(title: "Hand over the team", go: "Hand over", ready: others.contains(pick)) {
+        FormSheet(title: t("Hand over the team"), go: t("Hand over"), ready: others.contains(pick)) {
             try await model.call { [account, pick] in try $0.setTeamOwner(account: account, username: pick) }
-            model.flash("\(pick) owns the team now.")
+            model.flash(t("{name} owns the team now.", ["name": pick]))
             done()
         } content: {
             Section {
@@ -475,7 +479,7 @@ private struct OwnerSheet: View {
                     ForEach(others, id: \.self) { Text($0).tag($0) }
                 }
             } footer: {
-                Text("They manage it from then on." + (team.bought ? " Its subscription keeps billing your card until they subscribe themselves, and it's cancelled then." : ""))
+                Text(t("They manage it from then on.") + (team.bought ? " " + t("Its subscription keeps billing your card until they subscribe themselves, and it’s cancelled then.") : ""))
             }
         }
         .onAppear { if pick.isEmpty { pick = others.first ?? "" } }
@@ -499,13 +503,13 @@ private struct RemoveSheet: View {
     }
 
     var body: some View {
-        FormSheet(title: "Remove \(username)?", go: "Remove") {
+        FormSheet(title: t("Remove {name}?", ["name": username]), go: t("Remove")) {
             try await remove()
         } content: {
             Section {
                 Text(leaving)
                 if !vaults.isEmpty {
-                    Toggle("Also remove them from \(vaults.map(\.name).joined(separator: ", ")) (each gets a new key)", isOn: $also)
+                    Toggle(t("Also remove them from {vaults} (each gets a new key)", ["vaults": vaults.map(\.name).joined(separator: ", ")]), isOn: $also)
                 }
             }
         }
@@ -518,13 +522,13 @@ private struct RemoveSheet: View {
                 try await model.call { [account] in try $0.removeTeamMember(account: account, username: u) }
             } catch {
                 // Out already (they left, or another device removed them): the vaults are what's left.
-                let m = errorText(error)
+                let m = (error as? PlaintextError)?.message ?? ""
                 guard m.contains("aren't in the team") || m.contains("aren’t in the team") else { throw error }
             }
             removed = true
             done()
         }
-        guard also, !vaults.isEmpty else { return model.flash("\(u) is out of your team.") }
+        guard also, !vaults.isEmpty else { return model.flash(t("{name} is out of your team.", ["name": u])) }
         defer { model.reload() }
         do {
             while let v = vaults.first {
@@ -532,8 +536,8 @@ private struct RemoveSheet: View {
                 vaults.removeFirst()
             }
         } catch {
-            throw PlaintextError.Invalid(message: "\(u) is out of your team, but still in \(vaults.map(\.name).joined(separator: ", ")): \(errorText(error))")
+            throw PlaintextError.Invalid(message: t("{name} is out of your team, but still in {vaults}: {error}", ["name": u, "vaults": vaults.map(\.name).joined(separator: ", "), "error": errorText(error)]))
         }
-        model.flash("\(u) is out of your team and its vaults.")
+        model.flash(t("{name} is out of your team and its vaults.", ["name": u]))
     }
 }

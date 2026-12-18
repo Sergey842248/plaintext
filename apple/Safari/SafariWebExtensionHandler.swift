@@ -73,7 +73,7 @@ final class Vaults {
         case "status": return status()
         case "unlock":
             if !core.isUnlocked() {
-                if let problem = await AppGroup.unlock(core, reason: "unlock Plaintext in Safari") { throw Refused(problem) }
+                if let problem = await AppGroup.unlock(core, reason: t("unlock Plaintext in Safari")) { throw Refused(problem) }
                 // Opened from the copies; the next list has what the server has.
                 signedOut.subtract(core.accounts().map(\.id))
                 Task { signedOut.formUnion(await AppGroup.catchUp(core)) }
@@ -135,13 +135,13 @@ final class Vaults {
     private func status() -> [String: Any] {
         let open = Set(core.accounts().map(\.id))
         // What the app's setting calls it: a Mac without Touch ID unlocks with a paired Apple Watch or its password.
-        let unlock = "Unlock with \(Biometrics.name ?? Biometrics.fallback)"
+        let unlock = t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])
         let accounts: [[String: Any]] = AppGroup.accounts.map { k in
             var row: [String: Any] = ["key": k.id, "server": k.server, "username": k.username, "unlocked": open.contains(k.id)]
             if signedOut.contains(k.id), !open.contains(k.id) {
-                row["error"] = ["name": "signed_out", "message": "This Mac was signed out of this account. Open Plaintext and sign in again."]
+                row["error"] = ["name": "signed_out", "message": t("This Mac was signed out of this account. Open Plaintext and sign in again.")]
             } else if !open.contains(k.id), !Keychain.hasSession(for: k) {
-                row["error"] = ["name": "refused", "message": "Turn on “\(unlock)” in Plaintext's settings and unlock the app once to use this account here."]
+                row["error"] = ["name": "refused", "message": t("Turn on “{unlock}” in Plaintext's settings and unlock the app once to use this account here.", ["unlock": unlock])]
             }
             return row
         }
