@@ -1,0 +1,5 @@
+<resources>
+    <color name="autofill_row_bg">#191917</color>
+    <color name="autofill_row_text">#ECEBE5</color>
+    <color name="autofill_row_pressed">#282825</color>
+</resources>

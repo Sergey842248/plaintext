@@ -245,7 +245,7 @@ internal fun hostOf(url: String): String? {
     return host.removePrefix("www.")
 }
 
-private fun row(context: Context, text: String) = RemoteViews(context.packageName, android.R.layout.simple_list_item_1).apply { setTextViewText(android.R.id.text1, text) }
+private fun row(context: Context, text: String) = RemoteViews(context.packageName, R.layout.autofill_row).apply { setTextViewText(R.id.autofill_row_text, text) }
 
 private fun row(context: Context, title: String, username: String) = row(context, listOf(title, username).filter { it.isNotEmpty() }.joinToString(" · "))
 

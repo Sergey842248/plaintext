@@ -1,3 +1,6 @@
 <resources>
     <color name="icon_bg">#1F7A4D</color>
+    <color name="autofill_row_bg">#FBFBF8</color>
+    <color name="autofill_row_text">#1B1B19</color>
+    <color name="autofill_row_pressed">#E4E3DC</color>
 </resources>

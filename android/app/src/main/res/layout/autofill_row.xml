@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The autofill dropdown row. Both colours are explicit: the popup behind it is drawn by the system or the browser, so a
+     theme-derived text colour can land on a background of the same colour (white on white in dark mode). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/autofill_row_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:background="@drawable/autofill_row_bg"
+    android:textColor="@color/autofill_row_text"
+    android:textSize="16sp" />
