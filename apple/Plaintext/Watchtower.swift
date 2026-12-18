@@ -34,8 +34,14 @@ struct WatchtowerView: View {
                     Note(text: breachError, icon: "exclamationmark.circle", color: Palette.danger)
                     Button("Try again", action: check)
                 }
+                #if os(macOS)
+                // A Mac List draws a section footer like a header: one bold line, cut with "…". A row wraps.
+                breachNote.font(.footnote).foregroundStyle(Palette.muted)
+                #endif
             } footer: {
-                Text("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this device, never the password.")
+                #if !os(macOS)
+                breachNote
+                #endif
             }
             .listRowBackground(Palette.surface)
             group("Breached", breachedItems.map { s in WatchItem(accountId: s.accountId, vaultId: s.vaultId, id: s.id, title: s.title, subtitle: "Seen in \(model.breached[s.key] ?? 0) breaches", findings: [], reusedWith: 0) })
@@ -55,6 +61,10 @@ struct WatchtowerView: View {
         .background(Palette.bg)
         .navigationTitle("Watchtower")
         .task { if breachCheck && model.breached.isEmpty { check() } }
+    }
+
+    private var breachNote: Text {
+        Text("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this device, never the password.")
     }
 
     private func stat(_ label: String, _ n: Int?) -> some View {

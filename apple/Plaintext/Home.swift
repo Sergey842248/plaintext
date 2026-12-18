@@ -250,7 +250,14 @@ struct ItemList: View {
                         Section("Favorites") { ForEach(favorites, id: \.key) { row($0) } }
                     }
                     Section(favorites.isEmpty ? "" : "All items") { ForEach(rest, id: \.key) { row($0) } }
-                    if model.nav == .trash { Section {} footer: { Text(EmptyItems.trashNote) } }
+                    if model.nav == .trash {
+                        #if os(macOS)
+                        // A Mac List draws a section footer like a header: one bold line, cut with "…". A row wraps.
+                        Section { Text(EmptyItems.trashNote).font(.footnote).foregroundStyle(Palette.muted) }
+                        #else
+                        Section {} footer: { Text(EmptyItems.trashNote) }
+                        #endif
+                    }
                 }
                 #if os(iOS)
                 .listStyle(.insetGrouped)
