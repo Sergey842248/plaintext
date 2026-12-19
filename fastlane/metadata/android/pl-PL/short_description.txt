@@ -1,0 +1,1 @@
+Postkwantowy menedżer haseł open source, który szyfruje na Twoim urządzeniu.

@@ -2,12 +2,15 @@
 """Submits a release's extension to one store (release.yml runs it, after `package.py store VERSION`):
 
     python3 extension/store/publish.py chrome|firefox|edge VERSION
+    python3 extension/store/publish.py firefox-listing [--dry-run]
 
 A newer release replaces an older version still waiting for review, and rerunning a release that Chrome or
 AMO already has changes nothing (Edge refuses the same version twice, which fails the job). Firefox also gets
 the source (`git archive` of this commit), since the package holds the core compiled to WebAssembly, and each
 version carries the previous one's reviewer notes (the build steps and the reviewer account's sign-in), read
-from AMO and sent back unprinted, so that account's details live only in the stores.
+from AMO and sent back unprinted, so that account's details live only in the stores. Each Firefox release also sends
+AMO the listing's summary and description in every language AMO takes, which leaves out ar, hi, id and th
+(`firefox-listing`, which --dry-run only prints).
 """
 import base64, hashlib, hmac, json, os, subprocess, sys, tempfile, time, uuid
 from urllib.error import HTTPError
@@ -17,6 +20,14 @@ DIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dist")
 AMO = "https://addons.mozilla.org/api/v5/addons/"
 ADDON = AMO + "addon/plaintext%40getplaintext.org/"
 EDGE = "https://api.addons.microsoftedge.microsoft.com/v1/products/"
+HERE = os.path.dirname(os.path.abspath(__file__))
+# i18n/ code -> (AMO locales, _locales folder). AMO takes only its production languages (PROD_LANGUAGES in
+# addons-server's olympia/core/languages.py), which leave out ar, hi, id and th: those see the English listing there.
+AMO_LOCALES = {"en": (["en-US"], "en"), "de": (["de"], "de"), "es": (["es-ES", "es-MX", "es-AR", "es-CL"], "es"),
+               "fr": (["fr"], "fr"), "it": (["it"], "it"), "ja": (["ja"], "ja"), "ko": (["ko"], "ko"), "nl": (["nl"], "nl"),
+               "pl": (["pl"], "pl"), "pt-BR": (["pt-BR"], "pt_BR"), "pt-PT": (["pt-PT"], "pt_PT"), "ru": (["ru"], "ru"),
+               "sv": (["sv-SE"], "sv"), "tr": (["tr"], "tr"), "uk": (["uk"], "uk"), "vi": (["vi"], "vi"),
+               "zh-Hans": (["zh-CN"], "zh_CN"), "zh-Hant": (["zh-TW"], "zh_TW")}
 
 
 def call(url, auth, method="GET", body=None, content_type="application/json", missing=False, headers=None, raw=False):
@@ -123,6 +134,7 @@ def firefox(version):
     have = call(ADDON + f"versions/v{version}/", amo_auth(), missing=True)
     if have:
         if have.get("channel") == "listed" and not have.get("is_disabled") and have.get("file", {}).get("status") in ("public", "unreviewed"):
+            listing_after_release()
             return print(f"AMO already has {version}")
         sys.exit(f"AMO has {version} unlisted, disabled or rejected, so it can't be submitted for listing; release a new version")
     listed = [v for v in call(ADDON + "versions/?filter=all_with_unlisted&page_size=50", amo_auth())["results"] if v.get("channel") == "listed"]
@@ -143,6 +155,32 @@ def firefox(version):
     if not res.get("approval_notes"):
         sys.exit(f"AMO created {version} without the reviewer notes: add them by hand at https://addons.mozilla.org/developers/")
     print(f"AMO {version}: {res.get('file', {}).get('status')}")
+    listing_after_release()
+
+
+def firefox_listing(dry=False):
+    """The AMO listing's summary (the manifest's description) and description (listing/<code>.txt) in every language AMO
+    takes (not ar, hi, id or th)"""
+    summary, description = {}, {}
+    for code, (locales, folder) in AMO_LOCALES.items():
+        with open(os.path.join(HERE, "..", "_locales", folder, "messages.json"), encoding="utf-8") as f:
+            text = json.load(f)["description"]["message"]
+        with open(os.path.join(HERE, "listing", code + ".txt"), encoding="utf-8") as f:
+            long = f.read().strip()
+        for locale in locales:
+            summary[locale], description[locale] = text, long
+    if dry:
+        return print(f"Would send AMO the summary and description in {len(summary)} languages: {', '.join(summary)}")
+    call(ADDON, amo_auth(), method="PATCH", body={"summary": summary, "description": description})
+    print(f"AMO listing: {len(summary)} languages")
+
+
+def listing_after_release():
+    """The version is in by now, so a refused listing only warns: `publish.py firefox-listing` sends it again"""
+    try:
+        firefox_listing()
+    except (SystemExit, OSError) as e:  # an HTTP refusal, or a network error call() doesn't catch
+        print(f"::warning::AMO didn't take the listing: {e}")
 
 
 def edge(version):
@@ -173,4 +211,7 @@ def edge(version):
 
 
 if __name__ == "__main__":
-    {"chrome": chrome, "firefox": firefox, "edge": edge}[sys.argv[1]](sys.argv[2])
+    if sys.argv[1] == "firefox-listing":
+        firefox_listing("--dry-run" in sys.argv)
+    else:
+        {"chrome": chrome, "firefox": firefox, "edge": edge}[sys.argv[1]](sys.argv[2])

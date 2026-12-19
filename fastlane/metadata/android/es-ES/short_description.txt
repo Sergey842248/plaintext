@@ -1,0 +1,1 @@
+Gestor de contraseñas poscuántico de código abierto que cifra en tu dispositivo.

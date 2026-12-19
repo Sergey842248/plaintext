@@ -53,27 +53,15 @@ from AMO, which asks for it: turn on "Allow for all sites" in the add-on's Permi
 **Summary** (the manifest's description, which the Chrome Web Store shows; 132 characters at most):
 Fills and saves logins from Plaintext vaults, post-quantum encrypted on your devices before servers see them.
 
-**Description:**
-
-Plaintext is an open-source password manager that encrypts your vaults on your own devices, with post-quantum cryptography, before anything reaches a server. This extension brings your Plaintext logins into the browser, so you can fill them on the sites they belong to, save new ones as you sign up, and generate strong passwords without leaving the page.
-
-You sign in with an existing Plaintext account, on Plaintext Cloud or on a server you run yourself, using your server address, Secret Key and password. If you don't have an account yet, you can create one in any Plaintext app, in the web app at getplaintext.org, or from the command line.
-
-Filling happens only when you ask for it, either by picking a login in the popup or by pressing Ctrl+Shift+L (Command+Shift+L on a Mac). Plaintext offers a login only on the site it was saved for, never fills inside frames, never gives an https login to a plain http page, and refuses a form that would send your password to a different site. When a site asks for a one-time code, the code fills along with the password.
-
-The popup is built for quick filling, and the whole Plaintext app opens in its own tab from the extension when you want more. Open it from the popup, or right-click the toolbar button and choose Open Plaintext, to browse and search all your vaults, edit every kind of item, create vaults and share them, all running inside the extension on the same unlocked session.
-
-When you sign in somewhere new, the toolbar button shows a badge and the popup offers to save the login, or to update its password if you already have one there. The offer is never drawn inside the page, so a site can neither see it nor imitate it.
-
-You unlock with your password, with a FIDO2 security key such as a YubiKey, or with a passkey on your computer's own authenticator, such as Touch ID or Windows Hello. Plaintext locks itself after the idle time you choose and whenever the browser quits, and it clears a copied password from the clipboard after 90 seconds.
-
-The extension talks only to the Plaintext server you sign in to, with one exception you choose: if you turn on the breach check in Watchtower, it asks Have I Been Pwned about each password by sending only the first five characters of its SHA-1 hash, never the password itself. Your vaults travel encrypted, and the server never learns your password, your Secret Key or what your vaults hold. There are no ads, no analytics and no tracking, and the code is open source under the MIT license at https://github.com/backmeupplz/plaintext.
+**Description:** `listing/en.txt`, and in every other language `listing/<language>.txt` (the codes of `i18n/`).
+The Firefox release job sends them to AMO with the summaries in `../_locales/` (AMO has no Arabic, Hindi, Indonesian
+or Thai); the Chrome Web Store and Edge take them in their dashboards (see `tools/store/README.md`).
 
 **Homepage:** https://getplaintext.org
 **Support:** support@borodutch.com, https://getplaintext.org/docs/extension/
 **Privacy policy:** https://getplaintext.org/privacy/
 **Category:** Chrome Web Store: Make Chrome Yours → Privacy & Security. Firefox: Privacy & Security. Edge: Productivity.
-**Language:** English. **Regions:** all. **License:** MIT. **Price:** the extension is free, but Plaintext Cloud
+**Languages:** English and the 21 of `i18n/` (17 on AMO). **Regions:** all. **License:** MIT. **Price:** the extension is free, but Plaintext Cloud
 is a subscription after its trial and the full view links to its Stripe checkout, so the Chrome Web Store's
 Distribution tab says "Contains in-app purchases" and AMO's listing has "requires payment" set. A self-hosted server
 costs nothing.

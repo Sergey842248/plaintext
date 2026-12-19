@@ -1,0 +1,1 @@
+Cihazınızda şifreleyen, açık kaynaklı, kuantum sonrası bir parola yöneticisi.

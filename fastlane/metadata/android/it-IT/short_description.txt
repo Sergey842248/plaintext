@@ -1,0 +1,1 @@
+Gestore password open source e post-quantistico che crittografa sul dispositivo.

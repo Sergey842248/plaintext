@@ -76,6 +76,9 @@ jobs:
       - name: Every language has every string, and the files the apps load match i18n/
         working-directory: ${{ env.SRC }}
         run: python3 tools/i18n.py check
+      - name: The store listings cover every language, within each store's limits
+        working-directory: ${{ env.SRC }}
+        run: python3 tools/store/check.py
 
   # The web app's flows in Chrome against a local server (tools/webapp/run.sh): the only test of the idle lock, tab
   # takeover, CORS from another origin and the CSP. WebKit runs locally (run.sh without BROWSERS).
@@ -230,6 +233,7 @@ jobs:
       - run: tools/same-origin.sh
       - run: python3 tools/legal-fr.py
       - run: python3 tools/i18n.py check
+      - run: python3 tools/store/check.py
 
   wasm-outside:
     if: github.event_name == 'pull_request' && !contains(fromJSON('["backmeupplz","radiant"]'), github.event.pull_request.user.login)

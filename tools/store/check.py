@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Checks the store listings in every language of i18n/ (CI runs it):
+
+    python3 tools/store/check.py [LANGUAGE...]
+
+Each language needs its App Store listing (appstore/<locale>/listing.md), its Google Play texts
+(fastlane/metadata/android/<language>/) and its browser-store description (extension/store/listing/<language>.txt),
+every field within its store's limit, and every URL and number of the English text (prices, key sizes, days).
+es-MX (App Store) and es-419 (Play) are copies of the Spanish, for Latin America."""
+import glob, os, re, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from listings import sections
+
+# i18n/ code -> (App Store locale, Google Play language); the browser-store files use the i18n/ code
+STORES = {"ar": ("ar-SA", "ar"), "de": ("de-DE", "de-DE"), "es": ("es-ES", "es-ES"), "fr": ("fr-FR", "fr-FR"), "hi": ("hi", "hi-IN"),
+          "id": ("id", "id"), "it": ("it", "it-IT"), "ja": ("ja", "ja-JP"), "ko": ("ko", "ko-KR"), "nl": ("nl-NL", "nl-NL"),
+          "pl": ("pl", "pl-PL"), "pt-BR": ("pt-BR", "pt-BR"), "pt-PT": ("pt-PT", "pt-PT"), "ru": ("ru", "ru-RU"), "sv": ("sv", "sv-SE"),
+          "th": ("th", "th"), "tr": ("tr", "tr-TR"), "uk": ("uk", "uk"), "vi": ("vi", "vi"), "zh-Hans": ("zh-Hans", "zh-CN"),
+          "zh-Hant": ("zh-Hant", "zh-TW")}
+COPIES = {"appstore/es-MX/listing.md": "appstore/es-ES/listing.md",
+          **{f"fastlane/metadata/android/es-419/{f}": f"fastlane/metadata/android/es-ES/{f}"
+             for f in ("title.txt", "short_description.txt", "full_description.txt")}}
+APPSTORE = {"Name": 30, "Subtitle": 30, "Keywords": 100, "Description": 4000}
+OPTIONAL = {"Promotional text": 170}
+PLAY = {"title.txt": 30, "short_description.txt": 80, "full_description.txt": 4000}
+BROWSER = (250, 10000)  # Edge's limits, the narrowest of the browser stores
+
+
+def read(path):
+    return open(os.path.join(ROOT, path), encoding="utf-8").read().strip()
+
+
+def tokens(text):
+    """URLs, and numbers with their separators dropped ($3.49 and 3,49 $ are both 349)"""
+    urls = re.findall(r"https?://[^\s<>()]+[^\s<>().,]", text)
+    rest = re.sub(r"https?://\S+", " ", text)
+    return urls + [re.sub(r"[.,\u00a0\u202f]", "", n) for n in re.findall(r"\d+(?:[.,\u00a0\u202f]\d+)*", rest)]
+
+
+def missing(english, text):
+    have = tokens(text)
+    out = []
+    for t in tokens(english):
+        if t in have:
+            have.remove(t)
+        else:
+            out.append(t)
+    return out
+
+
+def check(language, errors):
+    asc, play = STORES[language]
+    english = sections(os.path.join(ROOT, "appstore/listing.md"))
+    files = {f"appstore/{asc}/listing.md": None, f"extension/store/listing/{language}.txt": None,
+             **{f"fastlane/metadata/android/{play}/{f}": None for f in PLAY}}
+    for path in files:
+        if not os.path.isfile(os.path.join(ROOT, path)):
+            errors.append(f"{path}: missing")
+    if errors and any(e.startswith(tuple(files)) for e in errors):
+        return
+    texts = sections(os.path.join(ROOT, f"appstore/{asc}/listing.md"))
+    for name, limit in APPSTORE.items():
+        value = texts.get(name, "")
+        if not value:
+            errors.append(f"appstore/{asc}/listing.md: no {name}")
+        elif len(value) > limit:
+            errors.append(f"appstore/{asc}/listing.md: {name} is {len(value)} characters, over {limit}")
+    for name, limit in OPTIONAL.items():
+        if len(texts.get(name, "")) > limit:
+            errors.append(f"appstore/{asc}/listing.md: {name} is {len(texts[name])} characters, over {limit}")
+    if set(texts) != set(english):
+        errors.append(f"appstore/{asc}/listing.md: sections {sorted(texts)}, not {sorted(english)}")
+    lost = missing(english["Description"], texts.get("Description", ""))
+    if lost:
+        errors.append(f"appstore/{asc}/listing.md: the Description lost {lost}")
+    for f, limit in PLAY.items():
+        value = read(f"fastlane/metadata/android/{play}/{f}")
+        if len(value) > limit:
+            errors.append(f"fastlane/metadata/android/{play}/{f}: {len(value)} characters, over {limit}")
+        lost = missing(read(f"fastlane/metadata/android/en-US/{f}"), value)
+        if lost and f != "title.txt":
+            errors.append(f"fastlane/metadata/android/{play}/{f}: lost {lost}")
+    value = read(f"extension/store/listing/{language}.txt")
+    if not BROWSER[0] <= len(value) <= BROWSER[1]:
+        errors.append(f"extension/store/listing/{language}.txt: {len(value)} characters, not {BROWSER[0]}–{BROWSER[1]}")
+    lost = missing(read("extension/store/listing/en.txt"), value)
+    if lost:
+        errors.append(f"extension/store/listing/{language}.txt: lost {lost}")
+
+
+def check_english(errors):
+    texts = sections(os.path.join(ROOT, "appstore/listing.md"))
+    for name, limit in {**APPSTORE, **OPTIONAL}.items():
+        if len(texts.get(name, "")) > limit:
+            errors.append(f"appstore/listing.md: {name} is over {limit} characters")
+    for f, limit in PLAY.items():
+        if len(read(f"fastlane/metadata/android/en-US/{f}")) > limit:
+            errors.append(f"fastlane/metadata/android/en-US/{f}: over {limit} characters")
+    if not BROWSER[0] <= len(read("extension/store/listing/en.txt")) <= BROWSER[1]:
+        errors.append(f"extension/store/listing/en.txt: not {BROWSER[0]}–{BROWSER[1]} characters")
+
+
+def main():
+    languages = sys.argv[1:] or sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "i18n/*.json")) if not p.endswith("/en.json"))
+    errors = []
+    unknown = set(languages) - set(STORES)
+    if unknown:
+        sys.exit(f"No stores for {sorted(unknown)}: add them to STORES in tools/store/check.py")
+    for language in languages:
+        check(language, errors)
+    if not sys.argv[1:]:
+        check_english(errors)
+        for copy, source in COPIES.items():
+            if not os.path.isfile(os.path.join(ROOT, copy)) or read(copy) != read(source):
+                errors.append(f"{copy}: not the same as {source}")
+    print("\n".join(errors) or f"Store listings: {len(languages)} languages OK")
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == "__main__":
+    main()
