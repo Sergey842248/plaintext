@@ -29,10 +29,39 @@ enum Answers {
         ]
     }
 
+    /// Characters, or words (`type: "memorable"`), within what the app's own generator offers.
     static func generate(_ r: [String: Any]) -> [String: Any] {
-        let length = UInt32(min(max(r["length"] as? Int ?? 20, 8), 64))
-        let pw = generatePassword(recipe: .random(length: length, digits: r["digits"] as? Bool ?? true, symbols: r["symbols"] as? Bool ?? true))
+        let recipe: Recipe
+        if r["type"] as? String == "memorable" {
+            let asked = r["separator"] as? String ?? "-"
+            let separator = ["-", ".", "_", " ", ","].contains(asked) ? asked : "-"
+            let words = UInt32(min(max(r["words"] as? Int ?? 4, 3), 10))
+            recipe = .memorable(words: words, separator: separator, capitalize: r["capitalize"] as? Bool ?? false, number: r["number"] as? Bool ?? false)
+        } else {
+            recipe = .random(length: UInt32(min(max(r["length"] as? Int ?? 20, 8), 64)), digits: r["digits"] as? Bool ?? true, symbols: r["symbols"] as? Bool ?? true)
+        }
+        let pw = generatePassword(recipe: recipe)
         return ["password": pw, "bits": passwordStrength(password: pw).bits]
+    }
+
+    /// Where the popup's New login can go: the open accounts' vaults that take new items.
+    static func vaults(_ core: PlaintextApp, accounts: [KnownAccount]) -> [[String: Any]] {
+        let names = Dictionary(accounts.map { ($0.id, "\($0.username)@\(URL(string: $0.server)?.host ?? $0.server)") }, uniquingKeysWith: { a, _ in a })
+        let open = Set(core.accounts().map(\.id))
+        return core.vaults().filter { open.contains($0.accountId) && ($0.role == .writer || $0.role == .owner) }.map {
+            ["key": $0.accountId, "account": names[$0.accountId] ?? "", "id": $0.id, "name": $0.name, "default": $0.isDefault]
+        }
+    }
+
+    /// The popup's New login, from only these fields. Saved with `putItem(id: nil)`: the app makes the id, so it never
+    /// changes an existing item.
+    static func newLogin(_ msg: [String: Any]) -> ItemData {
+        let str = { (k: String) in msg[k] as? String ?? "" }
+        var d = itemTemplate(kind: "login")
+        (d.title, d.username, d.password, d.notes) = (str("title"), str("username"), str("password"), str("notes"))
+        d.urls = str("url").isEmpty ? [] : [str("url")]
+        d.exactHost = msg["exact"] as? Bool ?? true
+        return d
     }
 
     static func totp(_ spec: String) -> Any {

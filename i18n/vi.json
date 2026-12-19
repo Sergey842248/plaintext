@@ -634,6 +634,7 @@
  "Off": "Đã tắt",
  "Offer your logins in login fields": "Đề xuất thông tin đăng nhập trong trường đăng nhập",
  "On": "Bật",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Trên máy tính không cài được ứng dụng, Plaintext tự đăng nhập bằng bộ khẩn cấp của bạn.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Trên điện thoại hoặc máy tính bảng đã đăng nhập tài khoản này, mở Cài đặt, chọn tài khoản, rồi chọn Thêm thiết bị → Quét mã trên thiết bị mới. Mật khẩu vẫn ở đây: bạn sẽ nhập nó ở bước tiếp theo.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Trên thiết bị mới, chọn Đăng nhập, rồi Hiện mã để quét, và quét mã đó ở đây.",
  "On the new device, choose Sign in, then Show a code to scan.": "Trên thiết bị mới, chọn Đăng nhập, rồi Hiện mã để quét.",

@@ -661,6 +661,7 @@
  "Off": "Wyłączony",
  "Offer your logins in login fields": "Proponuj dane logowania w polach logowania",
  "On": "Włączony",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Na komputerze, na którym nie możesz zainstalować aplikacji, Plaintext zaloguje się samodzielnie za pomocą zestawu awaryjnego.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Na telefonie lub tablecie zalogowanym na to konto otwórz Ustawienia, wybierz konto, a potem Dodaj urządzenie → Zeskanuj kod na nowym urządzeniu. Hasło zostaje tutaj: wpiszesz je w następnym kroku.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Na nowym urządzeniu wybierz Zaloguj się, a potem Pokaż kod do zeskanowania, i zeskanuj go tutaj.",
  "On the new device, choose Sign in, then Show a code to scan.": "Na nowym urządzeniu wybierz Zaloguj się, a potem Pokaż kod do zeskanowania.",

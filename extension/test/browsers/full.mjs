@@ -104,6 +104,15 @@ try {
   await p.locator('.row', { hasText: 'Demo site' }).first().waitFor()
   check(await p.locator('.list h2', { hasText: `On ${SITE_HOST}` }).isVisible(), 'the new login is listed first, for this page')
 
+  // ---------- Popup: the generator's Words, made by the core ----------
+  await p.getByRole('button', { name: 'Generate a password' }).click()
+  await p.locator('.segmented label', { hasText: 'Words' }).click()
+  await p.locator('#separator').selectOption('.')
+  const words = await p.waitForFunction(() => /^[a-z]+(\.[a-z]+){3}$/.test(document.querySelector('.generated')?.textContent ?? '')).then(() => true, () => false)
+  check(words, `the generator makes a passphrase of 4 words, with the separator picked (${await p.locator('.generated').textContent()})`)
+  await p.getByRole('button', { name: 'Back', exact: true }).click()
+  await p.locator('.row').first().waitFor()
+
   // ---------- The full view picks the popup's change up; reloading doesn't lock ----------
   await app.reload()
   await app.locator('.row', { hasText: 'Demo site' }).waitFor()

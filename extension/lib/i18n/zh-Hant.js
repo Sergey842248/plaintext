@@ -435,6 +435,7 @@ export default {
 "Occupation": "職業",
 "Off": "已關閉",
 "Offer your logins in login fields": "在登入欄位中提供你的登入資料",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "在無法安裝應用程式的電腦上，Plaintext 會用你的緊急工具包自行登入。",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "在已登入這個帳號的手機或平板上，開啟「設定」，選擇該帳號，然後點選「新增裝置」→「在新裝置上掃描代碼」。你的密碼會留在這裡：接下來你會在這裡輸入。",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "在新裝置上選擇「登入」，再選擇「顯示代碼以供掃描」，然後在這裡掃描。",
 "On the new device, choose Sign in, then Show a code to scan.": "在新裝置上選擇「登入」，再選擇「顯示代碼以供掃描」。",

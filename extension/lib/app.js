@@ -3,7 +3,7 @@
 // DESIGN "Unlocking through the desktop app"). Every question goes to the app,
 // which answers it; nothing is kept here, not even while unlocked, except a
 // login waiting to be saved (memory only, as in background.js). Signing in,
-// syncing and saving logins happen in the app.
+// syncing and editing happen in the app; the popup can add a login.
 import { best, noteFill } from './auto.js'
 import { dropPending, fail, filledFirst, fillLogin, fillTab, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
 
@@ -72,6 +72,18 @@ export function appMode(native, copied) {
         const page = await tabPage(msg.tabId)
         if (page) await offerSave(msg.tabId, page, r.username, msg.password, true)
         return true
+      }
+      // The popup's New login (Edit stays in the app): the app makes the login's id and takes only these fields, so
+      // this never changes an existing item. (On a 507 the app keeps the login but answers with an error, so the popup
+      // turns its Save off after a refusal.)
+      case 'vaults':
+        return native('vaults')
+      case 'newItemId':
+        return null
+      case 'putItem': {
+        if (!msg.fresh) break
+        const it = msg.item ?? {}
+        return native('addLogin', { key: msg.key, vault: msg.vault, title: it.title ?? '', username: it.username ?? '', password: it.password ?? '', url: it.urls?.[0] ?? '', notes: it.notes ?? '', exact: Boolean(it.exact_host) })
       }
       // The app syncs and saves logins; nothing waits for a security key here.
       case 'sync':

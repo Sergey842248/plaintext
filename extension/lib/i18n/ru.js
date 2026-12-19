@@ -456,6 +456,7 @@ export default {
 "Occupation": "Род занятий",
 "Off": "Отключен",
 "Offer your logins in login fields": "Предлагать логины в полях входа",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "На компьютере, где нельзя установить приложение, Plaintext входит сам — с помощью аварийного набора.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "На телефоне или планшете, где выполнен вход в этот аккаунт, откройте «Настройки», выберите аккаунт, затем «Добавить устройство» → «Отсканировать код на новом устройстве». Пароль остается здесь: вы введете его следующим шагом.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "На новом устройстве выберите «Войти», затем «Показать код для сканирования» и отсканируйте его здесь.",
 "On the new device, choose Sign in, then Show a code to scan.": "На новом устройстве выберите «Войти», затем «Показать код для сканирования».",

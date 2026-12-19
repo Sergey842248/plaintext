@@ -54,6 +54,10 @@ let native = false
 let nativeUnlock = t('Unlock')
 /** Chrome and Firefox paired with the Plaintext app (background.js): native, but Settings can unpair. */
 let app = false
+/** Whether New login and the generator's Words work: always on this browser's own accounts, and with an app that
+ *  says so (an older one can't). */
+let canAdd = true
+let canWords = true
 /** Safari copies through the Mac app (safari.js), as the app copies. */
 const copy = (text, say) => copyText(text, say, native && !app)
 const header = (...right) =>
@@ -70,6 +74,8 @@ async function start() {
   servers = st.accounts.map((a) => a.server).filter(Boolean)
   native = Boolean(st.native)
   app = Boolean(st.app)
+  canAdd = !native || Boolean(st.newLogin)
+  canWords = !native || Boolean(st.words)
   nativeUnlock = st.unlock ? t(st.unlock) : t('Unlock')
   if (!st.accounts.length) return welcome()
   // A sign-in left waiting for its security key (the popup closed meanwhile).
@@ -110,7 +116,12 @@ function welcome() {
   if (native) {
     return main.replaceChildren(
       header(),
-      el('section', { class: 'center' }, el('p', {}, app ? t('Sign in to the Plaintext app on this computer first. The browser fills from the same vaults.') : t('Sign in to the Plaintext app on this Mac first. Safari fills from the same vaults.'))),
+      el(
+        'section',
+        { class: 'center' },
+        el('p', {}, app ? t('Sign in to the Plaintext app on this computer first. The browser fills from the same vaults.') : t('Sign in to the Plaintext app on this Mac first. Safari fills from the same vaults.')),
+        app && el('p', { class: 'muted' }, t('On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.')),
+      ),
     )
   }
   main.replaceChildren(
@@ -221,7 +232,7 @@ async function home(problems = []) {
   const note = el('div')
   main.replaceChildren(
     header(
-      native ? null : iconButton('plus', t('New login'), () => editor()),
+      canAdd ? iconButton('plus', t('New login'), () => editor()) : null,
       iconButton('wand-sparkles', t('Generate a password'), () => generator()),
       native ? null : iconButton('refresh-cw', t('Sync now'), async (e) => {
         const b = e.currentTarget
@@ -840,7 +851,7 @@ async function editor(r = null) {
       item.urls = [u.origin]
       item.title = u.hostname.replace(/^www\./, '')
     }
-    item.password = (await ask('generate', { recipe }).catch(() => null))?.password ?? ''
+    item.password = (await ask('generate', { recipe: spec() }).catch(() => null))?.password ?? ''
   }
   const box = (id, label, value, props = {}) => {
     const input = el('input', { id, type: 'text', value: value ?? '', autocomplete: 'off', spellcheck: 'false', ...props })
@@ -859,7 +870,7 @@ async function editor(r = null) {
     shown.setAttribute('aria-label', open ? t('Hide password') : t('Show password'))
   })
   const wand = iconButton('wand-sparkles', t('Generate a password'), async () => {
-    const g = await ask('generate', { recipe }).catch((e) => say(explain(e), 'error'))
+    const g = await ask('generate', { recipe: spec() }).catch((e) => say(explain(e), 'error'))
     if (g) password.value = g.password
   })
   const where = vaults.length > 1 && el('select', { id: 'e-vault' }, vaults.map((v, i) => el('option', { value: i, selected: v.default }, new Set(vaults.map((x) => x.key)).size > 1 ? `${vaultName(v)} (${v.account})` : vaultName(v))))
@@ -868,6 +879,7 @@ async function editor(r = null) {
   const err = el('p', { class: 'error', role: 'alert' })
   /** Where a new login went at its first try: a retry goes there too, rather than adding a second. */
   let made = null
+  let kept = false
   const save = async (e) => {
     e.preventDefault()
     err.textContent = ''
@@ -892,8 +904,12 @@ async function editor(r = null) {
       // As the background read it in the save's own turn: a sync since then is still a change.
       // (Read again only if it couldn't say, a storage write having failed after it, say.)
       if (r && x.name !== 'changed') was = x.was ?? (await ask('item', { key: r.account, vault: r.vault, id: r.id }).then(JSON.stringify, () => was))
+      // Paired, the app makes the new login's id, and one it refused may be kept there all the same (out of storage):
+      // another Save would add a second copy.
+      if (!r && newId == null && x.name === 'refused') kept = true
     } finally {
       busy(go, false)
+      if (kept) go.disabled = true
     }
   }
   main.replaceChildren(
@@ -923,7 +939,19 @@ async function editor(r = null) {
 
 // ---------- Generator ----------
 
-const recipe = { type: 'random', length: 20, digits: true, symbols: true }
+/** The generator's last choices, kept as the web app keeps its own, so New login's password and the editor's wand
+ *  make the same kind. */
+const recipe = { type: 'random', length: 20, digits: true, symbols: true, words: 4, separator: '-', capitalize: false, number: false }
+try {
+  Object.assign(recipe, JSON.parse(localStorage.getItem('generator')))
+} catch {}
+const words = () => canWords && recipe.type === 'memorable'
+/** What `generate` gets: characters, or words where they work. */
+const spec = () =>
+  words()
+    ? { type: 'memorable', words: recipe.words, separator: recipe.separator, capitalize: recipe.capitalize, number: recipe.number }
+    : { type: 'random', length: recipe.length, digits: recipe.digits, symbols: recipe.symbols }
+
 async function generator() {
   const out = el('div', { class: 'generated mono', 'aria-live': 'polite' })
   const meter = el('div', { class: 'meter' }, el('span'))
@@ -932,35 +960,75 @@ async function generator() {
   const regen = async () => {
     let g
     try {
-      g = await ask('generate', { recipe })
+      g = await ask('generate', { recipe: spec() })
     } catch (e) {
       return say(explain(e), 'error')
     }
     password = g.password
     out.textContent = password
-    const pct = Math.min(100, (g.bits / 128) * 100)
+    // Words from the EFF list (7,776 of them), and a digit after one of them: the character estimate would count each
+    // letter, several times what a passphrase has.
+    const bits = words() ? recipe.words * Math.log2(7776) + (recipe.number ? Math.log2(10 * recipe.words) : 0) : g.bits
+    const pct = Math.min(100, (bits / 128) * 100)
     meter.firstChild.style.width = `${pct}%`
-    strengthText.textContent = t('About {n} bits', { n: Math.round(g.bits) })
+    strengthText.textContent = t('About {n} bits', { n: Math.round(bits) })
   }
-  const len = el('input', { type: 'range', min: 8, max: 64, value: recipe.length, id: 'len', 'aria-label': t('Length') })
-  const lenText = el('span', {}, String(recipe.length))
-  len.addEventListener('input', () => {
-    recipe.length = Number(len.value)
-    lenText.textContent = len.value
+  const changed = () => {
+    try {
+      localStorage.setItem('generator', JSON.stringify(recipe))
+    } catch {}
     regen()
-  })
+  }
+  const range = (key, min, max, name, label) => {
+    const shown = el('span', {}, String(recipe[key]))
+    const input = el('input', { type: 'range', min, max, value: recipe[key], id: key, 'aria-label': name })
+    input.addEventListener('input', () => {
+      recipe[key] = Number(input.value)
+      shown.textContent = input.value
+      changed()
+    })
+    return [el('label', { for: key }, label(shown)), input]
+  }
   const toggle = (key, label) => {
     const c = el('input', { type: 'checkbox', id: key, checked: recipe[key] })
     c.addEventListener('change', () => {
       recipe[key] = c.checked
-      regen()
+      changed()
     })
     return el('label', { class: 'check', for: key }, c, label)
   }
+  const separator = () =>
+    el(
+      'select',
+      { id: 'separator', onchange: (e) => ((recipe.separator = e.target.value), changed()) },
+      ['-', '.', '_', ' ', ','].map((s) => el('option', { value: s, selected: s === recipe.separator }, s === ' ' ? t('Space') : s)),
+    )
+  const opts = el('div', { class: 'pad' })
+  const draw = () =>
+    opts.replaceChildren(
+      ...(words()
+        ? [
+            ...range('words', 3, 10, t('Words'), (n) => [t('Words'), ' ', n]),
+            el('label', { class: 'check separator', for: 'separator' }, t('Separator'), separator()),
+            el('div', { class: 'checks' }, toggle('capitalize', t('Capitalize')), toggle('number', t('Add a number'))),
+          ]
+        : [...range('length', 8, 64, t('Length'), (n) => t('Length {length}', { length: n })), el('div', { class: 'checks' }, toggle('digits', t('Digits')), toggle('symbols', t('Symbols')))]),
+    )
+  const kinds =
+    canWords &&
+    el(
+      'div',
+      { class: 'segmented', role: 'radiogroup', 'aria-label': t('Kind of password') },
+      [
+        ['random', t('Random')],
+        ['memorable', t('Words')],
+      ].map(([v, label]) => el('label', {}, el('input', { type: 'radio', name: 'kind', value: v, checked: (recipe.type === 'memorable') === (v === 'memorable'), onchange: () => ((recipe.type = v), draw(), changed()) }), label)),
+    )
+  draw()
   main.replaceChildren(
     el('header', { class: 'bar' }, iconButton('arrow-left', t('Back'), () => home()), el('h2', { class: 'bar-title' }, t('New password'))),
-    el('div', { class: 'pad' }, out, meter, strengthText),
-    el('div', { class: 'pad' }, el('label', { for: 'len' }, t('Length {length}', { length: lenText })), len, el('div', { class: 'checks' }, toggle('digits', t('Digits')), toggle('symbols', t('Symbols')))),
+    el('div', { class: 'pad' }, kinds, out, meter, strengthText),
+    opts,
     el(
       'div',
       { class: 'pad buttons' },

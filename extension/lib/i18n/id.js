@@ -435,6 +435,7 @@ export default {
 "Occupation": "Pekerjaan",
 "Off": "Nonaktif",
 "Offer your logins in login fields": "Tawarkan info masuk Anda di kolom masuk",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Di komputer yang tidak bisa dipasangi aplikasi, Plaintext masuk sendiri dengan Kit Darurat Anda.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Di ponsel atau tablet yang sudah masuk ke akun ini, buka Pengaturan, pilih akunnya, lalu Tambahkan perangkat → Pindai kode di perangkat baru. Kata sandi Anda tetap di sini: Anda akan mengetiknya berikutnya.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Di perangkat baru, pilih Masuk, lalu Tampilkan kode untuk dipindai, dan pindai kodenya di sini.",
 "On the new device, choose Sign in, then Show a code to scan.": "Di perangkat baru, pilih Masuk, lalu Tampilkan kode untuk dipindai.",

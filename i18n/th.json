@@ -634,6 +634,7 @@
  "Off": "ปิดอยู่",
  "Offer your logins in login fields": "เสนอข้อมูลเข้าสู่ระบบในช่องลงชื่อเข้าใช้",
  "On": "เปิด",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "ในคอมพิวเตอร์ที่ติดตั้งแอปไม่ได้ Plaintext จะลงชื่อเข้าใช้ได้เองด้วยชุดฉุกเฉินของคุณ",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "บนโทรศัพท์หรือแท็บเล็ตที่ลงชื่อเข้าใช้บัญชีนี้อยู่ ให้เปิด “การตั้งค่า” เลือกบัญชี แล้วเลือก “เพิ่มอุปกรณ์” → “สแกนรหัสบนอุปกรณ์ใหม่” รหัสผ่านของคุณจะอยู่ที่นี่ คุณจะพิมพ์รหัสผ่านในขั้นต่อไป",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "บนอุปกรณ์ใหม่ ให้เลือก “ลงชื่อเข้าใช้” แล้วเลือก “แสดงรหัสให้สแกน” จากนั้นสแกนรหัสที่นี่",
  "On the new device, choose Sign in, then Show a code to scan.": "บนอุปกรณ์ใหม่ ให้เลือก “ลงชื่อเข้าใช้” แล้วเลือก “แสดงรหัสให้สแกน”",

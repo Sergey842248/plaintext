@@ -214,10 +214,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
             case "session" when p.Cli: return await Session(p, Str(msg, "server"), Str(msg, "username"));
             case "generate":
                 {
-                    var r = msg?["recipe"];
-                    bool Flag(string k) => r?[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : true;
-                    var length = (uint)Math.Clamp(r?["length"] is JsonValue l && l.TryGetValue<int>(out var n) ? n : 20, 8, 64);
-                    var pw = Ffi.GeneratePassword(new Recipe.Random(length, Flag("digits"), Flag("symbols")));
+                    var pw = Ffi.GeneratePassword(PopupRecipe(msg?["recipe"]));
                     return new JsonObject { ["password"] = pw, ["bits"] = Ffi.PasswordStrength(pw).Bits };
                 }
             case "totp": return Ffi.TotpCode(Str(msg, "spec")) is { } t ? new JsonArray(t.Code, t.Remaining) : null;
@@ -267,6 +264,23 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                     var (page, username, password) = (Str(msg, "page"), Str(msg, "username"), Str(msg, "password"));
                     await model.Call(c => c.SaveLogin(account, page, username, password));
                     return true;
+                }
+            // The popup's New login: where it can go, then the login. Only these fields, and the app makes the id, so it
+            // never changes an existing item.
+            case "vaults":
+                return new JsonArray([.. model.Vaults.Where(v => model.Account(v.AccountId) != null && v.Role is Role.Writer or Role.Owner).Select(v => (JsonNode?)new JsonObject
+                {
+                    ["key"] = v.AccountId, ["account"] = model.KnownAccount(v.AccountId)?.Name, ["id"] = v.Id, ["name"] = v.Name, ["default"] = v.IsDefault,
+                })]);
+            case "addLogin":
+                {
+                    var url = Str(msg, "url");
+                    var data = Ffi.ItemTemplate("login") with
+                    {
+                        Title = Str(msg, "title"), Username = Str(msg, "username"), Password = Str(msg, "password"), Urls = url.Length == 0 ? [] : [url],
+                        Notes = Str(msg, "notes"), ExactHost = msg?["exact"] is not JsonValue e || !e.TryGetValue<bool>(out var exact) || exact,
+                    };
+                    return new JsonObject { ["id"] = await model.Call(c => c.PutItem(account, vault, null, data)) };
                 }
         }
         throw new Refusal("refused", "Do this in the Plaintext app.");
@@ -350,7 +364,22 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                 ["key"] = k.Id, ["server"] = k.Server, ["username"] = k.Username, ["unlocked"] = open && model.Account(k.Id) != null,
             })]),
             ["unlock"] = "Unlock with Plaintext",
+            // This app adds logins and makes passphrases for the popup (an older one doesn't).
+            ["newLogin"] = true, ["words"] = true,
         };
+    }
+
+    /// <summary>The popup's generator recipe: characters, or words (<c>type: "memorable"</c>), within what the app's own generator offers.</summary>
+    internal static Recipe PopupRecipe(JsonNode? r)
+    {
+        bool Flag(string k, bool or) => r?[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : or;
+        int Num(string k, int or) => r?[k] is JsonValue v && v.TryGetValue<int>(out var n) ? n : or;
+        if (r?["type"] is JsonValue t && t.TryGetValue<string>(out var type) && type == "memorable")
+        {
+            var sep = r?["separator"] is JsonValue sv && sv.TryGetValue<string>(out var s) && s is "-" or "." or "_" or " " or "," ? s : "-";
+            return new Recipe.Memorable((uint)Math.Clamp(Num("words", 4), 3, 10), sep, Flag("capitalize", false), Flag("number", false));
+        }
+        return new Recipe.Random((uint)Math.Clamp(Num("length", 20), 8, 64), Flag("digits", true), Flag("symbols", true));
     }
 
     /// <summary>The app unlocked, after asking for the window if it's locked; the epoch it's unlocked in.</summary>

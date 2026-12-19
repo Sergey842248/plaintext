@@ -127,6 +127,9 @@ final class Vaults {
         case "saveLogin":
             try core.saveLogin(account: str("key"), page: str("page"), username: str("username"), password: str("password"))
             return true
+        // The popup's New login: where it can go, then the login (Answers.newLogin).
+        case "vaults": return Answers.vaults(core, accounts: AppGroup.accounts)
+        case "addLogin": return ["id": try core.putItem(account: str("key"), vault: str("vault"), id: nil, item: Answers.newLogin(msg))]
         default:
             throw Refused("Do this in the Plaintext app.")
         }
@@ -145,6 +148,6 @@ final class Vaults {
             }
             return row
         }
-        return ["native": true, "accounts": accounts, "unlock": unlock]
+        return ["native": true, "accounts": accounts, "unlock": unlock, "newLogin": true, "words": true]
     }
 }

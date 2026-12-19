@@ -195,6 +195,16 @@ var fillr = Ask(new { action = "fill", key = acct, vault, id, page = "https://gi
 Check(fillr["password"]!.GetValue<string>() == m.Item(gh)!.Password, "it fills the page's login");
 Check(Err(Ask(new { action = "fill", key = acct, vault, id, page = "https://github.com.evil.example/", client = chrome })) != null, "but not on another site");
 Check(Ask(new { action = "item", key = acct, vault, id, client = chrome })["ok"]!["username"]!.GetValue<string>() == data.Username, "and shows the item");
+Check(st["newLogin"]!.GetValue<bool>() && st["words"]!.GetValue<bool>(), "it tells the popup it adds logins and makes passphrases");
+var words = Ask(new { action = "generate", recipe = new { type = "memorable", words = 5, separator = ".", capitalize = true, number = false }, client = chrome })["ok"]!["password"]!.GetValue<string>().Split('.');
+Check(words.Length == 5 && words.All(w => char.IsUpper(w[0])), "the popup's generator makes passphrases through the app");
+Check(Ask(new { action = "generate", recipe = new { type = "memorable", words = 50, separator = "<b>" }, client = chrome })["ok"]!["password"]!.GetValue<string>().Split('-').Length == 10, "within the app's own word counts and separators");
+var into = Ask(new { action = "vaults", client = chrome })["ok"]!.AsArray();
+Check(into.Any(v => v!["key"]!.GetValue<string>() == acct && v["id"]!.GetValue<string>() == vault && v["name"] != null), "the popup's New login lists the vaults it can go to");
+var added = Ask(new { action = "addLogin", key = acct, vault, id, title = "Forum", username = "sam", password = "forum-pw", url = "https://forum.example", notes = "hi", exact = false, client = chrome })["ok"]!["id"]!.GetValue<string>();
+var forum = m.Item(new ItemRef(acct, vault, added));
+Check(added != id && forum is { Kind: "login", Title: "Forum", Username: "sam", Password: "forum-pw", Notes: "hi", ExactHost: false } && forum.Urls.SequenceEqual(["https://forum.example"]), "and adds a login there");
+Check(m.Item(gh)!.Title == "GitHub", "under an id the app makes: a browser can't change a login through it");
 Pair("Chrome", chrome);
 Check(Ask(new { action = "list", client = chrome })["ok"] != null, "paired again under the same id, its new pairing is checked and it reads");
 var cli = new { id = new string('1', 32), secret = new string('2', 64) };

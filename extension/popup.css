@@ -44,6 +44,14 @@ button.small { min-height: 28px; padding: 0 10px; font-size: 13px; }
 .meter span { display: block; height: 100%; width: 0; background: var(--accent); }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 .checks { display: flex; gap: 16px; margin-top: 8px; }
+/* The generator's Random / Words switch, as the web app's. */
+.segmented { display: flex; gap: 4px; margin-top: 12px; background: var(--surface); border-radius: 10px; padding: 4px; }
+.segmented label { position: relative; flex: 1; margin: 0; text-align: center; padding: 6px; border-radius: 8px; cursor: pointer; color: var(--fg); font-size: 14px; }
+.segmented label:has(input:checked) { background: var(--bg); font-weight: 600; }
+.segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+.segmented input { position: absolute; opacity: 0; }
+label.check.separator { margin-top: 8px; gap: 10px; }
+label.check.separator select { width: auto; padding: 4px 8px; }
 label.check { display: flex; align-items: center; gap: 6px; color: var(--fg); margin: 0; font-size: 14px; }
 .buttons { display: flex; gap: 8px; margin-top: 16px; align-items: center; }
 .buttons .primary { flex: 1; }

@@ -643,6 +643,7 @@
  "Off": "Disattivato",
  "Offer your logins in login fields": "Proponi i tuoi login nei campi di accesso",
  "On": "Attivo",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Su un computer dove non puoi installare l’app, Plaintext accede da solo con il tuo kit di emergenza.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Su un telefono o tablet su cui hai già effettuato l’accesso a questo account, apri Impostazioni, scegli l’account, poi Aggiungi un dispositivo → Scansiona un codice sul nuovo dispositivo. La tua password resta qui: la inserirai subito dopo.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Sul nuovo dispositivo scegli Accedi, poi Mostra un codice da scansionare, e scansionalo qui.",
  "On the new device, choose Sign in, then Show a code to scan.": "Sul nuovo dispositivo scegli Accedi, poi Mostra un codice da scansionare.",

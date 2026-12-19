@@ -442,6 +442,7 @@ export default {
 "Occupation": "Meslek",
 "Off": "Kapalı",
 "Offer your logins in login fields": "Giriş alanlarında giriş bilgilerinizi öner",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Uygulamayı yükleyemediğiniz bir bilgisayarda Plaintext, acil durum kitinizle kendi başına oturum açar.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Bu hesapta oturum açılmış bir telefon veya tablette Ayarlar’ı açın, hesabı seçin, ardından Cihaz ekle → Yeni cihazdaki kodu tara’ya dokunun. Parolanız burada kalır: bir sonraki adımda onu gireceksiniz.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Yeni cihazda Oturum aç’ı, ardından Taranacak bir kod göster’i seçin ve kodu burada tarayın.",
 "On the new device, choose Sign in, then Show a code to scan.": "Yeni cihazda Oturum aç’ı, ardından Taranacak bir kod göster’i seçin.",

@@ -442,6 +442,7 @@ export default {
 "Occupation": "Profession",
 "Off": "Désactivé",
 "Offer your logins in login fields": "Proposer vos identifiants dans les champs de connexion",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Sur un ordinateur où vous ne pouvez pas installer l’app, Plaintext se connecte de lui-même avec votre kit d’urgence.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Sur un téléphone ou une tablette connecté à ce compte, ouvrez Paramètres, choisissez le compte, puis Ajouter un appareil → Scanner un code sur le nouvel appareil. Votre mot de passe reste ici : vous le saisirez ensuite.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Sur le nouvel appareil, choisissez Se connecter, puis Afficher un code à scanner, et scannez-le ici.",
 "On the new device, choose Sign in, then Show a code to scan.": "Sur le nouvel appareil, choisissez Se connecter, puis Afficher un code à scanner.",

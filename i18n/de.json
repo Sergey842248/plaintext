@@ -643,6 +643,7 @@
  "Off": "Aus",
  "Offer your logins in login fields": "Logins in Anmeldefeldern anbieten",
  "On": "Ein",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Auf einem Computer, auf dem du die App nicht installieren kannst, meldet sich Plaintext selbst mit deinem Notfall-Kit an.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Öffne auf einem Handy oder Tablet, das bei diesem Konto angemeldet ist, die Einstellungen, wähle das Konto und dann Gerät hinzufügen → Code auf dem neuen Gerät scannen. Dein Passwort bleibt hier: Du gibst es als Nächstes ein.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Wähle auf dem neuen Gerät Anmelden, dann Code zum Scannen anzeigen, und scanne ihn hier.",
  "On the new device, choose Sign in, then Show a code to scan.": "Wähle auf dem neuen Gerät Anmelden und dann Code zum Scannen anzeigen.",

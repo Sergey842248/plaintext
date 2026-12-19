@@ -634,6 +634,7 @@
  "Off": "꺼짐",
  "Offer your logins in login fields": "로그인 필드에 로그인 정보 제안",
  "On": "켬",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "앱을 설치할 수 없는 컴퓨터에서는 Plaintext가 비상 키트로 직접 로그인해요.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "이 계정에 로그인된 휴대폰이나 태블릿에서 설정을 열고 계정을 고른 다음 기기 추가 → 새 기기의 코드 스캔을 선택하세요. 비밀번호는 여기 남아 있어요. 다음 단계에서 입력하게 돼요.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "새 기기에서 로그인을 선택하고 스캔할 코드 표시를 선택한 다음, 여기서 스캔하세요.",
  "On the new device, choose Sign in, then Show a code to scan.": "새 기기에서 로그인을 선택한 다음 스캔할 코드 표시를 선택하세요.",

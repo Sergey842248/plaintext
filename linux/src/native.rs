@@ -6,7 +6,7 @@
 //! Each program pairs once, both sides showing the same code, and every message then carries its pairing secret; an
 //! unpaired program gets nothing but a pairing prompt. A paired browser is unlocked whenever the app is (pairing it
 //! was the person's say-so, and the app's own unlock is the finger or password), with no prompt of its own; it only asks the
-//! questions Safari's handler answers on the Mac (status, list, fill, item, totp, generate), with the same shapes, so
+//! questions Safari's handler answers on the Mac (status, list, fill, item, totp, generate, and adding a login), with the same shapes, so
 //! no key or token reaches the browser. The CLI only asks for the app's session of one account, with a prompt every
 //! time. A port of windows/Core/Clients.cs.
 
@@ -14,7 +14,7 @@ use crate::model::{Model, Screen, account_label};
 use crate::store::Paired;
 use adw::prelude::*;
 use gtk::{gio, glib};
-use plaintext_ffi::{ItemSummary, PlaintextError, Recipe};
+use plaintext_ffi::{ItemData, ItemSummary, PlaintextError, Recipe, Role};
 use plaintext_host::{HOST, MAX_ASK, MAX_REPLY};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -294,9 +294,7 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
         // Whether the page should offer passkeys: the browser's own prompt answers while the app is locked.
         "passkeyAvailable" if !p.cli => return Ok(json!(app_unlocked(model))),
         "generate" => {
-            let r = &msg["recipe"];
-            let length = r["length"].as_u64().unwrap_or(20).clamp(8, 64) as u32;
-            let pw = plaintext_ffi::generate_password(Recipe::Random { length, digits: r["digits"].as_bool().unwrap_or(true), symbols: r["symbols"].as_bool().unwrap_or(true) });
+            let pw = plaintext_ffi::generate_password(recipe(&msg["recipe"]));
             let bits = plaintext_ffi::password_strength(pw.clone()).bits;
             return Ok(json!({ "password": pw, "bits": bits }));
         }
@@ -349,6 +347,19 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
             let (page, username, password) = (str("page"), str("username"), str("password"));
             model.call(move |c| c.save_login(key, page, username, password)).await?;
             json!(true)
+        }
+        // The popup's New login: where it can go, then the login. Only these fields, and the app makes the id, so it
+        // never changes an existing item.
+        "vaults" => {
+            let names: HashMap<String, String> = model.known().into_iter().map(|k| (k.id.clone(), account_label(&k.server, &k.username))).collect();
+            let rows = model.vaults.borrow().iter().filter(|v| model.account(&v.account_id).is_some() && matches!(v.role, Some(Role::Writer | Role::Owner))).map(|v| json!({ "key": v.account_id, "account": names.get(&v.account_id), "id": v.id, "name": v.name, "default": v.is_default })).collect();
+            Value::Array(rows)
+        }
+        "addLogin" => {
+            let url = str("url");
+            let item = ItemData { title: str("title"), username: str("username"), password: str("password"), urls: if url.is_empty() { vec![] } else { vec![url] }, notes: str("notes"), exact_host: msg["exact"].as_bool().unwrap_or(true), ..plaintext_ffi::item_template("login".into()) };
+            // Saved: said even if the app locked meanwhile (only the id goes out), or a Save again would add it twice.
+            return Ok(json!({ "id": model.call(move |c| c.put_item(key, vault, None, item)).await? }));
         }
         _ => return Err(refused()),
     };
@@ -429,7 +440,19 @@ fn status(model: &Rc<Model>, p: &Paired) -> Value {
         .iter()
         .map(|k| json!({ "key": k.id, "server": k.server, "username": k.username, "unlocked": open && model.account(&k.id).is_some() }))
         .collect();
-    json!({ "native": true, "accounts": accounts, "unlock": "Unlock with Plaintext" })
+    // `newLogin` and `words`: this app adds logins and makes passphrases for the popup (an older one doesn't).
+    json!({ "native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true })
+}
+
+/// The popup's generator recipe: characters, or words (`type: "memorable"`), within what the app's own generator offers.
+fn recipe(r: &Value) -> Recipe {
+    if r["type"] == "memorable" {
+        let separator = r["separator"].as_str().filter(|s| ["-", ".", "_", " ", ","].contains(s)).unwrap_or("-").into();
+        let words = r["words"].as_u64().unwrap_or(4).clamp(3, 10) as u32;
+        return Recipe::Memorable { words, separator, capitalize: r["capitalize"].as_bool().unwrap_or(false), number: r["number"].as_bool().unwrap_or(false) };
+    }
+    let length = r["length"].as_u64().unwrap_or(20).clamp(8, 64) as u32;
+    Recipe::Random { length, digits: r["digits"].as_bool().unwrap_or(true), symbols: r["symbols"].as_bool().unwrap_or(true) }
 }
 
 /// The window, brought to the front. Hidden, the app is quitting (`main.rs`), and showing it again would cancel that.
@@ -1021,6 +1044,18 @@ mod tests {
         let f = frame(&json!({ "ok": "x".repeat(MAX_REPLY) }));
         assert!(f.len() < MAX_REPLY);
         assert_eq!(serde_json::from_slice::<Value>(&f[4..]).unwrap()["error"]["name"], "refused");
+    }
+
+    #[test]
+    fn the_popup_recipe_stays_within_the_generator() {
+        assert_eq!(recipe(&json!({ "type": "random", "length": 30, "digits": false, "symbols": true })), Recipe::Random { length: 30, digits: false, symbols: true });
+        assert_eq!(recipe(&json!({ "length": 500 })), Recipe::Random { length: 64, digits: true, symbols: true });
+        assert_eq!(
+            recipe(&json!({ "type": "memorable", "words": 6, "separator": ".", "capitalize": true, "number": true })),
+            Recipe::Memorable { words: 6, separator: ".".into(), capitalize: true, number: true }
+        );
+        // Only the separators the generator offers, and its word counts.
+        assert_eq!(recipe(&json!({ "type": "memorable", "words": 99, "separator": "<script>" })), Recipe::Memorable { words: 10, separator: "-".into(), capitalize: false, number: false });
     }
 
     #[test]

@@ -442,6 +442,7 @@ export default {
 "Occupation": "Beroep",
 "Off": "Uit",
 "Offer your logins in login fields": "Je logins aanbieden in inlogvelden",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Op een computer waar je de app niet kunt installeren, logt Plaintext zelf in met je noodkit.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Open op een telefoon of tablet die op dit account is ingelogd Instellingen, kies het account en dan Apparaat toevoegen → Code op het nieuwe apparaat scannen. Je wachtwoord blijft hier: dat typ je hierna.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "Kies op het nieuwe apparaat Inloggen en dan Code tonen om te scannen, en scan die hier.",
 "On the new device, choose Sign in, then Show a code to scan.": "Kies op het nieuwe apparaat Inloggen en dan Code tonen om te scannen.",

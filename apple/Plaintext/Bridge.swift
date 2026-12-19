@@ -223,6 +223,12 @@ final class Bridge: ObservableObject {
             let (u, pw) = (str("username"), str("password"))
             try await model.call { try $0.saveLogin(account: key, page: page, username: u, password: pw) }
             out = true
+        // The popup's New login: where it can go, then the login (Answers.newLogin).
+        case "vaults": out = try await model.call { Answers.vaults($0, accounts: known) }
+        case "addLogin":
+            let login = Answers.newLogin(msg)
+            // Saved: said even if the app locked meanwhile (only the id goes out), or a Save again would add it twice.
+            return ["id": try await model.call { try $0.putItem(account: key, vault: vault, id: nil, item: login) }]
         default: throw Fail.refused
         }
         // Locked or removed while it read: nothing goes out.
@@ -262,7 +268,8 @@ final class Bridge: ObservableObject {
         let accounts: [[String: Any]] = (model?.known ?? []).map { k in
             ["key": k.id, "server": k.server, "username": k.username, "unlocked": open && model?.account(k.id) != nil]
         }
-        return ["native": true, "accounts": accounts, "unlock": "Unlock with Plaintext"]
+        // `newLogin` and `words`: this app adds logins and makes passphrases for the popup (an older one doesn't).
+        return ["native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true]
     }
 
     /// The app unlocked, after bringing up its window if it's locked; the lock generation it's unlocked in.

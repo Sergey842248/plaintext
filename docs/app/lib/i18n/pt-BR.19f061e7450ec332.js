@@ -442,6 +442,7 @@ export default {
 "Occupation": "Profissão",
 "Off": "Desativado",
 "Offer your logins in login fields": "Oferecer seus logins nos campos de login",
+"On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Em um computador onde você não pode instalar o app, o Plaintext entra sozinho com o seu kit de emergência.",
 "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Em um celular ou tablet conectado a esta conta, abra Configurações, escolha a conta e depois Adicionar um dispositivo → Escanear um código no dispositivo novo. Sua senha fica aqui: você vai digitá-la em seguida.",
 "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "No dispositivo novo, escolha Entrar e depois Mostrar um código para escanear, e escaneie aqui.",
 "On the new device, choose Sign in, then Show a code to scan.": "No dispositivo novo, escolha Entrar e depois Mostrar um código para escanear.",

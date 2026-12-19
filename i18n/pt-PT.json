@@ -643,6 +643,7 @@
  "Off": "Desativado",
  "Offer your logins in login fields": "Sugerir as suas credenciais nos campos de início de sessão",
  "On": "Ativado",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "Num computador onde não seja possível instalar a aplicação, o Plaintext inicia sessão sozinho com o seu kit de emergência.",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "Num telemóvel ou tablet com sessão iniciada nesta conta, abra as Definições, escolha a conta e depois Adicionar um dispositivo → Digitalizar um código no novo dispositivo. A sua palavra-passe fica aqui: vai escrevê-la a seguir.",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "No novo dispositivo, escolha Iniciar sessão e depois Mostrar um código para digitalizar, e digitalize-o aqui.",
  "On the new device, choose Sign in, then Show a code to scan.": "No novo dispositivo, escolha Iniciar sessão e depois Mostrar um código para digitalizar.",

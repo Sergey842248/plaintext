@@ -105,6 +105,7 @@ final class BridgeTests: XCTestCase {
         XCTAssertEqual(Answering.codes.last, Bridge.code(browser.secret, nonce: nonce), "the prompt shows the code made with the app's nonce")
         r = try await c.ask(["action": "status", "client": ["id": browser.id, "secret": browser.secret]])
         XCTAssertEqual((r["ok"] as? [String: Any])?["native"] as? Bool, true)
+        XCTAssertEqual((r["ok"] as? [String: Any])?["words"] as? Bool, true, "it tells the popup it makes passphrases")
         r = try await c.ask(["action": "status", "client": ["id": browser.id, "secret": hex(32)]])
         XCTAssertEqual(errorName(r), "unpaired", "a wrong secret")
         r = try await c.ask(["action": "list", "client": ["id": browser.id, "secret": browser.secret]])
@@ -113,6 +114,14 @@ final class BridgeTests: XCTestCase {
         XCTAssertNil(r["ok"], "a browser never gets a session")
         r = try await c.ask(["action": "generate", "recipe": ["length": 30], "client": ["id": browser.id, "secret": browser.secret]])
         XCTAssertEqual(((r["ok"] as? [String: Any])?["password"] as? String)?.count, 30)
+        r = try await c.ask(["action": "generate", "recipe": ["type": "memorable", "words": 5, "separator": ".", "capitalize": true], "client": ["id": browser.id, "secret": browser.secret]])
+        let words = (((r["ok"] as? [String: Any])?["password"] as? String) ?? "").split(separator: ".")
+        XCTAssertEqual(words.count, 5, "passphrases for the popup's generator")
+        XCTAssertTrue(words.allSatisfy { $0.first?.isUppercase == true })
+        r = try await c.ask(["action": "generate", "recipe": ["type": "memorable", "words": 50, "separator": "<b>"], "client": ["id": browser.id, "secret": browser.secret]])
+        XCTAssertEqual((((r["ok"] as? [String: Any])?["password"] as? String) ?? "").split(separator: "-").count, 10, "within the app's own word counts and separators")
+        r = try await c.ask(["action": "addLogin", "key": "a", "vault": "b", "title": "x", "client": ["id": browser.id, "secret": browser.secret]])
+        XCTAssertEqual(errorName(r), "locked", "nor adds a login while the app is locked")
 
         // The CLI's pairing shows as the CLI, never reads items, and asks only for an account the app has.
         let other = Bridge.shared.prompts

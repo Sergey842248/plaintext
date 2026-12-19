@@ -634,6 +634,7 @@
  "Off": "オフ",
  "Offer your logins in login fields": "ログインのフィールドでログインを提案",
  "On": "オン",
+ "On a computer where you can’t install the app, Plaintext signs in by itself with your Emergency Kit.": "アプリをインストールできないコンピューターでは、Plaintextが緊急キットを使ってアプリなしでサインインします。",
  "On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next.": "このアカウントにサインイン済みのスマートフォンやタブレットで「設定」を開き、アカウントを選んで「デバイスを追加」→「新しいデバイスのコードをスキャン」を選んでください。パスワードはこのデバイスで、このあと入力します。",
  "On the new device, choose Sign in, then Show a code to scan, and scan it here.": "新しいデバイスで「サインイン」→「スキャン用のコードを表示」を選び、ここでスキャンしてください。",
  "On the new device, choose Sign in, then Show a code to scan.": "新しいデバイスで「サインイン」を選び、「スキャン用のコードを表示」を選んでください。",
