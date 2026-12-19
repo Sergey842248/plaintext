@@ -135,7 +135,7 @@ fun ItemDetail(ref: ItemRef) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 8.dp)) {
                 Monogram(data.title, 56)
                 Column {
-                    Text(data.title.ifEmpty { t("Untitled") }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+                    Text(data.title.ifEmpty { t("Untitled") }, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content), fontWeight = FontWeight.SemiBold, color = P.fg)
                     Text(listOfNotNull(vault?.name?.let(::vaultName), kindName(data.kind)).joinToString(" · "), color = P.muted)
                 }
             }
@@ -185,7 +185,7 @@ fun ItemDetail(ref: ItemRef) {
                     data.history.forEachIndexed { i, v ->
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(v.title.ifEmpty { t("Untitled") }, color = P.fg)
+                                Text(v.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
                                 Text(dateText(v.updated.toLong()), color = P.muted, style = MaterialTheme.typography.bodySmall)
                             }
                             TextButton(onClick = {

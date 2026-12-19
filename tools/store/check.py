@@ -5,9 +5,10 @@
 
 Each language needs its App Store listing (appstore/<locale>/listing.md), its Google Play texts
 (fastlane/metadata/android/<language>/) and its browser-store description (extension/store/listing/<language>.txt),
-every field within its store's limit, and every URL and number of the English text (prices, key sizes, days).
+every field within its store's limit, and every URL and number of the English text (prices, key sizes, days), and its
+screenshots (tools/store/shots.py): every set listings.py sends, each with its screens at its store's sizes.
 es-MX (App Store) and es-419 (Play) are copies of the Spanish, for Latin America."""
-import glob, os, re, sys
+import glob, os, re, struct, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +27,42 @@ APPSTORE = {"Name": 30, "Subtitle": 30, "Keywords": 100, "Description": 4000}
 OPTIONAL = {"Promotional text": 170}
 PLAY = {"title.txt": 30, "short_description.txt": 80, "full_description.txt": 4000}
 BROWSER = (250, 10000)  # Edge's limits, the narrowest of the browser stores
+# appstore/screenshots/<locale>/<folder>: each screen's size, in order (listings.DISPLAYS); a Duo's are 3 of its cover
+# display, then 2 of the inner one; a Mac's at 1x or 2x
+SHOTS = {"": [{(1320, 2868)}] * 3, "ipad-13": [{(2064, 2752)}] * 3, "duo": [{(1398, 2034)}] * 3 + [{(2853, 2007)}] * 2,
+         "mac": [{(1440, 900), (2880, 1800)}] * 3}
+PLAY_SHOTS = {"phoneScreenshots": (1080, 1920), "sevenInchScreenshots": (1920, 1080), "tenInchScreenshots": (2560, 1440)}
+
+
+def size(path):
+    """A PNG's or JPEG's width and height"""
+    b = open(path, "rb").read()
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        return struct.unpack(">II", b[16:24])
+    i = 2
+    while i + 9 < len(b):  # the JPEG's start-of-frame segment
+        marker, length = b[i + 1], struct.unpack(">H", b[i + 2:i + 4])[0]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            h, w = struct.unpack(">HH", b[i + 5:i + 9])
+            return w, h
+        i += 2 + length
+    return None
+
+
+def check_shots(folder, sizes, errors):
+    files = sorted(glob.glob(os.path.join(ROOT, folder, "*.*")), key=lambda f: (len(f), f))  # 1.png … 10.png
+    if len(files) != len(sizes):
+        errors.append(f"{folder}: {len(files)} screenshots, not {len(sizes)}")
+    if len({open(f, "rb").read() for f in files}) < len(files):  # a screen taken before the next one showed
+        errors.append(f"{folder}: the same screenshot twice")
+    for f, want in zip(files, sizes):
+        if size(f) not in want:
+            errors.append(f"{folder}/{os.path.basename(f)}: {size(f)}, not {' or '.join(map(str, sorted(want)))}")
+
+
+def same_files(a, b):
+    files = lambda d: {os.path.relpath(f, d): open(f, "rb").read() for f in glob.glob(os.path.join(d, "**", "*.*"), recursive=True)}
+    return files(os.path.join(ROOT, a)) == files(os.path.join(ROOT, b))
 
 
 def read(path):
@@ -82,6 +119,10 @@ def check(language, errors):
         lost = missing(read(f"fastlane/metadata/android/en-US/{f}"), value)
         if lost and f != "title.txt":
             errors.append(f"fastlane/metadata/android/{play}/{f}: lost {lost}")
+    for folder, sizes in SHOTS.items():
+        check_shots(os.path.join(f"appstore/screenshots/{asc}", folder), sizes, errors)
+    for folder, wh in PLAY_SHOTS.items():
+        check_shots(f"fastlane/metadata/android/{play}/images/{folder}", [{wh}] * 4, errors)
     value = read(f"extension/store/listing/{language}.txt")
     if not BROWSER[0] <= len(value) <= BROWSER[1]:
         errors.append(f"extension/store/listing/{language}.txt: {len(value)} characters, not {BROWSER[0]}–{BROWSER[1]}")
@@ -115,6 +156,10 @@ def main():
         for copy, source in COPIES.items():
             if not os.path.isfile(os.path.join(ROOT, copy)) or read(copy) != read(source):
                 errors.append(f"{copy}: not the same as {source}")
+        for copy, source in (("appstore/screenshots/es-MX", "appstore/screenshots/es-ES"),
+                             ("fastlane/metadata/android/es-419/images", "fastlane/metadata/android/es-ES/images")):
+            if not same_files(copy, source):
+                errors.append(f"{copy}: not the same screenshots as {source}")
     print("\n".join(errors) or f"Store listings: {len(languages)} languages OK")
     sys.exit(1 if errors else 0)
 

@@ -56,6 +56,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import uniffi.plaintext_ffi.AgentInfo
@@ -132,7 +135,7 @@ private fun InboxRow(account: String, e: InboxEntry) {
                 is InboxContent.Item -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Monogram(c.item.title, 36)
-                        Column { Text(c.item.title.ifEmpty { t("Untitled") }, color = P.fg); Text(kindName(c.item.kind), color = P.muted, style = MaterialTheme.typography.bodySmall) }
+                        Column { Text(c.item.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)); Text(kindName(c.item.kind), color = P.muted, style = MaterialTheme.typography.bodySmall) }
                     }
                     Row {
                         Box {
@@ -441,7 +444,7 @@ fun WatchtowerScreen() {
                     ) {
                         Monogram(w.title, 34)
                         Column(Modifier.weight(1f)) {
-                            Text(w.title.ifEmpty { t("Untitled") }, color = P.fg)
+                            Text(w.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
                             Text(if (w.reusedWith > 0u) t("Used in {n} other items", "n" to w.reusedWith.toLong()) else w.subtitle, color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
                         }
                         if (fixable && canEdit(w)) TextButton(onClick = { fix(w) }) { Text(t("Change")) }
@@ -464,6 +467,7 @@ private fun Stat(label: String, n: Int?, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text(n?.toString() ?: "–", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = if ((n ?: 0) > 0) P.warn else P.fg)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = P.muted)
+        // Hyphenated: a long word ("Скомпрометированные") would otherwise break anywhere in a narrow tile.
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph), color = P.muted, textAlign = TextAlign.Center)
     }
 }

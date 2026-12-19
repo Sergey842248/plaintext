@@ -22,11 +22,14 @@
 # With STORE=1 it takes the App Store screenshots: alice joins an admin's server on a trial with the App
 # Store's plans and some demo items. The Simulator's StoreKit shows the plans' real prices, so the plan shot is also
 # the subscriptions' App Review screenshot.
+# STORE=1 STORE_LANGS="de ar …" takes the listing's shots (the items, an item, Watchtower, and a Duo's inner display)
+# in each of those languages instead, named <lang>-store-*, with the demo items renamed to each (tools/store/demo.json).
 #   apple/autofill.sh <simulator name or id> <output dir>
 # Needs apple/build-rust.sh first. Uses ports 7984 and 7985 and a temporary folder.
 set -eu
 cd "$(dirname "$0")/.."
 sim=$1 out=$2
+[ -z "${STORE_LANGS:-}" ] || [ "${STORE:-}" = 1 ] || { echo "STORE_LANGS takes the store screenshots: set STORE=1 too" >&2; exit 1; }
 tmp=$(mktemp -d)
 cargo build -q -p plaintext-server -p plaintext-cli
 [ "${STORE:-}" = 1 ] && export PLAINTEXT_TRIAL_DAYS=14 PLAINTEXT_TRIAL_QUOTA_MB=1024 PLAINTEXT_APPLE_BUNDLE_ID=com.borodutch.plaintext \
@@ -82,7 +85,7 @@ auth.onclick = async () => {
 HTML
 (cd "$tmp" && exec python3 -m http.server 7985 --bind 127.0.0.1 >/dev/null 2>&1) &
 site=$!
-trap 'kill $server $site ${matcher:-} ${pairer:-} ${hinger:-} 2>/dev/null; rm -rf "$tmp"' EXIT
+trap 'kill $server $site ${matcher:-} ${pairer:-} ${hinger:-} ${relabeler:-} 2>/dev/null; rm -rf "$tmp"' EXIT
 sleep 1
 url=http://127.0.0.1:7984
 pw="alice's long password"
@@ -99,10 +102,10 @@ expect {
 lassign [wait] pid spawnid os code
 exit $code
 EXP
-pt() { PT_PW=$pw PLAINTEXT_HOME="$tmp/alice" PLAINTEXT_KEYCHAIN=file expect "$tmp/pt.exp" target/debug/plaintext "$@"; }
+pt() { env -u PLAINTEXT_AGENT_KEY -u PLAINTEXT_SERVER -u PLAINTEXT_ACCOUNT PT_PW="$pw" PLAINTEXT_HOME="$tmp/alice" PLAINTEXT_KEYCHAIN=file expect "$tmp/pt.exp" target/debug/plaintext "$@"; }
 if [ "${STORE:-}" = 1 ]; then
   # The first account is the admin and has no plan: alice joins on an invite, so she's on the trial.
-  admin() { PT_PW=$pw PLAINTEXT_HOME="$tmp/admin" PLAINTEXT_KEYCHAIN=file expect "$tmp/pt.exp" target/debug/plaintext "$@"; }
+  admin() { env -u PLAINTEXT_AGENT_KEY -u PLAINTEXT_SERVER -u PLAINTEXT_ACCOUNT PT_PW="$pw" PLAINTEXT_HOME="$tmp/admin" PLAINTEXT_KEYCHAIN=file expect "$tmp/pt.exp" target/debug/plaintext "$@"; }
   admin signup --server $url --username admin >/dev/null
   invite=$(admin user invite | grep -o -- '--invite [^ ]*' | cut -d' ' -f2 | tr -d '\r')
   [ -n "$invite" ] || { echo "admin's invite didn't come out of plaintext user invite" >&2; exit 1; }
@@ -141,6 +144,24 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${FOLD:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFoldKeepsThePlace
 [ "${FEEDBACK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFeedback
 [ "${LANG_PICK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguagePicker
+if [ -n "${STORE_LANGS:-}" ]; then
+  # The test writes the next language to PT_RELABEL and waits for the demo items to have its names.
+  export TEST_RUNNER_PT_LANGS="$STORE_LANGS" TEST_RUNNER_PT_RELABEL="$tmp/relabel"
+  TEST_RUNNER_PT_LABELS=$(python3 -c 'import json, sys
+demo = json.load(open("tools/store/demo.json"))
+def t(lang, s): return json.load(open(f"i18n/{lang}.json")).get(s) or s
+print(json.dumps({l: {"Items": t(l, "Items"), "Watchtower": t(l, "Watchtower"), "wifi": demo[l]["wifi"]} for l in sys.argv[1:]}))' $STORE_LANGS)
+  export TEST_RUNNER_PT_LABELS
+  (prev=en; while :; do
+    if [ -f "$tmp/relabel" ]; then
+      lang=$(cat "$tmp/relabel")
+      eval "$(python3 tools/store/demo.py $prev "$lang")"
+      prev=$lang && echo "$lang" >"$tmp/lang" && rm -f "$tmp/relabel"
+    fi
+    sleep 0.5
+  done) &
+  relabeler=$!
+fi
 [ -n "${SHOT_LANG:-}" ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguageScreens && export TEST_RUNNER_PT_LANG=$SHOT_LANG
 if [ "${PAIR:-}" = 1 ]; then
   tests=-only-testing:PlaintextUITests/AutoFillTests/testScanANewDevicesCode
@@ -156,12 +177,15 @@ if [ -n "${HINGE:-}" ]; then
   "$HINGE" -d "$sim" closed >/dev/null
   export TEST_RUNNER_PT_HINGE="$tmp/hinge"
   mkdir -p "$out"
+  rm -f "$out"/*inner-*.png # numbered from 1 on each run
   (while :; do
     if [ -f "$tmp/hinge" ]; then
       state=$(cat "$tmp/hinge")
       "$HINGE" -d "$sim" "$state" >/dev/null
       # XCUITest sees only the cover display: keep the inner one (LCD-1) as each unfold shows it.
-      [ "$state" = flat ] && sleep 3 && n=$((${n:-0} + 1)) && xcrun simctl io "$sim" screenshot --display=3 "$out/inner-$n.png" >/dev/null 2>&1
+      # Named after the language when there are several (STORE_LANGS): <lang>-inner-N.
+      p=$(cat "$tmp/lang" 2>/dev/null || true) && p=${p:+$p-}
+      [ "$state" = flat ] && sleep 3 && n=$(($(ls "$out" | grep "^${p}inner-" | wc -l) + 1)) && xcrun simctl io "$sim" screenshot --display=3 "$out/${p}inner-$n.png" >/dev/null 2>&1
       rm -f "$tmp/hinge"
     fi
     sleep 0.5
