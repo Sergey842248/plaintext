@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.yubico.yubikit.android.YubiKitManager
 import com.yubico.yubikit.android.transport.nfc.NfcConfiguration
@@ -123,7 +125,7 @@ private class Ctap(device: YubiKeyDevice) : AutoCloseable {
         val a = get(r.rpId, r.credentialIds, r.clientDataHash, pin)
         // A key may leave the credential out when there was only one to choose from.
         val id = (a.credential?.get("id") as? ByteArray) ?: r.credentialIds.singleOrNull()
-            ?: throw UserError("The key didn't say which of its logins answered. Try again.")
+            ?: throw UserError(t("The key didn't say which of its logins answered. Try again."))
         return Triple(id, a.authenticatorData, a.signature)
     }
 
@@ -144,21 +146,21 @@ private fun needsPin(e: Throwable) = e is PinRequiredClientError || (e.cause as?
 /** What went wrong with the key, worded for people; `retry`: holding it to the phone again may work. */
 private fun keyError(e: Throwable): Pair<String, Boolean> = when (e) {
     is UserError, is PlaintextException -> errorText(e) to false
-    is PinRequiredClientError -> "This key has a PIN. Type it, then try again." to false
-    is ClientError -> (e.cause as? CtapException)?.let { keyError(it) } ?: ("Couldn't use this key (${e.errorCode}: ${e.message ?: e.cause?.message}). Try again." to true)
+    is PinRequiredClientError -> t("This key has a PIN. Type it, then try again.") to false
+    is ClientError -> (e.cause as? CtapException)?.let { keyError(it) } ?: (t("Couldn't use this key ({error}). Try again.", "error" to "${e.errorCode}: ${e.message ?: e.cause?.message}") to true)
     is CtapException -> when (e.ctapError) {
-        CtapException.ERR_PIN_INVALID -> "That PIN is wrong. Check it, then try again." to false
-        CtapException.ERR_PIN_AUTH_BLOCKED -> "Too many wrong PINs in a row. Take the key away or unplug it, then try again." to false
-        CtapException.ERR_PIN_BLOCKED -> "This key's PIN is blocked after too many wrong tries. Resetting its FIDO2 app (with Yubico Authenticator, say) unblocks it, but erases its other FIDO2 logins." to false
-        CtapException.ERR_PUAT_REQUIRED -> "This key needs its PIN. Type it, then try again." to false
-        CtapException.ERR_CREDENTIAL_EXCLUDED -> "This key is already added to this account." to false
-        CtapException.ERR_NO_CREDENTIALS -> "This key isn't one this account signs in with. Try another key." to true
-        CtapException.ERR_USER_ACTION_TIMEOUT, CtapException.ERR_ACTION_TIMEOUT -> "The key wasn't touched in time. Try again." to true
-        CtapException.ERR_OPERATION_DENIED -> "The key declined. Try again." to true
-        else -> "The key refused (${e.message}). Try again." to true
+        CtapException.ERR_PIN_INVALID -> t("That PIN is wrong. Check it, then try again.") to false
+        CtapException.ERR_PIN_AUTH_BLOCKED -> t("Too many wrong PINs in a row. Take the key away or unplug it, then try again.") to false
+        CtapException.ERR_PIN_BLOCKED -> t("This key's PIN is blocked after too many wrong tries. Resetting its FIDO2 app (with Yubico Authenticator, say) unblocks it, but erases its other FIDO2 logins.") to false
+        CtapException.ERR_PUAT_REQUIRED -> t("This key needs its PIN. Type it, then try again.") to false
+        CtapException.ERR_CREDENTIAL_EXCLUDED -> t("This key is already added to this account.") to false
+        CtapException.ERR_NO_CREDENTIALS -> t("This key isn't one this account signs in with. Try another key.") to true
+        CtapException.ERR_USER_ACTION_TIMEOUT, CtapException.ERR_ACTION_TIMEOUT -> t("The key wasn't touched in time. Try again.") to true
+        CtapException.ERR_OPERATION_DENIED -> t("The key declined. Try again.") to true
+        else -> t("The key refused ({error}). Try again.", "error" to (e.message ?: e.javaClass.simpleName)) to true
     }
-    is IOException -> "The key was taken away too soon. Hold it to the phone until this says it's done, or plug it in again." to true
-    else -> "Couldn't use this key: ${e.message ?: e.javaClass.simpleName}" to true
+    is IOException -> t("The key was taken away too soon. Hold it to the phone until this says it's done, or plug it in again.") to true
+    else -> t("Couldn't use this key: {error}", "error" to (e.message ?: e.javaClass.simpleName)) to true
 }
 
 /**
@@ -202,8 +204,8 @@ fun KeyStep(finish: suspend (how: (PlaintextApp) -> LoginResult) -> Unit) {
                 } catch (e: Throwable) {
                     Log.w("Plaintext", "signing in with a security key", e)
                     error = when {
-                        needsPin(e) -> { wantsPin = true; "This key wants its PIN. Type it, then hold the key to the phone again, or tap Use my security key and touch it." }
-                        e is ClientError && e.errorCode == ClientError.Code.DEVICE_INELIGIBLE -> "This key isn't one this account signs in with. Try another key."
+                        needsPin(e) -> { wantsPin = true; t("This key wants its PIN. Type it, then hold the key to the phone again, or tap Use my security key and touch it.") }
+                        e is ClientError && e.errorCode == ClientError.Code.DEVICE_INELIGIBLE -> t("This key isn't one this account signs in with. Try another key.")
                         else -> keyError(e).first
                     }
                 } finally {
@@ -222,36 +224,36 @@ fun KeyStep(finish: suspend (how: (PlaintextApp) -> LoginResult) -> Unit) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("This account needs your security key to sign in on this device.", style = MaterialTheme.typography.titleMedium)
+        Text(t("This account needs your security key to sign in on this device."), style = MaterialTheme.typography.titleMedium)
         if (req != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (touching) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) else Icon(Icons.Rounded.Nfc, null, tint = P.muted)
-                Text(if (touching) "Keep holding the key…" else "Hold your key to the back of the phone, or plug it in and touch it when it blinks.")
+                Text(if (touching) t("Keep holding the key…") else t("Hold your key to the back of the phone, or plug it in and touch it when it blinks."))
             }
-            if (wantsPin) Field("Key PIN", pin, { pin = it }, kind = Input.Password,
-                note = "The key's own FIDO2 PIN, not your password.", onDone = { if (!touching && !busy) { error = null; attempt++ } })
+            if (wantsPin) Field(t("Key PIN"), pin, { pin = it }, kind = Input.Password,
+                note = t("The key's own FIDO2 PIN, not your password."), onDone = { if (!touching && !busy) { error = null; attempt++ } })
             // Listens again: finds a key that's still plugged in, after a wrong one or a PIN.
-            PrimaryButton("Use my security key", { error = null; attempt++ }, enabled = !touching && !busy)
+            PrimaryButton(t("Use my security key"), { error = null; attempt++ }, enabled = !touching && !busy)
         }
         ErrorNote(error)
         if (direct) Text(
-            "This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here.",
+            t("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here."),
             color = P.muted, style = MaterialTheme.typography.bodySmall,
         ) else {
-            SecondaryButton("Approve on my server's page instead", {
+            SecondaryButton(t("Approve on my server’s page instead"), {
                 val page = model.keyPage ?: return@SecondaryButton
                 model.external = true
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page))) }
-                    .onFailure { model.external = false; error = "No app on this phone can open the approval page. Install a web browser, then try again." }
+                    .onFailure { model.external = false; error = t("No app on this phone can open the approval page. Install a web browser, then try again.") }
             })
             Text(
-                "That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this phone will ask for the key again at its next sign-in.",
+                t("That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this phone will ask for the key again at its next sign-in."),
                 color = P.muted, style = MaterialTheme.typography.bodySmall,
             )
         }
-        Field(if (direct) "Recovery code" else "Or a recovery code", code, { code = it }, kind = Input.Secret, revealed = true)
+        Field(if (direct) t("Recovery code") else t("Or a recovery code"), code, { code = it }, kind = Input.Secret, revealed = true)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { model.cancelKeyStep() }, enabled = !busy) { Text("Cancel") }
+            TextButton(onClick = { model.cancelKeyStep() }, enabled = !busy) { Text(t("Cancel")) }
             if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
             else TextButton(onClick = {
                 busy = true
@@ -271,7 +273,7 @@ fun KeyStep(finish: suspend (how: (PlaintextApp) -> LoginResult) -> Unit) {
                         busy = false
                     }
                 }
-            }, enabled = !touching && (!direct || code.isNotBlank())) { Text("Continue") }
+            }, enabled = !touching && (!direct || code.isNotBlank())) { Text(t("Continue")) }
         }
     }
 }
@@ -294,7 +296,7 @@ fun SigninKeysSection(account: String) {
         runCatching { model.call { it.signinKeys(account) } }.onSuccess { keys = it; failed = null }.onFailure { failed = errorText(it) }
     }
     LaunchedEffect(account) { load() }
-    Text("Security keys for signing in", color = P.muted, style = MaterialTheme.typography.labelLarge)
+    Text(t("Security keys for signing in"), color = P.muted, style = MaterialTheme.typography.labelLarge)
     Group {
         val k = keys
         when {
@@ -303,28 +305,28 @@ fun SigninKeysSection(account: String) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(s.name, color = P.fg)
-                            Text("Added ${dayText(s.added.toLong())}", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                            Text(t("Added {date}", "date" to dayText(s.added.toLong())), color = P.muted, style = MaterialTheme.typography.bodySmall)
                         }
-                        TextButton(onClick = { removing = s }) { Text("Remove", color = P.danger) }
+                        TextButton(onClick = { removing = s }) { Text(t("Remove"), color = P.danger) }
                     }
                 }
-                NavRow("Add a security key", "A YubiKey or another FIDO2 key, over NFC or USB", icon = Icons.Rounded.Key) { adding = true }
+                NavRow(t("Add a security key"), t("A YubiKey or another FIDO2 key, over NFC or USB"), icon = Icons.Rounded.Key) { adding = true }
             }
             failed != null -> Text(failed!!, color = P.muted, modifier = Modifier.padding(12.dp))
             else -> Loading()
         }
     }
     keys?.let { k ->
-        val text = if (k.keys.isEmpty()) "Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too."
-        else "Signing in on a new device needs one of these keys, besides your password and Secret Key. ${k.codesLeft} recovery ${if (k.codesLeft == 1u) "code" else "codes"} left: each one signs in once in place of a key."
+        val text = if (k.keys.isEmpty()) t("Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too.")
+        else t("Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left: each one signs in once in place of a key.", "n" to k.codesLeft.toInt())
         Text(text, color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp))
         if (k.keys.isNotEmpty()) {
             Group {
-                NavRow("New recovery codes", "The ones you have now stop working") { newCodes = true }
-                SwitchRow("Refuse sign-ins approved on the server's page", k.directOnly) { directOnly = it }
+                NavRow(t("New recovery codes"), t("The ones you have now stop working")) { newCodes = true }
+                SwitchRow(t("Refuse sign-ins approved on the server’s page"), k.directOnly) { directOnly = it }
             }
             Text(
-                "Then only a key asked by the device signing in (the Plaintext CLI, the browser extension, the Plaintext apps, or the web app at your server's own address), or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad then needs a recovery code to sign in, except on Plaintext Cloud. Turning it on signs out the devices your key didn't let in.",
+                t("Then only a key asked by the device signing in (the Plaintext CLI, the browser extension, the Plaintext apps, or the web app at your server's own address), or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad then needs a recovery code to sign in, except on Plaintext Cloud. Turning it on signs out the devices your key didn't let in."),
                 color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp),
             )
         }
@@ -332,19 +334,19 @@ fun SigninKeysSection(account: String) {
     if (adding) AddSigninKeyDialog(account, keys?.keys.orEmpty(), onDismiss = { adding = false }) { new ->
         adding = false
         if (new.isNotEmpty()) codes = new
-        model.flash("Security key added")
+        model.flash(t("Security key added"))
         model.scope.launch { load() }
     }
     removing?.let { key ->
-        val last = if (keys?.keys?.size == 1) "It's the last one, so signing in won't need a key any more, and the recovery codes stop working." else "Signing in won't take this key any more."
-        SigninKeysChange(account, "Remove ${key.name}?", last, "Remove", danger = true, onDismiss = { removing = null }, change = { core, sk, pw -> core.removeSigninKey(account, sk, pw, key.id) }) {
+        val last = if (keys?.keys?.size == 1) t("It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.") else t("Signing in won't take this key any more.")
+        SigninKeysChange(account, t("Remove {name}?", "name" to key.name), last, t("Remove"), danger = true, onDismiss = { removing = null }, change = { core, sk, pw -> core.removeSigninKey(account, sk, pw, key.id) }) {
             removing = null
-            model.flash("Removed ${key.name}")
+            model.flash(t("Removed {name}", "name" to key.name))
             model.scope.launch { load() }
         }
     }
     if (newCodes) SigninKeysChange(
-        account, "New recovery codes?", "The recovery codes you have now stop working, and the new ones show once.", "Make new codes",
+        account, t("New recovery codes?"), t("The recovery codes you have now stop working, and the new ones show once."), t("Make new codes"),
         ifLocked = LOST_CODES,
         onDismiss = { newCodes = false }, change = { core, sk, pw -> core.newRecoveryCodes(account, sk, pw) },
     ) { new ->
@@ -353,11 +355,11 @@ fun SigninKeysSection(account: String) {
         model.scope.launch { load() }
     }
     directOnly?.let { on ->
-        val (title, text) = if (on) "Refuse the approval page?" to "Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a phone then takes your key held to it, or a recovery code."
-        else "Allow the approval page again?" to "Sign-ins can then be approved on the server's page with your key again."
-        SigninKeysChange(account, title, text, if (on) "Refuse" else "Allow", onDismiss = { directOnly = null }, change = { core, sk, pw -> core.setSigninDirectOnly(account, sk, pw, on) }) {
+        val (title, text) = if (on) t("Refuse the approval page?") to t("Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a phone then takes your key held to it, or a recovery code.")
+        else t("Allow the approval page again?") to t("Sign-ins can then be approved on the server's page with your key again.")
+        SigninKeysChange(account, title, text, if (on) t("Refuse") else t("Allow"), onDismiss = { directOnly = null }, change = { core, sk, pw -> core.setSigninDirectOnly(account, sk, pw, on) }) {
             directOnly = null
-            model.flash(if (on) "The approval page is refused now" else "The approval page works again")
+            model.flash(if (on) t("The approval page is refused now") else t("The approval page works again"))
             model.scope.launch { load() }
         }
     }
@@ -396,28 +398,29 @@ private fun AddSigninKeyDialog(account: String, have: List<SigninKeyData>, onDis
                             // Over NFC a tap counts as one touch (the key answers a second with 0x34 until it's
                             // powered up again), so the proof takes a second tap.
                             val (rp, reg) = made ?: model.core.signinKeyRequest(account).let { r ->
-                                step = "Touch the key now (1 of 2)."
+                                step = /* i18n */ "Touch the key now (1 of 2)."
                                 r.rpId to key.register(r, have.map { it.id }, pin)
                             }.also { made = it; if (device is NfcYubiKeyDevice) return@withContext null }
                             val proof = model.core.signinKeyProof(account, reg)
-                            step = "Touch the key once more (2 of 2)."
+                            step = /* i18n */ "Touch the key once more (2 of 2)."
                             val (authData, signature) = key.prove(rp, proof, pin)
-                            step = "Saving…"
+                            step = /* i18n */ "Saving…"
                             model.core.addSigninKey(account, sk!!, password, name.trim(), proof, SigninKeyAnswer(authData, signature))
                         }
                     }
                     if (codes == null) secondTap = true
                     // A lock meanwhile threw this screen away: the first key's codes can't show here any more.
-                    else if (model.epoch != epoch) { if (codes.isNotEmpty()) model.warn("Plaintext locked before it could show the recovery codes for your new key. Make new ones under Settings → your account.") }
+                    else if (model.epoch != epoch) { if (codes.isNotEmpty()) model.warn(t("Plaintext locked before it could show the recovery codes for your new key. Make new ones under Settings → your account.")) }
                     else onAdded(codes)
                 } catch (e: Throwable) {
                     Log.w("Plaintext", "adding a security key", e)
                     val (found, retry) = keyError(e)
                     // No answer to saving the first key: it may be added, with codes this never got.
-                    val text = if (e is PlaintextException.Network && step == "Saving…" && have.isEmpty()) "$found If the key shows in the list, make new recovery codes for it." else found
+                    val text = if (e is PlaintextException.Network && step == "Saving…" && have.isEmpty()) found + " " + t("If the key shows in the list, make new recovery codes for it.") else found
                     // The key's own code and the step it refused at, for a report.
                     val code = (e as? CtapException ?: e.cause as? CtapException)?.ctapError
-                    error = if (code == null) text else "$text [CTAP 0x%02x at: %s]".format(code, step ?: "the start")
+                    // Appended, not formatted: a translated text may hold a %.
+                    error = if (code == null) text else text + " [CTAP 0x%02x at: %s]".format(code, step ?: "the start")
                     // The proof refused until the key is powered up again: take it away (or unplug it), then once more.
                     if (code == CtapException.ERR_PIN_AUTH_BLOCKED && made != null) { error = null; secondTap = true }
                     // Back to the form for a wrong password, PIN or name; the server's refusal spent the proof too.
@@ -441,33 +444,33 @@ private fun AddSigninKeyDialog(account: String, have: List<SigninKeyData>, onDis
     }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Add a security key") },
+        title = { Text(t("Add a security key")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!waiting) {
-                    Field("Name", name, { name = it })
-                    Field("Password", password, { password = it }, kind = Input.Password,
-                        note = "Your current Plaintext password, the one you unlock with. It signs this change, so nobody holding your unlocked phone can add a key of their own.")
-                    Field("Key PIN", pin, { pin = it }, kind = Input.Password,
-                        note = "The key's own FIDO2 PIN, not your password: the key asks for it before it makes a login. Leave it empty if your key has none.")
+                    Field(t("Name"), name, { name = it })
+                    Field(t("Password"), password, { password = it }, kind = Input.Password,
+                        note = t("Your current Plaintext password, the one you unlock with. It signs this change, so nobody holding your unlocked phone can add a key of their own."))
+                    Field(t("Key PIN"), pin, { pin = it }, kind = Input.Password,
+                        note = t("The key's own FIDO2 PIN, not your password: the key asks for it before it makes a login. Leave it empty if your key has none."))
                     Text(
-                        if (have.isEmpty()) "Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it."
-                        else "Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same.",
+                        if (have.isEmpty()) t("Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it.")
+                        else t("Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same."),
                         color = P.muted, style = MaterialTheme.typography.bodySmall,
                     )
-                    if (sk == null) ErrorNote("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")
+                    if (sk == null) ErrorNote(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))
                 } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) else Icon(Icons.Rounded.Nfc, null, tint = P.muted)
-                    Text(if (busy) step ?: "Keep holding the key…" else if (secondTap) "One more: take the key away (or unplug it), then hold it to the phone again, or plug it back in and touch it (2 of 2)." else "Hold the key to the back of the phone, or plug it in and touch it when it blinks.")
+                    Text(if (busy) step?.let { t(it) } ?: t("Keep holding the key…") else if (secondTap) t("One more: take the key away (or unplug it), then hold it to the phone again, or plug it back in and touch it (2 of 2).") else t("Hold the key to the back of the phone, or plug it in and touch it when it blinks."))
                 }
                 ErrorNote(error)
             }
         },
         confirmButton = {
-            if (!waiting) TextButton(enabled = sk != null && name.isNotBlank() && password.isNotEmpty(), onClick = { error = null; waiting = true }) { Text("Continue") }
-            else if (!busy && error != null) TextButton(onClick = { error = null; attempt++ }) { Text("Try again") }
+            if (!waiting) TextButton(enabled = sk != null && name.isNotBlank() && password.isNotEmpty(), onClick = { error = null; waiting = true }) { Text(t("Continue")) }
+            else if (!busy && error != null) TextButton(onClick = { error = null; attempt++ }) { Text(t("Try again")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(t("Cancel")) } },
     )
 }
 
@@ -492,13 +495,13 @@ private fun <T> SigninKeysChange(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(text)
-                Field("Password", password, { password = it }, kind = Input.Password)
+                Field(t("Password"), password, { password = it }, kind = Input.Password)
                 ErrorNote(error)
             }
         },
         confirmButton = {
             TextButton(enabled = !busy && password.isNotEmpty(), onClick = {
-                val sk = model.vault.secretKey(account) ?: run { error = "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."; return@TextButton }
+                val sk = model.vault.secretKey(account) ?: run { error = t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."); return@TextButton }
                 busy = true
                 val pw = password
                 // Any lock meanwhile, even one already unlocked again, threw this dialog's screen away.
@@ -513,17 +516,17 @@ private fun <T> SigninKeysChange(
                         // No answer: the server may have made the change all the same.
                         // ponytail: a proxy's 5xx after the server's commit isn't caught; the flat error carries no status.
                         else if (ifLocked != null && e is PlaintextException.Network)
-                            error = errorText(e) + " Your old recovery codes may no longer work, so make new ones again."
+                            error = errorText(e) + " " + t("Your old recovery codes may no longer work, so make new ones again.")
                         else error = errorText(e)
                     } finally { busy = false }
                 }
             }) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else if (danger) Text(confirm, color = P.danger) else Text(confirm) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(t("Cancel")) } },
     )
 }
 
-private const val LOST_CODES = "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account."
+private val LOST_CODES get() = t("Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.")
 
 /** Shown once, after adding the first key or making new ones. */
 @Composable
@@ -531,14 +534,14 @@ private fun RecoveryCodesDialog(codes: List<String>, onDone: () -> Unit) {
     val model = LocalContext.current.model
     AlertDialog(
         onDismissRequest = {}, // only Done: they're never shown again
-        title = { Text("Recovery codes") },
+        title = { Text(t("Recovery codes")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.")
-                codes.forEach { Text(it, fontFamily = FontFamily.Monospace, color = P.fg) }
+                Text(t("Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again."))
+                codes.forEach { Text(it, fontFamily = FontFamily.Monospace, color = P.fg, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr)) }
             }
         },
-        confirmButton = { TextButton(onClick = onDone) { Text("Done") } },
-        dismissButton = { TextButton(onClick = { model.copy(codes.joinToString("\n"), "Recovery codes") }) { Text("Copy") } },
+        confirmButton = { TextButton(onClick = onDone) { Text(t("Done")) } },
+        dismissButton = { TextButton(onClick = { model.copy(codes.joinToString("\n"), t("Recovery codes")) }) { Text(t("Copy")) } },
     )
 }

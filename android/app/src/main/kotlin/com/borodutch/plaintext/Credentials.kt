@@ -95,7 +95,7 @@ class PlaintextCredentials : CredentialProviderService() {
         model.lockIfIdle()
         if (model.known.isEmpty()) return callback.onResult(BeginGetCredentialResponse())
         if (model.locked || model.outOfSight) {
-            return callback.onResult(BeginGetCredentialResponse(authenticationActions = listOf(AuthenticationAction("Unlock Plaintext", entryIntent(this, "unlock")))))
+            return callback.onResult(BeginGetCredentialResponse(authenticationActions = listOf(AuthenticationAction(t("Unlock Plaintext"), entryIntent(this, "unlock")))))
         }
         // An app's caller check may fetch the site's asset links.
         thread { callback.onResult(runCatching { credentialEntries(this, request) }.getOrDefault(BeginGetCredentialResponse())) }
@@ -270,7 +270,7 @@ class CredentialActivity : UnlockingActivity() {
         // Recreated while answering (a change the manifest doesn't keep it through): trying again could save a second passkey.
         if (savedInstanceState?.getBoolean(ANSWERING) == true) {
             answering = true
-            fail(pin, savedInstanceState.getString(PROBLEM) ?: if (pin.first() == "create") "Plaintext was interrupted, and the passkey may have been saved anyway. Try signing in with it before you make another." else "Plaintext was interrupted. Try again.")
+            fail(pin, savedInstanceState.getString(PROBLEM) ?: if (pin.first() == "create") t("Plaintext was interrupted, and the passkey may have been saved anyway. Try signing in with it before you make another.") else t("Plaintext was interrupted. Try again."))
         }
         // An entry from the list an unlock just handed back (see [Model.handOff]) carries its nonce last.
         val handoff = pin.takeIf { (it.first() == "passkey" && it.size == 6) || (it.first() == "login" && it.size == 5) }?.last()
@@ -318,8 +318,8 @@ class CredentialActivity : UnlockingActivity() {
                 throw e
             } catch (e: Exception) {
                 fail(pin, when (e) {
-                    is PlaintextException.Network -> if (pin.first() == "create") "Couldn't reach your server, so the passkey wasn't saved. Try again when you're online." else "Couldn't reach your server. Try again when you're online."
-                    is PlaintextException.SignedOut -> "Open Plaintext and sign in again."
+                    is PlaintextException.Network -> if (pin.first() == "create") t("Couldn't reach your server, so the passkey wasn't saved. Try again when you're online.") else t("Couldn't reach your server. Try again when you're online.")
+                    is PlaintextException.SignedOut -> t("Open Plaintext and sign in again.")
                     else -> errorText(e)
                 })
             }
@@ -344,7 +344,7 @@ class CredentialActivity : UnlockingActivity() {
                 val nonce = java.util.UUID.randomUUID().toString()
                 val entries = withContext(Dispatchers.IO) { credentialEntries(this@CredentialActivity, r, nonce) }
                 // Locked while it waited or listed: no empty list for the sheet.
-                if (model.locked) { fail(pin, "Plaintext locked before it could list your sign-ins. Try again."); return }
+                if (model.locked) { fail(pin, t("Plaintext locked before it could list your sign-ins. Try again.")); return }
                 // "Immediately": the entry picked next opens Plaintext again, and finds it still unlocked.
                 // Only from this screen still showing: the person may have left it for the app while the list was made.
                 if (entries.credentialEntries.isNotEmpty() && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) model.handOff(nonce)
@@ -376,17 +376,17 @@ class CredentialActivity : UnlockingActivity() {
     private suspend fun signIn(account: String, vault: String, item: String, credential: ByteArray) {
         val request = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent) ?: return finish()
         val o = request.credentialOptions.filterIsInstance<GetPublicKeyCredentialOption>().firstOrNull() ?: return finish()
-        val r = webauthnRequest(o.requestJson) ?: return refuse("Plaintext can't read this sign-in request.")
-        val rp = withContext(Dispatchers.IO) { request.callingAppInfo.relyingParty(r.rpId, 10_000) } ?: return refuse("This app can't use passkeys for ${r.rpId.take(100)}.")
+        val r = webauthnRequest(o.requestJson) ?: return refuse(t("Plaintext can't read this sign-in request."))
+        val rp = withContext(Dispatchers.IO) { request.callingAppInfo.relyingParty(r.rpId, 10_000) } ?: return refuse(t("This app can't use passkeys for {site}.", "site" to r.rpId.take(100)))
         val p = model.core.passkeysFor(r.rpId).firstOrNull { it.accountId == account && it.vaultId == vault && it.itemId == item && it.credentialId.contentEquals(credential) }
             ?.takeIf { p -> r.credentials.isEmpty() || r.credentials.any { it.contentEquals(p.credentialId) } }
-            ?: return refuse("That passkey isn't in Plaintext any more.")
+            ?: return refuse(t("That passkey isn't in Plaintext any more."))
         // A listed browser hashes its own clientDataJSON; for an app, Plaintext makes it.
         val browserHash = o.clientDataHash?.takeIf { !rp.origin.startsWith("android:") }
         val clientData = if (browserHash == null) webauthnClientData("webauthn.get", r.challenge, rp.origin) else null
         val a = model.call { it.passkeyAssert(p.accountId, p.vaultId, p.itemId, p.rpId, p.credentialId, browserHash ?: sha256(clientData!!)) }
         // Locked while it signed: nothing goes out (a new passkey still does: it's saved already).
-        if (model.locked) return refuse("Plaintext locked before the sign-in finished. Try again.")
+        if (model.locked) return refuse(t("Plaintext locked before the sign-in finished. Try again."))
         val json = webauthnAssertionJson(p.credentialId, a, clientData)
         reply { PendingIntentHandler.setGetCredentialResponse(it, GetCredentialResponse(PublicKeyCredential(json))) }
     }
@@ -396,24 +396,24 @@ class CredentialActivity : UnlockingActivity() {
         if (request.credentialOptions.none { it is GetPasswordOption }) return finish()
         // Only while still saved for this app or page.
         val l = model.call { it.fillLogin(ref.account, ref.vault, ref.item, request.callingAppInfo.loginTarget()) }
-        if (l.username.isEmpty() || l.password.isEmpty()) return refuse("That login has no username or password.")
-        if (model.locked) return refuse("Plaintext locked before it could fill the login. Try again.")
+        if (l.username.isEmpty() || l.password.isEmpty()) return refuse(t("That login has no username or password."))
+        if (model.locked) return refuse(t("Plaintext locked before it could fill the login. Try again."))
         reply { PendingIntentHandler.setGetCredentialResponse(it, GetCredentialResponse(PasswordCredential(l.username, l.password))) }
     }
 
     private suspend fun create() {
         val request = PendingIntentHandler.retrieveProviderCreateCredentialRequest(intent) ?: return finish()
         val c = request.callingRequest as? CreatePublicKeyCredentialRequest ?: return finish()
-        val r = webauthnRequest(c.requestJson)?.takeIf { it.supported } ?: return refuseCreate("Plaintext can't make the kind of passkey this site asks for.")
-        val rp = withContext(Dispatchers.IO) { request.callingAppInfo.relyingParty(r.rpId, 10_000) } ?: return refuseCreate("This app can't make passkeys for ${r.rpId.take(100)}.")
+        val r = webauthnRequest(c.requestJson)?.takeIf { it.supported } ?: return refuseCreate(t("Plaintext can't make the kind of passkey this site asks for."))
+        val rp = withContext(Dispatchers.IO) { request.callingAppInfo.relyingParty(r.rpId, 10_000) } ?: return refuseCreate(t("This app can't make passkeys for {site}.", "site" to r.rpId.take(100)))
         if (model.core.passkeysFor(r.rpId).any { p -> r.credentials.any { it.contentEquals(p.credentialId) } }) {
-            return refuseCreate("Plaintext already has a passkey for this account on ${r.rpId.take(100)}. Sign in with that one.", CreatePublicKeyCredentialDomException(InvalidStateError()))
+            return refuseCreate(t("Plaintext already has a passkey for this account on {site}. Sign in with that one.", "site" to r.rpId.take(100)), CreatePublicKeyCredentialDomException(InvalidStateError()))
         }
         val browserHash = c.clientDataHash?.takeIf { !rp.origin.startsWith("android:") }
         val clientData = if (browserHash == null) webauthnClientData("webauthn.create", r.challenge, rp.origin) else null
         // It reaches the server before the site hears back, or nothing is saved.
         val reg = model.call { it.passkeyRegister(null, r.rpId, r.rpName, r.userName, r.userHandle) }
-        val json = webauthnRegistrationJson(reg, clientData) ?: return refuseCreate("Plaintext couldn't make a passkey.")
+        val json = webauthnRegistrationJson(reg, clientData) ?: return refuseCreate(t("Plaintext couldn't make a passkey."))
         reply { PendingIntentHandler.setCreateCredentialResponse(it, CreatePublicKeyCredentialResponse(json)) }
     }
 }

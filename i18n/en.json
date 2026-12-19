@@ -35,6 +35,10 @@
   "one": "Imported {n} item.",
   "other": "Imported {n} items."
  },
+ "Pay for {n} seats": {
+  "one": "Pay for {n} seat",
+  "other": "Pay for {n} seats"
+ },
  "Pay for {n} seats at {host}": {
   "one": "Pay for {n} seat at {host}",
   "other": "Pay for {n} seats at {host}"
@@ -50,6 +54,10 @@
  "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.": {
   "one": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery code left.",
   "other": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left."
+ },
+ "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left: each one signs in once in place of a key.": {
+  "one": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery code left: each one signs in once in place of a key.",
+  "other": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left: each one signs in once in place of a key."
  },
  "Subscribe for {price} every {n} days": {
   "one": "Subscribe for {price} every {n} day",
@@ -82,6 +90,10 @@
  "Used in {n} other items": {
   "one": "Used in {n} other item",
   "other": "Used in {n} other items"
+ },
+ "{label} · {n} bits": {
+  "one": "{label} · {n} bit",
+  "other": "{label} · {n} bits"
  },
  "{n} accounts use another password and stayed locked.": {
   "one": "{n} account uses another password and stayed locked.",

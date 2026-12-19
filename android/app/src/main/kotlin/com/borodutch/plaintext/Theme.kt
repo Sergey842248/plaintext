@@ -56,6 +56,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -152,7 +153,7 @@ fun Modifier.unobscured(): Modifier = composed {
                 val e = awaitPointerEvent(PointerEventPass.Initial)
                 if ((e.motionEvent?.flags ?: 0) and android.view.MotionEvent.FLAG_WINDOW_IS_OBSCURED == 0) continue
                 e.changes.forEach { it.consume() }
-                if (e.type == PointerEventType.Press) model.say("Another app is drawing over Plaintext, so that tap was ignored. Close it or turn off its overlay, then try again.")
+                if (e.type == PointerEventType.Press) model.say(t("Another app is drawing over Plaintext, so that tap was ignored. Close it or turn off its overlay, then try again."))
             }
         }
     }
@@ -208,7 +209,7 @@ fun heldSheetState(held: () -> Boolean): SheetState {
 @Composable
 fun Loading() {
     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Text("Loading…", color = P.muted)
+        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp); Text(t("Loading…"), color = P.muted)
     }
 }
 
@@ -221,7 +222,7 @@ fun ErrorNote(text: String?) {
 @Composable
 fun CodeBlock(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.titleMedium) {
     Text(
-        text, fontFamily = Mono, style = style, color = P.fg,
+        text, fontFamily = Mono, style = style.copy(textDirection = TextDirection.ContentOrLtr), color = P.fg,
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.code).padding(14.dp),
     )
 }
@@ -231,7 +232,7 @@ fun CodeBlock(text: String, modifier: Modifier = Modifier, style: TextStyle = Ma
 fun LabeledValue(label: String, value: String, mono: Boolean = true) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, color = P.muted, style = MaterialTheme.typography.labelLarge)
-        Text(value, color = P.fg, fontFamily = if (mono) Mono else null, style = MaterialTheme.typography.bodyLarge)
+        Text(value, color = P.fg, fontFamily = if (mono) Mono else null, style = MaterialTheme.typography.bodyLarge.let { if (mono) it.copy(textDirection = TextDirection.ContentOrLtr) else it })
     }
 }
 
@@ -242,17 +243,17 @@ fun StrengthMeter(password: String) {
     val s = passwordStrength(password)
     val level = s.level.toInt()
     val (label, color) = when (level) {
-        0 -> "Weak" to P.danger
-        1 -> "Fair" to P.warn
-        2 -> "Good" to P.accent
-        else -> "Strong" to P.accent
+        0 -> t("Weak") to P.danger
+        1 -> t("Fair") to P.warn
+        2 -> t("Good") to P.accent
+        else -> t("Strong") to P.accent
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         LinearProgressIndicator(
             progress = { (level + 1) / 4f }, color = color, trackColor = P.line,
             modifier = Modifier.weight(1f).heightIn(min = 6.dp).clip(RoundedCornerShape(3.dp)),
         )
-        Text("$label · ${s.bits.toInt()} bits", color = P.muted, style = MaterialTheme.typography.labelMedium)
+        Text(t("{label} · {n} bits", "label" to label, "n" to s.bits.toInt()), color = P.muted, style = MaterialTheme.typography.labelMedium)
     }
 }
 

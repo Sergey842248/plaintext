@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import uniffi.plaintext_ffi.PlaintextApp
@@ -40,14 +42,8 @@ import uniffi.plaintext_ffi.TeamState
 
 // ---------- Teams (UI.md "Team"), as the web app's drawTeam ----------
 
-/** How long the team pays, as its members read it (seconds since 1970). */
-fun paidText(until: Long?, paid: Boolean) = when {
-    until == null -> "not paid for yet"
-    paid -> "paid until ${dayText(until)}"
-    else -> "its payment ran out on ${dayText(until)}"
-}
-
-fun seatsText(seats: Int, asked: Int) = "$seats seat${if (seats == 1) "" else "s"} paid for" + if (asked != seats) " ($asked asked for)" else ""
+/** The seats a team pays for, and those asked for when that differs. */
+fun seatsText(seats: Int, asked: Int) = t("{n} seats paid for", "n" to seats) + if (asked != seats) " " + t("({count} asked for)", "count" to asked) else ""
 
 /** A team's Stripe page (checkout or portal): https only, and only where paying outside Google Play is allowed ([linksOut]). */
 fun payLink(url: String?, canPay: Boolean) = url?.takeIf { canPay && it.startsWith("https://") }
@@ -57,8 +53,6 @@ fun seatsOffered(paid: Boolean, bought: Boolean, canPay: Boolean) = canPay || !(
 
 /** The server's refusal to remove someone already out (they left, or another device removed them). */
 fun notInTeam(e: Throwable) = Regex("aren.t in the team").containsMatchIn(e.message ?: "")
-
-private const val LEAVING = "They keep the team's cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs."
 
 /** Account → Team: the owner's members, seats, invites and payment; a member's team and Leave; an invitee's Join and Decline. */
 @Composable
@@ -100,68 +94,78 @@ fun TeamScreen(account: String) {
     }
     fun browse(url: String) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            .onFailure { model.say("No app on this phone can open the payment page. Install a web browser, then try again.") }
+            .onFailure { model.say(t("No app on this phone can open the payment page. Install a web browser, then try again.")) }
     }
     val v = state
-    val t = v?.team
-    Screen("Team", onBack = { model.pop() }) { m ->
+    val team = v?.team
+    Screen(t("Team"), onBack = { model.pop() }) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!loaded) Loading()
             error?.let {
                 ErrorNote(it)
-                SecondaryButton("Try again", { model.track(key("load")) { load() } })
+                SecondaryButton(t("Try again"), { model.track(key("load")) { load() } })
             }
             v?.invites?.forEach { i ->
                 Group {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${i.owner}'s team ${i.name} invites you.", color = P.fg)
+                        Text(t("{owner}’s team {team} invites you.", "owner" to i.owner, "team" to i.name), color = P.fg)
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            PrimaryButton("Join", { joining = i.team }, Modifier.weight(1f), busy = key("join/${i.team}") in model.running)
-                            SecondaryButton("Decline", { teamDo("decline/${i.team}", "Declined ${i.owner}'s team ${i.name}.") { it.declineTeam(account, i.team) } }, Modifier.weight(1f))
+                            PrimaryButton(t("Join"), { joining = i.team }, Modifier.weight(1f), busy = key("join/${i.team}") in model.running)
+                            SecondaryButton(t("Decline"), { teamDo("decline/${i.team}", t("Declined {owner}’s team {team}.", "owner" to i.owner, "team" to i.name)) { it.declineTeam(account, i.team) } }, Modifier.weight(1f))
                         }
                     }
                 }
             }
-            if (v != null && t == null && v.invites.isEmpty()) {
-                Text("Pay for your family or team: one person pays for everyone's plan, and nobody can see anyone else's items.", color = P.muted)
-                PrimaryButton("Make a team", { ask = "make" })
+            if (v != null && team == null && v.invites.isEmpty()) {
+                Text(t("Pay for your family or team: one person pays for everyone’s plan, and nobody can see anyone else’s items."), color = P.muted)
+                PrimaryButton(t("Make a team"), { ask = "make" })
             }
-            if (t != null && !t.isOwner) {
-                Text("You're in ${t.owner}'s team ${t.name}, ${paidText(t.until?.toLong(), t.paid)}.", color = P.fg)
+            if (team != null && !team.isOwner) {
+                val paid = arrayOf("owner" to team.owner, "team" to team.name, "date" to team.until?.let { dayText(it.toLong()) })
+                Text(when {
+                    team.until == null -> t("You’re in {owner}’s team {team}, not paid for yet.", *paid)
+                    team.paid -> t("You’re in {owner}’s team {team}, paid until {date}.", *paid)
+                    else -> t("You’re in {owner}’s team {team}, its payment ran out on {date}.", *paid)
+                }, color = P.fg)
                 // A former owner whose card still pays for it (a handover) manages that subscription, and leaving cancels it.
-                payLink(t.manage, canPay)?.let { url -> Group { NavRow("Manage subscription", "At ${Uri.parse(url).host}") { browse(url) } } }
-                TextButton(onClick = { ask = "leave" }, enabled = key("leave") !in model.running) { Text("Leave team", color = P.danger) }
+                payLink(team.manage, canPay)?.let { url -> Group { NavRow(t("Manage subscription"), t("At {host}", "host" to Uri.parse(url).host)) { browse(url) } } }
+                TextButton(onClick = { ask = "leave" }, enabled = key("leave") !in model.running) { Text(t("Leave team"), color = P.danger) }
             }
-            if (t != null && t.isOwner) {
+            if (team != null && team.isOwner) {
                 Group {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(t.name, color = P.fg, fontWeight = FontWeight.SemiBold)
-                        Text("${seatsText(t.seats.toInt(), t.asked.toInt())}, ${paidText(t.until?.toLong(), t.paid)}.", color = P.muted)
+                        Text(team.name, color = P.fg, fontWeight = FontWeight.SemiBold)
+                        val paid = arrayOf("seats" to seatsText(team.seats.toInt(), team.asked.toInt()), "date" to team.until?.let { dayText(it.toLong()) })
+                        Text(when {
+                            team.until == null -> t("{seats}, not paid for yet.", *paid)
+                            team.paid -> t("{seats}, paid until {date}.", *paid)
+                            else -> t("{seats}, its payment ran out on {date}.", *paid)
+                        }, color = P.muted)
                     }
-                    payLink(t.checkout, canPay)?.let { url ->
-                        NavRow("Pay for ${t.asked} seat${if (t.asked == 1u) "" else "s"}", "At ${Uri.parse(url).host}") { browse(url) }
+                    payLink(team.checkout, canPay)?.let { url ->
+                        NavRow(t("Pay for {n} seats", "n" to team.asked.toInt()), t("At {host}", "host" to Uri.parse(url).host)) { browse(url) }
                     }
-                    payLink(t.manage, canPay)?.let { url -> NavRow("Manage subscription", "At ${Uri.parse(url).host}") { browse(url) } }
+                    payLink(team.manage, canPay)?.let { url -> NavRow(t("Manage subscription"), t("At {host}", "host" to Uri.parse(url).host)) { browse(url) } }
                 }
-                if (t.until == null) Text("Once it's paid for, invite the people it pays for.", color = P.muted, style = MaterialTheme.typography.bodySmall)
-                Text("Members", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                if (team.until == null) Text(t("Once it’s paid for, invite the people it pays for."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                Text(t("Members"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                 Group {
-                    t.members.forEach { mem ->
+                    team.members.forEach { mem ->
                         val about = listOfNotNull(
-                            if (mem.isMe) "you, the owner" else "joined ${dayText(mem.joined.toLong())}",
-                            if (mem.isMe) null else mem.lastActive?.let { "last signed in ${dayText(it.toLong())}" } ?: "never signed in",
-                            if (mem.covered) null else "No seat",
+                            if (mem.isMe) t("you, the owner") else t("joined {date}", "date" to dayText(mem.joined.toLong())),
+                            if (mem.isMe) null else mem.lastActive?.let { t("last signed in {date}", "date" to dayText(it.toLong())) } ?: t("never signed in"),
+                            if (mem.covered) null else t("No seat"),
                         ).joinToString(" · ").replaceFirstChar { it.uppercase() }
                         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(mem.username, color = P.fg, fontWeight = FontWeight.Medium)
-                                    if (mem.verified) Icon(Icons.Rounded.Verified, "Verified", tint = P.accent, modifier = Modifier.size(16.dp))
+                                    Text(mem.username, color = P.fg, fontWeight = FontWeight.Medium, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
+                                    if (mem.verified) Icon(Icons.Rounded.Verified, t("Verified"), tint = P.accent, modifier = Modifier.size(16.dp))
                                 }
                                 Text(about, color = P.muted, style = MaterialTheme.typography.bodySmall)
                             }
                             if (!mem.verified) TextButton(onClick = { model.push(Route.Verify(account, mem.username)) }) {
-                                Text("Verify", Modifier.semantics { contentDescription = "Verify ${mem.username}" })
+                                Text(t("Verify"), Modifier.semantics { contentDescription = t("Verify {name}", "name" to mem.username) })
                             }
                             if (!mem.isMe) TextButton(onClick = {
                                 // The vaults to offer, before the dialog opens.
@@ -170,25 +174,25 @@ fun TeamScreen(account: String) {
                                     removing = mem.username
                                 }
                             }, enabled = key("vaults/${mem.username}") !in model.running) {
-                                Text("Remove", Modifier.semantics { contentDescription = "Remove ${mem.username}" }, color = P.danger)
+                                Text(t("Remove"), Modifier.semantics { contentDescription = t("Remove {name}", "name" to mem.username) }, color = P.danger)
                             }
                         }
                     }
-                    t.invited.forEach { u ->
+                    team.invited.forEach { u ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(u, color = P.fg, fontWeight = FontWeight.Medium)
-                                Text("Invited", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                                Text(u, color = P.fg, fontWeight = FontWeight.Medium, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
+                                Text(t("Invited"), color = P.muted, style = MaterialTheme.typography.bodySmall)
                             }
-                            TextButton(onClick = { teamDo("uninvite/$u", "$u isn't invited any more.") { it.teamUninvite(account, u) } }, enabled = key("uninvite/$u") !in model.running) { Text("Cancel invite") }
+                            TextButton(onClick = { teamDo("uninvite/$u", t("{name} isn’t invited any more.", "name" to u)) { it.teamUninvite(account, u) } }, enabled = key("uninvite/$u") !in model.running) { Text(t("Cancel invite")) }
                         }
                     }
                 }
-                PrimaryButton("Invite", { ask = "invite" }, icon = Icons.Rounded.PersonAdd)
-                SecondaryButton("Team vault", { ask = "vault" })
-                if (seatsOffered(t.paid, t.bought, canPay)) SecondaryButton("Seats", { ask = "seats" })
-                if (t.members.any { !it.isMe }) SecondaryButton("Hand over", { ask = "owner" })
-                TextButton(onClick = { ask = "delete" }, enabled = key("delete") !in model.running) { Text("Delete team", color = P.danger) }
+                PrimaryButton(t("Invite"), { ask = "invite" }, icon = Icons.Rounded.PersonAdd)
+                SecondaryButton(t("Team vault"), { ask = "vault" })
+                if (seatsOffered(team.paid, team.bought, canPay)) SecondaryButton(t("Seats"), { ask = "seats" })
+                if (team.members.any { !it.isMe }) SecondaryButton(t("Hand over"), { ask = "owner" })
+                TextButton(onClick = { ask = "delete" }, enabled = key("delete") !in model.running) { Text(t("Delete team"), color = P.danger) }
             }
         }
     }
@@ -198,16 +202,16 @@ fun TeamScreen(account: String) {
         val id = i.team
         AlertDialog(
             onDismissRequest = { joining = null },
-            title = { Text("Join ${i.owner}'s team ${i.name}?") },
-            text = { Text("It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.") },
+            title = { Text(t("Join {owner}'s team {team}?", "owner" to i.owner, "team" to i.name)) },
+            text = { Text(t("It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.")) },
             confirmButton = {
                 TextButton(onClick = {
                     joining = null
                     // It syncs, so the plan on Account shows the team's.
-                    teamDo("join/$id", "You're in ${i.owner}'s team ${i.name} now.") { it.joinTeam(account, id) }
-                }) { Text("Join") }
+                    teamDo("join/$id", t("You’re in {owner}’s team {team} now.", "owner" to i.owner, "team" to i.name)) { it.joinTeam(account, id) }
+                }) { Text(t("Join")) }
             },
-            dismissButton = { TextButton(onClick = { joining = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { joining = null }) { Text(t("Cancel")) } },
         )
     }
     removing?.let { u ->
@@ -219,27 +223,27 @@ fun TeamScreen(account: String) {
             var name by rememberSaveable { mutableStateOf("") }
             var seats by rememberSaveable { mutableStateOf("2") }
             val n = seats.toIntOrNull()?.takeIf { it in 1..100_000 }
-            TeamForm("Make a team", "Make team", name.isNotBlank() && n != null, close, {
+            TeamForm(t("Make a team"), t("Make team"), name.isNotBlank() && n != null, close, {
                 model.call { it.createTeam(account, name.trim(), n!!.toUInt()) }
                 load()
             }) {
-                Text("For your family or team. You pay for everyone's plan, and nobody can see anyone else's items.", color = P.muted)
-                Field("Name", name, { name = it.take(64) })
-                Field("People", seats, { seats = it.filter(Char::isDigit).take(6) }, kind = Input.Number,
-                    note = "You count as one." + if (canPay) " On Plaintext Cloud each costs \$0.99 a month or \$3.49 a year." else "")
+                Text(t("For your family or team. You pay for everyone’s plan, and nobody can see anyone else’s items."), color = P.muted)
+                Field(t("Name"), name, { name = it.take(64) })
+                Field(t("People"), seats, { seats = it.filter(Char::isDigit).take(6) }, kind = Input.Number,
+                    note = if (canPay) t("You count as one. On Plaintext Cloud each costs \$0.99 a month or \$3.49 a year.") else t("You count as one."))
             }
         }
         "invite" -> {
             var name by rememberSaveable { mutableStateOf("") }
             var link by remember { mutableStateOf<String?>(null) }
             var linkError by remember { mutableStateOf<String?>(null) }
-            TeamForm("Invite to your team", "Invite", name.isNotBlank(), close, {
+            TeamForm(t("Invite to your team"), t("Invite"), name.isNotBlank(), close, {
                 val u = name.trim().lowercase()
                 model.call { it.teamInvite(account, u) }
-                model.flash("Invited $u.")
+                model.flash(t("Invited {name}.", "name" to u))
                 load()
             }) {
-                Field("Username", name, { name = it.lowercase() }, kind = Input.Username, note = "They join from Team in their own Plaintext.")
+                Field(t("Username"), name, { name = it.lowercase() }, kind = Input.Username, note = t("They join from Team in their own Plaintext."))
                 val l = link
                 if (l == null) {
                     // Its error shows here: the banner is behind the dialog.
@@ -252,74 +256,74 @@ fun TeamScreen(account: String) {
                             }
                         }
                     }, enabled = key("link") !in model.running) {
-                        Text("Make an invite link instead")
+                        Text(t("Make an invite link instead"))
                     }
                     ErrorNote(linkError)
                 } else {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        QrImage(l, 200.dp, "Invite code")
-                        CodeBlock(l, style = MaterialTheme.typography.bodySmall)
-                        SecondaryButton("Copy invite", { model.copy(l, "Invite") })
-                        SecondaryButton("Share invite", {
+                        QrImage(l, 200.dp, t("Invite code"))
+                        CodeBlock(l, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
+                        SecondaryButton(t("Copy invite"), { model.copy(l, t("Invite")) })
+                        SecondaryButton(t("Share invite"), {
                             model.external = true
                             context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, l), null))
                         })
-                        Text("It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other.", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                        Text(t("It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other."), color = P.muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
         }
         "vault" -> {
             var name by rememberSaveable { mutableStateOf("") }
-            TeamForm("New team vault", "Create", name.isNotBlank(), close, {
+            TeamForm(t("New team vault"), t("Create"), name.isNotBlank(), close, {
                 val id = model.call { it.createVault(account, name.trim()) }
                 model.reload()
                 // Then its Share sheet, to add members with a role.
                 shareVault = id
-            }) { Field("Name", name, { name = it }) }
+            }) { Field(t("Name"), name, { name = it }) }
         }
-        "seats" -> if (t != null) {
-            val min = maxOf(1, t.members.size)
-            var seats by rememberSaveable { mutableStateOf(maxOf(t.asked, t.seats).toString()) }
+        "seats" -> if (team != null) {
+            val min = maxOf(1, team.members.size)
+            var seats by rememberSaveable { mutableStateOf(maxOf(team.asked, team.seats).toString()) }
             val n = seats.toIntOrNull()?.takeIf { it in min..100_000 }
-            TeamForm("Seats", "Save", n != null, close, {
+            TeamForm(t("Seats"), t("Save"), n != null, close, {
                 model.call { it.setTeamSeats(account, n!!.toUInt()) }
                 load()
             }) {
-                Field("People", seats, { seats = it.filter(Char::isDigit).take(6) }, kind = Input.Number, note =
-                    if (t.paid && t.bought) "Your card is charged or credited the difference right away. Remove someone first to go below the people in it."
-                    else if (canPay) "What paying for the team buys. Remove someone first to go below the people in it."
-                    else "Remove someone first to go below the people in it.")
+                Field(t("People"), seats, { seats = it.filter(Char::isDigit).take(6) }, kind = Input.Number, note =
+                    if (team.paid && team.bought) t("Your card is charged or credited the difference right away. Remove someone first to go below the people in it.")
+                    else if (canPay) t("What paying for the team buys. Remove someone first to go below the people in it.")
+                    else t("Remove someone first to go below the people in it."))
             }
         }
-        "owner" -> if (t != null) {
-            val others = t.members.filter { !it.isMe }
+        "owner" -> if (team != null) {
+            val others = team.members.filter { !it.isMe }
             var pick by rememberSaveable { mutableStateOf(others.firstOrNull()?.username ?: "") }
-            TeamForm("Hand over the team", "Hand over", others.any { it.username == pick }, close, {
+            TeamForm(t("Hand over the team"), t("Hand over"), others.any { it.username == pick }, close, {
                 model.call { it.setTeamOwner(account, pick) }
-                model.flash("$pick owns the team now.")
+                model.flash(t("{name} owns the team now.", "name" to pick))
                 load()
             }) {
-                Group { ChoiceRow("New owner", others.indexOfFirst { it.username == pick }, others.mapIndexed { i, o -> i to o.username }) { pick = others[it].username } }
-                Text("They manage it from then on." + if (t.bought) " Its subscription keeps billing your card until they subscribe themselves, and it's cancelled then." else "", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                Group { ChoiceRow(t("New owner"), others.indexOfFirst { it.username == pick }, others.mapIndexed { i, o -> i to o.username }) { pick = others[it].username } }
+                Text(t("They manage it from then on.") + if (team.bought) " " + t("Its subscription keeps billing your card until they subscribe themselves, and it’s cancelled then.") else "", color = P.muted, style = MaterialTheme.typography.bodySmall)
             }
         }
-        "leave" -> if (t != null) AlertDialog(
+        "leave" -> if (team != null) AlertDialog(
             onDismissRequest = close,
-            title = { Text("Leave ${t.owner}'s team ${t.name}?") },
+            title = { Text(t("Leave {owner}'s team {team}?", "owner" to team.owner, "team" to team.name)) },
             text = {
-                Text("It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours." +
-                    if (t.bought) " Your subscription for it is cancelled, so it runs out unless its owner subscribes." else "")
+                Text(t("It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours.") +
+                    if (team.bought) " " + t("Your subscription for it is cancelled, so it runs out unless its owner subscribes.") else "")
             },
-            confirmButton = { TextButton(onClick = { close(); teamDo("leave", "You've left ${t.name}.") { it.leaveTeam(account) } }) { Text("Leave team", color = P.danger) } },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { close(); teamDo("leave", t("You’ve left {team}.", "team" to team.name)) { it.leaveTeam(account) } }) { Text(t("Leave team"), color = P.danger) } },
+            dismissButton = { TextButton(onClick = close) { Text(t("Cancel")) } },
         )
-        "delete" -> if (t != null) AlertDialog(
+        "delete" -> if (team != null) AlertDialog(
             onDismissRequest = close,
-            title = { Text("Delete ${t.name}?") },
-            text = { Text("Its subscription is cancelled, and everyone in it keeps its cover for as long as they were in it, up to 30 days. Nobody's items or vaults change.") },
-            confirmButton = { TextButton(onClick = { close(); teamDo("delete", "${t.name} is deleted.") { it.deleteTeam(account) } }) { Text("Delete team", color = P.danger) } },
-            dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+            title = { Text(t("Delete {team}?", "team" to team.name)) },
+            text = { Text(t("Its subscription is cancelled, and everyone in it keeps its cover for as long as they were in it, up to 30 days. Nobody's items or vaults change.")) },
+            confirmButton = { TextButton(onClick = { close(); teamDo("delete", t("{team} is deleted.", "team" to team.name)) { it.deleteTeam(account) } }) { Text(t("Delete team"), color = P.danger) } },
+            dismissButton = { TextButton(onClick = close) { Text(t("Cancel")) } },
         )
     }
 }
@@ -355,7 +359,7 @@ private fun TeamForm(title: String, go: String, enabled: Boolean, onDismiss: () 
                 }
             }) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(go) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(t("Cancel")) } },
     )
 }
 
@@ -371,7 +375,7 @@ private fun RemoveFromTeamDialog(account: String, username: String, vaults: List
     var also by rememberSaveable(username) { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable(username) { mutableStateOf<String?>(null) }
-    fun names(ids: List<String>) = ids.joinToString { id -> model.vault(account, id)?.name?.ifEmpty { null } ?: "Unnamed vault" }
+    fun names(ids: List<String>) = ids.joinToString { id -> model.vault(account, id)?.name?.ifEmpty { null }?.let(::vaultName) ?: t("Unnamed vault") }
     fun remove() {
         busy = true
         error = null
@@ -384,7 +388,7 @@ private fun RemoveFromTeamDialog(account: String, username: String, vaults: List
                     onRemoved()
                 }
                 if (!also || left.isEmpty()) {
-                    model.flash("$username is out of your team.")
+                    model.flash(t("{name} is out of your team.", "name" to username))
                     onDismiss()
                     return@act
                 }
@@ -396,10 +400,10 @@ private fun RemoveFromTeamDialog(account: String, username: String, vaults: List
                     }
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
-                    error = "$username is out of your team, but still in ${names(left)}: ${errorText(e)}"
+                    error = t("{name} is out of your team, but still in {vaults}: {error}", "name" to username, "vaults" to names(left), "error" to errorText(e))
                     return@act
                 } finally { model.reload() }
-                model.flash("$username is out of your team and its vaults.")
+                model.flash(t("{name} is out of your team and its vaults.", "name" to username))
                 onDismiss()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
@@ -409,19 +413,19 @@ private fun RemoveFromTeamDialog(account: String, username: String, vaults: List
     }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Remove $username?") },
+        title = { Text(t("Remove {name}?", "name" to username)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(LEAVING)
-                if (left.isNotEmpty()) SwitchRow("Also remove them from ${names(left)} (each gets a new key)", also, enabled = !busy) { also = it }
+                Text(t("They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs."))
+                if (left.isNotEmpty()) SwitchRow(t("Also remove them from {vaults} (each gets a new key)", "vaults" to names(left)), also, enabled = !busy) { also = it }
                 ErrorNote(error)
             }
         },
         confirmButton = {
             TextButton(enabled = !busy, onClick = ::remove) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Remove", color = P.danger)
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(t("Remove"), color = P.danger)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(t("Cancel")) } },
     )
 }

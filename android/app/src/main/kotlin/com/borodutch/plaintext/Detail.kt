@@ -42,6 +42,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -85,7 +90,7 @@ fun ItemDetail(ref: ItemRef) {
     val model = context.model
     val data = remember(ref, model.version) { runCatching { model.core.item(ref.account, ref.vault, ref.item) }.getOrNull() }
     if (data == null) {
-        Screen("Item", onBack = { model.pop() }) { m -> Box(m) { EmptyState(Icons.Rounded.Archive, "This item is no longer here.") } }
+        Screen(t("Item"), onBack = { model.pop() }) { m -> Box(m) { EmptyState(Icons.Rounded.Archive, t("This item is no longer here.")) } }
         return
     }
     val vault = model.vault(ref.account, ref.vault)
@@ -102,25 +107,25 @@ fun ItemDetail(ref: ItemRef) {
     val flagging = "flags/${ref.key}" in model.running
 
     Screen(
-        data.title.ifEmpty { "Untitled" }, onBack = { model.pop() },
+        data.title.ifEmpty { t("Untitled") }, onBack = { model.pop() },
         actions = {
             if (trashed) {
                 if (canWrite) {
-                    TextButton(onClick = { model.restore(ref) }) { Text("Restore") }
-                    TextButton(onClick = { model.summary(ref)?.let { model.purging = it } }) { Text("Delete for good", color = P.danger) }
+                    TextButton(onClick = { model.restore(ref) }) { Text(t("Restore")) }
+                    TextButton(onClick = { model.summary(ref)?.let { model.purging = it } }) { Text(t("Delete for good"), color = P.danger) }
                 }
             } else {
                 IconButton(onClick = { model.setFlags(ref, !data.favorite, data.archived) }, enabled = !flagging) {
-                    Icon(if (data.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (data.favorite) "Remove from Favorites" else "Add to Favorites")
+                    Icon(if (data.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (data.favorite) t("Remove from Favorites") else t("Add to Favorites"))
                 }
-                if (canEdit) IconButton(onClick = { model.edit(ref) }) { Icon(Icons.Rounded.Edit, "Edit") }
+                if (canEdit) IconButton(onClick = { model.edit(ref) }) { Icon(Icons.Rounded.Edit, t("Edit")) }
                 Box {
-                    IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, "More actions") }
+                    IconButton(onClick = { more = true }) { Icon(Icons.Rounded.MoreVert, t("More actions")) }
                     DropdownMenu(more, { more = false }) {
-                        DropdownMenuItem({ Text("Share…") }, { more = false; sharing = true }, leadingIcon = { Icon(Icons.Rounded.Share, null) })
-                        if (canEdit) DropdownMenuItem({ Text("Move to vault…") }, { more = false; moving = true })
-                        if (canEdit) DropdownMenuItem({ Text(if (data.archived) "Unarchive" else "Archive") }, { more = false; model.setFlags(ref, data.favorite, !data.archived) }, leadingIcon = { Icon(Icons.Rounded.Archive, null) }, enabled = !flagging)
-                        if (canEdit) DropdownMenuItem({ Text("Delete", color = P.danger) }, { more = false; model.delete(ref, data.title) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = P.danger) })
+                        DropdownMenuItem({ Text(t("Share…")) }, { more = false; sharing = true }, leadingIcon = { Icon(Icons.Rounded.Share, null) })
+                        if (canEdit) DropdownMenuItem({ Text(t("Move to vault…")) }, { more = false; moving = true })
+                        if (canEdit) DropdownMenuItem({ Text(if (data.archived) t("Unarchive") else t("Archive")) }, { more = false; model.setFlags(ref, data.favorite, !data.archived) }, leadingIcon = { Icon(Icons.Rounded.Archive, null) }, enabled = !flagging)
+                        if (canEdit) DropdownMenuItem({ Text(t("Delete"), color = P.danger) }, { more = false; model.delete(ref, data.title) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = P.danger) })
                     }
                 }
             }
@@ -130,38 +135,39 @@ fun ItemDetail(ref: ItemRef) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 8.dp)) {
                 Monogram(data.title, 56)
                 Column {
-                    Text(data.title.ifEmpty { "Untitled" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
-                    Text(listOfNotNull(vault?.name, kindName(data.kind)).joinToString(" · "), color = P.muted)
+                    Text(data.title.ifEmpty { t("Untitled") }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+                    Text(listOfNotNull(vault?.name?.let(::vaultName), kindName(data.kind)).joinToString(" · "), color = P.muted)
                 }
             }
-            if (trashed) Text("Deleted ${dateText(data.trashed.toLong())}. It's deleted for good 30 days after that.", color = P.muted)
+            if (trashed) Text(t("Deleted {date}. It’s deleted for good 30 days after that.", "date" to dateText(data.trashed.toLong())), color = P.muted)
             if (watch != null || model.breached[ref.key] != null) WatchNotes(watch, model.breached[ref.key])
 
             if (data.username.isNotEmpty() || data.password.isNotEmpty() || data.totp.isNotEmpty() || data.urls.isNotEmpty()) Group {
-                if (data.username.isNotEmpty()) FieldRow("Username", data.username, secret = false, onLarge = null)
-                if (data.password.isNotEmpty()) FieldRow("Password", data.password, secret = true, onLarge = { large = data.password })
+                if (data.username.isNotEmpty()) FieldRow(t("Username"), data.username, secret = false, onLarge = null)
+                if (data.password.isNotEmpty()) FieldRow(t("Password"), data.password, secret = true, onLarge = { large = data.password })
                 if (data.totp.isNotEmpty()) TotpRow(data.totp)
                 data.urls.forEach { u -> UrlRow(u) }
             }
             data.sections.forEach { s ->
                 val fields = s.fields.filter { it.value.isNotEmpty() }
                 if (fields.isEmpty()) return@forEach
-                if (s.title.isNotEmpty()) Text(s.title, color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                // Built-in section titles are translated; a custom one stays as typed.
+                if (s.title.isNotEmpty()) Text(t(s.title), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Group {
                     fields.forEach { f ->
                         when {
-                            f.kind == "otp" -> TotpRow(f.value, f.label)
-                            f.kind == "url" -> UrlRow(f.value, f.label)
-                            else -> FieldRow(f.label.ifEmpty { "Field" }, f.value, secret = concealed(f.kind), mono = concealed(f.kind) || f.kind == "card_number", onLarge = if (concealed(f.kind)) ({ large = f.value }) else null)
+                            f.kind == "otp" -> TotpRow(f.value, t(f.label))
+                            f.kind == "url" -> UrlRow(f.value, t(f.label))
+                            else -> FieldRow(if (f.label.isEmpty()) t("Field") else t(f.label), f.value, secret = concealed(f.kind), mono = concealed(f.kind) || f.kind == "card_number", onLarge = if (concealed(f.kind)) ({ large = f.value }) else null)
                         }
                     }
                 }
             }
             if (data.notes.isNotEmpty() && data.concealNotes) {
-                Group { FieldRow("Notes", data.notes, secret = true, mono = false, onLarge = null) }
+                Group { FieldRow(t("Notes"), data.notes, secret = true, mono = false, onLarge = null) }
             } else if (data.notes.isNotEmpty()) {
                 // Plain text only: links in notes are never tappable (audit finding 2).
-                Group { Column(Modifier.padding(12.dp)) { Text("Notes", color = P.muted, style = MaterialTheme.typography.labelLarge); Text(data.notes, color = P.fg) } }
+                Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); Text(data.notes, color = P.fg) } }
             }
             if (data.tags.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -170,30 +176,30 @@ fun ItemDetail(ref: ItemRef) {
             }
             Attachments(ref, data, canEdit)
             if (data.passwordHistory.isNotEmpty()) {
-                Text("Password history", color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(t("Password history"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Group { data.passwordHistory.forEach { FieldRow(dateText(it.changed.toLong()), it.password, secret = true, onLarge = null) } }
             }
             if (data.history.isNotEmpty() && canEdit) {
-                Text("Earlier versions", color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                Text(t("Earlier versions"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Group {
                     data.history.forEachIndexed { i, v ->
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(v.title.ifEmpty { "Untitled" }, color = P.fg)
+                                Text(v.title.ifEmpty { t("Untitled") }, color = P.fg)
                                 Text(dateText(v.updated.toLong()), color = P.muted, style = MaterialTheme.typography.bodySmall)
                             }
                             TextButton(onClick = {
                                 model.act("version/${ref.key}") {
                                     model.call { it.restoreVersion(ref.account, ref.vault, ref.item, i.toUInt()) }
                                     model.reload()
-                                    model.flash("Version restored")
+                                    model.flash(t("Version restored"))
                                 }
-                            }) { Text("Restore") }
+                            }) { Text(t("Restore")) }
                         }
                     }
                 }
             }
-            Text("Created ${dateText(data.created.toLong())} · Updated ${dateText(data.updated.toLong())}", color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 16.dp))
+            Text(t("Created {created} · Updated {updated}", "created" to dateText(data.created.toLong()), "updated" to dateText(data.updated.toLong())), color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 16.dp))
         }
     }
     large?.let { LargeType(it) { large = null } }
@@ -220,17 +226,17 @@ fun FieldRow(label: String, value: String, secret: Boolean, mono: Boolean = secr
             Text(label, color = P.muted, style = MaterialTheme.typography.labelMedium)
             Text(
                 if (secret && !shown) "••••••••••••" else value, color = P.fg,
-                fontFamily = if (mono) Mono else null, style = MaterialTheme.typography.bodyLarge,
+                fontFamily = if (mono) Mono else null, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.ContentOrLtr),
             )
         }
-        if (secret) IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) "Hide $label" else "Reveal $label", tint = P.muted) }
-        if (onLarge != null) IconButton(onClick = onLarge) { Icon(Icons.Rounded.TextFields, "Show $label in large type", tint = P.muted) }
-        IconButton(onClick = { model.copy(value, label, sensitive = secret) }) { Icon(Icons.Rounded.ContentCopy, "Copy $label", tint = P.accent) }
+        if (secret) IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide {label}", "label" to lower(label)) else t("Reveal {label}", "label" to lower(label)), tint = P.muted) }
+        if (onLarge != null) IconButton(onClick = onLarge) { Icon(Icons.Rounded.TextFields, t("Show {label} in large type", "label" to lower(label)), tint = P.muted) }
+        IconButton(onClick = { model.copy(value, label, sensitive = secret) }) { Icon(Icons.Rounded.ContentCopy, t("Copy {label}", "label" to lower(label)), tint = P.accent) }
     }
 }
 
 @Composable
-private fun UrlRow(url: String, label: String = "Website") {
+private fun UrlRow(url: String, label: String = t("Website")) {
     val context = LocalContext.current
     Row(
         Modifier.fillMaxWidth().clickable { openUrl(context, url) }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp),
@@ -238,9 +244,9 @@ private fun UrlRow(url: String, label: String = "Website") {
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, color = P.muted, style = MaterialTheme.typography.labelMedium)
-            Text(url, color = P.accent)
+            Text(url, color = P.accent, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
         }
-        IconButton(onClick = { context.model.copy(url, label, sensitive = false) }) { Icon(Icons.Rounded.ContentCopy, "Copy $label", tint = P.muted) }
+        IconButton(onClick = { context.model.copy(url, label, sensitive = false) }) { Icon(Icons.Rounded.ContentCopy, t("Copy {label}", "label" to lower(label)), tint = P.muted) }
         Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = P.muted, modifier = Modifier.padding(end = 12.dp))
     }
 }
@@ -253,40 +259,40 @@ fun openUrl(context: Context, url: String) {
 
 /** The current code with a countdown ring; tap copies; the next code shows in the last five seconds. */
 @Composable
-fun TotpRow(spec: String, label: String = "One-time code") {
+fun TotpRow(spec: String, label: String = t("One-time code")) {
     val model = LocalContext.current.model
     var code by remember(spec) { mutableStateOf<TotpCode?>(totpCode(spec)) }
     LaunchedEffect(spec) { while (true) { code = totpCode(spec); delay(1_000) } }
     val c = code
-    if (c == null) { FieldRow(label, "That one-time code setup isn't valid.", secret = false, onLarge = null); return }
+    if (c == null) { FieldRow(label, t("That one-time code setup isn't valid."), secret = false, onLarge = null); return }
     val grouped = { s: String -> if (s.length == 6) s.take(3) + " " + s.drop(3) else s }
     Row(
-        Modifier.fillMaxWidth().clickable { model.copy(c.code, "One-time code") }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clickable { model.copy(c.code, t("One-time code")) }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, color = P.muted, style = MaterialTheme.typography.labelMedium)
-            Text(grouped(c.code), color = P.fg, fontFamily = Mono, style = MaterialTheme.typography.titleLarge)
-            if (c.remaining <= 5u) Text("Next: ${grouped(c.next)}", color = P.muted, fontFamily = Mono, style = MaterialTheme.typography.bodySmall)
+            Text(grouped(c.code), color = P.fg, fontFamily = Mono, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.ContentOrLtr))
+            if (c.remaining <= 5u) Text(t("Next: {code}", "code" to grouped(c.next)), color = P.muted, fontFamily = Mono, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
         }
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = "${c.remaining} seconds left" }) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = t("{n} seconds left", "n" to c.remaining.toLong()) }) {
             CircularProgressIndicator(progress = { c.remaining.toFloat() / c.period.toFloat() }, modifier = Modifier.size(32.dp), strokeWidth = 3.dp, color = if (c.remaining <= 5u) P.warn else P.accent, trackColor = P.line)
             Text("${c.remaining}", style = MaterialTheme.typography.labelSmall, color = P.muted)
         }
-        IconButton(onClick = { model.copy(c.code, "One-time code") }) { Icon(Icons.Rounded.ContentCopy, "Copy one-time code", tint = P.accent) }
+        IconButton(onClick = { model.copy(c.code, t("One-time code")) }) { Icon(Icons.Rounded.ContentCopy, t("Copy one-time code"), tint = P.accent) }
     }
 }
 
 @Composable
 private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (breached != null) Note("This password appeared in $breached data breaches. Change it.")
+        if (breached != null) Note(t("This password appeared in {n} data breaches. Change it.", "n" to breached.toLong()))
         w?.findings?.forEach { f ->
             when (f) {
-                uniffi.plaintext_ffi.Finding.WEAK -> Note("This password is easy to guess. Change it.")
-                uniffi.plaintext_ffi.Finding.REUSED -> Note("This password is reused in ${w.reusedWith} other ${if (w.reusedWith == 1u) "item" else "items"}. Change it.")
-                uniffi.plaintext_ffi.Finding.UNSECURED -> Note("This website address doesn't use https.")
-                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> Note("This site offers two-factor authentication. Add a one-time code.")
+                uniffi.plaintext_ffi.Finding.WEAK -> Note(t("This password is easy to guess. Change it."))
+                uniffi.plaintext_ffi.Finding.REUSED -> Note(t("This password is reused in {n} other items. Change it.", "n" to w.reusedWith.toLong()))
+                uniffi.plaintext_ffi.Finding.UNSECURED -> Note(t("This website address doesn't use https."))
+                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> Note(t("This site offers two-factor authentication. Add a one-time code."))
             }
         }
     }
@@ -298,7 +304,8 @@ private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?) {
 fun LargeType(text: String, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.padding(16.dp).clip(RoundedCornerShape(14.dp)).background(P.bg).clickable(onClick = onDismiss).padding(16.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Left to right in a right-to-left language too, so the characters keep their order.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 text.forEachIndexed { i, ch ->
                     val color = when {
                         ch.isDigit() -> P.accent
@@ -313,8 +320,8 @@ fun LargeType(text: String, onDismiss: () -> Unit) {
                         Text("${i + 1}", fontSize = 10.sp, color = P.muted)
                     }
                 }
-            }
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Done") }
+            } }
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text(t("Done")) }
         }
     }
 }
@@ -334,7 +341,7 @@ private fun Attachments(ref: ItemRef, data: ItemData, canEdit: Boolean) {
                 val (name, bytes) = withContext(Dispatchers.IO) { readUri(context, uri) }
                 model.call { it.attachFile(ref.account, ref.vault, ref.item, name, bytes) }
                 model.reload()
-                model.flash("Attached $name")
+                model.flash(t("Attached {name}", "name" to name))
             } finally { busy = false }
         }
     }
@@ -344,12 +351,12 @@ private fun Attachments(ref: ItemRef, data: ItemData, canEdit: Boolean) {
         if (uri == null) return@rememberLauncherForActivityResult
         model.act("file/${f.id}") {
             val bytes = model.call { it.downloadFile(ref.account, ref.vault, ref.item, f.id) }
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } } ?: throw UserError("Couldn't save the file there. Try another place.")
-            model.flash("Saved ${f.name}")
+            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } } ?: throw UserError(t("Couldn't save the file there. Try another place."))
+            model.flash(t("Saved {name}", "name" to f.name))
         }
     }
     if (data.files.isEmpty() && !canEdit) return
-    Text("Attachments", color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    Text(t("Attachments"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
     Group {
         data.files.forEach { f ->
             var menu by remember { mutableStateOf(false) }
@@ -364,32 +371,32 @@ private fun Attachments(ref: ItemRef, data: ItemData, canEdit: Boolean) {
                     }
                 }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text("Open") }, { menu = false; model.act("file/${f.id}") { shareFile(context, ref, f, Intent.ACTION_VIEW) } })
-                    DropdownMenuItem({ Text("Share…") }, { menu = false; model.act("file/${f.id}") { shareFile(context, ref, f, Intent.ACTION_SEND) } })
-                    DropdownMenuItem({ Text("Save to Files…") }, { menu = false; saving = f; model.external = true; save.launch(f.name) })
-                    if (canEdit) DropdownMenuItem({ Text("Remove", color = P.danger) }, { menu = false; removing = f })
+                    DropdownMenuItem({ Text(t("Open")) }, { menu = false; model.act("file/${f.id}") { shareFile(context, ref, f, Intent.ACTION_VIEW) } })
+                    DropdownMenuItem({ Text(t("Share…")) }, { menu = false; model.act("file/${f.id}") { shareFile(context, ref, f, Intent.ACTION_SEND) } })
+                    DropdownMenuItem({ Text(t("Save to Files…")) }, { menu = false; saving = f; model.external = true; save.launch(f.name) })
+                    if (canEdit) DropdownMenuItem({ Text(t("Remove"), color = P.danger) }, { menu = false; removing = f })
                 }
             }
         }
         if (canEdit) {
             Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { model.external = true; add.launch(arrayOf("*/*")) }.heightIn(min = 52.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Icon(Icons.Rounded.AttachFile, null, tint = P.accent)
-                Text("Add attachment", color = P.accent)
+                Text(t("Add attachment"), color = P.accent)
             }
         }
     }
     removing?.let { f ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            title = { Text("Remove ${f.name}?") },
-            text = { Text("It's taken off this item on all your devices.") },
+            title = { Text(t("Remove {name}?", "name" to f.name)) },
+            text = { Text(t("It's taken off this item on all your devices.")) },
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
                     model.act("file/${f.id}") { model.call { it.removeFile(ref.account, ref.vault, ref.item, f.id) }; model.reload() }
-                }) { Text("Remove", color = P.danger) }
+                }) { Text(t("Remove"), color = P.danger) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(t("Cancel")) } },
         )
     }
 }
@@ -419,8 +426,8 @@ fun readUri(context: Context, uri: Uri): Pair<String, ByteArray> {
             out.write(buf, 0, n)
         }
         out.toByteArray()
-    } ?: throw UserError("Couldn't read that file.")
-    if (bytes.size > max) throw UserError("Attachments can be up to 64 MB.")
+    } ?: throw UserError(t("Couldn't read that file."))
+    if (bytes.size > max) throw UserError(t("Attachments can be up to 64 MB."))
     return name to bytes
 }
 
@@ -448,10 +455,10 @@ private fun MoveSheet(ref: ItemRef, onDismiss: () -> Unit) {
     val targets = model.vaults.filter { it.role != null && it.role != Role.READER && !(it.accountId == ref.account && it.id == ref.vault) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Move to vault") },
+        title = { Text(t("Move to vault")) },
         text = {
             Column {
-                if (targets.isEmpty()) Text("There's no other vault you can move it to.", color = P.muted)
+                if (targets.isEmpty()) Text(t("There’s no other vault you can move it to."), color = P.muted)
                 targets.forEach { v ->
                     Row(Modifier.fillMaxWidth().clickable {
                         onDismiss()
@@ -460,18 +467,18 @@ private fun MoveSheet(ref: ItemRef, onDismiss: () -> Unit) {
                             model.stack.removeAll { it is Route.Item && it.ref == ref }
                             model.reload()
                             model.push(Route.Item(ItemRef(v.accountId, v.id, nid)))
-                            model.flash("Moved to ${v.name}")
+                            model.flash(t("Moved to {vault}", "vault" to vaultName(v.name)))
                         }
                     }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column {
-                            Text(v.name.ifEmpty { "Untitled vault" }, color = P.fg)
-                            if (model.accounts.size > 1) model.account(v.accountId)?.let { Text(accountLabel(it.server, it.username), color = P.muted, style = MaterialTheme.typography.bodySmall) }
+                            Text(vaultName(v.name), color = P.fg)
+                            if (model.accounts.size > 1) model.account(v.accountId)?.let { Text(accountLabel(it.server, it.username), color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr)) }
                         }
                     }
                     HorizontalDivider(color = P.line)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(t("Cancel")) } },
     )
 }

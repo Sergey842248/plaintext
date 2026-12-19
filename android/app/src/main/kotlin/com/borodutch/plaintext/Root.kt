@@ -189,7 +189,7 @@ private fun Page(top: Route) {
     }
 }
 
-private val tabs = listOf(Tab.Items to "Items", Tab.Watchtower to "Watchtower", Tab.Inbox to "Inbox", Tab.Settings to "Settings")
+private val tabs get() = listOf(Tab.Items to t("Items"), Tab.Watchtower to t("Watchtower"), Tab.Inbox to t("Inbox"), Tab.Settings to t("Settings"))
 
 @Composable
 private fun TabIcon(t: Tab) {
@@ -211,7 +211,7 @@ private fun Rail() {
         tabs.forEach { (t, label) -> NavigationRailItem(model.tab == t, { model.select(t) }, { TabIcon(t) }, label = { Text(label) }, colors = colors) }
         Spacer(Modifier.weight(1f))
         // *Send feedback* (UI.md "Feedback") at the rail's foot.
-        NavigationRailItem(false, { model.sendFeedback() }, { Icon(Icons.Rounded.Feedback, null) }, label = { Text("Feedback") }, colors = colors)
+        NavigationRailItem(false, { model.sendFeedback() }, { Icon(Icons.Rounded.Feedback, null) }, label = { Text(t("Feedback")) }, colors = colors)
     }
 }
 
@@ -244,9 +244,9 @@ private fun Placeholder() {
     val model = LocalContext.current.model
     Column(Modifier.fillMaxSize().background(P.bg), verticalArrangement = Arrangement.Center) {
         when (model.tab) {
-            Tab.Items, Tab.Watchtower -> EmptyState(Icons.Rounded.Key, "Choose an item to see it here.")
-            Tab.Inbox -> EmptyState(Icons.Rounded.Inbox, "Save what people send you to a vault, or dismiss it.")
-            Tab.Settings -> EmptyState(Icons.Rounded.Settings, "Choose a setting to open it here.")
+            Tab.Items, Tab.Watchtower -> EmptyState(Icons.Rounded.Key, t("Choose an item to see it here."))
+            Tab.Inbox -> EmptyState(Icons.Rounded.Inbox, t("Save what people send you to a vault, or dismiss it."))
+            Tab.Settings -> EmptyState(Icons.Rounded.Settings, t("Choose a setting to open it here."))
         }
     }
 }
@@ -264,18 +264,18 @@ fun Banner() {
         ) {
             Icon(Icons.Rounded.ErrorOutline, null, tint = P.danger)
             Text(text ?: "", color = P.fg, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
-            model.bannerLeave?.takeIf { it.text == text }?.let { l -> TextButton(onClick = { model.askLeave(l.account, l.vault) }) { Text("Leave…", color = P.accent) } }
-            model.bannerUnsent?.takeIf { it.text == text }?.let { u -> TextButton(onClick = { model.review(u) }) { Text("Review…", color = P.accent) } }
-            IconButton(onClick = model::dismissBanner) { Icon(Icons.Rounded.Close, "Dismiss", tint = P.muted) }
+            model.bannerLeave?.takeIf { it.text == text }?.let { l -> TextButton(onClick = { model.askLeave(l.account, l.vault) }) { Text(t("Leave…"), color = P.accent) } }
+            model.bannerUnsent?.takeIf { it.text == text }?.let { u -> TextButton(onClick = { model.review(u) }) { Text(t("Review…"), color = P.accent) } }
+            IconButton(onClick = model::dismissBanner) { Icon(Icons.Rounded.Close, t("Dismiss"), tint = P.muted) }
         }
     }
     model.reviewing?.let { r ->
         AlertDialog(
             onDismissRequest = { model.reviewing = null },
-            title = { Text("Drop changes to ${r.changes.name}?") },
+            title = { Text(t("Drop changes to {name}?", "name" to vaultName(r.changes.name))) },
             text = { Text(unsentSummary(r.changes)) },
-            confirmButton = { TextButton(onClick = { model.discard(r) }) { Text("Drop changes", color = P.danger) } },
-            dismissButton = { TextButton(onClick = { model.reviewing = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { model.discard(r) }) { Text(t("Drop changes"), color = P.danger) } },
+            dismissButton = { TextButton(onClick = { model.reviewing = null }) { Text(t("Cancel")) } },
         )
     }
 }
@@ -292,15 +292,15 @@ private fun NoticeDialog() {
     val noEnter = Modifier.onPreviewKeyEvent { it.key == KeyCode.Enter || it.key == KeyCode.NumPadEnter }
     AlertDialog(
         onDismissRequest = {},
-        title = { Text("A notice from ${a.server.substringAfter("://")}") },
+        title = { Text(t("A notice from {server}", "server" to a.server.substringAfter("://"))) },
         text = { Text(n.text, Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = { model.dismissNotice(a.id, n.id) }, noEnter) { Text("OK") } },
+        confirmButton = { TextButton(onClick = { model.dismissNotice(a.id, n.id) }, noEnter) { Text(t("OK")) } },
         dismissButton = url?.host?.let { host ->
             {
                 TextButton(onClick = {
                     model.dismissNotice(a.id, n.id)
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url)) }
-                }, noEnter) { Text("Read more on $host") }
+                }, noEnter) { Text(t("Read more on {host}", "host" to host)) }
             }
         },
     )
@@ -313,10 +313,10 @@ private fun PurgeDialog() {
     val s = model.purging ?: return
     AlertDialog(
         onDismissRequest = { model.purging = null },
-        title = { Text("Delete ${s.title.ifEmpty { "Untitled" }} for good?") },
-        text = { Text("It's gone from every device, with its attachments and history. This can't be undone.") },
-        confirmButton = { TextButton(onClick = { model.purging = null; model.deleteForGood(s.ref) }) { Text("Delete for good", color = P.danger) } },
-        dismissButton = { TextButton(onClick = { model.purging = null }) { Text("Cancel") } },
+        title = { Text(t("Delete {title} for good?", "title" to s.title.ifEmpty { t("Untitled") })) },
+        text = { Text(t("It's gone from every device, with its attachments and history. This can't be undone.")) },
+        confirmButton = { TextButton(onClick = { model.purging = null; model.deleteForGood(s.ref) }) { Text(t("Delete for good"), color = P.danger) } },
+        dismissButton = { TextButton(onClick = { model.purging = null }) { Text(t("Cancel")) } },
     )
 }
 
@@ -328,37 +328,43 @@ private fun LeaveDialog() {
     val c = r.check
     AlertDialog(
         onDismissRequest = { model.leaving = null },
-        title = { Text("Leave ${c.name ?: "this vault"}?") },
+        title = { Text(c.name?.let { t("Leave {name}?", "name" to vaultName(it)) } ?: t("Leave this vault?")) },
         text = { Text(leaveWarning(r)) },
-        confirmButton = { TextButton(onClick = { model.leave(r) }) { Text("Leave vault", color = P.danger) } },
-        dismissButton = { TextButton(onClick = { model.leaving = null }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { model.leave(r) }) { Text(t("Leave vault"), color = P.danger) } },
+        dismissButton = { TextButton(onClick = { model.leaving = null }) { Text(t("Cancel")) } },
     )
 }
 
 private fun leaveWarning(r: LeaveRequest): String {
     val c = r.check
     // A vault this device can't open has no name here: say which one by its id.
-    var s = if (c.name == null) "Vault ${r.vault}. " else ""
-    s += "This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it."
-    if (c.onlyOwner) s += " You're its only owner: the others keep it, but nobody can add people to it or replace its key any more."
-    if (c.mayDelete) s += " It counts against your storage: if none of the others has room for it, it's deleted for everyone."
-    if (c.unsent) s += " Changes to it that haven't reached the server yet are lost."
+    var s = if (c.name == null) t("Vault {id}.", "id" to r.vault) + " " else ""
+    s += t("This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.")
+    if (c.onlyOwner) s += " " + t("You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.")
+    if (c.mayDelete) s += " " + t("It counts against your storage: if none of the others has room for it, it's deleted for everyone.")
+    if (c.unsent) s += " " + t("Changes to it that haven't reached the server yet are lost.")
     return s
 }
 
 private fun unsentSummary(c: UnsentChanges): String {
-    val why = if (c.unlisted) "${c.name} isn't shared with you any more" else "You can only read ${c.name} now"
-    val lines = mutableListOf("$why, so these changes on this device can't be sent:")
+    val lines = mutableListOf<String>()
     if (c.changed.isNotEmpty()) {
-        val more = if (c.changed.size > 8) " and ${c.changed.size - 8} more" else ""
-        lines += "Added or edited: ${c.changed.take(8).joinToString(", ")}$more"
+        val items = "items" to c.changed.take(8).joinToString(", ")
+        lines += if (c.changed.size > 8) t("Added or edited: {items} and {n} more", items, "n" to c.changed.size - 8) else t("Added or edited: {items}", items)
     }
     val deleted = c.deleted.toInt()
-    if (deleted > 0) lines += if (deleted == 1) "1 item deleted" else "$deleted items deleted"
-    if (c.renamed) lines += "The vault's name or description changed"
-    if (lines.size == 1) lines[0] = lines[0].dropLast(1) + "."
-    lines += if (c.unlisted) "This device has the only copy of these changes, so they can't be recovered once dropped."
-    else "Dropping them downloads the vault again from the server. Copy out anything you want to keep first."
+    if (deleted > 0) lines += t("{n} items deleted", "n" to deleted)
+    if (c.renamed) lines += t("The vault's name or description changed")
+    // Ends in a colon when the list follows.
+    val name = "name" to vaultName(c.name)
+    val listed = lines.isNotEmpty()
+    lines.add(0, if (c.unlisted) {
+        if (listed) t("{name} isn't shared with you any more, so these changes on this device can't be sent:", name) else t("{name} isn't shared with you any more, so these changes on this device can't be sent.", name)
+    } else {
+        if (listed) t("You can only read {name} now, so these changes on this device can't be sent:", name) else t("You can only read {name} now, so these changes on this device can't be sent.", name)
+    })
+    lines += if (c.unlisted) t("This device has the only copy of these changes, so they can't be recovered once dropped.")
+    else t("Dropping them downloads the vault again from the server. Copy out anything you want to keep first.")
     return lines.joinToString("\n")
 }
 
@@ -366,24 +372,24 @@ private fun unsentSummary(c: UnsentChanges): String {
 @Composable
 fun ToastBar() {
     val model = LocalContext.current.model
-    val t = model.toast
-    LaunchedEffect(t?.id) {
-        if (t != null) {
-            delay(if (t.undo != null || t.long) 5_000 else 2_500)
-            if (model.toast?.id == t.id) model.toast = null
+    val toast = model.toast
+    LaunchedEffect(toast?.id) {
+        if (toast != null) {
+            delay(if (toast.undo != null || toast.long) 5_000 else 2_500)
+            if (model.toast?.id == toast.id) model.toast = null
         }
     }
     // Above the phone's tab bar; a wide window has none.
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(t != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.padding(bottom = if (maxWidth >= WIDE_DP.dp) 24.dp else 88.dp)) {
+        AnimatedVisibility(toast != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.padding(bottom = if (maxWidth >= WIDE_DP.dp) 24.dp else 88.dp)) {
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(P.fg)
                     .semantics { liveRegion = LiveRegionMode.Polite }.clickable { model.toast = null }
-                    .padding(start = 16.dp, end = if (t?.undo != null) 4.dp else 16.dp, top = 6.dp, bottom = 6.dp),
+                    .padding(start = 16.dp, end = if (toast?.undo != null) 4.dp else 16.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(t?.text ?: "", color = P.bg, modifier = Modifier.padding(vertical = 8.dp))
-                t?.undo?.let { undo -> TextButton(onClick = { undo(); model.toast = null }) { Text("Undo", color = P.bg, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) } }
+                Text(toast?.text ?: "", color = P.bg, modifier = Modifier.padding(vertical = 8.dp))
+                toast?.undo?.let { undo -> TextButton(onClick = { undo(); model.toast = null }) { Text(t("Undo"), color = P.bg, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) } }
             }
         }
     }

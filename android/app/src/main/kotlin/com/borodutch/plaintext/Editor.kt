@@ -41,9 +41,12 @@ import uniffi.plaintext_ffi.ItemData
 import uniffi.plaintext_ffi.SectionData
 import uniffi.plaintext_ffi.totpCode
 
-private val fieldKinds = listOf(
-    "text" to "Text", "concealed" to "Hidden", "url" to "Website", "email" to "Email", "phone" to "Phone",
-    "date" to "Date", "month_year" to "Month and year", "otp" to "One-time code", "address" to "Address", "ssh_key" to "SSH key",
+/** Each kind of field: its id, the label a new one gets (stored with the item, so English) and the menu's name for it. */
+private val fieldKinds get() = listOf(
+    Triple("text", "Text", t("Text")), Triple("concealed", "Hidden", t("Hidden")), Triple("url", "Website", t("Website")),
+    Triple("email", "Email", t("Email")), Triple("phone", "Phone", t("Phone")), Triple("date", "Date", t("Date")),
+    Triple("month_year", "Month and year", t("Month and year")), Triple("otp", "One-time code", t("One-time code")),
+    Triple("address", "Address", t("Address")), Triple("ssh_key", "SSH key", t("SSH key")),
 )
 
 @Composable
@@ -68,7 +71,7 @@ fun ItemEditor(r: Route.Edit) {
     // Not while saving: the save would land with its error nowhere to show.
     fun back() { if (busy) return; if (d != original) confirmDiscard = true else close() }
     fun save() {
-        if (d.totp.isNotBlank() && totpCode(d.totp.trim()) == null) { error = "That isn't a valid one-time code setup."; return }
+        if (d.totp.isNotBlank() && totpCode(d.totp.trim()) == null) { error = t("That isn't a valid one-time code setup."); return }
         busy = true
         error = null
         val data = d
@@ -86,7 +89,7 @@ fun ItemEditor(r: Route.Edit) {
                     if (wide && model.stack.lastOrNull() is Route.Item) model.pop()
                     model.push(Route.Item(ItemRef(r.account, r.vault, newId)))
                 }
-                model.flash("Saved")
+                model.flash(t("Saved"))
             } catch (e: Exception) {
                 error = errorText(e)
             } finally { busy = false }
@@ -95,10 +98,10 @@ fun ItemEditor(r: Route.Edit) {
     BackHandler { if (scanning) scanning = false else back() }
 
     if (scanning) {
-        Screen("Scan QR code", onBack = { scanning = false }, close = true) { m ->
+        Screen(t("Scan QR code"), onBack = { scanning = false }, close = true) { m ->
             Column(m) {
-                Scanner("Scan the QR code the website shows when you turn on two-factor authentication.") { code ->
-                    if (totpCode(code) == null) return@Scanner "That isn't a one-time code setup."
+                Scanner(t("Scan the QR code the website shows when you turn on two-factor authentication.")) { code ->
+                    if (totpCode(code) == null) return@Scanner t("That isn't a one-time code setup.")
                     d = d.copy(totp = code)
                     scanning = false
                     null
@@ -109,28 +112,28 @@ fun ItemEditor(r: Route.Edit) {
     }
 
     Screen(
-        if (r.item == null) "New ${kindName(d.kind)}" else "Edit", onBack = ::back, close = true,
+        if (r.item == null) t("New {kind}", "kind" to kindName(d.kind)) else t("Edit"), onBack = ::back, close = true,
         actions = {
-            TextButton(onClick = ::save, enabled = !busy) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Save") }
+            TextButton(onClick = ::save, enabled = !busy) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(t("Save")) }
         },
     ) { m ->
         Column(m.imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             ErrorNote(error)
-            Field("Title", d.title, { d = d.copy(title = it) }, placeholder = kindName(d.kind))
-            if (vault != null) Text("In ${vault.name}", color = P.muted, style = MaterialTheme.typography.bodySmall)
+            Field(t("Title"), d.title, { d = d.copy(title = it) }, placeholder = kindName(d.kind))
+            if (vault != null) Text(t("In {vault}", "vault" to vaultName(vault.name)), color = P.muted, style = MaterialTheme.typography.bodySmall)
             if (loginish) {
-                if (d.kind == "login") Field("Username", d.username, { d = d.copy(username = it) }, kind = Input.Username)
+                if (d.kind == "login") Field(t("Username"), d.username, { d = d.copy(username = it) }, kind = Input.Username)
                 PasswordEditor(d.password) { d = d.copy(password = it) }
                 if (d.kind == "login") {
                     d.urls.forEachIndexed { i, u ->
-                        Field("Website", u, { v -> d = d.copy(urls = d.urls.toMutableList().also { it[i] = v }) }, kind = Input.Url,
-                            trailing = { IconButton(onClick = { d = d.copy(urls = d.urls.filterIndexed { j, _ -> j != i }) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Remove website", tint = P.muted) } })
+                        Field(t("Website"), u, { v -> d = d.copy(urls = d.urls.toMutableList().also { it[i] = v }) }, kind = Input.Url,
+                            trailing = { IconButton(onClick = { d = d.copy(urls = d.urls.filterIndexed { j, _ -> j != i }) }) { Icon(Icons.Rounded.RemoveCircleOutline, t("Remove website"), tint = P.muted) } })
                     }
-                    TextButton(onClick = { d = d.copy(urls = d.urls + "") }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text("Add website") }
-                    SwitchRow("Fill only on these exact websites, not other subdomains of their sites", d.exactHost) { d = d.copy(exactHost = it) }
+                    TextButton(onClick = { d = d.copy(urls = d.urls + "") }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text(t("Add website")) }
+                    SwitchRow(t("Fill only on these exact websites, not other subdomains of their sites"), d.exactHost) { d = d.copy(exactHost = it) }
                     Field(
-                        "One-time code", d.totp, { d = d.copy(totp = it) }, kind = Input.Secret, placeholder = "Paste an otpauth:// link or the setup key",
-                        trailing = { IconButton(onClick = { scanning = true }) { Icon(Icons.Rounded.QrCodeScanner, "Scan QR code", tint = P.accent) } },
+                        t("One-time code"), d.totp, { d = d.copy(totp = it) }, kind = Input.Secret, placeholder = t("Paste an otpauth:// link or the setup key"),
+                        trailing = { IconButton(onClick = { scanning = true }) { Icon(Icons.Rounded.QrCodeScanner, t("Scan QR code"), tint = P.accent) } },
                     )
                 }
             }
@@ -143,35 +146,35 @@ fun ItemEditor(r: Route.Edit) {
                 if (sections.isEmpty()) sections += SectionData("", listOf(f)) else sections[sections.lastIndex] = sections.last().copy(fields = sections.last().fields + f)
                 d = d.copy(sections = sections)
             }
-            Field("Notes", d.notes, { d = d.copy(notes = it) }, singleLine = false)
-            SwitchRow("Hide notes until revealed", d.concealNotes) { d = d.copy(concealNotes = it) }
-            Field("Tags", d.tags.joinToString(", "), { d = d.copy(tags = it.split(",").map { t -> t.trimStart() }) }, note = "Separate tags with commas.")
+            Field(t("Notes"), d.notes, { d = d.copy(notes = it) }, singleLine = false)
+            SwitchRow(t("Hide notes until revealed"), d.concealNotes) { d = d.copy(concealNotes = it) }
+            Field(t("Tags"), d.tags.joinToString(", "), { d = d.copy(tags = it.split(",").map { tag -> tag.trimStart() }) }, note = t("Separate tags with commas."))
             Spacer(Modifier.size(48.dp))
         }
     }
     if (confirmDiscard) AlertDialog(
         onDismissRequest = { confirmDiscard = false },
-        title = { Text("Discard your changes?") },
-        confirmButton = { TextButton(onClick = { confirmDiscard = false; close() }) { Text("Discard changes", color = P.danger) } },
-        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Keep editing") } },
+        title = { Text(t("Discard your changes?")) },
+        confirmButton = { TextButton(onClick = { confirmDiscard = false; close() }) { Text(t("Discard changes"), color = P.danger) } },
+        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(t("Keep editing")) } },
     )
 }
 
 @Composable
 private fun SectionEditor(s: SectionData, onChange: (SectionData) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (s.title.isNotEmpty()) Text(s.title, color = P.muted, style = MaterialTheme.typography.labelLarge)
+        if (s.title.isNotEmpty()) Text(t(s.title), color = P.muted, style = MaterialTheme.typography.labelLarge)
         s.fields.forEachIndexed { fi, f ->
             fun set(nf: FieldData) = onChange(s.copy(fields = s.fields.toMutableList().also { it[fi] = nf }))
             val remove: @Composable () -> Unit = {
-                IconButton(onClick = { onChange(s.copy(fields = s.fields.filterIndexed { j, _ -> j != fi })) }) { Icon(Icons.Rounded.RemoveCircleOutline, "Remove field", tint = P.muted) }
+                IconButton(onClick = { onChange(s.copy(fields = s.fields.filterIndexed { j, _ -> j != fi })) }) { Icon(Icons.Rounded.RemoveCircleOutline, t("Remove field"), tint = P.muted) }
             }
             when {
-                f.kind == "concealed" && f.label.contains("password", ignoreCase = true) -> PasswordEditor(f.value, f.label) { set(f.copy(value = it)) }
-                concealed(f.kind) || f.kind == "otp" -> Field(f.label.ifEmpty { "Hidden" }, f.value, { set(f.copy(value = it)) }, kind = Input.Password, singleLine = f.kind != "ssh_key")
-                f.kind == "menu" || f.kind == "card_type" || f.kind == "boolean" -> Field(f.label, f.value, { set(f.copy(value = it)) }, trailing = remove)
+                f.kind == "concealed" && f.label.contains("password", ignoreCase = true) -> PasswordEditor(f.value, t(f.label)) { set(f.copy(value = it)) }
+                concealed(f.kind) || f.kind == "otp" -> Field(if (f.label.isEmpty()) t("Hidden") else t(f.label), f.value, { set(f.copy(value = it)) }, kind = Input.Password, singleLine = f.kind != "ssh_key")
+                f.kind == "menu" || f.kind == "card_type" || f.kind == "boolean" -> Field(t(f.label), f.value, { set(f.copy(value = it)) }, trailing = remove)
                 else -> Field(
-                    f.label.ifEmpty { "Field" }, f.value, { set(f.copy(value = it)) },
+                    if (f.label.isEmpty()) t("Field") else t(f.label), f.value, { set(f.copy(value = it)) },
                     kind = when (f.kind) { "url" -> Input.Url; "card_number", "phone" -> Input.Number; else -> Input.Text },
                     singleLine = f.kind != "address", mono = f.kind == "card_number", trailing = remove,
                     placeholder = when (f.kind) { "date" -> "YYYY-MM-DD"; "month_year" -> "MM/YYYY"; else -> null },
@@ -185,16 +188,16 @@ private fun SectionEditor(s: SectionData, onChange: (SectionData) -> Unit) {
 private fun AddField(onAdd: (String, String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { open = true }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text("Add field") }
+        TextButton(onClick = { open = true }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text(t("Add field")) }
         DropdownMenu(open, { open = false }) {
-            fieldKinds.forEach { (k, name) -> DropdownMenuItem({ Text(name) }, { open = false; onAdd(k, name) }) }
+            fieldKinds.forEach { (k, label, name) -> DropdownMenuItem({ Text(name) }, { open = false; onAdd(k, label) }) }
         }
     }
 }
 
 /** The password field: refresh makes a new one from the last generator settings, the wand opens the generator. */
 @Composable
-fun PasswordEditor(value: String, label: String = "Password", onChange: (String) -> Unit) {
+fun PasswordEditor(value: String, label: String = t("Password"), onChange: (String) -> Unit) {
     val context = LocalContext.current
     var shown by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -202,8 +205,8 @@ fun PasswordEditor(value: String, label: String = "Password", onChange: (String)
             label, value, onChange, kind = Input.Password, revealed = shown,
             trailing = {
                 Row {
-                    IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) "Hide password" else "Show password", tint = P.muted) }
-                    IconButton(onClick = { onChange(generateFor(context, GenScope.Item)); shown = true }) { Icon(Icons.Rounded.Refresh, "Replace with a new password", tint = P.accent) }
+                    IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide password") else t("Show password"), tint = P.muted) }
+                    IconButton(onClick = { onChange(generateFor(context, GenScope.Item)); shown = true }) { Icon(Icons.Rounded.Refresh, t("Replace with a new password"), tint = P.accent) }
                     GenerateOne(GenScope.Item) { onChange(it); shown = true }
                 }
             },

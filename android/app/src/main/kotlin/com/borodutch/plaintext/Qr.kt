@@ -129,7 +129,7 @@ fun Scanner(prompt: String, onCode: (String) -> String?) {
                 )
             } else if (denied) {
                 Text(
-                    "Plaintext needs the camera to scan the code. Allow it in Android's settings for Plaintext.",
+                    t("Plaintext needs the camera to scan the code. Allow it in Android's settings for Plaintext."),
                     color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
             }

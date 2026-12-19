@@ -21,10 +21,16 @@ The Apple apps' strings are t("…") calls in their Swift, and the literals Swif
 Button("…"), .navigationTitle("…")…, see SWIFTUI), plus the errors the core sends them, which errorText() translates
 by lookup: the ffi's own sentences, and its refusals as it capitalizes them.
 
+The Android app's strings are t("…") calls in its Kotlin (android/app/src/*/kotlin), plus the core's errors as the
+Apple apps get them, which errorText() and problemText() translate by lookup the same way.
+
 Generated: extension/lib/i18n/<lang>.js (web app + extension pages), extension/_locales/<locale>/messages.json,
 viewer/i18n.js (the share-link page, every language in one file), apple/Shared/Localizable.xcstrings and
-apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the Apple apps' String Catalogs).
+apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the Apple apps' String Catalogs),
+android/app/src/main/res/values*/i18n.xml (Android's string resources, one name per English text) and
+android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt (the English text -> resource table t() looks in).
 """
+import hashlib
 import html.parser
 import json
 import pathlib
@@ -76,6 +82,15 @@ SWIFTUI = re.compile(r"(?:(?<![\w.])(?:Text|Button|Label|Toggle|Section|TextFiel
 SWIFT_T = re.compile(r"(?<![\w.])t\(\s*(\"(?:[^\"\\\n]|\\.)*\")")
 # The usage strings iOS and macOS show when the app asks for a permission (Info.plist and the project's INFOPLIST_KEY_s).
 PLIST_KEYS = ("NSCameraUsageDescription", "NSFaceIDUsageDescription", "NFCReaderUsageDescription", "NSLocalNetworkUsageDescription")
+
+KOTLIN = ["android/app/src/main/kotlin/com/borodutch/plaintext", "android/app/src/play/kotlin/com/borodutch/plaintext",
+          "android/app/src/foss/kotlin/com/borodutch/plaintext"]
+KT_T = re.compile(r'(?<![\w.])t\(\s*("(?:[^"\\\n]|\\.)*")')
+ANDROID_RES = "android/app/src/main/res"
+# Android's resource folder for each language (Indonesian is still `in` to Android's resources).
+ANDROID_DIRS = {"ar": "ar", "de": "de", "es": "es", "fr": "fr", "hi": "hi", "id": "in", "it": "it", "ja": "ja", "ko": "ko", "nl": "nl",
+                "pl": "pl", "pt-BR": "pt-rBR", "pt-PT": "pt-rPT", "ru": "ru", "sv": "sv", "th": "th", "tr": "tr", "uk": "uk", "vi": "vi",
+                "zh-Hans": "b+zh+Hans", "zh-Hant": "b+zh+Hant"}
 
 STR = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`"""
 T_CALL = re.compile(r"(?<![\w$])(?:(?<=\.\.\.)|(?<!\.))t\(\s*(" + STR + r")")
@@ -173,6 +188,32 @@ def swift_keys():
     return out, bad
 
 
+def kotlin_files():
+    for d in KOTLIN:
+        yield from sorted((root / d).glob("*.kt"))
+
+
+def kotlin_unquote(s):
+    return re.sub(r"\\(u[0-9a-fA-F]{4}|.)", lambda m: {"n": "\n", "t": "\t", "r": "\r", "b": "\b"}.get(m[1], chr(int(m[1][1:], 16)) if m[1][0] == "u" and len(m[1]) > 1 else m[1]), s[1:-1])
+
+
+def kotlin_keys():
+    """[(where, key)] of the t("…") calls in the Android app's Kotlin, and [(where, problem)] for templates in them."""
+    out, bad = [], []
+    for p in kotlin_files():
+        if p.name == "Strings.kt":
+            continue
+        src = p.read_text(encoding="utf-8")
+        # t("…"), or /* i18n */ "…" for a text kept in English (as state, in a report) and shown through t() later.
+        for m in [*KT_T.finditer(src), *MARKED.finditer(src)]:
+            where = f"{p.relative_to(root)}:{src.count(chr(10), 0, m.start()) + 1}"
+            if re.search(r"(?<!\\)\$[\w{]", m[1]):
+                bad.append((where, f"{m[1]} is a template: write t(\"… {{name}} …\", \"name\" to x) instead"))
+            elif m[1] != '""':
+                out.append((where, kotlin_unquote(m[1])))
+    return out, bad
+
+
 def sentence(s):
     """A refusal as the ffi shows it (PlaintextError::Invalid's capitalize())."""
     s = s[:1].upper() + s[1:]
@@ -243,7 +284,12 @@ def keys():
     for target in ("Plaintext", "AutoFill"):
         for k, s in plist_strings(target).items():
             apple.setdefault(s, f"apple {target} Info.plist {k}")
-    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple}
+    android = {}
+    for where, s in kotlin_keys()[0]:
+        android.setdefault(s, where)
+    for f, s in [*rust_keys(), *apple_rust_keys()]:
+        android.setdefault(s, f)
+    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android}
 
 
 def all_keys(k):
@@ -286,6 +332,55 @@ def generated(k):
     out["apple/Shared/Localizable.xcstrings"] = catalog({s: s for s in k["apple"]})
     out["apple/Plaintext/InfoPlist.xcstrings"] = catalog(plist_strings())
     out["apple/AutoFill/InfoPlist.xcstrings"] = catalog(plist_strings("AutoFill"))
+    out.update(android(k["android"]))
+    return out
+
+
+def res_name(s):
+    return "t_" + hashlib.sha1(s.encode("utf-8")).hexdigest()[:12]
+
+
+def res_escape(v):
+    """A string resource's text: XML, then Android's own escapes, and spaces it would otherwise collapse or trim."""
+    v = v.replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+    v = v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    v = re.sub(r"(?<= ) |^ | $", r"\\u0020", v)
+    return "\\" + v if v[:1] in ("@", "?") else v
+
+
+def android(keys):
+    """{path: content}: Android's string resources for every language, and Strings.kt, which maps the English to them."""
+    out, names = {}, {}
+    for s in sorted(keys):
+        n = res_name(s)
+        assert names.setdefault(n, s) == s, f"two strings share the resource name {n}"
+    plural = {s for s in keys if "{n}" in s}
+    head = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Written by tools/i18n.py from i18n/{lang}.json: edit that, then run `python3 tools/i18n.py gen`. -->\n<resources>\n"
+    for lang, folder in [("en", ""), *((l, "-" + d) for l, d in ANDROID_DIRS.items())]:
+        d = load(lang)
+        lines = [f'    <string name="i18n_language">{lang}</string>']
+        for s in sorted(keys):
+            v = d.get(s, s)
+            if s in plural:
+                forms = v if isinstance(v, dict) else {"other": v}
+                items = "".join(f'\n        <item quantity="{c}">{res_escape(f)}</item>' for c, f in sorted(forms.items()))
+                lines.append(f'    <plurals name="{res_name(s)}">{items}\n    </plurals>')
+            else:
+                fmt = ' formatted="false"' if "%" in v else ""
+                lines.append(f'    <string name="{res_name(s)}"{fmt}>{res_escape(v)}</string>')
+        out[f"{ANDROID_RES}/values{folder}/i18n.xml"] = head.format(lang=lang) + "\n".join(lines) + "\n</resources>\n"
+
+    def kq(s):
+        return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$").replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r") + '"'
+    kt = ["// Written by tools/i18n.py from the t(\"…\") calls: run `python3 tools/i18n.py gen` after changing one.",
+          "package com.borodutch.plaintext", "",
+          "/** The English text -> its string resource (i18n.xml), for t(). */",
+          "internal val STRINGS: Map<String, Int> = hashMapOf(",
+          *(f"    {kq(s)} to R.string.{res_name(s)}," for s in sorted(keys) if s not in plural), ")", "",
+          "/** The English text with {n} -> its plural resource. */",
+          "internal val PLURALS: Map<String, Int> = hashMapOf(",
+          *(f"    {kq(s)} to R.plurals.{res_name(s)}," for s in sorted(plural)), ")", ""]
+    out["android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt"] = "\n".join(kt)
     return out
 
 
@@ -372,12 +467,13 @@ def check(k):
         if len(desc) > DESCRIPTION_MAX:
             errors.append(f"{lang}: the extension's description is {len(desc)} characters, over {DESCRIPTION_MAX}")
     errors += [f"{where}: {problem}" for where, problem in swift_keys()[1]]
+    errors += [f"{where}: {problem}" for where, problem in kotlin_keys()[1]]
     made = generated(k)
     for path, content in made.items():
         p = root / path
         if not p.exists() or p.read_text(encoding="utf-8") != content:
             errors.append(f"{path} is out of date: run python3 tools/i18n.py gen")
-    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*")]:
+    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml")]:
         if p.relative_to(root).as_posix() not in made:
             errors.append(f"{p.relative_to(root)} isn't one tools/i18n.py writes: remove it")
     for e in errors:

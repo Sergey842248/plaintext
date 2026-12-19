@@ -345,12 +345,20 @@ class Vault(private val context: Context) {
             BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
 
         /**
-         * What unlocks, for the copy: "fingerprint", "face" or "fingerprint or face". Android 12+ names exactly what the
+         * What unlocks, for the copy: "fingerprint", "face" or "fingerprint or face", in the app's language (lowercase, to go
+         * inside a sentence: "Unlock with {name}"). Android 12+ names exactly what the
          * strong prompt takes (not a weak face sensor, nor one with nothing enrolled), but as a label in the phone's
          * language: it's matched against the platform's own labels, so the copy stays in one language. Otherwise (and
          * when both work) it's read from the phone's sensors.
          */
-        fun biometricName(context: Context): String {
+        fun biometricName(context: Context): String = when (biometricKind(context)) {
+            "face" -> t("face")
+            "fingerprint or face" -> t("fingerprint or face")
+            else -> t("fingerprint")
+        }
+
+        /** [biometricName] untranslated, to tell them apart: "fingerprint", "face" or "fingerprint or face". */
+        fun biometricKind(context: Context): String {
             val pm = context.packageManager
             val face = pm.hasSystemFeature(PackageManager.FEATURE_FACE)
             val sensors = when {
@@ -375,8 +383,8 @@ class Vault(private val context: Context) {
 
         /** Why biometric unlock is off, for settings and onboarding copy; null when it's available. */
         fun biometricsMissing(context: Context) = when {
-            !canPrompt(context) -> "Set up a fingerprint or face in Android's settings to unlock with it."
-            Build.VERSION.SDK_INT < 30 -> "Unlocking with a fingerprint or face needs Android 11 or later."
+            !canPrompt(context) -> t("Set up a fingerprint or face in Android's settings to unlock with it.")
+            Build.VERSION.SDK_INT < 30 -> t("Unlocking with a fingerprint or face needs Android 11 or later.")
             else -> null
         }
     }

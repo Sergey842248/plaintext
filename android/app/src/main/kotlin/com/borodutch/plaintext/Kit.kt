@@ -58,7 +58,7 @@ object EmergencyKit {
         val title = paint(20f, face = Typeface.create(Typeface.DEFAULT, Typeface.BOLD))
         c.drawText("Emergency Kit", 612 - 48 - title.measureText("Emergency Kit"), y, title)
         y += 26
-        y = para("Created for $username on ${DateFormat.getDateInstance(DateFormat.LONG).format(Date())}.", paint(12f, gray), left, y, width) + 14
+        y = para("Created for $username on ${DateFormat.getDateInstance(DateFormat.LONG, java.util.Locale.ENGLISH).format(Date())}.", paint(12f, gray), left, y, width) + 14
         y = para(
             "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server. Keep this page somewhere safe, like with your passport.",
             paint(13f), left, y, width,
@@ -95,7 +95,7 @@ object EmergencyKit {
         java.io.ByteArrayOutputStream().also { write(it, secretKey, server, username) }.toByteArray()
 
     suspend fun save(context: Context, uri: Uri, secretKey: String, server: String, username: String) = withContext(Dispatchers.IO) {
-        context.contentResolver.openOutputStream(uri, "wt")?.use { write(it, secretKey, server, username) } ?: throw UserError("Couldn't save the Emergency Kit there. Try another place.")
+        context.contentResolver.openOutputStream(uri, "wt")?.use { write(it, secretKey, server, username) } ?: throw UserError(t("Couldn't save the Emergency Kit there. Try another place."))
     }
 
     fun print(context: Context, secretKey: String, server: String, username: String) {

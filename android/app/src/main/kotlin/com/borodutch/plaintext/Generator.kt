@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
 import uniffi.plaintext_ffi.Recipe
@@ -59,7 +60,7 @@ enum class GenScope(val kind: GenKind, val kinds: List<GenKind>) {
     Item(GenKind.Random, GenKind.entries),
 }
 
-private val separators = listOf("-" to "Hyphens", "." to "Periods", "_" to "Underscores", " " to "Spaces", "," to "Commas")
+private val separators get() = listOf("-" to t("Hyphens"), "." to t("Periods"), "_" to t("Underscores"), " " to t("Spaces"), "," to t("Commas"))
 
 /** The generator's settings, remembered per [GenScope]. */
 data class GenOptions(
@@ -119,7 +120,7 @@ fun generateFor(context: Context, scope: GenScope, prefill: Boolean = false) = g
 @Composable
 fun GenerateOne(scope: GenScope, onUse: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) { Icon(Icons.Rounded.AutoFixHigh, "Generate a password", tint = P.accent) }
+    IconButton(onClick = { open = true }) { Icon(Icons.Rounded.AutoFixHigh, t("Generate a password"), tint = P.accent) }
     if (open) GeneratorSheet(scope, onDismiss = { open = false }) { open = false; onUse(it) }
 }
 
@@ -143,40 +144,40 @@ private fun GeneratorSheet(scope: GenScope, onDismiss: () -> Unit, onUse: (Strin
             Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Generate a password", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+            Text(t("Generate a password"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
             Card {
-                Text(password, fontFamily = Mono, color = P.fg, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp).fillMaxWidth())
+                Text(password, fontFamily = Mono, color = P.fg, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.ContentOrLtr), modifier = Modifier.padding(16.dp).fillMaxWidth())
             }
             StrengthMeter(password)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SecondaryButton("Another one", { set(opts) }, Modifier.weight(1f), icon = Icons.Rounded.Refresh)
-                SecondaryButton(if (copied) "Copied" else "Copy", { model.copy(password, "Password"); copied = true }, Modifier.weight(1f), icon = Icons.Rounded.ContentCopy)
+                SecondaryButton(t("Another one"), { set(opts) }, Modifier.weight(1f), icon = Icons.Rounded.Refresh)
+                SecondaryButton(if (copied) t("Copied") else t("Copy"), { model.copy(password, t("Password")); copied = true }, Modifier.weight(1f), icon = Icons.Rounded.ContentCopy)
             }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 scope.kinds.forEachIndexed { i, k ->
                     SegmentedButton(opts.kind == k, { set(opts.copy(kind = k)) }, SegmentedButtonDefaults.itemShape(i, scope.kinds.size)) {
-                        Text(when (k) { GenKind.Random -> "Characters"; GenKind.Words -> "Words"; GenKind.Pin -> "PIN" })
+                        Text(when (k) { GenKind.Random -> t("Characters"); GenKind.Words -> t("Words"); GenKind.Pin -> t("PIN") })
                     }
                 }
             }
             when (opts.kind) {
                 GenKind.Random -> {
-                    NumberSlider("Length", opts.length, 8..64) { set(opts.copy(length = it)) }
-                    SwitchRow("Digits", opts.digits) { set(opts.copy(digits = it)) }
-                    SwitchRow("Symbols", opts.symbols) { set(opts.copy(symbols = it)) }
+                    NumberSlider(t("Length"), opts.length, 8..64) { set(opts.copy(length = it)) }
+                    SwitchRow(t("Digits"), opts.digits) { set(opts.copy(digits = it)) }
+                    SwitchRow(t("Symbols"), opts.symbols) { set(opts.copy(symbols = it)) }
                 }
                 GenKind.Words -> {
-                    NumberSlider("Words", opts.words, 3..10) { set(opts.copy(words = it)) }
+                    NumberSlider(t("Words"), opts.words, 3..10) { set(opts.copy(words = it)) }
                     SeparatorRow(opts.separator) { set(opts.copy(separator = it)) }
-                    SwitchRow("Capitalize", opts.capitalize) { set(opts.copy(capitalize = it)) }
-                    SwitchRow("Add a number", opts.number) { set(opts.copy(number = it)) }
+                    SwitchRow(t("Capitalize"), opts.capitalize) { set(opts.copy(capitalize = it)) }
+                    SwitchRow(t("Add a number"), opts.number) { set(opts.copy(number = it)) }
                 }
-                GenKind.Pin -> NumberSlider("Length", opts.pinLength, 4..12) { set(opts.copy(pinLength = it)) }
+                GenKind.Pin -> NumberSlider(t("Length"), opts.pinLength, 4..12) { set(opts.copy(pinLength = it)) }
             }
             // An account password must be at least fair (what signup and change password ask for).
             val tooWeak = scope == GenScope.Account && passwordStrength(password).level < 1u
-            if (tooWeak) Note("Too weak for your account password. Make it longer or add digits or symbols.")
-            PrimaryButton("Use", { onUse(password) }, enabled = !tooWeak)
+            if (tooWeak) Note(t("Too weak for your account password. Make it longer or add digits or symbols."))
+            PrimaryButton(t("Use"), { onUse(password) }, enabled = !tooWeak)
         }
     }
 }
@@ -199,7 +200,7 @@ private fun NumberSlider(label: String, value: Int, range: IntRange, onChange: (
 private fun SeparatorRow(value: String, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Separator", Modifier.weight(1f), color = P.fg)
+        Text(t("Separator"), Modifier.weight(1f), color = P.fg)
         Box {
             TextButton(onClick = { open = true }) {
                 Text(separators.first { it.first == value }.second)

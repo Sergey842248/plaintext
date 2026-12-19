@@ -49,10 +49,12 @@ import java.security.UnrecoverableKeyException
 /** An error worded for people, raised by the app itself. */
 class UserError(message: String) : Exception(message)
 
-/** The sentence to show: written in Rust, so every app says the same. */
+/** The sentence to show: written in Rust, so every app says the same, and translated by lookup (one that carries a
+ *  value stays English). A [UserError] is already in the app's language. */
 fun errorText(e: Throwable): String = when (e) {
-    is PlaintextException, is UserError -> e.message ?: ""
-    else -> "Something went wrong. Try again."
+    is PlaintextException -> t(e.message ?: "")
+    is UserError -> e.message ?: ""
+    else -> t("Something went wrong. Try again.")
 }
 
 /** Points at one item of one account. */
@@ -301,13 +303,14 @@ class Model(val context: Context) {
             context.startActivity(send)
         } catch (_: android.content.ActivityNotFoundException) {
             Clipboard.copy(context, mail.text, sensitive = false, seconds = 0, scope = scope)
-            flash("No mail app opened, so the address and details are copied: paste them into an email.", long = true)
+            flash(t("No mail app opened, so the address and details are copied: paste them into an email."), long = true)
         }
     }
 
+    /** [what]: a label in the app's language ("Password"), or the field's own. */
     fun copy(text: String, what: String, sensitive: Boolean = true) {
         Clipboard.copy(context, text, sensitive, vault.clipboardSeconds, scope)
-        flash("$what copied")
+        flash(t("{label} copied", "label" to what))
     }
 
     fun push(r: Route) = stack.add(r)
@@ -337,7 +340,7 @@ class Model(val context: Context) {
         val k = known(id) ?: return
         // Before signing in only the server is known for sure: the username typed there isn't checked by the sign-in.
         if (!mark || (k.server == server && (username == null || k.username == username))) return
-        throw UserError("That Secret Key belongs to ${k.name}, which is already on this phone. Unlock Plaintext first, then add it again from Settings.")
+        throw UserError(t("That Secret Key belongs to {name}, which is already on this phone. Unlock Plaintext first, then add it again from Settings.", "name" to k.name))
     }
 
     /** Right after signup or sign-in, before the Emergency Kit is on screen: keep the account and its Secret Key (the app may be killed there). */
@@ -362,7 +365,7 @@ class Model(val context: Context) {
         // Signup must still reach the Kit, which shows the key: the account exists on the server now.
         // Off the main thread: the first one makes this phone's key, in StrongBox when it has one.
         runCatching { withContext(Dispatchers.IO) { vault.saveSecretKey(info.id, secretKey) } }.onFailure {
-            warn("This phone couldn't store the Secret Key of ${k.name}, so it's kept only until Plaintext stops running. Save its Emergency Kit now: you'll need it to sign in here again.")
+            warn(t("This phone couldn't store the Secret Key of {name}, so it's kept only until Plaintext stops running. Save its Emergency Kit now: you'll need it to sign in here again.", "name" to k.name))
         }
         // Only recorded now (ending the old ones waits for saveSession): if the app is killed on the Kit step,
         // the next new session ends this one.
@@ -374,7 +377,7 @@ class Model(val context: Context) {
      * that now exists is never lost. A lock meanwhile leaves the account stored but closed.
      */
     suspend fun <T> addAccount(work: (PlaintextApp) -> T, parts: (T) -> Triple<AccountInfo, String, UnlockData?>): T {
-        if (!mayAdd()) throw UserError("Plaintext locked. Unlock it first, then add the account.")
+        if (!mayAdd()) throw UserError(t("Plaintext locked. Unlock it first, then add the account."))
         val e = epoch
         // As it is when the add starts: an unlock while the server answers doesn't vouch for what the lock screen began.
         val mark = restricted
@@ -387,7 +390,7 @@ class Model(val context: Context) {
                 } catch (x: PlaintextException.KeyNeeded) {
                     // Locked meanwhile: a security-key step the sign-in asks for mustn't start behind the lock either.
                     // Nor one the lock screen began after the owner unlocked meanwhile.
-                    if (epoch != e && (locked || mark)) { cancelKeyStep(); throw UserError("Plaintext locked meanwhile. Sign in again.") }
+                    if (epoch != e && (locked || mark)) { cancelKeyStep(); throw UserError(t("Plaintext locked meanwhile. Sign in again.")) }
                     throw x
                 } finally { if (--adding == 0) lockWaiting = false }
                 val (info, sk, u) = parts(r)
@@ -458,8 +461,8 @@ class Model(val context: Context) {
         known(id)?.let {
             // Its Secret Key only in memory: the kit is the only copy left once the app is closed.
             warn(
-                if (vault.secretKeyUnstored(id)) "${it.name} was added. Save its Emergency Kit from Settings → ${it.username} now."
-                else "${it.name} was added. Save its Emergency Kit from Settings → ${it.username}."
+                if (vault.secretKeyUnstored(id)) t("{name} was added. Save its Emergency Kit from Settings → {username} now.", "name" to it.name, "username" to it.username)
+                else t("{name} was added. Save its Emergency Kit from Settings → {username}.", "name" to it.name, "username" to it.username)
             )
         }
     }
@@ -488,7 +491,7 @@ class Model(val context: Context) {
             // A Keystore failure mustn't crash signup or block a password unlock: say so, and the password still works.
             Log.w("Plaintext", "Couldn't store the session for biometric unlock", e)
             runCatching { vault.forgetSession(id) }
-            warn("This phone couldn't set up unlocking with your ${Vault.biometricName(context)}, so use your password for now. Try turning it off and on again in Settings → Security.")
+            warn(t("This phone couldn't set up unlocking with your {name}, so use your password for now. Try turning it off and on again in Settings → Security.", "name" to Vault.biometricName(context)))
         } finally {
             u.accountKey.fill(0)
         }
@@ -546,11 +549,11 @@ class Model(val context: Context) {
                     if (x is KeyPermanentlyInvalidatedException || x is UnrecoverableKeyException) {
                         // A new fingerprint or face was enrolled (or the key is gone): the password is needed once.
                         withContext(keystore) { vault.forgetAllSessions() }
-                        say("Your fingerprints or face changed, so enter your password once to turn biometric unlock back on.")
+                        say(t("Your fingerprints or face changed, so enter your password once to turn biometric unlock back on."))
                     } else if (x is BioKeyException && withContext(keystore) { vault.bioKeyFailed() }) {
-                        say("Unlocking with your ${Vault.biometricName(context)} had to be set up again. Enter your password once to turn it back on.")
+                        say(t("Unlocking with your {name} had to be set up again. Enter your password once to turn it back on.", "name" to Vault.biometricName(context)))
                     } else {
-                        say("Couldn't open your vaults with your ${Vault.biometricName(context)}. Try again, or use your password.")
+                        say(t("Couldn't open your vaults with your {name}. Try again, or use your password.", "name" to Vault.biometricName(context)))
                     }
                     unlocking = false
                     return@launch
@@ -558,7 +561,7 @@ class Model(val context: Context) {
                 // Stored sessions, but none opened: their key is gone, so they never will.
                 if (sessions.isEmpty()) {
                     withContext(keystore) { vault.forgetAllSessions() }
-                    say("Unlocking with your ${Vault.biometricName(context)} had to be set up again. Enter your password once to turn it back on.")
+                    say(t("Unlocking with your {name} had to be set up again. Enter your password once to turn it back on.", "name" to Vault.biometricName(context)))
                     unlocking = false
                     return@launch
                 }
@@ -574,7 +577,7 @@ class Model(val context: Context) {
                         call { it.resumeLocal(k.server, u) }
                     } catch (x: PlaintextException.SignedOut) {
                         vault.forgetSession(k.id)
-                        errors += "${k.name} was signed out. Enter its password to sign in again."
+                        errors += t("{name} was signed out. Enter its password to sign in again.", "name" to k.name)
                     } catch (x: Exception) {
                         errors += errorText(x)
                     }
@@ -605,7 +608,7 @@ class Model(val context: Context) {
         val sk = withContext(Dispatchers.IO) {
             // Kept only in memory since storing it failed (a lock on the kit step, say): try again.
             vault.secretKey(k.id)?.also { if (vault.secretKeyUnstored(k.id)) runCatching { vault.saveSecretKey(k.id, it) } }
-        } ?: throw UserError("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")
+        } ?: throw UserError(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))
         // As in [unlockWithStoredSessions]: an unfinished lock-screen sign-in closes first.
         endOwnerCheck()
         val e = epoch
@@ -930,7 +933,7 @@ class Model(val context: Context) {
                     null, is PlaintextException.Locked -> {}
                     is PlaintextException.Network -> if (asked) first = first ?: err
                     // Named: a biometric unlock opens every account before this sync finds which one was signed out.
-                    is PlaintextException.SignedOut -> first = first ?: known(id)?.let { UserError("${it.name} was signed out. Enter its password to sign in again.") } ?: err
+                    is PlaintextException.SignedOut -> first = first ?: known(id)?.let { UserError(t("{name} was signed out. Enter its password to sign in again.", "name" to it.name)) } ?: err
                     else -> first = first ?: err
                 }
             }
@@ -972,7 +975,7 @@ class Model(val context: Context) {
     }
 
     /** The client's text can end with a CLI hint; the app has its own Verify screen and Leave action. */
-    fun problemText(p: String) = p.substringBefore(" (plaintext ").replaceFirstChar { it.uppercase() }
+    fun problemText(p: String) = t(p.substringBefore(" (plaintext ").replaceFirstChar { it.uppercase() })
 
     /** Ask the server what leaving would do, to confirm (see [leave]). */
     fun askLeave(account: String, vault: String) {
@@ -1010,7 +1013,7 @@ class Model(val context: Context) {
                 // (A sync during the leave may have shown its problem anew.)
                 dropStaleBanner()
                 if (banner == null) showProblems()
-                flash("Left ${r.check.name ?: "the vault"}")
+                flash(r.check.name?.let { t("Left {name}", "name" to vaultName(it)) } ?: t("Left the vault"))
             } catch (x: Exception) {
                 if (epoch != e) return@track
                 // The server may have taken the leave before a local save failed.
@@ -1062,7 +1065,7 @@ class Model(val context: Context) {
                 if (epoch != e) return@track
                 reload()
                 if (banner == null) showProblems()
-                flash(if (n == 0) "Nothing was left to drop" else "Dropped $n unsent change${if (n == 1) "" else "s"}")
+                flash(if (n == 0) t("Nothing was left to drop") else t("Dropped {n} unsent changes", "n" to n))
             } catch (x: Exception) {
                 if (epoch != e) return@track
                 reload()
@@ -1095,7 +1098,7 @@ class Model(val context: Context) {
     }
 
     fun newItem(kind: String) {
-        val (a, v) = newItemTarget() ?: run { say("There's no vault you can add items to yet."); return }
+        val (a, v) = newItemTarget() ?: run { say(t("There's no vault you can add items to yet.")); return }
         val data = itemTemplate(kind)
         if (kind == "login" || kind == "password") data.password = generateFor(context, GenScope.Item, prefill = true)
         push(Route.Edit(a, v, null, data))
@@ -1116,14 +1119,14 @@ class Model(val context: Context) {
             .mapNotNull { i -> runCatching { core.item(i.accountId, i.vaultId, i.id) }.getOrNull()?.let { i to it } }
             // A change-password form often has no username: its current password tells the login apart.
             .filter { (_, d) -> d.username == s.username || (s.username.isEmpty() && s.old != null && d.password == s.old) }
-        val (login, sibling) = saveInto(s, same, { it.second.urls }, { it.second.password }) ?: return flash("Already saved in Plaintext")
+        val (login, sibling) = saveInto(s, same, { it.second.urls }, { it.second.password }) ?: return flash(t("Already saved in Plaintext"))
         login?.let { (i, d) ->
             d.password = s.password
             if (sibling) d.urls = d.urls + s.target
             push(Route.Edit(i.accountId, i.vaultId, i.id, d))
             return
         }
-        val (a, v) = newItemTarget() ?: return say("There's no vault you can add items to yet.")
+        val (a, v) = newItemTarget() ?: return say(t("There's no vault you can add items to yet."))
         push(Route.Edit(a, v, null, itemTemplate("login").apply { title = s.title; username = s.username; password = s.password; urls = listOf(s.target) }))
     }
 
@@ -1148,7 +1151,7 @@ class Model(val context: Context) {
         if (epoch != e) return@act
         stack.removeAll { it is Route.Item && it.ref == ref }
         reload()
-        flash("Moved ${title.ifEmpty { "Untitled" }} to Recently Deleted") { restore(ref) }
+        flash(t("Moved {title} to Recently Deleted", "title" to title.ifEmpty { t("Untitled") })) { restore(ref) }
     }
 
     /** Bring an item back from Recently Deleted. */
@@ -1168,9 +1171,9 @@ class Model(val context: Context) {
     fun copyField(ref: ItemRef, which: String) {
         val d = runCatching { core.item(ref.account, ref.vault, ref.item) }.getOrNull() ?: return
         when (which) {
-            "username" -> if (d.username.isNotEmpty()) copy(d.username, "Username", sensitive = false)
-            "totp" -> totpCode(d.totp)?.let { copy(it.code, "One-time code") }
-            else -> if (d.password.isNotEmpty()) copy(d.password, "Password")
+            "username" -> if (d.username.isNotEmpty()) copy(d.username, t("Username"), sensitive = false)
+            "totp" -> totpCode(d.totp)?.let { copy(it.code, t("One-time code")) }
+            else -> if (d.password.isNotEmpty()) copy(d.password, t("Password"))
         }
     }
 
@@ -1186,7 +1189,7 @@ class Model(val context: Context) {
             val n = seen[pw] ?: try {
                 withContext(Dispatchers.IO) { breachCount(pw) }
             } catch (_: PlaintextException.Network) {
-                throw UserError("Couldn't reach Have I Been Pwned, so the breach check didn't finish. Check your connection and try again.")
+                throw UserError(t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again."))
             }.also { seen[pw] = it }
             if (n > 0u) found[s.ref.key] = n
         }

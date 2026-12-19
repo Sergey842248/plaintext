@@ -36,6 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
@@ -55,20 +56,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import uniffi.plaintext_ffi.AuditData
 import uniffi.plaintext_ffi.MemberInfo
 import uniffi.plaintext_ffi.Role
 
 fun roleName(r: Role?) = when (r) {
-    Role.OWNER -> "Can manage"
-    Role.WRITER -> "Can edit"
-    Role.READER -> "Can view"
-    null -> "Access ended"
+    Role.OWNER -> t("Can manage")
+    Role.WRITER -> t("Can edit")
+    Role.READER -> t("Can view")
+    null -> t("Access ended")
 }
 
 /** Expiry choices, in seconds from now (0 = never). */
-val expiries = listOf(0L to "Never", 86_400L to "In a day", 604_800L to "In a week", 2_592_000L to "In 30 days")
+fun expiries() = listOf(0L to t("Never"), 86_400L to t("In a day"), 604_800L to t("In a week"), 2_592_000L to t("In 30 days"))
 fun expiresAt(seconds: Long): ULong? = if (seconds == 0L) null else (System.currentTimeMillis() / 1000 + seconds).toULong()
 
 /** Initials in small circles: who a vault is shared with. */
@@ -89,10 +91,10 @@ fun VaultsScreen() {
     val model = LocalContext.current.model
     var creating by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
-    Screen("Vaults and sharing", onBack = { model.pop() }) { m ->
+    Screen(t("Vaults and sharing"), onBack = { model.pop() }) { m ->
         LazyColumn(m) {
             model.accounts.forEach { a ->
-                item { SectionTitle(if (model.accounts.size > 1) accountLabel(a.server, a.username) else "Vaults") }
+                item { SectionTitle(if (model.accounts.size > 1) accountLabel(a.server, a.username) else t("Vaults")) }
                 items(model.vaults.filter { it.accountId == a.id }, key = { it.key }) { v ->
                     Row(
                         Modifier.fillMaxWidth().clickable { model.push(Route.Vault(v.accountId, v.id)) }.heightIn(min = 64.dp).padding(horizontal = 16.dp),
@@ -100,8 +102,8 @@ fun VaultsScreen() {
                     ) {
                         Icon(if (v.members.size > 1) Icons.Rounded.Group else Icons.Rounded.Lock, null, tint = P.accent)
                         Column(Modifier.weight(1f)) {
-                            Text(v.name.ifEmpty { "Untitled vault" }, color = P.fg)
-                            Text("${v.itemCount} ${if (v.itemCount == 1u) "item" else "items"} · ${roleName(v.role)}", color = P.muted, style = MaterialTheme.typography.bodySmall)
+                            Text(vaultName(v.name), color = P.fg)
+                            Text("${t("{n} items", "n" to v.itemCount.toInt())} · ${roleName(v.role)}", color = P.muted, style = MaterialTheme.typography.bodySmall)
                         }
                         if (v.members.size > 1) Avatars(v.members)
                     }
@@ -115,13 +117,13 @@ fun VaultsScreen() {
                         ) {
                             Icon(Icons.Rounded.ErrorOutline, null, tint = P.warn)
                             Text(model.problemText(p), color = P.fg, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-                            TextButton(onClick = { model.askLeave(a.id, vault) }) { Text("Leave…") }
+                            TextButton(onClick = { model.askLeave(a.id, vault) }) { Text(t("Leave…")) }
                         }
                     }
                 }
                 item {
                     TextButton(onClick = { creating = a.id; name = "" }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                        Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text("New vault")
+                        Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text(t("New vault"))
                     }
                 }
             }
@@ -130,16 +132,16 @@ fun VaultsScreen() {
     creating?.let { acct ->
         AlertDialog(
             onDismissRequest = { creating = null },
-            title = { Text("New vault") },
-            text = { Field("Name", name, { name = it }) },
+            title = { Text(t("New vault")) },
+            text = { Field(t("Name"), name, { name = it }) },
             confirmButton = {
                 TextButton(enabled = name.isNotBlank(), onClick = {
                     creating = null
                     val n = name
                     model.act("new-vault/$acct") { model.call { it.createVault(acct, n) }; model.reload() }
-                }) { Text("Create") }
+                }) { Text(t("Create")) }
             },
-            dismissButton = { TextButton(onClick = { creating = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { creating = null }) { Text(t("Cancel")) } },
         )
     }
 }
@@ -153,12 +155,12 @@ fun ActivityScreen(account: String, vault: String) {
     LaunchedEffect(account, vault) {
         runCatching { model.call { it.audit(account, vault) } }.onSuccess { entries = it }.onFailure { error = errorText(it) }
     }
-    Screen("Activity", onBack = { model.pop() }) { m ->
+    Screen(t("Activity"), onBack = { model.pop() }) { m ->
         val list = entries
         when {
             error != null -> Text(error!!, color = P.muted, modifier = m.padding(16.dp))
             list == null -> Box(m.fillMaxSize(), contentAlignment = Alignment.Center) { Loading() }
-            list.isEmpty() -> Text("Nothing has happened in this vault yet.", color = P.muted, modifier = m.padding(16.dp))
+            list.isEmpty() -> Text(t("Nothing has happened in this vault yet."), color = P.muted, modifier = m.padding(16.dp))
             else -> LazyColumn(m.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(list) { e ->
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -190,59 +192,59 @@ fun VaultScreen(account: String, id: String) {
     LaunchedEffect(account, id, model.vaults) { load() }
     if (v == null) { model.pop(); return }
     Screen(
-        v.name.ifEmpty { "Vault" }, onBack = { model.pop() },
-        actions = { if (owner) TextButton(onClick = { renaming = true; name = v.name }) { Text("Rename") } },
+        vaultName(v.name), onBack = { model.pop() },
+        actions = { if (owner) TextButton(onClick = { renaming = true; name = v.name }) { Text(t("Rename")) } },
     ) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (owner && !v.isAccount) PrimaryButton("Share vault", { sharing = true })
-            if (owner && v.isAccount) Text("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.", color = P.muted)
+            if (owner && !v.isAccount) PrimaryButton(t("Share vault"), { sharing = true })
+            if (owner && v.isAccount) Text(t("This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key."), color = P.muted)
             if (busy) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text("Replacing the vault key…", color = P.muted)
+                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Text(t("Replacing the vault key…"), color = P.muted)
             }
-            Text("Members", color = P.muted, style = MaterialTheme.typography.labelLarge)
+            Text(t("Members"), color = P.muted, style = MaterialTheme.typography.labelLarge)
             Group {
                 if (!loaded) Loading()
                 members.forEach { mem ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(mem.username + if (mem.isMe) " (you)" else "", color = P.fg, fontWeight = FontWeight.Medium)
-                                if (mem.verified && !mem.isMe) Icon(Icons.Rounded.Verified, "Verified", tint = P.accent, modifier = Modifier.size(16.dp))
+                                Text(mem.username + if (mem.isMe) " " + t("(you)") else "", color = P.fg, fontWeight = FontWeight.Medium)
+                                if (mem.verified && !mem.isMe) Icon(Icons.Rounded.Verified, t("Verified"), tint = P.accent, modifier = Modifier.size(16.dp))
                             }
-                            Text(roleName(mem.role) + (mem.expires?.let { ", until ${dayText(it.toLong())}" } ?: ""), color = P.muted, style = MaterialTheme.typography.bodySmall)
-                            if (!mem.verified && !mem.isMe) Text("Not verified yet", color = P.warn, style = MaterialTheme.typography.bodySmall)
+                            Text(roleName(mem.role) + (mem.expires?.let { ", " + t("until {date}", "date" to dayText(it.toLong())) } ?: ""), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                            if (!mem.verified && !mem.isMe) Text(t("Not verified yet"), color = P.warn, style = MaterialTheme.typography.bodySmall)
                         }
                         if (!mem.isMe) {
-                            if (!mem.verified) TextButton(onClick = { model.push(Route.Verify(account, mem.username)) }) { Text("Verify") }
-                            if (owner) TextButton(onClick = { removing = mem }, enabled = !busy) { Text("Remove", color = P.danger) }
+                            if (!mem.verified) TextButton(onClick = { model.push(Route.Verify(account, mem.username)) }) { Text(t("Verify")) }
+                            if (owner) TextButton(onClick = { removing = mem }, enabled = !busy) { Text(t("Remove"), color = P.danger) }
                         }
                     }
                 }
             }
-            if (owner) Group { NavRow("Activity", "Who read it, saved or deleted items, and changed who has access") { model.push(Route.Activity(account, id)) } }
+            if (owner) Group { NavRow(t("Activity"), t("Who read it, saved or deleted items, and changed who has access")) { model.push(Route.Activity(account, id)) } }
             // Not the default vault: new items go there.
-            if (!v.isDefault && !v.isAccount) TextButton(onClick = { model.askLeave(account, id) }) { Text("Leave vault", color = P.danger) }
+            if (!v.isDefault && !v.isAccount) TextButton(onClick = { model.askLeave(account, id) }) { Text(t("Leave vault"), color = P.danger) }
         }
     }
     if (sharing) ShareVaultSheet(account, id) { sharing = false }
     if (renaming) AlertDialog(
         onDismissRequest = { renaming = false },
-        title = { Text("Rename vault") },
-        text = { Field("Name", name, { name = it }) },
+        title = { Text(t("Rename vault")) },
+        text = { Field(t("Name"), name, { name = it }) },
         confirmButton = {
             TextButton(enabled = name.isNotBlank(), onClick = {
                 renaming = false
                 val n = name
                 model.act("rename/$account/$id") { model.call { it.renameVault(account, id, n) }; model.reload() }
-            }) { Text("Save") }
+            }) { Text(t("Save")) }
         },
-        dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { renaming = false }) { Text(t("Cancel")) } },
     )
     removing?.let { mem ->
         AlertDialog(
             onDismissRequest = { removing = null },
-            title = { Text("Remove ${mem.username}?") },
-            text = { Text("The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices.") },
+            title = { Text(t("Remove {name}?", "name" to mem.username)) },
+            text = { Text(t("The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices.")) },
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
@@ -252,12 +254,12 @@ fun VaultScreen(account: String, id: String) {
                             model.call { it.revoke(account, id, mem.username) }
                             model.reload()
                             load()
-                            model.flash("Removed ${mem.username}")
+                            model.flash(t("Removed {name}", "name" to mem.username))
                         } finally { busy = false }
                     }
-                }) { Text("Remove from vault", color = P.danger) }
+                }) { Text(t("Remove from vault"), color = P.danger) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(t("Cancel")) } },
         )
     }
 }
@@ -289,28 +291,28 @@ fun ShareVaultSheet(account: String, vault: String, onDismiss: () -> Unit) {
     }
     ModalBottomSheet(onDismissRequest = { if (!busy && !finding) onDismiss() }, containerColor = P.bg, sheetState = heldSheetState { busy || finding }) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Share vault", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
-            Field("Their username", username, { username = it.lowercase(); found = null }, kind = Input.Username, onDone = { if (!finding) find(username.trim()) },
+            Text(t("Share vault"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+            Field(t("Their username"), username, { username = it.lowercase(); found = null }, kind = Input.Username, onDone = { if (!finding) find(username.trim()) },
                 trailing = {
                     if (finding) CircularProgressIndicator(Modifier.padding(end = 12.dp).size(20.dp), strokeWidth = 2.dp)
-                    else TextButton(onClick = { find(username.trim()) }, enabled = username.isNotBlank()) { Text("Find") }
+                    else TextButton(onClick = { find(username.trim()) }, enabled = username.isNotBlank()) { Text(t("Find")) }
                 })
             if (people.value.isNotEmpty() && found == null) {
-                Text("Everyone on this server", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                Text(t("Everyone on this server"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                 people.value.take(30).forEach { u ->
                     Row(Modifier.fillMaxWidth().clickable(enabled = !finding) { username = u.username; find(u.username) }.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(u.username, color = P.fg, modifier = Modifier.weight(1f))
-                        if (u.verified) Icon(Icons.Rounded.Verified, "Verified", tint = P.accent, modifier = Modifier.size(16.dp))
+                        Text(u.username, color = P.fg, modifier = Modifier.weight(1f), style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
+                        if (u.verified) Icon(Icons.Rounded.Verified, t("Verified"), tint = P.accent, modifier = Modifier.size(16.dp))
                     }
                 }
             }
             found?.let { (u, verified) ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(u, color = P.fg, fontWeight = FontWeight.SemiBold)
-                    if (verified) Icon(Icons.Rounded.Verified, "Verified", tint = P.accent, modifier = Modifier.size(16.dp))
-                    else Text("Not verified yet", color = P.warn, style = MaterialTheme.typography.bodySmall)
+                    Text(u, color = P.fg, fontWeight = FontWeight.SemiBold, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
+                    if (verified) Icon(Icons.Rounded.Verified, t("Verified"), tint = P.accent, modifier = Modifier.size(16.dp))
+                    else Text(t("Not verified yet"), color = P.warn, style = MaterialTheme.typography.bodySmall)
                 }
-                Text("Role", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                Text(t("Role"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(Role.READER, Role.WRITER, Role.OWNER).forEachIndexed { i, r ->
                         SegmentedButton(role == r, { role = r; if (r == Role.OWNER) expiry = 0L }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(roleName(r)) }
@@ -318,16 +320,16 @@ fun ShareVaultSheet(account: String, vault: String, onDismiss: () -> Unit) {
                 }
                 // People who can manage a vault can't be given an expiry.
                 if (role != Role.OWNER) {
-                    Text("Expires", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                    Text(t("Expires"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                     ExpiryPicker(expiry) { expiry = it }
                 }
-                PrimaryButton("Share", {
+                PrimaryButton(t("Share"), {
                     busy = true
                     model.act {
                         try {
                             model.call { it.shareVault(account, vault, u, role, expiresAt(expiry)) }
                             model.reload()
-                            model.flash("Shared with $u")
+                            model.flash(t("Shared with {name}", "name" to u))
                             onDismiss()
                         } catch (e: Exception) { error = errorText(e) } finally { busy = false }
                     }
@@ -339,7 +341,7 @@ fun ShareVaultSheet(account: String, vault: String, onDismiss: () -> Unit) {
 }
 
 @Composable
-fun ExpiryPicker(value: Long, options: List<Pair<Long, String>> = expiries, onChange: (Long) -> Unit) {
+fun ExpiryPicker(value: Long, options: List<Pair<Long, String>> = expiries(), onChange: (Long) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         SecondaryButton(options.firstOrNull { it.first == value }?.second ?: "", { open = true })
@@ -368,15 +370,15 @@ fun VerifyScreen(account: String, username: String) {
             code = model.call { it.myVerifyCode(account) }
         } catch (e: Exception) { error = errorText(e) }
     }
-    fun verified() { model.flash("$username is verified"); model.reload(); model.pop() }
+    fun verified() { model.flash(t("{name} is verified", "name" to username)); model.reload(); model.pop() }
     if (scanning) {
-        Screen("Scan their code", onBack = { scanning = false }, close = true) { m ->
+        Screen(t("Scan their code"), onBack = { scanning = false }, close = true) { m ->
             Column(m) {
-                Scanner("Ask $username to open Verify on their device.") { c ->
+                Scanner(t("Ask {name} to open Verify on their device.", "name" to username)) { c ->
                     scanning = false
                     model.act("verify/$account") {
                         val who = model.call { it.verifyScanned(account, c) }
-                        if (who == username) verified() else { model.reload(); model.flash("$who is verified") }
+                        if (who == username) verified() else { model.reload(); model.flash(t("{name} is verified", "name" to who)) }
                     }
                     null
                 }
@@ -384,26 +386,26 @@ fun VerifyScreen(account: String, username: String) {
         }
         return
     }
-    Screen("Verify $username", onBack = { model.pop() }) { m ->
+    Screen(t("Verify {name}", "name" to username), onBack = { model.pop() }) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("This makes sure your server can't swap their key for its own. Compare the numbers in person or on a call, or scan each other's code.", color = P.muted)
+            Text(t("This makes sure your server can’t swap their key for its own. Compare the numbers in person or on a call, or scan each other’s code."), color = P.muted)
             theirs?.let {
-                Text("$username's fingerprint", color = P.muted, style = MaterialTheme.typography.labelLarge)
-                CodeBlock(it, style = MaterialTheme.typography.titleLarge)
+                Text(t("{name}’s fingerprint", "name" to username), color = P.muted, style = MaterialTheme.typography.labelLarge)
+                CodeBlock(it, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.ContentOrLtr))
             }
             mine?.let {
-                Text("Your fingerprint", color = P.muted, style = MaterialTheme.typography.labelLarge)
-                CodeBlock(it, style = MaterialTheme.typography.titleMedium)
+                Text(t("Your fingerprint"), color = P.muted, style = MaterialTheme.typography.labelLarge)
+                CodeBlock(it, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.ContentOrLtr))
             }
             code?.let {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QrImage(it, 200.dp, "Your verification code")
-                    Text("Let $username scan this.", color = P.muted)
+                    QrImage(it, 200.dp, t("Your verification code"))
+                    Text(t("Let {name} scan this.", "name" to username), color = P.muted)
                 }
             }
             ErrorNote(error)
-            PrimaryButton("Scan their code", { scanning = true })
-            if (theirs != null) SecondaryButton("The numbers match", {
+            PrimaryButton(t("Scan their code"), { scanning = true })
+            if (theirs != null) SecondaryButton(t("The numbers match"), {
                 model.act("verify/$account/$username") { model.call { it.markVerified(account, username) }; verified() }
             })
         }
@@ -441,28 +443,28 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
     }
     ModalBottomSheet(onDismissRequest = { if (!busy && !finding) onDismiss() }, containerColor = P.bg, sheetState = heldSheetState { busy || finding }) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Share $title", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+            Text(t("Share {title}", "title" to title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(mode == 0, { mode = 0 }, SegmentedButtonDefaults.itemShape(0, 2)) { Text("Send to a person") }
-                SegmentedButton(mode == 1, { mode = 1 }, SegmentedButtonDefaults.itemShape(1, 2)) { Text("Create a link") }
+                SegmentedButton(mode == 0, { mode = 0 }, SegmentedButtonDefaults.itemShape(0, 2)) { Text(t("Send to a person")) }
+                SegmentedButton(mode == 1, { mode = 1 }, SegmentedButtonDefaults.itemShape(1, 2)) { Text(t("Create a link")) }
             }
             if (mode == 0) {
-                Text("It lands in their Inbox, encrypted to their key. Attachments stay in your vault.", color = P.muted)
-                Field("Their username", to, { to = it.lowercase(); if (found?.first != to.trim()) found = null }, kind = Input.Username, onDone = { if (!finding && found == null) find(to.trim()) },
+                Text(t("It lands in their Inbox, encrypted to their key. Attachments stay in your vault."), color = P.muted)
+                Field(t("Their username"), to, { to = it.lowercase(); if (found?.first != to.trim()) found = null }, kind = Input.Username, onDone = { if (!finding && found == null) find(to.trim()) },
                     trailing = {
                         if (finding) CircularProgressIndicator(Modifier.padding(end = 12.dp).size(20.dp), strokeWidth = 2.dp)
-                        else TextButton(onClick = { find(to.trim()) }, enabled = to.isNotBlank() && !busy) { Text("Find") }
+                        else TextButton(onClick = { find(to.trim()) }, enabled = to.isNotBlank() && !busy) { Text(t("Find")) }
                     })
                 found?.let { (u, verified) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(u, color = P.fg, fontWeight = FontWeight.SemiBold)
-                        if (verified) Icon(Icons.Rounded.Verified, "Verified", tint = P.accent, modifier = Modifier.size(16.dp))
-                        else Text("Not verified yet", color = P.warn, style = MaterialTheme.typography.bodySmall)
+                        Text(u, color = P.fg, fontWeight = FontWeight.SemiBold, style = LocalTextStyle.current.copy(textDirection = TextDirection.ContentOrLtr))
+                        if (verified) Icon(Icons.Rounded.Verified, t("Verified"), tint = P.accent, modifier = Modifier.size(16.dp))
+                        else Text(t("Not verified yet"), color = P.warn, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                Text("Expires", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                Text(t("Expires"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                 ExpiryPicker(expiry) { expiry = it }
-                PrimaryButton("Send", {
+                PrimaryButton(t("Send"), {
                     val u = found?.first ?: return@PrimaryButton
                     busy = true
                     error = null
@@ -470,17 +472,17 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
                         try {
                             // Sealed to the key Find pinned.
                             model.call { it.sendItem(ref.account, ref.vault, ref.item, u, expiresAt(expiry)) }
-                            model.flash("Sent to $u")
+                            model.flash(t("Sent to {name}", "name" to u))
                             onDismiss()
                         } catch (e: Exception) { error = errorText(e) } finally { busy = false }
                     }
                 }, enabled = found != null && !finding, busy = busy)
             } else if (link == null) {
-                Text("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.", color = P.muted)
-                Text("Expires", color = P.muted, style = MaterialTheme.typography.labelLarge)
-                ExpiryPicker(linkExpiry, listOf(3_600L to "In an hour", 86_400L to "In a day", 604_800L to "In a week", 2_592_000L to "In 30 days")) { linkExpiry = it }
-                Row(verticalAlignment = Alignment.CenterVertically) { Text("Only one view", Modifier.weight(1f), color = P.fg); Switch(oneView, { oneView = it }) }
-                PrimaryButton("Create a link", {
+                Text(t("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it."), color = P.muted)
+                Text(t("Expires"), color = P.muted, style = MaterialTheme.typography.labelLarge)
+                ExpiryPicker(linkExpiry, listOf(3_600L to t("In an hour"), 86_400L to t("In a day"), 604_800L to t("In a week"), 2_592_000L to t("In 30 days"))) { linkExpiry = it }
+                Row(verticalAlignment = Alignment.CenterVertically) { Text(t("Only one view"), Modifier.weight(1f), color = P.fg); Switch(oneView, { oneView = it }) }
+                PrimaryButton(t("Create a link"), {
                     busy = true
                     error = null
                     model.act {
@@ -490,11 +492,11 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
                     }
                 }, busy = busy)
             } else {
-                Text("Anyone with this link can see this item until it expires.", color = P.muted)
-                CodeBlock(link!!, style = MaterialTheme.typography.bodySmall)
+                Text(t("Anyone with this link can see this item until it expires."), color = P.muted)
+                CodeBlock(link!!, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SecondaryButton("Copy link", { model.copy(link!!, "Link") }, Modifier.weight(1f))
-                    PrimaryButton("Share…", {
+                    SecondaryButton(t("Copy link"), { model.copy(link!!, t("Link")) }, Modifier.weight(1f))
+                    PrimaryButton(t("Share…"), {
                         model.external = true
                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link), null))
                     }, Modifier.weight(1f))

@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
@@ -101,8 +102,8 @@ private class Flow {
 /** Rust's network message talks about items already on this device, and there are none yet. */
 private fun setupError(e: Throwable, typedAddress: Boolean = false) = when {
     e !is PlaintextException.Network -> errorText(e)
-    typedAddress -> "Couldn't reach that server. Check the address, and add http:// if it doesn't use https."
-    else -> "Couldn't reach the server. Check your connection and try again."
+    typedAddress -> t("Couldn't reach that server. Check the address, and add http:// if it doesn't use https.")
+    else -> t("Couldn't reach the server. Check your connection and try again.")
 }
 
 /**
@@ -134,11 +135,11 @@ fun Onboarding(adding: Boolean = false, signIn: Boolean = false, onClose: (() ->
         Step.ShowCode -> ShowCodeStep(flow)
         Step.SecretKey -> SecretKeyStep(flow)
         Step.Password -> PasswordStep(flow)
-        Step.Scan -> Screen("Scan a sign-in code", onBack = { flow.back() }, close = true) { m ->
+        Step.Scan -> Screen(t("Scan a sign-in code"), onBack = { flow.back() }, close = true) { m ->
             Column(m) {
-                Scanner("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.") { code ->
-                    if (isPairingCode(code)) return@Scanner "That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device."
-                    val d = parseDeviceCode(code) ?: return@Scanner "That isn't a Plaintext sign-in code."
+                Scanner(t("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.")) { code ->
+                    if (isPairingCode(code)) return@Scanner t("That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device.")
+                    val d = parseDeviceCode(code) ?: return@Scanner t("That isn't a Plaintext sign-in code.")
                     val address = runCatching { serverAddress(d.server) }.getOrElse { return@Scanner errorText(it) }
                     flow.server = address.url
                     flow.username = d.username
@@ -158,22 +159,22 @@ private fun Welcome(adding: Boolean, onClose: (() -> Unit)?, flow: Flow) {
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (onClose != null) Row(Modifier.fillMaxWidth()) { TextButton(onClick = onClose) { Text("Cancel") } }
+        if (onClose != null) Row(Modifier.fillMaxWidth()) { TextButton(onClick = onClose) { Text(t("Cancel")) } }
         Spacer(Modifier.weight(1f))
         Icon(Icons.Rounded.Shield, null, tint = P.accent, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(16.dp))
         Wordmark(40.sp)
         Spacer(Modifier.height(16.dp))
         Text(
-            if (adding) "Add an account on any server: your family's, your work's, or Plaintext Cloud."
-            else "Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext.",
+            if (adding) t("Add an account on any server: your family’s, your work’s, or Plaintext Cloud.")
+            else t("Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext."),
             style = MaterialTheme.typography.titleMedium, color = P.muted, textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 420.dp),
         )
         Spacer(Modifier.weight(1f))
         Column(Modifier.widthIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PrimaryButton("Create account", { flow.create = true; flow.go(Step.Server) })
-            SecondaryButton("Sign in", { flow.create = false; flow.go(Step.Server) })
+            PrimaryButton(t("Create account"), { flow.create = true; flow.go(Step.Server) })
+            SecondaryButton(t("Sign in"), { flow.create = false; flow.go(Step.Server) })
         }
         if (!adding) FeedbackLink()
     }
@@ -222,39 +223,39 @@ private fun ServerStep(flow: Flow, signIn: Boolean, onBack: () -> Unit) {
 
     val ready = flow.useCloud || flow.custom.isNotBlank()
     StepPage(
-        if (signIn) "Sign in to your account" else "Where are your vaults?",
-        if (signIn) "Start with the server your account is on. Your Emergency Kit names it."
-        else "Pick the server that keeps your encrypted vaults. You can add accounts on other servers later.",
+        if (signIn) t("Sign in to your account") else t("Where are your vaults?"),
+        if (signIn) t("Start with the server your account is on. Your Emergency Kit names it.")
+        else t("Pick the server that keeps your encrypted vaults. You can add accounts on other servers later."),
         onBack = onBack,
         actions = {
-            PrimaryButton("Continue", { next() }, enabled = ready, busy = busy)
+            PrimaryButton(t("Continue"), { next() }, enabled = ready, busy = busy)
             if (signIn) TextButton(onClick = { next(create = true) }, enabled = ready && !busy, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text("Create a new account instead")
+                Text(t("Create a new account instead"))
             }
             if (busy && slow) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Still connecting to $host…", color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                TextButton(onClick = { attempt++; busy = false }) { Text("Stop waiting") }
+                Text(t("Still connecting to {server}…", "server" to host), color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = { attempt++; busy = false }) { Text(t("Stop waiting")) }
             }
         },
     ) {
-        Choice(flow.useCloud, "Plaintext Cloud", "We run the server, so there's nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them.", Icons.Rounded.Cloud) { flow.useCloud = true }
-        Choice(!flow.useCloud, "My own server", "The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them.", Icons.Rounded.Dns) { flow.useCloud = false }
+        Choice(flow.useCloud, t("Plaintext Cloud"), t("We run the server, so there’s nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them."), Icons.Rounded.Cloud) { flow.useCloud = true }
+        Choice(!flow.useCloud, t("My own server"), t("The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them."), Icons.Rounded.Dns) { flow.useCloud = false }
         if (!flow.useCloud) {
             Field(
-                "Server address", flow.custom, { flow.custom = it }, kind = Input.Url, placeholder = "vault.example.com",
-                note = "A domain, an IP address or a Tailscale name, with a port if it needs one.", onDone = { next() },
+                t("Server address"), flow.custom, { flow.custom = it }, kind = Input.Url, placeholder = t("vault.example.com"),
+                note = t("A domain, an IP address or a Tailscale name, with a port if it needs one."), onDone = { next() },
             )
-            if (insecure) Note("Without https, anyone on your network can see which server you use.")
+            if (insecure) Note(t("Without https, anyone on your network can see which server you use."))
             if (recents.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Recent", color = P.muted, style = MaterialTheme.typography.labelLarge)
+                    Text(t("Recent"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                     recents.forEach { r ->
                         Row(
                             Modifier.fillMaxWidth().clickable { flow.custom = r }.padding(vertical = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(Icons.Rounded.History, null, tint = P.accent, modifier = Modifier.size(18.dp))
-                            Text(r, color = P.accent, fontFamily = Mono, style = MaterialTheme.typography.bodyMedium)
+                            Text(r, color = P.accent, fontFamily = Mono, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.ContentOrLtr))
                         }
                     }
                 }
@@ -317,7 +318,7 @@ private fun CreateStep(flow: Flow) {
                         if (res.exceptionOrNull() is PlaintextException.Locked) return@launch
                         flow.accountLogin = res
                         // Past the kit step already: its note isn't there to say so (and nothing over the lock screen).
-                        if (res.isFailure && !model.locked && flow.path.lastOrNull() != Step.Kit) model.say("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.")
+                        if (res.isFailure && !model.locked && flow.path.lastOrNull() != Step.Kit) model.say(t("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself."))
                     }
                 }
                 flow.password = ""
@@ -331,32 +332,32 @@ private fun CreateStep(flow: Flow) {
     }
 
     StepPage(
-        "Create your account", "on ${flow.server.substringAfter("://")}", onBack = if (busy) null else ({ flow.back() }),
-        actions = { PrimaryButton("Create account", ::create, enabled = ready, busy = busy) },
+        t("Create your account"), t("on {server}", "server" to flow.server.substringAfter("://")), onBack = if (busy) null else ({ flow.back() }),
+        actions = { PrimaryButton(t("Create account"), ::create, enabled = ready, busy = busy) },
     ) {
         Field(
-            "Username", flow.username, { flow.username = it.lowercase() }, kind = Input.Username, placeholder = "alex",
-            note = "Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.",
+            t("Username"), flow.username, { flow.username = it.lowercase() }, kind = Input.Username, placeholder = t("alex"),
+            note = t("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name."),
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Field("Password", flow.password, { flow.password = it }, kind = Input.Password, placeholder = "A long, memorable password", revealed = reveal,
+            Field(t("Password"), flow.password, { flow.password = it }, kind = Input.Password, placeholder = t("A long, memorable password"), revealed = reveal,
                 trailing = {
                     Row {
                         IconButton(onClick = { reveal = !reveal }) {
-                            Icon(if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (reveal) "Hide password" else "Show password", tint = P.muted)
+                            Icon(if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (reveal) t("Hide password") else t("Show password"), tint = P.muted)
                         }
                         GenerateOne(GenScope.Account) { flow.password = it; reveal = true }
                     }
                 })
             StrengthMeter(flow.password)
-            Text("Not sure? The wand next to the eye suggests one that's easy to remember.", color = P.muted, style = MaterialTheme.typography.bodySmall)
+            Text(t("Not sure? The wand next to the eye suggests one that’s easy to remember."), color = P.muted, style = MaterialTheme.typography.bodySmall)
         }
         if (setup) {
-            Field("Setup code", flow.invite, { flow.invite = it }, mono = true, note = "The code the person who runs this server set, so nobody else can claim it first.")
+            Field(t("Setup code"), flow.invite, { flow.invite = it }, mono = true, note = t("The code the person who runs this server set, so nobody else can claim it first."))
         } else if (needsInvite) {
-            Field("Invite code", flow.invite, { flow.invite = it }, mono = true, placeholder = "Paste the invite code", note = "From the person who invited you. It also confirms who they are.")
+            Field(t("Invite code"), flow.invite, { flow.invite = it }, mono = true, placeholder = t("Paste the invite code"), note = t("From the person who invited you. It also confirms who they are."))
         }
-        if (first) Note("Nobody has an account on this server yet, so yours becomes its admin.", P.muted)
+        if (first) Note(t("Nobody has an account on this server yet, so yours becomes its admin."), P.muted)
         ErrorNote(error)
     }
 }
@@ -370,44 +371,45 @@ private fun KitStep(flow: Flow) {
         if (uri != null) {
             context.model.scope.launch {
                 runCatching { EmergencyKit.save(context, uri, r.secretKey, r.account.server, r.account.username) }
-                    .onSuccess { saved = true; context.model.flash("Emergency Kit saved") }
-                    .onFailure { context.model.say("Couldn't save the Emergency Kit there. Try another place.") }
+                    .onSuccess { saved = true; context.model.flash(t("Emergency Kit saved")) }
+                    .onFailure { context.model.say(t("Couldn't save the Emergency Kit there. Try another place.")) }
             }
         }
     }
     StepPage(
-        "Save your Emergency Kit",
-        "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe.",
+        t("Save your Emergency Kit"),
+        t("Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe."),
         onBack = null,
         actions = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecondaryButton("Save as PDF", {
+                SecondaryButton(t("Save as PDF"), {
                     context.model.external = true
                     save.launch("Plaintext Emergency Kit - ${r.account.username}.pdf")
                 }, Modifier.weight(1f), icon = Icons.Rounded.Save)
-                SecondaryButton("Print", { EmergencyKit.print(context, r.secretKey, r.account.server, r.account.username); saved = true }, Modifier.weight(1f), icon = Icons.Rounded.Print)
+                SecondaryButton(t("Print"), { EmergencyKit.print(context, r.secretKey, r.account.server, r.account.username); saved = true }, Modifier.weight(1f), icon = Icons.Rounded.Print)
             }
-            SecondaryButton("Copy as text", {
-                context.model.copy(EmergencyKit.text(r.secretKey, r.account.server, r.account.username), "Emergency Kit")
+            SecondaryButton(t("Copy as text"), {
+                context.model.copy(EmergencyKit.text(r.secretKey, r.account.server, r.account.username), t("Emergency Kit"))
                 saved = true
             }, Modifier.fillMaxWidth(), icon = Icons.Rounded.ContentCopy)
-            PrimaryButton("I've saved it", { flow.go(Step.Biometrics) }, enabled = saved)
-            if (!saved) Text("Save, print or copy the kit first.", color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterHorizontally))
+            PrimaryButton(t("I’ve saved it"), { flow.go(Step.Biometrics) }, enabled = saved)
+            if (!saved) Text(t("Save, print or copy the kit first."), color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterHorizontally))
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Secret Key", color = P.muted, style = MaterialTheme.typography.labelLarge)
+            Text(t("Secret Key"), color = P.muted, style = MaterialTheme.typography.labelLarge)
             CodeBlock(
-                r.secretKey, style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { contentDescription = "Secret Key " + r.secretKey.toList().joinToString(" ") },
+                r.secretKey, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.ContentOrLtr),
+                modifier = Modifier.semantics { contentDescription = t("Secret Key {key}", "key" to r.secretKey.toList().joinToString(" ")) },
             )
         }
-        LabeledValue("Server", r.account.server)
-        LabeledValue("Username", r.account.username)
+        LabeledValue(t("Server"), r.account.server)
+        LabeledValue(t("Username"), r.account.username)
         r.warning?.let { Note(it, icon = Icons.Rounded.Warning) }
         flow.accountLogin?.fold(
-            { attached -> Note("Your password and Secret Key are also in a login in your Account vault${if (attached) ", with this kit attached" else ", but the kit couldn't be attached to it"}. Keep the kit outside the vault too: a copy inside can't open it.", P.muted) },
-            { Note("Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.", icon = Icons.Rounded.Warning) },
+            { attached -> Note(if (attached) t("Your password and Secret Key are also in a login in your Account vault, with this kit attached. Keep the kit outside the vault too: a copy inside can’t open it.")
+                else t("Your password and Secret Key are also in a login in your Account vault, but the kit couldn’t be attached to it. Keep the kit outside the vault too: a copy inside can’t open it."), P.muted) },
+            { Note(t("Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later."), icon = Icons.Rounded.Warning) },
         )
     }
 }
@@ -434,21 +436,21 @@ private fun BiometricsStep(flow: Flow, done: () -> Unit) {
         if (open) done()
     }
     StepPage(
-        if (unconfirmed) "Unlock with your password for now" else if (available) "Unlock with your $name" else "Unlock with your fingerprint or face",
-        if (unconfirmed) "None of the accounts already on this phone was unlocked when you added this one, so it opens with its password until one of them is unlocked alongside it. After that, it opens like the others."
-        else if (available) "Open Plaintext with your $name instead of typing your password each time. This doesn't store your password; the keys stay in this phone's secure hardware."
-        else if (Vault.canPrompt(LocalContext.current)) "Unlocking with a fingerprint or face needs Android 11 or later, so you'll type your password to unlock."
-        else "This phone has no fingerprint or face unlock set up, so you'll type your password to unlock. You can turn biometric unlock on later in Settings.",
+        if (unconfirmed) t("Unlock with your password for now") else if (available) t("Unlock with your {name}", "name" to name) else t("Unlock with your fingerprint or face"),
+        if (unconfirmed) t("None of the accounts already on this phone was unlocked when you added this one, so it opens with its password until one of them is unlocked alongside it. After that, it opens like the others.")
+        else if (available) t("Open Plaintext with your {name} instead of typing your password each time. This doesn't store your password; the keys stay in this phone's secure hardware.", "name" to name)
+        else if (Vault.canPrompt(LocalContext.current)) t("Unlocking with a fingerprint or face needs Android 11 or later, so you'll type your password to unlock.")
+        else t("This phone has no fingerprint or face unlock set up, so you'll type your password to unlock. You can turn biometric unlock on later in Settings."),
         onBack = null,
         actions = {
             // The spinner only for turning it on: "Not now" just waits briefly, with both buttons off.
             val turningOn = busy && model.vault.biometrics
-            if (available) PrimaryButton("Turn on biometric unlock", { finish(true) }, enabled = !busy || turningOn, busy = turningOn)
-            SecondaryButton(if (available) "Not now" else "Continue", { finish(false) }, enabled = !busy)
+            if (available) PrimaryButton(t("Turn on biometric unlock"), { finish(true) }, enabled = !busy || turningOn, busy = turningOn)
+            SecondaryButton(if (available) t("Not now") else t("Continue"), { finish(false) }, enabled = !busy)
         },
     ) {
         Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalArrangement = Arrangement.Center) {
-            Icon(if (name == "face") Icons.Rounded.Face else Icons.Rounded.Fingerprint, null, tint = P.accent, modifier = Modifier.size(80.dp))
+            Icon(if (Vault.biometricKind(LocalContext.current) == "face") Icons.Rounded.Face else Icons.Rounded.Fingerprint, null, tint = P.accent, modifier = Modifier.size(80.dp))
         }
     }
 }
@@ -456,16 +458,16 @@ private fun BiometricsStep(flow: Flow, done: () -> Unit) {
 @Composable
 private fun UsernameStep(flow: Flow) {
     StepPage(
-        "Sign in",
-        "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.",
+        t("Sign in"),
+        t("Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs."),
         onBack = { flow.back() },
         actions = {
-            PrimaryButton("Show a code to scan", { flow.go(Step.ShowCode) }, icon = Icons.Rounded.QrCode)
-            SecondaryButton("Scan your Emergency Kit or another device", { flow.go(Step.Scan) }, icon = Icons.Rounded.QrCodeScanner)
-            SecondaryButton("Enter Secret Key", { flow.go(Step.SecretKey) }, enabled = validUsername(flow.username.lowercase()))
+            PrimaryButton(t("Show a code to scan"), { flow.go(Step.ShowCode) }, icon = Icons.Rounded.QrCode)
+            SecondaryButton(t("Scan your Emergency Kit or another device"), { flow.go(Step.Scan) }, icon = Icons.Rounded.QrCodeScanner)
+            SecondaryButton(t("Enter Secret Key"), { flow.go(Step.SecretKey) }, enabled = validUsername(flow.username.lowercase()))
         },
     ) {
-        Field("Username", flow.username, { flow.username = it.lowercase() }, kind = Input.Username, placeholder = "alex")
+        Field(t("Username"), flow.username, { flow.username = it.lowercase() }, kind = Input.Username, placeholder = t("alex"))
     }
 }
 
@@ -505,19 +507,19 @@ private fun ShowCodeStep(flow: Flow) {
         }
     }
     StepPage(
-        "Scan this code with your other device",
-        "On a phone, tablet or computer that's signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you'll type it next.",
+        t("Scan this code with your other device"),
+        t("On a phone, tablet or computer that's signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you'll type it next."),
         onBack = { flow.back() },
-        actions = { if (error != null) PrimaryButton("Show a new code", { attempt++ }) },
+        actions = { if (error != null) PrimaryButton(t("Show a new code"), { attempt++ }) },
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val c = code
             when {
                 c != null -> {
-                    QrImage(c, 260.dp, "Sign-in code")
+                    QrImage(c, 260.dp, t("Sign-in code"))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Waiting for your other device…", color = P.muted)
+                        Text(t("Waiting for your other device…"), color = P.muted)
                     }
                 }
                 error == null -> CircularProgressIndicator()
@@ -536,10 +538,10 @@ private fun SecretKeyStep(flow: Flow) {
             .onFailure { error = errorText(it) }
     }
     StepPage(
-        "Enter your Secret Key", "It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter.", onBack = { flow.back() },
-        actions = { PrimaryButton("Continue", ::next, enabled = flow.secretKey.length >= 10) },
+        t("Enter your Secret Key"), t("It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter."), onBack = { flow.back() },
+        actions = { PrimaryButton(t("Continue"), ::next, enabled = flow.secretKey.length >= 10) },
     ) {
-        Field("Secret Key", flow.secretKey, { flow.secretKey = it }, kind = Input.Secret, placeholder = "A1-XXXXXX-…", singleLine = false, revealed = true, onDone = ::next)
+        Field(t("Secret Key"), flow.secretKey, { flow.secretKey = it }, kind = Input.Secret, placeholder = "A1-XXXXXX-…", singleLine = false, revealed = true, onDone = ::next)
         ErrorNote(error)
     }
 }
@@ -579,16 +581,16 @@ private fun PasswordStep(flow: Flow) {
         }
     }
     StepPage(
-        "Enter your password", accountLabel(flow.server, flow.username), onBack = if (busy) null else ({ flow.back() }),
-        actions = { PrimaryButton("Sign in", ::signIn, enabled = flow.password.isNotEmpty(), busy = busy) },
+        t("Enter your password"), accountLabel(flow.server, flow.username), onBack = if (busy) null else ({ flow.back() }),
+        actions = { PrimaryButton(t("Sign in"), ::signIn, enabled = flow.password.isNotEmpty(), busy = busy) },
     ) {
         val waiting = keySk
         if (waiting != null && model.keyPage != null) KeyStep { how ->
             val sk = waiting
             flow.login = model.addAccount(how) { Triple(it.account, sk, it.unlock) }
             flow.go(Step.Biometrics)
-        } else Field("Password", flow.password, { flow.password = it }, kind = Input.Password, onDone = ::signIn)
-        if (insecure) Note("Without https, anyone on your network can see which server you use.")
+        } else Field(t("Password"), flow.password, { flow.password = it }, kind = Input.Password, onDone = ::signIn)
+        if (insecure) Note(t("Without https, anyone on your network can see which server you use."))
         ErrorNote(error)
     }
 }

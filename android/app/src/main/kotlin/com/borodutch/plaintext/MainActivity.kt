@@ -1,6 +1,8 @@
 package com.borodutch.plaintext
 
 import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -19,11 +21,29 @@ fun Activity.secureWindow() {
 }
 
 class MainActivity : FragmentActivity() {
+    /** The system's languages for this activity, before [L10n.wrap]: what onConfigurationChanged compares against. */
+    private var locales = ""
+
+    override fun attachBaseContext(base: Context) {
+        locales = base.resources.configuration.locales.toLanguageTags()
+        super.attachBaseContext(L10n.wrap(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         secureWindow()
         enableEdgeToEdge()
         setContent { PlaintextTheme { Root() } }
+    }
+
+    // The language changed (Settings → Language or the system's): the activity handles locale changes itself, so
+    // nothing would show the new strings until it's recreated.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.locales.toLanguageTags() != locales) {
+            L10n.update(this)
+            recreate()
+        }
     }
 
     override fun onUserInteraction() {

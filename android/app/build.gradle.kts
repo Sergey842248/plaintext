@@ -44,6 +44,8 @@ android {
         create("foss") { dimension = "store"; buildConfigField("boolean", "PLAY", "false") }
     }
     buildFeatures { compose = true; buildConfig = true }
+    // The languages in res/values-*/ (tools/i18n.py), for the system's per-app language setting (Android 13+).
+    androidResources { generateLocaleConfig = true }
     // Reproducible: F-Droid rebuilds the release's APK from its tag and must get the same bytes, so nothing about
     // the build machine or checkout goes in.
     dependenciesInfo { includeInApk = false }

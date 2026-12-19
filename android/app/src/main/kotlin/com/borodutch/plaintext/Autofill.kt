@@ -126,7 +126,7 @@ class Form(
             // ponytail: a page in an app that isn't a known browser gets the picker only; checking the app's Digital
             // Asset Links for the page's domain would let an app's own web sign-in fill in one tap again.
             val unverified = app && main.domain != null
-            val label = if (unverified) "${main.domain!!.removePrefix("www.")} in ${appLabel(context, pkg)}" else if (app) appLabel(context, pkg) else main.domain!!.removePrefix("www.")
+            val label = if (unverified) t("{site} in {app}", "site" to main.domain!!.removePrefix("www."), "app" to appLabel(context, pkg)) else if (app) appLabel(context, pkg) else main.domain!!.removePrefix("www.")
             fun text(f: F?) = f?.node?.autofillValue?.takeIf { it.isText }?.textValue?.toString()?.takeIf { it.isNotEmpty() }
             return Form(
                 target, label, user?.node?.autofillId, pass?.node?.autofillId, text(user), text(pass),
@@ -369,7 +369,7 @@ class PlaintextAutofill : AutofillService() {
                 }.setAuthentication(login(request.id, f, s)).build())
             }
             // Both open the picker, which hands back one dataset (a dataset's authentication, not the response's: that one wants a whole response back).
-            val open = if (locked) "Unlock Plaintext" else "Search Plaintext"
+            val open = if (locked) t("Unlock Plaintext") else t("Search Plaintext")
             r.addDataset(Dataset.Builder(row(this, open)).apply { f.ids.forEach { setValue(it, null) } }.setAuthentication(picker(request.id, f)).build())
         }
         val forms = before.map { it.second } + f
@@ -403,7 +403,7 @@ class PlaintextAutofill : AutofillService() {
 
     /** The person tapped Save in the system's prompt: the login opens in Plaintext's editor (after an unlock if locked). */
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        val (f, earlier) = saved(screens(request.fillContexts)) { recent(it) } ?: return callback.onFailure("Plaintext didn't find a password to save.")
+        val (f, earlier) = saved(screens(request.fillContexts)) { recent(it) } ?: return callback.onFailure(t("Plaintext didn't find a password to save."))
         // A changed or new password is the one to keep; the current one tells which login it was.
         val password = f.newPasswordValue ?: f.passwordValue!!
         // Before the save is kept: a lock afterwards would drop it.
@@ -512,7 +512,7 @@ class AutofillActivity : UnlockingActivity() {
             if (login != null) LaunchedEffect(Unit) { fillWith(login) }
             else Picker(form) { title, username, password, code ->
                 dataset(this@AutofillActivity, form, title, username, password, code)?.let(::fillWith)
-                    ?: model.say("${title.ifEmpty { "This login" }} has nothing to fill here.")
+                    ?: model.say(if (title.isEmpty()) t("This login has nothing to fill here.") else t("{title} has nothing to fill here.", "title" to title))
             }
         }
     }
@@ -523,13 +523,15 @@ class AutofillActivity : UnlockingActivity() {
  * Plaintext in sight for auto-lock, as the app's own screen does.
  */
 open class UnlockingActivity : FragmentActivity() {
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(L10n.wrap(base))
+
     /** Shows [unlocked] once Plaintext is unlocked, after its lock screen when it's locked; [handoff]: see [Model.handOff]. */
     protected fun unlockThen(handoff: String? = null, unlocked: @Composable () -> Unit) {
         secureWindow()
         enableEdgeToEdge()
         // Not while an unlock or sign-in waits on its security key in the browser: this screen's lock would cancel it.
         if (model.external && model.keyPage != null) {
-            Toast.makeText(this, "Finish signing in to Plaintext first.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, t("Finish signing in to Plaintext first."), Toast.LENGTH_LONG).show()
             return finish()
         }
         // Asked while out of sight (see [Model.outOfSight]): it locks now, so the person unlocks first.
@@ -541,7 +543,7 @@ open class UnlockingActivity : FragmentActivity() {
                 Box(Modifier.fillMaxSize().background(P.bg)) {
                     when {
                         model.known.isEmpty() -> Screen("Plaintext", onBack = ::finish, close = true) { m ->
-                            Text("Open Plaintext and sign in first.", color = P.fg, modifier = m.padding(16.dp))
+                            Text(t("Open Plaintext and sign in first."), color = P.fg, modifier = m.padding(16.dp))
                         }
                         model.locked -> UnlockScreen(feedback = false) // not in the middle of a fill
                         else -> unlocked()
@@ -595,7 +597,7 @@ private fun Picker(form: Form, fill: (title: String, username: String, password:
         val d = model.call { it.item(s.accountId, s.vaultId, s.id) }
         val code = totpCode(d.totp)?.code
         // A code-only screen and a login whose code doesn't work: nothing to fill, so it isn't remembered for this site either.
-        if (form.username == null && form.password == null && code == null) return@act model.say("${s.title.ifEmpty { "This login" }} has no one-time code to fill.")
+        if (form.username == null && form.password == null && code == null) return@act model.say(if (s.title.isEmpty()) t("This login has no one-time code to fill.") else t("{title} has no one-time code to fill.", "title" to s.title))
         if (remember) {
             d.urls = d.urls + form.target
             model.call { it.putItem(s.accountId, s.vaultId, s.id, d) }
@@ -603,19 +605,19 @@ private fun Picker(form: Form, fill: (title: String, username: String, password:
         fill(s.title, d.username, d.password, code)
     }
 
-    Screen("Fill into ${form.shown}", onBack = activity::finish, close = true) { m ->
+    Screen(t("Fill into {name}", "name" to form.shown), onBack = activity::finish, close = true) { m ->
         Column(m.fillMaxSize().unobscured().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-                Field("Search all logins", query, { query = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                Field(t("Search all logins"), query, { query = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 LazyColumn(Modifier.fillMaxWidth()) {
                     if (saved.isEmpty() && query.isBlank()) item {
-                        val what = if (form.username == null && form.password == null) "No login with a one-time code is" else "Nothing is"
-                        Text("$what saved for ${form.shown} yet. Search to fill another login.", color = P.muted, modifier = Modifier.padding(16.dp))
+                        val name = "name" to form.shown
+                        Text(if (form.username == null && form.password == null) t("No login with a one-time code is saved for {name} yet. Search to fill another login.", name) else t("Nothing is saved for {name} yet. Search to fill another login.", name), color = P.muted, modifier = Modifier.padding(16.dp))
                     }
                     // On an unverified page the app's own logins are still listed, but each asks first, naming the page.
                     items(saved, key = { it.ref.key }) { s -> ItemRow(s) { if (form.unverified) other = s else pickSaved(s) } }
                     if (found.isNotEmpty()) item {
-                        Text("Other logins", color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
+                        Text(t("Other logins"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
                     }
                     items(found, key = { "o/" + it.ref.key }) { s -> ItemRow(s) { other = s } }
                 }
@@ -627,13 +629,13 @@ private fun Picker(form: Form, fill: (title: String, username: String, password:
         val writable = form.exact && model.vault(s.accountId, s.vaultId)?.role.let { it != null && it != uniffi.plaintext_ffi.Role.READER }
         AlertDialog(
             onDismissRequest = { other = null },
-            title = { Text("Fill ${s.title.ifEmpty { "this login" }}?") },
-            text = { Text(if (form.unverified) "This is a web page inside an app, ${form.shown}, and Plaintext can't check its address. Fill it only if this is where you use it." else "It isn't saved for ${form.shown}. Fill it only if this is where you use it.") },
+            title = { Text(if (s.title.isEmpty()) t("Fill this login?") else t("Fill {title}?", "title" to s.title)) },
+            text = { Text(if (form.unverified) t("This is a web page inside an app, {name}, and Plaintext can't check its address. Fill it only if this is where you use it.", "name" to form.shown) else t("It isn't saved for {name}. Fill it only if this is where you use it.", "name" to form.shown)) },
             confirmButton = {
-                if (writable) TextButton(onClick = { other = null; pickOther(s, true) }, Modifier.unobscured()) { Text("Fill and remember") }
-                TextButton(onClick = { other = null; pickOther(s, false) }, Modifier.unobscured()) { Text("Fill once") }
+                if (writable) TextButton(onClick = { other = null; pickOther(s, true) }, Modifier.unobscured()) { Text(t("Fill and remember")) }
+                TextButton(onClick = { other = null; pickOther(s, false) }, Modifier.unobscured()) { Text(t("Fill once")) }
             },
-            dismissButton = { TextButton(onClick = { other = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { other = null }) { Text(t("Cancel")) } },
         )
     }
 }

@@ -89,6 +89,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import uniffi.plaintext_ffi.ItemSummary
@@ -117,7 +118,8 @@ fun kindIcon(kind: String): ImageVector = when (kind) {
     else -> Icons.Rounded.Key
 }
 
-fun kindName(kind: String) = itemKinds().firstOrNull { it.id == kind }?.name ?: kind.replace('_', ' ').replaceFirstChar { it.uppercase() }
+/** A kind's name in the app's language (the core's names are in the translations). */
+fun kindName(kind: String) = itemKinds().firstOrNull { it.id == kind }?.name?.let { t(it) } ?: kind.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,14 +135,14 @@ fun ItemsScreen() {
                     Spacer(Modifier.weight(1f))
                     if (model.syncing) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), strokeWidth = 2.dp)
                     // *Send feedback* (UI.md "Feedback"); a wide window's rail has it at its foot too.
-                    IconButton(onClick = { model.sendFeedback() }) { Icon(Icons.Rounded.Feedback, "Send feedback", tint = P.muted) }
+                    IconButton(onClick = { model.sendFeedback() }) { Icon(Icons.Rounded.Feedback, t("Send feedback"), tint = P.muted) }
                 }
                 SearchField()
             }
         },
         floatingActionButton = {
             if (model.accounts.isNotEmpty()) FloatingActionButton(onClick = { picking = true }, containerColor = P.accent, contentColor = P.accentFg) {
-                Icon(Icons.Rounded.Add, "New item")
+                Icon(Icons.Rounded.Add, t("New item"))
             }
         },
     ) { pad ->
@@ -148,16 +150,16 @@ fun ItemsScreen() {
             if (model.items.isEmpty()) {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                     if (model.query.isEmpty() && model.filter == Filter.All) {
-                        EmptyState(Icons.Rounded.Key, "Add your first login, or import from 1Password or Bitwarden.") {
+                        EmptyState(Icons.Rounded.Key, t("Add your first login, or import from 1Password or Bitwarden.")) {
                             Column(Modifier.widthIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                PrimaryButton("Add a login", { model.newItem("login") })
-                                SecondaryButton("Import", { model.open(Route.Import) })
+                                PrimaryButton(t("Add a login"), { model.newItem("login") })
+                                SecondaryButton(t("Import"), { model.open(Route.Import) })
                             }
                         }
                     } else if (model.query.isEmpty() && model.filter == Filter.Trash) {
                         EmptyState(Icons.Rounded.Delete, TRASH_NOTE)
                     } else {
-                        EmptyState(Icons.Rounded.Search, if (model.query.isEmpty()) "Nothing here yet." else "Nothing matches “${model.query}”.")
+                        EmptyState(Icons.Rounded.Search, if (model.query.isEmpty()) t("Nothing here yet.") else t("Nothing matches “{query}”.", "query" to model.query))
                     }
                 }
             } else {
@@ -167,9 +169,9 @@ fun ItemsScreen() {
                 val open = (model.stack.lastOrNull { it !is Route.Edit } as? Route.Item)?.ref
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
                     if (favorites.isNotEmpty()) {
-                        item { SectionTitle("Favorites") }
+                        item { SectionTitle(t("Favorites")) }
                         items(favorites, key = { "f/" + it.ref.key }) { ItemRow(it, selected = it.ref == open) }
-                        item { SectionTitle("All items") }
+                        item { SectionTitle(t("All items")) }
                     }
                     items(rest, key = { it.ref.key }) { ItemRow(it, selected = it.ref == open) }
                     if (model.filter == Filter.Trash) item { Text(TRASH_NOTE, color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp)) }
@@ -180,7 +182,7 @@ fun ItemsScreen() {
     if (picking) KindPicker(onDismiss = { picking = false }) { kind -> picking = false; model.newItem(kind) }
 }
 
-private const val TRASH_NOTE = "Deleted items stay here for 30 days, then they're deleted for good."
+private val TRASH_NOTE get() = t("Deleted items stay here for 30 days, then they're deleted for good.")
 
 /** The vault picker: All items, Favorites, each account's vaults, Archive, Recently Deleted. */
 @Composable
@@ -188,11 +190,11 @@ private fun VaultMenu() {
     val model = LocalContext.current.model
     var open by remember { mutableStateOf(false) }
     val title = when (val f = model.filter) {
-        Filter.All -> "All items"
-        Filter.Favorites -> "Favorites"
-        Filter.Archive -> "Archive"
-        Filter.Trash -> "Recently Deleted"
-        is Filter.Vault -> model.vault(f.account, f.id)?.name ?: "Vault"
+        Filter.All -> t("All items")
+        Filter.Favorites -> t("Favorites")
+        Filter.Archive -> t("Archive")
+        Filter.Trash -> t("Recently Deleted")
+        is Filter.Vault -> model.vault(f.account, f.id)?.name?.let(::vaultName) ?: t("Vault")
     }
     Box {
         Row(
@@ -200,26 +202,26 @@ private fun VaultMenu() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
-            Icon(Icons.Rounded.ExpandMore, "Choose vault", tint = P.muted)
+            Icon(Icons.Rounded.ExpandMore, t("Choose vault"), tint = P.muted)
         }
         DropdownMenu(open, { open = false }) {
             fun pick(f: Filter) { model.filter = f; model.reload(); open = false }
-            DropdownMenuItem({ Text("All items") }, { pick(Filter.All) }, leadingIcon = { Icon(Icons.Rounded.Key, null) })
-            DropdownMenuItem({ Text("Favorites") }, { pick(Filter.Favorites) }, leadingIcon = { Icon(Icons.Rounded.Star, null) })
+            DropdownMenuItem({ Text(t("All items")) }, { pick(Filter.All) }, leadingIcon = { Icon(Icons.Rounded.Key, null) })
+            DropdownMenuItem({ Text(t("Favorites")) }, { pick(Filter.Favorites) }, leadingIcon = { Icon(Icons.Rounded.Star, null) })
             model.accounts.forEach { a ->
                 HorizontalDivider()
-                if (model.accounts.size > 1) Text(accountLabel(a.server, a.username), color = P.muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                if (model.accounts.size > 1) Text(accountLabel(a.server, a.username), color = P.muted, style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.ContentOrLtr), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                 model.vaults.filter { it.accountId == a.id }.forEach { v ->
                     DropdownMenuItem(
-                        { Text(v.name.ifEmpty { "Untitled vault" }) }, { pick(Filter.Vault(v.accountId, v.id)) },
+                        { Text(vaultName(v.name)) }, { pick(Filter.Vault(v.accountId, v.id)) },
                         leadingIcon = { Icon(if (v.members.size > 1) Icons.Rounded.Group else Icons.Rounded.Lock, null) },
                         trailingIcon = { Text("${v.itemCount}", color = P.muted) },
                     )
                 }
             }
             HorizontalDivider()
-            DropdownMenuItem({ Text("Archive") }, { pick(Filter.Archive) }, leadingIcon = { Icon(Icons.Rounded.Archive, null) })
-            DropdownMenuItem({ Text("Recently Deleted") }, { pick(Filter.Trash) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
+            DropdownMenuItem({ Text(t("Archive")) }, { pick(Filter.Archive) }, leadingIcon = { Icon(Icons.Rounded.Archive, null) })
+            DropdownMenuItem({ Text(t("Recently Deleted")) }, { pick(Filter.Trash) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
         }
     }
 }
@@ -229,9 +231,9 @@ private fun SearchField() {
     val model = LocalContext.current.model
     TextField(
         value = model.query, onValueChange = { model.query = it; model.reload() },
-        placeholder = { Text("Search") }, singleLine = true,
+        placeholder = { Text(t("Search")) }, singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Search, null, tint = P.muted) },
-        trailingIcon = { if (model.query.isNotEmpty()) IconButton(onClick = { model.query = ""; model.reload() }) { Icon(Icons.Rounded.Close, "Clear search", tint = P.muted) } },
+        trailingIcon = { if (model.query.isNotEmpty()) IconButton(onClick = { model.query = ""; model.reload() }) { Icon(Icons.Rounded.Close, t("Clear search"), tint = P.muted) } },
         shape = RoundedCornerShape(10.dp),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = P.surface, unfocusedContainerColor = P.surface,
@@ -251,7 +253,7 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
     val model = LocalContext.current.model
     var menu by remember { mutableStateOf(false) }
     val multi = model.accounts.size > 1 || model.vaults.size > 1
-    val secondary = if (model.filter is Filter.Vault || !multi) s.subtitle else listOf(s.subtitle, s.vaultName).filter { it.isNotEmpty() }.joinToString(" · ")
+    val secondary = if (model.filter is Filter.Vault || !multi) s.subtitle else listOf(s.subtitle, s.vaultName.ifEmpty { null }?.let(::vaultName).orEmpty()).filter { it.isNotEmpty() }.joinToString(" · ")
     val trashed = s.trashed > 0uL
     // Each flag change sends both flags as they are now: one waits for the other, or it would undo it.
     val flagging = "flags/${s.ref.key}" in model.running
@@ -266,10 +268,10 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
         false
     })
     val actions = buildList {
-        if (s.hasUsername) add(CustomAccessibilityAction("Copy username") { model.copyField(s.ref, "username"); true })
-        if (s.hasPassword) add(CustomAccessibilityAction("Copy password") { model.copyField(s.ref, "password"); true })
-        if (s.hasTotp) add(CustomAccessibilityAction("Copy one-time code") { model.copyField(s.ref, "totp"); true })
-        if (!trashed && !flagging) add(CustomAccessibilityAction(if (s.favorite) "Remove from Favorites" else "Add to Favorites") { model.setFlags(s.ref, !s.favorite, s.archived); true })
+        if (s.hasUsername) add(CustomAccessibilityAction(t("Copy username")) { model.copyField(s.ref, "username"); true })
+        if (s.hasPassword) add(CustomAccessibilityAction(t("Copy password")) { model.copyField(s.ref, "password"); true })
+        if (s.hasTotp) add(CustomAccessibilityAction(t("Copy one-time code")) { model.copyField(s.ref, "totp"); true })
+        if (!trashed && !flagging) add(CustomAccessibilityAction(if (s.favorite) t("Remove from Favorites") else t("Add to Favorites")) { model.setFlags(s.ref, !s.favorite, s.archived); true })
     }
     SwipeToDismissBox(
         state = state,
@@ -282,7 +284,7 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = if (toEnd) Arrangement.Start else Arrangement.End,
             ) {
-                Text(if (toEnd) "Copy password" else if (s.favorite) "Unfavorite" else "Favorite", color = P.accentFg, fontWeight = FontWeight.SemiBold)
+                Text(if (toEnd) t("Copy password") else if (s.favorite) t("Unfavorite") else t("Favorite"), color = P.accentFg, fontWeight = FontWeight.SemiBold)
             }
         },
     ) {
@@ -297,26 +299,26 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
                 Monogram(s.title)
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(s.title.ifEmpty { "Untitled" }, color = P.fg, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        if (s.favorite) { Spacer(Modifier.width(4.dp)); Icon(Icons.Rounded.Star, "Favorite", tint = Color(0xFFE0A800), modifier = Modifier.size(14.dp)) }
+                        Text(s.title.ifEmpty { t("Untitled") }, color = P.fg, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (s.favorite) { Spacer(Modifier.width(4.dp)); Icon(Icons.Rounded.Star, t("Favorite"), tint = Color(0xFFE0A800), modifier = Modifier.size(14.dp)) }
                     }
-                    if (secondary.isNotEmpty()) Text(secondary, color = P.muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (secondary.isNotEmpty()) Text(secondary, color = P.muted, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.ContentOrLtr), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             DropdownMenu(menu, { menu = false }) {
-                if (s.hasUsername) DropdownMenuItem({ Text("Copy username") }, { model.copyField(s.ref, "username"); menu = false })
-                if (s.hasPassword) DropdownMenuItem({ Text("Copy password") }, { model.copyField(s.ref, "password"); menu = false })
-                if (s.hasTotp) DropdownMenuItem({ Text("Copy one-time code") }, { model.copyField(s.ref, "totp"); menu = false })
+                if (s.hasUsername) DropdownMenuItem({ Text(t("Copy username")) }, { model.copyField(s.ref, "username"); menu = false })
+                if (s.hasPassword) DropdownMenuItem({ Text(t("Copy password")) }, { model.copyField(s.ref, "password"); menu = false })
+                if (s.hasTotp) DropdownMenuItem({ Text(t("Copy one-time code")) }, { model.copyField(s.ref, "totp"); menu = false })
                 HorizontalDivider()
                 if (trashed) {
                     val canWrite = model.vault(s.accountId, s.vaultId)?.role.let { it != null && it != Role.READER }
-                    if (canWrite) DropdownMenuItem({ Text("Restore") }, { model.restore(s.ref); menu = false })
-                    if (canWrite) DropdownMenuItem({ Text("Delete for good", color = P.danger) }, { model.purging = s; menu = false })
+                    if (canWrite) DropdownMenuItem({ Text(t("Restore")) }, { model.restore(s.ref); menu = false })
+                    if (canWrite) DropdownMenuItem({ Text(t("Delete for good"), color = P.danger) }, { model.purging = s; menu = false })
                 } else {
-                    DropdownMenuItem({ Text(if (s.favorite) "Remove from Favorites" else "Add to Favorites") }, { model.setFlags(s.ref, !s.favorite, s.archived); menu = false }, enabled = !flagging)
-                    DropdownMenuItem({ Text(if (s.archived) "Unarchive" else "Archive") }, { model.setFlags(s.ref, s.favorite, !s.archived); menu = false }, enabled = !flagging)
-                    DropdownMenuItem({ Text("Edit") }, { model.edit(s.ref); menu = false })
-                    DropdownMenuItem({ Text("Delete", color = P.danger) }, { model.delete(s.ref, s.title); menu = false })
+                    DropdownMenuItem({ Text(if (s.favorite) t("Remove from Favorites") else t("Add to Favorites")) }, { model.setFlags(s.ref, !s.favorite, s.archived); menu = false }, enabled = !flagging)
+                    DropdownMenuItem({ Text(if (s.archived) t("Unarchive") else t("Archive")) }, { model.setFlags(s.ref, s.favorite, !s.archived); menu = false }, enabled = !flagging)
+                    DropdownMenuItem({ Text(t("Edit")) }, { model.edit(s.ref); menu = false })
+                    DropdownMenuItem({ Text(t("Delete"), color = P.danger) }, { model.delete(s.ref, s.title); menu = false })
                 }
             }
         }
@@ -328,7 +330,7 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
 @Composable
 fun KindPicker(onDismiss: () -> Unit, onPick: (String) -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = P.bg, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Text("New item", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg, modifier = Modifier.padding(horizontal = 24.dp))
+        Text(t("New item"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg, modifier = Modifier.padding(horizontal = 24.dp))
         LazyVerticalGrid(GridCells.Adaptive(96.dp), Modifier.navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(itemKinds(), key = { it.id }) { k ->
                 Column(
@@ -336,7 +338,7 @@ fun KindPicker(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(kindIcon(k.id), null, tint = P.accent)
-                    Text(k.name, color = P.fg, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+                    Text(t(k.name), color = P.fg, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
         }

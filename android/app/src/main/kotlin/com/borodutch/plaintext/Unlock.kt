@@ -58,7 +58,7 @@ fun promptBiometrics(
     activity: FragmentActivity,
     title: String,
     subtitle: String? = null,
-    negative: String = "Use password",
+    negative: String = t("Use password"),
     onNegative: () -> Unit = {},
     onSuccess: () -> Unit,
 ) {
@@ -107,7 +107,7 @@ fun UnlockScreen(feedback: Boolean = true) {
     // A function: the observer below asks again each time, since biometrics may have been turned off or the sessions dropped since.
     fun canBiometric() = model.vault.biometrics && model.vault.anySession() && Vault.biometricsAvailable(context)
 
-    fun biometric() = promptBiometrics(activity, "Unlock your vaults") { model.unlockWithStoredSessions() }
+    fun biometric() = promptBiometrics(activity, t("Unlock your vaults")) { model.unlockWithStoredSessions() }
     fun unlock() {
         val k = target ?: return
         if (password.isEmpty() || busy) return
@@ -154,15 +154,15 @@ fun UnlockScreen(feedback: Boolean = true) {
         Wordmark(36.sp)
         // Which account this opens; with several, the picker below names each.
         if (model.known.size == 1) target?.let {
-            Text("${it.username} on ${it.host}", color = P.muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(t("{name} on {server}", "name" to it.username, "server" to it.host), color = P.muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
         // Reading starts here recomposes on each start, so the button follows what the observer above checks.
         if (starts >= 0 && canBiometric()) {
             TextButton(onClick = ::biometric, enabled = !model.unlocking) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val name = remember(starts) { Vault.biometricName(context) }
-                    if (model.unlocking) CircularProgressIndicator(Modifier.size(52.dp)) else Icon(if (name == "face") Icons.Rounded.Face else Icons.Rounded.Fingerprint, null, Modifier.size(56.dp), tint = P.accent)
-                    Text("Unlock with $name", color = P.accent, style = MaterialTheme.typography.titleMedium)
+                    if (model.unlocking) CircularProgressIndicator(Modifier.size(52.dp)) else Icon(if (Vault.biometricKind(context) == "face") Icons.Rounded.Face else Icons.Rounded.Fingerprint, null, Modifier.size(56.dp), tint = P.accent)
+                    Text(t("Unlock with your {name}", "name" to name), color = P.accent, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -170,7 +170,7 @@ fun UnlockScreen(feedback: Boolean = true) {
             if (model.known.size > 1) {
                 ExposedDropdownMenuBox(expanded = menu, onExpandedChange = { menu = it }) {
                     OutlinedTextField(
-                        value = target?.name ?: "", onValueChange = {}, readOnly = true, label = { Text("Account") },
+                        value = target?.name ?: "", onValueChange = {}, readOnly = true, label = { Text(t("Account")) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                     )
                     ExposedDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -182,11 +182,11 @@ fun UnlockScreen(feedback: Boolean = true) {
             }
             if (keyStep && model.keyPage != null) KeyStep { model.finishUnlock(it) }
             else Field(
-                if (model.known.size > 1) "Password for ${target?.username ?: ""}" else "Password", password, { password = it },
+                if (model.known.size > 1) t("Password for {name}", "name" to (target?.username ?: "")) else t("Password"), password, { password = it },
                 kind = Input.Password, onDone = ::unlock,
                 trailing = {
                     if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    else IconButton(onClick = ::unlock, enabled = password.isNotEmpty()) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, "Unlock", tint = P.accent) }
+                    else IconButton(onClick = ::unlock, enabled = password.isNotEmpty()) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, t("Unlock"), tint = P.accent) }
                 },
             )
             ErrorNote(error)
@@ -195,8 +195,8 @@ fun UnlockScreen(feedback: Boolean = true) {
         // Only after the owner's fingerprint, face or PIN: otherwise anyone holding the phone could add an account and reach Settings.
         // Not on a phone without a screen lock: signing out of every account there brings back first run.
         if (context.getSystemService(KeyguardManager::class.java).isDeviceSecure) TextButton(onClick = {
-            confirmOwner(activity, "Confirm it's you to add an account") { if (model.ownerConfirmed()) { model.cancelKeyStep(); signingIn = true } }
-        }) { Text("Sign in with your Emergency Kit", color = P.muted) }
+            confirmOwner(activity, t("Confirm it's you to add an account")) { if (model.ownerConfirmed()) { model.cancelKeyStep(); signingIn = true } }
+        }) { Text(t("Sign in with your Emergency Kit"), color = P.muted) }
         if (feedback) FeedbackLink()
     }
 }

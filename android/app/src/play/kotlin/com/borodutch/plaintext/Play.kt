@@ -24,8 +24,22 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * account's server, which checks it with Google Play and acknowledges it.
  */
 class Play(private val model: Model) : PurchasesUpdatedListener {
-    /** One of a product's base plans, priced by Google Play: "$0.99", "a month". */
-    data class Offer(val details: ProductDetails, val token: String, val price: String, val per: String, val micros: Long)
+    /** One of a product's base plans, priced by Google Play: "$0.99", billed every [period] (ISO 8601, "P1M"). */
+    data class Offer(val details: ProductDetails, val token: String, val price: String, val period: String, val micros: Long) {
+        /** "Subscribe for $0.99 a month", "Subscribe for $2.49 every 3 months". */
+        val title: String get() {
+            val p = "price" to price
+            val m = Regex("P(\\d+)([DWMY])").matchEntire(period) ?: return t("Subscribe for {price}", p)
+            val n = m.groupValues[1].toInt()
+            val one = n == 1
+            return when (m.groupValues[2]) {
+                "D" -> if (one) t("Subscribe for {price} a day", p) else t("Subscribe for {price} every {n} days", p, "n" to n)
+                "W" -> if (one) t("Subscribe for {price} a week", p) else t("Subscribe for {price} every {n} weeks", p, "n" to n)
+                "M" -> if (one) t("Subscribe for {price} a month", p) else t("Subscribe for {price} every {n} months", p, "n" to n)
+                else -> if (one) t("Subscribe for {price} a year", p) else t("Subscribe for {price} every {n} years", p, "n" to n)
+            }
+        }
+    }
 
     private val client = BillingClient.newBuilder(model.context)
         .setListener(this)
@@ -59,17 +73,9 @@ class Play(private val model: Model) : PurchasesUpdatedListener {
         return details.flatMap { d ->
             d.subscriptionOfferDetails.orEmpty().filter { it.offerId == null }.mapNotNull { o ->
                 val phase = o.pricingPhases.pricingPhaseList.lastOrNull() ?: return@mapNotNull null
-                Offer(d, o.offerToken, phase.formattedPrice, per(phase.billingPeriod), phase.priceAmountMicros)
+                Offer(d, o.offerToken, phase.formattedPrice, phase.billingPeriod, phase.priceAmountMicros)
             }
         }.sortedBy { it.micros }
-    }
-
-    /** An ISO 8601 billing period ("P1M") as text: "a month", "3 months". */
-    private fun per(period: String): String {
-        val m = Regex("P(\\d+)([DWMY])").matchEntire(period) ?: return period
-        val n = m.groupValues[1].toInt()
-        val unit = mapOf("D" to "day", "W" to "week", "M" to "month", "Y" to "year").getValue(m.groupValues[2])
-        return if (n == 1) "a $unit" else "$n ${unit}s"
     }
 
     /**
@@ -85,19 +91,19 @@ class Play(private val model: Model) : PurchasesUpdatedListener {
         runCatching { model.call { it.sync(id) } }
         model.reload()
         if (model.accounts.firstOrNull { it.id == id }?.plan?.play?.contains(offer.details.productId) != true) {
-            model.say("This account already has a subscription, or one is waiting on a payment. Its plan is shown above.")
+            model.say(t("This account already has a subscription, or one is waiting on a payment. Its plan is shown above."))
             return
         }
         val owned = purchases()
-        if (owned == null) { model.say("Google Play isn't answering right now. Try again in a moment."); return }
+        if (owned == null) { model.say(t("Google Play isn't answering right now. Try again in a moment.")); return }
         val mine = owned.filter { it.accountIdentifiers?.obfuscatedAccountId == buyer }
         if (mine.isNotEmpty()) { hand(mine, loud = true); return }
         if (owned.any { it.accountIdentifiers?.obfuscatedAccountId == null }) {
-            model.say("This Google account already has a Plaintext subscription. Manage it in Google Play's subscriptions, or buy with another Google account.")
+            model.say(t("This Google account already has a Plaintext subscription. Manage it in Google Play's subscriptions, or buy with another Google account."))
             return
         }
         if (owned.isNotEmpty()) {
-            model.say("This Google account already pays for another Plaintext account. Cancel that subscription under Manage subscription in that account first, or buy with another Google account.")
+            model.say(t("This Google account already pays for another Plaintext account. Cancel that subscription under Manage subscription in that account first, or buy with another Google account."))
             return
         }
         val params = BillingFlowParams.newBuilder()
@@ -105,7 +111,7 @@ class Play(private val model: Model) : PurchasesUpdatedListener {
             .setObfuscatedAccountId(buyer)
             .build()
         val r = client.launchBillingFlow(activity, params)
-        if (r.responseCode != BillingResponseCode.OK && r.responseCode != BillingResponseCode.USER_CANCELED) model.say("Google Play couldn't open its purchase sheet. Try again in a moment.")
+        if (r.responseCode != BillingResponseCode.OK && r.responseCode != BillingResponseCode.USER_CANCELED) model.say(t("Google Play couldn't open its purchase sheet. Try again in a moment."))
     }
 
     // The library may call back off the main thread: Compose state is only touched from the model's scope.
@@ -114,8 +120,8 @@ class Play(private val model: Model) : PurchasesUpdatedListener {
             when (r.responseCode) {
                 BillingResponseCode.OK -> hand(purchases.orEmpty(), loud = true)
                 BillingResponseCode.USER_CANCELED -> {}
-                BillingResponseCode.ITEM_ALREADY_OWNED -> model.say("This Google account already has a Plaintext subscription. Open Settings → your account again once it has synced, or manage it in Google Play.")
-                else -> model.say("Google Play couldn't finish the purchase. Nothing was charged; try again in a moment.")
+                BillingResponseCode.ITEM_ALREADY_OWNED -> model.say(t("This Google account already has a Plaintext subscription. Open Settings → your account again once it has synced, or manage it in Google Play."))
+                else -> model.say(t("Google Play couldn't finish the purchase. Nothing was charged; try again in a moment."))
             }
         }
     }
@@ -155,9 +161,9 @@ class Play(private val model: Model) : PurchasesUpdatedListener {
             model.track("play/${p.purchaseToken}") {
                 try {
                     send()
-                    if (p.purchaseState == Purchase.PurchaseState.PENDING) model.flash("Google Play is waiting for the payment. The plan starts once it's paid")
+                    if (p.purchaseState == Purchase.PurchaseState.PENDING) model.flash(t("Google Play is waiting for the payment. The plan starts once it's paid"))
                 } catch (e: Exception) {
-                    model.show(e, "Google Play has the purchase, and the app sends it to your server again with each sync.")
+                    model.show(e, t("Google Play has the purchase, and the app sends it to your server again with each sync."))
                 }
             }
         }

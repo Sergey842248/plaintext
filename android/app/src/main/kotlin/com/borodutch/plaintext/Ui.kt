@@ -53,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -74,7 +75,7 @@ fun Screen(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     if (onBack != null) IconButton(onClick = onBack) {
-                        Icon(if (close) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack, if (close) "Close" else "Back")
+                        Icon(if (close) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack, if (close) t("Close") else t("Back"))
                     }
                 },
                 actions = { actions() },
@@ -100,7 +101,7 @@ fun StepPage(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {},
-                navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } },
+                navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, t("Back")) } },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = P.bg),
             )
         },
@@ -168,7 +169,9 @@ fun Field(
             label = { Text(label) },
             placeholder = placeholder?.let { { Text(it, color = P.muted) } },
             singleLine = singleLine,
-            textStyle = if (mono || kind == Input.Secret || (secret && visible)) TextStyle(fontFamily = Mono) else TextStyle.Default,
+            // Text with no letters to go by reads left to right in a right-to-left language too: `123!`, not `!123`.
+            textStyle = (if (mono || kind == Input.Secret || (secret && visible)) TextStyle(fontFamily = Mono) else TextStyle.Default)
+                .copy(textDirection = TextDirection.ContentOrLtr),
             visualTransformation = if (secret && !visible) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
@@ -186,7 +189,7 @@ fun Field(
             trailingIcon = trailing ?: if (secret && revealed == null) {
                 {
                     IconButton(onClick = { show = !show }) {
-                        Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (show) "Hide" else "Show", tint = P.muted)
+                        Icon(if (show) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (show) t("Hide") else t("Show"), tint = P.muted)
                     }
                 }
             } else null,
@@ -224,8 +227,10 @@ fun wholeSelection(old: TextFieldValue, new: TextFieldValue) =
 /** `alex@vault.example.com` */
 fun accountLabel(server: String, username: String) = "$username@${server.substringAfter("://")}"
 
-fun dateText(ms: Long): String = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(ms))
-fun dayText(seconds: Long): String = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(seconds * 1000))
+/** Dates in the app's language, which below Android 13 isn't the process's default locale. */
+private fun appLocale(): java.util.Locale = L10n.res?.configuration?.locales?.get(0) ?: java.util.Locale.getDefault()
+fun dateText(ms: Long): String = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, appLocale()).format(java.util.Date(ms))
+fun dayText(seconds: Long): String = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, appLocale()).format(java.util.Date(seconds * 1000))
 
 @Composable
 fun RowSpaced(content: @Composable () -> Unit) {
@@ -236,5 +241,5 @@ fun RowSpaced(content: @Composable () -> Unit) {
 @Composable
 fun FeedbackLink() {
     val model = androidx.compose.ui.platform.LocalContext.current.model
-    androidx.compose.material3.TextButton(onClick = { model.sendFeedback() }) { Text("Send feedback", color = P.muted, style = MaterialTheme.typography.bodySmall) }
+    androidx.compose.material3.TextButton(onClick = { model.sendFeedback() }) { Text(t("Send feedback"), color = P.muted, style = MaterialTheme.typography.bodySmall) }
 }
