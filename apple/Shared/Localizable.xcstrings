@@ -53029,133 +53029,133 @@
         }
       }
     },
-    "Or show this device's code for the new one to scan: choose Scan from another device there. This code holds your Secret Key, so only show it to your own devices.": {
+    "Or show this device's code. On the new one, choose Scan your Emergency Kit or another device.\n\nThat code holds your Secret Key, so only show it to your own devices.": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أو اعرض رمز هذا الجهاز ليمسحه الجهاز الجديد: اختر «المسح من جهاز آخر» هناك. يحتوي هذا الرمز على مفتاحك السري، فلا تعرضه إلا على أجهزتك أنت."
+            "value": "أو اعرض رمز هذا الجهاز. على الجهاز الجديد، اختر مسح مجموعة الطوارئ أو جهاز آخر.\n\nيحتوي هذا الرمز على مفتاحك السري، فلا تعرضه إلا على أجهزتك أنت."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oder zeig den Code dieses Geräts an, damit das neue ihn scannt: Wähle dort „Von einem anderen Gerät scannen“. Dieser Code enthält deinen Geheimschlüssel, zeig ihn also nur deinen eigenen Geräten."
+            "value": "Oder zeig den Code dieses Geräts. Wähle auf dem neuen Gerät Notfall-Kit oder anderes Gerät scannen.\n\nDieser Code enthält deinen Geheimschlüssel, zeig ihn also nur deinen eigenen Geräten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "O muestra el código de este dispositivo para que lo escanee el nuevo: elige allí Escanear desde otro dispositivo. Este código contiene tu clave secreta, así que muéstralo solo a tus propios dispositivos."
+            "value": "O muestra el código de este dispositivo. En el nuevo, elige Escanear tu kit de emergencia u otro dispositivo.\n\nEse código contiene tu clave secreta, así que muéstralo solo a tus propios dispositivos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou affichez le code de cet appareil pour que le nouveau le scanne : choisissez-y Scanner depuis un autre appareil. Ce code contient votre clé secrète : ne le montrez qu’à vos propres appareils."
+            "value": "Ou affichez le code de cet appareil. Sur le nouveau, choisissez Scanner votre kit d’urgence ou un autre appareil.\n\nCe code contient votre clé secrète, ne le montrez donc qu’à vos propres appareils."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "या नए डिवाइस से स्कैन कराने के लिए इस डिवाइस का कोड दिखाएं: वहां दूसरे डिवाइस से स्कैन करें चुनें। इस कोड में आपकी सीक्रेट कुंजी है, इसलिए इसे सिर्फ़ अपने डिवाइस को दिखाएं।"
+            "value": "या इस डिवाइस का कोड दिखाएं। नए डिवाइस पर अपनी इमरजेंसी किट या दूसरा डिवाइस स्कैन करें चुनें।\n\nइस कोड में आपकी सीक्रेट कुंजी है, इसलिए इसे सिर्फ़ अपने डिवाइस को दिखाएं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atau tampilkan kode perangkat ini agar dipindai oleh perangkat baru: pilih Pindai dari perangkat lain di sana. Kode ini memuat kunci rahasia Anda, jadi tunjukkan hanya ke perangkat Anda sendiri."
+            "value": "Atau tampilkan kode perangkat ini. Di perangkat baru, pilih Pindai Kit Darurat Anda atau perangkat lain.\n\nKode itu memuat kunci rahasia Anda, jadi tunjukkan hanya ke perangkat Anda sendiri."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oppure mostra il codice di questo dispositivo perché lo scansioni quello nuovo: lì scegli Scansiona da un altro dispositivo. Questo codice contiene la tua chiave segreta, quindi mostralo solo ai tuoi dispositivi."
+            "value": "Oppure mostra il codice di questo dispositivo. Su quello nuovo, scegli Scansiona il tuo kit di emergenza o un altro dispositivo.\n\nQuel codice contiene la tua chiave segreta, quindi mostralo solo ai tuoi dispositivi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "または、このデバイスのコードを表示して新しいデバイスでスキャンします。新しいデバイスで「別のデバイスからスキャン」を選んでください。このコードにはシークレットキーが含まれているため、自分のデバイスにだけ見せてください。"
+            "value": "または、このデバイスのコードを表示します。新しいデバイスで「緊急キットまたは別のデバイスをスキャン」を選んでください。\n\nこのコードにはシークレットキーが含まれているため、自分のデバイスにだけ見せてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "또는 이 기기의 코드를 표시해 새 기기에서 스캔하게 하세요. 새 기기에서는 다른 기기에서 스캔을 선택하면 돼요. 이 코드에는 비밀 키가 담겨 있으니 내 기기에만 보여 주세요."
+            "value": "또는 이 기기의 코드를 표시하세요. 새 기기에서 비상 키트 또는 다른 기기 스캔을 선택하면 돼요.\n\n이 코드에는 비밀 키가 들어 있으니 내 기기에만 보여 주세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Of toon de code van dit apparaat zodat het nieuwe die scant: kies daar Scannen vanaf een ander apparaat. In deze code zit je geheime sleutel, dus toon hem alleen aan je eigen apparaten."
+            "value": "Of toon de code van dit apparaat. Kies op het nieuwe apparaat Je noodkit of een ander apparaat scannen.\n\nIn die code zit je geheime sleutel, dus toon hem alleen aan je eigen apparaten."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Albo pokaż kod tego urządzenia, aby nowe je zeskanowało: wybierz tam Zeskanuj z innego urządzenia. Ten kod zawiera Twój tajny klucz, więc pokazuj go tylko swoim urządzeniom."
+            "value": "Albo pokaż kod tego urządzenia. Na nowym wybierz Zeskanuj zestaw awaryjny lub inne urządzenie.\n\nTen kod zawiera Twój tajny klucz, więc pokazuj go tylko swoim urządzeniom."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou mostre o código deste dispositivo para o novo escanear: lá, escolha Escanear de outro dispositivo. Este código contém sua chave secreta, então mostre-o só para os seus próprios dispositivos."
+            "value": "Ou mostre o código deste dispositivo. No novo, escolha Escanear seu kit de emergência ou outro dispositivo.\n\nEsse código contém sua chave secreta, então mostre-o só para os seus próprios dispositivos."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou mostre o código deste dispositivo para o novo o digitalizar: escolha lá Digitalizar a partir de outro dispositivo. Este código contém a sua chave secreta, por isso mostre-o apenas aos seus próprios dispositivos."
+            "value": "Ou mostre o código deste dispositivo. No novo, escolha Digitalizar o seu kit de emergência ou outro dispositivo.\n\nEsse código contém a sua chave secreta, por isso mostre-o apenas aos seus próprios dispositivos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Или покажите код этого устройства, чтобы новое устройство его отсканировало: выберите там «Отсканировать с другого устройства». Этот код содержит ваш секретный ключ, поэтому показывайте его только своим устройствам."
+            "value": "Или покажите код этого устройства. На новом выберите «Отсканировать аварийный набор или другое устройство».\n\nВ этом коде содержится ваш секретный ключ, поэтому показывайте его только своим устройствам."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eller visa den här enhetens kod så att den nya kan skanna den: välj Skanna från en annan enhet där. Koden innehåller din hemliga nyckel, så visa den bara för dina egna enheter."
+            "value": "Eller visa den här enhetens kod. Välj Skanna ditt nödkit eller en annan enhet på den nya.\n\nKoden innehåller din hemliga nyckel, så visa den bara för dina egna enheter."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หรือแสดงรหัสของอุปกรณ์นี้ให้อุปกรณ์ใหม่สแกน โดยเลือก “สแกนจากอุปกรณ์อื่น” บนอุปกรณ์ใหม่ รหัสนี้มีคีย์ลับของคุณ จึงควรแสดงให้อุปกรณ์ของคุณเองเท่านั้น"
+            "value": "หรือแสดงรหัสของอุปกรณ์นี้ แล้วเลือก “สแกนชุดฉุกเฉินหรืออุปกรณ์อื่น” บนอุปกรณ์ใหม่\n\nรหัสนี้มีคีย์ลับของคุณอยู่ จึงควรแสดงให้อุปกรณ์ของคุณเองเท่านั้น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya da yeni cihazın taraması için bu cihazın kodunu gösterin: orada Başka bir cihazdan tara’yı seçin. Bu kod gizli anahtarınızı içerir, bu yüzden onu yalnızca kendi cihazlarınıza gösterin."
+            "value": "Ya da bu cihazın kodunu gösterin. Yeni cihazda Acil durum kitini veya başka bir cihazı tara’yı seçin.\n\nBu kod gizli anahtarınızı içerir, bu yüzden yalnızca kendi cihazlarınıza gösterin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Або покажіть код цього пристрою, щоб відсканувати його на новому: виберіть там «Сканувати з іншого пристрою». Цей код містить ваш секретний ключ, тож показуйте його лише власним пристроям."
+            "value": "Або покажіть код цього пристрою. На новому виберіть «Відсканувати аварійний набір або інший пристрій».\n\nЦей код містить ваш секретний ключ, тож показуйте його лише власним пристроям."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoặc hiện mã của thiết bị này để thiết bị mới quét: chọn Quét từ thiết bị khác trên thiết bị đó. Mã này chứa khóa bí mật của bạn, nên chỉ hiện nó cho thiết bị của chính bạn."
+            "value": "Hoặc hiện mã của thiết bị này. Trên thiết bị mới, chọn Quét bộ khẩn cấp hoặc thiết bị khác.\n\nMã này chứa khóa bí mật của bạn, nên chỉ hiện cho thiết bị của chính bạn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "或者显示此设备的码供新设备扫描：在新设备上选择“从另一台设备扫描”。此码包含你的秘密密钥，所以只向你自己的设备出示。"
+            "value": "或者显示此设备的码。在新设备上选择“扫描紧急工具包或其他设备”。\n\n此码包含你的秘密密钥，所以只向你自己的设备出示。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "或者顯示這台裝置的代碼讓新裝置掃描：在新裝置上選擇「從另一台裝置掃描」。這個代碼含有你的秘密金鑰，所以只能給你自己的裝置看。"
+            "value": "或者顯示這台裝置的代碼。在新裝置上選擇「掃描緊急工具包或其他裝置」。\n\n這個代碼含有你的秘密金鑰，所以只能給你自己的裝置看。"
           }
         }
       }
@@ -68382,6 +68382,137 @@
         }
       }
     },
+    "Scan a sign-in code": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح رمز تسجيل الدخول"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldecode scannen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear un código de inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner un code de connexion"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन-इन कोड स्कैन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kode masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona un codice di accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインコードをスキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 코드 스캔"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inlogcode scannen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj kod logowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear um código de entrada"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitalizar um código de início de sessão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканировать код входа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanna en inloggningskod"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนรหัสลงชื่อเข้าใช้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum açma kodu tara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відсканувати код входу"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã đăng nhập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描登录码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描登入碼"
+          }
+        }
+      }
+    },
     "Scan an invite": {
       "extractionState": "manual",
       "localizations": {
@@ -68509,137 +68640,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "掃描邀請"
-          }
-        }
-      }
-    },
-    "Scan from another device": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المسح من جهاز آخر"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von einem anderen Gerät scannen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear desde otro dispositivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanner depuis un autre appareil"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दूसरे डिवाइस से स्कैन करें"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pindai dari perangkat lain"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scansiona da un altro dispositivo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "別のデバイスからスキャン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 기기에서 스캔"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scannen vanaf een ander apparaat"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeskanuj z innego urządzenia"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escanear de outro dispositivo"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Digitalizar a partir de outro dispositivo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отсканировать с другого устройства"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Skanna från en annan enhet"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "สแกนจากอุปกรณ์อื่น"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Başka bir cihazdan tara"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сканувати з іншого пристрою"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quét từ thiết bị khác"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "从另一台设备扫描"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "從另一台裝置掃描"
           }
         }
       }
@@ -69426,6 +69426,268 @@
           "stringUnit": {
             "state": "translated",
             "value": "用手機掃描這個代碼"
+          }
+        }
+      }
+    },
+    "Scan this only with the Plaintext app. It holds your Secret Key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امسح هذا الرمز بتطبيق Plaintext فقط. فهذا الرمز يحتوي على مفتاحك السري."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne diesen Code nur mit der Plaintext-App. Er enthält deinen Geheimschlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanea este código solo con la app de Plaintext. Este código contiene tu clave secreta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne scannez ce code qu’avec l’app Plaintext. Il contient votre clé secrète."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कोड को सिर्फ़ Plaintext ऐप से स्कैन करें। इसमें आपकी सीक्रेट कुंजी है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kode ini hanya dengan aplikasi Plaintext. Kode ini memuat kunci rahasia Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona questo codice solo con l’app Plaintext. Questo codice contiene la tua chiave segreta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードはPlaintextアプリでのみスキャンしてください。シークレットキーが含まれています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 코드는 Plaintext 앱으로만 스캔하세요. 비밀 키가 들어 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan deze code alleen met de Plaintext-app. Deze code bevat je geheime sleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanuj ten kod tylko aplikacją Plaintext. Ten kod zawiera Twój tajny klucz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneie este código só com o app Plaintext. Este código contém sua chave secreta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitalize este código apenas com a aplicação Plaintext. Este código contém a sua chave secreta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканируйте этот код только в приложении Plaintext. Этот код содержит ваш секретный ключ."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanna den här koden endast med Plaintext-appen. Koden innehåller din hemliga nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนรหัสนี้ด้วยแอป Plaintext เท่านั้น เพราะรหัสนี้มีคีย์ลับของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu yalnızca Plaintext uygulamasıyla tarayın. Bu kod gizli anahtarınızı içerir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скануйте цей код лише в застосунку Plaintext. Цей код містить ваш секретний ключ."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ quét mã này bằng ứng dụng Plaintext. Mã này chứa khóa bí mật của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请只用 Plaintext 应用扫描此码。此码包含你的秘密密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請只用 Plaintext 應用程式掃描這個代碼。這個代碼含有你的秘密金鑰。"
+          }
+        }
+      }
+    },
+    "Scan your Emergency Kit or another device": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح مجموعة الطوارئ أو جهاز آخر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notfall-Kit oder anderes Gerät scannen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear tu kit de emergencia u otro dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner votre kit d’urgence ou un autre appareil"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपनी इमरजेंसी किट या दूसरा डिवाइस स्कैन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai Kit Darurat Anda atau perangkat lain"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il tuo kit di emergenza o un altro dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "緊急キットまたは別のデバイスをスキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비상 키트 또는 다른 기기 스캔"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je noodkit of een ander apparaat scannen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj zestaw awaryjny lub inne urządzenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear seu kit de emergência ou outro dispositivo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitalizar o seu kit de emergência ou outro dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканировать аварийный набор или другое устройство"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanna ditt nödkit eller en annan enhet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนชุดฉุกเฉินหรืออุปกรณ์อื่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acil durum kitini veya başka bir cihazı tara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відсканувати аварійний набір або інший пристрій"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét bộ khẩn cấp hoặc thiết bị khác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描紧急工具包或其他设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描緊急工具包或其他裝置"
           }
         }
       }

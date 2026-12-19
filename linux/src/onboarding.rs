@@ -740,7 +740,12 @@ fn username_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     content.append(&list);
     let actions = vbox(10);
     let show = pill("Show a code to scan", true);
-    let scan = pill("Scan from another device", false);
+    let scan = pill("Scan your Emergency Kit or another device", false);
+    // The longest pill: it wraps rather than widen a phone-sized window.
+    if let Some(l) = scan.child().and_downcast::<gtk::Label>() {
+        l.set_wrap(true);
+        l.set_justify(gtk::Justification::Center);
+    }
     let typed = pill("Enter Secret Key", false);
     actions.append(&show);
     actions.append(&scan);
@@ -969,7 +974,7 @@ fn scan_page(flow: &Rc<Flow>) -> adw::NavigationPage {
         });
     });
     let e = pasted.clone();
-    let page = step("Sign in from another device", "Paste the code from your Emergency Kit or from a signed-in device under Settings → Add a device, or pick a photo or screenshot of it.", &content, &actions, true, "scan");
+    let page = step("Scan a sign-in code", "Paste the code from your Emergency Kit or from a signed-in device under Settings → Add a device, or pick a photo or screenshot of it.", &content, &actions, true, "scan");
     page.connect_shown(move |_| {
         e.grab_focus();
     });

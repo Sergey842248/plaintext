@@ -96,7 +96,7 @@ payments without the Store's commerce system.
     HKCU\Software\...\NativeMessagingHosts, where Chrome, Edge and Firefox look for it. Both are writes outside the
     package's virtualized locations, so the manifest turns file and registry write virtualization off. Uninstalling
     leaves the vault folder, so nobody loses their data."
-- **Device capability:** webcam, to scan a QR code from another device when signing in.
+- **Device capability:** webcam, to scan the Emergency Kit's QR code or another device's when signing in.
 - **Notes for certification** live on the app's Additional Testing Information page in Partner Center, not in the
   submission: a description of how to sign in (Sign in, Plaintext Cloud, the username, Enter Secret Key, the password,
   then Not now on the Windows Hello prompt) and three credentials, Username, Secret Key and Password. They are the

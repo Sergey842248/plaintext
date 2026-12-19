@@ -48,7 +48,8 @@ internal static class Kit
         Qr(c, Ffi.DeviceCode(server, username, secretKey), Left, y, 130);
         var tx = Left + 148;
         var ty = Para(c, "Sign in on a new device", "F2", 13, tx, y, Width - 148, Black) + 6;
-        Para(c, "Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.", "F1", 12, tx, ty, Width - 148, Black);
+        ty = Para(c, "In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.", "F1", 12, tx, ty, Width - 148, Black) + 6;
+        Para(c, "Scan this only with the Plaintext app. It holds your Secret Key.", "F2", 12, tx, ty, Width - 148, Black);
         return Document(c.ToString());
     }
 

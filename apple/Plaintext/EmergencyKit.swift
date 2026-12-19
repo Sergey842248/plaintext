@@ -146,8 +146,11 @@ private struct KitPage: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: "Sign in on a new device").font(.system(size: 13, weight: .semibold))
-                    Text(verbatim: "Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.")
+                    Text(verbatim: "In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.")
                         .font(.system(size: 12))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: "Scan this only with the Plaintext app. It holds your Secret Key.")
+                        .font(.system(size: 12, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

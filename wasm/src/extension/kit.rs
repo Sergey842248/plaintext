@@ -136,7 +136,8 @@ pub fn pdf(secret_key: &str, server: &str, username: &str, date: &str) -> Vec<u8
     p.qr(&plaintext_client::device_code(server, username, secret_key), LEFT, y, 130.0);
     let (tx, tw) = (LEFT + 148.0, WIDTH - 148.0);
     let ty = p.para((BOLD, 10.0, BLACK), tx, y, tw, "Sign in on a new device") + 6.0;
-    p.para((SANS, 9.0, BLACK), tx, ty, tw, "Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.");
+    let ty = p.para((SANS, 9.0, BLACK), tx, ty, tw, "In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.") + 6.0;
+    p.para((BOLD, 9.0, BLACK), tx, ty, tw, "Scan this only with the Plaintext app. It holds your Secret Key.");
     document(&p.0)
 }
 

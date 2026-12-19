@@ -510,7 +510,7 @@ struct AddDeviceSheet: View {
                 .frame(maxWidth: 260)
                 .disabled(answering)
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
-                Text("Or show this device's code for the new one to scan: choose Scan from another device there. This code holds your Secret Key, so only show it to your own devices.")
+                Text("Or show this device's code. On the new one, choose Scan your Emergency Kit or another device.\n\nThat code holds your Secret Key, so only show it to your own devices.")
                     .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -523,6 +523,10 @@ struct AddDeviceSheet: View {
                             try? await Task.sleep(for: .seconds(60))
                             shown = false
                         }
+                    Text("Scan this only with the Plaintext app. It holds your Secret Key.")
+                        .font(.callout.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Button("Show the code") { shown = true }.buttonStyle(SecondaryButtonStyle()).frame(maxWidth: 260)
                 }

@@ -92,15 +92,8 @@ pub fn draw(cr: &cairo::Context, secret_key: &str, server: &str, username: &str)
     draw_qr(cr, &plaintext_ffi::device_code(server.into(), username.into(), secret_key.into()), left, y, 130.0);
     let tx = left + 148.0;
     let ty = para(cr, "Sign in on a new device", "Sans Bold 10", BLACK, tx, y, width - 148.0) + 6.0;
-    para(
-        cr,
-        "Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.",
-        "Sans 9",
-        BLACK,
-        tx,
-        ty,
-        width - 148.0,
-    );
+    let ty = para(cr, "In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.", "Sans 9", BLACK, tx, ty, width - 148.0) + 6.0;
+    para(cr, "Scan this only with the Plaintext app. It holds your Secret Key.", "Sans Bold 9", BLACK, tx, ty, width - 148.0);
 }
 
 fn glib_date() -> String {

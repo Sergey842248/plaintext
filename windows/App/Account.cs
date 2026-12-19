@@ -157,10 +157,12 @@ sealed class AccountPage
             col.Children.Add(Muted("On the new device, choose Sign in, then Show a code to scan, and scan it here."));
             col.Children.Add(Primary("Scan a code on the new device", ShowPairing, sk != null && !model.Running.Contains("pair/" + known.Id))
                 .Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 240; }));
-            col.Children.Add(Muted("Or show this PC's code for the new device to scan: choose Scan from another device there. This code holds your Secret Key, so only show it to your own devices."));
+            col.Children.Add(Muted("Or show this PC's code. On the new device, choose Scan your Emergency Kit or another device."));
+            col.Children.Add(Muted("That code holds your Secret Key, so only show it to your own devices."));
             if (code != null)
             {
                 col.Children.Add(QrImage(code, 240, "Sign-in code").Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
+                col.Children.Add(T("Scan this only with the Plaintext app. It holds your Secret Key.", 13, semibold: true));
                 col.Children.Add(Spread(Muted("It hides itself in a minute.", 12), Link("Hide it now", () => { code = null; Refresh(); })));
             }
             else col.Children.Add(Secondary("Show the code", ShowCode, sk != null).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));

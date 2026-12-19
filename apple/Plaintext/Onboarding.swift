@@ -587,14 +587,14 @@ struct UsernameStep: View {
         } actions: {
             Button { flow.path.append(.showCode) } label: { Label("Show a code to scan", systemImage: "qrcode") }
                 .buttonStyle(PrimaryButtonStyle())
-            Button { scanning = true } label: { Label("Scan from another device", systemImage: "qrcode.viewfinder") }
+            Button { scanning = true } label: { Label("Scan your Emergency Kit or another device", systemImage: "qrcode.viewfinder") }
                 .buttonStyle(SecondaryButtonStyle())
             Button("Enter Secret Key") { flow.path.append(.secretKey) }
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(!validUsername(username: flow.username.lowercased()))
         }
         .sheet(isPresented: $scanning) {
-            CodeScanner(title: t("Scan from another device"), prompt: t("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.")) { code in
+            CodeScanner(title: t("Scan a sign-in code"), prompt: t("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.")) { code in
                 if isPairingCode(code: code) { return t("That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device.") }
                 guard let d = parseDeviceCode(code: code) else { return t("That isn't a Plaintext sign-in code.") }
                 (flow.server, flow.username, flow.secretKey) = (d.server, d.username, d.secretKey)

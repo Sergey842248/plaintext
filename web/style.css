@@ -74,6 +74,7 @@ form > button.primary, .card > button.primary { width: 100%; margin-top: 8px; }
   .kit, .kit * { visibility: visible; }
   .kit { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0; background: none; color: #000; }
   .kit .secret-key { background: none; border: 1px solid #000; }
+  .kit .qr-warn { color: #000; }
   .print-only { display: block; }
   dialog.sheet { position: static; inset: auto; margin: 0; padding: 0; border: 0; width: 100%; max-height: none; overflow: visible; background: none; }
 }
@@ -201,6 +202,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border: 1px s
 .device-code:empty { display: none; }
 .kit-qr { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 .kit-qr .qr { width: 132px; flex: none; }
+.note.qr-warn { color: var(--fg); font-weight: 600; }
 /* Agents: the off switch, a new agent's key and how to use it, and a vault's activity. */
 .agent-list li { flex-wrap: nowrap; }
 .agent-list .device { flex: 1; }

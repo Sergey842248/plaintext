@@ -61,6 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
@@ -603,10 +604,12 @@ fun AddDeviceScreen(account: String) {
         Column(m.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Text("On the new device, choose Sign in, then Show a code to scan, and scan it here.", color = P.muted)
             PrimaryButton("Scan a code on the new device", { scanning = true }, busy = "pair/$account" in model.running)
-            Text("Or show this device's code for the new one to scan: choose Scan from another device there. This code holds your Secret Key, so only show it to your own devices.", color = P.muted)
+            Text("Or show this device's code. On the new one, choose Scan your Emergency Kit or another device.", color = P.muted)
+            Text("That code holds your Secret Key, so only show it to your own devices.", color = P.muted)
             val c = code
             if (c != null) {
                 QrImage(c, 260.dp, "Sign-in code")
+                Text("Scan this only with the Plaintext app. It holds your Secret Key.", fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 Text("It hides itself in a minute.", color = P.muted, style = MaterialTheme.typography.bodySmall)
             } else {
                 SecondaryButton("Show the code", ::show)

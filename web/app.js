@@ -402,7 +402,7 @@ function kitSheet(r) {
     el('div', { class: 'kit-row' }, el('span', { class: 'label' }, t('Server')), el('code', {}, r.server)),
     el('div', { class: 'kit-row' }, el('span', { class: 'label' }, t('Username')), el('code', {}, r.username)),
     el('div', { class: 'kit-row print-only' }, el('span', { class: 'label' }, t('Password')), el('span', { class: 'blank' })),
-    el('div', { class: 'kit-qr' }, qr(deviceCode(r.server, r.username, r.secretKey), t('Sign-in code')), el('p', { class: 'note' }, t('To sign in on a new device, scan this code there with Plaintext, then type your password.'))),
+    el('div', { class: 'kit-qr' }, qr(deviceCode(r.server, r.username, r.secretKey), t('Sign-in code')), el('div', {}, el('p', { class: 'note' }, t('In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You’ll type your password next.')), el('p', { class: 'note qr-warn' }, t('Scan this only with the Plaintext app. It holds your Secret Key.')))),
     el('p', { class: 'note print-only' }, t('Keep this kit somewhere safe. With your password, it opens your account on any device, and nobody can recover either one for you.')),
   )
 }
@@ -437,7 +437,7 @@ function signInStep(server, adding, code = null) {
           'div',
           { class: 'scan-btns' },
           el('button', { type: 'button', class: 'scan-btn', onclick: () => showCodeStep(server, adding) }, icon('qr-code'), t('Show a code to scan')),
-          el('button', { type: 'button', class: 'scan-btn', onclick: () => scanned(adding, err) }, icon('scan-line'), t('Scan a sign-in code')),
+          el('button', { type: 'button', class: 'scan-btn', onclick: () => scanned(adding, err) }, icon('scan-line'), t('Scan your Emergency Kit or another device')),
         ),
     field(t('Secret Key'), sk, t('It starts with A1 and is on your Emergency Kit.')),
     field(t('Password'), pw.box),
@@ -2610,7 +2610,7 @@ function accountPage(key) {
       const timer = setTimeout(h, 60_000)
       hide.onclick = h
       showCode.hidden = true
-      code.replaceChildren(...[qr(deviceCode(r.server, r.username, r.secretKey), t('Sign-in code'))].filter(Boolean), el('p', { class: 'note' }, t('It hides itself in a minute.')), hide)
+      code.replaceChildren(...[qr(deviceCode(r.server, r.username, r.secretKey), t('Sign-in code'))].filter(Boolean), el('p', { class: 'note qr-warn' }, t('Scan this only with the Plaintext app. It holds your Secret Key.')), el('p', { class: 'note' }, t('It hides itself in a minute.')), hide)
       hide.focus()
     }
     const scanErr = el('p', { class: 'error', role: 'alert' })
@@ -2659,7 +2659,7 @@ function accountPage(key) {
       el('p', { class: 'note' }, t('On the new device, choose Sign in, then Show a code to scan, and scan it here.')),
       scanNew,
       scanErr,
-      el('p', { class: 'note' }, t('Or show this device’s code for the new one to scan: choose Scan a sign-in code there. This code holds your Secret Key, so only show it to your own devices.')),
+      el('p', { class: 'note' }, t('Or show this device’s code for the new one to scan: choose Scan your Emergency Kit or another device there.')), el('p', { class: 'note' }, t('That code holds your Secret Key, so only show it to your own devices.')),
       showCode,
       code,
       el('h3', {}, t('Emergency Kit and password')),

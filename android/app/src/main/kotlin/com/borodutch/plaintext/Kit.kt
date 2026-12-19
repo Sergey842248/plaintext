@@ -83,7 +83,8 @@ object EmergencyKit {
         c.drawBitmap(qr, Rect(0, 0, qr.width, qr.height), RectF(left, y, left + 130, y + 130), Paint().apply { isFilterBitmap = false })
         val tx = left + 148
         val ty = para("Sign in on a new device", paint(13f, face = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)), tx, y, width - 148) + 6
-        para("Choose Sign in, then Scan from another device, and scan this code. It holds your server, username and Secret Key, but not your password.", paint(12f), tx, ty, width - 148)
+        val ty2 = para("In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.", paint(12f), tx, ty, width - 148) + 6
+        para("Scan this only with the Plaintext app. It holds your Secret Key.", paint(12f, face = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)), tx, ty2, width - 148)
         doc.finishPage(page)
         doc.writeTo(out)
         doc.close()

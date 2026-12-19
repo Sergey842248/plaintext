@@ -567,7 +567,7 @@ sealed class OnboardingScreen : IScreen
             "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.",
             true, [user],
             Primary("Show a code to scan", () => { Go(Step.ShowCode); _ = Pair(); }),
-            Secondary("Scan from another device", () => Go(Step.Scan)),
+            Secondary("Scan your Emergency Kit or another device", () => Go(Step.Scan)),
             typed);
     }
 
@@ -727,7 +727,7 @@ sealed class OnboardingScreen : IScreen
         var paste = Field("Or paste the code", pasted, v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, "plaintext:device:…", mono: true);
         OnEnter(paste, () => Use(pasted));
         go = Primary("Use this code", () => Use(pasted), pasted.Trim().Length > 0);
-        return Page("Scan from another device",
+        return Page("Scan a sign-in code",
             "Use the code on your Emergency Kit, or the one under Settings → Add a device on a device where you're already signed in. Hold it up to this PC's camera, open it on this screen, or choose a photo or screenshot of it.",
             true, [preview, Col(10, cam, screen, image), paste, errorText], go);
     }

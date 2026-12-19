@@ -950,6 +950,7 @@ fn the_kit_pdf_is_a_well_formed_page() {
     assert!(text.starts_with("%PDF-1.4\n") && text.ends_with("%%EOF\n"));
     assert!(text.contains("(A1-ABCDEFG-HJKMNPQ-RSTVWXY-Z234567-89ABCDE) Tj"));
     assert!(text.contains("(Created for alice on December 3, 2026.) Tj"));
+    assert!(text.contains("(Scan this only with the Plaintext app. It holds your Secret Key.) Tj"), "the warning by the QR code");
     assert!(text.contains("\\(with\\)"), "parentheses are escaped");
     assert!(!text.contains(&"x".repeat(120)), "a long address wraps");
     let start: usize = text.rsplit("startxref\n").next().unwrap().lines().next().unwrap().parse().unwrap();

@@ -943,7 +943,7 @@ fn unlock_group(model: &Rc<Model>, k: &Known, refresh: &Rc<dyn Fn()>, again: &Rc
 fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>>>) -> adw::PreferencesGroup {
     let g = group("Add a device");
     g.set_description(Some(
-        "On the new device, choose Sign in, then Show a code to scan, and scan it here. Or show this computer's code for the new device to scan: choose Scan from another device there. That code holds your Secret Key, so only show it to your own devices.",
+        "On the new device, choose Sign in, then Show a code to scan, and scan it here.\n\nOr show this computer's code. On the new device, choose Scan your Emergency Kit or another device.\n\nThat code holds your Secret Key, so only show it to your own devices.",
     ));
     let b = vbox(10);
     // Stacked: side by side they don't fit a narrow window.
@@ -969,9 +969,10 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
         }
     });
     let hide_row = ui::hbox(10);
-    let hint = label("It hides itself in a minute.", &["muted", "caption"]);
+    let hint = vbox(4);
     hint.set_hexpand(true);
-    hint.set_xalign(0.0);
+    hint.append(&label("Scan this only with the Plaintext app. It holds your Secret Key.", &["caption-heading"]));
+    hint.append(&label("It hides itself in a minute.", &["muted", "caption"]));
     hide_row.append(&hint);
     let hide = ui::button("Hide it now", &["flat"]);
     hide_row.append(&hide);

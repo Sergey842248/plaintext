@@ -134,7 +134,7 @@ fun Onboarding(adding: Boolean = false, signIn: Boolean = false, onClose: (() ->
         Step.ShowCode -> ShowCodeStep(flow)
         Step.SecretKey -> SecretKeyStep(flow)
         Step.Password -> PasswordStep(flow)
-        Step.Scan -> Screen("Scan from another device", onBack = { flow.back() }, close = true) { m ->
+        Step.Scan -> Screen("Scan a sign-in code", onBack = { flow.back() }, close = true) { m ->
             Column(m) {
                 Scanner("Scan the code on your Emergency Kit, or on a signed-in device under Settings → Add a device.") { code ->
                     if (isPairingCode(code)) return@Scanner "That's the code a new device shows. Scan it from a device that's already signed in, under Settings → your account → Add a device."
@@ -461,7 +461,7 @@ private fun UsernameStep(flow: Flow) {
         onBack = { flow.back() },
         actions = {
             PrimaryButton("Show a code to scan", { flow.go(Step.ShowCode) }, icon = Icons.Rounded.QrCode)
-            SecondaryButton("Scan from another device", { flow.go(Step.Scan) }, icon = Icons.Rounded.QrCodeScanner)
+            SecondaryButton("Scan your Emergency Kit or another device", { flow.go(Step.Scan) }, icon = Icons.Rounded.QrCodeScanner)
             SecondaryButton("Enter Secret Key", { flow.go(Step.SecretKey) }, enabled = validUsername(flow.username.lowercase()))
         },
     ) {
