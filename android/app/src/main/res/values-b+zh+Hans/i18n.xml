@@ -295,7 +295,7 @@
     <string name="t_46ca6d7e3cef">它的方案会随之结束，但它的 Google Play 订阅不会：请先在“管理订阅”中取消，否则会继续续订。</string>
     <string name="t_b5742565d7fc">它的订阅将被取消，每位成员在团队中待了多久，就继续享有多久的团队付费，最多 30 天。任何人的项目和保险库都不会改变。</string>
     <string name="t_929ea45e58c8">在对方自行订阅之前，订阅费用仍从你的卡中扣除；对方订阅后，你的订阅即取消。</string>
-    <string name="t_0ef410418be8">这是最后一个，所以登录将不再需要密钥，恢复码也会失效。</string>
+    <string name="t_0ef410418be8">这是最后一个，所以登录将不再需要安全密钥，恢复码也会失效。</string>
     <string name="t_e1ab429a6c8e">我已保存</string>
     <string name="t_e0d73143de80">加入</string>
     <string name="t_25899314087c">加入 {owner} 的团队“{team}”？</string>
@@ -580,12 +580,12 @@
     <string name="t_8b9d33029973">退出 {name}？</string>
     <string name="t_6af151bce32e">登录码</string>
     <string name="t_0ac853f81fbc">在服务器页面上批准的登录将失效，未经你的密钥准入的设备会退出登录。此后在手机上登录需要将密钥贴近手机，或使用恢复码。</string>
-    <string name="t_082e568a516a">之后又可以用你的密钥在服务器页面上批准登录了。</string>
+    <string name="t_082e568a516a">之后又可以用你的安全密钥在服务器页面上批准登录了。</string>
     <plurals name="t_a5666a020794">
-        <item quantity="other">在新设备上登录时，除了密码和秘密密钥，还需要以下密钥之一。剩余 {n} 个恢复码：每个恢复码可代替密钥登录一次。</item>
+        <item quantity="other">在新设备上登录时，除了密码和秘密密钥，还需要以下安全密钥之一。剩余 {n} 个恢复码：每个恢复码可代替安全密钥登录一次。</item>
     </plurals>
     <string name="t_45c10adafd7c">在新设备上登录只需要你的密码和秘密密钥。添加安全密钥后，还需要该安全密钥。</string>
-    <string name="t_2126af016ad4">登录将不再接受此密钥。</string>
+    <string name="t_2126af016ad4">登录将不再接受此安全密钥。</string>
     <string name="t_86770b7cb661">自 {date} 起</string>
     <string name="t_3da474537ac3">跳过</string>
     <string name="t_f9e9b17dbcf7">软件许可证</string>
@@ -683,7 +683,7 @@
     <string name="t_f995b98e5e34">此账户已有订阅，或有订阅正在等待付款。它的方案显示在上方。</string>
     <string name="t_fbb677cc1e39">在方案续订之前，此账户为只读。你仍可以查看、导出和永久删除项目，新的更改会先保存在此设备上，等到续订后再同步。如果账户保持只读 12 个月且无人登录，它可能会被删除，连同没有其他人使用的保险库。</string>
     <string name="t_cbbc671779cd">此账户需要你的安全密钥才能在此设备上登录。</string>
-    <string name="t_6e8bff3be1c8">此账户拒绝在你的服务器页面上批准的登录，所以只能用你的密钥或某个恢复码在这里登录。</string>
+    <string name="t_6e8bff3be1c8">此账户拒绝在你的服务器页面上批准的登录，所以只能用你的安全密钥或某个恢复码在这里登录。</string>
     <string name="t_ec13a0e8d2c0">此应用无法为 {site} 创建通行密钥。</string>
     <string name="t_2a6c2f86623d">此应用无法使用 {site} 的通行密钥。</string>
     <string name="t_062fa6fc6d2b">此码已过期：请显示一个新码。</string>

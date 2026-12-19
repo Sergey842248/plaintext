@@ -60,31 +60,32 @@ async fn check(p: &gio::DBusProxy, interactive: bool, cancel_id: &str) -> Result
 }
 
 /// polkit didn't answer: not a reason to turn face unlock off.
-pub const NO_ANSWER: &str = "Your system's authentication service (polkit) didn't answer. Try again in a moment.";
+pub const NO_ANSWER: &str = /* i18n */ "Your system's authentication service (polkit) didn't answer. Try again in a moment.";
 
 /// Why face unlock can't work here, or None when it can: Howdy is in polkit's PAM stack, the action is installed,
-/// and polkit would ask (a rule that lets it through without asking would open the vaults for anyone).
+/// and polkit would ask (a rule that lets it through without asking would open the vaults for anyone). In English
+/// (compared with NO_ANSWER): shown through `l10n::lookup`.
 pub async fn missing() -> Option<&'static str> {
     // Nor can a snap: snapd's polkit interface is for snaps the store trusts with it.
     if crate::store::in_snap() {
-        return Some("Face unlock needs Plaintext's polkit action, which the snap can't install. Plaintext's other Linux packages include it.");
+        return Some(/* i18n */ "Face unlock needs Plaintext's polkit action, which the snap can't install. Plaintext's other Linux packages include it.");
     }
     if !stack_has_howdy(&PAM_DIRS.map(Path::new), "polkit-1", 0) {
-        return Some("Howdy isn't set up for your system's authentication prompts (polkit) on this computer.");
+        return Some(/* i18n */ "Howdy isn't set up for your system's authentication prompts (polkit) on this computer.");
     }
     let Ok(p) = authority().await else { return Some(NO_ANSWER) };
     match check(&p, false, "").await {
         // A Flatpak can't install a polkit action, and its people have no linux folder to copy it from.
         Err(e) if e.message().contains("is not registered") && std::env::var_os("FLATPAK_ID").is_some() => {
-            Some("Face unlock needs Plaintext's polkit action, which the Flatpak can't install. The .deb, .rpm and AUR packages include it.")
+            Some(/* i18n */ "Face unlock needs Plaintext's polkit action, which the Flatpak can't install. The .deb, .rpm and AUR packages include it.")
         }
         Err(e) if e.message().contains("is not registered") => {
-            Some("Plaintext's polkit action isn't installed yet: copy com.borodutch.Plaintext.policy from Plaintext's linux folder into /usr/share/polkit-1/actions.")
+            Some(/* i18n */ "Plaintext's polkit action isn't installed yet: copy com.borodutch.Plaintext.policy from Plaintext's linux folder into /usr/share/polkit-1/actions.")
         }
         Err(_) => Some(NO_ANSWER),
         Ok((false, true, _)) => None,
-        Ok((true, ..)) => Some("Your system lets Plaintext through without asking who you are, so it can't use your face to unlock."),
-        Ok((false, false, _)) => Some("Your system doesn't let Plaintext ask who you are in this session."),
+        Ok((true, ..)) => Some(/* i18n */ "Your system lets Plaintext through without asking who you are, so it can't use your face to unlock."),
+        Ok((false, false, _)) => Some(/* i18n */ "Your system doesn't let Plaintext ask who you are in this session."),
     }
 }
 
@@ -121,9 +122,9 @@ impl Check {
                 Ok((true, ..)) => Outcome::Matched,
                 Ok((_, _, true)) => Outcome::Cancelled,
                 // Still "would ask" after asking: no agent took it (a desktop without a polkit agent running).
-                Ok((false, true, _)) => Outcome::Failed("No authentication prompt (polkit agent) is running on this desktop, so use your password.".into()),
-                Ok(_) => Outcome::Failed("Plaintext couldn't confirm it's you. Try again, or use your password.".into()),
-                Err(_) => Outcome::Failed("Your system's authentication prompt isn't available. Use your password.".into()),
+                Ok((false, true, _)) => Outcome::Failed(/* i18n */ "No authentication prompt (polkit agent) is running on this desktop, so use your password.".into()),
+                Ok(_) => Outcome::Failed(/* i18n */ "Plaintext couldn't confirm it's you. Try again, or use your password.".into()),
+                Err(_) => Outcome::Failed(/* i18n */ "Your system's authentication prompt isn't available. Use your password.".into()),
             });
         });
         c

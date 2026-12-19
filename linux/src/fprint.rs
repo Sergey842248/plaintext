@@ -5,6 +5,7 @@
 //! A match is a yes or no from fprintd: nothing here is sealed to the finger the way Android's Keystore and Apple's
 //! Secure Enclave seal keys. DESIGN.md says what that means.
 
+use crate::l10n::{lookup, t};
 use gtk::gio;
 use gtk::glib;
 use gtk::prelude::*;
@@ -73,7 +74,8 @@ pub async fn status() -> Status {
 #[derive(Debug, PartialEq)]
 pub enum Outcome {
     Matched,
-    /// Too many fingers that didn't match, the reader went away, or fprintd refused: use the password.
+    /// Too many fingers that didn't match, the reader went away, or fprintd refused: use the password. In English (the
+    /// text [`reason`] cuts): shown through `l10n::lookup`.
     Failed(String),
     Cancelled,
 }
@@ -88,16 +90,31 @@ pub enum Reader {
     Listening,
 }
 
-pub const BUSY: &str = "Another app is using the fingerprint reader. Use your password, or try again.";
+pub const BUSY: &str = /* i18n */ "Another app is using the fingerprint reader. Use your password, or try again.";
 
 /// fprintd's answer when another program has claimed the reader.
 fn in_use(e: &glib::Error) -> bool {
     gio::DBusError::remote_error(e).as_deref() == Some("net.reactivated.Fprint.Error.AlreadyInUse") || e.message().contains("AlreadyInUse")
 }
 
-/// A failed check's reason without "Use your password", for a place that has no password to fall back on.
-pub fn reason(text: &str) -> &str {
-    text.split(" Use your password").next().unwrap_or(text)
+/// The first sentences of the failures, each a whole sentence to translate.
+const REASONS: [&str; 6] = [
+    /* i18n */ "Another app is using the fingerprint reader.",
+    /* i18n */ "The fingerprint reader isn't available.",
+    /* i18n */ "Couldn't use the fingerprint reader.",
+    /* i18n */ "Too many fingers didn't match.",
+    /* i18n */ "The fingerprint reader went away.",
+    /* i18n */ "The fingerprint reader couldn't check your finger.",
+];
+
+/// A failed check's reason without "Use your password", for a place that has no password to fall back on, in the
+/// app's language.
+pub fn reason(text: &str) -> String {
+    let short = text.split(" Use your password").next().unwrap_or(text);
+    match REASONS.into_iter().find(|r| *r == short) {
+        Some(r) => t(r).to_string(),
+        None => lookup(short),
+    }
 }
 
 /// A check in progress. Dropping it doesn't stop it: call [`Verify::cancel`] (the reader stays claimed until then,
@@ -167,7 +184,7 @@ impl Verify {
         };
         let this = v.clone();
         glib::spawn_future_local(async move {
-            let Ok(dev) = device().await else { return this.finish(Outcome::Failed("The fingerprint reader isn't available. Use your password.".into())).await };
+            let Ok(dev) = device().await else { return this.finish(Outcome::Failed(/* i18n */ "The fingerprint reader isn't available. Use your password.".into())).await };
             let (mut tried_release, mut told_busy) = (false, false);
             loop {
                 // An earlier check still letting go of the reader (bounded: each of its calls times out).
@@ -206,7 +223,7 @@ impl Verify {
                         }
                         glib::timeout_future(std::time::Duration::from_secs(1)).await;
                     }
-                    _ => return this.finish(Outcome::Failed((if busy { BUSY } else { "Couldn't use the fingerprint reader. Use your password." }).into())).await,
+                    _ => return this.finish(Outcome::Failed((if busy { BUSY } else { /* i18n */ "Couldn't use the fingerprint reader. Use your password." }).into())).await,
                 }
             }
             *this.state.device.borrow_mut() = Some(dev.clone());
@@ -230,10 +247,10 @@ impl Verify {
                 let me = me.clone();
                 let tries = tries.clone();
                 let progress_text = match result.as_str() {
-                    "verify-retry-scan" => Some("Try again."),
-                    "verify-swipe-too-short" => Some("That swipe was too short. Try again."),
-                    "verify-finger-not-centered" => Some("Center your finger on the reader and try again."),
-                    "verify-remove-and-retry" => Some("Lift your finger and try again."),
+                    "verify-retry-scan" => Some(t("Try again.")),
+                    "verify-swipe-too-short" => Some(t("That swipe was too short. Try again.")),
+                    "verify-finger-not-centered" => Some(t("Center your finger on the reader and try again.")),
+                    "verify-remove-and-retry" => Some(t("Lift your finger and try again.")),
                     _ => None,
                 };
                 if let Some(t) = progress_text {
@@ -245,12 +262,12 @@ impl Verify {
                             "verify-match" => me.finish(Outcome::Matched).await,
                             "verify-no-match" if tries.get() + 1 < TRIES => {
                                 tries.set(tries.get() + 1);
-                                (me.state.progress)("That finger didn't match. Try again.");
+                                (me.state.progress)(t("That finger didn't match. Try again."));
                                 me.restart().await;
                             }
-                            "verify-no-match" => me.finish(Outcome::Failed("Too many fingers didn't match. Use your password.".into())).await,
-                            "verify-disconnected" => me.finish(Outcome::Failed("The fingerprint reader went away. Use your password.".into())).await,
-                            _ => me.finish(Outcome::Failed("The fingerprint reader couldn't check your finger. Use your password.".into())).await,
+                            "verify-no-match" => me.finish(Outcome::Failed(/* i18n */ "Too many fingers didn't match. Use your password.".into())).await,
+                            "verify-disconnected" => me.finish(Outcome::Failed(/* i18n */ "The fingerprint reader went away. Use your password.".into())).await,
+                            _ => me.finish(Outcome::Failed(/* i18n */ "The fingerprint reader couldn't check your finger. Use your password.".into())).await,
                         }
                     });
                 }
@@ -258,7 +275,7 @@ impl Verify {
             });
             *this.state.signal.borrow_mut() = Some(id);
             if dev.call_future("VerifyStart", Some(&("any",).to_variant()), gio::DBusCallFlags::NONE, TIMEOUT).await.is_err() {
-                return this.finish(Outcome::Failed("Couldn't use the fingerprint reader. Use your password.".into())).await;
+                return this.finish(Outcome::Failed(/* i18n */ "Couldn't use the fingerprint reader. Use your password.".into())).await;
             }
             if let Some(r) = this.state.reader.as_ref().filter(|_| !this.over()) {
                 r(Reader::Listening);
@@ -272,7 +289,7 @@ impl Verify {
         if let Some(dev) = dev {
             let _ = dev.call_future("VerifyStop", None, gio::DBusCallFlags::NONE, TIMEOUT).await;
             if !self.over() && dev.call_future("VerifyStart", Some(&("any",).to_variant()), gio::DBusCallFlags::NONE, TIMEOUT).await.is_err() {
-                self.finish(Outcome::Failed("Couldn't use the fingerprint reader. Use your password.".into())).await;
+                self.finish(Outcome::Failed(/* i18n */ "Couldn't use the fingerprint reader. Use your password.".into())).await;
             }
         }
     }

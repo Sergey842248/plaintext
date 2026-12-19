@@ -14,6 +14,7 @@ mod home;
 mod icons;
 mod inbox;
 mod kit;
+mod l10n;
 mod model;
 mod native;
 mod onboarding;
@@ -30,6 +31,7 @@ mod unlock;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
+use l10n::{t, tf};
 use model::{Model, Screen};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -42,10 +44,11 @@ fn main() -> glib::ExitCode {
     // /proc/PID/root (xdg-desktop-portal 1.20), and the style, shortcuts and file dialogs go through them.
     // SAFETY: setrlimit only reads the struct it's given.
     unsafe { libc::setrlimit(libc::RLIMIT_CORE, &libc::rlimit { rlim_cur: 0, rlim_max: 0 }) };
+    l10n::init(&store::chosen_language());
     let app = adw::Application::builder().application_id(APP_ID).build();
     // For a key bound in the desktop's own settings where its portal can't add one (shortcut.rs): handed to the
     // Plaintext that runs, or, with none running, this one starts as usual.
-    app.add_main_option("quick-access", glib::Char::from(b'q'), glib::OptionFlags::NONE, glib::OptionArg::None, "Open Quick Access in the running Plaintext", None);
+    app.add_main_option("quick-access", glib::Char::from(b'q'), glib::OptionFlags::NONE, glib::OptionArg::None, t("Open Quick Access in the running Plaintext"), None);
     app.connect_handle_local_options(|app, d| {
         if d.contains("quick-access") && app.register(gio::Cancellable::NONE).is_ok() && app.is_remote() {
             app.activate_action("quick-access", None);
@@ -54,7 +57,11 @@ fn main() -> glib::ExitCode {
         std::ops::ControlFlow::Continue(())
     });
     // In the instance that runs (a second launch only hands over to it): left over if the app was killed while unlocked.
-    app.connect_startup(|_| files::wipe(None));
+    app.connect_startup(|_| {
+        // GTK picks the direction from the system's language; Settings → Language may have picked another.
+        gtk::Widget::set_default_direction(l10n::direction());
+        files::wipe(None)
+    });
     app.connect_activate(|app| {
         // Hidden, it's locked and ending sessions before quitting: shown again, it stays (one model per process).
         if let Some(w) = app.windows().into_iter().next() {
@@ -73,7 +80,7 @@ fn build(app: &adw::Application) {
     let window = adw::ApplicationWindow::builder().application(app).title("Plaintext").default_width(1100).default_height(720).width_request(360).height_request(400).build();
     let toasts = adw::ToastOverlay::new();
     let banner = adw::Banner::new("");
-    banner.set_button_label(Some("Dismiss"));
+    banner.set_button_label(Some(t("Dismiss")));
     // Plain text: messages carry names and paths.
     banner.set_use_markup(false);
     let stack = gtk::Stack::new();
@@ -148,7 +155,7 @@ fn build(app: &adw::Application) {
         h.toast = Some(Box::new(move |text, undo| {
             let toast = adw::Toast::new(&glib::markup_escape_text(text));
             if let Some(undo) = undo {
-                toast.set_button_label(Some("Undo"));
+                toast.set_button_label(Some(l10n::t(/* i18n */ "Undo")));
                 toast.set_timeout(5);
                 toast.connect_button_clicked(move |_| undo());
             } else {
@@ -169,7 +176,7 @@ fn build(app: &adw::Application) {
             b.set_title(text.unwrap_or(""));
             // A sync problem naming a vault offers to leave it (the only way to, for one that's no longer listed);
             // Cancel there dismisses it too.
-            b.set_button_label(Some(if leave { "Leave…" } else { "Dismiss" }));
+            b.set_button_label(Some(if leave { l10n::t(/* i18n */ "Leave…") } else { l10n::t(/* i18n */ "Dismiss") }));
             b.set_revealed(text.is_some());
             // One at a time, gone with the banner: a toast up blocks the ones after it.
             if let Some(t) = over.borrow().upgrade() {
@@ -193,15 +200,15 @@ fn build(app: &adw::Application) {
         let (m, w) = (Rc::downgrade(&model), window.downgrade());
         h.notice = Some(Box::new(move |a, n| {
             let (Some(m), Some(w)) = (m.upgrade(), w.upgrade()) else { return };
-            let d = adw::AlertDialog::new(Some(&format!("A notice from {}", a.server.split("://").last().unwrap_or(&a.server))), None);
+            let d = adw::AlertDialog::new(Some(&tf("A notice from {server}", &[("server", &a.server.split("://").last().unwrap_or(&a.server))])), None);
             // A selectable label, not the body, so it can take the focus from OK (below).
             let text = gtk::Label::builder().label(n.text.as_str()).selectable(true).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).xalign(0.0).build();
             d.set_extra_child(Some(&text));
             let url = n.url.clone().filter(|u| u.starts_with("https://"));
             if let Some(host) = url.as_deref().and_then(|u| u["https://".len()..].split(['/', '?', '#']).next()) {
-                d.add_response("more", &format!("Read more on {host}"));
+                d.add_response("more", &tf("Read more on {host}", &[("host", &host)]));
             }
-            d.add_response("ok", "OK");
+            d.add_response("ok", l10n::t(/* i18n */ "OK"));
             // No default response, and Escape isn't OK: it pops up after a sync, and a key meant
             // for something else mustn't dismiss it unread. Escaped, it comes back after the next unlock.
             d.set_close_response("later");
@@ -239,7 +246,7 @@ fn build(app: &adw::Application) {
         let leave = m.banner_leave();
         // A check, leave or rename of that vault is still running: keep the banner, as Leave… would do nothing now.
         if leave.as_ref().is_some_and(|(a, v)| m.is_running(&model::vault_key(a, v))) {
-            return m.toast("Still busy with this vault. Try again in a moment.");
+            return m.toast(t("Still busy with this vault. Try again in a moment."));
         }
         m.dismiss_banner();
         if let Some((a, v)) = leave {
@@ -256,7 +263,7 @@ fn build(app: &adw::Application) {
     });
     show_screen();
     if model.settings.borrow().read_only {
-        model.warn(&format!("Plaintext couldn't read {}, so it won't change it this time. Check that file's owner and permissions.", store::config_dir().join("settings.json").display()));
+        model.warn(&tf("Plaintext couldn't read {path}, so it won't change it this time. Check that file's owner and permissions.", &[("path", &store::config_dir().join("settings.json").display())]));
     }
 
     // Quit from the tray's menu, Ctrl+Q or SIGTERM: closing quits instead of going back to the tray, until the window
@@ -356,15 +363,15 @@ fn build(app: &adw::Application) {
             let d = if adding || importing {
                 // A dialog, as the Add account or Import dialog would cover a toast.
                 let (heading, body) = if adding {
-                    ("Still adding your account", "Close Plaintext once that's done, so this computer keeps its Secret Key.")
+                    (t("Still adding your account"), t("Close Plaintext once that's done, so this computer keeps its Secret Key."))
                 } else {
-                    ("Still importing", "Close Plaintext once the import is done, so nothing is left half-imported. Stopping it ends it after the item it's on.")
+                    (t("Still importing"), t("Close Plaintext once the import is done, so nothing is left half-imported. Stopping it ends it after the item it's on."))
                 };
                 let a = adw::AlertDialog::new(Some(heading), Some(body));
-                a.add_response("ok", "OK");
+                a.add_response("ok", t("OK"));
                 if importing {
                     // Its dialog may be gone (a lock closes it): stopping is offered here too.
-                    a.add_response("stop", "Stop importing");
+                    a.add_response("stop", t("Stop importing"));
                     let m = m.clone();
                     a.connect_response(Some("stop"), move |_, _| m.stop_import());
                 }
@@ -373,13 +380,14 @@ fn build(app: &adw::Application) {
             } else {
                 // The signup still on its kit step, or an account past it or added before (Settings has the kit then).
                 let on_kit_step = m.kit_step.borrow().as_ref().is_some_and(|id| m.setup_account().as_ref() == Some(id) && unsaved.iter().any(|k| &k.id == id));
-                let where_ = if on_kit_step { "with Save as PDF or Print, on the Emergency Kit step or later in Settings → Accounts" } else { "from Settings → Accounts while the account is unlocked" };
-                let body = format!(
-                    "This computer couldn't store the Secret Key of {}, so it's gone once Plaintext quits and you'll need the Emergency Kit to sign in again. Save the kit first, {where_}.",
-                    unsaved.iter().map(|k| k.name()).collect::<Vec<_>>().join(", ")
-                );
+                let names = unsaved.iter().map(|k| k.name()).collect::<Vec<_>>().join(", ");
+                let body = if on_kit_step {
+                    tf("This computer couldn't store the Secret Key of {name}, so it's gone once Plaintext quits and you'll need the Emergency Kit to sign in again. Save the kit first, with Save as PDF or Print, on the Emergency Kit step or later in Settings → Accounts.", &[("name", &names)])
+                } else {
+                    tf("This computer couldn't store the Secret Key of {name}, so it's gone once Plaintext quits and you'll need the Emergency Kit to sign in again. Save the kit first, from Settings → Accounts while the account is unlocked.", &[("name", &names)])
+                };
                 let (q, w2) = (quit_anyway.clone(), w.clone());
-                ui::confirm(w, "Quit without saving the Emergency Kit?", &body, "Quit", move || {
+                ui::confirm(w, t("Quit without saving the Emergency Kit?"), &body, t("Quit"), move || {
                     q.set(true);
                     // Once the dialog is done with its response; a dialog SIGTERM asked over would take the close.
                     let w2 = w2.clone();
@@ -556,11 +564,11 @@ fn guard_exit(app: &adw::Application, window: &adw::ApplicationWindow, model: &R
             let want = if !w.is_visible() && !tray::background() {
                 None
             } else if m.adding.get() > 0 {
-                Some("Adding an account: its Secret Key isn't stored yet")
+                Some(t("Adding an account: its Secret Key isn't stored yet"))
             } else if m.known().iter().any(|k| unsaved_kit(&m, &k.id)) {
-                Some("Save the Emergency Kit first: the Secret Key is only in memory")
+                Some(t("Save the Emergency Kit first: the Secret Key is only in memory"))
             } else if m.importing.get() {
-                Some("Importing: stopping now would leave it half-imported")
+                Some(t("Importing: stopping now would leave it half-imported"))
             } else {
                 None
             };
@@ -759,29 +767,29 @@ fn add_actions(app: &adw::Application, window: &adw::ApplicationWindow, model: &
 /// What the shortcuts window lists, by group: `add_actions`' accelerators and the item list's keys.
 const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
     (
-        "Items",
+        /* i18n */ "Items",
         &[
-            ("<Control>f", "Search (or just start typing)"),
-            ("Up Down", "Previous or next item"),
-            ("Return", "Open the item (in the search, the first match)"),
-            ("<Shift>Up <Shift>Down", "Select a range (also Shift+click; Ctrl+click adds one)"),
-            ("<Control>n", "New item"),
-            ("<Control>e", "Edit the item"),
-            ("<Control>s", "Save, in the editor"),
-            ("<Control>a", "Select every item in the list"),
-            ("Escape", "Back from an earlier version, to one item, or clear the search"),
+            ("<Control>f", /* i18n */ "Search (or just start typing)"),
+            ("Up Down", /* i18n */ "Previous or next item"),
+            ("Return", /* i18n */ "Open the item (in the search, the first match)"),
+            ("<Shift>Up <Shift>Down", /* i18n */ "Select a range (also Shift+click; Ctrl+click adds one)"),
+            ("<Control>n", /* i18n */ "New item"),
+            ("<Control>e", /* i18n */ "Edit the item"),
+            ("<Control>s", /* i18n */ "Save, in the editor"),
+            ("<Control>a", /* i18n */ "Select every item in the list"),
+            ("Escape", /* i18n */ "Back from an earlier version, to one item, or clear the search"),
         ],
     ),
-    ("Copy from the item", &[("<Control>c", "Password"), ("<Control><Shift>c", "Username"), ("<Control><Alt>c", "One-time code")]),
+    (/* i18n */ "Copy from the item", &[("<Control>c", /* i18n */ "Password"), ("<Control><Shift>c", /* i18n */ "Username"), ("<Control><Alt>c", /* i18n */ "One-time code")]),
     (
         "Plaintext",
         &[
-            ("<Control>i", "Inbox"),
-            ("F5 <Control>r", "Sync now"),
-            ("<Control>comma", "Settings"),
-            ("<Control>question", "Keyboard shortcuts"),
-            ("<Control>l", "Lock"),
-            ("<Control>q", "Quit"),
+            ("<Control>i", /* i18n */ "Inbox"),
+            ("F5 <Control>r", /* i18n */ "Sync now"),
+            ("<Control>comma", /* i18n */ "Settings"),
+            ("<Control>question", /* i18n */ "Keyboard shortcuts"),
+            ("<Control>l", /* i18n */ "Lock"),
+            ("<Control>q", /* i18n */ "Quit"),
         ],
     ),
 ];
@@ -790,9 +798,9 @@ fn shortcuts_window() -> gtk::ShortcutsWindow {
     let esc = |t: &str| glib::markup_escape_text(t).to_string();
     let mut xml = String::from(r#"<interface><object class="GtkShortcutsWindow" id="shortcuts"><child><object class="GtkShortcutsSection"><property name="section-name">main</property>"#);
     for (title, keys) in SHORTCUTS {
-        xml += &format!(r#"<child><object class="GtkShortcutsGroup"><property name="title">{}</property>"#, esc(title));
+        xml += &format!(r#"<child><object class="GtkShortcutsGroup"><property name="title">{}</property>"#, esc(t(title)));
         for (accel, what) in *keys {
-            xml += &format!(r#"<child><object class="GtkShortcutsShortcut"><property name="accelerator">{}</property><property name="title">{}</property></object></child>"#, esc(accel), esc(what));
+            xml += &format!(r#"<child><object class="GtkShortcutsShortcut"><property name="accelerator">{}</property><property name="title">{}</property></object></child>"#, esc(accel), esc(t(what)));
         }
         xml += "</object></child>";
     }
@@ -802,14 +810,15 @@ fn shortcuts_window() -> gtk::ShortcutsWindow {
 
 fn about(w: &adw::ApplicationWindow, model: &Rc<Model>) {
     let a = adw::AboutDialog::new();
-    a.add_link("Send Feedback…", &ui::feedback_mail(model).url);
+    a.add_link(t("Send Feedback…"), &ui::feedback_mail(model).url);
     a.set_application_name("Plaintext");
     a.set_application_icon(APP_ID);
     a.set_version(env!("CARGO_PKG_VERSION"));
     a.set_website("https://getplaintext.org");
     a.set_issue_url("https://github.com/backmeupplz/plaintext/issues");
     a.set_license_type(gtk::License::MitX11);
-    // its links too, in an AppImage (ui::appimage_launch); Send Feedback… as everywhere else, with its fallback
+    // its links too, in an AppImage (ui::appimage_launch) and through ui::launch (a language chosen in Settings stays out
+    // of the browser); Send Feedback… as everywhere else, with its fallback
     let (m, win) = (model.clone(), w.clone());
     a.connect_activate_link(move |a, uri| {
         if uri.starts_with("mailto:") {
@@ -818,11 +827,14 @@ fn about(w: &adw::ApplicationWindow, model: &Rc<Model>) {
             ui::send_feedback(&win, &m);
             return true;
         }
-        ui::appimage_launch(uri)
+        if !ui::appimage_launch(uri) {
+            ui::launch(&win, uri, |_| {});
+        }
+        true
     });
-    a.set_comments(
+    a.set_comments(t(
         "Plaintext uses post-quantum cryptography: ML-KEM-768 with X25519 to seal vault keys, ML-DSA-65 with Ed25519 for signatures, and X25519MLKEM768 for HTTPS. Plaintext Cloud or your own server keeps your vaults only as ciphertext, so nobody who breaks in can read them or crack your password offline. The server still sees usernames, device names, IP addresses, who shares which vault, item counts, sizes and timing.",
-    );
+    ));
     a.present(Some(w));
 }
 

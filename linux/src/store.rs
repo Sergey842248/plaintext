@@ -118,6 +118,8 @@ pub struct Settings {
     pub imported: bool,
     pub browser_dismissed: bool,
     pub setup_dismissed: bool,
+    /// Settings → Language: the language the app speaks (`de`, `pt-BR`, l10n::LANGUAGES), or "" for the system's.
+    pub language: String,
     /// The file on disk couldn't be read nor moved aside: never overwrite it.
     #[serde(skip)]
     pub read_only: bool,
@@ -147,6 +149,7 @@ impl Default for Settings {
             imported: false,
             browser_dismissed: false,
             setup_dismissed: false,
+            language: String::new(),
             read_only: false,
         }
     }
@@ -321,6 +324,12 @@ fn write_settings(n: u64, json: &[u8]) {
         eprintln!("plaintext: couldn't save the settings: {e}");
     }
     *written = n;
+}
+
+/// Settings → Language, read before GTK starts (l10n::init): just the file, without `load`'s moving a bad one aside.
+pub fn chosen_language() -> String {
+    let file = std::fs::read(config_dir().join("settings.json")).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok());
+    file.and_then(|v| v["language"].as_str().map(str::to_string)).unwrap_or_default()
 }
 
 /// Whether this is the plaintext snap. Not just `SNAP`: classic snaps (an editor's terminal, say) pass that on to

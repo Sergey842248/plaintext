@@ -4,7 +4,8 @@
 
 use crate::editor::{GenScope, generator};
 use crate::fprint::{Outcome, Verify};
-use crate::model::{ImportWatch, Model, NEW_VAULT, account_label, count, error_text, grouped, vault_key};
+use crate::l10n::{self, t, tf};
+use crate::model::{ImportWatch, Model, NEW_VAULT, account_label, error_text, grouped, vault_key};
 use crate::onboarding::{KeyFinish, fingerprint_missing, key_step, onboarding};
 use crate::store::Known;
 use crate::ui::{self, boxed_list, label, vbox};
@@ -15,31 +16,55 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use zeroize::Zeroizing;
 
-const AUTO_LOCK: [(u32, &str); 6] = [(1, "After 1 minute"), (5, "After 5 minutes"), (10, "After 10 minutes"), (30, "After 30 minutes"), (60, "After 1 hour"), (0, "Only when locked or closed")];
-const CLIPBOARD: [(u32, &str); 4] = [(30, "After 30 seconds"), (90, "After 90 seconds"), (180, "After 3 minutes"), (0, "Never")];
+const AUTO_LOCK: [u32; 6] = [1, 5, 10, 30, 60, 0];
+const CLIPBOARD: [u32; 4] = [30, 90, 180, 0];
+
+/// An idle time in minutes (0: only on a lock or close), in the web app's words.
+fn lock_text(m: u32) -> String {
+    match m {
+        0 => t("Only when locked or closed").into(),
+        m if m % 60 == 0 => tf("After {n} hours", &[("n", &(m / 60))]),
+        m => tf("After {n} minutes", &[("n", &m)]),
+    }
+}
+
+/// How long a copied secret stays, in seconds (0: never cleared).
+fn clear_text(s: u32) -> String {
+    match s {
+        0 => t("Never").into(),
+        30 => t("After 30 seconds").into(),
+        90 => t("After 90 seconds").into(),
+        s => tf("After {n} minutes", &[("n", &(s / 60))]),
+    }
+}
+
+/// A StringList of `texts`.
+fn strings(texts: &[String]) -> gtk::StringList {
+    gtk::StringList::new(&texts.iter().map(String::as_str).collect::<Vec<_>>())
+}
 
 pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     let d = adw::PreferencesDialog::new();
-    d.set_title("Settings");
+    d.set_title(t("Settings"));
     let page = adw::PreferencesPage::new();
     d.add(&page);
 
     let accounts = adw::PreferencesGroup::new();
-    accounts.set_title("Accounts");
+    accounts.set_title(t("Accounts"));
     let account_list = boxed_list();
     accounts.add(&account_list);
     page.add(&accounts);
     let vaults = adw::PreferencesGroup::new();
-    vaults.set_title("Vaults");
+    vaults.set_title(t("Vaults"));
     let vault_list = boxed_list();
     vaults.add(&vault_list);
     page.add(&vaults);
     let clients = adw::PreferencesGroup::new();
-    clients.set_title("Browsers and the CLI");
+    clients.set_title(t("Browsers and the CLI"));
     clients.set_description(Some(if crate::store::in_snap() {
-        "The plaintext CLI in this snap can unlock through this app: run plaintext pair. Plaintext asks you each time it unlocks. Browsers can't reach an app inside a snap, so the Plaintext extension needs one of Plaintext's other Linux packages."
+        t("The plaintext CLI in this snap can unlock through this app: run plaintext pair. Plaintext asks you each time it unlocks. Browsers can't reach an app inside a snap, so the Plaintext extension needs one of Plaintext's other Linux packages.")
     } else {
-        "The Plaintext extension in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox can fill from your vaults through this app, and the plaintext CLI can unlock through it. Pair the extension in its settings, or run plaintext pair. Plaintext asks you each time one of them unlocks."
+        t("The Plaintext extension in Chrome, Chromium, Brave, Edge, Vivaldi or Firefox can fill from your vaults through this app, and the plaintext CLI can unlock through it. Pair the extension in its settings, or run plaintext pair. Plaintext asks you each time one of them unlocks.")
     }));
     let client_list = boxed_list();
     clients.add(&client_list);
@@ -92,9 +117,9 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     });
 
     let security = adw::PreferencesGroup::new();
-    security.set_title("Security");
+    security.set_title(t("Security"));
     let finger = adw::SwitchRow::new();
-    finger.set_title("Unlock with fingerprint");
+    finger.set_title(t("Unlock with fingerprint"));
     finger.set_active(model.settings.borrow().biometrics);
     finger.set_sensitive(false);
     security.add(&finger);
@@ -105,7 +130,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
             match fingerprint_missing(&m, &s) {
                 None => {
                     f.set_sensitive(true);
-                    f.set_subtitle("Your session waits in your keyring until a finger you enrolled matches. Your password is never stored.");
+                    f.set_subtitle(t("Your session waits in your keyring until a finger you enrolled matches. Your password is never stored."));
                 }
                 Some(why) => f.set_subtitle(why),
             }
@@ -113,7 +138,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         });
     }
     let face = adw::SwitchRow::new();
-    face.set_title("Unlock with face");
+    face.set_title(t("Unlock with face"));
     face.set_active(model.settings.borrow().face_unlock);
     face.set_sensitive(false);
     security.add(&face);
@@ -121,16 +146,18 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         let (m, f) = (model.clone(), face.clone());
         glib::spawn_future_local(async move {
             let why = m.check_face().await;
-            let why = why.or((!m.keys.has_secret_service()).then_some("This computer has no keyring (Secret Service, such as GNOME Keyring or KWallet) to keep your session in."));
+            let why = why.or((!m.keys.has_secret_service()).then_some(/* i18n */ "This computer has no keyring (Secret Service, such as GNOME Keyring or KWallet) to keep your session in."));
             match why {
                 None => {
                     f.set_sensitive(true);
-                    f.set_subtitle("Your system asks who you are: Howdy looks for your face, and the same prompt also takes your computer's password. Your session waits in your keyring until then.");
+                    f.set_subtitle(t("Your system asks who you are: Howdy looks for your face, and the same prompt also takes your computer's password. Your session waits in your keyring until then."));
                 }
                 // Still shown when on, so it can be turned off.
                 Some(why) => {
                     f.set_sensitive(f.is_active());
-                    f.set_subtitle(&format!("Uses Howdy. {why}"));
+                    // face.rs says why in English.
+                    f.set_subtitle(&tf("Uses Howdy. {why}", &[("why", &l10n::lookup(why))]));
+
                 }
             }
             let off = why.is_some();
@@ -144,25 +171,25 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         });
     }
     let lock = ui::combo_row();
-    lock.set_title("Lock when idle");
-    lock.set_subtitle("Plaintext also locks when you lock the screen.");
-    lock.set_model(Some(&gtk::StringList::new(&AUTO_LOCK.map(|a| a.1))));
+    lock.set_title(t("Lock when idle"));
+    lock.set_subtitle(t("Plaintext also locks when you lock the screen."));
+    lock.set_model(Some(&strings(&AUTO_LOCK.map(lock_text))));
     let cur = model.settings.borrow().auto_lock_minutes;
-    lock.set_selected(AUTO_LOCK.iter().position(|a| a.0 == cur).unwrap_or(2) as u32);
+    lock.set_selected(AUTO_LOCK.iter().position(|a| *a == cur).unwrap_or(2) as u32);
     let m = model.clone();
     lock.connect_selected_notify(move |r| {
-        m.settings.borrow_mut().auto_lock_minutes = AUTO_LOCK[r.selected() as usize].0;
+        m.settings.borrow_mut().auto_lock_minutes = AUTO_LOCK[r.selected() as usize];
         m.save_settings();
     });
     security.add(&lock);
     let clip = ui::combo_row();
-    clip.set_title("Clear copied secrets");
-    clip.set_model(Some(&gtk::StringList::new(&CLIPBOARD.map(|a| a.1))));
+    clip.set_title(t("Clear copied secrets"));
+    clip.set_model(Some(&strings(&CLIPBOARD.map(clear_text))));
     let cur = model.settings.borrow().clipboard_seconds;
-    clip.set_selected(CLIPBOARD.iter().position(|a| a.0 == cur).unwrap_or(1) as u32);
+    clip.set_selected(CLIPBOARD.iter().position(|a| *a == cur).unwrap_or(1) as u32);
     let m = model.clone();
     clip.connect_selected_notify(move |r| {
-        m.settings.borrow_mut().clipboard_seconds = CLIPBOARD[r.selected() as usize].0;
+        m.settings.borrow_mut().clipboard_seconds = CLIPBOARD[r.selected() as usize];
         m.save_settings();
     });
     security.add(&clip);
@@ -172,9 +199,9 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     page.add(&quick_group(model));
 
     let items = adw::PreferencesGroup::new();
-    items.set_title("Items");
+    items.set_title(t("Items"));
     let recent = adw::SwitchRow::new();
-    recent.set_title("Most recently changed first");
+    recent.set_title(t("Most recently changed first"));
     recent.set_active(model.settings.borrow().sort_recent);
     let m = model.clone();
     recent.connect_active_notify(move |r| {
@@ -184,19 +211,35 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     });
     items.add(&recent);
     let icons = adw::SwitchRow::new();
-    icons.set_title("Website icons");
-    icons.set_subtitle("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with.");
+    icons.set_title(t("Website icons"));
+    icons.set_subtitle(t("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with."));
     icons.set_active(model.settings.borrow().site_icons);
     let m = model.clone();
     icons.connect_active_notify(move |r| m.set_site_icons(r.is_active()));
     items.add(&icons);
     page.add(&items);
 
+    let language = adw::PreferencesGroup::new();
+    let choice = ui::combo_row();
+    choice.set_title(t("Language"));
+    choice.set_subtitle(t("Plaintext speaks it the next time it opens."));
+    let names: Vec<&str> = std::iter::once(t("Same as this device")).chain(l10n::LANGUAGES.iter().map(|l| l.1)).collect();
+    choice.set_model(Some(&gtk::StringList::new(&names)));
+    let cur = model.settings.borrow().language.clone();
+    choice.set_selected(l10n::LANGUAGES.iter().position(|l| l.0 == cur).map_or(0, |i| i as u32 + 1));
+    let m = model.clone();
+    choice.connect_selected_notify(move |r| {
+        m.settings.borrow_mut().language = r.selected().checked_sub(1).and_then(|i| l10n::LANGUAGES.get(i as usize)).map_or(String::new(), |l| l.0.to_string());
+        m.save_settings();
+    });
+    language.add(&choice);
+    page.add(&language);
+
     let links = adw::PreferencesGroup::new();
-    links.set_title("Share links");
-    links.set_description(Some("If you host your own copy of the page that opens share links, put its address here."));
+    links.set_title(t("Share links"));
+    links.set_description(Some(t("If you host your own copy of the page that opens share links, put its address here.")));
     let link_page = adw::EntryRow::new();
-    link_page.set_title("Link page");
+    link_page.set_title(t("Link page"));
     link_page.add_css_class("monospace");
     let default_page = plaintext_ffi::default_link_page();
     let current = model.settings.borrow().link_page.clone();
@@ -211,9 +254,9 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     page.add(&links);
 
     let data = adw::PreferencesGroup::new();
-    data.set_title("Import and export");
-    data.set_description(Some("Bring your items over from 1Password, Bitwarden, KeePass or a browser, or save them as a file another password manager can import."));
-    for (title, f) in [("Import…", import_dialog as fn(&gtk::Widget, &Rc<Model>)), ("Export…", export_dialog)] {
+    data.set_title(t("Import and export"));
+    data.set_description(Some(t("Bring your items over from 1Password, Bitwarden, KeePass or a browser, or save them as a file another password manager can import.")));
+    for (title, f) in [(t("Import…"), import_dialog as fn(&gtk::Widget, &Rc<Model>)), (t("Export…"), export_dialog)] {
         let row = adw::ActionRow::new();
         row.set_title(title);
         row.set_activatable(true);
@@ -230,25 +273,25 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
 pub fn shortcut_text(s: &crate::shortcut::Status) -> String {
     use crate::shortcut::Status;
     match s {
-        Status::Asking => "Asking your desktop for a shortcut…".into(),
-        Status::Bound(t) if !t.is_empty() => format!("{t} in any app. Change it in your desktop's keyboard settings."),
-        Status::Bound(_) => "Set its key in your desktop's keyboard settings, under Plaintext.".into(),
-        Status::Unavailable => "Your desktop doesn't let apps add a shortcut. Bind a key to plaintext-desktop --quick-access in its keyboard settings.".into(),
+        Status::Asking => t("Asking your desktop for a shortcut…").into(),
+        Status::Bound(keys) if !keys.is_empty() => tf("{keys} in any app. Change it in your desktop's keyboard settings.", &[("keys", keys)]),
+        Status::Bound(_) => t("Set its key in your desktop's keyboard settings, under Plaintext.").into(),
+        Status::Unavailable => t("Your desktop doesn't let apps add a shortcut. Bind a key to plaintext-desktop --quick-access in its keyboard settings.").into(),
     }
 }
 
 /// Quick Access (the tray's menu or a shortcut, quick.rs) and keeping Plaintext in the tray when its window closes.
 fn quick_group(model: &Rc<Model>) -> adw::PreferencesGroup {
-    let g = group("Quick Access");
-    g.set_description(Some("A small search window over your unlocked vaults, to copy a username, password or one-time code into another app. It copies; it can't type into other apps on Linux."));
+    let g = group(t("Quick Access"));
+    g.set_description(Some(t("A small search window over your unlocked vaults, to copy a username, password or one-time code into another app. It copies; it can't type into other apps on Linux.")));
     let keep = adw::SwitchRow::new();
-    keep.set_title("Keep running in the background");
+    keep.set_title(t("Keep running in the background"));
     keep.set_subtitle(if crate::tray::shown() && crate::store::in_snap() {
-        "When its window closes, Plaintext stays in the tray, for Quick Access."
+        t("When its window closes, Plaintext stays in the tray, for Quick Access.")
     } else if crate::tray::shown() {
-        "When its window closes, Plaintext stays in the tray, for Quick Access and the browser extension."
+        t("When its window closes, Plaintext stays in the tray, for Quick Access and the browser extension.")
     } else {
-        "Your panel shows no tray icons right now, so closing the window quits Plaintext. On GNOME, the AppIndicator extension adds a tray."
+        t("Your panel shows no tray icons right now, so closing the window quits Plaintext. On GNOME, the AppIndicator extension adds a tray.")
     });
     keep.set_active(model.settings.borrow().keep_running);
     let m = model.clone();
@@ -262,11 +305,11 @@ fn quick_group(model: &Rc<Model>) -> adw::PreferencesGroup {
     // and the tray's Lock still lock (main.rs, `connect_close_request`). It means nothing when closing quits, so it
     // follows the switch above.
     let lock = adw::SwitchRow::new();
-    lock.set_title("Lock when the window closes");
+    lock.set_title(t("Lock when the window closes"));
     lock.set_subtitle(if crate::store::in_snap() {
-        "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt."
+        t("Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.")
     } else {
-        "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling."
+        t("Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.")
     });
     lock.set_active(model.settings.borrow().lock_on_close);
     keep.bind_property("active", &lock, "sensitive").sync_create().build();
@@ -277,8 +320,8 @@ fn quick_group(model: &Rc<Model>) -> adw::PreferencesGroup {
     });
     g.add(&lock);
     let key = adw::ActionRow::new();
-    key.set_title("Shortcut");
-    key.set_subtitle(&shortcut_text(&crate::shortcut::status()));
+    key.set_title(t("Shortcut"));
+    key.set_subtitle(&glib::markup_escape_text(&shortcut_text(&crate::shortcut::status())));
     key.set_subtitle_selectable(true);
     g.add(&key);
     g
@@ -294,11 +337,11 @@ fn fill_accounts(d: &adw::PreferencesDialog, model: &Rc<Model>, list: &gtk::List
         row.set_title(&glib::markup_escape_text(&k.username));
         let info = model.account(&k.id);
         let status = match &info {
-            None => " · Locked",
-            Some(a) if a.pending => " · Changes waiting to sync",
-            Some(_) => "",
+            None => Some(t("Locked")),
+            Some(a) if a.pending => Some(t("Changes waiting to sync")),
+            Some(_) => None,
         };
-        row.set_subtitle(&glib::markup_escape_text(&format!("{}{status}", k.host())));
+        row.set_subtitle(&glib::markup_escape_text(&status.map_or_else(|| k.host().to_string(), |s| format!("{} · {s}", k.host()))));
         row.add_prefix(&gtk::Image::from_icon_name("avatar-default-symbolic"));
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         row.set_activatable(true);
@@ -311,7 +354,7 @@ fn fill_accounts(d: &adw::PreferencesDialog, model: &Rc<Model>, list: &gtk::List
         list.append(&row);
     }
     let add = adw::ActionRow::new();
-    add.set_title("Add account");
+    add.set_title(t("Add account"));
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
     add.set_activatable(true);
     let m = model.clone();
@@ -350,11 +393,11 @@ fn fill_clients(model: &Rc<Model>, list: &gtk::ListBox) {
         let row = adw::ActionRow::new();
         // Named by the program itself: plain text.
         row.set_use_markup(false);
-        row.set_title(&p.name);
-        row.set_subtitle(&format!("Paired {}", day(p.added)));
-        let remove = gtk::Button::with_label("Remove");
+        row.set_title(&l10n::lookup(&p.name));
+        row.set_subtitle(&tf("Paired {date}", &[("date", &day(p.added))]));
+        let remove = gtk::Button::with_label(t("Remove"));
         remove.set_valign(gtk::Align::Center);
-        remove.update_property(&[gtk::accessible::Property::Label(&format!("Remove {}", p.name))]);
+        remove.update_property(&[gtk::accessible::Property::Label(&tf("Remove {name}", &[("name", &l10n::lookup(&p.name))]))]);
         let m = model.clone();
         remove.connect_clicked(move |_| crate::native::remove(&m, &p.id));
         row.add_suffix(&remove);
@@ -362,9 +405,7 @@ fn fill_clients(model: &Rc<Model>, list: &gtk::ListBox) {
     }
 }
 
-fn vault_name(name: &str) -> &str {
-    if name.is_empty() { "Untitled vault" } else { name }
-}
+use crate::sharing::vault_name;
 
 /// Every open account's vaults: Rename for their owners, Leave (which deletes it when nobody else uses it, as the other
 /// apps and the CLI say: the list here may not know who joined since the last sync) for all but the default vault,
@@ -378,26 +419,26 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
         let row = adw::ActionRow::new();
         row.set_title(&glib::markup_escape_text(vault_name(&v.name)));
         let role = match v.role {
-            Some(Role::Owner) => "Owner",
-            Some(Role::Writer) => "Can edit",
-            _ => "Can view",
+            Some(Role::Owner) => t("Owner"),
+            Some(Role::Writer) => t("Can edit"),
+            _ => t("Can view"),
         };
-        let mut sub = vec![count(v.item_count, "item", "items"), role.to_string()];
+        let mut sub = vec![tf("{n} items", &[("n", &v.item_count)]), role.to_string()];
         if v.members.len() > 1 {
-            sub.push(count(v.members.len() as u32, "member", "members"));
+            sub.push(tf("{n} members", &[("n", &v.members.len())]));
         }
         if multi && let Some(a) = model.account(&v.account_id) {
             sub.push(account_label(&a.server, &a.username));
         }
         row.set_subtitle(&glib::markup_escape_text(&sub.join(" · ")));
         if v.role == Some(Role::Owner) {
-            let b = ui::icon_button("document-edit-symbolic", &format!("Rename {}", vault_name(&v.name)));
+            let b = ui::icon_button("document-edit-symbolic", &tf("Rename {name}", &[("name", &vault_name(&v.name))]));
             b.set_valign(gtk::Align::Center);
             ui::busy_for(&b, model, &vault_key(&v.account_id, &v.id), "rename", "");
             let (m, v2, r) = (model.clone(), v.clone(), refresh.clone());
             b.connect_clicked(move |b| {
                 let (m2, v3, r2) = (m.clone(), v2.clone(), r.clone());
-                name_dialog(b, "Rename vault", "Save", &v2.name, None, move |_, name| {
+                name_dialog(b, t("Rename vault"), t("Save"), &v2.name, None, move |_, name| {
                     let r3 = r2.clone();
                     m2.rename_vault(&v3.account_id, &v3.id, &name, move |_| r3());
                 });
@@ -405,7 +446,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
             row.add_suffix(&b);
         }
         if !v.is_default && !v.is_account {
-            let b = ui::icon_button("application-exit-symbolic", &format!("Leave {}", vault_name(&v.name)));
+            let b = ui::icon_button("application-exit-symbolic", &tf("Leave {name}", &[("name", &vault_name(&v.name))]));
             b.set_valign(gtk::Align::Center);
             let (m, v2, r) = (model.clone(), v.clone(), refresh.clone());
             ui::busy_for(&b, model, &vault_key(&v.account_id, &v.id), "leave", "");
@@ -415,7 +456,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
         list.append(&row);
     }
     let add = adw::ActionRow::new();
-    add.set_title("New vault");
+    add.set_title(t("New vault"));
     add.add_prefix(&gtk::Image::from_icon_name("list-add-symbolic"));
     add.set_activatable(true);
     add.set_sensitive(!model.accounts.borrow().is_empty() && !model.is_running(NEW_VAULT));
@@ -423,7 +464,7 @@ fn fill_vaults(model: &Rc<Model>, list: &gtk::ListBox, refresh: &Rc<dyn Fn()>) {
     add.connect_activated(move |row| {
         let accounts: Vec<(String, String)> = m.accounts.borrow().iter().map(|a| (a.id.clone(), account_label(&a.server, &a.username))).collect();
         let (m2, r2) = (m.clone(), r.clone());
-        name_dialog(row, "New vault", "Create", "", Some(accounts), move |account, name| {
+        name_dialog(row, t("New vault"), t("Create"), "", Some(accounts), move |account, name| {
             let r3 = r2.clone();
             m2.create_vault(&account, &name, move |_, _| r3());
         });
@@ -436,18 +477,19 @@ pub fn name_dialog(parent: &impl IsA<gtk::Widget>, title: &str, yes: &str, curre
     let d = adw::AlertDialog::new(Some(title), None);
     let list = boxed_list();
     let name = adw::EntryRow::new();
-    name.set_title("Name");
+    name.set_title(t("Name"));
     name.set_text(current);
     list.append(&name);
     let accounts = accounts.unwrap_or_default();
     let pick = ui::combo_row();
     if accounts.len() > 1 {
-        pick.set_title("Account");
+        pick.set_title(t("Account"));
         pick.set_model(Some(&gtk::StringList::new(&accounts.iter().map(|a| a.1.as_str()).collect::<Vec<_>>())));
         list.append(&pick);
     }
     d.set_extra_child(Some(&list));
-    d.add_response("cancel", "Cancel");
+    d.add_response("cancel", t("Cancel"));
+
     d.add_response("yes", yes);
     d.set_response_appearance("yes", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("yes"));
@@ -498,19 +540,24 @@ pub fn leave(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: &str, v
             return;
         }
         // None for a vault this device can't open: its id says which one (the banner that offered it is gone).
-        let n = c.name.as_deref().map_or("this vault", vault_name).to_string();
-        let mut text = if c.name.is_none() { format!("Vault {v}. ") } else { String::new() };
-        text += "This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.";
+        let n = c.name.as_deref().map_or(t("this vault"), vault_name).to_string();
+        let heading = match c.name.as_deref() {
+            Some(name) => tf("Leave {name}?", &[("name", &vault_name(name))]),
+            None => t("Leave this vault?").to_string(),
+        };
+        // Whole sentences, each said only when it holds.
+        let mut text = if c.name.is_none() { vec![tf("Vault {id}.", &[("id", &v)])] } else { Vec::new() };
+        text.push(t("This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.").to_string());
         if c.only_owner {
-            text += " You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.";
+            text.push(t("You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.").to_string());
         }
         if c.may_delete {
-            text += " It counts against your storage: if none of the others has room for it, it's deleted for everyone.";
+            text.push(t("It counts against your storage: if none of the others has room for it, it's deleted for everyone.").to_string());
         }
         if c.unsent {
-            text += " Changes to it that haven't reached the server yet are lost.";
+            text.push(t("Changes to it that haven't reached the server yet are lost.").to_string());
         }
-        ui::confirm(&p, &format!("Leave {n}?"), &text, "Leave vault", move || {
+        ui::confirm(&p, &heading, &text.join(" "), t("Leave vault"), move || {
             let r = r.clone();
             m.leave_vault(&a, &v, &n, move |_| r());
         });
@@ -521,25 +568,30 @@ pub fn leave(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: &str, v
 fn plan_text(p: &PlanInfo) -> String {
     let mut c = p.name.chars();
     let name: String = c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default();
-    let Some(until) = p.until else { return name };
-    format!("{name}, {} {}", if p.lapsed { "ended" } else { "until" }, day(until))
+    // The plans' names, translated by their English: /* i18n */ "Trial", /* i18n */ "Personal", /* i18n */ "Team".
+    let plan = l10n::lookup(&name);
+    let Some(until) = p.until else { return plan };
+    let date = day(until);
+    if p.lapsed { tf("{plan}, ended {date}", &[("plan", &plan), ("date", &date)]) } else { tf("{plan}, until {date}", &[("plan", &plan), ("date", &date)]) }
 }
 
-/// A row opening `url` (only an https:// one) in the browser: `title`, and "<prefix> <its host>" under it.
+/// A row opening `url` (only an https:// one) in the browser: `title`, and "<prefix> <its host>" under it. `prefix` is
+/// "Pay at" or "At", in English: the sentence with the host in it is translated whole.
 pub fn link_row(title: &str, prefix: &str, url: String) -> Option<adw::ActionRow> {
     let host = url.strip_prefix("https://")?.split(['/', '?', '#']).next().unwrap_or_default().to_string();
     let row = adw::ActionRow::new();
     row.set_title(title);
-    row.set_subtitle(&glib::markup_escape_text(&format!("{prefix} {host}")));
+    let sub = if prefix == "Pay at" { tf("Pay at {host}", &[("host", &host)]) } else { tf("At {host}", &[("host", &host)]) };
+    row.set_subtitle(&glib::markup_escape_text(&sub));
     row.add_suffix(&gtk::Image::from_icon_name("adw-external-link-symbolic"));
     row.set_activatable(true);
     row.connect_activated(move |r| ui::open_url(r, &url));
     Some(row)
 }
 
-/// "Dec 29, 2026", from seconds since 1970.
+/// "Dec 29, 2026" in English, else the system's way of writing a date, from seconds since 1970.
 pub fn day(seconds: u64) -> String {
-    glib::DateTime::from_unix_local(seconds as i64).and_then(|d| d.format("%b %-d, %Y")).map(|s| s.to_string()).unwrap_or_default()
+    glib::DateTime::from_unix_local(seconds as i64).and_then(|d| d.format(if l10n::language() == "en" { "%b %-d, %Y" } else { "%x" })).map(|s| s.to_string()).unwrap_or_default()
 }
 
 fn info_row(title: &str, value: &str) -> adw::ActionRow {
@@ -619,29 +671,29 @@ fn account_content(
 ) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::new();
     let info = model.account(&k.id);
-    let who = group("Account");
-    who.add(&info_row("Username", &k.username));
-    who.add(&info_row("Server", &k.server));
+    let who = group(t("Account"));
+    who.add(&info_row(t("Username"), &k.username));
+    who.add(&info_row(t("Server"), &k.server));
     if let Some(a) = &info {
-        who.add(&info_row("Your fingerprint", &a.fingerprint));
+        who.add(&info_row(t("Your fingerprint"), &a.fingerprint));
         if a.admin {
-            who.set_description(Some("Server admin"));
+            who.set_description(Some(t("Server admin")));
         }
     }
     page.add(&who);
 
     if let Some(plan) = info.as_ref().and_then(|a| a.plan.clone()) {
-        let g = group("Plan");
-        g.add(&info_row("Plan", &plan_text(&plan)));
+        let g = group(t("Plan"));
+        g.add(&info_row(t("Plan"), &plan_text(&plan)));
         if plan.lapsed {
-            g.set_description(Some("This account is read-only until its plan is renewed. You can still read and export items and delete them for good, and new changes wait on this computer until then. If it stays read-only for 12 months with no sign-in, it may be deleted, along with the vaults nobody else uses."));
+            g.set_description(Some(t("This account is read-only until its plan is renewed. You can still read and export items and delete them for good, and new changes wait on this device until then. If it stays read-only for 12 months with no sign-in, it may be deleted, along with the vaults nobody else uses.")));
         }
         // Rust passes on only a Stripe page on Stripe's own host. Linux has no app store between us and paying.
-        if let Some(row) = plan.checkout.and_then(|u| link_row("Subscribe", "Pay at", u)) {
+        if let Some(row) = plan.checkout.and_then(|u| link_row(t("Subscribe"), "Pay at", u)) {
             g.add(&row);
         }
         // Rust passes on only Stripe's portal or a store's subscriptions page.
-        if let Some(row) = plan.manage.and_then(|u| link_row("Manage subscription", "At", u)) {
+        if let Some(row) = plan.manage.and_then(|u| link_row(t("Manage subscription"), "At", u)) {
             g.add(&row);
         }
         page.add(&g);
@@ -653,10 +705,10 @@ fn account_content(
         page.add(&crate::team::group(model, k, again));
         page.add(&device_group(model, k, verify));
         page.add(&crate::signin_keys::group_for(model, k));
-        let g = group("Emergency Kit and password");
+        let g = group(t("Emergency Kit and password"));
         let kit = adw::ActionRow::new();
-        kit.set_title("Emergency Kit");
-        kit.set_subtitle("Save it as PDF, print it or copy it as text");
+        kit.set_title(t("Emergency Kit"));
+        kit.set_subtitle(t("Save it as PDF, print it or copy it as text"));
         kit.set_activatable(true);
         kit.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         let (m, kk) = (model.clone(), k.clone());
@@ -667,12 +719,12 @@ fn account_content(
             }
             match m.keys.secret_key(&kk.id) {
                 Some(sk) => kit_dialog(b, &m, &sk, &kk.server, &kk.username),
-                None => m.say("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit."),
+                None => m.say(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")),
             }
         });
         g.add(&kit);
         let change = adw::ActionRow::new();
-        change.set_title("Change password");
+        change.set_title(t("Change password"));
         change.set_activatable(true);
         change.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         let (m, kk) = (model.clone(), k.clone());
@@ -684,16 +736,16 @@ fn account_content(
     }
 
     let out = group("");
-    let b = ui::button("Sign out of this account", &["destructive-action", "pill"]);
+    let b = ui::button(t("Sign out of this account"), &["destructive-action", "pill"]);
     b.set_halign(gtk::Align::Center);
     let (m, kk, dd) = (model.clone(), k.clone(), d.downgrade());
     b.connect_clicked(move |b| {
         let (m, id, dd) = (m.clone(), kk.id.clone(), dd.clone());
         ui::confirm(
             b,
-            &format!("Sign out of {}?", kk.name()),
-            "This computer forgets the account and its Secret Key. Signing in again needs your password and Emergency Kit.",
-            "Sign out",
+            &tf("Sign out of {name}?", &[("name", &kk.name())]),
+            t("This computer forgets the account and its Secret Key. Signing in again needs your password and Emergency Kit."),
+            t("Sign out"),
             move || {
                 if let Some(dd) = dd.upgrade() {
                     dd.close();
@@ -705,7 +757,7 @@ fn account_content(
     out.add(&b);
     // Only while it's open: deleting needs its session, and whoever opened another account mustn't delete this one.
     if info.is_some() {
-        let del = ui::button("Delete account", &["flat", "error"]);
+        let del = ui::button(t("Delete account"), &["flat", "error"]);
         del.set_halign(gtk::Align::Center);
         del.set_margin_top(6);
         let (m, kk, dd) = (model.clone(), k.clone(), d.downgrade());
@@ -714,7 +766,7 @@ fn account_content(
                 return;
             }
             if m.keys.secret_key(&kk.id).is_none() {
-                return m.say("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.");
+                return m.say(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
             }
             delete_account(b, &m, &kk, dd.clone());
         });
@@ -727,19 +779,20 @@ fn account_content(
 /// What deleting an account says goes, in the CLI's words (UI.md "Deleting the account"); `billed` is its plan's
 /// store, when it has a plan.
 fn delete_text(name: &str, plan: Option<Option<&str>>) -> String {
-    let mut t = format!(
-        "This deletes {name} for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data."
+    let text = tf(
+        "This deletes {account} for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data.",
+        &[("account", &name)],
     );
-    match plan {
-        None => {}
-        Some(Some("play")) => t.push_str("\n\nIts plan ends with it, but its Google Play subscription doesn't: cancel it first in Google Play, or it keeps renewing."),
-        Some(Some("apple")) => t.push_str("\n\nIts plan ends with it, but its App Store subscription doesn't: cancel it first in the App Store, or it keeps renewing."),
-        Some(_) => t.push_str("\n\nIts plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with."),
-    }
-    t
+    let billed = match plan {
+        None => return text,
+        Some(Some("play")) => t("Its plan ends with it, but its Google Play subscription doesn't: cancel it first in Google Play, or it keeps renewing."),
+        Some(Some("apple")) => t("Its plan ends with it, but its App Store subscription doesn't: cancel it first in the App Store, or it keeps renewing."),
+        Some(_) => t("Its plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with."),
+    };
+    format!("{text}\n\n{billed}")
 }
 
-const LIMITED_NOTE: &str = "A shared vault that counts against your storage is deleted for everyone if none of the others has room for it, unless you created it, still own it and this computer can open it: then your account can't be deleted until one of them has room or you remove them.";
+const LIMITED_NOTE: &str = /* i18n */ "A shared vault that counts against your storage is deleted for everyone if none of the others has room for it, unless you created it, still own it and this device can open it: then your account can't be deleted until one of them has room or you remove them.";
 
 pub type PasswordRun = Rc<dyn Fn(Zeroizing<String>) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>>>>>;
 
@@ -758,10 +811,10 @@ pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, 
     }
     let list = boxed_list();
     let pw = adw::PasswordEntryRow::new();
-    pw.set_title("Password");
+    pw.set_title(t("Password"));
     list.append(&pw);
     body.append(&list);
-    body.append(&label("Enter this account's password to confirm.", &["muted", "caption"]));
+    body.append(&label(t("Enter this account's password to confirm."), &["muted", "caption"]));
     let error = ui::note("error");
     body.append(&error);
     let go = if destructive { ui::button(yes, &["destructive-action", "pill"]) } else { ui::pill(yes, true) };
@@ -829,7 +882,7 @@ pub fn password_dialog(parent: &impl IsA<gtk::Widget>, title: &str, text: &str, 
 /// password, then the server's refusal in the dialog, or the account forgotten here as a sign-out does.
 fn delete_account(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, settings: glib::WeakRef<adw::PreferencesDialog>) {
     let plan = model.account(&k.id).and_then(|a| a.plan);
-    let limited = label(LIMITED_NOTE, &["muted", "caption"]);
+    let limited = label(t(LIMITED_NOTE), &["muted", "caption"]);
     limited.set_visible(false);
     // Asked fresh, as the CLI does: a restored session guesses until its first sync.
     let (m, id, l) = (model.clone(), k.id.clone(), limited.downgrade());
@@ -843,7 +896,7 @@ fn delete_account(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, 
     let run: PasswordRun = Rc::new(move |password| {
         let (m, kk, settings) = (m.clone(), kk.clone(), settings.clone());
         Box::pin(async move {
-            let sk = m.keys.secret_key(&kk.id).ok_or("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.")?.to_string();
+            let sk = m.keys.secret_key(&kk.id).ok_or(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))?.to_string();
             let e = m.epoch();
             let id = kk.id.clone();
             match m.call(move |c| c.delete_account(id, sk, password.to_string())).await {
@@ -853,7 +906,7 @@ fn delete_account(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, 
                         s.close();
                     }
                     m.deleted(&kk.id);
-                    m.toast(&format!("Deleted {}", kk.name()));
+                    m.toast(&tf("Deleted {name}", &[("name", &kk.name())]));
                     Ok(())
                 }
                 Err(x) if m.epoch() == e => Err(error_text(&x)),
@@ -862,16 +915,16 @@ fn delete_account(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, 
         })
     });
     let text = delete_text(&k.name(), plan.as_ref().map(|p| p.billed.as_deref()));
-    password_dialog(parent, "Delete account", &text, Some(limited.upcast_ref()), "Delete account", "Deleting", true, run);
+    password_dialog(parent, t("Delete account"), &text, Some(limited.upcast_ref()), t("Delete account"), t("Deleting"), true, run);
 }
 
 /// A locked account: its password, then its security key when it asks for one.
 fn unlock_group(model: &Rc<Model>, k: &Known, refresh: &Rc<dyn Fn()>, again: &Rc<dyn Fn()>, keying: &Rc<std::cell::Cell<bool>>) -> adw::PreferencesGroup {
-    let g = group("Locked");
+    let g = group(t("Locked"));
     let list = boxed_list();
     let pw = adw::PasswordEntryRow::new();
-    pw.set_title(&format!("Password for {}", k.username));
-    let go = ui::button("Unlock", &["flat"]);
+    pw.set_title(&glib::markup_escape_text(&tf("Password for {name}", &[("name", &k.username)])));
+    let go = ui::button(t("Unlock"), &["flat"]);
     go.set_valign(gtk::Align::Center);
     pw.add_suffix(&go);
     list.append(&pw);
@@ -890,7 +943,7 @@ fn unlock_group(model: &Rc<Model>, k: &Known, refresh: &Rc<dyn Fn()>, again: &Rc
             }
             ui::set_note(&error, None);
             pw.set_sensitive(false);
-            ui::busy(&go, "Unlocking");
+            ui::busy(&go, t("Unlocking"));
             let password = Zeroizing::new(pw.text().to_string());
             let (m, kk, error, refresh, again, keying) = (m.clone(), kk.clone(), error.clone(), refresh.clone(), again.clone(), keying.clone());
             glib::spawn_future_local(async move {
@@ -941,15 +994,18 @@ fn unlock_group(model: &Rc<Model>, k: &Known, refresh: &Rc<dyn Fn()>, again: &Rc
 
 /// Add a device: the sign-in code, after a fingerprint where there's a reader; it hides itself after a minute.
 fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>>>) -> adw::PreferencesGroup {
-    let g = group("Add a device");
-    g.set_description(Some(
-        "On the new device, choose Sign in, then Show a code to scan, and scan it here.\n\nOr show this computer's code. On the new device, choose Scan your Emergency Kit or another device.\n\nThat code holds your Secret Key, so only show it to your own devices.",
-    ));
+    let g = group(t("Add a device"));
+    g.set_description(Some(&format!(
+        "{}\n\n{}",
+        t("On the new device, choose Sign in, then Show a code to scan, and scan it here."),
+        t("Or show this device's code. On the new one, choose Scan your Emergency Kit or another device.\n\nThat code holds your Secret Key, so only show it to your own devices.")
+    )));
     let b = vbox(10);
     // Stacked: side by side they don't fit a narrow window.
     let buttons = vbox(10);
-    let scan = ui::pill("Scan a code on the new device…", false);
-    let show = ui::pill("Show the code", false);
+    let scan = ui::pill(t("Scan a code on the new device"), false);
+
+    let show = ui::pill(t("Show the code"), false);
     buttons.append(&scan);
     buttons.append(&show);
     buttons.set_halign(gtk::Align::Start);
@@ -960,7 +1016,7 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
     code.set_content_height(240);
     code.set_halign(gtk::Align::Start);
     code.set_visible(false);
-    code.update_property(&[gtk::accessible::Property::Label("Sign-in code")]);
+    code.update_property(&[gtk::accessible::Property::Label(t("Sign-in code"))]);
     let text: Rc<RefCell<Option<Zeroizing<String>>>> = Rc::default();
     let t2 = text.clone();
     code.set_draw_func(move |_, cr, w, _| {
@@ -971,10 +1027,10 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
     let hide_row = ui::hbox(10);
     let hint = vbox(4);
     hint.set_hexpand(true);
-    hint.append(&label("Scan this only with the Plaintext app. It holds your Secret Key.", &["caption-heading"]));
-    hint.append(&label("It hides itself in a minute.", &["muted", "caption"]));
+    hint.append(&label(t("Scan this only with the Plaintext app. It holds your Secret Key."), &["caption-heading"]));
+    hint.append(&label(t("It hides itself in a minute."), &["muted", "caption"]));
     hide_row.append(&hint);
-    let hide = ui::button("Hide it now", &["flat"]);
+    let hide = ui::button(t("Hide it now"), &["flat"]);
     hide_row.append(&hide);
     hide_row.set_visible(false);
     b.append(&buttons);
@@ -1010,7 +1066,7 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
                 return;
             }
             let Some(sk) = m.keys.secret_key(&kk.id) else {
-                return m.say("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.");
+                return m.say(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
             };
             match m.core.add_device_code(kk.id.clone(), sk.to_string()) {
                 Ok(c) => *text.borrow_mut() = Some(Zeroizing::new(c)),
@@ -1055,7 +1111,7 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
                 if m.fingerprint.get().is_none() {
                     if let Some(s) = status.upgrade() {
                         s.set_visible(true);
-                        s.set_text("Checking the fingerprint reader…");
+                        s.set_text(t("Checking the fingerprint reader…"));
                     }
                     m.check_fingerprint().await;
                 }
@@ -1088,7 +1144,7 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
                             then()
                         }
                         Outcome::Failed(t) => {
-                            s2.set_text(&format!("{} Try again, or type the Secret Key from your Emergency Kit on the new device.", crate::fprint::reason(&t)));
+                            s2.set_text(&tf("{reason} Try again, or type the Secret Key from your Emergency Kit on the new device.", &[("reason", &crate::fprint::reason(&t))]));
                             // Gone, the reader stops gating it (an error from fprintd doesn't count as gone).
                             glib::spawn_future_local(async move {
                                 m2.check_fingerprint().await;
@@ -1106,7 +1162,8 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
         })
     };
     let g2 = gate.clone();
-    show.connect_clicked(move |b| g2(b.upcast_ref(), "Touch the fingerprint reader to show the code.".into(), reveal.clone()));
+    show.connect_clicked(move |b| g2(b.upcast_ref(), t("Touch the fingerprint reader to show the code.").into(), reveal.clone()));
+
     let (m, kk, st, v) = (model.clone(), k.clone(), status.downgrade(), verify.clone());
     scan.connect_clicked(move |b| {
         current.set(current.get() + 1);
@@ -1127,21 +1184,21 @@ fn device_group(model: &Rc<Model>, k: &Known, verify: &Rc<RefCell<Option<Verify>
 /// matched, the new device gets the username and Secret Key sealed to it, never a session, and still needs the password.
 fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<dyn Fn(&gtk::Widget, String, Rc<dyn Fn()>)>) {
     let d = adw::Dialog::new();
-    d.set_title("Scan a code on the new device");
+    d.set_title(t("Scan a code on the new device"));
     d.set_content_width(460);
     let body = vbox(12);
-    body.append(&label("On the new device, choose Sign in, then Show a code to scan. Copy that code here, or pick a screenshot or photo of it.", &["muted"]));
+    body.append(&label(t("On the new device, choose Sign in, then Show a code to scan. Copy that code here, or pick a screenshot or photo of it."), &["muted"]));
     let list = boxed_list();
     let pasted = adw::EntryRow::new();
-    pasted.set_title("Paste the code");
+    pasted.set_title(t("Paste the code"));
     pasted.add_css_class("monospace");
     list.append(&pasted);
     body.append(&list);
-    let image = ui::pill("Choose an image of the code…", false);
+    let image = ui::pill(t("Choose an image of the code…"), false);
     body.append(&image);
     let error = ui::note("error");
     body.append(&error);
-    let go = ui::pill("Use this code", true);
+    let go = ui::pill(t("Use this code"), true);
     body.append(&go);
     let busy = Rc::new(std::cell::Cell::new(false));
     let submit: Rc<dyn Fn(String)> = {
@@ -1152,12 +1209,12 @@ fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<
                 return;
             }
             if !plaintext_ffi::is_pairing_code(code.clone()) {
-                return ui::set_note(&error, Some("That isn't a code from a new device's sign-in screen."));
+                return ui::set_note(&error, Some(t("That isn't a code from a new device's sign-in screen.")));
             }
             busy.set(true);
             ui::set_note(&error, None);
             if let Some(g) = go.upgrade() {
-                ui::busy(&g, "Checking");
+                ui::busy(&g, t("Checking"));
             }
             let (m, kk, dd, error, go, busy, parent, gate) = (m.clone(), kk.clone(), dd.clone(), error.clone(), go.clone(), busy.clone(), parent.clone(), gate.clone());
             let e = m.epoch();
@@ -1196,7 +1253,7 @@ fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<
         let (s, error) = (s.clone(), error.clone());
         crate::kit::choose_qr_image(b, move |code| match code {
             Some(code) => s(code),
-            None => ui::set_note(&error, Some("There's no QR code in that image.")),
+            None => ui::set_note(&error, Some(t("There's no QR code in that image."))),
         });
     });
     let tv = adw::ToolbarView::new();
@@ -1211,21 +1268,21 @@ fn scan_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, gate: Rc<
 fn confirm_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, ask: std::sync::Arc<plaintext_ffi::PairingAsk>, gate: Rc<dyn Fn(&gtk::Widget, String, Rc<dyn Fn()>)>) {
     let device = ask.device();
     let ip = ask.ip();
-    let body = format!(
-        "Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password.{}",
-        if ip.is_empty() { String::new() } else { format!(" It asked from {ip}.") }
-    );
+    let mut body = t("Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password.").to_string();
+    if !ip.is_empty() {
+        body = format!("{body} {}", tf("It asked from {ip}.", &[("ip", &ip)]));
+    }
     let (m, kk, p) = (model.clone(), k.clone(), parent.downgrade());
-    ui::confirm(parent, &format!("Sign in {device} as {}?", k.name()), &body, "Sign it in", move || {
+    ui::confirm(parent, &tf("Sign in {device} as {name}?", &[("device", &device), ("name", &k.name())]), &body, t("Sign it in"), move || {
         let Some(p) = p.upgrade() else { return };
-        let prompt = format!("Touch the fingerprint reader to sign in {device}.");
+        let prompt = tf("Touch the fingerprint reader to sign in {device}.", &[("device", &device)]);
         let (m, kk, ask, device) = (m.clone(), kk.clone(), ask.clone(), device.clone());
         let then: Rc<dyn Fn()> = Rc::new(move || {
             if m.locked.get() || m.account(&kk.id).is_none() {
                 return;
             }
             let Some(sk) = m.keys.secret_key(&kk.id) else {
-                return m.say("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.");
+                return m.say(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
             };
             let (m, ask, device) = (m.clone(), ask.clone(), device.clone());
             let e = m.epoch();
@@ -1236,7 +1293,7 @@ fn confirm_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, ask: s
                     return;
                 }
                 match r {
-                    Ok(()) => m.toast(&format!("{device} is signing in: type your password there")),
+                    Ok(()) => m.toast(&tf("{device} is signing in: type your password there", &[("device", &device)])),
                     Err(x) => m.show(&x),
                 }
             });
@@ -1248,7 +1305,7 @@ fn confirm_new_device(parent: &gtk::Button, model: &Rc<Model>, k: &Known, ask: s
 /// This account's devices, each but this computer's with Sign out. The list read last shows at once (UI.md: what's
 /// known shows at once), and is read again behind it.
 fn sessions_group(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
-    let g = group("Devices");
+    let g = group(t("Devices"));
     let list = boxed_list();
     g.add(&list);
     let fill: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::default();
@@ -1298,7 +1355,7 @@ fn sessions_group(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
                     l.set_opacity(1.0);
                     let row = adw::ActionRow::new();
                     row.set_title(&glib::markup_escape_text(&error_text(&e)));
-                    let retry = ui::button("Try again", &["flat"]);
+                    let retry = ui::button(t("Try again"), &["flat"]);
                     retry.set_valign(gtk::Align::Center);
                     let f = f.clone();
                     retry.connect_clicked(move |_| {
@@ -1340,15 +1397,15 @@ fn session_rows(l: &gtk::ListBox, m: &Rc<Model>, id: &str, sessions: Vec<plainte
         let row = adw::ActionRow::new();
         row.set_title(&glib::markup_escape_text(&s.device));
         let here = s.current || ours.contains(&s.id);
-        row.set_subtitle(&if s.current { "This computer".to_string() } else if here { "This computer, for unlocking without your password".to_string() } else { format!("Since {}", day(s.created)) });
+        row.set_subtitle(&if s.current { t("This device").to_string() } else if here { t("This computer, for unlocking without your password").to_string() } else { tf("Since {date}", &[("date", &day(s.created))]) });
         row.add_prefix(&gtk::Image::from_icon_name(if here { "computer-symbolic" } else { "phone-symbolic" }));
         if !here {
-            let out = ui::button("Sign out", &["flat", "error"]);
+            let out = ui::button(t("Sign out"), &["flat", "error"]);
             out.set_valign(gtk::Align::Center);
-            out.update_property(&[gtk::accessible::Property::Label(&format!("Sign out {}", s.device))]);
+            out.update_property(&[gtk::accessible::Property::Label(&tf("Sign out {device}", &[("device", &s.device)]))]);
             let (m, id, sid, f) = (m.clone(), id.to_string(), s.id.clone(), f.clone());
             out.connect_clicked(move |b| {
-                ui::busy(b, "Signing out");
+                ui::busy(b, t("Signing out"));
                 let (m, id, sid, f, b) = (m.clone(), id.clone(), sid.clone(), f.clone(), b.downgrade());
                 let e = m.epoch();
                 glib::spawn_future_local(async move {
@@ -1386,26 +1443,26 @@ fn session_rows(l: &gtk::ListBox, m: &Rc<Model>, id: &str, sessions: Vec<plainte
 /// Change the account's password: the current one, then a new one as strong as signup asks.
 fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known, again: &Rc<dyn Fn()>) {
     let d = adw::Dialog::new();
-    d.set_title("Change password");
+    d.set_title(t("Change password"));
     d.set_content_width(460);
     let body = vbox(12);
     body.append(&label(&k.name(), &["muted"]));
     let list = boxed_list();
     let old = adw::PasswordEntryRow::new();
-    old.set_title("Current password");
+    old.set_title(t("Current password"));
     list.append(&old);
     let new = adw::PasswordEntryRow::new();
-    new.set_title("New password");
-    let wand = ui::icon_button("pt-wand-symbolic", "Generate a password");
+    new.set_title(t("New password"));
+    let wand = ui::icon_button("pt-wand-symbolic", t("Generate a password"));
     new.add_suffix(&wand);
     list.append(&new);
     body.append(&list);
     let (meter, update_meter) = ui::strength_meter();
     body.append(&meter);
-    body.append(&label("Your other devices sign in again with the new password. Your Secret Key stays the same.", &["muted", "caption"]));
+    body.append(&label(t("Your other devices sign in again with the new password. Your Secret Key stays the same."), &["muted", "caption"]));
     let error = ui::note("error");
     body.append(&error);
-    let go = ui::pill("Change password", true);
+    let go = ui::pill(t("Change password"), true);
     go.set_sensitive(false);
     body.append(&go);
     let g = go.downgrade();
@@ -1452,10 +1509,10 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
     go.connect_clicked(move |b| {
         let (Some(old), Some(new)) = (ow.upgrade(), nw.upgrade()) else { return };
         let Some(sk) = m.keys.secret_key(&kk.id) else {
-            return ui::set_note(&error, Some("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
+            return ui::set_note(&error, Some(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")));
         };
         busy.set(true);
-        ui::busy(b, "Changing");
+        ui::busy(b, t("Changing"));
         ui::set_note(&error, None);
         let (o, n) = (Zeroizing::new(old.text().to_string()), Zeroizing::new(new.text().to_string()));
         let (m, id, dd, error, b, busy, again, who, rd) = (m.clone(), kk.id.clone(), dd.clone(), error.clone(), b.clone(), busy.clone(), again.clone(), kk.name(), rd.clone());
@@ -1470,7 +1527,7 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
             if m.epoch() != e {
                 // Done on the server all the same: said on the lock screen, where the new one is needed next.
                 if r.is_ok() {
-                    m.warn(&format!("The password for {who} changed just before Plaintext locked. Unlock with the new one."));
+                    m.warn(&tf("The password for {name} changed just before Plaintext locked. Unlock with the new one.", &[("name", &who)]));
                 }
                 return;
             }
@@ -1481,9 +1538,9 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
                     }
                     // The server signed the other devices out.
                     again();
-                    m.toast("Password changed");
+                    m.toast(t("Password changed"));
                     // The login signup saved isn't edited along with it.
-                    m.warn("If your Account vault has a login for this Plaintext account, update its password there too.");
+                    m.warn(t("If your Account vault has a login for this Plaintext account, update its password there too."));
                 }
                 Err(x) => ui::set_note(&error, Some(&error_text(&x))),
             }
@@ -1498,10 +1555,10 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
 }
 
 const FORMATS: [(ImportFormat, &str); 4] = [
-    (ImportFormat::OnePux, "1Password (.1pux)"),
-    (ImportFormat::Bitwarden, "Bitwarden (.json)"),
-    (ImportFormat::Csv, "CSV (KeePass, browsers)"),
-    (ImportFormat::Cxf, "Credential Exchange (.json)"),
+    (ImportFormat::OnePux, /* i18n */ "1Password (.1pux)"),
+    (ImportFormat::Bitwarden, /* i18n */ "Bitwarden (.json)"),
+    (ImportFormat::Csv, /* i18n */ "CSV (KeePass, browsers)"),
+    (ImportFormat::Cxf, /* i18n */ "Credential Exchange (.json)"),
 ];
 
 /// The account the Account row picks (the only one when there's no row).
@@ -1516,11 +1573,11 @@ fn named_part(p: &ImportPart) -> bool {
 
 /// "300 items, 4 attachments (24.0 MB)".
 fn part_counts(items: u64, attachments: u64, bytes: u64) -> String {
-    let mut s = count(items, "item", "items");
-    if attachments > 0 {
-        s += &format!(", {} ({})", count(attachments, "attachment", "attachments"), glib::format_size(bytes));
+    let items = tf("{n} items", &[("n", &items)]);
+    if attachments == 0 {
+        return items;
     }
-    s
+    tf("{items}, {n} attachments ({size})", &[("items", &items), ("n", &attachments), ("size", &glib::format_size(bytes))])
 }
 
 /// The vaults an import into vaults of the same names makes, each once (as the import does). Personal and unnamed
@@ -1540,17 +1597,16 @@ fn and_list(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [rest @ .., last] => tf("{names} and {last}", &[("names", &rest.join(", ")), ("last", last)]),
     }
 }
 
 /// The Import button's words: what pressing it does.
 fn import_button(new: usize, into: Option<&str>) -> String {
     match (into, new) {
-        (Some(name), _) => format!("Import into {name}"),
-        (None, 0) => "Import".into(),
-        (None, 1) => "Create 1 vault and import".into(),
-        (None, n) => format!("Create {n} vaults and import"),
+        (Some(name), _) => tf("Import into {name}", &[("name", &name)]),
+        (None, 0) => t("Import").into(),
+        (None, n) => tf("Create {n} vaults and import", &[("n", &n)]),
     }
 }
 
@@ -1570,13 +1626,14 @@ fn import_fraction(s: &ImportStep, vaults: bool, attachments: bool) -> f64 {
 /// "Saving items 412 of 1,252", "Uploading attachments 3 of 17 (24.0 MB of 130.0 MB)", "Syncing Work…".
 fn import_status(s: &ImportStep) -> String {
     match s.stage {
-        ImportStage::Vaults => "Making vaults…".into(),
-        ImportStage::Items => format!("Saving items {} of {}", grouped(s.done), grouped(s.total)),
-        ImportStage::Attachments => {
-            format!("Uploading attachments {} of {} ({} of {})", grouped(s.done), grouped(s.total), glib::format_size(s.bytes), glib::format_size(s.bytes_total))
-        }
-        ImportStage::Sync if s.vault.is_empty() => "Syncing…".into(),
-        ImportStage::Sync => format!("Syncing {}…", vault_name(&s.vault)),
+        ImportStage::Vaults => t("Making vaults…").into(),
+        ImportStage::Items => tf("Saving items {done} of {total}", &[("done", &grouped(s.done)), ("total", &grouped(s.total))]),
+        ImportStage::Attachments => tf(
+            "Uploading attachments {done} of {total} ({size} of {total_size})",
+            &[("done", &grouped(s.done)), ("total", &grouped(s.total)), ("size", &glib::format_size(s.bytes)), ("total_size", &glib::format_size(s.bytes_total))],
+        ),
+        ImportStage::Sync if s.vault.is_empty() => t("Syncing…").into(),
+        ImportStage::Sync => tf("Syncing {name}…", &[("name", &vault_name(&s.vault))]),
     }
 }
 
@@ -1600,7 +1657,7 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
         return;
     }
     if model.importing.get() {
-        return model.toast("Still importing the last file");
+        return model.toast(t("Still importing the last file"));
     }
     // Into starts on the vault Import was pressed from (the one the sidebar shows), when it takes items.
     let shown = match &*model.filter.borrow() {
@@ -1611,17 +1668,17 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     let in_view = shown.clone().filter(|(a, v)| model.can_write(a, v));
     let view_only = shown.as_ref().filter(|_| in_view.is_none()).and_then(|(a, v)| model.vault(a, v).map(|v| (a.clone(), v.name)));
     let d = adw::Dialog::new();
-    d.set_title("Import");
+    d.set_title(t("Import"));
     d.set_content_width(460);
     let body = vbox(12);
     let list = boxed_list();
     let format = ui::combo_row();
-    format.set_title("Format");
-    format.set_model(Some(&gtk::StringList::new(&FORMATS.map(|f| f.1))));
+    format.set_title(t("Format"));
+    format.set_model(Some(&gtk::StringList::new(&FORMATS.map(|f| t(f.1)))));
     list.append(&format);
     let account = ui::combo_row();
     if accounts.len() > 1 {
-        account.set_title("Account");
+        account.set_title(t("Account"));
         account.set_model(Some(&gtk::StringList::new(&accounts.iter().map(|a| a.1.as_str()).collect::<Vec<_>>())));
         // The account of the vault in view, even one only viewed.
         if let Some(i) = shown.as_ref().and_then(|(a, _)| accounts.iter().position(|x| &x.0 == a)) {
@@ -1633,11 +1690,11 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     account.set_visible(accounts.len() > 1);
     list.append(&account);
     body.append(&list);
-    body.append(&label("Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.", &["muted", "caption"]));
-    body.append(&label("Export unencrypted from your old password manager, import here, then delete the export file.", &["warning-note"]));
+    body.append(&label(t("Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file."), &["muted", "caption"]));
+    body.append(&label(t("Export unencrypted from your old password manager, import here, then delete the export file."), &["warning-note"]));
     let error = ui::note("error");
     body.append(&error);
-    let go = ui::pill("Choose file…", true);
+    let go = ui::pill(t("Choose file…"), true);
     body.append(&go);
     let page = vbox(0);
     page.append(&body);
@@ -1658,7 +1715,7 @@ pub fn import_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
             // Not after a lock meanwhile.
             let Some(path) = r.ok().and_then(|f| f.path()).filter(|_| m.epoch() == epoch && !m.locked.get()) else { return };
             let (Some(b), Some(error)) = (b.upgrade(), error.upgrade()) else { return };
-            ui::busy(&b, "Reading");
+            ui::busy(&b, t("Reading"));
             ui::set_note(&error, None);
             glib::spawn_future_local(async move {
                 let r = m.import_preview(a.clone(), f, path.clone()).await;
@@ -1689,7 +1746,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
     let body = vbox(12);
     let (items, files, bytes) = parts.iter().fold((0, 0, 0), |(i, f, b), p| (i + p.items as u64, f + p.attachments as u64, b + p.bytes));
     let file = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    body.append(&label(&format!("{} in {file}", part_counts(items, files, bytes)), &["heading"]));
+    body.append(&label(&tf("{counts} in {file}", &[("counts", &part_counts(items, files, bytes)), ("file", &file)]), &["heading"]));
     let named = parts.iter().any(named_part);
     let new = new_vaults(&parts);
     let first = start.as_ref().and_then(|s| vaults.iter().position(|v| &v.id == s)).or_else(|| vaults.iter().position(|v| v.is_default)).unwrap_or(0);
@@ -1702,7 +1759,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
         .map(|p| {
             let row = adw::ActionRow::new();
             row.set_use_markup(false);
-            row.set_title(if p.name.is_empty() { "Without a vault" } else { &p.name });
+            row.set_title(if p.name.is_empty() { t("Without a vault") } else { &p.name });
             row
         })
         .collect();
@@ -1710,13 +1767,13 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
         let list = boxed_list();
         rows.iter().for_each(|r| list.append(r));
         body.append(&list);
-        body.append(&label("Where it goes", &["heading"]));
+        body.append(&label(t("Where it goes"), &["heading"]));
         let choice = boxed_list();
         let a = adw::ActionRow::new();
         a.set_use_markup(false);
-        a.set_title("Vaults with the same names");
+        a.set_title(t("Vaults with the same names"));
         if !new.is_empty() {
-            a.set_subtitle(&format!("Makes {}", and_list(&new)));
+            a.set_subtitle(&tf("Makes {names}", &[("names", &and_list(&new))]));
         }
         same.set_active(true);
         a.add_prefix(&same);
@@ -1724,7 +1781,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
         let other = gtk::CheckButton::new();
         other.set_group(Some(&same));
         into.add_prefix(&other);
-        into.set_title("Put everything into");
+        into.set_title(t("Put everything into"));
         choice.append(&a);
         choice.append(&into);
         body.append(&choice);
@@ -1736,12 +1793,17 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
             }
         });
     } else {
-        into.set_title("Into");
+        into.set_title(t("Into"));
         let list = boxed_list();
         list.append(&into);
         body.append(&list);
         if let Some(name) = view_only {
-            body.append(&label(&format!("You can only view {}, so Into starts on {}.", vault_name(&name), vaults.get(first).map_or("your default vault", |v| vault_name(&v.name))), &["muted", "caption"]));
+            let name = vault_name(&name);
+            let text = match vaults.get(first) {
+                Some(v) => tf("You can only view {name}, so Into starts on {vault}.", &[("name", &name), ("vault", &vault_name(&v.name))]),
+                None => tf("You can only view {name}, so Into starts on your default vault.", &[("name", &name)]),
+            };
+            body.append(&label(&text, &["muted", "caption"]));
         }
     }
     let go = ui::pill("", true);
@@ -1749,7 +1811,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
     body.append(&go);
     let name_of = {
         let (m, account) = (m.clone(), account.clone());
-        move |id: &str| m.vault(&account, id).map_or_else(|| "your vault".to_string(), |v| vault_name(&v.name).to_string())
+        move |id: &str| m.vault(&account, id).map_or_else(|| t("your vault").to_string(), |v| vault_name(&v.name).to_string())
     };
     // The chosen vault, when everything goes into one.
     let chosen = {
@@ -1769,7 +1831,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
         move |p: &ImportPart| match (chosen(), &p.vault) {
             (Some(v), _) => (vault_name(&v.name).to_string(), To::Have),
             (None, Some(id)) => (name_of(id), To::Have),
-            (None, None) if !named_part(p) => ("Your default vault".to_string(), To::Default),
+            (None, None) if !named_part(p) => (t("Your default vault").to_string(), To::Default),
             (None, None) => (p.name.clone(), To::New),
         }
     };
@@ -1779,12 +1841,12 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
         Rc::new(move || {
             for (row, p) in rows.iter().zip(&parts) {
                 let (Some(row), (to, made)) = (row.upgrade(), dest(p)) else { continue };
-                let to = match made {
-                    To::New => format!("new vault {to}"),
-                    To::Default => "your default vault".into(),
-                    To::Have => format!("your vault {to}"),
-                };
-                row.set_subtitle(&format!("{} → {to}", part_counts(p.items as u64, p.attachments as u64, p.bytes)));
+                let counts = part_counts(p.items as u64, p.attachments as u64, p.bytes);
+                row.set_subtitle(&match made {
+                    To::New => tf("{counts} → new vault {name}", &[("counts", &counts), ("name", &to)]),
+                    To::Default => tf("{counts} → your default vault", &[("counts", &counts)]),
+                    To::Have => tf("{counts} → your vault {name}", &[("counts", &counts), ("name", &to)]),
+                });
             }
             if let Some(go) = go.upgrade() {
                 let to = chosen();
@@ -1801,7 +1863,7 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
     go.connect_clicked(move |_| {
         let (Some(d), Some(page)) = (dd.upgrade(), pagew.upgrade()) else { return };
         if m.importing.get() {
-            return m.toast("Still importing the last file");
+            return m.toast(t("Still importing the last file"));
         }
         let to = chosen();
         let mut out: Destinations = Vec::new();
@@ -1823,11 +1885,11 @@ fn import_summary(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: Stri
 #[allow(clippy::too_many_arguments)]
 fn import_run(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, format: ImportFormat, path: std::path::PathBuf, vault: Option<String>, out: Destinations, makes: bool, attachments: bool) {
     let body = vbox(12);
-    let status = label(if makes { "Making vaults…" } else { "Importing…" }, &["heading"]);
+    let status = label(if makes { t("Making vaults…") } else { t("Importing…") }, &["heading"]);
     let bar = gtk::ProgressBar::new();
     body.append(&status);
     body.append(&bar);
-    body.append(&label("Keep Plaintext open until it's done.", &["muted", "caption"]));
+    body.append(&label(t("Keep Plaintext open until it's done."), &["muted", "caption"]));
     show_step(page, &body);
     d.set_can_close(false);
     let watch = ImportWatch::default();
@@ -1840,11 +1902,11 @@ fn import_run(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, 
                 return;
             }
             let a = adw::AlertDialog::new(
-                Some("Stop importing?"),
-                Some("It stops after the item it's on. What it imported by then stays in your vaults, so importing this file again would add those items twice."),
+                Some(t("Stop importing?")),
+                Some(t("It stops after the item it's on. What it imported by then stays in your vaults, so importing this file again would add those items twice.")),
             );
-            a.add_response("keep", "Keep importing");
-            a.add_response("stop", "Stop");
+            a.add_response("keep", t("Keep importing"));
+            a.add_response("stop", t("Stop"));
             a.set_response_appearance("stop", adw::ResponseAppearance::Destructive);
             a.set_default_response(Some("keep"));
             a.set_close_response("keep");
@@ -1852,7 +1914,7 @@ fn import_run(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, 
             a.connect_response(Some("stop"), move |_, _| {
                 watch.stop.store(true, std::sync::atomic::Ordering::Relaxed);
                 if let Some(s) = status.upgrade() {
-                    s.set_text("Stopping after this item…");
+                    s.set_text(t("Stopping after this item…"));
                 }
             });
             // Answered, it's gone: nothing to close at the end.
@@ -1872,7 +1934,7 @@ fn import_run(d: &adw::Dialog, page: &gtk::Box, m: &Rc<Model>, account: String, 
             let (true, Some(bar), Some(status)) = (running.get(), bar.upgrade(), status.upgrade()) else { return glib::ControlFlow::Break };
             if let Some(s) = watch.step.lock().expect("lock").clone() {
                 bar.set_fraction(import_fraction(&s, makes, attachments));
-                status.set_text(&if watch.stop.load(std::sync::atomic::Ordering::Relaxed) { "Stopping after this item…".into() } else { import_status(&s) });
+                status.set_text(&if watch.stop.load(std::sync::atomic::Ordering::Relaxed) { t("Stopping after this item…").into() } else { import_status(&s) });
             }
             glib::ControlFlow::Continue
         });
@@ -1912,43 +1974,45 @@ fn import_report(d: &adw::Dialog, page: &gtk::Box, r: Result<&ImportResult, Stri
     match &r {
         Ok(r) if r.stopped => {
             let total: u64 = out.iter().map(|o| o.1).sum();
-            body.append(&label(&format!("Stopped after {} of {}", grouped(r.items), count(total, "item", "items")), &["title-3"]));
+            body.append(&label(&tf("Stopped after {done} of {n} items", &[("done", &grouped(r.items)), ("n", &total)]), &["title-3"]));
             let made: Vec<String> = out.iter().filter(|o| o.4 == To::New).map(|o| o.0.clone()).collect();
-            let vaults = match made.len() {
-                0 => String::new(),
-                1 => format!(" It made the vault {}.", made[0]),
-                _ => format!(" It made the vaults {}.", and_list(&made)),
-            };
-            let text = if r.items == 0 {
-                format!("Nothing was imported.{vaults} You can import this file again.")
+            // Whole sentences, joined.
+            let mut text = vec![if r.items == 0 { t("Nothing was imported.").to_string() } else { t("They're in your vaults.").to_string() }];
+            match made.len() {
+                0 => {}
+                1 => text.push(tf("It made the vault {name}.", &[("name", &made[0])])),
+                _ => text.push(tf("It made the vaults {names}.", &[("names", &and_list(&made))])),
+            }
+            text.push(if r.items == 0 {
+                t("You can import this file again.").to_string()
             } else {
-                format!("They're in your vaults.{vaults} Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again.")
-            };
-            body.append(&label(&text, &[]));
+                t("Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again.").to_string()
+            });
+            body.append(&label(&text.join(" "), &[]));
         }
         Ok(r) => {
-            body.append(&label(&format!("Imported {}", count(r.items, "item", "items")), &["title-3"]));
+            body.append(&label(&tf("Imported {n} items.", &[("n", &r.items)]), &["title-3"]));
             let list = boxed_list();
             for (name, items, files, bytes, made) in out {
                 let row = adw::ActionRow::new();
                 row.set_use_markup(false);
                 row.set_title(name);
                 // After a failed upload the warning below says which attachments are missing, so no counts of them here.
-                let what = if r.skipped > 0 { count(*items, "item", "items") } else { part_counts(*items, *files, *bytes) };
-                row.set_subtitle(&format!("{what}{}", if *made == To::New { " · new vault" } else { "" }));
+                let what = if r.skipped > 0 { tf("{n} items", &[("n", items)]) } else { part_counts(*items, *files, *bytes) };
+                row.set_subtitle(&if *made == To::New { format!("{what} · {}", l10n::lower(t("New vault"))) } else { what });
                 list.append(&row);
             }
             body.append(&list);
         }
         Err(e) => {
-            body.append(&label("Couldn't import", &["title-3"]));
+            body.append(&label(t("Couldn't import"), &["title-3"]));
             body.append(&label(e, &[]));
         }
     }
     if let Some(w) = r.ok().and_then(|r| r.warning.as_deref()) {
-        body.append(&label(w, &["warning-note"]));
+        body.append(&label(&l10n::lookup(w), &["warning-note"]));
     }
-    let done = ui::pill("Done", true);
+    let done = ui::pill(t("Done"), true);
     let dd = d.downgrade();
     done.connect_clicked(move |_| {
         if let Some(d) = dd.upgrade() {
@@ -1976,21 +2040,21 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
         })
         .collect();
     let d = adw::Dialog::new();
-    d.set_title("Export");
+    d.set_title(t("Export"));
     d.set_content_width(460);
     let body = vbox(12);
     let list = boxed_list();
     let choice = ui::combo_row();
-    choice.set_title("Export");
-    let names: Vec<&str> = std::iter::once("Every vault").chain(vaults.iter().map(|v| v.2.as_str())).collect();
+    choice.set_title(t("Export"));
+    let names: Vec<&str> = std::iter::once(t("Every vault")).chain(vaults.iter().map(|v| v.2.as_str())).collect();
     choice.set_model(Some(&gtk::StringList::new(&names)));
     list.append(&choice);
     body.append(&list);
-    body.append(&label("A Bitwarden JSON file, which most password managers can import. It leaves out attachments, passkeys, tags, password history, earlier versions and vault names. Archived items come out like the rest, and cards, identities and other kinds become logins that keep their fields but not their section headings.", &["muted", "caption"]));
-    body.append(&label("The file isn't encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it.", &["warning-note"]));
+    body.append(&label(t("A Bitwarden JSON file, which most password managers can import. It leaves out attachments, passkeys, tags, password history, earlier versions and vault names. Archived items come out like the rest, and cards, identities and other kinds become logins that keep their fields but not their section headings."), &["muted", "caption"]));
+    body.append(&label(t("The file isn't encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it."), &["warning-note"]));
     let locked: Vec<String> = model.locked_accounts().iter().map(Known::name).collect();
     if !locked.is_empty() {
-        let note = label(&format!("Locked accounts aren't in it: {}. Unlock them first to include them.", locked.join(", ")), &["muted", "caption"]);
+        let note = label(&tf("Locked accounts aren't in it: {names}. Unlock them first to include them.", &[("names", &locked.join(", "))]), &["muted", "caption"]);
         let n2 = note.downgrade();
         choice.connect_selected_notify(move |c| {
             if let Some(n) = n2.upgrade() {
@@ -2001,7 +2065,7 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
     }
     let error = ui::note("error");
     body.append(&error);
-    let go = ui::pill("Save file…", true);
+    let go = ui::pill(t("Save file…"), true);
     body.append(&go);
     let (m, dd) = (model.clone(), d.downgrade());
     go.connect_clicked(move |b| {
@@ -2010,7 +2074,7 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
             None => (None, None),
         };
         let win = b.root().and_downcast::<gtk::Window>();
-        ui::busy(b, "Exporting");
+        ui::busy(b, t("Exporting"));
         ui::set_note(&error, None);
         let (m, dd, b, error) = (m.clone(), dd.clone(), b.clone(), error.clone());
         let epoch = m.epoch();
@@ -2035,8 +2099,8 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
                 // Not after a lock meanwhile.
                 let Some(path) = r.ok().and_then(|f| f.path()).filter(|_| m.epoch() == epoch && !m.locked.get()) else { return };
                 match crate::store::write_owner_only(&path, &bytes) {
-                    Ok(()) => m.toast("Exported"),
-                    Err(_) => m.say("Couldn't save the file there. Try another place."),
+                    Ok(()) => m.toast(t("Exported")),
+                    Err(_) => m.say(t("Couldn't save the file there. Try another place.")),
                 }
             });
         });
@@ -2051,14 +2115,14 @@ pub fn export_dialog(parent: &gtk::Widget, model: &Rc<Model>) {
 /// The Emergency Kit again: save as PDF, print, or copy as text.
 pub fn kit_dialog(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, sk: &str, server: &str, username: &str) {
     let d = adw::Dialog::new();
-    d.set_title("Emergency Kit");
+    d.set_title(t("Emergency Kit"));
     d.set_content_width(460);
     let body = vbox(14);
-    body.append(&label("Your Secret Key and your password together open your account. Keep this kit somewhere safe.", &["muted"]));
+    body.append(&label(t("Your Secret Key and your password together open your account. Keep this kit somewhere safe."), &["muted"]));
     body.append(&label(sk, &["code", "monospace", "secret-key"]));
-    let save = ui::pill("Save as PDF", false);
-    let print = ui::pill("Print", false);
-    let copy = ui::pill("Copy as text", false);
+    let save = ui::pill(t("Save as PDF"), false);
+    let print = ui::pill(t("Print"), false);
+    let copy = ui::pill(t("Copy as text"), false);
     body.append(&save);
     body.append(&print);
     body.append(&copy);
@@ -2073,9 +2137,9 @@ pub fn kit_dialog(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, sk: &str, s
             // Not after a lock meanwhile.
             let Some(path) = r.ok().and_then(|f| f.path()).filter(|_| m.epoch() == epoch && !m.locked.get()) else { return };
             if crate::kit::save(&path, &s, &sv, &u) {
-                m.toast("Emergency Kit saved")
+                m.toast(t("Emergency Kit saved"))
             } else {
-                m.say("Couldn't save the Emergency Kit there. Try another place.")
+                m.say(t("Couldn't save the Emergency Kit there. Try another place."))
             }
         });
     });
@@ -2087,6 +2151,7 @@ pub fn kit_dialog(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, sk: &str, s
     });
     let (m, s, sv, u) = (model.clone(), sk.to_string(), server.to_string(), username.to_string());
     copy.connect_clicked(move |_| m.copy(&crate::kit::text(&s, &sv, &u), "Emergency Kit", true));
+
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
     tv.set_content(Some(&ui::page_body(&body, 460)));

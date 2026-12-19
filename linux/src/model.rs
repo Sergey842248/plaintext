@@ -2,6 +2,7 @@
 //! re-read after every change, and the lock, unlock and sign-in rules the Android app's `Model` follows.
 
 use crate::fprint;
+use crate::l10n::{t, tf};
 use crate::store::{Keychain, Known, Settings};
 use gtk::gdk;
 use gtk::glib;
@@ -16,7 +17,7 @@ use std::time::Duration;
 
 /// The sentence to show: written in Rust, so every app says the same.
 pub fn error_text(e: &PlaintextError) -> String {
-    e.to_string()
+    crate::l10n::lookup(&e.to_string())
 }
 
 /// Points at one item of one account.
@@ -422,7 +423,7 @@ impl Model {
     pub fn copy(&self, text: &str, what: &str, sensitive: bool) {
         let seconds = if sensitive { self.settings.borrow().clipboard_seconds } else { 0 };
         *self.clipboard.borrow_mut() = Some(crate::clip::copy(text, seconds, sensitive));
-        self.toast(&format!("{what} copied"));
+        self.toast(&tf("{label} copied", &[("label", &crate::l10n::lookup(what))]));
     }
 
     /// Clear what Plaintext put on the clipboard, if it's still there.
@@ -541,7 +542,7 @@ impl Model {
         self.store_known(next);
         if let Err(e) = self.keys.save_secret_key(&info.id, secret_key) {
             eprintln!("plaintext: couldn't store a Secret Key: {e}");
-            self.warn(&format!("This computer couldn't store the Secret Key of {}, so it's kept only until you quit Plaintext. Save its Emergency Kit: you'll need it to sign in here again.", k.name()));
+            self.warn(&tf("This computer couldn't store the Secret Key of {name}, so it's kept only until you quit Plaintext. Save its Emergency Kit: you'll need it to sign in here again.", &[("name", &k.name())]));
         }
         if let Some(u) = unlock {
             self.record_session(&info.id, &plaintext_ffi::session_id(u.token.clone()));
@@ -560,7 +561,7 @@ impl Model {
         parts: impl FnOnce(&T) -> (AccountInfo, String, Option<UnlockData>),
     ) -> Result<T, PlaintextError> {
         if !self.may_add() {
-            return Err(PlaintextError::Invalid { message: "Plaintext locked. Unlock it first, then add the account".into() });
+            return Err(PlaintextError::Invalid { message: /* i18n */ "Plaintext locked. Unlock it first, then add the account.".into() });
         }
         let e = self.epoch.get();
         self.adding.set(self.adding.get() + 1);
@@ -633,9 +634,9 @@ impl Model {
         if let Some(k) = self.known_one(&id) {
             // Its Secret Key only in memory: the kit is the only copy left once Plaintext quits.
             self.warn(&if self.keys.secret_key_unstored(&id) {
-                format!("{} was added. Save its Emergency Kit from Settings → Accounts before you quit Plaintext.", k.name())
+                tf("{name} was added. Save its Emergency Kit from Settings → Accounts before you quit Plaintext.", &[("name", &k.name())])
             } else {
-                format!("{} was added. Save its Emergency Kit from Settings → Accounts.", k.name())
+                tf("{name} was added. Save its Emergency Kit from Settings → Accounts.", &[("name", &k.name())])
             });
         }
     }
@@ -650,7 +651,7 @@ impl Model {
         if let Err(e) = self.keys.save_session(id, u) {
             eprintln!("plaintext: couldn't store a session for fingerprint or face unlock: {e}");
             self.keys.forget_session(id);
-            self.warn("This computer couldn't set up unlocking without your password, so use it for now. Try turning fingerprint or face unlock off and on again in Settings.");
+            self.warn(t("This computer couldn't set up unlocking without your password, so use it for now. Try turning fingerprint or face unlock off and on again in Settings."));
         }
     }
 
@@ -755,7 +756,7 @@ impl Model {
                     Ok(_) => {}
                     Err(PlaintextError::SignedOut) => {
                         this.keys.forget_session(&k.id);
-                        errors.push(format!("{} was signed out. Enter its password to sign in again.", k.name()));
+                        errors.push(tf("{name} was signed out. Enter its password to sign in again.", &[("name", &k.name())]));
                     }
                     Err(x) => errors.push(error_text(&x)),
                 }
@@ -766,7 +767,7 @@ impl Model {
             this.unlocking.set(false);
             this.opening.set(this.opening.get() - 1);
             if !any && this.epoch.get() == e {
-                this.say("Unlocking without your password had to be set up again. Enter your password once to turn it back on.");
+                this.say(t("Unlocking without your password had to be set up again. Enter your password once to turn it back on."));
                 this.screen_changed();
                 return;
             }
@@ -797,7 +798,7 @@ impl Model {
         let (keys, id) = (self.keys.clone(), k.id.clone());
         let Some(sk) = gtk::gio::spawn_blocking(move || keys.secret_key(&id)).await.ok().flatten() else {
             self.opening.set(self.opening.get() - 1);
-            return Err(PlaintextError::Invalid { message: "This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit".into() });
+            return Err(PlaintextError::Invalid { message: /* i18n */ "This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.".into() });
         };
         // Kept only in memory since storing it failed (a lock on the kit step, say): try again.
         if self.keys.secret_key_unstored(&k.id) {
@@ -1146,7 +1147,7 @@ impl Model {
                         // Named: a fingerprint or face unlock opens every account before this sync finds which one was
                         // signed out.
                         first.get_or_insert_with(|| match this.known_one(&id) {
-                            Some(k) => format!("{} was signed out. Enter its password to sign in again.", k.name()),
+                            Some(k) => tf("{name} was signed out. Enter its password to sign in again.", &[("name", &k.name())]),
                             None => error_text(&PlaintextError::SignedOut),
                         });
                     }
@@ -1438,9 +1439,9 @@ impl Model {
         }
         if let Some(app) = gtk::gio::Application::default() {
             for a in now.iter().filter(|a| !was.iter().any(|w| w.id == a.id)) {
-                let vault = if a.vault_name.is_empty() { "a vault" } else { &a.vault_name };
-                let n = gtk::gio::Notification::new(&format!("{} asks to open {vault}", a.agent));
-                n.set_body(Some("Allow or turn down this session in Plaintext's Inbox."));
+                let title = if a.vault_name.is_empty() { tf("{name} asks to open a vault", &[("name", &a.agent)]) } else { tf("{name} asks to open {vault}", &[("name", &a.agent), ("vault", &crate::sharing::vault_name(&a.vault_name))]) };
+                let n = gtk::gio::Notification::new(&title);
+                n.set_body(Some(t("Allow or turn down this session in Plaintext's Inbox.")));
                 n.set_default_action("app.show-inbox");
                 app.send_notification(Some(&format!("approval-{}", a.id)), &n);
             }
@@ -1486,18 +1487,18 @@ impl Model {
 
     /// Dismiss Watchtower's two-factor note on an item, on every device, with Undo on the toast; or show it again.
     pub fn dismiss_two_factor(self: &Rc<Self>, r: &ItemRef, title: &str, dismissed: bool) {
-        let (r2, rr, title) = (r.clone(), r.clone(), if title.is_empty() { "Untitled".to_string() } else { title.to_string() });
+        let (r2, rr, title) = (r.clone(), r.clone(), if title.is_empty() { t("Untitled").to_string() } else { title.to_string() });
         self.act(move |c| c.set_dismissed(r2.account, r2.vault, r2.item, Finding::NoTwoFactor, dismissed), move |m, _| {
             if dismissed {
                 let m2 = m.clone();
-                m.toast_undo(&format!("Stopped suggesting two-factor for {title}"), move || m2.dismiss_two_factor(&rr, &title, false));
+                m.toast_undo(&tf("Stopped suggesting two-factor for {title}", &[("title", &title)]), move || m2.dismiss_two_factor(&rr, &title, false));
             }
         });
     }
 
     /// Deleting moves the item to Recently Deleted, with Undo on the toast instead of asking first.
     pub fn delete(self: &Rc<Self>, r: &ItemRef, title: &str) {
-        let (r2, title) = (r.clone(), if title.is_empty() { "Untitled".to_string() } else { title.to_string() });
+        let (r2, title) = (r.clone(), if title.is_empty() { t("Untitled").to_string() } else { title.to_string() });
         let rr = r.clone();
         self.act(move |c| c.trash_item(r2.account, r2.vault, r2.item), move |m, _| {
             if m.selected.borrow().as_ref() == Some(&rr) {
@@ -1505,7 +1506,7 @@ impl Model {
                 m.reload();
             }
             let m2 = m.clone();
-            m.toast_undo(&format!("Moved {title} to Recently Deleted"), move || m2.restore(&rr));
+            m.toast_undo(&tf("Moved {title} to Recently Deleted", &[("title", &title)]), move || m2.restore(&rr));
         });
     }
 
@@ -1531,11 +1532,11 @@ impl Model {
                     }
                 }
                 if let Some(e) = error {
-                    m.say(&format!("{} couldn't be deleted: {}", count((refs.len() - done.len()) as u64, "item", "items"), error_text(&e)));
+                    m.say(&tf("{n} items couldn't be deleted: {error}", &[("n", &(refs.len() - done.len())), ("error", &error_text(&e))]));
                 }
                 if !done.is_empty() {
                     let (m2, n) = (m.clone(), done.len());
-                    m.toast_undo(&format!("Moved {} to Recently Deleted", count(n as u64, "item", "items")), move || {
+                    m.toast_undo(&tf("Moved {n} items to Recently Deleted", &[("n", &n)]), move || {
                         let back = done.clone();
                         // All in one go; the first failure goes on the banner.
                         m2.act(move |c| c.trash_items(back, false).into_iter().collect::<Result<Vec<()>, _>>().map(drop), |_, _| {});
@@ -1581,13 +1582,13 @@ impl Model {
 
     fn copy_from(&self, d: &plaintext_ffi::ItemData, which: &str) {
         match which {
-            "username" if !d.username.is_empty() => self.copy(&d.username, "Username", false),
+            "username" if !d.username.is_empty() => self.copy(&d.username, t("Username"), false),
             "totp" => {
                 if let Some(c) = plaintext_ffi::totp_code(d.totp.clone()) {
-                    self.copy(&c.code, "One-time code", true);
+                    self.copy(&c.code, t("One-time code"), true);
                 }
             }
-            "password" if !d.password.is_empty() => self.copy(&d.password, "Password", true),
+            "password" if !d.password.is_empty() => self.copy(&d.password, t("Password"), true),
             _ => {}
         }
     }
@@ -1747,14 +1748,14 @@ impl Model {
         let (a, n) = (account.to_string(), name.trim().to_string());
         // A name dialog opened before the last one started still gets here: say why nothing happens.
         if self.is_running(NEW_VAULT) {
-            return self.toast("Still creating the last vault. Try again in a moment.");
+            return self.toast(t("Still creating the last vault. Try again in a moment."));
         }
         let (a2, n2) = (a.clone(), n.clone());
         self.act_key(NEW_VAULT, &format!("new/{a}"), move |c| c.create_vault(a2, n2), move |m, id| {
             *m.filter.borrow_mut() = Filter::Vault(a, id.clone());
             *m.selected.borrow_mut() = None;
             m.reload();
-            m.toast(&format!("Created {n}"));
+            m.toast(&tf("Created {name}", &[("name", &crate::sharing::vault_name(&n))]));
             then(m, &id);
         });
     }
@@ -1762,7 +1763,7 @@ impl Model {
     pub fn rename_vault(self: &Rc<Self>, account: &str, vault: &str, name: &str, then: impl FnOnce(&Rc<Model>) + 'static) {
         let key = vault_key(account, vault);
         if self.is_running(&key) {
-            return self.toast("Still busy with this vault. Try again in a moment.");
+            return self.toast(t("Still busy with this vault. Try again in a moment."));
         }
         let (a, v, n) = (account.to_string(), vault.to_string(), name.trim().to_string());
         self.act_key(&key, "rename", move |c| c.rename_vault(a, v, n), move |m, _| then(m));
@@ -1773,7 +1774,7 @@ impl Model {
         let key = vault_key(account, vault);
         // A second confirm dialog (the vault page's and Settings', say) while the first leave or a rename runs.
         if self.is_running(&key) {
-            return self.toast("Still busy with this vault. Try again in a moment.");
+            return self.toast(t("Still busy with this vault. Try again in a moment."));
         }
         // Left already (that other dialog, or a sync): nothing to do.
         if self.vault(account, vault).is_none() && !self.is_problem_vault(account, vault) {
@@ -1791,7 +1792,7 @@ impl Model {
                 *m.selected.borrow_mut() = None;
                 m.reload();
             }
-            m.toast(&format!("Left {n}"));
+            m.toast(&tf("Left {name}", &[("name", &crate::sharing::vault_name(&n))]));
             then(m);
         });
     }
@@ -1811,8 +1812,8 @@ impl Model {
     pub async fn import_preview(&self, account: String, format: ImportFormat, path: std::path::PathBuf) -> Result<Vec<ImportPart>, String> {
         match self.call(move |c| read_import(&path).map(|data| c.import_preview(account, format, data))).await {
             Ok(r) => r.map_err(|e| error_text(&e)),
-            Err(e) if e.kind() == std::io::ErrorKind::FileTooLarge => Err("That file is over 1 GB, too big to be an export. Check that you picked the right one.".into()),
-            Err(_) => Err("Couldn't read that file. Check that you can open it, then try again.".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::FileTooLarge => Err(t("That file is over 1 GB, too big to be an export. Check that you picked the right one.").into()),
+            Err(_) => Err(t("Couldn’t read that file. Check that you can open it, then try again.").into()),
         }
     }
 
@@ -1832,7 +1833,7 @@ impl Model {
         done: impl FnOnce(Result<&ImportResult, String>) -> bool + 'static,
     ) {
         if self.importing.replace(true) {
-            let text = "Still importing the last file";
+            let text = t("Still importing the last file");
             if !done(Err(text.into())) {
                 self.toast(text);
             }
@@ -1851,9 +1852,9 @@ impl Model {
                 // The file changed since the summary read it (deleted, moved, grown).
                 Err(e) => {
                     let text = if e.kind() == std::io::ErrorKind::FileTooLarge {
-                        "That file is over 1 GB, too big to be an export. Check that you picked the right one."
+                        t("That file is over 1 GB, too big to be an export. Check that you picked the right one.")
                     } else {
-                        "Couldn't read that file. Check that you can open it, then try again."
+                        t("Couldn’t read that file. Check that you can open it, then try again.")
                     };
                     if !done(Err(text.into())) {
                         this.say(text);
@@ -1871,18 +1872,16 @@ impl Model {
             match r {
                 Ok(r) if locked => {
                     // Said on the lock screen too, which names nothing from the vaults (the warning may name files).
-                    this.warn(&format!(
-                        "Plaintext imported {} before it locked.{}",
-                        count(r.items, "item", "items"),
-                        if r.warning.is_some() { " Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then." } else { "" }
-                    ))
+                    // Two whole sentences, as the web app says it.
+                    let imported = tf("Plaintext imported {n} items before it locked.", &[("n", &r.items)]);
+                    this.warn(&if r.warning.is_some() { format!("{imported} {}", t("Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.")) } else { imported })
                 }
-                Err(_) if locked => this.warn("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then."),
+                Err(_) if locked => this.warn(t("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.")),
                 Ok(r) => {
                     if !done(Ok(&r)) {
-                        this.toast(&format!("Imported {}", count(r.items, "item", "items")));
+                        this.toast(&tf("Imported {n} items.", &[("n", &r.items)]));
                         if let Some(w) = r.warning {
-                            this.warn(&w);
+                            this.warn(&crate::l10n::lookup(&w));
                         }
                     }
                 }
@@ -1908,23 +1907,9 @@ impl Model {
     }
 }
 
-/// "1 item", "3 items", "9,644,130 breaches".
-pub fn count(n: impl Into<u64>, one: &str, many: &str) -> String {
-    let n: u64 = n.into();
-    format!("{} {}", grouped(n), if n == 1 { one } else { many })
-}
-
-/// "9,644,130".
+/// "9,644,130", or as the app's language writes it ("9.644.130").
 pub fn grouped(n: impl Into<u64>) -> String {
-    let digits = n.into().to_string();
-    let mut grouped = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            grouped.push(',');
-        }
-        grouped.push(c);
-    }
-    grouped
+    crate::l10n::grouped(n.into())
 }
 
 /// An import's latest step, filled in on its thread for the Import dialog to show, and whether to stop it. Clones
@@ -2033,7 +2018,7 @@ fn breach_counts(c: &PlaintextApp, now: &AtomicU64, run: u64, seen: &Mutex<HashM
                     g.insert(hash, n);
                     n
                 }
-                Err(PlaintextError::Network { .. }) => return Some(Err("Couldn't reach Have I Been Pwned, so the breach check didn't finish. Check your connection and try again.".to_string())),
+                Err(PlaintextError::Network { .. }) => return Some(Err(t("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.").to_string())),
                 Err(e) => return Some(Err(error_text(&e))),
             },
         };
@@ -2124,7 +2109,7 @@ fn next_problem(all: &[String], turn: &Cell<usize>) -> Option<String> {
     // The client's text can end with a CLI hint.
     let p = p.split(" (plaintext ").next().unwrap_or(p);
     let mut c = p.chars();
-    Some(c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default())
+    Some(crate::l10n::lookup(&c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()))
 }
 
 #[cfg(test)]
@@ -2216,10 +2201,8 @@ mod tests {
 
     #[test]
     fn counts() {
-        assert_eq!(count(1u32, "item", "items"), "1 item");
-        assert_eq!(count(0u32, "item", "items"), "0 items");
-        assert_eq!(count(9_644_130u64, "breach", "breaches"), "9,644,130 breaches");
-        assert_eq!(count(100u64, "breach", "breaches"), "100 breaches");
+        assert_eq!(grouped(9_644_130u64), "9,644,130");
+        assert_eq!(grouped(100u64), "100");
     }
 
     #[test]

@@ -1,5 +1,6 @@
 //! Adding and editing items (a dialog with Save always in reach), the kind picker, and the password generator.
 
+use crate::l10n::{self, t, tf};
 use crate::model::{ItemRef, Model, error_text};
 use crate::store::{GenKind, GenOptions};
 use crate::ui::{self, boxed_list, hbox, label, vbox};
@@ -17,7 +18,7 @@ pub enum GenScope {
     Item,
 }
 
-const SEPARATORS: [(&str, &str); 5] = [("-", "Hyphens"), (".", "Periods"), ("_", "Underscores"), (" ", "Spaces"), (",", "Commas")];
+const SEPARATORS: [(&str, &str); 5] = [("-", /* i18n */ "Hyphens"), (".", /* i18n */ "Periods"), ("_", /* i18n */ "Underscores"), (" ", /* i18n */ "Spaces"), (",", /* i18n */ "Commas")];
 
 fn recipe(o: &GenOptions) -> Recipe {
     match o.kind {
@@ -51,7 +52,7 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     let opts = Rc::new(RefCell::new(options(model, scope)));
     let password = Rc::new(RefCell::new(plaintext_ffi::generate_password(recipe(&opts.borrow()))));
     let d = adw::Dialog::new();
-    d.set_title("Generate a password");
+    d.set_title(t("Generate a password"));
     d.set_content_width(440);
     let body = vbox(14);
     let preview = label(&password.borrow(), &["code", "monospace", "title-4"]);
@@ -62,15 +63,15 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     body.append(&meter);
     let row = hbox(10);
     row.set_homogeneous(true);
-    let another = ui::pill("Another one", false);
-    let copy = ui::pill("Copy", false);
+    let another = ui::pill(t("Another one"), false);
+    let copy = ui::pill(t("Copy"), false);
     row.append(&another);
     row.append(&copy);
     body.append(&row);
 
     let kinds: Vec<(GenKind, &str)> = match scope {
-        GenScope::Account => vec![(GenKind::Random, "Characters"), (GenKind::Words, "Words")],
-        GenScope::Item => vec![(GenKind::Random, "Characters"), (GenKind::Words, "Words"), (GenKind::Pin, "PIN")],
+        GenScope::Account => vec![(GenKind::Random, t("Characters")), (GenKind::Words, t("Words"))],
+        GenScope::Item => vec![(GenKind::Random, t("Characters")), (GenKind::Words, t("Words")), (GenKind::Pin, t("PIN"))],
     };
     let seg = hbox(0);
     seg.add_css_class("linked");
@@ -89,38 +90,38 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
 
     let random = boxed_list();
     let length = adw::SpinRow::with_range(8.0, 64.0, 1.0);
-    length.set_title("Length");
+    length.set_title(t("Length"));
     let digits = adw::SwitchRow::new();
-    digits.set_title("Digits");
+    digits.set_title(t("Digits"));
     let symbols = adw::SwitchRow::new();
-    symbols.set_title("Symbols");
+    symbols.set_title(t("Symbols"));
     random.append(&length);
     random.append(&digits);
     random.append(&symbols);
     let words_list = boxed_list();
     let words = adw::SpinRow::with_range(3.0, 10.0, 1.0);
-    words.set_title("Words");
+    words.set_title(t("Words"));
     let sep = ui::combo_row();
-    sep.set_title("Separator");
-    sep.set_model(Some(&gtk::StringList::new(&SEPARATORS.map(|s| s.1))));
+    sep.set_title(t("Separator"));
+    sep.set_model(Some(&gtk::StringList::new(&SEPARATORS.map(|s| t(s.1)))));
     let capitalize = adw::SwitchRow::new();
-    capitalize.set_title("Capitalize");
+    capitalize.set_title(t("Capitalize"));
     let number = adw::SwitchRow::new();
-    number.set_title("Add a number");
+    number.set_title(t("Add a number"));
     words_list.append(&words);
     words_list.append(&sep);
     words_list.append(&capitalize);
     words_list.append(&number);
     let pin_list = boxed_list();
     let pin = adw::SpinRow::with_range(4.0, 12.0, 1.0);
-    pin.set_title("Length");
+    pin.set_title(t("Length"));
     pin_list.append(&pin);
     body.append(&random);
     body.append(&words_list);
     body.append(&pin_list);
-    let weak = label("Too weak for your account password. Make it longer or add digits or symbols.", &["warning-note"]);
+    let weak = label(t("Too weak for your account password. Make it longer or add digits or symbols."), &["warning-note"]);
     body.append(&weak);
-    let use_it = ui::pill("Use", true);
+    let use_it = ui::pill(t("Use"), true);
     body.append(&use_it);
     {
         let o = opts.borrow();
@@ -208,8 +209,8 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     });
     let (m, p) = (model.clone(), password.clone());
     copy.connect_clicked(move |b| {
-        m.copy(&p.borrow(), "Password", true);
-        b.set_label("Copied");
+        m.copy(&p.borrow(), t("Password"), true);
+        b.set_label(t("Copied"));
     });
     let (dd, p) = (d.downgrade(), password.clone());
     use_it.connect_clicked(move |_| {
@@ -231,8 +232,8 @@ fn password_editor(model: &Rc<Model>, group: &adw::PreferencesGroup, title: &str
     let e = adw::PasswordEntryRow::new();
     e.set_title(&glib::markup_escape_text(title));
     e.set_text(value);
-    let refresh = ui::icon_button("view-refresh-symbolic", "Replace with a new password");
-    let wand = ui::icon_button("pt-wand-symbolic", "Generate a password");
+    let refresh = ui::icon_button("view-refresh-symbolic", t("Replace with a new password"));
+    let wand = ui::icon_button("pt-wand-symbolic", t("Generate a password"));
     e.add_suffix(&refresh);
     e.add_suffix(&wand);
     group.add(&e);
@@ -265,24 +266,26 @@ fn password_editor(model: &Rc<Model>, group: &adw::PreferencesGroup, title: &str
 }
 
 const FIELD_KINDS: [(&str, &str); 10] = [
-    ("text", "Text"),
-    ("concealed", "Hidden"),
-    ("url", "Website"),
-    ("email", "Email"),
-    ("phone", "Phone"),
-    ("date", "Date"),
-    ("month_year", "Month and year"),
-    ("otp", "One-time code"),
-    ("address", "Address"),
-    ("ssh_key", "SSH key"),
+    ("text", /* i18n */ "Text"),
+    ("concealed", /* i18n */ "Hidden"),
+    ("url", /* i18n */ "Website"),
+    ("email", /* i18n */ "Email"),
+    ("phone", /* i18n */ "Phone"),
+    ("date", /* i18n */ "Date"),
+    ("month_year", /* i18n */ "Month and year"),
+    ("otp", /* i18n */ "One-time code"),
+    ("address", /* i18n */ "Address"),
+    ("ssh_key", /* i18n */ "SSH key"),
 ];
 
+/// A kind's name as shown, in the app's language.
 pub fn kind_name(kind: &str) -> String {
-    plaintext_ffi::item_kinds().into_iter().find(|k| k.id == kind).map(|k| k.name).unwrap_or_else(|| {
+    let name = plaintext_ffi::item_kinds().into_iter().find(|k| k.id == kind).map(|k| k.name).unwrap_or_else(|| {
         let s = kind.replace('_', " ");
         let mut c = s.chars();
         c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
-    })
+    });
+    l10n::lookup(&name)
 }
 
 pub fn kind_icon(kind: &str) -> &'static str {
@@ -309,10 +312,10 @@ pub fn kind_icon(kind: &str) -> &'static str {
 /// The kind picker: a grid of every kind; Login first. `title` starts the item's title (a search that found nothing).
 pub fn new_item(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, title: &str) {
     let Some((account, vault)) = model.new_item_target() else {
-        return model.say("There's no vault you can add items to yet.");
+        return model.say(t("There's no vault you can add items to yet."));
     };
     let d = adw::Dialog::new();
-    d.set_title("New item");
+    d.set_title(t("New item"));
     d.set_content_width(520);
     let flow = gtk::FlowBox::new();
     flow.set_selection_mode(gtk::SelectionMode::None);
@@ -333,7 +336,7 @@ pub fn new_item(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, title: &str) 
         i.add_css_class("setup-tile");
         i.set_halign(gtk::Align::Center);
         v.append(&i);
-        let l = gtk::Label::new(Some(&k.name));
+        let l = gtk::Label::new(Some(&l10n::lookup(&k.name)));
         l.set_ellipsize(pango::EllipsizeMode::End);
         v.append(&l);
         b.set_child(Some(&v));
@@ -384,7 +387,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     dialog.set_content_width(560);
     dialog.set_content_height(720);
     let kind = d.borrow().kind.clone();
-    let heading = if item.is_none() { format!("New {}", kind_name(&kind)) } else { format!("Edit {}", kind_name(&kind)) };
+    let heading = if item.is_none() { tf("New {kind}", &[("kind", &kind_name(&kind))]) } else { tf("Edit {kind}", &[("kind", &kind_name(&kind))]) };
     dialog.set_title(&heading);
     let page = adw::PreferencesPage::new();
     // A failed save: a banner under the header bar, in view however far the form is scrolled.
@@ -393,7 +396,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
 
     let main = adw::PreferencesGroup::new();
     let title = adw::EntryRow::new();
-    title.set_title("Title");
+    title.set_title(t("Title"));
     title.set_text(&d.borrow().title);
     let dd = d.clone();
     title.connect_changed(move |e| dd.borrow_mut().title = e.text().to_string());
@@ -401,7 +404,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     if kind == "login" || kind == "password" {
         if kind == "login" {
             let u = adw::EntryRow::new();
-            u.set_title("Username");
+            u.set_title(t("Username"));
             u.set_text(&d.borrow().username);
             let dd = d.clone();
             u.connect_changed(move |e| dd.borrow_mut().username = e.text().to_string());
@@ -409,21 +412,21 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
         }
         let dd = d.clone();
         let pw = d.borrow().password.clone();
-        password_editor(model, &main, "Password", &pw, move |p| dd.borrow_mut().password = p);
+        password_editor(model, &main, t("Password"), &pw, move |p| dd.borrow_mut().password = p);
     }
     page.add(&main);
 
     if kind == "login" {
         let sites = adw::PreferencesGroup::new();
-        sites.set_title("Websites");
+        sites.set_title(t("Websites"));
         let add = gtk::Button::new();
-        add.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label("Add").build()));
+        add.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(t("Add")).build()));
         add.add_css_class("flat");
-        add.set_tooltip_text(Some("Add a website"));
+        add.set_tooltip_text(Some(t("Add a website")));
         sites.set_header_suffix(Some(&add));
         let exact = adw::SwitchRow::new();
-        exact.set_title("Fill only on these exact websites");
-        exact.set_subtitle("Not on other subdomains of their sites");
+        exact.set_title(t("Fill only on these exact websites"));
+        exact.set_subtitle(t("Not on other subdomains of their sites"));
         exact.set_active(d.borrow().exact_host);
         let dd = d.clone();
         exact.connect_active_notify(move |r| dd.borrow_mut().exact_host = r.is_active());
@@ -444,7 +447,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
             let n = dd.borrow().urls.len();
             for i in 0..n {
                 let e = adw::EntryRow::new();
-                e.set_title("Website");
+                e.set_title(t("Website"));
                 e.set_input_purpose(gtk::InputPurpose::Url);
                 e.set_text(&dd.borrow().urls[i]);
                 let d3 = dd.clone();
@@ -453,7 +456,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                         *u = e.text().to_string();
                     }
                 });
-                let rm = ui::icon_button("list-remove-symbolic", "Remove website");
+                let rm = ui::icon_button("list-remove-symbolic", t("Remove website"));
                 let (d3, r3) = (dd.clone(), r2.clone());
                 rm.connect_clicked(move |_| {
                     d3.borrow_mut().urls.remove(i);
@@ -469,7 +472,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                 }
                 rows.borrow_mut().push(e);
             }
-            g.set_description(if n == 0 { Some("The sites you sign in to with this login.") } else { None });
+            g.set_description(if n == 0 { Some(t("The sites you sign in to with this login.")) } else { None });
             if n > 0 {
                 g.add(&exact);
             }
@@ -487,10 +490,10 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
         page.add(&sites);
 
         let otp = adw::PreferencesGroup::new();
-        otp.set_title("One-time code");
-        otp.set_description(Some("Paste the otpauth:// link or the setup key the site shows when you turn on two-factor."));
+        otp.set_title(t("One-time code"));
+        otp.set_description(Some(t("Paste the otpauth:// link or the setup key the site shows when you turn on two-factor.")));
         let t = adw::PasswordEntryRow::new();
-        t.set_title("Setup key");
+        t.set_title(crate::l10n::t("Setup key"));
         t.add_css_class("monospace");
         t.set_text(&d.borrow().totp);
         let dd = d.clone();
@@ -502,7 +505,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     // Notes and tags, made first: a rebuild of the sections puts them back after the new groups (a page only adds
     // at the end).
     let notes_group = adw::PreferencesGroup::new();
-    notes_group.set_title("Notes");
+    notes_group.set_title(t("Notes"));
     let notes = gtk::TextView::new();
     notes.add_css_class("inline-text");
     notes.set_wrap_mode(gtk::WrapMode::WordChar);
@@ -511,7 +514,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     notes.set_left_margin(12);
     notes.set_right_margin(12);
     notes.set_size_request(-1, 110);
-    notes.update_property(&[gtk::accessible::Property::Label("Notes")]);
+    notes.update_property(&[gtk::accessible::Property::Label(t("Notes"))]);
     notes.buffer().set_text(&d.borrow().notes);
     let dd = d.clone();
     notes.buffer().connect_changed(move |b| dd.borrow_mut().notes = b.text(&b.start_iter(), &b.end_iter(), false).to_string());
@@ -520,26 +523,26 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     notes_row.set_child(Some(&notes));
     notes_group.add(&notes_row);
     let hide = adw::SwitchRow::new();
-    hide.set_title("Hide notes until revealed");
+    hide.set_title(t("Hide notes until revealed"));
     hide.set_active(d.borrow().conceal_notes);
     let dd = d.clone();
     hide.connect_active_notify(move |r| dd.borrow_mut().conceal_notes = r.is_active());
     notes_group.add(&hide);
     let tags_group = adw::PreferencesGroup::new();
     let tags = adw::EntryRow::new();
-    tags.set_title("Tags");
+    tags.set_title(t("Tags"));
     tags.set_text(&d.borrow().tags.join(", "));
     let dd = d.clone();
     tags.connect_changed(move |e| dd.borrow_mut().tags = e.text().split(',').map(|t| t.trim().to_string()).collect());
     tags_group.add(&tags);
-    let hint = label("Separate tags with commas.", &["dim-label", "caption"]);
+    let hint = label(t("Separate tags with commas."), &["dim-label", "caption"]);
     hint.set_margin_top(8);
     hint.set_margin_start(2);
     tags_group.add(&hint);
 
     // Sections, each a group of fields; Add field sits on the last one.
     let add_field = gtk::MenuButton::new();
-    add_field.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label("Add field").build()));
+    add_field.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(t("Add field")).build()));
     add_field.add_css_class("flat");
     add_field.set_valign(gtk::Align::Center);
     let rebuild_sections: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::default();
@@ -562,9 +565,9 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
             let n = sections.len();
             for (si, s) in sections.iter().enumerate() {
                 let v = adw::PreferencesGroup::new();
-                v.set_title(&glib::markup_escape_text(if !s.title.is_empty() { &s.title } else if kind == "login" || kind == "password" { "More fields" } else { "Details" }));
+                v.set_title(&glib::markup_escape_text(&if !s.title.is_empty() { l10n::lookup(&s.title) } else if kind == "login" || kind == "password" { t("More fields").into() } else { t("Details").into() }));
                 if s.fields.is_empty() {
-                    v.set_description(Some("Anything else to keep with it: a PIN, recovery codes, a security question."));
+                    v.set_description(Some(t("Anything else to keep with it: a PIN, recovery codes, a security question.")));
                 }
                 if si + 1 == n {
                     v.set_header_suffix(Some(&af));
@@ -590,7 +593,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                             }
                         }
                     };
-                    let title = if f.label.is_empty() { "Field".to_string() } else { f.label.clone() };
+                    let title = if f.label.is_empty() { t("Field").to_string() } else { l10n::lookup(&f.label) };
                     if f.kind == "concealed" && f.label.to_lowercase().contains("password") {
                         password_editor(&m, &v, &title, &f.value, set);
                         continue;
@@ -608,7 +611,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                         let l = label(&title, &["field-label"]);
                         l.set_hexpand(true);
                         top.append(&l);
-                        let rm = ui::icon_button("list-remove-symbolic", "Remove field");
+                        let rm = ui::icon_button("list-remove-symbolic", t("Remove field"));
                         rm.connect_clicked(move |_| remove());
                         top.append(&rm);
                         rv.append(&top);
@@ -650,7 +653,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                         e.set_input_purpose(gtk::InputPurpose::Phone);
                     }
                     e.connect_changed(move |e| set(e.text().to_string()));
-                    let rm = ui::icon_button("list-remove-symbolic", "Remove field");
+                    let rm = ui::icon_button("list-remove-symbolic", t("Remove field"));
                     rm.connect_clicked(move |_| remove());
                     e.add_suffix(&rm);
                     v.add(&e);
@@ -672,7 +675,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     let pop = gtk::Popover::new();
     let pl = vbox(0);
     for (k, name) in FIELD_KINDS {
-        let b = ui::button(name, &["flat"]);
+        let b = ui::button(t(name), &["flat"]);
         b.set_halign(gtk::Align::Fill);
         b.child().and_downcast::<gtk::Label>().into_iter().for_each(|l| l.set_xalign(0.0));
         let (dd, rs, pop2) = (d.clone(), rebuild_sections.clone(), pop.downgrade());
@@ -701,10 +704,10 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
     let header = adw::HeaderBar::new();
     header.set_show_end_title_buttons(false);
     header.set_show_start_title_buttons(false);
-    let vault_name = model.vault(&account, &vault).map(|v| v.name).unwrap_or_default();
+    let vault_name = model.vault(&account, &vault).map(|v| crate::sharing::vault_name(&v.name).to_string()).unwrap_or_default();
     header.set_title_widget(Some(&adw::WindowTitle::new(&heading, &vault_name)));
-    let cancel = ui::button("Cancel", &[]);
-    let save = ui::button("Save", &["suggested-action"]);
+    let cancel = ui::button(t("Cancel"), &[]);
+    let save = ui::button(t("Save"), &["suggested-action"]);
     header.pack_start(&cancel);
     header.pack_end(&save);
     let tv = adw::ToolbarView::new();
@@ -728,9 +731,9 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                 dlg.force_close();
                 return;
             }
-            let a = adw::AlertDialog::new(Some("Discard your changes?"), None);
-            a.add_response("keep", "Keep editing");
-            a.add_response("discard", "Discard changes");
+            let a = adw::AlertDialog::new(Some(t("Discard your changes?")), None);
+            a.add_response("keep", t("Keep editing"));
+            a.add_response("discard", t("Discard changes"));
             a.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
             a.set_close_response("keep");
             let dlg2 = dlg.clone();
@@ -754,11 +757,11 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
             }
             let data = d.borrow().clone();
             if !data.totp.trim().is_empty() && plaintext_ffi::totp_code(data.totp.trim().to_string()).is_none() {
-                error.set_title("That isn't a valid one-time code setup.");
+                error.set_title(t("That isn't a valid one-time code setup."));
                 return error.set_revealed(true);
             }
             busy.set(true);
-            ui::busy(&save, "Saving");
+            ui::busy(&save, t("Saving"));
             error.set_revealed(false);
             let (a, v, item, new_id) = (account.clone(), vault.clone(), item.clone(), new_id.clone());
             let (m, dialog, error, busy, save) = (m.clone(), dialog.clone(), error.clone(), busy.clone(), save.clone());
@@ -797,7 +800,7 @@ pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String
                         m.picked.borrow_mut().clear();
                         m.reload();
                         dialog.force_close();
-                        m.toast("Saved");
+                        m.toast(t("Saved"));
                     }
                     Err(e) => {
                         m.reload();

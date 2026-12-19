@@ -2,6 +2,7 @@
 //! device's sign-in needs besides the password and Secret Key, with how many recovery codes are left. Adding one asks
 //! the key itself over USB (`plaintext_ffi::usb_key`), as the CLI does; removing one takes the password.
 
+use crate::l10n::{lookup, t, tf};
 use crate::model::{Model, error_text};
 use crate::settings::{PasswordRun, day, group, password_dialog};
 use crate::store::Known;
@@ -16,24 +17,22 @@ use zeroize::Zeroizing;
 /// What the group says under its title, from what the server keeps.
 fn description(k: &SigninKeysData) -> String {
     if k.keys.is_empty() {
-        return "Signing in on a new device can also need a security key, besides your password and Secret Key. Plug one in to add it.".into();
+        return t("Signing in on a new device can also need a security key, besides your password and Secret Key. Plug one in to add it.").into();
     }
-    let mut t = format!(
-        "Signing in on a new device needs one of these keys, besides your password and Secret Key. {}.",
-        crate::model::count(k.codes_left, "recovery code left", "recovery codes left")
-    );
+    // Whole sentences, one after another.
+    let mut s = vec![tf("Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.", &[("n", &k.codes_left)])];
     if k.direct_only {
-        t.push_str(" Only the key itself or a recovery code signs in: the approval page is refused.");
+        s.push(t("Only the key itself or a recovery code signs in: the approval page is refused.").into());
     }
-    t.push_str(" Adding another key or removing one works only where you signed in with a key itself or a recovery code, not with the approval page.");
-    t
+    s.push(t("Adding another key or removing one works only where you signed in with a key itself or a recovery code, not with the approval page.").into());
+    s.join(" ")
 }
 
 pub fn group_for(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
-    let g = group("Security keys for signing in");
+    let g = group(t("Security keys for signing in"));
     let list = boxed_list();
     g.add(&list);
-    let add = ui::pill("Add a security key…", false);
+    let add = ui::pill(t("Add a security key"), false);
     add.set_halign(gtk::Align::Start);
     add.set_margin_top(10);
     add.set_visible(false);
@@ -88,7 +87,7 @@ pub fn group_for(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
                     l.set_opacity(1.0);
                     let row = adw::ActionRow::new();
                     row.set_title(&glib::markup_escape_text(&error_text(&x)));
-                    let retry = ui::button("Try again", &["flat"]);
+                    let retry = ui::button(t("Try again"), &["flat"]);
                     retry.set_valign(gtk::Align::Center);
                     let f = f.clone();
                     retry.connect_clicked(move |_| {
@@ -132,11 +131,11 @@ fn draw(l: &gtk::ListBox, g: &adw::PreferencesGroup, add: &gtk::Button, have: &R
     for key in data.keys {
         let row = adw::ActionRow::new();
         row.set_title(&glib::markup_escape_text(&key.name));
-        row.set_subtitle(&format!("Added {}", day(key.added)));
+        row.set_subtitle(&glib::markup_escape_text(&tf("Added {date}", &[("date", &day(key.added))])));
         row.add_prefix(&gtk::Image::from_icon_name("auth-fingerprint-symbolic"));
-        let rm = ui::button("Remove", &["flat", "error"]);
+        let rm = ui::button(t("Remove"), &["flat", "error"]);
         rm.set_valign(gtk::Align::Center);
-        rm.update_property(&[gtk::accessible::Property::Label(&format!("Remove {}", key.name))]);
+        rm.update_property(&[gtk::accessible::Property::Label(&tf("Remove {name}", &[("name", &key.name)]))]);
         let (m, kk, f) = (m.clone(), kk.clone(), f.clone());
         rm.connect_clicked(move |b| remove(b, &m, &kk, &key.name, key.id.clone(), last, f.clone()));
         row.add_suffix(&rm);
@@ -144,8 +143,8 @@ fn draw(l: &gtk::ListBox, g: &adw::PreferencesGroup, add: &gtk::Button, have: &R
     }
     if has {
         let codes = adw::ActionRow::new();
-        codes.set_title("New recovery codes");
-        codes.set_subtitle("The ones you have now stop working");
+        codes.set_title(t("New recovery codes"));
+        codes.set_subtitle(t("The ones you have now stop working"));
         codes.set_activatable(true);
         codes.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         // Weak: the group holds these rows.
@@ -157,8 +156,8 @@ fn draw(l: &gtk::ListBox, g: &adw::PreferencesGroup, add: &gtk::Button, have: &R
         });
         l.append(&codes);
         let sw = adw::SwitchRow::new();
-        sw.set_title("Refuse sign-ins approved on the server's page");
-        sw.set_subtitle("Then only a key asked by the device signing in (the Plaintext apps, the CLI, the browser extension or the web app), or a recovery code, finishes a sign-in. An iPad then needs a recovery code to sign in, except on Plaintext Cloud.");
+        sw.set_title(t("Refuse sign-ins approved on the server’s page"));
+        sw.set_subtitle(t("Then only a key asked by the device signing in (the Plaintext apps, the CLI, the browser extension or the web app), or a recovery code, finishes a sign-in. An iPad then needs a recovery code to sign in, except on Plaintext Cloud."));
         sw.set_active(direct);
         let (m2, kk2, f2, g2) = (m.clone(), kk.clone(), f.clone(), g.downgrade());
         sw.connect_active_notify(move |s| {
@@ -184,15 +183,17 @@ fn changed(m: &Model, account: &str, f: &Rc<RefCell<Option<Rc<dyn Fn()>>>>) {
 }
 
 fn remove(parent: &gtk::Button, model: &Rc<Model>, k: &Known, name: &str, id: Vec<u8>, last: bool, fill: Rc<RefCell<Option<Rc<dyn Fn()>>>>) {
-    let text = format!(
-        "{} Your server allows this only if this computer signed in with the key itself or a recovery code. If it signed in through the approval page, remove the key from the CLI or the web app instead.",
-        if last { "It's the last one, so signing in won't need a key any more, and the recovery codes stop working." } else { "Signing in won't take this key any more." }
-    );
+    // Whole sentences, one after another.
+    let text = [
+        if last { t("It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.") } else { t("Signing in won't take this key any more.") },
+        t("Your server allows this only if this computer signed in with the key itself or a recovery code. If it signed in through the approval page, remove the key from the CLI or the web app instead."),
+    ]
+    .join(" ");
     let (m, kk, name2) = (model.clone(), k.clone(), name.to_string());
     let run: PasswordRun = Rc::new(move |password| {
         let (m, kk, id, fill, name) = (m.clone(), kk.clone(), id.clone(), fill.clone(), name2.clone());
         Box::pin(async move {
-            let sk = m.keys.secret_key(&kk.id).ok_or("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.")?.to_string();
+            let sk = m.keys.secret_key(&kk.id).ok_or(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))?.to_string();
             let e = m.epoch();
             let account = kk.id.clone();
             let r = m.call(move |c| c.remove_signin_key(account, sk, password.to_string(), id)).await;
@@ -201,11 +202,11 @@ fn remove(parent: &gtk::Button, model: &Rc<Model>, k: &Known, name: &str, id: Ve
             }
             r.map_err(|x| error_text(&x))?;
             changed(&m, &kk.id, &fill);
-            m.toast(&format!("Removed {name}"));
+            m.toast(&tf("Removed {name}", &[("name", &name)]));
             Ok(())
         })
     });
-    password_dialog(parent, &format!("Remove {name}?"), &text, None, "Remove", "Removing", true, run);
+    password_dialog(parent, &tf("Remove {name}?", &[("name", &name)]), &text, None, t("Remove"), t("Removing"), true, run);
 }
 
 /// Replace the recovery codes, shown once.
@@ -214,18 +215,18 @@ fn new_codes(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, fill:
     let run: PasswordRun = Rc::new(move |password| {
         let (m, kk, fill, pw) = (m.clone(), kk.clone(), fill.clone(), pw.clone());
         Box::pin(async move {
-            let sk = m.keys.secret_key(&kk.id).ok_or("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.")?.to_string();
+            let sk = m.keys.secret_key(&kk.id).ok_or(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))?.to_string();
             let e = m.epoch();
             let account = kk.id.clone();
             let r = m.call(move |c| c.new_recovery_codes(account, sk, password.to_string())).await;
             // A lock mid-call: the server may have replaced the codes, and they can't be shown now.
             if m.epoch() != e {
-                m.after_unlock("Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.".into());
+                m.after_unlock(t("Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.").into());
                 return Ok(());
             }
             let codes = r.map_err(|x| match x {
                 // No answer: the server may have made them all the same.
-                plaintext_ffi::PlaintextError::Network { .. } => format!("{} Your old recovery codes may no longer work, so make new ones again.", error_text(&x)),
+                plaintext_ffi::PlaintextError::Network { .. } => [error_text(&x), t("Your old recovery codes may no longer work, so make new ones again.").into()].join(" "),
                 x => error_text(&x),
             })?;
             if let Some(p) = pw.upgrade() {
@@ -235,22 +236,22 @@ fn new_codes(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, fill:
             Ok(())
         })
     });
-    password_dialog(parent, "New recovery codes?", "The recovery codes you have now stop working, and the new ones show once.", None, "Make new codes", "Making codes", false, run);
+    password_dialog(parent, t("New recovery codes?"), t("The recovery codes you have now stop working, and the new ones show once."), None, t("Make new codes"), t("Making codes"), false, run);
 }
 
 /// Refuse (`on`) or allow sign-ins approved on the server's page. Closing the dialog reloads the group, which also
 /// puts the switch back when nothing changed.
 fn set_direct(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, on: bool, fill: Rc<RefCell<Option<Rc<dyn Fn()>>>>) {
     let (title, text, yes, doing) = if on {
-        ("Refuse the approval page?", "Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a computer then takes your key itself, or a recovery code.", "Refuse", "Refusing")
+        (t("Refuse the approval page?"), t("Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a computer then takes your key itself, or a recovery code."), t("Refuse"), t("Refusing"))
     } else {
-        ("Allow the approval page again?", "Sign-ins can then be approved on the server's page with your key again.", "Allow", "Allowing")
+        (t("Allow the approval page again?"), t("Sign-ins can then be approved on the server's page with your key again."), t("Allow"), t("Allowing"))
     };
     let (m, kk) = (model.clone(), k.clone());
     let run: PasswordRun = Rc::new(move |password| {
         let (m, kk) = (m.clone(), kk.clone());
         Box::pin(async move {
-            let sk = m.keys.secret_key(&kk.id).ok_or("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit.")?.to_string();
+            let sk = m.keys.secret_key(&kk.id).ok_or(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit."))?.to_string();
             let e = m.epoch();
             let account = kk.id.clone();
             let r = m.call(move |c| c.set_signin_direct_only(account, sk, password.to_string(), on)).await;
@@ -260,7 +261,7 @@ fn set_direct(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, on: 
             r.map_err(|x| error_text(&x))?;
             // Read again when the dialog closes.
             m.cache.borrow_mut().signin_keys.remove(&kk.id);
-            m.toast(if on { "The approval page is refused now" } else { "The approval page works again" });
+            m.toast(if on { t("The approval page is refused now") } else { t("The approval page works again") });
             Ok(())
         })
     });
@@ -271,29 +272,29 @@ fn set_direct(parent: &adw::PreferencesGroup, model: &Rc<Model>, k: &Known, on: 
 /// proves it, within the two minutes the server takes the proof). The first key brings recovery codes.
 fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<u8>>, fill: Rc<RefCell<Option<Rc<dyn Fn()>>>>) {
     let d = adw::Dialog::new();
-    d.set_title("Add a security key");
+    d.set_title(t("Add a security key"));
     d.set_content_width(460);
     let body = vbox(12);
-    body.append(&label("Plug in the key to add, and only that one. Signing in on a new device will then need it, or a recovery code, besides your password and Secret Key.", &["muted"]));
+    body.append(&label(t("Plug in the key to add, and only that one. Signing in on a new device will then need it, or a recovery code, besides your password and Secret Key."), &["muted"]));
     let list = boxed_list();
     let name = adw::EntryRow::new();
-    name.set_title("Name");
-    name.set_text("Security key");
+    name.set_title(t("Name"));
+    name.set_text(t("Security key"));
     list.append(&name);
     let pw = adw::PasswordEntryRow::new();
-    pw.set_title("Password");
+    pw.set_title(t("Password"));
     list.append(&pw);
     let pin = adw::PasswordEntryRow::new();
-    pin.set_title("Security key PIN");
+    pin.set_title(t("Security key PIN"));
     list.append(&pin);
     body.append(&list);
-    body.append(&label("Leave the PIN empty if your key has none.", &["muted", "caption"]));
+    body.append(&label(t("Leave the PIN empty if your key has none."), &["muted", "caption"]));
     let status = label("", &["heading"]);
     status.set_visible(false);
     body.append(&status);
     let error = ui::note("error");
     body.append(&error);
-    let go = ui::pill("Add", true);
+    let go = ui::pill(t("Add"), true);
     go.set_sensitive(false);
     body.append(&go);
     let ready = {
@@ -336,13 +337,13 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
             return;
         }
         let Some(sk) = m.keys.secret_key(&kk.id) else {
-            return ui::set_note(&error, Some("This computer lost its copy of the Secret Key. Sign in again with your Emergency Kit."));
+            return ui::set_note(&error, Some(t("This device lost its copy of the Secret Key. Sign in again with your Emergency Kit.")));
         };
         busy.set(true);
-        ui::busy(b, "Adding");
+        ui::busy(b, t("Adding"));
         ui::set_note(&error, None);
         status.set_visible(true);
-        status.set_text("Touch your security key to add it.");
+        status.set_text(t("Touch your security key to add it."));
         let key_name = n.text().trim().to_string();
         let password = Zeroizing::new(p.text().to_string());
         let pin = Zeroizing::new(pn.text().to_string());
@@ -357,7 +358,7 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
                     let req = c.signin_key_request(id).map_err(|x| error_text(&x))?;
                     let key = plaintext_ffi::usb_key::the_key()?;
                     let pin = match (plaintext_ffi::usb_key::has_pin(&key)?, pin2.is_empty()) {
-                        (true, true) => return Err("This security key has a PIN: type it above.".into()),
+                        (true, true) => return Err(t("This security key has a PIN: type it above.").into()),
                         (true, false) => Some(pin2.as_str()),
                         (false, _) => None,
                     };
@@ -374,7 +375,7 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
                 if m.epoch() != e {
                     // The first key's recovery codes show only once, and a lock mid-call hid them.
                     if r.is_ok_and(|c| !c.is_empty()) {
-                        m.after_unlock("Plaintext locked before it could show the recovery codes for your new security key. Make new ones under Settings → your account.".into());
+                        m.after_unlock(t("Plaintext locked before it could show the recovery codes for your new security key. Make new ones under Settings → your account.").into());
                     }
                     return;
                 }
@@ -384,22 +385,22 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
                             d.force_close();
                         }
                         changed(&m, &kk.id, &fill);
-                        m.toast("Security key added");
+                        m.toast(t("Security key added"));
                         if let Some(w) = win.as_ref().and_then(|w| w.upgrade()).filter(|_| !codes.is_empty()) {
                             recovery_codes(&w, &m, codes);
                         }
                     }
-                    Err(t) => ui::set_note(&error, Some(&t)),
+                    Err(e) => ui::set_note(&error, Some(&lookup(&e))),
                 }
             };
             let (rp, registration, with_pin) = match made {
                 Ok(x) => x,
-                Err(t) => return done(Err(t)),
+                Err(e) => return done(Err(e)),
             };
             if m.epoch() != e {
                 return done(Err(String::new()));
             }
-            status.set_text("Touch it once more, to check it.");
+            status.set_text(t("Touch it once more, to check it."));
             let id = kk.id.clone();
             let r = m
                 .call(move |c| -> Result<Vec<String>, String> {
@@ -424,22 +425,22 @@ fn add_key(parent: &gtk::Button, model: &Rc<Model>, k: &Known, exclude: Vec<Vec<
 /// New recovery codes, shown once: each signs in once instead of the key.
 pub fn recovery_codes(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, codes: Vec<String>) {
     let d = adw::Dialog::new();
-    d.set_title("Recovery codes");
+    d.set_title(t("Recovery codes"));
     d.set_content_width(420);
     let body = vbox(12);
     body.append(&label(
-        "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.",
+        t("Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now."),
         &[],
     ));
     let text = Zeroizing::new(codes.join("\n"));
     let l = label(&text, &["monospace", "title-3"]);
     l.set_selectable(true);
     body.append(&l);
-    let copy = ui::pill("Copy", false);
-    let (m, t) = (model.clone(), text.clone());
-    copy.connect_clicked(move |_| m.copy(&t, "Recovery codes", true));
+    let copy = ui::pill(t("Copy"), false);
+    let (m, codes) = (model.clone(), text.clone());
+    copy.connect_clicked(move |_| m.copy(&codes, t("Recovery codes"), true));
     body.append(&copy);
-    let ok = ui::pill("I've saved them", true);
+    let ok = ui::pill(t("I've saved them"), true);
     let dd = d.downgrade();
     ok.connect_clicked(move |_| {
         if let Some(d) = dd.upgrade() {

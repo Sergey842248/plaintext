@@ -1,5 +1,6 @@
 //! Shared widgets: the palette, the wordmark, the monogram, field rows, the strength meter.
 
+use crate::l10n::{t, tf};
 use crate::model::Model;
 use adw::prelude::*;
 use gtk::{gdk, glib, pango};
@@ -557,7 +558,7 @@ pub fn skeleton_rows(list: &gtk::ListBox, rows: usize, suffix: Option<i32>) {
         row.set_focusable(false);
         // Said once, not once a row.
         if i == 0 {
-            row.update_property(&[gtk::accessible::Property::Label("Loading")]);
+            row.update_property(&[gtk::accessible::Property::Label(t("Loading…"))]);
         }
         let h = hbox(12);
         h.set_margin_top(12);
@@ -739,9 +740,9 @@ pub fn strength_meter() -> (gtk::Box, impl Fn(&str)) {
             return;
         }
         let s = plaintext_ffi::password_strength(pw.to_string());
-        let name = ["Weak", "Fair", "Good", "Strong"][s.level.min(3) as usize];
+        let name = [t("Weak"), t("Fair"), t("Good"), t("Strong")][s.level.min(3) as usize];
         bar.set_value(s.level as f64 + 1.0);
-        text.set_text(&format!("{name} · {} bits", s.bits as u32));
+        text.set_text(&tf("{label} · {n} bits", &[("label", &name), ("n", &(s.bits as u32))]));
     };
     (b, update)
 }
@@ -786,26 +787,26 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     h.append(&v);
     if secret {
         let shown = Rc::new(Cell::new(false));
-        let eye = icon_button("view-reveal-symbolic", &format!("Reveal {label_text}"));
+        let eye = icon_button("view-reveal-symbolic", &tf("Reveal {label}", &[("label", &label_text)]));
         let (val2, value2, lt) = (val.clone(), value.to_string(), label_text.to_string());
         eye.connect_clicked(move |b| {
             let s = !shown.get();
             shown.set(s);
             val2.set_text(if s { &value2 } else { "••••••••••••" });
             b.set_icon_name(if s { "view-conceal-symbolic" } else { "view-reveal-symbolic" });
-            let tip = format!("{} {lt}", if s { "Hide" } else { "Reveal" });
+            let tip = if s { tf("Hide {label}", &[("label", &lt)]) } else { tf("Reveal {label}", &[("label", &lt)]) };
             b.set_tooltip_text(Some(&tip));
             b.update_property(&[gtk::accessible::Property::Label(&tip)]);
         });
         h.append(&eye);
     }
     if secret && large {
-        let large = icon_button("pt-large-type-symbolic", &format!("Show {label_text} in large type"));
+        let large = icon_button("pt-large-type-symbolic", &tf("Show {label} in large type", &[("label", &label_text)]));
         let value2 = value.to_string();
         large.connect_clicked(move |b| large_type(b, &value2));
         h.append(&large);
     }
-    let copy = icon_button("edit-copy-symbolic", &format!("Copy {label_text}"));
+    let copy = icon_button("edit-copy-symbolic", &tf("Copy {label}", &[("label", &label_text)]));
     let (m, value2, lt) = (model.clone(), value.to_string(), label_text.to_string());
     copy.connect_clicked(move |_| m.copy(&value2, &lt, secret));
     h.append(&copy);
@@ -821,11 +822,11 @@ pub fn url_row(model: &Rc<Model>, label_text: &str, url: &str) -> gtk::ListBoxRo
     row.set_title(&glib::markup_escape_text(label_text));
     row.set_subtitle(&glib::markup_escape_text(url));
     row.add_css_class("property");
-    let copy = icon_button("edit-copy-symbolic", &format!("Copy {label_text}"));
+    let copy = icon_button("edit-copy-symbolic", &tf("Copy {label}", &[("label", &label_text)]));
     let (m, u, lt) = (model.clone(), url.to_string(), label_text.to_string());
     copy.connect_clicked(move |_| m.copy(&u, &lt, false));
     row.add_suffix(&copy);
-    let open = icon_button("adw-external-link-symbolic", "Open in the browser");
+    let open = icon_button("adw-external-link-symbolic", t("Open in the browser"));
     let u = url.to_string();
     open.connect_clicked(move |b| open_url(b, &u));
     row.add_suffix(&open);
@@ -841,7 +842,7 @@ pub fn send_feedback(w: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     let m = model.clone();
     let failed = move |text: &str| {
         crate::clip::copy(text, 0, false);
-        m.toast("No mail app opened, so the address and details are copied: paste them into an email.");
+        m.toast(t("No mail app opened, so the address and details are copied: paste them into an email."));
     };
     // In an AppImage, xdg-open's exit status says whether anything took the link (it fails with none).
     if let Some(mut cmd) = appimage_open(&f.url) {
@@ -853,9 +854,8 @@ pub fn send_feedback(w: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         });
         return;
     }
-    let win = w.root().and_downcast::<gtk::Window>();
-    gtk::UriLauncher::new(&f.url).launch(win.as_ref(), gtk::gio::Cancellable::NONE, move |r| {
-        if r.is_err() {
+    launch(w, &f.url, move |ok| {
+        if !ok {
             failed(&f.text);
         }
     });
@@ -878,7 +878,7 @@ pub fn feedback_mail(model: &Model) -> plaintext_ffi::FeedbackMail {
 
 /// The small *Send feedback* link at the foot of the first-run and unlock screens, where people get stuck.
 pub fn feedback_link(model: &Rc<Model>) -> gtk::Button {
-    let b = button("Send feedback", &["flat", "dim-label", "caption"]);
+    let b = button(t("Send feedback"), &["flat", "dim-label", "caption"]);
     b.set_halign(gtk::Align::Center);
     let m = model.clone();
     b.connect_clicked(move |b| send_feedback(b, &m));
@@ -894,8 +894,36 @@ pub fn open_url(w: &impl IsA<gtk::Widget>, url: &str) {
     if appimage_launch(&u) {
         return;
     }
+    launch(w, &u, |_| {});
+}
+
+/// Opens `uri` (a link, or a file's) in the app the desktop picks for it. After Settings → Language, which set LANGUAGE
+/// for this whole process (l10n::init), first with a launch context that gives that app the desktop's own LANGUAGE:
+/// where GTK's launchers can't go through the desktop's portal, the app they start would take Plaintext's language on.
+/// Failing that (a file with no app for its type, whose portal offers a choice), or in Flatpak and the snap, where a
+/// portal always starts it, through GTK's.
+pub fn launch(w: &impl IsA<gtk::Widget>, uri: &str, done: impl FnOnce(bool) + 'static) {
     let win = w.root().and_downcast::<gtk::Window>();
-    gtk::UriLauncher::new(&u).launch(win.as_ref(), gtk::gio::Cancellable::NONE, |_| {});
+    let sandboxed = std::env::var_os("FLATPAK_ID").is_some() || crate::store::in_snap();
+    let Some(lang) = crate::l10n::desktop_language().filter(|_| !sandboxed) else { return gtk_launch(win, uri, done) };
+    let ctx = w.display().app_launch_context();
+    match lang {
+        Some(v) => ctx.setenv("LANGUAGE", v),
+        None => ctx.unsetenv("LANGUAGE"),
+    }
+    let u = uri.to_string();
+    gtk::gio::AppInfo::launch_default_for_uri_async(uri, Some(&ctx), gtk::gio::Cancellable::NONE, move |r| match r {
+        Ok(()) => done(true),
+        Err(_) => gtk_launch(win, &u, done),
+    });
+}
+
+fn gtk_launch(win: Option<gtk::Window>, uri: &str, done: impl FnOnce(bool) + 'static) {
+    if uri.starts_with("file:") {
+        gtk::FileLauncher::new(Some(&gtk::gio::File::for_uri(uri))).launch(win.as_ref(), gtk::gio::Cancellable::NONE, move |r| done(r.is_ok()));
+    } else {
+        gtk::UriLauncher::new(uri).launch(win.as_ref(), gtk::gio::Cancellable::NONE, move |r| done(r.is_ok()));
+    }
 }
 
 /// What the AppImage's AppRun hook sets (linux/packaging/build.sh) or its runtime does, pointing GTK at the bundle.
@@ -931,6 +959,12 @@ fn appimage_open(uri: &str) -> Option<std::process::Command> {
         Some(dirs) => cmd.env("XDG_DATA_DIRS", dirs),
         None => cmd.env_remove("XDG_DATA_DIRS"),
     };
+    // The desktop's language, not one chosen in Settings → Language (see `launch`).
+    match crate::l10n::desktop_language() {
+        Some(Some(v)) => cmd.env("LANGUAGE", v),
+        Some(None) => cmd.env_remove("LANGUAGE"),
+        None => &mut cmd,
+    };
     Some(cmd)
 }
 
@@ -947,7 +981,7 @@ fn data_dirs_outside(dirs: &str, appdir: &str) -> Option<String> {
 /// tick); the next code shows beside it in the last five seconds. Clicking the row or Copy copies the code.
 pub fn totp_row(model: &Rc<Model>, spec: &str, label_text: &str) -> gtk::ListBoxRow {
     if plaintext_ffi::totp_code(spec.to_string()).is_none() {
-        return field_row(model, label_text, "That one-time code setup isn't valid.", false, false, false);
+        return field_row(model, label_text, t("That one-time code setup isn't valid."), false, false, false);
     }
     let row = gtk::ListBoxRow::new();
     row.add_css_class("field-row");
@@ -998,7 +1032,7 @@ pub fn totp_row(model: &Rc<Model>, spec: &str, label_text: &str) -> gtk::ListBox
     o.add_overlay(&secs);
     o.set_valign(gtk::Align::Center);
     h.append(&o);
-    let copy = icon_button("edit-copy-symbolic", "Copy one-time code");
+    let copy = icon_button("edit-copy-symbolic", t("Copy one-time code"));
     h.append(&copy);
     row.set_child(Some(&h));
     let grouped = |s: &str| if s.len() == 6 { format!("{} {}", &s[..3], &s[3..]) } else { s.to_string() };
@@ -1008,13 +1042,13 @@ pub fn totp_row(model: &Rc<Model>, spec: &str, label_text: &str) -> gtk::ListBox
         move || {
             if let Some(c) = plaintext_ffi::totp_code(spec.clone()) {
                 code.set_text(&grouped(&c.code));
-                next.set_text(&format!("Next: {}", grouped(&c.next)));
+                next.set_text(&tf("Next: {code}", &[("code", &grouped(&c.next))]));
                 next.set_visible(c.remaining <= 5);
                 secs.set_text(&c.remaining.to_string());
                 if c.remaining <= 5 { ring.add_css_class("low") } else { ring.remove_css_class("low") }
                 left.set(c.remaining as f64 / c.period.max(1) as f64);
                 ring.queue_draw();
-                o.update_property(&[gtk::accessible::Property::Label(&format!("{} seconds left", c.remaining))]);
+                o.update_property(&[gtk::accessible::Property::Label(&tf("{n} seconds left", &[("n", &c.remaining)]))]);
             }
         }
     };
@@ -1031,7 +1065,7 @@ pub fn totp_row(model: &Rc<Model>, spec: &str, label_text: &str) -> gtk::ListBox
         let (m, spec) = (model.clone(), spec.clone());
         move || {
             if let Some(c) = plaintext_ffi::totp_code(spec.clone()) {
-                m.copy(&c.code, "One-time code", true);
+                m.copy(&c.code, t("One-time code"), true);
             }
         }
     };
@@ -1067,7 +1101,7 @@ pub fn large_type(parent: &impl IsA<gtk::Widget>, text: &str) {
         flow.insert(&cell, -1);
     }
     let d = adw::Dialog::new();
-    d.set_title("Large type");
+    d.set_title(t("Large type"));
     d.set_content_width(560);
     let tv = adw::ToolbarView::new();
     tv.add_top_bar(&adw::HeaderBar::new());
@@ -1084,7 +1118,7 @@ pub fn large_type(parent: &impl IsA<gtk::Widget>, text: &str) {
 /// Ask before something that can't be undone; `on_yes` runs on the destructive answer.
 pub fn confirm(parent: &impl IsA<gtk::Widget>, heading: &str, body: &str, yes: &str, on_yes: impl Fn() + 'static) -> adw::AlertDialog {
     let d = adw::AlertDialog::new(Some(heading), Some(body));
-    d.add_response("cancel", "Cancel");
+    d.add_response("cancel", t("Cancel"));
     d.add_response("yes", yes);
     d.set_response_appearance("yes", adw::ResponseAppearance::Destructive);
     d.set_default_response(Some("cancel"));

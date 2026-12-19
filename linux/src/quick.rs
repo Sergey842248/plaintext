@@ -4,6 +4,7 @@
 //! vaults and offers the main window to unlock. It closes when it loses the focus, after a copy, with Escape and when
 //! Plaintext locks, and keeps nothing drawn while hidden.
 
+use crate::l10n::{t, tf};
 use crate::model::{ItemRef, Model};
 use crate::ui::{self, label, vbox};
 use adw::prelude::*;
@@ -46,15 +47,15 @@ fn field_for(key: gtk::gdk::Key, state: gtk::gdk::ModifierType) -> Option<&'stat
 impl Quick {
     /// Not the application's: hidden, it mustn't keep the app running once the main window has closed.
     pub fn new(model: &Rc<Model>, main: &adw::ApplicationWindow) -> Rc<Quick> {
-        let window = adw::Window::builder().title("Plaintext Quick Access").default_width(520).default_height(440).resizable(false).hide_on_close(true).build();
+        let window = adw::Window::builder().title(t("Plaintext Quick Access")).default_width(520).default_height(440).resizable(false).hide_on_close(true).build();
         let body = vbox(10);
         body.set_margin_top(12);
         body.set_margin_bottom(12);
         body.set_margin_start(12);
         body.set_margin_end(12);
         let search = gtk::SearchEntry::new();
-        search.set_placeholder_text(Some("Search Plaintext"));
-        search.update_property(&[gtk::accessible::Property::Label("Search Plaintext")]);
+        search.set_placeholder_text(Some(t("Search Plaintext")));
+        search.update_property(&[gtk::accessible::Property::Label(t("Search Plaintext"))]);
         body.append(&search);
         let list = gtk::ListBox::new();
         list.add_css_class("boxed-list");
@@ -64,12 +65,12 @@ impl Quick {
         let locked = vbox(12);
         locked.set_valign(gtk::Align::Center);
         locked.set_vexpand(true);
-        locked.append(&label("Plaintext is locked.", &["title-3"]));
-        let unlock = ui::pill("Unlock in Plaintext", true);
+        locked.append(&label(t("Plaintext is locked."), &["title-3"]));
+        let unlock = ui::pill(t("Unlock in Plaintext"), true);
         unlock.set_halign(gtk::Align::Center);
         locked.append(&unlock);
         body.append(&locked);
-        body.append(&label("Enter or Ctrl+C copies the password, Ctrl+Shift+C the username and Ctrl+Alt+C the one-time code. Quick Access copies; it can't type into other apps on Linux.", &["muted", "caption"]));
+        body.append(&label(t("Enter or Ctrl+C copies the password, Ctrl+Shift+C the username and Ctrl+Alt+C the one-time code. Quick Access copies; it can't type into other apps on Linux."), &["muted", "caption"]));
         window.set_content(Some(&body));
         let q = Rc::new(Quick { window, search, list, locked, rows: RefCell::default(), model: model.clone(), main: main.downgrade() });
 
@@ -206,18 +207,18 @@ impl Quick {
         for s in &rows {
             let row = adw::ActionRow::new();
             row.set_title(&glib::markup_escape_text(&s.title));
-            let sub = if many { format!("{} · {}", s.subtitle, s.vault_name) } else { s.subtitle.clone() };
+            let sub = if many { format!("{} · {}", s.subtitle, crate::sharing::vault_name(&s.vault_name)) } else { s.subtitle.clone() };
             row.set_subtitle(&glib::markup_escape_text(sub.trim_start_matches(" · ")));
             row.set_activatable(true);
             for (on, icon, what, field) in [
-                (s.has_username, "avatar-default-symbolic", "username", "username"),
-                (s.has_password, "dialog-password-symbolic", "password", "password"),
-                (s.has_totp, "preferences-system-time-symbolic", "one-time code", "totp"),
+                (s.has_username, "avatar-default-symbolic", /* i18n */ "Copy the username of {title}", "username"),
+                (s.has_password, "dialog-password-symbolic", /* i18n */ "Copy the password of {title}", "password"),
+                (s.has_totp, "preferences-system-time-symbolic", /* i18n */ "Copy the one-time code of {title}", "totp"),
             ] {
                 if !on {
                     continue;
                 }
-                let b = ui::icon_button(icon, &format!("Copy the {what} of {}", s.title));
+                let b = ui::icon_button(icon, &tf(what, &[("title", &s.title)]));
                 let (m, r, win) = (self.model.clone(), ItemRef { account: s.account_id.clone(), vault: s.vault_id.clone(), item: s.id.clone() }, self.window.downgrade());
                 b.connect_clicked(move |_| {
                     m.copy_field(&r, field);

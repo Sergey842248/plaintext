@@ -4,6 +4,7 @@
 
 use crate::editor::{GenScope, generator};
 use crate::fprint;
+use crate::l10n::{lookup, t, tf};
 use crate::model::{Model, error_text};
 use crate::ui::{self, boxed_list, busy, hbox, label, pill, set_note, unbusy, vbox};
 use adw::prelude::*;
@@ -54,8 +55,8 @@ impl Flow {
 /// Rust's network message talks about items already on this device, and there are none yet.
 fn setup_error(e: &PlaintextError, typed_address: bool) -> String {
     match e {
-        PlaintextError::Network { .. } if typed_address => "Couldn't reach that server. Check the address, and add http:// if it doesn't use https.".into(),
-        PlaintextError::Network { .. } => "Couldn't reach the server. Check your connection and try again.".into(),
+        PlaintextError::Network { .. } if typed_address => t("Couldn't reach that server. Check the address, and add http:// if it doesn't use https.").into(),
+        PlaintextError::Network { .. } => t("Couldn't reach the server. Check your connection and try again.").into(),
         e => error_text(e),
     }
 }
@@ -127,9 +128,9 @@ fn welcome(flow: &Rc<Flow>, adding: bool) -> adw::NavigationPage {
     body.append(&ui::wordmark(30));
     let tag = label(
         if adding {
-            "Add an account on any server: your family's, your work's, or Plaintext Cloud."
+            t("Add an account on any server: your family’s, your work’s, or Plaintext Cloud.")
         } else {
-            "Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext."
+            t("Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext.")
         },
         &["title-4", "muted"],
     );
@@ -138,8 +139,8 @@ fn welcome(flow: &Rc<Flow>, adding: bool) -> adw::NavigationPage {
     body.append(&tag);
     let buttons = vbox(12);
     buttons.set_margin_top(24);
-    let create = pill("Create account", true);
-    let sign_in = pill("Sign in", false);
+    let create = pill(t("Create account"), true);
+    let sign_in = pill(t("Sign in"), false);
     buttons.append(&create);
     buttons.append(&sign_in);
     body.append(&buttons);
@@ -160,13 +161,13 @@ fn welcome(flow: &Rc<Flow>, adding: bool) -> adw::NavigationPage {
     let hb = adw::HeaderBar::new();
     hb.set_show_title(false);
     if let Some(close) = flow.on_close.clone() {
-        let cancel = ui::button("Cancel", &[]);
+        let cancel = ui::button(t("Cancel"), &[]);
         cancel.connect_clicked(move |_| close());
         hb.pack_start(&cancel);
     }
     tv.add_top_bar(&hb);
     tv.set_content(Some(&ui::page_body(&body, 420)));
-    adw::NavigationPage::new(&tv, "Welcome")
+    adw::NavigationPage::new(&tv, t("Welcome"))
 }
 
 /// A radio choice row: title, the sentence under it, and the check.
@@ -187,14 +188,14 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let choices = boxed_list();
     let (cloud_row, cloud) = choice(
-        "Plaintext Cloud",
-        "We run the server, so there's nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them.",
+        t("Plaintext Cloud"),
+        t("We run the server, so there’s nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them."),
         "weather-overcast-symbolic",
         None,
     );
     let (own_row, own) = choice(
-        "My own server",
-        "The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them.",
+        t("My own server"),
+        t("The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them."),
         "network-server-symbolic",
         Some(&cloud),
     );
@@ -206,17 +207,17 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let custom = vbox(8);
     let address_list = boxed_list();
     let address = adw::EntryRow::new();
-    address.set_title("Server address");
+    address.set_title(t("Server address"));
     address.set_input_purpose(gtk::InputPurpose::Url);
     address_list.append(&address);
     custom.append(&address_list);
-    custom.append(&label("A domain, an IP address or a Tailscale name, with a port if it needs one.", &["muted", "caption"]));
+    custom.append(&label(t("A domain, an IP address or a Tailscale name, with a port if it needs one."), &["muted", "caption"]));
     let insecure = ui::note("warning-note");
     custom.append(&insecure);
     let cloud_url = plaintext_ffi::cloud_server();
     let recents: Vec<String> = model.settings.borrow().recent_servers.iter().filter(|r| **r != cloud_url).cloned().collect();
     if !recents.is_empty() {
-        custom.append(&label("Recent", &["heading"]));
+        custom.append(&label(t("Recent"), &["heading"]));
         let list = boxed_list();
         for r in recents {
             let row = adw::ActionRow::new();
@@ -234,15 +235,15 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     content.append(&error);
 
     let actions = vbox(10);
-    let next = pill("Continue", true);
+    let next = pill(t("Continue"), true);
     actions.append(&next);
-    let instead = ui::button("Create a new account instead", &["flat"]);
+    let instead = ui::button(t("Create a new account instead"), &["flat"]);
     instead.set_visible(flow.sign_in);
     actions.append(&instead);
     let slow_box = hbox(8);
     let slow = label("", &["muted", "caption"]);
     slow.set_hexpand(true);
-    let stop = ui::button("Stop waiting", &["flat"]);
+    let stop = ui::button(t("Stop waiting"), &["flat"]);
     slow_box.append(&slow);
     slow_box.append(&stop);
     slow_box.set_visible(false);
@@ -266,7 +267,7 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                 instead.set_sensitive(ready);
             }
             let warn = !use_cloud && plaintext_ffi::server_address(address.text().to_string()).is_ok_and(|a| a.insecure);
-            set_note(&insecure, warn.then_some("Without https, anyone on your network can see which server you use."));
+            set_note(&insecure, warn.then_some(t("Without https, anyone on your network can see which server you use.")));
         }
     };
     refresh();
@@ -299,14 +300,14 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             let a = attempt.get() + 1;
             attempt.set(a);
             let host = addr.url.split_once("://").map_or(addr.url.clone(), |(_, h)| h.to_string());
-            busy(&next, "Connecting");
+            busy(&next, t("Connecting"));
             let (flow, next, error, slow_box, slow, attempt) = (flow.clone(), next.clone(), error.clone(), slow_box.clone(), slow.clone(), attempt.clone());
             let typed_address = !cloud.is_active();
             let sb = slow_box.clone();
             let at = attempt.clone();
             glib::timeout_add_seconds_local_once(8, move || {
                 if at.get() == a {
-                    slow.set_text(&format!("Still connecting to {host}…"));
+                    slow.set_text(&tf("Still connecting to {server}…", &[("server", &host)]));
                     sb.set_visible(true);
                 }
             });
@@ -352,18 +353,18 @@ fn server_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             sb.set_visible(false);
         }
     });
-    let (t, s) = if flow.sign_in {
-        ("Sign in to your account", "Start with the server your account is on. Your Emergency Kit names it.")
+    let (title, s) = if flow.sign_in {
+        (t("Sign in to your account"), t("Start with the server your account is on. Your Emergency Kit names it."))
     } else {
-        ("Where are your vaults?", "Pick the server that keeps your encrypted vaults. You can add accounts on other servers later.")
+        (t("Where are your vaults?"), t("Pick the server that keeps your encrypted vaults. You can add accounts on other servers later."))
     };
     // The lock screen's sign-in starts here: backing out closes it.
     let cancel = flow.on_close.clone().filter(|_| flow.sign_in).map(|close| {
-        let b = ui::button("Cancel", &[]);
+        let b = ui::button(t("Cancel"), &[]);
         b.connect_clicked(move |_| close());
         b
     });
-    let page = step_with(t, s, &content, &actions, cancel.is_none(), "server", cancel.as_ref());
+    let page = step_with(title, s, &content, &actions, cancel.is_none(), "server", cancel.as_ref());
     let e = address.clone();
     page.connect_shown(move |_| {
         e.grab_focus();
@@ -377,36 +378,36 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let list = boxed_list();
     let username = adw::EntryRow::new();
-    username.set_title("Username");
+    username.set_title(t("Username"));
     list.append(&username);
     let password = adw::PasswordEntryRow::new();
-    password.set_title("Password");
-    let wand = ui::icon_button("pt-wand-symbolic", "Generate a password");
+    password.set_title(t("Password"));
+    let wand = ui::icon_button("pt-wand-symbolic", t("Generate a password"));
     password.add_suffix(&wand);
     list.append(&password);
     content.append(&list);
-    content.append(&label("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.", &["muted", "caption"]));
+    content.append(&label(t("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name."), &["muted", "caption"]));
     let (meter, update_meter) = ui::strength_meter();
     content.append(&meter);
-    content.append(&label("Not sure? The wand in the password field suggests one that's easy to remember.", &["muted", "caption"]));
+    content.append(&label(t("Not sure? The wand in the password field suggests one that's easy to remember."), &["muted", "caption"]));
     let code = adw::EntryRow::new();
     if setup || needs_invite {
         let l = boxed_list();
-        code.set_title(if setup { "Setup code" } else { "Invite code" });
+        code.set_title(if setup { t("Setup code") } else { t("Invite code") });
         l.append(&code);
         content.append(&l);
         content.append(&label(
-            if setup { "The code the person who runs this server set, so nobody else can claim it first." } else { "From the person who invited you. It also confirms who they are." },
+            if setup { t("The code the person who runs this server set, so nobody else can claim it first.") } else { t("From the person who invited you. It also confirms who they are.") },
             &["muted", "caption"],
         ));
     }
     if first {
-        content.append(&label("Nobody has an account on this server yet, so yours becomes its admin.", &["muted"]));
+        content.append(&label(t("Nobody has an account on this server yet, so yours becomes its admin."), &["muted"]));
     }
     let error = ui::note("error");
     content.append(&error);
     let actions = vbox(10);
-    let create = pill("Create account", true);
+    let create = pill(t("Create account"), true);
     actions.append(&create);
 
     let ready = {
@@ -458,7 +459,7 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let (u, p, c, err, rd) = (username.clone(), password.clone(), code.clone(), error.clone(), ready.clone());
     create.connect_clicked(move |b| {
         set_note(&err, None);
-        busy(b, "Creating your account");
+        busy(b, t("Creating your account"));
         let server = f.server.borrow().clone();
         let username = u.text().trim().to_lowercase();
         let password = Zeroizing::new(p.text().to_string());
@@ -497,7 +498,7 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                             match f2.kit_note.borrow().as_ref() {
                                 Some(l) => set_kit_note(&f2, l),
                                 None if f2.account_login.borrow().as_ref().is_some_and(|r| r.is_err()) && !f2.model.locked.get() => {
-                                    f2.model.say("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.")
+                                    f2.model.say(t("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself."))
                                 }
                                 None => {}
                             }
@@ -523,7 +524,7 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
         });
     }
     let host = flow.server.borrow().split_once("://").map(|(_, h)| h.to_string()).unwrap_or_default();
-    let page = step("Create your account", &format!("on {host}"), &content, &actions, true, "create");
+    let page = step(t("Create your account"), &tf("on {server}", &[("server", &host)]), &content, &actions, true, "create");
     let e = username.clone();
     page.connect_shown(move |_| {
         e.grab_focus();
@@ -536,17 +537,18 @@ fn set_kit_note(flow: &Flow, l: &gtk::Label) {
         None => return set_note(l, None),
         Some(Ok(attached)) => {
             l.remove_css_class("warning-note");
-            format!(
-                "Your password and Secret Key are also in a login in your Account vault{}. Keep the kit outside the vault too: a copy inside can't open it.",
-                if *attached { ", with this kit attached" } else { ", but the kit couldn't be attached to it" }
-            )
+            if *attached {
+                t("Your password and Secret Key are also in a login in your Account vault, with this kit attached. Keep the kit outside the vault too: a copy inside can’t open it.")
+            } else {
+                t("Your password and Secret Key are also in a login in your Account vault, but the kit couldn’t be attached to it. Keep the kit outside the vault too: a copy inside can’t open it.")
+            }
         }
         Some(Err(())) => {
             l.add_css_class("warning-note");
-            "Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.".into()
+            t("Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.")
         }
     };
-    set_note(l, Some(&text));
+    set_note(l, Some(text));
 }
 
 fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
@@ -556,22 +558,22 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     *flow.model.kit_step.borrow_mut() = Some(r.account.id.clone());
     let content = vbox(14);
     let v = vbox(6);
-    v.append(&label("Secret Key", &["heading"]));
+    v.append(&label(t("Secret Key"), &["heading"]));
     let key = label(&sk, &["code", "monospace", "secret-key"]);
-    key.update_property(&[gtk::accessible::Property::Label(&format!("Secret Key {}", sk.chars().map(String::from).collect::<Vec<_>>().join(" ")))]);
+    key.update_property(&[gtk::accessible::Property::Label(&tf("Secret Key {key}", &[("key", &sk.chars().map(String::from).collect::<Vec<_>>().join(" "))]))]);
     v.append(&key);
     content.append(&v);
     let facts = boxed_list();
-    for (t, val) in [("Server", &server), ("Username", &username)] {
+    for (name, val) in [(t("Server"), &server), (t("Username"), &username)] {
         let row = adw::ActionRow::new();
-        row.set_title(t);
+        row.set_title(name);
         row.set_subtitle(&glib::markup_escape_text(val));
         row.add_css_class("property");
         facts.append(&row);
     }
     content.append(&facts);
     if let Some(w) = &r.warning {
-        content.append(&label(w, &["warning-note"]));
+        content.append(&label(&lookup(w), &["warning-note"]));
     }
     let note = ui::note("muted");
     content.append(&note);
@@ -581,17 +583,17 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let actions = vbox(10);
     let row = hbox(10);
     row.set_homogeneous(true);
-    let save = pill("Save as PDF", false);
-    let print = pill("Print", false);
+    let save = pill(t("Save as PDF"), false);
+    let print = pill(t("Print"), false);
     row.append(&save);
     row.append(&print);
     actions.append(&row);
-    let copy = pill("Copy as text", false);
+    let copy = pill(t("Copy as text"), false);
     actions.append(&copy);
-    let done = pill("I've saved it", true);
+    let done = pill(t("I’ve saved it"), true);
     done.set_sensitive(false);
     actions.append(&done);
-    let hint = label("Save, print or copy the kit first.", &["muted", "caption"]);
+    let hint = label(t("Save, print or copy the kit first."), &["muted", "caption"]);
     hint.set_xalign(0.5);
     actions.append(&hint);
     let saved = {
@@ -615,9 +617,9 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             let ok = crate::kit::save(&path, &s2, &sv2, &u2);
             if ok {
                 sd();
-                m.toast("Emergency Kit saved");
+                m.toast(t("Emergency Kit saved"));
             } else {
-                m.say("Couldn't save the Emergency Kit there. Try another place.");
+                m.say(t("Couldn't save the Emergency Kit there. Try another place."));
             }
         });
     });
@@ -631,7 +633,7 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     });
     let (m, s2, sv2, u2, sd) = (flow.model.clone(), sk.clone(), server.clone(), username.clone(), saved.clone());
     copy.connect_clicked(move |_| {
-        m.copy(&crate::kit::text(&s2, &sv2, &u2), "Emergency Kit", true);
+        m.copy(&crate::kit::text(&s2, &sv2, &u2), t("Emergency Kit"), true);
         sd();
     });
     let f = flow.clone();
@@ -642,8 +644,8 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
         f.push(&fingerprint_page(&f));
     });
     step(
-        "Save your Emergency Kit",
-        "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe.",
+        t("Save your Emergency Kit"),
+        t("Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe."),
         &content,
         &actions,
         false,
@@ -655,15 +657,15 @@ fn kit_page(flow: &Rc<Flow>) -> adw::NavigationPage {
 pub fn fingerprint_missing(model: &Model, s: &fprint::Status) -> Option<&'static str> {
     match s {
         fprint::Status::NoReader if crate::store::in_snap() => {
-            Some("The snap can't reach your system's fingerprint service, so you'll type your password to unlock. Plaintext's other Linux packages have fingerprint unlock.")
+            Some(t("The snap can't reach your system's fingerprint service, so you'll type your password to unlock. Plaintext's other Linux packages have fingerprint unlock."))
         }
-        fprint::Status::NoReader => Some("This computer has no fingerprint reader set up, so you'll type your password to unlock."),
+        fprint::Status::NoReader => Some(t("This computer has no fingerprint reader set up, so you'll type your password to unlock.")),
         fprint::Status::NotEnrolled => Some(
-            "No fingerprint is set up on this computer yet, so you'll type your password to unlock. Add one in your system's settings (or with fprintd-enroll), then turn fingerprint unlock on in Plaintext's settings.",
+            t("No fingerprint is set up on this computer yet, so you'll type your password to unlock. Add one in your system's settings (or with fprintd-enroll), then turn fingerprint unlock on in Plaintext's settings."),
         ),
-        fprint::Status::NoAnswer => Some("The fingerprint reader didn't answer, so fingerprint unlock can't be turned on right now. Open Plaintext's settings again in a moment to try again."),
+        fprint::Status::NoAnswer => Some(t("The fingerprint reader didn't answer, so fingerprint unlock can't be turned on right now. Open Plaintext's settings again in a moment to try again.")),
         fprint::Status::Ready if !model.keys.has_secret_service() => Some(
-            "This computer has no keyring (Secret Service, such as GNOME Keyring or KWallet) to keep your session in, so you'll type your password to unlock.",
+            t("This computer has no keyring (Secret Service, such as GNOME Keyring or KWallet) to keep your session in, so you'll type your password to unlock."),
         ),
         fprint::Status::Ready => None,
     }
@@ -680,8 +682,8 @@ fn fingerprint_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let why = label("", &["muted"]);
     content.append(&why);
     let actions = vbox(10);
-    let on = pill("Turn on fingerprint unlock", true);
-    let off = pill("Not now", false);
+    let on = pill(t("Turn on fingerprint unlock"), true);
+    let off = pill(t("Not now"), false);
     on.set_visible(false);
     actions.append(&on);
     actions.append(&off);
@@ -716,47 +718,47 @@ fn fingerprint_page(flow: &Rc<Flow>) -> adw::NavigationPage {
         let s = m.check_fingerprint().await;
         match fingerprint_missing(&m, &s) {
             None => {
-                why2.set_text("Open Plaintext with your fingerprint instead of typing your password each time. Your password isn't stored; your session waits in your keyring until a finger you enrolled matches.");
+                why2.set_text(t("Open Plaintext with your fingerprint instead of typing your password each time. Your password isn't stored; your session waits in your keyring until a finger you enrolled matches."));
                 on2.set_visible(true);
             }
             Some(text) => {
                 why2.set_text(text);
-                off2.set_label("Continue");
+                off2.set_label(t("Continue"));
                 off2.add_css_class("suggested-action");
             }
         }
     });
-    why.set_text("Checking for a fingerprint reader…");
-    step("Unlock with your fingerprint", "", &content, &actions, false, "fingerprint")
+    why.set_text(t("Checking for a fingerprint reader…"));
+    step(t("Unlock with your fingerprint"), "", &content, &actions, false, "fingerprint")
 }
 
 fn username_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let list = boxed_list();
     let username = adw::EntryRow::new();
-    username.set_title("Username");
+    username.set_title(t("Username"));
     username.set_text(&flow.username.borrow());
     list.append(&username);
     content.append(&list);
     let actions = vbox(10);
-    let show = pill("Show a code to scan", true);
-    let scan = pill("Scan your Emergency Kit or another device", false);
+    let show = pill(t("Show a code to scan"), true);
+    let scan = pill(t("Scan your Emergency Kit or another device"), false);
     // The longest pill: it wraps rather than widen a phone-sized window.
     if let Some(l) = scan.child().and_downcast::<gtk::Label>() {
         l.set_wrap(true);
         l.set_justify(gtk::Justification::Center);
     }
-    let typed = pill("Enter Secret Key", false);
+    let typed = pill(t("Enter Secret Key"), false);
     actions.append(&show);
     actions.append(&scan);
     actions.append(&typed);
     let f = flow.clone();
     show.connect_clicked(move |_| f.push(&show_code_page(&f)));
-    let t = typed.clone();
+    let ty = typed.clone();
     let f = flow.clone();
     let check = move |e: &adw::EntryRow| {
         let lower = e.text().to_lowercase();
-        t.set_sensitive(plaintext_ffi::valid_username(lower.clone()));
+        ty.set_sensitive(plaintext_ffi::valid_username(lower.clone()));
         *f.username.borrow_mut() = lower;
     };
     check(&username);
@@ -767,8 +769,8 @@ fn username_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     typed.connect_clicked(move |_| f.push(&secret_key_page(&f)));
     let e = username.clone();
     let page = step(
-        "Sign in",
-        "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.",
+        t("Sign in"),
+        t("Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs."),
         &content,
         &actions,
         true,
@@ -789,12 +791,12 @@ fn show_code_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     code.set_content_width(260);
     code.set_content_height(260);
     code.set_halign(gtk::Align::Center);
-    code.update_property(&[gtk::accessible::Property::Label("Sign-in code for your phone")]);
-    let t = text.clone();
+    code.update_property(&[gtk::accessible::Property::Label(t("Sign-in code for your phone"))]);
+    let tx = text.clone();
     code.set_draw_func(move |_, cr, w, _| {
-        let t = t.borrow();
-        if !t.is_empty() {
-            crate::kit::draw_qr(cr, &t, 0.0, 0.0, w as f64);
+        let tx = tx.borrow();
+        if !tx.is_empty() {
+            crate::kit::draw_qr(cr, &tx, 0.0, 0.0, w as f64);
         }
     });
     content.append(&code);
@@ -803,13 +805,13 @@ fn show_code_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     content.append(&placeholder);
     let waiting = hbox(8);
     waiting.set_halign(gtk::Align::Center);
-    let status = label("Opening a code…", &["muted"]);
+    let status = label(t("Opening a code…"), &["muted"]);
     waiting.append(&status);
     content.append(&waiting);
     let error = ui::note("error");
     content.append(&error);
     let actions = vbox(10);
-    let refresh = pill("Refresh the code", true);
+    let refresh = pill(t("Refresh the code"), true);
     refresh.set_visible(false);
     actions.append(&refresh);
 
@@ -832,7 +834,7 @@ fn show_code_page(flow: &Rc<Flow>) -> adw::NavigationPage {
             ui::reveal_later(&placeholder);
             refresh.set_visible(false);
             set_note(&error, None);
-            status.set_text("Opening a code…");
+            status.set_text(t("Opening a code…"));
             waiting.set_visible(true);
             let (f, text, attempt) = (f.clone(), text.clone(), attempt.clone());
             glib::spawn_future_local(async move {
@@ -847,7 +849,7 @@ fn show_code_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                         placeholder.set_visible(false);
                         code.set_visible(true);
                         code.queue_draw();
-                        status.set_text("Waiting for your phone…");
+                        status.set_text(t("Waiting for your phone…"));
                         // Each wait gives up after about 20 seconds; leaving the page or a new code stops asking again.
                         loop {
                             if attempt.get() != a {
@@ -889,8 +891,8 @@ fn show_code_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let s = start.clone();
     refresh.connect_clicked(move |_| s());
     let page = step(
-        "Scan this code with your phone",
-        "On a phone or tablet that's signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you'll type it next.",
+        t("Scan this code with your phone"),
+        t("On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next."),
         &content,
         &actions,
         true,
@@ -933,22 +935,22 @@ fn scan_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let list = boxed_list();
     let pasted = adw::EntryRow::new();
-    pasted.set_title("Paste the code");
+    pasted.set_title(t("Paste the code"));
     pasted.add_css_class("monospace");
     list.append(&pasted);
     content.append(&list);
-    let image = pill("Choose an image of the code…", false);
+    let image = pill(t("Choose an image of the code…"), false);
     content.append(&image);
     let error = ui::note("error");
     content.append(&error);
     let actions = vbox(10);
-    let use_it = pill("Use this code", true);
+    let use_it = pill(t("Use this code"), true);
     actions.append(&use_it);
     let submit = {
         let (f, error) = (flow.clone(), error.clone());
         Rc::new(move |code: &str| {
             let Some(d) = plaintext_ffi::parse_device_code(code.trim().to_string()) else {
-                return set_note(&error, Some("That isn't a Plaintext sign-in code."));
+                return set_note(&error, Some(t("That isn't a Plaintext sign-in code.")));
             };
             let addr = match plaintext_ffi::server_address(d.server.clone()) {
                 Ok(a) => a,
@@ -970,11 +972,11 @@ fn scan_page(flow: &Rc<Flow>) -> adw::NavigationPage {
         let (s, error) = (s.clone(), error.clone());
         crate::kit::choose_qr_image(b, move |code| match code {
             Some(code) => s(&code),
-            None => set_note(&error, Some("There's no QR code in that image.")),
+            None => set_note(&error, Some(t("There's no QR code in that image."))),
         });
     });
     let e = pasted.clone();
-    let page = step("Scan a sign-in code", "Paste the code from your Emergency Kit or from a signed-in device under Settings → Add a device, or pick a photo or screenshot of it.", &content, &actions, true, "scan");
+    let page = step(t("Scan a sign-in code"), t("Paste the code from your Emergency Kit or from a signed-in device under Settings → Add a device, or pick a photo or screenshot of it."), &content, &actions, true, "scan");
     page.connect_shown(move |_| {
         e.grab_focus();
     });
@@ -985,14 +987,14 @@ fn secret_key_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let list = boxed_list();
     let key = adw::EntryRow::new();
-    key.set_title("Secret Key");
+    key.set_title(t("Secret Key"));
     key.add_css_class("monospace");
     list.append(&key);
     content.append(&list);
     let error = ui::note("error");
     content.append(&error);
     let actions = vbox(10);
-    let next = pill("Continue", true);
+    let next = pill(t("Continue"), true);
     next.set_sensitive(false);
     actions.append(&next);
     let n = next.clone();
@@ -1011,7 +1013,7 @@ fn secret_key_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let g = go.clone();
     next.connect_clicked(move |_| g());
     key.connect_entry_activated(move |_| go());
-    let page = step("Enter your Secret Key", "It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter.", &content, &actions, true, "secret-key");
+    let page = step(t("Enter your Secret Key"), t("It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter."), &content, &actions, true, "secret-key");
     let e = key.clone();
     page.connect_shown(move |_| {
         e.grab_focus();
@@ -1023,18 +1025,18 @@ fn password_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let content = vbox(14);
     let list = boxed_list();
     let password = adw::PasswordEntryRow::new();
-    password.set_title("Password");
+    password.set_title(t("Password"));
     list.append(&password);
     content.append(&list);
     if plaintext_ffi::server_address(flow.server.borrow().clone()).is_ok_and(|a| a.insecure) {
-        content.append(&label("Without https, anyone on your network can see which server you use.", &["warning-note"]));
+        content.append(&label(t("Without https, anyone on your network can see which server you use."), &["warning-note"]));
     }
     let error = ui::note("error");
     content.append(&error);
     let key_slot = vbox(0);
     content.append(&key_slot);
     let actions = vbox(10);
-    let sign_in = pill("Sign in", true);
+    let sign_in = pill(t("Sign in"), true);
     actions.append(&sign_in);
     let go = {
         let (f, password, error, sign_in, list, key_slot, actions) =
@@ -1047,7 +1049,7 @@ fn password_page(flow: &Rc<Flow>) -> adw::NavigationPage {
                 return;
             }
             set_note(&error, None);
-            busy(&sign_in, "Signing in");
+            busy(&sign_in, t("Signing in"));
             let (server, sk, pw) = (f.server.borrow().clone(), f.secret_key.borrow().to_string(), Zeroizing::new(password.text().to_string()));
             let (f, password, error, sign_in, list, key_slot, actions) = (f.clone(), password.clone(), error.clone(), sign_in.clone(), list.clone(), key_slot.clone(), actions.clone());
             glib::spawn_future_local(async move {
@@ -1096,7 +1098,7 @@ fn password_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     sign_in.connect_clicked(move |_| g());
     password.connect_entry_activated(move |_| go());
     let label_text = crate::model::account_label(&flow.server.borrow(), &flow.username.borrow());
-    let page = step("Enter your password", &label_text, &content, &actions, true, "password");
+    let page = step(t("Enter your password"), &label_text, &content, &actions, true, "password");
     let e = password.clone();
     page.connect_shown(move |_| {
         e.grab_focus();
@@ -1119,44 +1121,44 @@ thread_local! {
 /// finishes here, unless the account refuses the page. Or a recovery code.
 pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -> gtk::Box {
     let b = vbox(12);
-    b.append(&label("This account needs your security key to sign in on this computer.", &["heading"]));
+    b.append(&label(t("This account needs your security key to sign in on this computer."), &["heading"]));
     // None of the account's keys was added for this address: the key can't answer here, so it isn't asked.
     let request = model.core.pending_key_request();
     let direct = model.core.pending_direct_only();
-    let use_key = pill("Use my security key", true);
+    let use_key = pill(t("Use my security key"), true);
     let pin_list = boxed_list();
     let pin = adw::PasswordEntryRow::new();
-    pin.set_title("Security key PIN");
+    pin.set_title(t("Security key PIN"));
     pin_list.append(&pin);
     pin_list.set_visible(false);
     let error = ui::note("error");
     if request.is_ok() {
         b.append(&use_key);
-        b.append(&label("Plug it in, and touch it when it blinks.", &["muted", "caption"]));
+        b.append(&label(t("Plug it in, and touch it when it blinks."), &["muted", "caption"]));
         b.append(&pin_list);
     }
     b.append(&error);
     if let Err(e) = &request {
         set_note(&error, Some(&error_text(e)));
     }
-    let approve = ui::button("Approve on my server's page instead", &["pill"]);
+    let approve = ui::button(t("Approve on my server’s page instead"), &["pill"]);
     if direct {
-        b.append(&label("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here.", &["muted", "caption"]));
+        b.append(&label(t("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here."), &["muted", "caption"]));
     } else {
         b.append(&approve);
         b.append(&label(
-            "That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this computer will ask for the key again at its next sign-in.",
+            t("That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this computer will ask for the key again at its next sign-in."),
             &["muted", "caption"],
         ));
     }
     let list = boxed_list();
     let code = adw::EntryRow::new();
-    code.set_title(if direct { "Recovery code" } else { "Or a recovery code" });
+    code.set_title(if direct { t("Recovery code") } else { t("Or a recovery code") });
     list.append(&code);
     b.append(&list);
     let row = hbox(10);
-    let cancel = ui::button("Cancel", &["pill"]);
-    let cont = pill("Continue", false);
+    let cancel = ui::button(t("Cancel"), &["pill"]);
+    let cont = pill(t("Continue"), false);
     cont.set_hexpand(true);
     row.append(&cancel);
     row.append(&cont);
@@ -1172,8 +1174,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
             if crate::ui::appimage_launch(&page) {
                 return;
             }
-            let win = b.root().and_downcast::<gtk::Window>();
-            gtk::UriLauncher::new(&page).launch(win.as_ref(), gtk::gio::Cancellable::NONE, |_| {});
+            crate::ui::launch(b, &page, |_| {});
         }
     });
     let (m, a) = (model.clone(), alive.clone());
@@ -1199,12 +1200,12 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
                 return;
             }
             if KEY_ASKING.get() {
-                set_note(&error, Some("Your security key is still busy with an earlier sign-in. Touch it or wait a moment, then try again."));
+                set_note(&error, Some(t("Your security key is still busy with an earlier sign-in. Touch it or wait a moment, then try again.")));
                 return;
             }
             asked.set(true);
             KEY_ASKING.set(true);
-            busy(&use_key, "Waiting for your key");
+            busy(&use_key, t("Waiting for your key"));
             cont.set_sensitive(false);
             set_note(&error, None);
             let p = Zeroizing::new(pin.text().to_string());
@@ -1214,7 +1215,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
             glib::spawn_future_local(async move {
                 let touched = gtk::gio::spawn_blocking(move || plaintext_ffi::usb_key::sign_in(&rp, &creds, &cd, Some(p.as_str()).filter(|p| !p.is_empty())))
                     .await
-                    .unwrap_or_else(|_| Err("The security key couldn't be asked.".into()));
+                    .unwrap_or_else(|_| Err(t("The security key couldn't be asked.").into()));
                 KEY_ASKING.set(false);
                 let r = match touched {
                     // Cancelled or locked meanwhile, or another sign-in waits now: this one is gone.
@@ -1238,7 +1239,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
                             pin_list.set_visible(true);
                             pin.grab_focus();
                         }
-                        set_note(&error, Some(&e));
+                        set_note(&error, Some(&lookup(&e)));
                     }
                 }
             });
@@ -1250,7 +1251,7 @@ pub fn key_step(model: &Rc<Model>, finish: KeyFinish, on_cancel: Rc<dyn Fn()>) -
     pin.connect_entry_activated(move |_| a());
     let (a, uk, ck) = (alive.clone(), use_key.downgrade(), cancel.downgrade());
     cont.connect_clicked(move |b| {
-        busy(b, "Signing in");
+        busy(b, t("Signing in"));
         // Not while the server answers: a cancelled sign-in would still finish.
         let others: Vec<gtk::Button> = [uk.upgrade(), ck.upgrade()].into_iter().flatten().collect();
         for o in &others {

@@ -9,7 +9,49 @@
   <vendor_url>https://getplaintext.org</vendor_url>
   <action id="com.borodutch.Plaintext.unlock">
     <description>Unlock Plaintext</description>
+    <description xml:lang="ar">فتح قفل Plaintext</description>
+    <description xml:lang="de">Plaintext entsperren</description>
+    <description xml:lang="es">Desbloquear Plaintext</description>
+    <description xml:lang="fr">Déverrouiller Plaintext</description>
+    <description xml:lang="hi">Plaintext अनलॉक करें</description>
+    <description xml:lang="id">Buka kunci Plaintext</description>
+    <description xml:lang="it">Sblocca Plaintext</description>
+    <description xml:lang="ja">Plaintextのロックを解除</description>
+    <description xml:lang="ko">Plaintext 잠금 해제</description>
+    <description xml:lang="nl">Plaintext ontgrendelen</description>
+    <description xml:lang="pl">Odblokuj Plaintext</description>
+    <description xml:lang="pt_BR">Desbloquear o Plaintext</description>
+    <description xml:lang="pt_PT">Desbloquear o Plaintext</description>
+    <description xml:lang="ru">Разблокировать Plaintext</description>
+    <description xml:lang="sv">Lås upp Plaintext</description>
+    <description xml:lang="th">ปลดล็อก Plaintext</description>
+    <description xml:lang="tr">Plaintext’in kilidini aç</description>
+    <description xml:lang="uk">Розблокувати Plaintext</description>
+    <description xml:lang="vi">Mở khóa Plaintext</description>
+    <description xml:lang="zh_CN">解锁 Plaintext</description>
+    <description xml:lang="zh_TW">解鎖 Plaintext</description>
     <message>Plaintext wants to confirm it's you to unlock</message>
+    <message xml:lang="ar">يريد Plaintext التأكد من أنك أنت لفتح القفل</message>
+    <message xml:lang="de">Plaintext möchte bestätigen, dass du es bist, um zu entsperren</message>
+    <message xml:lang="es">Plaintext quiere confirmar que eres tú para desbloquear</message>
+    <message xml:lang="fr">Plaintext souhaite confirmer que c’est bien vous pour déverrouiller</message>
+    <message xml:lang="hi">अनलॉक करने के लिए Plaintext पुष्टि करना चाहता है कि यह आप ही हैं</message>
+    <message xml:lang="id">Plaintext ingin memastikan bahwa ini Anda untuk membuka kunci</message>
+    <message xml:lang="it">Plaintext vuole confermare che sei tu per sbloccare</message>
+    <message xml:lang="ja">ロックを解除するため、Plaintextが本人確認を求めています</message>
+    <message xml:lang="ko">Plaintext가 잠금 해제를 위해 본인 확인을 요청해요</message>
+    <message xml:lang="nl">Plaintext wil bevestigen dat jij het bent om te ontgrendelen</message>
+    <message xml:lang="pl">Plaintext chce potwierdzić, że to Ty, aby odblokować</message>
+    <message xml:lang="pt_BR">O Plaintext quer confirmar que é você para desbloquear</message>
+    <message xml:lang="pt_PT">O Plaintext pretende confirmar a sua identidade para desbloquear</message>
+    <message xml:lang="ru">Plaintext хочет подтвердить, что это вы, чтобы разблокировать</message>
+    <message xml:lang="sv">Plaintext vill bekräfta att det är du för att låsa upp</message>
+    <message xml:lang="th">Plaintext ต้องการยืนยันว่าเป็นคุณเพื่อปลดล็อก</message>
+    <message xml:lang="tr">Plaintext, kilidi açmak için siz olduğunuzu doğrulamak istiyor</message>
+    <message xml:lang="uk">Plaintext хоче підтвердити, що це ви, щоб розблокувати</message>
+    <message xml:lang="vi">Plaintext muốn xác nhận đó là bạn để mở khóa</message>
+    <message xml:lang="zh_CN">Plaintext 需要确认是你本人才能解锁</message>
+    <message xml:lang="zh_TW">Plaintext 需要確認是你本人才能解鎖</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

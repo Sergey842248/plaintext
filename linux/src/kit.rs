@@ -213,7 +213,7 @@ pub fn choose_qr_image(from: &impl IsA<gtk::Widget>, done: impl Fn(Option<String
     let d = gtk::FileDialog::new();
     let filter = gtk::FileFilter::new();
     filter.add_pixbuf_formats();
-    filter.set_name(Some("Images"));
+    filter.set_name(Some(crate::l10n::t("Images")));
     let filters = gtk::gio::ListStore::new::<gtk::FileFilter>();
     filters.append(&filter);
     d.set_filters(Some(&filters));

@@ -10,6 +10,7 @@
 //! no key or token reaches the browser. The CLI only asks for the app's session of one account, with a prompt every
 //! time. A port of windows/Core/Clients.cs.
 
+use crate::l10n::{lookup, t, tf};
 use crate::model::{Model, Screen, account_label};
 use crate::store::Paired;
 use adw::prelude::*;
@@ -177,7 +178,8 @@ impl From<PlaintextError> for Fail {
             PlaintextError::NotFound { .. } => "not_found",
             _ => "refused",
         };
-        Fail(name, crate::model::error_text(&e))
+        // English: the browser or the CLI translates it itself.
+        Fail(name, e.to_string())
     }
 }
 
@@ -219,7 +221,7 @@ fn clean_name(name: &str, cli: bool) -> String {
     }
     // Without the characters that could reorder the prompt's heading around it.
     match short(name, 40).as_str() {
-        "" => "A program on this computer".into(),
+        "" => /* i18n */ "A program on this computer".into(),
         n => n.trim_end_matches('…').to_string(),
     }
 }
@@ -541,7 +543,7 @@ async fn session(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindo
     let Some(k) = matching().filter(|k| model.account(&k.id).is_some()) else {
         return Err(fail("locked", format!("{username} on {host} is locked in Plaintext. Unlock it there, then try again.")));
     };
-    allowed(model, window, &format!("Let {} unlock {}? It stays unlocked there for 12 hours.", p.name, k.name()), "", None, epoch, || false).await?;
+    allowed(model, window, &tf("Let {name} unlock {account}? It stays unlocked there for 12 hours.", &[("name", &lookup(&p.name)), ("account", &k.name())]), "", None, epoch, || false).await?;
     still(model, p)?;
     let id = k.id.clone();
     let mut u = model.call(move |c| c.unlock_data(id)).await?;
@@ -704,7 +706,7 @@ async fn passkey_get(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationW
     let epoch = model.epoch();
     let pick = Rc::new(Cell::new(0));
     let (message, extra) = if let [k] = found.as_slice() {
-        (format!("Sign in to {rp} as {}?", who(k)), None)
+        (tf("Sign in to {site} as {user}?", &[("site", &rp), ("user", &who(k))]), None)
     } else {
         // Which one, when Plaintext has several for this site.
         let col = crate::ui::vbox(6);
@@ -722,9 +724,9 @@ async fn passkey_get(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationW
             col.append(&b);
             first.get_or_insert(b);
         }
-        (format!("Sign in to {rp}?"), Some(col.upcast::<gtk::Widget>()))
+        (tf("Sign in to {site}?", &[("site", &rp)]), Some(col.upcast::<gtk::Widget>()))
     };
-    let detail = format!("{} asks to sign in with a passkey from Plaintext.", p.name);
+    let detail = tf("{name} asks to sign in with a passkey from Plaintext.", &[("name", &lookup(&p.name))]);
     let signed = async {
         let r = allowed(model, window, &message, &detail, extra.as_ref(), epoch, || asking.cancelled()).await;
         asking.asked()?;
@@ -767,7 +769,7 @@ async fn passkey_create(model: &Rc<Model>, window: &glib::WeakRef<adw::Applicati
     let exists = model.call(move |c| c.passkeys_for(r)).await.iter().any(|k| exclude.contains(&k.credential_id));
     let asking = Asking::start(msg["request"].as_str().unwrap_or_default()).await?;
     let epoch = model.epoch();
-    let user = if user_name.is_empty() { String::new() } else { format!("{} on ", short(&user_name, 60)) };
+    let user = (!user_name.is_empty()).then(|| short(&user_name, 60));
     if exists {
         // The site learns Plaintext holds one only after the person sees it (WebAuthn asks for that consent).
         let seen = async {
@@ -778,8 +780,12 @@ async fn passkey_create(model: &Rc<Model>, window: &glib::WeakRef<adw::Applicati
             if asking.cancelled() {
                 return Err(stopped());
             }
-            let d = adw::AlertDialog::new(Some(&format!("Plaintext already has a passkey for {user}{rp}")), Some(&format!("{} asked to make another one. Sign in with the one you have.", p.name)));
-            d.add_response("ok", "OK");
+            let heading = match &user {
+                Some(u) => tf("Plaintext already has a passkey for {user} on {site}", &[("user", u), ("site", &rp)]),
+                None => tf("Plaintext already has a passkey for {site}", &[("site", &rp)]),
+            };
+            let d = adw::AlertDialog::new(Some(&heading), Some(&tf("{name} asked to make another one. Sign in with the one you have.", &[("name", &lookup(&p.name))])));
+            d.add_response("ok", t("OK"));
             d.set_close_response("close");
             let r = chosen(&shown(window)?, &d).await;
             asking.asked()?;
@@ -789,8 +795,11 @@ async fn passkey_create(model: &Rc<Model>, window: &glib::WeakRef<adw::Applicati
         seen.await.map_err(not_allowed)?;
         return Err(fail("exists", "Plaintext already has a passkey for this account on this site."));
     }
-    let message = format!("Save a passkey for {user}{rp}?");
-    let detail = format!("{} asks to make a passkey. Plaintext keeps it with your logins.", p.name);
+    let message = match &user {
+        Some(u) => tf("Save a passkey for {user} on {site}?", &[("user", u), ("site", &rp)]),
+        None => tf("Save a passkey for {site}?", &[("site", &rp)]),
+    };
+    let detail = tf("{name} asks to make a passkey. Plaintext keeps it with your logins.", &[("name", &lookup(&p.name))]);
     let made = async {
         let r = allowed(model, window, &message, &detail, None, epoch, || asking.cancelled()).await;
         asking.asked()?;
@@ -852,19 +861,20 @@ async fn chosen(w: &adw::ApplicationWindow, d: &adw::AlertDialog) -> String {
 }
 
 async fn ask_pair(w: &adw::ApplicationWindow, name: &str, code: &str) -> bool {
-    let d = adw::AlertDialog::new(Some(&format!("Pair {name} with Plaintext?")), Some(&format!("{name} shows a pairing code. Pair only if it's this one:")));
+    let name = &lookup(name);
+    let d = adw::AlertDialog::new(Some(&tf("Pair {name} with Plaintext?", &[("name", name)])), Some(&tf("{name} shows a pairing code. Pair only if it's this one:", &[("name", name)])));
     let col = crate::ui::vbox(12);
     let c = gtk::Label::new(Some(code));
     c.add_css_class("title-1");
     c.add_css_class("monospace");
     col.append(&c);
-    let more = gtk::Label::new(Some(&format!("Once paired, {name} can ask to use your vaults, and Plaintext asks you each time it unlocks. Remove it any time in Settings.")));
+    let more = gtk::Label::new(Some(&tf("Once paired, {name} can ask to use your vaults, and Plaintext asks you each time it unlocks. Remove it any time in Settings.", &[("name", name)])));
     more.set_wrap(true);
     more.add_css_class("dim-label");
     col.append(&more);
     d.set_extra_child(Some(&col));
-    d.add_response("cancel", "Don't pair");
-    d.add_response("pair", "Pair");
+    d.add_response("cancel", t("Don't pair"));
+    d.add_response("pair", t("Pair"));
     d.set_response_appearance("pair", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("cancel"));
     d.set_close_response("cancel");
@@ -879,12 +889,12 @@ async fn ask_allow(model: &Rc<Model>, w: &adw::ApplicationWindow, message: &str,
         (s.biometrics && model.fingerprint_ready(), s.face_unlock && model.face_ready())
     };
     let face = face && !finger;
-    let next = if finger { "Plaintext asks for your fingerprint next." } else if face { "Your system asks who you are next." } else { "" };
+    let next = if finger { t("Plaintext asks for your fingerprint next.") } else if face { t("Your system asks who you are next.") } else { "" };
     let body = [detail, next].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n\n");
     let d = adw::AlertDialog::new(Some(message), (!body.is_empty()).then_some(body.as_str()));
     d.set_extra_child(extra);
-    d.add_response("cancel", "Don't allow");
-    d.add_response("allow", "Allow");
+    d.add_response("cancel", t("Don't allow"));
+    d.add_response("allow", t("Allow"));
     d.set_response_appearance("allow", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("cancel"));
     d.set_close_response("cancel");
@@ -906,8 +916,8 @@ async fn ask_allow(model: &Rc<Model>, w: &adw::ApplicationWindow, message: &str,
 /// The finger matched, or why not.
 async fn fingerprint(model: &Rc<Model>, w: &adw::ApplicationWindow) -> Result<(), String> {
     use crate::fprint::{Outcome, Verify};
-    let d = adw::AlertDialog::new(Some("Touch the fingerprint reader"), None);
-    d.add_response("cancel", "Cancel");
+    let d = adw::AlertDialog::new(Some(t("Touch the fingerprint reader")), None);
+    d.add_response("cancel", t("Cancel"));
     d.set_close_response("cancel");
     let out: Rc<RefCell<Option<Outcome>>> = Rc::default();
     let (d1, d2, o) = (d.downgrade(), d.downgrade(), out.clone());

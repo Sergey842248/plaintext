@@ -4,6 +4,7 @@
 //! closes (Settings → Quick Access), unlocked unless "Lock when the window closes" is on: without a tray to show the
 //! icon, closing quits as before.
 
+use crate::l10n::t;
 use gtk::{gio, glib};
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -80,11 +81,11 @@ const MENU_XML: &str = r#"<node><interface name="com.canonical.dbusmenu">
 /// The menu's entries: id, label (None: a separator) and the action. Lock only while something is open.
 fn entries(unlocked: bool) -> Vec<(i32, Option<&'static str>, bool, Option<Action>)> {
     vec![
-        (1, Some("Open Plaintext"), true, Some(Action::Open)),
-        (2, Some("Quick Access"), true, Some(Action::QuickAccess)),
-        (3, Some("Lock"), unlocked, Some(Action::Lock)),
+        (1, Some(t("Open Plaintext")), true, Some(Action::Open)),
+        (2, Some(t("Quick Access")), true, Some(Action::QuickAccess)),
+        (3, Some(t("Lock")), unlocked, Some(Action::Lock)),
         (4, None, true, None),
-        (5, Some("Quit Plaintext"), true, Some(Action::Quit)),
+        (5, Some(t("Quit Plaintext")), true, Some(Action::Quit)),
     ]
 }
 
@@ -232,7 +233,7 @@ pub async fn start(on: impl Fn(Action) + 'static, unlocked: impl Fn() -> bool + 
             use glib::variant::ToVariant;
             match prop {
                 "Version" => 3u32.to_variant(),
-                "TextDirection" => "ltr".to_variant(),
+                "TextDirection" => (if crate::l10n::direction() == gtk::TextDirection::Rtl { "rtl" } else { "ltr" }).to_variant(),
                 "Status" => "normal".to_variant(),
                 _ => Vec::<String>::new().to_variant(),
             }

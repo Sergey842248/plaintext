@@ -3,6 +3,7 @@
 //! the pieces the Inbox and Agents use, and sharing one item (to a person's Inbox, or as a link).
 
 use crate::home::Pane;
+use crate::l10n::{lookup, t, tf};
 use crate::model::{ItemRef, Model, NEW_VAULT, account_label, date_text, day_text, error_text, vault_key};
 use crate::ui::{self, boxed_list, hbox, label, set_note, vbox};
 use adw::prelude::*;
@@ -15,27 +16,34 @@ use std::rc::Rc;
 /// A vault role as the apps word it; None is a role that expired.
 pub fn role_name(r: Option<Role>) -> &'static str {
     match r {
-        Some(Role::Owner) => "Can manage",
-        Some(Role::Writer) => "Can edit",
-        Some(Role::Reader) => "Can view",
-        None => "Access ended",
+        Some(Role::Owner) => t("Can manage"),
+        Some(Role::Writer) => t("Can edit"),
+        Some(Role::Reader) => t("Can view"),
+        None => t("Access ended"),
     }
 }
 
 /// Expiry choices for a vault role or a sent item, in seconds from now (0: never).
-pub const EXPIRIES: [(u64, &str); 4] = [(0, "Never"), (86_400, "In a day"), (604_800, "In a week"), (2_592_000, "In 30 days")];
+pub const EXPIRIES: [(u64, &str); 4] = [(0, /* i18n */ "Never"), (86_400, /* i18n */ "In a day"), (604_800, /* i18n */ "In a week"), (2_592_000, /* i18n */ "In 30 days")];
 /// A share link always expires, after 30 days at most.
-const LINK_EXPIRIES: [(u64, &str); 4] = [(3_600, "In an hour"), (86_400, "In a day"), (604_800, "In a week"), (2_592_000, "In 30 days")];
+const LINK_EXPIRIES: [(u64, &str); 4] = [(3_600, /* i18n */ "In an hour"), (86_400, /* i18n */ "In a day"), (604_800, /* i18n */ "In a week"), (2_592_000, /* i18n */ "In 30 days")];
 
 /// Unix seconds `seconds` from now, or None for never.
 pub fn expires_at(seconds: u64) -> Option<u64> {
     (seconds > 0).then(|| glib::real_time() as u64 / 1_000_000 + seconds)
 }
 
-pub const NO_SHAREABLE_VAULT: &str = "Make another vault to share first. Your Account vault can't be shared: it holds the login for your Plaintext account.";
+/// Shown through `t`.
+pub const NO_SHAREABLE_VAULT: &str = /* i18n */ "Make another vault to share first.\n\nYour Account vault can't be shared: it holds the login for your Plaintext account.";
 
+/// A vault's name as shown: the two the app makes, stored as "Personal" and "Account", in the app's language.
 pub fn vault_name(name: &str) -> &str {
-    if name.is_empty() { "Untitled vault" } else { name }
+    match name {
+        "" => crate::l10n::t("Unnamed vault"),
+        "Personal" => crate::l10n::t("Personal"),
+        "Account" => crate::l10n::t("Account"),
+        n => n,
+    }
 }
 
 /// The page's frame: a header bar with `start` (the sidebar button) and the title.
@@ -52,8 +60,8 @@ pub fn shell(title: &str, start: &gtk::Widget) -> (adw::ToolbarView, adw::Header
 pub fn verified_badge() -> gtk::Image {
     let i = gtk::Image::from_icon_name("security-high-symbolic");
     i.add_css_class("accent");
-    i.set_tooltip_text(Some("Verified"));
-    i.update_property(&[gtk::accessible::Property::Label("Verified")]);
+    i.set_tooltip_text(Some(t("Verified")));
+    i.update_property(&[gtk::accessible::Property::Label(t("Verified"))]);
     i
 }
 
@@ -100,10 +108,10 @@ struct VaultView {
 
 pub fn pane(model: &Rc<Model>, start: gtk::Widget) -> Pane {
     let nav = adw::NavigationView::new();
-    let (tv, _) = shell("Vaults and sharing", &start);
+    let (tv, _) = shell(t("Vaults and sharing"), &start);
     let list = vbox(12);
     tv.set_content(Some(&ui::page_body(&list, 680)));
-    let root = adw::NavigationPage::new(&tv, "Vaults and sharing");
+    let root = adw::NavigationPage::new(&tv, t("Vaults and sharing"));
     root.set_tag(Some("vaults"));
     nav.add(&root);
     let st = Rc::new(State {
@@ -178,7 +186,7 @@ impl State {
         let m = &self.model;
         let b = &self.list;
         let had = ui::begin_refill(b);
-        b.append(&label("Share a vault to give people its items. Each person you share with gets the vault's key, sealed to their own, so the server can't read it.", &["muted"]));
+        b.append(&label(t("Share a vault to give people its items. Each person you share with gets the vault's key, sealed to their own, so the server can't read it."), &["muted"]));
         let accounts = m.accounts.borrow().clone();
         for a in &accounts {
             if accounts.len() > 1 {
@@ -189,10 +197,11 @@ impl State {
                 let row = adw::ActionRow::new();
                 row.set_title(&glib::markup_escape_text(vault_name(&v.name)));
                 let others: Vec<&String> = v.members.iter().filter(|n| **n != a.username).collect();
-                let mut sub = format!("{} {} · {}", v.item_count, if v.item_count == 1 { "item" } else { "items" }, role_name(v.role));
+                let mut sub = format!("{} · {}", tf("{n} items", &[("n", &v.item_count)]), role_name(v.role));
                 if !others.is_empty() {
-                    let names: Vec<&str> = others.iter().take(3).map(|s| s.as_str()).collect();
-                    sub += &format!("\nWith {}{}", names.join(", "), if others.len() > 3 { format!(" and {} more", others.len() - 3) } else { String::new() });
+                    let names = others.iter().take(3).map(|s| s.as_str()).collect::<Vec<&str>>().join(", ");
+                    sub.push('\n');
+                    sub += &if others.len() > 3 { tf("With {names} and {n} more", &[("names", &names), ("n", &(others.len() - 3))]) } else { tf("With {names}", &[("names", &names)]) };
                 }
                 row.set_subtitle(&glib::markup_escape_text(&sub));
                 row.add_prefix(&gtk::Image::from_icon_name(if others.is_empty() { "changes-prevent-symbolic" } else { "system-users-symbolic" }));
@@ -209,19 +218,19 @@ impl State {
             b.append(&list);
             let buttons = hbox(8);
             // Also in Settings → Vaults, with Leave.
-            let new = ui::button("New vault", &[]);
-            ui::busy_for(&new, m, NEW_VAULT, &format!("new/{}", a.id), "Creating");
+            let new = ui::button(t("New vault"), &[]);
+            ui::busy_for(&new, m, NEW_VAULT, &format!("new/{}", a.id), t("Creating"));
             let (m2, id) = (m.clone(), a.id.clone());
             new.connect_clicked(move |btn| {
                 let m = m2.clone();
-                crate::settings::name_dialog(btn, "New vault", "Create", "", Some(vec![(id.clone(), String::new())]), move |a, name| m.create_vault(&a, &name, |_, _| {}));
+                crate::settings::name_dialog(btn, t("New vault"), t("Create"), "", Some(vec![(id.clone(), String::new())]), move |a, name| m.create_vault(&a, &name, |_, _| {}));
             });
             buttons.append(&new);
             b.append(&buttons);
             if a.admin || self.open_servers.borrow().contains(&a.id) {
-                let inv = ui::button("Invite someone", &[]);
+                let inv = ui::button(t("Invite someone"), &[]);
                 let key = format!("invite/{}", a.id);
-                ui::busy_for(&inv, m, &key, "invite", "Making an invite");
+                ui::busy_for(&inv, m, &key, "invite", t("Making an invite"));
                 let (m, id) = (m.clone(), a.id.clone());
                 inv.connect_clicked(move |btn| invite(btn, &m, &id));
                 buttons.append(&inv);
@@ -333,24 +342,24 @@ impl State {
         let had = ui::begin_refill(b);
         let owner = v.role == Some(Role::Owner);
         b.append(&label(vault_name(&v.name), &["title-2"]));
-        b.append(&label(&format!("{} {} · {}", v.item_count, if v.item_count == 1 { "item" } else { "items" }, role_name(v.role)), &["muted"]));
+        b.append(&label(&format!("{} · {}", tf("{n} items", &[("n", &v.item_count)]), role_name(v.role)), &["muted"]));
         if let Some(p) = b.ancestor(adw::NavigationPage::static_type()).and_downcast::<adw::NavigationPage>() {
             p.set_title(vault_name(&v.name));
         }
         if owner {
-            let rename = ui::button("Rename", &["flat"]);
+            let rename = ui::button(t("Rename"), &["flat"]);
             rename.set_halign(gtk::Align::Start);
             rename.set_sensitive(!busy);
-            ui::busy_for(&rename, m, &vault_key(&account, &id), "rename", "Renaming");
+            ui::busy_for(&rename, m, &vault_key(&account, &id), "rename", t("Renaming"));
             let (m2, a, i, old) = (m.clone(), account.clone(), id.clone(), v.name.clone());
             rename.connect_clicked(move |btn| {
                 let (m, a, i) = (m2.clone(), a.clone(), i.clone());
-                crate::settings::name_dialog(btn, "Rename vault", "Save", &old, None, move |_, name| m.rename_vault(&a, &i, &name, |_| {}));
+                crate::settings::name_dialog(btn, t("Rename vault"), t("Save"), &old, None, move |_, name| m.rename_vault(&a, &i, &name, |_| {}));
             });
             b.append(&rename);
         }
         if owner && !v.is_account {
-            let share = ui::pill("Share vault", true);
+            let share = ui::pill(t("Share vault"), true);
             share.set_halign(gtk::Align::Start);
             let w = Rc::downgrade(self);
             let (a, i) = (account.clone(), id.clone());
@@ -368,16 +377,16 @@ impl State {
             b.append(&share);
         }
         if owner && v.is_account {
-            b.append(&label("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key.", &["muted"]));
+            b.append(&label(t("This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key."), &["muted"]));
         }
         if busy {
             // No count to show: it's a few requests, not one per item.
             let h = vbox(6);
-            h.append(&label("Replacing the vault key…", &["muted"]));
+            h.append(&label(t("Replacing the vault key…"), &["muted"]));
             h.append(&ui::bar());
             b.append(&h);
         }
-        b.append(&heading("Members"));
+        b.append(&heading(t("Members")));
         match &*view.members.borrow() {
             // A member's row: name, role, and Verify or Remove.
             None => b.append(&ui::skeleton(3, Some(72))),
@@ -386,20 +395,21 @@ impl State {
                 let list = boxed_list();
                 for mem in members {
                     let row = adw::ActionRow::new();
-                    row.set_title(&glib::markup_escape_text(&format!("{}{}", mem.username, if mem.is_me { " (you)" } else { "" })));
+                    row.set_title(&glib::markup_escape_text(&if mem.is_me { format!("{} {}", mem.username, t("(you)")) } else { mem.username.clone() }));
                     let mut sub = role_name(Some(mem.role)).to_string();
                     if let Some(x) = mem.expires {
-                        sub += &format!(", until {}", day_text(x));
+                        sub += &format!(", {}", tf("until {date}", &[("date", &day_text(x))]));
                     }
                     if !mem.verified && !mem.is_me {
-                        sub += "\nNot verified yet";
+                        sub.push('\n');
+                        sub += t("Not verified yet");
                     }
                     row.set_subtitle(&glib::markup_escape_text(&sub));
                     if mem.verified && !mem.is_me {
                         row.add_suffix(&verified_badge());
                     }
                     if !mem.is_me && !mem.verified {
-                        let vb = ui::button("Verify", &["flat"]);
+                        let vb = ui::button(t("Verify"), &["flat"]);
                         vb.set_valign(gtk::Align::Center);
                         let (w, a, u) = (Rc::downgrade(self), account.clone(), mem.username.clone());
                         vb.connect_clicked(move |_| {
@@ -410,25 +420,25 @@ impl State {
                         row.add_suffix(&vb);
                     }
                     if !mem.is_me && owner {
-                        let rm = ui::button("Remove", &["flat", "error"]);
+                        let rm = ui::button(t("Remove"), &["flat", "error"]);
                         rm.set_valign(gtk::Align::Center);
                         rm.set_sensitive(!busy);
-                        ui::busy_for(&rm, m, &format!("revoke/{account}/{id}/{}", mem.username), "remove", "Removing");
+                        ui::busy_for(&rm, m, &format!("revoke/{account}/{id}/{}", mem.username), "remove", t("Removing"));
                         let (w, a, i, u) = (Rc::downgrade(self), account.clone(), id.clone(), mem.username.clone());
                         rm.connect_clicked(move |btn| {
                             let w = w.clone();
                             let (a, i, u) = (a.clone(), i.clone(), u.clone());
                             ui::confirm(
                                 btn,
-                                &format!("Remove {u}?"),
-                                "The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices.",
-                                "Remove from vault",
+                                &tf("Remove {name}?", &[("name", &u)]),
+                                t("The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices."),
+                                t("Remove from vault"),
                                 move || {
                                     let Some(st) = w.upgrade() else { return };
                                     let (a2, i2, u2, u3) = (a.clone(), i.clone(), u.clone(), u.clone());
                                     let w2 = w.clone();
                                     st.model.act_key(&format!("revoke/{a}/{i}/{u}"), "remove", move |c| c.revoke(a2, i2, u2), move |m, _| {
-                                        m.toast(&format!("Removed {u3}"));
+                                        m.toast(&tf("Removed {name}", &[("name", &u3)]));
                                         if let Some(st) = w2.upgrade()
                                             && let Some(v) = st.vault.borrow().clone()
                                         {
@@ -447,12 +457,12 @@ impl State {
         }
         let audit = view.audit.borrow();
         if owner && !audit.is_empty() {
-            b.append(&heading("Activity"));
+            b.append(&heading(t("Activity")));
             let list = boxed_list();
             // `audit` comes newest first.
             for e in audit.iter().take(50) {
                 let row = adw::ActionRow::new();
-                row.set_title(&glib::markup_escape_text(&format!("{} {}", e.username, e.action)));
+                row.set_title(&glib::markup_escape_text(&format!("{} {}", e.username, lookup(&e.action))));
                 row.set_subtitle(&date_text(e.ts * 1000));
                 list.append(&row);
             }
@@ -462,10 +472,10 @@ impl State {
         // Not the vault made at signup (new items go there), nor the Account vault (it holds the account's own
         // login). Also the way to turn down a vault shared with you.
         if !v.is_default && !v.is_account {
-            let leave = ui::button("Leave vault", &["flat", "error"]);
+            let leave = ui::button(t("Leave vault"), &["flat", "error"]);
             leave.set_halign(gtk::Align::Start);
             leave.set_sensitive(!busy);
-            ui::busy_for(&leave, m, &vault_key(&account, &id), "leave", "Leaving");
+            ui::busy_for(&leave, m, &vault_key(&account, &id), "leave", t("Leaving"));
             let (m2, a, i) = (m.clone(), account.clone(), id.clone());
             leave.connect_clicked(move |btn| crate::settings::leave(btn, &m2, &a, &i, Rc::new(|| {})));
             b.append(&leave);
@@ -478,7 +488,7 @@ impl State {
         let w = Rc::downgrade(self);
         let done: Rc<dyn Fn(&str)> = Rc::new(move |who: &str| {
             let Some(st) = w.upgrade() else { return };
-            st.model.toast(&format!("{who} is verified"));
+            st.model.toast(&tf("{name} is verified", &[("name", &who)]));
             st.model.reload();
             st.nav.pop_to_tag("vault");
             if let Some(v) = st.vault.borrow().clone() {
@@ -489,7 +499,7 @@ impl State {
         let tv = adw::ToolbarView::new();
         tv.add_top_bar(&adw::HeaderBar::new());
         tv.set_content(Some(&ui::page_body(&body, 680)));
-        let page = adw::NavigationPage::new(&tv, &format!("Verify {username}"));
+        let page = adw::NavigationPage::new(&tv, &tf("Verify {name}", &[("name", &username)]));
         page.set_tag(Some("verify"));
         self.nav.push(&page);
     }
@@ -503,41 +513,41 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
     let body = vbox(12);
     // An agent's is a dialog, whose header says it.
     if !agent {
-        body.append(&label(&format!("Verify {username}"), &["title-2"]));
+        body.append(&label(&tf("Verify {name}", &[("name", &username)]), &["title-2"]));
     }
     body.append(&label(
         &if agent {
-            format!("This makes sure your server can't swap its key for its own. Where {username} runs, with its key, plaintext whoami prints its fingerprint: check that it matches this one.")
+            tf("This makes sure your server can't swap its key for its own. Where {name} runs, with its key, plaintext whoami prints its fingerprint: check that it matches this one.", &[("name", &username)])
         } else {
-            "This makes sure your server can't swap their key for its own. Compare the numbers in person or on a call, or scan each other's code.".into()
+            t("This makes sure your server can’t swap their key for its own. Compare the numbers in person or on a call, or scan each other’s code.").into()
         },
         &["muted"],
     ));
     let theirs = vbox(12);
     body.append(&theirs);
     let ours = vbox(12);
-    ours.append(&heading("Your fingerprint"));
+    ours.append(&heading(t("Your fingerprint")));
     let mine = label(&m.account(account).map(|a| a.fingerprint).unwrap_or_default(), &["code", "monospace", "title-4"]);
     mine.set_selectable(true);
     ours.append(&mine);
     body.append(&ours);
-    let matched = ui::pill("The numbers match", false);
+    let matched = ui::pill(t("The numbers match"), false);
     matched.set_halign(gtk::Align::Start);
     matched.set_visible(false);
     body.append(&matched);
     let their_code = vbox(12);
-    their_code.append(&heading("Their code"));
-    their_code.append(&label(&format!("Ask {username} to open Verify on their device, then paste the code it shows or pick a screenshot of it. Only use a code they gave you themselves, not one that came through Plaintext."), &["muted"]));
+    their_code.append(&heading(t("Their code")));
+    their_code.append(&label(&tf("Ask {name} to open Verify on their device, then paste the code it shows or pick a screenshot of it. Only use a code they gave you themselves, not one that came through Plaintext.", &[("name", &username)]), &["muted"]));
     let list = boxed_list();
     let pasted = adw::EntryRow::new();
-    pasted.set_title("Paste their code");
+    pasted.set_title(t("Paste their code"));
     pasted.add_css_class("monospace");
     list.append(&pasted);
     their_code.append(&list);
     body.append(&their_code);
     let error = ui::note("error");
     body.append(&error);
-    let image = ui::pill("Choose an image of their code…", false);
+    let image = ui::pill(t("Choose an image of their code…"), false);
     image.set_halign(gtk::Align::Start);
     body.append(&image);
     let code_slot = vbox(12);
@@ -560,14 +570,14 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
             }
             match r {
                 Ok((fp, code)) => {
-                    theirs.append(&heading(&format!("{u}'s fingerprint")));
+                    theirs.append(&heading(&tf("{name}’s fingerprint", &[("name", &u)])));
                     let l = label(&fp, &["code", "monospace", "title-3"]);
                     l.set_selectable(true);
                     theirs.append(&l);
                     matched.set_visible(true);
-                    code_slot.append(&heading("Your code"));
-                    code_slot.append(&ui::qr(&code, 200, "Your verification code"));
-                    code_slot.append(&label(&format!("Let {u} scan this with Plaintext's Verify."), &["muted"]));
+                    code_slot.append(&heading(t("Your code")));
+                    code_slot.append(&ui::qr(&code, 200, t("Your verification code")));
+                    code_slot.append(&label(&tf("Let {name} scan this with Plaintext's Verify.", &[("name", &u)]), &["muted"]));
                 }
                 Err(x) => set_note(&error, Some(&error_text(&x))),
             }
@@ -576,7 +586,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
     {
         let (m2, a, u, d, error) = (m.clone(), account.to_string(), username.to_string(), done.clone(), error.downgrade());
         matched.connect_clicked(move |b| {
-            ui::busy(b, "Verifying");
+            ui::busy(b, t("Verifying"));
             let (m3, a, u, d, b, error) = (m2.clone(), a.clone(), u.clone(), d.clone(), b.downgrade(), error.clone());
             let e = m3.epoch();
             glib::spawn_future_local(async move {
@@ -604,7 +614,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
         Rc::new(move |code: String| {
             let Some(error) = error.upgrade() else { return };
             if !code.trim().starts_with("plaintext:verify:") {
-                return set_note(&error, Some(&format!("That isn't {u}'s Plaintext code.")));
+                return set_note(&error, Some(&tf("That isn't {name}'s Plaintext code.", &[("name", &u)])));
             }
             set_note(&error, None);
             let (m3, a, d, error) = (m2.clone(), a.clone(), d.clone(), error.downgrade());
@@ -636,7 +646,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
         let d = gtk::FileDialog::new();
         let filter = gtk::FileFilter::new();
         filter.add_pixbuf_formats();
-        filter.set_name(Some("Images"));
+        filter.set_name(Some(t("Images")));
         let filters = gtk::gio::ListStore::new::<gtk::FileFilter>();
         filters.append(&filter);
         d.set_filters(Some(&filters));
@@ -648,7 +658,7 @@ pub fn verify_body(m: &Rc<Model>, account: &str, username: &str, agent: bool, do
                 Some(code) => s(code),
                 None => {
                     if let Some(error) = error.upgrade() {
-                        set_note(&error, Some("There's no QR code in that image."))
+                        set_note(&error, Some(t("There's no QR code in that image.")))
                     }
                 }
             }
@@ -670,18 +680,18 @@ fn invite(parent: &gtk::Button, m: &Rc<Model>, account: &str) {
     m.act_key(&format!("invite/{account}"), "invite", move |c| c.invite(a), move |m, link| {
         let Some(p) = p.and_then(|p| p.upgrade()) else { return };
         let body = vbox(14);
-        body.append(&label("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other. They scan the code with Plaintext as they create their account, or paste it there.", &["muted"]));
-        body.append(&ui::qr(&link, 220, "Invite code"));
+        body.append(&label(t("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other. They scan the code with Plaintext as they create their account, or paste it there."), &["muted"]));
+        body.append(&ui::qr(&link, 220, t("Invite code")));
         let text = label(&link, &["code", "monospace"]);
         text.set_selectable(true);
         body.append(&text);
-        let copy = ui::pill("Copy invite", true);
+        let copy = ui::pill(t("Copy invite"), true);
         let (m, l) = (m.clone(), link.clone());
-        copy.connect_clicked(move |_| m.copy(&l, "Invite", true));
+        copy.connect_clicked(move |_| m.copy(&l, t("Invite"), true));
         body.append(&copy);
         // Focus on Copy, not the selectable text (which would come up all selected).
         ui::focus_when_shown(&body, &copy);
-        ui::dialog("Invite someone", 460, &body).present(Some(&p));
+        ui::dialog(t("Invite someone"), 460, &body).present(Some(&p));
     });
 }
 
@@ -692,12 +702,12 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
     let body = vbox(14);
     let list = boxed_list();
     let username = adw::EntryRow::new();
-    username.set_title("Their username");
+    username.set_title(t("Their username"));
     username.set_input_purpose(gtk::InputPurpose::FreeForm);
     list.append(&username);
     body.append(&list);
     let people_box = vbox(8);
-    people_box.append(&heading("Everyone on this server"));
+    people_box.append(&heading(t("Everyone on this server")));
     let people = boxed_list();
     people_box.append(&people);
     people_box.set_visible(false);
@@ -706,12 +716,12 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
     let who = hbox(6);
     details.append(&who);
     let opts = boxed_list();
-    let role = combo("Role", &[role_name(Some(Role::Reader)), role_name(Some(Role::Writer)), role_name(Some(Role::Owner))]);
-    let expiry = combo("Expires", &EXPIRIES.map(|e| e.1));
+    let role = combo(t("Role"), &[role_name(Some(Role::Reader)), role_name(Some(Role::Writer)), role_name(Some(Role::Owner))]);
+    let expiry = combo(t("Expires"), &EXPIRIES.map(|e| t(e.1)));
     opts.append(&role);
     opts.append(&expiry);
     details.append(&opts);
-    let share = ui::pill("Share", true);
+    let share = ui::pill(t("Share"), true);
     details.append(&share);
     details.set_visible(false);
     body.append(&details);
@@ -724,7 +734,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
             ex.set_visible(r.selected() != 2);
         }
     });
-    let d = ui::dialog("Share vault", 460, &body);
+    let d = ui::dialog(t("Share vault"), 460, &body);
     // Room for the people and the role picked after Find: a dialog doesn't grow once it's up.
     d.set_content_height(600);
     let found: Rc<RefCell<Option<String>>> = Rc::default();
@@ -751,7 +761,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
                 let row = adw::ActionRow::new();
                 row.set_title(&glib::markup_escape_text(&u.username));
                 if u.is_agent {
-                    row.set_subtitle(&glib::markup_escape_text(&u.owner.as_ref().map_or("agent".into(), |o| format!("agent of {o}"))));
+                    row.set_subtitle(&glib::markup_escape_text(&u.owner.as_ref().map_or(t("agent").into(), |o| tf("agent of {name}", &[("name", o)]))));
                 }
                 if u.verified {
                     row.add_suffix(&verified_badge());
@@ -779,7 +789,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
             let r = [Role::Reader, Role::Writer, Role::Owner][role.selected().min(2) as usize];
             let until = if r == Role::Owner { None } else { expires_at(EXPIRIES[expiry.selected().min(3) as usize].0) };
             set_note(&error, None);
-            ui::busy(b, "Sharing");
+            ui::busy(b, t("Sharing"));
             d.set_can_close(false);
             let (a, v, b, error, dw, shared) = (a.clone(), v.clone(), b.downgrade(), error.downgrade(), dw.clone(), shared.clone());
             let e = m.epoch();
@@ -798,7 +808,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
                 match r {
                     Ok(()) => {
                         m.reload();
-                        m.toast(&format!("Shared with {person}"));
+                        m.toast(&tf("Shared with {name}", &[("name", &person)]));
                         if let Some(d) = dw.upgrade() {
                             d.close();
                         }
@@ -831,7 +841,7 @@ pub fn share_vault(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str,
 /// verified. `found` holds the name only while the field still says it; `shown` runs as someone is found (true) or the
 /// field moves off them (false). Enter finds; the returned function finds a name put in the field.
 fn finder(m: &Rc<Model>, account: &str, field: &adw::EntryRow, who: &gtk::Box, error: &gtk::Label, found: &Rc<RefCell<Option<String>>>, shown: Rc<dyn Fn(bool)>) -> Rc<dyn Fn(String)> {
-    let find = ui::button("Find", &["flat"]);
+    let find = ui::button(t("Find"), &["flat"]);
     find.set_valign(gtk::Align::Center);
     field.add_suffix(&find);
     let do_find: Rc<dyn Fn(String)> = {
@@ -850,7 +860,7 @@ fn finder(m: &Rc<Model>, account: &str, field: &adw::EntryRow, who: &gtk::Box, e
             }
             *finding.borrow_mut() = Some(u.clone());
             if let Some(b) = fb.upgrade() {
-                ui::busy(&b, "Finding");
+                ui::busy(&b, t("Finding"));
             }
             let e = m.epoch();
             glib::spawn_future_local(async move {
@@ -876,7 +886,7 @@ fn finder(m: &Rc<Model>, account: &str, field: &adw::EntryRow, who: &gtk::Box, e
                         if verified {
                             who.append(&verified_badge());
                         } else {
-                            who.append(&label("Not verified yet", &["warning-note", "caption"]));
+                            who.append(&label(t("Not verified yet"), &["warning-note", "caption"]));
                         }
                         shown(true);
                     }
@@ -917,8 +927,8 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     let modes = hbox(0);
     modes.add_css_class("linked");
     modes.set_homogeneous(true);
-    let to_person = gtk::ToggleButton::with_label("Send to a person");
-    let to_link = gtk::ToggleButton::with_label("Create a link");
+    let to_person = gtk::ToggleButton::with_label(t("Send to a person"));
+    let to_link = gtk::ToggleButton::with_label(t("Create a link"));
     to_link.set_group(Some(&to_person));
     to_person.set_active(true);
     modes.append(&to_person);
@@ -926,34 +936,34 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     body.append(&modes);
 
     let person = vbox(14);
-    person.append(&label("It lands in their Inbox, encrypted to their key. Attachments stay in your vault.", &["muted"]));
+    person.append(&label(t("It lands in their Inbox, encrypted to their key. Attachments stay in your vault."), &["muted"]));
     let pl = boxed_list();
     let to = adw::EntryRow::new();
-    to.set_title("Their username");
+    to.set_title(t("Their username"));
     pl.append(&to);
-    let expiry = combo("Expires", &EXPIRIES.map(|e| e.1));
+    let expiry = combo(t("Expires"), &EXPIRIES.map(|e| t(e.1)));
     pl.append(&expiry);
     person.append(&pl);
     // Who Find found: a typo can be someone else.
     let who = hbox(6);
     who.set_visible(false);
     person.append(&who);
-    let send = ui::pill("Send", true);
+    let send = ui::pill(t("Send"), true);
     send.set_sensitive(false);
     person.append(&send);
     body.append(&person);
 
     let link = vbox(14);
-    link.append(&label("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.", &["muted"]));
+    link.append(&label(t("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it."), &["muted"]));
     let ll = boxed_list();
-    let link_expiry = combo("Expires", &LINK_EXPIRIES.map(|e| e.1));
+    let link_expiry = combo(t("Expires"), &LINK_EXPIRIES.map(|e| t(e.1)));
     link_expiry.set_selected(1);
     ll.append(&link_expiry);
     let once = adw::SwitchRow::new();
-    once.set_title("Only one view");
+    once.set_title(t("Only one view"));
     ll.append(&once);
     link.append(&ll);
-    let create = ui::pill("Create a link", true);
+    let create = ui::pill(t("Create a link"), true);
     link.append(&create);
     link.set_visible(false);
     body.append(&link);
@@ -963,8 +973,8 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     body.append(&made);
     let error = ui::note("error");
     body.append(&error);
-    let title = if title.is_empty() { "Untitled" } else { title };
-    let d = ui::dialog(&format!("Share {title}"), 460, &body);
+    let title = if title.is_empty() { t("Untitled") } else { title };
+    let d = ui::dialog(&tf("Share {title}", &[("title", &title)]), 460, &body);
     d.set_content_height(520);
 
     let (p, l) = (person.downgrade(), link.downgrade());
@@ -1052,11 +1062,11 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
             let dw = dw.clone();
             run(
                 b,
-                "Sending",
+                t("Sending"),
                 // Sealed to the key Find pinned.
                 Box::new(move |c| c.send_item(r.account, r.vault, r.item, u2, until).map(|_| None)),
                 Box::new(move |m, _| {
-                    m.toast(&format!("Sent to {u}"));
+                    m.toast(&tf("Sent to {name}", &[("name", &u)]));
                     if let Some(d) = dw.upgrade() {
                         d.close();
                     }
@@ -1075,20 +1085,20 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
             let (modes, link, made) = (modes.clone(), link.clone(), made.clone());
             run(
                 b,
-                "Creating the link",
+                t("Creating the link"),
                 Box::new(move |c| c.create_link(r.account, r.vault, r.item, page, secs, one).map(Some)),
                 Box::new(move |m, url| {
                     let (Some(url), Some(modes), Some(link), Some(made)) = (url, modes.upgrade(), link.upgrade(), made.upgrade()) else { return };
                     modes.set_visible(false);
                     link.set_visible(false);
-                    made.append(&label("Anyone with this link can see this item until it expires.", &["muted"]));
-                    let t = label(&url, &["code", "monospace"]);
-                    t.set_selectable(true);
-                    made.append(&t);
-                    let copy = ui::pill("Copy link", true);
+                    made.append(&label(t("Anyone with this link can see this item until it expires."), &["muted"]));
+                    let shown = label(&url, &["code", "monospace"]);
+                    shown.set_selectable(true);
+                    made.append(&shown);
+                    let copy = ui::pill(t("Copy link"), true);
                     let m = m.clone();
                     // Sensitive: the link carries the item's key.
-                    copy.connect_clicked(move |_| m.copy(&url, "Link", true));
+                    copy.connect_clicked(move |_| m.copy(&url, t("Link"), true));
                     made.append(&copy);
                     made.set_visible(true);
                     copy.grab_focus();

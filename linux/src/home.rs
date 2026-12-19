@@ -2,7 +2,9 @@
 //! Three panes when wide; the sidebar folds away first, then list and detail become one page at a time.
 
 use crate::editor::{self, kind_icon, kind_name};
-use crate::model::{Filter, ItemRef, Model, Page, account_label, count, date_text};
+use crate::l10n::{lookup, t, tf};
+use crate::model::{Filter, ItemRef, Model, Page, account_label, date_text};
+use crate::sharing::vault_name;
 use crate::ui::{self, boxed_list, hbox, label, vbox};
 use adw::prelude::*;
 use gtk::{glib, pango};
@@ -72,7 +74,7 @@ pub fn home(model: &Rc<Model>) -> Home {
     let menu = gio_menu();
     let menu_button = gtk::MenuButton::new();
     menu_button.set_icon_name("open-menu-symbolic");
-    menu_button.set_tooltip_text(Some("Main menu"));
+    menu_button.set_tooltip_text(Some(t("Main menu")));
     menu_button.set_menu_model(Some(&menu));
     menu_button.set_primary(true);
     sb_header.pack_end(&menu_button);
@@ -83,9 +85,9 @@ pub fn home(model: &Rc<Model>) -> Home {
     sidebar_tv.set_content(Some(&sw));
     // *Send feedback…* (UI.md "Feedback"), always at the sidebar's foot.
     let feedback = gtk::Button::new();
-    feedback.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-send-symbolic").label("Feedback").build()));
+    feedback.set_child(Some(&adw::ButtonContent::builder().icon_name("mail-send-symbolic").label(t("Feedback")).build()));
     feedback.add_css_class("flat");
-    feedback.set_tooltip_text(Some("Send feedback"));
+    feedback.set_tooltip_text(Some(t("Send feedback")));
     feedback.set_action_name(Some("win.feedback"));
     feedback.set_margin_start(6);
     feedback.set_margin_end(6);
@@ -94,7 +96,7 @@ pub fn home(model: &Rc<Model>) -> Home {
 
     // ---- List.
     let search = gtk::SearchEntry::new();
-    search.set_placeholder_text(Some("Search"));
+    search.set_placeholder_text(Some(t("Search")));
     search.set_hexpand(true);
     let list = gtk::ListBox::new();
     list.add_css_class("navigation-sidebar");
@@ -111,9 +113,9 @@ pub fn home(model: &Rc<Model>) -> Home {
     let empty = adw::StatusPage::new();
     let empty_actions = hbox(10);
     empty_actions.set_halign(gtk::Align::Center);
-    let first = ui::pill("New item", true);
+    let first = ui::pill(t("New item"), true);
     first.set_action_name(Some("win.new-item"));
-    let import = ui::pill("Import…", false);
+    let import = ui::pill(t("Import…"), false);
     import.set_action_name(Some("win.import"));
     empty_actions.append(&first);
     empty_actions.append(&import);
@@ -126,17 +128,17 @@ pub fn home(model: &Rc<Model>) -> Home {
     list_stack.add_named(&nomatch, Some("nomatch"));
     let list_tv = adw::ToolbarView::new();
     let list_header = adw::HeaderBar::new();
-    let list_title = adw::WindowTitle::new("All items", "");
+    let list_title = adw::WindowTitle::new(t("All items"), "");
     list_header.set_title_widget(Some(&list_title));
     let show_sidebar = gtk::ToggleButton::new();
     show_sidebar.set_icon_name("sidebar-show-symbolic");
-    show_sidebar.set_tooltip_text(Some("Vaults"));
+    show_sidebar.set_tooltip_text(Some(t("Vaults")));
     list_header.pack_start(&show_sidebar);
     // New item, and Import beside it, into the list's vault (`fill_list` names it).
-    let add = ui::icon_button("list-add-symbolic", "New item");
+    let add = ui::icon_button("list-add-symbolic", t("New item"));
     add.set_action_name(Some("win.new-item"));
     list_header.pack_end(&add);
-    let add_import = ui::icon_button("pt-import-symbolic", "Import…");
+    let add_import = ui::icon_button("pt-import-symbolic", t("Import…"));
     add_import.set_action_name(Some("win.import"));
     list_header.pack_end(&add_import);
     list_tv.add_top_bar(&list_header);
@@ -157,7 +159,7 @@ pub fn home(model: &Rc<Model>) -> Home {
     let many_bar = gtk::ActionBar::new();
     let many_count = label("", &["heading"]);
     many_bar.set_center_widget(Some(&many_count));
-    let mv = ui::button("Move to vault…", &[]);
+    let mv = ui::button(t("Move to vault…"), &[]);
     let (m, w) = (model.clone(), list.downgrade());
     mv.connect_clicked(move |b| {
         let rs = m.picked.borrow().clone();
@@ -166,7 +168,7 @@ pub fn home(model: &Rc<Model>) -> Home {
         }
     });
     many_bar.pack_start(&mv);
-    let del = ui::button("Delete", &["destructive-action"]);
+    let del = ui::button(t("Delete"), &["destructive-action"]);
     let m = model.clone();
     del.connect_clicked(move |_| {
         let rs = m.picked.borrow().clone();
@@ -177,10 +179,10 @@ pub fn home(model: &Rc<Model>) -> Home {
     many_bar.pack_end(&del);
     many_bar.set_revealed(false);
     list_tv.add_bottom_bar(&many_bar);
-    let list_page = adw::NavigationPage::new(&list_tv, "Items");
+    let list_page = adw::NavigationPage::new(&list_tv, t("Items"));
 
     // ---- Detail.
-    let detail_page = adw::NavigationPage::new(&in_pane(&adw::Bin::new()), "Item");
+    let detail_page = adw::NavigationPage::new(&in_pane(&adw::Bin::new()), t("Item"));
     let inner = adw::NavigationSplitView::new();
     inner.set_sidebar(Some(&list_page));
     inner.set_content(Some(&detail_page));
@@ -197,7 +199,7 @@ pub fn home(model: &Rc<Model>) -> Home {
     let handle = gtk::Box::new(gtk::Orientation::Vertical, 0);
     handle.set_width_request(8);
     handle.set_cursor_from_name(Some("col-resize"));
-    handle.set_tooltip_text(Some("Drag to resize the list"));
+    handle.set_tooltip_text(Some(t("Drag to resize the list")));
     let panes = gtk::Overlay::new();
     panes.set_child(Some(&inner));
     panes.add_overlay(&handle);
@@ -277,7 +279,7 @@ pub fn home(model: &Rc<Model>) -> Home {
     span_header.set_title_widget(Some(&span_title));
     let span_toggle = gtk::ToggleButton::new();
     span_toggle.set_icon_name("sidebar-show-symbolic");
-    span_toggle.set_tooltip_text(Some("Vaults"));
+    span_toggle.set_tooltip_text(Some(t("Vaults")));
     span_header.pack_start(&span_toggle);
     span_tv.add_top_bar(&span_header);
     let span_setup = Setup::new(model);
@@ -366,25 +368,25 @@ pub fn home(model: &Rc<Model>) -> Home {
                     r
                 };
                 // As UI.md's sidebar: every item, then by kind, vault and tag; the pages; Archive and Recently Deleted.
-                sidebar_list.append(&row("view-list-symbolic", "All items", None));
+                sidebar_list.append(&row("view-list-symbolic", t("All items"), None));
                 fs.push(Nav::Items(Filter::All));
-                sidebar_list.append(&row("starred-symbolic", "Favorites", None));
+                sidebar_list.append(&row("starred-symbolic", t("Favorites"), None));
                 fs.push(Nav::Items(Filter::Favorites));
                 for (k, n) in &kinds {
                     sidebar_list.append(&row(kind_icon(k), &kind_plural(k), Some(*n)));
                     fs.push(Nav::Items(Filter::Kind(k.clone())));
                 }
                 for a in &accounts {
-                    sidebar_list.append(&heading(&if accounts.len() > 1 { account_label(&a.server, &a.username) } else { "Vaults".into() }));
+                    sidebar_list.append(&heading(&if accounts.len() > 1 { account_label(&a.server, &a.username) } else { t("Vaults").into() }));
                     fs.push(Nav::Heading);
                     for v in vaults.iter().filter(|v| v.account_id == a.id) {
-                        let name = if v.name.is_empty() { "Untitled vault" } else { &v.name };
+                        let name = vault_name(&v.name);
                         sidebar_list.append(&row(if v.role == Some(Role::Reader) { "view-reveal-symbolic" } else { "drive-harddisk-symbolic" }, name, Some(v.item_count)));
                         fs.push(Nav::Items(Filter::Vault(v.account_id.clone(), v.id.clone())));
                     }
                 }
                 if !tags.is_empty() {
-                    sidebar_list.append(&heading("Tags"));
+                    sidebar_list.append(&heading(t("Tags")));
                     fs.push(Nav::Heading);
                     for (t, n) in &tags {
                         sidebar_list.append(&row("user-bookmarks-symbolic", t, Some(*n)));
@@ -399,20 +401,20 @@ pub fn home(model: &Rc<Model>) -> Home {
                 gap.add_css_class("sidebar-gap");
                 sidebar_list.append(&gap);
                 fs.push(Nav::Heading);
-                sidebar_list.append(&row("security-high-symbolic", "Watchtower", Some(watch).filter(|n| *n > 0)));
+                sidebar_list.append(&row("security-high-symbolic", t("Watchtower"), Some(watch).filter(|n| *n > 0)));
                 fs.push(Nav::Items(Filter::Watchtower));
                 // The Inbox's count is news, in the accent.
-                let inbox = row_with("mail-unread-symbolic", "Inbox", (unread > 0).then_some(unread as u32), "accent");
-                inbox.update_property(&[gtk::accessible::Property::Label(&if unread > 0 { format!("Inbox, {unread} new") } else { "Inbox".into() })]);
+                let inbox = row_with("mail-unread-symbolic", t("Inbox"), (unread > 0).then_some(unread as u32), "accent");
+                inbox.update_property(&[gtk::accessible::Property::Label(&if unread > 0 { tf("Inbox, {n} new", &[("n", &unread)]) } else { t("Inbox").into() })]);
                 sidebar_list.append(&inbox);
                 fs.push(Nav::Page(Page::Inbox));
-                sidebar_list.append(&row("system-users-symbolic", "Vaults and sharing", None));
+                sidebar_list.append(&row("system-users-symbolic", t("Vaults and sharing"), None));
                 fs.push(Nav::Page(Page::Sharing));
-                sidebar_list.append(&row("application-x-executable-symbolic", "Agents", None));
+                sidebar_list.append(&row("application-x-executable-symbolic", t("Agents"), None));
                 fs.push(Nav::Page(Page::Agents));
-                sidebar_list.append(&row("folder-symbolic", "Archive", None));
+                sidebar_list.append(&row("folder-symbolic", t("Archive"), None));
                 fs.push(Nav::Items(Filter::Archive));
-                sidebar_list.append(&row("user-trash-symbolic", "Recently Deleted", None));
+                sidebar_list.append(&row("user-trash-symbolic", t("Recently Deleted"), None));
                 fs.push(Nav::Items(Filter::Trash));
                 *filters.borrow_mut() = fs;
             }
@@ -444,7 +446,7 @@ pub fn home(model: &Rc<Model>) -> Home {
             let picked = m.picked.borrow().clone();
             let folded = inner_w.upgrade().is_some_and(|i| i.is_collapsed());
             many_bar.set_revealed(folded && picked.len() > 1);
-            many_count.set_text(&format!("{} selected", count(picked.len() as u64, "item", "items")));
+            many_count.set_text(&tf("{n} items selected", &[("n", &picked.len())]));
             // As in the item pane: view-only vaults' items can be neither moved nor deleted.
             let any = picked.iter().any(|r| m.can_write(&r.account, &r.vault));
             mv.set_sensitive(any);
@@ -472,7 +474,7 @@ pub fn home(model: &Rc<Model>) -> Home {
             *shown.borrow_mut() = key;
             if picked.len() > 1 {
                 detail_page.set_child(Some(&many(&m, &picked)));
-                detail_page.set_title(&count(picked.len() as u64, "item", "items"));
+                detail_page.set_title(&tf("{n} items", &[("n", &picked.len())]));
                 return;
             }
             match &sel {
@@ -489,34 +491,34 @@ pub fn home(model: &Rc<Model>) -> Home {
                     let (w, title) = if none && !q.is_empty() {
                         let p = nomatch_page(&m);
                         fill_nomatch(&p, &q, offers_new(&m));
-                        (in_pane(&p), "No matches")
+                        (in_pane(&p), t("No matches"))
                     } else if none && *m.filter.borrow() == Filter::Watchtower {
-                        let (t, d) = if fine && m.settings.borrow().breach_check {
-                            ("Nothing to fix", "No weak, reused or breached passwords, and no logins missing two-factor. Watchtower keeps checking.")
+                        let (head, d) = if fine && m.settings.borrow().breach_check {
+                            (t("Nothing to fix"), t("No weak, reused or breached passwords, and no logins missing two-factor. Watchtower keeps checking."))
                         } else if fine {
-                            ("Nothing to fix", "No weak or reused passwords, and no logins missing two-factor. Turn on the breach check to look for breached passwords too.")
+                            (t("Nothing to fix"), t("No weak or reused passwords, and no logins missing two-factor. Turn on the breach check to look for breached passwords too."))
                         } else {
-                            ("Nothing found so far", "Items show up here as Watchtower finds something to fix.")
+                            (t("Nothing found so far"), t("Items show up here as Watchtower finds something to fix."))
                         };
-                        (in_pane(&status("security-high-symbolic", t, d)), "Watchtower")
+                        (in_pane(&status("security-high-symbolic", head, d)), t("Watchtower"))
                     } else if none {
                         // The list's empty state, while the search keeps the keyboard (it spans both panes otherwise).
                         let f = m.filter.borrow().clone();
-                        let (t, d) = empty_text(&f);
-                        let p = status("dialog-password-symbolic", t, d);
+                        let (head, d) = empty_text(&f);
+                        let p = status("dialog-password-symbolic", head, d);
                         if matches!(f, Filter::All | Filter::Vault(..)) {
                             let actions = hbox(10);
                             actions.set_halign(gtk::Align::Center);
-                            for (text, action, suggested) in [("New item", "win.new-item", true), ("Import…", "win.import", false)] {
+                            for (text, action, suggested) in [(t("New item"), "win.new-item", true), (t("Import…"), "win.import", false)] {
                                 let b = ui::pill(text, suggested);
                                 b.set_action_name(Some(action));
                                 actions.append(&b);
                             }
                             p.set_child(Some(&actions));
                         }
-                        (in_pane(&p), "Item")
+                        (in_pane(&p), t("Item"))
                     } else {
-                        (in_pane(&adw::Bin::new()), "Item")
+                        (in_pane(&adw::Bin::new()), t("Item"))
                     };
                     detail_page.set_child(Some(&w));
                     detail_page.set_title(title);
@@ -541,7 +543,7 @@ pub fn home(model: &Rc<Model>) -> Home {
             // Kept while it runs, so the bar doesn't start again with each redraw meanwhile.
             match (m.running.borrow().contains_key(crate::model::SYNC), syncing.first_child()) {
                 (true, None) => {
-                    syncing.append(&label("Syncing…", &["caption", "muted"]));
+                    syncing.append(&label(t("Syncing…"), &["caption", "muted"]));
                     syncing.append(&ui::bar());
                     ui::reveal_later(&syncing);
                 }
@@ -574,13 +576,13 @@ pub fn home(model: &Rc<Model>) -> Home {
             // Favorites first, as their own section, in the full list.
             let (favs, rest): (Vec<&ItemSummary>, Vec<&ItemSummary>) =
                 if filter == Filter::All { items.iter().partition(|i| i.favorite) } else { (vec![], items.iter().collect()) };
-            let groups = if filter == Filter::Watchtower { vec![] } else { vec![("Favorites", favs), ("", rest)] };
+            let groups = if filter == Filter::Watchtower { vec![] } else { vec![(t("Favorites"), favs), ("", rest)] };
             for (h, group) in groups {
                 if group.is_empty() {
                     continue;
                 }
                 if !h.is_empty() || (filter == Filter::All && !rows.is_empty()) {
-                    rows.push(Row::Heading(if h.is_empty() { "All items" } else { h }));
+                    rows.push(Row::Heading(if h.is_empty() { t("All items") } else { h }));
                 }
                 rows.extend(group.into_iter().map(|s| Row::Item(s.clone())));
             }
@@ -678,13 +680,13 @@ pub fn home(model: &Rc<Model>) -> Home {
             }
             *refs.borrow_mut() = rs.into_iter().map(|r| r.unwrap_or(ItemRef { account: String::new(), vault: String::new(), item: String::new() })).collect();
             let (title, sub) = match &filter {
-                Filter::All => ("All items".to_string(), String::new()),
-                Filter::Favorites => ("Favorites".into(), String::new()),
-                Filter::Archive => ("Archive".into(), String::new()),
-                Filter::Trash => ("Recently Deleted".into(), "Deleted items stay here for 30 days".into()),
-                Filter::Watchtower => ("Watchtower".into(), String::new()),
+                Filter::All => (t("All items").to_string(), String::new()),
+                Filter::Favorites => (t("Favorites").into(), String::new()),
+                Filter::Archive => (t("Archive").into(), String::new()),
+                Filter::Trash => (t("Recently Deleted").into(), t("Deleted items stay here for 30 days").into()),
+                Filter::Watchtower => (t("Watchtower").into(), String::new()),
                 Filter::Vault(a, v) => (
-                    m.vault(a, v).map(|v| v.name).unwrap_or_default(),
+                    vault_name(&m.vault(a, v).map(|v| v.name).unwrap_or_default()).to_string(),
                     if m.accounts.borrow().len() > 1 { m.account(a).map(|a| account_label(&a.server, &a.username)).unwrap_or_default() } else { String::new() },
                 ),
                 Filter::Kind(k) => (kind_plural(k), String::new()),
@@ -692,8 +694,8 @@ pub fn home(model: &Rc<Model>) -> Home {
             };
             list_title.set_title(&title);
             let into = match &filter {
-                Filter::Vault(a, v) if m.can_write(a, v) => format!("Import into {}…", if title.is_empty() { "Untitled vault" } else { &title }),
-                _ => "Import…".into(),
+                Filter::Vault(a, v) if m.can_write(a, v) => tf("Import into {name}…", &[("name", &title)]),
+                _ => t("Import…").into(),
             };
             add_import.set_tooltip_text(Some(&into));
             add_import.update_property(&[gtk::accessible::Property::Label(&into)]);
@@ -771,7 +773,7 @@ pub fn home(model: &Rc<Model>) -> Home {
             m.picked.borrow_mut().clear();
             let toggle = gtk::ToggleButton::new();
             toggle.set_icon_name("sidebar-show-symbolic");
-            toggle.set_tooltip_text(Some("Vaults"));
+            toggle.set_tooltip_text(Some(t("Vaults")));
             outer.bind_property("show-sidebar", &toggle, "active").bidirectional().sync_create().build();
             outer.bind_property("collapsed", &toggle, "visible").sync_create().build();
             let built = match p {
@@ -978,8 +980,8 @@ pub fn home(model: &Rc<Model>) -> Home {
                 return None;
             }
             *chip2.borrow_mut() = match rs.as_slice() {
-                [one] => m.items.borrow().iter().find(|i| ItemRef::of(i) == *one).map(|i| i.title.clone()).filter(|t| !t.is_empty()).unwrap_or_else(|| "Untitled".into()),
-                _ => count(rs.len() as u64, "item", "items"),
+                [one] => m.items.borrow().iter().find(|i| ItemRef::of(i) == *one).map(|i| i.title.clone()).filter(|t| !t.is_empty()).unwrap_or_else(|| t("Untitled").into()),
+                _ => tf("{n} items", &[("n", &rs.len())]),
             };
             Some(gtk::gdk::ContentProvider::for_value(&Dragged(rs).to_value()))
         });
@@ -1186,20 +1188,20 @@ struct Dragged(Vec<ItemRef>);
 fn gio_menu() -> gtk::gio::Menu {
     let menu = gtk::gio::Menu::new();
     let s1 = gtk::gio::Menu::new();
-    s1.append(Some("New item"), Some("win.new-item"));
-    s1.append(Some("Import…"), Some("win.import"));
-    s1.append(Some("Select all"), Some("win.select-all"));
-    s1.append(Some("Sync now"), Some("win.sync"));
+    s1.append(Some(t("New item")), Some("win.new-item"));
+    s1.append(Some(t("Import…")), Some("win.import"));
+    s1.append(Some(t("Select All")), Some("win.select-all"));
+    s1.append(Some(t("Sync now")), Some("win.sync"));
     menu.append_section(None, &s1);
     let s2 = gtk::gio::Menu::new();
-    s2.append(Some("Settings"), Some("win.settings"));
-    s2.append(Some("Lock"), Some("win.lock"));
+    s2.append(Some(t("Settings")), Some("win.settings"));
+    s2.append(Some(t("Lock")), Some("win.lock"));
     menu.append_section(None, &s2);
     let s3 = gtk::gio::Menu::new();
-    s3.append(Some("Send Feedback…"), Some("win.feedback"));
-    s3.append(Some("Keyboard Shortcuts"), Some("win.show-help-overlay"));
-    s3.append(Some("About Plaintext"), Some("win.about"));
-    s3.append(Some("Quit"), Some("app.quit"));
+    s3.append(Some(t("Send Feedback…")), Some("win.feedback"));
+    s3.append(Some(t("Keyboard Shortcuts")), Some("win.show-help-overlay"));
+    s3.append(Some(t("About Plaintext")), Some("win.about"));
+    s3.append(Some(t("Quit")), Some("app.quit"));
     menu.append_section(None, &s3);
     menu
 }
@@ -1225,17 +1227,17 @@ fn status(icon: &str, title: &str, description: &str) -> adw::StatusPage {
 /// An empty list's title and what to do about it.
 fn empty_text(filter: &Filter) -> (&'static str, &'static str) {
     match filter {
-        Filter::Favorites => ("No favorites yet", "Star an item to keep it here."),
-        Filter::Archive => ("Nothing archived", "Archived items stay out of the way, but they're still here and in search."),
-        Filter::Trash => ("Nothing deleted", "Deleted items stay here for 30 days."),
-        _ => ("No items yet", "Add your first login, or import from 1Password or Bitwarden."),
+        Filter::Favorites => (t("No favorites yet"), t("Star an item to keep it here.")),
+        Filter::Archive => (t("Nothing archived"), t("Archived items stay out of the way, but they're still here and in search.")),
+        Filter::Trash => (t("Nothing deleted"), t("Deleted items stay here for 30 days.")),
+        _ => (t("No items yet"), t("Add your first login, or import from 1Password or Bitwarden.")),
     }
 }
 
 /// A search that found nothing: says so, and offers a new item with the search as its title.
 fn nomatch_page(model: &Rc<Model>) -> adw::StatusPage {
-    let s = status("system-search-symbolic", "No matches", "");
-    let new = ui::pill("New item", true);
+    let s = status("system-search-symbolic", t("No matches"), "");
+    let new = ui::pill(t("New item"), true);
     new.set_halign(gtk::Align::Center);
     let m = model.clone();
     new.connect_clicked(move |b| {
@@ -1249,7 +1251,7 @@ fn nomatch_page(model: &Rc<Model>) -> adw::StatusPage {
 /// `offer`: New item, where the item it makes would show (every item, a vault).
 fn fill_nomatch(s: &adw::StatusPage, q: &str, offer: bool) {
     let q = q.trim();
-    let d = if offer { format!("Nothing in this list matches “{q}”. New item starts one with that title.") } else { format!("Nothing in this list matches “{q}”.") };
+    let d = if offer { tf("Nothing in this list matches “{query}”. New item starts one with that title.", &[("query", &q)]) } else { tf("Nothing in this list matches “{query}”.", &[("query", &q)]) };
     s.set_description(Some(&glib::markup_escape_text(&d)));
     if let Some(b) = s.child() {
         b.set_visible(offer);
@@ -1268,9 +1270,25 @@ fn offers_new(m: &Model) -> bool {
 /// The sidebar's name for a kind of item.
 fn kind_plural(kind: &str) -> String {
     match kind {
-        "identity" => "Identities".into(),
-        "wifi" => "Wi-Fi Networks".into(),
-        k => format!("{}s", kind_name(k)),
+        "login" => t("Logins").into(),
+        "password" => t("Passwords").into(),
+        "note" => t("Secure Notes").into(),
+        "card" => t("Credit Cards").into(),
+        "identity" => t("Identities").into(),
+        "document" => t("Documents").into(),
+        "ssh_key" => t("SSH Keys").into(),
+        "api_credential" => t("API Credentials").into(),
+        "bank" => t("Bank Accounts").into(),
+        "database" => t("Databases").into(),
+        "server" => t("Servers").into(),
+        "wifi" => t("Wi-Fi Networks").into(),
+        "passport" => t("Passports").into(),
+        "driver_license" => t("Driver Licenses").into(),
+        "membership" => t("Memberships").into(),
+        "crypto_wallet" => t("Crypto Wallets").into(),
+        "software_license" => t("Software Licenses").into(),
+        // A kind newer than this app: its name (`every_kind_has_a_plural` catches it).
+        k => kind_name(k),
     }
 }
 
@@ -1313,15 +1331,15 @@ fn pick(rows: &[Option<ItemRef>], current: Option<&ItemRef>, last: &str, top: bo
 fn many(model: &Rc<Model>, refs: &[ItemRef]) -> gtk::Widget {
     let s = status(
         "edit-select-all-symbolic",
-        &format!("{} selected", count(refs.len() as u64, "item", "items")),
-        "Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.",
+        &tf("{n} items selected", &[("n", &refs.len())]),
+        t("Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one."),
     );
     let actions = hbox(10);
     actions.set_halign(gtk::Align::Center);
-    let mv = ui::pill("Move to vault…", true);
+    let mv = ui::pill(t("Move to vault…"), true);
     let (m, rs) = (model.clone(), refs.to_vec());
     mv.connect_clicked(move |b| move_dialog(b.upcast_ref(), &m, rs.clone()));
-    let del = ui::pill("Delete", false);
+    let del = ui::pill(t("Delete"), false);
     del.add_css_class("destructive-action");
     let (m, rs) = (model.clone(), refs.to_vec());
     del.connect_clicked(move |_| m.delete_many(rs.clone()));
@@ -1392,9 +1410,9 @@ impl Row {
 fn row_subtitle(model: &Model, s: &ItemSummary) -> String {
     let multi = model.accounts.borrow().len() > 1 || model.vaults.borrow().len() > 1;
     if s.trashed > 0 {
-        format!("Deleted {}", date_text(s.trashed))
+        tf("Deleted {date}", &[("date", &date_text(s.trashed))])
     } else if multi && *model.filter.borrow() == Filter::All && s.subtitle.is_empty() {
-        s.vault_name.clone()
+        vault_name(&s.vault_name).to_string()
     } else {
         s.subtitle.clone()
     }
@@ -1411,14 +1429,14 @@ fn item_row(model: &Rc<Model>, s: &ItemSummary) -> gtk::ListBoxRow {
     let v = vbox(2);
     v.set_hexpand(true);
     v.set_valign(gtk::Align::Center);
-    let title = if s.title.is_empty() { "Untitled" } else { &s.title }.to_string();
-    let t = label(&title, &["heading"]);
-    t.set_ellipsize(pango::EllipsizeMode::End);
-    t.set_wrap(false);
-    v.append(&t);
+    let title = if s.title.is_empty() { t("Untitled") } else { &s.title }.to_string();
+    let tl = label(&title, &["heading"]);
+    tl.set_ellipsize(pango::EllipsizeMode::End);
+    tl.set_wrap(false);
+    v.append(&tl);
     // A title cut short says itself in full on hover.
     row.set_has_tooltip(true);
-    let tw = t.downgrade();
+    let tw = tl.downgrade();
     row.connect_query_tooltip(move |_, _, _, _, tip| {
         let cut = tw.upgrade().is_some_and(|t| t.layout().is_ellipsized());
         if cut {
@@ -1437,7 +1455,7 @@ fn item_row(model: &Rc<Model>, s: &ItemSummary) -> gtk::ListBoxRow {
     if s.favorite {
         let star = gtk::Image::from_icon_name("starred-symbolic");
         star.add_css_class("accent");
-        star.update_property(&[gtk::accessible::Property::Label("Favorite")]);
+        star.update_property(&[gtk::accessible::Property::Label(t("Favorite"))]);
         h.append(&star);
     }
     let r = ItemRef::of(s);
@@ -1445,9 +1463,9 @@ fn item_row(model: &Rc<Model>, s: &ItemSummary) -> gtk::ListBoxRow {
     let quick = hbox(0);
     quick.set_visible(false);
     for (show, icon, tip, which) in [
-        (s.has_username, "avatar-default-symbolic", "Copy username", "username"),
-        (s.has_password, "dialog-password-symbolic", "Copy password", "password"),
-        (s.has_totp, "preferences-system-time-symbolic", "Copy one-time code", "totp"),
+        (s.has_username, "avatar-default-symbolic", t("Copy username"), "username"),
+        (s.has_password, "dialog-password-symbolic", t("Copy password"), "password"),
+        (s.has_totp, "preferences-system-time-symbolic", t("Copy one-time code"), "totp"),
     ] {
         if show && s.trashed == 0 {
             let b = ui::icon_button(icon, tip);
@@ -1475,19 +1493,19 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     tv.add_top_bar(&header);
     let Ok(d) = model.core.item(r.account.clone(), r.vault.clone(), r.item.clone()) else {
         let s = adw::StatusPage::new();
-        s.set_title("This item is no longer here.");
+        s.set_title(t("This item is no longer here."));
         tv.set_content(Some(&s));
-        return (tv.upcast(), "Item".into());
+        return (tv.upcast(), t("Item").into());
     };
     // An earlier version open (History): shown in its place while it's still kept.
     let open = model.open_version.borrow().clone();
     if let Some((_, at)) = open {
         match d.history.iter().position(|v| v.updated == at) {
-            Some(i) => return (crate::history::version_page(model, r, &d, i), "Version".into()),
+            Some(i) => return (crate::history::version_page(model, r, &d, i), t("Version").into()),
             None => *model.open_version.borrow_mut() = None,
         }
     }
-    let title = if d.title.is_empty() { "Untitled".to_string() } else { d.title.clone() };
+    let title = if d.title.is_empty() { t("Untitled").to_string() } else { d.title.clone() };
     let vault = model.vault(&r.account, &r.vault);
     let can_write = model.can_write(&r.account, &r.vault);
     let trashed = d.trashed > 0;
@@ -1495,21 +1513,21 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
 
     if trashed {
         if can_write {
-            let restore = ui::button("Restore", &[]);
-            ui::busy_for(&restore, model, &r.busy_key(), "restore", "Restoring");
+            let restore = ui::button(t("Restore"), &[]);
+            ui::busy_for(&restore, model, &r.busy_key(), "restore", t("Restoring"));
             let (m, rr) = (model.clone(), r.clone());
             restore.connect_clicked(move |_| m.restore(&rr));
             header.pack_end(&restore);
-            let purge = ui::button("Delete for good", &["destructive-action"]);
-            ui::busy_for(&purge, model, &r.busy_key(), "purge", "Deleting");
-            let (m, rr, t) = (model.clone(), r.clone(), title.clone());
+            let purge = ui::button(t("Delete for good"), &["destructive-action"]);
+            ui::busy_for(&purge, model, &r.busy_key(), "purge", t("Deleting"));
+            let (m, rr, title) = (model.clone(), r.clone(), title.clone());
             purge.connect_clicked(move |b| {
                 let (m, rr) = (m.clone(), rr.clone());
                 ui::confirm(
                     b,
-                    &format!("Delete {t} for good?"),
-                    "It's gone from every device, with its attachments and history. This can't be undone.",
-                    "Delete for good",
+                    &tf("Delete {title} for good?", &[("title", &title)]),
+                    t("It's gone from every device, with its attachments and history. This can't be undone."),
+                    t("Delete for good"),
                     move || m.delete_for_good(&rr),
                 );
             });
@@ -1518,7 +1536,7 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     } else {
         let more = gtk::MenuButton::new();
         more.set_icon_name("view-more-symbolic");
-        more.set_tooltip_text(Some("More actions"));
+        more.set_tooltip_text(Some(t("More actions")));
         // Its Move to vault… (or a version brought back from History) running: dots here.
         ui::busy_for(&more, model, &r.busy_key(), "move", "");
         let pop = gtk::Popover::new();
@@ -1539,7 +1557,7 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
             let (m, rr) = (model.clone(), r.clone());
             let more2 = more.downgrade();
             add_action(
-                "Move to vault…",
+                t("Move to vault…"),
                 &[],
                 Box::new(move |_| {
                     if let Some(more) = more2.upgrade() {
@@ -1548,9 +1566,9 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
                 }),
             );
             let (m, rr, fav, arch) = (model.clone(), r.clone(), d.favorite, d.archived);
-            add_action(if d.archived { "Unarchive" } else { "Archive" }, &[], Box::new(move |_| m.set_flags(&rr, fav, !arch)));
-            let (m, rr, t) = (model.clone(), r.clone(), d.title.clone());
-            add_action("Delete", &["error"], Box::new(move |_| m.delete(&rr, &t)));
+            add_action(if d.archived { t("Unarchive") } else { t("Archive") }, &[], Box::new(move |_| m.set_flags(&rr, fav, !arch)));
+            let (m, rr, title) = (model.clone(), r.clone(), d.title.clone());
+            add_action(t("Delete"), &["error"], Box::new(move |_| m.delete(&rr, &title)));
         }
         pop.set_child(Some(&pv));
         more.set_popover(Some(&pop));
@@ -1558,17 +1576,17 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
             header.pack_end(&more);
         }
         if can_edit {
-            let edit = ui::icon_button("document-edit-symbolic", "Edit");
+            let edit = ui::icon_button("document-edit-symbolic", t("Edit"));
             edit.set_action_name(Some("win.edit"));
             header.pack_end(&edit);
         }
-        let share = ui::icon_button("send-to-symbolic", "Share");
-        let (m, rr, t) = (model.clone(), r.clone(), d.title.clone());
-        share.connect_clicked(move |b| crate::sharing::share_item(b, &m, &rr, &t));
+        let share = ui::icon_button("send-to-symbolic", t("Share"));
+        let (m, rr, it) = (model.clone(), r.clone(), d.title.clone());
+        share.connect_clicked(move |b| crate::sharing::share_item(b, &m, &rr, &it));
         header.pack_end(&share);
         let star = ui::icon_button(
             if d.favorite { "starred-symbolic" } else { "non-starred-symbolic" },
-            if d.favorite { "Remove from Favorites" } else { "Add to Favorites" },
+            if d.favorite { t("Remove from Favorites") } else { t("Add to Favorites") },
         );
         let (m, rr, fav, arch) = (model.clone(), r.clone(), d.favorite, d.archived);
         star.connect_clicked(move |_| m.set_flags(&rr, !fav, arch));
@@ -1581,31 +1599,31 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     top.append(&crate::icons::tile(model, &d.title, &brand, &r.account, &crate::icons::host(model, r, &d.urls), 56, true));
     let tv2 = vbox(2);
     tv2.set_valign(gtk::Align::Center);
-    let t = label(&title, &["title-2"]);
-    t.set_selectable(true);
-    tv2.append(&t);
+    let tl = label(&title, &["title-2"]);
+    tl.set_selectable(true);
+    tv2.append(&tl);
     let mut info = vec![];
     if let Some(v) = &vault {
-        info.push(v.name.clone());
+        info.push(vault_name(&v.name).to_string());
     }
     info.push(kind_name(&d.kind));
     tv2.append(&label(&info.join(" · "), &["muted"]));
     top.append(&tv2);
     body.append(&top);
     if trashed {
-        body.append(&label(&format!("Deleted {}. It's deleted for good 30 days after that.", date_text(d.trashed)), &["muted"]));
+        body.append(&label(&tf("Deleted {date}. It’s deleted for good 30 days after that.", &[("date", &date_text(d.trashed))]), &["muted"]));
     }
     // Each note, and whether it can be dismissed (the two-factor one).
     let mut texts = vec![];
     if let Some(n) = model.breached.borrow().get(&r.key()) {
-        texts.push((format!("This password appeared in {}. Change it.", count(*n, "data breach", "data breaches")), false));
+        texts.push((tf("This password appeared in {n} data breaches. Change it.", &[("n", n)]), false));
     }
     if let Some(w) = model.watch.borrow().iter().find(|w| w.account_id == r.account && w.vault_id == r.vault && w.id == r.item) {
         texts.extend(w.findings.iter().map(|f| match f {
-            Finding::Weak => ("This password is easy to guess. Change it.".to_string(), false),
-            Finding::Reused => (format!("This password is reused in {} other {}. Change it.", w.reused_with, if w.reused_with == 1 { "item" } else { "items" }), false),
-            Finding::Unsecured => ("This website address doesn't use https.".to_string(), false),
-            Finding::NoTwoFactor => ("This site offers two-factor authentication. Add a one-time code.".to_string(), can_edit),
+            Finding::Weak => (t("This password is easy to guess. Change it.").to_string(), false),
+            Finding::Reused => (tf("This password is reused in {n} other items. Change it.", &[("n", &w.reused_with)]), false),
+            Finding::Unsecured => (t("This website address doesn't use https.").to_string(), false),
+            Finding::NoTwoFactor => (t("This site offers two-factor authentication. Add a one-time code.").to_string(), can_edit),
         }));
     }
     if !texts.is_empty() {
@@ -1625,11 +1643,11 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
             let line = hbox(8);
             l.set_hexpand(true);
             line.append(&l);
-            let b = ui::button("Dismiss", &["flat"]);
+            let b = ui::button(t("Dismiss"), &["flat"]);
             b.set_valign(gtk::Align::Center);
-            b.set_tooltip_text(Some("Stop suggesting two-factor for this item, on every device"));
-            let (m, rr, t) = (model.clone(), r.clone(), d.title.clone());
-            b.connect_clicked(move |_| m.dismiss_two_factor(&rr, &t, true));
+            b.set_tooltip_text(Some(t("Stop suggesting two-factor for this item, on every device")));
+            let (m, rr, it) = (model.clone(), r.clone(), d.title.clone());
+            b.connect_clicked(move |_| m.dismiss_two_factor(&rr, &it, true));
             line.append(&b);
             inner.append(&line);
         }
@@ -1640,7 +1658,7 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
     crate::files::attachments(model, r, &d, can_edit, &body);
     passkeys(model, r, can_edit, &body);
     if !d.password_history.is_empty() {
-        let h = label("Password history", &["heading"]);
+        let h = label(t("Password history"), &["heading"]);
         h.set_margin_top(8);
         body.append(&h);
         let g = boxed_list();
@@ -1650,7 +1668,7 @@ fn detail(model: &Rc<Model>, r: &ItemRef) -> (gtk::Widget, String) {
         body.append(&g);
     }
     crate::history::section(model, r, &d, &body);
-    let dates = label(&format!("Created {} · Updated {}", date_text(d.created), date_text(d.updated)), &["muted", "caption"]);
+    let dates = label(&tf("Created {created} · Updated {updated}", &[("created", &date_text(d.created)), ("updated", &date_text(d.updated))]), &["muted", "caption"]);
     dates.set_margin_top(12);
     body.append(&dates);
     tv.set_content(Some(&ui::page_body(&body, 640)));
@@ -1662,16 +1680,16 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
     if !d.username.is_empty() || !d.password.is_empty() || !d.totp.is_empty() || !d.urls.is_empty() {
         let g = boxed_list();
         if !d.username.is_empty() {
-            g.append(&ui::field_row(model, "Username", &d.username, false, false, false));
+            g.append(&ui::field_row(model, t("Username"), &d.username, false, false, false));
         }
         if !d.password.is_empty() {
-            g.append(&ui::field_row(model, "Password", &d.password, true, true, true));
+            g.append(&ui::field_row(model, t("Password"), &d.password, true, true, true));
         }
         if !d.totp.is_empty() {
-            g.append(&ui::totp_row(model, &d.totp, "One-time code"));
+            g.append(&ui::totp_row(model, &d.totp, t("One-time code")));
         }
         for u in &d.urls {
-            g.append(&ui::url_row(model, "Website", u));
+            g.append(&ui::url_row(model, t("Website"), u));
         }
         body.append(&g);
     }
@@ -1681,13 +1699,14 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
             continue;
         }
         if !s.title.is_empty() {
-            let h = label(&s.title, &["heading"]);
+            let h = label(&lookup(&s.title), &["heading"]);
             h.set_margin_top(8);
             body.append(&h);
         }
         let g = boxed_list();
         for f in fields {
-            let l = if f.label.is_empty() { "Field" } else { &f.label };
+            let l = if f.label.is_empty() { t("Field").to_string() } else { lookup(&f.label) };
+            let l = l.as_str();
             g.append(&match f.kind.as_str() {
                 "otp" => ui::totp_row(model, &f.value, l),
                 "url" => ui::url_row(model, l, &f.value),
@@ -1698,7 +1717,7 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
     }
     if !d.notes.is_empty() {
         let g = boxed_list();
-        g.append(&ui::field_row(model, "Notes", &d.notes, d.conceal_notes, false, false));
+        g.append(&ui::field_row(model, t("Notes"), &d.notes, d.conceal_notes, false, false));
         body.append(&g);
     }
     if !d.tags.is_empty() {
@@ -1719,7 +1738,7 @@ fn passkeys(model: &Rc<Model>, r: &ItemRef, can_edit: bool, body: &gtk::Box) {
     if p.passkeys.is_empty() && p.unreadable == 0 {
         return;
     }
-    let h = label("Passkeys", &["heading"]);
+    let h = label(t("Passkeys"), &["heading"]);
     h.set_margin_top(8);
     body.append(&h);
     if !p.passkeys.is_empty() {
@@ -1727,22 +1746,22 @@ fn passkeys(model: &Rc<Model>, r: &ItemRef, can_edit: bool, body: &gtk::Box) {
         for k in p.passkeys {
             let row = adw::ActionRow::new();
             row.set_title(&glib::markup_escape_text(&k.rp_id));
-            let sub: Vec<String> = [k.user_name.clone(), if k.created > 0 { format!("Created {}", date_text(k.created)) } else { String::new() }].into_iter().filter(|s| !s.is_empty()).collect();
+            let sub: Vec<String> = [k.user_name.clone(), if k.created > 0 { tf("Created {date}", &[("date", &date_text(k.created))]) } else { String::new() }].into_iter().filter(|s| !s.is_empty()).collect();
             row.set_subtitle(&glib::markup_escape_text(&sub.join(" · ")));
             row.add_prefix(&gtk::Image::from_icon_name("dialog-password-symbolic"));
             if can_edit {
-                let rm = ui::icon_button("user-trash-symbolic", &format!("Delete the passkey for {}", k.rp_id));
+                let rm = ui::icon_button("user-trash-symbolic", &tf("Delete the passkey for {site}", &[("site", &k.rp_id)]));
                 let (m, rr) = (model.clone(), r.clone());
                 rm.connect_clicked(move |b| {
                     let (m, rr, id) = (m.clone(), rr.clone(), k.credential_id.clone());
                     ui::confirm(
                         b,
-                        &format!("Delete the passkey for {}?", k.rp_id),
-                        "You won't be able to sign in to that site with it on any of your devices. This can't be undone.",
-                        "Delete",
+                        &tf("Delete the passkey for {site}?", &[("site", &k.rp_id)]),
+                        t("You won't be able to sign in to that site with it on any of your devices. This can't be undone."),
+                        t("Delete"),
                         move || {
                             let (rr, id) = (rr.clone(), id.clone());
-                            m.act(move |c| c.remove_passkey(rr.account, rr.vault, rr.item, id), |m, _| m.toast("Passkey deleted"));
+                            m.act(move |c| c.remove_passkey(rr.account, rr.vault, rr.item, id), |m, _| m.toast(t("Passkey deleted")));
                         },
                     );
                 });
@@ -1754,7 +1773,7 @@ fn passkeys(model: &Rc<Model>, r: &ItemRef, can_edit: bool, body: &gtk::Box) {
     }
     if p.unreadable > 0 {
         let n = p.unreadable;
-        body.append(&label(&if n == 1 { "1 passkey couldn't be imported.".to_string() } else { format!("{n} passkeys couldn't be imported.") }, &["muted"]));
+        body.append(&label(&tf("{n} passkeys couldn't be imported.", &[("n", &n)]), &["muted"]));
     }
 }
 
@@ -1770,20 +1789,20 @@ fn move_dialog(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>) {
         .cloned()
         .collect();
     let d = adw::Dialog::new();
-    d.set_title("Move to vault");
+    d.set_title(t("Move to vault"));
     d.set_content_width(400);
     let body = vbox(12);
     if refs.len() > 1 {
-        body.append(&label(&format!("Move {} to:", count(refs.len() as u64, "item", "items")), &["muted"]));
+        body.append(&label(&tf("Move {n} items to:", &[("n", &refs.len())]), &["muted"]));
     }
     if targets.is_empty() {
-        body.append(&label(if one.is_some() { "There's no other vault you can move it to." } else { "There's no vault you can move them to." }, &["muted"]));
+        body.append(&label(if one.is_some() { t("There’s no other vault you can move it to.") } else { t("There's no vault you can move them to.") }, &["muted"]));
     }
     let list = boxed_list();
     let multi = model.accounts.borrow().len() > 1;
     for v in targets {
         let row = adw::ActionRow::new();
-        row.set_title(&glib::markup_escape_text(if v.name.is_empty() { "Untitled vault" } else { &v.name }));
+        row.set_title(&glib::markup_escape_text(vault_name(&v.name)));
         if multi && let Some(a) = model.account(&v.account_id) {
             row.set_subtitle(&glib::markup_escape_text(&account_label(&a.server, &a.username)));
         }
@@ -1815,13 +1834,13 @@ fn move_dialog(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>) {
 
 /// One item moved, and selected where it went.
 fn move_one(model: &Rc<Model>, rr: ItemRef, to: &plaintext_ffi::VaultInfo) {
-    let (va, vi, name) = (to.account_id.clone(), to.id.clone(), to.name.clone());
+    let (va, vi, name) = (to.account_id.clone(), to.id.clone(), vault_name(&to.name).to_string());
     let (va2, vi2) = (va.clone(), vi.clone());
     let key = rr.busy_key();
     model.act_key(&key, "move", move |c| c.move_item(rr.account, rr.vault, rr.item, va2, vi2), move |m, nid| {
         *m.selected.borrow_mut() = Some(ItemRef { account: va, vault: vi, item: nid });
         m.reload();
-        m.toast(&format!("Moved to {name}"));
+        m.toast(&tf("Moved to {vault}", &[("vault", &name)]));
     });
 }
 
@@ -1833,11 +1852,11 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
     use plaintext_ffi::MoveStep;
     // One batch at a time.
     if !model.hold("items-move", "move") {
-        return model.toast("Still moving the last items");
+        return model.toast(t("Still moving the last items"));
     }
-    let name = if to.name.is_empty() { "Untitled vault".to_string() } else { to.name.clone() };
+    let name = vault_name(&to.name).to_string();
     let d = adw::Dialog::new();
-    d.set_title("Move to vault");
+    d.set_title(t("Move to vault"));
     d.set_content_width(400);
     let body = vbox(12);
     let status = label("", &[]);
@@ -1847,7 +1866,7 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
     body.append(&bar);
     let failures = vbox(6);
     body.append(&failures);
-    let button = ui::pill("Close", false);
+    let button = ui::pill(t("Close"), false);
     let dd = d.downgrade();
     button.connect_clicked(move |_| {
         if let Some(d) = dd.upgrade() {
@@ -1863,38 +1882,38 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
     let c2 = closed.clone();
     d.connect_closed(move |_| c2.set(true));
     d.present(Some(parent));
-    let titles: std::collections::HashMap<String, String> = model.items.borrow().iter().map(|i| (ItemRef::of(i).key(), if i.title.is_empty() { "Untitled".into() } else { i.title.clone() })).collect();
-    let title = move |r: &ItemRef| titles.get(&r.key()).cloned().unwrap_or_else(|| "Untitled".into());
+    let titles: std::collections::HashMap<String, String> = model.items.borrow().iter().map(|i| (ItemRef::of(i).key(), if i.title.is_empty() { t("Untitled").into() } else { i.title.clone() })).collect();
+    let title = move |r: &ItemRef| titles.get(&r.key()).cloned().unwrap_or_else(|| t("Untitled").into());
     let n = refs.len();
     let (mut skipped, mut failed, mut work) = (0u64, vec![], vec![]);
     for r in refs {
         if r.account == to.account_id && r.vault == to.id {
             skipped += 1;
         } else if !model.can_write(&r.account, &r.vault) {
-            failed.push(format!("{}: you can only view its vault.", title(&r)));
+            failed.push(tf("{title}: you can only view its vault.", &[("title", &title(&r))]));
         } else {
             work.push(r);
         }
     }
-    let moving = count(work.len() as u64, "item", "items");
+    let moving = work.len();
     // The step the core is at, read here every tenth of a second.
     let step = std::sync::Arc::new(std::sync::Mutex::new(MoveStep::Checking));
-    let (st, s2, b2, nm, mv) = (step.clone(), status.clone(), bar.clone(), name.clone(), moving.clone());
+    let (st, s2, b2, nm) = (step.clone(), status.clone(), bar.clone(), name.clone());
     let ticking = glib::timeout_add_local(std::time::Duration::from_millis(100), move || {
         match *st.lock().unwrap_or_else(|e| e.into_inner()) {
-            MoveStep::Checking => s2.set_text(&format!("Checking {mv}…")),
+            MoveStep::Checking => s2.set_text(&tf("Checking {n} items…", &[("n", &moving)])),
             MoveStep::Files { done, total } => {
-                s2.set_text(&format!("Re-encrypting attachments for {nm} ({} of {total})…", done + 1));
+                s2.set_text(&tf("Re-encrypting attachments for {name} ({done} of {total})…", &[("name", &nm), ("done", &(done + 1)), ("total", &total)]));
                 b2.set_fraction(done as f64 / total.max(1) as f64);
                 return glib::ControlFlow::Continue;
             }
-            MoveStep::Copying => s2.set_text(&format!("Copying {mv} to {nm}…")),
-            MoveStep::Removing => s2.set_text("Removing them from where they were…"),
+            MoveStep::Copying => s2.set_text(&tf("Copying {n} items to {name}…", &[("n", &moving), ("name", &nm)])),
+            MoveStep::Removing => s2.set_text(t("Removing them from where they were…")),
         }
         b2.pulse();
         glib::ControlFlow::Continue
     });
-    status.set_text(&format!("Checking {moving}…"));
+    status.set_text(&tf("Checking {n} items…", &[("n", &moving)]));
     let (m, e, ta, tv_id) = (model.clone(), model.epoch(), to.account_id.clone(), to.id.clone());
     glib::spawn_future_local(async move {
         let triples: Vec<_> = work.iter().map(ItemRef::triple).collect();
@@ -1911,7 +1930,7 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
                 Err(x) => {
                     // Said after the unlock when the app locked; one account signed out meanwhile lists it here.
                     cut += u64::from(matches!(x, plaintext_ffi::PlaintextError::Locked));
-                    failed.push(format!("{}: {}", title(r), crate::model::error_text(&x)));
+                    failed.push(tf("{title}: {error}", &[("title", &title(r)), ("error", &crate::model::error_text(&x))]));
                 }
             }
         }
@@ -1920,9 +1939,9 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
         // already copied finish moving with the unlock's sync (`finish_moves`).
         if m.epoch() != e {
             if moved > 0 || cut > 0 {
-                m.after_unlock(format!(
-                    "Plaintext locked while moving {} to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
-                    count(n as u64, "item", "items")
+                m.after_unlock(tf(
+                    "Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
+                    &[("n", &n), ("name", &name), ("moved", &moved)],
                 ));
             }
             return;
@@ -1933,20 +1952,23 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
         if closed.get() {
             // Closed meanwhile: said where it can be seen.
             if moved > 0 {
-                m.toast(&format!("Moved {} to {name}", count(moved, "item", "items")));
+                m.toast(&tf("Moved {n} items to {name}", &[("n", &moved), ("name", &name)]));
             }
             if !failed.is_empty() {
-                m.say(&format!("{} couldn't be moved to {name}: {}", count(failed.len() as u64, "item", "items"), failed.join("; ")));
+                m.say(&tf("{n} items couldn't be moved to {name}: {failures}", &[("n", &failed.len()), ("name", &name), ("failures", &failed.join("; "))]));
             }
             return;
         }
         bar.set_fraction(1.0);
-        let mut text = if moved == 0 && failed.is_empty() { format!("They were all in {name} already.") } else { format!("Moved {} to {name}.", count(moved, "item", "items")) };
+        // Whole sentences, one after another.
+        let mut text = if moved == 0 && failed.is_empty() { tf("They were all in {name} already.", &[("name", &name)]) } else { tf("Moved {n} items to {name}.", &[("n", &moved), ("name", &name)]) };
         if skipped > 0 && (moved > 0 || !failed.is_empty()) {
-            text.push_str(&format!(" {} already there.", if skipped == 1 { "1 item was".to_string() } else { format!("{skipped} items were") }));
+            text.push(' ');
+            text.push_str(&tf("{n} items were already there.", &[("n", &skipped)]));
         }
         if !failed.is_empty() {
-            text.push_str(&format!(" {} couldn't be moved:", count(failed.len() as u64, "item", "items")));
+            text.push(' ');
+            text.push_str(&tf("{n} items couldn't be moved:", &[("n", &failed.len())]));
         }
         status.set_text(&text);
         for f in failed {
@@ -1955,7 +1977,7 @@ fn move_many(parent: &gtk::Widget, model: &Rc<Model>, refs: Vec<ItemRef>, to: &p
             l.set_xalign(0.0);
             failures.append(&l);
         }
-        button.set_label("Done");
+        button.set_label(t("Done"));
         button.add_css_class("suggested-action");
         button.grab_focus();
     });
@@ -1994,7 +2016,7 @@ struct WatchHeader {
     fine: gtk::Label,
 }
 
-const STATS: [&str; 5] = ["Breached", "Weak", "Reused", "Unsecured", "No 2FA"];
+const STATS: [&str; 5] = [/* i18n */ "Breached", /* i18n */ "Weak", /* i18n */ "Reused", /* i18n */ "Unsecured", /* i18n */ "No 2FA"];
 
 impl WatchHeader {
     fn new(model: &Rc<Model>) -> WatchHeader {
@@ -2019,7 +2041,7 @@ impl WatchHeader {
                 let n = label("", &["title-3"]);
                 n.set_xalign(0.5);
                 n.set_margin_top(8);
-                let l = label(name, &["muted", "caption"]);
+                let l = label(t(name), &["muted", "caption"]);
                 l.set_xalign(0.5);
                 l.set_margin_bottom(8);
                 card.append(&n);
@@ -2031,8 +2053,8 @@ impl WatchHeader {
         root.append(&flow);
         let list = boxed_list();
         let breach = adw::SwitchRow::new();
-        breach.set_title("Check for breached passwords");
-        breach.set_subtitle("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this computer, never the password.");
+        breach.set_title(t("Check for breached passwords"));
+        breach.set_subtitle(t("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this device, never the password."));
         breach.set_active(model.settings.borrow().breach_check);
         let m = model.clone();
         breach.connect_active_notify(move |s| {
@@ -2046,7 +2068,7 @@ impl WatchHeader {
         let status = label("", &[]);
         status.set_hexpand(true);
         line.append(&status);
-        let retry = ui::button("Try again", &["flat"]);
+        let retry = ui::button(t("Try again"), &["flat"]);
         retry.set_valign(gtk::Align::Center);
         let m = model.clone();
         retry.connect_clicked(move |_| m.check_breaches());
@@ -2057,13 +2079,13 @@ impl WatchHeader {
         root.append(&bar);
         let ticking: Rc<std::cell::Cell<bool>> = Rc::default();
         // Back on screen mid-check: it follows the check again.
-        let (sw, p, t) = (status.downgrade(), model.breach_progress.clone(), ticking.clone());
+        let (sw, p, tk) = (status.downgrade(), model.breach_progress.clone(), ticking.clone());
         bar.connect_map(move |bar| {
             if let Some(status) = sw.upgrade().filter(|_| bar.is_visible()) {
-                breach_ticker(bar, &status, &p, &t);
+                breach_ticker(bar, &status, &p, &tk);
             }
         });
-        let fine = label("Nothing to fix. Nice.", &["accent", "heading"]);
+        let fine = label(t("Nothing to fix. Nice."), &["accent", "heading"]);
         fine.set_margin_top(12);
         root.append(&fine);
         WatchHeader { root, counts, breach, status, bar, ticking, retry, fine }
@@ -2092,7 +2114,10 @@ impl WatchHeader {
             } else {
                 l.remove_css_class("warning");
             }
-            card.update_property(&[gtk::accessible::Property::Label(&format!("{name}: {}", n.map_or("not checked".to_string(), |n| n.to_string())))]);
+            card.update_property(&[gtk::accessible::Property::Label(&match n {
+                Some(n) => tf("{label}: {count}", &[("label", &t(name)), ("count", &crate::model::grouped(*n as u64))]),
+                None => tf("{label}: not checked", &[("label", &t(name))]),
+            })]);
         }
         let error = m.breach_error.borrow().clone().filter(|_| on && !m.breach_checking.get());
         let checking = on && m.breach_checking.get();
@@ -2138,7 +2163,7 @@ fn show_breach_progress(bar: &gtk::ProgressBar, status: &gtk::Label, p: &[std::s
     use std::sync::atomic::Ordering;
     let (done, total) = (p[0].load(Ordering::SeqCst), p[1].load(Ordering::SeqCst));
     bar.set_fraction(if total == 0 { 0.0 } else { done as f64 / total as f64 });
-    status.set_text(&if total == 0 { "Checking your passwords…".to_string() } else { format!("Checking {done} of {}", crate::model::count(total, "password", "passwords")) });
+    status.set_text(&if total == 0 { t("Checking your passwords…").to_string() } else { tf("Checking {done} of {n} passwords", &[("done", &crate::model::grouped(done)), ("n", &total)]) });
 }
 
 /// Watchtower found nothing, and the breach check (when on) has finished.
@@ -2178,12 +2203,12 @@ impl Setup {
             v.set_margin_top(12);
             v.set_margin_bottom(12);
             v.set_margin_end(12);
-            let t = label(title, &["heading"]);
-            t.set_wrap(false);
-            t.set_ellipsize(pango::EllipsizeMode::End);
+            let tl = label(title, &["heading"]);
+            tl.set_wrap(false);
+            tl.set_ellipsize(pango::EllipsizeMode::End);
             // Clear of the ✕.
-            t.set_margin_end(28);
-            v.append(&t);
+            tl.set_margin_end(28);
+            v.append(&tl);
             let l = label(sub, &["muted", "caption"]);
             l.set_wrap(false);
             l.set_ellipsize(pango::EllipsizeMode::End);
@@ -2192,7 +2217,7 @@ impl Setup {
             button.set_margin_top(8);
             v.append(button);
             h.append(&v);
-            let close = ui::icon_button("window-close-symbolic", &format!("Dismiss {title}"));
+            let close = ui::icon_button("window-close-symbolic", &tf("Dismiss {title}", &[("title", &title)]));
             close.add_css_class("circular");
             close.set_halign(gtk::Align::End);
             close.set_valign(gtk::Align::Start);
@@ -2209,12 +2234,12 @@ impl Setup {
             o.add_overlay(&close);
             o
         };
-        let b = ui::button("Import…", &[]);
+        let b = ui::button(t("Import…"), &[]);
         b.set_action_name(Some("win.import"));
-        let import = card("pt-import-symbolic", "Import your passwords", "From 1Password, Bitwarden or CSV.", &b, |s| s.imported = true);
-        let b = ui::button("Get the extension", &[]);
+        let import = card("pt-import-symbolic", t("Import your passwords"), t("From 1Password, Bitwarden or CSV."), &b, |s| s.imported = true);
+        let b = ui::button(t("Get the extension"), &[]);
         b.connect_clicked(|b| ui::open_url(b, "https://getplaintext.org/#get-extension"));
-        let browser = card("pt-browser-symbolic", "Connect your browser", "Fills in logins and passkeys.", &b, |s| s.browser_dismissed = true);
+        let browser = card("pt-browser-symbolic", t("Connect your browser"), t("Fills in logins and passkeys."), &b, |s| s.browser_dismissed = true);
         let steps = vbox(0);
         steps.append(&import);
         steps.append(&browser);
@@ -2262,23 +2287,23 @@ fn watch_groups(m: &Model, items: &[ItemSummary]) -> Vec<(&'static str, Vec<(Ite
             .iter()
             .filter_map(|s| {
                 let w = find(&watch, s, f)?;
-                let sub = if f == Finding::Reused { format!("Used in {}", count(w.reused_with, "other item", "other items")) } else { w.subtitle.clone() };
+                let sub = if f == Finding::Reused { tf("Used in {n} other items", &[("n", &w.reused_with)]) } else { w.subtitle.clone() };
                 Some((s.clone(), sub, act))
             })
             .collect()
     };
     let gone: Vec<_> = items
         .iter()
-        .filter_map(|s| breached.get(&ItemRef::of(s).key()).map(|n| (s.clone(), format!("Seen in {}", count(*n, "breach", "breaches")), WatchAct::Change)))
+        .filter_map(|s| breached.get(&ItemRef::of(s).key()).map(|n| (s.clone(), tf("Seen in {n} breaches", &[("n", n)]), WatchAct::Change)))
         .collect();
     let off: Vec<_> = items.iter().filter_map(|s| find(&dismissed, s, Finding::NoTwoFactor).map(|w| (s.clone(), w.subtitle.clone(), WatchAct::ShowAgain))).collect();
     vec![
-        ("Breached", gone),
-        ("Weak passwords", with(Finding::Weak, WatchAct::Change)),
-        ("Reused passwords", with(Finding::Reused, WatchAct::Change)),
-        ("Unsecured websites", with(Finding::Unsecured, WatchAct::None)),
-        ("Two-factor available", with(Finding::NoTwoFactor, WatchAct::Dismiss)),
-        ("Dismissed", off),
+        (t("Breached"), gone),
+        (t("Weak passwords"), with(Finding::Weak, WatchAct::Change)),
+        (t("Reused passwords"), with(Finding::Reused, WatchAct::Change)),
+        (t("Unsecured websites"), with(Finding::Unsecured, WatchAct::None)),
+        (t("Two-factor available"), with(Finding::NoTwoFactor, WatchAct::Dismiss)),
+        (t("Dismissed"), off),
     ]
 }
 
@@ -2290,11 +2315,11 @@ fn watch_row(model: &Rc<Model>, s: &ItemSummary, sub: &str, act: WatchAct) -> gt
     if act == WatchAct::None || !model.can_write(&s.account_id, &s.vault_id) {
         return row;
     }
-    let title = if s.title.is_empty() { "Untitled" } else { &s.title };
+    let title = if s.title.is_empty() { t("Untitled") } else { &s.title };
     let (m, r) = (model.clone(), ItemRef::of(s));
     let b = if act == WatchAct::Change {
-        let b = ui::button("Change", &["flat"]);
-        b.set_tooltip_text(Some(&format!("Change the password of {title}")));
+        let b = ui::button(t("Change"), &["flat"]);
+        b.set_tooltip_text(Some(&tf("Change the password of {title}", &[("title", &title)])));
         b.connect_clicked(move |b| {
             // The window: this row is drawn again once the new password is kept.
             let Some(win) = b.root().and_downcast::<gtk::Window>() else { return };
@@ -2310,10 +2335,10 @@ fn watch_row(model: &Rc<Model>, s: &ItemSummary, sub: &str, act: WatchAct) -> gt
         b
     } else {
         let dismiss = act == WatchAct::Dismiss;
-        let b = ui::button(if dismiss { "Dismiss" } else { "Show again" }, &["flat"]);
-        b.set_tooltip_text(Some(&if dismiss { format!("Stop suggesting two-factor for {title}") } else { format!("Suggest two-factor for {title} again") }));
-        let t = s.title.clone();
-        b.connect_clicked(move |_| m.dismiss_two_factor(&r, &t, dismiss));
+        let b = ui::button(if dismiss { t("Dismiss") } else { t("Show again") }, &["flat"]);
+        b.set_tooltip_text(Some(&if dismiss { tf("Stop suggesting two-factor for {title}", &[("title", &title)]) } else { tf("Suggest two-factor for {title} again", &[("title", &title)]) }));
+        let it = s.title.clone();
+        b.connect_clicked(move |_| m.dismiss_two_factor(&r, &it, dismiss));
         b
     };
     b.set_valign(gtk::Align::Center);

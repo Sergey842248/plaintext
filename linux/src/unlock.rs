@@ -4,6 +4,7 @@
 
 use crate::face;
 use crate::fprint::{Outcome, Reader, Verify};
+use crate::l10n::{lookup, t, tf};
 use crate::model::{Model, error_text};
 use crate::onboarding::{KeyFinish, key_step, onboarding};
 use crate::ui::{self, boxed_list, label, set_note, vbox};
@@ -18,7 +19,7 @@ use zeroize::Zeroizing;
 const LARGE_MARK: u32 = 34;
 const SMALL_MARK: u32 = 20;
 /// What the lock screen says when its fingerprint is clicked while another app holds the reader.
-const BUSY: &str = "Another app is using the fingerprint reader. Plaintext listens once it's free.";
+const BUSY: &str = /* i18n */ "Another app is using the fingerprint reader. Plaintext listens once it's free.";
 
 /// A short shake: that finger didn't match, or the reader wants another try.
 fn shake(target: &gtk::Button) {
@@ -55,8 +56,8 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     let unique = known.iter().all(|k| known.iter().filter(|o| o.username == k.username).count() == 1);
     let names: Vec<String> = known.iter().map(|k| if unique { k.username.clone() } else { k.name() }).collect();
     let who = match &names[..] {
-        [_] => format!("{} on {}", known[0].username, known[0].host()),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [_] => tf("{name} on {host}", &[("name", &known[0].username), ("host", &known[0].host())]),
+        [rest @ .., last] => tf("{names} and {name}", &[("names", &rest.join(", ")), ("name", last)]),
         [] => String::new(),
     };
     let who = label(&who, &["muted", "lock-who"]);
@@ -64,17 +65,17 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     who.set_justify(gtk::Justification::Center);
     column.append(&who);
     if known.len() == 1 {
-        password.set_title("Password");
+        password.set_title(t("Password"));
     } else {
         let names: Vec<String> = locked.iter().map(|k| k.name()).collect();
         let row = ui::combo_row();
-        row.set_title("Account");
+        row.set_title(t("Account"));
         row.set_model(Some(&gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>())));
-        let (t, ids, pw) = (target.clone(), locked.clone(), password.clone());
+        let (tg, ids, pw) = (target.clone(), locked.clone(), password.clone());
         let set_title = move |i: usize| {
             if let Some(k) = ids.get(i) {
-                *t.borrow_mut() = Some(k.id.clone());
-                pw.set_title(&format!("Password for {}", k.username));
+                *tg.borrow_mut() = Some(k.id.clone());
+                pw.set_title(&glib::markup_escape_text(&tf("Password for {name}", &[("name", &k.username)])));
             }
         };
         set_title(0);
@@ -95,8 +96,8 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
         b.set_visible(false);
         b
     };
-    let finger_button = round("auth-fingerprint-symbolic", "Unlock with fingerprint");
-    let face_button = round("auth-face-symbolic", "Unlock with face");
+    let finger_button = round("auth-fingerprint-symbolic", t("Unlock with fingerprint"));
+    let face_button = round("auth-face-symbolic", t("Unlock with face"));
     let buttons = ui::hbox(28);
     buttons.set_halign(gtk::Align::Center);
     buttons.append(&finger_button);
@@ -112,7 +113,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
 
     let or = ui::hbox(12);
     or.add_css_class("lock-or");
-    for w in [gtk::Separator::new(gtk::Orientation::Horizontal).upcast::<gtk::Widget>(), label("or", &["muted"]).upcast(), gtk::Separator::new(gtk::Orientation::Horizontal).upcast()] {
+    for w in [gtk::Separator::new(gtk::Orientation::Horizontal).upcast::<gtk::Widget>(), label(t("or"), &["muted"]).upcast(), gtk::Separator::new(gtk::Orientation::Horizontal).upcast()] {
         w.set_hexpand(w.is::<gtk::Separator>());
         w.set_valign(gtk::Align::Center);
         or.append(&w);
@@ -130,7 +131,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     form.append(&key_slot);
     column.append(&form);
 
-    let kit = ui::button("Sign in with your Emergency Kit", &["flat", "lock-kit"]);
+    let kit = ui::button(t("Sign in with your Emergency Kit"), &["flat", "lock-kit"]);
     kit.set_halign(gtk::Align::Center);
     kit.set_visible(false);
     // The column centered in what's left above the kit, nudged up; the kit small at the bottom.
@@ -223,7 +224,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                 if clicked {
                     asked.set(true);
                     if waiting.get() {
-                        status.set_text(BUSY);
+                        status.set_text(t(BUSY));
                     }
                 }
                 return;
@@ -245,11 +246,11 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                 move |r| match r {
                     Reader::Busy => {
                         w1.set(true);
-                        s3.set_text(if a1.get() { BUSY } else { "" });
+                        s3.set_text(if a1.get() { t(BUSY) } else { "" });
                     }
                     Reader::Listening => {
                         w1.set(false);
-                        s3.set_text("Touch the fingerprint reader.");
+                        s3.set_text(t("Touch the fingerprint reader."));
                         if let Some(t) = t3.upgrade() {
                             t.add_css_class("listening");
                         }
@@ -257,23 +258,23 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                 },
                 move |o| {
                     w2.set(false);
-                    let t = t2.upgrade();
-                    if let Some(t) = &t {
-                        t.remove_css_class("listening");
+                    let button = t2.upgrade();
+                    if let Some(b) = &button {
+                        b.remove_css_class("listening");
                     }
                     match o {
                         Outcome::Matched => {
-                            if let Some(t) = &t {
-                                t.add_css_class("matched");
+                            if let Some(b) = &button {
+                                b.add_css_class("matched");
                             }
-                            s2.set_text("Opening your vaults…");
+                            s2.set_text(t("Opening your vaults…"));
                             m2.unlock_with_stored_sessions();
                         }
                         Outcome::Failed(text) => {
-                            if let Some(t) = &t {
-                                shake(t);
+                            if let Some(b) = &button {
+                                shake(b);
                             }
-                            s2.set_text(&text);
+                            s2.set_text(&lookup(&text));
                             // The reader may be gone: Emergency Kit sign-in then stops asking for it.
                             let m3 = m2.clone();
                             glib::spawn_future_local(async move {
@@ -331,7 +332,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                 return;
             }
             stop();
-            status.set_text("Look at your camera, or answer your system's prompt.");
+            status.set_text(t("Look at your camera, or answer your system's prompt."));
             let (s, m2, st, e, start, pw, newer_face, verify, button, can) =
                 (status.clone(), m.clone(), st.clone(), m.epoch(), start.clone(), pw.clone(), Rc::downgrade(&f), verify.clone(), b.downgrade(), can.clone());
             let c = face::Check::start(move |o: Outcome| {
@@ -339,7 +340,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                 match o {
                     // Only while this lock screen is still up and nothing locked since.
                     Outcome::Matched if up && m2.epoch() == e => {
-                        s.set_text("Opening your vaults…");
+                        s.set_text(t("Opening your vaults…"));
                         m2.unlock_with_stored_sessions();
                         return;
                     }
@@ -363,7 +364,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                     });
                 }
                 match o {
-                    Outcome::Failed(t) => s.set_text(&t),
+                    Outcome::Failed(text) => s.set_text(&lookup(&text)),
                     // Not over the prompt of a newer face or fingerprint check (the Emergency Kit's, say).
                     _ if newer_face.upgrade().is_some_and(|f| f.borrow().as_ref().is_some_and(face::Check::running))
                         || verify.upgrade().is_some_and(|v| v.borrow().as_ref().is_some_and(Verify::running)) => {}
@@ -412,7 +413,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     }
 
     // ---- The password.
-    let apply = ui::icon_button("go-next-symbolic", "Unlock");
+    let apply = ui::icon_button("go-next-symbolic", t("Unlock"));
     let unlock = {
         // Weak: the field (in the list) holds this through its button.
         let (m, password, error, target, list, key_slot, stop, stop_face, start, apply) =
@@ -429,14 +430,14 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
             password.set_sensitive(false);
             // Its arrow's dots: an unlock can take a few seconds (the key's derivation, the first sync).
             ui::busy(&apply, "");
-            apply.update_property(&[gtk::accessible::Property::Label("Unlocking")]);
+            apply.update_property(&[gtk::accessible::Property::Label(t("Unlocking"))]);
             let pw = Zeroizing::new(password.text().to_string());
             let (m, password, error, list, key_slot, start) = (m.clone(), password.clone(), error.clone(), list.clone(), key_slot.clone(), start.clone());
             glib::spawn_future_local(async move {
                 let r = m.unlock(&k, pw.to_string()).await;
                 password.set_sensitive(true);
                 ui::unbusy(&apply);
-                apply.update_property(&[gtk::accessible::Property::Label("Unlock")]);
+                apply.update_property(&[gtk::accessible::Property::Label(t("Unlock"))]);
                 password.set_text("");
                 match r {
                     Ok(()) => {}
@@ -509,7 +510,7 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
             if !m.fingerprint_ready() {
                 return open_signin();
             }
-            status.set_text("Touch the fingerprint reader to confirm it's you.");
+            status.set_text(t("Touch the fingerprint reader to confirm it's you."));
             let (open, s1, s2, m3, newer) = (open_signin.clone(), status.clone(), status.clone(), m.clone(), Rc::downgrade(&verify));
             let v = Verify::start(
                 move |t| s1.set_text(t),
@@ -518,8 +519,8 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
                         s2.set_text("");
                         open();
                     }
-                    Outcome::Failed(t) => {
-                        s2.set_text(&t);
+                    Outcome::Failed(text) => {
+                        s2.set_text(&lookup(&text));
                         // Gone, the reader stops gating this (fprintd not answering doesn't count as gone).
                         let m3 = m3.clone();
                         glib::spawn_future_local(async move {

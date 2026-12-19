@@ -24,11 +24,16 @@ by lookup: the ffi's own sentences, and its refusals as it capitalizes them.
 The Android app's strings are t("…") calls in its Kotlin (android/app/src/*/kotlin), plus the core's errors as the
 Apple apps get them, which errorText() and problemText() translate by lookup the same way.
 
+The Linux app's strings are t("…") and tf("…", …) calls in its Rust (linux/src), and literals marked /* i18n */ (kept
+in tables, shown through t()), plus the core's errors as the Apple apps get them, which error_text() and the sync
+problems translate by lookup.
+
 Generated: extension/lib/i18n/<lang>.js (web app + extension pages), extension/_locales/<locale>/messages.json,
 viewer/i18n.js (the share-link page, every language in one file), apple/Shared/Localizable.xcstrings and
 apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the Apple apps' String Catalogs),
 android/app/src/main/res/values*/i18n.xml (Android's string resources, one name per English text) and
-android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt (the English text -> resource table t() looks in).
+android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt (the English text -> resource table t() looks in),
+linux/src/i18n/<lang>.json (the Linux app's strings, which it embeds).
 """
 import hashlib
 import html.parser
@@ -91,6 +96,11 @@ ANDROID_RES = "android/app/src/main/res"
 ANDROID_DIRS = {"ar": "ar", "de": "de", "es": "es", "fr": "fr", "hi": "hi", "id": "in", "it": "it", "ja": "ja", "ko": "ko", "nl": "nl",
                 "pl": "pl", "pt-BR": "pt-rBR", "pt-PT": "pt-rPT", "ru": "ru", "sv": "sv", "th": "th", "tr": "tr", "uk": "uk", "vi": "vi",
                 "zh-Hans": "b+zh+Hans", "zh-Hant": "b+zh+Hant"}
+
+LINUX = "linux/src"
+# t("…") or tf("…", …), and /* i18n */ "…"; a Rust literal may go on over lines (a \ at a line's end).
+RS_T = re.compile(r'(?<![\w.:])(?:(?:crate::)?l10n::)?tf?\(\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
+RS_MARKED = re.compile(r'/\*\s*i18n\s*\*/\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
 
 STR = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`"""
 T_CALL = re.compile(r"(?<![\w$])(?:(?<=\.\.\.)|(?<!\.))t\(\s*(" + STR + r")")
@@ -214,6 +224,24 @@ def kotlin_keys():
     return out, bad
 
 
+def rust_unquote(s):
+    return re.sub(r"\\(\n\s*|u\{[0-9a-fA-F]+\}|x[0-9a-fA-F]{2}|.)", lambda m: "" if m[1][0] == "\n" else {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}.get(m[1], chr(int(m[1][2:-1] if m[1][0] == "u" else m[1][1:], 16)) if m[1][0] in "ux" and len(m[1]) > 1 else m[1]), s[1:-1], flags=re.S)
+
+
+def linux_keys():
+    """[(where, key)] of the t("…")/tf("…") calls and /* i18n */ literals in the Linux app, and [(where, problem)]."""
+    out, bad = [], []
+    for p in sorted((root / LINUX).glob("*.rs")):
+        src = p.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        for m in [*RS_T.finditer(src), *RS_MARKED.finditer(src)]:
+            where = f"{p.relative_to(root)}:{src.count(chr(10), 0, m.start()) + 1}"
+            if m[1]:
+                bad.append((where, "a raw string: write a plain \"…\" literal"))
+            elif m[2] != '""':
+                out.append((where, rust_unquote(m[2])))
+    return out, bad
+
+
 def sentence(s):
     """A refusal as the ffi shows it (PlaintextError::Invalid's capitalize())."""
     s = s[:1].upper() + s[1:]
@@ -289,7 +317,16 @@ def keys():
         android.setdefault(s, where)
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         android.setdefault(s, f)
-    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android}
+    linux = {}
+    for where, s in linux_keys()[0]:
+        linux.setdefault(s, where)
+    for f, s in [*rust_keys(), *apple_rust_keys()]:
+        linux.setdefault(s, f)
+    # The security-key errors the ffi gives the Linux app whole (not the ones it adds a value to).
+    usb = (root / "ffi/src/usb_key.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    for m in re.finditer(r'(?<!const ACCESS: &str = )"([A-Z][^"\\{]*[.!?])"', usb):
+        linux.setdefault(m[1], "ffi/src/usb_key.rs")
+    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android, "linux": linux}
 
 
 def all_keys(k):
@@ -333,6 +370,10 @@ def generated(k):
     out["apple/Plaintext/InfoPlist.xcstrings"] = catalog(plist_strings())
     out["apple/AutoFill/InfoPlist.xcstrings"] = catalog(plist_strings("AutoFill"))
     out.update(android(k["android"]))
+    for lang in ["en", *LANGS]:
+        d = load(lang)
+        sub = {s: d[s] for s in k["linux"] if s in d}
+        out[f"{LINUX}/i18n/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     return out
 
 
@@ -468,12 +509,13 @@ def check(k):
             errors.append(f"{lang}: the extension's description is {len(desc)} characters, over {DESCRIPTION_MAX}")
     errors += [f"{where}: {problem}" for where, problem in swift_keys()[1]]
     errors += [f"{where}: {problem}" for where, problem in kotlin_keys()[1]]
+    errors += [f"{where}: {problem}" for where, problem in linux_keys()[1]]
     made = generated(k)
     for path, content in made.items():
         p = root / path
         if not p.exists() or p.read_text(encoding="utf-8") != content:
             errors.append(f"{path} is out of date: run python3 tools/i18n.py gen")
-    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml")]:
+    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml"), *(root / LINUX / "i18n").glob("*")]:
         if p.relative_to(root).as_posix() not in made:
             errors.append(f"{p.relative_to(root)} isn't one tools/i18n.py writes: remove it")
     for e in errors:

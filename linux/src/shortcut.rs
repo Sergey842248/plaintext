@@ -2,6 +2,7 @@
 //! 6, Hyprland): the desktop asks the person once and keeps the key in its own settings. Where the portal has no
 //! GlobalShortcuts (sway, older desktops), Settings says to bind a key to `plaintext-desktop --quick-access` instead.
 
+use crate::l10n::t;
 use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -117,7 +118,7 @@ pub async fn bind(on: impl Fn(Option<String>) + 'static, changed: impl Fn() + 's
     });
     let shortcut = {
         let d = glib::VariantDict::new(None);
-        d.insert("description", "Open Plaintext Quick Access");
+        d.insert("description", t("Open Plaintext Quick Access"));
         d.insert("preferred_trigger", "CTRL+SHIFT+space");
         glib::Variant::tuple_from_iter([glib::variant::ToVariant::to_variant(ID), d.end()])
     };
