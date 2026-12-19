@@ -531,9 +531,11 @@ pub fn home(model: &Rc<Model>) -> Home {
         let search_w = search.downgrade();
         let (inner_w, want_top, auto) = (inner.downgrade(), want_top.clone(), auto.clone());
         let syncing = syncing.clone();
-        // The rows in the list, by `Row::key`, and the ones taken out (a search, say), kept to be put back.
-        let drawn: RefCell<HashMap<String, gtk::ListBoxRow>> = RefCell::default();
-        let spares: RefCell<HashMap<String, gtk::ListBoxRow>> = RefCell::default();
+        // The rows in the list, by `Row::key`, and the ones taken out (a search, say), kept to be put back. Shared by
+        // every clone of this closure: the fold handler's are taken before the first draw, and with maps of their own
+        // they added every row again beside the ones shown.
+        let drawn: Rc<RefCell<HashMap<String, gtk::ListBoxRow>>> = Rc::default();
+        let spares: Rc<RefCell<HashMap<String, gtk::ListBoxRow>>> = Rc::default();
         move || {
             filling.set(true);
             // Kept while it runs, so the bar doesn't start again with each redraw meanwhile.
