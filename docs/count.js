@@ -55,7 +55,7 @@ const count = (step, now) => (now ? Promise.resolve() : ready).then(() => {
 if (!off && visit?.dims) {
   const { source, campaign, device } = visit.dims;
   count('view');
-  const page = location.pathname.match(/^\/(?:fr\/)?(docs|privacy|terms)\//)?.[1];
+  const page = location.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(docs|privacy|terms)\//)?.[1];
   if (page) count(page);
 
   // Engaged: 10 seconds in view, or half the page scrolled.
@@ -90,7 +90,7 @@ if (!off && visit?.dims) {
     const step = !el ? null
       : !u ? (/^docker /.test(el.dataset.copy) ? 'selfhost' : /\/install\b/.test(el.dataset.copy) ? 'cli' : null)
       : (el.matches('[data-go]') ? CARDS[el.closest('[data-os]')?.dataset.os] : null) ?? HOSTS[u.hostname]
-        ?? (here && u.pathname === '/app/' ? 'webapp' : here && u.pathname.startsWith('/docs/self-hosting/') ? 'selfhost' : null);
+        ?? (here && u.pathname === '/app/' ? 'webapp' : here && /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?docs\/self-hosting\//.test(u.pathname) ? 'selfhost' : null);
     // The view goes first if it's still waiting for the country, so no click counts without its view.
     if (step) { count('view', true); count(step, true); }
   });

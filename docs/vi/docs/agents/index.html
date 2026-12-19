@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi" data-copied="Đã sao chép vào bảng nhớ tạm">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tác nhân và MCP · Tài liệu Plaintext</title>
+<meta name="description" content="Cấp cho script và tác nhân AI tài khoản Plaintext riêng với vai trò và thời hạn theo từng kho, chèn bí mật bằng plaintext run và inject, và kết nối Claude Code, Claude Desktop hoặc Cursor qua máy chủ MCP.">
+<link rel="canonical" href="https://getplaintext.org/vi/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://getplaintext.org/vi/docs/agents/">
+<meta property="og:title" content="Tác nhân và MCP · Tài liệu Plaintext">
+<meta property="og:description" content="Cấp cho script và tác nhân AI tài khoản Plaintext riêng với vai trò và thời hạn theo từng kho, chèn bí mật bằng plaintext run và inject, và kết nối Claude Code, Claude Desktop hoặc Cursor qua máy chủ MCP.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext và dòng chữ “Trình quản lý mật khẩu hậu lượng tử mà không máy chủ nào có thể đọc được” trên các hàng bản mã, nền trang tối.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tác nhân và MCP", "item": "https://getplaintext.org/vi/docs/agents/"}], "inLanguage": "vi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/vi/" aria-label="Trang chủ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Trang web">
+    <a href="/vi/docs/">tài liệu</a> <a href="/vi/docs/self-hosting/">tự vận hành</a> <a href="/vi/docs/security/">bảo mật</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>tài liệu</b> &middot; tác nhân và mcp</p>
+    <h1 data-calm>Script và tác nhân AI có tài khoản riêng</h1>
+    <p data-calm>Tác nhân là những tài khoản đầy đủ thuộc sở hữu của một người, chỉ có quyền truy cập vào những kho bạn cấp cho chúng. Chúng dùng bí mật bằng cách chạy lệnh với bí mật được chèn vào, nên các giá trị không vô tình lọt vào ngữ cảnh hay bản ghi hội thoại của mô hình. Đó không phải bức tường ngăn một mô hình quyết tâm đọc chúng; ranh giới thực sự là những kho mà tác nhân có thể đọc.</p>
+  </div>
+  <nav class="toc" aria-label="Tài liệu">
+    <ol>
+      <li><a href="/vi/docs/">Tổng quan</a></li>
+      <li><a href="/vi/docs/self-hosting/">Tự vận hành</a></li>
+      <li><a href="/vi/docs/apps/">Ứng dụng</a></li>
+      <li><a href="/vi/docs/extension/">Tiện ích mở rộng</a></li>
+      <li><a href="/vi/docs/cli/">Dòng lệnh</a></li>
+      <li><a href="/vi/docs/sharing/">Chia sẻ</a></li>
+      <li><a href="/vi/docs/agents/" aria-current="page">Tác nhân và MCP</a></li>
+      <li><a href="/vi/docs/security/">Mô hình bảo mật</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">Tạo tác nhân</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>Lệnh này tạo tài khoản, ghim và xác minh nó giúp bạn, cấp cho nó quyền truy cập vào kho và in khóa <code>ptk_…</code> 256 bit của nó một lần. Quyền truy cập được cấp theo từng kho, với vai trò và thời hạn, và được thực thi bằng khóa, vì một tác nhân chỉ nhận được khóa của những kho mà nó là thành viên. Tác nhân không thể tạo kho, mời người khác hay tạo tác nhân khác, và bạn hoặc quản trị viên có thể vô hiệu hóa một tác nhân ngay lập tức bằng <code>plaintext user disable</code>.</p>
+<p>Tác nhân chỉ tin chủ sở hữu của nó: nó chỉ chấp nhận một kho nếu bạn đã ký một phiên bản nào đó của danh sách thành viên của kho đó, nên máy chủ không thể đưa cho nó một kho do chính máy chủ tạo ra để cung cấp bí mật cho nó hay thu thập những mật khẩu nó tạo.</p>
+
+<h2 id="run">Dùng bí mật mà không cần nhìn thấy</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>Tham chiếu <code>pt://Vault/Item/field</code> tìm mục theo tiêu đề hoặc id và tìm trường theo nhãn, hoặc một trường có sẵn: <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code> hoặc <code>totp</code>. <code>plaintext run</code> thay thế mọi tham chiếu trong biến môi trường, kể cả từ tệp env với <code>--env-file</code>, và gỡ <code>PLAINTEXT_AGENT_KEY</code> khỏi lệnh mà nó khởi chạy. <code>plaintext inject</code> điền các tham chiếu <code>{{ pt://… }}</code> của một mẫu vào tệp. Một kho cho mỗi dự án hoặc mỗi giai đoạn, cùng một tệp env gồm các dòng <code>KEY=pt://…</code> được đưa vào kho mã nguồn, cho bạn bí mật riêng cho từng môi trường mà không cần thêm gì mới.</p>
+
+<h2 id="mcp">Máy chủ MCP</h2>
+<p><code>plaintext mcp</code> là máy chủ Model Context Protocol dành cho tác nhân AI, và nó chỉ chạy với khóa tác nhân, không bao giờ chạy với phiên của chính bạn. Nó cung cấp cho mô hình các công cụ sau:</p>
+<table>
+<thead><tr><th scope="col">công cụ</th><th scope="col">chức năng</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Tìm kho và mục.</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>Đọc các trường không bí mật của một mục; mật khẩu, trường ẩn, khóa, số thẻ và ghi chú được trả về dưới dạng tham chiếu <code>pt://</code>.</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>Chạy một lệnh với bí mật trong biến môi trường, đồng thời xóa dạng thô, dạng base64 và dạng mã hóa phần trăm của chúng khỏi đầu ra.</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>Tạo một mật khẩu và trả về mật khẩu đó.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>Lưu một thông tin đăng nhập mới; với <code>generate=true</code>, lệnh lưu một mật khẩu được tạo tự động mà mô hình không bao giờ thấy.</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>Tạo một ví tiền mã hóa (EVM, Bitcoin, Solana, TON và 16 chuỗi khác) và lưu vào một kho; mô hình nhận được các địa chỉ của ví và một tham chiếu <code>pt://</code>, không bao giờ nhận cụm từ khôi phục hay khóa.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Liệt kê từng thẻ cùng số mục có thẻ đó, và ở những nơi tác nhân được phép chỉnh sửa, đổi tên một thẻ trên mọi mục (đổi sang một thẻ đã có sẽ gộp hai thẻ) hoặc gỡ thẻ đó.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Nêu tên các mục có mật khẩu yếu, dùng lại hoặc bị lộ, địa chỉ <code>http://</code> hoặc chưa có mã dùng một lần, ở mọi cấp truy cập, kể cả chế độ chỉ tên. Công cụ chỉ cho biết mục đó không đạt những bước kiểm tra nào, không bao giờ đưa ra giá trị.</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>Xin chủ sở hữu quyền truy cập; yêu cầu sẽ vào hộp thư đến của họ và hết hạn sau bảy ngày.</td></tr>
+</tbody>
+</table>
+<p>Máy chủ MCP không đưa giá trị bí mật cho mô hình trừ khi bạn đặt <code>PLAINTEXT_MCP_REVEAL=1</code>, thiết lập này thêm công cụ <code>read_secret</code>.</p>
+
+<h3 id="clients">Thêm vào Claude Code, Claude Desktop hoặc Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop đọc cùng mục cấu hình đó từ <code>claude_desktop_config.json</code>, còn Cursor đọc từ <code>~/.cursor/mcp.json</code>. Các ứng dụng máy tính không phải lúc nào cũng thấy PATH của shell, nên nếu một trong số chúng không tìm thấy <code>plaintext</code>, hãy đặt đường dẫn đầy đủ mà <code>command -v plaintext</code> in ra vào <code>command</code>.</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>Máy chủ được liệt kê trong MCP Registry chính thức với tên <code>org.getplaintext/plaintext</code>. Các bản phát hành sau 0.1.8 còn kèm theo <code>plaintext-mcp.mcpb</code>, một gói MCP có sẵn công cụ dòng lệnh cho Mac, Windows và Linux bên trong. Mở gói này trong Claude Desktop, ứng dụng sẽ hỏi địa chỉ máy chủ của bạn và khóa của tác nhân, không cần cài thêm gì khác.</p>
+<p>Khi khởi chạy mà không có khóa tác nhân, <code>plaintext mcp</code> vẫn liệt kê các công cụ của nó để ứng dụng khách có thể hiển thị những gì nó cung cấp, và mọi lệnh gọi đều trả lời bằng hướng dẫn cách đặt khóa.</p>
+
+<h2 id="boundary">Ranh giới nằm ở đâu</h2>
+<p>Giữ bí mật ngoài các câu trả lời của mô hình giúp tránh rò rỉ do vô tình; đó không phải bức tường ngăn một mô hình muốn lấy bí mật, vì một lệnh có thể biến đổi bí mật trước khi in ra. Ranh giới thực sự là những kho mà tài khoản tác nhân có thể đọc, vì vậy chỉ cấp cho mỗi tác nhân những kho nó cần, kèm thời hạn. Mọi lần đọc và mọi lần ghi của tác nhân đều có trong nhật ký kiểm tra của kho (<code>plaintext vault audit Infra</code>).</p>
+<p>Tác nhân không bao giờ mượn phiên của bạn. Công cụ dòng lệnh đã mở khóa của bạn chỉ hoạt động trong terminal nơi bạn mở khóa nó, nên các lệnh do công cụ AI chạy, vốn không có terminal, không thể truy cập kho của bạn qua đó. Một mô hình có shell trên cùng máy với cùng người dùng vẫn có thể đọc chuỗi khóa và các tệp của người dùng đó, vì vậy hãy chạy tác nhân dưới người dùng hệ điều hành riêng hoặc trong container.</p>
+    <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/sharing/">&larr; Chia sẻ</a><a href="/vi/docs/security/">Mô hình bảo mật &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext được cấp phép MIT và do <a href="https://borodutch.com">Borodutch</a> phát triển. Tài liệu này được soạn từ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> và <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, nơi có mọi chi tiết.</p>
+  <nav aria-label="Chân trang">
+    <a href="/vi/">trang chủ</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a> <a href="/terms/">điều khoản</a> <a href="/privacy/">quyền riêng tư</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Ngôn ngữ"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

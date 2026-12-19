@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de" data-copied="In die Zwischenablage kopiert">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaintext-Dokumentation</title>
+<meta name="description" content="So funktioniert Plaintext und so fängst du an: eigenen Server betreiben, Kommandozeile installieren, Apps und Browsererweiterung nutzen, KI-Agenten eigenen Zugriff geben und das Sicherheitsmodell lesen.">
+<link rel="canonical" href="https://getplaintext.org/de/docs/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://getplaintext.org/de/docs/">
+<meta property="og:title" content="Plaintext-Dokumentation">
+<meta property="og:description" content="So funktioniert Plaintext und so fängst du an: eigenen Server betreiben, Kommandozeile installieren, Apps und Browsererweiterung nutzen, KI-Agenten eigenen Zugriff geben und das Sicherheitsmodell lesen.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Das Plaintext-Logo und der Satz „Ein Post-Quanten-Passwortmanager, den kein Server jemals lesen kann“ über Reihen von Geheimtext auf einer dunklen Seite.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Doku", "item": "https://getplaintext.org/de/docs/"}], "inLanguage": "de"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/de/" aria-label="Plaintext-Startseite" translate="no">plain<span>text</span></a>
+  <nav aria-label="Website">
+    <a href="/de/docs/" aria-current="page">Doku</a> <a href="/de/docs/self-hosting/">Selbst-Hosting</a> <a href="/de/docs/security/">Sicherheit</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Quellcode</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="der server sieht immer nur geheimtext|passwort + geheimschluessel|ein rust-kern in jedem client|selbst gehostet oder plaintext cloud">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>doku</b> &middot; überblick</p>
+    <h1 data-calm>Plaintext-Dokumentation</h1>
+    <p data-calm>Plaintext ist ein Ende-zu-Ende-verschlüsselter Passwortmanager mit Post-Quanten-Kryptografie für einen Server, dem du nicht vertrauen musst. Diese Seiten erklären, wie du Plaintext betreibst, wie du die einzelnen Clients nutzt und wie Plaintext deine Tresore schützt.</p>
+  </div>
+  <nav class="toc" aria-label="Doku">
+    <ol>
+      <li><a href="/de/docs/" aria-current="page">Überblick</a></li>
+      <li><a href="/de/docs/self-hosting/">Selbst-Hosting</a></li>
+      <li><a href="/de/docs/apps/">Apps</a></li>
+      <li><a href="/de/docs/extension/">Erweiterung</a></li>
+      <li><a href="/de/docs/cli/">Kommandozeile</a></li>
+      <li><a href="/de/docs/sharing/">Teilen</a></li>
+      <li><a href="/de/docs/agents/">Agenten und MCP</a></li>
+      <li><a href="/de/docs/security/">Sicherheitsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="how-it-works">So funktioniert es</h2>
+<p>Jeder Eintrag wird auf deinen Geräten mit einem Schlüssel verschlüsselt, der aus deinem Passwort und einem 128-Bit-Geheimschlüssel abgeleitet wird. Der Geheimschlüssel entsteht auf deinem ersten Gerät und wird nie im Klartext an den Server gesendet. Der Server speichert versiegelte Blobs, prüft, wer sie abrufen darf, und reicht sie weiter. Eine gestohlene Datenbank, ein neugieriger Admin oder ein kompromittierter Host sieht also nur Geheimtext und kann dein Passwort nicht offline erraten. Tresorschlüssel werden mit X25519 und ML-KEM-768 gemeinsam versiegelt, und alles wird mit Ed25519 und ML-DSA-65 gemeinsam signiert. So bleibt das, was der Server speichert, auch gegen einen künftigen Quantencomputer versiegelt.</p>
+<p>Dein Konto kann auf einem Server liegen, den du selbst betreibst, unter einer beliebigen Adresse, oder auf Plaintext Cloud, das wir hosten. Für beide gilt dasselbe: Beide speichern deine Tresore nur als Geheimtext. Eine Person kann Konten auf mehreren Servern haben, etwa einem für die Familie und einem für die Arbeit, und die Clients zeigen sie nebeneinander an.</p>
+
+<h2 id="status">Der aktuelle Stand</h2>
+<p>Plaintext ist in früher Entwicklung. Das Protokoll, der Server, die Kommandozeile und der MCP-Server für KI-Agenten funktionieren und sind durchgängig getestet. Die App für iPhone, iPad und Mac gibt es <a href="https://apps.apple.com/app/id6840159660">im App Store</a>, die Android-App <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">bei Google Play</a> und die Browsererweiterung <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">im Chrome Web Store</a> und <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">bei Edge Add-ons</a>. Die nativen Desktop-Apps für Linux und Windows erscheinen mit <a href="/de/#download">jedem Release</a>, und auf beiden Systemen gibt es auch die Kommandozeile.</p>
+
+<h2 id="start">Der Einstieg</h2>
+<ul class="cards">
+  <li><a href="/de/docs/self-hosting/"><b>Selbst-Hosting</b>Starte den Server mit einem Docker-Befehl, gib ihm eine Adresse und richte Backups ein.</a></li>
+  <li><a href="/de/docs/cli/"><b>Kommandozeile</b>Installiere <code>plaintext</code>, registriere dich, füge Einträge hinzu, finde sie wieder und entsperre mit einem Sicherheitsschlüssel.</a></li>
+  <li><a href="/de/docs/apps/"><b>Apps</b>Was die Apps für iPhone, iPad, Mac und Android können und wie sie sich entsperren lassen.</a></li>
+  <li><a href="/de/docs/extension/"><b>Browsererweiterung</b>Logins in Chrome und Firefox ausfüllen, und was die Erweiterung speichert.</a></li>
+  <li><a href="/de/docs/sharing/"><b>Teilen</b>Tresore mit Rollen und Ablaufdatum, Personen verifizieren, Einträge im Posteingang und Links.</a></li>
+  <li><a href="/de/docs/agents/"><b>Agenten und MCP</b>Konten für Skripte und KI-Agenten, Verweise auf Geheimnisse und der MCP-Server.</a></li>
+  <li><a href="/de/docs/security/"><b>Sicherheitsmodell</b>Das Bedrohungsmodell, die Schlüssel, das Post-Quanten-Design und die bekannten Grenzen.</a></li>
+</ul>
+
+<h2 id="quick-start">Der schnellste Weg zum Ausprobieren</h2>
+<p>Starte einen Server auf deinem eigenen Rechner, installiere die Kommandozeile und erstelle das erste Konto, das zum Admin des Servers wird. Ohne <code>PLAINTEXT_URL</code> nimmt der Server Anmeldungen nur für <code>localhost</code> an, und genau das ist für einen ersten Versuch richtig.</p>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 ghcr.io/backmeupplz/plaintext-server
+curl -fsSL https://getplaintext.org/install | sh
+plaintext signup --server http://localhost:8080 --username alice
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github</code></pre>
+<p>Wenn du Plaintext von deinem Smartphone oder anderen Computern aus nutzen willst, folge <a href="/de/docs/self-hosting/">der Anleitung zum Selbst-Hosting</a>, um den Server per HTTPS unter einer echten Adresse bereitzustellen.</p>
+
+<h2 id="more">Tiefer einsteigen</h2>
+<p>Das vollständige Protokoll mit jeder Konstruktion, jedem Angriff und jeder Grenze steht in <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>. Wie die Apps aussehen und sich verhalten sollen, steht in <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/UI.md">UI.md</a>, und einen Vergleich mit 1Password Funktion für Funktion findest du in <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>.</p>
+    <nav class="next" aria-label="Zurück und weiter"><span></span><a href="/de/docs/self-hosting/">Selbst-Hosting &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext steht unter der MIT-Lizenz und wird von <a href="https://borodutch.com">Borodutch</a> entwickelt. Diese Doku basiert auf <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> und <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, wo jedes Detail steht.</p>
+  <nav aria-label="Fußzeile">
+    <a href="/de/">Startseite</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">Releases</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Quellcode</a> <a href="/terms/">Nutzungsbedingungen</a> <a href="/privacy/">Datenschutz</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Sprache"><a href="/docs/" hreflang="en" lang="en">English</a> <a href="/ar/docs/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/" hreflang="de" lang="de" aria-current="page">Deutsch</a> <a href="/es/docs/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

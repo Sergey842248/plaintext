@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajanlar ve MCP · Plaintext belgeleri</title>
+<meta name="description" content="Betiklere ve yapay zekâ ajanlarına kasa başına rolleri ve bitiş tarihleri olan kendi Plaintext hesaplarını verin, sırları plaintext run ve inject ile enjekte edin, Claude Code, Claude Desktop ya da Cursor’u MCP sunucusu üzerinden bağlayın.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/agents/">
+<meta property="og:title" content="Ajanlar ve MCP · Plaintext belgeleri">
+<meta property="og:description" content="Betiklere ve yapay zekâ ajanlarına kasa başına rolleri ve bitiş tarihleri olan kendi Plaintext hesaplarını verin, sırları plaintext run ve inject ile enjekte edin, Claude Code, Claude Desktop ya da Cursor’u MCP sunucusu üzerinden bağlayın.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Ajanlar ve MCP", "item": "https://getplaintext.org/tr/docs/agents/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; ajanlar ve mcp</p>
+    <h1 data-calm>Betikler ve yapay zekâ ajanları kendi hesaplarını alır</h1>
+    <p data-calm>Ajanlar, bir kişiye ait tam teşekküllü hesaplardır ve yalnızca onlara verdiğiniz kasalara erişebilir. Sırları, komutları sırlar enjekte edilmiş halde çalıştırarak kullanırlar; böylece değerler yanlışlıkla modelin bağlamına ya da dökümlerine düşmez. Bu, sırları okumaya kararlı bir modele karşı bir duvar değildir; sınır, ajanın hangi kasaları okuyabildiğidir.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/" aria-current="page">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">Ajan oluşturun</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>Bu komut hesabı oluşturur, sizin için sabitler ve doğrular, ona kasaya erişim verir ve 256 bitlik <code>ptk_…</code> anahtarını bir kez yazdırır. Erişim kasa başınadır, bir rolü ve bir bitiş tarihi vardır ve anahtarlarla uygulanır, çünkü bir ajan yalnızca içinde bulunduğu kasaların anahtarlarını alır. Ajanlar kasa oluşturamaz, kişi davet edemez ya da başka ajan oluşturamaz; siz ya da bir yönetici bir ajanı <code>plaintext user disable</code> ile anında devre dışı bırakabilirsiniz.</p>
+<p>Bir ajan yalnızca sahibine güvenir: bir kasayı ancak o kasanın üye listesinin bir sürümünü siz imzaladıysanız kabul eder. Böylece bir sunucu ona kendi uydurduğu bir kasayı gösterip sır besleyemez ya da ajanın ürettiği parolaları toplayamaz.</p>
+
+<h2 id="run">Sırları görmeden kullanın</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>Bir <code>pt://Vault/Item/field</code> referansı öğeyi başlığından ya da kimliğinden, alanı da etiketinden bulur; yerleşik bir alanı da gösterebilir: <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code> ya da <code>totp</code>. <code>plaintext run</code>, ortamdaki her referansı (<code>--env-file</code> ile verilen bir env dosyasındakiler dahil) değiştirir ve başlattığı komuttan <code>PLAINTEXT_AGENT_KEY</code> değişkenini kaldırır. <code>plaintext inject</code>, bir şablondaki <code>{{ pt://… }}</code> referanslarını doldurup bir dosyaya yazar. Proje ya da aşama başına bir kasa ve depoya eklenmiş, <code>KEY=pt://…</code> satırlarından oluşan bir env dosyası, yeni hiçbir şey gerektirmeden ortama özel sırlar sağlar.</p>
+
+<h2 id="mcp">MCP sunucusu</h2>
+<p><code>plaintext mcp</code>, yapay zekâ ajanları için bir Model Context Protocol sunucusudur ve hiçbir zaman sizin kendi oturumunuzla değil, yalnızca bir ajan anahtarıyla çalışır. Modele şu araçları sunar:</p>
+<table>
+<thead><tr><th scope="col">araç</th><th scope="col">ne yapar</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Kasaları ve öğeleri bulur.</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>Bir öğenin gizli olmayan alanlarını okur; parolalar, gizli alanlar, anahtarlar, kart numaraları ve notlar <code>pt://</code> referansları olarak döner.</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>Sırları ortamına koyarak bir komut çalıştırır; sırların düz, base64 ve yüzde kodlamalı biçimleri çıktıdan temizlenir.</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>Bir parola oluşturur ve döndürür.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>Yeni bir giriş bilgisi kaydeder; <code>generate=true</code> ile modelin hiçbir zaman görmediği, oluşturulmuş bir parola saklar.</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>Bir kripto cüzdanı (EVM, Bitcoin, Solana, TON ve 16 zincir daha) oluşturup bir kasaya kaydeder; model cüzdanın adreslerini ve bir <code>pt://</code> referansını alır, kurtarma ifadesini ya da bir anahtarı asla almaz.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Her etiketi kaç öğede bulunduğuyla birlikte listeler; ajanın düzenleme yetkisi olan yerlerde bir etiketi tüm öğelerde yeniden adlandırır (var olan bir etiketin adını verirseniz ikisi birleşir) ya da kaldırır.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Her erişim düzeyinde, yalnızca adlar modunda da, zayıf, tekrar kullanılan ya da sızdırılmış parolası, <code>http://</code> adresi olan ya da tek kullanımlık kodu olmayan öğeleri adlandırır. Yalnızca bir öğenin hangi denetimlerden geçemediğini söyler, hiçbir zaman bir değer vermez.</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>Sahibinden erişim ister; istek sahibinin Gelen Kutusu’na düşer ve yedi gün sonra sona erer.</td></tr>
+</tbody>
+</table>
+<p><code>PLAINTEXT_MCP_REVEAL=1</code> ayarlamadığınız sürece sır değerlerini modele vermez; bu ayar bir <code>read_secret</code> aracı ekler.</p>
+
+<h3 id="clients">Claude Code, Claude Desktop ya da Cursor’a ekleme</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop aynı girdiyi <code>claude_desktop_config.json</code> dosyasından, Cursor ise <code>~/.cursor/mcp.json</code> dosyasından okur. Masaüstü uygulamaları kabuğunuzun PATH değişkenini her zaman görmez; bu yüzden bunlardan biri <code>plaintext</code> komutunu bulamazsa, <code>command -v plaintext</code> komutunun yazdırdığı tam yolu <code>command</code> alanına yazın.</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>Sunucu, resmî MCP Registry’de <code>org.getplaintext/plaintext</code> adıyla listelenir. 0.1.8’den sonraki sürümler ayrıca, içinde Mac, Windows ve Linux için komut satırı bulunan bir MCP paketi olan <code>plaintext-mcp.mcpb</code> dosyasını da içerir. Dosyayı Claude Desktop’ta açın; sunucunuzun adresini ve ajanın anahtarını sorar, başka bir şey kurmanız gerekmez.</p>
+<p>Ajan anahtarı olmadan başlatıldığında bile <code>plaintext mcp</code> araçlarını listeler; böylece bir istemci neler sunduğunu gösterebilir. Her çağrı ise anahtarın nasıl ayarlanacağını anlatan bir yanıt döndürür.</p>
+
+<h2 id="boundary">Sınır nerede</h2>
+<p>Sırları modelin yanıtlarının dışında tutmak kazara sızıntıları önler; ancak bir sırrı isteyen modele karşı bir duvar değildir, çünkü bir komut sırrı yazdırmadan önce dönüştürebilir. Asıl sınır, ajan hesabının hangi kasaları okuyabildiğidir; bu yüzden her ajana yalnızca ihtiyaç duyduğu kasaları, bir bitiş tarihiyle verin. Ajanın her okuması ve her yazma işlemi kasanın denetim günlüğünde yer alır (<code>plaintext vault audit Infra</code>).</p>
+<p>Bir ajan hiçbir zaman sizin oturumunuzu ödünç almaz. Kilidi açılmış komut satırınız yalnızca kilidini açtığınız terminalde çalışır; bu yüzden bir yapay zekâ aracının çalıştırdığı, terminali olmayan komutlar kasalarınıza bu yolla ulaşamaz. Aynı makinede aynı kullanıcı olarak kabuk erişimi olan bir model ise o kullanıcının anahtar zincirini ve dosyalarını yine de okuyabilir; bu yüzden ajanları kendi işletim sistemi kullanıcıları altında ya da bir kapsayıcıda çalıştırın.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/sharing/">&larr; Paylaşım</a><a href="/tr/docs/security/">Güvenlik modeli &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

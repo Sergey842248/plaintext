@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl" data-copied="Skopiowano do schowka">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Udostępnianie · Dokumentacja Plaintext</title>
+<meta name="description" content="Udostępniaj sejfy Plaintext z rolami i datą wygaśnięcia, chronione podpisanymi listami członków spiętymi łańcuchem skrótów, weryfikuj osoby odciskiem klucza lub zaproszeniem, wysyłaj elementy do skrzynki odbiorczej i twórz linki odszyfrowywane w przeglądarce.">
+<link rel="canonical" href="https://getplaintext.org/pl/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://getplaintext.org/pl/docs/sharing/">
+<meta property="og:title" content="Udostępnianie · Dokumentacja Plaintext">
+<meta property="og:description" content="Udostępniaj sejfy Plaintext z rolami i datą wygaśnięcia, chronione podpisanymi listami członków spiętymi łańcuchem skrótów, weryfikuj osoby odciskiem klucza lub zaproszeniem, wysyłaj elementy do skrzynki odbiorczej i twórz linki odszyfrowywane w przeglądarce.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext i hasło „Postkwantowy menedżer haseł, którego żaden serwer nigdy nie zdoła odczytać” na tle rzędów szyfrogramu na ciemnej stronie.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pl/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentacja", "item": "https://getplaintext.org/pl/docs/"}, {"@type": "ListItem", "position": 3, "name": "Udostępnianie", "item": "https://getplaintext.org/pl/docs/sharing/"}], "inLanguage": "pl"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/pl/" aria-label="Strona główna Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Witryna">
+    <a href="/pl/docs/">dokumentacja</a> <a href="/pl/docs/self-hosting/">własny serwer</a> <a href="/pl/docs/security/">bezpieczeństwo</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kod źródłowy</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="czytelnik, edytor, wlasciciel|--expires 30d|podpisane listy członków|porównaj odciski kluczy|klucz zostaje we fragmencie">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentacja</b> &middot; udostępnianie</p>
+    <h1 data-calm>Możesz udostępniać, nie ufając serwerowi</h1>
+    <p data-calm>Plaintext udostępnia sejfy, pojedyncze elementy i linki tak, że serwer przekazuje dalej zapieczętowane dane, ale nie może nikogo dodać, podmienić kluczy osoby zweryfikowanej przez Ciebie ani odczytać tego, co przenosi.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentacja">
+    <ol>
+      <li><a href="/pl/docs/">Przegląd</a></li>
+      <li><a href="/pl/docs/self-hosting/">Własny serwer</a></li>
+      <li><a href="/pl/docs/apps/">Aplikacje</a></li>
+      <li><a href="/pl/docs/extension/">Rozszerzenie</a></li>
+      <li><a href="/pl/docs/cli/">Wiersz poleceń</a></li>
+      <li><a href="/pl/docs/sharing/" aria-current="page">Udostępnianie</a></li>
+      <li><a href="/pl/docs/agents/">Agenci i MCP</a></li>
+      <li><a href="/pl/docs/security/">Model bezpieczeństwa</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Sejfy i role</h2>
+<p>Każdy sejf ma własnych członków, z których każdy jest czytelnikiem, edytorem lub właścicielem, a czytelnicy i edytorzy mogą mieć datę wygaśnięcia dostępu. Sejfy są udostępniane w obrębie jednego serwera.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>Członkostwo w sejfie to lista członków: podpisany dokument spięty łańcuchem skrótów, który każde urządzenie sprawdza od pierwszej wersji, a każda nowa wersja musi być podpisana przez właściciela z poprzedniej. Serwer nie może nikogo dodać do sejfu, a każdy manifest elementów sejfu musi być podpisany przez kogoś, kto w danym momencie mógł zapisywać, więc czytelnik ani usunięty członek nie mogą sprawić, by inni członkowie przyjęli zmianę.</p>
+<ul>
+<li><strong>Przyznanie</strong> komuś dostępu daje mu bieżący klucz sejfu, więc może odczytać historię sejfu.</li>
+<li><strong>Usunięcie lub obniżenie roli</strong> rozpoczyna nową epokę: nowy klucz sejfu, zapieczętowany dla pozostałych członków, i każdy element zapieczętowany na nowo w tej samej zmianie, więc niczego zapisanego później nie da się odczytać starym kluczem.</li>
+<li><strong>Wygaśnięcie</strong> sprawia, że po tym czasie członek jest traktowany jak usunięty, a pierwsze urządzenie właściciela, które potem się zsynchronizuje, faktycznie zmienia klucz.</li>
+<li><strong>Opuszczanie.</strong> Każdy z listy może opuścić sejf poleceniem <code>plaintext vault leave</code>.</li>
+</ul>
+<p>Twojego sejfu osobistego, tworzonego przy rejestracji, nie da się udostępnić, bo zawiera dane logowania do samego konta, podobnie jak nie da się udostępnić sejfu Private w 1Password.</p>
+
+<h2 id="verifying">Weryfikacja osób</h2>
+<p>Klient przypina klucze danej osoby, gdy zobaczy je po raz pierwszy, i odrzuca każdą późniejszą zmianę, a przypięcia synchronizują się w Twoim zaszyfrowanym zbiorze kluczy. Aby mieć pewność, że pierwsze klucze naprawdę należały do tej osoby, porównajcie odciski kluczy, cztery grupy po sześć znaków, osobiście lub kodem QR, i oznacz je jako zweryfikowane poleceniem <code>plaintext user verify NAME --yes</code> albo przypnij na nowo kogoś, czyj klucz podmienił serwer, za pomocą <code>--fingerprint</code> i odcisku, który ta osoba Ci przeczyta. Zaproszenie robi to za Ciebie: kod zawiera sekret, którym nowe konto potwierdza swoje klucze, więc urządzenia zapraszającego mogą sprawdzić klucze nowej osoby bez ufania serwerowi, a klient nowej osoby sprawdza odcisk klucza zapraszającego na podstawie kodu. Aplikacje pokazują „niezweryfikowany” przy każdym, kto nie został zweryfikowany, wszędzie tam, gdzie ma to znaczenie.</p>
+
+<h2 id="send">Wysyłanie jednego elementu</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> pieczętuje kopię bieżących pól elementu dla przypiętych kluczy odbiorcy, podpisuje ją i wrzuca do jego skrzynki odbiorczej, skąd odbiorca może ją zapisać w sejfie poleceniem <code>plaintext inbox --save ID</code> albo usunąć. Późniejsze zmiany nie trafiają do tej kopii.</p>
+
+<h2 id="links">Linki do udostępniania</h2>
+<p>Dla kogoś bez konta <code>plaintext link ITEM --expires 7d --views N</code> tworzy link. Bieżące pola elementu, bez historii haseł, kluczy dostępu i załączników, są pieczętowane losowym kluczem, który istnieje tylko we fragmencie linku, czyli części po <code>#</code>, której przeglądarki nigdy nie wysyłają do serwera. Serwer przechowuje zapieczętowaną kopię najwyżej 30 dni, odlicza wyświetlenia, jeśli ustawisz limit, i udostępnia ją bez logowania, a link otwiera statyczną stronę pod <code>getplaintext.org/s/</code>, która odszyfrowuje dane w przeglądarce. Osoby prowadzące własny serwer mogą hostować własną kopię tej strony, jak wyjaśnia <a href="/pl/docs/self-hosting/#links">przewodnik po własnym serwerze</a>. <code>plaintext open LINK</code> otwiera link w terminalu.</p>
+
+<h2 id="agents">Agenci i prośby o dostęp</h2>
+<p>Agenci AI i skrypty są członkami sejfów tak jak ludzie, z własnymi kontami, rolami i datą wygaśnięcia. Gdy agent potrzebuje więcej, wysyła Ci podpisaną, zapieczętowaną prośbę o dostęp, która trafia do Twojej skrzynki odbiorczej, a Ty przyznajesz dostęp poleceniem <code>vault share</code> albo wysyłasz mu element. Więcej o nich znajdziesz na <a href="/pl/docs/agents/">stronie o agentach</a>.</p>
+
+<h2 id="audit">Dziennik audytu</h2>
+<p><code>plaintext vault audit VAULT</code> pokazuje właścicielom sejfu ostatni tysiąc wpisów jego dziennika audytu, w tym każdy odczyt agenta i każdy zapis.</p>
+    <nav class="next" aria-label="Poprzednia i następna strona"><a href="/pl/docs/cli/">&larr; Wiersz poleceń</a><a href="/pl/docs/agents/">Agenci i MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext jest na licencji MIT, a tworzy go <a href="https://borodutch.com">Borodutch</a>. Ta dokumentacja powstała na podstawie <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, w których znajdziesz wszystkie szczegóły.</p>
+  <nav aria-label="Stopka">
+    <a href="/pl/">strona główna</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">wydania</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kod źródłowy</a> <a href="/terms/">regulamin</a> <a href="/privacy/">prywatność</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Język"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl" aria-current="page">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

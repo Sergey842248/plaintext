@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Säkerhetsmodell · Plaintext-dokumentation</title>
+<meta name="description" content="Plaintexts hotmodell och kryptografi: en fientlig server, lösenord plus hemlig nyckel på 128 bitar, hybridförsegling med X25519 + ML-KEM-768, signaturer med Ed25519 + ML-DSA-65, XChaCha20-Poly1305 och de kända begränsningarna.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/security/">
+<meta property="og:title" content="Säkerhetsmodell · Plaintext-dokumentation">
+<meta property="og:description" content="Plaintexts hotmodell och kryptografi: en fientlig server, lösenord plus hemlig nyckel på 128 bitar, hybridförsegling med X25519 + ML-KEM-768, signaturer med Ed25519 + ML-DSA-65, XChaCha20-Poly1305 och de kända begränsningarna.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Säkerhetsmodell", "item": "https://getplaintext.org/sv/docs/security/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/self-hosting/">egen server</a> <a href="/sv/docs/security/" aria-current="page">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|det finns ingen prelogin att nedgradera">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; säkerhetsmodell</p>
+    <h1 data-calm>Plaintext är byggt för en server som du inte litar på</h1>
+    <p data-calm>Plaintext utgår från att servern är fientlig, inte bara att dess databas kan läcka. Den kan ljuga i alla svar, spela upp gamla data igen, ta bort eller kasta om objekt, dela ut fel publika nycklar och logga allt den tar emot, och inget av det ska nå dina hemligheter.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/">Delning</a></li>
+      <li><a href="/sv/docs/agents/">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/" aria-current="page">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Vad servern kan och inte kan göra</h2>
+<table>
+<thead><tr><th scope="col">servern kan</th><th scope="col">servern kan inte</th></tr></thead>
+<tbody>
+<tr><td>se användarnamn, vem som finns i vilket valv och med vilken roll, antal objekt, utfyllda storlekar, skrivtider, enhetsnamn och IP-adresser</td><td>läsa några objekt, titlar, URL:er, anteckningar, valvnamn, inkorgsmeddelanden eller bilagor</td></tr>
+<tr><td>vägra att svara eller radera allt</td><td>knäcka ett lösenord offline med råstyrka, eftersom den också skulle behöva den hemliga nyckeln på 128 bitar</td></tr>
+<tr><td>ge en helt ny enhet ett gammalt men äkta valv, eller hålla två enheter på olika grenar</td><td>byta ut, ta bort, lägga till eller ändra objekt, rulla tillbaka en enhet eller skarva ihop två grenar utan att klienten upptäcker det</td></tr>
+<tr><td>presentera en falsk användare för någon som ännu inte har verifierat någon</td><td>byta ut nycklarna för någon som du har fäst eller verifierat, eller ge dig en valvnyckel som ägaren inte har förbundit sig till</td></tr>
+<tr><td>låta en läsare eller en borttagen medlem skriva hos servern själv</td><td>få andra medlemmar att godta den skrivningen, eftersom manifest signeras och kontrolleras mot medlemslistan</td></tr>
+</tbody>
+</table>
+<p>Klienterna är betrodda: nativa appar, signerade versioner och webbappen på den här webbplatsen. En valvserver levererar ingen kod som rör nycklar, så det finns inget webbvalv som den skulle kunna manipulera, och visaren för delningslänkar är en statisk sida på den här webbplatsen. Det enda undantaget är ett val: den som kör en egen server kan slå på serverns egen kopia av webbappen, för personer som redan litar på den maskinen. Den är avstängd som standard.</p>
+
+<h2 id="keys">Dina nycklar</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Den hemliga nyckeln</strong> är 128 slumpmässiga bitar som skapas på din första enhet och förvaras i dess nyckelring och i ditt nödkit. Den lämnar bara enheten förseglad inuti ditt eget valv, så en stulen databas kan inte knäckas genom att gissa lösenord.</li>
+<li><strong>Inget som servern väljer ingår i en nyckel.</strong> Saltet och inställningarna för Argon2id är fasta per protokollversion, och det finns inget prelogin-anrop där servern kan ljuga, så den kan inte lura dina enheter att använda svagare kryptering.</li>
+<li><strong>Inloggning</strong> signerar en tidsstämpel och serverns adress med inloggningsnyckeln, så servern lagrar bara en publik nyckel, en uppfångad inloggning kan inte spelas upp igen och en server som bara liknar den rätta kan inte vidarebefordra den till den riktiga.</li>
+<li><strong>Identitetsnycklar är slumpmässiga</strong>, inte härledda från lösenordet, så när du byter lösenord behåller du din identitet, de nycklar som andra har fäst för den och alla valv.</li>
+<li><strong>Det finns ingen återställning.</strong> Förlorar du lösenordet, eller den hemliga nyckeln tillsammans med alla enheter, är data borta, eftersom återställning via administratör eller familj skulle innebära nyckeldeponering.</li>
+</ul>
+
+<h2 id="post-quantum">Postkvantkryptografi</h2>
+<p>En angripare som spelar in chiffertext i dag kan vänta på att en kvantdator knäcker den senare, så Plaintext kombinerar varje operation med publika nycklar med en postkvantoperation.</p>
+<ul>
+<li><strong>Försegling till någon</strong>, som gäller valvnycklar och inkorgsmeddelanden, använder en tillfällig X25519-nyckel och ML-KEM-768 (FIPS 203) tillsammans. Blobnyckeln tas fram med X-Wings kombinerare, en SHA3-256-hash av båda delade hemligheterna och den tillfälliga och mottagarens publika X25519-nyckel, följt av HKDF-SHA256. Den förblir förseglad om inte både X25519 och ML-KEM-768 knäcks, så en brist i det nyare ML-KEM lämnar ändå X25519 kvar.</li>
+<li><strong>Signaturer</strong> på identiteter, medlemslistor, manifest, meddelanden och inloggningar är Ed25519 och ML-DSA-65 (FIPS 204) över samma byte, och en signatur räknas bara om båda halvorna verifieras.</li>
+<li><strong>Allt annat</strong> är symmetriskt med 256-bitarsnycklar, som Grovers algoritm bara halverar.</li>
+<li><strong>Anslutningar</strong> från apparna och kommandoraden erbjuder nyckelutbytet X25519MLKEM768 först, och webbläsare gör samma sak för tillägget; om en anslutning får det beror på serverns TLS.</li>
+</ul>
+<p>Det finns fyra undantag:</p>
+<ul>
+<li><strong>Den hemliga nyckeln</strong> har ungefär 64 bitars säkerhet under Grovers algoritm mot någon som också har serverns databas, utöver ditt lösenord och en körning av Argon2id för varje gissning, precis som alla hemligheter på 128 bitar.</li>
+<li><strong>Säkerhetsnycklar</strong> svarar med ECDSA eller Ed25519 som skapas i deras hårdvara. Det visar bara att man har nyckeln; det ger aldrig någon en nyckel till valven.</li>
+<li><strong>Lösennycklar</strong> som sparas för webbplatser använder den algoritm som varje webbplats begär, vilket i dag är P-256.</li>
+<li><strong>Nyckelfingeravtryck</strong> är 120 bitar av SHA-256, tillräckligt korta för att läsas upp; att matcha ett kräver ungefär 2<sup>60</sup> kvantberäkningar av hashen, var och en med en nyckelgenerering inuti.</li>
+</ul>
+
+<h2 id="blobs">En och samma konstruktion överallt</h2>
+<p>Varje förseglad blob är <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, med versionsbyten i de associerade data och inget andra chiffer eller äldre väg. Varje objekt är en blob, bunden via sina associerade data till sitt valv och sitt eget id, så servern kan inte flytta runt fält eller objekt. Objektens JSON fylls ut till en multipel av 256 byte och bilagor till Padmé-steg, så servern ser en fils storlek bara med ungefär sex procents noggrannhet.</p>
+
+<h2 id="tamper">Upptäcka manipulation</h2>
+<p>Varje valv har ett signerat manifest som förbinder sig till varje objekt, och varje enhet har en räknare per valv, så den avvisar en server som tar bort ett objekt, lägger till ett eller levererar en äldre kopia av ett valv som den redan har sett. Medlemskap är en signerad, hashkedjad medlemslista, och varje inkapslad valvnyckel kontrolleras mot ett värde som ägaren har signerat, så servern kan inte ge dig en nyckel som ägaren inte har förbundit sig till. Kontakters nycklar fästs första gången en klient ser dem och verifieras med nyckelfingeravtryck eller inbjudan; <a href="/sv/docs/sharing/#verifying">sidan om delning</a> förklarar hur.</p>
+
+<h2 id="bitwarden">Lärdomar från Bitwarden och Vaultwarden</h2>
+<p>Scarlata m.fl. hittade i <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) protokollattacker i fyra molnbaserade lösenordshanterare. Plaintexts design bemöter de här attackerna som de hittade i Bitwarden och Vaultwarden:</p>
+<table>
+<thead><tr><th scope="col">attack</th><th scope="col">vad Plaintext gör</th></tr></thead>
+<tbody>
+<tr><th scope="row">KDF-nedgradering vid prelogin</th><td>Det finns ingen prelogin; parametrarna är fasta och saltet kommer från den hemliga nyckeln.</td></tr>
+<tr><th scope="row">Gissning offline från en läckt databas</th><td>Verifieraren är en publik hybridnyckel som också kräver den hemliga nyckeln på 128 bitar.</td></tr>
+<tr><th scope="row">Byte av fält och objekt</th><td>En AEAD-blob per objekt, id:n i de associerade data och varje blob förbunden via ett signerat manifest.</td></tr>
+<tr><th scope="row">Servern stänger av nycklar per objekt</th><td>Det finns inga kryptoinställningar som servern styr.</td></tr>
+<tr><th scope="row">Äldre chiffer utan autentisering</th><td>En AEAD och en versionsbyte, utan någon äldre väg.</td></tr>
+<tr><th scope="row">Nyckeldeponering och injicerade nycklar</th><td>Fästa identiteter, inbjudningsbevis och nyckelfingeravtryck, medlemslistor signerade av ägaren, en kontroll av varje inkapslad nyckel och ingen deponering eller administratörsåterställning.</td></tr>
+<tr><th scope="row">Skadlig kod i webbvalvet</th><td>Inget webbvalv som servern levererar, om inte den som driver en egen server slår på sin egen kopia; länkvisaren är statisk på getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Kända begränsningar</h2>
+<ul>
+<li><strong>Metadata</strong> som användarnamn, medlemskap, antal objekt, storlekar, tidpunkter, enhetsnamn och IP-adresser är synliga för servern.</li>
+<li><strong>En ny enhet litar på sin första synkronisering</strong>, och den som inte har verifierat någon litar på katalogen vid första användningen; inbjudningar och nyckelfingeravtryck stänger det andra glappet.</li>
+<li><strong>Förgreningar mellan enheter.</strong> Servern kan hålla en enhets skrivningar borta från en annan på obestämd tid. Ingen av grenarna kan skarvas in i den andra, men de förblir delade tills servern förenar dem igen.</li>
+<li><strong>Historiken sparas i sin helhet</strong>, så ett valv som har använts i åratal bär sin signerade historik i sin lagringskvot.</li>
+</ul>
+<p>Avsnittet om <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">kända begränsningar</a> i DESIGN.md beskriver var och en i detalj, tillsammans med hela protokollet.</p>
+    <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/agents/">&larr; Agenter och MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de" data-copied="In die Zwischenablage kopiert">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicherheitsmodell · Plaintext-Doku</title>
+<meta name="description" content="Das Bedrohungsmodell und die Kryptografie von Plaintext: ein feindlicher Server, Passwort plus 128-Bit-Geheimschlüssel, hybride Versiegelung mit X25519 + ML-KEM-768, Signaturen mit Ed25519 + ML-DSA-65, XChaCha20-Poly1305 und die bekannten Grenzen.">
+<link rel="canonical" href="https://getplaintext.org/de/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://getplaintext.org/de/docs/security/">
+<meta property="og:title" content="Sicherheitsmodell · Plaintext-Doku">
+<meta property="og:description" content="Das Bedrohungsmodell und die Kryptografie von Plaintext: ein feindlicher Server, Passwort plus 128-Bit-Geheimschlüssel, hybride Versiegelung mit X25519 + ML-KEM-768, Signaturen mit Ed25519 + ML-DSA-65, XChaCha20-Poly1305 und die bekannten Grenzen.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Das Plaintext-Logo und der Satz „Ein Post-Quanten-Passwortmanager, den kein Server jemals lesen kann“ über Reihen von Geheimtext auf einer dunklen Seite.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Doku", "item": "https://getplaintext.org/de/docs/"}, {"@type": "ListItem", "position": 3, "name": "Sicherheitsmodell", "item": "https://getplaintext.org/de/docs/security/"}], "inLanguage": "de"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/de/" aria-label="Plaintext-Startseite" translate="no">plain<span>text</span></a>
+  <nav aria-label="Website">
+    <a href="/de/docs/">Doku</a> <a href="/de/docs/self-hosting/">Selbst-Hosting</a> <a href="/de/docs/security/" aria-current="page">Sicherheit</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Quellcode</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|kein prelogin zum downgraden">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>doku</b> &middot; sicherheitsmodell</p>
+    <h1 data-calm>Plaintext ist für einen Server gebaut, dem du nicht vertraust</h1>
+    <p data-calm>Plaintext geht davon aus, dass der Server feindlich ist, nicht bloß, dass seine Datenbank durchsickern könnte. Er kann in jeder Antwort lügen, alte Daten erneut ausspielen, Einträge weglassen oder umsortieren, falsche öffentliche Schlüssel verteilen und alles protokollieren, was er empfängt, und nichts davon soll an deine Geheimnisse heranreichen.</p>
+  </div>
+  <nav class="toc" aria-label="Doku">
+    <ol>
+      <li><a href="/de/docs/">Überblick</a></li>
+      <li><a href="/de/docs/self-hosting/">Selbst-Hosting</a></li>
+      <li><a href="/de/docs/apps/">Apps</a></li>
+      <li><a href="/de/docs/extension/">Erweiterung</a></li>
+      <li><a href="/de/docs/cli/">Kommandozeile</a></li>
+      <li><a href="/de/docs/sharing/">Teilen</a></li>
+      <li><a href="/de/docs/agents/">Agenten und MCP</a></li>
+      <li><a href="/de/docs/security/" aria-current="page">Sicherheitsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Was der Server kann und was nicht</h2>
+<table>
+<thead><tr><th scope="col">der Server kann</th><th scope="col">der Server kann nicht</th></tr></thead>
+<tbody>
+<tr><td>Benutzernamen sehen, wer mit welcher Rolle in welchem Tresor ist, die Anzahl der Einträge, aufgefüllte Größen, Schreibzeitpunkte, Gerätenamen und IP-Adressen</td><td>einen Eintrag, einen Titel, eine URL, eine Notiz, einen Tresornamen, eine Posteingangsnachricht oder einen Anhang lesen</td></tr>
+<tr><td>den Dienst verweigern oder alles löschen</td><td>ein Passwort offline per Brute Force knacken, weil er dafür auch den 128-Bit-Geheimschlüssel bräuchte</td></tr>
+<tr><td>einem brandneuen Gerät einen alten, aber echten Tresor ausliefern oder zwei Geräte auf verschiedenen Zweigen halten</td><td>Einträge austauschen, weglassen, hinzufügen oder verändern, ein Gerät zurücksetzen oder zwei Zweige zusammenfügen, ohne dass der Client es bemerkt</td></tr>
+<tr><td>jemandem, der noch niemanden verifiziert hat, einen gefälschten Benutzer unterschieben</td><td>die Schlüssel einer Person ersetzen, die du gepinnt oder verifiziert hast, oder dir einen Tresorschlüssel geben, auf den sich der Eigentümer nicht festgelegt hat</td></tr>
+<tr><td>einen Leser oder ein entferntes Mitglied auf seiner eigenen Seite schreiben lassen</td><td>andere Mitglieder dazu bringen, diesen Schreibvorgang zu akzeptieren, denn Manifeste sind signiert und werden gegen die Mitgliederliste geprüft</td></tr>
+</tbody>
+</table>
+<p>Den Clients wird vertraut: nativen Apps, signierten Builds und der Web-App auf dieser Website. Ein Tresorserver liefert keinen Code aus, der mit Schlüsseln umgeht, es gibt also keinen Web-Tresor, den er manipulieren könnte, und der Betrachter für Freigabelinks ist eine statische Seite auf dieser Website. Die einzige Ausnahme ist eine bewusste Entscheidung: Wer seinen eigenen Server betreibt, kann dessen eigene Kopie der Web-App einschalten, für Personen, die diesem Rechner ohnehin vertrauen. Standardmäßig ist sie aus.</p>
+
+<h2 id="keys">Deine Schlüssel</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Der Geheimschlüssel</strong> besteht aus 128 zufälligen Bits, die auf deinem ersten Gerät erzeugt und in dessen Schlüsselbund und in deinem Notfall-Kit aufbewahrt werden. Er verlässt das Gerät nur versiegelt in deinem eigenen Tresor, sodass sich eine gestohlene Datenbank nicht durch Raten von Passwörtern knacken lässt.</li>
+<li><strong>Nichts, was der Server wählt, fließt in einen Schlüssel ein.</strong> Salt und Argon2id-Einstellungen sind pro Protokollversion fest, und es gibt keinen Prelogin-Aufruf, in dem ein Server lügen könnte. Er kann deine Geräte also nicht zu einer schwächeren Verschlüsselung überreden.</li>
+<li><strong>Beim Anmelden</strong> werden ein Zeitstempel und die Adresse des Servers mit dem Anmeldeschlüssel signiert. Der Server speichert so nur einen öffentlichen Schlüssel, eine abgefangene Anmeldung lässt sich nicht wiederholen, und ein nachgemachter Server kann sie nicht an den echten weiterreichen.</li>
+<li><strong>Identitätsschlüssel sind zufällig</strong> und nicht vom Passwort abgeleitet. Bei einer Passwortänderung bleiben also deine Identität, die Pins, die andere davon angelegt haben, und jeder Tresor erhalten.</li>
+<li><strong>Es gibt keine Wiederherstellung.</strong> Verlierst du das Passwort oder den Geheimschlüssel zusammen mit allen Geräten, sind die Daten weg, denn eine Wiederherstellung durch Admins oder die Familie wäre eine Schlüsselhinterlegung.</li>
+</ul>
+
+<h2 id="post-quantum">Post-Quanten-Kryptografie</h2>
+<p>Ein Angreifer, der heute Geheimtext aufzeichnet, kann warten, bis ein Quantencomputer ihn später bricht. Deshalb kombiniert Plaintext jede Public-Key-Operation mit einer Post-Quanten-Operation.</p>
+<ul>
+<li><strong>Das Versiegeln für eine Person</strong>, also für Tresorschlüssel und Posteingangsnachrichten, nutzt einen ephemeren X25519-Schlüssel und ML-KEM-768 (FIPS 203) gemeinsam. Der Blob-Schlüssel ist der Combiner von X-Wing, ein SHA3-256-Hash beider gemeinsamer Geheimnisse sowie des ephemeren und des empfängerseitigen öffentlichen X25519-Schlüssels, gefolgt von HKDF-SHA256. Der Inhalt bleibt versiegelt, solange nicht sowohl X25519 als auch ML-KEM-768 gebrochen sind. Eine Schwachstelle im neueren ML-KEM lässt also immer noch X25519 übrig.</li>
+<li><strong>Signaturen</strong> auf Identitäten, Mitgliederlisten, Manifesten, Nachrichten und Anmeldungen bestehen aus Ed25519 und ML-DSA-65 (FIPS 204) über dieselben Bytes, und eine Signatur zählt nur, wenn beide Hälften die Prüfung bestehen.</li>
+<li><strong>Alles andere</strong> ist symmetrisch mit 256-Bit-Schlüsseln, deren Stärke Grovers Algorithmus nur halbiert.</li>
+<li><strong>Verbindungen</strong> aus den Apps und der Kommandozeile bieten zuerst den Schlüsselaustausch X25519MLKEM768 an, und Browser tun dasselbe für die Erweiterung; ob eine Verbindung ihn bekommt, hängt vom TLS des Servers ab.</li>
+</ul>
+<p>Es gibt vier Ausnahmen:</p>
+<ul>
+<li><strong>Der Geheimschlüssel</strong> hat unter Grovers Algorithmus rund 64 Bit Sicherheit gegenüber jemandem, der auch die Datenbank des Servers hat, zusätzlich zu deinem Passwort und einem Argon2id-Durchlauf pro Rateversuch, wie jedes 128-Bit-Geheimnis.</li>
+<li><strong>Sicherheitsschlüssel</strong> antworten mit ECDSA oder Ed25519, erzeugt in ihrer Hardware. Das steht nur für den Besitz des Schlüssels und verschafft niemandem einen Schlüssel zu den Tresoren.</li>
+<li><strong>Passkeys</strong>, die für Websites gespeichert sind, nutzen den Algorithmus, den die jeweilige Website verlangt, heute ist das P-256.</li>
+<li><strong>Schlüssel-Fingerabdrücke</strong> sind 120 Bit SHA-256, kurz genug, um sie vorzulesen; eine Übereinstimmung zu finden kostet etwa 2<sup>60</sup> Quanten-Hashauswertungen, jede mit einer Schlüsselerzeugung darin.</li>
+</ul>
+
+<h2 id="blobs">Eine Konstruktion für alles</h2>
+<p>Jeder versiegelte Blob ist <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, mit dem Versionsbyte in den assoziierten Daten und ohne zweite Chiffre oder Legacy-Pfad. Jeder Eintrag ist ein Blob, der über seine assoziierten Daten an seinen Tresor und seine eigene ID gebunden ist, sodass der Server weder Felder noch Einträge vertauschen kann. Das JSON eines Eintrags wird auf ein Vielfaches von 256 Byte aufgefüllt und Anhänge auf Padmé-Stufen, sodass der Server die Größe einer Datei nur auf etwa sechs Prozent genau sieht.</p>
+
+<h2 id="tamper">Manipulationen erkennen</h2>
+<p>Jeder Tresor hat ein signiertes Manifest, das sich auf jeden Eintrag festlegt, und jedes Gerät führt pro Tresor einen Zähler. So weist es einen Server zurück, der einen Eintrag weglässt, einen hinzufügt oder eine ältere Kopie eines Tresors ausliefert, den es schon gesehen hat. Die Mitgliedschaft ist eine signierte, per Hash verkettete Mitgliederliste, und jeder verpackte Tresorschlüssel wird gegen einen Wert geprüft, den der Eigentümer signiert hat. Der Server kann dir also keinen Schlüssel geben, auf den sich der Eigentümer nicht festgelegt hat. Die Schlüssel von Kontakten werden gepinnt, wenn ein Client sie zum ersten Mal sieht, und per Schlüssel-Fingerabdruck oder Einladung verifiziert; <a href="/de/docs/sharing/#verifying">die Seite zum Teilen</a> erklärt, wie das geht.</p>
+
+<h2 id="bitwarden">Lehren aus Bitwarden und Vaultwarden</h2>
+<p>Scarlata et al. haben in <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) Protokollangriffe auf vier Cloud-Passwortmanager gefunden. Das Design von Plaintext ist eine Antwort auf die Angriffe, die sie in Bitwarden und Vaultwarden gefunden haben:</p>
+<table>
+<thead><tr><th scope="col">Angriff</th><th scope="col">Was Plaintext tut</th></tr></thead>
+<tbody>
+<tr><th scope="row">KDF-Downgrade beim Prelogin</th><td>Es gibt kein Prelogin; die Parameter sind fest, und das Salt stammt aus dem Geheimschlüssel.</td></tr>
+<tr><th scope="row">Offline-Raten mit einer geleakten Datenbank</th><td>Der Verifier ist ein hybrider öffentlicher Schlüssel, der zusätzlich den 128-Bit-Geheimschlüssel braucht.</td></tr>
+<tr><th scope="row">Vertauschen von Feldern und Einträgen</th><td>Ein AEAD-Blob pro Eintrag, IDs in den assoziierten Daten, und jeder Blob ist durch ein signiertes Manifest festgeschrieben.</td></tr>
+<tr><th scope="row">Server schaltet Schlüssel pro Eintrag ab</th><td>Es gibt keine Krypto-Einstellungen, die der Server kontrolliert.</td></tr>
+<tr><th scope="row">Veraltete Chiffren ohne Authentifizierung</th><td>Ein AEAD und ein Versionsbyte, ohne Legacy-Pfad.</td></tr>
+<tr><th scope="row">Schlüsselhinterlegung und eingeschleuste Schlüssel</th><td>Gepinnte Identitäten, Einladungsnachweise und Schlüssel-Fingerabdrücke, vom Eigentümer signierte Mitgliederlisten, eine Prüfung jedes verpackten Schlüssels und weder Schlüsselhinterlegung noch Wiederherstellung durch Admins.</td></tr>
+<tr><th scope="row">Bösartiger Code für den Web-Tresor</th><td>Kein vom Server ausgelieferter Tresor, außer jemand, der selbst hostet, schaltet seine eigene Kopie ein; der Link-Betrachter ist statisch auf getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Bekannte Grenzen</h2>
+<ul>
+<li><strong>Metadaten</strong> wie Benutzernamen, Mitgliedschaften, die Anzahl der Einträge, Größen, Zeitpunkte, Gerätenamen und IP-Adressen sind für den Server sichtbar.</li>
+<li><strong>Ein neues Gerät vertraut seiner ersten Synchronisierung</strong>, und wer noch niemanden verifiziert hat, vertraut dem Verzeichnis bei der ersten Nutzung; Einladungen und Schlüssel-Fingerabdrücke schließen die zweite Lücke.</li>
+<li><strong>Abspaltungen zwischen Geräten.</strong> Der Server kann die Schreibvorgänge eines Geräts beliebig lange vor einem anderen zurückhalten. Keiner der Zweige lässt sich in den anderen einfügen, aber sie bleiben getrennt, bis der Server sie wieder zusammenführt.</li>
+<li><strong>Der Verlauf wird vollständig aufbewahrt</strong>, ein jahrelang genutzter Tresor trägt seinen signierten Verlauf also in seinem Speicherkontingent mit.</li>
+</ul>
+<p>Der Abschnitt <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> in DESIGN.md beschreibt jede dieser Grenzen im Detail, zusammen mit dem vollständigen Protokoll.</p>
+    <nav class="next" aria-label="Zurück und weiter"><a href="/de/docs/agents/">&larr; Agenten und MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext steht unter der MIT-Lizenz und wird von <a href="https://borodutch.com">Borodutch</a> entwickelt. Diese Doku basiert auf <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> und <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, wo jedes Detail steht.</p>
+  <nav aria-label="Fußzeile">
+    <a href="/de/">Startseite</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">Releases</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Quellcode</a> <a href="/terms/">Nutzungsbedingungen</a> <a href="/privacy/">Datenschutz</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Sprache"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de" aria-current="page">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

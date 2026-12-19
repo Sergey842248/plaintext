@@ -163,8 +163,9 @@ table {
 
 th,
 td {
-  padding: 0.65rem 0.9rem 0.65rem 0;
-  text-align: left;
+  padding: 0.65rem 0;
+  padding-inline-end: 0.9rem;
+  text-align: start;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
@@ -192,11 +193,11 @@ tbody th {
 
 .skip {
   position: absolute;
-  left: -999px;
+  inset-inline-start: -999px;
 }
 
 .skip:focus {
-  left: var(--gutter);
+  inset-inline-start: var(--gutter);
   top: 12px;
   z-index: 10;
   padding: 0.4rem 0.8rem;
@@ -388,8 +389,8 @@ footer {
 .status {
   max-width: 38rem;
   margin: 2rem 0 0;
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--accent);
+  padding-inline-start: 0.9rem;
+  border-inline-start: 2px solid var(--accent);
   color: var(--muted);
   font-size: 0.92rem;
 }
@@ -453,7 +454,7 @@ article .note {
 }
 
 .coda {
-  text-align: left;
+  text-align: start;
 }
 
 .plans {
@@ -491,7 +492,7 @@ article .note {
 
 .plan ul {
   margin: 0 0 1.2rem;
-  padding-left: 1.1rem;
+  padding-inline-start: 1.1rem;
 }
 
 .plan li {
@@ -625,8 +626,9 @@ footer nav {
 
 .toc a {
   display: block;
-  padding: 0.25rem 0 0.25rem 0.8rem;
-  border-left: 1px solid var(--line);
+  padding: 0.25rem 0;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 1px solid var(--line);
   color: var(--muted);
   text-decoration: none;
 }
@@ -636,7 +638,7 @@ footer nav {
 }
 
 .toc a[aria-current] {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
   color: var(--fg);
 }
 
@@ -760,7 +762,7 @@ article td {
 
   th,
   td {
-    padding-right: 0.6rem;
+    padding-inline-end: 0.6rem;
   }
 }
 
@@ -768,4 +770,54 @@ article td {
   * {
     scroll-behavior: auto !important;
   }
+}
+
+/* The language links (tools/site.py), and right-to-left Arabic: code and commands stay left to right, and
+   letter-spacing would pull joined letters apart. */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
+/* Long words in other languages; in English it would resize the columns. */
+html:not([lang='en']) :is(th, td) {
+  overflow-wrap: anywhere;
+}
+
+html:not([lang='en']) :is(h1, h2, h3, th, td) {
+  hyphens: auto;
+}
+
+footer nav.langs {
+  flex-basis: 100%;
+  gap: 0.3rem 1rem;
+  font-family: var(--sans);
+}
+
+footer .langs a[aria-current] {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+[dir="rtl"] pre {
+  direction: ltr;
+}
+
+[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:is(:lang(ar), :lang(hi), :lang(th)) * {
+  letter-spacing: normal !important;
+}
+
+:is(:lang(ar), :lang(hi), :lang(th)) :is(h1, h2, h3) {
+  line-height: 1.4;
+}
+
+/* Arabic: monospace would fall back to Courier New's Arabic, which doesn't join letters. */
+:root:lang(ar) {
+  --mono: 'Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Geeza Pro', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
 }

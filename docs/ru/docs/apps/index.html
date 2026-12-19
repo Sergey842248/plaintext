@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru" data-copied="Скопировано в буфер обмена">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приложения · Документация Plaintext</title>
+<meta name="description" content="Приложения Plaintext для iPhone, iPad, Mac и Android: нативные SwiftUI и Compose на одном ядре на Rust, с автозаполнением, ключами доступа и биометрической разблокировкой, а также нативные приложения для Linux и Windows.">
+<link rel="canonical" href="https://getplaintext.org/ru/docs/apps/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/apps/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/apps/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/apps/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/apps/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/apps/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/apps/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/apps/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/apps/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/apps/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/apps/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/apps/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/apps/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/apps/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/apps/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/apps/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/apps/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/apps/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/apps/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/apps/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/apps/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/apps/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/apps/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/apps/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://getplaintext.org/ru/docs/apps/">
+<meta property="og:title" content="Приложения · Документация Plaintext">
+<meta property="og:description" content="Приложения Plaintext для iPhone, iPad, Mac и Android: нативные SwiftUI и Compose на одном ядре на Rust, с автозаполнением, ключами доступа и биометрической разблокировкой, а также нативные приложения для Linux и Windows.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext и строка «Постквантовый менеджер паролей, содержимое которого ни один сервер никогда не сможет прочитать» поверх строк шифротекста на темной странице.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Документация", "item": "https://getplaintext.org/ru/docs/"}, {"@type": "ListItem", "position": 3, "name": "Приложения", "item": "https://getplaintext.org/ru/docs/apps/"}], "inLanguage": "ru"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ru/" aria-label="Plaintext — главная" translate="no">plain<span>text</span></a>
+  <nav aria-label="Сайт">
+    <a href="/ru/docs/">документация</a> <a href="/ru/docs/self-hosting/">собственный сервер</a> <a href="/ru/docs/security/">безопасность</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">исходный код</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="Face ID and Touch ID|AutoFill and passkeys on Apple devices|Android Keystore|UniFFI for Swift and Kotlin">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>документация</b> &middot; приложения</p>
+    <h1 data-calm>Все приложения нативные и работают на одном ядре на Rust</h1>
+    <p data-calm>Каждое приложение Plaintext нативно для своей платформы и обращается за всей криптографией к одному и тому же ядру на Rust (на iPhone, iPad, Mac и Android — через UniFFI), поэтому при аудите нужно проверить ровно одну реализацию протокола.</p>
+  </div>
+  <nav class="toc" aria-label="Документация">
+    <ol>
+      <li><a href="/ru/docs/">Обзор</a></li>
+      <li><a href="/ru/docs/self-hosting/">Собственный сервер</a></li>
+      <li><a href="/ru/docs/apps/" aria-current="page">Приложения</a></li>
+      <li><a href="/ru/docs/extension/">Расширение</a></li>
+      <li><a href="/ru/docs/cli/">Командная строка</a></li>
+      <li><a href="/ru/docs/sharing/">Общий доступ</a></li>
+      <li><a href="/ru/docs/agents/">Агенты и MCP</a></li>
+      <li><a href="/ru/docs/security/">Модель безопасности</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Статус</h2>
+<p>Приложение для iPhone, iPad и Mac есть <a href="https://apps.apple.com/app/id6840159660">в App Store</a>, а приложение для Android — <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">в Google Play</a>.</p>
+
+<h2 id="platforms">Платформы</h2>
+<table>
+<thead><tr><th scope="col">платформа</th><th scope="col">приложение</th><th scope="col">разблокировка</th></tr></thead>
+<tbody>
+<tr><th scope="row">iPhone и iPad</th><td>SwiftUI, с поставщиком учетных данных для автозаполнения и поставщиком ключей доступа</td><td>Face ID или Touch ID открывает доступ к ключу аккаунта в связке ключей</td></tr>
+<tr><th scope="row">Mac</th><td>SwiftUI, включает расширение для Safari и поставщика автозаполнения</td><td>Touch ID или пароль Mac через связку ключей</td></tr>
+<tr><th scope="row">Android</th><td>Compose, со службой автозаполнения, а на Android 14 и новее — с поставщиком ключей доступа для Credential Manager</td><td>отпечаток пальца или лицо с надежной биометрией через BiometricPrompt и Android Keystore</td></tr>
+<tr><th scope="row">Linux и Windows</th><td>нативные приложения для компьютеров выходят с <a href="/ru/#download">каждым релизом</a>, и командная строка тоже работает</td><td>Secret Service в Linux и диспетчер учетных данных в Windows для командной строки</td></tr>
+</tbody>
+</table>
+
+<h2 id="signup">Регистрация и добавление устройств</h2>
+<p>При регистрации секретный ключ создается на устройстве, и вы получаете аварийный набор — PDF для печати с QR-кодом — вместе с прямым предупреждением, что без него ничего нельзя восстановить. Приложение также сохраняет логин от аккаунта в личном сейфе: с паролем, секретным ключом и набором, запечатанный, как любая другая запись. Храните секретный ключ и вне сейфа, ведь копия внутри не может его открыть. Поскольку в этом сейфе хранится логин самого аккаунта, приложения никогда никому не открывают к нему доступ.</p>
+<p>Чтобы добавить устройство, укажите на нем адрес сервера, секретный ключ и пароль. Совершенно новому устройству всегда нужен секретный ключ — именно поэтому один лишь украденный пароль нигде не откроет ваш аккаунт.</p>
+
+<h2 id="unlock">Разблокировка</h2>
+<p>Быстрая разблокировка всегда означает, что ключ аккаунта лежит в связке ключей операционной системы под защитой биометрии; ваш пароль для этого никогда не сохраняется. На iPhone и iPad это Face ID, Touch ID или код-пароль, а на Mac — Touch ID или пароль Mac, потому что элемент связки ключей требует ту же системную проверку, что и экран блокировки. Android хранит сеансы только под защитой отпечатка пальца или лица с надежной биометрией, поэтому телефон, на котором есть только PIN-код блокировки экрана, разблокируется паролем Plaintext. Когда сеанс истекает, приложения снова просят пароль.</p>
+
+<h2 id="autofill">Автозаполнение и ключи доступа на iPhone, iPad и Mac</h2>
+<p>В приложении есть два расширения: поставщик автозаполнения, который подставляет пароли и ключи доступа из системной панели автозаполнения на iPhone, iPad и Mac, и расширение для Safari на Mac. Ни одно из них не хранит собственную копию. Они открывают запечатанные копии сейфов, которые приложение уже хранит, поэтому список появляется сразу, без сети, а сеанс приложения читают только после собственной проверки Face ID или Touch ID, которую панель автозаполнения запрашивает при каждом открытии.</p>
+<ul>
+<li>Логин, сохраненный не для того сайта, который его запрашивает, требует сначала подтверждения, поэтому похожий домен одним касанием ничего не получит.</li>
+<li>Системный список подсказок получает только сайты, имена пользователей и идентификаторы ключей доступа, но никогда — пароль или ключ, и очищается всякий раз, когда аккаунт удаляется с устройства.</li>
+<li>Ключи доступа хранятся в ваших записях рядом с паролем, а создает и использует их ядро на Rust. Новый ключ доступа попадает в запись, где уже есть ключ доступа для этого пользователя, а если такой нет — в логин сайта с этим именем пользователя.</li>
+</ul>
+
+<h2 id="android">Android</h2>
+<p>Приложение для Android хранит сеансы в Android Keystore под защитой отпечатка пальца или лица с надежной биометрией и использует StrongBox, если он есть в телефоне. Оно заполняет логины через службу автозаполнения Android, а на Android 14 и новее предлагает ключи доступа через Credential Manager. В настройках также можно импортировать данные из другого приложения через Credential Exchange, и ключи доступа при этом тоже переносятся.</p>
+
+<h2 id="everyday">Повседневные функции</h2>
+<ul>
+<li>«Недавно удаленные», где удаленные записи хранятся 30 дней, пока синхронизация у любого из редакторов не удалит их навсегда, и архив для записей, которые хочется убрать с глаз.</li>
+<li>Экспорт в незашифрованный JSON формата Bitwarden из настроек.</li>
+<li>Ваш тариф Plaintext Cloud в разделе «Аккаунт» с возможностью оформить подписку там, где это позволяет магазин приложений.</li>
+</ul>
+<p>В PARITY.md по каждой функции перечислено, что уже сделано в приложениях и что еще впереди, в сравнении с 1Password.</p>
+    <nav class="next" aria-label="Предыдущая и следующая страницы"><a href="/ru/docs/self-hosting/">&larr; Собственный сервер</a><a href="/ru/docs/extension/">Расширение &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext распространяется под лицензией MIT, его делает <a href="https://borodutch.com">Borodutch</a>. Эта документация составлена по <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> и <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, где есть все подробности.</p>
+  <nav aria-label="Подвал сайта">
+    <a href="/ru/">главная</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">релизы</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">исходный код</a> <a href="/terms/">условия</a> <a href="/privacy/">конфиденциальность</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Язык"><a href="/docs/apps/" hreflang="en" lang="en">English</a> <a href="/ar/docs/apps/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/apps/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/apps/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/apps/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/apps/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/apps/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/apps/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/apps/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/apps/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/apps/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/apps/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/apps/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/apps/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/apps/" hreflang="ru" lang="ru" aria-current="page">Русский</a> <a href="/sv/docs/apps/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/apps/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/apps/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/apps/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/apps/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/apps/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/apps/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

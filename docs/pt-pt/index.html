@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-PT" data-copied="Copiado para a área de transferência">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaintext: gestor de palavras-passe pós-quântico, auto-alojado ou na nuvem</title>
+<meta name="description" content="O Plaintext é um gestor de palavras-passe pós-quântico e de código aberto em que o servidor só vê texto cifrado. Para iPhone, iPad, Mac, Android e web, grátis no seu servidor ou no Plaintext Cloud por 3,49 $ por ano.">
+<link rel="canonical" href="https://getplaintext.org/pt-pt/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css?v=6">
+<script type="module" src="/field.js?v=4"></script>
+<script type="module" src="/landing.js?v=8"></script>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:url" content="https://getplaintext.org/pt-pt/">
+<meta property="og:title" content="Plaintext: gestor de palavras-passe pós-quântico, auto-alojado ou na nuvem">
+<meta property="og:description" content="O Plaintext é um gestor de palavras-passe pós-quântico e de código aberto em que o servidor só vê texto cifrado. Para iPhone, iPad, Mac, Android e web, grátis no seu servidor ou no Plaintext Cloud por 3,49 $ por ano.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logótipo do Plaintext e a frase «Um gestor de palavras-passe pós-quântico que nenhum servidor consegue alguma vez ler» sobre linhas de texto cifrado numa página escura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@backmeupplz">
+<meta name="twitter:creator" content="@backmeupplz">
+<meta name="twitter:title" content="Plaintext: gestor de palavras-passe pós-quântico, auto-alojado ou na nuvem">
+<meta name="twitter:description" content="O Plaintext é um gestor de palavras-passe pós-quântico e de código aberto em que o servidor só vê texto cifrado. Para iPhone, iPad, Mac, Android e web, grátis no seu servidor ou no Plaintext Cloud por 3,49 $ por ano.">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<meta name="twitter:image:alt" content="O logótipo do Plaintext e a frase «Um gestor de palavras-passe pós-quântico que nenhum servidor consegue alguma vez ler» sobre linhas de texto cifrado numa página escura.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plaintext", "url": "https://getplaintext.org/pt-pt/", "description": "Gestor de palavras-passe pós-quântico, de código aberto, auto-alojado e encriptado ponto a ponto, com um servidor em Rust, uma linha de comandos, um servidor MCP para agentes de IA e aplicações nativas.", "applicationCategory": "SecurityApplication", "operatingSystem": "Android, iOS, iPadOS, Linux, macOS, Windows", "codeRepository": "https://git.borodutch.com/backmeupplz/plaintext", "license": "https://opensource.org/licenses/MIT", "image": "https://getplaintext.org/og.png", "offers": [{"@type": "Offer", "name": "Auto-alojado", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Plaintext Cloud, anual", "price": "3.49", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "3.49", "priceCurrency": "USD", "billingDuration": "P1Y"}}, {"@type": "Offer", "name": "Plaintext Cloud, mensal", "price": "0.99", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "0.99", "priceCurrency": "USD", "billingDuration": "P1M"}}], "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "pt-PT"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="/pt-pt/" aria-label="Página inicial do Plaintext" translate="no">plain<span>text</span></a>
+    <nav aria-label="Site">
+      <a href="#download">Transferir</a> <a href="#post-quantum">Segurança</a> <a href="#compare">Comparar</a> <a href="#pricing">Preços</a> <a href="/pt-pt/docs/">Documentação</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Código-fonte</a>
+    </nav>
+    <a class="btn primary sm" href="#download">Obter o Plaintext</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" data-say="o servidor so ve texto cifrado|guarde palavras-passe em plaintext|selado antes de sair do dispositivo|base de dados roubada: so texto cifrado|o seu servidor ou o nosso, mesma cifra|experimente gratis no navegador">
+    <div class="wrap">
+      <div data-calm>
+        <h1>O Plaintext é um gestor de palavras-passe <span class="nw"><em>pós-quântico</em></span> que nenhum servidor consegue alguma vez ler.</h1>
+        <p class="sub">Vê as suas palavras-passe em texto simples, mas cada item é encriptado no seu dispositivo antes de sair dele, por isso o servidor só guarda texto cifrado. É de código aberto, gratuito quando usa o seu próprio servidor e custa <span class="nw">3,49 $ por ano</span> quando somos nós a geri-lo por si no Plaintext Cloud.</p>
+        <div class="ctas">
+          <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Transfira o Plaintext</span><span class="get-sub">em todos os seus dispositivos</span></span><span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <nav class="avail" aria-label="Disponível para">
+          <p>Disponível para</p>
+          <ul><li><a href="https://apps.apple.com/app/id6840159660" title="iPhone e iPad, na App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iPhone</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Mac, na Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac</span></a></li><li><a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext" title="Android, no Google Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span>Android</span></a></li><li><a href="#get-windows" title="Windows 10 e 11, também com o Scoop e o Chocolatey"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><span>Windows</span></a></li><li><a href="#get-linux" title="Linux: AppImage, .deb, .rpm, o AUR e o nosso PPA para Ubuntu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><span>Linux</span></a></li><li><a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho" title="Chrome, Brave e outros navegadores Chromium, na Chrome Web Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg><span>Chrome</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Safari, com a aplicação para Mac na Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 1.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4zM16.8 7.2l-3.1 6.5-6.5 3.1 3.1-6.5zM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg><span>Safari</span></a></li><li><a href="/app/" title="A aplicação web, sem nada para instalar"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9zm1.5-3.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span>Web</span></a></li><li><a href="#get-cli" title="A linha de comandos para macOS, Linux e Windows"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM6.3 8.7l3.3 3.3-3.3 3.3 1.4 1.4 4.7-4.7-4.7-4.7zM12.5 15v2H18v-2z"/></svg><span>Terminal</span></a></li><li><a href="#self-host" title="O seu próprio servidor, com um único comando Docker"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg><span>Docker</span></a></li></ul>
+        </nav>
+        <p class="cta-note">O Plaintext Cloud começa com <span class="nw">14 dias</span> grátis e <span class="nw">1 GB</span> de armazenamento, sem precisar de cartão. Também pode <a href="/app/">abrir a aplicação web</a>, <a href="#download">escolher outro dispositivo</a> ou <a href="/pt-pt/docs/self-hosting/">usar o seu próprio servidor</a>.</p>
+        <ul class="proof"><li><a href="https://git.borodutch.com/backmeupplz/plaintext">Código aberto com licença MIT</a></li><li><a href="#sharing">Partilha para toda a família</a></li><li><a href="/pt-pt/docs/security/">Criptografia híbrida <span class="nw">pós-quântica</span></a></li></ul>
+      </div>
+      <div class="demo card" data-view="you" data-calm>
+        <div class="flip" role="group" aria-label="Quem está a ver">
+          <button type="button" data-view="you" aria-pressed="true">O que vê</button>
+          <button type="button" data-view="server" aria-pressed="false">O que o servidor guarda</button>
+        </div>
+        <div class="item" aria-live="off">
+          <div class="item-head">
+            <span class="item-icon" aria-hidden="true" translate="no">N</span>
+            <div><div class="item-title" data-plain="Netflix" translate="no">Netflix</div><div class="item-sub" data-plain="Cofre Família">Cofre Família</div></div>
+          </div>
+          <dl class="fields">
+            <div><dt>site</dt><dd data-plain="netflix.com" translate="no">netflix.com</dd></div>
+            <div><dt>nome de utilizador</dt><dd data-plain="family@example.com" translate="no">family@example.com</dd></div>
+            <div><dt>palavra-passe</dt><dd data-plain="cavalo correto pilha agrafo">cavalo correto pilha agrafo</dd></div>
+            <div><dt>nota</dt><dd data-plain="o PIN do perfil das crianças é 4711">o PIN do perfil das crianças é 4711</dd></div>
+          </dl>
+          <div class="seal" translate="no"><span>XChaCha20-Poly1305</span><span>X25519 + ML-KEM-768</span><span>Ed25519 + ML-DSA-65</span></div>
+        </div>
+        <p class="caption">Vire o cartão para perceber porque escolhemos este nome: vê a sua credencial em texto simples, enquanto o servidor só guarda texto cifrado e selado.</p>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="pillars" aria-labelledby="why">
+    <h2 class="sr" id="why">Porquê o Plaintext</h2>
+    <div class="wrap grid3"><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Feito para sobreviver aos computadores quânticos</h3><p>Cada chave de cofre e cada item partilhado é selado com algoritmos clássicos e <span class="nw">pós-quânticos</span> em conjunto, por isso o seu cofre continua fechado a menos que ambas as metades sejam quebradas.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Use o seu próprio servidor ou o nosso</h3><p>Inicie o servidor de código aberto em casa com um único comando Docker, ou registe-se no Plaintext Cloud. Ambos correm o mesmo código e guardam os seus cofres apenas como texto cifrado.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.6M6.3 6.3C4.3 7.7 2.7 9.8 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4"/></svg></div><h3>Nada que um servidor invadido possa quebrar</h3><p>O seu dispositivo tranca cada item com a sua palavra-passe e uma chave secreta de <span class="nw">128 bits</span> que o servidor nunca recebe, por isso uma base de dados roubada não pode ser lida nem quebrada offline.</p></div></div>
+  </section>
+
+  <section id="look" class="look">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Tem o aspeto e a sensação do gestor de palavras-passe que já conhece.</h2>
+        <p>As suas credenciais, cartões e notas ficam numa lista simples, uma credencial abre-se com um toque e as verificações incorporadas indicam-lhe que palavras-passe são fracas, reutilizadas ou não têm código de utilização única. Também pode partilhar um cofre Família com todos lá em casa. Estas são capturas de ecrã reais da aplicação para iPhone e iPad.</p>
+      </div>
+      <div class="shots" data-calm data-reveal>
+        <figure class="shot phone"><a href="/shots/iphone-1-big.webp"><img src="/shots/iphone-1.webp" srcset="/shots/iphone-1-300.webp 300w, /shots/iphone-1.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="A lista de itens da aplicação para iPhone, com credenciais do Figma, do GitHub, da Google, de uma rede Wi-Fi de casa, da Netflix e de um banco."></a><figcaption>Todos os seus itens no iPhone</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-2-big.webp"><img src="/shots/iphone-2.webp" srcset="/shots/iphone-2-300.webp 300w, /shots/iphone-2.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="Uma credencial do GitHub aberta no iPhone, com o nome de utilizador, uma palavra-passe oculta, o site e uma sugestão para adicionar um código de utilização única."></a><figcaption>Uma credencial, pronta a copiar ou preencher</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-3-big.webp"><img src="/shots/iphone-3.webp" srcset="/shots/iphone-3-300.webp 300w, /shots/iphone-3.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="O Watchtower no iPhone, a contar as palavras-passe fracas, reutilizadas e comprometidas, as credenciais em sites não seguros e as credenciais que podiam usar códigos de dois fatores."></a><figcaption>O Watchtower verifica as suas palavras-passe</figcaption></figure>
+        <figure class="shot tablet"><a href="/shots/ipad-1-big.webp"><img src="/shots/ipad-1.webp" srcset="/shots/ipad-1-500.webp 500w, /shots/ipad-1.webp 1000w" sizes="(max-width: 520px) 92vw, (max-width: 1040px) 60vw, 26rem" width="1000" height="1333" loading="lazy" decoding="async" alt="A aplicação para iPad em três colunas: a barra lateral com os cofres e as etiquetas, a lista de itens e uma credencial do GitHub aberta à direita."></a><figcaption>A aplicação para iPad, em três colunas</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="sharing">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Partilhe palavras-passe com a família e mantenha privadas as credenciais de cada um.</h2>
+        <p class="lead">Cada pessoa tem a sua própria conta, e partilha um cofre Família com as credenciais que todos usam, como a Netflix, o banco ou a escola dos miúdos. Cada pessoa vê apenas os cofres que partilha com ela, como proprietário, editor ou leitor, e quando alguém sai, o cofre recebe uma chave nova para que nada do que for adicionado depois lhe chegue.</p>
+        <p>No Plaintext Cloud cada pessoa tem o seu próprio plano, por isso uma família de quatro paga <span class="nw">13,96 $ por ano</span> no total, e no seu próprio servidor todos entram gratuitamente com um convite. Ninguém pode repor uma palavra-passe esquecida, nem mesmo nós, por isso imprima o kit de emergência de cada pessoa, uma página com a respetiva chave secreta e uma linha para escrever a palavra-passe, e guarde-o num local seguro.</p>
+        <p>Nos bastidores, uma lista de membros assinada e encadeada por hashes permite a cada dispositivo verificar quem pertence a um cofre sem confiar no servidor. Também pode enviar uma ligação para um único item que expira no prazo de <span class="nw">30 dias</span>, com a respetiva chave guardada na parte da ligação que o servidor nunca vê. <a href="/pt-pt/docs/sharing/">A documentação sobre partilha</a></p>
+      </div>
+      <div class="roster card" data-calm data-reveal aria-hidden="true">
+        <div class="roster-head"><strong>Família</strong><span>lista v7 · assinada</span></div>
+        <ul>
+          <li><span class="av">E</span><span>eu</span><span>proprietário</span></li>
+          <li><span class="av">S</span><span>sam</span><span>editor</span></li>
+          <li><span class="av">L</span><span>lily</span><span>leitor</span></li>
+          <li class="gone"><span class="av">A</span><span>ama</span><span>removida</span></li>
+        </ul>
+        <p class="roster-foot">ama removida → chave do cofre rodada, todos os itens selados de novo</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Tenha o Plaintext em todos os seus dispositivos, e o seu cofre acompanha-o.</h2>
+        <p>Todas as aplicações correm o mesmo núcleo de Rust de código aberto, por isso cada uma verifica os seus cofres da mesma forma. Inicia sessão num dispositivo novo digitalizando um código com outro que já usa, ou introduzindo a sua chave secreta e a sua palavra-passe.</p>
+      </div>
+      <!-- One card per channel. The hero button copies data-label, data-sub and the [data-go] link of the
+           first live card for the visitor's device (landing.js), so going live is adding that link here.
+           A link with data-browser="chrome|firefox|edge" is offered only in that browser, so the extension
+           card takes one link per store, e.g. <a class="btn primary" data-go data-browser="firefox" href="…">Add to Firefox</a>.
+           data-test sends the hero to the card instead of the link: drop it when a card's link is a store listing. -->
+      <ul class="gets" data-calm data-reveal>
+        <li class="get card" id="get-ios" data-os="ios" data-label="Descarregar na App Store" data-sub="grátis para iPhone e iPad">
+          <h3>iPhone e iPad</h3>
+          <p>A aplicação nativa desbloqueia com Face ID ou Touch ID e preenche as suas palavras-passe, códigos de utilização única e chaves de acesso através do Preenchimento automático.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Descarregar na App Store</a>
+        </li>
+        <li class="get card" id="get-mac" data-os="mac" data-label="Transferir para Mac" data-sub="grátis na Mac App Store">
+          <h3>Mac</h3>
+          <p>A mesma aplicação corre nativamente no Mac, com Touch ID, chaves de acesso e uma extensão para o Safari incluída.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Descarregar na Mac App Store</a>
+        </li>
+        <li class="get card" id="get-android" data-os="android" data-label="Disponível no Google Play" data-sub="grátis para telemóveis e tablets">
+          <h3>Android</h3>
+          <p>A aplicação para telemóveis, tablets e dobráveis desbloqueia com a sua impressão digital ou o seu rosto, preenche credenciais através do Preenchimento automático do Android e guarda chaves de acesso no Android 14 e posterior.</p>
+          <a class="btn primary" data-go href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">Disponível no Google Play</a>
+        </li>
+        <li class="get card" id="get-web" data-os="web" data-label="Abrir a aplicação web" data-sub="nada para instalar">
+          <h3>Qualquer navegador</h3>
+          <p>A aplicação web corre inteiramente no seu navegador, encripta no seu dispositivo como as outras e é a forma mais rápida de experimentar o Plaintext.</p>
+          <a class="btn primary" data-go href="/app/">Abrir a aplicação web</a>
+        </li>
+        <li class="get card" id="get-windows" data-os="windows" data-test data-label="Transferir para Windows" data-sub="grátis para Windows 10 e 11">
+          <h3>Windows</h3>
+          <p>A aplicação nativa para Windows 10 e 11 desbloqueia com o Windows Hello. Até chegar à Microsoft Store, o instalador é assinado com o nosso próprio certificado, por isso confia nesse certificado uma vez antes de o instalar, ou usa antes o zip portátil. Com o <a href="https://scoop.sh">Scoop</a>, <code><span class="nw">scoop bucket add</span> plaintext https://<wbr>github.com/<wbr>backmeupplz/<wbr>scoop-bucket</code> e depois <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext-desktop</code> instalam a aplicação, e <code><span class="nw">scoop update</span> plaintext-desktop</code> traz as novas versões. Com o <a href="https://community.chocolatey.org/packages/plaintext-desktop">Chocolatey</a>, <code><span class="nw">choco install</span> plaintext-desktop</code> instala-a e <code><span class="nw">choco upgrade</span> plaintext-desktop</code> atualiza-a.</p>
+          <a class="btn" data-go href="https://git.borodutch.com/backmeupplz/plaintext/releases/tag/v0.1.10">Obter o Plaintext para Windows</a>
+        </li>
+        <li class="get card" id="get-linux" data-os="linux" data-test data-label="Transferir para Linux" data-sub="grátis para computadores x86-64">
+          <h3>Linux</h3>
+          <p>A aplicação nativa para computador está disponível como pacote .deb para Debian e Ubuntu 24.04 ou posterior, como pacote .rpm para Fedora e como AppImage para tudo o resto, e quem usa Arch pode instalá-la a partir do AUR com <code><span class="nw">yay -S</span> plaintext-desktop-bin</code>. No Debian, no Ubuntu e no Fedora também pode <a href="/pt-pt/docs/cli/#linux">adicionar o nosso repositório apt ou dnf</a>, para que a aplicação se atualize juntamente com o resto do sistema. No Ubuntu 24.04 LTS e 26.04 LTS, o nosso PPA faz o mesmo: o Launchpad compila-o a partir do código-fonte para x86-64 e ARM de 64 bits, e <code><span class="nw">sudo add-apt-repository</span> ppa:borodutch/<wbr>plaintext</code> adiciona-o.</p>
+          <a class="btn" data-go href="https://github.com/backmeupplz/plaintext/releases/download/v0.1.10/plaintext-linux-0.1.10-x86_64.AppImage">Transferir o AppImage</a> <a class="btn" href="https://github.com/backmeupplz/plaintext/releases/tag/v0.1.10">Obter o .deb ou o .rpm</a>
+        </li>
+        <li class="get card" id="get-extension" data-os="extension" data-label="Adicionar ao navegador" data-sub="grátis na loja de extras do seu navegador">
+          <h3>Chrome, Edge e Brave</h3>
+          <p>A extensão para o navegador está na Chrome Web Store, a partir da qual o Brave e outros navegadores Chromium também a instalam, e nos Edge Add-ons para o Microsoft Edge, enquanto a versão para Firefox chegará assim que a Mozilla a tiver analisado. Num Mac, a extensão para o Safari já vem com a aplicação da App Store.</p>
+          <a class="btn primary" data-go data-browser="chrome" href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Adicionar ao Chrome</a> <a class="btn" data-go data-browser="edge" href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Adicionar ao Edge</a>
+        </li>
+        <li class="get card" id="get-cli" data-os="cli">
+          <h3>Linha de comandos</h3>
+          <p>Instale-a no macOS ou no Linux com um único comando, que verifica a assinatura da versão antes de instalar o que quer que seja, ou use <code>brew&nbsp;install backmeupplz/<wbr>tap/<wbr>plaintext</code>, <code><span class="nw">yay -S</span> plaintext-bin</code>, <code>npm&nbsp;install -g plaintext-cli</code>, <code>cargo&nbsp;install --locked plaintext-cli</code> e, no Windows, <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext</code> a partir do <a href="https://github.com/backmeupplz/scoop-bucket">nosso bucket do Scoop</a>, <code><span class="nw">choco install</span> plaintext</code> a partir do <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> ou <a href="https://github.com/backmeupplz/plaintext/releases/latest">a versão para Windows</a>.</p>
+          <button class="copy" type="button" data-copy-label="copiar" data-copied-label="copiado" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button>
+        </li>
+        <li class="get card" id="get-server" data-os="server">
+          <h3>O seu próprio servidor</h3>
+          <p>Execute o mesmo servidor que o Plaintext Cloud usa num computador em casa ou numa pequena VPS com um único comando Docker, gratuitamente e para tantas pessoas quantas o seu disco aguentar.</p>
+          <a class="btn" href="#self-host">Ver o comando Docker</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Eis como o Plaintext se compara com o 1Password e o Bitwarden, com toda a honestidade.</h2>
+        <p>Ambos são gestores de palavras-passe maduros em que milhões de pessoas confiam e, em alguns aspetos, continuam à frente. O Plaintext é para quem quer encriptação pós-quântica hoje, um servidor de código aberto que pode gerir por si próprio e um preço que, arredondado, é praticamente nada.</p>
+      </div>
+      <div class="compare card" data-calm data-reveal>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Plaintext</th><th scope="col" role="columnheader">1Password</th><th scope="col" role="columnheader">Bitwarden</th></tr></thead>
+          <tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Quanto paga uma pessoa</th><td role="cell" data-th="Plaintext">Nada se for auto-alojado, ou <span class="nw">3,49 $ por ano</span> no Plaintext Cloud</td><td role="cell" data-th="1Password"><span class="nw">47,88 $ por ano</span>, ou <span class="nw">35,88 $</span> no primeiro ano com a atual oferta para novos clientes</td><td role="cell" data-th="Bitwarden">Nada no plano gratuito, ou <span class="nw">19,80 $ por ano</span> pelo Premium</td></tr><tr role="row"><th scope="row" role="rowheader">Quanto paga uma família de quatro</th><td role="cell" data-th="Plaintext"><span class="nw">13,96 $ por ano</span> no Plaintext Cloud, ou nada no seu próprio servidor</td><td role="cell" data-th="1Password"><span class="nw">71,88 $ por ano</span> para até cinco pessoas, ou <span class="nw">53,88 $</span> no primeiro ano com a atual oferta</td><td role="cell" data-th="Bitwarden"><span class="nw">47,88 $ por ano</span> para até seis pessoas</td></tr><tr role="row"><th scope="row" role="rowheader">Código aberto</th><td role="cell" data-th="Plaintext">Sim, todas as partes, com licença MIT</td><td role="cell" data-th="1Password">Não</td><td role="cell" data-th="Bitwarden">Sim, com algumas funcionalidades pagas sob a licença própria do Bitwarden</td></tr><tr role="row"><th scope="row" role="rowheader">Executar no seu próprio servidor</th><td role="cell" data-th="Plaintext">Sim, o mesmo servidor do Plaintext Cloud, gratuitamente</td><td role="cell" data-th="1Password">Não</td><td role="cell" data-th="Bitwarden">Sim, e algumas funcionalidades exigem uma licença paga</td></tr><tr role="row"><th scope="row" role="rowheader">Encriptação pós-quântica</th><td role="cell" data-th="Plaintext">Hoje, para chaves partilhadas, assinaturas e ligações</td><td role="cell" data-th="1Password">Ligações e chaves de acesso hoje, com o resto previsto para 2027</td><td role="cell" data-th="Bitwarden">Chaves de assinatura para contas novas hoje, com a partilha de chaves prevista para 2027</td></tr><tr role="row"><th scope="row" role="rowheader">Uma chave secreta além da palavra-passe</th><td role="cell" data-th="Plaintext">Sim, 128 bits que o servidor nunca vê</td><td role="cell" data-th="1Password">Sim, 128 bits que o servidor nunca vê</td><td role="cell" data-th="Bitwarden">Não, só a palavra-passe mestra protege o cofre</td></tr><tr role="row"><th scope="row" role="rowheader">Recuperação se esquecer a palavra-passe</th><td role="cell" data-th="Plaintext">Nenhuma, por isso guarde bem o seu kit de emergência</td><td role="cell" data-th="1Password">Um organizador familiar ou o administrador da equipa pode recuperar o seu acesso</td><td role="cell" data-th="Bitwarden">Contactos de emergência de confiança com o Premium, e recuperação pelo administrador nas organizações</td></tr><tr role="row"><th scope="row" role="rowheader">Aplicações</th><td role="cell" data-th="Plaintext">iPhone, iPad, Mac, Android, Windows, Linux, web e linha de comandos</td><td role="cell" data-th="1Password">Todas as principais plataformas</td><td role="cell" data-th="Bitwarden">Todas as principais plataformas</td></tr><tr role="row"><th scope="row" role="rowheader">Extensões para navegador</th><td role="cell" data-th="Plaintext">Chrome e Brave a partir da Chrome Web Store, Edge a partir dos Edge Add-ons e Safari com a aplicação para Mac, com o Firefox em análise</td><td role="cell" data-th="1Password">Todos os principais navegadores</td><td role="cell" data-th="Bitwarden">Todos os principais navegadores</td></tr><tr role="row"><th scope="row" role="rowheader">Historial</th><td role="cell" data-th="Plaintext">Novo e em fase inicial de desenvolvimento, ainda sem auditoria externa</td><td role="cell" data-th="1Password">Anos de utilização e auditorias externas regulares</td><td role="cell" data-th="Bitwarden">Anos de utilização e auditorias externas regulares</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note after" data-calm>Consultámos as próprias páginas de preços e os anúncios pós-quânticos do 1Password e do Bitwarden a <span class="nw">8 de dezembro de 2026</span>, e os preços são faturados anualmente. O Plaintext importa o seu cofre de qualquer um deles, e o <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> compara em detalhe todas as funcionalidades do 1Password.</p>
+    </div>
+  </section>
+
+  <section id="post-quantum" data-say="colhe agora, falha a decifrar depois|classico e pos-quantico em conjunto|tem de quebrar as duas metades|as duas assinaturas tem de validar|chaves de 256 bits em cada selo|selado contra computadores quanticos">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Uma base de dados roubada hoje continua trancada mesmo quando chegarem os computadores quânticos.</h2>
+        <p>Quem copiar hoje uma base de dados encriptada pode guardá-la durante anos e esperar que um computador quântico quebre as chaves que a protegem. Esperar que essas máquinas existam deixa os dados antigos expostos.</p><p>O Plaintext junta matemática clássica e <span class="nw">pós-quântica</span> em cada selo. As chaves dos cofres e os itens partilhados combinam <span class="nw">X25519</span> com <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>), e cada assinatura usa tanto <span class="nw">Ed25519</span> como <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>). O selo aguenta a menos que ambas as metades falhem, por isso uma falha no algoritmo mais recente continua a deixar o clássico de pé.</p>
+      </div>
+      <div data-calm data-reveal>
+        <div class="halves" data-attack="off">
+          <div class="half classic card"><strong>Clássico: <span class="nw">X25519</span> + <span class="nw">Ed25519</span></strong><span class="broke">quebrado pelo algoritmo de Shor</span><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">+</div>
+          <div class="half quantum card"><strong><span class="nw">Pós-quântico</span>: <span class="nw">ML-KEM-768</span> + <span class="nw">ML-DSA-65</span></strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">=</div>
+          <div class="half result card"><span class="k">o seu cofre</span><strong>Um único selo híbrido que aguenta a menos que ambas as metades quebrem</strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        </div>
+        <button class="btn attack" type="button" aria-pressed="false" data-off="Lançar um computador quântico" data-on="Retirar o computador quântico"><span>Lançar um computador quântico</span></button>
+      </div>
+      <details class="algos" data-calm>
+        <summary>Ver todos os algoritmos que o Plaintext usa</summary>
+        <div class="algos-box card">
+          <table>
+            <thead><tr><th scope="col">o quê</th><th scope="col">como</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Chaves seladas para pessoas</th><td>X25519 e ML-KEM-768 (FIPS 203), combinados como no X-Wing</td></tr>
+              <tr><th scope="row">Assinaturas</th><td>Ed25519 e ML-DSA-65 (FIPS 204), e ambas têm de ser válidas</td></tr>
+              <tr><th scope="row">Itens e ficheiros</th><td>XChaCha20-Poly1305 com chaves de 256 bits, um bloco selado por item</td></tr>
+              <tr><th scope="row">A sua palavra-passe</th><td>Argon2id (64 MiB, três passagens) combinado com a chave secreta de 128 bits</td></tr>
+              <tr><th scope="row">Ligações</th><td>a troca de chaves X25519MLKEM768, oferecida em primeiro lugar por HTTPS</td></tr>
+            </tbody>
+          </table>
+          <p class="note">O guia de segurança documenta quatro exceções. As chaves de segurança FIDO2 e as chaves de acesso dos sites usam os algoritmos clássicos que o respetivo hardware e os sites pedem, as impressões digitais das chaves continuam curtas o suficiente para serem lidas em voz alta, e a chave secreta de <span class="nw">128 bits</span> mantém cerca de 64 bits de força contra um atacante quântico, além da sua palavra-passe. <a href="/pt-pt/docs/security/#post-quantum">Pós-quântico na documentação de segurança</a></p>
+        </div>
+      </details>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="steps" id="start">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Pode experimentar o Plaintext em poucos minutos, diretamente no seu navegador.</h2></div>
+      <ol data-calm data-reveal><li class="card"><h3>Registe-se e guarde o seu kit de emergência</h3><p>Abra a aplicação web, escolha uma palavra-passe e deixe o seu dispositivo criar a sua chave secreta. Guarde o kit de emergência num local seguro, porque ninguém pode repor a palavra-passe.</p></li><li class="card"><h3>Traga o seu cofre atual consigo</h3><p>Não precisa de começar do zero. A aplicação web importa do 1Password, do Bitwarden ou de um ficheiro CSV, e a linha de comandos também lê Credential Exchange.</p></li><li class="card"><h3>Adicione o telemóvel e o computador</h3><p>Instale a aplicação nos seus outros dispositivos e inicie sessão digitalizando um código entre um dispositivo que já usa e o novo, para nunca ter de escrever a sua chave secreta.</p></li></ol>
+      <div class="ctas" data-calm>
+        <a class="btn primary lg" href="/app/">Experimente grátis no seu navegador <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="server" data-say="nao le titulos, notas nem urls|aqui nao se adivinha offline|nenhum retrocesso passa despercebido|sem custodia nem porta das traseiras|sem cifra antiga para onde descer|cada manifesto e assinado e verificado">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Construímos o Plaintext partindo do princípio de que o próprio servidor se pode virar contra si.</h2>
+        <p>A maioria dos gestores de palavras-passe protege-o de estranhos, mas confia no seu próprio backend. O Plaintext parte do princípio de que o servidor pode mentir, reenviar cofres antigos, distribuir chaves públicas falsas ou divulgar a base de dados inteira, e mesmo assim nunca chegar perto dos seus segredos.</p>
+      </div>
+      <div class="ledger" data-calm data-reveal>
+        <div class="card can"><h3>O servidor pode</h3><ul><li>Pode ver nomes de utilizador, quem partilha que cofre, número de itens, tamanhos com preenchimento, horários, nomes de dispositivos e endereços IP.</li><li>Pode recusar o serviço ou apagar tudo o que guarda.</li><li>Pode apresentar um utilizador falso a alguém que ainda não verificou ninguém.</li></ul></div>
+        <div class="card cannot"><h3>O servidor não pode</h3><ul><li>Não pode ler nenhum item, título, URL, nota, nome de cofre, mensagem ou anexo.</li><li>Não pode adivinhar a sua palavra-passe offline, porque também precisaria da sua chave secreta de <span class="nw">128 bits</span>.</li><li>Não pode trocar, eliminar ou alterar itens, nem fazer um dispositivo voltar a um cofre mais antigo, sem que os seus dispositivos o detetem.</li></ul></div>
+      </div>
+      <p class="after" data-calm>Este design responde aos ataques ao protocolo que Scarlata et al. encontraram no Bitwarden e no Vaultwarden no seu estudo da USENIX Security 2026. O servidor de cofres não pode escolher definições mais fracas, recorrer a uma cifra antiga, guardar ou recuperar chaves em custódia, nem servir o código do cofre web. <a href="/pt-pt/docs/security/">Ler o modelo de segurança</a></p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="self-host" data-say="um binario estatico de rust com sqlite|um comando docker num pc de casa|o seu dominio, a sua rede ou tailscale|corre em amd64 e arm64|a primeira conta e a do admin|copia de seguranca a cada hora">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Um único comando Docker transforma um pequeno computador em casa no seu próprio servidor.</h2>
+        <p class="lead">O servidor é um único binário estático em Rust com SQLite, sem outros serviços para gerir. Uma pequena VPS ou um computador de sobra em casa chega perfeitamente, e a imagem Docker, que pode obter a partir do registo do GitHub ou do Docker Hub como <code>backmeupplz/plaintext-server</code>, corre tanto em amd64 como em arm64. Coloque-o atrás de HTTPS no seu próprio domínio, na sua rede local ou num nome do Tailscale, e aponte-o para esse endereço. No TrueNAS está nas aplicações da comunidade e, no Umbrel, pode adicionar a loja de aplicações da comunidade do Plaintext e instalá-lo com um clique.</p>
+        <p>A primeira conta a registar-se torna-se a do administrador, sem nenhum código de configuração para escrever, e todas as seguintes entram com um convite. A cada hora, o servidor também escreve uma cópia consistente da sua base de dados, por isso qualquer cópia de segurança normal do volume contém sempre uma base de dados completa.</p>
+        <p><a href="/pt-pt/docs/self-hosting/">O guia de auto-alojamento</a></p>
+      </div>
+      <div class="term card" data-calm data-reveal>
+        <div class="term-bar"><i></i><i></i><i></i><span>o seu servidor</span><button class="copy" type="button" data-copy-label="copiar" data-copied-label="copiado" data-copy="docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com \
+  ghcr.io/backmeupplz/plaintext-server"><span class="sr">Copiar o comando</span></button></div>
+<pre><code><span class="ln"><span class="p">$ </span>docker run -d --name plaintext -v plaintext:/<wbr>data -p 127.0.0.1:8080:8080&nbsp;\</span><span class="ln">    -e PLAINTEXT_URL=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    ghcr.io/<wbr>backmeupplz/<wbr>plaintext-server</span></code></pre>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="devs" data-say="a um comando de distancia no terminal|desbloqueio por terminal, como o sudo|cada agente tem a sua propria conta|segredos injetados, fora do contexto|cada leitura de agente e auditada|traga o seu cofre numa importacao">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Use o seu cofre no terminal e dê aos agentes de IA contas próprias.</h2></div>
+      <div class="tabs" data-calm data-reveal>
+        <div role="tablist" aria-label="Linha de comandos e agentes">
+          <button role="tab" type="button" id="tab-cli" aria-controls="panel-cli" aria-selected="true">Linha de comandos</button>
+          <button role="tab" type="button" id="tab-agents" aria-controls="panel-agents" aria-selected="false">Agentes de IA</button>
+        </div>
+        <div class="split" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli">
+          <div class="prose">
+            <p class="lead">O comando plaintext guarda a sua chave secreta e a sua sessão no porta-chaves do sistema e, no macOS e no Linux, cada desbloqueio de <span class="nw">12 horas</span> fica limitado a esse terminal, tal como o sudo, para que os scripts não possam aproveitar-se dele. Suporta vários servidores, chaves de segurança FIDO2 e versões assinadas.</p>
+            <p><a href="/pt-pt/docs/cli/">A documentação da linha de comandos</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="ln"><span class="p">$ </span>curl -fsSL https://<wbr>getplaintext.org/<wbr>install | sh   <span class="c"># or: brew install backmeupplz/<wbr>tap/<wbr>plaintext</span></span><span class="ln"><span class="p">$ </span>plaintext signup --server https://<wbr>vault.example.com --username alice</span><span class="ln"><span class="p">$ </span>plaintext add GitHub --username alice --generate --url https://<wbr>github.com</span><span class="ln"><span class="p">$ </span>plaintext get github</span><span class="ln"><span class="p">$ </span>plaintext import 1pux ~/<wbr>Downloads/<wbr>export.1pux</span></code></pre>
+          </div>
+        </div>
+        <div class="split" role="tabpanel" id="panel-agents" aria-labelledby="tab-agents">
+          <div class="prose">
+            <p class="lead">Dê a cada agente de IA a sua própria conta, com funções, datas de expiração e leituras registadas num registo de auditoria. A injeção de segredos e o plaintext mcp permitem que as ferramentas corram com segredos sem colocar os valores no contexto do modelo. Um modelo que executa comandos continua a conseguir chegar a tudo o que os cofres dele contêm, por isso partilhe apenas os cofres de que ele precisa.</p>
+            <p><a href="/pt-pt/docs/agents/">A documentação sobre agentes</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="ln"><span class="c"># on your computer, which prints a ptk_… key once</span></span><span class="ln"><span class="p">$ </span>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d</span><span class="ln"></span><span class="ln"><span class="c"># wherever the agent runs</span></span><span class="ln"><span class="p">$ </span>DATABASE_URL=<wbr>"pt://<wbr>Infra/<wbr>Prod DB/<wbr>password" plaintext run -- ./<wbr>migrate</span><span class="ln"><span class="p">$ </span>claude mcp add plaintext -e PLAINTEXT_SERVER=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    -e PLAINTEXT_AGENT_KEY=<wbr>ptk_… -- plaintext mcp</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="pricing" data-say="auto-alojado e gratis para sempre|codigo aberto com licenca mit|3,49 $ por ano ou 0,99 $ por mes|10 gb com copias todas as noites|14 dias gratis sem cartao|contas expiradas ficam so de leitura">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>O auto-alojamento é gratuito, e o Plaintext Cloud custa menos do que um café por ano.</h2>
+        <p>Ambos correm exatamente o mesmo servidor de código aberto e guardam os seus cofres estritamente como texto cifrado. A única diferença é quem mantém a máquina a funcionar: o próprio utilizador ou nós.</p>
+      </div>
+      <div class="plans" data-calm data-reveal>
+        <div class="plan card">
+          <h3>Auto-alojado</h3>
+          <p class="price">Grátis <span>para sempre</span></p>
+          <ul><li>É grátis para sempre, com todas as funcionalidades, todos os clientes e a linha de comandos incluídos.</li><li>O seu servidor guarda tantas contas e tantos dados quantos o seu disco conseguir conter.</li><li>Todo o código tem licença MIT e continua a ser de código aberto.</li></ul>
+          <a class="btn lg" href="/pt-pt/docs/self-hosting/">Use o seu próprio servidor</a>
+        </div>
+        <div class="plan card featured">
+          <h3>Plaintext Cloud</h3>
+          <p class="price">3,49 $ <span>por ano, ou 0,99 $ por mês</span></p>
+          <ul><li>O plano de cada pessoa custa <span class="nw">3,49 $</span> por ano ou <span class="nw">0,99 $</span> por mês, e somos nós que gerimos o servidor, com cópias de segurança todas as noites.</li><li>Tem <span class="nw">10 GB</span> de armazenamento para os seus cofres, itens e anexos encriptados.</li><li>Os primeiros <span class="nw">14 dias</span> são grátis, com <span class="nw">1 GB</span> de armazenamento, e não precisa de cartão para começar.</li></ul>
+          <a class="btn primary lg" href="/app/">Experimente grátis no seu navegador <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <p class="note" data-calm>Se o seu plano expirar, a sua conta passa simplesmente a só de leitura até o renovar. Nada é apagado quando um plano termina, e pode sempre ler e exportar tudo. Uma conta só pode ser eliminada depois de ficar só de leitura durante um ano inteiro sem nenhum início de sessão, após um aviso nas aplicações. Os <a href="/terms/">termos</a> e a <a href="/privacy/">política de privacidade</a> têm os pormenores.</p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head" data-calm><h2>Perguntas e respostas</h2></div>
+      <div class="faq" data-calm><details><summary>O Plaintext já está pronto a usar?</summary><p>O Plaintext é novo e está numa fase inicial de desenvolvimento, mas pode usá-lo todos os dias. A aplicação para iPhone, iPad e Mac está <a href="https://apps.apple.com/app/id6840159660">na App Store</a>, a aplicação para Android está <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">no Google Play</a>, e a aplicação web, a linha de comandos e o servidor funcionam e são testados de ponta a ponta. As aplicações para Windows e Linux saem com cada versão, e a extensão para o navegador está <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">na Chrome Web Store</a> e <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">nos Edge Add-ons</a>, com o Firefox a seguir.</p></details><details><summary>Toda a família pode usá-lo?</summary><p>Sim. Cada pessoa tem a sua própria conta, e partilha um cofre Família com cada uma delas como proprietário, editor ou leitor. No Plaintext Cloud cada conta tem o seu próprio plano e, no seu próprio servidor, todos entram gratuitamente com um convite. Remover alguém dá ao cofre uma chave nova, por isso essa pessoa não consegue ler nada do que for adicionado depois de sair.</p></details><details><summary>O que acontece se eu esquecer a palavra-passe ou perder a chave secreta?</summary><p>Gostaríamos de poder ajudar se isso acontecesse, mas ninguém, nem sequer um administrador, consegue recuperar a sua conta. Como o Plaintext não tem custódia de chaves nem porta das traseiras, perder a palavra-passe, ou perder a chave secreta juntamente com todos os dispositivos, significa que o seu cofre se perdeu. Guarde o seu kit de emergência num local seguro.</p></details><details><summary>Porquê preocupar-se já com a segurança pós-quântica?</summary><p>As bases de dados encriptadas copiadas hoje podem ser guardadas até que os computadores quânticos consigam quebrar as chaves clássicas. O Plaintext combina <span class="nw">X25519</span> com <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>) e <span class="nw">Ed25519</span> com <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>), por isso os seus cofres ficam seguros agora e mais tarde, a menos que tanto a metade clássica como a <span class="nw">pós-quântica</span> falhem.</p></details><details><summary>Posso sair e levar as minhas palavras-passe comigo?</summary><p>Sim, os seus dados são sempre seus para os levar para onde quiser. Pode exportar o seu cofre para o formato JSON padrão e não encriptado do Bitwarden a qualquer momento, mesmo que um plano do Plaintext Cloud expire e passe a só de leitura. Também pode, sempre que preferir, executar o mesmo servidor de código aberto na sua própria máquina.</p></details><details><summary>É mesmo de código aberto, e posso inspecionar o código?</summary><p>Sim, todo o projeto tem licença MIT, e o código está em git.borodutch.com, com um espelho no GitHub. Todos os clientes partilham o mesmo núcleo de Rust, por isso há apenas uma implementação do protocolo para ler, e o DESIGN.md descreve o protocolo completo juntamente com os seus limites conhecidos.</p></details><details><summary>Em que é que o Plaintext é diferente do Bitwarden ou do 1Password?</summary><p>O Plaintext combina encriptação híbrida <span class="nw">pós-quântica</span>, um design que parte do princípio de que o servidor se pode tornar hostil e um servidor com licença MIT que pode gerir por si próprio. Tal como o 1Password, junta uma chave secreta de <span class="nw">128 bits</span> à sua palavra-passe, responde às falhas de protocolo que Scarlata et al. encontraram no Bitwarden e importa o seu cofre de qualquer um dos dois. <a href="#compare">A comparação acima</a> mostra também onde eles continuam à frente.</p></details><details><summary>Como mudo do 1Password ou do Bitwarden?</summary><p>Exporte o seu cofre do 1Password como ficheiro 1PUX ou do Bitwarden como JSON e, depois, importe-o na aplicação web ou com <code>plaintext import</code>. As suas credenciais, cartões, notas e códigos de utilização única passam para cá, e pode manter a aplicação antiga até estar satisfeito.</p></details></div>
+    </div>
+  </section>
+
+  <section class="final" data-say="o servidor so ve texto cifrado|guarde palavras-passe em plaintext|selado antes de sair do dispositivo|base de dados roubada: so texto cifrado|o seu servidor ou o nosso, mesma cifra|experimente gratis no navegador">
+    <div class="wrap" data-calm>
+      <h2>Comece já a guardar as suas palavras-passe no Plaintext.</h2>
+      <p>O Plaintext Cloud dá-lhe <span class="nw">14 dias grátis</span> com <span class="nw">1 GB</span> e sem precisar de cartão, ou pode executar gratuitamente o mesmo servidor de código aberto na sua própria máquina.</p>
+      <div class="ctas">
+        <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Transfira o Plaintext</span><span class="get-sub">em todos os seus dispositivos</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="final-more"><a href="#download">Ver todos os dispositivos</a> ou <a href="/pt-pt/docs/">ler a documentação</a>.</p>
+      <div class="install"><button class="copy" type="button" data-copy-label="copiar" data-copied-label="copiado" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button></div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>O Plaintext tem licença MIT e é feito pela <a href="https://borodutch.com">Borodutch</a>. O código está em <a href="https://git.borodutch.com/backmeupplz/plaintext">git.borodutch.com</a>, com um espelho no <a href="https://github.com/backmeupplz/plaintext">GitHub</a>, e o design, com cada ataque a que responde e cada limite que tem, está no <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>.</p>
+    <nav aria-label="Rodapé">
+      <a href="/pt-pt/docs/">documentação</a> <a href="/pt-pt/docs/security/">segurança</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versões</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a> <a href="/terms/">termos</a> <a href="/privacy/">privacidade</a>
+    </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/" hreflang="en" lang="en">English</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/hi/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/" hreflang="pt-PT" lang="pt-PT" aria-current="page">Português (Portugal)</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/" hreflang="th" lang="th">ไทย</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+  </div>
+</footer>
+</body>
+</html>

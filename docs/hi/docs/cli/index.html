@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="hi" data-copied="क्लिपबोर्ड पर कॉपी किया गया">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>कमांड लाइन · Plaintext दस्तावेज़</title>
+<meta name="description" content="macOS, Linux या Windows पर plaintext कमांड लाइन इंस्टॉल करें, किसी रिलीज़ को सत्यापित करें, साइन अप करें, आइटम, वॉल्ट और खाते मैनेज करें, हर टर्मिनल के लिए अलग से अनलॉक करें और FIDO2 सुरक्षा कुंजी इस्तेमाल करें।">
+<link rel="canonical" href="https://getplaintext.org/hi/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://getplaintext.org/hi/docs/cli/">
+<meta property="og:title" content="कमांड लाइन · Plaintext दस्तावेज़">
+<meta property="og:description" content="macOS, Linux या Windows पर plaintext कमांड लाइन इंस्टॉल करें, किसी रिलीज़ को सत्यापित करें, साइन अप करें, आइटम, वॉल्ट और खाते मैनेज करें, हर टर्मिनल के लिए अलग से अनलॉक करें और FIDO2 सुरक्षा कुंजी इस्तेमाल करें।">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="अंधेरे पेज पर सिफ़रटेक्स्ट की पंक्तियों के ऊपर Plaintext का लोगो और यह लाइन: “एक पोस्ट-क्वांटम पासवर्ड मैनेजर, जिसे कोई भी सर्वर कभी नहीं पढ़ सकता”।">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "कमांड लाइन", "item": "https://getplaintext.org/hi/docs/cli/"}], "inLanguage": "hi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/hi/" aria-label="Plaintext होम" translate="no">plain<span>text</span></a>
+  <nav aria-label="साइट">
+    <a href="/hi/docs/">दस्तावेज़</a> <a href="/hi/docs/self-hosting/">सेल्फ़-होस्ट</a> <a href="/hi/docs/security/">सुरक्षा</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; कमांड लाइन</p>
+    <h1 data-calm>plaintext कमांड से आपका वॉल्ट टर्मिनल में काम करता है</h1>
+    <p data-calm>कमांड लाइन आज Plaintext का सबसे पूरा क्लाइंट है, जो साइन अप करने और वॉल्ट शेयर करने से लेकर एजेंट और इंपोर्ट तक सब कुछ संभालता है, और यह आपकी सीक्रेट कुंजी और सेशन को ऑपरेटिंग सिस्टम की कीचेन में रखता है।</p>
+  </div>
+  <nav class="toc" aria-label="दस्तावेज़">
+    <ol>
+      <li><a href="/hi/docs/">अवलोकन</a></li>
+      <li><a href="/hi/docs/self-hosting/">सेल्फ़-होस्टिंग</a></li>
+      <li><a href="/hi/docs/apps/">ऐप</a></li>
+      <li><a href="/hi/docs/extension/">एक्सटेंशन</a></li>
+      <li><a href="/hi/docs/cli/" aria-current="page">कमांड लाइन</a></li>
+      <li><a href="/hi/docs/sharing/">शेयरिंग</a></li>
+      <li><a href="/hi/docs/agents/">एजेंट और MCP</a></li>
+      <li><a href="/hi/docs/security/">सुरक्षा मॉडल</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">इंस्टॉल करें</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>कुछ भी अनपैक करने से पहले इंस्टॉलर जांचता है कि रिलीज़ के चेकसम पर Plaintext रिलीज़ कुंजी का सिग्नेचर है और डाउनलोड उनसे मेल खाता है। npm पैकेज में वही रिलीज़ बाइनरी होती हैं, जिन्हें पब्लिश होने से पहले इसी तरह जांचा जाता है, और वे 0.1.8 के बाद की पहली रिलीज़ से Windows पर काम करते हैं। Windows पर <a href="https://scoop.sh">Scoop</a> इसे हमारे बकेट से <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> और फिर <code>scoop install plaintext/plaintext</code> से इंस्टॉल करता है, <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> इसे <code>choco install plaintext</code> से इंस्टॉल करता है, और Windows बिल्ड <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़ पेज</a> पर भी हैं, जबकि <code>cargo install</code> इसे सोर्स से बनाता है, जिसके लिए Linux पर libudev के हेडर और pkg-config चाहिए (Debian और Ubuntu पर <code>libudev-dev</code>, Fedora पर <code>systemd-devel</code>)।</p>
+
+<h3 id="linux">Linux पैकेज रिपॉज़िटरी</h3>
+<p>Debian 13, Ubuntu 24.04 और Fedora 40 या उसके बाद के वर्शन पर आप हमारी apt या dnf रिपॉज़िटरी एक बार जोड़ सकते हैं, और फिर कमांड लाइन (<code>plaintext</code>, x86-64 और 64-बिट ARM के लिए) और डेस्कटॉप ऐप (<code>plaintext-desktop</code>, x86-64 के लिए) आपके बाकी सिस्टम के साथ इंस्टॉल और अपडेट होते हैं। रिपॉज़िटरी पर रजिस्ट्री की अपनी कुंजियों से सिग्नेचर होते हैं (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>)। ये वह रिलीज़ कुंजी नहीं हैं जो हर रिलीज़ की <code>SHA256SUMS</code> पर सिग्नेचर करती है (<a href="#verify">नीचे</a> देखें)। सिर्फ़ रिपॉज़िटरी के इंडेक्स पर सिग्नेचर होते हैं, हर पैकेज पर नहीं: apt और dnf हर पैकेज को साइन किए गए इंडेक्स में मौजूद SHA-256 से जांचते हैं, और इसी वजह से dnf रिपॉज़िटरी <code>repo_gpgcheck=1</code> के साथ <code>gpgcheck=0</code> सेट करती है।</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Ubuntu 24.04 LTS और 26.04 LTS पर आप इसके बजाय हमारा PPA इस्तेमाल कर सकते हैं, जिसे Launchpad x86-64 और 64-बिट ARM के लिए सोर्स से बनाता है, डेस्कटॉप ऐप समेत, और अपनी कुंजी से साइन करता है:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>हर रिलीज़ में <code>.deb</code> और <code>.rpm</code> फ़ाइलें भी होती हैं, और AUR में <code>plaintext-bin</code> और <code>plaintext-desktop-bin</code> हैं।</p>
+
+<h3 id="verify">रिलीज़ को खुद जांचना</h3>
+<p>हर रिलीज़ में रिलीज़ कुंजी से साइन की गई एक <code>SHA256SUMS</code> फ़ाइल होती है, ताकि आप उससे डाउनलोड की गई किसी भी चीज़ को जांच सकें। जो आर्काइव आप चाहते हैं, उसे <code>SHA256SUMS</code> और <code>SHA256SUMS.sig</code> के साथ एक फ़ोल्डर में डाउनलोड करें और कुंजी को वहीं एक फ़ाइल में रखें। फिर <code>ssh-keygen</code> से, जो macOS के साथ और Linux पर OpenSSH के साथ आता है, पूछें कि सिग्नेचर सही है या नहीं, और <code>shasum</code> से जांचें कि आपका आर्काइव चेकसम से मेल खाता है, या जिस Linux सिस्टम में <code>shasum</code> नहीं है, उस पर <code>sha256sum -c --ignore-missing SHA256SUMS</code> से (Alpine पर पहले coreutils इंस्टॉल करें)।</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">पहले कदम</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code> आपकी सीक्रेट कुंजी एक बार प्रिंट करता है और नए खाते का एक लॉगिन भी उसके निजी वॉल्ट में सेव करता है, जिसमें पासवर्ड और सीक्रेट कुंजी होती है, ठीक 1Password के अपने खाता आइटम की तरह। सीक्रेट कुंजी वॉल्ट के बाहर भी रखें, क्योंकि अंदर रखी कॉपी उसे नहीं खोल सकती।</p>
+
+<h2 id="accounts">कई खाते</h2>
+<p>आपके कई सर्वर पर खाते हो सकते हैं, जैसे आपके परिवार का और एक दफ़्तर का। हर <code>signup</code> या <code>signin</code> एक खाता जोड़ता है और उसे डिफ़ॉल्ट बना देता है। <code>plaintext account ls</code> उनकी सूची दिखाता है, <code>plaintext account use NAME</code> खाता बदलता है, और <code>--account alice@vault.example.com</code> (या <code>PLAINTEXT_ACCOUNT</code>) किसी एक कमांड के लिए खाता चुनता है। <code>plaintext account delete</code> आपका पासवर्ड और उपयोगकर्ता नाम पूछने के बाद खाते को उसके सर्वर से हमेशा के लिए मिटा देता है; आपके शेयर किए गए वॉल्ट दूसरे लोगों के पास बने रहते हैं।</p>
+
+<h2 id="unlocking">अनलॉक और लॉक करना</h2>
+<p>आपकी सीक्रेट कुंजी और अनलॉक किया गया सेशन OS की कीचेन में रहते हैं: macOS Keychain, Windows Credential Manager या Linux Secret Service में। जिन मशीनों पर कीचेन नहीं है, वहां <code>PLAINTEXT_KEYCHAIN=file</code> उन्हें इसके बजाय 0600 फ़ाइलों में रखता है।</p>
+<ul>
+<li><strong>हर टर्मिनल के लिए अलग।</strong> अनलॉक 12 घंटे तक रहता है, और macOS और Linux पर सिर्फ़ उसी टर्मिनल में जिसमें आपने अनलॉक किया था, बिल्कुल <code>sudo</code> की तरह। बिना टर्मिनल वाली कमांड, जैसे कोई स्क्रिप्ट, बैकग्राउंड जॉब या कोई भी चीज़ जिसे AI टूल चलाता है, इसका इस्तेमाल नहीं कर सकती और उसे <a href="/hi/docs/agents/">एजेंट कुंजी</a> इस्तेमाल करनी चाहिए। Windows पर फ़िलहाल सेशन आपके उपयोगकर्ता के सभी प्रोग्राम के बीच शेयर होता है।</li>
+<li><strong>लॉक करना।</strong> <code>plaintext lock</code> सर्वर पर भी सेशन खत्म कर देता है, सिवाय सुरक्षा कुंजी के सेशन के, जो कुंजी के साथ बना रहता है।</li>
+<li><strong>सेशन।</strong> <code>plaintext sessions</code> आपके डिवाइस के सेशन की सूची दिखाता है, और <code>--end</code> किसी एक को साइन आउट करता है।</li>
+</ul>
+
+<h2 id="security-keys">सुरक्षा कुंजियां</h2>
+<p>जिस कंप्यूटर पर पहले से साइन इन है, उस पर <code>plaintext key add NAME</code> प्लग इन की गई FIDO2 सुरक्षा कुंजी, जैसे YubiKey, को सेट अप करता है। इसके बाद नए टर्मिनल में <code>plaintext unlock</code> (या कोई भी कमांड) आपके पासवर्ड के बजाय कुंजी का PIN और एक टच मांगती है। कुंजी के लिए FIDO2 PIN ज़रूरी है, इसलिए सिर्फ़ टच से कभी अनलॉक नहीं होता; YubiKey पर <code>ykman fido access change-pin</code> PIN सेट करता है। कुंजी खो जाने से कुछ नहीं बिगड़ता, क्योंकि आपका पासवर्ड अब भी अनलॉक करता है, और नए डिवाइस को अब भी आपका पासवर्ड और सीक्रेट कुंजी चाहिए। <code>plaintext key ls</code> कुंजियों की सूची दिखाता है और <code>plaintext key remove NAME</code> किसी एक को हटाता है।</p>
+<p>यह macOS, Windows और Linux पर काम करता है। Linux पर सोर्स से बनाने के लिए libudev और pkg-config चाहिए, और आपके उपयोगकर्ता को <code>/dev/hidraw*</code> की एक्सेस चाहिए, जो systemd कंप्यूटर पर लॉग इन किए हुए व्यक्ति को देता है। Windows और पुरानी कुंजियों की जानकारी <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> में है।</p>
+
+<h3 id="signin-keys">साइन इन के लिए सुरक्षा कुंजी</h3>
+<p><code>plaintext signin-key add NAME</code> प्लग इन की गई कुंजी को ऐसी कुंजी बना देता है जिसकी ज़रूरत नए डिवाइस पर आपके खाते में साइन इन करने के लिए आपके पासवर्ड और सीक्रेट कुंजी के अलावा पड़ती है, इसलिए चुराए गए पासवर्ड और सीक्रेट कुंजी काफ़ी नहीं होते। यह दस रिकवरी कोड एक बार दिखाता है, जिन्हें आपको अपनी कुंजियों से अलग रखना चाहिए। कमांड लाइन और एक्सटेंशन खुद कुंजी मांगते हैं; ऐप आपके सर्वर पर एक पेज खोलते हैं जो ब्राउज़र में कुंजी मांगता है, और वहां आपको सिर्फ़ वही साइन-इन मंज़ूर करना चाहिए जो आपने अभी खुद शुरू किया हो। <code>plaintext signin-key direct-only on</code> आपके खाते के लिए वह पेज बंद कर देता है। एन्क्रिप्शन नहीं बदलता: कुंजी इस बात की रक्षा करती है कि सेशन किसे मिलता है, वॉल्ट कुंजियों की कभी नहीं।</p>
+
+<h2 id="secrets">गोपनीय वैल्यू को आर्ग्युमेंट से बाहर रखना</h2>
+<p><code>--password</code>, <code>--totp</code> और <code>--concealed LABEL</code> बिना वैल्यू के गोपनीय वैल्यू मांगते हैं, या stdin पाइप होने पर उसी क्रम में एक-एक लाइन पढ़ते हैं, क्योंकि कंप्यूटर के दूसरे उपयोगकर्ता किसी कमांड के आर्ग्युमेंट देख सकते हैं।</p>
+<p><code>add --conceal-notes</code> या <code>edit --conceal-notes</code> किसी आइटम के नोट तब तक छिपाकर रखता है जब तक उन्हें दिखाया न जाए, जैसा ऐप उस सुरक्षित नोट के लिए करते हैं जिसे आप स्क्रीन पर नहीं चाहते। इसके बाद <code>get</code> उन्हें, <code>--json</code> के साथ भी, सिर्फ़ <code>--reveal</code> के साथ प्रिंट करता है, जबकि <code>get ITEM --field notes</code> उन्हें सीधे मांगता है, और <code>--no-conceal-notes</code> उन्हें फिर से सामान्य रूप से दिखाता है।</p>
+
+<h2 id="commands">यह और क्या करता है</h2>
+<table>
+<thead><tr><th scope="col">क्षेत्र</th><th scope="col">कमांड</th></tr></thead>
+<tbody>
+<tr><th scope="row">आइटम</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">वॉल्ट</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">लोग</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">शेयरिंग</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">एजेंट</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">क्रिप्टो वॉलेट</th><td><code>wallet new</code> (रिकवरी फ़्रेज़ और कुंजियां सीधे वॉल्ट में जाती हैं और कभी प्रिंट नहीं होतीं), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">डेटा लाना और ले जाना</th><td><code>import</code> (1PUX, Bitwarden JSON, Credential Exchange, CSV) और <code>export</code> (Bitwarden JSON)</td></tr>
+<tr><th scope="row">खाता</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>हर कमांड में <code>--help</code> है। जब आप <code>plaintext passwd</code> से अपना पासवर्ड बदलें, तो अपने निजी वॉल्ट में सेव किया गया लॉगिन भी अपडेट करें, क्योंकि वह अपने आप अपडेट नहीं होता।</p>
+    <nav class="next" aria-label="पिछला और अगला"><a href="/hi/docs/extension/">&larr; एक्सटेंशन</a><a href="/hi/docs/sharing/">शेयरिंग &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT लाइसेंस के तहत है और इसे <a href="https://borodutch.com">Borodutch</a> ने बनाया है। ये दस्तावेज़ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> और <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> से लिए गए हैं, जिनमें हर बारीकी है।</p>
+  <nav aria-label="फ़ुटर">
+    <a href="/hi/">होम</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a> <a href="/terms/">शर्तें</a> <a href="/privacy/">प्राइवेसी</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="भाषा"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

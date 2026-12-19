@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uygulamalar · Plaintext belgeleri</title>
+<meta name="description" content="iPhone, iPad, Mac ve Android için Plaintext uygulamaları: Otomatik Doldur, geçiş anahtarları ve biyometrik kilit açma ile tek bir Rust çekirdeği üzerinde yerel SwiftUI ve Compose uygulamaları; ayrıca Linux ve Windows için yerel uygulamalar.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/apps/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/apps/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/apps/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/apps/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/apps/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/apps/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/apps/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/apps/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/apps/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/apps/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/apps/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/apps/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/apps/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/apps/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/apps/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/apps/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/apps/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/apps/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/apps/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/apps/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/apps/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/apps/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/apps/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/apps/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/apps/">
+<meta property="og:title" content="Uygulamalar · Plaintext belgeleri">
+<meta property="og:description" content="iPhone, iPad, Mac ve Android için Plaintext uygulamaları: Otomatik Doldur, geçiş anahtarları ve biyometrik kilit açma ile tek bir Rust çekirdeği üzerinde yerel SwiftUI ve Compose uygulamaları; ayrıca Linux ve Windows için yerel uygulamalar.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Uygulamalar", "item": "https://getplaintext.org/tr/docs/apps/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="Face ID ve Touch ID|Apple’da doldurma ve geçiş anahtarlari|Android Keystore|Swift ve Kotlin için UniFFI">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; uygulamalar</p>
+    <h1 data-calm>Her uygulama yereldir ve aynı Rust çekirdeğini paylaşır</h1>
+    <p data-calm>Her Plaintext uygulaması kendi platformunda yerel olarak çalışır ve tüm kriptografisi için aynı Rust çekirdeğini kullanır; iPhone, iPad, Mac ve Android’de bu çekirdeğe UniFFI aracılığıyla ulaşır. Böylece denetlenecek protokol uygulaması tam olarak bir tanedir.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/" aria-current="page">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Durum</h2>
+<p>iPhone, iPad ve Mac uygulaması <a href="https://apps.apple.com/app/id6840159660">App Store’da</a>, Android uygulaması ise <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">Google Play’de</a>.</p>
+
+<h2 id="platforms">Platformlar</h2>
+<table>
+<thead><tr><th scope="col">platform</th><th scope="col">uygulama</th><th scope="col">kilit açma</th></tr></thead>
+<tbody>
+<tr><th scope="row">iPhone ve iPad</th><td>SwiftUI; Otomatik Doldur için kimlik bilgisi sağlayıcısı ve geçiş anahtarı sağlayıcısıyla</td><td>Face ID ya da Touch ID, hesap anahtarını Anahtar Zinciri’nden serbest bırakır</td></tr>
+<tr><th scope="row">Mac</th><td>SwiftUI; Safari uzantısını ve Otomatik Doldur sağlayıcısını barındırır</td><td>Anahtar Zinciri üzerinden Touch ID ya da Mac’in parolası</td></tr>
+<tr><th scope="row">Android</th><td>Compose; bir otomatik doldurma hizmetiyle ve Android 14 ve sonrasında bir Credential Manager geçiş anahtarı sağlayıcısıyla</td><td>BiometricPrompt ve Android Keystore üzerinden güçlü bir parmak izi ya da yüz doğrulaması</td></tr>
+<tr><th scope="row">Linux ve Windows</th><td>yerel masaüstü uygulamaları <a href="/tr/#download">her sürümle</a> birlikte gelir, komut satırı da çalışır</td><td>Komut satırı için Linux’ta Secret Service, Windows’ta Credential Manager</td></tr>
+</tbody>
+</table>
+
+<h2 id="signup">Kaydolma ve cihaz ekleme</h2>
+<p>Kaydolduğunuzda gizli anahtarınız cihazda oluşturulur ve size bir acil durum kiti verilir: QR kodlu, yazdırılabilir bir PDF ve onsuz hiçbir şeyin kurtarılamayacağını açıkça söyleyen bir uyarı. Uygulama ayrıca kişisel kasasına hesap için bir giriş bilgisi kaydeder; bu öğe parolayı, gizli anahtarı ve kiti içerir ve diğer her öğe gibi mühürlüdür. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz. Bu kasa hesabın kendi giriş bilgisini tuttuğu için uygulamalar onu hiçbir zaman kimseyle paylaşmaz.</p>
+<p>Bir cihaz eklemek için ona sunucu adresini, gizli anahtarınızı ve parolanızı verirsiniz. Yepyeni bir cihaz her zaman gizli anahtara ihtiyaç duyar; çalınan bir parolanın tek başına hesabınızı hiçbir yerde açamamasını sağlayan da budur.</p>
+
+<h2 id="unlock">Kilit açma</h2>
+<p>Hızlı kilit açma her zaman, hesap anahtarının işletim sisteminin anahtar zincirinde biyometrik doğrulamanın arkasında durduğu anlamına gelir; parolanız bunun için hiçbir zaman saklanmaz. iPhone ve iPad’de bu Face ID, Touch ID ya da parola kodudur, Mac’te ise Touch ID ya da Mac’in parolasıdır, çünkü anahtar zinciri öğesi kilit ekranının yaptığı sistem denetiminin aynısını ister. Android oturumları yalnızca güçlü bir parmak izi ya da yüz doğrulamasının arkasında tutar; bu yüzden yalnızca ekran kilidi PIN’i olan bir telefonun kilidi bunun yerine Plaintext parolanızla açılır. Oturumun süresi dolduğunda uygulamalar parolanızı yeniden ister.</p>
+
+<h2 id="autofill">iPhone, iPad ve Mac’te Otomatik Doldur ve geçiş anahtarları</h2>
+<p>Uygulama iki uzantıyla gelir: iPhone, iPad ve Mac’te sistemin Otomatik Doldur penceresinden parolaları ve geçiş anahtarlarını dolduran Otomatik Doldur sağlayıcısı ve Mac’teki Safari uzantısı. İkisi de kendine ait bir kopya tutmaz. Uygulamanın zaten tuttuğu mühürlü kasa kopyalarını açarlar, böylece liste ağa gerek kalmadan hemen görünür. Uygulamanın oturumunu ise yalnızca kendi Face ID ya da Touch ID denetimlerinden sonra okurlar; Otomatik Doldur penceresi bu denetimi her açılışında ister.</p>
+<ul>
+<li>Kendisini isteyen site için kaydedilmemiş bir giriş bilgisi önce onay gerektirir; böylece benzer görünümlü bir alan adı tek dokunuşla hiçbir şey alamaz.</li>
+<li>Sistemin öneri listesi yalnızca siteleri, kullanıcı adlarını ve geçiş anahtarı kimliklerini alır, hiçbir zaman bir parola ya da anahtar almaz; bir hesap cihazdan her ayrıldığında liste temizlenir.</li>
+<li>Geçiş anahtarları öğelerinizin içinde, parolanın yanında durur; onları Rust çekirdeği oluşturur ve kullanır. Yeni bir geçiş anahtarı, o kullanıcı için zaten bir geçiş anahtarı tutan öğeye, yoksa sitenin o kullanıcı adına ait giriş bilgisine kaydedilir.</li>
+</ul>
+
+<h2 id="android">Android</h2>
+<p>Android uygulaması oturumları Android Keystore’da güçlü bir parmak izi ya da yüz doğrulamasının arkasında tutar ve telefonda varsa StrongBox’ı kullanır. Giriş bilgilerini Android’in otomatik doldurma hizmetiyle doldurur, Android 14 ve sonrasında ise geçiş anahtarlarını Credential Manager üzerinden sunar. Ayarlar’da ayrıca Credential Exchange ile başka bir uygulamadan içe aktarma seçeneği vardır; bu yolla geçiş anahtarları da aktarılır.</p>
+
+<h2 id="everyday">Günlük özellikler</h2>
+<ul>
+<li>Silinen öğeleri, her düzenleyicinin eşzamanlaması onları kalıcı olarak silmeden önce 30 gün boyunca tutan Son Silinenler ve aradan çıkarmak istediğiniz öğeler için bir arşiv.</li>
+<li>Ayarlar’dan şifrelenmemiş Bitwarden JSON biçiminde dışa aktarma.</li>
+<li>Hesap bölümünde Plaintext Cloud planınız ve mağazanın izin verdiği yerlerde abone olma seçeneği.</li>
+</ul>
+<p>PARITY.md, 1Password ile karşılaştırarak uygulamalarda neyin tamamlandığını ve neyin henüz gelmediğini özellik özellik listeler.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/self-hosting/">&larr; Kendi sunucunuzda barındırma</a><a href="/tr/docs/extension/">Uzantı &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/apps/" hreflang="en" lang="en">English</a> <a href="/ar/docs/apps/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/apps/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/apps/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/apps/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/apps/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/apps/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/apps/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/apps/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/apps/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/apps/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/apps/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/apps/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/apps/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/apps/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/apps/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/apps/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/apps/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/apps/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/apps/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/apps/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/apps/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

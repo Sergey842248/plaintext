@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="hi" data-copied="क्लिपबोर्ड पर कॉपी किया गया">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>सुरक्षा मॉडल · Plaintext दस्तावेज़</title>
+<meta name="description" content="Plaintext का थ्रेट मॉडल और क्रिप्टोग्राफ़ी: दुश्मन सर्वर, पासवर्ड के साथ 128-बिट सीक्रेट कुंजी, हाइब्रिड X25519 + ML-KEM-768 सीलिंग, Ed25519 + ML-DSA-65 सिग्नेचर, XChaCha20-Poly1305, और ज्ञात सीमाएं।">
+<link rel="canonical" href="https://getplaintext.org/hi/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://getplaintext.org/hi/docs/security/">
+<meta property="og:title" content="सुरक्षा मॉडल · Plaintext दस्तावेज़">
+<meta property="og:description" content="Plaintext का थ्रेट मॉडल और क्रिप्टोग्राफ़ी: दुश्मन सर्वर, पासवर्ड के साथ 128-बिट सीक्रेट कुंजी, हाइब्रिड X25519 + ML-KEM-768 सीलिंग, Ed25519 + ML-DSA-65 सिग्नेचर, XChaCha20-Poly1305, और ज्ञात सीमाएं।">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="अंधेरे पेज पर सिफ़रटेक्स्ट की पंक्तियों के ऊपर Plaintext का लोगो और यह लाइन: “एक पोस्ट-क्वांटम पासवर्ड मैनेजर, जिसे कोई भी सर्वर कभी नहीं पढ़ सकता”।">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "सुरक्षा मॉडल", "item": "https://getplaintext.org/hi/docs/security/"}], "inLanguage": "hi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/hi/" aria-label="Plaintext होम" translate="no">plain<span>text</span></a>
+  <nav aria-label="साइट">
+    <a href="/hi/docs/">दस्तावेज़</a> <a href="/hi/docs/self-hosting/">सेल्फ़-होस्ट</a> <a href="/hi/docs/security/" aria-current="page">सुरक्षा</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|there is no prelogin to downgrade">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; सुरक्षा मॉडल</p>
+    <h1 data-calm>Plaintext ऐसे सर्वर के लिए बना है जिस पर आप भरोसा नहीं करते</h1>
+    <p data-calm>Plaintext सिर्फ़ यह नहीं मानता कि सर्वर का डेटाबेस लीक हो सकता है, बल्कि यह मानता है कि सर्वर दुश्मन है। वह किसी भी जवाब में झूठ बोल सकता है, पुराना डेटा दोबारा पेश कर सकता है, आइटम हटा सकता है या उनका क्रम बदल सकता है, गलत पब्लिक कुंजियां दे सकता है और जो कुछ उसे मिलता है सब लॉग कर सकता है, और इनमें से कुछ भी आपकी गोपनीय जानकारी तक नहीं पहुंचना चाहिए।</p>
+  </div>
+  <nav class="toc" aria-label="दस्तावेज़">
+    <ol>
+      <li><a href="/hi/docs/">अवलोकन</a></li>
+      <li><a href="/hi/docs/self-hosting/">सेल्फ़-होस्टिंग</a></li>
+      <li><a href="/hi/docs/apps/">ऐप</a></li>
+      <li><a href="/hi/docs/extension/">एक्सटेंशन</a></li>
+      <li><a href="/hi/docs/cli/">कमांड लाइन</a></li>
+      <li><a href="/hi/docs/sharing/">शेयरिंग</a></li>
+      <li><a href="/hi/docs/agents/">एजेंट और MCP</a></li>
+      <li><a href="/hi/docs/security/" aria-current="page">सुरक्षा मॉडल</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">सर्वर क्या कर सकता है और क्या नहीं</h2>
+<table>
+<thead><tr><th scope="col">सर्वर ये कर सकता है</th><th scope="col">सर्वर ये नहीं कर सकता</th></tr></thead>
+<tbody>
+<tr><td>उपयोगकर्ता नाम, कौन किस वॉल्ट में किस रोल के साथ है, आइटम की संख्या, पैडिंग के बाद के साइज़, बदलाव के समय, डिवाइस के नाम और IP पते देख सकता है</td><td>कोई भी आइटम, टाइटल, URL, नोट, वॉल्ट का नाम, इनबॉक्स मैसेज या अटैचमेंट नहीं पढ़ सकता</td></tr>
+<tr><td>सेवा देने से इनकार कर सकता है या सब कुछ मिटा सकता है</td><td>ऑफ़लाइन ब्रूट-फ़ोर्स करके पासवर्ड नहीं निकाल सकता, क्योंकि इसके लिए उसे 128-बिट सीक्रेट कुंजी भी चाहिए होगी</td></tr>
+<tr><td>बिल्कुल नए डिवाइस को पुराना लेकिन असली वॉल्ट दे सकता है, या दो डिवाइस को अलग-अलग ब्रांच पर रख सकता है</td><td>क्लाइंट की पकड़ में आए बिना आइटम बदल, हटा, जोड़ या उनमें फेरबदल नहीं कर सकता, किसी डिवाइस को पीछे नहीं लौटा सकता, और दो ब्रांच को जोड़ नहीं सकता</td></tr>
+<tr><td>किसी ऐसे व्यक्ति को एक नकली उपयोगकर्ता से मिलवा सकता है जिसने अभी तक किसी को सत्यापित नहीं किया है</td><td>आपके पिन या सत्यापित किए गए किसी व्यक्ति की कुंजियां नहीं बदल सकता, और न ही आपको ऐसी वॉल्ट कुंजी दे सकता है जिसकी मालिक ने पुष्टि न की हो</td></tr>
+<tr><td>किसी पाठक या हटाए गए सदस्य को अपनी तरफ़ बदलाव लिखने दे सकता है</td><td>दूसरे सदस्यों से वह बदलाव स्वीकार नहीं करवा सकता, क्योंकि मैनिफ़ेस्ट साइन किए जाते हैं और सदस्य सूची से जांचे जाते हैं</td></tr>
+</tbody>
+</table>
+<p>क्लाइंट भरोसेमंद हैं: नेटिव ऐप, साइन किए गए बिल्ड और इस साइट पर मौजूद वेब ऐप। वॉल्ट सर्वर ऐसा कोई कोड नहीं देता जो कुंजियों को छूता हो, इसलिए कोई वेब वॉल्ट नहीं है जिसमें वह छेड़छाड़ कर सके, और शेयर लिंक व्यूअर इस साइट पर एक स्टैटिक पेज है। एकमात्र अपवाद आपकी अपनी पसंद है: अपना सर्वर चलाने वाला व्यक्ति उन लोगों के लिए वेब ऐप की उसकी अपनी कॉपी चालू कर सकता है जो पहले से उस मशीन पर भरोसा करते हैं। यह डिफ़ॉल्ट रूप से बंद रहती है।</p>
+
+<h2 id="keys">आपकी कुंजियां</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>सीक्रेट कुंजी</strong> 128 रैंडम बिट की होती है, जो आपके पहले डिवाइस पर बनती है और उसकी कीचेन और आपकी इमरजेंसी किट में रखी जाती है। यह डिवाइस से सिर्फ़ आपके अपने वॉल्ट के अंदर सील होकर ही बाहर जाती है, इसलिए पासवर्ड का अनुमान लगाकर चुराए गए डेटाबेस को क्रैक नहीं किया जा सकता।</li>
+<li><strong>सर्वर की चुनी हुई कोई भी चीज़ किसी कुंजी में नहीं जाती।</strong> सॉल्ट और Argon2id की सेटिंग हर प्रोटोकॉल वर्शन के लिए तय हैं, और कोई prelogin कॉल नहीं है जिसमें सर्वर झूठ बोल सके, इसलिए वह आपके डिवाइस को कमज़ोर एन्क्रिप्शन के लिए राज़ी नहीं कर सकता।</li>
+<li><strong>लॉग इन करते समय</strong> लॉगिन कुंजी से एक टाइमस्टैम्प और सर्वर के पते पर सिग्नेचर किया जाता है, इसलिए सर्वर सिर्फ़ एक पब्लिक कुंजी स्टोर करता है, पकड़ा गया लॉगिन दोबारा इस्तेमाल नहीं किया जा सकता, और मिलता-जुलता नकली सर्वर उसे असली सर्वर तक नहीं पहुंचा सकता।</li>
+<li><strong>पहचान कुंजियां रैंडम होती हैं</strong>, पासवर्ड से नहीं बनाई जातीं, इसलिए पासवर्ड बदलने पर भी आपकी पहचान, दूसरों के बनाए उसके पिन और हर वॉल्ट बने रहते हैं।</li>
+<li><strong>कोई रिकवरी नहीं है।</strong> अगर पासवर्ड खो जाए, या सीक्रेट कुंजी और साथ में हर डिवाइस खो जाए, तो डेटा हमेशा के लिए चला जाता है, क्योंकि एडमिन या परिवार के ज़रिए रिकवरी का मतलब कुंजी एस्क्रो होता।</li>
+</ul>
+
+<h2 id="post-quantum">पोस्ट-क्वांटम</h2>
+<p>जो हमलावर आज सिफ़रटेक्स्ट रिकॉर्ड करता है, वह बाद में किसी क्वांटम कंप्यूटर से उसे तोड़ने का इंतज़ार कर सकता है, इसलिए Plaintext हर पब्लिक-कुंजी ऑपरेशन को एक पोस्ट-क्वांटम ऑपरेशन के साथ जोड़ता है।</p>
+<ul>
+<li><strong>किसी के लिए सील करना</strong>, जिसमें वॉल्ट कुंजियां और इनबॉक्स मैसेज आते हैं, एक अस्थायी X25519 कुंजी और ML-KEM-768 (FIPS 203) का एक साथ इस्तेमाल करता है। ब्लॉब कुंजी X-Wing का कंबाइनर है, यानी दोनों शेयर्ड सीक्रेट और अस्थायी व प्राप्तकर्ता की X25519 पब्लिक कुंजियों का SHA3-256 हैश, और फिर HKDF-SHA256। यह तब तक सील रहती है जब तक X25519 और ML-KEM-768 दोनों टूट न जाएं, इसलिए नए ML-KEM में कोई खामी निकलने पर भी X25519 बचा रहता है।</li>
+<li><strong>सिग्नेचर</strong> पहचानों, सदस्य सूचियों, मैनिफ़ेस्ट, मैसेज और लॉगिन पर एक ही बाइट्स पर Ed25519 और ML-DSA-65 (FIPS 204) होते हैं, और सिग्नेचर तभी मान्य होता है जब दोनों हिस्से सत्यापित हों।</li>
+<li><strong>बाकी सब कुछ</strong> 256-बिट कुंजियों के साथ सिमेट्रिक है, जिसे Grover का एल्गोरिदम सिर्फ़ आधा कर पाता है।</li>
+<li><strong>कनेक्शन</strong> में ऐप और कमांड लाइन सबसे पहले X25519MLKEM768 की एक्सचेंज पेश करते हैं, और ब्राउज़र एक्सटेंशन के लिए यही करते हैं; किसी कनेक्शन को यह मिलेगा या नहीं, यह सर्वर के TLS पर निर्भर है।</li>
+</ul>
+<p>चार अपवाद हैं:</p>
+<ul>
+<li><strong>सीक्रेट कुंजी</strong> की सुरक्षा, किसी भी 128-बिट गोपनीय वैल्यू की तरह, Grover के एल्गोरिदम के तहत ऐसे व्यक्ति के खिलाफ़ करीब 64 बिट की है जिसके पास सर्वर का डेटाबेस भी है, और यह आपके पासवर्ड और हर अनुमान के लिए Argon2id के एक रन के अलावा है।</li>
+<li><strong>सुरक्षा कुंजियां</strong> अपने हार्डवेयर में बने ECDSA या Ed25519 से जवाब देती हैं। यह सिर्फ़ कुंजी पास होने का सबूत है; इससे किसी को कभी वॉल्ट की कोई कुंजी नहीं मिलती।</li>
+<li><strong>पासकी</strong>, जो वेबसाइटों के लिए सेव की जाती हैं, वही एल्गोरिदम इस्तेमाल करती हैं जो हर साइट मांगती है, और आज वह P-256 है।</li>
+<li><strong>कुंजी फ़िंगरप्रिंट</strong> SHA-256 के 120 बिट होते हैं, जो बोलकर पढ़ने लायक छोटे हैं; किसी एक से मेल बैठाने में करीब 2<sup>60</sup> क्वांटम हैश गणनाएं लगती हैं, और हर एक के अंदर एक कुंजी जनरेशन होता है।</li>
+</ul>
+
+<h2 id="blobs">हर जगह एक ही कंस्ट्रक्शन</h2>
+<p>हर सील किया गया ब्लॉब <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code> होता है, जिसमें वर्शन बाइट एसोसिएटेड डेटा में होता है, और कोई दूसरा सिफ़र या पुराना रास्ता नहीं है। हर आइटम एक ब्लॉब है, जो अपने एसोसिएटेड डेटा के ज़रिए अपने वॉल्ट और अपनी id से बंधा है, इसलिए सर्वर फ़ील्ड या आइटम की अदला-बदली नहीं कर सकता। आइटम JSON को 256 बाइट के गुणज तक और अटैचमेंट को Padmé के चरणों तक पैड किया जाता है, इसलिए सर्वर को किसी फ़ाइल का साइज़ सिर्फ़ करीब छह प्रतिशत के अंदर तक ही दिखता है।</p>
+
+<h2 id="tamper">छेड़छाड़ पकड़ना</h2>
+<p>हर वॉल्ट का एक साइन किया गया मैनिफ़ेस्ट होता है जो हर आइटम की पुष्टि करता है, और हर डिवाइस हर वॉल्ट के लिए एक काउंटर रखता है, इसलिए वह ऐसे सर्वर को ठुकरा देता है जो कोई आइटम हटाए, कोई आइटम जोड़े, या किसी पहले से देखे गए वॉल्ट की पुरानी कॉपी दे। सदस्यता एक साइन की हुई, हैश-चेन वाली सदस्य सूची है, और हर रैप की गई वॉल्ट कुंजी को मालिक की साइन की हुई वैल्यू से जांचा जाता है, इसलिए सर्वर आपको ऐसी कुंजी नहीं दे सकता जिसकी मालिक ने पुष्टि न की हो। कॉन्टैक्ट की कुंजियां पहली बार क्लाइंट को दिखने पर पिन हो जाती हैं और कुंजी फ़िंगरप्रिंट या आमंत्रण से सत्यापित की जाती हैं; <a href="/hi/docs/sharing/#verifying">शेयरिंग पेज</a> बताता है कि कैसे।</p>
+
+<h2 id="bitwarden">Bitwarden और Vaultwarden से मिले सबक</h2>
+<p>Scarlata et al. ने <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) में चार क्लाउड पासवर्ड मैनेजरों में प्रोटोकॉल हमले पाए। Plaintext का डिज़ाइन उन हमलों का जवाब देता है जो उन्होंने Bitwarden और Vaultwarden में पाए थे:</p>
+<table>
+<thead><tr><th scope="col">हमला</th><th scope="col">Plaintext क्या करता है</th></tr></thead>
+<tbody>
+<tr><th scope="row">prelogin पर KDF डाउनग्रेड</th><td>कोई prelogin नहीं है; पैरामीटर तय हैं और सॉल्ट सीक्रेट कुंजी से आता है।</td></tr>
+<tr><th scope="row">लीक हुए डेटाबेस से ऑफ़लाइन अनुमान लगाना</th><td>वेरिफ़ायर एक हाइब्रिड पब्लिक कुंजी है, जिसके लिए 128-बिट सीक्रेट कुंजी भी चाहिए।</td></tr>
+<tr><th scope="row">फ़ील्ड और आइटम की अदला-बदली</th><td>हर आइटम के लिए एक AEAD ब्लॉब, एसोसिएटेड डेटा में id, और हर ब्लॉब की पुष्टि एक साइन किए गए मैनिफ़ेस्ट से।</td></tr>
+<tr><th scope="row">सर्वर का हर आइटम की अलग कुंजियां बंद कर देना</th><td>सर्वर के नियंत्रण में कोई क्रिप्टो सेटिंग नहीं है।</td></tr>
+<tr><th scope="row">बिना ऑथेंटिकेशन वाले पुराने सिफ़र</th><td>एक AEAD और एक वर्शन बाइट, कोई पुराना रास्ता नहीं।</td></tr>
+<tr><th scope="row">कुंजी एस्क्रो और घुसाई गई कुंजियां</th><td>पिन की गई पहचानें, आमंत्रण से सबूत और कुंजी फ़िंगरप्रिंट, मालिक की साइन की हुई सदस्य सूचियां, हर रैप की गई कुंजी की जांच, और कोई एस्क्रो या एडमिन रिकवरी नहीं।</td></tr>
+<tr><th scope="row">नुकसानदेह वेब वॉल्ट कोड</th><td>सर्वर पर होस्ट किया गया कोई वॉल्ट नहीं, जब तक सेल्फ़-होस्ट करने वाला अपनी कॉपी खुद चालू न करे; लिंक व्यूअर getplaintext.org पर स्टैटिक है।</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">ज्ञात सीमाएं</h2>
+<ul>
+<li><strong>मेटाडेटा</strong>, जैसे उपयोगकर्ता नाम, सदस्यताएं, आइटम की संख्या, साइज़, समय, डिवाइस के नाम और IP पते, सर्वर को दिखता है।</li>
+<li><strong>नया डिवाइस अपने पहले सिंक पर भरोसा करता है</strong>, और जिसने किसी को सत्यापित नहीं किया है, वह पहली बार इस्तेमाल पर डायरेक्टरी पर भरोसा करता है; आमंत्रण और कुंजी फ़िंगरप्रिंट दूसरी कमी को दूर करते हैं।</li>
+<li><strong>डिवाइस के बीच फ़ोर्क।</strong> सर्वर एक डिवाइस के बदलाव दूसरे डिवाइस से अनिश्चित समय तक रोककर रख सकता है। कोई भी ब्रांच दूसरी में जोड़ी नहीं जा सकती, लेकिन जब तक सर्वर उन्हें फिर से न मिलाए, वे अलग-अलग रहती हैं।</li>
+<li><strong>पूरा इतिहास रखा जाता है</strong>, इसलिए सालों से इस्तेमाल हो रहा वॉल्ट अपना साइन किया गया इतिहास अपने स्टोरेज कोटा में रखता है।</li>
+</ul>
+<p>DESIGN.md का <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> सेक्शन पूरे प्रोटोकॉल के साथ इनमें से हर सीमा को विस्तार से बताता है।</p>
+    <nav class="next" aria-label="पिछला और अगला"><a href="/hi/docs/agents/">&larr; एजेंट और MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT लाइसेंस के तहत है और इसे <a href="https://borodutch.com">Borodutch</a> ने बनाया है। ये दस्तावेज़ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> और <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> से लिए गए हैं, जिनमें हर बारीकी है।</p>
+  <nav aria-label="फ़ुटर">
+    <a href="/hi/">होम</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a> <a href="/terms/">शर्तें</a> <a href="/privacy/">प्राइवेसी</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="भाषा"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

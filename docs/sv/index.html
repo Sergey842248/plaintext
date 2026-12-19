@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaintext: lösenordshanterare med postkvantkryptografi, på egen server eller i molnet</title>
+<meta name="description" content="Plaintext är en lösenordshanterare med öppen källkod och postkvantkryptografi, där servern bara ser chiffertext. Finns för iPhone, iPad, Mac, Android och webben. Kör egen server gratis eller använd Plaintext Cloud för 3,49 $ om året.">
+<link rel="canonical" href="https://getplaintext.org/sv/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css?v=6">
+<script type="module" src="/field.js?v=4"></script>
+<script type="module" src="/landing.js?v=8"></script>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/">
+<meta property="og:title" content="Plaintext: lösenordshanterare med postkvantkryptografi, på egen server eller i molnet">
+<meta property="og:description" content="Plaintext är en lösenordshanterare med öppen källkod och postkvantkryptografi, där servern bara ser chiffertext. Finns för iPhone, iPad, Mac, Android och webben. Kör egen server gratis eller använd Plaintext Cloud för 3,49 $ om året.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@backmeupplz">
+<meta name="twitter:creator" content="@backmeupplz">
+<meta name="twitter:title" content="Plaintext: lösenordshanterare med postkvantkryptografi, på egen server eller i molnet">
+<meta name="twitter:description" content="Plaintext är en lösenordshanterare med öppen källkod och postkvantkryptografi, där servern bara ser chiffertext. Finns för iPhone, iPad, Mac, Android och webben. Kör egen server gratis eller använd Plaintext Cloud för 3,49 $ om året.">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<meta name="twitter:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plaintext", "url": "https://getplaintext.org/sv/", "description": "Lösenordshanterare med öppen källkod, egen server, totalsträckskryptering och postkvantkryptografi, med en Rust-server, en kommandorad, en MCP-server för AI-agenter och nativa appar.", "applicationCategory": "SecurityApplication", "operatingSystem": "Android, iOS, iPadOS, Linux, macOS, Windows", "codeRepository": "https://git.borodutch.com/backmeupplz/plaintext", "license": "https://opensource.org/licenses/MIT", "image": "https://getplaintext.org/og.png", "offers": [{"@type": "Offer", "name": "Egenhostad", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Plaintext Cloud, årsvis", "price": "3.49", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "3.49", "priceCurrency": "USD", "billingDuration": "P1Y"}}, {"@type": "Offer", "name": "Plaintext Cloud, månadsvis", "price": "0.99", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "0.99", "priceCurrency": "USD", "billingDuration": "P1M"}}], "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+    <nav aria-label="Webbplats">
+      <a href="#download">Ladda ner</a> <a href="#post-quantum">Säkerhet</a> <a href="#compare">Jämför</a> <a href="#pricing">Priser</a> <a href="/sv/docs/">Dokumentation</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Källkod</a>
+    </nav>
+    <a class="btn primary sm" href="#download">Skaffa Plaintext</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" data-say="servern ser bara chiffertext|spara dina losenord i plaintext|forseglat innan det lamnar enheten|en stulen databas ar bara chiffertext|egen server eller molnet, samma chiffertext|prova gratis direkt i webblasaren">
+    <div class="wrap">
+      <div data-calm>
+        <h1>Plaintext är en lösenordshanterare med <span class="nw"><em>postkvantkryptografi</em></span>, och ingen server kan någonsin läsa det du sparar i den.</h1>
+        <p class="sub">Du läser dina lösenord i klartext, men varje objekt krypteras på din enhet innan det lämnar den, så servern lagrar aldrig något annat än chiffertext. Plaintext har öppen källkod, är gratis när du kör din egen server och kostar <span class="nw">3,49 $ om året</span> när vi kör servern åt dig på Plaintext Cloud.</p>
+        <div class="ctas">
+          <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Ladda ner Plaintext</span><span class="get-sub">på alla enheter du använder</span></span><span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <nav class="avail" aria-label="Finns för">
+          <p>Finns för</p>
+          <ul><li><a href="https://apps.apple.com/app/id6840159660" title="iPhone och iPad, i App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iPhone</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Mac, i Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac</span></a></li><li><a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext" title="Android, på Google Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span>Android</span></a></li><li><a href="#get-windows" title="Windows 10 och 11, även med Scoop och Chocolatey"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><span>Windows</span></a></li><li><a href="#get-linux" title="Linux: AppImage, .deb, .rpm, AUR och vår Ubuntu-PPA"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><span>Linux</span></a></li><li><a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho" title="Chrome, Brave och andra Chromium-webbläsare, i Chrome Web Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg><span>Chrome</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Safari, med Mac-appen i Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 1.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4zM16.8 7.2l-3.1 6.5-6.5 3.1 3.1-6.5zM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg><span>Safari</span></a></li><li><a href="/app/" title="Webbappen, inget att installera"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9zm1.5-3.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span>Webben</span></a></li><li><a href="#get-cli" title="Kommandoraden för macOS, Linux och Windows"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM6.3 8.7l3.3 3.3-3.3 3.3 1.4 1.4 4.7-4.7-4.7-4.7zM12.5 15v2H18v-2z"/></svg><span>Terminal</span></a></li><li><a href="#self-host" title="Din egen server, med ett enda Docker-kommando"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg><span>Docker</span></a></li></ul>
+        </nav>
+        <p class="cta-note">Plaintext Cloud börjar med <span class="nw">14 dagars</span> gratis provperiod och <span class="nw">1 GB</span> lagring, och du behöver inget kort. Du kan också <a href="/app/">öppna webbappen</a>, <a href="#download">välja en annan enhet</a> eller <a href="/sv/docs/self-hosting/">köra din egen server</a>.</p>
+        <ul class="proof"><li><a href="https://git.borodutch.com/backmeupplz/plaintext">Öppen källkod under MIT-licensen</a></li><li><a href="#sharing">Delning för hela familjen</a></li><li><a href="/sv/docs/security/">Hybrid <span class="nw">postkvantkryptografi</span></a></li></ul>
+      </div>
+      <div class="demo card" data-view="you" data-calm>
+        <div class="flip" role="group" aria-label="Vem som tittar">
+          <button type="button" data-view="you" aria-pressed="true">Det du ser</button>
+          <button type="button" data-view="server" aria-pressed="false">Servern lagrar</button>
+        </div>
+        <div class="item" aria-live="off">
+          <div class="item-head">
+            <span class="item-icon" aria-hidden="true" translate="no">N</span>
+            <div><div class="item-title" data-plain="Netflix" translate="no">Netflix</div><div class="item-sub" data-plain="Familjevalv">Familjevalv</div></div>
+          </div>
+          <dl class="fields">
+            <div><dt>webbplats</dt><dd data-plain="netflix.com" translate="no">netflix.com</dd></div>
+            <div><dt>användarnamn</dt><dd data-plain="family@example.com" translate="no">family@example.com</dd></div>
+            <div><dt>lösenord</dt><dd data-plain="correct horse battery staple">correct horse battery staple</dd></div>
+            <div><dt>anteckning</dt><dd data-plain="PIN-koden till barnens profil är 4711">PIN-koden till barnens profil är 4711</dd></div>
+          </dl>
+          <div class="seal" translate="no"><span>XChaCha20-Poly1305</span><span>X25519 + ML-KEM-768</span><span>Ed25519 + ML-DSA-65</span></div>
+        </div>
+        <p class="caption">Vänd på kortet så ser du varför vi valde namnet: du läser din inloggning i klartext, medan servern bara lagrar förseglad chiffertext.</p>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="pillars" aria-labelledby="why">
+    <h2 class="sr" id="why">Varför Plaintext</h2>
+    <div class="wrap grid3"><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Byggt för att överleva kvantdatorerna</h3><p>Varje valvnyckel och varje delat objekt förseglas med klassiska algoritmer och <span class="nw">postkvantalgoritmer</span> på samma gång, så ditt valv förblir låst om inte båda halvorna knäcks.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Kör din egen server eller använd vår</h3><p>Starta servern, som har öppen källkod, hemma med ett enda Docker-kommando, eller registrera dig på Plaintext Cloud. Båda kör samma kod och lagrar dina valv enbart som chiffertext.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.6M6.3 6.3C4.3 7.7 2.7 9.8 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4"/></svg></div><h3>Ingenting att knäcka på en server som har hackats</h3><p>Din enhet låser varje objekt med ditt lösenord och en hemlig nyckel på <span class="nw">128 bitar</span> som servern aldrig får, så en stulen databas kan varken läsas eller knäckas offline.</p></div></div>
+  </section>
+
+  <section id="look" class="look">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Den ser ut och känns som den lösenordshanterare du redan är van vid.</h2>
+        <p>Dina inloggningar, kort och anteckningar ligger i en enkel lista, en inloggning öppnas med ett tryck, och de inbyggda kontrollerna visar vilka lösenord som är svaga, återanvända eller saknar engångskod. Du kan också dela ett familjevalv med alla där hemma. Det här är riktiga skärmbilder från appen för iPhone och iPad.</p>
+      </div>
+      <div class="shots" data-calm data-reveal>
+        <figure class="shot phone"><a href="/shots/iphone-1-big.webp"><img src="/shots/iphone-1.webp" srcset="/shots/iphone-1-300.webp 300w, /shots/iphone-1.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="iPhone-appens objektlista, med inloggningar för Figma, GitHub, Google, ett wifi-nätverk hemma, Netflix och en bank."></a><figcaption>Alla dina objekt på iPhone</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-2-big.webp"><img src="/shots/iphone-2.webp" srcset="/shots/iphone-2-300.webp 300w, /shots/iphone-2.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="En GitHub-inloggning öppen på iPhone, med användarnamn, ett dolt lösenord, webbplatsen och ett tips om att lägga till en engångskod."></a><figcaption>En inloggning, redo att kopiera eller fylla i</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-3-big.webp"><img src="/shots/iphone-3.webp" srcset="/shots/iphone-3-300.webp 300w, /shots/iphone-3.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="Watchtower på iPhone, som räknar svaga, återanvända och läckta lösenord, inloggningar på osäkra webbplatser och inloggningar som kunde använda tvåfaktorskoder."></a><figcaption>Watchtower kontrollerar dina lösenord</figcaption></figure>
+        <figure class="shot tablet"><a href="/shots/ipad-1-big.webp"><img src="/shots/ipad-1.webp" srcset="/shots/ipad-1-500.webp 500w, /shots/ipad-1.webp 1000w" sizes="(max-width: 520px) 92vw, (max-width: 1040px) 60vw, 26rem" width="1000" height="1333" loading="lazy" decoding="async" alt="iPad-appen i tre kolumner: sidofältet med valv och taggar, objektlistan och en GitHub-inloggning öppen till höger."></a><figcaption>iPad-appen i tre kolumner</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="sharing">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Dela lösenord med familjen och håll allas egna inloggningar privata.</h2>
+        <p class="lead">Alla får ett eget konto, och ni delar ett familjevalv med de inloggningar ni alla använder, som Netflix, banken eller barnens skola. Var och en ser bara de valv du delar med just den personen, som ägare, redigerare eller läsare, och när någon lämnar får valvet en ny nyckel, så att inget som läggs till efteråt når personen.</p>
+        <p>På Plaintext Cloud har varje person sitt eget abonnemang, så en familj på fyra betalar <span class="nw">13,96 $ om året</span> totalt, och på din egen server går alla med gratis via en inbjudan. Ingen kan återställa ett glömt lösenord, inte ens vi, så skriv ut varje persons nödkit, en sida med personens hemliga nyckel och en rad att skriva lösenordet på, och förvara det på ett säkert ställe.</p>
+        <p>Under huven finns en signerad, hashkedjad medlemslista som låter varje enhet kontrollera vem som hör till ett valv utan att lita på servern. Du kan också skicka en länk till ett enskilt objekt som går ut inom <span class="nw">30 dagar</span>, med nyckeln i den del av länken som servern aldrig ser. <a href="/sv/docs/sharing/">Dokumentationen om delning</a></p>
+      </div>
+      <div class="roster card" data-calm data-reveal aria-hidden="true">
+        <div class="roster-head"><strong>Familj</strong><span>medlemslista v7 · signerad</span></div>
+        <ul>
+          <li><span class="av">D</span><span>du</span><span>ägare</span></li>
+          <li><span class="av">S</span><span>sam</span><span>redigerare</span></li>
+          <li><span class="av">L</span><span>lily</span><span>läsare</span></li>
+          <li class="gone"><span class="av">B</span><span>barnvakt</span><span>borttagen</span></li>
+        </ul>
+        <p class="roster-foot">barnvakt borttagen → valvnyckeln bytt, alla objekt förseglade på nytt</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Skaffa Plaintext på alla enheter du använder, så följer ditt valv med dig.</h2>
+        <p>Alla appar kör samma Rust-kärna med öppen källkod, så alla kontrollerar dina valv på samma sätt. Du loggar in på en ny enhet genom att skanna en kod med en enhet du redan använder, eller genom att ange din hemliga nyckel och ditt lösenord.</p>
+      </div>
+      <!-- One card per channel. The hero button copies data-label, data-sub and the [data-go] link of the
+           first live card for the visitor's device (landing.js), so going live is adding that link here.
+           A link with data-browser="chrome|firefox|edge" is offered only in that browser, so the extension
+           card takes one link per store, e.g. <a class="btn primary" data-go data-browser="firefox" href="…">Add to Firefox</a>.
+           data-test sends the hero to the card instead of the link: drop it when a card's link is a store listing. -->
+      <ul class="gets" data-calm data-reveal>
+        <li class="get card" id="get-ios" data-os="ios" data-label="Hämta i App Store" data-sub="gratis för iPhone och iPad">
+          <h3>iPhone och iPad</h3>
+          <p>Den nativa appen låser upp med Face ID eller Touch ID och fyller i dina lösenord, engångskoder och lösennycklar via Autofyll.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Hämta i App Store</a>
+        </li>
+        <li class="get card" id="get-mac" data-os="mac" data-label="Ladda ner för Mac" data-sub="gratis i Mac App Store">
+          <h3>Mac</h3>
+          <p>Samma app körs nativt på Macen, med Touch ID, lösennycklar och ett Safari-tillägg på köpet.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Hämta i Mac App Store</a>
+        </li>
+        <li class="get card" id="get-android" data-os="android" data-label="Ladda ned på Google Play" data-sub="gratis för telefoner och surfplattor">
+          <h3>Android</h3>
+          <p>Appen för telefoner, surfplattor och vikbara enheter låser upp med ditt fingeravtryck eller ansikte, fyller i inloggningar via Androids autofyll och sparar lösennycklar på Android 14 och senare.</p>
+          <a class="btn primary" data-go href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">Ladda ned på Google Play</a>
+        </li>
+        <li class="get card" id="get-web" data-os="web" data-label="Öppna webbappen" data-sub="inget att installera">
+          <h3>Alla webbläsare</h3>
+          <p>Webbappen körs helt i din webbläsare, krypterar på din enhet precis som de andra och är det snabbaste sättet att prova Plaintext.</p>
+          <a class="btn primary" data-go href="/app/">Öppna webbappen</a>
+        </li>
+        <li class="get card" id="get-windows" data-os="windows" data-test data-label="Ladda ner för Windows" data-sub="gratis för Windows 10 och 11">
+          <h3>Windows</h3>
+          <p>Den nativa appen för Windows 10 och 11 låser upp med Windows Hello. Tills den finns i Microsoft Store är installationsprogrammet signerat med vårt eget certifikat, så du litar på det certifikatet en gång innan du installerar, eller kör den portabla zip-filen i stället. Med <a href="https://scoop.sh">Scoop</a> installerar du appen med <code><span class="nw">scoop bucket add</span> plaintext https://<wbr>github.com/<wbr>backmeupplz/<wbr>scoop-bucket</code> och sedan <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext-desktop</code>, och <code><span class="nw">scoop update</span> plaintext-desktop</code> hämtar nya versioner. Med <a href="https://community.chocolatey.org/packages/plaintext-desktop">Chocolatey</a> installerar <code><span class="nw">choco install</span> plaintext-desktop</code> appen och <code><span class="nw">choco upgrade</span> plaintext-desktop</code> uppdaterar den.</p>
+          <a class="btn" data-go href="https://git.borodutch.com/backmeupplz/plaintext/releases/tag/v0.1.10">Hämta Plaintext för Windows</a>
+        </li>
+        <li class="get card" id="get-linux" data-os="linux" data-test data-label="Ladda ner för Linux" data-sub="gratis för x86-64-datorer">
+          <h3>Linux</h3>
+          <p>Den nativa skrivbordsappen finns som .deb-paket för Debian och Ubuntu 24.04 eller senare, som .rpm-paket för Fedora och som AppImage för allt annat, och på Arch kan du installera den från AUR med <code><span class="nw">yay -S</span> plaintext-desktop-bin</code>. På Debian, Ubuntu och Fedora kan du också <a href="/sv/docs/cli/#linux">lägga till vårt apt- eller dnf-förråd</a>, så att appen uppdateras tillsammans med resten av systemet. På Ubuntu 24.04 LTS och 26.04 LTS gör vår PPA samma sak: Launchpad bygger den från källkoden för x86-64 och 64-bitars ARM, och <code><span class="nw">sudo add-apt-repository</span> ppa:borodutch/<wbr>plaintext</code> lägger till den.</p>
+          <a class="btn" data-go href="https://github.com/backmeupplz/plaintext/releases/download/v0.1.10/plaintext-linux-0.1.10-x86_64.AppImage">Ladda ner AppImage-filen</a> <a class="btn" href="https://github.com/backmeupplz/plaintext/releases/tag/v0.1.10">Hämta .deb eller .rpm</a>
+        </li>
+        <li class="get card" id="get-extension" data-os="extension" data-label="Lägg till i webbläsaren" data-sub="gratis i webbläsarens tilläggsbutik">
+          <h3>Chrome, Edge och Brave</h3>
+          <p>Webbläsartillägget finns i Chrome Web Store, som Brave och andra Chromium-webbläsare också installerar från, och i Edge Add-ons för Microsoft Edge, medan Firefox-versionen kommer när Mozilla har granskat den. På en Mac följer Safari-tillägget redan med appen från App Store.</p>
+          <a class="btn primary" data-go data-browser="chrome" href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Lägg till i Chrome</a> <a class="btn" data-go data-browser="edge" href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Lägg till i Edge</a>
+        </li>
+        <li class="get card" id="get-cli" data-os="cli">
+          <h3>Kommandorad</h3>
+          <p>Installera verktyget på macOS eller Linux med ett enda kommando, som kontrollerar versionens signatur innan något installeras, eller använd <code>brew&nbsp;install backmeupplz/<wbr>tap/<wbr>plaintext</code>, <code><span class="nw">yay -S</span> plaintext-bin</code>, <code>npm&nbsp;install -g plaintext-cli</code> eller <code>cargo&nbsp;install --locked plaintext-cli</code>, och på Windows <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext</code> från <a href="https://github.com/backmeupplz/scoop-bucket">vår Scoop-bucket</a>, <code><span class="nw">choco install</span> plaintext</code> från <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> eller <a href="https://github.com/backmeupplz/plaintext/releases/latest">Windows-versionen</a>.</p>
+          <button class="copy" type="button" data-copy-label="kopiera" data-copied-label="kopierat" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button>
+        </li>
+        <li class="get card" id="get-server" data-os="server">
+          <h3>Din egen server</h3>
+          <p>Kör samma server som Plaintext Cloud använder på en dator hemma eller en liten VPS med ett enda Docker-kommando, gratis och för så många personer som din disk rymmer.</p>
+          <a class="btn" href="#self-host">Visa Docker-kommandot</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Så här står sig Plaintext mot 1Password och Bitwarden, helt ärligt.</h2>
+        <p>Båda är mogna lösenordshanterare som miljontals människor litar på, och på vissa punkter ligger de fortfarande före. Plaintext är för dig som vill ha postkvantkryptering redan i dag, en server med öppen källkod som du kan köra själv och ett pris som avrundas nedåt till ingenting.</p>
+      </div>
+      <div class="compare card" data-calm data-reveal>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Plaintext</th><th scope="col" role="columnheader">1Password</th><th scope="col" role="columnheader">Bitwarden</th></tr></thead>
+          <tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Vad en person betalar</th><td role="cell" data-th="Plaintext">Ingenting på egen server, eller <span class="nw">3,49 $ om året</span> på Plaintext Cloud</td><td role="cell" data-th="1Password"><span class="nw">47,88 $ om året</span>, eller <span class="nw">35,88 $</span> första året med det nuvarande erbjudandet för nya kunder</td><td role="cell" data-th="Bitwarden">Ingenting med gratisplanen, eller <span class="nw">19,80 $ om året</span> för Premium</td></tr><tr role="row"><th scope="row" role="rowheader">Vad en familj på fyra betalar</th><td role="cell" data-th="Plaintext"><span class="nw">13,96 $ om året</span> på Plaintext Cloud, eller ingenting på din egen server</td><td role="cell" data-th="1Password"><span class="nw">71,88 $ om året</span> för upp till fem personer, eller <span class="nw">53,88 $</span> första året med det nuvarande erbjudandet</td><td role="cell" data-th="Bitwarden"><span class="nw">47,88 $ om året</span> för upp till sex personer</td></tr><tr role="row"><th scope="row" role="rowheader">Öppen källkod</th><td role="cell" data-th="Plaintext">Ja, alla delar under MIT-licensen</td><td role="cell" data-th="1Password">Nej</td><td role="cell" data-th="Bitwarden">Ja, med vissa betalfunktioner under Bitwardens egen licens</td></tr><tr role="row"><th scope="row" role="rowheader">Kör på din egen server</th><td role="cell" data-th="Plaintext">Ja, samma server som Plaintext Cloud, gratis</td><td role="cell" data-th="1Password">Nej</td><td role="cell" data-th="Bitwarden">Ja, och vissa funktioner kräver en betald licens</td></tr><tr role="row"><th scope="row" role="rowheader">Postkvantkryptering</th><td role="cell" data-th="Plaintext">Redan i dag, för delade nycklar, signaturer och anslutningar</td><td role="cell" data-th="1Password">Anslutningar och lösennycklar i dag, resten planerat till 2027</td><td role="cell" data-th="Bitwarden">Signeringsnycklar för nya konton i dag, nyckeldelning planerad till 2027</td></tr><tr role="row"><th scope="row" role="rowheader">En hemlig nyckel utöver ditt lösenord</th><td role="cell" data-th="Plaintext">Ja, 128 bitar som servern aldrig ser</td><td role="cell" data-th="1Password">Ja, 128 bitar som servern aldrig ser</td><td role="cell" data-th="Bitwarden">Nej, huvudlösenordet ensamt skyddar valvet</td></tr><tr role="row"><th scope="row" role="rowheader">Återställning om du glömmer lösenordet</th><td role="cell" data-th="Plaintext">Ingen, så förvara ditt nödkit säkert</td><td role="cell" data-th="1Password">En familjeorganisatör eller teamadministratör kan återställa din åtkomst</td><td role="cell" data-th="Bitwarden">Betrodda nödkontakter med Premium och administratörsåterställning i organisationer</td></tr><tr role="row"><th scope="row" role="rowheader">Appar</th><td role="cell" data-th="Plaintext">iPhone, iPad, Mac, Android, Windows, Linux, webben och kommandoraden</td><td role="cell" data-th="1Password">Alla större plattformar</td><td role="cell" data-th="Bitwarden">Alla större plattformar</td></tr><tr role="row"><th scope="row" role="rowheader">Webbläsartillägg</th><td role="cell" data-th="Plaintext">Chrome och Brave från Chrome Web Store, Edge från Edge Add-ons och Safari med Mac-appen, och Firefox under granskning</td><td role="cell" data-th="1Password">Alla större webbläsare</td><td role="cell" data-th="Bitwarden">Alla större webbläsare</td></tr><tr role="row"><th scope="row" role="rowheader">Meriter</th><td role="cell" data-th="Plaintext">Nytt och i tidig utveckling, ännu utan extern granskning</td><td role="cell" data-th="1Password">Många år i bruk och regelbundna externa granskningar</td><td role="cell" data-th="Bitwarden">Många år i bruk och regelbundna externa granskningar</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note after" data-calm>Vi läste 1Passwords och Bitwardens egna prissidor och tillkännagivanden om postkvantkryptering den <span class="nw">8 december 2026</span>, och priserna faktureras årsvis. Plaintext importerar ditt valv från båda, och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> jämför alla 1Passwords funktioner i detalj.</p>
+    </div>
+  </section>
+
+  <section id="post-quantum" data-say="skorda nu, kan inte dekryptera sen|klassiskt och postkvant tillsammans|bada halvorna maste knackas|bada signaturhalvorna maste verifieras|256-bitarsnycklar pa varje blob|forseglat mot kvantdatorer">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>En databas som stjäls i dag förblir låst även när kvantdatorerna kommer.</h2>
+        <p>Den som kopierar en krypterad databas i dag kan spara den i åratal och vänta på en kvantdator som knäcker nycklarna som skyddar den. Väntar man tills sådana maskiner finns lämnas gamla data oskyddade.</p><p>Plaintext använder klassiska algoritmer och <span class="nw">postkvantalgoritmer</span> tillsammans i varje försegling. Valvnycklar och delade objekt kombinerar <span class="nw">X25519</span> med <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>), och varje signatur använder både <span class="nw">Ed25519</span> och <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>). Låset håller om inte båda halvorna fallerar, så en brist i den nyare algoritmen lämnar ändå den klassiska kvar.</p>
+      </div>
+      <div data-calm data-reveal>
+        <div class="halves" data-attack="off">
+          <div class="half classic card"><strong>Klassiskt: <span class="nw">X25519</span> + <span class="nw">Ed25519</span></strong><span class="broke">knäcks av Shors algoritm</span><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">+</div>
+          <div class="half quantum card"><strong><span class="nw">Postkvant</span>: <span class="nw">ML-KEM-768</span> + <span class="nw">ML-DSA-65</span></strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">=</div>
+          <div class="half result card"><span class="k">ditt valv</span><strong>En hybridförsegling som håller om inte båda halvorna knäcks</strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        </div>
+        <button class="btn attack" type="button" aria-pressed="false" data-off="Skicka in en kvantdator" data-on="Ta bort kvantdatorn"><span>Skicka in en kvantdator</span></button>
+      </div>
+      <details class="algos" data-calm>
+        <summary>Se alla algoritmer som Plaintext använder</summary>
+        <div class="algos-box card">
+          <table>
+            <thead><tr><th scope="col">vad</th><th scope="col">hur</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nycklar förseglade till personer</th><td>X25519 och ML-KEM-768 (FIPS 203), kombinerade som i X-Wing</td></tr>
+              <tr><th scope="row">Signaturer</th><td>Ed25519 och ML-DSA-65 (FIPS 204), och båda måste verifieras</td></tr>
+              <tr><th scope="row">Objekt och filer</th><td>XChaCha20-Poly1305 med 256-bitarsnycklar, en förseglad blob per objekt</td></tr>
+              <tr><th scope="row">Ditt lösenord</th><td>Argon2id (64 MiB, tre pass) kombinerat med den hemliga nyckeln på 128 bitar</td></tr>
+              <tr><th scope="row">Anslutningar</th><td>nyckelutbytet X25519MLKEM768, som erbjuds först över HTTPS</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Fyra undantag beskrivs i säkerhetsguiden. FIDO2-säkerhetsnycklar och webbplatsers lösennycklar använder de klassiska algoritmer som deras hårdvara och webbplatser kräver, nyckelfingeravtryck hålls tillräckligt korta för att kunna läsas upp, och den hemliga nyckeln på <span class="nw">128 bitar</span> behåller ungefär 64 bitars styrka mot en angripare med kvantdator, utöver ditt lösenord. <a href="/sv/docs/security/#post-quantum">Postkvantkryptografi i säkerhetsdokumentationen</a></p>
+        </div>
+      </details>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="steps" id="start">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Du kan prova Plaintext på ett par minuter, direkt i webbläsaren.</h2></div>
+      <ol data-calm data-reveal><li class="card"><h3>Registrera dig och spara ditt nödkit</h3><p>Öppna webbappen, välj ett lösenord och låt din enhet skapa din hemliga nyckel. Spara nödkitet på ett säkert ställe, eftersom ingen kan återställa det.</p></li><li class="card"><h3>Ta med dig ditt befintliga valv</h3><p>Du behöver inte börja från noll. Webbappen importerar från 1Password, Bitwarden eller en CSV-fil, och kommandoraden läser även Credential Exchange.</p></li><li class="card"><h3>Lägg till din telefon och dator</h3><p>Installera appen på dina andra enheter och logga in genom att skanna en kod mellan en enhet du redan använder och den nya, så behöver du aldrig skriva in din hemliga nyckel.</p></li></ol>
+      <div class="ctas" data-calm>
+        <a class="btn primary lg" href="/app/">Prova gratis i webbläsaren <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="server" data-say="kan inte lasa titel, anteckning, url|ingen gissning av losenord offline|ingen tillbakarullning utan att markas|ingen nyckeldeponering, ingen bakdorr|inget aldre chiffer att nedgradera till|varje manifest signeras och kollas">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Vi byggde Plaintext utifrån att servern själv kan vända sig mot dig.</h2>
+        <p>De flesta lösenordshanterare skyddar dig mot utomstående men litar på sin egen backend. Plaintext utgår från att servern kan ljuga, spela upp gamla valv igen, dela ut falska publika nycklar eller läcka hela sin databas, och ändå aldrig komma i närheten av dina hemligheter.</p>
+      </div>
+      <div class="ledger" data-calm data-reveal>
+        <div class="card can"><h3>Servern kan</h3><ul><li>Den kan se användarnamn, vem som delar vilket valv, antal objekt, utfyllda storlekar, tidpunkter, enhetsnamn och IP-adresser.</li><li>Den kan vägra att svara eller radera allt den lagrar.</li><li>Den kan presentera en falsk användare för någon som ännu inte har verifierat någon.</li></ul></div>
+        <div class="card cannot"><h3>Servern kan inte</h3><ul><li>Den kan inte läsa några objekt, titlar, URL:er, anteckningar, valvnamn, meddelanden eller bilagor.</li><li>Den kan inte gissa ditt lösenord offline, eftersom den då också skulle behöva din hemliga nyckel på <span class="nw">128 bitar</span>.</li><li>Den kan inte byta ut, ta bort eller ändra objekt, eller rulla tillbaka en enhet till ett äldre valv, utan att dina enheter märker det.</li></ul></div>
+      </div>
+      <p class="after" data-calm>Designen är ett svar på protokollattacker som Scarlata m.fl. hittade i Bitwarden och Vaultwarden i sin studie för USENIX Security 2026. Valvservern kan inte välja svagare inställningar, falla tillbaka på ett äldre chiffer, deponera eller återställa nycklar eller leverera webbvalvets kod. <a href="/sv/docs/security/">Läs om säkerhetsmodellen</a></p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="self-host" data-say="en statisk rust-binar pa sqlite|ett docker-kommando pa en dator hemma|din doman, ditt lan eller tailscale|kors pa bade amd64 och arm64|forsta kontot blir administrator|konsekvent backup varje timme">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Ett enda Docker-kommando gör en liten dator hemma till din egen server.</h2>
+        <p class="lead">Servern är en enda statisk Rust-binär med SQLite i botten, utan andra tjänster att hålla reda på. En liten VPS eller en extra dator hemma räcker gott, och Docker-avbildningen, som du kan hämta från GitHubs register eller från Docker Hub som <code>backmeupplz/plaintext-server</code>, körs på både amd64 och arm64. Placera den bakom HTTPS på din egen domän, ditt lokala nätverk eller ett Tailscale-namn, och använd sedan den adressen. På TrueNAS finns den bland communityapparna, och på Umbrel kan du lägga till Plaintexts communityappbutik och installera den med ett klick.</p>
+        <p>Det första kontot som registreras blir administratör, utan någon installationskod att skriva in, och alla som kommer efter går med via en inbjudan. Varje timme skriver servern också en konsekvent kopia av sin databas, så att en vanlig säkerhetskopia av volymen alltid innehåller en hel databas.</p>
+        <p><a href="/sv/docs/self-hosting/">Guiden till egen server</a></p>
+      </div>
+      <div class="term card" data-calm data-reveal>
+        <div class="term-bar"><i></i><i></i><i></i><span>din server</span><button class="copy" type="button" data-copy-label="kopiera" data-copied-label="kopierat" data-copy="docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com \
+  ghcr.io/backmeupplz/plaintext-server"><span class="sr">Kopiera kommandot</span></button></div>
+<pre><code><span class="ln"><span class="p">$ </span>docker run -d --name plaintext -v plaintext:/<wbr>data -p 127.0.0.1:8080:8080&nbsp;\</span><span class="ln">    -e PLAINTEXT_URL=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    ghcr.io/<wbr>backmeupplz/<wbr>plaintext-server</span></code></pre>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="devs" data-say="ett kommando bort i din terminal|upplasning per terminal, som sudo|varje agent far ett eget konto|hemligheter injiceras, utanfor kontext|varje agentlasning hamnar i loggen|ta med gamla valvet med en import">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Använd ditt valv i terminalen och ge AI-agenter egna konton.</h2></div>
+      <div class="tabs" data-calm data-reveal>
+        <div role="tablist" aria-label="Kommandorad och agenter">
+          <button role="tab" type="button" id="tab-cli" aria-controls="panel-cli" aria-selected="true">Kommandorad</button>
+          <button role="tab" type="button" id="tab-agents" aria-controls="panel-agents" aria-selected="false">AI-agenter</button>
+        </div>
+        <div class="split" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli">
+          <div class="prose">
+            <p class="lead">Kommandot plaintext sparar din hemliga nyckel och din session i systemets nyckelring, och på macOS och Linux gäller varje upplåsning på <span class="nw">12 timmar</span> bara den terminalen, precis som sudo, så att skript inte kan åka med. Det hanterar flera servrar, FIDO2-säkerhetsnycklar och signerade versioner.</p>
+            <p><a href="/sv/docs/cli/">Dokumentationen om kommandoraden</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="ln"><span class="p">$ </span>curl -fsSL https://<wbr>getplaintext.org/<wbr>install | sh   <span class="c"># or: brew install backmeupplz/<wbr>tap/<wbr>plaintext</span></span><span class="ln"><span class="p">$ </span>plaintext signup --server https://<wbr>vault.example.com --username alice</span><span class="ln"><span class="p">$ </span>plaintext add GitHub --username alice --generate --url https://<wbr>github.com</span><span class="ln"><span class="p">$ </span>plaintext get github</span><span class="ln"><span class="p">$ </span>plaintext import 1pux ~/<wbr>Downloads/<wbr>export.1pux</span></code></pre>
+          </div>
+        </div>
+        <div class="split" role="tabpanel" id="panel-agents" aria-labelledby="tab-agents">
+          <div class="prose">
+            <p class="lead">Ge varje AI-agent ett eget konto med roller, utgångsdatum och läsningar som loggas för granskning. Hemlighetsinjektion och plaintext mcp låter verktyg köras med hemligheter utan att värdena hamnar i modellens kontext. En modell som kör kommandon kan ändå nå allt som finns i dess valv, så dela bara de valv den behöver.</p>
+            <p><a href="/sv/docs/agents/">Dokumentationen om agenter</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+<pre><code><span class="ln"><span class="c"># on your computer, which prints a ptk_… key once</span></span><span class="ln"><span class="p">$ </span>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d</span><span class="ln"></span><span class="ln"><span class="c"># wherever the agent runs</span></span><span class="ln"><span class="p">$ </span>DATABASE_URL=<wbr>"pt://<wbr>Infra/<wbr>Prod DB/<wbr>password" plaintext run -- ./<wbr>migrate</span><span class="ln"><span class="p">$ </span>claude mcp add plaintext -e PLAINTEXT_SERVER=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    -e PLAINTEXT_AGENT_KEY=<wbr>ptk_… -- plaintext mcp</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="pricing" data-say="egen server ar gratis for alltid|oppen kallkod under mit-licensen|3,49 $ om aret eller 0,99 $ i manaden|10 gb med backup varje natt|14 dagar gratis, inget kort behovs|utgangna konton blir bara skrivskyddade">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Egen server är gratis, och Plaintext Cloud kostar mindre än en kaffe om året.</h2>
+        <p>Båda kör exakt samma server med öppen källkod och lagrar dina valv strikt som chiffertext. Den enda skillnaden är om det är du eller vi som håller maskinen igång.</p>
+      </div>
+      <div class="plans" data-calm data-reveal>
+        <div class="plan card">
+          <h3>Egenhostad</h3>
+          <p class="price">Gratis <span>för alltid</span></p>
+          <ul><li>Gratis för alltid, med alla funktioner, alla klienter och kommandoraden.</li><li>Din server rymmer så många konton och så mycket data som din egen disk har plats för.</li><li>Hela kodbasen har MIT-licens och förblir öppen källkod.</li></ul>
+          <a class="btn lg" href="/sv/docs/self-hosting/">Kör din egen server</a>
+        </div>
+        <div class="plan card featured">
+          <h3>Plaintext Cloud</h3>
+          <p class="price">3,49 $ <span>om året, eller 0,99 $ i månaden</span></p>
+          <ul><li>Varje persons abonnemang kostar <span class="nw">3,49 $</span> om året eller <span class="nw">0,99 $</span> i månaden, och vi driver servern med säkerhetskopiering varje natt.</li><li>Du får <span class="nw">10 GB</span> lagring för dina krypterade valv, objekt och bifogade filer.</li><li>De första <span class="nw">14 dagarna</span> är gratis med <span class="nw">1 GB</span> lagring, och du behöver inget kort för att börja.</li></ul>
+          <a class="btn primary lg" href="/app/">Prova gratis i webbläsaren <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <p class="note" data-calm>Om ditt abonnemang går ut blir kontot helt enkelt skrivskyddat tills du förnyar. Inget raderas när ett abonnemang upphör, och du kan alltid läsa och exportera allt. Ett konto får raderas först när det har varit skrivskyddat ett helt år utan någon inloggning, och då först efter en varning i apparna. Detaljerna finns i <a href="/terms/">villkoren</a> och <a href="/privacy/">integritetspolicyn</a>.</p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head" data-calm><h2>Frågor och svar</h2></div>
+      <div class="faq" data-calm><details><summary>Är Plaintext redo att användas i dag?</summary><p>Plaintext är nytt och i tidig utveckling, men du kan använda det varje dag. Appen för iPhone, iPad och Mac finns <a href="https://apps.apple.com/app/id6840159660">i App Store</a>, Android-appen finns <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">på Google Play</a>, och webbappen, kommandoraden och servern fungerar och är testade från början till slut. Windows- och Linux-apparna kommer med varje ny version, och webbläsartillägget finns <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">i Chrome Web Store</a> och <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">i Edge Add-ons</a>, medan Firefox kommer senare.</p></details><details><summary>Kan hela familjen använda det?</summary><p>Ja. Alla får ett eget konto, och du delar ett familjevalv med var och en som ägare, redigerare eller läsare. På Plaintext Cloud har varje konto sitt eget abonnemang, och på din egen server går alla med gratis via en inbjudan. När du tar bort någon får valvet en ny nyckel, så att personen inte kan läsa något som läggs till efteråt.</p></details><details><summary>Vad händer om jag glömmer mitt lösenord eller tappar bort min hemliga nyckel?</summary><p>Vi önskar att vi kunde hjälpa till om det händer, men ingen, inte ens en administratör, kan återställa ditt konto. Eftersom Plaintext saknar nyckeldeponering och bakdörrar betyder ett förlorat lösenord, eller en förlorad hemlig nyckel tillsammans med alla enheter, att ditt valv är borta. Spara därför ditt nödkit på ett säkert ställe.</p></details><details><summary>Varför bry sig om postkvantsäkerhet redan nu?</summary><p>Krypterade databaser som kopieras i dag kan sparas tills kvantdatorer kan knäcka klassiska nycklar. Plaintext kombinerar <span class="nw">X25519</span> med <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>) och <span class="nw">Ed25519</span> med <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>), så dina valv förblir säkra nu och senare, om inte både den klassiska halvan och <span class="nw">postkvanthalvan</span> fallerar.</p></details><details><summary>Kan jag lämna och ta med mig mina lösenord?</summary><p>Ja, dina data är alltid dina att flytta. Du kan när som helst exportera ditt valv till vanlig okrypterad Bitwarden-JSON, även om ett abonnemang på Plaintext Cloud går ut och kontot blir skrivskyddat. Du kan också köra samma server med öppen källkod på din egen maskin när du vill.</p></details><details><summary>Är det verkligen öppen källkod, och kan jag granska koden?</summary><p>Ja, hela projektet har MIT-licens, och koden finns på git.borodutch.com med en spegel på GitHub. Alla klienter delar samma Rust-kärna, så det finns bara en implementation av protokollet att läsa, och DESIGN.md beskriver hela protokollet tillsammans med dess kända begränsningar.</p></details><details><summary>Hur skiljer sig Plaintext från Bitwarden och 1Password?</summary><p>Plaintext kombinerar hybrid <span class="nw">postkvantkryptering</span>, en design som utgår från att servern kan bli fientlig, och en server med MIT-licens som du kan köra själv. Precis som 1Password lägger Plaintext till en hemlig nyckel på <span class="nw">128 bitar</span> till ditt lösenord, det bemöter protokollbristerna som Scarlata m.fl. hittade i Bitwarden, och det importerar ditt valv från båda. <a href="#compare">Jämförelsen ovan</a> visar också var de fortfarande ligger före.</p></details><details><summary>Hur flyttar jag över från 1Password eller Bitwarden?</summary><p>Exportera ditt valv från 1Password som en 1PUX-fil eller från Bitwarden som JSON, och importera det sedan i webbappen eller med <code>plaintext import</code>. Dina inloggningar, kort, anteckningar och engångskoder följer med, och du kan behålla den gamla appen tills du är nöjd.</p></details></div>
+    </div>
+  </section>
+
+  <section class="final" data-say="servern ser bara chiffertext|spara dina losenord i plaintext|forseglat innan det lamnar enheten|en stulen databas ar bara chiffertext|egen server eller molnet, samma chiffertext|prova gratis direkt i webblasaren">
+    <div class="wrap" data-calm>
+      <h2>Börja spara dina lösenord i Plaintext redan nu.</h2>
+      <p>Plaintext Cloud ger dig <span class="nw">14 gratis dagar</span> med <span class="nw">1 GB</span>, utan att du behöver något kort, eller så kör du samma server med öppen källkod gratis på din egen maskin.</p>
+      <div class="ctas">
+        <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Ladda ner Plaintext</span><span class="get-sub">på alla enheter du använder</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="final-more"><a href="#download">Se alla enheter</a> eller <a href="/sv/docs/">läs dokumentationen</a>.</p>
+      <div class="install"><button class="copy" type="button" data-copy-label="kopiera" data-copied-label="kopierat" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button></div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Koden finns på <a href="https://git.borodutch.com/backmeupplz/plaintext">git.borodutch.com</a> med en spegel på <a href="https://github.com/backmeupplz/plaintext">GitHub</a>, och designen, med alla attacker den bemöter och alla dess begränsningar, finns i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>.</p>
+    <nav aria-label="Sidfot">
+      <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+    </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/" hreflang="en" lang="en">English</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/hi/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/" hreflang="th" lang="th">ไทย</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+  </div>
+</footer>
+</body>
+</html>

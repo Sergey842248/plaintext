@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delning · Plaintext-dokumentation</title>
+<meta name="description" content="Dela Plaintext-valv med roller och utgångsdatum under signerade, hashkedjade medlemslistor, verifiera personer med nyckelfingeravtryck eller inbjudan, skicka enskilda objekt till en inkorg och skapa delningslänkar som dekrypterar i webbläsaren.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/sharing/">
+<meta property="og:title" content="Delning · Plaintext-dokumentation">
+<meta property="og:description" content="Dela Plaintext-valv med roller och utgångsdatum under signerade, hashkedjade medlemslistor, verifiera personer med nyckelfingeravtryck eller inbjudan, skicka enskilda objekt till en inkorg och skapa delningslänkar som dekrypterar i webbläsaren.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Delning", "item": "https://getplaintext.org/sv/docs/sharing/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/self-hosting/">egen server</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="lasare, redigerare, agare|--expires 30d|signerade, hashkedjade medlemslistor|jamfor nyckelfingeravtryck|nyckeln stannar i fragmentet">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; delning</p>
+    <h1 data-calm>Du kan dela utan att lita på servern</h1>
+    <p data-calm>Plaintext delar valv, enskilda objekt och länkar så att servern skickar förseglade data vidare utan att kunna lägga till någon, byta ut nycklarna för någon du har verifierat eller läsa det den förmedlar.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/" aria-current="page">Delning</a></li>
+      <li><a href="/sv/docs/agents/">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Valv och roller</h2>
+<p>Varje valv har sina egna medlemmar, var och en läsare, redigerare eller ägare, och läsare och redigerare kan ha ett utgångsdatum. Valv delas inom en och samma server.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>Ett valvs medlemskap är en medlemslista: ett signerat, hashkedjat dokument som varje enhet kontrollerar från den första versionen, där varje ny version måste signeras av en ägare i den föregående. Servern kan inte lägga till någon i ett valv, och varje manifest över ett valvs objekt måste signeras av någon som kunde skriva vid den tidpunkten, så en läsare eller en borttagen medlem kan inte få andra medlemmar att godta en ändring.</p>
+<ul>
+<li><strong>Att ge åtkomst</strong> till någon ger personen den aktuella valvnyckeln, så att personen kan läsa valvets historik.</li>
+<li><strong>Att ta bort någon eller sänka någons roll</strong> startar en ny epok: en ny valvnyckel, förseglad till de kvarvarande medlemmarna, där varje objekt förseglas på nytt i samma ändring, så att inget som skrivs efteråt kan läsas med den gamla nyckeln.</li>
+<li><strong>Ett utgångsdatum</strong> gör att en medlem räknas som borttagen efter den tidpunkten, och den första enhet hos en ägare som synkroniserar därefter byter nyckeln på riktigt.</li>
+<li><strong>Lämna.</strong> Alla som finns med i listan kan lämna ett valv med <code>plaintext vault leave</code>.</li>
+</ul>
+<p>Ditt personliga valv, som skapas när du registrerar dig, kan inte delas, eftersom det innehåller ditt kontos egen inloggning, ungefär som 1Passwords privata valv inte kan delas.</p>
+
+<h2 id="verifying">Verifiera personer</h2>
+<p>En klient fäster någons nycklar första gången den ser dem och avvisar alla senare ändringar, och de fästa nycklarna synkroniseras i din krypterade nyckelring. För att vara säker på att de första nycklarna verkligen var personens jämför du nyckelfingeravtryck, fyra grupper med sex tecken, personligen eller med QR-kod, och markerar dem som verifierade med <code>plaintext user verify NAME --yes</code>, eller fäster om någon vars nyckel servern bytte ut med <code>--fingerprint</code> och det nyckelfingeravtryck som personen läser upp för dig. En inbjudan gör detta åt dig: koden bär på en hemlighet, och det nya kontot bevisar sina nycklar med den, så att den inbjudandes enheter kan kontrollera den nya personens nycklar utan att lita på servern, och den nya personens klient kontrollerar den inbjudandes nyckelfingeravtryck utifrån koden. Apparna visar ”inte verifierad” bredvid alla som inte är verifierade, överallt där det spelar roll.</p>
+
+<h2 id="send">Skicka ett enskilt objekt</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> förseglar en kopia av objektets aktuella fält till mottagarens fästa nycklar, signerar den och lägger den i mottagarens inkorg, där mottagaren kan spara den i ett valv med <code>plaintext inbox --save ID</code> eller radera den. Senare ändringar följer inte med kopian.</p>
+
+<h2 id="links">Delningslänkar</h2>
+<p>För någon utan konto skapar <code>plaintext link ITEM --expires 7d --views N</code> en länk. Objektets aktuella fält, utan lösenordshistorik, lösennycklar eller bilagor, förseglas med en slumpmässig nyckel som bara finns i länkens fragment, delen efter <code>#</code> som webbläsare aldrig skickar till en server. Servern lagrar den förseglade kopian i högst 30 dagar, räknar ned visningar om du anger en gräns och levererar den utan inloggning, och länken öppnar en statisk sida på <code>getplaintext.org/s/</code> som dekrypterar i webbläsaren. Den som driver en egen server kan leverera en egen kopia av den sidan, som <a href="/sv/docs/self-hosting/#links">guiden till egen server</a> förklarar. <code>plaintext open LINK</code> öppnar en länk i terminalen.</p>
+
+<h2 id="agents">Agenter och förfrågningar</h2>
+<p>AI-agenter och skript är medlemmar i valv precis som personer, med egna konton, roller och utgångsdatum. När en av dem behöver mer skickar den en signerad, förseglad åtkomstbegäran som hamnar i din inkorg, och du beviljar den med <code>vault share</code> eller skickar objektet. <a href="/sv/docs/agents/">Sidan om agenter</a> beskriver dem närmare.</p>
+
+<h2 id="audit">Granskningslogg</h2>
+<p><code>plaintext vault audit VAULT</code> visar ett valvs ägare de senaste tusen posterna i valvets granskningslogg, inklusive varje läsning som en agent gör och varje skrivning.</p>
+    <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/cli/">&larr; Kommandorad</a><a href="/sv/docs/agents/">Agenter och MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

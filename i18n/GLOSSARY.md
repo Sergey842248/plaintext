@@ -17,6 +17,19 @@ Binding for every app and every translator (board #1668). Every `i18n/<lang>.jso
 11. **Item kinds, field names and vault names are data when they come from an item.** Translate built-in labels (the kinds and built-in fields the core sends). Never translate a name a person typed. The built-in vaults are stored with the names "Personal" and "Account". Copy that *describes* them uses the terms below. A vault's own name shows as it is stored.
 12. **One term, one meaning.** Use the full phrase every time for Secret Key, passkey, security key and password, and never shorten one to a bare "key". Keep the two fingerprints apart: the *key fingerprint* (a person's, or a value's in Agents' "names only" mode) is never the word for the finger on a sensor. Don't use the term chosen for *sign in* for the *login* item kind.
 
+## The website (getplaintext.org)
+
+`tools/site.py` builds getplaintext.org's home page and docs in every language from the English pages. Its memory is `i18n/site/<lang>.json`, and the rules above hold there too, with these additions:
+
+- **Each value is an HTML fragment** with numbered placeholders for the English markup: `<a1>…</a1>` is a link, `<b1>` and `<strong1>` are bold, `<em1>` is italic, `<code1>…</code1>` is code, `<nw1>…</nw1>` keeps its words on one line (a number with its unit, a price), and `<wbr1/>` is a line-break hint. Keep every placeholder exactly once, closed in the right order. You can move them anywhere, and a `<nw>` can wrap the matching words or be dropped. Text inside `<code>` stays exactly as written, `<wbr/>` included. Entities (`&nbsp;`, `&rarr;`, `&middot;`) stay as they are, and `tools/site.py` turns arrows around for Arabic.
+- **Attribute text, page titles and meta descriptions are plain text**, with no `<`, `>` or `"`. A meta description should stay under about 160 characters, like the English.
+- **Keep every number in the English, in Western digits**, including prices, dates, versions, sizes and key lengths. Write prices and dates the way your language does (`3,49 $`, `8. Dezember 2026`), but keep the US dollar amounts as they are and don't convert them.
+- **This is marketing copy and documentation, not UI.** Write natural, flowing sentences in the language. Never write staccato fragments. A heading that is a whole sentence in English stays a sentence.
+- **The comparison with 1Password and Bitwarden and every security claim stay exactly as strong as the English**, in both directions (rule 3). This covers who can read what, what a stolen database gives away, quantum attacks, audits and recovery.
+- **The phrases in the moving cipher field** (the `data-say` keys, separated by `|`) stay short and lowercase. Keep the same number of phrases, each under about 40 characters. They are drawn with ASCII glyphs, so accents are dropped. Arabic, Hindi, Japanese, Korean, Russian, Thai, Ukrainian and Chinese keep the English phrases and never get these keys.
+- **Brand names stay as they are**: product names, store names (App Store, Google Play, Chrome Web Store, Edge Add-ons), platforms (iPhone, Android, Linux), Docker, the AUR, PPA, and the names of studies, standards and algorithms (FIPS 203, X-Wing, Argon2id, USENIX Security). Use the store's own localized name where the store has one, such as "App Store" or "Google Play".
+- **Privacy and terms stay English**, except the French ones at `/fr/privacy/` and `/fr/terms/`. The 404 page and `/subscribed/` stay English too.
+
 ## Conventions per language
 
 | Code | Address | Quotes | Typography notes | Plural forms ({n}) |

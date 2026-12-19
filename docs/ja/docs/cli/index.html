@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja" data-copied="クリップボードにコピーしました">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コマンドライン · Plaintextドキュメント</title>
+<meta name="description" content="macOS、Linux、Windowsにplaintextコマンドラインをインストールし、リリースを検証して登録し、アイテム、保管庫、アカウントを管理します。ターミナルごとのロック解除とFIDO2セキュリティキーにも対応しています。">
+<link rel="canonical" href="https://getplaintext.org/ja/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://getplaintext.org/ja/docs/cli/">
+<meta property="og:title" content="コマンドライン · Plaintextドキュメント">
+<meta property="og:description" content="macOS、Linux、Windowsにplaintextコマンドラインをインストールし、リリースを検証して登録し、アイテム、保管庫、アカウントを管理します。ターミナルごとのロック解除とFIDO2セキュリティキーにも対応しています。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintextのロゴと「どのサーバーにも決して読めないポスト量子パスワードマネージャー」という一文が、暗い背景に並ぶ暗号文の上に表示されています。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "コマンドライン", "item": "https://getplaintext.org/ja/docs/cli/"}], "inLanguage": "ja"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">コンテンツへスキップ</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ja/" aria-label="Plaintextホーム" translate="no">plain<span>text</span></a>
+  <nav aria-label="サイト">
+    <a href="/ja/docs/">ドキュメント</a> <a href="/ja/docs/self-hosting/">セルフホスト</a> <a href="/ja/docs/security/">セキュリティ</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>ドキュメント</b> &middot; コマンドライン</p>
+    <h1 data-calm>plaintextコマンドで、ターミナルから保管庫を使えます</h1>
+    <p data-calm>コマンドラインは現在もっとも機能がそろったPlaintextクライアントで、登録や保管庫の共有からエージェント、インポートまで、すべてに対応しています。シークレットキーとセッションは、OSのキーチェーンに保存します。</p>
+  </div>
+  <nav class="toc" aria-label="ドキュメント">
+    <ol>
+      <li><a href="/ja/docs/">概要</a></li>
+      <li><a href="/ja/docs/self-hosting/">セルフホスト</a></li>
+      <li><a href="/ja/docs/apps/">アプリ</a></li>
+      <li><a href="/ja/docs/extension/">拡張機能</a></li>
+      <li><a href="/ja/docs/cli/" aria-current="page">コマンドライン</a></li>
+      <li><a href="/ja/docs/sharing/">共有</a></li>
+      <li><a href="/ja/docs/agents/">エージェントとMCP</a></li>
+      <li><a href="/ja/docs/security/">セキュリティモデル</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">インストール</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>インストーラーは何かを展開する前に、リリースのチェックサムがPlaintextのリリースキーで署名されていること、ダウンロードしたファイルがそれと一致することを確認します。npmパッケージには同じリリースバイナリが入っており、公開前に同じ方法で確認されています。npmパッケージは、0.1.8の次のリリースからWindowsでも動作します。Windowsでは、<a href="https://scoop.sh">Scoop</a>なら<code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code>に続けて<code>scoop install plaintext/plaintext</code>で私たちのバケットから、<a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a>なら<code>choco install plaintext</code>でインストールでき、Windows版のビルドは<a href="https://github.com/backmeupplz/plaintext/releases/latest">リリースページ</a>にもあります。一方、<code>cargo install</code>はソースからビルドします。その場合、Linuxではlibudevのヘッダーとpkg-config（DebianとUbuntuでは<code>libudev-dev</code>、Fedoraでは<code>systemd-devel</code>）が必要です。</p>
+
+<h3 id="linux">Linuxのパッケージリポジトリ</h3>
+<p>Debian 13、Ubuntu 24.04、Fedora 40以降では、aptまたはdnfのリポジトリを一度追加すれば、コマンドライン（<code>plaintext</code>、x86-64と64ビットARM向け）とデスクトップアプリ（<code>plaintext-desktop</code>、x86-64向け）が、システムのほかの部分と一緒にインストール・更新されます。リポジトリはレジストリ独自の鍵で署名されています（apt：<code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>、dnf：<code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>）。これらは、各リリースの<code>SHA256SUMS</code>に署名するリリースキー（<a href="#verify">後述</a>）とは別の鍵です。署名されているのはリポジトリのインデックスだけで、個々のパッケージではありません。aptとdnfは、署名されたインデックスにあるSHA-256と照らし合わせて各パッケージを確認します。そのため、dnfリポジトリでは<code>repo_gpgcheck=1</code>とともに<code>gpgcheck=0</code>を設定しています。</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Ubuntu 24.04 LTSと26.04 LTSでは、代わりに私たちのPPAを使うこともできます。PPAはLaunchpadがx86-64と64ビットARM向けにデスクトップアプリも含めてソースからビルドし、Launchpad独自の鍵で署名しています。</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>各リリースには<code>.deb</code>と<code>.rpm</code>のファイルそのものも含まれており、AURには<code>plaintext-bin</code>と<code>plaintext-desktop-bin</code>があります。</p>
+
+<h3 id="verify">リリースを自分で確認する</h3>
+<p>各リリースにはリリースキーで署名された<code>SHA256SUMS</code>ファイルがあるため、そこからダウンロードしたものはすべて確認できます。必要なアーカイブを<code>SHA256SUMS</code>、<code>SHA256SUMS.sig</code>と一緒に1つのフォルダーにダウンロードし、鍵もそのフォルダー内のファイルに保存します。次に、macOSやLinuxのOpenSSHに付属する<code>ssh-keygen</code>で署名が正しいかを確認し、<code>shasum</code>で、または<code>shasum</code>がないLinuxシステムでは<code>sha256sum -c --ignore-missing SHA256SUMS</code>で、アーカイブがチェックサムと一致するかを確認します（Alpineでは先にcoreutilsをインストールしてください）。</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">最初のステップ</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code>はシークレットキーを一度だけ表示し、新しいアカウントのログインを個人用保管庫にも保存します。このログインには、1Password自身のアカウントアイテムと同じように、パスワードとシークレットキーが入っています。保管庫の中のコピーでは保管庫を開けないため、シークレットキーは保管庫の外にも保管してください。</p>
+
+<h2 id="accounts">複数のアカウント</h2>
+<p>家族用と仕事用など、複数のサーバーにアカウントを持てます。<code>signup</code>や<code>signin</code>を実行するたびにアカウントが追加され、それがデフォルトになります。<code>plaintext account ls</code>で一覧を表示し、<code>plaintext account use NAME</code>で切り替え、<code>--account alice@vault.example.com</code>（または<code>PLAINTEXT_ACCOUNT</code>）で1つのコマンドだけに使うアカウントを選べます。<code>plaintext account delete</code>は、パスワードとユーザー名を確認したうえで、アカウントをサーバーから完全に削除します。共有している保管庫は、ほかのメンバーの手元に残ります。</p>
+
+<h2 id="unlocking">ロック解除とロック</h2>
+<p>シークレットキーとロック解除されたセッションは、OSのキーチェーン（macOSのキーチェーン、Windowsの資格情報マネージャー、LinuxのSecret Service）に保存されます。キーチェーンのないマシンでは、<code>PLAINTEXT_KEYCHAIN=file</code>を指定すると、代わりにパーミッション0600のファイルに保存されます。</p>
+<ul>
+<li><strong>ターミナルごと。</strong>ロック解除は12時間有効で、macOSとLinuxでは<code>sudo</code>と同じように、ロックを解除したターミナルの中でだけ有効です。スクリプト、バックグラウンドジョブ、AIツールが実行するものなど、ターミナルのないコマンドはこれを使えないため、<a href="/ja/docs/agents/">エージェントキー</a>を使ってください。Windowsでは、現時点ではユーザーのすべてのプログラムでセッションが共有されます。</li>
+<li><strong>ロック。</strong><code>plaintext lock</code>はサーバー上のセッションも終了します。ただし、セキュリティキーのセッションは例外で、セキュリティキーとともに残ります。</li>
+<li><strong>セッション。</strong><code>plaintext sessions</code>でデバイスのセッションを一覧表示し、<code>--end</code>でそのセッションをサインアウトさせます。</li>
+</ul>
+
+<h2 id="security-keys">セキュリティキー</h2>
+<p>すでにサインインしているコンピューターで<code>plaintext key add NAME</code>を実行すると、差し込んであるYubiKeyなどのFIDO2セキュリティキーが設定されます。それ以降は、新しいターミナルで<code>plaintext unlock</code>（またはどのコマンドでも）を実行すると、パスワードの代わりにセキュリティキーのPINとタッチを求められます。セキュリティキーにはFIDO2のPINが必要なため、タッチだけでロックが解除されることは決してありません。YubiKeyでは<code>ykman fido access change-pin</code>でPINを設定できます。パスワードで引き続きロックを解除できるので、セキュリティキーをなくしても困ることはありません。新しいデバイスには、これまでどおりパスワードとシークレットキーが必要です。<code>plaintext key ls</code>でセキュリティキーを一覧表示し、<code>plaintext key remove NAME</code>で削除します。</p>
+<p>macOS、Windows、Linuxで動作します。Linuxでソースからビルドするにはlibudevとpkg-configが必要で、ユーザーが<code>/dev/hidraw*</code>にアクセスできる必要があります。このアクセス権は、systemdがそのコンピューターにログインしている人に与えます。Windowsや古いセキュリティキーについての詳細は<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>を参照してください。</p>
+
+<h3 id="signin-keys">サインイン用のセキュリティキー</h3>
+<p><code>plaintext signin-key add NAME</code>を実行すると、新しいデバイスでアカウントにサインインするときに、パスワードとシークレットキーに加えて、差し込んであるセキュリティキーが必要になります。そのため、パスワードとシークレットキーが盗まれただけでは足りません。リカバリーコードが10個、一度だけ表示されるので、セキュリティキーとは別の場所に保管してください。コマンドラインと拡張機能は自分でセキュリティキーを確認します。アプリは自分のサーバー上のページを開き、ブラウザでセキュリティキーを確認します。そのページで承認するのは、自分で開始したばかりのサインインだけにしてください。<code>plaintext signin-key direct-only on</code>を実行すると、自分のアカウントでそのページが無効になります。暗号化は変わりません。セキュリティキーが守るのは誰がセッションを得るかであり、保管庫の鍵を守るものでは決してありません。</p>
+
+<h2 id="secrets">シークレットを引数に含めない</h2>
+<p><code>--password</code>、<code>--totp</code>、<code>--concealed LABEL</code>を値なしで指定すると、シークレットの入力を求めます。標準入力がパイプの場合は、この順に1行ずつ読み込みます。コマンドの引数は、そのコンピューターのほかのユーザーにも見えるからです。</p>
+<p><code>add --conceal-notes</code>または<code>edit --conceal-notes</code>を使うと、画面に出したくないセキュアメモに対してアプリがするのと同じように、アイテムのメモを表示操作をするまで隠せます。その後<code>get</code>がメモを表示するのは、<code>--json</code>を付けた場合も含め、<code>--reveal</code>を指定したときだけです。一方、<code>get ITEM --field notes</code>はメモを直接要求し、<code>--no-conceal-notes</code>で元どおり表示されるようになります。</p>
+
+<h2 id="commands">そのほかの機能</h2>
+<table>
+<thead><tr><th scope="col">分野</th><th scope="col">コマンド</th></tr></thead>
+<tbody>
+<tr><th scope="row">アイテム</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">保管庫</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">ユーザー</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">共有</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">エージェント</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">暗号資産ウォレット</th><td><code>wallet new</code>（リカバリーフレーズと鍵は直接保管庫に保存され、表示されることはありません）、<code>wallet chains</code>、<code>wallet address</code></td></tr>
+<tr><th scope="row">インポートとエクスポート</th><td><code>import</code>（1PUX、Bitwarden JSON、Credential Exchange、CSV）と<code>export</code>（Bitwarden JSON）</td></tr>
+<tr><th scope="row">アカウント</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>各コマンドには<code>--help</code>があります。<code>plaintext passwd</code>でパスワードを変更したときは、個人用保管庫に保存されたログインも更新してください。こちらは自動では更新されません。</p>
+    <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/extension/">&larr; 拡張機能</a><a href="/ja/docs/sharing/">共有 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>PlaintextはMITライセンスで、<a href="https://borodutch.com">Borodutch</a>が開発しています。このドキュメントは<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>と<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>をもとにしており、詳細はすべてそちらにあります。</p>
+  <nav aria-label="フッター">
+    <a href="/ja/">ホーム</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a> <a href="/terms/">利用規約</a> <a href="/privacy/">プライバシー</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="言語"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR" data-copied="Copiado para a área de transferência">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os apps · Documentação do Plaintext</title>
+<meta name="description" content="Os apps do Plaintext para iPhone, iPad, Mac e Android: apps nativos em SwiftUI e Compose sobre um único núcleo em Rust, com Preenchimento Automático, chaves de acesso e desbloqueio por biometria, além de apps nativos para Linux e Windows.">
+<link rel="canonical" href="https://getplaintext.org/pt-br/docs/apps/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/apps/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/apps/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/apps/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/apps/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/apps/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/apps/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/apps/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/apps/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/apps/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/apps/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/apps/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/apps/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/apps/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/apps/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/apps/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/apps/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/apps/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/apps/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/apps/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/apps/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/apps/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/apps/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/apps/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://getplaintext.org/pt-br/docs/apps/">
+<meta property="og:title" content="Os apps · Documentação do Plaintext">
+<meta property="og:description" content="Os apps do Plaintext para iPhone, iPad, Mac e Android: apps nativos em SwiftUI e Compose sobre um único núcleo em Rust, com Preenchimento Automático, chaves de acesso e desbloqueio por biometria, além de apps nativos para Linux e Windows.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Plaintext e a frase “Um gerenciador de senhas pós-quântico que nenhum servidor jamais consegue ler” sobre linhas de texto cifrado em uma página escura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Documentação", "item": "https://getplaintext.org/pt-br/docs/"}, {"@type": "ListItem", "position": 3, "name": "Os apps", "item": "https://getplaintext.org/pt-br/docs/apps/"}], "inLanguage": "pt-BR"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/pt-br/" aria-label="Página inicial do Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/pt-br/docs/">documentação</a> <a href="/pt-br/docs/self-hosting/">auto-hospedagem</a> <a href="/pt-br/docs/security/">segurança</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="Face ID e Touch ID|preenchimento e chaves de acesso|Android Keystore|UniFFI para Swift e Kotlin">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>documentação</b> &middot; apps</p>
+    <h1 data-calm>Cada app é nativo e compartilha um único núcleo em Rust</h1>
+    <p data-calm>Cada app do Plaintext é nativo da sua plataforma e usa o mesmo núcleo em Rust para toda a criptografia, por meio do UniFFI no iPhone, no iPad, no Mac e no Android, então existe exatamente uma implementação do protocolo para auditar.</p>
+  </div>
+  <nav class="toc" aria-label="Documentação">
+    <ol>
+      <li><a href="/pt-br/docs/">Visão geral</a></li>
+      <li><a href="/pt-br/docs/self-hosting/">Auto-hospedagem</a></li>
+      <li><a href="/pt-br/docs/apps/" aria-current="page">Apps</a></li>
+      <li><a href="/pt-br/docs/extension/">Extensão</a></li>
+      <li><a href="/pt-br/docs/cli/">Linha de comando</a></li>
+      <li><a href="/pt-br/docs/sharing/">Compartilhamento</a></li>
+      <li><a href="/pt-br/docs/agents/">Agentes e MCP</a></li>
+      <li><a href="/pt-br/docs/security/">Modelo de segurança</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Situação</h2>
+<p>O app para iPhone, iPad e Mac está <a href="https://apps.apple.com/app/id6840159660">na App Store</a>, e o app para Android está <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">no Google Play</a>.</p>
+
+<h2 id="platforms">Plataformas</h2>
+<table>
+<thead><tr><th scope="col">plataforma</th><th scope="col">app</th><th scope="col">desbloqueio</th></tr></thead>
+<tbody>
+<tr><th scope="row">iPhone e iPad</th><td>SwiftUI, com um provedor de credenciais de Preenchimento Automático e um provedor de chaves de acesso</td><td>o Face ID ou o Touch ID libera a chave da conta do Keychain</td></tr>
+<tr><th scope="row">Mac</th><td>SwiftUI, com a extensão para o Safari e o provedor de Preenchimento Automático</td><td>Touch ID ou a senha do Mac, pelo Keychain</td></tr>
+<tr><th scope="row">Android</th><td>Compose, com um serviço de preenchimento automático e, no Android 14 e versões mais recentes, um provedor de chaves de acesso do Gerenciador de credenciais</td><td>uma impressão digital ou um rosto com segurança forte, pelo BiometricPrompt e pelo Android Keystore</td></tr>
+<tr><th scope="row">Linux e Windows</th><td>os apps nativos para desktop saem com <a href="/pt-br/#download">cada versão</a>, e a linha de comando também funciona</td><td>Secret Service no Linux e Gerenciador de Credenciais no Windows, para a linha de comando</td></tr>
+</tbody>
+</table>
+
+<h2 id="signup">Criar uma conta e adicionar dispositivos</h2>
+<p>Ao criar uma conta, sua chave secreta é gerada no dispositivo e você recebe um kit de emergência, um PDF para imprimir com um QR code, junto com um aviso claro de que nada pode ser recuperado sem ele. O app também salva um login da conta no cofre pessoal, com a senha, a chave secreta e o kit, selado como qualquer outro item. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo. Como esse cofre guarda o login da própria conta, os apps nunca o compartilham com ninguém.</p>
+<p>Para adicionar um dispositivo, você informa a ele o endereço do servidor, sua chave secreta e sua senha. Um dispositivo totalmente novo sempre precisa da chave secreta, e é isso que impede que uma senha roubada sozinha abra sua conta em qualquer lugar.</p>
+
+<h2 id="unlock">Desbloqueio</h2>
+<p>O desbloqueio rápido sempre significa que a chave da conta fica no chaveiro do sistema operacional, protegida por biometria; sua senha nunca é guardada para isso. No iPhone e no iPad, isso é o Face ID, o Touch ID ou o código, e no Mac, o Touch ID ou a senha do Mac, porque o item do chaveiro pede a mesma verificação do sistema que a tela de bloqueio. O Android só guarda sessões protegidas por uma impressão digital ou um rosto com segurança forte, então um celular que só tem um PIN de bloqueio de tela desbloqueia com a sua senha do Plaintext. Os apps pedem sua senha de novo quando a sessão expira.</p>
+
+<h2 id="autofill">Preenchimento Automático e chaves de acesso no iPhone, no iPad e no Mac</h2>
+<p>O app traz duas extensões: o provedor de Preenchimento Automático, que preenche senhas e chaves de acesso pela janela de Preenchimento Automático do sistema no iPhone, no iPad e no Mac, e a extensão para o Safari no Mac. Nenhuma das duas guarda uma cópia própria. Elas abrem as cópias seladas dos cofres que o app já guarda, então a lista aparece na hora, sem rede, e só leem a sessão do app depois de uma verificação própria com Face ID ou Touch ID, que a janela de Preenchimento Automático pede toda vez que abre.</p>
+<ul>
+<li>Um login que não está salvo para o site que o pede precisa de uma confirmação antes, então um domínio parecido não recebe nada com um toque.</li>
+<li>A lista de sugestões do sistema recebe apenas sites, nomes de usuário e ids de chaves de acesso, nunca uma senha ou uma chave, e é limpa sempre que uma conta sai do dispositivo.</li>
+<li>As chaves de acesso ficam dentro dos seus itens, ao lado da senha, e o núcleo em Rust as cria e as usa. Uma nova chave de acesso vai para o item que já tem uma para aquele usuário ou, se não houver, para o login do site com aquele nome de usuário.</li>
+</ul>
+
+<h2 id="android">Android</h2>
+<p>O app para Android guarda as sessões protegidas por uma impressão digital ou um rosto com segurança forte no Android Keystore, usando o StrongBox quando o celular tem. Ele preenche logins pelo serviço de preenchimento automático do Android e, no Android 14 e versões mais recentes, oferece chaves de acesso pelo Gerenciador de credenciais. As configurações também oferecem a importação de outro app pelo Credential Exchange, que também traz as chaves de acesso.</p>
+
+<h2 id="everyday">Recursos do dia a dia</h2>
+<ul>
+<li>Apagados recentemente, que guarda os itens apagados por 30 dias antes que a sincronização de cada editor os apague de vez, e Arquivados, para os itens que você quer tirar do caminho.</li>
+<li>Exportação para JSON do Bitwarden não criptografado, nas Configurações.</li>
+<li>Seu plano do Plaintext Cloud em Conta, com uma opção de assinatura onde a loja permite.</li>
+</ul>
+<p>O PARITY.md lista, recurso por recurso, o que já está pronto nos apps e o que ainda está por vir, em comparação com o 1Password.</p>
+    <nav class="next" aria-label="Anterior e próxima"><a href="/pt-br/docs/self-hosting/">&larr; Auto-hospedagem</a><a href="/pt-br/docs/extension/">Extensão &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>O Plaintext tem licença MIT e é feito por <a href="https://borodutch.com">Borodutch</a>. Esta documentação vem do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> e do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, que trazem todos os detalhes.</p>
+  <nav aria-label="Rodapé">
+    <a href="/pt-br/">início</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versões</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a> <a href="/terms/">termos</a> <a href="/privacy/">privacidade</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/docs/apps/" hreflang="en" lang="en">English</a> <a href="/ar/docs/apps/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/apps/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/apps/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/apps/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/apps/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/apps/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/apps/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/apps/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/apps/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/apps/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/apps/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/apps/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a> <a href="/pt-pt/docs/apps/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/apps/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/apps/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/apps/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/apps/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/apps/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/apps/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/apps/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/apps/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

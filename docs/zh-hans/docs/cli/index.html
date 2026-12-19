@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hans" data-copied="已复制到剪贴板">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命令行 · Plaintext 文档</title>
+<meta name="description" content="在 macOS、Linux 或 Windows 上安装 plaintext 命令行，校验发布版本，注册账户，管理项目、保险库和账户，按终端解锁，并使用 FIDO2 安全密钥。">
+<link rel="canonical" href="https://getplaintext.org/zh-hans/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://getplaintext.org/zh-hans/docs/cli/">
+<meta property="og:title" content="命令行 · Plaintext 文档">
+<meta property="og:description" content="在 macOS、Linux 或 Windows 上安装 plaintext 命令行，校验发布版本，注册账户，管理项目、保险库和账户，按终端解锁，并使用 FIDO2 安全密钥。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色页面上，Plaintext 标志和“一款任何服务器都永远无法读取的后量子密码管理器”这句话，浮在一行行密文之上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hans/"}, {"@type": "ListItem", "position": 2, "name": "文档", "item": "https://getplaintext.org/zh-hans/docs/"}, {"@type": "ListItem", "position": 3, "name": "命令行", "item": "https://getplaintext.org/zh-hans/docs/cli/"}], "inLanguage": "zh-Hans"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hans/" aria-label="Plaintext 首页" translate="no">plain<span>text</span></a>
+  <nav aria-label="网站">
+    <a href="/zh-hans/docs/">文档</a> <a href="/zh-hans/docs/self-hosting/">自托管</a> <a href="/zh-hans/docs/security/">安全</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文档</b> &middot; 命令行</p>
+    <h1 data-calm>用 plaintext 命令在终端中使用你的保险库</h1>
+    <p data-calm>命令行是目前功能最完整的 Plaintext 客户端，从注册、共享保险库到智能体和导入，无所不包；它会把你的秘密密钥和会话保存在操作系统的钥匙串中。</p>
+  </div>
+  <nav class="toc" aria-label="文档">
+    <ol>
+      <li><a href="/zh-hans/docs/">概览</a></li>
+      <li><a href="/zh-hans/docs/self-hosting/">自托管</a></li>
+      <li><a href="/zh-hans/docs/apps/">应用</a></li>
+      <li><a href="/zh-hans/docs/extension/">浏览器扩展</a></li>
+      <li><a href="/zh-hans/docs/cli/" aria-current="page">命令行</a></li>
+      <li><a href="/zh-hans/docs/sharing/">共享</a></li>
+      <li><a href="/zh-hans/docs/agents/">智能体与 MCP</a></li>
+      <li><a href="/zh-hans/docs/security/">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">安装</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>安装程序在解包任何内容之前，会先检查该版本的校验和是否由 Plaintext 发布密钥签名，以及下载的文件是否与校验和一致。npm 包包含相同的发布二进制文件，在发布前也经过同样的检查；从 0.1.8 之后的第一个版本起，它们也可以在 Windows 上使用。在 Windows 上，可以用 <a href="https://scoop.sh">Scoop</a> 先运行 <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code>，再运行 <code>scoop install plaintext/plaintext</code>，从我们的 bucket 安装；也可以用 <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> 运行 <code>choco install plaintext</code> 安装；Windows 版本也可以在<a href="https://github.com/backmeupplz/plaintext/releases/latest">发布页面</a>下载。<code>cargo install</code> 则从源代码构建，在 Linux 上需要 libudev 的头文件和 pkg-config（Debian 和 Ubuntu 上为 <code>libudev-dev</code>，Fedora 上为 <code>systemd-devel</code>）。</p>
+
+<h3 id="linux">Linux 软件包仓库</h3>
+<p>在 Debian 13、Ubuntu 24.04 和 Fedora 40 或更高版本上，你可以一次性添加我们的 apt 或 dnf 软件源，之后命令行（<code>plaintext</code>，适用于 x86-64 和 64 位 ARM）和桌面应用（<code>plaintext-desktop</code>，适用于 x86-64）就会随系统的其他部分一起安装和更新。软件源使用仓库自己的密钥签名（apt：<code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>，dnf：<code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>）。这些密钥并不是为每个版本的 <code>SHA256SUMS</code> 签名的发布密钥（见<a href="#verify">下文</a>）。只有软件源的索引经过签名，单个软件包则没有：apt 和 dnf 会根据已签名索引中的 SHA-256 检查每个软件包，这就是 dnf 软件源设置 <code>gpgcheck=0</code> 和 <code>repo_gpgcheck=1</code> 的原因。</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>在 Ubuntu 24.04 LTS 和 26.04 LTS 上，你也可以改用我们的 PPA，它由 Launchpad 从源代码为 x86-64 和 64 位 ARM 构建（包括桌面应用），并用 Launchpad 自己的密钥签名：</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>每个版本还附带 <code>.deb</code> 和 <code>.rpm</code> 文件本身，AUR 上则有 <code>plaintext-bin</code> 和 <code>plaintext-desktop-bin</code>。</p>
+
+<h3 id="verify">自行校验发布版本</h3>
+<p>每个版本都有一个用发布密钥签名的 <code>SHA256SUMS</code> 文件，因此你可以校验从中下载的任何内容。把你需要的压缩包连同 <code>SHA256SUMS</code> 和 <code>SHA256SUMS.sig</code> 下载到同一个文件夹，并把密钥存到该文件夹中的一个文件里。然后用 <code>ssh-keygen</code>（macOS 自带，Linux 上随 OpenSSH 提供）检查签名是否有效，再用 <code>shasum</code> 检查压缩包是否与校验和一致；在没有 <code>shasum</code> 的 Linux 系统上，则使用 <code>sha256sum -c --ignore-missing SHA256SUMS</code>（在 Alpine 上，请先安装 coreutils）。</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">第一步</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code> 会打印一次你的秘密密钥，并在新账户的个人保险库中为该账户保存一条登录信息，包含密码和秘密密钥，就像 1Password 自己的账户项目一样。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。</p>
+
+<h2 id="accounts">多个账户</h2>
+<p>你可以在多个服务器上拥有账户，比如家庭的服务器和工作用的服务器。每次 <code>signup</code> 或 <code>signin</code> 都会添加一个账户，并将其设为默认账户。<code>plaintext account ls</code> 列出所有账户，<code>plaintext account use NAME</code> 用于切换，<code>--account alice@vault.example.com</code>（或 <code>PLAINTEXT_ACCOUNT</code>）则为单条命令指定账户。<code>plaintext account delete</code> 会在要求你输入密码和用户名之后，从服务器上永久删除该账户；你共享的保险库会留给其他人。</p>
+
+<h2 id="unlocking">解锁和锁定</h2>
+<p>你的秘密密钥和已解锁的会话保存在操作系统的钥匙串中：macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service。在没有钥匙串的机器上，<code>PLAINTEXT_KEYCHAIN=file</code> 会改为把它们保存在权限为 0600 的文件中。</p>
+<ul>
+<li><strong>按终端生效。</strong>解锁持续 12 小时，在 macOS 和 Linux 上只在你解锁的那个终端中有效，就像 <code>sudo</code> 一样。没有终端的命令，例如脚本、后台任务或 AI 工具运行的任何东西，都无法使用它，应改用<a href="/zh-hans/docs/agents/">智能体密钥</a>。目前在 Windows 上，会话由你这个用户的所有程序共享。</li>
+<li><strong>锁定。</strong><code>plaintext lock</code> 也会结束服务器上的会话，但安全密钥的会话除外，它会保留在安全密钥那里。</li>
+<li><strong>会话。</strong><code>plaintext sessions</code> 列出你各台设备的会话，<code>--end</code> 可以让其中一个退出登录。</li>
+</ul>
+
+<h2 id="security-keys">安全密钥</h2>
+<p>在已登录的电脑上，<code>plaintext key add NAME</code> 会设置当前插入的 FIDO2 安全密钥，例如 YubiKey。之后，在新终端中运行 <code>plaintext unlock</code>（或任何命令）时，会要求输入安全密钥的 PIN 并触摸它，而不是输入你的密码。安全密钥需要设置 FIDO2 PIN，因此仅靠触摸永远无法解锁；在 YubiKey 上，可以用 <code>ykman fido access change-pin</code> 设置 PIN。丢失安全密钥不会有任何损失，因为你的密码仍然可以解锁，而新设备仍然需要你的密码和秘密密钥。<code>plaintext key ls</code> 列出安全密钥，<code>plaintext key remove NAME</code> 移除其中一个。</p>
+<p>这在 macOS、Windows 和 Linux 上都可以使用。在 Linux 上从源代码构建需要 libudev 和 pkg-config，并且你的用户需要能访问 <code>/dev/hidraw*</code>，systemd 会把这项权限授予在这台电脑前登录的用户。<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> 中有关于 Windows 和旧款安全密钥的详细说明。</p>
+
+<h3 id="signin-keys">用于登录的安全密钥</h3>
+<p><code>plaintext signin-key add NAME</code> 会把当前插入的安全密钥设为在新设备上登录你的账户时必需的一项，在密码和秘密密钥之外额外要求，因此仅有被盗的密码和秘密密钥是不够的。它会一次性显示十个恢复码，你应把它们与安全密钥分开保管。命令行和扩展会自己向安全密钥发出请求；应用则会打开你服务器上的一个页面，在浏览器中请求安全密钥，你只应在那里批准你自己刚刚发起的登录。<code>plaintext signin-key direct-only on</code> 会为你的账户关闭这个页面。加密方式不会改变：安全密钥守护的是谁能获得会话，从不涉及保险库密钥。</p>
+
+<h2 id="secrets">不让机密出现在命令参数中</h2>
+<p><code>--password</code>、<code>--totp</code> 和 <code>--concealed LABEL</code> 不带值时会提示你输入机密；当 stdin 来自管道时，则按此顺序各读取一行，因为这台电脑的其他用户可以看到命令的参数。</p>
+<p><code>add --conceal-notes</code> 或 <code>edit --conceal-notes</code> 会隐藏项目的备注，直到它们被显示出来，就像应用对待你不想显示在屏幕上的安全笔记那样。之后，<code>get</code> 只有在加上 <code>--reveal</code> 时才会打印这些备注（使用 <code>--json</code> 时也是如此），而 <code>get ITEM --field notes</code> 会直接请求它们；<code>--no-conceal-notes</code> 则会让它们恢复正常显示。</p>
+
+<h2 id="commands">其他功能</h2>
+<table>
+<thead><tr><th scope="col">类别</th><th scope="col">命令</th></tr></thead>
+<tbody>
+<tr><th scope="row">项目</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">保险库</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">用户</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">共享</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">智能体</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">加密货币钱包</th><td><code>wallet new</code>（助记词和密钥直接存入保险库，从不打印），<code>wallet chains</code>，<code>wallet address</code></td></tr>
+<tr><th scope="row">导入和导出</th><td><code>import</code>（1PUX、Bitwarden JSON、Credential Exchange、CSV）和 <code>export</code>（Bitwarden JSON）</td></tr>
+<tr><th scope="row">账户</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>每个命令都有 <code>--help</code>。用 <code>plaintext passwd</code> 更改密码后，也请更新保存在个人保险库中的那条登录信息，因为它不会自动更新。</p>
+    <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/extension/">&larr; 浏览器扩展</a><a href="/zh-hans/docs/sharing/">共享 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 采用 MIT 许可证，由 <a href="https://borodutch.com">Borodutch</a> 打造。这些文档摘自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，完整细节都在其中。</p>
+  <nav aria-label="页脚">
+    <a href="/zh-hans/">首页</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">版本发布</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a> <a href="/terms/">条款</a> <a href="/privacy/">隐私</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="语言"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

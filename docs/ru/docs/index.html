@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru" data-copied="Скопировано в буфер обмена">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Документация Plaintext</title>
+<meta name="description" content="Как работает Plaintext и с чего начать: собственный сервер, командная строка, приложения и расширение для браузера, собственный доступ для ИИ-агентов и модель безопасности.">
+<link rel="canonical" href="https://getplaintext.org/ru/docs/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://getplaintext.org/ru/docs/">
+<meta property="og:title" content="Документация Plaintext">
+<meta property="og:description" content="Как работает Plaintext и с чего начать: собственный сервер, командная строка, приложения и расширение для браузера, собственный доступ для ИИ-агентов и модель безопасности.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext и строка «Постквантовый менеджер паролей, содержимое которого ни один сервер никогда не сможет прочитать» поверх строк шифротекста на темной странице.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Документация", "item": "https://getplaintext.org/ru/docs/"}], "inLanguage": "ru"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к содержимому</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ru/" aria-label="Plaintext — главная" translate="no">plain<span>text</span></a>
+  <nav aria-label="Сайт">
+    <a href="/ru/docs/" aria-current="page">документация</a> <a href="/ru/docs/self-hosting/">собственный сервер</a> <a href="/ru/docs/security/">безопасность</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">исходный код</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="the server only ever sees ciphertext|password + Secret Key|one Rust core in every client|self-hosted or Plaintext Cloud">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>документация</b> &middot; обзор</p>
+    <h1 data-calm>Документация Plaintext</h1>
+    <p data-calm>Plaintext — постквантовый менеджер паролей со сквозным шифрованием для сервера, которому не нужно доверять. На этих страницах рассказано, как его запустить, как пользоваться каждым клиентом и как он защищает ваши сейфы.</p>
+  </div>
+  <nav class="toc" aria-label="Документация">
+    <ol>
+      <li><a href="/ru/docs/" aria-current="page">Обзор</a></li>
+      <li><a href="/ru/docs/self-hosting/">Собственный сервер</a></li>
+      <li><a href="/ru/docs/apps/">Приложения</a></li>
+      <li><a href="/ru/docs/extension/">Расширение</a></li>
+      <li><a href="/ru/docs/cli/">Командная строка</a></li>
+      <li><a href="/ru/docs/sharing/">Общий доступ</a></li>
+      <li><a href="/ru/docs/agents/">Агенты и MCP</a></li>
+      <li><a href="/ru/docs/security/">Модель безопасности</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="how-it-works">Как это работает</h2>
+<p>Каждая запись шифруется на ваших устройствах ключом, полученным из вашего пароля и 128-битного секретного ключа, который создается на первом устройстве и никогда не отправляется на сервер в открытом виде. Сервер хранит запечатанные блоки, проверяет, кому их можно выдавать, и передает их дальше, поэтому украденная база данных, любопытный администратор или взломанный хост видят только шифротекст и не могут подобрать ваш пароль офлайн. Ключи сейфов запечатаны сразу X25519 и ML-KEM-768, а все подписано сразу Ed25519 и ML-DSA-65, поэтому то, что хранит сервер, останется запечатанным и перед будущим квантовым компьютером.</p>
+<p>Ваш аккаунт может находиться на сервере, который вы запускаете сами, по любому удобному адресу, или в Plaintext Cloud, который размещаем мы, и в обоих случаях все одинаково: сейфы хранятся только в виде шифротекста. У одного человека могут быть аккаунты на нескольких серверах, например на семейном и рабочем, и клиенты показывают их рядом.</p>
+
+<h2 id="status">Текущее состояние</h2>
+<p>Plaintext находится на ранней стадии разработки. Протокол, сервер, командная строка и MCP-сервер для ИИ-агентов работают и проверены сквозными тестами. Приложение для iPhone, iPad и Mac есть <a href="https://apps.apple.com/app/id6840159660">в App Store</a>, приложение для Android — <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">в Google Play</a>, а расширение для браузера — <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">в Chrome Web Store</a> и <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">в Edge Add-ons</a>. Нативные приложения для Linux и Windows выходят с <a href="/ru/#download">каждым релизом</a>, и в обеих системах есть также командная строка.</p>
+
+<h2 id="start">С чего начать</h2>
+<ul class="cards">
+  <li><a href="/ru/docs/self-hosting/"><b>Собственный сервер</b>Запустите сервер одной командой Docker, дайте ему адрес и настройте резервное копирование.</a></li>
+  <li><a href="/ru/docs/cli/"><b>Командная строка</b>Установите <code>plaintext</code>, зарегистрируйтесь, добавляйте и находите записи и разблокируйте ключом безопасности.</a></li>
+  <li><a href="/ru/docs/apps/"><b>Приложения</b>Что умеют приложения для iPhone, iPad, Mac и Android и как они разблокируются.</a></li>
+  <li><a href="/ru/docs/extension/"><b>Расширение для браузера</b>Как заполнять логины в Chrome и Firefox и что хранит расширение.</a></li>
+  <li><a href="/ru/docs/sharing/"><b>Общий доступ</b>Сейфы с ролями и сроком действия, проверка людей, записи во «Входящих» и ссылки.</a></li>
+  <li><a href="/ru/docs/agents/"><b>Агенты и MCP</b>Аккаунты для скриптов и ИИ-агентов, ссылки на секреты и MCP-сервер.</a></li>
+  <li><a href="/ru/docs/security/"><b>Модель безопасности</b>Модель угроз, ключи, постквантовая архитектура и известные ограничения.</a></li>
+</ul>
+
+<h2 id="quick-start">Самый быстрый способ попробовать</h2>
+<p>Запустите сервер на своем компьютере, установите командную строку и создайте первый аккаунт — он станет администратором сервера. Без <code>PLAINTEXT_URL</code> сервер принимает входы только для <code>localhost</code>, а для первой пробы это как раз то, что нужно.</p>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 ghcr.io/backmeupplz/plaintext-server
+curl -fsSL https://getplaintext.org/install | sh
+plaintext signup --server http://localhost:8080 --username alice
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github</code></pre>
+<p>Когда захотите пользоваться им с телефона или других компьютеров, следуйте <a href="/ru/docs/self-hosting/">руководству по размещению на собственном сервере</a>, чтобы поставить сервер за HTTPS по настоящему адресу.</p>
+
+<h2 id="more">Подробнее</h2>
+<p>Полный протокол со всеми конструкциями, атаками и ограничениями описан в <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>. Как должны выглядеть и вести себя приложения, рассказано в <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/UI.md">UI.md</a>, а подробное сравнение с 1Password по каждой функции — в <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>.</p>
+    <nav class="next" aria-label="Предыдущая и следующая страницы"><span></span><a href="/ru/docs/self-hosting/">Собственный сервер &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext распространяется под лицензией MIT, его делает <a href="https://borodutch.com">Borodutch</a>. Эта документация составлена по <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> и <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, где есть все подробности.</p>
+  <nav aria-label="Подвал сайта">
+    <a href="/ru/">главная</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">релизы</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">исходный код</a> <a href="/terms/">условия</a> <a href="/privacy/">конфиденциальность</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Язык"><a href="/docs/" hreflang="en" lang="en">English</a> <a href="/ar/docs/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/" hreflang="ru" lang="ru" aria-current="page">Русский</a> <a href="/sv/docs/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مستندات Plaintext</title>
+<meta name="description" content="كيف يعمل Plaintext ومن أين تبدأ: شغّل خادمك الخاص، وثبّت سطر الأوامر، واستخدم التطبيقات وإضافة المتصفح، وامنح وكلاء الذكاء الاصطناعي وصولًا خاصًا بهم، واقرأ نموذج الأمان.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/">
+<meta property="og:title" content="مستندات Plaintext">
+<meta property="og:description" content="كيف يعمل Plaintext ومن أين تبدأ: شغّل خادمك الخاص، وثبّت سطر الأوامر، واستخدم التطبيقات وإضافة المتصفح، وامنح وكلاء الذكاء الاصطناعي وصولًا خاصًا بهم، واقرأ نموذج الأمان.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/" aria-current="page">المستندات</a> <a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a> <a href="/ar/docs/security/">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="the server only ever sees ciphertext|password + Secret Key|one Rust core in every client|self-hosted or Plaintext Cloud">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; نظرة عامة</p>
+    <h1 data-calm>مستندات Plaintext</h1>
+    <p data-calm>Plaintext مدير كلمات مرور بتشفير ما بعد الكم، مشفّر تمامًا بين الطرفين، مصمَّم لخادم لا تحتاج إلى الوثوق به. تشرح هذه الصفحات كيف تشغّله، وكيف تستخدم كل تطبيق، وكيف يحافظ على أمان خزناتك.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/" aria-current="page">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="how-it-works">كيف يعمل</h2>
+<p>يُشفَّر كل عنصر على أجهزتك بمفتاح مشتق من كلمة مرورك ومن مفتاح سري بطول 128 بت يُنشأ على جهازك الأول ولا يُرسل إلى الخادم أبدًا بصورة مكشوفة. يخزّن الخادم كتلًا مُحكمة، ويتحقق ممن يحق له جلبها، ثم يمرّرها، فلا ترى قاعدة البيانات المسروقة أو المسؤول الفضولي أو المضيف المخترَق سوى نص مشفّر، ولا يستطيع أيٌّ منهم تخمين كلمة مرورك دون اتصال. تُحكم مفاتيح الخزنات بـ X25519 وML-KEM-768 معًا، ويُوقَّع كل شيء بـ Ed25519 وML-DSA-65 معًا، فيبقى ما يخزّنه الخادم محكم الإغلاق أمام أي حاسوب كمومي في المستقبل أيضًا.</p>
+<p>يمكن أن يكون حسابك على خادم تشغّله بنفسك، على أي عنوان تريده، أو على Plaintext Cloud الذي نستضيفه نحن، والأمر نفسه ينطبق على كليهما: لا يحتفظ أيٌّ منهما بخزناتك إلا نصًا مشفّرًا. ويمكن للشخص الواحد أن يملك حسابات على عدة خوادم، كخادم للعائلة وآخر للعمل، وتعرضها التطبيقات جنبًا إلى جنب.</p>
+
+<h2 id="status">أين وصلنا</h2>
+<p>Plaintext في مرحلة تطوير مبكرة. البروتوكول والخادم وسطر الأوامر وخادم MCP لوكلاء الذكاء الاصطناعي تعمل كلها وقد اختُبرت من البداية إلى النهاية. تطبيق iPhone وiPad وMac <a href="https://apps.apple.com/app/id6840159660">متاح على App Store</a>، وتطبيق Android <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">متاح على Google Play</a>، وإضافة المتصفح <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">متاحة على Chrome Web Store</a> و<a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">على Edge Add-ons</a>. أما تطبيقا سطح المكتب الأصليان لـ Linux وWindows فيأتيان مع <a href="/ar/#download">كل إصدار</a>، ولكلا النظامين سطر الأوامر أيضًا.</p>
+
+<h2 id="start">من أين تبدأ</h2>
+<ul class="cards">
+  <li><a href="/ar/docs/self-hosting/"><b>الاستضافة الذاتية</b>شغّل الخادم بأمر Docker واحد، وامنحه عنوانًا، واحتفظ بنسخة احتياطية منه.</a></li>
+  <li><a href="/ar/docs/cli/"><b>سطر الأوامر</b>ثبّت <code>plaintext</code>، وأنشئ حسابًا، وأضِف العناصر وابحث عنها، وافتح القفل بمفتاح أمان.</a></li>
+  <li><a href="/ar/docs/apps/"><b>التطبيقات</b>ما تفعله تطبيقات iPhone وiPad وMac وAndroid، وكيف يُفتح قفلها.</a></li>
+  <li><a href="/ar/docs/extension/"><b>إضافة المتصفح</b>ملء بيانات تسجيل الدخول في Chrome وFirefox، وما تحتفظ به الإضافة.</a></li>
+  <li><a href="/ar/docs/sharing/"><b>المشاركة</b>خزنات بأدوار وتواريخ انتهاء، والتحقق من الأشخاص، وعناصر صندوق الوارد، والروابط.</a></li>
+  <li><a href="/ar/docs/agents/"><b>الوكلاء وMCP</b>حسابات للسكربتات ووكلاء الذكاء الاصطناعي، ومراجع الأسرار، وخادم MCP.</a></li>
+  <li><a href="/ar/docs/security/"><b>نموذج الأمان</b>نموذج التهديد، والمفاتيح، وتصميم ما بعد الكم، والحدود المعروفة.</a></li>
+</ul>
+
+<h2 id="quick-start">أسرع طريقة لتجربته</h2>
+<p>شغّل خادمًا على جهازك، وثبّت سطر الأوامر، وأنشئ الحساب الأول، الذي يصبح مسؤول الخادم. ودون <code>PLAINTEXT_URL</code> لا يقبل الخادم تسجيل الدخول إلا عبر <code>localhost</code>، وهذا تمامًا ما تحتاجه في التجربة الأولى.</p>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 ghcr.io/backmeupplz/plaintext-server
+curl -fsSL https://getplaintext.org/install | sh
+plaintext signup --server http://localhost:8080 --username alice
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github</code></pre>
+<p>حين تريد استخدامه من هاتفك أو من حواسيب أخرى، اتبع <a href="/ar/docs/self-hosting/">دليل الاستضافة الذاتية</a> لتضع الخادم خلف HTTPS على عنوان حقيقي.</p>
+
+<h2 id="more">للتعمق أكثر</h2>
+<p>البروتوكول الكامل، بكل بنية وهجوم وحدّ، موجود في <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>. أما كيف ينبغي أن تبدو التطبيقات وتتصرف فموجود في <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/UI.md">UI.md</a>، والمقارنة مع 1Password ميزةً بميزة موجودة في <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>.</p>
+    <nav class="next" aria-label="السابق والتالي"><span></span><a href="/ar/docs/self-hosting/">الاستضافة الذاتية &larr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/" hreflang="en" lang="en">English</a> <a href="/ar/docs/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja" data-copied="クリップボードにコピーしました">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エージェントとMCP · Plaintextドキュメント</title>
+<meta name="description" content="スクリプトやAIエージェントに、保管庫ごとのロールと有効期限付きの専用Plaintextアカウントを与え、plaintext runとinjectでシークレットを注入し、MCPサーバー経由でClaude Code、Claude Desktop、Cursorに接続します。">
+<link rel="canonical" href="https://getplaintext.org/ja/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://getplaintext.org/ja/docs/agents/">
+<meta property="og:title" content="エージェントとMCP · Plaintextドキュメント">
+<meta property="og:description" content="スクリプトやAIエージェントに、保管庫ごとのロールと有効期限付きの専用Plaintextアカウントを与え、plaintext runとinjectでシークレットを注入し、MCPサーバー経由でClaude Code、Claude Desktop、Cursorに接続します。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintextのロゴと「どのサーバーにも決して読めないポスト量子パスワードマネージャー」という一文が、暗い背景に並ぶ暗号文の上に表示されています。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "エージェントとMCP", "item": "https://getplaintext.org/ja/docs/agents/"}], "inLanguage": "ja"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">コンテンツへスキップ</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ja/" aria-label="Plaintextホーム" translate="no">plain<span>text</span></a>
+  <nav aria-label="サイト">
+    <a href="/ja/docs/">ドキュメント</a> <a href="/ja/docs/self-hosting/">セルフホスト</a> <a href="/ja/docs/security/">セキュリティ</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>ドキュメント</b> &middot; エージェントとMCP</p>
+    <h1 data-calm>スクリプトやAIエージェントも専用のアカウントを持てます</h1>
+    <p data-calm>エージェントは人が所有する正式なアカウントで、与えられた保管庫にしかアクセスできません。エージェントはシークレットを注入したコマンドを実行してシークレットを使うため、値が誤ってモデルのコンテキストや会話ログに入り込むことはありません。ただし、これは読み取ろうとするモデルを防ぐ壁ではありません。境界になるのは、エージェントが読める保管庫です。</p>
+  </div>
+  <nav class="toc" aria-label="ドキュメント">
+    <ol>
+      <li><a href="/ja/docs/">概要</a></li>
+      <li><a href="/ja/docs/self-hosting/">セルフホスト</a></li>
+      <li><a href="/ja/docs/apps/">アプリ</a></li>
+      <li><a href="/ja/docs/extension/">拡張機能</a></li>
+      <li><a href="/ja/docs/cli/">コマンドライン</a></li>
+      <li><a href="/ja/docs/sharing/">共有</a></li>
+      <li><a href="/ja/docs/agents/" aria-current="page">エージェントとMCP</a></li>
+      <li><a href="/ja/docs/security/">セキュリティモデル</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">エージェントを作成する</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>このコマンドはアカウントを作成し、ピン留めと確認を代わりに行い、保管庫へのアクセスを与えて、256ビットの<code>ptk_…</code>キーを一度だけ表示します。アクセスは保管庫ごとにロールと有効期限付きで与えられ、鍵によって強制されます。エージェントは自分が参加している保管庫の鍵しか受け取らないからです。エージェントは保管庫の作成、ユーザーの招待、ほかのエージェントの作成はできず、自分か管理者が<code>plaintext user disable</code>ですぐに無効にできます。</p>
+<p>エージェントが信頼するのは所有者だけです。エージェントは、その保管庫のメンバー名簿のいずれかのバージョンに所有者が署名している場合にのみ保管庫を受け入れます。そのため、サーバーが自作の保管庫を見せてシークレットを渡したり、エージェントが生成したパスワードを集めたりすることはできません。</p>
+
+<h2 id="run">シークレットを見ずに使う</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>参照<code>pt://Vault/Item/field</code>は、アイテムをタイトルまたはIDで、フィールドをラベルで探します。組み込みフィールドの<code>password</code>、<code>username</code>、<code>url</code>、<code>notes</code>、<code>totp</code>も指定できます。<code>plaintext run</code>は、環境変数内のすべての参照を置き換え（<code>--env-file</code>でenvファイルからも読み込めます）、起動するコマンドから<code>PLAINTEXT_AGENT_KEY</code>を取り除きます。<code>plaintext inject</code>は、テンプレート内の<code>{{ pt://… }}</code>参照を展開してファイルに書き出します。プロジェクトやステージごとに保管庫を用意し、<code>KEY=pt://…</code>の行を並べたenvファイルをリポジトリにコミットすれば、新しい仕組みを加えることなく環境ごとのシークレットを扱えます。</p>
+
+<h2 id="mcp">MCPサーバー</h2>
+<p><code>plaintext mcp</code>はAIエージェント向けのModel Context Protocolサーバーで、エージェントキーでのみ動作し、自分のセッションで動くことは決してありません。モデルには次のツールを提供します。</p>
+<table>
+<thead><tr><th scope="col">ツール</th><th scope="col">機能</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>保管庫とアイテムを検索します。</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>アイテムの秘密でないフィールドを読み取ります。パスワード、非表示フィールド、鍵、カード番号、メモは<code>pt://</code>参照として返されます。</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>環境変数にシークレットを入れてコマンドを実行し、出力からはシークレットのそのままの形、base64の形、パーセントエンコードされた形を取り除きます。</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>パスワードを生成して返します。</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>新しいログインを保存します。<code>generate=true</code>を指定すると、モデルが一度も見ないパスワードを生成して保存します。</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>暗号資産ウォレット（EVM、Bitcoin、Solana、TONのほか16のチェーン）を作成して保管庫に保存します。モデルが受け取るのはアドレスと<code>pt://</code>参照で、リカバリーフレーズや鍵は決して受け取りません。</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>各タグと、そのタグが付いたアイテムの数を一覧表示します。エージェントが編集できる場所では、すべてのアイテムでタグの名前を変更したり（既存のタグ名に変更すると2つが統合されます）、タグを外したりできます。</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>弱いパスワード、使い回しのパスワード、漏洩したパスワード、<code>http://</code>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>所有者にアクセスを申請します。申請は所有者の受信トレイに届き、7日後に期限切れになります。</td></tr>
+</tbody>
+</table>
+<p><code>PLAINTEXT_MCP_REVEAL=1</code>を設定しない限り、シークレットの値をモデルに渡すことはありません。これを設定すると<code>read_secret</code>ツールが追加されます。</p>
+
+<h3 id="clients">Claude Code、Claude Desktop、Cursorに追加する</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktopは<code>claude_desktop_config.json</code>から、Cursorは<code>~/.cursor/mcp.json</code>から同じエントリーを読み込みます。デスクトップアプリにはシェルのPATHが見えないことがあるため、<code>plaintext</code>が見つからない場合は、<code>command -v plaintext</code>が表示するフルパスを<code>command</code>に指定してください。</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>このサーバーは、公式のMCP Registryに<code>org.getplaintext/plaintext</code>として登録されています。0.1.8より後のリリースには、Mac、Windows、Linux向けのコマンドラインを同梱したMCPバンドル<code>plaintext-mcp.mcpb</code>も含まれています。Claude Desktopで開くとサーバーのアドレスとエージェントのキーを尋ねられ、ほかに何もインストールする必要はありません。</p>
+<p>エージェントキーなしで起動しても、<code>plaintext mcp</code>はツールの一覧を返すため、クライアントは提供される機能を表示できます。どの呼び出しにも、エージェントキーの設定方法が返されます。</p>
+
+<h2 id="boundary">境界はどこにあるか</h2>
+<p>モデルの応答にシークレットを含めないことで、うっかり漏れるのは防げますが、シークレットを手に入れようとするモデルを防ぐ壁にはなりません。コマンドは、シークレットを表示する前に変換できるからです。本当の境界は、エージェントのアカウントが読める保管庫です。そのため、各エージェントには必要な保管庫だけを、有効期限付きで与えてください。エージェントによるすべての読み取りとすべての書き込みは、保管庫の監査ログ（<code>plaintext vault audit Infra</code>）に記録されます。</p>
+<p>エージェントが、ユーザー本人のセッションを借りることはありません。ロックを解除したコマンドラインは、解除したそのターミナルでしか使えないため、ターミナルを持たないAIツールが実行するコマンドは、そこから保管庫に到達できません。ただし、同じマシン上で同じユーザーとしてシェルを使えるモデルは、そのユーザーのキーチェーンやファイルを読めてしまいます。そのため、エージェントは専用のOSユーザーかコンテナで実行してください。</p>
+    <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/sharing/">&larr; 共有</a><a href="/ja/docs/security/">セキュリティモデル &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>PlaintextはMITライセンスで、<a href="https://borodutch.com">Borodutch</a>が開発しています。このドキュメントは<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>と<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>をもとにしており、詳細はすべてそちらにあります。</p>
+  <nav aria-label="フッター">
+    <a href="/ja/">ホーム</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a> <a href="/terms/">利用規約</a> <a href="/privacy/">プライバシー</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="言語"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

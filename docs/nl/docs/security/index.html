@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="nl" data-copied="Gekopieerd naar het klembord">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beveiligingsmodel · Plaintext-docs</title>
+<meta name="description" content="Het dreigingsmodel en de cryptografie van Plaintext: een vijandige server, wachtwoord plus 128-bits geheime sleutel, hybride X25519 + ML-KEM-768-verzegeling, Ed25519 + ML-DSA-65-handtekeningen, XChaCha20-Poly1305 en de bekende beperkingen.">
+<link rel="canonical" href="https://getplaintext.org/nl/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:url" content="https://getplaintext.org/nl/docs/security/">
+<meta property="og:title" content="Beveiligingsmodel · Plaintext-docs">
+<meta property="og:description" content="Het dreigingsmodel en de cryptografie van Plaintext: een vijandige server, wachtwoord plus 128-bits geheime sleutel, hybride X25519 + ML-KEM-768-verzegeling, Ed25519 + ML-DSA-65-handtekeningen, XChaCha20-Poly1305 en de bekende beperkingen.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Het logo van Plaintext en de zin “Een post-kwantum wachtwoordmanager die geen enkele server ooit kan lezen” boven rijen versleutelde tekst op een donkere pagina.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/nl/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/nl/docs/"}, {"@type": "ListItem", "position": 3, "name": "Beveiligingsmodel", "item": "https://getplaintext.org/nl/docs/security/"}], "inLanguage": "nl"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Naar de inhoud</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/nl/" aria-label="Plaintext-startpagina" translate="no">plain<span>text</span></a>
+  <nav aria-label="Website">
+    <a href="/nl/docs/">docs</a> <a href="/nl/docs/self-hosting/">zelf hosten</a> <a href="/nl/docs/security/" aria-current="page">beveiliging</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">broncode</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|geen prelogin om te downgraden">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>docs</b> &middot; beveiligingsmodel</p>
+    <h1 data-calm>Plaintext is gebouwd voor een server die je niet vertrouwt</h1>
+    <p data-calm>Plaintext gaat ervan uit dat de server vijandig is, niet alleen dat zijn database kan uitlekken. Hij kan in elk antwoord liegen, oude gegevens opnieuw afspelen, items weglaten of in een andere volgorde zetten, verkeerde publieke sleutels uitdelen en alles loggen wat hij ontvangt, en niets daarvan mag bij je geheimen komen.</p>
+  </div>
+  <nav class="toc" aria-label="Docs">
+    <ol>
+      <li><a href="/nl/docs/">Overzicht</a></li>
+      <li><a href="/nl/docs/self-hosting/">Zelf hosten</a></li>
+      <li><a href="/nl/docs/apps/">Apps</a></li>
+      <li><a href="/nl/docs/extension/">Extensie</a></li>
+      <li><a href="/nl/docs/cli/">Opdrachtregel</a></li>
+      <li><a href="/nl/docs/sharing/">Delen</a></li>
+      <li><a href="/nl/docs/agents/">Agents en MCP</a></li>
+      <li><a href="/nl/docs/security/" aria-current="page">Beveiligingsmodel</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Wat de server wel en niet kan</h2>
+<table>
+<thead><tr><th scope="col">de server kan</th><th scope="col">de server kan niet</th></tr></thead>
+<tbody>
+<tr><td>gebruikersnamen zien, wie in welke kluis zit met welke rol, aantallen items, opgevulde groottes, schrijftijden, apparaatnamen en IP-adressen</td><td>een item, titel, URL, notitie, kluisnaam, inboxbericht of bijlage lezen</td></tr>
+<tr><td>de dienst weigeren of alles verwijderen</td><td>een wachtwoord offline brute-forcen, omdat hij daarvoor ook de 128-bits geheime sleutel nodig zou hebben</td></tr>
+<tr><td>een gloednieuw apparaat een oude maar echte kluis geven, of twee apparaten op verschillende takken houden</td><td>items verwisselen, weglaten, toevoegen of wijzigen, een apparaat terugzetten of twee takken samenvoegen, zonder dat de client het merkt</td></tr>
+<tr><td>een valse gebruiker voorstellen aan iemand die nog niemand heeft geverifieerd</td><td>de sleutels vervangen van iemand die je hebt gepind of geverifieerd, of je een kluissleutel geven waar de eigenaar zich niet aan heeft verbonden</td></tr>
+<tr><td>een lezer of een verwijderd lid aan zijn eigen kant laten schrijven</td><td>andere leden die schrijfactie laten accepteren, want manifesten worden ondertekend en gecontroleerd tegen de ledenlijst</td></tr>
+</tbody>
+</table>
+<p>De clients worden vertrouwd: native apps, ondertekende builds en de webapp op deze site. Een kluisserver serveert geen code die met sleutels werkt, dus er is geen webkluis waarmee hij kan knoeien, en de viewer voor deellinks is een statische pagina op deze site. De enige uitzondering is een keuze: wie een eigen server draait, kan daarop een eigen kopie van de webapp aanzetten, voor mensen die die machine al vertrouwen. Die staat standaard uit.</p>
+
+<h2 id="keys">Je sleutels</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>De geheime sleutel</strong> bestaat uit 128 willekeurige bits, gemaakt op je eerste apparaat en bewaard in de sleutelhanger daarvan en in je noodkit. Hij verlaat het apparaat alleen verzegeld in je eigen kluis, dus een gestolen database kan niet worden gekraakt door wachtwoorden te raden.</li>
+<li><strong>Niets wat de server kiest, gaat in een sleutel.</strong> De salt en de instellingen van Argon2id liggen per protocolversie vast, en er is geen prelogin-aanroep waarin een server kan liegen, dus hij kan je apparaten geen zwakkere versleuteling aanpraten.</li>
+<li><strong>Inloggen</strong> ondertekent een tijdstempel en het adres van de server met de loginsleutel, dus de server bewaart alleen een publieke sleutel, een onderschepte inlogpoging kan niet opnieuw worden afgespeeld en een server die op de echte lijkt, kan hem niet doorsturen naar de echte.</li>
+<li><strong>Identiteitssleutels zijn willekeurig</strong> en niet afgeleid van het wachtwoord, dus als je je wachtwoord wijzigt, behoud je je identiteit, de pins die anderen ervan hebben gemaakt en elke kluis.</li>
+<li><strong>Herstel bestaat niet.</strong> Raak je het wachtwoord kwijt, of de geheime sleutel samen met al je apparaten, dan zijn de gegevens weg, want herstel door een beheerder of gezinslid zou sleutelbewaring zijn.</li>
+</ul>
+
+<h2 id="post-quantum">Post-kwantum</h2>
+<p>Een aanvaller die vandaag versleutelde tekst opslaat, kan wachten tot een kwantumcomputer die later breekt, dus Plaintext koppelt elke bewerking met een publieke sleutel aan een post-kwantum bewerking.</p>
+<ul>
+<li><strong>Verzegelen voor iemand</strong>, wat geldt voor kluissleutels en inboxberichten, gebruikt een kortstondige X25519-sleutel en ML-KEM-768 (FIPS 203) samen. De blobsleutel is de combiner van X-Wing, een SHA3-256-hash van beide gedeelde geheimen en de kortstondige en ontvangende publieke X25519-sleutels, gevolgd door HKDF-SHA256. Hij blijft verzegeld tenzij zowel X25519 als ML-KEM-768 gebroken is, dus een fout in het nieuwere ML-KEM laat X25519 nog overeind.</li>
+<li><strong>Handtekeningen</strong> op identiteiten, ledenlijsten, manifesten, berichten en inlogpogingen zijn Ed25519 en ML-DSA-65 (FIPS 204) over dezelfde bytes, en een handtekening telt alleen als beide helften kloppen.</li>
+<li><strong>Al het andere</strong> is symmetrisch met 256-bits sleutels, die het algoritme van Grover alleen halveert.</li>
+<li><strong>Verbindingen</strong> vanuit de apps en de opdrachtregel bieden als eerste de X25519MLKEM768-sleuteluitwisseling aan, en browsers doen hetzelfde voor de extensie; of een verbinding die ook krijgt, hangt af van de TLS van de server.</li>
+</ul>
+<p>Er zijn vier uitzonderingen:</p>
+<ul>
+<li><strong>De geheime sleutel</strong> heeft onder het algoritme van Grover ongeveer 64 bits beveiliging tegen iemand die ook de database van de server heeft, bovenop je wachtwoord en een Argon2id-berekening voor elke gok, zoals elk 128-bits geheim.</li>
+<li><strong>Beveiligingssleutels</strong> antwoorden met ECDSA of Ed25519, gemaakt in hun hardware. Dat dient alleen als bewijs dat je de sleutel hebt; het geeft niemand ooit een sleutel tot de kluizen.</li>
+<li><strong>Toegangssleutels</strong> die voor websites zijn opgeslagen, gebruiken het algoritme waar elke site om vraagt, en dat is vandaag P-256.</li>
+<li><strong>Sleutelvingerafdrukken</strong> zijn 120 bits van SHA-256, kort genoeg om hardop voor te lezen; een overeenkomende vinden kost ongeveer 2<sup>60</sup> kwantum-hashberekeningen, met in elke berekening een sleutelgeneratie.</li>
+</ul>
+
+<h2 id="blobs">Overal één constructie</h2>
+<p>Elke verzegelde blob is <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, met de versiebyte in de geassocieerde gegevens en geen tweede cijfer of verouderd pad. Elk item is één blob, via de geassocieerde gegevens gebonden aan zijn kluis en zijn eigen id, zodat de server geen velden of items kan verwisselen. De JSON van een item wordt opgevuld tot een veelvoud van 256 bytes en bijlagen tot Padmé-stappen, dus de server kent de grootte van een bestand maar tot op ongeveer zes procent nauwkeurig.</p>
+
+<h2 id="tamper">Knoeien opmerken</h2>
+<p>Elke kluis heeft een ondertekend manifest dat zich aan elk item verbindt, en elk apparaat houdt per kluis een teller bij. Zo weigert het een server die een item weglaat, er een toevoegt of een oudere kopie serveert van een kluis die het al heeft gezien. Het lidmaatschap is een ondertekende ledenlijst met hashketen, en elke ingepakte kluissleutel wordt gecontroleerd tegen een waarde die de eigenaar heeft ondertekend, zodat de server je geen sleutel kan geven waar de eigenaar zich niet aan heeft verbonden. De sleutels van contacten worden gepind zodra een client ze voor het eerst ziet en geverifieerd met een sleutelvingerafdruk of uitnodiging; <a href="/nl/docs/sharing/#verifying">de pagina over delen</a> legt uit hoe.</p>
+
+<h2 id="bitwarden">Lessen uit Bitwarden en Vaultwarden</h2>
+<p>Scarlata et al. vonden in <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) protocolaanvallen in vier wachtwoordmanagers in de cloud. Het ontwerp van Plaintext heeft een antwoord op deze aanvallen, die zij in Bitwarden en Vaultwarden vonden:</p>
+<table>
+<thead><tr><th scope="col">aanval</th><th scope="col">wat Plaintext doet</th></tr></thead>
+<tbody>
+<tr><th scope="row">KDF-downgrade bij prelogin</th><td>Er is geen prelogin; de parameters liggen vast en de salt komt uit de geheime sleutel.</td></tr>
+<tr><th scope="row">Offline raden met een gelekte database</th><td>De verifier is een hybride publieke sleutel waarvoor ook de 128-bits geheime sleutel nodig is.</td></tr>
+<tr><th scope="row">Velden en items verwisselen</th><td>Eén AEAD-blob per item, id’s in de geassocieerde gegevens, en elke blob vastgelegd in een ondertekend manifest.</td></tr>
+<tr><th scope="row">Server zet sleutels per item uit</th><td>Er zijn geen cryptografische instellingen die de server beheert.</td></tr>
+<tr><th scope="row">Verouderde, niet-geauthenticeerde cijfers</th><td>Eén AEAD en een versiebyte, zonder verouderd pad.</td></tr>
+<tr><th scope="row">Sleutelbewaring en geïnjecteerde sleutels</th><td>Gepinde identiteiten, uitnodigingsbewijzen en sleutelvingerafdrukken, ledenlijsten ondertekend door de eigenaar, een controle op elke ingepakte sleutel, en geen sleutelbewaring of herstel door een beheerder.</td></tr>
+<tr><th scope="row">Kwaadaardige code voor de webkluis</th><td>Geen webkluis op de server, tenzij iemand die zelf host zijn eigen kopie aanzet; de viewer voor links is statisch op getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Bekende beperkingen</h2>
+<ul>
+<li><strong>Metadata</strong> zoals gebruikersnamen, lidmaatschappen, aantallen items, groottes, timing, apparaatnamen en IP-adressen is zichtbaar voor de server.</li>
+<li><strong>Een nieuw apparaat vertrouwt zijn eerste synchronisatie</strong>, en wie nog niemand heeft geverifieerd, vertrouwt de gebruikerslijst bij het eerste gebruik; uitnodigingen en sleutelvingerafdrukken dichten dat tweede gat.</li>
+<li><strong>Splitsingen tussen apparaten.</strong> De server kan de schrijfacties van het ene apparaat onbeperkt voor een ander achterhouden. Geen van beide takken kan in de andere worden gevoegd, maar ze blijven gesplitst tot de server ze weer samenbrengt.</li>
+<li><strong>De geschiedenis wordt volledig bewaard</strong>, dus een kluis die jarenlang wordt gebruikt, neemt zijn ondertekende geschiedenis mee in zijn opslaglimiet.</li>
+</ul>
+<p>De sectie <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> in DESIGN.md beschrijft ze allemaal in detail, samen met het volledige protocol.</p>
+    <nav class="next" aria-label="Vorige en volgende"><a href="/nl/docs/agents/">&larr; Agents en MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext valt onder de MIT-licentie en is gemaakt door <a href="https://borodutch.com">Borodutch</a>. Deze docs zijn gebaseerd op <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> en <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, waarin alle details staan.</p>
+  <nav aria-label="Voettekst">
+    <a href="/nl/">home</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">releases</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">broncode</a> <a href="/terms/">voorwaarden</a> <a href="/privacy/">privacy</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Taal"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl" aria-current="page">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

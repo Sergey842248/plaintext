@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr" data-copied="Copié dans le presse-papiers">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partage · Documentation Plaintext</title>
+<meta name="description" content="Partagez des coffres Plaintext avec rôles et expiration grâce à des listes de membres signées et chaînées par hachage, vérifiez les personnes par empreinte de clé ou invitation, envoyez des éléments et créez des liens de partage déchiffrés dans le navigateur.">
+<link rel="canonical" href="https://getplaintext.org/fr/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://getplaintext.org/fr/docs/sharing/">
+<meta property="og:title" content="Partage · Documentation Plaintext">
+<meta property="og:description" content="Partagez des coffres Plaintext avec rôles et expiration grâce à des listes de membres signées et chaînées par hachage, vérifiez les personnes par empreinte de clé ou invitation, envoyez des éléments et créez des liens de partage déchiffrés dans le navigateur.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo Plaintext et la phrase « Un gestionnaire de mots de passe post-quantique qu’aucun serveur ne peut jamais lire » sur des lignes de texte chiffré, sur une page sombre.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/fr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Partage", "item": "https://getplaintext.org/fr/docs/sharing/"}], "inLanguage": "fr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/fr/" aria-label="Accueil Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/fr/docs/">docs</a> <a href="/fr/docs/self-hosting/">auto-hébergement</a> <a href="/fr/docs/security/">sécurité</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="lecteur, éditeur, propriétaire|--expires 30d|listes signées et chaînées|comparer les empreintes|la clé reste dans le fragment">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>docs</b> &middot; partage</p>
+    <h1 data-calm>Vous pouvez partager sans faire confiance au serveur</h1>
+    <p data-calm>Plaintext partage des coffres, des éléments isolés et des liens de telle sorte que le serveur transmet des données scellées sans pouvoir ajouter qui que ce soit, remplacer les clés d’une personne que vous avez vérifiée ni lire ce qu’il transporte.</p>
+  </div>
+  <nav class="toc" aria-label="Docs">
+    <ol>
+      <li><a href="/fr/docs/">Vue d’ensemble</a></li>
+      <li><a href="/fr/docs/self-hosting/">Auto-hébergement</a></li>
+      <li><a href="/fr/docs/apps/">Apps</a></li>
+      <li><a href="/fr/docs/extension/">Extension</a></li>
+      <li><a href="/fr/docs/cli/">Ligne de commande</a></li>
+      <li><a href="/fr/docs/sharing/" aria-current="page">Partage</a></li>
+      <li><a href="/fr/docs/agents/">Agents et MCP</a></li>
+      <li><a href="/fr/docs/security/">Modèle de sécurité</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Coffres et rôles</h2>
+<p>Chaque coffre a ses propres membres, chacun étant lecteur, éditeur ou propriétaire, et les lecteurs et éditeurs peuvent avoir une date d’expiration. Les coffres se partagent au sein d’un même serveur.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>Les membres d’un coffre figurent dans une liste des membres : un document signé et chaîné par hachage que chaque appareil vérifie dès sa première version, et dont chaque nouvelle version doit être signée par un propriétaire de la version précédente. Le serveur ne peut ajouter personne à un coffre, et chaque manifeste des éléments d’un coffre doit être signé par quelqu’un qui avait le droit d’écrire à ce moment-là : un lecteur ou un membre retiré ne peut donc pas faire accepter une modification par les autres membres.</p>
+<ul>
+<li><strong>Accorder</strong> l’accès à quelqu’un lui donne la clé actuelle du coffre : cette personne peut donc lire l’historique du coffre.</li>
+<li><strong>Retirer ou rétrograder</strong> quelqu’un ouvre une nouvelle époque : une nouvelle clé de coffre, scellée pour les membres restants, avec chaque élément scellé à nouveau dans la même modification, si bien que rien de ce qui est écrit ensuite ne peut être lu avec l’ancienne clé.</li>
+<li><strong>L’expiration</strong> fait qu’un membre est considéré comme retiré passé ce délai, et le premier appareil d’un propriétaire qui se synchronise ensuite renouvelle réellement la clé.</li>
+<li><strong>Quitter un coffre.</strong> Toute personne figurant dans la liste peut quitter un coffre avec <code>plaintext vault leave</code>.</li>
+</ul>
+<p>Votre coffre personnel, créé à l’inscription, ne peut pas être partagé, car il contient l’identifiant de votre compte lui-même, tout comme le coffre Private de 1Password.</p>
+
+<h2 id="verifying">Vérifier les personnes</h2>
+<p>Un client épingle les clés d’une personne la première fois qu’il les voit et refuse tout changement ultérieur, et les épinglages se synchronisent dans votre trousseau de clés chiffré. Pour être sûr que les premières clés étaient bien les siennes, comparez les empreintes de clé, quatre groupes de six caractères, en personne ou par code QR, et marquez-les comme vérifiées avec <code>plaintext user verify NAME --yes</code>, ou épinglez à nouveau une personne dont le serveur a remplacé la clé avec <code>--fingerprint</code> et l’empreinte de clé qu’elle vous a lue. Une invitation s’en charge pour vous : le code contient un secret avec lequel le nouveau compte prouve ses clés, si bien que les appareils de la personne qui invite peuvent vérifier les clés du nouveau venu sans faire confiance au serveur, et que le client du nouveau venu vérifie l’empreinte de clé de la personne qui invite à partir du code. Les apps affichent « non vérifié » à côté de toute personne non vérifiée, partout où cela compte.</p>
+
+<h2 id="send">Envoyer un seul élément</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> scelle une copie des champs actuels de l’élément pour les clés épinglées du destinataire, la signe et la dépose dans sa boîte de réception, où il peut l’enregistrer dans un coffre avec <code>plaintext inbox --save ID</code> ou la supprimer. Les modifications ultérieures ne sont pas répercutées sur la copie.</p>
+
+<h2 id="links">Liens de partage</h2>
+<p>Pour une personne sans compte, <code>plaintext link ITEM --expires 7d --views N</code> crée un lien. Les champs actuels de l’élément, sans l’historique des mots de passe, les clés d’accès ni les pièces jointes, sont scellés avec une clé aléatoire qui n’existe que dans le fragment du lien, la partie après <code>#</code> que les navigateurs n’envoient jamais à un serveur. Le serveur stocke la copie scellée pendant 30 jours au maximum, décompte les consultations si vous fixez une limite et la sert sans connexion, et le lien ouvre une page statique à <code>getplaintext.org/s/</code> qui déchiffre dans le navigateur. Les personnes qui s’auto-hébergent peuvent servir leur propre copie de cette page, comme l’explique <a href="/fr/docs/self-hosting/#links">le guide d’auto-hébergement</a>. <code>plaintext open LINK</code> ouvre un lien dans le terminal.</p>
+
+<h2 id="agents">Agents et demandes</h2>
+<p>Les agents IA et les scripts sont membres des coffres comme les personnes, avec leurs propres comptes, rôles et dates d’expiration. Quand l’un d’eux a besoin de plus, il vous envoie une demande d’accès signée et scellée qui arrive dans votre boîte de réception, et vous l’accordez avec <code>vault share</code> ou vous lui envoyez l’élément. <a href="/fr/docs/agents/">La page sur les agents</a> les présente en détail.</p>
+
+<h2 id="audit">Journal d’audit</h2>
+<p><code>plaintext vault audit VAULT</code> montre aux propriétaires d’un coffre les mille dernières entrées de son journal d’audit, dont chaque lecture d’un agent et chaque écriture.</p>
+    <nav class="next" aria-label="Précédent et suivant"><a href="/fr/docs/cli/">&larr; Ligne de commande</a><a href="/fr/docs/agents/">Agents et MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext est sous licence MIT et conçu par <a href="https://borodutch.com">Borodutch</a>. Cette documentation s’appuie sur <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> et <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, qui contiennent tous les détails.</p>
+  <nav aria-label="Pied de page">
+    <a href="/fr/">accueil</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versions</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a> <a href="/fr/terms/">conditions</a> <a href="/fr/privacy/">confidentialité</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Langue"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr" aria-current="page">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

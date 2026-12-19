@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="hi" data-copied="क्लिपबोर्ड पर कॉपी किया गया">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>सेल्फ़-होस्टिंग · Plaintext दस्तावेज़</title>
+<meta name="description" content="Plaintext सर्वर को एक Docker कमांड या स्टैटिक बाइनरी से चलाएं, उसे अपने डोमेन, LAN पते या Tailscale नाम पर HTTPS के पीछे रखें, उसे कॉन्फ़िगर करें, और उसका बैकअप लें और उसे रीस्टोर करें।">
+<link rel="canonical" href="https://getplaintext.org/hi/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://getplaintext.org/hi/docs/self-hosting/">
+<meta property="og:title" content="सेल्फ़-होस्टिंग · Plaintext दस्तावेज़">
+<meta property="og:description" content="Plaintext सर्वर को एक Docker कमांड या स्टैटिक बाइनरी से चलाएं, उसे अपने डोमेन, LAN पते या Tailscale नाम पर HTTPS के पीछे रखें, उसे कॉन्फ़िगर करें, और उसका बैकअप लें और उसे रीस्टोर करें।">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="अंधेरे पेज पर सिफ़रटेक्स्ट की पंक्तियों के ऊपर Plaintext का लोगो और यह लाइन: “एक पोस्ट-क्वांटम पासवर्ड मैनेजर, जिसे कोई भी सर्वर कभी नहीं पढ़ सकता”।">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "सेल्फ़-होस्टिंग", "item": "https://getplaintext.org/hi/docs/self-hosting/"}], "inLanguage": "hi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/hi/" aria-label="Plaintext होम" translate="no">plain<span>text</span></a>
+  <nav aria-label="साइट">
+    <a href="/hi/docs/">दस्तावेज़</a> <a href="/hi/docs/self-hosting/" aria-current="page">सेल्फ़-होस्ट</a> <a href="/hi/docs/security/">सुरक्षा</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|a LAN address or a Tailscale name|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; सेल्फ़-होस्टिंग</p>
+    <h1 data-calm>अपना खुद का Plaintext सर्वर चलाएं</h1>
+    <p data-calm>सर्वर SQLite पर चलने वाली एक स्टैटिक Rust बाइनरी है, जो सील किए गए ब्लॉब स्टोर करती है और जांचती है कि उन्हें कौन ले सकता है। इसे किसी दूसरी सर्विस की ज़रूरत नहीं, इसलिए एक छोटा VPS या घर पर रखा कोई कंप्यूटर काफ़ी है।</p>
+  </div>
+  <nav class="toc" aria-label="दस्तावेज़">
+    <ol>
+      <li><a href="/hi/docs/">अवलोकन</a></li>
+      <li><a href="/hi/docs/self-hosting/" aria-current="page">सेल्फ़-होस्टिंग</a></li>
+      <li><a href="/hi/docs/apps/">ऐप</a></li>
+      <li><a href="/hi/docs/extension/">एक्सटेंशन</a></li>
+      <li><a href="/hi/docs/cli/">कमांड लाइन</a></li>
+      <li><a href="/hi/docs/sharing/">शेयरिंग</a></li>
+      <li><a href="/hi/docs/agents/">एजेंट और MCP</a></li>
+      <li><a href="/hi/docs/security/">सुरक्षा मॉडल</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">सर्वर शुरू करें</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>इमेज amd64 और arm64 पर चलती है और इसमें सिर्फ़ स्टैटिक सर्वर बाइनरी होती है। Docker Hub पर यही इमेज <code>backmeupplz/plaintext-server</code> के रूप में है, और रिपॉज़िटरी में <code>docker build -t plaintext .</code> सोर्स से इमेज बनाता है। अगर आप Docker के बिना चलाना चाहें, तो हर <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> में Linux (स्टैटिक) और macOS के लिए <code>plaintext-server</code> बाइनरी भी होती हैं, जो यही सेटिंग पढ़ती हैं और अपना डेटाबेस वहां रखती हैं जहां <code>PLAINTEXT_DB</code> बताता है।</p>
+<p>इमेज amd64 और arm64 पर चलती है और इसमें सिर्फ़ स्टैटिक सर्वर बाइनरी होती है, और रिपॉज़िटरी में <code>docker build -t plaintext .</code> सोर्स से इमेज बनाता है। अगर आप Docker के बिना चलाना चाहें, तो हर <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> में Linux (स्टैटिक) और macOS के लिए <code>plaintext-server</code> बाइनरी भी होती हैं, जो यही सेटिंग पढ़ती हैं और अपना डेटाबेस वहां रखती हैं जहां <code>PLAINTEXT_DB</code> बताता है।</p>
+<p>Umbrel पर App Store का मेन्यू खोलें, <em>Community App Stores</em> चुनें और <code>https://github.com/backmeupplz/plaintext-apps</code> जोड़ें, फिर वहां से Plaintext इंस्टॉल करें। यह आपके होम नेटवर्क पर आपके Umbrel का नाम पहले से जानता है, और umbrelOS 2.0 या उसके बाद के वर्शन पर कोई भी दूसरा पता जिससे आप कनेक्ट करते हैं, जैसे उसका IP पता, ऐप की सेटिंग में उसी नाम के बगल में जाता है।</p>
+<p>TrueNAS पर Apps कैटलॉग के कम्युनिटी ऐप में Plaintext ढूंढें, उसे इंस्टॉल करें और उसे वह पता दें जो आपके डिवाइस इस्तेमाल करते हैं, जैसे आपके सर्वर के नाम के साथ <code>http://truenas.local:30727</code>।</p>
+<p>इमेज में कोई शेल, curl या wget नहीं है, इसलिए कंटेनर का हेल्थचेक खुद सर्वर बाइनरी चलाता है (वर्शन 0.1.11 और उसके बाद): <code>/plaintext-server health</code> <code>PLAINTEXT_ADDR</code> पर <code>/health</code> का अनुरोध करता है (अगर वह <code>0.0.0.0</code> जैसा वाइल्डकार्ड है, तो लूपबैक पर), और अगर कुछ सेकंड के अंदर 200 जवाब मिलता है तो 0 के साथ, वरना 1 के साथ बाहर निकलता है। Docker Compose में:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">इसे एक पता दें</h2>
+<p>सर्वर को अपनी पसंद के किसी भी पते पर HTTPS के पीछे रखें, चाहे वह आपका अपना डोमेन हो, आपके LAN का कोई पता हो या Tailscale नाम, और <code>PLAINTEXT_URL</code> को उसी पते पर सेट करें। क्लाइंट हर लॉगिन पर उसी पते के लिए सिग्नेचर करते हैं जो उन्होंने लिखा था, और सर्वर किसी दूसरे पते के लिए साइन किए गए लॉगिन ठुकरा देता है, इसलिए मिलता-जुलता नकली सर्वर आपके लॉगिन को असली सर्वर तक नहीं पहुंचा सकता। <code>PLAINTEXT_URL</code> के बिना सिर्फ़ <code>localhost</code> साइन इन कर सकता है। अगर क्लाइंट सर्वर तक कई नामों से पहुंचते हैं, तो उन्हें कॉमा से अलग करें।</p>
+<p>ऊपर दी गई कमांड पोर्ट को सिर्फ़ उसी मशीन पर खोलती है, ताकि उसी मशीन पर चल रहा रिवर्स प्रॉक्सी उस तक पहुंच सके। अगर आपका प्रॉक्सी कहीं और चलता है, तो <code>127.0.0.1:</code> हटा दें। <code>https://</code> पते से हर जवाब <code>Strict-Transport-Security</code> भी भेजता है। कमांड लाइन सादे <code>http://</code> को ठुकरा देती है, सिवाय आपकी अपनी मशीन और प्राइवेट नेटवर्क के।</p>
+
+<h2 id="first-account">पहला खाता बनाएं</h2>
+<p>साइन अप करने वाला पहला खाता बिना कोई कोड लिखे एडमिन बन जाता है, इसलिए सर्वर चालू होते ही अपना खाता किसी ऐप में या <code>plaintext signup</code> से बना लें। उसके बाद हर किसी को किसी एडमिन से एक बार इस्तेमाल होने वाला आमंत्रण चाहिए, जिसे <code>plaintext user invite</code> बनाता है और जो सात दिन तक चलता है। आमंत्रण दोनों लोगों को एक-दूसरे के लिए सत्यापित भी करता है, इसलिए किसी को भी दूसरे की कुंजियों के बारे में सर्वर पर भरोसा नहीं करना पड़ता। सर्वर कोई ईमेल पता स्टोर नहीं करता।</p>
+
+<h2 id="settings">सेटिंग</h2>
+<p>सब कुछ वैकल्पिक है, सिवाय <code>PLAINTEXT_URL</code> के, जो आपकी अपनी मशीन के अलावा हर जगह ज़रूरी है।</p>
+<table>
+<thead><tr><th scope="col">वैरिएबल</th><th scope="col">यह क्या करता है</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>वह पता जो क्लाइंट इस्तेमाल करते हैं, जैसे <code>https://vault.example.com</code> (कई पतों को कॉमा से अलग करें)। लॉगिन पर इसी पते के लिए सिग्नेचर होता है, और सर्वर किसी दूसरे पते के लिए साइन किए गए लॉगिन ठुकरा देता है।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>सुनने का पता, डिफ़ॉल्ट रूप से <code>0.0.0.0:8080</code>।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>डेटाबेस का पाथ, <code>plaintext.db</code>, या इमेज में <code>/data/plaintext.db</code>।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>सर्वर एक ऐसे रिवर्स प्रॉक्सी के पीछे है जो <code>X-Forwarded-For</code> सेट करता है, इसलिए रेट लिमिट उस पते को गिनती है जो प्रॉक्सी ने देखा। अगर क्लाइंट सीधे सर्वर तक पहुंच सकते हैं, तो इसे सेट न करें, वरना वे अपना पता खुद चुन सकते हैं।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>हर खाता कितना स्टोर कर सकता है। इससे ज़्यादा लिखने की कोशिश ठुकरा दी जाती है, जबकि पढ़ना, मिटाना और लोगों को वॉल्ट से हटाना काम करता रहता है। सेट न करने का मतलब है कोई सीमा नहीं।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>इसे सर्वर नहीं, कमांड लाइन पढ़ती है: अगर आप व्यूअर की अपनी कॉपी होस्ट करते हैं, तो शेयर लिंक कहां खुलते हैं (<a href="#links">शेयर लिंक</a> देखें)।</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">होस्टेड सर्विस चलाना</h3>
+<p>यही सर्वर अनजान लोगों के लिए भी एक सर्विस चला सकता है, जैसे Plaintext Cloud चलाता है। ये सेटिंग सिर्फ़ उसी के लिए हैं:</p>
+<table>
+<thead><tr><th scope="col">वैरिएबल</th><th scope="col">यह क्या करता है</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>कोई भी बिना आमंत्रण के साइन अप कर सकता है। तब लोगों को सिर्फ़ उनके सटीक उपयोगकर्ता नाम से ढूंढा जा सकता है, सिर्फ़ एडमिन सबकी सूची देख सकते हैं, और हर पते से एक घंटे में ज़्यादा से ज़्यादा 10 साइन अप और 30 नाकाम लॉगिन हो सकते हैं।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>खुले साइन अप के साथ तब ज़रूरी है, जब सर्वर पर कोई खाता नहीं है: बिना डॉट वाली एक रैंडम स्ट्रिंग, जो पहले खाते को देनी होती है, ताकि एडमिन आप बनें, न कि सर्वर को ढूंढ लेने वाला पहला अजनबी।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>पहले खाते के बाद हर खाता इतने दिन लंबे ट्रायल प्लान से शुरू होता है। प्लान खत्म होने के बाद खाता रिन्यू होने तक सिर्फ़ पढ़ने लायक रहता है, हालांकि पढ़ना, एक्सपोर्ट करना और मिटाना फिर भी काम करता है। एडमिन <code>plaintext user plan</code> से प्लान सेट करता है। <code>PLAINTEXT_QUOTA_MB</code> भी सेट करें, क्योंकि ट्रायल और पेड प्लान इतना ही स्टोर कर सकते हैं।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>उन खातों को मिटाता है जो 12 महीनों से बिना किसी साइन-इन के सिर्फ़ पढ़ने लायक हैं, और यह गिनती इस समय (1970 से सेकंड) से पहले शुरू नहीं होती। इसे सिर्फ़ तभी सेट करें जब आपकी शर्तें इसकी अनुमति देती हों, और जब आपके लोगों के इस्तेमाल किए जाने वाले हर ऐप में इसकी चेतावनी दिखती हो। जिस खाते ने कभी Stripe से भुगतान किया हो, उसे सिर्फ़ उस पते पर ईमेल भेजने के 60 दिन बाद मिटाया जाता है जो उसके चेकआउट में दिया गया था, और इसके लिए <code>PLAINTEXT_MAILGUN_API_KEY</code> और <code>PLAINTEXT_MAILGUN_DOMAIN</code> चाहिए। वह ईमेल Plaintext Cloud के लिए लिखा गया है (उसमें उसका नाम है, उसकी शर्तों का लिंक है और जवाब उसके सपोर्ट पते पर जाते हैं), इसलिए अपने सर्वर पर इन्हें सेट न करें, और ऐसे खाते बने रहेंगे। सेट न होने पर कभी कुछ नहीं मिटता।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Stripe के चेकआउट और इनवॉइस इवेंट से भुगतान करने वाले खातों के प्लान चालू रहने दें, सिर्फ़ सूची में दिए गए price id के लिए।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Subscriptions: write वाली एक सीमित कुंजी, ताकि किसी खाते को मिटाने या बंद करने पर उसका सब्सक्रिप्शन रद्द हो जाए (और मिटाने से पहले ईमेल के लिए Checkout Sessions: read, ऊपर देखें)। Mailgun (ऊपर) और बकेट (नीचे) के अलावा यह सर्वर का अकेला बाहर जाने वाला कनेक्शन है।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>एक व्यक्ति को टीम के रूप में दूसरे लोगों के प्लान का भुगतान करने देता है, हर सीट के हिसाब से, सर्वर के बनाए Stripe Checkout Sessions के ज़रिए, और यह चुनने देता है कि उसमें कौन है। मालिक किसी का डेटा नहीं पढ़ सकता। Stripe के कस्टमर पोर्टल में संख्या बदलना बंद रखें, क्योंकि सीटें Plaintext के ज़रिए बदलती हैं, और वेबहुक से <code>customer.subscription.deleted</code> भी भिजवाएं।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>जहां लोग प्लान के लिए भुगतान करते हैं, जैसे कोई Stripe Payment Link। यह ट्रायल या खत्म हो चुके प्लान वाले लोगों को मिलता है, और ऐप इसे सिर्फ़ तभी पेश करते हैं जब यह Stripe के अपने होस्ट पर हो।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> और बाकी <code>PLAINTEXT_S3_*</code></th><td>अटैचमेंट को डेटाबेस के बजाय S3-कम्पैटिबल बकेट (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) में रखता है। <code>plaintext-server move-files-to-s3</code> पहले से स्टोर किए गए अटैचमेंट को सर्वर चलते-चलते ही ले जाता है। README के बताए तरीके से वर्शनिंग और लाइफ़साइकल नियम के साथ बकेट का बैकअप लें।</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>एक सूचना जो हर ऐप हर व्यक्ति को तब तक दिखाता है जब तक वह उसे हटा न दे, जैसे आपकी शर्तों में आने वाला कोई बदलाव (<code>\n</code> से नई लाइन शुरू होती है), और अगर आप सादा <code>https://</code> पता देते हैं तो उसे खोलने वाला एक बटन भी।</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> इनमें से हर एक को पूरी तरह बताता है, और DESIGN.md का “Plans” सेक्शन समझाता है कि प्लान और Stripe इवेंट कैसे काम करते हैं।</p>
+
+<h2 id="links">शेयर लिंक</h2>
+<p>शेयर लिंक <code>getplaintext.org/s/</code> पर एक स्टैटिक पेज पर खुलते हैं जो ब्राउज़र में डिक्रिप्ट करता है, और आपका सर्वर कभी कुंजी नहीं देखता, जो सिर्फ़ लिंक के फ़्रैगमेंट में चलती है। उस पेज के लिए भी अपना डोमेन इस्तेमाल करने के लिए, रिपॉज़िटरी से <code>docs/s/</code> की एक कॉपी वॉल्ट सर्वर को छोड़कर कहीं भी होस्ट करें और <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code> सेट करें, आखिर का स्लैश रखते हुए, क्योंकि पेज अपनी फ़ाइलें अपने बगल से लोड करता है। यह वॉल्ट सर्वर नहीं होना चाहिए, क्योंकि उस पेज की स्क्रिप्ट देने वाला कोई भी कुंजी पढ़ सकता है।</p>
+
+<h2 id="backups">बैकअप</h2>
+<p><code>plaintext</code> वॉल्यूम का बैकअप लें। चल रहे SQLite डेटाबेस को फ़ाइल-दर-फ़ाइल कॉपी करने पर वह किसी लिखने के बीच में पकड़ा जा सकता है, इसलिए सर्वर शुरू होते समय और उसके बाद हर घंटे <code>/data/backup/plaintext.db</code> में अपनी एक कंसिस्टेंट कॉपी भी लिखता है, और पिछली कॉपी को एक ही कदम में बदल देता है। इसलिए वॉल्यूम के हर बैकअप में एक पूरा डेटाबेस होता है जो ज़्यादा से ज़्यादा एक घंटा पुराना है, भले ही उसमें मौजूद लाइव फ़ाइलें आपस में मेल न खाएं। आपके वॉल्ट इसमें सिर्फ़ सिफ़रटेक्स्ट के रूप में हैं, लेकिन इसमें वह सब भी है जो सर्वर देख सकता है, जैसे उपयोगकर्ता नाम, सदस्यताएं, डिवाइस के नाम और IP पते, इसलिए इसे उतना ही निजी रखें जितना खुद सर्वर को।</p>
+
+<h3 id="restore">रीस्टोर करना</h3>
+<p>पहले सर्वर बंद करें और कॉपी अपनी जगह पर आने तक उसे बंद ही रखें, क्योंकि चलता हुआ सर्वर अच्छी कॉपी को रीस्टोर की गई किसी लाइव फ़ाइल से ओवरराइट कर देगा। अपने बैकअप से वॉल्यूम वापस रखें, फिर लाइव डेटाबेस को कॉपी से बदलें और उसके बगल में मौजूद लाइव write-ahead लॉग मिटा दें, वरना SQLite पुराने लॉग को रीस्टोर की गई फ़ाइल पर फिर से चला देगा:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">लोगों की देखभाल</h2>
+<p>एडमिन <code>plaintext user invite</code> से लोगों को आमंत्रित करता है, <code>plaintext user ls</code> से उनकी सूची देखता है और <code>plaintext user disable</code> से किसी खाते को बंद कर सकता है, जिससे उसके सेशन खत्म हो जाते हैं और उसके एजेंट बंद हो जाते हैं। अगर यह गलती थी, तो <code>plaintext user enable</code> उस व्यक्ति को फिर से साइन इन करने देता है, हालांकि उसके एजेंट बंद ही रहते हैं और बंद करने से रद्द हुआ कोई भी Stripe सब्सक्रिप्शन रद्द ही रहता है। एडमिन समेत कोई भी न किसी खाते को रिकवर कर सकता है और न किसी वॉल्ट को पढ़ सकता है: पासवर्ड खो जाने, या हर डिवाइस के साथ सीक्रेट कुंजी खो जाने का मतलब है कि उस खाते का डेटा हमेशा के लिए चला गया, क्योंकि कोई भी रिकवरी कहीं और रखी कुंजियों की कॉपी होती।</p>
+    <nav class="next" aria-label="पिछला और अगला"><a href="/hi/docs/">&larr; अवलोकन</a><a href="/hi/docs/apps/">ऐप &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT लाइसेंस के तहत है और इसे <a href="https://borodutch.com">Borodutch</a> ने बनाया है। ये दस्तावेज़ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> और <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> से लिए गए हैं, जिनमें हर बारीकी है।</p>
+  <nav aria-label="फ़ुटर">
+    <a href="/hi/">होम</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a> <a href="/terms/">शर्तें</a> <a href="/privacy/">प्राइवेसी</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="भाषा"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

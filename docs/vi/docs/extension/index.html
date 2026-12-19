@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi" data-copied="Đã sao chép vào bảng nhớ tạm">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiện ích mở rộng · Tài liệu Plaintext</title>
+<meta name="description" content="Tiện ích mở rộng Plaintext cho Chrome và Firefox chạy lõi Rust trong WebAssembly, chỉ điền thông tin đăng nhập trên đúng trang tương ứng, và mở khóa bằng mật khẩu, khóa bảo mật, Touch ID hoặc Windows Hello.">
+<link rel="canonical" href="https://getplaintext.org/vi/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://getplaintext.org/vi/docs/extension/">
+<meta property="og:title" content="Tiện ích mở rộng · Tài liệu Plaintext">
+<meta property="og:description" content="Tiện ích mở rộng Plaintext cho Chrome và Firefox chạy lõi Rust trong WebAssembly, chỉ điền thông tin đăng nhập trên đúng trang tương ứng, và mở khóa bằng mật khẩu, khóa bảo mật, Touch ID hoặc Windows Hello.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext và dòng chữ “Trình quản lý mật khẩu hậu lượng tử mà không máy chủ nào có thể đọc được” trên các hàng bản mã, nền trang tối.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tiện ích mở rộng", "item": "https://getplaintext.org/vi/docs/extension/"}], "inLanguage": "vi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/vi/" aria-label="Trang chủ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Trang web">
+    <a href="/vi/docs/">tài liệu</a> <a href="/vi/docs/self-hosting/">tự vận hành</a> <a href="/vi/docs/security/">bảo mật</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, cùng một lõi|chỉ trong khung trên cùng|đối sánh theo eTLD+1|không điền đăng nhập https lên http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>tài liệu</b> &middot; tiện ích mở rộng</p>
+    <h1 data-calm>Tiện ích mở rộng điền thông tin đăng nhập cho bạn trong Chrome và Firefox</h1>
+    <p data-calm>Tiện ích mở rộng chạy cùng ứng dụng khách Plaintext như công cụ dòng lệnh, được biên dịch sang WebAssembly, nên nó xác minh, hợp nhất và chống quay lui đúng như mọi ứng dụng khác. JavaScript chỉ chuyển byte và vẽ cửa sổ bật lên.</p>
+  </div>
+  <nav class="toc" aria-label="Tài liệu">
+    <ol>
+      <li><a href="/vi/docs/">Tổng quan</a></li>
+      <li><a href="/vi/docs/self-hosting/">Tự vận hành</a></li>
+      <li><a href="/vi/docs/apps/">Ứng dụng</a></li>
+      <li><a href="/vi/docs/extension/" aria-current="page">Tiện ích mở rộng</a></li>
+      <li><a href="/vi/docs/cli/">Dòng lệnh</a></li>
+      <li><a href="/vi/docs/sharing/">Chia sẻ</a></li>
+      <li><a href="/vi/docs/agents/">Tác nhân và MCP</a></li>
+      <li><a href="/vi/docs/security/">Mô hình bảo mật</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Trạng thái</h2>
+<p>Tiện ích mở rộng đã có <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">trên Chrome Web Store</a>, nơi Brave và các trình duyệt Chromium khác cũng cài đặt được, và <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">trên Edge Add-ons</a> cho Microsoft Edge. Phiên bản Firefox đang chờ Mozilla xét duyệt trên Firefox Add-ons. Bạn đăng nhập vào tiện ích bằng một tài khoản đã có, vì tiện ích mở rộng không tạo tài khoản. Trên Mac, Safari có cùng tiện ích mở rộng này bên trong ứng dụng Plaintext.</p>
+
+<h2 id="filling">Điền</h2>
+<ul>
+<li><strong>Đối sánh.</strong> Một thông tin đăng nhập được đề xuất trên cùng tên miền có thể đăng ký với tên miền mà nó được lưu cho, dựa trên danh sách Public Suffix List đi kèm, hoặc chỉ trên đúng máy chủ đó khi mục yêu cầu như vậy. Thông tin đăng nhập <code>https://</code> không bao giờ được đề xuất cho trang <code>http://</code> thông thường.</li>
+<li><strong>Điền ở đâu.</strong> Việc điền chỉ diễn ra trong khung trên cùng của thẻ, không bao giờ trong các khung con. Tiện ích mở rộng lấy địa chỉ trang từ trình duyệt, không bao giờ từ chính trang, và một biểu mẫu gửi mật khẩu đến trang khác sẽ không nhận được gì trừ khi thông tin đăng nhập cũng được lưu cho trang đó, được kiểm tra theo action của biểu mẫu và đích của mọi nút gửi.</li>
+<li><strong>Điền khi nào.</strong> Bí mật chỉ đến được trang khi bạn chọn một thông tin đăng nhập trong cửa sổ bật lên hoặc nhấn phím tắt điền. Dấu nhỏ trong trường đăng nhập chỉ mở cửa sổ bật lên, nên trang không thể đổi kiểu hay che phủ thứ thực hiện việc điền.</li>
+<li><strong>Lưu.</strong> Sau khi bạn gửi biểu mẫu đăng nhập, nút trên thanh công cụ hiện một huy hiệu và cửa sổ bật lên hỏi có lưu thông tin đăng nhập hay cập nhật mật khẩu của nó không. Dù chọn thế nào, trang cũng không thấy gì. Thông tin đăng nhập mới được đưa vào kho mặc định của tài khoản.</li>
+</ul>
+
+<h2 id="unlock">Mở khóa</h2>
+<p>Bạn mở khóa bằng mật khẩu, bằng khóa bảo mật FIDO2 kèm mã PIN, hoặc bằng trình xác thực có sẵn của máy tính, như Touch ID hay Windows Hello, thông qua một khóa truy cập. Cho đến nay, khóa bảo mật và khóa truy cập mới chỉ được thử trên trình xác thực giả lập. Khóa truy cập như vậy có thể được đồng bộ sang các thiết bị khác của bạn qua tài khoản Apple, Google hoặc Microsoft, và phần cài đặt của tiện ích mở rộng sẽ nói rõ điều này trước khi tạo. Khóa bảo mật hay khóa truy cập chỉ mở ra một bản sao của khóa tài khoản (Account Key) vốn đã nằm trong trình duyệt này, được niêm phong bằng đầu ra PRF của khóa đó; nó không bao giờ thay thế khóa bí mật hay mật khẩu của bạn trên thiết bị mới. Mất nó cũng không sao, vì mật khẩu của bạn vẫn mở khóa được. Việc thêm khóa diễn ra trong thẻ cài đặt của tiện ích mở rộng, vì cửa sổ bật lên trên thanh công cụ sẽ đóng khi lời nhắc của trình duyệt chiếm tiêu điểm.</p>
+
+<h2 id="storage">Những gì tiện ích lưu giữ</h2>
+<ul>
+<li><strong>Trong <code>storage.local</code>:</strong> máy chủ, tên người dùng và khóa bí mật của từng tài khoản, được niêm phong bằng mật khẩu của bạn với Argon2id, cùng các bản sao kho và chùm khóa của tài khoản, được niêm phong bằng khóa tài khoản, để cơ chế chống quay lui và các khóa đã ghim vẫn còn sau khi khởi động lại.</li>
+<li><strong>Trong <code>storage.session</code>:</strong> mã phiên và khóa tài khoản khi đang mở khóa. Vùng lưu trữ này chỉ nằm trong bộ nhớ và biến mất khi thoát trình duyệt.</li>
+<li><strong>Sự đánh đổi.</strong> Hồ sơ trình duyệt không có chuỗi khóa của hệ điều hành, nên ai sao chép được hồ sơ có thể đoán mật khẩu của bạn ngoại tuyến với tốc độ của Argon2, tức là ở cùng vị thế với người nắm cả cơ sở dữ liệu của máy chủ lẫn khóa bí mật của bạn.</li>
+</ul>
+
+<h2 id="locking">Khóa</h2>
+<p>Tiện ích mở rộng tự khóa sau khoảng thời gian không hoạt động bạn chọn, mặc định là mười phút, và khi đóng trình duyệt. Khóa từ tiện ích mở rộng cũng kết thúc phiên trên máy chủ. Đóng trình duyệt thì không làm được điều đó, nên mã phiên đó sẽ hết hạn theo lịch của máy chủ, nhưng không có bản sao nào của nó còn lại trên thiết bị. Ngoại lệ là phiên riêng của khóa bảo mật: khóa tiện ích không động đến phiên đó, và mã phiên của nó vẫn nằm trong bộ nhớ của tiện ích mở rộng, được niêm phong bằng đầu ra của khóa bảo mật, cho đến khi bạn gỡ khóa bảo mật hoặc tài khoản khỏi tiện ích mở rộng.</p>
+    <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/apps/">&larr; Ứng dụng</a><a href="/vi/docs/cli/">Dòng lệnh &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext được cấp phép MIT và do <a href="https://borodutch.com">Borodutch</a> phát triển. Tài liệu này được soạn từ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> và <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, nơi có mọi chi tiết.</p>
+  <nav aria-label="Chân trang">
+    <a href="/vi/">trang chủ</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a> <a href="/terms/">điều khoản</a> <a href="/privacy/">quyền riêng tư</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Ngôn ngữ"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

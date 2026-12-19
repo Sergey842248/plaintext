@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR" data-copied="Copiado para a área de transferência">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A linha de comando · Documentação do Plaintext</title>
+<meta name="description" content="Instale a linha de comando plaintext no macOS, no Linux ou no Windows, verifique uma versão, crie uma conta, gerencie itens, cofres e contas, desbloqueie por terminal e use uma chave de segurança FIDO2.">
+<link rel="canonical" href="https://getplaintext.org/pt-br/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://getplaintext.org/pt-br/docs/cli/">
+<meta property="og:title" content="A linha de comando · Documentação do Plaintext">
+<meta property="og:description" content="Instale a linha de comando plaintext no macOS, no Linux ou no Windows, verifique uma versão, crie uma conta, gerencie itens, cofres e contas, desbloqueie por terminal e use uma chave de segurança FIDO2.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Plaintext e a frase “Um gerenciador de senhas pós-quântico que nenhum servidor jamais consegue ler” sobre linhas de texto cifrado em uma página escura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Documentação", "item": "https://getplaintext.org/pt-br/docs/"}, {"@type": "ListItem", "position": 3, "name": "A linha de comando", "item": "https://getplaintext.org/pt-br/docs/cli/"}], "inLanguage": "pt-BR"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/pt-br/" aria-label="Página inicial do Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/pt-br/docs/">documentação</a> <a href="/pt-br/docs/self-hosting/">auto-hospedagem</a> <a href="/pt-br/docs/security/">segurança</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>documentação</b> &middot; linha de comando</p>
+    <h1 data-calm>Seu cofre funciona no terminal com o comando plaintext</h1>
+    <p data-calm>Hoje, a linha de comando é o app mais completo do Plaintext: ela cobre tudo, desde criar uma conta e compartilhar cofres até agentes e importações, e guarda sua chave secreta e sua sessão no chaveiro do sistema operacional.</p>
+  </div>
+  <nav class="toc" aria-label="Documentação">
+    <ol>
+      <li><a href="/pt-br/docs/">Visão geral</a></li>
+      <li><a href="/pt-br/docs/self-hosting/">Auto-hospedagem</a></li>
+      <li><a href="/pt-br/docs/apps/">Apps</a></li>
+      <li><a href="/pt-br/docs/extension/">Extensão</a></li>
+      <li><a href="/pt-br/docs/cli/" aria-current="page">Linha de comando</a></li>
+      <li><a href="/pt-br/docs/sharing/">Compartilhamento</a></li>
+      <li><a href="/pt-br/docs/agents/">Agentes e MCP</a></li>
+      <li><a href="/pt-br/docs/security/">Modelo de segurança</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">Instalação</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>Antes de descompactar qualquer coisa, o instalador verifica se os checksums da versão estão assinados pela chave de versões do Plaintext e se o download corresponde a eles. Os pacotes npm contêm os mesmos binários da versão, verificados da mesma forma antes de serem publicados, e funcionam no Windows a partir da primeira versão depois da 0.1.8. No Windows, o <a href="https://scoop.sh">Scoop</a> instala do nosso bucket com <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> e depois <code>scoop install plaintext/plaintext</code>, o <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> instala com <code>choco install plaintext</code>, e as versões para Windows também estão na <a href="https://github.com/backmeupplz/plaintext/releases/latest">página de versões</a>, enquanto o <code>cargo install</code> compila a partir do código-fonte, o que no Linux exige os headers da libudev e o pkg-config (<code>libudev-dev</code> no Debian e no Ubuntu, <code>systemd-devel</code> no Fedora).</p>
+
+<h3 id="linux">Repositórios de pacotes para Linux</h3>
+<p>No Debian 13, no Ubuntu 24.04 e no Fedora 40 ou mais recentes, você pode adicionar nosso repositório apt ou dnf uma vez, e a partir daí a linha de comando (<code>plaintext</code>, para x86-64 e ARM de 64 bits) e o app para desktop (<code>plaintext-desktop</code>, para x86-64) são instalados e atualizados junto com o resto do sistema. Os repositórios são assinados com as chaves próprias do registro (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). Elas não são a chave de versões que assina o <code>SHA256SUMS</code> de cada versão (<a href="#verify">veja abaixo</a>). Só os índices dos repositórios são assinados, não cada pacote: o apt e o dnf conferem cada pacote com o SHA-256 do índice assinado, e é por isso que o repositório dnf define <code>gpgcheck=0</code> com <code>repo_gpgcheck=1</code>.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>No Ubuntu 24.04 LTS e 26.04 LTS, você pode usar nosso PPA, que o Launchpad compila a partir do código-fonte para x86-64 e ARM de 64 bits, com o app para desktop incluído, e assina com a própria chave dele:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>Cada versão também traz os próprios arquivos <code>.deb</code> e <code>.rpm</code>, e o AUR tem <code>plaintext-bin</code> e <code>plaintext-desktop-bin</code>.</p>
+
+<h3 id="verify">Como verificar uma versão por conta própria</h3>
+<p>Cada versão tem um arquivo <code>SHA256SUMS</code> assinado com a chave de versões, então você pode verificar qualquer coisa que baixar dela. Baixe o arquivo compactado que quiser junto com <code>SHA256SUMS</code> e <code>SHA256SUMS.sig</code> para uma mesma pasta e coloque a chave em um arquivo ali. Depois pergunte ao <code>ssh-keygen</code>, que vem com o macOS e com o OpenSSH no Linux, se a assinatura é válida, e confira se o seu arquivo corresponde aos checksums com o <code>shasum</code>, ou com <code>sha256sum -c --ignore-missing SHA256SUMS</code> em um sistema Linux que não tenha <code>shasum</code> (no Alpine, instale o coreutils antes).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">Primeiros passos</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p>O <code>signup</code> mostra sua chave secreta uma única vez e também salva um login da nova conta no cofre pessoal dela, com a senha e a chave secreta, como o item de conta do próprio 1Password. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo.</p>
+
+<h2 id="accounts">Várias contas</h2>
+<p>Você pode ter contas em vários servidores, como o da sua família e um do trabalho. Cada <code>signup</code> ou <code>signin</code> adiciona uma conta e a torna a padrão. O <code>plaintext account ls</code> lista as contas, o <code>plaintext account use NAME</code> troca de conta, e <code>--account alice@vault.example.com</code> (ou <code>PLAINTEXT_ACCOUNT</code>) escolhe uma para um único comando. O <code>plaintext account delete</code> apaga a conta do servidor dela de vez, depois de pedir sua senha e seu nome de usuário; os cofres que você compartilha continuam com as outras pessoas.</p>
+
+<h2 id="unlocking">Desbloquear e bloquear</h2>
+<p>Sua chave secreta e sua sessão desbloqueada ficam no chaveiro do sistema: o Keychain do macOS, o Gerenciador de Credenciais do Windows ou o Secret Service do Linux. Em máquinas sem chaveiro, <code>PLAINTEXT_KEYCHAIN=file</code> guarda esses dados em arquivos 0600.</p>
+<ul>
+<li><strong>Por terminal.</strong> O desbloqueio dura 12 horas e, no macOS e no Linux, vale só no terminal em que você desbloqueou, como o <code>sudo</code>. Um comando sem terminal, como um script, uma tarefa em segundo plano ou qualquer coisa que uma ferramenta de IA execute, não consegue usá-lo e deve usar uma <a href="/pt-br/docs/agents/">chave de agente</a>. No Windows, por enquanto, a sessão é compartilhada por todos os programas do seu usuário.</li>
+<li><strong>Bloqueio.</strong> O <code>plaintext lock</code> também encerra a sessão no servidor, exceto a de uma chave de segurança, que continua com a chave de segurança.</li>
+<li><strong>Sessões.</strong> O <code>plaintext sessions</code> lista as sessões dos seus dispositivos, e <code>--end</code> desconecta uma delas.</li>
+</ul>
+
+<h2 id="security-keys">Chaves de segurança</h2>
+<p>Em um computador que já está conectado, o <code>plaintext key add NAME</code> configura a chave de segurança FIDO2 que estiver plugada, como uma YubiKey. Depois disso, o <code>plaintext unlock</code> (ou qualquer comando) em um novo terminal pede o PIN da chave de segurança e um toque em vez da sua senha. A chave de segurança precisa de um PIN FIDO2, então um toque sozinho nunca desbloqueia; em uma YubiKey, o <code>ykman fido access change-pin</code> define um. Perder uma chave de segurança não custa nada, porque sua senha continua desbloqueando, e um novo dispositivo continua precisando da sua senha e da sua chave secreta. O <code>plaintext key ls</code> lista as chaves de segurança, e o <code>plaintext key remove NAME</code> remove uma.</p>
+<p>Isso funciona no macOS, no Windows e no Linux. Compilar a partir do código-fonte no Linux exige a libudev e o pkg-config, e seu usuário precisa de acesso a <code>/dev/hidraw*</code>, que o systemd concede a quem está conectado no computador. O <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> traz os detalhes para o Windows e para chaves de segurança mais antigas.</p>
+
+<h3 id="signin-keys">Uma chave de segurança para entrar</h3>
+<p>O <code>plaintext signin-key add NAME</code> faz com que a chave de segurança plugada passe a ser exigida para entrar na sua conta em um novo dispositivo, além da sua senha e da sua chave secreta, então uma senha e uma chave secreta roubadas não bastam. Ele mostra dez códigos de recuperação uma única vez, que você deve guardar longe das suas chaves de segurança. A linha de comando e a extensão consultam a chave de segurança diretamente; os apps abrem uma página no seu servidor que consulta a chave de segurança no navegador, e ali você só deve aprovar uma entrada que você mesmo acabou de iniciar. O <code>plaintext signin-key direct-only on</code> desativa essa página para a sua conta. A criptografia não muda: a chave de segurança controla quem recebe uma sessão, nunca as chaves de cofre.</p>
+
+<h2 id="secrets">Como manter segredos fora dos argumentos</h2>
+<p><code>--password</code>, <code>--totp</code> e <code>--concealed LABEL</code> sem valor pedem o segredo ou, quando o stdin vem de um pipe, leem uma linha cada um, nessa ordem, porque outros usuários do computador conseguem ver os argumentos de um comando.</p>
+<p><code>add --conceal-notes</code> ou <code>edit --conceal-notes</code> oculta as notas de um item até que sejam reveladas, como os apps fazem com uma nota segura que você não quer na tela. A partir daí, o <code>get</code> só as mostra, inclusive com <code>--json</code>, com <code>--reveal</code>, enquanto <code>get ITEM --field notes</code> pede as notas explicitamente, e <code>--no-conceal-notes</code> volta a mostrá-las normalmente.</p>
+
+<h2 id="commands">O que mais ela faz</h2>
+<table>
+<thead><tr><th scope="col">área</th><th scope="col">comandos</th></tr></thead>
+<tbody>
+<tr><th scope="row">Itens</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">Cofres</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">Pessoas</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">Compartilhamento</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">Agentes</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">Carteiras de criptomoedas</th><td><code>wallet new</code> (a frase de recuperação e as chaves vão direto para o cofre e nunca são exibidas), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">Importar e exportar</th><td><code>import</code> (1PUX, JSON do Bitwarden, Credential Exchange, CSV) e <code>export</code> (JSON do Bitwarden)</td></tr>
+<tr><th scope="row">Conta</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>Cada comando tem <code>--help</code>. Quando você trocar sua senha com <code>plaintext passwd</code>, atualize também o login salvo no seu cofre pessoal, já que ele não é atualizado automaticamente.</p>
+    <nav class="next" aria-label="Anterior e próxima"><a href="/pt-br/docs/extension/">&larr; Extensão</a><a href="/pt-br/docs/sharing/">Compartilhamento &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>O Plaintext tem licença MIT e é feito por <a href="https://borodutch.com">Borodutch</a>. Esta documentação vem do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> e do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, que trazem todos os detalhes.</p>
+  <nav aria-label="Rodapé">
+    <a href="/pt-br/">início</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versões</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a> <a href="/terms/">termos</a> <a href="/privacy/">privacidade</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

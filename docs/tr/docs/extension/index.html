@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarayıcı uzantısı · Plaintext belgeleri</title>
+<meta name="description" content="Chrome ve Firefox için Plaintext uzantısı Rust çekirdeğini WebAssembly’de çalıştırır, giriş bilgilerini yalnızca eşleşen sitede doldurur ve kilidi parolanız, bir güvenlik anahtarı, Touch ID ya da Windows Hello ile açılır.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/extension/">
+<meta property="og:title" content="Tarayıcı uzantısı · Plaintext belgeleri">
+<meta property="og:description" content="Chrome ve Firefox için Plaintext uzantısı Rust çekirdeğini WebAssembly’de çalıştırır, giriş bilgilerini yalnızca eşleşen sitede doldurur ve kilidi parolanız, bir güvenlik anahtarı, Touch ID ya da Windows Hello ile açılır.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tarayıcı uzantısı", "item": "https://getplaintext.org/tr/docs/extension/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, ayni çekirdek|yalnizca üst çerçeve|eTLD+1 eşleştirme|https girişleri http’de dolmaz|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; uzantı</p>
+    <h1 data-calm>Uzantı, giriş bilgilerinizi Chrome ve Firefox’ta doldurur</h1>
+    <p data-calm>Uzantı, komut satırıyla aynı Plaintext istemcisini WebAssembly’ye derlenmiş olarak çalıştırır; bu yüzden diğer tüm istemciler gibi doğrular, birleştirir ve geri almaya karşı korur. JavaScript yalnızca baytları taşır ve açılır pencereyi çizer.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/" aria-current="page">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Durum</h2>
+<p>Uzantı, Brave ve diğer Chromium tarayıcılarının da kullandığı <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Chrome Web Mağazası’nda</a> ve Microsoft Edge için <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Edge Eklentileri’nde</a> bulunuyor. Firefox sürümü, Firefox Eklentileri’nde Mozilla’nın incelemesini bekliyor. Uzantıda mevcut bir hesapla oturum açarsınız, çünkü uzantı hesap oluşturmaz. Mac’te Safari aynı uzantıyı Plaintext uygulamasının içinde alır.</p>
+
+<h2 id="filling">Doldurma</h2>
+<ul>
+<li><strong>Eşleştirme.</strong> Bir giriş bilgisi, birlikte gelen Public Suffix List kullanılarak kaydedildiği alan adıyla aynı kayıt edilebilir alan adında önerilir; öğe bunu istiyorsa yalnızca tam olarak aynı ana makinede önerilir. Bir <code>https://</code> giriş bilgisi, düz bir <code>http://</code> sayfasına asla önerilmez.</li>
+<li><strong>Doldurmanın yapıldığı yer.</strong> Doldurma yalnızca sekmenin en üst çerçevesine yapılır, iç çerçevelere asla yapılmaz. Uzantı sayfanın adresini sayfadan değil, her zaman tarayıcıdan alır. Parolayı başka bir siteye gönderen bir form, giriş bilgisi o site için de kayıtlı değilse hiçbir şey alamaz; bu, formun action değerine ve her gönder düğmesinin hedefine göre denetlenir.</li>
+<li><strong>Doldurmanın yapıldığı an.</strong> Sırlar bir sayfaya yalnızca açılır pencerede bir giriş bilgisi seçtiğinizde ya da doldurma kısayoluna bastığınızda ulaşır. Giriş alanlarındaki küçük işaret yalnızca açılır pencereyi açar; böylece bir sayfa, doldurmayı yapan öğenin görünümünü değiştiremez ya da onun üstünü örtemez.</li>
+<li><strong>Kaydetme.</strong> Bir giriş formunu gönderdikten sonra araç çubuğu düğmesinde bir rozet görünür ve açılır pencere giriş bilgisini kaydetmek mi yoksa parolasını güncellemek mi istediğinizi sorar. Sayfa her iki durumda da hiçbir şey görmez. Yeni giriş bilgileri hesabın varsayılan kasasına gider.</li>
+</ul>
+
+<h2 id="unlock">Kilit açma</h2>
+<p>Kilidi parolanızla, PIN’iyle birlikte bir FIDO2 güvenlik anahtarıyla ya da bir geçiş anahtarı aracılığıyla bilgisayarın Touch ID veya Windows Hello gibi kendi doğrulayıcısıyla açarsınız. Anahtarlar ve geçiş anahtarları şimdiye kadar yalnızca öykünülmüş doğrulayıcılarda denendi. Böyle bir geçiş anahtarı Apple, Google ya da Microsoft hesabınız üzerinden diğer cihazlarınızla eşzamanlanabilir; uzantının ayarları bir tane oluşturmadan önce bunu belirtir. Bir anahtar ya da geçiş anahtarı yalnızca, bu tarayıcıda zaten bulunan ve anahtarın PRF çıktısıyla mühürlenmiş hesap anahtarı kopyasını serbest bırakır; yeni bir cihazda hiçbir zaman gizli anahtarın ya da parolanızın yerini tutmaz. Onu kaybetmenin hiçbir bedeli yoktur, çünkü parolanız kilidi yine açar. Ekleme işlemi uzantının ayarlar sekmesinde yapılır, çünkü tarayıcının istemi odağı aldığında araç çubuğundaki açılır pencere kapanır.</p>
+
+<h2 id="storage">Neleri saklar</h2>
+<ul>
+<li><strong><code>storage.local</code> içinde:</strong> her hesabın sunucusu, kullanıcı adı ve Argon2id ile parolanızın altında mühürlenmiş gizli anahtarı; ayrıca hesap anahtarıyla mühürlenmiş kasa kopyaları ve anahtarlığı. Böylece geri alma korumaları ve sabitlenmiş anahtarlar yeniden başlatmalardan sonra da korunur.</li>
+<li><strong><code>storage.session</code> içinde:</strong> kilit açıkken oturum belirteci ve hesap anahtarı. Bu depolama yalnızca bellekte yaşar ve tarayıcı kapandığında silinir.</li>
+<li><strong>Ödünleşim.</strong> Bir tarayıcı profilinde işletim sistemi anahtar zinciri yoktur; bu yüzden profili kopyalayan biri parolanızı Argon2 hızında çevrim dışı tahmin edebilir. Bu, sunucunun veritabanını gizli anahtarınızla birlikte elinde tutmakla aynı durumdur.</li>
+</ul>
+
+<h2 id="locking">Kilitleme</h2>
+<p>Uzantı, seçtiğiniz boşta kalma süresinden sonra (varsayılan olarak on dakika) ve tarayıcı kapandığında kilitlenir. Uzantıdan kilitlemek sunucu oturumunu da sonlandırır. Tarayıcıyı kapatmak bunu yapamaz, bu yüzden o belirteç sunucunun zamanlamasına göre sona erer, ancak cihazda bir kopyası kalmaz. İstisna, bir güvenlik anahtarının kendi oturumudur: kilitleme ona dokunmaz ve belirteci, siz anahtarı ya da hesabı uzantıdan kaldırana kadar anahtarın çıktısıyla mühürlü olarak uzantının depolamasında kalır.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/apps/">&larr; Uygulamalar</a><a href="/tr/docs/cli/">Komut satırı &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

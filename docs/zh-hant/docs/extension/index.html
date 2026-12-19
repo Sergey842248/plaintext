@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant" data-copied="已複製到剪貼簿">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瀏覽器擴充功能 · Plaintext 文件</title>
+<meta name="description" content="適用於 Chrome 和 Firefox 的 Plaintext 擴充功能在 WebAssembly 中執行 Rust 核心，只在相符的網站上填入登入資料，並可用你的密碼、安全金鑰、Touch ID 或 Windows Hello 解鎖。">
+<link rel="canonical" href="https://getplaintext.org/zh-hant/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://getplaintext.org/zh-hant/docs/extension/">
+<meta property="og:title" content="瀏覽器擴充功能 · Plaintext 文件">
+<meta property="og:description" content="適用於 Chrome 和 Firefox 的 Plaintext 擴充功能在 WebAssembly 中執行 Rust 核心，只在相符的網站上填入登入資料，並可用你的密碼、安全金鑰、Touch ID 或 Windows Hello 解鎖。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色頁面上，一排排密文之上顯示 Plaintext 標誌和「任何伺服器都永遠無法讀取的後量子密碼管理工具」這句話。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hant/"}, {"@type": "ListItem", "position": 2, "name": "文件", "item": "https://getplaintext.org/zh-hant/docs/"}, {"@type": "ListItem", "position": 3, "name": "瀏覽器擴充功能", "item": "https://getplaintext.org/zh-hant/docs/extension/"}], "inLanguage": "zh-Hant"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hant/" aria-label="Plaintext 首頁" translate="no">plain<span>text</span></a>
+  <nav aria-label="網站">
+    <a href="/zh-hant/docs/">文件</a> <a href="/zh-hant/docs/self-hosting/">自架</a> <a href="/zh-hant/docs/security/">安全性</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">原始碼</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文件</b> &middot; 擴充功能</p>
+    <h1 data-calm>擴充功能會在 Chrome 和 Firefox 中填入你的登入資料</h1>
+    <p data-calm>擴充功能執行的是和命令列相同、編譯成 WebAssembly 的 Plaintext 用戶端，所以它的驗證、合併和防止回溯的方式，都和其他所有用戶端完全相同。JavaScript 只負責搬移位元組和繪製彈出視窗。</p>
+  </div>
+  <nav class="toc" aria-label="文件">
+    <ol>
+      <li><a href="/zh-hant/docs/">總覽</a></li>
+      <li><a href="/zh-hant/docs/self-hosting/">自架</a></li>
+      <li><a href="/zh-hant/docs/apps/">應用程式</a></li>
+      <li><a href="/zh-hant/docs/extension/" aria-current="page">擴充功能</a></li>
+      <li><a href="/zh-hant/docs/cli/">命令列</a></li>
+      <li><a href="/zh-hant/docs/sharing/">分享</a></li>
+      <li><a href="/zh-hant/docs/agents/">代理程式與 MCP</a></li>
+      <li><a href="/zh-hant/docs/security/">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">狀態</h2>
+<p>擴充功能已<a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">在 Chrome 線上應用程式商店上架</a>，Brave 和其他 Chromium 瀏覽器也能從那裡安裝；Microsoft Edge 則可以<a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">從 Edge 附加元件取得</a>。Firefox 版本正在等待 Mozilla 在 Firefox 附加元件上的審查。你需要用已經擁有的帳號登入擴充功能，因為擴充功能不會建立帳號。在 Mac 上，Safari 會透過 Plaintext 應用程式取得同一個擴充功能。</p>
+
+<h2 id="filling">填入</h2>
+<ul>
+<li><strong>比對。</strong>登入資料會依據內建的公共後綴清單（Public Suffix List），在與儲存時相同的可註冊網域上提供；如果項目有要求，則只在完全相同的主機上提供。<code>https://</code> 登入資料絕不會提供給一般的 <code>http://</code> 頁面。</li>
+<li><strong>在哪裡填入。</strong>填入只會發生在分頁的最上層框架中，絕不會填入內嵌框架。擴充功能會從瀏覽器取得頁面的位址，絕不會從頁面本身取得；如果表單會把密碼傳送到其他網站，除非該登入資料也是為那個網站儲存的，否則它什麼都拿不到，而這會根據表單的 action 和每個提交按鈕的目標來檢查。</li>
+<li><strong>何時填入。</strong>只有在你從彈出視窗中選擇登入資料，或按下填入快速鍵時，機密才會送到頁面上。登入欄位中的小標記只會開啟彈出視窗，所以頁面無法改變負責填入的元件的樣式，也無法把它蓋住。</li>
+<li><strong>儲存。</strong>你提交登入表單後，工具列按鈕會顯示一個標記，彈出視窗會詢問是否要儲存這筆登入資料或更新它的密碼。無論如何，頁面都看不到任何東西。新的登入資料會存入帳號的預設保險庫。</li>
+</ul>
+
+<h2 id="unlock">解鎖</h2>
+<p>你可以用密碼解鎖，也可以用 FIDO2 安全金鑰及其 PIN 碼解鎖，或透過密碼金鑰，使用電腦本身的驗證器，例如 Touch ID 或 Windows Hello。到目前為止，安全金鑰和密碼金鑰都只在模擬的驗證器上測試過。這樣的密碼金鑰可能會透過你的 Apple、Google 或 Microsoft 帳號同步到你的其他裝置，擴充功能的設定會在建立之前告訴你這一點。安全金鑰或密碼金鑰只會釋出一份已經存放在這個瀏覽器中、以金鑰的 PRF 輸出密封的帳號金鑰副本；在新裝置上，它絕不能代替秘密金鑰或你的密碼。遺失它不會造成任何損失，因為你的密碼仍然可以解鎖。新增的動作要在擴充功能的設定分頁中進行，因為瀏覽器的提示取得焦點時，工具列的彈出視窗就會關閉。</p>
+
+<h2 id="storage">它保存了什麼</h2>
+<ul>
+<li><strong>在 <code>storage.local</code> 中：</strong>每個帳號的伺服器、使用者名稱和秘密金鑰，以 Argon2id 由你的密碼密封；以及帳號的保險庫副本和金鑰圈，以帳號金鑰密封，讓防止回溯的保護和固定的身分在重新啟動後依然有效。</li>
+<li><strong>在 <code>storage.session</code> 中：</strong>解鎖期間的工作階段權杖和帳號金鑰。這個儲存空間只存在於記憶體中，瀏覽器結束時就會消失。</li>
+<li><strong>取捨。</strong>瀏覽器設定檔沒有作業系統的鑰匙圈，所以複製了設定檔的人，可以用 Argon2 的速度離線猜測你的密碼，這和同時握有伺服器資料庫和你的秘密金鑰的處境相同。</li>
+</ul>
+
+<h2 id="locking">鎖定</h2>
+<p>擴充功能會在你選擇的閒置時間後鎖定（預設為十分鐘），瀏覽器關閉時也會鎖定。從擴充功能鎖定時，也會結束伺服器上的工作階段。關閉瀏覽器則做不到這一點，所以該權杖會依照伺服器的時間表失效，但裝置上不會留下任何副本。例外是安全金鑰本身的工作階段：鎖定時不會動到它，它的權杖會以金鑰的輸出密封，保留在擴充功能的儲存空間中，直到你從擴充功能移除該金鑰或帳號為止。</p>
+    <nav class="next" aria-label="上一頁和下一頁"><a href="/zh-hant/docs/apps/">&larr; 應用程式</a><a href="/zh-hant/docs/cli/">命令列 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 採用 MIT 授權，由 <a href="https://borodutch.com">Borodutch</a> 製作。這些文件取材自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，所有細節都在那裡。</p>
+  <nav aria-label="頁尾">
+    <a href="/zh-hant/">首頁</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">原始碼</a> <a href="/terms/">服務條款</a> <a href="/privacy/">隱私權</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="語言"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant" aria-current="page">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

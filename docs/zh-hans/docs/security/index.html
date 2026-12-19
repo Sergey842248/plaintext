@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hans" data-copied="已复制到剪贴板">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全模型 · Plaintext 文档</title>
+<meta name="description" content="Plaintext 的威胁模型和密码学：敌对的服务器、密码加 128 位秘密密钥、混合 X25519 + ML-KEM-768 封装、Ed25519 + ML-DSA-65 签名、XChaCha20-Poly1305，以及已知局限。">
+<link rel="canonical" href="https://getplaintext.org/zh-hans/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://getplaintext.org/zh-hans/docs/security/">
+<meta property="og:title" content="安全模型 · Plaintext 文档">
+<meta property="og:description" content="Plaintext 的威胁模型和密码学：敌对的服务器、密码加 128 位秘密密钥、混合 X25519 + ML-KEM-768 封装、Ed25519 + ML-DSA-65 签名、XChaCha20-Poly1305，以及已知局限。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色页面上，Plaintext 标志和“一款任何服务器都永远无法读取的后量子密码管理器”这句话，浮在一行行密文之上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hans/"}, {"@type": "ListItem", "position": 2, "name": "文档", "item": "https://getplaintext.org/zh-hans/docs/"}, {"@type": "ListItem", "position": 3, "name": "安全模型", "item": "https://getplaintext.org/zh-hans/docs/security/"}], "inLanguage": "zh-Hans"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hans/" aria-label="Plaintext 首页" translate="no">plain<span>text</span></a>
+  <nav aria-label="网站">
+    <a href="/zh-hans/docs/">文档</a> <a href="/zh-hans/docs/self-hosting/">自托管</a> <a href="/zh-hans/docs/security/" aria-current="page">安全</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|there is no prelogin to downgrade">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文档</b> &middot; 安全模型</p>
+    <h1 data-calm>Plaintext 专为你不信任的服务器而打造</h1>
+    <p data-calm>Plaintext 假设服务器是敌对的，而不仅仅是它的数据库可能泄露。服务器可以在任何响应中撒谎、重放旧数据、丢弃项目或打乱其顺序、分发错误的公钥，并记录它收到的一切，而这些都不应触及你的机密。</p>
+  </div>
+  <nav class="toc" aria-label="文档">
+    <ol>
+      <li><a href="/zh-hans/docs/">概览</a></li>
+      <li><a href="/zh-hans/docs/self-hosting/">自托管</a></li>
+      <li><a href="/zh-hans/docs/apps/">应用</a></li>
+      <li><a href="/zh-hans/docs/extension/">浏览器扩展</a></li>
+      <li><a href="/zh-hans/docs/cli/">命令行</a></li>
+      <li><a href="/zh-hans/docs/sharing/">共享</a></li>
+      <li><a href="/zh-hans/docs/agents/">智能体与 MCP</a></li>
+      <li><a href="/zh-hans/docs/security/" aria-current="page">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">服务器能做什么，不能做什么</h2>
+<table>
+<thead><tr><th scope="col">服务器能做到的</th><th scope="col">服务器做不到的</th></tr></thead>
+<tbody>
+<tr><td>看到用户名、谁以什么角色在哪个保险库中、项目数量、填充后的大小、写入时间、设备名称和 IP 地址</td><td>读取任何项目、标题、URL、备注、保险库名称、收件箱消息或附件</td></tr>
+<tr><td>拒绝服务或删除一切</td><td>离线暴力破解密码，因为那还需要 128 位秘密密钥</td></tr>
+<tr><td>向一台全新的设备提供一个旧的但真实的保险库，或让两台设备停留在不同的分支上</td><td>在客户端察觉不到的情况下替换、丢弃、添加或篡改项目，回滚设备，或拼接两个分支</td></tr>
+<tr><td>向一个还没有验证过任何人的用户引荐一个伪造的用户</td><td>替换你已固定或验证过的人的密钥，或者给你一个所有者未曾签名确认的保险库密钥</td></tr>
+<tr><td>让查看者或已移除的成员在服务器这一侧写入</td><td>让其他成员接受这种写入，因为清单经过签名，并会与成员名单核对</td></tr>
+</tbody>
+</table>
+<p>客户端是受信任的：原生应用、经过签名的构建版本，以及本网站上的网页应用。保险库服务器不提供任何接触密钥的代码，因此不存在它可以篡改的网页版保险库，共享链接查看器也是本网站上的一个静态页面。唯一的例外是一个可选项：自己运行服务器的人可以开启服务器自带的网页应用副本，供已经信任那台机器的人使用。它默认是关闭的。</p>
+
+<h2 id="keys">你的密钥</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>秘密密钥</strong>是在你的第一台设备上生成的 128 位随机数，保存在该设备的钥匙串和你的紧急工具包中。它只会封装在你自己的保险库里离开设备，因此被盗的数据库无法通过猜测密码来破解。</li>
+<li><strong>服务器选择的任何内容都不会进入密钥。</strong>盐值和 Argon2id 参数按协议版本固定，也没有可供服务器撒谎的预登录调用，因此它无法诱使你的设备采用更弱的加密。</li>
+<li><strong>登录时</strong>，设备会用登录密钥对时间戳和服务器地址签名，因此服务器只保存一个公钥，截获的登录无法被重放，仿冒的服务器也无法把它转发给真正的服务器。</li>
+<li><strong>身份密钥是随机生成的</strong>，而不是由密码派生，因此更改密码后，你的身份、他人对它所做的固定以及每个保险库都保持不变。</li>
+<li><strong>没有恢复途径。</strong>一旦丢失密码，或者在丢失秘密密钥的同时也失去了所有设备，数据就再也找不回来了，因为管理员恢复或家庭恢复都意味着密钥托管。</li>
+</ul>
+
+<h2 id="post-quantum">后量子</h2>
+<p>攻击者今天记录下的密文，可以等到将来用量子计算机破解，因此 Plaintext 为每一次公钥运算都搭配了一次后量子运算。</p>
+<ul>
+<li><strong>为某人封装</strong>（包括保险库密钥和收件箱消息）时，会同时使用一个临时 X25519 密钥和 ML-KEM-768（FIPS 203）。数据块密钥由 X-Wing 的组合器得出：对两个共享秘密以及临时和接收方的 X25519 公钥做 SHA3-256 哈希，再经过 HKDF-SHA256。除非 X25519 和 ML-KEM-768 都被攻破，否则它始终处于封装状态，因此即使较新的 ML-KEM 存在缺陷，X25519 也依然有效。</li>
+<li>对身份、成员名单、清单、消息和登录的<strong>签名</strong>，是对同一组字节同时生成的 Ed25519 和 ML-DSA-65（FIPS 204）签名，只有两半都验证通过，签名才算有效。</li>
+<li><strong>其余一切</strong>都使用 256 位密钥的对称加密，Grover 算法只能将其强度减半。</li>
+<li>应用和命令行发起的<strong>连接</strong>会优先提供 X25519MLKEM768 密钥交换，浏览器也会为扩展这样做；连接最终是否使用它，取决于服务器的 TLS。</li>
+</ul>
+<p>有四个例外：</p>
+<ul>
+<li><strong>秘密密钥</strong>面对同时持有服务器数据库的人时，在 Grover 算法下约有 64 位安全强度，这还是在你的密码以及每次猜测都要运行一次 Argon2id 之外，和任何 128 位机密一样。</li>
+<li><strong>安全密钥</strong>用其硬件生成的 ECDSA 或 Ed25519 签名来响应。这只用于证明你持有该安全密钥，从不会让任何人获得保险库的密钥。</li>
+<li>为网站保存的<strong>通行密钥</strong>使用各网站要求的算法，目前是 P-256。</li>
+<li><strong>密钥指纹</strong>是 SHA-256 的 120 位，短到可以大声念出；要匹配其中一个，大约需要 2<sup>60</sup> 次量子哈希运算，每次运算中都包含一次密钥生成。</li>
+</ul>
+
+<h2 id="blobs">处处使用同一种构造</h2>
+<p>每个封装数据块都是 <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>，版本字节放在关联数据中，没有第二种加密算法，也没有旧式路径。每个项目是一个数据块，通过关联数据与其保险库和自身 ID 绑定，因此服务器无法调换字段或项目。项目 JSON 被填充到 256 字节的整数倍，附件则按 Padmé 档位填充，因此服务器看到的文件大小只能精确到约百分之六以内。</p>
+
+<h2 id="tamper">发现篡改</h2>
+<p>每个保险库都有一份经过签名、涵盖每个项目的清单，每台设备还会为每个保险库保存一个计数器，因此如果服务器丢弃了某个项目、添加了一个项目，或者提供了设备已见过的保险库的旧副本，设备都会拒绝。成员资格是一份经过签名、以哈希链相连的成员名单，每个被包装的保险库密钥都会与所有者签名的值进行核对，因此服务器无法给你一个所有者未曾签名确认的密钥。联系人的密钥在客户端第一次看到时就会被固定，并通过密钥指纹或邀请进行验证；<a href="/zh-hans/docs/sharing/#verifying">共享页面</a>说明了具体做法。</p>
+
+<h2 id="bitwarden">来自 Bitwarden 和 Vaultwarden 的教训</h2>
+<p>Scarlata 等人在 <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a>（USENIX Security 2026）中，发现了四款云密码管理器中的协议攻击。Plaintext 的设计应对了他们在 Bitwarden 和 Vaultwarden 中发现的以下攻击：</p>
+<table>
+<thead><tr><th scope="col">攻击</th><th scope="col">Plaintext 的做法</th></tr></thead>
+<tbody>
+<tr><th scope="row">预登录时的 KDF 降级</th><td>没有预登录；参数是固定的，盐值来自秘密密钥。</td></tr>
+<tr><th scope="row">从泄露的数据库离线猜测密码</th><td>验证凭据是一个混合公钥，同样需要 128 位秘密密钥。</td></tr>
+<tr><th scope="row">调换字段和项目</th><td>每个项目一个 AEAD 数据块，ID 放在关联数据中，每个数据块都纳入一份经过签名的清单。</td></tr>
+<tr><th scope="row">服务器关闭逐项目密钥</th><td>不存在由服务器控制的加密设置。</td></tr>
+<tr><th scope="row">未经认证的旧式加密算法</th><td>只有一种 AEAD 和一个版本字节，没有旧式路径。</td></tr>
+<tr><th scope="row">密钥托管和注入的密钥</th><td>固定的身份、邀请证明和密钥指纹、由所有者签名的成员名单、对每个被包装密钥的核对，并且没有密钥托管或管理员恢复。</td></tr>
+<tr><th scope="row">恶意的网页版保险库代码</th><td>除非自托管者开启自己的副本，否则不存在由服务器托管的保险库；链接查看器是 getplaintext.org 上的静态页面。</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">已知局限</h2>
+<ul>
+<li><strong>元数据</strong>，例如用户名、成员关系、项目数量、大小、时间、设备名称和 IP 地址，对服务器是可见的。</li>
+<li><strong>新设备信任它的第一次同步</strong>，而还没有验证过任何人的用户会在首次使用时信任目录；邀请和密钥指纹可以弥补第二个缺口。</li>
+<li><strong>设备之间的分叉。</strong>服务器可以无限期地不让一台设备看到另一台设备的写入。两个分支都无法被拼接到对方之中，但在服务器让它们重新汇合之前，它们会一直保持分离。</li>
+<li><strong>历史会被完整保留</strong>，因此使用多年的保险库，其经过签名的历史会占用它的存储配额。</li>
+</ul>
+<p>DESIGN.md 中的“<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a>”一节详细列出了每一项局限，以及完整的协议。</p>
+    <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/agents/">&larr; 智能体与 MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 采用 MIT 许可证，由 <a href="https://borodutch.com">Borodutch</a> 打造。这些文档摘自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，完整细节都在其中。</p>
+  <nav aria-label="页脚">
+    <a href="/zh-hans/">首页</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">版本发布</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a> <a href="/terms/">条款</a> <a href="/privacy/">隐私</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="语言"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Güvenlik modeli · Plaintext belgeleri</title>
+<meta name="description" content="Plaintext’in tehdit modeli ve kriptografisi: düşmanca bir sunucu, parola artı 128 bitlik gizli anahtar, hibrit X25519 + ML-KEM-768 mühürleme, Ed25519 + ML-DSA-65 imzaları, XChaCha20-Poly1305 ve bilinen sınırlar.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/security/">
+<meta property="og:title" content="Güvenlik modeli · Plaintext belgeleri">
+<meta property="og:description" content="Plaintext’in tehdit modeli ve kriptografisi: düşmanca bir sunucu, parola artı 128 bitlik gizli anahtar, hibrit X25519 + ML-KEM-768 mühürleme, Ed25519 + ML-DSA-65 imzaları, XChaCha20-Poly1305 ve bilinen sınırlar.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Güvenlik modeli", "item": "https://getplaintext.org/tr/docs/security/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/" aria-current="page">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|düşürülecek bir ön giriş yok">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; güvenlik modeli</p>
+    <h1 data-calm>Plaintext, güvenmediğiniz bir sunucu için tasarlandı</h1>
+    <p data-calm>Plaintext yalnızca sunucunun veritabanının sızabileceğini değil, sunucunun düşmanca davrandığını varsayar. Sunucu her yanıtında yalan söyleyebilir, eski verileri yeniden sunabilir, öğeleri düşürebilir ya da sıralarını değiştirebilir, yanlış açık anahtarlar dağıtabilir ve aldığı her şeyi kaydedebilir; bunların hiçbiri sırlarınıza ulaşmamalıdır.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/" aria-current="page">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Sunucunun yapabildikleri ve yapamadıkları</h2>
+<table>
+<thead><tr><th scope="col">sunucunun yapabildikleri</th><th scope="col">sunucunun yapamadıkları</th></tr></thead>
+<tbody>
+<tr><td>kullanıcı adlarını, kimin hangi kasada hangi rolle bulunduğunu, öğe sayılarını, dolgulu boyutları, yazma zamanlarını, cihaz adlarını ve IP adreslerini görmek</td><td>herhangi bir öğeyi, başlığı, URL’yi, notu, kasa adını, Gelen Kutusu mesajını ya da eki okumak</td></tr>
+<tr><td>hizmet vermeyi reddetmek ya da her şeyi silmek</td><td>bir parolayı çevrim dışı kaba kuvvetle kırmak, çünkü bunun için 128 bitlik gizli anahtara da ihtiyacı olur</td></tr>
+<tr><td>yepyeni bir cihaza eski ama gerçek bir kasa sunmak ya da iki cihazı farklı dallarda tutmak</td><td>istemci fark etmeden öğeleri başkalarıyla değiştirmek, kaldırmak, eklemek ya da üzerlerinde oynamak, bir cihazı geri almak ya da iki dalı birbirine eklemek</td></tr>
+<tr><td>henüz kimseyi doğrulamamış birine sahte bir kullanıcı tanıtmak</td><td>sabitlediğiniz ya da doğruladığınız birinin anahtarlarını değiştirmek ya da size sahibinin taahhüt etmediği bir kasa anahtarı vermek</td></tr>
+<tr><td>bir okuyucunun ya da çıkarılmış bir üyenin kendi tarafında yazmasına izin vermek</td><td>diğer üyelerin bu yazmayı kabul etmesini sağlamak, çünkü manifestler imzalıdır ve üye listesine göre denetlenir</td></tr>
+</tbody>
+</table>
+<p>İstemcilere güvenilir: yerel uygulamalar, imzalı derlemeler ve bu sitedeki web uygulaması. Bir kasa sunucusu anahtarlara dokunan hiçbir kod sunmaz; dolayısıyla kurcalayabileceği bir web kasası yoktur ve paylaşım bağlantısı görüntüleyicisi de bu sitede duran statik bir sayfadır. Tek istisna bir tercihtir: kendi sunucusunu çalıştıran biri, o makineye zaten güvenen kişiler için sunucunun kendi web uygulaması kopyasını açabilir. Bu seçenek varsayılan olarak kapalıdır.</p>
+
+<h2 id="keys">Anahtarlarınız</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Gizli anahtar</strong>, ilk cihazınızda oluşturulan ve o cihazın anahtar zincirinde ve acil durum kitinizde tutulan 128 rastgele bittir. Cihazdan yalnızca kendi kasanızın içinde mühürlü olarak çıkar; bu yüzden çalınan bir veritabanı parola tahmin edilerek kırılamaz.</li>
+<li><strong>Sunucunun seçtiği hiçbir şey bir anahtara girdi olmaz.</strong> Tuz ve Argon2id ayarları protokol sürümüne göre sabittir ve sunucunun yalan söyleyebileceği bir ön giriş çağrısı yoktur; bu yüzden sunucu cihazlarınızı daha zayıf bir şifrelemeye ikna edemez.</li>
+<li><strong>Oturum açarken</strong> bir zaman damgası ve sunucunun adresi giriş anahtarıyla imzalanır. Böylece sunucu yalnızca bir açık anahtar saklar, ele geçirilen bir oturum açma isteği yeniden oynatılamaz ve benzer görünümlü bir sunucu onu gerçek sunucuya aktaramaz.</li>
+<li><strong>Kimlik anahtarları rastgeledir</strong>, paroladan türetilmez; bu yüzden parola değişikliği kimliğinizi, başkalarının ona yaptığı sabitlemeleri ve tüm kasaları korur.</li>
+<li><strong>Kurtarma yoktur.</strong> Parolayı ya da tüm cihazlarla birlikte gizli anahtarı kaybederseniz veriler gider, çünkü yönetici ya da aile kurtarması bir anahtar emaneti olurdu.</li>
+</ul>
+
+<h2 id="post-quantum">Kuantum sonrası</h2>
+<p>Bugün şifreli metni kaydeden bir saldırgan, onu daha sonra kırmak için bir kuantum bilgisayarını bekleyebilir; bu yüzden Plaintext her açık anahtar işlemini kuantum sonrası bir işlemle eşleştirir.</p>
+<ul>
+<li><strong>Birine mühürleme</strong>, yani kasa anahtarları ve Gelen Kutusu mesajları, geçici bir X25519 anahtarını ve ML-KEM-768’i (FIPS 203) birlikte kullanır. Veri bloğunun anahtarı X-Wing’in birleştiricisiyle elde edilir: iki paylaşılan sırrın, geçici ve alıcı X25519 açık anahtarlarının SHA3-256 özeti, ardından HKDF-SHA256. Hem X25519 hem ML-KEM-768 kırılmadıkça mühürlü kalır; bu yüzden daha yeni olan ML-KEM’deki bir kusur bile X25519’u ayakta bırakır.</li>
+<li><strong>İmzalar</strong>, kimliklerde, üye listelerinde, manifestlerde, mesajlarda ve oturum açmalarda aynı baytlar üzerinde Ed25519 ve ML-DSA-65 (FIPS 204) ile atılır ve bir imza ancak iki yarısı da doğrulanırsa geçerli sayılır.</li>
+<li><strong>Geri kalan her şey</strong> 256 bitlik anahtarlarla simetriktir; Grover algoritması bu anahtarların gücünü yalnızca yarıya indirir.</li>
+<li><strong>Bağlantılarda</strong> uygulamalar ve komut satırı ilk olarak X25519MLKEM768 anahtar değişimini önerir, tarayıcılar da uzantı için aynısını yapar; bir bağlantının bunu alıp almayacağı sunucunun TLS yapılandırmasına bağlıdır.</li>
+</ul>
+<p>Dört istisna vardır:</p>
+<ul>
+<li><strong>Gizli anahtar</strong>, sunucunun veritabanını da elinde tutan birine karşı, her 128 bitlik sır gibi, Grover algoritması altında yaklaşık 64 bitlik güvenlik sağlar; bunun üzerine parolanız ve her tahmin için çalıştırılan bir Argon2id işlemi eklenir.</li>
+<li><strong>Güvenlik anahtarları</strong>, donanımlarında üretilen ECDSA ya da Ed25519 ile yanıt verir. Bu yalnızca anahtarın elde bulunduğunu kanıtlar; hiç kimseye kasaların anahtarını vermez.</li>
+<li><strong>Geçiş anahtarları</strong>, web siteleri için kaydedildiğinde her sitenin istediği algoritmayı kullanır; bu bugün P-256’dır.</li>
+<li><strong>Anahtar parmak izleri</strong> SHA-256’nın 120 bitidir ve sesli okunabilecek kadar kısadır; birini eşleştirmek, her birinin içinde bir anahtar üretimi bulunan yaklaşık 2<sup>60</sup> kuantum özet hesaplaması gerektirir.</li>
+</ul>
+
+<h2 id="blobs">Her yerde tek bir yapı</h2>
+<p>Her mühürlü veri bloğu <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code> biçimindedir; sürüm baytı ilişkili verinin içindedir ve ikinci bir şifreleme algoritması ya da eski bir yol yoktur. Her öğe tek bir veri bloğudur ve ilişkili verisiyle kendi kasasına ve kimliğine bağlıdır; bu yüzden sunucu alanların ya da öğelerin yerini değiştiremez. Öğe JSON’u 256 baytın katlarına, ekler ise Padmé adımlarına göre doldurulur; bu yüzden sunucu bir dosyanın boyutunu ancak yaklaşık yüzde altı hassasiyetle görür.</p>
+
+<h2 id="tamper">Kurcalamayı fark etme</h2>
+<p>Her kasanın her öğeyi taahhüt eden imzalı bir manifesti vardır ve her cihaz kasa başına bir sayaç tutar; böylece bir öğeyi düşüren, öğe ekleyen ya da daha önce gördüğü bir kasanın eski bir kopyasını sunan sunucuyu reddeder. Üyelik, imzalı ve hash zinciriyle bağlanmış bir üye listesidir ve sarılmış her kasa anahtarı sahibin imzaladığı bir değere göre denetlenir; bu yüzden sunucu size sahibin taahhüt etmediği bir anahtar veremez. Kişilerin anahtarları, bir istemci onları ilk gördüğünde sabitlenir ve anahtar parmak izi ya da davetle doğrulanır; nasıl yapıldığını <a href="/tr/docs/sharing/#verifying">paylaşım sayfası</a> anlatır.</p>
+
+<h2 id="bitwarden">Bitwarden ve Vaultwarden’dan çıkarılan dersler</h2>
+<p>Scarlata ve arkadaşları, <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) çalışmasında bulut tabanlı dört parola yöneticisinde protokol saldırıları buldu. Plaintext’in tasarımı, Bitwarden ve Vaultwarden’da buldukları şu saldırılara karşılık verir:</p>
+<table>
+<thead><tr><th scope="col">saldırı</th><th scope="col">Plaintext ne yapar</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ön girişte KDF düşürme</th><td>Ön giriş yoktur; parametreler sabittir ve tuz gizli anahtardan gelir.</td></tr>
+<tr><th scope="row">Sızan bir veritabanından çevrim dışı tahmin</th><td>Doğrulayıcı, 128 bitlik gizli anahtarı da gerektiren hibrit bir açık anahtardır.</td></tr>
+<tr><th scope="row">Alanların ve öğelerin yerini değiştirme</th><td>Her öğe için tek bir AEAD veri bloğu, ilişkili verideki kimlikler ve imzalı bir manifestin taahhüt ettiği her veri bloğu.</td></tr>
+<tr><th scope="row">Sunucunun öğe başına anahtarları kapatması</th><td>Sunucunun denetlediği hiçbir kriptografi ayarı yoktur.</td></tr>
+<tr><th scope="row">Kimlik doğrulamasız eski şifreleme algoritmaları</th><td>Tek bir AEAD ve bir sürüm baytı; eski bir yol yoktur.</td></tr>
+<tr><th scope="row">Anahtar emaneti ve enjekte edilen anahtarlar</th><td>Sabitlenmiş kimlikler, davet kanıtları ve anahtar parmak izleri, sahibin imzaladığı üye listeleri, sarılmış her anahtarda bir denetim; anahtar emaneti ya da yönetici kurtarması yoktur.</td></tr>
+<tr><th scope="row">Kötü amaçlı web kasası kodu</th><td>Kendi sunucusunu çalıştıran biri sunucunun kendi kopyasını açmadıkça sunucuda barındırılan bir kasa yoktur; bağlantı görüntüleyicisi getplaintext.org’da duran statik bir sayfadır.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Bilinen sınırlar</h2>
+<ul>
+<li><strong>Meta veriler</strong>, yani kullanıcı adları, üyelikler, öğe sayıları, boyutlar, zamanlama, cihaz adları ve IP adresleri sunucuya görünür.</li>
+<li><strong>Yeni bir cihaz ilk eşzamanlamasına güvenir</strong>; henüz kimseyi doğrulamamış biri de dizine ilk kullanımda güvenir. Davetler ve anahtar parmak izleri bu ikinci açığı kapatır.</li>
+<li><strong>Cihazlar arasında çatallanma.</strong> Sunucu bir cihazın yazdıklarını başka bir cihazdan süresiz olarak gizleyebilir. Dallardan hiçbiri diğerine eklenemez, ancak sunucu onları yeniden birleştirene kadar ayrı kalırlar.</li>
+<li><strong>Geçmiş eksiksiz tutulur</strong>; bu yüzden yıllardır kullanılan bir kasa, imzalı geçmişini depolama kotasında taşır.</li>
+</ul>
+<p>DESIGN.md dosyasının <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> bölümü, protokolün tamamıyla birlikte bunların her birini ayrıntılı olarak listeler.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/agents/">&larr; Ajanlar ve MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

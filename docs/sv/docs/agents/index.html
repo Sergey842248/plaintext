@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenter och MCP · Plaintext-dokumentation</title>
+<meta name="description" content="Ge skript och AI-agenter egna Plaintext-konton med roller och utgångsdatum per valv, injicera hemligheter med plaintext run och inject, och anslut Claude Code, Claude Desktop eller Cursor via MCP-servern.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/agents/">
+<meta property="og:title" content="Agenter och MCP · Plaintext-dokumentation">
+<meta property="og:description" content="Ge skript och AI-agenter egna Plaintext-konton med roller och utgångsdatum per valv, injicera hemligheter med plaintext run och inject, och anslut Claude Code, Claude Desktop eller Cursor via MCP-servern.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agenter och MCP", "item": "https://getplaintext.org/sv/docs/agents/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/self-hosting/">egen server</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; agenter och mcp</p>
+    <h1 data-calm>Skript och AI-agenter får egna konton</h1>
+    <p data-calm>Agenter är fullvärdiga konton som ägs av en person och bara har åtkomst till de valv du ger dem. De använder hemligheter genom att köra kommandon med hemligheterna injicerade, så att värdena inte hamnar i modellens kontext eller transkript av misstag. Det är ingen mur mot en modell som är fast besluten att läsa dem; gränsen går vid vilka valv agenten kan läsa.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/">Delning</a></li>
+      <li><a href="/sv/docs/agents/" aria-current="page">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">Skapa en agent</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>Det här skapar kontot, fäster och verifierar det åt dig, ger det åtkomst till valvet och skriver ut dess <code>ptk_…</code>-nyckel på 256 bitar en gång. Åtkomsten gäller per valv, med en roll och ett utgångsdatum, och den upprätthålls med nycklar, eftersom en agent bara någonsin får nycklarna till de valv den är med i. Agenter kan inte skapa valv, bjuda in personer eller skapa andra agenter, och du eller en administratör kan inaktivera en agent direkt med <code>plaintext user disable</code>.</p>
+<p>En agent litar bara på sin ägare: den accepterar ett valv bara om du har signerat någon version av valvets medlemslista, så en server kan inte visa den ett valv som servern själv har skapat och mata den med hemligheter eller samla in lösenorden som agenten genererar.</p>
+
+<h2 id="run">Använd hemligheter utan att se dem</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>En referens <code>pt://Vault/Item/field</code> hittar objektet via titel eller id och fältet via etikett, eller ett inbyggt fält: <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code> eller <code>totp</code>. <code>plaintext run</code> ersätter varje referens i miljön, även från en env-fil med <code>--env-file</code>, och tar bort <code>PLAINTEXT_AGENT_KEY</code> från kommandot som det startar. <code>plaintext inject</code> fyller i en malls <code>{{ pt://… }}</code>-referenser och skriver resultatet till en fil. Ett valv per projekt eller miljö, med en env-fil med rader som <code>KEY=pt://…</code> incheckad i repot, ger dig hemligheter per miljö utan något nytt verktyg.</p>
+
+<h2 id="mcp">MCP-servern</h2>
+<p><code>plaintext mcp</code> är en Model Context Protocol-server för AI-agenter, och den körs bara med en agentnyckel, aldrig med din egen session. Den ger modellen de här verktygen:</p>
+<table>
+<thead><tr><th scope="col">verktyg</th><th scope="col">vad det gör</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Hitta valv och objekt.</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>Läs ett objekts icke-hemliga fält; lösenord, dolda fält, nycklar, kortnummer och anteckningar returneras som <code>pt://</code>-referenser.</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>Kör ett kommando med hemligheter i miljön, där deras klartext-, base64- och procentkodade former rensas bort från utdata.</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>Generera ett lösenord och returnera det.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>Spara en ny inloggning; med <code>generate=true</code> lagras ett genererat lösenord som modellen aldrig ser.</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>Skapa en kryptoplånbok (EVM, Bitcoin, Solana, TON och 16 kedjor till) och spara den i ett valv; modellen får dess adresser och en <code>pt://</code>-referens, aldrig återställningsfrasen eller en nyckel.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Lista varje tagg med hur många objekt som har den, och där agenten får redigera, byt namn på en tagg på alla objekt (byter du till en befintlig tagg slås de två ihop) eller ta bort den.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Ange vilka objekt som har svaga, återanvända eller läckta lösenord, <code>http://</code>-adresser eller ingen engångskod, på alla åtkomstnivåer, även i läget med bara namn. Verktyget anger bara vilka kontroller ett objekt inte klarar, aldrig något värde.</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>Be ägaren om åtkomst; begäran hamnar i ägarens inkorg och går ut efter sju dagar.</td></tr>
+</tbody>
+</table>
+<p>MCP-servern lämnar inte ut hemliga värden till modellen om du inte ställer in <code>PLAINTEXT_MCP_REVEAL=1</code>, som lägger till verktyget <code>read_secret</code>.</p>
+
+<h3 id="clients">Lägg till den i Claude Code, Claude Desktop eller Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop läser samma post från <code>claude_desktop_config.json</code>, och Cursor läser den från <code>~/.cursor/mcp.json</code>. Skrivbordsappar ser inte alltid skalets PATH, så om någon av dem inte hittar <code>plaintext</code> anger du den fullständiga sökvägen som <code>command -v plaintext</code> skriver ut i <code>command</code>.</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>Servern finns i det officiella MCP Registry som <code>org.getplaintext/plaintext</code>. Versioner efter 0.1.8 innehåller också <code>plaintext-mcp.mcpb</code>, ett MCP-paket med kommandoradsverktyget för Mac, Windows och Linux. Öppna det i Claude Desktop så frågar det efter serverns adress och agentens nyckel, utan något annat att installera.</p>
+<p>Om <code>plaintext mcp</code> startas utan agentnyckel listar den ändå sina verktyg, så att en klient kan visa vad den erbjuder, och varje anrop svarar med hur du anger nyckeln.</p>
+
+<h2 id="boundary">Var gränsen går</h2>
+<p>Att hålla hemligheter borta från modellens svar förhindrar läckor av misstag; det är ingen mur mot en modell som vill åt en hemlighet, eftersom ett kommando kan omvandla en hemlighet innan det skriver ut den. Den verkliga gränsen är vilka valv agentkontot kan läsa, så ge varje agent bara de valv den behöver, med ett utgångsdatum. Varje läsning som en agent gör och varje skrivning finns i valvets granskningslogg (<code>plaintext vault audit Infra</code>).</p>
+<p>En agent lånar aldrig din session. Din upplåsta kommandorad fungerar bara i den terminal där du låste upp den, så kommandon som ett AI-verktyg kör, och som saknar terminal, kan inte nå dina valv den vägen. En modell med ett skal på samma dator, som samma användare, kan ändå läsa den användarens nyckelring och filer, så kör agenter som en egen OS-användare eller i en container.</p>
+    <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/sharing/">&larr; Delning</a><a href="/sv/docs/security/">Säkerhetsmodell &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

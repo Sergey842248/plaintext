@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kendi sunucunuzda barındırma · Plaintext belgeleri</title>
+<meta name="description" content="Plaintext sunucusunu tek bir Docker komutuyla ya da statik bir ikili dosyayla çalıştırın, kendi alan adınızda, bir yerel ağ adresinde ya da bir Tailscale adında HTTPS arkasına koyun, yapılandırın, yedekleyin ve geri yükleyin.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/self-hosting/">
+<meta property="og:title" content="Kendi sunucunuzda barındırma · Plaintext belgeleri">
+<meta property="og:description" content="Plaintext sunucusunu tek bir Docker komutuyla ya da statik bir ikili dosyayla çalıştırın, kendi alan adınızda, bir yerel ağ adresinde ya da bir Tailscale adında HTTPS arkasına koyun, yapılandırın, yedekleyin ve geri yükleyin.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Kendi sunucunuzda barındırma", "item": "https://getplaintext.org/tr/docs/self-hosting/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/" aria-current="page">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|bir LAN adresi ya da Tailscale adi|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; kendi sunucunuzda barındırma</p>
+    <h1 data-calm>Kendi Plaintext sunucunuzu çalıştırın</h1>
+    <p data-calm>Sunucu, SQLite kullanan, mühürlü veri bloklarını saklayan ve onları kimin alabileceğini denetleyen tek bir statik Rust ikili dosyasıdır. Başka hiçbir hizmete ihtiyaç duymaz; bu yüzden küçük bir VPS ya da evdeki bir bilgisayar yeterlidir.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/" aria-current="page">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Sunucuyu başlatın</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>İmaj amd64 ve arm64 üzerinde çalışır ve yalnızca statik sunucu ikili dosyasını içerir. Docker Hub’da aynı imaj <code>backmeupplz/plaintext-server</code> adıyla bulunur; depoda <code>docker build -t plaintext .</code> komutu kaynak koddan bir imaj derler. Docker kullanmak istemezseniz her <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümde</a> Linux (statik) ve macOS için <code>plaintext-server</code> ikili dosyaları da bulunur; bunlar aynı ayarları okur ve veritabanlarını <code>PLAINTEXT_DB</code> nereyi gösteriyorsa orada tutar.</p>
+<p>İmaj amd64 ve arm64 üzerinde çalışır ve yalnızca statik sunucu ikili dosyasını içerir; depoda <code>docker build -t plaintext .</code> komutu kaynak koddan bir imaj derler. Docker kullanmak istemezseniz her <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümde</a> Linux (statik) ve macOS için <code>plaintext-server</code> ikili dosyaları da bulunur; bunlar aynı ayarları okur ve veritabanlarını <code>PLAINTEXT_DB</code> nereyi gösteriyorsa orada tutar.</p>
+<p>Umbrel’de App Store menüsünü açın, <em>Community App Stores</em> seçeneğini belirleyip <code>https://github.com/backmeupplz/plaintext-apps</code> adresini ekleyin, ardından Plaintext’i oradan kurun. Uygulama Umbrel’inizin ev ağınızdaki adını zaten bilir; umbrelOS 2.0 ya da sonrasında, IP adresi gibi bağlandığınız diğer adresler uygulamanın ayarlarında bu adın yanına eklenir.</p>
+<p>TrueNAS’ta Plaintext’i Apps kataloğundaki topluluk uygulamaları arasında bulun, kurun ve ona cihazlarınızın kullandığı adresi verin; örneğin sunucunuzun adıyla <code>http://truenas.local:30727</code>.</p>
+<p>İmajda kabuk, curl ya da wget yoktur; bu yüzden kapsayıcının sağlık denetimi sunucu ikili dosyasının kendisini çalıştırır (0.1.11 ve sonraki sürümler): <code>/plaintext-server health</code>, <code>PLAINTEXT_ADDR</code> adresinde <code>/health</code> isteğinde bulunur (bu adres <code>0.0.0.0</code> gibi bir joker adresse loopback üzerinden) ve birkaç saniye içinde 200 yanıtı alırsa 0, aksi halde 1 ile çıkar. Docker Compose’da:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Sunucuya bir adres verin</h2>
+<p>Sunucuyu istediğiniz bir adreste HTTPS arkasına koyun; bu kendi alan adınız, yerel ağınızdaki bir adres ya da bir Tailscale adı olabilir. Ardından <code>PLAINTEXT_URL</code> değişkenini bu adrese ayarlayın. İstemciler her oturum açmayı yazdıkları adres için imzalar ve sunucu başka bir adres için imzalanmış oturum açmaları reddeder; böylece benzer görünümlü bir sunucu oturum açmanızı gerçek sunucuya aktaramaz. <code>PLAINTEXT_URL</code> olmadan yalnızca <code>localhost</code> oturum açabilir. İstemciler sunucuya birkaç farklı adla ulaşıyorsa bunları virgülle ayırın.</p>
+<p>Yukarıdaki komut bağlantı noktasını yalnızca makinenin kendisinde yayımlar; böylece aynı makinedeki bir ters vekil sunucu ona ulaşabilir. Vekil sunucunuz başka bir yerde çalışıyorsa <code>127.0.0.1:</code> kısmını kaldırın. Bir <code>https://</code> adresi ayrıca her yanıtın <code>Strict-Transport-Security</code> göndermesini sağlar. Komut satırı, kendi makineniz ve özel ağlar dışında düz <code>http://</code> adreslerini reddeder.</p>
+
+<h2 id="first-account">İlk hesabı oluşturun</h2>
+<p>İlk kaydolan hesap, yazılacak bir kod gerekmeden yönetici olur; bu yüzden sunucu çalışır çalışmaz kendi hesabınızı bir uygulamada ya da <code>plaintext signup</code> ile oluşturun. Sonraki herkes bir yöneticiden tek kullanımlık bir davete ihtiyaç duyar; daveti <code>plaintext user invite</code> oluşturur ve yedi gün geçerlidir. Davet ayrıca iki kişiyi birbirine karşı doğrular; böylece hiçbiri diğerinin anahtarları konusunda sunucuya güvenmek zorunda kalmaz. Sunucu hiçbir e-posta adresi saklamaz.</p>
+
+<h2 id="settings">Ayarlar</h2>
+<p>Kendi makineniz dışındaki her yerde gereken <code>PLAINTEXT_URL</code> hariç her şey isteğe bağlıdır.</p>
+<table>
+<thead><tr><th scope="col">değişken</th><th scope="col">ne yapar</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>İstemcilerin kullandığı adres, örneğin <code>https://vault.example.com</code> (birden çok adresi virgülle ayırın). Oturum açmalar bu adres için imzalanır ve sunucu başka bir adres için imzalanmış oturum açmaları reddeder.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>Dinleme adresi; varsayılan olarak <code>0.0.0.0:8080</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>Veritabanı yolu: <code>plaintext.db</code>, imajda ise <code>/data/plaintext.db</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>Sunucu, <code>X-Forwarded-For</code> ayarlayan tek bir ters vekil sunucunun arkasındadır; böylece hız sınırları vekil sunucunun gördüğü adresi sayar. İstemciler sunucuya doğrudan ulaşabiliyorsa bunu ayarlamayın, yoksa kendi adreslerini kendileri seçebilirler.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Her hesabın ne kadar veri saklayabileceği. Bu sınırı aşan yazmalar reddedilir; okuma, silme ve kişileri kasalardan çıkarma ise çalışmaya devam eder. Ayarlanmazsa sınırsızdır.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Sunucu değil, komut satırı okur: görüntüleyicinin kendi kopyasını barındırıyorsanız paylaşım bağlantılarının açıldığı yer (bkz. <a href="#links">paylaşım bağlantıları</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Barındırılan bir hizmet işletme</h3>
+<p>Aynı sunucu, Plaintext Cloud’un yaptığı gibi tanımadığınız kişiler için bir hizmet işletebilir. Bu ayarlar yalnızca bunun içindir:</p>
+<table>
+<thead><tr><th scope="col">değişken</th><th scope="col">ne yapar</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Herkes davet olmadan kaydolabilir. Bu durumda kişiler yalnızca tam kullanıcı adıyla bulunur, herkesi yalnızca yöneticiler listeleyebilir ve her adres saatte en fazla 10 kayıt ve 30 başarısız oturum açma denemesi yapabilir.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Sunucuda henüz hesap yokken açık kayıtla birlikte zorunludur: ilk hesabın vermesi gereken, nokta içermeyen rastgele bir dize. Böylece sunucuyu ilk bulan yabancı değil, siz yönetici olursunuz.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>İlkinden sonraki her hesap bu kadar günlük bir deneme planıyla başlar. Bir planın süresi dolduğunda hesap yenilenene kadar salt okunur olur; okuma, dışa aktarma ve silme yine de çalışır. Yönetici planları <code>plaintext user plan</code> ile ayarlar. Deneme ve ücretli planların ne kadar veri saklayabileceğini bu belirlediği için <code>PLAINTEXT_QUOTA_MB</code> değişkenini de ayarlayın.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>12 ay boyunca hiç oturum açılmadan salt okunur kalmış hesapları siler; süre en erken bu andan (1970’ten bu yana geçen saniye) itibaren sayılır. Bunu yalnızca kullanım koşullarınız izin veriyorsa ve kişilerinizin kullandığı her uygulama bu konuda uyarı gösterdikten sonra ayarlayın. Stripe üzerinden bir kez bile ödeme yapmış bir hesap, ödeme sırasında alınan adrese bir e-posta gönderildikten ancak 60 gün sonra silinir; bunun için <code>PLAINTEXT_MAILGUN_API_KEY</code> ve <code>PLAINTEXT_MAILGUN_DOMAIN</code> gerekir. Bu e-posta Plaintext Cloud için yazılmıştır (onun adını anar, kullanım koşullarına bağlantı verir ve yanıtları onun destek adresine yönlendirir); bu yüzden kendi sunucunuzda bunları ayarlamayın, böyle hesaplar da kalır. Ayarlanmazsa hiçbir şey silinmez.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Stripe’ın ödeme ve fatura olaylarının, yalnızca listelenen fiyat kimlikleri için, ödeme yapan hesapların planlarını sürdürmesini sağlar.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Subscriptions: write yetkisine sahip kısıtlı bir anahtar; böylece bir hesabı silmek ya da devre dışı bırakmak aboneliğini iptal eder (silmeden önceki e-posta için de Checkout Sessions: read, yukarıya bakın). Mailgun (yukarıda) ve bir bucket (aşağıda) dışında sunucunun tek giden bağlantısıdır.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Bir kişinin başkalarının planlarını bir ekip olarak, sunucunun oluşturduğu Stripe Checkout Sessions üzerinden kişi başına ödemesini ve ekipte kimlerin olacağını seçmesini sağlar. Ekip sahibi hiç kimsenin verilerini okuyamaz. Kişi sayısı Plaintext üzerinden değiştiği için Stripe’ın müşteri portalında miktar değişikliklerini kapalı tutun ve webhook’un <code>customer.subscription.deleted</code> olayını da göndermesini sağlayın.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Kişilerin bir plan için ödeme yaptığı yer, örneğin bir Stripe Payment Link. Deneme planındaki ya da planının süresi dolmuş kişiler bunu görür; uygulamalar bunu yalnızca Stripe’ın kendi alan adındaysa sunar.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> ve diğer <code>PLAINTEXT_S3_*</code> değişkenleri</th><td>Ekleri veritabanı yerine S3 uyumlu bir bucket’ta (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) tutar. <code>plaintext-server move-files-to-s3</code>, sunucu çalışırken zaten saklanmış olanları taşır. README’de anlatıldığı gibi bucket’ı sürüm oluşturma ve bir yaşam döngüsü kuralıyla yedekleyin.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Her uygulamanın her kişiye, o kişi kapatana kadar gösterdiği bir duyuru; örneğin kullanım koşullarınızdaki yaklaşan bir değişiklik (<code>\n</code> yeni bir satır başlatır). Bir adres verirseniz duyuruda o düz <code>https://</code> adresini açan bir düğme de bulunur.</td></tr>
+</tbody>
+</table>
+<p>Bunların her biri <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> dosyasında ayrıntılı olarak anlatılır; DESIGN.md dosyasının “Plans” bölümü de planların ve Stripe olaylarının nasıl işlediğini açıklar.</p>
+
+<h2 id="links">Paylaşım bağlantıları</h2>
+<p>Paylaşım bağlantıları, şifreyi tarayıcıda çözen <code>getplaintext.org/s/</code> adresindeki statik bir sayfada açılır ve sunucunuz, yalnızca bağlantının parça kısmında taşınan anahtarı hiçbir zaman görmez. Bu sayfa için de kendi alan adınızı kullanmak istiyorsanız depodaki <code>docs/s/</code> klasörünün bir kopyasını kasa sunucusunun kendisi dışında herhangi bir yerde barındırın ve sondaki eğik çizgiyi koruyarak <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code> ayarlayın, çünkü sayfa dosyalarını kendi yanından yükler. Bu kasa sunucusu olmamalıdır, çünkü o sayfanın betiğini sunan kim olursa anahtarı okuyabilir.</p>
+
+<h2 id="backups">Yedekler</h2>
+<p><code>plaintext</code> birimini yedekleyin. Çalışan bir SQLite veritabanını dosya dosya kopyalamak onu bir yazmanın ortasında yakalayabilir; bu yüzden sunucu, başlarken ve ardından her saat, kendisinin tutarlı bir kopyasını <code>/data/backup/plaintext.db</code> dosyasına yazar ve önceki kopyayı tek adımda değiştirir. Böylece içindeki canlı dosyalar birbiriyle uyuşmasa bile birimin her yedeği, en fazla bir saatlik eksiksiz bir veritabanı içerir. Kasalarınız bu yedekte yalnızca şifreli metin olarak bulunur, ancak yedek sunucunun görebildiklerini de, yani kullanıcı adlarını, üyelikleri, cihaz adlarını ve IP adreslerini de içerir; bu yüzden onu sunucunun kendisi kadar gizli tutun.</p>
+
+<h3 id="restore">Geri yükleme</h3>
+<p>Önce sunucuyu durdurun ve kopya yerine konana kadar durdurulmuş halde tutun, çünkü çalışan bir sunucu sağlam kopyanın üzerine geri yüklenen canlı dosyalardan birini yazar. Birimi yedeğinizden geri koyun, ardından canlı veritabanını kopyayla değiştirin ve yanındaki canlı write-ahead log dosyasını silin, çünkü aksi halde SQLite eski günlüğü geri yüklenen dosyanın üzerine yeniden oynatır:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Kişilerle ilgilenme</h2>
+<p>Bir yönetici kişileri <code>plaintext user invite</code> ile davet eder, <code>plaintext user ls</code> ile listeler ve <code>plaintext user disable</code> ile bir hesabı devre dışı bırakabilir; bu, hesabın oturumlarını sonlandırır ve sahip olduğu ajanları devre dışı bırakır. Bu bir hataysa <code>plaintext user enable</code> kişinin yeniden oturum açmasını sağlar; ancak ajanları kapalı kalır ve devre dışı bırakmanın iptal ettiği Stripe aboneliği de iptal edilmiş olarak kalır. Yönetici dahil hiç kimse bir hesabı kurtaramaz ya da bir kasayı okuyamaz: kaybedilen bir parola ya da tüm cihazlarla birlikte kaybedilen bir gizli anahtar, o hesabın verilerinin gittiği anlamına gelir, çünkü her türlü kurtarma, anahtarların başka bir yerdeki bir kopyası olurdu.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/">&larr; Genel bakış</a><a href="/tr/docs/apps/">Uygulamalar &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

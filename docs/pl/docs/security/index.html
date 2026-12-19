@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pl" data-copied="Skopiowano do schowka">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model bezpieczeństwa · Dokumentacja Plaintext</title>
+<meta name="description" content="Model zagrożeń i kryptografia Plaintext: wrogi serwer, hasło plus 128-bitowy tajny klucz, hybrydowe pieczętowanie X25519 + ML-KEM-768, podpisy Ed25519 + ML-DSA-65, XChaCha20-Poly1305 i znane ograniczenia.">
+<link rel="canonical" href="https://getplaintext.org/pl/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://getplaintext.org/pl/docs/security/">
+<meta property="og:title" content="Model bezpieczeństwa · Dokumentacja Plaintext">
+<meta property="og:description" content="Model zagrożeń i kryptografia Plaintext: wrogi serwer, hasło plus 128-bitowy tajny klucz, hybrydowe pieczętowanie X25519 + ML-KEM-768, podpisy Ed25519 + ML-DSA-65, XChaCha20-Poly1305 i znane ograniczenia.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext i hasło „Postkwantowy menedżer haseł, którego żaden serwer nigdy nie zdoła odczytać” na tle rzędów szyfrogramu na ciemnej stronie.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pl/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentacja", "item": "https://getplaintext.org/pl/docs/"}, {"@type": "ListItem", "position": 3, "name": "Model bezpieczeństwa", "item": "https://getplaintext.org/pl/docs/security/"}], "inLanguage": "pl"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/pl/" aria-label="Strona główna Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Witryna">
+    <a href="/pl/docs/">dokumentacja</a> <a href="/pl/docs/self-hosting/">własny serwer</a> <a href="/pl/docs/security/" aria-current="page">bezpieczeństwo</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kod źródłowy</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|brak preloginu, brak obniżenia">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentacja</b> &middot; model bezpieczeństwa</p>
+    <h1 data-calm>Plaintext jest zbudowany dla serwera, któremu nie ufasz</h1>
+    <p data-calm>Plaintext zakłada, że serwer jest wrogi, a nie tylko, że jego baza danych może wyciec. Serwer może kłamać w każdej odpowiedzi, odtwarzać stare dane, pomijać elementy lub zmieniać ich kolejność, rozdawać niewłaściwe klucze publiczne i zapisywać wszystko, co otrzymuje, a nic z tego nie powinno dotrzeć do Twoich sekretów.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentacja">
+    <ol>
+      <li><a href="/pl/docs/">Przegląd</a></li>
+      <li><a href="/pl/docs/self-hosting/">Własny serwer</a></li>
+      <li><a href="/pl/docs/apps/">Aplikacje</a></li>
+      <li><a href="/pl/docs/extension/">Rozszerzenie</a></li>
+      <li><a href="/pl/docs/cli/">Wiersz poleceń</a></li>
+      <li><a href="/pl/docs/sharing/">Udostępnianie</a></li>
+      <li><a href="/pl/docs/agents/">Agenci i MCP</a></li>
+      <li><a href="/pl/docs/security/" aria-current="page">Model bezpieczeństwa</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Co serwer może, a czego nie może</h2>
+<table>
+<thead><tr><th scope="col">serwer może</th><th scope="col">serwer nie może</th></tr></thead>
+<tbody>
+<tr><td>widzieć nazwy użytkowników, kto należy do którego sejfu i z jaką rolą, liczbę elementów, rozmiary po wyrównaniu, czasy zapisu, nazwy urządzeń i adresy IP</td><td>odczytać żadnego elementu, tytułu, adresu URL, notatki, nazwy sejfu, wiadomości w skrzynce odbiorczej ani załącznika</td></tr>
+<tr><td>odmówić obsługi albo usunąć wszystko</td><td>złamać hasła metodą siłową offline, bo potrzebowałby też 128-bitowego tajnego klucza</td></tr>
+<tr><td>podać zupełnie nowemu urządzeniu starą, ale autentyczną wersję sejfu albo trzymać dwa urządzenia na różnych gałęziach</td><td>podmienić, pominąć, dodać ani zmienić elementów, cofnąć urządzenia ani połączyć dwóch gałęzi tak, by klient tego nie wykrył</td></tr>
+<tr><td>przedstawić fałszywego użytkownika komuś, kto jeszcze nikogo nie zweryfikował</td><td>podmienić kluczy osoby przypiętej lub zweryfikowanej przez Ciebie ani dać Ci klucza sejfu, którego właściciel nie zatwierdził podpisem</td></tr>
+<tr><td>pozwolić czytelnikowi lub usuniętemu członkowi zapisać coś po swojej stronie</td><td>sprawić, by inni członkowie przyjęli ten zapis, bo manifesty są podpisywane i sprawdzane względem listy członków</td></tr>
+</tbody>
+</table>
+<p>Klienty są zaufane: natywne aplikacje, podpisane kompilacje i aplikacja webowa w tej witrynie. Serwer sejfów nie dostarcza żadnego kodu, który ma styczność z kluczami, więc nie ma webowego sejfu, przy którym mógłby majstrować, a przeglądarka linków do udostępniania to statyczna strona w tej witrynie. Jedynym wyjątkiem jest świadomy wybór: kto prowadzi własny serwer, może włączyć jego własną kopię aplikacji webowej dla osób, które już ufają tej maszynie. Domyślnie jest ona wyłączona.</p>
+
+<h2 id="keys">Twoje klucze</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Tajny klucz</strong> to 128 losowych bitów utworzonych na pierwszym urządzeniu i przechowywanych w jego pęku kluczy oraz w zestawie awaryjnym. Opuszcza urządzenie tylko zapieczętowany w Twoim własnym sejfie, więc skradzionej bazy danych nie da się złamać zgadywaniem haseł.</li>
+<li><strong>Nic, co wybiera serwer, nie wpływa na klucz.</strong> Sól i ustawienia Argon2id są stałe dla danej wersji protokołu i nie ma wywołania prelogin, w którym serwer mógłby skłamać, więc nie może on namówić Twoich urządzeń na słabsze szyfrowanie.</li>
+<li><strong>Logowanie</strong> podpisuje znacznik czasu i adres serwera kluczem logowania, więc serwer przechowuje tylko klucz publiczny, przechwyconego logowania nie da się odtworzyć, a serwer podszywający się pod prawdziwy nie może go do niego przekazać.</li>
+<li><strong>Klucze tożsamości są losowe</strong>, a nie wyprowadzane z hasła, więc zmiana hasła zachowuje Twoją tożsamość, przypięcia, które zrobili jej inni, i każdy sejf.</li>
+<li><strong>Nie ma odzyskiwania.</strong> Jeśli stracisz hasło albo tajny klucz razem ze wszystkimi urządzeniami, dane przepadają, bo odzyskiwanie przez administratora lub rodzinę oznaczałoby depozyt kluczy.</li>
+</ul>
+
+<h2 id="post-quantum">Kryptografia postkwantowa</h2>
+<p>Atakujący, który dziś zapisuje szyfrogram, może poczekać, aż komputer kwantowy go złamie, dlatego Plaintext łączy każdą operację z kluczem publicznym z operacją postkwantową.</p>
+<ul>
+<li><strong>Pieczętowanie dla kogoś</strong>, które obejmuje klucze sejfów i wiadomości w skrzynce odbiorczej, używa jednocześnie efemerycznego klucza X25519 i ML-KEM-768 (FIPS 203). Klucz bloku powstaje kombinatorem X-Wing, czyli skrótem SHA3-256 z obu wspólnych sekretów oraz efemerycznego klucza publicznego X25519 i klucza publicznego X25519 odbiorcy, przepuszczonym następnie przez HKDF-SHA256. Blok pozostaje zapieczętowany, chyba że złamane zostaną zarówno X25519, jak i ML-KEM-768, więc luka w nowszym ML-KEM wciąż zostawia X25519.</li>
+<li><strong>Podpisy</strong> tożsamości, list członków, manifestów, wiadomości i logowań to Ed25519 i ML-DSA-65 (FIPS 204) nad tymi samymi bajtami, a podpis liczy się tylko wtedy, gdy obie połowy przejdą weryfikację.</li>
+<li><strong>Cała reszta</strong> jest symetryczna, z 256-bitowymi kluczami, których siłę algorytm Grovera jedynie zmniejsza o połowę.</li>
+<li><strong>Połączenia</strong> z aplikacji i wiersza poleceń proponują w pierwszej kolejności wymianę kluczy X25519MLKEM768, a przeglądarki robią to samo dla rozszerzenia; to, czy połączenie z niej skorzysta, zależy od TLS serwera.</li>
+</ul>
+<p>Są cztery wyjątki:</p>
+<ul>
+<li><strong>Tajny klucz</strong> ma około 64 bitów bezpieczeństwa wobec algorytmu Grovera w rękach kogoś, kto ma też bazę danych serwera, i to oprócz Twojego hasła i przebiegu Argon2id przy każdej próbie, jak każdy 128-bitowy sekret.</li>
+<li><strong>Klucze bezpieczeństwa</strong> odpowiadają podpisem ECDSA lub Ed25519 utworzonym w ich sprzęcie. To jedynie potwierdza posiadanie klucza; nikomu nie daje klucza do sejfów.</li>
+<li><strong>Klucze dostępu</strong> zapisane dla stron używają algorytmu, którego wymaga każda strona, a dziś jest to P-256.</li>
+<li><strong>Odciski kluczy</strong> to 120 bitów SHA-256, na tyle krótkie, by dało się je przeczytać na głos; dopasowanie jednego wymaga około 2<sup>60</sup> kwantowych obliczeń skrótu, z generowaniem klucza w każdym z nich.</li>
+</ul>
+
+<h2 id="blobs">Jedna konstrukcja wszędzie</h2>
+<p>Każdy zapieczętowany blok to <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, z bajtem wersji w danych powiązanych i bez drugiego szyfru czy starszej ścieżki. Każdy element to jeden blok, powiązany przez dane powiązane ze swoim sejfem i własnym identyfikatorem, więc serwer nie może zamieniać pól ani elementów miejscami. JSON elementu jest dopełniany do wielokrotności 256 bajtów, a załączniki do kroków Padmé, więc serwer zna rozmiar pliku tylko z dokładnością do około sześciu procent.</p>
+
+<h2 id="tamper">Wykrywanie manipulacji</h2>
+<p>Każdy sejf ma podpisany manifest, który obejmuje wszystkie elementy, a każde urządzenie przechowuje licznik dla każdego sejfu, więc odrzuca serwer, który pomija element, dodaje element albo podaje starszą kopię sejfu, który już widziało. Członkostwo to podpisana lista członków spięta łańcuchem skrótów, a każdy opakowany klucz sejfu jest sprawdzany względem wartości podpisanej przez właściciela, więc serwer nie może dać Ci klucza, którego właściciel nie zatwierdził podpisem. Klucze kontaktów są przypinane, gdy klient zobaczy je po raz pierwszy, i weryfikowane odciskiem klucza lub zaproszeniem; <a href="/pl/docs/sharing/#verifying">strona o udostępnianiu</a> wyjaśnia, jak to działa.</p>
+
+<h2 id="bitwarden">Wnioski z Bitwarden i Vaultwarden</h2>
+<p>Scarlata i in. w pracy <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026) wykryli ataki na protokoły czterech chmurowych menedżerów haseł. Konstrukcja Plaintext odpowiada na te z nich, które znaleźli w Bitwarden i Vaultwarden:</p>
+<table>
+<thead><tr><th scope="col">atak</th><th scope="col">co robi Plaintext</th></tr></thead>
+<tbody>
+<tr><th scope="row">Obniżenie parametrów KDF przy prelogin</th><td>Nie ma wywołania prelogin; parametry są ustalone na stałe, a sól pochodzi z tajnego klucza.</td></tr>
+<tr><th scope="row">Zgadywanie offline na podstawie bazy danych, która wyciekła</th><td>Weryfikatorem jest hybrydowy klucz publiczny, do którego potrzebny jest też 128-bitowy tajny klucz.</td></tr>
+<tr><th scope="row">Zamiana pól i elementów</th><td>Jeden blok AEAD na element, identyfikatory w danych powiązanych i każdy blok objęty podpisanym manifestem.</td></tr>
+<tr><th scope="row">Wyłączenie przez serwer kluczy dla poszczególnych elementów</th><td>Nie ma żadnych ustawień kryptograficznych, które kontroluje serwer.</td></tr>
+<tr><th scope="row">Stare szyfry bez uwierzytelniania</th><td>Jeden AEAD i bajt wersji, bez starszej ścieżki.</td></tr>
+<tr><th scope="row">Depozyt kluczy i podrzucone klucze</th><td>Przypięte tożsamości, dowody z zaproszeń i odciski kluczy, listy członków podpisane przez właściciela, sprawdzanie każdego opakowanego klucza i brak depozytu kluczy czy odzyskiwania przez administratora.</td></tr>
+<tr><th scope="row">Złośliwy kod webowego sejfu</th><td>Serwer nie hostuje żadnego sejfu webowego, chyba że osoba prowadząca własny serwer włączy jego własną kopię; przeglądarka linków to statyczna strona na getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Znane ograniczenia</h2>
+<ul>
+<li><strong>Metadane</strong>, takie jak nazwy użytkowników, członkostwa, liczba elementów, rozmiary, czasy, nazwy urządzeń i adresy IP, są widoczne dla serwera.</li>
+<li><strong>Nowe urządzenie ufa swojej pierwszej synchronizacji</strong>, a ktoś, kto nikogo jeszcze nie zweryfikował, ufa katalogowi przy pierwszym użyciu; zaproszenia i odciski kluczy zamykają tę drugą lukę.</li>
+<li><strong>Rozgałęzienia między urządzeniami.</strong> Serwer może bez końca ukrywać zapisy jednego urządzenia przed drugim. Żadnej z gałęzi nie da się wpleść w drugą, ale pozostają rozdzielone, dopóki serwer ich nie połączy.</li>
+<li><strong>Historia jest przechowywana w całości</strong>, więc sejf używany latami wlicza swoją podpisaną historię do limitu miejsca.</li>
+</ul>
+<p>Sekcja <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> w DESIGN.md szczegółowo opisuje każde z nich, a obok znajdziesz pełny protokół.</p>
+    <nav class="next" aria-label="Poprzednia i następna strona"><a href="/pl/docs/agents/">&larr; Agenci i MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext jest na licencji MIT, a tworzy go <a href="https://borodutch.com">Borodutch</a>. Ta dokumentacja powstała na podstawie <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, w których znajdziesz wszystkie szczegóły.</p>
+  <nav aria-label="Stopka">
+    <a href="/pl/">strona główna</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">wydania</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kod źródłowy</a> <a href="/terms/">regulamin</a> <a href="/privacy/">prywatność</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Język"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl" aria-current="page">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

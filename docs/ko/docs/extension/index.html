@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko" data-copied="클립보드에 복사했어요">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브라우저 확장 프로그램 · Plaintext 문서</title>
+<meta name="description" content="Chrome과 Firefox용 Plaintext 확장 프로그램은 WebAssembly로 Rust 코어를 실행하고, 일치하는 사이트에서만 로그인 정보를 채우며, 비밀번호, 보안 키, Touch ID, Windows Hello로 잠금 해제돼요.">
+<link rel="canonical" href="https://getplaintext.org/ko/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://getplaintext.org/ko/docs/extension/">
+<meta property="og:title" content="브라우저 확장 프로그램 · Plaintext 문서">
+<meta property="og:description" content="Chrome과 Firefox용 Plaintext 확장 프로그램은 WebAssembly로 Rust 코어를 실행하고, 일치하는 사이트에서만 로그인 정보를 채우며, 비밀번호, 보안 키, Touch ID, Windows Hello로 잠금 해제돼요.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="어두운 페이지의 암호문 줄 위에 놓인 Plaintext 로고와 “어떤 서버도 절대 읽을 수 없는 포스트 양자 비밀번호 관리자”라는 문구.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "문서", "item": "https://getplaintext.org/ko/docs/"}, {"@type": "ListItem", "position": 3, "name": "브라우저 확장 프로그램", "item": "https://getplaintext.org/ko/docs/extension/"}], "inLanguage": "ko"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ko/" aria-label="Plaintext 홈" translate="no">plain<span>text</span></a>
+  <nav aria-label="사이트">
+    <a href="/ko/docs/">문서</a> <a href="/ko/docs/self-hosting/">자체 호스팅</a> <a href="/ko/docs/security/">보안</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>문서</b> &middot; 확장 프로그램</p>
+    <h1 data-calm>확장 프로그램이 Chrome과 Firefox에서 로그인 정보를 채워요</h1>
+    <p data-calm>확장 프로그램은 WebAssembly로 컴파일된, 명령줄과 같은 Plaintext 클라이언트를 실행해요. 그래서 다른 모든 클라이언트와 똑같이 검증하고, 병합하고, 롤백을 막아요. JavaScript는 바이트를 옮기고 팝업을 그리는 일만 해요.</p>
+  </div>
+  <nav class="toc" aria-label="문서">
+    <ol>
+      <li><a href="/ko/docs/">개요</a></li>
+      <li><a href="/ko/docs/self-hosting/">자체 호스팅</a></li>
+      <li><a href="/ko/docs/apps/">앱</a></li>
+      <li><a href="/ko/docs/extension/" aria-current="page">확장 프로그램</a></li>
+      <li><a href="/ko/docs/cli/">명령줄</a></li>
+      <li><a href="/ko/docs/sharing/">공유</a></li>
+      <li><a href="/ko/docs/agents/">에이전트와 MCP</a></li>
+      <li><a href="/ko/docs/security/">보안 모델</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">현재 상태</h2>
+<p>확장 프로그램은 Brave를 비롯한 Chromium 기반 브라우저도 설치할 수 있는 <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Chrome 웹 스토어</a>와 Microsoft Edge용 <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Edge 추가 기능</a>에 있어요. Firefox 버전은 Firefox 부가 기능에서 Mozilla의 검토를 기다리고 있어요. 확장 프로그램은 계정을 만들지 않으므로, 이미 가진 계정으로 로그인하세요. Mac에서는 Safari가 Plaintext 앱 안에 들어 있는 같은 확장 프로그램을 써요.</p>
+
+<h2 id="filling">채우기</h2>
+<ul>
+<li><strong>일치 확인.</strong> 로그인 정보는 번들로 포함된 Public Suffix List를 기준으로 저장된 도메인과 같은 등록 가능 도메인에서 제안되며, 항목이 요구하면 정확히 같은 호스트에서만 제안돼요. <code>https://</code> 로그인 정보는 일반 <code>http://</code> 페이지에 절대 제안되지 않아요.</li>
+<li><strong>채우는 위치.</strong> 채우기는 탭의 최상위 프레임에만 들어가며, 하위 프레임에는 절대 들어가지 않아요. 확장 프로그램은 페이지의 주소를 페이지가 아닌 브라우저에서 가져오며, 비밀번호를 다른 사이트로 보내는 양식은 그 사이트용으로도 저장된 로그인 정보가 아니면 아무것도 받지 못해요. 이는 양식의 action과 모든 제출 버튼의 대상을 기준으로 확인해요.</li>
+<li><strong>채우는 시점.</strong> 비밀은 팝업에서 로그인 정보를 고르거나 채우기 단축키를 누를 때만 페이지에 전달돼요. 로그인 필드의 작은 표시는 팝업을 열기만 하므로, 페이지가 채우기를 실행하는 요소의 모양을 바꾸거나 가릴 수 없어요.</li>
+<li><strong>저장.</strong> 로그인 양식을 제출하면 도구 모음 버튼에 배지가 표시되고, 팝업이 로그인 정보를 저장할지 비밀번호를 업데이트할지 물어요. 어느 쪽이든 페이지는 아무것도 볼 수 없어요. 새 로그인 정보는 계정의 기본 보관함에 들어가요.</li>
+</ul>
+
+<h2 id="unlock">잠금 해제</h2>
+<p>비밀번호로 잠금 해제하거나, FIDO2 보안 키와 그 PIN으로, 또는 패스키를 통해 Touch ID나 Windows Hello 같은 컴퓨터 자체 인증기로 잠금 해제할 수 있어요. 보안 키와 패스키는 지금까지 에뮬레이션된 인증기에서만 시험되었어요. 이런 패스키는 Apple, Google, Microsoft 계정을 통해 다른 기기로 동기화될 수 있으며, 확장 프로그램 설정은 패스키를 만들기 전에 이를 알려 줘요. 보안 키나 패스키는 이 브라우저에 이미 있는, 보안 키의 PRF 출력으로 봉인된 계정 키 사본을 꺼내 줄 뿐이에요. 새 기기에서 비밀 키나 비밀번호를 대신하는 일은 결코 없어요. 잃어버려도 비밀번호로 여전히 잠금 해제할 수 있으니 잃는 것은 없어요. 브라우저의 프롬프트가 포커스를 가져가면 도구 모음 팝업이 닫히기 때문에, 추가는 확장 프로그램의 설정 탭에서 해요.</p>
+
+<h2 id="storage">보관하는 것</h2>
+<ul>
+<li><strong><code>storage.local</code>에는:</strong> 각 계정의 서버, 사용자 이름, 비밀 키가 Argon2id로 비밀번호 아래에 봉인되어 있고, 계정의 보관함 사본과 키링이 계정 키로 봉인되어 있어요. 그래서 롤백 방지와 고정 정보가 다시 시작한 뒤에도 유지돼요.</li>
+<li><strong><code>storage.session</code>에는:</strong> 잠금 해제된 동안 세션 토큰과 계정 키가 있어요. 이 저장소는 메모리에만 있으며 브라우저를 종료하면 사라져요.</li>
+<li><strong>절충점.</strong> 브라우저 프로필에는 OS 키체인이 없으므로, 프로필을 복사한 사람은 Argon2 속도로 오프라인에서 비밀번호를 추측할 수 있어요. 이는 서버의 데이터베이스와 비밀 키를 함께 손에 넣은 것과 같은 상황이에요.</li>
+</ul>
+
+<h2 id="locking">잠그기</h2>
+<p>확장 프로그램은 내가 정한 유휴 시간(기본값 10분)이 지나면, 그리고 브라우저가 닫히면 잠겨요. 확장 프로그램에서 잠그면 서버 세션도 끝나요. 브라우저를 닫는 것으로는 그럴 수 없으므로 그 토큰은 서버의 일정에 따라 만료되지만, 기기에는 토큰 사본이 남지 않아요. 예외는 보안 키 자체의 세션이에요. 잠가도 이 세션은 그대로 두며, 그 토큰은 보안 키나 계정을 확장 프로그램에서 제거할 때까지 보안 키의 출력으로 봉인된 채 확장 프로그램의 저장소에 남아요.</p>
+    <nav class="next" aria-label="이전 및 다음"><a href="/ko/docs/apps/">&larr; 앱</a><a href="/ko/docs/cli/">명령줄 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext는 MIT 라이선스이며 <a href="https://borodutch.com">Borodutch</a>가 만들어요. 이 문서는 모든 세부 사항이 담긴 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>와 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>를 바탕으로 작성되었어요.</p>
+  <nav aria-label="바닥글">
+    <a href="/ko/">홈</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">릴리스</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a> <a href="/terms/">이용 약관</a> <a href="/privacy/">개인정보 처리방침</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="언어"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko" aria-current="page">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es" data-copied="Copiado al portapapeles">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compartir · Documentación de Plaintext</title>
+<meta name="description" content="Comparte bóvedas de Plaintext con roles y caducidad mediante listas de miembros firmadas y encadenadas con hashes, verifica personas por huella de la clave o invitación, envía elementos y crea enlaces para compartir que se descifran en el navegador.">
+<link rel="canonical" href="https://getplaintext.org/es/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://getplaintext.org/es/docs/sharing/">
+<meta property="og:title" content="Compartir · Documentación de Plaintext">
+<meta property="og:description" content="Comparte bóvedas de Plaintext con roles y caducidad mediante listas de miembros firmadas y encadenadas con hashes, verifica personas por huella de la clave o invitación, envía elementos y crea enlaces para compartir que se descifran en el navegador.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Plaintext y la frase “Un gestor de contraseñas poscuántico que ningún servidor puede leer jamás” sobre filas de texto cifrado en una página oscura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Documentación", "item": "https://getplaintext.org/es/docs/"}, {"@type": "ListItem", "position": 3, "name": "Compartir", "item": "https://getplaintext.org/es/docs/sharing/"}], "inLanguage": "es"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/es/" aria-label="Inicio de Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Sitio">
+    <a href="/es/docs/">documentación</a> <a href="/es/docs/self-hosting/">autoalojar</a> <a href="/es/docs/security/">seguridad</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="lector, editor, propietario|--expires 30d|listas de miembros firmadas|compara huellas de claves|la clave queda en el fragmento">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>documentación</b> &middot; compartir</p>
+    <h1 data-calm>Puedes compartir sin confiar en el servidor</h1>
+    <p data-calm>Plaintext comparte bóvedas, elementos sueltos y enlaces de forma que el servidor entrega datos sellados sin poder añadir a nadie, sustituir las claves de alguien que hayas verificado ni leer lo que transporta.</p>
+  </div>
+  <nav class="toc" aria-label="Documentación">
+    <ol>
+      <li><a href="/es/docs/">Descripción general</a></li>
+      <li><a href="/es/docs/self-hosting/">Autoalojamiento</a></li>
+      <li><a href="/es/docs/apps/">Aplicaciones</a></li>
+      <li><a href="/es/docs/extension/">Extensión</a></li>
+      <li><a href="/es/docs/cli/">Línea de comandos</a></li>
+      <li><a href="/es/docs/sharing/" aria-current="page">Compartir</a></li>
+      <li><a href="/es/docs/agents/">Agentes y MCP</a></li>
+      <li><a href="/es/docs/security/">Modelo de seguridad</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Bóvedas y roles</h2>
+<p>Cada bóveda tiene sus propios miembros, cada uno lector, editor o propietario, y los lectores y editores pueden tener una caducidad. Las bóvedas se comparten dentro de un mismo servidor.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>La pertenencia a una bóveda es una lista de miembros: un documento firmado y encadenado con hashes que cada dispositivo comprueba desde su primera versión, en el que cada versión nueva debe estar firmada por un propietario de la anterior. El servidor no puede añadir a nadie a una bóveda, y cada manifiesto de los elementos de una bóveda debe estar firmado por alguien que podía escribir en ese momento, así que un lector o un miembro eliminado no puede hacer que los demás miembros acepten un cambio.</p>
+<ul>
+<li><strong>Dar acceso</strong> a alguien le entrega la clave actual de la bóveda, así que puede leer el historial de la bóveda.</li>
+<li><strong>Quitar o rebajar el rol</strong> de alguien inicia una nueva época: una clave de bóveda nueva, sellada para los miembros que quedan, con todos los elementos sellados de nuevo en el mismo cambio, así que nada de lo que se escriba después se puede leer con la clave antigua.</li>
+<li><strong>La caducidad</strong> hace que un miembro cuente como eliminado a partir de ese momento, y el primer dispositivo de un propietario que se sincroniza después rota la clave de verdad.</li>
+<li><strong>Salir.</strong> Cualquiera que esté en la lista puede salir de una bóveda con <code>plaintext vault leave</code>.</li>
+</ul>
+<p>Tu bóveda personal, creada al registrarte, no se puede compartir, porque contiene la credencial de tu propia cuenta, igual que no se puede compartir la bóveda Private de 1Password.</p>
+
+<h2 id="verifying">Verificar a personas</h2>
+<p>Un cliente fija las claves de alguien la primera vez que las ve y rechaza cualquier cambio posterior, y esas claves fijadas se sincronizan en tu conjunto de claves cifrado. Para asegurarte de que las primeras claves eran de verdad suyas, compara las huellas de las claves, cuatro grupos de seis caracteres, en persona o con un código QR, y marca a esa persona como verificada con <code>plaintext user verify NAME --yes</code>, o vuelve a fijar a alguien cuya clave cambió el servidor con <code>--fingerprint</code> y la huella de la clave que te lea esa persona. Una invitación lo hace por ti: el código lleva un secreto, y la cuenta nueva demuestra sus claves con él, así que los dispositivos de quien invita pueden comprobar las claves de la persona nueva sin confiar en el servidor, y el cliente de la persona nueva comprueba con el código la huella de la clave de quien la invitó. Las apps muestran “sin verificar” junto a cualquier persona no verificada allí donde importa.</p>
+
+<h2 id="send">Enviar un elemento</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> sella una copia de los campos actuales del elemento para las claves fijadas del destinatario, la firma y la deja en su bandeja de entrada, donde puede guardarla en una bóveda con <code>plaintext inbox --save ID</code> o eliminarla. Las ediciones posteriores no se aplican a la copia.</p>
+
+<h2 id="links">Enlaces para compartir</h2>
+<p>Para alguien sin cuenta, <code>plaintext link ITEM --expires 7d --views N</code> crea un enlace. Los campos actuales del elemento, sin historial de contraseñas, llaves de acceso ni archivos adjuntos, se sellan con una clave aleatoria que solo existe en el fragmento del enlace, la parte después de <code>#</code> que los navegadores nunca envían a un servidor. El servidor guarda la copia sellada durante un máximo de 30 días, descuenta las visualizaciones si fijas un límite y la sirve sin inicio de sesión, y el enlace abre una página estática en <code>getplaintext.org/s/</code> que descifra en el navegador. Quien autoaloja puede servir su propia copia de esa página, como explica <a href="/es/docs/self-hosting/#links">la guía de autoalojamiento</a>. <code>plaintext open LINK</code> abre un enlace en la terminal.</p>
+
+<h2 id="agents">Agentes y solicitudes</h2>
+<p>Los agentes de IA y los scripts son miembros de las bóvedas igual que las personas, con sus propias cuentas, roles y caducidad. Cuando uno necesita más, te envía una solicitud de acceso firmada y sellada que llega a tu bandeja de entrada, y tú se la concedes con <code>vault share</code> o le envías el elemento. <a href="/es/docs/agents/">La página de agentes</a> los explica.</p>
+
+<h2 id="audit">Registro de auditoría</h2>
+<p><code>plaintext vault audit VAULT</code> muestra a los propietarios de una bóveda las últimas mil entradas de su registro de auditoría, incluidas cada lectura de un agente y cada escritura.</p>
+    <nav class="next" aria-label="Anterior y siguiente"><a href="/es/docs/cli/">&larr; Línea de comandos</a><a href="/es/docs/agents/">Agentes y MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext tiene licencia MIT y lo hace <a href="https://borodutch.com">Borodutch</a>. Esta documentación sale de <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> y <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, que tienen todos los detalles.</p>
+  <nav aria-label="Pie de página">
+    <a href="/es/">inicio</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versiones</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código</a> <a href="/terms/">términos</a> <a href="/privacy/">privacidad</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es" aria-current="page">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

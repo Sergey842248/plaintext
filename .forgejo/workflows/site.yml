@@ -1,0 +1,20 @@
+name: Site
+
+# getplaintext.org in every language (tools/site.py): the CI workflow skips docs/, so this checks that every page is
+# translated, keeps its placeholders, code and numbers, and that docs/<lang>/ and the sitemap match the English pages.
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, i18n/site/**, tools/site.py, .forgejo/workflows/site.yml]
+  pull_request:
+    paths: [docs/**, i18n/site/**, tools/site.py, .forgejo/workflows/site.yml]
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 tools/site.py check

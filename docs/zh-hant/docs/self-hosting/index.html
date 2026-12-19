@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant" data-copied="已複製到剪貼簿">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自架伺服器 · Plaintext 文件</title>
+<meta name="description" content="用一個 Docker 指令或靜態執行檔執行 Plaintext 伺服器，把它放在你自己的網域、區域網路位址或 Tailscale 名稱的 HTTPS 後方，進行設定，並做好備份和還原。">
+<link rel="canonical" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<meta property="og:title" content="自架伺服器 · Plaintext 文件">
+<meta property="og:description" content="用一個 Docker 指令或靜態執行檔執行 Plaintext 伺服器，把它放在你自己的網域、區域網路位址或 Tailscale 名稱的 HTTPS 後方，進行設定，並做好備份和還原。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色頁面上，一排排密文之上顯示 Plaintext 標誌和「任何伺服器都永遠無法讀取的後量子密碼管理工具」這句話。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hant/"}, {"@type": "ListItem", "position": 2, "name": "文件", "item": "https://getplaintext.org/zh-hant/docs/"}, {"@type": "ListItem", "position": 3, "name": "自架伺服器", "item": "https://getplaintext.org/zh-hant/docs/self-hosting/"}], "inLanguage": "zh-Hant"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳至主要內容</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hant/" aria-label="Plaintext 首頁" translate="no">plain<span>text</span></a>
+  <nav aria-label="網站">
+    <a href="/zh-hant/docs/">文件</a> <a href="/zh-hant/docs/self-hosting/" aria-current="page">自架</a> <a href="/zh-hant/docs/security/">安全性</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">原始碼</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|a LAN address or a Tailscale name|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文件</b> &middot; 自架</p>
+    <h1 data-calm>執行你自己的 Plaintext 伺服器</h1>
+    <p data-calm>伺服器是一個使用 SQLite 的靜態 Rust 執行檔，負責儲存密封的資料區塊，並檢查誰可以取得它們。它不需要其他服務，所以一台小型 VPS 或家裡的電腦就夠了。</p>
+  </div>
+  <nav class="toc" aria-label="文件">
+    <ol>
+      <li><a href="/zh-hant/docs/">總覽</a></li>
+      <li><a href="/zh-hant/docs/self-hosting/" aria-current="page">自架</a></li>
+      <li><a href="/zh-hant/docs/apps/">應用程式</a></li>
+      <li><a href="/zh-hant/docs/extension/">擴充功能</a></li>
+      <li><a href="/zh-hant/docs/cli/">命令列</a></li>
+      <li><a href="/zh-hant/docs/sharing/">分享</a></li>
+      <li><a href="/zh-hant/docs/agents/">代理程式與 MCP</a></li>
+      <li><a href="/zh-hant/docs/security/">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">啟動伺服器</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>這個映像檔支援 amd64 和 arm64，裡面只有靜態的伺服器執行檔。Docker Hub 上也有相同的映像檔 <code>backmeupplz/plaintext-server</code>，在儲存庫中執行 <code>docker build -t plaintext .</code> 則可以從原始碼建置映像檔。如果你不想用 Docker，每個<a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a>也都附有 Linux（靜態）和 macOS 的 <code>plaintext-server</code> 執行檔，它們會讀取相同的設定，並把資料庫存放在 <code>PLAINTEXT_DB</code> 指定的位置。</p>
+<p>這個映像檔支援 amd64 和 arm64，裡面只有靜態的伺服器執行檔，在儲存庫中執行 <code>docker build -t plaintext .</code> 則可以從原始碼建置映像檔。如果你不想用 Docker，每個<a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a>也都附有 Linux（靜態）和 macOS 的 <code>plaintext-server</code> 執行檔，它們會讀取相同的設定，並把資料庫存放在 <code>PLAINTEXT_DB</code> 指定的位置。</p>
+<p>在 Umbrel 上，開啟 App Store 的選單，選擇 <em>Community App Stores</em>，加入 <code>https://github.com/backmeupplz/plaintext-apps</code>，再從中安裝 Plaintext。它已經知道你的 Umbrel 在家用網路上的名稱；在 umbrelOS 2.0 以上版本中，你用來連線的任何其他位址（例如它的 IP 位址），都可以填在應用程式設定中該名稱的旁邊。</p>
+<p>在 TrueNAS 上，到 Apps 目錄的社群應用程式中找到 Plaintext，安裝後再填入你的裝置所使用的位址，例如把 <code>http://truenas.local:30727</code> 換成你的伺服器名稱。</p>
+<p>這個映像檔沒有 shell、curl 或 wget，所以容器的健康檢查會直接執行伺服器執行檔本身（0.1.11 以上版本）：<code>/plaintext-server health</code> 會向 <code>PLAINTEXT_ADDR</code> 請求 <code>/health</code>（若該位址是 <code>0.0.0.0</code> 之類的萬用位址，則改用 loopback），如果在幾秒內回應 200 就以 0 結束，否則以 1 結束。在 Docker Compose 中：</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">為它設定位址</h2>
+<p>把伺服器放在你喜歡的任何位址的 HTTPS 後方，無論是你自己的網域、區域網路上的位址，還是 Tailscale 名稱，然後把 <code>PLAINTEXT_URL</code> 設為那個位址。用戶端會為它們輸入的位址簽署每次登入，伺服器則會拒絕為任何其他位址簽署的登入，所以仿冒的伺服器無法把你的登入轉送給真正的伺服器。沒有設定 <code>PLAINTEXT_URL</code> 時，只有 <code>localhost</code> 可以登入。如果用戶端會以多個名稱連到伺服器，請用逗號分隔這些名稱。</p>
+<p>上面的指令只會在本機上公開連接埠，讓同一台機器上的反向代理可以連到它。如果你的代理在其他地方執行，請移除 <code>127.0.0.1:</code>。使用 <code>https://</code> 位址時，每個回應也都會傳送 <code>Strict-Transport-Security</code>。除了你自己的機器和私人網路之外，命令列會拒絕一般的 <code>http://</code>。</p>
+
+<h2 id="first-account">建立第一個帳號</h2>
+<p>第一個註冊的帳號會成為管理員，不需要輸入任何代碼，所以伺服器一啟動，就請立即在應用程式中或用 <code>plaintext signup</code> 建立你的帳號。之後的每個人都需要管理員提供的一次性邀請，這個邀請由 <code>plaintext user invite</code> 產生，有效期為七天。邀請也會讓雙方互相驗證，所以任何一方都不必在對方的金鑰上信任伺服器。伺服器不會儲存任何電子郵件地址。</p>
+
+<h2 id="settings">設定</h2>
+<p>所有設定都是選用的，只有在你自己的機器以外的地方，才必須設定 <code>PLAINTEXT_URL</code>。</p>
+<table>
+<thead><tr><th scope="col">變數</th><th scope="col">用途</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>用戶端使用的位址，例如 <code>https://vault.example.com</code>（多個位址請以逗號分隔）。登入會為這個位址簽署，伺服器則會拒絕為任何其他位址簽署的登入。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>監聽位址，預設為 <code>0.0.0.0:8080</code>。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>資料庫路徑，預設為 <code>plaintext.db</code>，在映像檔中則是 <code>/data/plaintext.db</code>。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>伺服器位於一個會設定 <code>X-Forwarded-For</code> 的反向代理後方，所以速率限制會以代理看到的位址計算。如果用戶端可以直接連到伺服器，就不要設定這個變數，否則它們可以自行指定自己的位址。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>每個帳號可以儲存的容量。超過上限的寫入會被拒絕，但讀取、刪除，以及從保險庫中移除成員仍可正常運作。未設定代表沒有上限。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>由命令列讀取，而不是伺服器：如果你自行架設檢視器的副本，分享連結會在這裡開啟（請參閱<a href="#links">分享連結</a>）。</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">經營代管服務</h3>
+<p>同一個伺服器也可以像 Plaintext Cloud 一樣，為你不認識的人提供服務。以下設定只用於這種情況：</p>
+<table>
+<thead><tr><th scope="col">變數</th><th scope="col">用途</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>任何人都可以不經邀請就註冊。之後只能以完全相符的使用者名稱找到其他人，只有管理員能列出所有人，而且每個位址每小時最多只能註冊 10 次、登入失敗 30 次。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>在開放註冊且伺服器還沒有任何帳號時必須設定：一個不含句點的隨機字串，第一個帳號必須提供它，這樣成為管理員的才會是你，而不是第一個找到這個伺服器的陌生人。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>第一個帳號之後的每個帳號，都會從這麼多天的試用方案開始。方案到期後，帳號會變成唯讀，直到續訂為止，但讀取、匯出和刪除仍可正常運作。管理員可以用 <code>plaintext user plan</code> 設定方案。請一併設定 <code>PLAINTEXT_QUOTA_MB</code>，因為試用方案和付費方案可以儲存的容量就是由它決定。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>刪除已維持唯讀 12 個月且期間沒有任何登入的帳號，最早從這個時間（自 1970 年起的秒數）開始計算。只有在你的服務條款允許，而且你的使用者所用的每個應用程式都會對此發出警告時，才設定這個變數。曾經透過 Stripe 付款的帳號，只會在寄送電子郵件到其結帳時填寫的地址 60 天後才被刪除，這需要設定 <code>PLAINTEXT_MAILGUN_API_KEY</code> 和 <code>PLAINTEXT_MAILGUN_DOMAIN</code>。那封電子郵件是為 Plaintext Cloud 撰寫的（信中提到它的名稱、連結到它的服務條款，並把回覆寄到它的支援信箱），所以在你自己的伺服器上請不要設定這些變數，這類帳號就會保留下來。未設定時，任何東西都永遠不會被刪除。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>讓 Stripe 的結帳和發票事件為付費帳號延續方案，僅限列出的價格 ID。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>一把具有 Subscriptions: write 權限的受限金鑰，讓刪除或停用帳號時能取消其訂閱（如果要在刪除前寄送上述電子郵件，還需要 Checkout Sessions: read）。除了 Mailgun（見上方）和儲存貯體（見下方）之外，這是伺服器唯一的對外連線。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>讓一個人以團隊的形式為其他人的方案付費，透過伺服器建立的 Stripe Checkout Sessions 按席位計費，並選擇團隊中的成員。擁有者無法讀取任何人的資料。請在 Stripe 的顧客入口網站中關閉數量變更，因為席位是透過 Plaintext 變更的，並讓 webhook 也傳送 <code>customer.subscription.deleted</code>。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>使用者付費購買方案的地方，例如 Stripe Payment Link。試用中或方案已到期的使用者會看到它，而且只有當它位於 Stripe 自己的網域上時，應用程式才會提供這個選項。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> 和其他 <code>PLAINTEXT_S3_*</code></th><td>把附件存放在相容於 S3 的儲存貯體中（Amazon S3、Cloudflare R2、Backblaze B2、MinIO），而不是資料庫中。<code>plaintext-server move-files-to-s3</code> 可以在伺服器執行時搬移已經儲存的附件。請依照 README 的說明，用版本控制和生命週期規則備份儲存貯體。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>一則每個應用程式都會向每個人顯示、直到對方關閉為止的通知，例如服務條款即將變更（<code>\n</code> 會換行），如果你提供了一般的 <code>https://</code> 位址，通知中還會有一個開啟該位址的按鈕。</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> 完整說明了這裡的每一項設定，DESIGN.md 的「Plans」一節則說明了方案和 Stripe 事件的運作方式。</p>
+
+<h2 id="links">分享連結</h2>
+<p>分享連結會在 <code>getplaintext.org/s/</code> 上的一個靜態頁面中開啟，並在瀏覽器中解密，而你的伺服器永遠看不到金鑰，因為金鑰只存在於連結的片段（fragment）中。如果也想讓這個頁面使用你自己的網域，請把儲存庫中 <code>docs/s/</code> 的副本架設在保險庫伺服器以外的任何地方，並設定 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>，記得保留結尾的斜線，因為頁面會從它自己所在的位置載入檔案。它不能是保險庫伺服器，因為提供該頁面指令碼的人可以讀取金鑰。</p>
+
+<h2 id="backups">備份</h2>
+<p>請備份 <code>plaintext</code> 磁碟區。逐一複製正在使用中的 SQLite 資料庫檔案，可能會剛好碰上寫入到一半的時候，所以伺服器在啟動時以及之後每小時，也會把自己的一致性副本寫入 <code>/data/backup/plaintext.db</code>，並一次性取代先前的副本。因此，磁碟區的每一份備份都會包含一份最多一小時前的完整資料庫，即使其中正在使用的檔案彼此不一致也一樣。你的保險庫只以密文形式存在其中，但它也包含伺服器看得到的資訊，例如使用者名稱、成員資格、裝置名稱和 IP 位址，所以請像對待伺服器本身一樣，妥善保護它的隱私。</p>
+
+<h3 id="restore">還原</h3>
+<p>請先停止伺服器，並在副本放好之前保持停止，因為執行中的伺服器會用還原的某個使用中檔案覆寫正確的副本。從備份中還原磁碟區，然後用副本取代使用中的資料庫，並刪除它旁邊使用中的預寫式記錄檔（write-ahead log），否則 SQLite 會把舊的記錄重新套用到還原後的檔案上：</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">管理使用者</h2>
+<p>管理員可以用 <code>plaintext user invite</code> 邀請使用者，用 <code>plaintext user ls</code> 列出使用者，並可以用 <code>plaintext user disable</code> 停用帳號，這會結束該帳號的工作階段，並停用它擁有的代理程式。如果這是誤操作，<code>plaintext user enable</code> 可以讓對方重新登入，但他們的代理程式仍會保持停用，因停用而取消的 Stripe 訂閱也仍會保持取消。沒有任何人，包括管理員在內，能夠復原帳號或讀取保險庫：只要忘記密碼，或是遺失秘密金鑰又同時失去所有裝置，該帳號的資料就再也找不回來，因為任何復原方式都等於在別處保存一份金鑰的副本。</p>
+    <nav class="next" aria-label="上一頁和下一頁"><a href="/zh-hant/docs/">&larr; 總覽</a><a href="/zh-hant/docs/apps/">應用程式 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 採用 MIT 授權，由 <a href="https://borodutch.com">Borodutch</a> 製作。這些文件取材自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，所有細節都在那裡。</p>
+  <nav aria-label="頁尾">
+    <a href="/zh-hant/">首頁</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">原始碼</a> <a href="/terms/">服務條款</a> <a href="/privacy/">隱私權</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="語言"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant" aria-current="page">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

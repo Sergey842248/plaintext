@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إضافة المتصفح · مستندات Plaintext</title>
+<meta name="description" content="تشغّل إضافة Plaintext لـ Chrome وFirefox نواة Rust في WebAssembly، ولا تملأ بيانات تسجيل الدخول إلا على الموقع المطابق، وتفتح القفل بكلمة مرورك أو بمفتاح أمان أو بـ Touch ID أو Windows Hello.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/extension/">
+<meta property="og:title" content="إضافة المتصفح · مستندات Plaintext">
+<meta property="og:description" content="تشغّل إضافة Plaintext لـ Chrome وFirefox نواة Rust في WebAssembly، ولا تملأ بيانات تسجيل الدخول إلا على الموقع المطابق، وتفتح القفل بكلمة مرورك أو بمفتاح أمان أو بـ Touch ID أو Windows Hello.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "إضافة المتصفح", "item": "https://getplaintext.org/ar/docs/extension/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/">المستندات</a> <a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a> <a href="/ar/docs/security/">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; الإضافة</p>
+    <h1 data-calm>تملأ الإضافة بيانات تسجيل دخولك في Chrome وFirefox</h1>
+    <p data-calm>تشغّل الإضافة تطبيق Plaintext نفسه الذي يشغّله سطر الأوامر، مترجَمًا إلى WebAssembly، فتتحقق وتدمج وتحمي من الإرجاع إلى إصدارات أقدم تمامًا كما يفعل كل تطبيق آخر. ولا تفعل JavaScript سوى نقل البايتات ورسم النافذة المنبثقة.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/" aria-current="page">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">الحالة</h2>
+<p>الإضافة <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">متاحة على Chrome Web Store</a>، الذي تثبّت منه Brave ومتصفحات Chromium الأخرى أيضًا، و<a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">على Edge Add-ons</a> لمتصفح Microsoft Edge. أما إصدار Firefox فينتظر مراجعة Mozilla على Firefox Add-ons. تسجّل الدخول إليها بحساب لديك بالفعل، لأن الإضافة لا تنشئ حسابات. وعلى Mac، يحصل Safari على الإضافة نفسها داخل تطبيق Plaintext.</p>
+
+<h2 id="filling">الملء</h2>
+<ul>
+<li><strong>المطابقة.</strong> تُعرض بيانات تسجيل الدخول على النطاق القابل للتسجيل نفسه الذي حُفظت له، باستخدام قائمة Public Suffix List مضمّنة، أو على المضيف نفسه تمامًا فقط حين يطلب العنصر ذلك. ولا تُعرض بيانات تسجيل دخول <code>https://</code> أبدًا على صفحة <code>http://</code> عادية.</li>
+<li><strong>أين يحدث الملء.</strong> لا يذهب الملء إلا إلى الإطار العلوي في علامة التبويب، ولا يذهب أبدًا إلى الإطارات الداخلية. تأخذ الإضافة عنوان الصفحة من المتصفح، ولا تأخذه أبدًا من الصفحة، والنموذج الذي يرسل كلمة المرور إلى موقع آخر لا يحصل على شيء ما لم تكن بيانات تسجيل الدخول محفوظة لذلك الموقع أيضًا، ويُتحقق من ذلك مقابل وجهة النموذج ووجهة كل زر إرسال.</li>
+<li><strong>متى يحدث الملء.</strong> لا تصل الأسرار إلى الصفحة إلا حين تختار بيانات تسجيل دخول في النافذة المنبثقة أو تضغط اختصار الملء. والعلامة الصغيرة في حقول تسجيل الدخول لا تفعل سوى فتح النافذة المنبثقة، فلا تستطيع الصفحة تغيير مظهر ما يقوم بالملء أو تغطيته.</li>
+<li><strong>الحفظ.</strong> بعد أن ترسل نموذج تسجيل دخول، يعرض زر شريط الأدوات شارة، وتسألك النافذة المنبثقة إن كنت تريد حفظ بيانات تسجيل الدخول أو تحديث كلمة مرورها. ولا ترى الصفحة شيئًا في الحالتين. وتذهب بيانات تسجيل الدخول الجديدة إلى الخزنة الافتراضية للحساب.</li>
+</ul>
+
+<h2 id="unlock">فتح القفل</h2>
+<p>تفتح القفل بكلمة مرورك، أو بمفتاح أمان FIDO2 ورمز PIN الخاص به، أو بأداة المصادقة المدمجة في الحاسوب، مثل Touch ID أو Windows Hello، عبر مفتاح مرور. ولم تُجرَّب مفاتيح الأمان ومفاتيح المرور حتى الآن إلا على أدوات مصادقة محاكاة. وقد يُزامَن مفتاح المرور هذا مع أجهزتك الأخرى عبر حسابك لدى Apple أو Google أو Microsoft، وتنبّهك إعدادات الإضافة إلى ذلك قبل إنشائه. لا يفعل مفتاح الأمان أو مفتاح المرور سوى تحرير نسخة من مفتاح الحساب موجودة أصلًا في هذا المتصفح، مُحكمة بمخرجات PRF الخاصة بمفتاح الأمان؛ ولا يحلّ أبدًا محل المفتاح السري أو كلمة مرورك على جهاز جديد. وفقدانه لا يكلّفك شيئًا، لأن كلمة مرورك ما زالت تفتح القفل. وتجري إضافته في علامة تبويب إعدادات الإضافة، لأن النافذة المنبثقة في شريط الأدوات تُغلق حين تأخذ مطالبة المتصفح التركيز.</p>
+
+<h2 id="storage">ما تحتفظ به</h2>
+<ul>
+<li><strong>في <code>storage.local</code>:</strong> خادم كل حساب واسم المستخدم والمفتاح السري، مُحكمة بكلمة مرورك عبر Argon2id، ونسخ خزنات الحساب وحلقة مفاتيحه، مُحكمة بمفتاح الحساب، فتصمد الحماية من الإرجاع والمفاتيح المثبّتة بعد إعادة التشغيل.</li>
+<li><strong>في <code>storage.session</code>:</strong> رمز الجلسة ومفتاح الحساب ما دام القفل مفتوحًا. ويعيش هذا التخزين في الذاكرة فقط ويختفي حين يُغلق المتصفح.</li>
+<li><strong>المقايضة.</strong> لا يملك ملف تعريف المتصفح سلسلة مفاتيح من نظام التشغيل، فمن ينسخ ملف التعريف يستطيع تخمين كلمة مرورك دون اتصال بسرعة Argon2، وهو الموقف نفسه لمن يملك قاعدة بيانات الخادم مع مفتاحك السري.</li>
+</ul>
+
+<h2 id="locking">القفل</h2>
+<p>تُقفل الإضافة بعد مدة الخمول التي تختارها، عشر دقائق افتراضيًا، وحين يُغلق المتصفح. والقفل من الإضافة ينهي جلسة الخادم أيضًا. أما إغلاق المتصفح فلا يستطيع ذلك، فتنتهي صلاحية ذلك الرمز وفق جدول الخادم، لكن لا تبقى أي نسخة منه على الجهاز. والاستثناء هو جلسة مفتاح الأمان الخاصة، التي لا يمسّها القفل، ويبقى رمزها في تخزين الإضافة، مُحكمًا بمخرجات مفتاح الأمان، حتى تزيل مفتاح الأمان أو الحساب من الإضافة.</p>
+    <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/apps/">&rarr; التطبيقات</a><a href="/ar/docs/cli/">سطر الأوامر &larr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

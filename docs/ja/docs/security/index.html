@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja" data-copied="クリップボードにコピーしました">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>セキュリティモデル · Plaintextドキュメント</title>
+<meta name="description" content="Plaintextの脅威モデルと暗号。敵対的なサーバー、パスワードと128ビットのシークレットキー、X25519 + ML-KEM-768のハイブリッド封印、Ed25519 + ML-DSA-65の署名、XChaCha20-Poly1305、既知の限界を解説します。">
+<link rel="canonical" href="https://getplaintext.org/ja/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://getplaintext.org/ja/docs/security/">
+<meta property="og:title" content="セキュリティモデル · Plaintextドキュメント">
+<meta property="og:description" content="Plaintextの脅威モデルと暗号。敵対的なサーバー、パスワードと128ビットのシークレットキー、X25519 + ML-KEM-768のハイブリッド封印、Ed25519 + ML-DSA-65の署名、XChaCha20-Poly1305、既知の限界を解説します。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintextのロゴと「どのサーバーにも決して読めないポスト量子パスワードマネージャー」という一文が、暗い背景に並ぶ暗号文の上に表示されています。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "セキュリティモデル", "item": "https://getplaintext.org/ja/docs/security/"}], "inLanguage": "ja"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">コンテンツへスキップ</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ja/" aria-label="Plaintextホーム" translate="no">plain<span>text</span></a>
+  <nav aria-label="サイト">
+    <a href="/ja/docs/">ドキュメント</a> <a href="/ja/docs/self-hosting/">セルフホスト</a> <a href="/ja/docs/security/" aria-current="page">セキュリティ</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|there is no prelogin to downgrade">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>ドキュメント</b> &middot; セキュリティモデル</p>
+    <h1 data-calm>Plaintextは、信頼できないサーバーを前提に作られています</h1>
+    <p data-calm>Plaintextは、データベースが漏れるかもしれないというだけでなく、サーバーが敵対的であることを前提にしています。サーバーはどの応答でも嘘をつき、古いデータを再送し、アイテムを削除したり並べ替えたりし、誤った公開鍵を配り、受け取ったものをすべて記録できます。そのどれによっても、シークレットに手が届いてはなりません。</p>
+  </div>
+  <nav class="toc" aria-label="ドキュメント">
+    <ol>
+      <li><a href="/ja/docs/">概要</a></li>
+      <li><a href="/ja/docs/self-hosting/">セルフホスト</a></li>
+      <li><a href="/ja/docs/apps/">アプリ</a></li>
+      <li><a href="/ja/docs/extension/">拡張機能</a></li>
+      <li><a href="/ja/docs/cli/">コマンドライン</a></li>
+      <li><a href="/ja/docs/sharing/">共有</a></li>
+      <li><a href="/ja/docs/agents/">エージェントとMCP</a></li>
+      <li><a href="/ja/docs/security/" aria-current="page">セキュリティモデル</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">サーバーにできること、できないこと</h2>
+<table>
+<thead><tr><th scope="col">サーバーにできること</th><th scope="col">サーバーにできないこと</th></tr></thead>
+<tbody>
+<tr><td>ユーザー名、誰がどの保管庫にどのロールで参加しているか、アイテムの数、パディングされたサイズ、書き込み時刻、デバイス名、IPアドレスを見る</td><td>アイテム、タイトル、URL、メモ、保管庫名、受信トレイのメッセージ、添付ファイルを読む</td></tr>
+<tr><td>サービスを拒否したり、すべてを削除したりする</td><td>パスワードをオフラインで総当たりする（128ビットのシークレットキーも必要になるため）</td></tr>
+<tr><td>まったく新しいデバイスに古いが本物の保管庫を渡したり、2台のデバイスを別々の分岐に留めたりする</td><td>クライアントに検出されずに、アイテムを差し替え、削除、追加、改ざんしたり、デバイスを巻き戻したり、2つの分岐をつなぎ合わせたりする</td></tr>
+<tr><td>まだ誰も確認していない人に偽のユーザーを紹介する</td><td>ピン留めまたは確認済みの相手の鍵を差し替えたり、所有者がコミットしていない保管庫の鍵を渡したりする</td></tr>
+<tr><td>閲覧者や削除されたメンバーに、サーバー側だけで書き込ませる</td><td>その書き込みをほかのメンバーに受け入れさせる（マニフェストは署名され、メンバー名簿と照合されるため）</td></tr>
+</tbody>
+</table>
+<p>信頼されるのはクライアント、つまりネイティブアプリ、署名付きビルド、このサイトのウェブアプリです。保管庫サーバーは鍵に触れるコードを一切配信しないため、改ざんできるウェブ保管庫は存在せず、共有リンクのビューアーはこのサイト上の静的ページです。唯一の例外は選択によるものです。自分のサーバーを運用している人は、そのマシンをすでに信頼している人のために、サーバー独自のウェブアプリのコピーを有効にできます。これはデフォルトでは無効です。</p>
+
+<h2 id="keys">鍵</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>シークレットキー</strong>は、最初のデバイスで作られる128ビットのランダムな値で、そのデバイスのキーチェーンと緊急キットに保管されます。デバイスの外に出るのは自分の保管庫の中に封印されたときだけなので、盗まれたデータベースをパスワードの推測でクラックすることはできません。</li>
+<li><strong>サーバーが選んだものが鍵に使われることはありません。</strong>ソルトとArgon2idの設定はプロトコルのバージョンごとに固定されており、サーバーが嘘をつけるプレログインの呼び出しもないため、サーバーがデバイスに弱い暗号化を使わせることはできません。</li>
+<li><strong>サインイン</strong>では、タイムスタンプとサーバーのアドレスにサインイン用の鍵で署名します。そのため、サーバーが保存するのは公開鍵だけで、傍受したサインインを再利用することはできず、よく似た偽のサーバーがそれを本物のサーバーに中継することもできません。</li>
+<li><strong>ID鍵はランダム</strong>で、パスワードから導出されないため、パスワードを変更しても、ID、ほかの人がそれに対して行ったピン留め、すべての保管庫がそのまま残ります。</li>
+<li><strong>復旧手段はありません。</strong>パスワードを失うか、シークレットキーとすべてのデバイスを両方とも失うと、データは失われます。管理者や家族による復旧は、鍵の預託にあたるからです。</li>
+</ul>
+
+<h2 id="post-quantum">ポスト量子暗号</h2>
+<p>今日暗号文を記録した攻撃者は、後で量子コンピューターで破れるようになるのを待つことができます。そのためPlaintextは、すべての公開鍵演算をポスト量子の演算と組み合わせています。</p>
+<ul>
+<li>保管庫の鍵と受信トレイのメッセージに使われる<strong>相手への封印</strong>では、一時的なX25519鍵とML-KEM-768（FIPS 203）を組み合わせて使います。データの鍵はX-Wingのコンバイナーで得られます。両方の共有シークレットと、一時的なX25519公開鍵と受信者のX25519公開鍵のSHA3-256ハッシュを取り、さらにHKDF-SHA256にかけたものです。X25519とML-KEM-768の両方が破られない限り封印は保たれるため、新しいほうのML-KEMに欠陥があってもX25519が残ります。</li>
+<li>ID、メンバー名簿、マニフェスト、メッセージ、サインインに対する<strong>署名</strong>は、同じバイト列に対するEd25519とML-DSA-65（FIPS 204）の署名で、両方が検証できた場合にのみ有効とみなされます。</li>
+<li><strong>それ以外のすべて</strong>は256ビット鍵の共通鍵暗号で、グローバーのアルゴリズムでも強度は半分になるだけです。</li>
+<li>アプリとコマンドラインからの<strong>通信</strong>はまずX25519MLKEM768鍵交換を提示し、拡張機能ではブラウザが同じことを行います。実際にその鍵交換が使われるかどうかは、サーバーのTLS次第です。</li>
+</ul>
+<p>例外は4つあります。</p>
+<ul>
+<li><strong>シークレットキー</strong>は、サーバーのデータベースも手に入れた相手に対して、グローバーのアルゴリズムのもとで約64ビットの安全性を持ちます。これは128ビットのシークレットならどれも同じで、それにパスワードと、推測1回ごとに必要なArgon2idの実行が加わります。</li>
+<li><strong>セキュリティキー</strong>は、ハードウェア内で生成したECDSAまたはEd25519で応答します。これはセキュリティキーを所有していることの証明にすぎず、それによって誰かが保管庫の鍵を得ることは決してありません。</li>
+<li>ウェブサイト用に保存された<strong>パスキー</strong>は、各サイトが求めるアルゴリズムを使います。現在はP-256です。</li>
+<li><strong>鍵のフィンガープリント</strong>は、読み上げられる短さに抑えたSHA-256の120ビットです。一致するものを見つけるには、それぞれに鍵生成を含む量子ハッシュ評価がおよそ2<sup>60</sup>回必要です。</li>
+</ul>
+
+<h2 id="blobs">どこでも同じ1つの構成</h2>
+<p>すべての封印されたデータは<code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>の形式で、バージョンバイトを関連データに含み、2つ目の暗号方式やレガシーな経路はありません。各アイテムは1つのデータで、関連データによって保管庫と自身のIDに結び付けられているため、サーバーがフィールドやアイテムを入れ替えることはできません。アイテムのJSONは256バイトの倍数に、添付ファイルはPadméの段階にパディングされるため、サーバーにわかるファイルのサイズは約6パーセントの誤差の範囲までです。</p>
+
+<h2 id="tamper">改ざんの検出</h2>
+<p>各保管庫には、すべてのアイテムにコミットする署名付きマニフェストがあり、各デバイスは保管庫ごとにカウンターを保持します。そのため、アイテムを削除したり追加したり、すでに見た保管庫の古いコピーを渡したりするサーバーは拒否されます。メンバーシップは署名付きでハッシュチェーンされたメンバー名簿で管理され、ラップされた保管庫の鍵はすべて所有者が署名した値と照合されるため、サーバーが所有者のコミットしていない鍵を渡すことはできません。連絡先の鍵は、クライアントが初めて見たときにピン留めされ、鍵のフィンガープリントか招待によって確認されます。その方法は<a href="/ja/docs/sharing/#verifying">共有のページ</a>で説明しています。</p>
+
+<h2 id="bitwarden">BitwardenとVaultwardenからの教訓</h2>
+<p>Scarlataらは<a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a>（USENIX Security 2026）で、4つのクラウド型パスワードマネージャーにプロトコル攻撃を見つけました。Plaintextの設計は、彼らがBitwardenとVaultwardenに見つけた次の攻撃に対処しています。</p>
+<table>
+<thead><tr><th scope="col">攻撃</th><th scope="col">Plaintextの対策</th></tr></thead>
+<tbody>
+<tr><th scope="row">プレログインでのKDFダウングレード</th><td>プレログインはありません。パラメーターは固定され、ソルトはシークレットキーから得られます。</td></tr>
+<tr><th scope="row">漏洩したデータベースからのオフライン推測</th><td>検証子はハイブリッド公開鍵で、128ビットのシークレットキーも必要です。</td></tr>
+<tr><th scope="row">フィールドやアイテムの入れ替え</th><td>アイテムごとに1つのAEADデータ、関連データに含めたID、すべてのデータにコミットする署名付きマニフェスト。</td></tr>
+<tr><th scope="row">サーバーによるアイテムごとの鍵の無効化</th><td>サーバーが制御する暗号設定はありません。</td></tr>
+<tr><th scope="row">認証のないレガシー暗号</th><td>AEADは1つだけでバージョンバイト付き、レガシーな経路はありません。</td></tr>
+<tr><th scope="row">鍵の預託と鍵の注入</th><td>ピン留めされたID、招待による証明と鍵のフィンガープリント、所有者が署名したメンバー名簿、ラップされたすべての鍵の確認。鍵の預託も管理者による復旧もありません。</td></tr>
+<tr><th scope="row">悪意のあるウェブ保管庫のコード</th><td>セルフホストしている人が独自のコピーを有効にしない限り、サーバーがホストする保管庫はありません。リンクビューアーはgetplaintext.org上の静的ページです。</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">既知の限界</h2>
+<ul>
+<li>ユーザー名、メンバーシップ、アイテムの数、サイズ、タイミング、デバイス名、IPアドレスなどの<strong>メタデータ</strong>は、サーバーに見えます。</li>
+<li><strong>新しいデバイスは最初の同期を信頼します。</strong>また、まだ誰も確認していない人は、初回利用時にディレクトリを信頼します。2つ目の隙は、招待と鍵のフィンガープリントで塞がれます。</li>
+<li><strong>デバイス間の分岐。</strong>サーバーは、あるデバイスの書き込みを別のデバイスから無期限に隠し続けることができます。どちらの分岐ももう一方につなぎ合わせることはできませんが、サーバーが再び統合するまで分かれたままになります。</li>
+<li><strong>履歴はすべて保持されます。</strong>そのため、何年も使った保管庫は、署名付きの履歴の分だけストレージの容量を使います。</li>
+</ul>
+<p>DESIGN.mdの<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">既知の限界</a>のセクションに、プロトコル全体とともに、そのすべてが詳しく記載されています。</p>
+    <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/agents/">&larr; エージェントとMCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>PlaintextはMITライセンスで、<a href="https://borodutch.com">Borodutch</a>が開発しています。このドキュメントは<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>と<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>をもとにしており、詳細はすべてそちらにあります。</p>
+  <nav aria-label="フッター">
+    <a href="/ja/">ホーム</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a> <a href="/terms/">利用規約</a> <a href="/privacy/">プライバシー</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="言語"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

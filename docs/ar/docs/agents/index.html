@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الوكلاء وMCP · مستندات Plaintext</title>
+<meta name="description" content="امنح السكربتات ووكلاء الذكاء الاصطناعي حسابات Plaintext خاصة بهم بأدوار وتواريخ انتهاء لكل خزنة، واحقن الأسرار بـ plaintext run وinject، واربط Claude Code أو Claude Desktop أو Cursor عبر خادم MCP.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/agents/">
+<meta property="og:title" content="الوكلاء وMCP · مستندات Plaintext">
+<meta property="og:description" content="امنح السكربتات ووكلاء الذكاء الاصطناعي حسابات Plaintext خاصة بهم بأدوار وتواريخ انتهاء لكل خزنة، واحقن الأسرار بـ plaintext run وinject، واربط Claude Code أو Claude Desktop أو Cursor عبر خادم MCP.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "الوكلاء وMCP", "item": "https://getplaintext.org/ar/docs/agents/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/">المستندات</a> <a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a> <a href="/ar/docs/security/">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; الوكلاء وMCP</p>
+    <h1 data-calm>السكربتات ووكلاء الذكاء الاصطناعي يحصلون على حسابات خاصة بهم</h1>
+    <p data-calm>الوكلاء حسابات حقيقية قائمة بذاتها يملكها شخص ما، ولا تصل إلا إلى الخزنات التي تمنحها لها. وهي تستخدم الأسرار بتشغيل أوامر تُحقن فيها الأسرار، فلا تنتهي القيم في سياق النموذج أو في سجلات المحادثات عن غير قصد. لكن ذلك ليس جدارًا أمام نموذج مصمّم على قراءتها؛ فالحدّ الفاصل هو الخزنات التي يستطيع الوكيل قراءتها.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/" aria-current="page">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">إنشاء وكيل</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>ينشئ هذا الأمر الحساب، ويثبّته ويتحقق منه نيابةً عنك، ويمنحه الوصول إلى الخزنة، ويطبع مفتاحه <code>ptk_…</code> ذا 256 بت مرة واحدة. يكون الوصول لكل خزنة على حدة، بدور وتاريخ انتهاء، وتفرضه المفاتيح، لأن الوكيل لا يتلقى أبدًا إلا مفاتيح الخزنات التي هو عضو فيها. لا يستطيع الوكلاء إنشاء خزنات أو دعوة أشخاص أو إنشاء وكلاء آخرين، ويمكنك أنت أو المسؤول تعطيل أي وكيل فورًا بالأمر <code>plaintext user disable</code>.</p>
+<p>لا يثق الوكيل إلا بمالكه: فهو لا يقبل خزنة إلا إذا كنت قد وقّعت إصدارًا ما من قائمة أعضاء تلك الخزنة، فلا يستطيع الخادم أن يعرض عليه خزنة من صنعه ليمدّه بأسرار أو ليجمع كلمات المرور التي يولّدها.</p>
+
+<h2 id="run">استخدام الأسرار دون رؤيتها</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>يجد المرجع <code>pt://Vault/Item/field</code> العنصر بعنوانه أو معرّفه، والحقل بتسميته، أو حقلًا مدمجًا: <code>password</code> أو <code>username</code> أو <code>url</code> أو <code>notes</code> أو <code>totp</code>. يستبدل <code>plaintext run</code> كل مرجع في البيئة، ومن ملف env أيضًا عبر <code>--env-file</code>، ويزيل <code>PLAINTEXT_AGENT_KEY</code> من الأمر الذي يشغّله. ويحوّل <code>plaintext inject</code> مراجع <code>{{ pt://… }}</code> في قالب إلى ملف. وخزنة لكل مشروع أو مرحلة، مع ملف env من أسطر <code>KEY=pt://…</code> مُضاف إلى المستودع، تمنحك أسرارًا لكل بيئة دون أي شيء جديد.</p>
+
+<h2 id="mcp">خادم MCP</h2>
+<p><code>plaintext mcp</code> خادم Model Context Protocol لوكلاء الذكاء الاصطناعي، ولا يعمل إلا بمفتاح وكيل، وليس بجلستك الخاصة أبدًا. ويمنح النموذج هذه الأدوات:</p>
+<table>
+<thead><tr><th scope="col">الأداة</th><th scope="col">ما تفعله</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>البحث عن الخزنات والعناصر.</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>قراءة الحقول غير السرية في العنصر؛ أما كلمات المرور والحقول المخفية والمفاتيح وأرقام البطاقات والملاحظات فتعود مراجعَ <code>pt://</code>.</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>تشغيل أمر مع الأسرار في بيئته، مع حذف صيغها الصريحة وبترميز base64 وبالترميز المئوي من المخرجات.</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>توليد كلمة مرور وإرجاعها.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>حفظ بيانات تسجيل دخول جديدة؛ ومع <code>generate=true</code> تُخزَّن كلمة مرور مولَّدة لا يراها النموذج أبدًا.</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>إنشاء محفظة عملات مشفّرة (EVM وBitcoin وSolana وTON و16 سلسلة أخرى) وحفظها في خزنة؛ يحصل النموذج على عناوينها وعلى مرجع <code>pt://</code>، ولا يحصل أبدًا على عبارة الاسترداد أو على أي مفتاح.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>سرد كل وسم مع عدد العناصر التي تحمله، وحيث يُسمح للوكيل بالتعديل، إعادة تسمية وسم على كل عنصر (وإعادة تسميته إلى وسم موجود تدمج الاثنين) أو إزالته.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>تسمية العناصر ذات كلمات المرور الضعيفة أو المكرّرة أو المسرّبة، أو عناوين <code>http://</code>، أو التي ليس لها رمز لمرة واحدة، على كل مستويات الوصول، ومنها وضع الأسماء فقط. ولا تذكر إلا الفحوص التي يخفق فيها العنصر، ولا تذكر أي قيمة أبدًا.</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>طلب الوصول من المالك؛ يصل الطلب إلى صندوق الوارد لديه وتنتهي صلاحيته بعد سبعة أيام.</td></tr>
+</tbody>
+</table>
+<p>لا يسلّم قيم الأسرار إلى النموذج إلا إذا ضبطت <code>PLAINTEXT_MCP_REVEAL=1</code>، الذي يضيف الأداة <code>read_secret</code>.</p>
+
+<h3 id="clients">إضافته إلى Claude Code أو Claude Desktop أو Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>يقرأ Claude Desktop الإدخال نفسه من <code>claude_desktop_config.json</code>، ويقرؤه Cursor من <code>~/.cursor/mcp.json</code>. لا ترى تطبيقات سطح المكتب دائمًا متغير PATH الخاص بالصدفة لديك، فإن لم يعثر أحدها على <code>plaintext</code>، فضع في <code>command</code> المسار الكامل الذي يطبعه <code>command -v plaintext</code>.</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>الخادم مُدرج في سجل MCP الرسمي باسم <code>org.getplaintext/plaintext</code>. وتتضمن الإصدارات التالية لـ 0.1.8 أيضًا <code>plaintext-mcp.mcpb</code>، وهي حزمة MCP تضم سطر الأوامر لـ Mac وWindows وLinux. افتحها في Claude Desktop فتطلب منك عنوان خادمك ومفتاح الوكيل، دون أي شيء آخر للتثبيت.</p>
+<p>حين يُشغَّل <code>plaintext mcp</code> دون مفتاح وكيل، يظل يسرد أدواته، ليتمكن التطبيق من عرض ما يقدّمه، ويردّ على كل استدعاء بشرح طريقة ضبط المفتاح.</p>
+
+<h2 id="boundary">أين يقع الحدّ الفاصل</h2>
+<p>إبقاء الأسرار خارج ردود النموذج يمنع تسرّبها عن غير قصد؛ لكنه ليس جدارًا أمام نموذج يريد سرًّا، لأن الأمر يستطيع تحويل السر قبل طباعته. الحدّ الحقيقي هو الخزنات التي يستطيع حساب الوكيل قراءتها، لذا لا تمنح كل وكيل إلا الخزنات التي يحتاجها، مع تاريخ انتهاء. وكل قراءة وكل كتابة يجريها الوكيل مسجّلة في سجل تدقيق الخزنة (<code>plaintext vault audit Infra</code>).</p>
+<p>لا يستعير الوكيل جلستك أبدًا. فسطر الأوامر الذي فتحت قفله لا يعمل إلا في الطرفية التي فتحته فيها، لذا لا تستطيع الأوامر التي تشغّلها أداة ذكاء اصطناعي، وليست لها طرفية، الوصول إلى خزناتك من خلاله. لكن النموذج الذي يملك صدفة على الجهاز نفسه وبالمستخدم نفسه يظل قادرًا على قراءة سلسلة مفاتيح ذلك المستخدم وملفاته، لذا شغّل الوكلاء بمستخدم نظام خاص بهم أو داخل حاوية.</p>
+    <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/sharing/">&rarr; المشاركة</a><a href="/ar/docs/security/">نموذج الأمان &larr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

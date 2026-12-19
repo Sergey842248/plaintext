@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="hi" data-copied="क्लिपबोर्ड पर कॉपी किया गया">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>एजेंट और MCP · Plaintext दस्तावेज़</title>
+<meta name="description" content="स्क्रिप्ट और AI एजेंटों को हर वॉल्ट के लिए रोल और मियाद के साथ उनके अपने Plaintext खाते दें, plaintext run और inject से गोपनीय वैल्यू इंजेक्ट करें, और MCP सर्वर के ज़रिए Claude Code, Claude Desktop या Cursor को कनेक्ट करें।">
+<link rel="canonical" href="https://getplaintext.org/hi/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://getplaintext.org/hi/docs/agents/">
+<meta property="og:title" content="एजेंट और MCP · Plaintext दस्तावेज़">
+<meta property="og:description" content="स्क्रिप्ट और AI एजेंटों को हर वॉल्ट के लिए रोल और मियाद के साथ उनके अपने Plaintext खाते दें, plaintext run और inject से गोपनीय वैल्यू इंजेक्ट करें, और MCP सर्वर के ज़रिए Claude Code, Claude Desktop या Cursor को कनेक्ट करें।">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="अंधेरे पेज पर सिफ़रटेक्स्ट की पंक्तियों के ऊपर Plaintext का लोगो और यह लाइन: “एक पोस्ट-क्वांटम पासवर्ड मैनेजर, जिसे कोई भी सर्वर कभी नहीं पढ़ सकता”।">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "एजेंट और MCP", "item": "https://getplaintext.org/hi/docs/agents/"}], "inLanguage": "hi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/hi/" aria-label="Plaintext होम" translate="no">plain<span>text</span></a>
+  <nav aria-label="साइट">
+    <a href="/hi/docs/">दस्तावेज़</a> <a href="/hi/docs/self-hosting/">सेल्फ़-होस्ट</a> <a href="/hi/docs/security/">सुरक्षा</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; एजेंट और MCP</p>
+    <h1 data-calm>स्क्रिप्ट और AI एजेंटों को उनके अपने खाते मिलते हैं</h1>
+    <p data-calm>एजेंट अपने-आप में पूरे खाते होते हैं, जिनका मालिक कोई व्यक्ति होता है, और उनकी पहुंच सिर्फ़ उन्हीं वॉल्ट तक होती है जो आप उन्हें देते हैं। वे गोपनीय वैल्यू का इस्तेमाल ऐसी कमांड चलाकर करते हैं जिनमें वे वैल्यू इंजेक्ट की जाती हैं, ताकि वे गलती से मॉडल के कॉन्टेक्स्ट या ट्रांसक्रिप्ट में न पहुंचें। यह उन्हें पढ़ने पर तुले मॉडल के सामने कोई दीवार नहीं है; असली सीमा यह है कि एजेंट कौन-से वॉल्ट पढ़ सकता है।</p>
+  </div>
+  <nav class="toc" aria-label="दस्तावेज़">
+    <ol>
+      <li><a href="/hi/docs/">अवलोकन</a></li>
+      <li><a href="/hi/docs/self-hosting/">सेल्फ़-होस्टिंग</a></li>
+      <li><a href="/hi/docs/apps/">ऐप</a></li>
+      <li><a href="/hi/docs/extension/">एक्सटेंशन</a></li>
+      <li><a href="/hi/docs/cli/">कमांड लाइन</a></li>
+      <li><a href="/hi/docs/sharing/">शेयरिंग</a></li>
+      <li><a href="/hi/docs/agents/" aria-current="page">एजेंट और MCP</a></li>
+      <li><a href="/hi/docs/security/">सुरक्षा मॉडल</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">एजेंट बनाएं</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>यह कमांड खाता बनाती है, उसे आपके लिए पिन और सत्यापित करती है, उसे वॉल्ट की एक्सेस देती है और उसकी 256-बिट <code>ptk_…</code> कुंजी एक बार प्रिंट करती है। एक्सेस हर वॉल्ट के लिए अलग होती है, एक रोल और मियाद के साथ, और इसे कुंजियों से लागू किया जाता है, क्योंकि एजेंट को सिर्फ़ उन्हीं वॉल्ट की कुंजियां मिलती हैं जिनमें वह शामिल है। एजेंट वॉल्ट नहीं बना सकते, लोगों को आमंत्रित नहीं कर सकते और दूसरे एजेंट नहीं बना सकते, और आप या कोई एडमिन <code>plaintext user disable</code> से किसी एजेंट को तुरंत बंद कर सकते हैं।</p>
+<p>एजेंट सिर्फ़ अपने मालिक पर भरोसा करता है: वह किसी वॉल्ट को तभी स्वीकार करता है जब आपने उस वॉल्ट की सदस्य सूची के किसी वर्शन पर साइन किया हो, इसलिए कोई सर्वर उसे अपना गढ़ा हुआ वॉल्ट दिखाकर न तो उसे गोपनीय जानकारी थमा सकता है और न ही उसके जनरेट किए पासवर्ड इकट्ठा कर सकता है।</p>
+
+<h2 id="run">गोपनीय वैल्यू को देखे बिना इस्तेमाल करें</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p><code>pt://Vault/Item/field</code> जैसा रेफ़रेंस आइटम को उसके टाइटल या id से और फ़ील्ड को उसके लेबल से ढूंढता है, या किसी बिल्ट-इन फ़ील्ड से: <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code> या <code>totp</code>। <code>plaintext run</code> एनवायरनमेंट में हर रेफ़रेंस को बदल देती है, <code>--env-file</code> के साथ किसी env फ़ाइल से भी, और जिस कमांड को शुरू करती है उससे <code>PLAINTEXT_AGENT_KEY</code> हटा देती है। <code>plaintext inject</code> किसी टेम्पलेट के <code>{{ pt://… }}</code> रेफ़रेंस को रेंडर करके एक फ़ाइल में लिखती है। हर प्रोजेक्ट या स्टेज के लिए एक वॉल्ट, और रिपॉज़िटरी में चेक-इन की गई <code>KEY=pt://…</code> लाइनों वाली एक env फ़ाइल, आपको बिना कुछ नया जोड़े हर एनवायरनमेंट के लिए अलग गोपनीय वैल्यू देती है।</p>
+
+<h2 id="mcp">MCP सर्वर</h2>
+<p><code>plaintext mcp</code> AI एजेंटों के लिए Model Context Protocol सर्वर है, और यह सिर्फ़ एजेंट कुंजी के साथ चलता है, आपके अपने सेशन के साथ कभी नहीं। यह मॉडल को ये टूल देता है:</p>
+<table>
+<thead><tr><th scope="col">टूल</th><th scope="col">यह क्या करता है</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>वॉल्ट और आइटम ढूंढता है।</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>किसी आइटम के गैर-गोपनीय फ़ील्ड पढ़ता है; पासवर्ड, छिपे हुए फ़ील्ड, कुंजियां, कार्ड नंबर और नोट <code>pt://</code> रेफ़रेंस के रूप में लौटते हैं।</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>गोपनीय वैल्यू को एनवायरनमेंट में रखकर कोई कमांड चलाता है, और आउटपुट से उनके सादे, base64 और percent-encoded रूप हटा देता है।</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>एक पासवर्ड जनरेट करके लौटाता है।</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>एक नया लॉगिन सेव करता है; <code>generate=true</code> के साथ यह एक जनरेट किया गया पासवर्ड स्टोर करता है, जिसे मॉडल कभी नहीं देखता।</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>एक क्रिप्टो वॉलेट (EVM, Bitcoin, Solana, TON और 16 दूसरी चेन) बनाता है और उसे वॉल्ट में सेव करता है; मॉडल को उसके पते और एक <code>pt://</code> रेफ़रेंस मिलता है, रिकवरी फ़्रेज़ या कोई कुंजी कभी नहीं।</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>हर टैग को इस संख्या के साथ दिखाता है कि कितने आइटम पर वह लगा है, और जहां एजेंट बदलाव कर सकता है, वहां किसी टैग का नाम हर आइटम पर बदलता है (किसी मौजूदा टैग का नाम देने पर दोनों मिल जाते हैं) या उसे हटा देता है।</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>कमज़ोर, दोबारा इस्तेमाल किए गए या लीक हुए पासवर्ड, <code>http://</code> पतों या बिना वन-टाइम कोड वाले आइटम के नाम बताता है, हर एक्सेस लेवल पर, सिर्फ़ नामों वाले लेवल पर भी। यह सिर्फ़ यह बताता है कि कोई आइटम कौन-सी जांच में फ़ेल होता है, कोई वैल्यू कभी नहीं।</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>मालिक से एक्सेस मांगता है; अनुरोध उनके इनबॉक्स में पहुंचता है और सात दिन बाद खत्म हो जाता है।</td></tr>
+</tbody>
+</table>
+<p>यह मॉडल को गोपनीय वैल्यू तब तक नहीं देता, जब तक आप <code>PLAINTEXT_MCP_REVEAL=1</code> सेट न करें, जिससे एक <code>read_secret</code> टूल जुड़ जाता है।</p>
+
+<h3 id="clients">इसे Claude Code, Claude Desktop या Cursor में जोड़ना</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop यही एंट्री <code>claude_desktop_config.json</code> से पढ़ता है, और Cursor इसे <code>~/.cursor/mcp.json</code> से पढ़ता है। डेस्कटॉप ऐप को हमेशा आपके शेल का PATH नहीं दिखता, इसलिए अगर उनमें से किसी को <code>plaintext</code> नहीं मिलता, तो <code>command -v plaintext</code> जो पूरा पाथ प्रिंट करता है, उसे <code>command</code> में डालें।</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>यह सर्वर आधिकारिक MCP Registry में <code>org.getplaintext/plaintext</code> के नाम से दर्ज है। 0.1.8 के बाद की रिलीज़ में <code>plaintext-mcp.mcpb</code> भी होता है, यानी एक MCP बंडल जिसके अंदर Mac, Windows और Linux के लिए कमांड लाइन है। इसे Claude Desktop में खोलें, तो यह आपके सर्वर का पता और एजेंट की कुंजी पूछता है, और कुछ और इंस्टॉल नहीं करना पड़ता।</p>
+<p>एजेंट कुंजी के बिना शुरू होने पर भी <code>plaintext mcp</code> अपने टूल की सूची दिखाता है, ताकि क्लाइंट बता सके कि यह क्या-क्या देता है, और हर कॉल का जवाब यह बताता है कि कुंजी कैसे सेट करें।</p>
+
+<h2 id="boundary">सीमा कहां है</h2>
+<p>गोपनीय वैल्यू को मॉडल के जवाबों से बाहर रखने से गलती से होने वाले लीक रुकते हैं; यह किसी गोपनीय वैल्यू को पाना चाहने वाले मॉडल के सामने दीवार नहीं है, क्योंकि कोई कमांड गोपनीय वैल्यू को प्रिंट करने से पहले उसे बदल सकती है। असली सीमा यह है कि एजेंट खाता कौन-से वॉल्ट पढ़ सकता है, इसलिए हर एजेंट को सिर्फ़ वही वॉल्ट दें जिनकी उसे ज़रूरत है, और मियाद के साथ दें। एजेंट की हर रीड और हर बदलाव वॉल्ट के ऑडिट लॉग में दर्ज होता है (<code>plaintext vault audit Infra</code>)।</p>
+<p>एजेंट कभी आपका सेशन उधार नहीं लेता। आपकी अनलॉक की गई कमांड लाइन सिर्फ़ उसी टर्मिनल में काम करती है जिसमें आपने उसे अनलॉक किया था, इसलिए कोई AI टूल जो कमांड चलाता है, उनका कोई टर्मिनल नहीं होता और वे उसके ज़रिए आपके वॉल्ट तक नहीं पहुंच सकतीं। फिर भी, जिस मॉडल के पास उसी मशीन पर उसी उपयोगकर्ता के रूप में शेल है, वह उस उपयोगकर्ता की कीचेन और फ़ाइलें पढ़ सकता है, इसलिए एजेंटों को उनके अपने OS उपयोगकर्ता के तहत या किसी कंटेनर में चलाएं।</p>
+    <nav class="next" aria-label="पिछला और अगला"><a href="/hi/docs/sharing/">&larr; शेयरिंग</a><a href="/hi/docs/security/">सुरक्षा मॉडल &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT लाइसेंस के तहत है और इसे <a href="https://borodutch.com">Borodutch</a> ने बनाया है। ये दस्तावेज़ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> और <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> से लिए गए हैं, जिनमें हर बारीकी है।</p>
+  <nav aria-label="फ़ुटर">
+    <a href="/hi/">होम</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a> <a href="/terms/">शर्तें</a> <a href="/privacy/">प्राइवेसी</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="भाषा"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

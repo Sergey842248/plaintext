@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kommandorad · Plaintext-dokumentation</title>
+<meta name="description" content="Installera kommandoradsverktyget plaintext på macOS, Linux eller Windows, verifiera en version, registrera dig, hantera objekt, valv och konton, lås upp per terminal och använd en FIDO2-säkerhetsnyckel.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/cli/">
+<meta property="og:title" content="Kommandorad · Plaintext-dokumentation">
+<meta property="og:description" content="Installera kommandoradsverktyget plaintext på macOS, Linux eller Windows, verifiera en version, registrera dig, hantera objekt, valv och konton, lås upp per terminal och använd en FIDO2-säkerhetsnyckel.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Kommandorad", "item": "https://getplaintext.org/sv/docs/cli/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/self-hosting/">egen server</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; kommandorad</p>
+    <h1 data-calm>Ditt valv fungerar i terminalen med kommandot plaintext</h1>
+    <p data-calm>Kommandoraden är i dag den mest kompletta Plaintext-klienten och täcker allt från registrering och delning av valv till agenter och import, och den förvarar din hemliga nyckel och din session i operativsystemets nyckelring.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/" aria-current="page">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/">Delning</a></li>
+      <li><a href="/sv/docs/agents/">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">Installera</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>Innan installationsprogrammet packar upp något kontrollerar det att versionens kontrollsummor är signerade med Plaintexts releasenyckel och att nedladdningen stämmer med dem. npm-paketen innehåller samma binärer från versionen, kontrollerade på samma sätt innan de publiceras, och de fungerar på Windows från och med första versionen efter 0.1.8. På Windows installerar <a href="https://scoop.sh">Scoop</a> verktyget från vår bucket med <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> och sedan <code>scoop install plaintext/plaintext</code>, <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> installerar det med <code>choco install plaintext</code>, och Windows-versionerna finns också på <a href="https://github.com/backmeupplz/plaintext/releases/latest">sidan med versioner</a>, medan <code>cargo install</code> bygger det från källkoden, vilket på Linux kräver libudevs headerfiler och pkg-config (<code>libudev-dev</code> på Debian och Ubuntu, <code>systemd-devel</code> på Fedora).</p>
+
+<h3 id="linux">Paketförråd för Linux</h3>
+<p>På Debian 13, Ubuntu 24.04 och Fedora 40 eller senare kan du lägga till vårt apt- eller dnf-förråd en gång, och sedan installeras och uppdateras kommandoraden (<code>plaintext</code>, för x86-64 och 64-bitars ARM) och skrivbordsappen (<code>plaintext-desktop</code>, för x86-64) tillsammans med resten av systemet. Förråden är signerade med registrets egna nycklar (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). De är inte releasenyckeln som signerar varje versions <code>SHA256SUMS</code> (<a href="#verify">se nedan</a>). Bara förrådens index är signerade, inte varje paket: apt och dnf kontrollerar varje paket mot SHA-256-summan i det signerade indexet, och det är därför dnf-förrådet anger <code>gpgcheck=0</code> med <code>repo_gpgcheck=1</code>.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>På Ubuntu 24.04 LTS och 26.04 LTS kan du i stället använda vår PPA, som Launchpad bygger från källkoden för x86-64 och 64-bitars ARM, inklusive skrivbordsappen, och signerar med sin egen nyckel:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>Varje version innehåller också själva <code>.deb</code>- och <code>.rpm</code>-filerna, och i AUR finns <code>plaintext-bin</code> och <code>plaintext-desktop-bin</code>.</p>
+
+<h3 id="verify">Kontrollera en version själv</h3>
+<p>Varje version har en <code>SHA256SUMS</code>-fil signerad med releasenyckeln, så att du kan kontrollera allt du laddar ner därifrån. Ladda ner arkivet du vill ha tillsammans med <code>SHA256SUMS</code> och <code>SHA256SUMS.sig</code> till samma mapp och lägg nyckeln i en fil där. Fråga sedan <code>ssh-keygen</code>, som följer med macOS och med OpenSSH på Linux, om signaturen är giltig, och kontrollera att arkivet stämmer med summorna med <code>shasum</code>, eller med <code>sha256sum -c --ignore-missing SHA256SUMS</code> på ett Linuxsystem som saknar <code>shasum</code> (på Alpine installerar du coreutils först).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">Första stegen</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code> skriver ut din hemliga nyckel en gång och sparar också en inloggning för det nya kontot i dess personliga valv, med lösenordet och den hemliga nyckeln, precis som 1Passwords eget kontoobjekt. Förvara den hemliga nyckeln utanför valvet också, eftersom en kopia inuti inte kan öppna det.</p>
+
+<h2 id="accounts">Flera konton</h2>
+<p>Du kan ha konton på flera servrar, till exempel familjens och en för jobbet. Varje <code>signup</code> eller <code>signin</code> lägger till ett konto och gör det till standardkonto. <code>plaintext account ls</code> listar dem, <code>plaintext account use NAME</code> byter konto, och <code>--account alice@vault.example.com</code> (eller <code>PLAINTEXT_ACCOUNT</code>) väljer ett för ett enskilt kommando. <code>plaintext account delete</code> raderar kontot från servern för gott, efter att ha frågat efter ditt lösenord och användarnamn; valv som du delar finns kvar hos de andra.</p>
+
+<h2 id="unlocking">Låsa upp och låsa</h2>
+<p>Din hemliga nyckel och din upplåsta session finns i operativsystemets nyckelring: nyckelringen i macOS, Windows Credential Manager eller Secret Service i Linux. På datorer utan nyckelring sparar <code>PLAINTEXT_KEYCHAIN=file</code> dem i stället i filer med behörigheten 0600.</p>
+<ul>
+<li><strong>Per terminal.</strong> En upplåsning varar i 12 timmar och gäller på macOS och Linux bara i den terminal där du låste upp, precis som <code>sudo</code>. Ett kommando utan terminal, till exempel ett skript, ett bakgrundsjobb eller något som ett AI-verktyg kör, kan inte använda den och bör använda en <a href="/sv/docs/agents/">agentnyckel</a>. På Windows delas sessionen tills vidare av alla program som din användare kör.</li>
+<li><strong>Låsa.</strong> <code>plaintext lock</code> avslutar även sessionen på servern, utom en säkerhetsnyckels session, som stannar hos nyckeln.</li>
+<li><strong>Sessioner.</strong> <code>plaintext sessions</code> listar dina enheters sessioner, och <code>--end</code> loggar ut en av dem.</li>
+</ul>
+
+<h2 id="security-keys">Säkerhetsnycklar</h2>
+<p>På en dator som redan är inloggad konfigurerar <code>plaintext key add NAME</code> den anslutna FIDO2-säkerhetsnyckeln, till exempel en YubiKey. Därefter frågar <code>plaintext unlock</code> (eller vilket kommando som helst) i en ny terminal efter nyckelns PIN-kod och en beröring i stället för ditt lösenord. Nyckeln måste ha en FIDO2-PIN-kod, så en beröring ensam låser aldrig upp; på en YubiKey ställer du in en med <code>ykman fido access change-pin</code>. Att tappa bort en nyckel kostar ingenting, eftersom ditt lösenord fortfarande låser upp, och en ny enhet behöver fortfarande ditt lösenord och din hemliga nyckel. <code>plaintext key ls</code> listar nycklarna och <code>plaintext key remove NAME</code> tar bort en.</p>
+<p>Det här fungerar på macOS, Windows och Linux. Att bygga från källkoden på Linux kräver libudev och pkg-config, och din användare behöver åtkomst till <code>/dev/hidraw*</code>, vilket systemd ger den som är inloggad vid datorn. <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> har detaljerna för Windows och äldre nycklar.</p>
+
+<h3 id="signin-keys">En säkerhetsnyckel för inloggning</h3>
+<p><code>plaintext signin-key add NAME</code> gör den anslutna nyckeln till ett krav när du loggar in på ditt konto på en ny enhet, utöver ditt lösenord och din hemliga nyckel, så att ett stulet lösenord och en stulen hemlig nyckel inte räcker. Kommandot visar tio återställningskoder en gång, och dem bör du förvara skilt från dina nycklar. Kommandoraden och tillägget frågar nyckeln själva; apparna öppnar en sida på din server som frågar nyckeln i webbläsaren, och där bör du bara godkänna en inloggning som du själv just har påbörjat. <code>plaintext signin-key direct-only on</code> stänger av den sidan för ditt konto. Krypteringen ändras inte: nyckeln styr vem som får en session, aldrig valvnycklarna.</p>
+
+<h2 id="secrets">Håll hemligheter borta från argumenten</h2>
+<p><code>--password</code>, <code>--totp</code> och <code>--concealed LABEL</code> utan värde frågar efter hemligheten, eller läser, när stdin kommer från en pipe, en rad var i den ordningen, eftersom andra användare på datorn kan se ett kommandos argument.</p>
+<p><code>add --conceal-notes</code> eller <code>edit --conceal-notes</code> döljer ett objekts anteckningar tills de visas, som apparna gör för en säker anteckning du inte vill ha på skärmen. <code>get</code> skriver då ut dem, även med <code>--json</code>, bara med <code>--reveal</code>, medan <code>get ITEM --field notes</code> ber om dem uttryckligen, och <code>--no-conceal-notes</code> visar dem som vanligt igen.</p>
+
+<h2 id="commands">Mer som verktyget kan göra</h2>
+<table>
+<thead><tr><th scope="col">område</th><th scope="col">kommandon</th></tr></thead>
+<tbody>
+<tr><th scope="row">Objekt</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">Valv</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">Personer</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">Delning</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">Agenter</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">Kryptoplånböcker</th><td><code>wallet new</code> (återställningsfrasen och nycklarna går direkt in i valvet och skrivs aldrig ut), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">Flytta in och ut</th><td><code>import</code> (1PUX, Bitwarden JSON, Credential Exchange, CSV) och <code>export</code> (Bitwarden JSON)</td></tr>
+<tr><th scope="row">Konto</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>Varje kommando har <code>--help</code>. När du byter lösenord med <code>plaintext passwd</code> ska du också uppdatera inloggningen som är sparad i ditt personliga valv, eftersom den inte uppdateras åt dig.</p>
+    <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/extension/">&larr; Tillägg</a><a href="/sv/docs/sharing/">Delning &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

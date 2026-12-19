@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es" data-copied="Copiado al portapapeles">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de seguridad · Documentación de Plaintext</title>
+<meta name="description" content="El modelo de amenazas y la criptografía de Plaintext: un servidor hostil, contraseña más clave secreta de 128 bits, sellado híbrido X25519 + ML-KEM-768, firmas Ed25519 + ML-DSA-65, XChaCha20-Poly1305 y los límites conocidos.">
+<link rel="canonical" href="https://getplaintext.org/es/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://getplaintext.org/es/docs/security/">
+<meta property="og:title" content="Modelo de seguridad · Documentación de Plaintext">
+<meta property="og:description" content="El modelo de amenazas y la criptografía de Plaintext: un servidor hostil, contraseña más clave secreta de 128 bits, sellado híbrido X25519 + ML-KEM-768, firmas Ed25519 + ML-DSA-65, XChaCha20-Poly1305 y los límites conocidos.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El logotipo de Plaintext y la frase “Un gestor de contraseñas poscuántico que ningún servidor puede leer jamás” sobre filas de texto cifrado en una página oscura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/es/"}, {"@type": "ListItem", "position": 2, "name": "Documentación", "item": "https://getplaintext.org/es/docs/"}, {"@type": "ListItem", "position": 3, "name": "Modelo de seguridad", "item": "https://getplaintext.org/es/docs/security/"}], "inLanguage": "es"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/es/" aria-label="Inicio de Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Sitio">
+    <a href="/es/docs/">documentación</a> <a href="/es/docs/self-hosting/">autoalojar</a> <a href="/es/docs/security/" aria-current="page">seguridad</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|no hay paso previo que degradar">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>documentación</b> &middot; modelo de seguridad</p>
+    <h1 data-calm>Plaintext está diseñado para un servidor en el que no confías</h1>
+    <p data-calm>Plaintext da por hecho que el servidor es hostil, no solo que su base de datos podría filtrarse. Puede mentir en cualquier respuesta, reenviar datos antiguos, eliminar o reordenar elementos, repartir claves públicas incorrectas y registrar todo lo que recibe, y nada de eso debería llegar a tus secretos.</p>
+  </div>
+  <nav class="toc" aria-label="Documentación">
+    <ol>
+      <li><a href="/es/docs/">Descripción general</a></li>
+      <li><a href="/es/docs/self-hosting/">Autoalojamiento</a></li>
+      <li><a href="/es/docs/apps/">Aplicaciones</a></li>
+      <li><a href="/es/docs/extension/">Extensión</a></li>
+      <li><a href="/es/docs/cli/">Línea de comandos</a></li>
+      <li><a href="/es/docs/sharing/">Compartir</a></li>
+      <li><a href="/es/docs/agents/">Agentes y MCP</a></li>
+      <li><a href="/es/docs/security/" aria-current="page">Modelo de seguridad</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Lo que el servidor puede y no puede hacer</h2>
+<table>
+<thead><tr><th scope="col">el servidor puede</th><th scope="col">el servidor no puede</th></tr></thead>
+<tbody>
+<tr><td>ver los nombres de usuario, quién está en cada bóveda y con qué rol, el número de elementos, los tamaños con relleno, las horas de escritura, los nombres de los dispositivos y las direcciones IP</td><td>leer ningún elemento, título, URL, nota, nombre de bóveda, mensaje de la bandeja de entrada ni archivo adjunto</td></tr>
+<tr><td>negarse a dar servicio o borrarlo todo</td><td>averiguar una contraseña por fuerza bruta sin conexión, porque también necesitaría la clave secreta de 128 bits</td></tr>
+<tr><td>servir a un dispositivo totalmente nuevo una bóveda antigua pero auténtica, o mantener dos dispositivos en ramas distintas</td><td>cambiar, eliminar, añadir o alterar elementos, devolver un dispositivo a un estado anterior ni unir dos ramas sin que el cliente lo detecte</td></tr>
+<tr><td>presentar un usuario falso a alguien que todavía no ha verificado a nadie</td><td>sustituir las claves de alguien que has fijado o verificado, ni darte una clave de bóveda con la que el propietario no se haya comprometido</td></tr>
+<tr><td>dejar que un lector o un miembro eliminado escriba por su lado</td><td>hacer que los demás miembros acepten esa escritura, porque los manifiestos están firmados y se comprueban con la lista de miembros</td></tr>
+</tbody>
+</table>
+<p>Los clientes son de confianza: las apps nativas, las compilaciones firmadas y la app web de este sitio. Un servidor de bóvedas no sirve ningún código que toque claves, así que no hay bóveda web que pueda manipular, y el visor de enlaces para compartir es una página estática de este sitio. La única excepción es opcional: quien gestiona su propio servidor puede activar su propia copia de la app web, para personas que ya confían en esa máquina. Está desactivada por defecto.</p>
+
+<h2 id="keys">Tus claves</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>La clave secreta</strong> son 128 bits aleatorios creados en tu primer dispositivo y guardados en su llavero y en tu kit de emergencia. Solo sale del dispositivo sellada dentro de tu propia bóveda, así que una base de datos robada no se puede romper adivinando contraseñas.</li>
+<li><strong>Nada de lo que elige el servidor interviene en una clave.</strong> La sal y los parámetros de Argon2id son fijos para cada versión del protocolo, y no hay ninguna llamada previa al inicio de sesión en la que el servidor pueda mentir, así que no puede convencer a tus dispositivos de usar un cifrado más débil.</li>
+<li><strong>Al iniciar sesión</strong> se firman una marca de tiempo y la dirección del servidor con la clave de inicio de sesión, así que el servidor solo guarda una clave pública, un inicio de sesión capturado no se puede reutilizar y un servidor que imita al real no puede reenviárselo.</li>
+<li><strong>Las claves de identidad son aleatorias</strong>, no se derivan de la contraseña, así que al cambiar la contraseña conservas tu identidad, las claves que otros fijaron de ella y todas tus bóvedas.</li>
+<li><strong>No hay recuperación.</strong> Si pierdes la contraseña, o la clave secreta junto con todos tus dispositivos, los datos se pierden, porque una recuperación por el administrador o la familia sería custodia de claves.</li>
+</ul>
+
+<h2 id="post-quantum">Poscuántico</h2>
+<p>Un atacante que graba hoy texto cifrado puede esperar a que una computadora cuántica lo rompa más adelante, así que Plaintext combina cada operación de clave pública con una poscuántica.</p>
+<ul>
+<li><strong>Sellar para alguien</strong>, lo que abarca las claves de las bóvedas y los mensajes de la bandeja de entrada, usa a la vez una clave X25519 efímera y ML-KEM-768 (FIPS 203). La clave del bloque sale del combinador de X-Wing, un hash SHA3-256 de los dos secretos compartidos y de las claves públicas X25519 efímera y del destinatario, seguido de HKDF-SHA256. Sigue sellado a menos que se rompan tanto X25519 como ML-KEM-768, así que un fallo en el más reciente ML-KEM sigue dejando X25519.</li>
+<li><strong>Las firmas</strong> de identidades, listas de miembros, manifiestos, mensajes e inicios de sesión son Ed25519 y ML-DSA-65 (FIPS 204) sobre los mismos bytes, y una firma solo cuenta si se verifican las dos mitades.</li>
+<li><strong>Todo lo demás</strong> es simétrico con claves de 256 bits, que el algoritmo de Grover solo reduce a la mitad.</li>
+<li><strong>Las conexiones</strong> desde las apps y la línea de comandos ofrecen en primer lugar el intercambio de claves X25519MLKEM768, y los navegadores hacen lo mismo con la extensión; que una conexión lo use depende del TLS del servidor.</li>
+</ul>
+<p>Hay cuatro excepciones:</p>
+<ul>
+<li><strong>La clave secreta</strong> tiene unos 64 bits de seguridad frente al algoritmo de Grover ante alguien que también tenga la base de datos del servidor, y eso se suma a tu contraseña y a una ejecución de Argon2id por cada intento, como cualquier secreto de 128 bits.</li>
+<li><strong>Las llaves de seguridad</strong> responden con ECDSA o Ed25519 generados en su hardware. Eso solo sirve para demostrar que se tiene la llave; nunca le da a nadie una clave de las bóvedas.</li>
+<li><strong>Las llaves de acceso</strong> guardadas para sitios web usan el algoritmo que pide cada sitio, que hoy es P-256.</li>
+<li><strong>Las huellas de las claves</strong> son 120 bits de SHA-256, lo bastante cortas para leerlas en voz alta; encontrar una coincidente requiere unas 2<sup>60</sup> evaluaciones cuánticas de hash, cada una con una generación de claves dentro.</li>
+</ul>
+
+<h2 id="blobs">Una sola construcción en todas partes</h2>
+<p>Cada bloque sellado es <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, con el byte de versión en los datos asociados y sin un segundo cifrado ni una vía heredada. Cada elemento es un bloque, vinculado por sus datos asociados a su bóveda y a su propio id, así que el servidor no puede intercambiar campos ni elementos. El JSON de los elementos se rellena hasta un múltiplo de 256 bytes y los archivos adjuntos hasta los escalones de Padmé, así que el servidor solo ve el tamaño de un archivo con un margen de alrededor del seis por ciento.</p>
+
+<h2 id="tamper">Detectar manipulaciones</h2>
+<p>Cada bóveda tiene un manifiesto firmado que se compromete con cada elemento, y cada dispositivo lleva un contador por bóveda, así que rechaza un servidor que elimine un elemento, añada uno o sirva una copia más antigua de una bóveda que ya ha visto. La pertenencia es una lista de miembros firmada y encadenada con hashes, y cada clave de bóveda envuelta se comprueba con un valor que firmó el propietario, así que el servidor no puede darte una clave con la que el propietario no se haya comprometido. Las claves de los contactos se fijan la primera vez que un cliente las ve y se verifican por huella de la clave o por invitación; <a href="/es/docs/sharing/#verifying">la página sobre compartir</a> explica cómo.</p>
+
+<h2 id="bitwarden">Lecciones de Bitwarden y Vaultwarden</h2>
+<p>Scarlata et al., en <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026), encontraron ataques de protocolo en cuatro gestores de contraseñas en la nube. El diseño de Plaintext responde a estos ataques que encontraron en Bitwarden y Vaultwarden:</p>
+<table>
+<thead><tr><th scope="col">ataque</th><th scope="col">qué hace Plaintext</th></tr></thead>
+<tbody>
+<tr><th scope="row">Degradación de la KDF en el paso previo al inicio de sesión</th><td>No hay paso previo al inicio de sesión; los parámetros son fijos y la sal sale de la clave secreta.</td></tr>
+<tr><th scope="row">Adivinar contraseñas sin conexión a partir de una base de datos filtrada</th><td>El verificador es una clave pública híbrida que también necesita la clave secreta de 128 bits.</td></tr>
+<tr><th scope="row">Intercambio de campos y elementos</th><td>Un bloque AEAD por elemento, los ids en los datos asociados y cada bloque comprometido en un manifiesto firmado.</td></tr>
+<tr><th scope="row">El servidor desactiva las claves por elemento</th><td>No hay ningún parámetro criptográfico que controle el servidor.</td></tr>
+<tr><th scope="row">Cifrados heredados sin autenticación</th><td>Un solo AEAD y un byte de versión, sin vía heredada.</td></tr>
+<tr><th scope="row">Custodia de claves y claves inyectadas</th><td>Identidades fijadas, pruebas de invitación y huellas de las claves, listas de miembros firmadas por el propietario, una comprobación de cada clave envuelta, y nada de custodia de claves ni de recuperación por el administrador.</td></tr>
+<tr><th scope="row">Código malicioso en la bóveda web</th><td>No hay bóveda alojada en el servidor salvo que quien lo autoaloje active su propia copia; el visor de enlaces es estático en getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Límites conocidos</h2>
+<ul>
+<li><strong>Los metadatos</strong>, como los nombres de usuario, las pertenencias, el número de elementos, los tamaños, los tiempos, los nombres de los dispositivos y las direcciones IP, son visibles para el servidor.</li>
+<li><strong>Un dispositivo nuevo confía en su primera sincronización</strong>, y quien no ha verificado a nadie confía en el directorio la primera vez que lo usa; las invitaciones y las huellas de las claves cierran la segunda brecha.</li>
+<li><strong>Bifurcaciones entre dispositivos.</strong> El servidor puede ocultar indefinidamente a un dispositivo las escrituras de otro. Ninguna de las dos ramas se puede unir a la otra, pero siguen separadas hasta que el servidor las vuelve a juntar.</li>
+<li><strong>El historial se guarda completo</strong>, así que una bóveda usada durante años lleva su historial firmado dentro de su cuota de almacenamiento.</li>
+</ul>
+<p>La sección <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> de DESIGN.md enumera cada uno en detalle, junto con el protocolo completo.</p>
+    <nav class="next" aria-label="Anterior y siguiente"><a href="/es/docs/agents/">&larr; Agentes y MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext tiene licencia MIT y lo hace <a href="https://borodutch.com">Borodutch</a>. Esta documentación sale de <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> y <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, que tienen todos los detalles.</p>
+  <nav aria-label="Pie de página">
+    <a href="/es/">inicio</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versiones</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código</a> <a href="/terms/">términos</a> <a href="/privacy/">privacidad</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es" aria-current="page">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

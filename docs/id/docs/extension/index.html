@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id" data-copied="Disalin ke papan klip">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekstensi · Dokumentasi Plaintext</title>
+<meta name="description" content="Ekstensi Plaintext untuk Chrome dan Firefox menjalankan inti Rust di WebAssembly, mengisi info masuk hanya di situs yang cocok, dan dibuka dengan kata sandi, kunci keamanan, Touch ID, atau Windows Hello.">
+<link rel="canonical" href="https://getplaintext.org/id/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://getplaintext.org/id/docs/extension/">
+<meta property="og:title" content="Ekstensi · Dokumentasi Plaintext">
+<meta property="og:description" content="Ekstensi Plaintext untuk Chrome dan Firefox menjalankan inti Rust di WebAssembly, mengisi info masuk hanya di situs yang cocok, dan dibuka dengan kata sandi, kunci keamanan, Touch ID, atau Windows Hello.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext dan kalimat “Pengelola kata sandi pascakuantum yang tidak pernah bisa dibaca server mana pun” di atas deretan teks terenkripsi pada halaman gelap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Ekstensi", "item": "https://getplaintext.org/id/docs/extension/"}], "inLanguage": "id"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/id/" aria-label="Beranda Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Situs">
+    <a href="/id/docs/">dokumentasi</a> <a href="/id/docs/self-hosting/">hosting mandiri</a> <a href="/id/docs/security/">keamanan</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, inti yang sama|hanya frame teratas|pencocokan eTLD+1|info masuk https tak diisi di http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentasi</b> &middot; ekstensi</p>
+    <h1 data-calm>Ekstensi ini mengisi info masuk Anda di Chrome dan Firefox</h1>
+    <p data-calm>Ekstensi ini menjalankan klien Plaintext yang sama dengan baris perintah, yang dikompilasi ke WebAssembly, sehingga ekstensi memverifikasi, menggabungkan, dan menjaga dari rollback persis seperti semua klien lainnya. JavaScript hanya memindahkan byte dan menggambar popup.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentasi">
+    <ol>
+      <li><a href="/id/docs/">Ikhtisar</a></li>
+      <li><a href="/id/docs/self-hosting/">Hosting mandiri</a></li>
+      <li><a href="/id/docs/apps/">Aplikasi</a></li>
+      <li><a href="/id/docs/extension/" aria-current="page">Ekstensi</a></li>
+      <li><a href="/id/docs/cli/">Baris perintah</a></li>
+      <li><a href="/id/docs/sharing/">Berbagi</a></li>
+      <li><a href="/id/docs/agents/">Agen dan MCP</a></li>
+      <li><a href="/id/docs/security/">Model keamanan</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Status</h2>
+<p>Ekstensi ini tersedia <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">di Chrome Web Store</a>, tempat Brave dan browser Chromium lainnya juga menginstalnya, dan <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">di Edge Add-ons</a> untuk Microsoft Edge. Versi Firefox sedang menunggu peninjauan Mozilla di Firefox Add-ons. Anda masuk ke ekstensi dengan akun yang sudah Anda miliki, karena ekstensi tidak membuat akun. Di Mac, Safari mendapat ekstensi yang sama di dalam aplikasi Plaintext.</p>
+
+<h2 id="filling">Mengisi</h2>
+<ul>
+<li><strong>Pencocokan.</strong> Info masuk ditawarkan pada domain terdaftar yang sama dengan domain tempat info masuk itu disimpan, menggunakan Public Suffix List bawaan, atau hanya pada host yang persis sama jika item memintanya. Info masuk <code>https://</code> tidak pernah ditawarkan ke halaman <code>http://</code> biasa.</li>
+<li><strong>Di mana pengisian terjadi.</strong> Pengisian hanya masuk ke frame teratas tab, tidak pernah ke dalam frame. Ekstensi mengambil alamat halaman dari browser, tidak pernah dari halaman itu sendiri, dan formulir yang mengirim kata sandi ke situs lain tidak mendapat apa pun kecuali info masuk itu juga disimpan untuk situs tersebut, yang diperiksa terhadap action formulir dan target setiap tombol kirim.</li>
+<li><strong>Kapan pengisian terjadi.</strong> Rahasia hanya sampai ke halaman saat Anda memilih info masuk di popup atau menekan pintasan isi. Tanda kecil di kolom info masuk hanya membuka popup, sehingga halaman tidak bisa mengubah tampilan atau menutupi elemen yang melakukan pengisian.</li>
+<li><strong>Menyimpan.</strong> Setelah Anda mengirim formulir info masuk, tombol di toolbar menampilkan lencana dan popup menanyakan apakah info masuk itu akan disimpan atau kata sandinya diperbarui. Halaman tidak melihat apa pun dalam kedua kasus. Info masuk baru masuk ke brankas default akun.</li>
+</ul>
+
+<h2 id="unlock">Membuka kunci</h2>
+<p>Anda membuka kunci dengan kata sandi, dengan kunci keamanan FIDO2 beserta PIN-nya, atau dengan autentikator bawaan komputer, seperti Touch ID atau Windows Hello, melalui kunci sandi. Sejauh ini, kunci keamanan dan kunci sandi baru diuji pada autentikator yang diemulasikan. Kunci sandi seperti itu mungkin disinkronkan ke perangkat Anda yang lain melalui akun Apple, Google, atau Microsoft Anda, dan pengaturan ekstensi memberi tahu hal itu sebelum membuatnya. Kunci keamanan atau kunci sandi hanya melepaskan salinan kunci akun yang sudah ada di browser ini, yang disegel dengan keluaran PRF-nya; kunci keamanan atau kunci sandi itu tidak pernah menggantikan kunci rahasia atau kata sandi Anda di perangkat baru. Kehilangannya tidak merugikan apa pun, karena kata sandi Anda tetap bisa membuka kunci. Penambahannya dilakukan di tab pengaturan ekstensi, karena popup toolbar tertutup saat dialog browser mengambil fokus.</p>
+
+<h2 id="storage">Apa yang disimpannya</h2>
+<ul>
+<li><strong>Di <code>storage.local</code>:</strong> server, nama pengguna, dan kunci rahasia setiap akun, yang disegel dengan kata sandi Anda menggunakan Argon2id, serta salinan brankas dan keyring akun, yang disegel dengan kunci akun, sehingga perlindungan rollback dan pin tetap bertahan setelah browser dimulai ulang.</li>
+<li><strong>Di <code>storage.session</code>:</strong> token sesi dan kunci akun selama dalam keadaan terbuka. Penyimpanan itu hanya ada di memori dan hilang saat browser ditutup.</li>
+<li><strong>Kompromi yang diambil.</strong> Profil browser tidak memiliki keychain OS, sehingga orang yang menyalin profil itu dapat menebak kata sandi Anda secara offline dengan kecepatan Argon2, posisi yang sama dengan memegang database server sekaligus kunci rahasia Anda.</li>
+</ul>
+
+<h2 id="locking">Mengunci</h2>
+<p>Ekstensi terkunci setelah waktu diam yang Anda pilih, sepuluh menit secara default, dan saat browser ditutup. Mengunci dari ekstensi juga mengakhiri sesi di server. Menutup browser tidak bisa melakukannya, sehingga token itu kedaluwarsa sesuai jadwal server, tetapi tidak ada salinannya yang tersisa di perangkat. Pengecualiannya adalah sesi milik kunci keamanan sendiri, yang tidak tersentuh oleh penguncian dan tokennya tetap ada di penyimpanan ekstensi, disegel dengan keluaran kunci keamanan itu, sampai Anda menghapus kunci keamanan atau akunnya dari ekstensi.</p>
+    <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/apps/">&larr; Aplikasi</a><a href="/id/docs/cli/">Baris perintah &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext berlisensi MIT dan dibuat oleh <a href="https://borodutch.com">Borodutch</a>. Dokumentasi ini disusun dari <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> dan <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, yang memuat semua detailnya.</p>
+  <nav aria-label="Kaki halaman">
+    <a href="/id/">beranda</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a> <a href="/terms/">ketentuan</a> <a href="/privacy/">privasi</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Bahasa"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id" aria-current="page">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

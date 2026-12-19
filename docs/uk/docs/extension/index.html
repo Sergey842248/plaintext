@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk" data-copied="Скопійовано в буфер обміну">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Розширення · документація Plaintext</title>
+<meta name="description" content="Розширення Plaintext для Chrome і Firefox запускає ядро на Rust у WebAssembly, заповнює логіни лише на відповідному сайті й розблоковується паролем, ключем безпеки, Touch ID чи Windows Hello.">
+<link rel="canonical" href="https://getplaintext.org/uk/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://getplaintext.org/uk/docs/extension/">
+<meta property="og:title" content="Розширення · документація Plaintext">
+<meta property="og:description" content="Розширення Plaintext для Chrome і Firefox запускає ядро на Rust у WebAssembly, заповнює логіни лише на відповідному сайті й розблоковується паролем, ключем безпеки, Touch ID чи Windows Hello.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext і рядок «Постквантовий менеджер паролів, який жоден сервер ніколи не зможе прочитати» на тлі рядків шифротексту на темній сторінці.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Документація", "item": "https://getplaintext.org/uk/docs/"}, {"@type": "ListItem", "position": 3, "name": "Розширення для браузера", "item": "https://getplaintext.org/uk/docs/extension/"}], "inLanguage": "uk"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/uk/" aria-label="Головна сторінка Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Сайт">
+    <a href="/uk/docs/">документація</a> <a href="/uk/docs/self-hosting/">власний сервер</a> <a href="/uk/docs/security/">безпека</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>документація</b> &middot; розширення</p>
+    <h1 data-calm>Розширення заповнює ваші логіни в Chrome і Firefox</h1>
+    <p data-calm>Розширення запускає той самий клієнт Plaintext, що й командний рядок, скомпільований у WebAssembly, тож перевіряє, об’єднує дані й захищає від відкату точно так само, як і будь-який інший клієнт. JavaScript лише передає байти й малює спливне вікно.</p>
+  </div>
+  <nav class="toc" aria-label="Документація">
+    <ol>
+      <li><a href="/uk/docs/">Огляд</a></li>
+      <li><a href="/uk/docs/self-hosting/">Власний сервер</a></li>
+      <li><a href="/uk/docs/apps/">Застосунки</a></li>
+      <li><a href="/uk/docs/extension/" aria-current="page">Розширення</a></li>
+      <li><a href="/uk/docs/cli/">Командний рядок</a></li>
+      <li><a href="/uk/docs/sharing/">Спільний доступ</a></li>
+      <li><a href="/uk/docs/agents/">Агенти та MCP</a></li>
+      <li><a href="/uk/docs/security/">Модель безпеки</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">Стан</h2>
+<p>Розширення доступне <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">у Chrome Web Store</a>, звідки його встановлюють також Brave та інші браузери на Chromium, і <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">в Edge Add-ons</a> для Microsoft Edge. Версія для Firefox чекає на перевірку Mozilla в Firefox Add-ons. У розширенні ви входите з наявним обліковим записом, бо розширення не створює облікових записів. На Mac Safari отримує те саме розширення разом із застосунком Plaintext.</p>
+
+<h2 id="filling">Заповнення</h2>
+<ul>
+<li><strong>Відповідність.</strong> Логін пропонується на тому самому реєстрованому домені, для якого його збережено, за вбудованим Public Suffix List, або лише на точно тому самому хості, якщо цього вимагає запис. Логін для <code>https://</code> ніколи не пропонується на звичайній сторінці <code>http://</code>.</li>
+<li><strong>Куди потрапляють дані.</strong> Заповнення відбувається лише у верхньому фреймі вкладки, ніколи у вкладених фреймах. Розширення бере адресу сторінки з браузера, а не зі сторінки, а форма, яка надсилає пароль на інший сайт, нічого не отримає, якщо логін не збережено й для того сайту; для цього перевіряються атрибут action форми й ціль кожної кнопки надсилання.</li>
+<li><strong>Коли відбувається заповнення.</strong> Секрети потрапляють на сторінку лише тоді, коли ви вибираєте логін у спливному вікні або натискаєте комбінацію клавіш для заповнення. Маленька позначка в полях логіна лише відкриває спливне вікно, тож сторінка не може змінити вигляд того, що заповнює, чи перекрити його.</li>
+<li><strong>Збереження.</strong> Після того як ви надішлете форму входу, на кнопці панелі інструментів з’являється значок, а спливне вікно пропонує зберегти логін або оновити його пароль. Сторінка в жодному разі нічого не бачить. Нові логіни потрапляють в основний сейф облікового запису.</li>
+</ul>
+
+<h2 id="unlock">Розблокування</h2>
+<p>Розблоковують розширення паролем, ключем безпеки FIDO2 з його PIN-кодом або вбудованим автентифікатором комп’ютера, як-от Touch ID чи Windows Hello, через ключ доступу. Ключі безпеки й ключі доступу поки що перевірено лише на емульованих автентифікаторах. Такий ключ доступу може синхронізуватися з іншими вашими пристроями через обліковий запис Apple, Google чи Microsoft, і налаштування розширення попереджають про це, перш ніж його створити. Ключ безпеки чи ключ доступу лише відкриває копію ключа облікового запису, яка вже є в цьому браузері й запечатана результатом PRF ключа; він ніколи не замінює секретний ключ чи ваш пароль на новому пристрої. Утрата нічим не загрожує, бо ваш пароль однаково розблоковує. Додати ключ можна на вкладці налаштувань розширення, бо спливне вікно на панелі інструментів закривається, коли запит браузера перехоплює фокус.</p>
+
+<h2 id="storage">Що зберігає розширення</h2>
+<ul>
+<li><strong>У <code>storage.local</code>:</strong> сервер, ім’я користувача й секретний ключ кожного облікового запису, запечатані вашим паролем з Argon2id, а також копії сейфів і зв’язку ключів облікового запису, запечатані ключем облікового запису, щоб захист від відкату й закріплені ключі не зникали після перезапуску.</li>
+<li><strong>У <code>storage.session</code>:</strong> токен сеансу й ключ облікового запису, поки розширення розблоковане. Це сховище існує лише в пам’яті й зникає, коли браузер закривається.</li>
+<li><strong>Компроміс.</strong> Профіль браузера не має системного сховища ключів, тож той, хто скопіює профіль, може підбирати ваш пароль офлайн зі швидкістю Argon2, і це те саме становище, що й володіння базою даних сервера разом із вашим секретним ключем.</li>
+</ul>
+
+<h2 id="locking">Блокування</h2>
+<p>Розширення блокується після вибраного вами часу бездіяльності, за замовчуванням через десять хвилин, а також коли браузер закривається. Блокування з розширення завершує й сеанс на сервері. Закриття браузера цього зробити не може, тож токен спливає за розкладом сервера, але жодна його копія на пристрої не зберігається. Виняток — власний сеанс ключа безпеки: блокування його не чіпає, і його токен залишається в сховищі розширення, запечатаний результатом ключа, доки ви не вилучите з розширення ключ або обліковий запис.</p>
+    <nav class="next" aria-label="Попередня й наступна сторінки"><a href="/uk/docs/apps/">&larr; Застосунки</a><a href="/uk/docs/cli/">Командний рядок &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext має ліцензію MIT і створений <a href="https://borodutch.com">Borodutch</a>. Ця документація спирається на <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> і <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, де є всі подробиці.</p>
+  <nav aria-label="Нижній колонтитул">
+    <a href="/uk/">головна</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуски</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a> <a href="/terms/">умови</a> <a href="/privacy/">конфіденційність</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Мова"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk" aria-current="page">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

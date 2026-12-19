@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id" data-copied="Disalin ke papan klip">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentasi Plaintext</title>
+<meta name="description" content="Cara kerja Plaintext dan dari mana memulai: jalankan server sendiri, instal baris perintah, pakai aplikasi dan ekstensi browser, beri agen AI aksesnya sendiri, dan baca model keamanannya.">
+<link rel="canonical" href="https://getplaintext.org/id/docs/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://getplaintext.org/id/docs/">
+<meta property="og:title" content="Dokumentasi Plaintext">
+<meta property="og:description" content="Cara kerja Plaintext dan dari mana memulai: jalankan server sendiri, instal baris perintah, pakai aplikasi dan ekstensi browser, beri agen AI aksesnya sendiri, dan baca model keamanannya.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext dan kalimat “Pengelola kata sandi pascakuantum yang tidak pernah bisa dibaca server mana pun” di atas deretan teks terenkripsi pada halaman gelap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}], "inLanguage": "id"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/id/" aria-label="Beranda Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Situs">
+    <a href="/id/docs/" aria-current="page">dokumentasi</a> <a href="/id/docs/self-hosting/">hosting mandiri</a> <a href="/id/docs/security/">keamanan</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="server hanya melihat teks terenkripsi|kata sandi + kunci rahasia|satu inti Rust di setiap aplikasi|server sendiri atau Plaintext Cloud">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentasi</b> &middot; ikhtisar</p>
+    <h1 data-calm>Dokumentasi Plaintext</h1>
+    <p data-calm>Plaintext adalah pengelola kata sandi pascakuantum yang terenkripsi end-to-end, dibuat untuk server yang tidak perlu Anda percayai. Halaman-halaman ini menjelaskan cara menjalankannya, cara memakai setiap aplikasinya, dan cara Plaintext menjaga brankas Anda tetap aman.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentasi">
+    <ol>
+      <li><a href="/id/docs/" aria-current="page">Ikhtisar</a></li>
+      <li><a href="/id/docs/self-hosting/">Hosting mandiri</a></li>
+      <li><a href="/id/docs/apps/">Aplikasi</a></li>
+      <li><a href="/id/docs/extension/">Ekstensi</a></li>
+      <li><a href="/id/docs/cli/">Baris perintah</a></li>
+      <li><a href="/id/docs/sharing/">Berbagi</a></li>
+      <li><a href="/id/docs/agents/">Agen dan MCP</a></li>
+      <li><a href="/id/docs/security/">Model keamanan</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="how-it-works">Cara kerjanya</h2>
+<p>Setiap item dienkripsi di perangkat Anda dengan kunci yang diturunkan dari kata sandi Anda dan kunci rahasia 128-bit yang dibuat di perangkat pertama Anda dan tidak pernah dikirim ke server dalam bentuk terbuka. Server menyimpan blob tersegel, memeriksa siapa yang boleh mengambilnya, lalu meneruskannya, sehingga database yang dicuri, admin yang penasaran, atau host yang disusupi hanya melihat teks terenkripsi dan tidak bisa menebak kata sandi Anda secara offline. Kunci brankas disegel dengan X25519 dan ML-KEM-768 sekaligus, dan semuanya ditandatangani dengan Ed25519 dan ML-DSA-65 sekaligus, sehingga apa yang disimpan server juga tetap tersegel dari komputer kuantum di masa depan.</p>
+<p>Akun Anda bisa berada di server yang Anda jalankan sendiri, di alamat apa pun yang Anda suka, atau di Plaintext Cloud yang kami kelola, dan keduanya sama saja: masing-masing hanya menyimpan brankas Anda sebagai teks terenkripsi. Satu orang bisa memiliki akun di beberapa server, misalnya server keluarga dan server kantor, dan aplikasinya menampilkan semuanya berdampingan.</p>
+
+<h2 id="status">Kondisi saat ini</h2>
+<p>Plaintext masih dalam tahap awal pengembangan. Protokol, server, baris perintah, dan server MCP untuk agen AI sudah berfungsi dan diuji secara menyeluruh. Aplikasi untuk iPhone, iPad, dan Mac tersedia <a href="https://apps.apple.com/app/id6840159660">di App Store</a>, aplikasi Android tersedia <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">di Google Play</a>, dan ekstensi browser tersedia <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">di Chrome Web Store</a> dan <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">di Edge Add-ons</a>. Aplikasi desktop native untuk Linux dan Windows disertakan di <a href="/id/#download">setiap rilis</a>, dan kedua sistem itu juga memiliki baris perintah.</p>
+
+<h2 id="start">Mulai dari mana</h2>
+<ul class="cards">
+  <li><a href="/id/docs/self-hosting/"><b>Hosting mandiri</b>Jalankan server dengan satu perintah Docker, beri alamat, dan cadangkan.</a></li>
+  <li><a href="/id/docs/cli/"><b>Baris perintah</b>Instal <code>plaintext</code>, daftar, tambahkan dan temukan item, serta buka kunci dengan kunci keamanan.</a></li>
+  <li><a href="/id/docs/apps/"><b>Aplikasi</b>Apa yang dilakukan aplikasi iPhone, iPad, Mac, dan Android, dan cara membuka kuncinya.</a></li>
+  <li><a href="/id/docs/extension/"><b>Ekstensi browser</b>Mengisi info masuk di Chrome dan Firefox, dan apa yang disimpan ekstensi.</a></li>
+  <li><a href="/id/docs/sharing/"><b>Berbagi</b>Brankas dengan peran dan masa berlaku, verifikasi orang, item di Kotak Masuk, dan tautan.</a></li>
+  <li><a href="/id/docs/agents/"><b>Agen dan MCP</b>Akun untuk skrip dan agen AI, referensi rahasia, dan server MCP.</a></li>
+  <li><a href="/id/docs/security/"><b>Model keamanan</b>Model ancaman, kunci-kuncinya, desain pascakuantum, dan batasan yang diketahui.</a></li>
+</ul>
+
+<h2 id="quick-start">Cara tercepat untuk mencobanya</h2>
+<p>Jalankan server di komputer Anda sendiri, instal baris perintah, dan buat akun pertama, yang akan menjadi admin server. Tanpa <code>PLAINTEXT_URL</code>, server hanya menerima proses masuk untuk <code>localhost</code>, dan itu memang pas untuk percobaan pertama.</p>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 ghcr.io/backmeupplz/plaintext-server
+curl -fsSL https://getplaintext.org/install | sh
+plaintext signup --server http://localhost:8080 --username alice
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github</code></pre>
+<p>Saat Anda ingin memakainya dari ponsel atau komputer lain, ikuti <a href="/id/docs/self-hosting/">panduan hosting mandiri</a> untuk memasang server di balik HTTPS pada alamat sungguhan.</p>
+
+<h2 id="more">Lebih dalam lagi</h2>
+<p>Protokol lengkapnya, dengan setiap konstruksi, serangan, dan batasan, ada di <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>. Bagaimana aplikasi seharusnya terlihat dan berperilaku ada di <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/UI.md">UI.md</a>, dan perbandingan fitur demi fitur dengan 1Password ada di <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>.</p>
+    <nav class="next" aria-label="Sebelumnya dan berikutnya"><span></span><a href="/id/docs/self-hosting/">Hosting mandiri &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext berlisensi MIT dan dibuat oleh <a href="https://borodutch.com">Borodutch</a>. Dokumentasi ini disusun dari <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> dan <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, yang memuat semua detailnya.</p>
+  <nav aria-label="Kaki halaman">
+    <a href="/id/">beranda</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a> <a href="/terms/">ketentuan</a> <a href="/privacy/">privasi</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Bahasa"><a href="/docs/" hreflang="en" lang="en">English</a> <a href="/ar/docs/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/" hreflang="id" lang="id" aria-current="page">Bahasa Indonesia</a> <a href="/it/docs/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

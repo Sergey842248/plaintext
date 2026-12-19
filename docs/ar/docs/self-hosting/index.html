@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاستضافة الذاتية للخادم · مستندات Plaintext</title>
+<meta name="description" content="شغّل خادم Plaintext بأمر Docker واحد أو بملف ثنائي ثابت، وضعه خلف HTTPS على نطاقك الخاص أو عنوان على شبكتك المحلية أو اسم Tailscale، واضبط إعداداته، وخذ منه نسخة احتياطية واستعده.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/self-hosting/">
+<meta property="og:title" content="الاستضافة الذاتية للخادم · مستندات Plaintext">
+<meta property="og:description" content="شغّل خادم Plaintext بأمر Docker واحد أو بملف ثنائي ثابت، وضعه خلف HTTPS على نطاقك الخاص أو عنوان على شبكتك المحلية أو اسم Tailscale، واضبط إعداداته، وخذ منه نسخة احتياطية واستعده.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "الاستضافة الذاتية للخادم", "item": "https://getplaintext.org/ar/docs/self-hosting/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/">المستندات</a> <a href="/ar/docs/self-hosting/" aria-current="page">الاستضافة الذاتية</a> <a href="/ar/docs/security/">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|a LAN address or a Tailscale name|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; الاستضافة الذاتية</p>
+    <h1 data-calm>شغّل خادم Plaintext الخاص بك</h1>
+    <p data-calm>الخادم ملف Rust ثنائي ثابت واحد يعمل على SQLite، يخزّن كتلًا مُحكمة ويتحقق ممن يحق له جلبها. ولا يحتاج إلى أي خدمات أخرى، فيكفيه خادم VPS صغير أو حاسوب في المنزل.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/" aria-current="page">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">تشغيل الخادم</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>تعمل الصورة على amd64 وarm64، ولا تحتوي إلا على ملف الخادم الثنائي الثابت. والصورة نفسها متاحة على Docker Hub باسم <code>backmeupplz/plaintext-server</code>، ويبني الأمر <code>docker build -t plaintext .</code> داخل المستودع صورة من المصدر. وإن كنت تفضّل الاستغناء عن Docker، فكل <a href="https://github.com/backmeupplz/plaintext/releases/latest">إصدار</a> يتضمن أيضًا ملفات <code>plaintext-server</code> الثنائية لـ Linux (ثابتة) وmacOS، التي تقرأ الإعدادات نفسها وتحفظ قاعدة بياناتها حيثما يشير <code>PLAINTEXT_DB</code>.</p>
+<p>تعمل الصورة على amd64 وarm64، ولا تحتوي إلا على ملف الخادم الثنائي الثابت، ويبني الأمر <code>docker build -t plaintext .</code> داخل المستودع صورة من المصدر. وإن كنت تفضّل الاستغناء عن Docker، فكل <a href="https://github.com/backmeupplz/plaintext/releases/latest">إصدار</a> يتضمن أيضًا ملفات <code>plaintext-server</code> الثنائية لـ Linux (ثابتة) وmacOS، التي تقرأ الإعدادات نفسها وتحفظ قاعدة بياناتها حيثما يشير <code>PLAINTEXT_DB</code>.</p>
+<p>على Umbrel، افتح قائمة App Store، واختر <em>Community App Stores</em> وأضِف <code>https://github.com/backmeupplz/plaintext-apps</code>، ثم ثبّت Plaintext منه. يعرف التطبيق مسبقًا اسم جهاز Umbrel على شبكتك المنزلية، وعلى umbrelOS 2.0 أو أحدث يوضع أي عنوان آخر تتصل عبره، مثل عنوان IP الخاص به، في إعدادات التطبيق بجوار ذلك الاسم.</p>
+<p>على TrueNAS، ابحث عن Plaintext ضمن تطبيقات المجتمع في كتالوج Apps، وثبّته وأعطه العنوان الذي تستخدمه أجهزتك، مثل <code>http://truenas.local:30727</code> مع اسم خادمك.</p>
+<p>لا تحتوي الصورة على صدفة أو curl أو wget، لذا يشغّل فحص سلامة الحاوية ملف الخادم الثنائي نفسه (الإصدار 0.1.11 وما بعده): يطلب <code>/plaintext-server health</code> المسار <code>/health</code> على <code>PLAINTEXT_ADDR</code> (على واجهة loopback حين يكون عنوانًا شاملًا مثل <code>0.0.0.0</code>) ويخرج بالرمز 0 إن أجاب بـ 200 خلال بضع ثوانٍ، وبالرمز 1 خلاف ذلك. في Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">امنحه عنوانًا</h2>
+<p>ضع الخادم خلف HTTPS على أي عنوان تريده، سواء كان نطاقك الخاص أو عنوانًا على شبكتك المحلية أو اسم Tailscale، واضبط <code>PLAINTEXT_URL</code> على ذلك العنوان. توقّع التطبيقات كل تسجيل دخول للعنوان الذي كُتب فيها، ويرفض الخادم تسجيلات الدخول الموقَّعة لأي عنوان آخر، فلا يستطيع خادم مشابه تمرير تسجيل دخولك إلى الخادم الحقيقي. ودون <code>PLAINTEXT_URL</code> لا يستطيع تسجيل الدخول إلا <code>localhost</code>. وإن كانت التطبيقات تصل إلى الخادم بعدة أسماء، فافصل بينها بفواصل.</p>
+<p>ينشر الأمر أعلاه المنفذ على الجهاز نفسه فقط، ليتمكن وكيل عكسي على الجهاز نفسه من الوصول إليه. وإن كان الوكيل يعمل في مكان آخر، فاحذف <code>127.0.0.1:</code>. ويجعل عنوان <code>https://</code> أيضًا كل استجابة ترسل <code>Strict-Transport-Security</code>. ويرفض سطر الأوامر عناوين <code>http://</code> العادية إلا على جهازك والشبكات الخاصة.</p>
+
+<h2 id="first-account">إنشاء الحساب الأول</h2>
+<p>يصبح أول حساب يُنشأ هو المسؤول، دون أي رمز يجب كتابته، لذا أنشئ حسابك فور تشغيل الخادم، في أحد التطبيقات أو بالأمر <code>plaintext signup</code>. وكل من يأتي بعد ذلك يحتاج إلى دعوة صالحة لمرة واحدة من مسؤول، ينشئها <code>plaintext user invite</code> وتدوم سبعة أيام. وتتحقق الدعوة أيضًا من كلا الشخصين لبعضهما، فلا يضطر أيٌّ منهما إلى الوثوق بالخادم بشأن مفاتيح الآخر. ولا يخزّن الخادم أي عناوين بريد إلكتروني.</p>
+
+<h2 id="settings">الإعدادات</h2>
+<p>كل شيء اختياري باستثناء <code>PLAINTEXT_URL</code> على أي جهاز غير جهازك.</p>
+<table>
+<thead><tr><th scope="col">المتغير</th><th scope="col">ما تفعله</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>العنوان الذي تستخدمه التطبيقات، مثل <code>https://vault.example.com</code> (افصل بين العناوين المتعددة بفواصل). تُوقَّع تسجيلات الدخول له، ويرفض الخادم تسجيلات الدخول الموقَّعة لأي عنوان آخر.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>عنوان الاستماع، وهو <code>0.0.0.0:8080</code> افتراضيًا.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>مسار قاعدة البيانات، <code>plaintext.db</code>، أو <code>/data/plaintext.db</code> في الصورة.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>الخادم يعمل خلف وكيل عكسي واحد يضبط <code>X-Forwarded-For</code>، فتحسب حدود المعدّل العنوان الذي رآه الوكيل. اتركه دون ضبط إن كانت التطبيقات تستطيع الوصول إلى الخادم مباشرةً، وإلا أمكنها اختيار عناوينها بنفسها.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>المساحة التي يُسمح لكل حساب بتخزينها. تُرفض الكتابة التي تتجاوزها، بينما تظل القراءة والحذف وإزالة الأشخاص من الخزنات تعمل. وعدم ضبطه يعني دون حد.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>يقرؤه سطر الأوامر لا الخادم: المكان الذي تُفتح فيه روابط المشاركة، إن كنت تستضيف نسختك الخاصة من العارض (انظر <a href="#links">روابط المشاركة</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">تشغيل خدمة مستضافة</h3>
+<p>يستطيع الخادم نفسه تشغيل خدمة لأشخاص لا تعرفهم، كما يفعل Plaintext Cloud. وهذه الإعدادات مخصصة لذلك فقط:</p>
+<table>
+<thead><tr><th scope="col">المتغير</th><th scope="col">ما تفعله</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>يستطيع أي شخص إنشاء حساب دون دعوة. وعندئذ يُعثر على الأشخاص باسم المستخدم الدقيق فقط، ولا يستطيع سرد الجميع إلا المسؤولون، ولا يُسمح لكل عنوان بأكثر من 10 عمليات إنشاء حساب و30 محاولة تسجيل دخول فاشلة في الساعة.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>مطلوب مع التسجيل المفتوح ما دام الخادم بلا حسابات: سلسلة عشوائية بلا نقاط يجب أن يقدّمها الحساب الأول، لتصبح أنت المسؤول بدلًا من أول غريب يعثر على الخادم.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>كل حساب بعد الأول يبدأ باشتراك تجريبي مدته هذا العدد من الأيام. وحين ينتهي الاشتراك يصبح الحساب للقراءة فقط حتى يُجدَّد، مع أن القراءة والتصدير والحذف تظل تعمل. يضبط المسؤول الاشتراكات بالأمر <code>plaintext user plan</code>. واضبط <code>PLAINTEXT_QUOTA_MB</code> أيضًا، لأنه ما يُسمح للاشتراكات التجريبية والمدفوعة بتخزينه.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>يحذف الحسابات التي بقيت للقراءة فقط 12 شهرًا دون أي تسجيل دخول، محسوبةً من هذا الوقت (بالثواني منذ 1970) على أقرب تقدير. لا تضبطه إلا إذا كانت شروطك تسمح بذلك، وبعد أن يحذّر منه كل تطبيق يستخدمه أشخاصك. والحساب الذي دفع يومًا عبر Stripe لا يُحذف إلا بعد 60 يومًا من رسالة بريد إلكتروني إلى العنوان الذي أُدخل عند الدفع، وهذا يحتاج إلى <code>PLAINTEXT_MAILGUN_API_KEY</code> و<code>PLAINTEXT_MAILGUN_DOMAIN</code>. تلك الرسالة مكتوبة لـ Plaintext Cloud (تذكره بالاسم، وترتبط بشروطه، وتُوجَّه الردود عليها إلى عنوان دعمه)، لذا اترك هذين المتغيرين دون ضبط على خادمك الخاص، فتبقى تلك الحسابات. وإن لم يُضبط، فلا يُحذف شيء أبدًا.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>يتيح لأحداث الدفع والفواتير في Stripe أن تُبقي اشتراكات الحسابات المدفوعة سارية، لمعرّفات الأسعار المدرجة فقط.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>مفتاح مقيّد بصلاحية Subscriptions: write، فيُلغي حذف حساب أو تعطيله اشتراكه (وبصلاحية Checkout Sessions: read لعنوان البريد الإلكتروني قبل الحذف، كما ورد أعلاه). وإلى جانب Mailgun (أعلاه) ودلو التخزين (أدناه)، هذا هو الاتصال الصادر الوحيد للخادم.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>يتيح لشخص واحد أن يدفع اشتراكات أشخاص آخرين بصفتهم فريقًا، لكل مقعد عبر جلسات Stripe Checkout التي ينشئها الخادم، وأن يختار من فيه. ولا يستطيع المالك قراءة بيانات أي أحد. أوقف تغيير الكمية في بوابة العملاء في Stripe، لأن المقاعد تتغير عبر Plaintext، واجعل webhook يرسل أيضًا <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>المكان الذي يدفع فيه الأشخاص مقابل الاشتراك، مثل Stripe Payment Link. يحصل عليه من لديهم اشتراك تجريبي أو منتهٍ، ولا تعرضه التطبيقات إلا حين يكون على نطاق Stripe نفسه.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> وبقية <code>PLAINTEXT_S3_*</code></th><td>يحفظ المرفقات في دلو تخزين متوافق مع S3 (Amazon S3 أو Cloudflare R2 أو Backblaze B2 أو MinIO) بدلًا من قاعدة البيانات. وينقل <code>plaintext-server move-files-to-s3</code> المرفقات المخزّنة مسبقًا، أثناء عمل الخادم. احتفظ بنسخة احتياطية من الدلو بتفعيل الإصدارات وقاعدة دورة حياة، كما يشرح README.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>إشعار يعرضه كل تطبيق على كل شخص حتى يغلقه، مثل تغيير قادم في شروطك (يبدأ <code>\n</code> سطرًا جديدًا)، مع زر يفتح عنوان <code>https://</code> العادي إن أعطيته واحدًا.</td></tr>
+</tbody>
+</table>
+<p>يصف <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> كلًّا من هذه الإعدادات بالكامل، ويشرح قسم «Plans» في DESIGN.md كيف تعمل الاشتراكات وأحداث Stripe.</p>
+
+<h2 id="links">روابط المشاركة</h2>
+<p>تُفتح روابط المشاركة على صفحة ثابتة على <code>getplaintext.org/s/</code> تفك التشفير داخل المتصفح، ولا يرى خادمك المفتاح أبدًا، إذ لا ينتقل إلا في الجزء الأخير من الرابط (fragment). ولاستخدام نطاقك الخاص لتلك الصفحة أيضًا، استضف نسخة من <code>docs/s/</code> من المستودع في أي مكان عدا خادم الخزنات نفسه، واضبط <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>، مع الإبقاء على الشرطة المائلة في النهاية، لأن الصفحة تحمّل ملفاتها من جوارها. ويجب ألا تكون على خادم الخزنات، لأن من يقدّم سكربت تلك الصفحة يستطيع قراءة المفتاح.</p>
+
+<h2 id="backups">النسخ الاحتياطي</h2>
+<p>احتفظ بنسخة احتياطية من وحدة التخزين <code>plaintext</code>. فنسخ قاعدة بيانات SQLite تعمل ملفًا بملف قد يلتقطها في منتصف عملية كتابة، لذا يكتب الخادم أيضًا نسخة متّسقة من نفسه في <code>/data/backup/plaintext.db</code> عند بدء تشغيله ثم كل ساعة، مستبدلًا النسخة السابقة في خطوة واحدة. لذلك تحتوي كل نسخة احتياطية من وحدة التخزين على قاعدة بيانات كاملة لا يتجاوز عمرها ساعة، حتى إن لم تتطابق الملفات الحية فيها. خزناتك موجودة فيها نصًا مشفّرًا فقط، لكنها تحتوي أيضًا على ما يستطيع الخادم رؤيته، مثل أسماء المستخدمين والعضويات وأسماء الأجهزة وعناوين IP، لذا حافظ على خصوصيتها كما تحافظ على خصوصية الخادم نفسه.</p>
+
+<h3 id="restore">الاستعادة</h3>
+<p>أوقف الخادم أولًا وأبقِه متوقفًا حتى توضع النسخة في مكانها، لأن الخادم العامل سيكتب فوق النسخة السليمة بأحد الملفات الحية المستعادة. أعِد وحدة التخزين من نسختك الاحتياطية، ثم استبدل قاعدة البيانات الحية بالنسخة واحذف سجل الكتابة المسبقة الحي المجاور لها، وإلا فستعيد SQLite تطبيق السجل القديم على الملف المستعاد:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">رعاية الأشخاص</h2>
+<p>يدعو المسؤول الأشخاص بالأمر <code>plaintext user invite</code>، ويسردهم بالأمر <code>plaintext user ls</code>، ويستطيع تعطيل حساب بالأمر <code>plaintext user disable</code>، الذي ينهي جلساته ويعطّل الوكلاء الذين يملكهم. وإن كان ذلك خطأً، فإن <code>plaintext user enable</code> يتيح للشخص تسجيل الدخول مجددًا، مع أن وكلاءه يبقون معطّلين، وأي اشتراك Stripe ألغاه التعطيل يبقى ملغى. لا يستطيع أحد، ومنهم المسؤول، استرداد حساب أو قراءة خزنة: ففقدان كلمة المرور، أو فقدان المفتاح السري مع كل جهاز، يعني ضياع بيانات ذلك الحساب، لأن أي استرداد سيكون نسخة من المفاتيح في مكان آخر.</p>
+    <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/">&rarr; نظرة عامة</a><a href="/ar/docs/apps/">التطبيقات &larr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

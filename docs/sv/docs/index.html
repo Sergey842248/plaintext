@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokumentation för Plaintext</title>
+<meta name="description" content="Så fungerar Plaintext och här börjar du: kör din egen server, installera kommandoraden, använd apparna och webbläsartillägget, ge AI-agenter egen åtkomst och läs om säkerhetsmodellen.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/">
+<meta property="og:title" content="Dokumentation för Plaintext">
+<meta property="og:description" content="Så fungerar Plaintext och här börjar du: kör din egen server, installera kommandoraden, använd apparna och webbläsartillägget, ge AI-agenter egen åtkomst och läs om säkerhetsmodellen.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/" aria-current="page">dokumentation</a> <a href="/sv/docs/self-hosting/">egen server</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="servern ser bara chiffertext|losenord + hemlig nyckel|en rust-karna i varje klient|egen server eller plaintext cloud">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; översikt</p>
+    <h1 data-calm>Dokumentation för Plaintext</h1>
+    <p data-calm>Plaintext är en totalsträckskrypterad lösenordshanterare med postkvantkryptografi, byggd för en server som du inte behöver lita på. Här förklaras hur du kör den, hur du använder varje klient och hur den håller dina valv säkra.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/" aria-current="page">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/">Delning</a></li>
+      <li><a href="/sv/docs/agents/">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="how-it-works">Så fungerar det</h2>
+<p>Varje objekt krypteras på dina enheter med en nyckel som härleds från ditt lösenord och en hemlig nyckel på 128 bitar, som skapas på din första enhet och aldrig skickas okrypterad till servern. Servern lagrar förseglade blobbar, kontrollerar vem som får hämta dem och skickar dem vidare, så en stulen databas, en nyfiken administratör eller en komprometterad värd ser bara chiffertext och kan inte gissa ditt lösenord offline. Valvnycklar förseglas med X25519 och ML-KEM-768 tillsammans, och allt signeras med Ed25519 och ML-DSA-65 tillsammans, så det som servern lagrar förblir förseglat även mot en framtida kvantdator.</p>
+<p>Ditt konto kan finnas på en server som du kör själv, på vilken adress du vill, eller på Plaintext Cloud, som vi driver, och samma sak gäller för båda: de lagrar dina valv enbart som chiffertext. En person kan ha konton på flera servrar, till exempel en för familjen och en för jobbet, och klienterna visar dem sida vid sida.</p>
+
+<h2 id="status">Läget just nu</h2>
+<p>Plaintext är i tidig utveckling. Protokollet, servern, kommandoraden och MCP-servern för AI-agenter fungerar och är testade från början till slut. Appen för iPhone, iPad och Mac finns <a href="https://apps.apple.com/app/id6840159660">i App Store</a>, Android-appen finns <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">på Google Play</a> och webbläsartillägget finns <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">i Chrome Web Store</a> och <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">i Edge Add-ons</a>. De nativa skrivbordsapparna för Linux och Windows kommer med <a href="/sv/#download">varje ny version</a>, och kommandoraden finns för båda systemen.</p>
+
+<h2 id="start">Här börjar du</h2>
+<ul class="cards">
+  <li><a href="/sv/docs/self-hosting/"><b>Egen server</b>Kör servern med ett enda Docker-kommando, ge den en adress och säkerhetskopiera den.</a></li>
+  <li><a href="/sv/docs/cli/"><b>Kommandorad</b>Installera <code>plaintext</code>, registrera dig, lägg till och hitta objekt, och lås upp med en säkerhetsnyckel.</a></li>
+  <li><a href="/sv/docs/apps/"><b>Appar</b>Vad apparna för iPhone, iPad, Mac och Android gör och hur de låses upp.</a></li>
+  <li><a href="/sv/docs/extension/"><b>Webbläsartillägg</b>Ifyllning av inloggningar i Chrome och Firefox, och vad tillägget sparar.</a></li>
+  <li><a href="/sv/docs/sharing/"><b>Delning</b>Valv med roller och utgångsdatum, verifiering av personer, objekt i inkorgen och länkar.</a></li>
+  <li><a href="/sv/docs/agents/"><b>Agenter och MCP</b>Konton för skript och AI-agenter, hemlighetsreferenser och MCP-servern.</a></li>
+  <li><a href="/sv/docs/security/"><b>Säkerhetsmodell</b>Hotmodellen, nycklarna, postkvantdesignen och de kända begränsningarna.</a></li>
+</ul>
+
+<h2 id="quick-start">Det snabbaste sättet att prova</h2>
+<p>Starta en server på din egen dator, installera kommandoraden och skapa det första kontot, som blir serverns administratör. Utan <code>PLAINTEXT_URL</code> accepterar servern bara inloggningar för <code>localhost</code>, vilket är precis rätt för ett första försök.</p>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 ghcr.io/backmeupplz/plaintext-server
+curl -fsSL https://getplaintext.org/install | sh
+plaintext signup --server http://localhost:8080 --username alice
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github</code></pre>
+<p>När du vill använda den från telefonen eller andra datorer följer du <a href="/sv/docs/self-hosting/">guiden till egen server</a> för att placera servern bakom HTTPS på en riktig adress.</p>
+
+<h2 id="more">Fördjupning</h2>
+<p>Hela protokollet, med alla konstruktioner, attacker och begränsningar, finns i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>. Hur apparna ska se ut och bete sig står i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/UI.md">UI.md</a>, och en jämförelse med 1Password, funktion för funktion, finns i <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>.</p>
+    <nav class="next" aria-label="Föregående och nästa"><span></span><a href="/sv/docs/self-hosting/">Egen server &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/" hreflang="en" lang="en">English</a> <a href="/ar/docs/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

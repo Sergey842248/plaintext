@@ -26,7 +26,7 @@ document.body.append(said);
 for (const button of document.querySelectorAll('[data-copy]')) {
   button.addEventListener('click', () => {
     navigator.clipboard?.writeText(button.dataset.copy).then(() => {
-      said.textContent = 'Copied to the clipboard';
+      said.textContent = document.documentElement.dataset.copied ?? 'Copied to the clipboard';
       setTimeout(() => (said.textContent = ''), 1600);
       button.classList.add('copied');
       setTimeout(() => button.classList.remove('copied'), 1600);
@@ -43,7 +43,7 @@ const painted = new Promise((done) => {
   new PerformanceObserver((_, o) => { o.disconnect(); done(); }).observe({ type: 'largest-contentful-paint', buffered: true });
 });
 if (!document.documentElement.hasAttribute('data-uncounted')) Promise.all([loaded, painted]).then(() => setTimeout(() => {
-  document.head.append(Object.assign(document.createElement('script'), { type: 'module', src: '/count.js?v=1', fetchPriority: 'low' }));
+  document.head.append(Object.assign(document.createElement('script'), { type: 'module', src: '/count.js?v=2', fetchPriority: 'low' }));
 }));
 
 const sky = document.querySelector('.sky');
@@ -102,8 +102,9 @@ function field(sky) {
   const sections = [...document.querySelectorAll('[data-say]')].map((el) => ({
     el,
     stage: el.querySelector('.stage'),
-    // The glyphs are ASCII: é is drawn as e and ’ as '.
-    say: el.dataset.say.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").split('|'),
+    // The glyphs are ASCII: é is drawn as e, ß as ss and ’ as '. (tools/site.py keeps the English phrases in other scripts.)
+    say: el.dataset.say.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").replace(/ß/g, 'ss')
+      .replace(/ł/g, 'l').replace(/ı/g, 'i').replace(/đ/g, 'd').split('|'),
     y0: 0,
     y1: 0,
     s: null,

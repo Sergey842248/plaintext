@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id" data-copied="Disalin ke papan klip">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting mandiri · Dokumentasi Plaintext</title>
+<meta name="description" content="Jalankan server Plaintext dengan satu perintah Docker atau biner statis, pasang di balik HTTPS pada domain Anda sendiri, alamat LAN, atau nama Tailscale, konfigurasikan, lalu cadangkan dan pulihkan.">
+<link rel="canonical" href="https://getplaintext.org/id/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://getplaintext.org/id/docs/self-hosting/">
+<meta property="og:title" content="Hosting mandiri · Dokumentasi Plaintext">
+<meta property="og:description" content="Jalankan server Plaintext dengan satu perintah Docker atau biner statis, pasang di balik HTTPS pada domain Anda sendiri, alamat LAN, atau nama Tailscale, konfigurasikan, lalu cadangkan dan pulihkan.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext dan kalimat “Pengelola kata sandi pascakuantum yang tidak pernah bisa dibaca server mana pun” di atas deretan teks terenkripsi pada halaman gelap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Hosting mandiri", "item": "https://getplaintext.org/id/docs/self-hosting/"}], "inLanguage": "id"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/id/" aria-label="Beranda Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Situs">
+    <a href="/id/docs/">dokumentasi</a> <a href="/id/docs/self-hosting/" aria-current="page">hosting mandiri</a> <a href="/id/docs/security/">keamanan</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|alamat LAN atau nama Tailscale|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentasi</b> &middot; hosting mandiri</p>
+    <h1 data-calm>Jalankan server Plaintext Anda sendiri</h1>
+    <p data-calm>Servernya berupa satu biner Rust statis di atas SQLite yang menyimpan blob tersegel dan memeriksa siapa yang boleh mengambilnya. Server ini tidak memerlukan layanan lain, jadi VPS kecil atau komputer di rumah sudah cukup.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentasi">
+    <ol>
+      <li><a href="/id/docs/">Ikhtisar</a></li>
+      <li><a href="/id/docs/self-hosting/" aria-current="page">Hosting mandiri</a></li>
+      <li><a href="/id/docs/apps/">Aplikasi</a></li>
+      <li><a href="/id/docs/extension/">Ekstensi</a></li>
+      <li><a href="/id/docs/cli/">Baris perintah</a></li>
+      <li><a href="/id/docs/sharing/">Berbagi</a></li>
+      <li><a href="/id/docs/agents/">Agen dan MCP</a></li>
+      <li><a href="/id/docs/security/">Model keamanan</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Jalankan server</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>Image ini berjalan di amd64 dan arm64 dan hanya berisi biner server statis. Docker Hub memiliki image yang sama sebagai <code>backmeupplz/plaintext-server</code>, dan <code>docker build -t plaintext .</code> di repositori membangun image dari kode sumber. Jika Anda lebih suka tanpa Docker, setiap <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> juga menyertakan biner <code>plaintext-server</code> untuk Linux (statis) dan macOS, yang membaca pengaturan yang sama dan menyimpan database-nya di mana pun <code>PLAINTEXT_DB</code> menunjuk.</p>
+<p>Image ini berjalan di amd64 dan arm64 dan hanya berisi biner server statis, dan <code>docker build -t plaintext .</code> di repositori membangun image dari kode sumber. Jika Anda lebih suka tanpa Docker, setiap <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> juga menyertakan biner <code>plaintext-server</code> untuk Linux (statis) dan macOS, yang membaca pengaturan yang sama dan menyimpan database-nya di mana pun <code>PLAINTEXT_DB</code> menunjuk.</p>
+<p>Di Umbrel, buka menu App Store, pilih <em>Community App Stores</em>, dan tambahkan <code>https://github.com/backmeupplz/plaintext-apps</code>, lalu instal Plaintext dari sana. Aplikasi ini sudah mengenali nama Umbrel Anda di jaringan rumah, dan di umbrelOS 2.0 atau yang lebih baru, alamat lain yang Anda pakai untuk terhubung, seperti alamat IP-nya, dimasukkan di pengaturan aplikasi, di samping nama tersebut.</p>
+<p>Di TrueNAS, temukan Plaintext di antara aplikasi komunitas dalam katalog Apps, instal, lalu beri alamat yang dipakai perangkat Anda, misalnya <code>http://truenas.local:30727</code> dengan nama server Anda.</p>
+<p>Image ini tidak memiliki shell, curl, atau wget, jadi healthcheck kontainer menjalankan biner server itu sendiri (versi 0.1.11 dan yang lebih baru): <code>/plaintext-server health</code> meminta <code>/health</code> di <code>PLAINTEXT_ADDR</code> (di loopback jika alamat itu berupa wildcard seperti <code>0.0.0.0</code>) dan keluar dengan 0 jika server menjawab 200 dalam beberapa detik, atau 1 jika tidak. Di Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Beri alamat</h2>
+<p>Pasang server di balik HTTPS pada alamat apa pun yang Anda suka, baik domain Anda sendiri, alamat di LAN Anda, maupun nama Tailscale, lalu setel <code>PLAINTEXT_URL</code> ke alamat itu. Klien menandatangani setiap proses masuk untuk alamat yang diketiknya, dan server menolak proses masuk yang ditandatangani untuk alamat lain, sehingga server tiruan tidak bisa meneruskan proses masuk Anda ke server asli. Tanpa <code>PLAINTEXT_URL</code>, hanya <code>localhost</code> yang bisa masuk. Jika klien menjangkau server dengan beberapa nama, pisahkan dengan koma.</p>
+<p>Perintah di atas hanya membuka port di mesin itu sendiri, sehingga reverse proxy di mesin yang sama bisa menjangkaunya. Jika proxy Anda berjalan di tempat lain, hapus <code>127.0.0.1:</code>. Alamat <code>https://</code> juga membuat setiap respons mengirim <code>Strict-Transport-Security</code>. Baris perintah menolak <code>http://</code> biasa kecuali di mesin Anda sendiri dan jaringan privat.</p>
+
+<h2 id="first-account">Buat akun pertama</h2>
+<p>Akun pertama yang mendaftar menjadi admin, tanpa kode yang perlu diketik, jadi buat akun Anda segera setelah server menyala, di aplikasi atau dengan <code>plaintext signup</code>. Semua orang setelahnya memerlukan undangan sekali pakai dari admin, yang dibuat dengan <code>plaintext user invite</code> dan berlaku selama tujuh hari. Undangan juga memverifikasi kedua orang satu sama lain, sehingga tidak ada yang perlu memercayai server soal kunci pihak lainnya. Server tidak menyimpan alamat email.</p>
+
+<h2 id="settings">Pengaturan</h2>
+<p>Semuanya opsional kecuali <code>PLAINTEXT_URL</code> di mesin mana pun selain mesin Anda sendiri.</p>
+<table>
+<thead><tr><th scope="col">variabel</th><th scope="col">fungsinya</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>Alamat yang dipakai klien, misalnya <code>https://vault.example.com</code> (pisahkan beberapa alamat dengan koma). Proses masuk ditandatangani untuk alamat ini, dan server menolak proses masuk yang ditandatangani untuk alamat lain.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>Alamat yang didengarkan server, <code>0.0.0.0:8080</code> secara default.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>Path database, <code>plaintext.db</code>, atau <code>/data/plaintext.db</code> di dalam image.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>Server berada di balik satu reverse proxy yang menyetel <code>X-Forwarded-For</code>, sehingga batas laju menghitung alamat yang dilihat proxy. Biarkan tidak disetel jika klien bisa menjangkau server secara langsung, karena jika tidak, mereka bisa memilih alamatnya sendiri.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Berapa banyak yang boleh disimpan setiap akun. Penulisan yang melebihinya ditolak, sementara membaca, menghapus, dan mengeluarkan orang dari brankas tetap berfungsi. Jika tidak disetel, berarti tanpa batas.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Dibaca oleh baris perintah, bukan server: tempat tautan berbagi dibuka, jika Anda meng-hosting salinan penampil sendiri (lihat <a href="#links">tautan berbagi</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Menjalankan layanan yang di-hosting</h3>
+<p>Server yang sama bisa menjalankan layanan untuk orang yang tidak Anda kenal, seperti yang dilakukan Plaintext Cloud. Pengaturan berikut hanya untuk keperluan itu:</p>
+<table>
+<thead><tr><th scope="col">variabel</th><th scope="col">fungsinya</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Siapa pun bisa mendaftar tanpa undangan. Orang kemudian dicari berdasarkan nama pengguna yang persis sama, hanya admin yang bisa melihat daftar semua orang, dan setiap alamat mendapat paling banyak 10 pendaftaran dan 30 proses masuk gagal per jam.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Wajib dengan pendaftaran terbuka selama server belum memiliki akun: string acak tanpa titik yang harus diberikan akun pertama, agar Anda yang menjadi admin, bukan orang asing pertama yang menemukan server itu.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>Setiap akun setelah akun pertama dimulai dengan paket uji coba selama jumlah hari ini. Setelah paket berakhir, akun menjadi hanya-baca sampai diperpanjang, meskipun membaca, mengekspor, dan menghapus tetap berfungsi. Admin menyetel paket dengan <code>plaintext user plan</code>. Setel juga <code>PLAINTEXT_QUOTA_MB</code>, karena itulah yang boleh disimpan paket uji coba dan paket berbayar.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>Menghapus akun yang sudah hanya-baca selama 12 bulan tanpa ada yang masuk, dihitung paling awal sejak waktu ini (detik sejak 1970). Setel hanya jika ketentuan Anda mengizinkannya, setelah setiap aplikasi yang dipakai orang-orang Anda memperingatkannya. Akun yang pernah membayar melalui Stripe baru dihapus 60 hari setelah email dikirim ke alamat yang dicatat saat checkout-nya, yang memerlukan <code>PLAINTEXT_MAILGUN_API_KEY</code> dan <code>PLAINTEXT_MAILGUN_DOMAIN</code>. Email itu ditulis untuk Plaintext Cloud (menyebut namanya, menautkan ketentuannya, dan balasannya masuk ke alamat dukungannya), jadi di server Anda sendiri biarkan keduanya tidak disetel, dan akun-akun seperti itu tetap ada. Jika tidak disetel, tidak ada yang pernah dihapus.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Membiarkan event checkout dan invoice dari Stripe menjaga paket akun yang membayar tetap berjalan, hanya untuk id harga yang dicantumkan.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Kunci terbatas dengan Subscriptions: write, agar menghapus atau menonaktifkan akun juga membatalkan langganannya (dan Checkout Sessions: read untuk email sebelum penghapusan, lihat di atas). Selain Mailgun (di atas) dan bucket (di bawah), ini satu-satunya koneksi keluar server.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Memungkinkan satu orang membayar paket orang lain sebagai tim, per kursi melalui Stripe Checkout Sessions yang dibuat server, dan memilih siapa saja anggotanya. Pemiliknya tidak dapat membaca data siapa pun. Nonaktifkan perubahan jumlah di portal pelanggan Stripe, karena jumlah kursi berubah melalui Plaintext, dan pastikan webhook juga mengirim <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Tempat orang membayar paket, misalnya Stripe Payment Link. Orang dengan paket uji coba atau paket yang sudah berakhir mendapatkannya, dan aplikasi hanya menawarkannya jika alamat itu berada di host milik Stripe sendiri.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> dan sisa <code>PLAINTEXT_S3_*</code></th><td>Menyimpan lampiran di bucket yang kompatibel dengan S3 (Amazon S3, Cloudflare R2, Backblaze B2, MinIO), bukan di database. <code>plaintext-server move-files-to-s3</code> memindahkan lampiran yang sudah tersimpan selagi server berjalan. Cadangkan bucket dengan versioning dan aturan lifecycle, seperti yang dijelaskan README.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Pemberitahuan yang ditampilkan setiap aplikasi kepada setiap orang sampai ia menutupnya, misalnya tentang perubahan ketentuan Anda yang akan datang (<code>\n</code> memulai baris baru), dengan tombol yang membuka alamat <code>https://</code> biasa jika Anda memberikannya.</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> menjelaskan semua pengaturan ini secara lengkap, dan bagian “Plans” di DESIGN.md menjelaskan cara kerja paket dan event Stripe.</p>
+
+<h2 id="links">Tautan berbagi</h2>
+<p>Tautan berbagi terbuka di halaman statis di <code>getplaintext.org/s/</code> yang mendekripsi di browser, dan server Anda tidak pernah melihat kuncinya, yang hanya ikut di fragmen tautan. Untuk memakai domain Anda sendiri juga untuk halaman itu, hosting salinan <code>docs/s/</code> dari repositori di mana saja kecuali di server brankas itu sendiri, lalu setel <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code> dengan tetap menyertakan garis miring di akhir, karena halaman itu memuat file-filenya dari lokasi di sebelahnya. Halaman itu tidak boleh berada di server brankas, karena siapa pun yang menyajikan skrip halaman itu bisa membaca kuncinya.</p>
+
+<h2 id="backups">Pencadangan</h2>
+<p>Cadangkan volume <code>plaintext</code>. Menyalin database SQLite yang sedang berjalan file demi file bisa menangkapnya di tengah proses penulisan, jadi server juga menulis salinan dirinya yang konsisten ke <code>/data/backup/plaintext.db</code> saat dimulai dan setiap jam setelahnya, menggantikan salinan sebelumnya dalam satu langkah. Karena itu, setiap cadangan volume berisi database utuh yang usianya paling lama satu jam, meskipun file aktif di dalamnya tidak saling cocok. Brankas Anda ada di dalamnya hanya sebagai teks terenkripsi, tetapi cadangan itu juga berisi apa yang bisa dilihat server, seperti nama pengguna, keanggotaan, nama perangkat, dan alamat IP, jadi jaga kerahasiaannya sama seperti server itu sendiri.</p>
+
+<h3 id="restore">Memulihkan</h3>
+<p>Hentikan server terlebih dahulu dan biarkan tetap berhenti sampai salinannya terpasang, karena server yang berjalan akan menimpa salinan yang baik dengan salah satu file aktif yang dipulihkan. Kembalikan volume dari cadangan Anda, lalu ganti database aktif dengan salinannya dan hapus write-ahead log aktif di sebelahnya, karena jika tidak, SQLite akan memutar ulang log lama ke file yang dipulihkan:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Mengurus orang-orang</h2>
+<p>Admin mengundang orang dengan <code>plaintext user invite</code>, melihat daftarnya dengan <code>plaintext user ls</code>, dan bisa menonaktifkan akun dengan <code>plaintext user disable</code>, yang mengakhiri sesinya dan menonaktifkan agen-agen miliknya. Jika itu sebuah kesalahan, <code>plaintext user enable</code> mengizinkan orang itu masuk lagi, meskipun agennya tetap nonaktif dan langganan Stripe yang dibatalkan saat penonaktifan tetap batal. Tidak ada seorang pun, termasuk admin, yang dapat memulihkan akun atau membaca brankas: kata sandi yang hilang, atau kunci rahasia yang hilang beserta semua perangkat, berarti data akun itu hilang, karena pemulihan apa pun berarti ada salinan kunci di tempat lain.</p>
+    <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/">&larr; Ikhtisar</a><a href="/id/docs/apps/">Aplikasi &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext berlisensi MIT dan dibuat oleh <a href="https://borodutch.com">Borodutch</a>. Dokumentasi ini disusun dari <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> dan <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, yang memuat semua detailnya.</p>
+  <nav aria-label="Kaki halaman">
+    <a href="/id/">beranda</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a> <a href="/terms/">ketentuan</a> <a href="/privacy/">privasi</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Bahasa"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id" aria-current="page">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

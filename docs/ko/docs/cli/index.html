@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko" data-copied="클립보드에 복사했어요">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>명령줄 · Plaintext 문서</title>
+<meta name="description" content="macOS, Linux, Windows에 plaintext 명령줄을 설치하고, 릴리스를 확인하고, 가입하고, 항목, 보관함, 계정을 관리하고, 터미널별로 잠금 해제하고, FIDO2 보안 키를 쓰는 방법이에요.">
+<link rel="canonical" href="https://getplaintext.org/ko/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://getplaintext.org/ko/docs/cli/">
+<meta property="og:title" content="명령줄 · Plaintext 문서">
+<meta property="og:description" content="macOS, Linux, Windows에 plaintext 명령줄을 설치하고, 릴리스를 확인하고, 가입하고, 항목, 보관함, 계정을 관리하고, 터미널별로 잠금 해제하고, FIDO2 보안 키를 쓰는 방법이에요.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="어두운 페이지의 암호문 줄 위에 놓인 Plaintext 로고와 “어떤 서버도 절대 읽을 수 없는 포스트 양자 비밀번호 관리자”라는 문구.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "문서", "item": "https://getplaintext.org/ko/docs/"}, {"@type": "ListItem", "position": 3, "name": "명령줄", "item": "https://getplaintext.org/ko/docs/cli/"}], "inLanguage": "ko"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ko/" aria-label="Plaintext 홈" translate="no">plain<span>text</span></a>
+  <nav aria-label="사이트">
+    <a href="/ko/docs/">문서</a> <a href="/ko/docs/self-hosting/">자체 호스팅</a> <a href="/ko/docs/security/">보안</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>문서</b> &middot; 명령줄</p>
+    <h1 data-calm>plaintext 명령으로 터미널에서 보관함을 쓸 수 있어요</h1>
+    <p data-calm>명령줄은 현재 가장 완전한 Plaintext 클라이언트예요. 가입과 보관함 공유부터 에이전트와 가져오기까지 모든 것을 다루며, 비밀 키와 세션을 운영체제의 키체인에 보관해요.</p>
+  </div>
+  <nav class="toc" aria-label="문서">
+    <ol>
+      <li><a href="/ko/docs/">개요</a></li>
+      <li><a href="/ko/docs/self-hosting/">자체 호스팅</a></li>
+      <li><a href="/ko/docs/apps/">앱</a></li>
+      <li><a href="/ko/docs/extension/">확장 프로그램</a></li>
+      <li><a href="/ko/docs/cli/" aria-current="page">명령줄</a></li>
+      <li><a href="/ko/docs/sharing/">공유</a></li>
+      <li><a href="/ko/docs/agents/">에이전트와 MCP</a></li>
+      <li><a href="/ko/docs/security/">보안 모델</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">설치</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>설치 프로그램은 무엇이든 풀기 전에 릴리스의 체크섬이 Plaintext 릴리스 키로 서명되었는지, 다운로드한 파일이 그 체크섬과 일치하는지 확인해요. npm 패키지에는 같은 릴리스 바이너리가 들어 있으며, 게시되기 전에 같은 방식으로 확인되고, 0.1.8 다음 릴리스부터 Windows에서도 작동해요. Windows에서는 <a href="https://scoop.sh">Scoop</a>이 <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code>에 이어 <code>scoop install plaintext/plaintext</code>로 저희 버킷에서 설치하고, <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a>는 <code>choco install plaintext</code>로 설치하며, Windows 빌드는 <a href="https://github.com/backmeupplz/plaintext/releases/latest">릴리스 페이지</a>에도 있어요. <code>cargo install</code>은 소스에서 빌드하는데, Linux에서는 libudev 헤더와 pkg-config가 필요해요(Debian과 Ubuntu에서는 <code>libudev-dev</code>, Fedora에서는 <code>systemd-devel</code>).</p>
+
+<h3 id="linux">Linux 패키지 저장소</h3>
+<p>Debian 13, Ubuntu 24.04, Fedora 40 이상에서는 저희 apt 또는 dnf 저장소를 한 번만 추가하면, 명령줄(<code>plaintext</code>, x86-64 및 64비트 ARM용)과 데스크톱 앱(<code>plaintext-desktop</code>, x86-64용)이 시스템의 다른 부분과 함께 설치되고 업데이트돼요. 저장소는 레지스트리 자체 키로 서명되어 있어요(apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). 이 키들은 각 릴리스의 <code>SHA256SUMS</code>에 서명하는 릴리스 키(<a href="#verify">아래</a> 참고)가 아니에요. 서명되는 것은 저장소의 인덱스뿐이고 개별 패키지는 서명되지 않아요. apt와 dnf는 서명된 인덱스에 있는 SHA-256과 모든 패키지를 대조하며, 그래서 dnf 저장소는 <code>repo_gpgcheck=1</code>과 함께 <code>gpgcheck=0</code>을 설정해요.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Ubuntu 24.04 LTS와 26.04 LTS에서는 대신 저희 PPA를 쓸 수 있어요. Launchpad가 데스크톱 앱을 포함해 x86-64와 64비트 ARM용으로 소스에서 빌드하고, 자체 키로 서명해요.</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>모든 릴리스에는 <code>.deb</code>와 <code>.rpm</code> 파일 자체도 함께 제공되며, AUR에는 <code>plaintext-bin</code>과 <code>plaintext-desktop-bin</code>이 있어요.</p>
+
+<h3 id="verify">릴리스 직접 확인하기</h3>
+<p>모든 릴리스에는 릴리스 키로 서명된 <code>SHA256SUMS</code> 파일이 있으므로, 거기서 다운로드한 무엇이든 확인할 수 있어요. 원하는 아카이브를 <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code>와 함께 한 폴더에 다운로드하고, 그 폴더의 파일에 키를 넣으세요. 그런 다음 macOS와 Linux의 OpenSSH에 들어 있는 <code>ssh-keygen</code>으로 서명이 올바른지 확인하고, <code>shasum</code>으로, 또는 <code>shasum</code>이 없는 Linux 시스템에서는 <code>sha256sum -c --ignore-missing SHA256SUMS</code>으로 아카이브가 체크섬과 일치하는지 확인하세요(Alpine에서는 먼저 coreutils를 설치하세요).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">첫걸음</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code>은 비밀 키를 한 번 출력하고, 1Password의 계정 항목처럼 비밀번호와 비밀 키가 담긴 새 계정의 로그인 정보도 개인 보관함에 저장해요. 보관함 안의 사본으로는 보관함을 열 수 없으니, 비밀 키는 보관함 밖에도 보관하세요.</p>
+
+<h2 id="accounts">여러 계정</h2>
+<p>가족 서버와 업무 서버처럼 여러 서버에 계정을 가질 수 있어요. <code>signup</code>이나 <code>signin</code>을 할 때마다 계정이 추가되고 기본 계정이 돼요. <code>plaintext account ls</code>는 계정 목록을 보여 주고, <code>plaintext account use NAME</code>은 계정을 전환하며, <code>--account alice@vault.example.com</code>(또는 <code>PLAINTEXT_ACCOUNT</code>)은 명령 하나에만 쓸 계정을 골라요. <code>plaintext account delete</code>는 비밀번호와 사용자 이름을 확인한 뒤 서버에서 계정을 영구 삭제하며, 공유하던 보관함은 다른 사람들에게 남아요.</p>
+
+<h2 id="unlocking">잠금 해제와 잠그기</h2>
+<p>비밀 키와 잠금 해제된 세션은 OS 키체인, 즉 macOS 키체인, Windows 자격 증명 관리자, Linux Secret Service에 보관돼요. 키체인이 없는 컴퓨터에서는 <code>PLAINTEXT_KEYCHAIN=file</code>을 쓰면 대신 0600 권한의 파일에 보관해요.</p>
+<ul>
+<li><strong>터미널 단위.</strong> 잠금 해제는 12시간 동안 유지되며, macOS와 Linux에서는 <code>sudo</code>처럼 잠금 해제한 그 터미널에서만 유효해요. 스크립트, 백그라운드 작업, AI 도구가 실행하는 명령처럼 터미널이 없는 명령은 이 세션을 쓸 수 없으니 <a href="/ko/docs/agents/">에이전트 키</a>를 써야 해요. Windows에서는 현재 같은 사용자의 모든 프로그램이 세션을 공유해요.</li>
+<li><strong>잠그기.</strong> <code>plaintext lock</code>은 서버의 세션도 끝내요. 단, 보안 키의 세션은 그 보안 키에 남아요.</li>
+<li><strong>세션.</strong> <code>plaintext sessions</code>는 내 기기들의 세션 목록을 보여 주고, <code>--end</code>로 그중 하나를 로그아웃시켜요.</li>
+</ul>
+
+<h2 id="security-keys">보안 키</h2>
+<p>이미 로그인된 컴퓨터에서 <code>plaintext key add NAME</code>을 실행하면 꽂혀 있는 YubiKey 같은 FIDO2 보안 키가 설정돼요. 그 뒤로는 새 터미널에서 <code>plaintext unlock</code>(또는 어떤 명령이든)을 실행하면 비밀번호 대신 보안 키의 PIN과 터치를 요청해요. 보안 키에는 FIDO2 PIN이 필요하므로 터치만으로는 절대 잠금 해제되지 않아요. YubiKey에서는 <code>ykman fido access change-pin</code>으로 PIN을 설정할 수 있어요. 보안 키를 잃어버려도 비밀번호로 여전히 잠금 해제할 수 있으니 잃는 것은 없으며, 새 기기에는 여전히 비밀번호와 비밀 키가 필요해요. <code>plaintext key ls</code>는 보안 키 목록을 보여 주고, <code>plaintext key remove NAME</code>은 보안 키 하나를 제거해요.</p>
+<p>macOS, Windows, Linux에서 작동해요. Linux에서 소스로 빌드하려면 libudev와 pkg-config가 필요하며, 사용자에게 <code>/dev/hidraw*</code> 접근 권한이 있어야 해요. systemd는 컴퓨터 앞에서 로그인한 사람에게 이 권한을 줘요. Windows와 오래된 보안 키에 관한 자세한 내용은 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>에 있어요.</p>
+
+<h3 id="signin-keys">로그인용 보안 키</h3>
+<p><code>plaintext signin-key add NAME</code>을 실행하면 꽂혀 있는 보안 키가 새 기기에서 계정에 로그인할 때 비밀번호와 비밀 키에 더해 반드시 필요한 보안 키가 돼요. 그래서 비밀번호와 비밀 키를 도난당해도 그것만으로는 부족해요. 이때 복구 코드 10개가 한 번 표시되는데, 보안 키와 따로 보관하세요. 명령줄과 확장 프로그램은 보안 키에 직접 요청하고, 앱은 브라우저에서 보안 키를 요청하는 서버의 페이지를 열어요. 그 페이지에서는 방금 직접 시작한 로그인만 승인하세요. <code>plaintext signin-key direct-only on</code>을 실행하면 계정에서 그 페이지가 꺼져요. 암호화 방식은 바뀌지 않아요. 보안 키는 누가 세션을 얻는지를 지킬 뿐, 보관함 키를 지키는 일은 결코 없어요.</p>
+
+<h2 id="secrets">비밀을 인수에 넣지 않기</h2>
+<p><code>--password</code>, <code>--totp</code>, <code>--concealed LABEL</code>을 값 없이 쓰면 비밀을 물어보고, stdin이 파이프로 연결되어 있으면 그 순서대로 한 줄씩 읽어요. 컴퓨터의 다른 사용자가 명령의 인수를 볼 수 있기 때문이에요.</p>
+<p><code>add --conceal-notes</code>나 <code>edit --conceal-notes</code>는 화면에 띄우고 싶지 않은 보안 메모에 앱이 하듯이, 항목의 메모를 표시하기 전까지 숨겨요. 그러면 <code>get</code>은 <code>--json</code>을 쓸 때도 <code>--reveal</code>이 있어야만 메모를 출력하고, <code>get ITEM --field notes</code>는 메모를 직접 요청하며, <code>--no-conceal-notes</code>는 메모를 다시 평소처럼 보여 줘요.</p>
+
+<h2 id="commands">그 밖의 기능</h2>
+<table>
+<thead><tr><th scope="col">영역</th><th scope="col">명령</th></tr></thead>
+<tbody>
+<tr><th scope="row">항목</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">보관함</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">사용자</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">공유</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">에이전트</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">암호화폐 지갑</th><td><code>wallet new</code>(복구 문구와 키는 곧바로 보관함에 들어가며 절대 출력되지 않음), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">가져오기와 내보내기</th><td><code>import</code>(1PUX, Bitwarden JSON, Credential Exchange, CSV)와 <code>export</code>(Bitwarden JSON)</td></tr>
+<tr><th scope="row">계정</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>모든 명령에는 <code>--help</code>가 있어요. <code>plaintext passwd</code>로 비밀번호를 바꿀 때는 개인 보관함에 저장된 로그인 정보도 업데이트하세요. 자동으로 업데이트되지 않아요.</p>
+    <nav class="next" aria-label="이전 및 다음"><a href="/ko/docs/extension/">&larr; 확장 프로그램</a><a href="/ko/docs/sharing/">공유 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext는 MIT 라이선스이며 <a href="https://borodutch.com">Borodutch</a>가 만들어요. 이 문서는 모든 세부 사항이 담긴 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>와 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>를 바탕으로 작성되었어요.</p>
+  <nav aria-label="바닥글">
+    <a href="/ko/">홈</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">릴리스</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a> <a href="/terms/">이용 약관</a> <a href="/privacy/">개인정보 처리방침</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="언어"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko" aria-current="page">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

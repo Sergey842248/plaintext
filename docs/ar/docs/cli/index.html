@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سطر الأوامر · مستندات Plaintext</title>
+<meta name="description" content="ثبّت سطر أوامر plaintext على macOS أو Linux أو Windows، وتحقق من إصدار، وأنشئ حسابًا، وأدِر العناصر والخزنات والحسابات، وافتح القفل لكل طرفية، واستخدم مفتاح أمان FIDO2.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/cli/">
+<meta property="og:title" content="سطر الأوامر · مستندات Plaintext">
+<meta property="og:description" content="ثبّت سطر أوامر plaintext على macOS أو Linux أو Windows، وتحقق من إصدار، وأنشئ حسابًا، وأدِر العناصر والخزنات والحسابات، وافتح القفل لكل طرفية، واستخدم مفتاح أمان FIDO2.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "سطر الأوامر", "item": "https://getplaintext.org/ar/docs/cli/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/">المستندات</a> <a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a> <a href="/ar/docs/security/">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; سطر الأوامر</p>
+    <h1 data-calm>خزنتك تعمل من الطرفية بالأمر plaintext</h1>
+    <p data-calm>سطر الأوامر هو أكمل تطبيقات Plaintext اليوم، إذ يغطي كل شيء من إنشاء الحساب ومشاركة الخزنات إلى الوكلاء والاستيراد، ويحفظ مفتاحك السري وجلستك في سلسلة مفاتيح نظام التشغيل.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/" aria-current="page">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">التثبيت</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>قبل أن يفكّ المثبّت أي شيء، يتحقق من أن المجاميع الاختبارية للإصدار موقَّعة بمفتاح إصدارات Plaintext وأن الملف المنزّل يطابقها. وتحتوي حزم npm على ملفات الإصدار الثنائية نفسها، ويُتحقق منها بالطريقة نفسها قبل نشرها، وتعمل على Windows بدءًا من أول إصدار بعد 0.1.8. وعلى Windows، يثبّته <a href="https://scoop.sh">Scoop</a> من مستودعنا بالأمر <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> ثم <code>scoop install plaintext/plaintext</code>، ويثبّته <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> بالأمر <code>choco install plaintext</code>، وإصدارات Windows متاحة أيضًا في <a href="https://github.com/backmeupplz/plaintext/releases/latest">صفحة الإصدارات</a>، بينما يبنيه <code>cargo install</code> من المصدر، وهذا يحتاج على Linux إلى ملفات ترويسة libudev وإلى pkg-config (<code>libudev-dev</code> على Debian وUbuntu، و<code>systemd-devel</code> على Fedora).</p>
+
+<h3 id="linux">مستودعات حزم Linux</h3>
+<p>على Debian 13 وUbuntu 24.04 وFedora 40 أو أحدث، يمكنك إضافة مستودع apt أو dnf الخاص بنا مرة واحدة، فيُثبَّت سطر الأوامر (<code>plaintext</code>، لمعماريتَي x86-64 وARM بنظام 64 بت) وتطبيق سطح المكتب (<code>plaintext-desktop</code>، لمعمارية x86-64) ويتحدّثان مع بقية نظامك. المستودعات موقَّعة بمفاتيح السجل الخاصة (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>، dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). وهي ليست مفتاح الإصدارات الذي يوقّع ملف <code>SHA256SUMS</code> لكل إصدار (<a href="#verify">أدناه</a>). ولا تُوقَّع إلا فهارس المستودعات، لا كل حزمة: يتحقق apt وdnf من كل حزمة مقابل قيمة SHA-256 في الفهرس الموقَّع، ولهذا يضبط مستودع dnf الخيار <code>gpgcheck=0</code> مع <code>repo_gpgcheck=1</code>.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>على Ubuntu 24.04 LTS و26.04 LTS يمكنك استخدام مستودع PPA الخاص بنا بدلًا من ذلك، الذي يبنيه Launchpad من المصدر لمعماريتَي x86-64 وARM بنظام 64 بت، بما في ذلك تطبيق سطح المكتب، ويوقّعه بمفتاحه الخاص:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>يتضمن كل إصدار أيضًا ملفات <code>.deb</code> و<code>.rpm</code> نفسها، ويحتوي AUR على <code>plaintext-bin</code> و<code>plaintext-desktop-bin</code>.</p>
+
+<h3 id="verify">التحقق من إصدار بنفسك</h3>
+<p>لكل إصدار ملف <code>SHA256SUMS</code> موقَّع بمفتاح الإصدارات، فيمكنك التحقق من أي شيء تنزّله منه. نزّل الأرشيف الذي تريده مع <code>SHA256SUMS</code> و<code>SHA256SUMS.sig</code> في مجلد واحد، وضع المفتاح في ملف هناك. ثم اسأل <code>ssh-keygen</code>، الذي يأتي مع macOS ومع OpenSSH على Linux، إن كان التوقيع صحيحًا، وتحقق من أن أرشيفك يطابق المجاميع باستخدام <code>shasum</code>، أو باستخدام <code>sha256sum -c --ignore-missing SHA256SUMS</code> على نظام Linux ليس فيه <code>shasum</code> (على Alpine، ثبّت coreutils أولًا).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">الخطوات الأولى</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p>يطبع <code>signup</code> مفتاحك السري مرة واحدة، ويحفظ أيضًا بيانات تسجيل دخول للحساب الجديد في خزنته الشخصية، تضم كلمة المرور والمفتاح السري، مثل عنصر الحساب الخاص في 1Password. واحتفظ بالمفتاح السري خارج الخزنة أيضًا، لأن النسخة الموجودة داخلها لا تستطيع فتحها.</p>
+
+<h2 id="accounts">حسابات متعددة</h2>
+<p>يمكنك امتلاك حسابات على عدة خوادم، مثل خادم عائلتك وخادم للعمل. يضيف كل <code>signup</code> أو <code>signin</code> حسابًا ويجعله الافتراضي. يسرد <code>plaintext account ls</code> الحسابات، ويبدّل <code>plaintext account use NAME</code> بينها، ويختار <code>--account alice@vault.example.com</code> (أو <code>PLAINTEXT_ACCOUNT</code>) حسابًا لأمر واحد. ويحذف <code>plaintext account delete</code> الحساب من خادمه نهائيًا بعد أن يطلب كلمة مرورك واسم المستخدم؛ أما الخزنات التي تشاركها فتبقى مع الآخرين.</p>
+
+<h2 id="unlocking">فتح القفل والقفل</h2>
+<p>يعيش مفتاحك السري وجلستك المفتوحة في سلسلة مفاتيح نظام التشغيل: Keychain في macOS، أو Credential Manager في Windows، أو Secret Service في Linux. وعلى الأجهزة التي لا تملك سلسلة مفاتيح، يحفظهما <code>PLAINTEXT_KEYCHAIN=file</code> في ملفات بصلاحيات 0600 بدلًا من ذلك.</p>
+<ul>
+<li><strong>لكل طرفية.</strong> يدوم فتح القفل 12 ساعة، وعلى macOS وLinux لا يسري إلا في الطرفية التي فتحت القفل فيها، مثل <code>sudo</code>. والأمر الذي لا طرفية له، كالسكربت أو المهمة في الخلفية أو أي شيء تشغّله أداة ذكاء اصطناعي، لا يستطيع استخدامه، وينبغي أن يستخدم <a href="/ar/docs/agents/">مفتاح وكيل</a>. أما على Windows فالجلسة مشتركة حاليًا بين كل برامج المستخدم.</li>
+<li><strong>القفل.</strong> ينهي <code>plaintext lock</code> الجلسة على الخادم أيضًا، باستثناء جلسة مفتاح الأمان، التي تبقى مع مفتاح الأمان.</li>
+<li><strong>الجلسات.</strong> يسرد <code>plaintext sessions</code> جلسات أجهزتك، ويسجّل <code>--end</code> الخروج من إحداها.</li>
+</ul>
+
+<h2 id="security-keys">مفاتيح الأمان</h2>
+<p>على حاسوب سجّلت الدخول عليه من قبل، يُعِدّ <code>plaintext key add NAME</code> مفتاح الأمان FIDO2 الموصول، مثل YubiKey. بعد ذلك، يطلب <code>plaintext unlock</code> (أو أي أمر) في طرفية جديدة رمز PIN الخاص بالمفتاح ولمسة بدلًا من كلمة مرورك. يحتاج مفتاح الأمان إلى رمز PIN لـ FIDO2، فاللمسة وحدها لا تفتح القفل أبدًا؛ وعلى YubiKey يضبطه <code>ykman fido access change-pin</code>. وفقدان مفتاح أمان لا يكلّفك شيئًا، لأن كلمة مرورك ما زالت تفتح القفل، والجهاز الجديد ما زال يحتاج إلى كلمة مرورك ومفتاحك السري. يسرد <code>plaintext key ls</code> مفاتيح الأمان، ويزيل <code>plaintext key remove NAME</code> أحدها.</p>
+<p>يعمل هذا على macOS وWindows وLinux. ويحتاج البناء من المصدر على Linux إلى libudev وpkg-config، ويحتاج المستخدم إلى الوصول إلى <code>/dev/hidraw*</code>، الذي يمنحه systemd لمن سجّل الدخول أمام الحاسوب. ويحتوي <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> على التفاصيل الخاصة بـ Windows والمفاتيح الأقدم.</p>
+
+<h3 id="signin-keys">مفتاح أمان لتسجيل الدخول</h3>
+<p>يجعل <code>plaintext signin-key add NAME</code> مفتاح الأمان الموصول شرطًا لتسجيل الدخول إلى حسابك على جهاز جديد، إضافةً إلى كلمة مرورك ومفتاحك السري، فلا تكفي كلمة المرور والمفتاح السري المسروقان. ويعرض عشرة رموز استرداد مرة واحدة، ينبغي أن تحفظها بعيدًا عن مفاتيحك. يطلب سطر الأوامر والإضافة مفتاح الأمان بنفسيهما؛ أما التطبيقات فتفتح صفحة على خادمك تطلب مفتاح الأمان في المتصفح، ولا ينبغي أن توافق هناك إلا على تسجيل دخول بدأته أنت للتو. ويوقف <code>plaintext signin-key direct-only on</code> تلك الصفحة لحسابك. ولا يتغير التشفير: فمفتاح الأمان يحرس من يحصل على جلسة، ولا يحرس مفاتيح الخزنات أبدًا.</p>
+
+<h2 id="secrets">إبقاء الأسرار خارج الوسائط</h2>
+<p>حين تُستخدم <code>--password</code> و<code>--totp</code> و<code>--concealed LABEL</code> دون قيمة، تطلب السر، أو تقرأ سطرًا واحدًا لكلٍّ منها بهذا الترتيب حين يكون الإدخال القياسي موصولًا بأنبوب، لأن مستخدمي الحاسوب الآخرين يستطيعون رؤية وسائط الأوامر.</p>
+<p>يخفي <code>add --conceal-notes</code> أو <code>edit --conceal-notes</code> ملاحظات العنصر إلى أن تُكشف، كما تفعل التطبيقات مع ملاحظة آمنة لا تريدها على الشاشة. بعد ذلك لا يطبعها <code>get</code>، ولا مع <code>--json</code> أيضًا، إلا مع <code>--reveal</code>، بينما يطلبها <code>get ITEM --field notes</code> صراحةً، ويعيد <code>--no-conceal-notes</code> إظهارها كالمعتاد.</p>
+
+<h2 id="commands">ما يفعله أيضًا</h2>
+<table>
+<thead><tr><th scope="col">المجال</th><th scope="col">الأوامر</th></tr></thead>
+<tbody>
+<tr><th scope="row">العناصر</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">الخزنات</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">الأشخاص</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">المشاركة</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">الوكلاء</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">محافظ العملات المشفّرة</th><td><code>wallet new</code> (تذهب عبارة الاسترداد والمفاتيح مباشرةً إلى الخزنة ولا تُطبع أبدًا)، <code>wallet chains</code>، <code>wallet address</code></td></tr>
+<tr><th scope="row">النقل إلى Plaintext ومنه</th><td><code>import</code> (1PUX وBitwarden JSON وCredential Exchange وCSV) و<code>export</code> (Bitwarden JSON)</td></tr>
+<tr><th scope="row">الحساب</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>لكل أمر <code>--help</code>. وحين تغيّر كلمة مرورك بـ <code>plaintext passwd</code>، حدّث أيضًا بيانات تسجيل الدخول المحفوظة في خزنتك الشخصية، لأنها لا تُحدَّث تلقائيًا.</p>
+    <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/extension/">&rarr; الإضافة</a><a href="/ar/docs/sharing/">المشاركة &larr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

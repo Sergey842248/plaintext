@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-copied="نُسخ إلى الحافظة">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج الأمان · مستندات Plaintext</title>
+<meta name="description" content="نموذج التهديد والتشفير في Plaintext: خادم معادٍ، وكلمة مرور مع مفتاح سري بطول 128 بت، وإحكام هجين بـ X25519 + ML-KEM-768، وتواقيع Ed25519 + ML-DSA-65، وXChaCha20-Poly1305، والحدود المعروفة.">
+<link rel="canonical" href="https://getplaintext.org/ar/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:url" content="https://getplaintext.org/ar/docs/security/">
+<meta property="og:title" content="نموذج الأمان · مستندات Plaintext">
+<meta property="og:description" content="نموذج التهديد والتشفير في Plaintext: خادم معادٍ، وكلمة مرور مع مفتاح سري بطول 128 بت، وإحكام هجين بـ X25519 + ML-KEM-768، وتواقيع Ed25519 + ML-DSA-65، وXChaCha20-Poly1305، والحدود المعروفة.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار Plaintext وعبارة «مدير كلمات مرور بتشفير ما بعد الكم، لا يستطيع أي خادم قراءته أبدًا» فوق صفوف من النص المشفّر على صفحة داكنة.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "نموذج الأمان", "item": "https://getplaintext.org/ar/docs/security/"}], "inLanguage": "ar"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">الانتقال إلى المحتوى</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ar/" aria-label="الصفحة الرئيسية لـ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="الموقع">
+    <a href="/ar/docs/">المستندات</a> <a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a> <a href="/ar/docs/security/" aria-current="page">الأمان</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|there is no prelogin to downgrade">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>المستندات</b> &middot; نموذج الأمان</p>
+    <h1 data-calm>Plaintext مصمَّم لخادم لا تثق به</h1>
+    <p data-calm>يفترض Plaintext أن الخادم معادٍ، لا مجرد أن قاعدة بياناته قد تتسرب. فقد يكذب في أي رد، أو يعيد تقديم بيانات قديمة، أو يُسقط العناصر أو يغيّر ترتيبها، أو يوزّع مفاتيح عامة خاطئة، أو يسجّل كل ما يتلقاه، ولا ينبغي أن يصل أي من ذلك إلى أسرارك.</p>
+  </div>
+  <nav class="toc" aria-label="المستندات">
+    <ol>
+      <li><a href="/ar/docs/">نظرة عامة</a></li>
+      <li><a href="/ar/docs/self-hosting/">الاستضافة الذاتية</a></li>
+      <li><a href="/ar/docs/apps/">التطبيقات</a></li>
+      <li><a href="/ar/docs/extension/">الإضافة</a></li>
+      <li><a href="/ar/docs/cli/">سطر الأوامر</a></li>
+      <li><a href="/ar/docs/sharing/">المشاركة</a></li>
+      <li><a href="/ar/docs/agents/">الوكلاء وMCP</a></li>
+      <li><a href="/ar/docs/security/" aria-current="page">نموذج الأمان</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">ما يستطيعه الخادم وما لا يستطيعه</h2>
+<table>
+<thead><tr><th scope="col">ما يستطيعه الخادم</th><th scope="col">ما لا يستطيعه الخادم</th></tr></thead>
+<tbody>
+<tr><td>رؤية أسماء المستخدمين، ومن في أي خزنة وبأي دور، وأعداد العناصر، وأحجامها بعد الحشو، وأوقات الكتابة، وأسماء الأجهزة، وعناوين IP</td><td>قراءة أي عنصر أو عنوان أو URL أو ملاحظة أو اسم خزنة أو رسالة في صندوق الوارد أو مرفق</td></tr>
+<tr><td>رفض تقديم الخدمة أو حذف كل شيء</td><td>تخمين كلمة مرور بالقوة الغاشمة دون اتصال، لأنه سيحتاج أيضًا إلى المفتاح السري ذي 128 بت</td></tr>
+<tr><td>تقديم خزنة قديمة لكنها أصلية لجهاز جديد كليًا، أو إبقاء جهازين على فرعين مختلفين</td><td>استبدال العناصر أو إسقاطها أو إضافتها أو تعديلها، أو إرجاع جهاز إلى حالة أقدم، أو دمج فرعين، دون أن يكتشف التطبيق ذلك</td></tr>
+<tr><td>تقديم مستخدم مزيّف لشخص لم يتحقق من أحد بعد</td><td>استبدال مفاتيح شخص ثبّتّه أو تحققت منه، أو إعطاؤك مفتاح خزنة لم يلتزم به المالك</td></tr>
+<tr><td>السماح لقارئ أو لعضو مُزال بالكتابة على جانب الخادم</td><td>جعل الأعضاء الآخرين يقبلون تلك الكتابة، لأن بيانات المحتويات موقَّعة ويُتحقق منها مقابل قائمة الأعضاء</td></tr>
+</tbody>
+</table>
+<p>التطبيقات موثوقة: التطبيقات الأصلية والإصدارات الموقَّعة وتطبيق الويب على هذا الموقع. لا يقدّم خادم الخزنات أي شيفرة تتعامل مع المفاتيح، فلا توجد خزنة ويب يمكنه العبث بها، وعارض روابط المشاركة صفحة ثابتة على هذا الموقع. والاستثناء الوحيد اختياري: يمكن لمن يشغّل خادمه الخاص تفعيل نسخة الخادم الخاصة من تطبيق الويب، للأشخاص الذين يثقون بذلك الجهاز أصلًا. وهي معطّلة افتراضيًا.</p>
+
+<h2 id="keys">مفاتيحك</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>المفتاح السري</strong> 128 بت عشوائية تُنشأ على جهازك الأول وتُحفظ في سلسلة مفاتيحه وفي مجموعة الطوارئ. ولا يغادر الجهاز إلا مُحكمًا داخل خزنتك الخاصة، فلا يمكن كسر قاعدة بيانات مسروقة بتخمين كلمات المرور.</li>
+<li><strong>لا شيء يختاره الخادم يدخل في أي مفتاح.</strong> الملح وإعدادات Argon2id ثابتة لكل إصدار من البروتوكول، ولا يوجد استدعاء prelogin يمكن للخادم أن يكذب فيه، فلا يستطيع إقناع أجهزتك بتشفير أضعف.</li>
+<li><strong>تسجيل الدخول</strong> يوقّع طابعًا زمنيًا وعنوان الخادم بمفتاح تسجيل الدخول، فلا يخزّن الخادم إلا مفتاحًا عامًا، ولا يمكن إعادة استخدام تسجيل دخول تم التقاطه، ولا يستطيع خادم مشابه تمريره إلى الخادم الحقيقي.</li>
+<li><strong>مفاتيح الهوية عشوائية</strong>، وليست مشتقة من كلمة المرور، لذا فإن تغيير كلمة المرور يُبقي على هويتك، وعلى ما ثبّته الآخرون منها، وعلى كل خزنة.</li>
+<li><strong>لا يوجد استرداد.</strong> إن فقدت كلمة المرور، أو المفتاح السري مع كل جهاز، ضاعت البيانات، لأن الاسترداد عن طريق المسؤول أو العائلة سيكون احتفاظًا بالمفاتيح لدى طرف ثالث.</li>
+</ul>
+
+<h2 id="post-quantum">ما بعد الكم</h2>
+<p>يستطيع المهاجم الذي يسجّل النص المشفّر اليوم أن ينتظر حاسوبًا كموميًا ليكسره لاحقًا، لذا يقرن Plaintext كل عملية بالمفتاح العام بعملية من عمليات ما بعد الكم.</p>
+<ul>
+<li><strong>الإحكام لشخص ما</strong>، الذي يشمل مفاتيح الخزنات ورسائل صندوق الوارد، يستخدم مفتاح X25519 مؤقتًا وML-KEM-768 (FIPS 203) معًا. ومفتاح الكتلة هو دالة الدمج في X-Wing، أي تجزئة SHA3-256 للسرّين المشتركين ولمفتاحَي X25519 العامّين المؤقت ومفتاح المستلم، ثم HKDF-SHA256. ويبقى مُحكمًا ما لم يُكسر X25519 وML-KEM-768 كلاهما، فإن ظهرت ثغرة في ML-KEM الأحدث بقي X25519.</li>
+<li><strong>التواقيع</strong> على الهويات وقوائم الأعضاء وبيانات المحتويات والرسائل وتسجيلات الدخول هي Ed25519 وML-DSA-65 (FIPS 204) على البايتات نفسها، ولا يُعتد بالتوقيع إلا إذا تحقق النصفان كلاهما.</li>
+<li><strong>كل ما عدا ذلك</strong> متماثل بمفاتيح طولها 256 بت، ولا تفعل خوارزمية Grover سوى خفض قوتها إلى النصف.</li>
+<li><strong>الاتصالات</strong> من التطبيقات وسطر الأوامر تقدّم تبادل المفاتيح X25519MLKEM768 أولًا، وتفعل المتصفحات الشيء نفسه للإضافة؛ أما حصول الاتصال عليه فيعتمد على إعدادات TLS في الخادم.</li>
+</ul>
+<p>هناك أربعة استثناءات:</p>
+<ul>
+<li><strong>المفتاح السري</strong> يوفّر نحو 64 بت من الأمان في ظل خوارزمية Grover أمام من يملك أيضًا قاعدة بيانات الخادم، فوق كلمة مرورك وتشغيل Argon2id لكل تخمين، مثل أي سر بطول 128 بت.</li>
+<li><strong>مفاتيح الأمان</strong> تجيب بـ ECDSA أو Ed25519 يُنشأ في عتادها. وهذا لا يثبت سوى حيازة مفتاح الأمان؛ ولا يمنح أحدًا أبدًا مفتاحًا للخزنات.</li>
+<li><strong>مفاتيح المرور</strong> المحفوظة للمواقع تستخدم الخوارزمية التي يطلبها كل موقع، وهي P-256 اليوم.</li>
+<li><strong>بصمات المفاتيح</strong> هي 120 بت من SHA-256، قصيرة بما يكفي لقراءتها بصوت عالٍ؛ ومطابقة إحداها تتطلب نحو 2<sup>60</sup> عملية حساب تجزئة كمومية، تتضمن كل منها توليد مفتاح.</li>
+</ul>
+
+<h2 id="blobs">بنية واحدة في كل مكان</h2>
+<p>كل كتلة مُحكمة هي <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>، مع بايت الإصدار في البيانات المرتبطة، دون خوارزمية تشفير ثانية أو مسار قديم. كل عنصر كتلة واحدة، مربوطة ببياناتها المرتبطة بخزنتها وبمعرّفها الخاص، فلا يستطيع الخادم تبديل الحقول أو العناصر فيما بينها. ويُحشى JSON العنصر إلى مضاعف لـ 256 بايت، والمرفقات إلى درجات Padmé، فلا يرى الخادم حجم الملف إلا بدقة تقارب ستة بالمئة.</p>
+
+<h2 id="tamper">اكتشاف العبث</h2>
+<p>لكل خزنة بيان محتويات موقَّع يلتزم بكل عنصر، ويحتفظ كل جهاز بعدّاد لكل خزنة، فيرفض الجهاز أي خادم يُسقط عنصرًا أو يضيف عنصرًا أو يقدّم نسخة أقدم من خزنة رآها الجهاز من قبل. والعضوية قائمة أعضاء موقَّعة ومتسلسلة بالتجزئة، ويُتحقق من كل مفتاح خزنة مغلّف مقابل قيمة وقّعها المالك، فلا يستطيع الخادم أن يعطيك مفتاحًا لم يلتزم به المالك. وتُثبَّت مفاتيح جهات الاتصال في أول مرة يراها فيها التطبيق، ويُتحقق منها ببصمة المفتاح أو بالدعوة؛ وتشرح <a href="/ar/docs/sharing/#verifying">صفحة المشاركة</a> كيف يتم ذلك.</p>
+
+<h2 id="bitwarden">دروس من Bitwarden وVaultwarden</h2>
+<p>اكتشف Scarlata وزملاؤه، في <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026)، هجمات على البروتوكول في أربعة مديري كلمات مرور سحابية. ويتصدّى تصميم Plaintext لهذه الهجمات التي اكتشفوها في Bitwarden وVaultwarden:</p>
+<table>
+<thead><tr><th scope="col">الهجوم</th><th scope="col">ما يفعله Plaintext</th></tr></thead>
+<tbody>
+<tr><th scope="row">خفض مستوى KDF في مرحلة prelogin</th><td>لا توجد مرحلة prelogin؛ فالمعاملات مثبّتة، والملح مأخوذ من المفتاح السري.</td></tr>
+<tr><th scope="row">التخمين دون اتصال من قاعدة بيانات مسرّبة</th><td>أداة التحقق مفتاح عام هجين يحتاج أيضًا إلى المفتاح السري ذي 128 بت.</td></tr>
+<tr><th scope="row">تبديل الحقول والعناصر</th><td>كتلة AEAD واحدة لكل عنصر، والمعرّفات في البيانات المرتبطة، وكل كتلة ملتزم بها في بيان محتويات موقَّع.</td></tr>
+<tr><th scope="row">إيقاف الخادم للمفاتيح الخاصة بكل عنصر</th><td>لا توجد أي إعدادات تشفير يتحكم فيها الخادم.</td></tr>
+<tr><th scope="row">خوارزميات التشفير القديمة غير المصادَق عليها</th><td>خوارزمية AEAD واحدة وبايت إصدار، دون أي مسار قديم.</td></tr>
+<tr><th scope="row">الاحتفاظ بالمفاتيح لدى طرف ثالث والمفاتيح المحقونة</th><td>هويات مثبّتة، وإثباتات الدعوات وبصمات المفاتيح، وقوائم أعضاء يوقّعها المالك، وفحص لكل مفتاح مغلّف، ولا احتفاظ بالمفاتيح لدى طرف ثالث ولا استرداد عن طريق المسؤول.</td></tr>
+<tr><th scope="row">شيفرة خزنة ويب خبيثة</th><td>لا خزنة يستضيفها الخادم إلا إذا فعّل صاحب استضافة ذاتية نسخته الخاصة؛ وعارض الروابط صفحة ثابتة على getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">الحدود المعروفة</h2>
+<ul>
+<li><strong>البيانات الوصفية</strong> مثل أسماء المستخدمين والعضويات وأعداد العناصر والأحجام والتوقيت وأسماء الأجهزة وعناوين IP مرئية للخادم.</li>
+<li><strong>الجهاز الجديد يثق بأول مزامنة له</strong>، ومن لم يتحقق من أحد يثق بالدليل عند أول استخدام؛ وتسدّ الدعوات وبصمات المفاتيح الثغرة الثانية.</li>
+<li><strong>التفرّع بين الأجهزة.</strong> يستطيع الخادم أن يحجب كتابات جهاز عن جهاز آخر إلى أجل غير مسمى. لا يمكن دمج أي من الفرعين في الآخر، لكنهما يبقيان منفصلين حتى يعيد الخادم توحيدهما.</li>
+<li><strong>يُحتفظ بالسجل كاملًا</strong>، فالخزنة المستخدمة لسنوات تحمل سجلها الموقَّع ضمن حصة التخزين الخاصة بها.</li>
+</ul>
+<p>يسرد قسم <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">الحدود المعروفة</a> في DESIGN.md كل حدّ منها بالتفصيل، إلى جانب البروتوكول الكامل.</p>
+    <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/agents/">&rarr; الوكلاء وMCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext مرخّص بترخيص MIT ومن صنع <a href="https://borodutch.com">Borodutch</a>. هذه المستندات مأخوذة من <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> و<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>، وفيهما كل التفاصيل.</p>
+  <nav aria-label="التذييل">
+    <a href="/ar/">الرئيسية</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">الإصدارات</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">الشيفرة المصدرية</a> <a href="/terms/">الشروط</a> <a href="/privacy/">الخصوصية</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="اللغة"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar" aria-current="page">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

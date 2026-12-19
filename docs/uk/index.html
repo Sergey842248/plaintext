@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="uk" data-copied="Скопійовано в буфер обміну">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaintext — постквантовий менеджер паролів на власному сервері або в хмарі</title>
+<meta name="description" content="Plaintext — постквантовий менеджер паролів із відкритим кодом, сервер якого бачить лише шифротекст. Для iPhone, iPad, Mac, Android і вебу: власний сервер безкоштовно або Plaintext Cloud за 3,49 $ на рік.">
+<link rel="canonical" href="https://getplaintext.org/uk/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0d0c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/landing.css?v=6">
+<script type="module" src="/field.js?v=4"></script>
+<script type="module" src="/landing.js?v=8"></script>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://getplaintext.org/uk/">
+<meta property="og:title" content="Plaintext — постквантовий менеджер паролів на власному сервері або в хмарі">
+<meta property="og:description" content="Plaintext — постквантовий менеджер паролів із відкритим кодом, сервер якого бачить лише шифротекст. Для iPhone, iPad, Mac, Android і вебу: власний сервер безкоштовно або Plaintext Cloud за 3,49 $ на рік.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext і рядок «Постквантовий менеджер паролів, який жоден сервер ніколи не зможе прочитати» на тлі рядків шифротексту на темній сторінці.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@backmeupplz">
+<meta name="twitter:creator" content="@backmeupplz">
+<meta name="twitter:title" content="Plaintext — постквантовий менеджер паролів на власному сервері або в хмарі">
+<meta name="twitter:description" content="Plaintext — постквантовий менеджер паролів із відкритим кодом, сервер якого бачить лише шифротекст. Для iPhone, iPad, Mac, Android і вебу: власний сервер безкоштовно або Plaintext Cloud за 3,49 $ на рік.">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<meta name="twitter:image:alt" content="Логотип Plaintext і рядок «Постквантовий менеджер паролів, який жоден сервер ніколи не зможе прочитати» на тлі рядків шифротексту на темній сторінці.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Plaintext", "url": "https://getplaintext.org/uk/", "description": "Менеджер паролів із відкритим кодом, власним сервером, наскрізним і постквантовим шифруванням: сервер на Rust, командний рядок, MCP-сервер для AI-агентів і нативні застосунки.", "applicationCategory": "SecurityApplication", "operatingSystem": "Android, iOS, iPadOS, Linux, macOS, Windows", "codeRepository": "https://git.borodutch.com/backmeupplz/plaintext", "license": "https://opensource.org/licenses/MIT", "image": "https://getplaintext.org/og.png", "offers": [{"@type": "Offer", "name": "Власний сервер", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Plaintext Cloud, на рік", "price": "3.49", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "3.49", "priceCurrency": "USD", "billingDuration": "P1Y"}}, {"@type": "Offer", "name": "Plaintext Cloud, на місяць", "price": "0.99", "priceCurrency": "USD", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "0.99", "priceCurrency": "USD", "billingDuration": "P1M"}}], "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "uk"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="/uk/" aria-label="Головна сторінка Plaintext" translate="no">plain<span>text</span></a>
+    <nav aria-label="Сайт">
+      <a href="#download">Завантажити</a> <a href="#post-quantum">Безпека</a> <a href="#compare">Порівняння</a> <a href="#pricing">Ціни</a> <a href="/uk/docs/">Документація</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">Вихідний код</a>
+    </nav>
+    <a class="btn primary sm" href="#download">Отримати Plaintext</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" data-say="the server only ever sees ciphertext|store your passwords in plaintext|sealed before it leaves your device|a stolen database is only ciphertext|your server or ours, same ciphertext|try it free right in your browser">
+    <div class="wrap">
+      <div data-calm>
+        <h1>Plaintext — <span class="nw"><em>постквантовий</em></span> менеджер паролів, який жоден сервер ніколи не зможе прочитати.</h1>
+        <p class="sub">Ви бачите свої паролі відкритим текстом, але кожен запис шифрується на вашому пристрої ще до того, як його залишить, тож сервер завжди зберігає лише шифротекст. Plaintext має відкритий код і безкоштовний, якщо ви запускаєте власний сервер, а в Plaintext Cloud, де сервер для вас підтримуємо ми, він коштує <span class="nw">3,49 $ на рік</span>.</p>
+        <div class="ctas">
+          <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Завантажте Plaintext</span><span class="get-sub">на кожен свій пристрій</span></span><span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <nav class="avail" aria-label="Доступно для">
+          <p>Доступно для</p>
+          <ul><li><a href="https://apps.apple.com/app/id6840159660" title="iPhone та iPad, в App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iPhone</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Mac, у Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac</span></a></li><li><a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext" title="Android, у Google Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span>Android</span></a></li><li><a href="#get-windows" title="Windows 10 і 11, також через Scoop і Chocolatey"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><span>Windows</span></a></li><li><a href="#get-linux" title="Linux: AppImage, .deb, .rpm, AUR і наш PPA для Ubuntu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><span>Linux</span></a></li><li><a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho" title="Chrome, Brave та інші браузери на Chromium, у Chrome Web Store"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></svg><span>Chrome</span></a></li><li><a href="https://apps.apple.com/app/id6840159660" title="Safari, разом із застосунком для Mac у Mac App Store"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 1.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4zM16.8 7.2l-3.1 6.5-6.5 3.1 3.1-6.5zM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg><span>Safari</span></a></li><li><a href="/app/" title="Вебзастосунок, нічого не потрібно встановлювати"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM4 9v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9zm1.5-3.75a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm3 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span>Веб</span></a></li><li><a href="#get-cli" title="Командний рядок для macOS, Linux і Windows"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM6.3 8.7l3.3 3.3-3.3 3.3 1.4 1.4 4.7-4.7-4.7-4.7zM12.5 15v2H18v-2z"/></svg><span>Термінал</span></a></li><li><a href="#self-host" title="Власний сервер однією командою Docker"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg><span>Docker</span></a></li></ul>
+        </nav>
+        <p class="cta-note">У Plaintext Cloud перші <span class="nw">14 днів</span> безкоштовні, ви одразу отримуєте <span class="nw">1 ГБ</span> сховища, а картка не потрібна. Також можна <a href="/app/">відкрити вебзастосунок</a>, <a href="#download">вибрати інший пристрій</a> або <a href="/uk/docs/self-hosting/">запустити власний сервер</a>.</p>
+        <ul class="proof"><li><a href="https://git.borodutch.com/backmeupplz/plaintext">Відкритий код під ліцензією MIT</a></li><li><a href="#sharing">Спільний доступ для всієї родини</a></li><li><a href="/uk/docs/security/"><span class="nw">Постквантова</span> гібридна криптографія</a></li></ul>
+      </div>
+      <div class="demo card" data-view="you" data-calm>
+        <div class="flip" role="group" aria-label="Хто дивиться">
+          <button type="button" data-view="you" aria-pressed="true">Що бачите ви</button>
+          <button type="button" data-view="server" aria-pressed="false">Що зберігає сервер</button>
+        </div>
+        <div class="item" aria-live="off">
+          <div class="item-head">
+            <span class="item-icon" aria-hidden="true" translate="no">N</span>
+            <div><div class="item-title" data-plain="Netflix" translate="no">Netflix</div><div class="item-sub" data-plain="Сімейний сейф">Сімейний сейф</div></div>
+          </div>
+          <dl class="fields">
+            <div><dt>сайт</dt><dd data-plain="netflix.com" translate="no">netflix.com</dd></div>
+            <div><dt>ім’я користувача</dt><dd data-plain="family@example.com" translate="no">family@example.com</dd></div>
+            <div><dt>пароль</dt><dd data-plain="correct horse battery staple">correct horse battery staple</dd></div>
+            <div><dt>нотатка</dt><dd data-plain="PIN-код дитячого профілю — 4711">PIN-код дитячого профілю — 4711</dd></div>
+          </dl>
+          <div class="seal" translate="no"><span>XChaCha20-Poly1305</span><span>X25519 + ML-KEM-768</span><span>Ed25519 + ML-DSA-65</span></div>
+        </div>
+        <p class="caption">Переверніть картку, і стане зрозуміло, чому ми вибрали таку назву: ви читаєте свій логін відкритим текстом (plain text), а сервер завжди зберігає лише запечатаний шифротекст.</p>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="pillars" aria-labelledby="why">
+    <h2 class="sr" id="why">Чому Plaintext</h2>
+    <div class="wrap grid3"><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Створено, щоб пережити квантові комп’ютери</h3><p>Кожен ключ сейфа й кожен спільний запис запечатано класичними та <span class="nw">постквантовими</span> алгоритмами водночас, тож ваш сейф залишається замкненим, доки не буде зламано обидві половини.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Запустіть власний сервер або користуйтеся нашим</h3><p>Запустіть сервер із відкритим кодом удома однією командою Docker або зареєструйтеся в Plaintext Cloud. В обох випадках працює той самий код, а ваші сейфи зберігаються лише як шифротекст.</p></div><div class="pillar card" data-calm data-reveal><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.6M6.3 6.3C4.3 7.7 2.7 9.8 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.6 4.8-1.4"/></svg></div><h3>На скомпрометованому сервері нічого зламувати</h3><p>Ваш пристрій шифрує кожен запис вашим паролем і <span class="nw">128-бітним</span> секретним ключем, якого сервер ніколи не отримує, тож викрадену базу даних не можна ні прочитати, ні зламати офлайн.</p></div></div>
+  </section>
+
+  <section id="look" class="look">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Він виглядає і працює як менеджер паролів, до якого ви вже звикли.</h2>
+        <p>Ваші логіни, картки й нотатки зібрано в простому списку, логін відкривається одним дотиком, а вбудовані перевірки підказують, які паролі ненадійні, використані повторно або не мають одноразового коду. Ще можна відкрити сімейний сейф для всіх домашніх. Це справжні знімки екрана із застосунку для iPhone та iPad.</p>
+      </div>
+      <div class="shots" data-calm data-reveal>
+        <figure class="shot phone"><a href="/shots/iphone-1-big.webp"><img src="/shots/iphone-1.webp" srcset="/shots/iphone-1-300.webp 300w, /shots/iphone-1.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="Список записів у застосунку для iPhone з логінами для Figma, GitHub, Google, домашньої мережі Wi-Fi, Netflix і банку."></a><figcaption>Усі ваші записи на iPhone</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-2-big.webp"><img src="/shots/iphone-2.webp" srcset="/shots/iphone-2-300.webp 300w, /shots/iphone-2.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="Логін GitHub, відкритий на iPhone, з ім’ям користувача, прихованим паролем, сайтом і підказкою додати одноразовий код."></a><figcaption>Логін, готовий до копіювання чи автозаповнення</figcaption></figure>
+        <figure class="shot phone"><a href="/shots/iphone-3-big.webp"><img src="/shots/iphone-3.webp" srcset="/shots/iphone-3-300.webp 300w, /shots/iphone-3.webp 600w" sizes="(max-width: 520px) 74vw, (max-width: 1040px) 30vw, 14rem" width="600" height="1304" loading="lazy" decoding="async" alt="Watchtower на iPhone підраховує ненадійні, повторно використані й скомпрометовані паролі, логіни на незахищених сайтах і логіни, для яких можна ввімкнути двофакторні коди."></a><figcaption>Watchtower перевіряє ваші паролі</figcaption></figure>
+        <figure class="shot tablet"><a href="/shots/ipad-1-big.webp"><img src="/shots/ipad-1.webp" srcset="/shots/ipad-1-500.webp 500w, /shots/ipad-1.webp 1000w" sizes="(max-width: 520px) 92vw, (max-width: 1040px) 60vw, 26rem" width="1000" height="1333" loading="lazy" decoding="async" alt="Застосунок для iPad у три колонки: бічна панель із сейфами й тегами, список записів і відкритий праворуч логін GitHub."></a><figcaption>Застосунок для iPad у три колонки</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="sharing">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Діліться паролями з родиною, а особисті логіни кожного залишайте приватними.</h2>
+        <p class="lead">Кожен отримує власний обліковий запис, а для логінів, якими користуються всі, як-от Netflix, банк чи шкільний кабінет дітей, у вас є спільний сімейний сейф. Кожен бачить лише ті сейфи, до яких ви надали йому доступ як власнику, редактору чи читачу, а коли хтось іде, сейф отримує новий ключ, тож нічого з доданого після цього до нього вже не потрапить.</p>
+        <p>У Plaintext Cloud кожен має власний тариф, тож родина з чотирьох людей платить загалом <span class="nw">13,96 $ на рік</span>, а на власному сервері всі приєднуються за запрошенням безкоштовно. Ніхто не може скинути забутий пароль, навіть ми, тож надрукуйте для кожного аварійний набір — сторінку з його секретним ключем і рядком, де можна записати пароль, — і зберігайте його в надійному місці.</p>
+        <p>Під капотом підписаний список учасників, пов’язаний ланцюжком хешів, дає кожному пристрою змогу перевірити, хто належить до сейфа, не довіряючи серверу. Також можна надіслати посилання на окремий запис, яке діє не довше <span class="nw">30 днів</span>, а його ключ зберігається в тій частині посилання, яку сервер ніколи не бачить. <a href="/uk/docs/sharing/">Документація про спільний доступ</a></p>
+      </div>
+      <div class="roster card" data-calm data-reveal aria-hidden="true">
+        <div class="roster-head"><strong>Сім’я</strong><span>список v7 · підписано</span></div>
+        <ul>
+          <li><span class="av">В</span><span>ви</span><span>власник</span></li>
+          <li><span class="av">S</span><span>sam</span><span>редактор</span></li>
+          <li><span class="av">L</span><span>lily</span><span>читач</span></li>
+          <li class="gone"><span class="av">Н</span><span>няня</span><span>вилучено</span></li>
+        </ul>
+        <p class="roster-foot">няню вилучено → ключ сейфа замінено, кожен запис запечатано знову</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Встановіть Plaintext на кожен свій пристрій, і ваш сейф буде з вами всюди.</h2>
+        <p>Кожен застосунок працює на тому самому відкритому ядрі на Rust, тож усі вони перевіряють ваші сейфи однаково. На новому пристрої ви входите, відсканувавши код пристроєм, яким уже користуєтеся, або ввівши секретний ключ і пароль.</p>
+      </div>
+      <!-- One card per channel. The hero button copies data-label, data-sub and the [data-go] link of the
+           first live card for the visitor's device (landing.js), so going live is adding that link here.
+           A link with data-browser="chrome|firefox|edge" is offered only in that browser, so the extension
+           card takes one link per store, e.g. <a class="btn primary" data-go data-browser="firefox" href="…">Add to Firefox</a>.
+           data-test sends the hero to the card instead of the link: drop it when a card's link is a store listing. -->
+      <ul class="gets" data-calm data-reveal>
+        <li class="get card" id="get-ios" data-os="ios" data-label="Завантажте в App Store" data-sub="безкоштовно для iPhone та iPad">
+          <h3>iPhone та iPad</h3>
+          <p>Нативний застосунок розблоковується за допомогою Face ID або Touch ID і заповнює паролі, одноразові коди та ключі доступу через автозаповнення.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Завантажте в App Store</a>
+        </li>
+        <li class="get card" id="get-mac" data-os="mac" data-label="Завантажити для Mac" data-sub="безкоштовно в Mac App Store">
+          <h3>Mac</h3>
+          <p>Той самий застосунок працює нативно на Mac, і Touch ID, ключі доступу та розширення для Safari там уже є.</p>
+          <a class="btn primary" data-go href="https://apps.apple.com/app/id6840159660">Завантажте в Mac App Store</a>
+        </li>
+        <li class="get card" id="get-android" data-os="android" data-label="Завантажте з Google Play" data-sub="безкоштовно для телефонів і планшетів">
+          <h3>Android</h3>
+          <p>Застосунок для телефонів, планшетів і складаних пристроїв розблоковується відбитком пальця або обличчям, заповнює логіни через автозаповнення Android і зберігає ключі доступу на Android 14 і новіших версіях.</p>
+          <a class="btn primary" data-go href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">Завантажте з Google Play</a>
+        </li>
+        <li class="get card" id="get-web" data-os="web" data-label="Відкрити вебзастосунок" data-sub="нічого не потрібно встановлювати">
+          <h3>Будь-який браузер</h3>
+          <p>Вебзастосунок повністю працює у вашому браузері, шифрує дані на вашому пристрої, як і решта застосунків, і це найшвидший спосіб спробувати Plaintext.</p>
+          <a class="btn primary" data-go href="/app/">Відкрити вебзастосунок</a>
+        </li>
+        <li class="get card" id="get-windows" data-os="windows" data-test data-label="Завантажити для Windows" data-sub="безкоштовно для Windows 10 і 11">
+          <h3>Windows</h3>
+          <p>Нативний застосунок для Windows 10 і 11 розблоковується через Windows Hello. Поки він не з’явився в Microsoft Store, його інсталятор підписано нашим власним сертифікатом, тож перед встановленням потрібно один раз додати цей сертифікат до довірених або ж скористатися портативним zip-архівом. Через <a href="https://scoop.sh">Scoop</a> застосунок встановлюють командами <code><span class="nw">scoop bucket add</span> plaintext https://<wbr>github.com/<wbr>backmeupplz/<wbr>scoop-bucket</code> і <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext-desktop</code>, а нові версії приносить <code><span class="nw">scoop update</span> plaintext-desktop</code>. Через <a href="https://community.chocolatey.org/packages/plaintext-desktop">Chocolatey</a> його встановлює <code><span class="nw">choco install</span> plaintext-desktop</code>, а оновлює <code><span class="nw">choco upgrade</span> plaintext-desktop</code>.</p>
+          <a class="btn" data-go href="https://git.borodutch.com/backmeupplz/plaintext/releases/tag/v0.1.10">Завантажити Plaintext для Windows</a>
+        </li>
+        <li class="get card" id="get-linux" data-os="linux" data-test data-label="Завантажити для Linux" data-sub="безкоштовно для комп’ютерів x86-64">
+          <h3>Linux</h3>
+          <p>Нативний десктопний застосунок доступний як пакет .deb для Debian та Ubuntu 24.04 і новіших, як пакет .rpm для Fedora і як AppImage для всіх інших дистрибутивів, а користувачі Arch можуть встановити його з AUR командою <code><span class="nw">yay -S</span> plaintext-desktop-bin</code>. У Debian, Ubuntu та Fedora також можна <a href="/uk/docs/cli/#linux">додати наш репозиторій apt або dnf</a>, і тоді застосунок оновлюватиметься разом з рештою системи. В Ubuntu 24.04 LTS і 26.04 LTS те саме робить наш PPA: Launchpad збирає його з вихідного коду для x86-64 і 64-бітної ARM, а додає його команда <code><span class="nw">sudo add-apt-repository</span> ppa:borodutch/<wbr>plaintext</code>.</p>
+          <a class="btn" data-go href="https://github.com/backmeupplz/plaintext/releases/download/v0.1.10/plaintext-linux-0.1.10-x86_64.AppImage">Завантажити AppImage</a> <a class="btn" href="https://github.com/backmeupplz/plaintext/releases/tag/v0.1.10">Завантажити .deb або .rpm</a>
+        </li>
+        <li class="get card" id="get-extension" data-os="extension" data-label="Додати в браузер" data-sub="безкоштовно в магазині доповнень вашого браузера">
+          <h3>Chrome, Edge та Brave</h3>
+          <p>Розширення для браузера доступне в Chrome Web Store, звідки його встановлюють також Brave та інші браузери на Chromium, і в Edge Add-ons для Microsoft Edge, а версія для Firefox з’явиться, щойно Mozilla її перевірить. На Mac розширення для Safari вже входить до застосунку з App Store.</p>
+          <a class="btn primary" data-go data-browser="chrome" href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Додати в Chrome</a> <a class="btn" data-go data-browser="edge" href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Додати в Edge</a>
+        </li>
+        <li class="get card" id="get-cli" data-os="cli">
+          <h3>Командний рядок</h3>
+          <p>Установіть його на macOS або Linux однією командою, яка перевіряє підпис випуску, перш ніж щось встановити, або скористайтеся <code>brew&nbsp;install backmeupplz/<wbr>tap/<wbr>plaintext</code>, <code><span class="nw">yay -S</span> plaintext-bin</code>, <code>npm&nbsp;install -g plaintext-cli</code>, <code>cargo&nbsp;install --locked plaintext-cli</code>, а у Windows — <code><span class="nw">scoop install</span> plaintext/<wbr>plaintext</code> з <a href="https://github.com/backmeupplz/scoop-bucket">нашого Scoop bucket</a>, <code><span class="nw">choco install</span> plaintext</code> з <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> або <a href="https://github.com/backmeupplz/plaintext/releases/latest">збіркою для Windows</a>.</p>
+          <button class="copy" type="button" data-copy-label="копіювати" data-copied-label="скопійовано" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button>
+        </li>
+        <li class="get card" id="get-server" data-os="server">
+          <h3>Власний сервер</h3>
+          <p>Запустіть той самий сервер, на якому працює Plaintext Cloud, на домашньому комп’ютері чи невеликому VPS однією командою Docker — безкоштовно й для стількох людей, скільки вмістить ваш диск.</p>
+          <a class="btn" href="#self-host">Переглянути команду Docker</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Ось чесне порівняння Plaintext з 1Password і Bitwarden.</h2>
+        <p>Обидва — зрілі менеджери паролів, яким довіряють мільйони людей, і де в чому вони досі попереду. Plaintext створено для тих, хто хоче постквантового шифрування вже сьогодні, сервер із відкритим кодом, який можна запустити самостійно, і ціну, яку можна округлити до нуля.</p>
+      </div>
+      <div class="compare card" data-calm data-reveal>
+        <table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Plaintext</th><th scope="col" role="columnheader">1Password</th><th scope="col" role="columnheader">Bitwarden</th></tr></thead>
+          <tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Скільки платить одна людина</th><td role="cell" data-th="Plaintext">Нічого на власному сервері або <span class="nw">3,49 $ на рік</span> у Plaintext Cloud</td><td role="cell" data-th="1Password"><span class="nw">47,88 $ на рік</span> або <span class="nw">35,88 $</span> за перший рік за поточною пропозицією для нових клієнтів</td><td role="cell" data-th="Bitwarden">Нічого на безкоштовному тарифі або <span class="nw">19,80 $ на рік</span> за Premium</td></tr><tr role="row"><th scope="row" role="rowheader">Скільки платить родина з чотирьох людей</th><td role="cell" data-th="Plaintext"><span class="nw">13,96 $ на рік</span> у Plaintext Cloud або нічого на власному сервері</td><td role="cell" data-th="1Password"><span class="nw">71,88 $ на рік</span> для родини до п’яти людей або <span class="nw">53,88 $</span> за перший рік за поточною пропозицією</td><td role="cell" data-th="Bitwarden"><span class="nw">47,88 $ на рік</span> для родини до шести людей</td></tr><tr role="row"><th scope="row" role="rowheader">Відкритий код</th><td role="cell" data-th="Plaintext">Так, повністю, під ліцензією MIT</td><td role="cell" data-th="1Password">Ні</td><td role="cell" data-th="Bitwarden">Так, але частина платних функцій — під власною ліцензією Bitwarden</td></tr><tr role="row"><th scope="row" role="rowheader">Запуск на власному сервері</th><td role="cell" data-th="Plaintext">Так, той самий сервер, що й у Plaintext Cloud, безкоштовно</td><td role="cell" data-th="1Password">Ні</td><td role="cell" data-th="Bitwarden">Так, але для деяких функцій потрібна платна ліцензія</td></tr><tr role="row"><th scope="row" role="rowheader">Постквантове шифрування</th><td role="cell" data-th="Plaintext">Уже сьогодні — для спільних ключів, підписів і з’єднань</td><td role="cell" data-th="1Password">Для з’єднань і ключів доступу вже сьогодні, решту заплановано на 2027 рік</td><td role="cell" data-th="Bitwarden">Для ключів підпису нових облікових записів уже сьогодні, обмін ключами заплановано на 2027 рік</td></tr><tr role="row"><th scope="row" role="rowheader">Секретний ключ на додачу до пароля</th><td role="cell" data-th="Plaintext">Так, 128 біт, яких сервер ніколи не бачить</td><td role="cell" data-th="1Password">Так, 128 біт, яких сервер ніколи не бачить</td><td role="cell" data-th="Bitwarden">Ні, сейф захищає лише головний пароль</td></tr><tr role="row"><th scope="row" role="rowheader">Відновлення, якщо ви забули пароль</th><td role="cell" data-th="Plaintext">Немає, тож зберігайте аварійний набір у надійному місці</td><td role="cell" data-th="1Password">Вас може відновити організатор сімейного акаунта або адміністратор команди</td><td role="cell" data-th="Bitwarden">Довірені контакти для екстрених випадків у Premium і відновлення адміністратором в організаціях</td></tr><tr role="row"><th scope="row" role="rowheader">Застосунки</th><td role="cell" data-th="Plaintext">iPhone, iPad, Mac, Android, Windows, Linux, веб і командний рядок</td><td role="cell" data-th="1Password">Усі основні платформи</td><td role="cell" data-th="Bitwarden">Усі основні платформи</td></tr><tr role="row"><th scope="row" role="rowheader">Розширення для браузерів</th><td role="cell" data-th="Plaintext">Chrome і Brave з Chrome Web Store, Edge з Edge Add-ons, Safari разом із застосунком для Mac, а Firefox на перевірці</td><td role="cell" data-th="1Password">Усі основні браузери</td><td role="cell" data-th="Bitwarden">Усі основні браузери</td></tr><tr role="row"><th scope="row" role="rowheader">Репутація</th><td role="cell" data-th="Plaintext">Новий, на ранньому етапі розробки, зовнішнього аудиту ще не було</td><td role="cell" data-th="1Password">Роки використання й регулярні зовнішні аудити</td><td role="cell" data-th="Bitwarden">Роки використання й регулярні зовнішні аудити</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note after" data-calm>Ми звірялися з власними сторінками цін і заявами про постквантове шифрування 1Password і Bitwarden <span class="nw">8 грудня 2026 року</span>, а ціни вказано з оплатою за рік. Plaintext імпортує ваш сейф з будь-якого з них, а <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> докладно порівнює кожну функцію 1Password.</p>
+    </div>
+  </section>
+
+  <section id="post-quantum" data-say="harvest now, fail to decrypt later|classical and post-quantum together|both halves must break to open it|both signature halves must verify|256-bit keys on every sealed blob|sealed against quantum computers">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>База даних, викрадена сьогодні, залишиться замкненою навіть тоді, коли з’являться квантові комп’ютери.</h2>
+        <p>Будь-хто, хто копіює зашифровану базу даних сьогодні, може роками зберігати її й чекати, поки квантовий комп’ютер зламає ключі, що її захищають. Якщо чекати, доки такі машини з’являться, старі дані залишаться незахищеними.</p><p>Plaintext поєднує класичну й <span class="nw">постквантову</span> математику в кожній печатці. Ключі сейфів і спільні записи поєднують <span class="nw">X25519</span> з <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>), а кожен підпис використовує і <span class="nw">Ed25519</span>, і <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>). Замок тримається, доки не зламано обидві половини, тож навіть вада в новішому алгоритмі залишає в силі класичний.</p>
+      </div>
+      <div data-calm data-reveal>
+        <div class="halves" data-attack="off">
+          <div class="half classic card"><strong>Класична: <span class="nw">X25519</span> + <span class="nw">Ed25519</span></strong><span class="broke">ламається алгоритмом Шора</span><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">+</div>
+          <div class="half quantum card"><strong><span class="nw">Постквантова</span>: <span class="nw">ML-KEM-768</span> + <span class="nw">ML-DSA-65</span></strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="op" aria-hidden="true">=</div>
+          <div class="half result card"><span class="k">ваш сейф</span><strong>Одна гібридна печатка, що тримається, доки не зламано обидві половини</strong><svg class="lock" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        </div>
+        <button class="btn attack" type="button" aria-pressed="false" data-off="Атакувати квантовим комп’ютером" data-on="Прибрати квантовий комп’ютер"><span>Атакувати квантовим комп’ютером</span></button>
+      </div>
+      <details class="algos" data-calm>
+        <summary>Усі алгоритми, які використовує Plaintext</summary>
+        <div class="algos-box card">
+          <table>
+            <thead><tr><th scope="col">що</th><th scope="col">як</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ключі, запечатані для людей</th><td>X25519 і ML-KEM-768 (FIPS 203), поєднані, як у X-Wing</td></tr>
+              <tr><th scope="row">Підписи</th><td>Ed25519 і ML-DSA-65 (FIPS 204), і перевірку мають пройти обидва</td></tr>
+              <tr><th scope="row">Записи та файли</th><td>XChaCha20-Poly1305 з 256-бітними ключами, один запечатаний блок на запис</td></tr>
+              <tr><th scope="row">Ваш пароль</th><td>Argon2id (64 МіБ, три проходи) у поєднанні зі 128-бітним секретним ключем</td></tr>
+              <tr><th scope="row">З’єднання</th><td>обмін ключами X25519MLKEM768, який пропонується першим через HTTPS</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Чотири винятки описано в посібнику з безпеки. Ключі безпеки FIDO2 і ключі доступу сайтів використовують класичні алгоритми, яких вимагають їхнє обладнання та сайти, відбитки ключів залишаються досить короткими, щоб їх можна було прочитати вголос, а <span class="nw">128-бітний</span> секретний ключ зберігає близько 64 біт стійкості проти квантового зловмисника, і це на додачу до вашого пароля. <a href="/uk/docs/security/#post-quantum">Постквантовий захист у документації з безпеки</a></p>
+        </div>
+      </details>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section class="steps" id="start">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Plaintext можна спробувати за кілька хвилин просто в браузері.</h2></div>
+      <ol data-calm data-reveal><li class="card"><h3>Зареєструйтеся й збережіть аварійний набір</h3><p>Відкрийте вебзастосунок, виберіть пароль, і ваш пристрій створить секретний ключ. Збережіть аварійний набір у надійному місці, адже скинути його ніхто не може.</p></li><li class="card"><h3>Перенесіть свій наявний сейф</h3><p>Починати з нуля не доведеться. Вебзастосунок імпортує дані з 1Password, Bitwarden або файлу CSV, а командний рядок читає ще й Credential Exchange.</p></li><li class="card"><h3>Додайте телефон і комп’ютер</h3><p>Встановіть застосунок на інші пристрої та увійдіть, відсканувавши код між пристроєм, яким ви вже користуєтеся, і новим, тож вводити секретний ключ вам не доведеться.</p></li></ol>
+      <div class="ctas" data-calm>
+        <a class="btn primary lg" href="/app/">Спробуйте безкоштовно в браузері <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="server" data-say="cannot read a title, note, or url|no offline password guessing here|no rollback without getting caught|no key escrow and no admin backdoor|no legacy cipher to downgrade to|every manifest is signed and checked">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Ми створили Plaintext, припускаючи, що сам сервер може обернутися проти вас.</h2>
+        <p>Більшість менеджерів паролів захищають вас від сторонніх, але довіряють власному бекенду. Plaintext виходить з того, що сервер може брехати, підсовувати старі версії сейфів, роздавати підроблені публічні ключі або злити всю свою базу даних, і все одно не наблизиться до ваших секретів.</p>
+      </div>
+      <div class="ledger" data-calm data-reveal>
+        <div class="card can"><h3>Сервер може</h3><ul><li>Він бачить імена користувачів, хто має доступ до якого сейфа, кількість записів, доповнені розміри, час дій, назви пристроїв та IP-адреси.</li><li>Він може відмовити в обслуговуванні або видалити все, що зберігає.</li><li>Він може підсунути підробленого користувача тому, хто ще нікого не перевірив.</li></ul></div>
+        <div class="card cannot"><h3>Сервер не може</h3><ul><li>Він не може прочитати жоден запис, заголовок, URL, нотатку, назву сейфа, повідомлення чи вкладення.</li><li>Він не може підібрати ваш пароль офлайн, бо для цього йому потрібен ще й ваш <span class="nw">128-бітний</span> секретний ключ.</li><li>Він не може підмінити, відкинути чи змінити записи або повернути пристрій до старішої версії сейфа так, щоб ваші пристрої цього не помітили.</li></ul></div>
+      </div>
+      <p class="after" data-calm>Така архітектура захищає від атак на протокол, які Scarlata та співавтори знайшли в Bitwarden і Vaultwarden у своєму дослідженні для USENIX Security 2026. Сервер сейфів не може вибрати слабші параметри, перейти на застарілий шифр, депонувати чи відновлювати ключі або віддавати код веб-сейфа. <a href="/uk/docs/security/">Прочитати про модель безпеки</a></p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="self-host" data-say="one static rust binary on sqlite|one docker command on a home box|your domain, your lan, or tailscale|runs on both amd64 and arm64|first account becomes the admin|consistent backup written every hour">
+    <div class="wrap split">
+      <div class="prose" data-calm data-reveal>
+        <h2>Одна команда Docker перетворює невеликий домашній комп’ютер на ваш власний сервер.</h2>
+        <p class="lead">Сервер — це один статичний двійковий файл на Rust із базою SQLite, і жодних інших сервісів, з якими треба морочитися. Цілком вистачить невеликого VPS або вільного домашнього комп’ютера, а образ Docker, який можна завантажити з реєстру GitHub або з Docker Hub як <code>backmeupplz/plaintext-server</code>, працює і на amd64, і на arm64. Розмістіть його за HTTPS на власному домені, у локальній мережі або під іменем Tailscale і вкажіть у застосунках цю адресу. У TrueNAS він є серед застосунків спільноти, а в Umbrel можна додати магазин застосунків спільноти Plaintext і встановити його одним клацанням.</p>
+        <p>Перший зареєстрований обліковий запис стає адміністратором без жодного коду налаштування, а всі наступні приєднуються за запрошенням. Крім того, щогодини сервер записує цілісну копію своєї бази даних, тож будь-яка звичайна резервна копія тому завжди містить базу даних повністю.</p>
+        <p><a href="/uk/docs/self-hosting/">Посібник із власного сервера</a></p>
+      </div>
+      <div class="term card" data-calm data-reveal>
+        <div class="term-bar"><i></i><i></i><i></i><span>ваш сервер</span><button class="copy" type="button" data-copy-label="копіювати" data-copied-label="скопійовано" data-copy="docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com \
+  ghcr.io/backmeupplz/plaintext-server"><span class="sr">Скопіювати команду</span></button></div>
+<pre><code><span class="ln"><span class="p">$ </span>docker run -d --name plaintext -v plaintext:/<wbr>data -p 127.0.0.1:8080:8080&nbsp;\</span><span class="ln">    -e PLAINTEXT_URL=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    ghcr.io/<wbr>backmeupplz/<wbr>plaintext-server</span></code></pre>
+      </div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="devs" data-say="one command away in your terminal|per-terminal unlock, just like sudo|every agent gets its own account|secrets injected, kept out of context|every agent read hits the audit log|bring your old vault with one import">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal><h2>Користуйтеся сейфом у терміналі й дайте AI-агентам власні облікові записи.</h2></div>
+      <div class="tabs" data-calm data-reveal>
+        <div role="tablist" aria-label="Командний рядок і агенти">
+          <button role="tab" type="button" id="tab-cli" aria-controls="panel-cli" aria-selected="true">Командний рядок</button>
+          <button role="tab" type="button" id="tab-agents" aria-controls="panel-agents" aria-selected="false">AI-агенти</button>
+        </div>
+        <div class="split" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli">
+          <div class="prose">
+            <p class="lead">Команда plaintext зберігає ваш секретний ключ і сеанс у системному сховищі ключів, а на macOS і Linux кожне розблокування на <span class="nw">12 годин</span> діє лише в тому терміналі, як sudo, тож скрипти не можуть ним скористатися. Вона працює з кількома серверами, ключами безпеки FIDO2 і підписаними випусками.</p>
+            <p><a href="/uk/docs/cli/">Документація з командного рядка</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>термінал</span></div>
+<pre><code><span class="ln"><span class="p">$ </span>curl -fsSL https://<wbr>getplaintext.org/<wbr>install | sh   <span class="c"># or: brew install backmeupplz/<wbr>tap/<wbr>plaintext</span></span><span class="ln"><span class="p">$ </span>plaintext signup --server https://<wbr>vault.example.com --username alice</span><span class="ln"><span class="p">$ </span>plaintext add GitHub --username alice --generate --url https://<wbr>github.com</span><span class="ln"><span class="p">$ </span>plaintext get github</span><span class="ln"><span class="p">$ </span>plaintext import 1pux ~/<wbr>Downloads/<wbr>export.1pux</span></code></pre>
+          </div>
+        </div>
+        <div class="split" role="tabpanel" id="panel-agents" aria-labelledby="tab-agents">
+          <div class="prose">
+            <p class="lead">Дайте кожному AI-агенту власний обліковий запис із ролями, терміном дії та журналом аудиту для кожного читання. Підстановка секретів і plaintext mcp дають інструментам змогу працювати із секретами, не передаючи їхні значення в контекст моделі. Модель, яка виконує команди, все одно може дістатися до всього, що є в її сейфах, тож надавайте їй доступ лише до потрібних сейфів.</p>
+            <p><a href="/uk/docs/agents/">Документація з агентів</a></p>
+          </div>
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>термінал</span></div>
+<pre><code><span class="ln"><span class="c"># on your computer, which prints a ptk_… key once</span></span><span class="ln"><span class="p">$ </span>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d</span><span class="ln"></span><span class="ln"><span class="c"># wherever the agent runs</span></span><span class="ln"><span class="p">$ </span>DATABASE_URL=<wbr>"pt://<wbr>Infra/<wbr>Prod DB/<wbr>password" plaintext run -- ./<wbr>migrate</span><span class="ln"><span class="p">$ </span>claude mcp add plaintext -e PLAINTEXT_SERVER=<wbr>https://<wbr>vault.example.com&nbsp;\</span><span class="ln">    -e PLAINTEXT_AGENT_KEY=<wbr>ptk_… -- plaintext mcp</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="pricing" data-say="self-hosted is free forever|open source under the mit license|$3.49 a year or $0.99 a month|10 gb with nightly backups|14 days free with no card needed|lapsed accounts stay read-only">
+    <div class="wrap">
+      <div class="head" data-calm data-reveal>
+        <h2>Власний сервер безкоштовний, а Plaintext Cloud коштує менше за чашку кави на рік.</h2>
+        <p>В обох випадках працює той самий сервер із відкритим кодом, і ваші сейфи зберігаються суто як шифротекст. Різниця лише в тому, хто підтримує роботу машини: ви чи ми.</p>
+      </div>
+      <div class="plans" data-calm data-reveal>
+        <div class="plan card">
+          <h3>Власний сервер</h3>
+          <p class="price">Безкоштовно <span>назавжди</span></p>
+          <ul><li>Безкоштовно назавжди, з усіма функціями, усіма клієнтами й командним рядком.</li><li>Ваш сервер вмістить стільки облікових записів і даних, скільки поміститься на вашому диску.</li><li>Уся кодова база має ліцензію MIT і залишається відкритою.</li></ul>
+          <a class="btn lg" href="/uk/docs/self-hosting/">Запустити власний сервер</a>
+        </div>
+        <div class="plan card featured">
+          <h3>Plaintext Cloud</h3>
+          <p class="price">3,49 $ <span>на рік або 0,99 $ на місяць</span></p>
+          <ul><li>Тариф для однієї людини коштує <span class="nw">3,49 $</span> на рік або <span class="nw">0,99 $</span> на місяць, а сервер із щонічними резервними копіями підтримуємо ми.</li><li>Ви отримуєте <span class="nw">10 ГБ</span> сховища для зашифрованих сейфів, записів і вкладених файлів.</li><li>Перші <span class="nw">14 днів</span> безкоштовні, з <span class="nw">1 ГБ</span> сховища, і щоб почати, картка не потрібна.</li></ul>
+          <a class="btn primary lg" href="/app/">Спробуйте безкоштовно в браузері <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <p class="note" data-calm>Якщо тариф не продовжено, ваш обліковий запис просто стає доступним лише для читання, доки ви його не поновите. Коли тариф закінчується, нічого не видаляється, і ви завжди можете переглянути й експортувати всі свої дані. Обліковий запис можуть видалити лише після того, як він цілий рік пробуде доступним лише для читання без жодного входу, і тільки після попередження в застосунках. Подробиці — в <a href="/terms/">умовах використання</a> та <a href="/privacy/">політиці конфіденційності</a>.</p>
+    </div>
+    <div class="stage band"></div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head" data-calm><h2>Запитання та відповіді</h2></div>
+      <div class="faq" data-calm><details><summary>Чи готовий Plaintext до використання вже сьогодні?</summary><p>Plaintext новий і перебуває на ранньому етапі розробки, але ним уже можна користуватися щодня. Застосунок для iPhone, iPad і Mac є <a href="https://apps.apple.com/app/id6840159660">в App Store</a>, застосунок для Android — <a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">у Google Play</a>, а вебзастосунок, командний рядок і сервер працюють і протестовані від початку до кінця. Застосунки для Windows і Linux виходять із кожним випуском, а розширення для браузера доступне <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">в Chrome Web Store</a> та <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">в Edge Add-ons</a>, і згодом з’явиться для Firefox.</p></details><details><summary>Чи може ним користуватися вся моя родина?</summary><p>Так. Кожен отримує власний обліковий запис, а ви надаєте кожному доступ до сімейного сейфа як власнику, редактору чи читачу. У Plaintext Cloud кожен обліковий запис має власний тариф, а на власному сервері всі приєднуються за запрошенням безкоштовно. Коли ви когось вилучаєте, сейф отримує новий ключ, тож ця людина не зможе прочитати нічого, що додали після її виходу.</p></details><details><summary>Що буде, якщо я забуду пароль або втрачу секретний ключ?</summary><p>Нам дуже хотілося б допомогти в такій ситуації, але ніхто, навіть адміністратор, не може відновити ваш обліковий запис. Оскільки в Plaintext немає депонування ключів чи бекдору, втрата пароля або втрата секретного ключа разом з усіма пристроями означає, що ваш сейф втрачено. Будь ласка, збережіть аварійний набір у надійному місці.</p></details><details><summary>Навіщо перейматися постквантовою безпекою вже зараз?</summary><p>Зашифровані бази даних, скопійовані сьогодні, можна зберігати доти, доки квантові комп’ютери не зможуть зламати класичні ключі. Plaintext поєднує <span class="nw">X25519</span> з <span class="nw">ML-KEM-768</span> (<span class="nw">FIPS 203</span>) і <span class="nw">Ed25519</span> з <span class="nw">ML-DSA-65</span> (<span class="nw">FIPS 204</span>), тож ваші сейфи залишаються в безпеці і зараз, і згодом, якщо тільки не зламаються обидві половини — і класична, і <span class="nw">постквантова</span>.</p></details><details><summary>Чи можна піти й забрати свої паролі з собою?</summary><p>Так, ваші дані завжди можна перенести. Ви будь-коли можете експортувати сейф у стандартний незашифрований JSON формату Bitwarden, навіть якщо тариф Plaintext Cloud закінчився й обліковий запис став доступним лише для читання. А ще в будь-який момент можна запустити той самий сервер із відкритим кодом на власній машині.</p></details><details><summary>Це справді відкритий код, і я можу його переглянути?</summary><p>Так, увесь проєкт має ліцензію MIT, а код розміщено на git.borodutch.com із дзеркалом на GitHub. Усі клієнти використовують одне спільне ядро на Rust, тож читати доводиться лише одну реалізацію протоколу, а DESIGN.md описує весь протокол разом з його відомими обмеженнями.</p></details><details><summary>Чим Plaintext відрізняється від Bitwarden чи 1Password?</summary><p>Plaintext поєднує гібридне <span class="nw">постквантове</span> шифрування, архітектуру, яка припускає, що сервер може стати ворожим, і сервер під ліцензією MIT, який можна запустити самостійно. Як і 1Password, він додає до вашого пароля <span class="nw">128-бітний</span> секретний ключ, захищає від вад протоколу, які Scarlata та співавтори знайшли в Bitwarden, та імпортує ваш сейф з будь-якого з них. <a href="#compare">Порівняння вище</a> також показує, у чому вони досі попереду.</p></details><details><summary>Як перейти з 1Password чи Bitwarden?</summary><p>Експортуйте сейф з 1Password як файл 1PUX або з Bitwarden як JSON, а потім імпортуйте його у вебзастосунку чи командою <code>plaintext import</code>. Ваші логіни, картки, нотатки й одноразові коди перенесуться, а старим застосунком можна користуватися, доки все вас не влаштовуватиме.</p></details></div>
+    </div>
+  </section>
+
+  <section class="final" data-say="the server only ever sees ciphertext|store your passwords in plaintext|sealed before it leaves your device|a stolen database is only ciphertext|your server or ours, same ciphertext|try it free right in your browser">
+    <div class="wrap" data-calm>
+      <h2>Почніть зберігати паролі в Plaintext просто зараз.</h2>
+      <p>Plaintext Cloud дає <span class="nw">14 безкоштовних днів</span> з <span class="nw">1 ГБ</span> сховища без картки, а можна безкоштовно запустити той самий сервер із відкритим кодом на власній машині.</p>
+      <div class="ctas">
+        <a class="btn primary lg get-btn" href="#download" data-get><span class="get-text"><span class="get-label">Завантажте Plaintext</span><span class="get-sub">на кожен свій пристрій</span></span><span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="final-more"><a href="#download">Переглянути всі пристрої</a> або <a href="/uk/docs/">почитати документацію</a>.</p>
+      <div class="install"><button class="copy" type="button" data-copy-label="копіювати" data-copied-label="скопійовано" data-copy="curl -fsSL https://getplaintext.org/install | sh"><code>curl -fsSL https://getplaintext.org/install | sh</code></button></div>
+    </div>
+    <div class="stage band"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Plaintext має ліцензію MIT і створений <a href="https://borodutch.com">Borodutch</a>. Код розміщено на <a href="https://git.borodutch.com/backmeupplz/plaintext">git.borodutch.com</a> із дзеркалом на <a href="https://github.com/backmeupplz/plaintext">GitHub</a>, а архітектуру з усіма атаками, від яких вона захищає, і всіма її обмеженнями описано в <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>.</p>
+    <nav aria-label="Нижній колонтитул">
+      <a href="/uk/docs/">документація</a> <a href="/uk/docs/security/">безпека</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуски</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a> <a href="/terms/">умови</a> <a href="/privacy/">конфіденційність</a>
+    </nav>
+    <!-- languages --><nav class="langs" aria-label="Мова"><a href="/" hreflang="en" lang="en">English</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/es/" hreflang="es" lang="es">Español</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/hi/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/" hreflang="th" lang="th">ไทย</a> <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/" hreflang="uk" lang="uk" aria-current="page">Українська</a> <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+  </div>
+</footer>
+</body>
+</html>

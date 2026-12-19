@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id" data-copied="Disalin ke papan klip">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agen dan MCP · Dokumentasi Plaintext</title>
+<meta name="description" content="Beri skrip dan agen AI akun Plaintext mereka sendiri dengan peran dan masa berlaku per brankas, injeksikan rahasia dengan plaintext run dan inject, dan hubungkan Claude Code, Claude Desktop, atau Cursor melalui server MCP.">
+<link rel="canonical" href="https://getplaintext.org/id/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://getplaintext.org/id/docs/agents/">
+<meta property="og:title" content="Agen dan MCP · Dokumentasi Plaintext">
+<meta property="og:description" content="Beri skrip dan agen AI akun Plaintext mereka sendiri dengan peran dan masa berlaku per brankas, injeksikan rahasia dengan plaintext run dan inject, dan hubungkan Claude Code, Claude Desktop, atau Cursor melalui server MCP.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext dan kalimat “Pengelola kata sandi pascakuantum yang tidak pernah bisa dibaca server mana pun” di atas deretan teks terenkripsi pada halaman gelap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agen dan MCP", "item": "https://getplaintext.org/id/docs/agents/"}], "inLanguage": "id"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/id/" aria-label="Beranda Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Situs">
+    <a href="/id/docs/">dokumentasi</a> <a href="/id/docs/self-hosting/">hosting mandiri</a> <a href="/id/docs/security/">keamanan</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentasi</b> &middot; agen dan mcp</p>
+    <h1 data-calm>Skrip dan agen AI mendapat akun mereka sendiri</h1>
+    <p data-calm>Agen adalah akun kelas satu yang dimiliki oleh seseorang, dengan akses hanya ke brankas yang Anda berikan. Agen memakai rahasia dengan menjalankan perintah yang rahasianya sudah diinjeksikan, sehingga nilainya tidak tanpa sengaja masuk ke konteks atau transkrip model. Ini bukan tembok yang menghalangi model yang memang berniat membacanya; batasnya adalah brankas mana saja yang dapat dibaca agen tersebut.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentasi">
+    <ol>
+      <li><a href="/id/docs/">Ikhtisar</a></li>
+      <li><a href="/id/docs/self-hosting/">Hosting mandiri</a></li>
+      <li><a href="/id/docs/apps/">Aplikasi</a></li>
+      <li><a href="/id/docs/extension/">Ekstensi</a></li>
+      <li><a href="/id/docs/cli/">Baris perintah</a></li>
+      <li><a href="/id/docs/sharing/">Berbagi</a></li>
+      <li><a href="/id/docs/agents/" aria-current="page">Agen dan MCP</a></li>
+      <li><a href="/id/docs/security/">Model keamanan</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">Membuat agen</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>Perintah ini membuat akunnya, menyematkan dan memverifikasinya untuk Anda, memberinya akses ke brankas, dan mencetak kunci <code>ptk_…</code> 256-bit miliknya satu kali. Akses diberikan per brankas, dengan peran dan masa berlaku, dan ditegakkan oleh kunci, karena agen hanya menerima kunci brankas tempat ia menjadi anggota. Agen tidak bisa membuat brankas, mengundang orang, atau membuat agen lain, dan Anda atau admin bisa langsung menonaktifkannya dengan <code>plaintext user disable</code>.</p>
+<p>Agen hanya memercayai pemiliknya: agen hanya menerima brankas jika Anda telah menandatangani salah satu versi daftar anggota brankas itu, sehingga server tidak bisa menyodorkan brankas buatannya sendiri untuk menyuapinya rahasia atau mengumpulkan kata sandi yang dibuatnya.</p>
+
+<h2 id="run">Memakai rahasia tanpa melihatnya</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>Referensi <code>pt://Vault/Item/field</code> menemukan item berdasarkan judul atau id dan kolom berdasarkan labelnya, atau kolom bawaan: <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code>, atau <code>totp</code>. <code>plaintext run</code> mengganti setiap referensi di lingkungan, juga dari file env dengan <code>--env-file</code>, dan menghapus <code>PLAINTEXT_AGENT_KEY</code> dari perintah yang dijalankannya. <code>plaintext inject</code> merender referensi <code>{{ pt://… }}</code> di sebuah templat ke dalam file. Satu brankas per proyek atau tahap, dengan file env berisi baris <code>KEY=pt://…</code> yang disimpan di repositori, memberi Anda rahasia per lingkungan tanpa perlu apa pun yang baru.</p>
+
+<h2 id="mcp">Server MCP</h2>
+<p><code>plaintext mcp</code> adalah server Model Context Protocol untuk agen AI, dan hanya berjalan dengan kunci agen, tidak pernah dengan sesi Anda sendiri. Server ini memberi model alat-alat berikut:</p>
+<table>
+<thead><tr><th scope="col">alat</th><th scope="col">fungsinya</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Menemukan brankas dan item.</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>Membaca kolom item yang tidak rahasia; kata sandi, kolom tersembunyi, kunci, nomor kartu, dan catatan dikembalikan sebagai referensi <code>pt://</code>.</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>Menjalankan perintah dengan rahasia di lingkungannya, dengan bentuk polos, base64, dan percent-encoded dari rahasia itu dibersihkan dari keluarannya.</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>Membuat kata sandi dan mengembalikannya.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>Menyimpan info masuk baru; dengan <code>generate=true</code>, alat ini menyimpan kata sandi buatan yang tidak pernah dilihat model.</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>Membuat dompet kripto (EVM, Bitcoin, Solana, TON, dan 16 jaringan lainnya) lalu menyimpannya di brankas; model mendapat alamat-alamatnya dan referensi <code>pt://</code>, tetapi tidak pernah frasa pemulihan atau kuncinya.</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Mencantumkan setiap tag beserta jumlah item yang memilikinya, dan di tempat agen boleh mengedit, mengganti nama tag di setiap item (mengganti ke tag yang sudah ada akan menggabungkan keduanya) atau melepasnya.</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>Menyebutkan item dengan kata sandi yang lemah, dipakai ulang, atau bocor, alamat <code>http://</code>, atau tanpa kode sekali pakai, di setiap tingkat akses, termasuk mode hanya nama. Alat ini hanya memberi tahu pemeriksaan mana yang tidak lolos, tidak pernah nilainya.</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>Meminta akses kepada pemilik; permintaannya masuk ke Kotak Masuk pemilik dan kedaluwarsa setelah tujuh hari.</td></tr>
+</tbody>
+</table>
+<p>Server ini tidak menyerahkan nilai rahasia kepada model kecuali Anda menyetel <code>PLAINTEXT_MCP_REVEAL=1</code>, yang menambahkan alat <code>read_secret</code>.</p>
+
+<h3 id="clients">Menambahkannya ke Claude Code, Claude Desktop, atau Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop membaca entri yang sama dari <code>claude_desktop_config.json</code>, dan Cursor membacanya dari <code>~/.cursor/mcp.json</code>. Aplikasi desktop tidak selalu melihat PATH shell Anda, jadi jika salah satunya tidak dapat menemukan <code>plaintext</code>, masukkan path lengkap yang dicetak <code>command -v plaintext</code> ke <code>command</code>.</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>Server ini terdaftar di MCP Registry resmi sebagai <code>org.getplaintext/plaintext</code>. Rilis setelah 0.1.8 juga menyertakan <code>plaintext-mcp.mcpb</code>, bundel MCP yang sudah berisi baris perintah untuk Mac, Windows, dan Linux. Buka di Claude Desktop, dan aplikasi itu akan menanyakan alamat server Anda dan kunci agen, tanpa ada lagi yang perlu diinstal.</p>
+<p>Jika dijalankan tanpa kunci agen, <code>plaintext mcp</code> tetap mencantumkan alat-alatnya, sehingga klien bisa menunjukkan apa yang ditawarkannya, dan setiap panggilan dijawab dengan cara menyetel kuncinya.</p>
+
+<h2 id="boundary">Di mana batasnya</h2>
+<p>Menjauhkan rahasia dari balasan model mencegah kebocoran yang tidak disengaja; ini bukan tembok terhadap model yang menginginkan sebuah rahasia, karena perintah bisa mengubah rahasia sebelum mencetaknya. Batas yang sesungguhnya adalah brankas mana yang dapat dibaca akun agen, jadi berikan setiap agen hanya brankas yang dibutuhkannya, dengan masa berlaku. Setiap pembacaan dan setiap penulisan oleh agen tercatat di log audit brankas (<code>plaintext vault audit Infra</code>).</p>
+<p>Agen tidak pernah meminjam sesi Anda. Baris perintah Anda yang sudah dibuka kuncinya hanya berfungsi di terminal tempat Anda membukanya, sehingga perintah yang dijalankan alat AI, yang tidak memiliki terminal, tidak dapat menjangkau brankas Anda melaluinya. Model yang memiliki shell di mesin yang sama sebagai pengguna yang sama tetap dapat membaca keychain dan file pengguna itu, jadi jalankan agen dengan pengguna OS tersendiri atau di dalam kontainer.</p>
+    <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/sharing/">&larr; Berbagi</a><a href="/id/docs/security/">Model keamanan &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext berlisensi MIT dan dibuat oleh <a href="https://borodutch.com">Borodutch</a>. Dokumentasi ini disusun dari <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> dan <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, yang memuat semua detailnya.</p>
+  <nav aria-label="Kaki halaman">
+    <a href="/id/">beranda</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a> <a href="/terms/">ketentuan</a> <a href="/privacy/">privasi</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Bahasa"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id" aria-current="page">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

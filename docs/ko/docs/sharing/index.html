@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko" data-copied="클립보드에 복사했어요">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공유 · Plaintext 문서</title>
+<meta name="description" content="서명되고 해시 체인으로 연결된 명단 아래에서 역할과 만료가 있는 Plaintext 보관함을 공유하고, 키 핑거프린트나 초대로 사람을 확인하고, 항목 하나를 수신함으로 보내고, 브라우저에서 복호화되는 공유 링크를 만드는 방법이에요.">
+<link rel="canonical" href="https://getplaintext.org/ko/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://getplaintext.org/ko/docs/sharing/">
+<meta property="og:title" content="공유 · Plaintext 문서">
+<meta property="og:description" content="서명되고 해시 체인으로 연결된 명단 아래에서 역할과 만료가 있는 Plaintext 보관함을 공유하고, 키 핑거프린트나 초대로 사람을 확인하고, 항목 하나를 수신함으로 보내고, 브라우저에서 복호화되는 공유 링크를 만드는 방법이에요.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="어두운 페이지의 암호문 줄 위에 놓인 Plaintext 로고와 “어떤 서버도 절대 읽을 수 없는 포스트 양자 비밀번호 관리자”라는 문구.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ko/"}, {"@type": "ListItem", "position": 2, "name": "문서", "item": "https://getplaintext.org/ko/docs/"}, {"@type": "ListItem", "position": 3, "name": "공유", "item": "https://getplaintext.org/ko/docs/sharing/"}], "inLanguage": "ko"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ko/" aria-label="Plaintext 홈" translate="no">plain<span>text</span></a>
+  <nav aria-label="사이트">
+    <a href="/ko/docs/">문서</a> <a href="/ko/docs/self-hosting/">자체 호스팅</a> <a href="/ko/docs/security/">보안</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="reader, writer, owner|--expires 30d|signed, hash-chained rosters|compare fingerprints|the key stays in the fragment">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>문서</b> &middot; 공유</p>
+    <h1 data-calm>서버를 신뢰하지 않고도 공유할 수 있어요</h1>
+    <p data-calm>Plaintext는 보관함, 개별 항목, 링크를 공유할 때 서버가 봉인된 데이터를 전달만 하도록 해요. 서버는 누구도 추가할 수 없고, 내가 확인한 사람의 키를 바꿀 수 없으며, 전달하는 내용을 읽을 수도 없어요.</p>
+  </div>
+  <nav class="toc" aria-label="문서">
+    <ol>
+      <li><a href="/ko/docs/">개요</a></li>
+      <li><a href="/ko/docs/self-hosting/">자체 호스팅</a></li>
+      <li><a href="/ko/docs/apps/">앱</a></li>
+      <li><a href="/ko/docs/extension/">확장 프로그램</a></li>
+      <li><a href="/ko/docs/cli/">명령줄</a></li>
+      <li><a href="/ko/docs/sharing/" aria-current="page">공유</a></li>
+      <li><a href="/ko/docs/agents/">에이전트와 MCP</a></li>
+      <li><a href="/ko/docs/security/">보안 모델</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">보관함과 역할</h2>
+<p>보관함마다 멤버가 따로 있고, 각 멤버는 보기 가능, 편집 가능, 소유자 중 하나의 역할을 가지며, 보기 가능 멤버와 편집 가능 멤버에게는 만료를 설정할 수 있어요. 보관함은 한 서버 안에서 공유돼요.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>보관함의 멤버 구성은 명단이에요. 명단은 서명되고 해시 체인으로 연결된 문서로, 모든 기기가 첫 번째 버전부터 확인하며, 새 버전은 반드시 이전 버전의 소유자가 서명해야 해요. 서버는 누구도 보관함에 추가할 수 없고, 보관함 항목의 모든 매니페스트는 그 시점에 쓰기 권한이 있던 사람이 서명해야 하므로, 보기 가능 멤버나 제거된 멤버는 다른 멤버가 변경 사항을 받아들이게 할 수 없어요.</p>
+<ul>
+<li>누군가에게 <strong>접근 권한을 주면</strong> 현재 보관함 키가 전달되므로, 그 사람은 보관함의 기록을 읽을 수 있어요.</li>
+<li>누군가를 <strong>제거하거나 권한을 낮추면</strong> 새 에포크가 시작돼요. 새 보관함 키가 남은 멤버들에게 봉인되고 같은 변경에서 모든 항목이 다시 봉인되므로, 그 뒤에 쓰인 것은 예전 키로 읽을 수 없어요.</li>
+<li><strong>만료</strong>가 지나면 그 멤버는 제거된 것으로 간주되며, 그 뒤 처음 동기화하는 소유자의 기기가 실제로 키를 교체해요.</li>
+<li><strong>나가기.</strong> 명단에 있는 사람은 누구나 <code>plaintext vault leave</code>로 보관함에서 나갈 수 있어요.</li>
+</ul>
+<p>가입할 때 만들어지는 개인 보관함은 계정 자체의 로그인 정보를 담고 있으므로 공유할 수 없어요. 1Password의 Private 보관함을 공유할 수 없는 것과 비슷해요.</p>
+
+<h2 id="verifying">사람 확인하기</h2>
+<p>클라이언트는 누군가의 키를 처음 볼 때 고정하고 이후의 어떤 변경도 거부하며, 고정 정보는 암호화된 키링에 담겨 동기화돼요. 처음 받은 키가 정말 그 사람의 것인지 확실히 하려면 6자씩 4묶음으로 된 키 핑거프린트를 직접 만나서 또는 QR 코드로 비교하고, <code>plaintext user verify NAME --yes</code>로 확인됨으로 표시하세요. 서버가 키를 바꿔치기한 사람이라면 <code>--fingerprint</code>와 그 사람이 읽어 준 키 핑거프린트로 다시 고정할 수 있어요. 초대를 쓰면 이 과정이 자동으로 이루어져요. 초대 코드에는 비밀이 담겨 있고 새 계정은 그 비밀로 자기 키를 증명하므로, 초대한 사람의 기기는 서버를 신뢰하지 않고도 새 사람의 키를 확인할 수 있으며, 새 사람의 클라이언트는 코드에서 초대한 사람의 키 핑거프린트를 확인해요. 앱은 확인되지 않은 사람 옆에 중요한 곳마다 “확인되지 않음”을 표시해요.</p>
+
+<h2 id="send">항목 하나 보내기</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code>는 항목의 현재 필드 사본을 받는 사람의 고정된 키로 봉인하고, 서명한 뒤 그 사람의 수신함에 넣어요. 받는 사람은 <code>plaintext inbox --save ID</code>로 보관함에 저장하거나 삭제할 수 있어요. 이후의 편집 내용은 사본에 반영되지 않아요.</p>
+
+<h2 id="links">공유 링크</h2>
+<p>계정이 없는 사람에게는 <code>plaintext link ITEM --expires 7d --views N</code>로 링크를 만들어 줄 수 있어요. 비밀번호 기록, 패스키, 첨부 파일을 뺀 항목의 현재 필드가 무작위 키로 봉인되는데, 이 키는 링크의 프래그먼트, 즉 브라우저가 서버로 절대 보내지 않는 <code>#</code> 뒷부분에만 있어요. 서버는 봉인된 사본을 최대 30일 동안 저장하고, 제한을 설정하면 남은 조회 수를 줄여 나가며, 로그인 없이 사본을 제공해요. 링크는 브라우저에서 복호화하는 <code>getplaintext.org/s/</code>의 정적 페이지에서 열려요. 자체 호스팅하는 사람은 <a href="/ko/docs/self-hosting/#links">자체 호스팅 가이드</a>에서 설명하는 것처럼 그 페이지의 사본을 직접 제공할 수 있어요. <code>plaintext open LINK</code>는 터미널에서 링크를 열어요.</p>
+
+<h2 id="agents">에이전트와 요청</h2>
+<p>AI 에이전트와 스크립트도 사람처럼 보관함의 멤버이며, 자기 계정, 역할, 만료가 있어요. 에이전트가 더 많은 권한이 필요하면 서명되고 봉인된 접근 요청을 보내고, 이 요청은 내 수신함에 도착해요. 그러면 <code>vault share</code>로 권한을 주거나 항목을 보내면 돼요. 자세한 내용은 <a href="/ko/docs/agents/">에이전트 페이지</a>에서 다뤄요.</p>
+
+<h2 id="audit">감사 로그</h2>
+<p><code>plaintext vault audit VAULT</code>는 보관함 소유자에게 감사 로그의 최근 1,000개 항목을 보여 주며, 에이전트의 모든 읽기와 모든 쓰기가 포함돼요.</p>
+    <nav class="next" aria-label="이전 및 다음"><a href="/ko/docs/cli/">&larr; 명령줄</a><a href="/ko/docs/agents/">에이전트와 MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext는 MIT 라이선스이며 <a href="https://borodutch.com">Borodutch</a>가 만들어요. 이 문서는 모든 세부 사항이 담긴 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>와 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>를 바탕으로 작성되었어요.</p>
+  <nav aria-label="바닥글">
+    <a href="/ko/">홈</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">릴리스</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">소스 코드</a> <a href="/terms/">이용 약관</a> <a href="/privacy/">개인정보 처리방침</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="언어"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko" aria-current="page">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

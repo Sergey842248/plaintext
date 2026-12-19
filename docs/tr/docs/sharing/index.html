@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paylaşım · Plaintext belgeleri</title>
+<meta name="description" content="Plaintext kasalarını imzalı ve hash zinciriyle bağlanmış üye listeleriyle, roller ve bitiş tarihleriyle paylaşın, kişileri anahtar parmak izi ya da davetle doğrulayın, tek tek öğeleri Gelen Kutusu’na gönderin ve şifresi tarayıcıda çözülen paylaşım bağlantıları oluşturun.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/sharing/">
+<meta property="og:title" content="Paylaşım · Plaintext belgeleri">
+<meta property="og:description" content="Plaintext kasalarını imzalı ve hash zinciriyle bağlanmış üye listeleriyle, roller ve bitiş tarihleriyle paylaşın, kişileri anahtar parmak izi ya da davetle doğrulayın, tek tek öğeleri Gelen Kutusu’na gönderin ve şifresi tarayıcıda çözülen paylaşım bağlantıları oluşturun.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Paylaşım", "item": "https://getplaintext.org/tr/docs/sharing/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="okuyucu, düzenleyici, sahip|--expires 30d|imzali, hash zincirli üye listeleri|anahtar parmak izlerini karşilaştirin|anahtar parça kisminda kalir">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; paylaşım</p>
+    <h1 data-calm>Sunucuya güvenmeden paylaşabilirsiniz</h1>
+    <p data-calm>Plaintext kasaları, tek tek öğeleri ve bağlantıları öyle paylaşır ki sunucu mühürlü verileri iletir, ama kimseyi ekleyemez, doğruladığınız birinin anahtarlarını değiştiremez ve taşıdığı şeyi okuyamaz.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/" aria-current="page">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Kasalar ve roller</h2>
+<p>Her kasanın kendi üyeleri vardır; her üye okuyucu, düzenleyici ya da sahiptir ve okuyucuların ve düzenleyicilerin bir bitiş tarihi olabilir. Kasalar tek bir sunucu içinde paylaşılır.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>Bir kasanın üyeliği bir üye listesidir: her cihazın ilk sürümünden itibaren denetlediği, imzalı ve hash zinciriyle bağlanmış bir belge. Her yeni sürüm, bir önceki sürümdeki bir sahip tarafından imzalanmalıdır. Sunucu bir kasaya kimseyi ekleyemez ve bir kasanın öğelerine ait her manifest, o sırada yazma yetkisi olan biri tarafından imzalanmalıdır; bu yüzden bir okuyucu ya da çıkarılmış bir üye, diğer üyelere bir değişikliği kabul ettiremez.</p>
+<ul>
+<li>Birine <strong>erişim vermek</strong>, ona mevcut kasa anahtarını verir; böylece kasanın geçmişini okuyabilir.</li>
+<li>Birini <strong>çıkarmak ya da yetkisini düşürmek</strong> yeni bir dönem başlatır: kalan üyelere mühürlenmiş yeni bir kasa anahtarı oluşturulur ve her öğe aynı değişiklikte yeniden mühürlenir; böylece sonradan yazılan hiçbir şey eski anahtarla okunamaz.</li>
+<li><strong>Bitiş tarihi</strong>, bir üyenin o andan sonra çıkarılmış sayılmasını sağlar; ardından eşzamanlayan ilk sahip cihazı da anahtarı gerçekten yeniler.</li>
+<li><strong>Ayrılma.</strong> Listede bulunan herkes <code>plaintext vault leave</code> ile bir kasadan ayrılabilir.</li>
+</ul>
+<p>Kaydolurken oluşturulan kişisel kasanız paylaşılamaz, çünkü hesabınızın kendi giriş bilgisini tutar; tıpkı 1Password’ün Private kasasının paylaşılamaması gibi.</p>
+
+<h2 id="verifying">Kişileri doğrulama</h2>
+<p>Bir istemci, birinin anahtarlarını ilk gördüğünde sabitler ve sonraki her değişikliği reddeder; sabitlemeler de şifreli anahtarlığınızla eşzamanlanır. İlk anahtarların gerçekten o kişiye ait olduğundan emin olmak için, altışar karakterden oluşan dört gruptan ibaret anahtar parmak izlerini yüz yüze ya da QR kodla karşılaştırın ve kişiyi <code>plaintext user verify NAME --yes</code> ile doğrulandı olarak işaretleyin; anahtarı sunucu tarafından değiştirilmiş birini de <code>--fingerprint</code> ve o kişinin size okuduğu anahtar parmak iziyle yeniden sabitleyin. Bir davet bunu sizin yerinize yapar: kod bir sır taşır ve yeni hesap anahtarlarını bu sırla kanıtlar; böylece davet edenin cihazları yeni kişinin anahtarlarını sunucuya güvenmeden denetleyebilir, yeni kişinin istemcisi de davet edenin anahtar parmak izini koddan denetler. Uygulamalar, önemli olan her yerde doğrulanmamış herkesin yanında “doğrulanmadı” ibaresini gösterir.</p>
+
+<h2 id="send">Tek bir öğe gönderme</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code>, öğenin mevcut alanlarının bir kopyasını alıcının sabitlenmiş anahtarlarına mühürler, imzalar ve Gelen Kutusu’na bırakır; alıcı onu <code>plaintext inbox --save ID</code> ile bir kasaya kaydedebilir ya da silebilir. Sonraki düzenlemeler bu kopyaya yansımaz.</p>
+
+<h2 id="links">Paylaşım bağlantıları</h2>
+<p>Hesabı olmayan biri için <code>plaintext link ITEM --expires 7d --views N</code> bir bağlantı oluşturur. Öğenin mevcut alanları, parola geçmişi, geçiş anahtarları ve ekler olmadan, yalnızca bağlantının parça kısmında, yani tarayıcıların hiçbir zaman sunucuya göndermediği <code>#</code> işaretinden sonraki bölümde bulunan rastgele bir anahtarla mühürlenir. Sunucu mühürlü kopyayı en fazla 30 gün saklar, bir sınır koyduysanız görüntülenme sayısını geriye doğru sayar ve kopyayı oturum açmadan sunar; bağlantı da <code>getplaintext.org/s/</code> adresinde, şifreyi tarayıcıda çözen statik bir sayfa açar. Kendi sunucusunu barındıranlar, <a href="/tr/docs/self-hosting/#links">kendi sunucunuzda barındırma kılavuzunda</a> anlatıldığı gibi bu sayfanın kendi kopyasını sunabilir. <code>plaintext open LINK</code> bir bağlantıyı terminalde açar.</p>
+
+<h2 id="agents">Ajanlar ve istekler</h2>
+<p>Yapay zekâ ajanları ve betikler, kendi hesapları, rolleri ve bitiş tarihleriyle kişiler gibi kasaların üyesidir. Bir ajan daha fazlasına ihtiyaç duyduğunda size Gelen Kutunuza düşen imzalı ve mühürlü bir erişim isteği gönderir; siz de erişimi <code>vault share</code> ile verir ya da öğeyi ona gönderirsiniz. Ayrıntılar <a href="/tr/docs/agents/">ajanlar sayfasında</a>.</p>
+
+<h2 id="audit">Denetim günlüğü</h2>
+<p><code>plaintext vault audit VAULT</code>, bir kasanın sahiplerine, ajanların her okuması ve her yazma işlemi dahil, kasanın denetim günlüğündeki son bin kaydı gösterir.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/cli/">&larr; Komut satırı</a><a href="/tr/docs/agents/">Ajanlar ve MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

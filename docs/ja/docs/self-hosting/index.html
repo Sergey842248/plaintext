@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja" data-copied="クリップボードにコピーしました">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サーバーのセルフホスト · Plaintextドキュメント</title>
+<meta name="description" content="1つのDockerコマンドか静的バイナリでPlaintextサーバーを動かし、自分のドメイン、LANのアドレス、Tailscaleの名前でHTTPSの背後に置いて、設定、バックアップ、復元を行います。">
+<link rel="canonical" href="https://getplaintext.org/ja/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://getplaintext.org/ja/docs/self-hosting/">
+<meta property="og:title" content="サーバーのセルフホスト · Plaintextドキュメント">
+<meta property="og:description" content="1つのDockerコマンドか静的バイナリでPlaintextサーバーを動かし、自分のドメイン、LANのアドレス、Tailscaleの名前でHTTPSの背後に置いて、設定、バックアップ、復元を行います。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintextのロゴと「どのサーバーにも決して読めないポスト量子パスワードマネージャー」という一文が、暗い背景に並ぶ暗号文の上に表示されています。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "サーバーのセルフホスト", "item": "https://getplaintext.org/ja/docs/self-hosting/"}], "inLanguage": "ja"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">コンテンツへスキップ</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/ja/" aria-label="Plaintextホーム" translate="no">plain<span>text</span></a>
+  <nav aria-label="サイト">
+    <a href="/ja/docs/">ドキュメント</a> <a href="/ja/docs/self-hosting/" aria-current="page">セルフホスト</a> <a href="/ja/docs/security/">セキュリティ</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|a LAN address or a Tailscale name|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>ドキュメント</b> &middot; セルフホスト</p>
+    <h1 data-calm>自分のPlaintextサーバーを運用する</h1>
+    <p data-calm>サーバーはSQLiteを使う単一の静的Rustバイナリで、封印されたデータを保存し、誰が取得できるかを確認します。ほかのサービスは必要ないため、小さなVPSや自宅のコンピューターで十分です。</p>
+  </div>
+  <nav class="toc" aria-label="ドキュメント">
+    <ol>
+      <li><a href="/ja/docs/">概要</a></li>
+      <li><a href="/ja/docs/self-hosting/" aria-current="page">セルフホスト</a></li>
+      <li><a href="/ja/docs/apps/">アプリ</a></li>
+      <li><a href="/ja/docs/extension/">拡張機能</a></li>
+      <li><a href="/ja/docs/cli/">コマンドライン</a></li>
+      <li><a href="/ja/docs/sharing/">共有</a></li>
+      <li><a href="/ja/docs/agents/">エージェントとMCP</a></li>
+      <li><a href="/ja/docs/security/">セキュリティモデル</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">サーバーを起動する</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>イメージはamd64とarm64で動作し、静的なサーバーバイナリだけを含みます。Docker Hubにも<code>backmeupplz/plaintext-server</code>として同じイメージがあり、リポジトリで<code>docker build -t plaintext .</code>を実行すればソースからイメージをビルドできます。Dockerを使わない場合は、各<a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a>にLinux（静的）とmacOS向けの<code>plaintext-server</code>バイナリもあります。これらは同じ設定を読み込み、データベースを<code>PLAINTEXT_DB</code>が指す場所に保存します。</p>
+<p>イメージはamd64とarm64で動作し、静的なサーバーバイナリだけを含みます。リポジトリで<code>docker build -t plaintext .</code>を実行すれば、ソースからイメージをビルドできます。Dockerを使わない場合は、各<a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a>にLinux（静的）とmacOS向けの<code>plaintext-server</code>バイナリもあります。これらは同じ設定を読み込み、データベースを<code>PLAINTEXT_DB</code>が指す場所に保存します。</p>
+<p>Umbrelでは、App Storeのメニューを開いて<em>Community App Stores</em>を選び、<code>https://github.com/backmeupplz/plaintext-apps</code>を追加してから、そこからPlaintextをインストールします。アプリはホームネットワーク上のUmbrelの名前をすでに知っています。umbrelOS 2.0以降では、IPアドレスなど接続に使うほかのアドレスを、アプリの設定でその名前の隣に追加します。</p>
+<p>TrueNASでは、Appsカタログのコミュニティアプリの中からPlaintextを見つけてインストールし、デバイスが使うアドレス（サーバーの名前を使った<code>http://truenas.local:30727</code>など）を設定します。</p>
+<p>イメージにはシェルもcurlもwgetもないため、コンテナのヘルスチェックではサーバーバイナリ自体を実行します（バージョン0.1.11以降）。<code>/plaintext-server health</code>は<code>PLAINTEXT_ADDR</code>（<code>0.0.0.0</code>のようなワイルドカードの場合はループバック）の<code>/health</code>にリクエストを送り、数秒以内に200が返れば0で、そうでなければ1で終了します。Docker Composeでは次のとおりです。</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">アドレスを設定する</h2>
+<p>自分のドメイン、LAN上のアドレス、Tailscaleの名前など、好きなアドレスでサーバーをHTTPSの背後に置き、<code>PLAINTEXT_URL</code>にそのアドレスを設定します。クライアントは入力したアドレスに対して各サインインに署名し、サーバーはほかのアドレスに対して署名されたサインインを拒否するため、よく似た偽のサーバーがサインインを本物のサーバーに中継することはできません。<code>PLAINTEXT_URL</code>を設定しない場合、サインインできるのは<code>localhost</code>だけです。クライアントが複数の名前でサーバーにアクセスする場合は、カンマで区切って指定します。</p>
+<p>上のコマンドはマシン自体でだけポートを公開するため、同じマシン上のリバースプロキシからアクセスできます。プロキシが別の場所で動いている場合は、<code>127.0.0.1:</code>を削除してください。<code>https://</code>のアドレスでは、すべての応答で<code>Strict-Transport-Security</code>も送信されます。コマンドラインは、自分のマシンとプライベートネットワーク以外では、暗号化されていない<code>http://</code>を拒否します。</p>
+
+<h2 id="first-account">最初のアカウントを作成する</h2>
+<p>最初に登録したアカウントは、コードを入力しなくても管理者になります。そのため、サーバーが起動したらすぐに、アプリか<code>plaintext signup</code>で自分のアカウントを作成してください。それ以降の人は、管理者が<code>plaintext user invite</code>で作る1回限りの招待が必要で、招待は7日間有効です。招待によって双方が互いに確認されるため、どちらも相手の鍵についてサーバーを信頼する必要はありません。サーバーはメールアドレスを保存しません。</p>
+
+<h2 id="settings">設定</h2>
+<p>自分のマシン以外で動かす場合の<code>PLAINTEXT_URL</code>を除き、すべて任意です。</p>
+<table>
+<thead><tr><th scope="col">変数</th><th scope="col">機能</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>クライアントが使うアドレスです（<code>https://vault.example.com</code>など。複数ある場合はカンマ区切り）。サインインはこのアドレスに対して署名され、サーバーはほかのアドレスに対して署名されたサインインを拒否します。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>待ち受けるアドレスです。デフォルトは<code>0.0.0.0:8080</code>です。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>データベースのパスです。<code>plaintext.db</code>、イメージ内では<code>/data/plaintext.db</code>です。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>サーバーが、<code>X-Forwarded-For</code>を設定する1つのリバースプロキシの背後にあることを示し、レート制限ではプロキシが見たアドレスを数えます。クライアントがサーバーに直接アクセスできる場合は設定しないでください。設定すると、クライアントが自分のアドレスを自由に名乗れてしまいます。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>各アカウントが保存できる量です。これを超える書き込みは拒否されますが、読み取り、削除、保管庫からのメンバーの削除は引き続き行えます。設定しない場合は無制限です。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>サーバーではなくコマンドラインが読み込む設定で、ビューアーのコピーを自分でホストする場合に、共有リンクが開く場所を指定します（<a href="#links">共有リンク</a>を参照）。</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">ホスト型サービスを運用する</h3>
+<p>同じサーバーで、Plaintext Cloudのように、知らない人向けのサービスを運用することもできます。次の設定はそのためだけのものです。</p>
+<table>
+<thead><tr><th scope="col">変数</th><th scope="col">機能</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>誰でも招待なしで登録できるようにします。その場合、ユーザーは完全に一致するユーザー名でのみ検索でき、全員を一覧表示できるのは管理者だけで、各アドレスからの登録は1時間あたり最大10件、サインインの失敗は最大30回までです。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>オープン登録でサーバーにまだアカウントがない間は必須です。最初のアカウントが入力しなければならない、ドットを含まないランダムな文字列で、サーバーを最初に見つけた見知らぬ人ではなく、自分が管理者になるためのものです。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>最初のアカウント以降のすべてのアカウントは、この日数のトライアルプランから始まります。プランが切れると、更新されるまでアカウントは読み取り専用になりますが、読み取り、エクスポート、削除は引き続き行えます。管理者は<code>plaintext user plan</code>でプランを設定します。トライアルプランと有料プランで保存できる量はこれで決まるため、<code>PLAINTEXT_QUOTA_MB</code>も設定してください。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>サインインのないまま12か月間読み取り専用になっているアカウントを削除します。数え始めは早くてもこの時刻（1970年からの秒数）からです。利用規約で認められている場合に限り、ユーザーが使うすべてのアプリがこれについて警告するようになってから設定してください。Stripeで一度でも支払ったことのあるアカウントは、チェックアウト時のメールアドレスにメールを送ってから60日後にのみ削除され、これには<code>PLAINTEXT_MAILGUN_API_KEY</code>と<code>PLAINTEXT_MAILGUN_DOMAIN</code>が必要です。このメールはPlaintext Cloud向けに書かれている（その名前を挙げ、利用規約にリンクし、返信がそのサポートアドレスに届く）ため、自分のサーバーではこれらを設定しないでください。その場合、そうしたアカウントは残ります。設定しない場合、何も削除されることはありません。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Stripeのチェックアウトと請求書のイベントで、有料アカウントのプランを継続させます。対象は指定した価格IDだけです。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Subscriptions: writeの権限を持つ制限付きキーです。アカウントを削除または無効にすると、そのサブスクリプションがキャンセルされます（上記の削除前のメールには、Checkout Sessions: readも必要です）。Mailgun（上記）とバケット（下記）を除けば、これがサーバーの唯一の外向きの接続です。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>1人がチームとしてほかの人のプランの料金を支払えるようにします。料金はサーバーが作成するStripe Checkout Sessionsを通じてシート単位で支払い、誰をチームに入れるかも選べます。オーナーは誰のデータも読めません。シート数はPlaintextで変更するため、Stripeのカスタマーポータルでは数量の変更をオフにし、Webhookでは<code>customer.subscription.deleted</code>も送信するよう設定してください。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Stripe Payment Linkなど、プランの料金を支払う場所です。トライアル中またはプランが切れた人に案内され、アプリはそれがStripe自身のホスト上にある場合にのみ表示します。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code>とその他の<code>PLAINTEXT_S3_*</code></th><td>添付ファイルを、データベースではなくS3互換のバケット（Amazon S3、Cloudflare R2、Backblaze B2、MinIO）に保存します。<code>plaintext-server move-files-to-s3</code>は、すでに保存されているファイルをサーバーの稼働中に移動します。READMEで説明しているとおり、バケットはバージョニングとライフサイクルルールでバックアップしてください。</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>利用規約の今後の変更など、各ユーザーが閉じるまですべてのアプリに表示されるお知らせです（<code>\n</code>で改行）。<code>https://</code>で始まるアドレスを指定すると、それを開くボタンも表示されます。</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a>ではこれらをそれぞれ詳しく説明しており、DESIGN.mdの「Plans」セクションでは、プランとStripeのイベントの仕組みを説明しています。</p>
+
+<h2 id="links">共有リンク</h2>
+<p>共有リンクは、ブラウザ内で復号する<code>getplaintext.org/s/</code>の静的ページで開きます。鍵はリンクのフラグメントの中だけで運ばれるため、サーバーがそれを見ることはありません。このページにも自分のドメインを使うには、リポジトリの<code>docs/s/</code>のコピーを保管庫サーバー以外の場所でホストし、<code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>を設定します。ページは自分の隣にあるファイルを読み込むため、末尾のスラッシュは残してください。そのページのスクリプトを配信する者は鍵を読めてしまうため、保管庫サーバーで配信してはいけません。</p>
+
+<h2 id="backups">バックアップ</h2>
+<p><code>plaintext</code>ボリュームをバックアップしてください。稼働中のSQLiteデータベースをファイルごとにコピーすると、書き込みの途中の状態を写し取ってしまうことがあります。そのためサーバーは、起動時とその後1時間ごとに、自身の一貫したコピーを<code>/data/backup/plaintext.db</code>に書き出し、以前のコピーを一度に置き換えます。そのため、ボリュームのどのバックアップにも、中の稼働中のファイルが食い違っていたとしても、最大1時間前のデータベース全体が含まれます。保管庫は暗号文としてしか含まれませんが、ユーザー名、メンバーシップ、デバイス名、IPアドレスなど、サーバーに見えるものも含まれるため、サーバーそのものと同じように非公開で保管してください。</p>
+
+<h3 id="restore">復元</h3>
+<p>まずサーバーを停止し、コピーを配置し終えるまで停止したままにしてください。稼働中のサーバーは、正しいコピーを、復元された稼働中のファイルの内容で上書きしてしまうからです。バックアップからボリュームを戻したら、稼働中のデータベースをコピーで置き換え、その隣にある稼働中の先行書き込みログを削除します。そうしないと、SQLiteが古いログを復元したファイルに再適用してしまいます。</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">ユーザーの管理</h2>
+<p>管理者は<code>plaintext user invite</code>でユーザーを招待し、<code>plaintext user ls</code>で一覧を表示し、<code>plaintext user disable</code>でアカウントを無効にできます。無効にすると、そのアカウントのセッションが終了し、所有するエージェントも無効になります。間違いだった場合は、<code>plaintext user enable</code>でその人が再びサインインできるようになりますが、エージェントは無効のままで、無効化によってキャンセルされたStripeのサブスクリプションもキャンセルされたままです。管理者を含め、誰もアカウントを復旧したり保管庫を読んだりすることはできません。パスワードを失うか、シークレットキーとすべてのデバイスを両方とも失うと、そのアカウントのデータは失われます。どんな復旧手段も、鍵のコピーをどこか別の場所に置くことになるからです。</p>
+    <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/">&larr; 概要</a><a href="/ja/docs/apps/">アプリ &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>PlaintextはMITライセンスで、<a href="https://borodutch.com">Borodutch</a>が開発しています。このドキュメントは<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a>と<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>をもとにしており、詳細はすべてそちらにあります。</p>
+  <nav aria-label="フッター">
+    <a href="/ja/">ホーム</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ソースコード</a> <a href="/terms/">利用規約</a> <a href="/privacy/">プライバシー</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="言語"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja" aria-current="page">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="sv" data-copied="Kopierat till urklipp">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egen server · Plaintext-dokumentation</title>
+<meta name="description" content="Kör Plaintext-servern med ett enda Docker-kommando eller en statisk binär, placera den bakom HTTPS på din egen domän, en LAN-adress eller ett Tailscale-namn, konfigurera den och säkerhetskopiera och återställ den.">
+<link rel="canonical" href="https://getplaintext.org/sv/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://getplaintext.org/sv/docs/self-hosting/">
+<meta property="og:title" content="Egen server · Plaintext-dokumentation">
+<meta property="og:description" content="Kör Plaintext-servern med ett enda Docker-kommando eller en statisk binär, placera den bakom HTTPS på din egen domän, en LAN-adress eller ett Tailscale-namn, konfigurera den och säkerhetskopiera och återställ den.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plaintexts logotyp och raden ”En lösenordshanterare med postkvantkryptografi som ingen server någonsin kan läsa” över rader av chiffertext på en mörk sida.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Egen server", "item": "https://getplaintext.org/sv/docs/self-hosting/"}], "inLanguage": "sv"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/sv/" aria-label="Plaintexts startsida" translate="no">plain<span>text</span></a>
+  <nav aria-label="Webbplats">
+    <a href="/sv/docs/">dokumentation</a> <a href="/sv/docs/self-hosting/" aria-current="page">egen server</a> <a href="/sv/docs/security/">säkerhet</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|en LAN-adress eller ett Tailscale-namn|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentation</b> &middot; egen server</p>
+    <h1 data-calm>Kör din egen Plaintext-server</h1>
+    <p data-calm>Servern är en enda statisk Rust-binär på SQLite som lagrar förseglade blobbar och kontrollerar vem som får hämta dem. Den behöver inga andra tjänster, så en liten VPS eller en dator hemma räcker.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentation">
+    <ol>
+      <li><a href="/sv/docs/">Översikt</a></li>
+      <li><a href="/sv/docs/self-hosting/" aria-current="page">Egen server</a></li>
+      <li><a href="/sv/docs/apps/">Appar</a></li>
+      <li><a href="/sv/docs/extension/">Tillägg</a></li>
+      <li><a href="/sv/docs/cli/">Kommandorad</a></li>
+      <li><a href="/sv/docs/sharing/">Delning</a></li>
+      <li><a href="/sv/docs/agents/">Agenter och MCP</a></li>
+      <li><a href="/sv/docs/security/">Säkerhetsmodell</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Starta servern</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>Avbildningen körs på amd64 och arm64 och innehåller bara den statiska serverbinären. Docker Hub har samma avbildning som <code>backmeupplz/plaintext-server</code>, och <code>docker build -t plaintext .</code> i repot bygger en avbildning från källkoden. Om du hellre vill slippa Docker finns det också <code>plaintext-server</code>-binärer för Linux (statiska) och macOS i varje <a href="https://github.com/backmeupplz/plaintext/releases/latest">version</a>, som läser samma inställningar och sparar sin databas där <code>PLAINTEXT_DB</code> pekar.</p>
+<p>Avbildningen körs på amd64 och arm64 och innehåller bara den statiska serverbinären, och <code>docker build -t plaintext .</code> i repot bygger en avbildning från källkoden. Om du hellre vill slippa Docker finns det också <code>plaintext-server</code>-binärer för Linux (statiska) och macOS i varje <a href="https://github.com/backmeupplz/plaintext/releases/latest">version</a>, som läser samma inställningar och sparar sin databas där <code>PLAINTEXT_DB</code> pekar.</p>
+<p>På Umbrel öppnar du App Stores meny, väljer <em>Community App Stores</em> och lägger till <code>https://github.com/backmeupplz/plaintext-apps</code>, och installerar sedan Plaintext därifrån. Appen känner redan till din Umbrels namn i hemnätverket, och på umbrelOS 2.0 eller senare anger du alla andra adresser du ansluter via, till exempel IP-adressen, i appens inställningar bredvid det namnet.</p>
+<p>På TrueNAS hittar du Plaintext bland communityapparna i katalogen Apps, installerar den och ger den adressen som dina enheter använder, till exempel <code>http://truenas.local:30727</code> med din servers namn.</p>
+<p>Avbildningen har inget skal, curl eller wget, så en hälsokontroll i containern kör själva serverbinären (version 0.1.11 och senare): <code>/plaintext-server health</code> begär <code>/health</code> på <code>PLAINTEXT_ADDR</code> (via loopback när det är ett jokertecken som <code>0.0.0.0</code>) och avslutar med 0 om den svarar 200 inom några sekunder, annars med 1. I Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Ge den en adress</h2>
+<p>Placera servern bakom HTTPS på vilken adress du vill, oavsett om det är din egen domän, en adress i ditt lokala nätverk eller ett Tailscale-namn, och sätt <code>PLAINTEXT_URL</code> till den adressen. Klienterna signerar varje inloggning för adressen de skrev in, och servern avvisar inloggningar som är signerade för någon annan, så en server som bara liknar den rätta kan inte vidarebefordra din inloggning till den riktiga. Utan <code>PLAINTEXT_URL</code> kan bara <code>localhost</code> logga in. Om klienterna når servern under flera namn separerar du dem med kommatecken.</p>
+<p>Kommandot ovan publicerar porten bara på själva maskinen, så att en omvänd proxy på samma maskin kan nå den. Om din proxy körs någon annanstans tar du bort <code>127.0.0.1:</code>. En <code>https://</code>-adress gör också att varje svar skickar <code>Strict-Transport-Security</code>. Kommandoraden vägrar vanlig <code>http://</code> utom på din egen maskin och i privata nätverk.</p>
+
+<h2 id="first-account">Skapa det första kontot</h2>
+<p>Det första kontot som registreras blir administratör, utan någon kod att skriva in, så skapa ditt så snart servern är igång, i en app eller med <code>plaintext signup</code>. Alla därefter behöver en engångsinbjudan från en administratör, som <code>plaintext user invite</code> skapar och som gäller i sju dagar. En inbjudan verifierar också båda personerna för varandra, så att ingen av dem behöver lita på servern när det gäller den andras nycklar. Servern lagrar inga e-postadresser.</p>
+
+<h2 id="settings">Inställningar</h2>
+<p>Allt är valfritt utom <code>PLAINTEXT_URL</code> på allt annat än din egen maskin.</p>
+<table>
+<thead><tr><th scope="col">variabel</th><th scope="col">vad det gör</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>Adressen som klienterna använder, till exempel <code>https://vault.example.com</code> (separera flera med kommatecken). Inloggningar signeras för den, och servern avvisar inloggningar som är signerade för någon annan adress.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>Adressen servern lyssnar på, <code>0.0.0.0:8080</code> som standard.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>Sökvägen till databasen, <code>plaintext.db</code>, eller <code>/data/plaintext.db</code> i avbildningen.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>Servern står bakom en enda omvänd proxy som sätter <code>X-Forwarded-For</code>, så att hastighetsbegränsningar räknar adressen som proxyn såg. Låt den vara osatt om klienterna kan nå servern direkt, annars kan de välja sin egen adress.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Hur mycket varje konto får lagra. Skrivningar utöver det avvisas, medan läsning, radering och borttagning av personer från valv fortsätter att fungera. Osatt betyder obegränsat.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Läses av kommandoraden, inte servern: var delningslänkar öppnas, om du driver en egen kopia av visaren (se <a href="#links">delningslänkar</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Driva en publik tjänst</h3>
+<p>Samma server kan driva en tjänst för personer du inte känner, på samma sätt som Plaintext Cloud. De här inställningarna är bara för det:</p>
+<table>
+<thead><tr><th scope="col">variabel</th><th scope="col">vad det gör</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Vem som helst kan registrera sig utan inbjudan. Personer hittas då bara via exakt användarnamn, bara administratörer kan lista alla, och varje adress får högst 10 registreringar och 30 misslyckade inloggningar i timmen.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Krävs med öppen registrering så länge servern saknar konton: en slumpmässig sträng utan punkter som det första kontot måste ange, så att det är du som blir administratör och inte den första främling som hittar servern.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>Alla konton efter det första börjar med en provperiod som är så här många dagar lång. När ett abonnemang har gått ut är kontot skrivskyddat tills det förnyas, men läsning, export och radering fungerar fortfarande. Administratören ställer in abonnemang med <code>plaintext user plan</code>. Sätt även <code>PLAINTEXT_QUOTA_MB</code>, eftersom det är så mycket som provperioder och betalda abonnemang får lagra.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>Raderar konton som har varit skrivskyddade i 12 månader utan inloggning, räknat tidigast från den här tidpunkten (sekunder sedan 1970). Sätt den bara om dina villkor tillåter det, när alla appar som dina användare använder varnar för det. Ett konto som någon gång har betalat via Stripe raderas först 60 dagar efter ett mejl till adressen som angavs vid betalningen, vilket kräver <code>PLAINTEXT_MAILGUN_API_KEY</code> och <code>PLAINTEXT_MAILGUN_DOMAIN</code>. Det mejlet är skrivet för Plaintext Cloud (det nämner tjänsten, länkar till dess villkor och skickar svar till dess supportadress), så låt de variablerna vara osatta på din egen server, så finns sådana konton kvar. Om den är osatt raderas aldrig något.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Låter Stripes händelser för betalning och fakturor hålla betalande kontons abonnemang igång, bara för de angivna pris-id:na.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>En begränsad nyckel med Subscriptions: write, så att radering eller inaktivering av ett konto säger upp dess prenumeration (och Checkout Sessions: read för mejlet före en radering, se ovan). Förutom Mailgun (ovan) och en bucket (nedan) är det serverns enda utgående anslutning.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Låter en person betala för andras abonnemang som ett team, per plats via Stripe Checkout Sessions som servern skapar, och välja vilka som ingår. Ägaren kan inte läsa någons data. Stäng av ändring av antal i Stripes kundportal, eftersom platser ändras via Plaintext, och låt webhooken även skicka <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Där personer betalar för ett abonnemang, till exempel en Stripe Payment Link. Personer med en provperiod eller ett utgånget abonnemang får den, och apparna erbjuder den bara när den ligger på Stripes egen domän.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> och resten av <code>PLAINTEXT_S3_*</code></th><td>Sparar bilagor i en S3-kompatibel bucket (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) i stället för i databasen. <code>plaintext-server move-files-to-s3</code> flyttar dem som redan är lagrade medan servern körs. Säkerhetskopiera bucketen med versionshantering och en livscykelregel, som README förklarar.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Ett meddelande som alla appar visar för varje person tills personen stänger det, till exempel en kommande ändring av dina villkor (<code>\n</code> börjar en ny rad), med en knapp som öppnar den vanliga <code>https://</code>-adressen om du anger en.</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> beskriver var och en av dessa i detalj, och avsnittet ”Plans” i DESIGN.md förklarar hur abonnemang och Stripe-händelser fungerar.</p>
+
+<h2 id="links">Delningslänkar</h2>
+<p>Delningslänkar öppnas på en statisk sida på <code>getplaintext.org/s/</code> som dekrypterar i webbläsaren, och din server ser aldrig nyckeln, som bara färdas i länkens fragment. Om du vill använda din egen domän även för den sidan kan du lägga upp en kopia av <code>docs/s/</code> från repot var som helst utom på själva valvservern och sätta <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>, med det avslutande snedstrecket kvar, eftersom sidan laddar sina filer från platsen bredvid sig själv. Den får inte ligga på valvservern, eftersom den som levererar sidans skript skulle kunna läsa nyckeln.</p>
+
+<h2 id="backups">Säkerhetskopior</h2>
+<p>Säkerhetskopiera volymen <code>plaintext</code>. Att kopiera en aktiv SQLite-databas fil för fil kan fånga den mitt i en skrivning, så servern skriver också en konsekvent kopia av sig själv till <code>/data/backup/plaintext.db</code> när den startar och sedan varje timme, och ersätter den föregående kopian i ett enda steg. Varje säkerhetskopia av volymen innehåller därför en hel databas som är högst en timme gammal, även om de aktiva filerna i den inte stämmer överens. Dina valv finns där bara som chiffertext, men den innehåller också det som servern kan se, till exempel användarnamn, medlemskap, enhetsnamn och IP-adresser, så håll den lika privat som själva servern.</p>
+
+<h3 id="restore">Återställning</h3>
+<p>Stoppa servern först och håll den stoppad tills kopian är på plats, eftersom en server som körs skulle skriva över den bra kopian med en av de återställda aktiva filerna. Återställ volymen från säkerhetskopian, ersätt sedan den aktiva databasen med kopian och radera den aktiva write-ahead-loggen bredvid den, eftersom SQLite annars skulle spela upp den gamla loggen på den återställda filen:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Ta hand om användarna</h2>
+<p>En administratör bjuder in personer med <code>plaintext user invite</code>, listar dem med <code>plaintext user ls</code> och kan inaktivera ett konto med <code>plaintext user disable</code>, vilket avslutar dess sessioner och inaktiverar de agenter det äger. Om det var ett misstag låter <code>plaintext user enable</code> personen logga in igen, men personens agenter förblir avstängda och en Stripe-prenumeration som inaktiveringen sade upp förblir uppsagd. Ingen, inte ens administratören, kan återställa ett konto eller läsa ett valv: ett förlorat lösenord, eller en förlorad hemlig nyckel tillsammans med alla enheter, betyder att kontots data är borta, eftersom all återställning skulle innebära en kopia av nycklarna någon annanstans.</p>
+    <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/">&larr; Översikt</a><a href="/sv/docs/apps/">Appar &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext har MIT-licens och är gjort av <a href="https://borodutch.com">Borodutch</a>. Den här dokumentationen bygger på <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> och <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, där alla detaljer finns.</p>
+  <nav aria-label="Sidfot">
+    <a href="/sv/">start</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versioner</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">källkod</a> <a href="/terms/">villkor</a> <a href="/privacy/">integritet</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Språk"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv" aria-current="page">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

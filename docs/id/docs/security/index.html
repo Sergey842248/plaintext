@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id" data-copied="Disalin ke papan klip">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model keamanan · Dokumentasi Plaintext</title>
+<meta name="description" content="Model ancaman dan kriptografi Plaintext: server yang jahat, kata sandi ditambah kunci rahasia 128-bit, penyegelan hibrida X25519 + ML-KEM-768, tanda tangan Ed25519 + ML-DSA-65, XChaCha20-Poly1305, dan batasan yang diketahui.">
+<link rel="canonical" href="https://getplaintext.org/id/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://getplaintext.org/id/docs/security/">
+<meta property="og:title" content="Model keamanan · Dokumentasi Plaintext">
+<meta property="og:description" content="Model ancaman dan kriptografi Plaintext: server yang jahat, kata sandi ditambah kunci rahasia 128-bit, penyegelan hibrida X25519 + ML-KEM-768, tanda tangan Ed25519 + ML-DSA-65, XChaCha20-Poly1305, dan batasan yang diketahui.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext dan kalimat “Pengelola kata sandi pascakuantum yang tidak pernah bisa dibaca server mana pun” di atas deretan teks terenkripsi pada halaman gelap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Model keamanan", "item": "https://getplaintext.org/id/docs/security/"}], "inLanguage": "id"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Langsung ke konten</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/id/" aria-label="Beranda Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Situs">
+    <a href="/id/docs/">dokumentasi</a> <a href="/id/docs/self-hosting/">hosting mandiri</a> <a href="/id/docs/security/" aria-current="page">keamanan</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|tidak ada prelogin untuk di-downgrade">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>dokumentasi</b> &middot; model keamanan</p>
+    <h1 data-calm>Plaintext dibuat untuk server yang tidak Anda percayai</h1>
+    <p data-calm>Plaintext menganggap server bersikap jahat, bukan sekadar bahwa database-nya mungkin bocor. Server bisa berbohong dalam respons apa pun, memutar ulang data lama, menghilangkan atau mengubah urutan item, membagikan kunci publik yang salah, dan mencatat semua yang diterimanya, dan tidak satu pun dari itu boleh menjangkau rahasia Anda.</p>
+  </div>
+  <nav class="toc" aria-label="Dokumentasi">
+    <ol>
+      <li><a href="/id/docs/">Ikhtisar</a></li>
+      <li><a href="/id/docs/self-hosting/">Hosting mandiri</a></li>
+      <li><a href="/id/docs/apps/">Aplikasi</a></li>
+      <li><a href="/id/docs/extension/">Ekstensi</a></li>
+      <li><a href="/id/docs/cli/">Baris perintah</a></li>
+      <li><a href="/id/docs/sharing/">Berbagi</a></li>
+      <li><a href="/id/docs/agents/">Agen dan MCP</a></li>
+      <li><a href="/id/docs/security/" aria-current="page">Model keamanan</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Apa yang bisa dan tidak bisa dilakukan server</h2>
+<table>
+<thead><tr><th scope="col">server bisa</th><th scope="col">server tidak bisa</th></tr></thead>
+<tbody>
+<tr><td>melihat nama pengguna, siapa yang ada di brankas mana dengan peran apa, jumlah item, ukuran yang sudah diberi padding, waktu penulisan, nama perangkat, dan alamat IP</td><td>membaca item, judul, URL, catatan, nama brankas, pesan Kotak Masuk, atau lampiran apa pun</td></tr>
+<tr><td>menolak melayani atau menghapus semuanya</td><td>membobol kata sandi secara brute force offline, karena server juga memerlukan kunci rahasia 128-bit</td></tr>
+<tr><td>menyajikan brankas lama tetapi asli ke perangkat yang benar-benar baru, atau menjaga dua perangkat tetap di cabang yang berbeda</td><td>menukar, menghilangkan, menambah, atau mengubah item, mengembalikan perangkat ke versi lama, atau menyambung dua cabang, tanpa terdeteksi oleh klien</td></tr>
+<tr><td>memperkenalkan pengguna palsu kepada seseorang yang belum memverifikasi siapa pun</td><td>mengganti kunci seseorang yang sudah Anda sematkan atau verifikasi, atau memberi Anda kunci brankas yang tidak ditetapkan oleh pemiliknya</td></tr>
+<tr><td>membiarkan pembaca atau anggota yang dikeluarkan menulis di sisi server</td><td>membuat anggota lain menerima penulisan itu, karena manifest ditandatangani dan diperiksa terhadap daftar anggota</td></tr>
+</tbody>
+</table>
+<p>Klien dianggap tepercaya: aplikasi native, build yang ditandatangani, dan aplikasi web di situs ini. Server brankas tidak menyajikan kode apa pun yang menyentuh kunci, jadi tidak ada brankas web yang bisa diutak-atiknya, dan penampil tautan berbagi adalah halaman statis di situs ini. Satu-satunya pengecualian adalah pilihan: orang yang menjalankan server sendiri bisa mengaktifkan salinan aplikasi web milik server itu, untuk orang-orang yang memang sudah memercayai mesin tersebut. Fitur ini nonaktif secara default.</p>
+
+<h2 id="keys">Kunci-kunci Anda</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Kunci rahasia</strong> berupa 128 bit acak yang dibuat di perangkat pertama Anda dan disimpan di keychain-nya serta di Kit Darurat Anda. Kunci ini hanya meninggalkan perangkat dalam keadaan tersegel di dalam brankas Anda sendiri, sehingga database yang dicuri tidak dapat dibobol dengan menebak kata sandi.</li>
+<li><strong>Tidak ada pilihan server yang ikut membentuk kunci.</strong> Salt dan pengaturan Argon2id ditetapkan per versi protokol, dan tidak ada panggilan prelogin tempat server bisa berbohong, sehingga server tidak bisa membujuk perangkat Anda untuk memakai enkripsi yang lebih lemah.</li>
+<li><strong>Proses masuk</strong> menandatangani stempel waktu dan alamat server dengan kunci masuk, sehingga server hanya menyimpan kunci publik, proses masuk yang tertangkap tidak bisa diputar ulang, dan server tiruan tidak bisa meneruskannya ke server asli.</li>
+<li><strong>Kunci identitas dibuat secara acak</strong>, tidak diturunkan dari kata sandi, sehingga mengganti kata sandi tetap mempertahankan identitas Anda, pin yang dibuat orang lain atasnya, dan setiap brankas.</li>
+<li><strong>Tidak ada pemulihan.</strong> Jika kata sandi hilang, atau kunci rahasia hilang beserta semua perangkat, datanya hilang, karena pemulihan oleh admin atau keluarga sama saja dengan penitipan kunci.</li>
+</ul>
+
+<h2 id="post-quantum">Pascakuantum</h2>
+<p>Penyerang yang merekam teks terenkripsi hari ini bisa menunggu komputer kuantum untuk membobolnya nanti, jadi Plaintext memasangkan setiap operasi kunci publik dengan operasi pascakuantum.</p>
+<ul>
+<li><strong>Penyegelan untuk seseorang</strong>, yang mencakup kunci brankas dan pesan Kotak Masuk, memakai kunci X25519 sementara dan ML-KEM-768 (FIPS 203) sekaligus. Kunci blob-nya adalah penggabung X-Wing, yaitu hash SHA3-256 dari kedua rahasia bersama serta kunci publik X25519 sementara dan milik penerima, lalu HKDF-SHA256. Segelnya bertahan kecuali X25519 dan ML-KEM-768 sama-sama dibobol, jadi celah pada ML-KEM yang lebih baru tetap menyisakan X25519.</li>
+<li><strong>Tanda tangan</strong> pada identitas, daftar anggota, manifest, pesan, dan proses masuk memakai Ed25519 dan ML-DSA-65 (FIPS 204) atas byte yang sama, dan tanda tangan hanya dianggap sah jika kedua bagiannya lolos verifikasi.</li>
+<li><strong>Semua yang lainnya</strong> bersifat simetris dengan kunci 256-bit, yang kekuatannya hanya berkurang setengah oleh algoritma Grover.</li>
+<li><strong>Koneksi</strong> dari aplikasi dan baris perintah menawarkan pertukaran kunci X25519MLKEM768 lebih dulu, dan browser melakukan hal yang sama untuk ekstensi; apakah sebuah koneksi mendapatkannya bergantung pada TLS server.</li>
+</ul>
+<p>Ada empat pengecualian:</p>
+<ul>
+<li><strong>Kunci rahasia</strong> memiliki keamanan sekitar 64 bit di bawah algoritma Grover terhadap orang yang juga memegang database server, di luar kata sandi Anda dan satu kali proses Argon2id untuk setiap tebakan, seperti rahasia 128-bit lainnya.</li>
+<li><strong>Kunci keamanan</strong> menjawab dengan ECDSA atau Ed25519 yang dibuat di perangkat kerasnya. Itu hanya membuktikan kepemilikan kunci keamanan itu; tidak pernah memberi siapa pun kunci ke brankas.</li>
+<li><strong>Kunci sandi</strong> yang disimpan untuk situs web memakai algoritma yang diminta setiap situs, yang saat ini adalah P-256.</li>
+<li><strong>Sidik jari kunci</strong> berupa 120 bit SHA-256, cukup pendek untuk dibacakan; mencocokkannya membutuhkan sekitar 2<sup>60</sup> evaluasi hash kuantum, masing-masing dengan satu pembuatan kunci di dalamnya.</li>
+</ul>
+
+<h2 id="blobs">Satu konstruksi di mana-mana</h2>
+<p>Setiap blob tersegel berbentuk <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, dengan byte versi di data terkait dan tanpa cipher kedua atau jalur lama. Setiap item adalah satu blob, yang terikat oleh data terkaitnya ke brankas dan id-nya sendiri, sehingga server tidak bisa menukar kolom atau item. JSON item diberi padding hingga kelipatan 256 byte dan lampiran hingga tingkatan Padmé, sehingga server hanya melihat ukuran file dengan ketelitian sekitar enam persen.</p>
+
+<h2 id="tamper">Mendeteksi manipulasi</h2>
+<p>Setiap brankas memiliki manifest bertanda tangan yang mengikat setiap item, dan setiap perangkat menyimpan penghitung per brankas, sehingga perangkat menolak server yang menghilangkan item, menambah item, atau menyajikan salinan lama dari brankas yang sudah pernah dilihatnya. Keanggotaan berupa daftar anggota yang ditandatangani dan dirantai dengan hash, dan setiap kunci brankas yang dibungkus diperiksa terhadap nilai yang ditandatangani pemilik, sehingga server tidak bisa memberi Anda kunci yang tidak ditetapkan pemiliknya. Kunci kontak disematkan saat klien pertama kali melihatnya dan diverifikasi lewat sidik jari kunci atau undangan; <a href="/id/docs/sharing/#verifying">halaman berbagi</a> menjelaskan caranya.</p>
+
+<h2 id="bitwarden">Pelajaran dari Bitwarden dan Vaultwarden</h2>
+<p>Scarlata dkk., dalam <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026), menemukan serangan protokol pada empat pengelola kata sandi berbasis cloud. Desain Plaintext menjawab serangan-serangan yang mereka temukan pada Bitwarden dan Vaultwarden berikut ini:</p>
+<table>
+<thead><tr><th scope="col">serangan</th><th scope="col">apa yang dilakukan Plaintext</th></tr></thead>
+<tbody>
+<tr><th scope="row">Penurunan KDF saat prelogin</th><td>Tidak ada prelogin; parameternya ditetapkan tetap dan salt-nya berasal dari kunci rahasia.</td></tr>
+<tr><th scope="row">Tebakan offline dari database yang bocor</th><td>Verifier-nya adalah kunci publik hibrida yang juga memerlukan kunci rahasia 128-bit.</td></tr>
+<tr><th scope="row">Menukar kolom dan item</th><td>Satu blob AEAD per item, id di data terkait, dan setiap blob diikat oleh manifest yang ditandatangani.</td></tr>
+<tr><th scope="row">Server mematikan kunci per item</th><td>Tidak ada pengaturan kripto yang dikendalikan server.</td></tr>
+<tr><th scope="row">Cipher lama tanpa autentikasi</th><td>Satu AEAD dan satu byte versi, tanpa jalur lama.</td></tr>
+<tr><th scope="row">Penitipan kunci dan kunci yang disisipkan</th><td>Identitas yang disematkan, bukti undangan dan sidik jari kunci, daftar anggota yang ditandatangani pemilik, pemeriksaan pada setiap kunci yang dibungkus, dan tanpa penitipan kunci ataupun pemulihan oleh admin.</td></tr>
+<tr><th scope="row">Kode brankas web yang berbahaya</th><td>Tidak ada brankas yang di-hosting server kecuali pengelola server mandiri mengaktifkan salinannya sendiri; penampil tautan adalah halaman statis di getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Batasan yang diketahui</h2>
+<ul>
+<li><strong>Metadata</strong> seperti nama pengguna, keanggotaan, jumlah item, ukuran, waktu, nama perangkat, dan alamat IP dapat dilihat oleh server.</li>
+<li><strong>Perangkat baru memercayai sinkronisasi pertamanya</strong>, dan orang yang belum memverifikasi siapa pun memercayai direktori saat pertama kali memakainya; undangan dan sidik jari kunci menutup celah yang kedua.</li>
+<li><strong>Percabangan antarperangkat.</strong> Server dapat menahan penulisan dari satu perangkat agar tidak sampai ke perangkat lain tanpa batas waktu. Tidak ada cabang yang bisa disambungkan ke cabang lainnya, tetapi keduanya tetap terpisah sampai server menyatukannya kembali.</li>
+<li><strong>Riwayat disimpan secara lengkap</strong>, sehingga brankas yang dipakai bertahun-tahun membawa riwayat bertanda tangannya di dalam kuota penyimpanannya.</li>
+</ul>
+<p>Bagian <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> di DESIGN.md mencantumkan setiap batasan secara mendetail, beserta protokol lengkapnya.</p>
+    <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/agents/">&larr; Agen dan MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext berlisensi MIT dan dibuat oleh <a href="https://borodutch.com">Borodutch</a>. Dokumentasi ini disusun dari <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> dan <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, yang memuat semua detailnya.</p>
+  <nav aria-label="Kaki halaman">
+    <a href="/id/">beranda</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kode sumber</a> <a href="/terms/">ketentuan</a> <a href="/privacy/">privasi</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Bahasa"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id" aria-current="page">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

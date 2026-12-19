@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uk" data-copied="Скопійовано в буфер обміну">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Спільний доступ · документація Plaintext</title>
+<meta name="description" content="Діліться сейфами Plaintext з ролями й терміном дії за підписаними списками учасників, пов’язаними ланцюжком хешів, перевіряйте людей за відбитком ключа чи запрошенням, надсилайте окремі записи у «Вхідні» й створюйте посилання, що розшифровуються в браузері.">
+<link rel="canonical" href="https://getplaintext.org/uk/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://getplaintext.org/uk/docs/sharing/">
+<meta property="og:title" content="Спільний доступ · документація Plaintext">
+<meta property="og:description" content="Діліться сейфами Plaintext з ролями й терміном дії за підписаними списками учасників, пов’язаними ланцюжком хешів, перевіряйте людей за відбитком ключа чи запрошенням, надсилайте окремі записи у «Вхідні» й створюйте посилання, що розшифровуються в браузері.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext і рядок «Постквантовий менеджер паролів, який жоден сервер ніколи не зможе прочитати» на тлі рядків шифротексту на темній сторінці.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Документація", "item": "https://getplaintext.org/uk/docs/"}, {"@type": "ListItem", "position": 3, "name": "Спільний доступ", "item": "https://getplaintext.org/uk/docs/sharing/"}], "inLanguage": "uk"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/uk/" aria-label="Головна сторінка Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Сайт">
+    <a href="/uk/docs/">документація</a> <a href="/uk/docs/self-hosting/">власний сервер</a> <a href="/uk/docs/security/">безпека</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="reader, writer, owner|--expires 30d|signed, hash-chained rosters|compare fingerprints|the key stays in the fragment">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>документація</b> &middot; спільний доступ</p>
+    <h1 data-calm>Ділитися можна, не довіряючи серверу</h1>
+    <p data-calm>Plaintext надає спільний доступ до сейфів, окремих записів і посилань так, що сервер передає запечатані дані, не маючи змоги нікого додати, підмінити ключі тих, кого ви перевірили, чи прочитати те, що передає.</p>
+  </div>
+  <nav class="toc" aria-label="Документація">
+    <ol>
+      <li><a href="/uk/docs/">Огляд</a></li>
+      <li><a href="/uk/docs/self-hosting/">Власний сервер</a></li>
+      <li><a href="/uk/docs/apps/">Застосунки</a></li>
+      <li><a href="/uk/docs/extension/">Розширення</a></li>
+      <li><a href="/uk/docs/cli/">Командний рядок</a></li>
+      <li><a href="/uk/docs/sharing/" aria-current="page">Спільний доступ</a></li>
+      <li><a href="/uk/docs/agents/">Агенти та MCP</a></li>
+      <li><a href="/uk/docs/security/">Модель безпеки</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">Сейфи та ролі</h2>
+<p>Кожен сейф має власних учасників, кожен з яких — читач, редактор чи власник, а читачам і редакторам можна задати термін дії. Спільний доступ до сейфів можливий у межах одного сервера.</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>Членство в сейфі — це список учасників: підписаний документ, пов’язаний ланцюжком хешів, який кожен пристрій перевіряє від першої версії, і кожну нову версію має підписати власник попередньої. Сервер не може нікого додати до сейфа, а кожен маніфест записів сейфа має бути підписаний тим, хто на той момент мав право запису, тож читач чи вилучений учасник не можуть змусити інших учасників прийняти зміну.</p>
+<ul>
+<li><strong>Надаючи</strong> комусь доступ, ви передаєте поточний ключ сейфа, тож людина може прочитати історію сейфа.</li>
+<li><strong>Вилучення чи пониження ролі</strong> починає нову епоху: новий ключ сейфа, запечатаний для решти учасників, і кожен запис, запечатаний знову в межах тієї самої зміни, тож нічого записаного після цього не можна прочитати старим ключем.</li>
+<li><strong>Після закінчення терміну дії</strong> учасник вважається вилученим, а пристрій першого власника, який після цього синхронізується, справді замінює ключ.</li>
+<li><strong>Вихід.</strong> Будь-хто зі списку може покинути сейф командою <code>plaintext vault leave</code>.</li>
+</ul>
+<p>Вашим особистим сейфом, створеним під час реєстрації, не можна поділитися, бо він містить логін вашого облікового запису, так само як не можна поділитися сейфом Private в 1Password.</p>
+
+<h2 id="verifying">Перевірка людей</h2>
+<p>Клієнт закріплює ключі людини, коли вперше їх бачить, і відхиляє будь-які подальші зміни, а закріплені ключі синхронізуються у вашій зашифрованій зв’язці ключів. Щоб переконатися, що перші ключі справді належали цій людині, порівняйте відбитки ключів — чотири групи по шість символів — особисто або через QR-код і позначте їх перевіреними командою <code>plaintext user verify NAME --yes</code> або заново закріпіть ключ людини, який підмінив сервер, за допомогою <code>--fingerprint</code> і відбитка ключа, який вона вам продиктує. Запрошення робить це за вас: код містить секрет, яким новий обліковий запис підтверджує свої ключі, тож пристрої того, хто запросив, можуть перевірити ключі нової людини, не довіряючи серверу, а клієнт нової людини перевіряє за кодом відбиток ключа того, хто запросив. Застосунки показують «не перевірено» біля кожного неперевіреного учасника всюди, де це важливо.</p>
+
+<h2 id="send">Надсилання одного запису</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> запечатує копію поточних полів запису для закріплених ключів отримувача, підписує її й кладе до його «Вхідних», де він може зберегти її в сейф командою <code>plaintext inbox --save ID</code> або видалити. Подальші зміни запису на копію не впливають.</p>
+
+<h2 id="links">Посилання для доступу</h2>
+<p>Для людини без облікового запису <code>plaintext link ITEM --expires 7d --views N</code> створює посилання. Поточні поля запису, без історії паролів, ключів доступу та вкладень, запечатуються випадковим ключем, який існує лише у фрагменті посилання — частині після <code>#</code>, яку браузери ніколи не надсилають на сервер. Сервер зберігає запечатану копію щонайбільше 30 днів, веде зворотний відлік переглядів, якщо ви задали обмеження, і віддає її без входу, а посилання відкриває статичну сторінку <code>getplaintext.org/s/</code>, яка розшифровує дані в браузері. Власники серверів можуть розмістити власну копію цієї сторінки, як пояснює <a href="/uk/docs/self-hosting/#links">посібник із власного сервера</a>. <code>plaintext open LINK</code> відкриває посилання в терміналі.</p>
+
+<h2 id="agents">Агенти й запити</h2>
+<p>AI-агенти та скрипти є учасниками сейфів так само, як люди, з власними обліковими записами, ролями й терміном дії. Коли агенту потрібно більше, він надсилає вам підписаний і запечатаний запит на доступ, який потрапляє у ваші «Вхідні», а ви надаєте доступ командою <code>vault share</code> або надсилаєте йому запис. Про них розповідає <a href="/uk/docs/agents/">сторінка про агентів</a>.</p>
+
+<h2 id="audit">Журнал аудиту</h2>
+<p><code>plaintext vault audit VAULT</code> показує власникам сейфа останню тисячу записів його журналу аудиту, зокрема кожне читання агентом і кожну зміну.</p>
+    <nav class="next" aria-label="Попередня й наступна сторінки"><a href="/uk/docs/cli/">&larr; Командний рядок</a><a href="/uk/docs/agents/">Агенти та MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext має ліцензію MIT і створений <a href="https://borodutch.com">Borodutch</a>. Ця документація спирається на <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> і <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, де є всі подробиці.</p>
+  <nav aria-label="Нижній колонтитул">
+    <a href="/uk/">головна</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуски</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a> <a href="/terms/">умови</a> <a href="/privacy/">конфіденційність</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Мова"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk" aria-current="page">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

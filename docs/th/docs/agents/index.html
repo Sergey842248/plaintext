@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="th" data-copied="คัดลอกไปยังคลิปบอร์ดแล้ว">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เอเจนต์และ MCP · เอกสาร Plaintext</title>
+<meta name="description" content="ให้สคริปต์และเอเจนต์ AI มีบัญชี Plaintext ของตัวเอง พร้อมบทบาทและวันหมดอายุแยกตามตู้นิรภัย แทรกข้อมูลลับด้วย plaintext run และ inject และเชื่อมต่อ Claude Code, Claude Desktop หรือ Cursor ผ่านเซิร์ฟเวอร์ MCP">
+<link rel="canonical" href="https://getplaintext.org/th/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://getplaintext.org/th/docs/agents/">
+<meta property="og:title" content="เอเจนต์และ MCP · เอกสาร Plaintext">
+<meta property="og:description" content="ให้สคริปต์และเอเจนต์ AI มีบัญชี Plaintext ของตัวเอง พร้อมบทบาทและวันหมดอายุแยกตามตู้นิรภัย แทรกข้อมูลลับด้วย plaintext run และ inject และเชื่อมต่อ Claude Code, Claude Desktop หรือ Cursor ผ่านเซิร์ฟเวอร์ MCP">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โลโก้ Plaintext และข้อความ “ตัวจัดการรหัสผ่านหลังควอนตัมที่ไม่มีเซิร์ฟเวอร์ใดอ่านได้เลย” บนแถวข้อความที่เข้ารหัสในหน้าพื้นมืด">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/th/"}, {"@type": "ListItem", "position": 2, "name": "เอกสาร", "item": "https://getplaintext.org/th/docs/"}, {"@type": "ListItem", "position": 3, "name": "เอเจนต์และ MCP", "item": "https://getplaintext.org/th/docs/agents/"}], "inLanguage": "th"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/th/" aria-label="หน้าแรก Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="เว็บไซต์">
+    <a href="/th/docs/">เอกสาร</a> <a href="/th/docs/self-hosting/">โฮสต์เอง</a> <a href="/th/docs/security/">ความปลอดภัย</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ซอร์สโค้ด</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>เอกสาร</b> &middot; เอเจนต์และ MCP</p>
+    <h1 data-calm>สคริปต์และเอเจนต์ AI มีบัญชีของตัวเอง</h1>
+    <p data-calm>เอเจนต์เป็นบัญชีเต็มรูปแบบที่มีบุคคลเป็นเจ้าของ และเข้าถึงได้เฉพาะตู้นิรภัยที่คุณให้เท่านั้น เอเจนต์ใช้ข้อมูลลับด้วยการรันคำสั่งที่แทรกข้อมูลลับเข้าไป ค่าต่างๆ จึงไม่หลุดเข้าไปอยู่ในบริบทหรือบันทึกการสนทนาของโมเดลโดยไม่ตั้งใจ แต่นี่ไม่ใช่กำแพงกั้นโมเดลที่ตั้งใจจะอ่านค่าเหล่านั้น ขอบเขตที่แท้จริงคือตู้นิรภัยที่เอเจนต์อ่านได้</p>
+  </div>
+  <nav class="toc" aria-label="เอกสาร">
+    <ol>
+      <li><a href="/th/docs/">ภาพรวม</a></li>
+      <li><a href="/th/docs/self-hosting/">การโฮสต์เอง</a></li>
+      <li><a href="/th/docs/apps/">แอป</a></li>
+      <li><a href="/th/docs/extension/">ส่วนขยาย</a></li>
+      <li><a href="/th/docs/cli/">บรรทัดคำสั่ง</a></li>
+      <li><a href="/th/docs/sharing/">การแชร์</a></li>
+      <li><a href="/th/docs/agents/" aria-current="page">เอเจนต์และ MCP</a></li>
+      <li><a href="/th/docs/security/">โมเดลความปลอดภัย</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">สร้างเอเจนต์</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>คำสั่งนี้จะสร้างบัญชี ปักหมุดและยืนยันบัญชีให้คุณ ให้สิทธิ์เข้าถึงตู้นิรภัย และพิมพ์คีย์ <code>ptk_…</code> ขนาด 256 บิตออกมาเพียงครั้งเดียว สิทธิ์เข้าถึงกำหนดแยกตามตู้นิรภัย พร้อมบทบาทและวันหมดอายุ และบังคับใช้ด้วยคีย์ เพราะเอเจนต์จะได้รับเฉพาะคีย์ของตู้นิรภัยที่ตัวเองเป็นสมาชิกเท่านั้น เอเจนต์สร้างตู้นิรภัย เชิญบุคคล หรือสร้างเอเจนต์อื่นไม่ได้ และคุณหรือผู้ดูแลระบบปิดใช้งานเอเจนต์ได้ทันทีด้วย <code>plaintext user disable</code></p>
+<p>เอเจนต์ไว้ใจเฉพาะเจ้าของเท่านั้น โดยจะรับตู้นิรภัยก็ต่อเมื่อคุณเคยลงนามรายชื่อสมาชิกของตู้นิรภัยนั้นในเวอร์ชันใดเวอร์ชันหนึ่ง เซิร์ฟเวอร์จึงแสดงตู้นิรภัยที่สร้างขึ้นเองให้เอเจนต์เห็นเพื่อป้อนข้อมูลลับหรือเก็บรหัสผ่านที่เอเจนต์สร้างไม่ได้</p>
+
+<h2 id="run">ใช้ข้อมูลลับโดยไม่ต้องเห็น</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>การอ้างอิง <code>pt://Vault/Item/field</code> จะค้นหารายการจากชื่อหรือ id และค้นหาช่องจากป้ายกำกับ หรือช่องในตัว ได้แก่ <code>password</code>, <code>username</code>, <code>url</code>, <code>notes</code> หรือ <code>totp</code> คำสั่ง <code>plaintext run</code> จะแทนที่การอ้างอิงทุกรายการในตัวแปรสภาพแวดล้อม รวมถึงจากไฟล์ env ด้วย <code>--env-file</code> และนำ <code>PLAINTEXT_AGENT_KEY</code> ออกจากคำสั่งที่เริ่ม ส่วน <code>plaintext inject</code> จะแปลงการอ้างอิง <code>{{ pt://… }}</code> ในเทมเพลตเป็นไฟล์ ตู้นิรภัยหนึ่งตู้ต่อโปรเจกต์หรือสเตจ พร้อมไฟล์ env ที่มีบรรทัด <code>KEY=pt://…</code> ซึ่งเก็บไว้ในรีโพสิทอรี จะให้ข้อมูลลับแยกตามสภาพแวดล้อมได้โดยไม่ต้องใช้อะไรใหม่</p>
+
+<h2 id="mcp">เซิร์ฟเวอร์ MCP</h2>
+<p><code>plaintext mcp</code> คือเซิร์ฟเวอร์ Model Context Protocol สำหรับเอเจนต์ AI และทำงานได้เฉพาะกับคีย์เอเจนต์เท่านั้น ไม่ใช้กับเซสชันของคุณเองเด็ดขาด โดยให้เครื่องมือเหล่านี้แก่โมเดล:</p>
+<table>
+<thead><tr><th scope="col">เครื่องมือ</th><th scope="col">สิ่งที่ทำ</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>ค้นหาตู้นิรภัยและรายการ</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>อ่านช่องที่ไม่ใช่ข้อมูลลับของรายการ ส่วนรหัสผ่าน ช่องที่ซ่อนไว้ คีย์ หมายเลขบัตร และโน้ต จะส่งกลับมาเป็นการอ้างอิง <code>pt://</code></td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>รันคำสั่งโดยมีข้อมูลลับอยู่ในตัวแปรสภาพแวดล้อม และลบข้อมูลลับทั้งในรูปแบบข้อความธรรมดา base64 และ percent-encoded ออกจากเอาต์พุต</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>สร้างรหัสผ่านและส่งคืน</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>บันทึกข้อมูลเข้าสู่ระบบใหม่ หากใช้ <code>generate=true</code> จะจัดเก็บรหัสผ่านที่สร้างขึ้นซึ่งโมเดลไม่เคยเห็น</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>สร้างกระเป๋าเงินคริปโต (EVM, Bitcoin, Solana, TON และอีก 16 เชน) และบันทึกไว้ในตู้นิรภัย โมเดลจะได้รับที่อยู่และการอ้างอิง <code>pt://</code> แต่ไม่เคยได้รับวลีกู้คืนหรือคีย์</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>แสดงแท็กแต่ละรายการพร้อมจำนวนรายการที่มีแท็กนั้น และในส่วนที่เอเจนต์แก้ไขได้ ก็เปลี่ยนชื่อแท็กในทุกรายการ (เปลี่ยนเป็นแท็กที่มีอยู่แล้วจะรวมทั้งสองแท็กเข้าด้วยกัน) หรือนำแท็กออกได้</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>ระบุชื่อรายการที่มีรหัสผ่านที่ไม่รัดกุม ใช้ซ้ำ หรือรั่วไหล ที่อยู่ <code>http://</code> หรือไม่มีรหัสใช้ครั้งเดียว ในทุกระดับการเข้าถึง รวมถึงแบบแสดงเฉพาะชื่อ โดยบอกเพียงว่ารายการไม่ผ่านการตรวจสอบใด ไม่เคยบอกค่า</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>ขอสิทธิ์เข้าถึงจากเจ้าของ คำขอจะไปอยู่ในกล่องขาเข้าของเจ้าของและหมดอายุหลังจากเจ็ดวัน</td></tr>
+</tbody>
+</table>
+<p>เซิร์ฟเวอร์ MCP จะไม่ส่งค่าข้อมูลลับให้โมเดล เว้นแต่คุณจะตั้งค่า <code>PLAINTEXT_MCP_REVEAL=1</code> ซึ่งจะเพิ่มเครื่องมือ <code>read_secret</code></p>
+
+<h3 id="clients">การเพิ่มลงใน Claude Code, Claude Desktop หรือ Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop อ่านรายการเดียวกันนี้จาก <code>claude_desktop_config.json</code> และ Cursor อ่านจาก <code>~/.cursor/mcp.json</code> แอปเดสก์ท็อปไม่ได้เห็น PATH ของเชลล์คุณเสมอไป ดังนั้นหากแอปใดหา <code>plaintext</code> ไม่เจอ ให้ใส่พาธเต็มที่ <code>command -v plaintext</code> แสดงออกมาลงใน <code>command</code></p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>เซิร์ฟเวอร์นี้อยู่ใน MCP Registry อย่างเป็นทางการในชื่อ <code>org.getplaintext/plaintext</code> รีลีสหลังจาก 0.1.8 ยังมีไฟล์ <code>plaintext-mcp.mcpb</code> ซึ่งเป็นบันเดิล MCP ที่รวมบรรทัดคำสั่งสำหรับ Mac, Windows และ Linux ไว้ข้างใน เปิดไฟล์นี้ใน Claude Desktop แล้วระบบจะถามที่อยู่เซิร์ฟเวอร์และคีย์ของเอเจนต์ โดยไม่ต้องติดตั้งอะไรเพิ่ม</p>
+<p>หากเริ่มโดยไม่มีคีย์เอเจนต์ <code>plaintext mcp</code> จะยังแสดงรายการเครื่องมือ เพื่อให้ไคลเอนต์แสดงได้ว่ามีอะไรให้ใช้ และทุกการเรียกจะตอบกลับด้วยวิธีตั้งค่าคีย์</p>
+
+<h2 id="boundary">ขอบเขตอยู่ตรงไหน</h2>
+<p>การกันข้อมูลลับไว้นอกคำตอบของโมเดลช่วยป้องกันการรั่วไหลโดยไม่ตั้งใจ แต่ไม่ใช่กำแพงกั้นโมเดลที่ต้องการข้อมูลลับ เพราะคำสั่งสามารถแปลงข้อมูลลับก่อนพิมพ์ออกมาได้ ขอบเขตที่แท้จริงคือตู้นิรภัยที่บัญชีเอเจนต์อ่านได้ ดังนั้นให้เอเจนต์แต่ละตัวเข้าถึงเฉพาะตู้นิรภัยที่จำเป็น พร้อมวันหมดอายุ การอ่านและการเขียนทุกครั้งของเอเจนต์จะอยู่ในบันทึกการตรวจสอบของตู้นิรภัย (<code>plaintext vault audit Infra</code>)</p>
+<p>เอเจนต์ไม่เคยยืมเซสชันของคุณ บรรทัดคำสั่งที่ปลดล็อกแล้วใช้งานได้เฉพาะในเทอร์มินัลที่คุณปลดล็อกเท่านั้น คำสั่งที่เครื่องมือ AI รัน ซึ่งไม่มีเทอร์มินัล จึงเข้าถึงตู้นิรภัยของคุณผ่านบรรทัดคำสั่งนั้นไม่ได้ แต่โมเดลที่มีเชลล์บนเครื่องเดียวกันในฐานะผู้ใช้เดียวกัน ยังคงอ่านพวงกุญแจและไฟล์ของผู้ใช้นั้นได้ ดังนั้นให้รันเอเจนต์ภายใต้ผู้ใช้ระบบปฏิบัติการของตัวเอง หรือในคอนเทนเนอร์</p>
+    <nav class="next" aria-label="ก่อนหน้าและถัดไป"><a href="/th/docs/sharing/">&larr; การแชร์</a><a href="/th/docs/security/">โมเดลความปลอดภัย &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext อยู่ภายใต้สัญญาอนุญาต MIT และสร้างโดย <a href="https://borodutch.com">Borodutch</a> เอกสารนี้เรียบเรียงจาก <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> และ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> ซึ่งมีรายละเอียดครบทุกข้อ</p>
+  <nav aria-label="ส่วนท้าย">
+    <a href="/th/">หน้าแรก</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">รีลีส</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">ซอร์สโค้ด</a> <a href="/terms/">ข้อกำหนด</a> <a href="/privacy/">ความเป็นส่วนตัว</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="ภาษา"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th" aria-current="page">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

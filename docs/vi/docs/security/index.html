@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi" data-copied="Đã sao chép vào bảng nhớ tạm">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình bảo mật · Tài liệu Plaintext</title>
+<meta name="description" content="Mô hình mối đe dọa và mật mã của Plaintext: máy chủ thù địch, mật khẩu cộng khóa bí mật 128 bit, niêm phong lai X25519 + ML-KEM-768, chữ ký Ed25519 + ML-DSA-65, XChaCha20-Poly1305 và các giới hạn đã biết.">
+<link rel="canonical" href="https://getplaintext.org/vi/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://getplaintext.org/vi/docs/security/">
+<meta property="og:title" content="Mô hình bảo mật · Tài liệu Plaintext">
+<meta property="og:description" content="Mô hình mối đe dọa và mật mã của Plaintext: máy chủ thù địch, mật khẩu cộng khóa bí mật 128 bit, niêm phong lai X25519 + ML-KEM-768, chữ ký Ed25519 + ML-DSA-65, XChaCha20-Poly1305 và các giới hạn đã biết.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext và dòng chữ “Trình quản lý mật khẩu hậu lượng tử mà không máy chủ nào có thể đọc được” trên các hàng bản mã, nền trang tối.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Mô hình bảo mật", "item": "https://getplaintext.org/vi/docs/security/"}], "inLanguage": "vi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/vi/" aria-label="Trang chủ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Trang web">
+    <a href="/vi/docs/">tài liệu</a> <a href="/vi/docs/self-hosting/">tự vận hành</a> <a href="/vi/docs/security/" aria-current="page">bảo mật</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|không có prelogin nào để hạ cấp">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>tài liệu</b> &middot; mô hình bảo mật</p>
+    <h1 data-calm>Plaintext được xây dựng cho một máy chủ mà bạn không tin tưởng</h1>
+    <p data-calm>Plaintext giả định máy chủ là thù địch, chứ không chỉ là cơ sở dữ liệu của nó có thể bị rò rỉ. Máy chủ có thể nói dối trong bất kỳ phản hồi nào, phát lại dữ liệu cũ, bỏ bớt hoặc sắp xếp lại các mục, đưa ra khóa công khai sai và ghi lại mọi thứ nó nhận được, và không điều nào trong số đó được phép chạm tới bí mật của bạn.</p>
+  </div>
+  <nav class="toc" aria-label="Tài liệu">
+    <ol>
+      <li><a href="/vi/docs/">Tổng quan</a></li>
+      <li><a href="/vi/docs/self-hosting/">Tự vận hành</a></li>
+      <li><a href="/vi/docs/apps/">Ứng dụng</a></li>
+      <li><a href="/vi/docs/extension/">Tiện ích mở rộng</a></li>
+      <li><a href="/vi/docs/cli/">Dòng lệnh</a></li>
+      <li><a href="/vi/docs/sharing/">Chia sẻ</a></li>
+      <li><a href="/vi/docs/agents/">Tác nhân và MCP</a></li>
+      <li><a href="/vi/docs/security/" aria-current="page">Mô hình bảo mật</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Máy chủ có thể và không thể làm gì</h2>
+<table>
+<thead><tr><th scope="col">máy chủ có thể</th><th scope="col">máy chủ không thể</th></tr></thead>
+<tbody>
+<tr><td>thấy tên người dùng, ai ở trong kho nào với vai trò gì, số lượng mục, kích thước đã được đệm, thời điểm ghi, tên thiết bị và địa chỉ IP</td><td>đọc bất kỳ mục, tiêu đề, URL, ghi chú, tên kho, tin nhắn trong hộp thư đến hay tệp đính kèm nào</td></tr>
+<tr><td>từ chối phục vụ hoặc xóa mọi thứ</td><td>dò mật khẩu ngoại tuyến bằng cách vét cạn, vì nó còn cần cả khóa bí mật 128 bit</td></tr>
+<tr><td>đưa cho một thiết bị hoàn toàn mới một kho cũ nhưng là thật, hoặc giữ hai thiết bị ở hai nhánh khác nhau</td><td>tráo đổi, bỏ bớt, thêm hay sửa đổi các mục, đưa một thiết bị quay lui, hoặc ghép hai nhánh, mà không bị ứng dụng phát hiện</td></tr>
+<tr><td>giới thiệu một người dùng giả cho người chưa xác minh ai</td><td>thay khóa của người mà bạn đã ghim hoặc đã xác minh, hoặc đưa cho bạn một khóa kho mà chủ sở hữu chưa cam kết</td></tr>
+<tr><td>cho phép người xem hoặc thành viên đã bị gỡ ghi dữ liệu ở phía máy chủ</td><td>khiến các thành viên khác chấp nhận lần ghi đó, vì manifest được ký và được đối chiếu với danh sách thành viên</td></tr>
+</tbody>
+</table>
+<p>Các ứng dụng khách được tin cậy: ứng dụng gốc, bản dựng có chữ ký và ứng dụng web trên trang này. Máy chủ kho không cung cấp đoạn mã nào động đến khóa, nên không có kho web nào để nó can thiệp, và trình xem liên kết chia sẻ là một trang tĩnh trên trang này. Ngoại lệ duy nhất là một lựa chọn: người tự vận hành máy chủ có thể bật bản sao ứng dụng web riêng của máy chủ, dành cho những người vốn đã tin tưởng máy đó. Tùy chọn này mặc định tắt.</p>
+
+<h2 id="keys">Khóa của bạn</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>Khóa bí mật</strong> là 128 bit ngẫu nhiên được tạo trên thiết bị đầu tiên của bạn và được giữ trong chuỗi khóa của thiết bị đó và trong bộ khẩn cấp. Nó chỉ rời khỏi thiết bị khi đã được niêm phong bên trong kho của chính bạn, nên một cơ sở dữ liệu bị đánh cắp không thể bị bẻ khóa bằng cách đoán mật khẩu.</li>
+<li><strong>Không thứ gì do máy chủ chọn được dùng để tạo khóa.</strong> Salt và các thiết lập Argon2id được cố định theo từng phiên bản giao thức, và không có lệnh gọi prelogin nào để máy chủ nói dối, nên nó không thể dụ thiết bị của bạn dùng mã hóa yếu hơn.</li>
+<li><strong>Khi đăng nhập</strong>, thiết bị ký một dấu thời gian và địa chỉ của máy chủ bằng khóa đăng nhập, nên máy chủ chỉ lưu khóa công khai, một lần đăng nhập bị bắt được không thể phát lại, và một máy chủ giả mạo không thể chuyển tiếp nó đến máy chủ thật.</li>
+<li><strong>Khóa định danh là ngẫu nhiên</strong>, không dẫn xuất từ mật khẩu, nên khi đổi mật khẩu, bạn vẫn giữ nguyên định danh, các khóa mà người khác đã ghim cho bạn và mọi kho.</li>
+<li><strong>Không có cách khôi phục.</strong> Mất mật khẩu, hoặc mất khóa bí mật cùng với mọi thiết bị, thì dữ liệu sẽ mất hẳn, vì việc quản trị viên hay gia đình khôi phục hộ chính là giữ hộ khóa.</li>
+</ul>
+
+<h2 id="post-quantum">Hậu lượng tử</h2>
+<p>Kẻ tấn công ghi lại bản mã hôm nay có thể chờ máy tính lượng tử phá nó sau này, nên Plaintext ghép mỗi thao tác khóa công khai với một thao tác hậu lượng tử.</p>
+<ul>
+<li><strong>Niêm phong cho một người</strong>, áp dụng cho khóa kho và tin nhắn trong hộp thư đến, dùng đồng thời một khóa X25519 tạm thời và ML-KEM-768 (FIPS 203). Khóa của khối là bộ kết hợp của X-Wing, tức một mã băm SHA3-256 của cả hai bí mật chung cùng khóa công khai X25519 tạm thời và của người nhận, sau đó qua HKDF-SHA256. Khối vẫn được niêm phong trừ khi cả X25519 lẫn ML-KEM-768 đều bị phá, nên dù ML-KEM mới hơn có lỗ hổng thì vẫn còn X25519.</li>
+<li><strong>Chữ ký</strong> trên định danh, danh sách thành viên, manifest, tin nhắn và lần đăng nhập là Ed25519 và ML-DSA-65 (FIPS 204) trên cùng các byte, và một chữ ký chỉ được tính khi cả hai nửa đều hợp lệ.</li>
+<li><strong>Mọi thứ còn lại</strong> dùng mã hóa đối xứng với khóa 256 bit, mà thuật toán Grover chỉ làm giảm một nửa độ mạnh.</li>
+<li><strong>Kết nối</strong> từ các ứng dụng và công cụ dòng lệnh ưu tiên đề xuất trao đổi khóa X25519MLKEM768, và trình duyệt cũng làm vậy cho tiện ích mở rộng; một kết nối có dùng được nó hay không là tùy vào TLS của máy chủ.</li>
+</ul>
+<p>Có bốn ngoại lệ:</p>
+<ul>
+<li><strong>Khóa bí mật</strong> có khoảng 64 bit bảo mật trước thuật toán Grover đối với người đồng thời nắm cơ sở dữ liệu của máy chủ, cộng thêm vào mật khẩu của bạn và một lần chạy Argon2id cho mỗi lần đoán, như mọi bí mật 128 bit khác.</li>
+<li><strong>Khóa bảo mật</strong> phản hồi bằng ECDSA hoặc Ed25519 được tạo trong phần cứng của chúng. Điều đó chỉ thay cho việc chứng minh bạn đang giữ khóa bảo mật; nó không bao giờ đem lại cho ai khóa để mở kho.</li>
+<li><strong>Khóa truy cập</strong> được lưu cho các trang web dùng thuật toán mà từng trang yêu cầu, hiện nay là P-256.</li>
+<li><strong>Dấu vân tay khóa</strong> là 120 bit của SHA-256, đủ ngắn để đọc thành tiếng; để tìm được một dấu vân tay khóa trùng khớp cần khoảng 2<sup>60</sup> lần tính băm lượng tử, mỗi lần kèm một lần tạo khóa bên trong.</li>
+</ul>
+
+<h2 id="blobs">Một cấu trúc duy nhất ở mọi nơi</h2>
+<p>Mọi khối được niêm phong đều có dạng <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, với byte phiên bản nằm trong dữ liệu liên kết, không có thuật toán mã hóa thứ hai hay đường lùi cũ nào. Mỗi mục là một khối, gắn với kho và id của chính nó qua dữ liệu liên kết, nên máy chủ không thể tráo đổi trường hay mục. JSON của mục được đệm đến bội số của 256 byte và tệp đính kèm được đệm theo các bậc Padmé, nên máy chủ chỉ biết kích thước của một tệp với sai số khoảng sáu phần trăm.</p>
+
+<h2 id="tamper">Phát hiện can thiệp</h2>
+<p>Mỗi kho có một manifest được ký, cam kết với mọi mục, và mỗi thiết bị giữ một bộ đếm cho từng kho, nên nó từ chối máy chủ bỏ bớt một mục, thêm một mục, hoặc đưa ra bản sao cũ hơn của một kho mà nó đã thấy. Tư cách thành viên là một danh sách thành viên được ký và liên kết bằng chuỗi băm, và mọi khóa kho được bọc đều được đối chiếu với một giá trị mà chủ sở hữu đã ký, nên máy chủ không thể đưa cho bạn một khóa mà chủ sở hữu chưa cam kết. Khóa của các liên hệ được ghim ngay lần đầu ứng dụng thấy chúng và được xác minh bằng dấu vân tay khóa hoặc lời mời; <a href="/vi/docs/sharing/#verifying">trang chia sẻ</a> giải thích cách làm.</p>
+
+<h2 id="bitwarden">Bài học từ Bitwarden và Vaultwarden</h2>
+<p>Scarlata và cộng sự, trong <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026), đã tìm ra các cuộc tấn công giao thức trong bốn trình quản lý mật khẩu đám mây. Thiết kế của Plaintext đối phó với những cuộc tấn công mà họ tìm thấy trong Bitwarden và Vaultwarden:</p>
+<table>
+<thead><tr><th scope="col">cuộc tấn công</th><th scope="col">Plaintext làm gì</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hạ cấp KDF ở bước prelogin</th><td>Không có prelogin; các tham số được cố định và salt lấy từ khóa bí mật.</td></tr>
+<tr><th scope="row">Đoán ngoại tuyến từ cơ sở dữ liệu bị rò rỉ</th><td>Giá trị xác minh là một khóa công khai lai, cũng cần cả khóa bí mật 128 bit.</td></tr>
+<tr><th scope="row">Tráo đổi trường và mục</th><td>Mỗi mục là một khối AEAD, id nằm trong dữ liệu liên kết, và mọi khối đều được cam kết bởi một manifest có chữ ký.</td></tr>
+<tr><th scope="row">Máy chủ tắt khóa riêng cho từng mục</th><td>Không có thiết lập mật mã nào do máy chủ kiểm soát.</td></tr>
+<tr><th scope="row">Thuật toán mã hóa cũ không xác thực</th><td>Một AEAD duy nhất cùng byte phiên bản, không có đường lùi cũ.</td></tr>
+<tr><th scope="row">Giữ hộ khóa và chèn khóa giả</th><td>Định danh được ghim, bằng chứng lời mời và dấu vân tay khóa, danh sách thành viên do chủ sở hữu ký, kiểm tra mọi khóa được bọc, và không có cơ chế giữ hộ khóa hay quản trị viên khôi phục.</td></tr>
+<tr><th scope="row">Mã kho web độc hại</th><td>Không có kho do máy chủ cung cấp, trừ khi người tự vận hành bật bản sao riêng của họ; trình xem liên kết là trang tĩnh trên getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Các giới hạn đã biết</h2>
+<ul>
+<li><strong>Siêu dữ liệu</strong> như tên người dùng, tư cách thành viên, số lượng mục, kích thước, thời điểm, tên thiết bị và địa chỉ IP đều hiển thị với máy chủ.</li>
+<li><strong>Một thiết bị mới tin vào lần đồng bộ đầu tiên của nó</strong>, và người chưa xác minh ai sẽ tin vào danh bạ ở lần dùng đầu tiên; lời mời và dấu vân tay khóa khép lại lỗ hổng thứ hai.</li>
+<li><strong>Phân nhánh giữa các thiết bị.</strong> Máy chủ có thể giấu các lần ghi của một thiết bị khỏi thiết bị khác vô thời hạn. Không nhánh nào có thể bị ghép vào nhánh kia, nhưng chúng vẫn tách rời cho đến khi máy chủ hợp nhất lại.</li>
+<li><strong>Lịch sử được giữ đầy đủ</strong>, nên một kho dùng nhiều năm sẽ mang theo lịch sử đã ký của nó trong hạn mức lưu trữ.</li>
+</ul>
+<p>Phần <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> của DESIGN.md liệt kê chi tiết từng giới hạn, cùng toàn bộ giao thức.</p>
+    <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/agents/">&larr; Tác nhân và MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext được cấp phép MIT và do <a href="https://borodutch.com">Borodutch</a> phát triển. Tài liệu này được soạn từ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> và <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, nơi có mọi chi tiết.</p>
+  <nav aria-label="Chân trang">
+    <a href="/vi/">trang chủ</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a> <a href="/terms/">điều khoản</a> <a href="/privacy/">quyền riêng tư</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Ngôn ngữ"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

@@ -79,7 +79,7 @@ def date(text, months):
 def compare(name):
     en, fr = parse(DOCS / name / "index.html"), parse(DOCS / "fr" / name / "index.html")
     en_text, fr_text = " ".join(en.text).replace("\xa0", " "), " ".join(fr.text).replace("\xa0", " ")
-    to_fr = lambda h: re.sub(r"^/(terms|privacy)/", r"/fr/\1/", h or "")
+    to_fr = lambda h: re.sub(r"^/(terms|privacy|docs)/", r"/fr/\1/", h or "")
     checks = {
         "anchors": (en.ids, fr.ids),
         "elements": (en.tags, fr.tags),

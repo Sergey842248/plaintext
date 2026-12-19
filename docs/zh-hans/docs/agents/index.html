@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hans" data-copied="已复制到剪贴板">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智能体与 MCP · Plaintext 文档</title>
+<meta name="description" content="为脚本和 AI 智能体分配各自的 Plaintext 账户，按保险库设置角色和有效期，用 plaintext run 和 inject 注入机密，并通过 MCP 服务器连接 Claude Code、Claude Desktop 或 Cursor。">
+<link rel="canonical" href="https://getplaintext.org/zh-hans/docs/agents/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/agents/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/agents/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/agents/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/agents/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/agents/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/agents/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/agents/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/agents/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/agents/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/agents/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/agents/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/agents/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/agents/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/agents/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/agents/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/agents/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/agents/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/agents/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/agents/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/agents/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/agents/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/agents/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://getplaintext.org/zh-hans/docs/agents/">
+<meta property="og:title" content="智能体与 MCP · Plaintext 文档">
+<meta property="og:description" content="为脚本和 AI 智能体分配各自的 Plaintext 账户，按保险库设置角色和有效期，用 plaintext run 和 inject 注入机密，并通过 MCP 服务器连接 Claude Code、Claude Desktop 或 Cursor。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色页面上，Plaintext 标志和“一款任何服务器都永远无法读取的后量子密码管理器”这句话，浮在一行行密文之上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hans/"}, {"@type": "ListItem", "position": 2, "name": "文档", "item": "https://getplaintext.org/zh-hans/docs/"}, {"@type": "ListItem", "position": 3, "name": "智能体与 MCP", "item": "https://getplaintext.org/zh-hans/docs/agents/"}], "inLanguage": "zh-Hans"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hans/" aria-label="Plaintext 首页" translate="no">plain<span>text</span></a>
+  <nav aria-label="网站">
+    <a href="/zh-hans/docs/">文档</a> <a href="/zh-hans/docs/self-hosting/">自托管</a> <a href="/zh-hans/docs/security/">安全</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="pt://Infra/Prod DB/password|plaintext run -- ./migrate|plaintext mcp|run_with_secrets|request_access">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文档</b> &middot; 智能体与 MCP</p>
+    <h1 data-calm>脚本和 AI 智能体拥有各自的账户</h1>
+    <p data-calm>智能体是完整的账户，归某个人所有，只能访问你授予它们的保险库。它们通过运行注入了机密的命令来使用机密，因此这些值不会意外进入模型的上下文或对话记录。但对于一心想读取这些值的模型来说，这并不是一道屏障；真正的边界在于智能体能读取哪些保险库。</p>
+  </div>
+  <nav class="toc" aria-label="文档">
+    <ol>
+      <li><a href="/zh-hans/docs/">概览</a></li>
+      <li><a href="/zh-hans/docs/self-hosting/">自托管</a></li>
+      <li><a href="/zh-hans/docs/apps/">应用</a></li>
+      <li><a href="/zh-hans/docs/extension/">浏览器扩展</a></li>
+      <li><a href="/zh-hans/docs/cli/">命令行</a></li>
+      <li><a href="/zh-hans/docs/sharing/">共享</a></li>
+      <li><a href="/zh-hans/docs/agents/" aria-current="page">智能体与 MCP</a></li>
+      <li><a href="/zh-hans/docs/security/">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="create">创建智能体</h2>
+<pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
+<p>这会为你创建账户，固定并验证它，授予它访问该保险库的权限，并只打印一次它的 256 位 <code>ptk_…</code> 密钥。访问权限按保险库授予，带有角色和有效期，并由密钥强制执行，因为智能体只会收到它所在保险库的密钥。智能体不能创建保险库、邀请他人或创建其他智能体，你或管理员可以用 <code>plaintext user disable</code> 立即停用它。</p>
+<p>智能体只信任它的所有者：只有当你签署过某个保险库成员名单的某个版本时，它才会接受这个保险库，因此服务器无法向它展示一个自己捏造的保险库，借此向它投喂机密或收集它生成的密码。</p>
+
+<h2 id="run">使用机密，却看不到它们</h2>
+<pre><code>export PLAINTEXT_SERVER=https://vault.example.com PLAINTEXT_AGENT_KEY=ptk_…
+DATABASE_URL="pt://Infra/Prod DB/password" plaintext run -- ./migrate
+plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Infra/Prod DB/password }}</span></code></pre>
+<p>引用 <code>pt://Vault/Item/field</code> 按标题或 ID 查找项目，按名称查找字段，也可以指向内置字段：<code>password</code>、<code>username</code>、<code>url</code>、<code>notes</code> 或 <code>totp</code>。<code>plaintext run</code> 会替换环境变量中的每个引用（也可以通过 <code>--env-file</code> 从 env 文件读取），并从它启动的命令中移除 <code>PLAINTEXT_AGENT_KEY</code>。<code>plaintext inject</code> 会把模板中的 <code>{{ pt://… }}</code> 引用渲染到文件中。每个项目或阶段使用一个保险库，再把包含 <code>KEY=pt://…</code> 行的 env 文件提交到代码仓库，无需任何新工具就能按环境管理机密。</p>
+
+<h2 id="mcp">MCP 服务器</h2>
+<p><code>plaintext mcp</code> 是一个面向 AI 智能体的 Model Context Protocol 服务器，它只能使用智能体密钥运行，从不使用你自己的会话。它为模型提供以下工具：</p>
+<table>
+<thead><tr><th scope="col">工具</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>查找保险库和项目。</td></tr>
+<tr><th scope="row"><code>get_item</code></th><td>读取项目的非机密字段；密码、隐藏字段、密钥、卡号和备注会以 <code>pt://</code> 引用的形式返回。</td></tr>
+<tr><th scope="row"><code>run_with_secrets</code></th><td>在环境变量中带着机密运行命令，并从输出中清除这些机密的明文、base64 和百分号编码形式。</td></tr>
+<tr><th scope="row"><code>generate_password</code></th><td>生成一个密码并返回。</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>保存一条新的登录信息；使用 <code>generate=true</code> 时，会保存一个模型永远看不到的生成密码。</td></tr>
+<tr><th scope="row"><code>create_wallet</code></th><td>创建一个加密货币钱包（EVM、Bitcoin、Solana、TON 以及另外 16 条链），并将其保存到保险库；模型只会得到它的地址和一个 <code>pt://</code> 引用，永远拿不到助记词或任何密钥。</td></tr>
+<tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>列出每个标签及使用它的项目数量；在智能体有编辑权限的地方，可以在所有项目上重命名某个标签（重命名为已有标签时会将两者合并），或将其移除。</td></tr>
+<tr><th scope="row"><code>watchtower</code></th><td>列出存在弱密码、重复使用或已泄露的密码、<code>http://</code> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。它只给出项目未通过哪些检查，从不返回任何值。</td></tr>
+<tr><th scope="row"><code>request_access</code></th><td>向所有者申请访问权限；申请会进入对方的收件箱，并在七天后过期。</td></tr>
+</tbody>
+</table>
+<p>除非你设置了 <code>PLAINTEXT_MCP_REVEAL=1</code>，它不会把机密值交给模型；设置后会多出一个 <code>read_secret</code> 工具。</p>
+
+<h3 id="clients">添加到 Claude Code、Claude Desktop 或 Cursor</h3>
+<pre><code>claude mcp add plaintext -e PLAINTEXT_SERVER=https://vault.example.com -e PLAINTEXT_AGENT_KEY=ptk_… -- plaintext mcp</code></pre>
+<p>Claude Desktop 从 <code>claude_desktop_config.json</code> 读取同样的条目，Cursor 则从 <code>~/.cursor/mcp.json</code> 读取。桌面应用不一定能看到你 shell 的 PATH，所以如果其中某个找不到 <code>plaintext</code>，请把 <code>command -v plaintext</code> 打印出的完整路径填入 <code>command</code>。</p>
+<pre><code>{
+  "mcpServers": {
+    "plaintext": {
+      "command": "plaintext",
+      "args": ["mcp"],
+      "env": {
+        "PLAINTEXT_SERVER": "https://vault.example.com",
+        "PLAINTEXT_AGENT_KEY": "ptk_…"
+      }
+    }
+  }
+}</code></pre>
+<p>该服务器已以 <code>org.getplaintext/plaintext</code> 的名称收录在官方 MCP Registry 中。0.1.8 之后的版本还附带 <code>plaintext-mcp.mcpb</code>，这是一个内含 Mac、Windows 和 Linux 版命令行的 MCP 包。在 Claude Desktop 中打开它，它会询问你的服务器地址和智能体密钥，无需再安装其他任何东西。</p>
+<p>在没有智能体密钥的情况下启动时，<code>plaintext mcp</code> 仍会列出它的工具，以便客户端展示它能提供什么，而每次调用都会回复如何设置密钥。</p>
+
+<h2 id="boundary">边界在哪里</h2>
+<p>让机密不出现在模型的回复中，可以防止意外泄露；但对于想要获取机密的模型来说，这并不是一道墙，因为命令可以在打印机密之前先对它进行变换。真正的边界在于智能体账户能读取哪些保险库，所以只给每个智能体它需要的保险库，并设置有效期。智能体的每次读取，以及所有的写入，都记录在保险库的审计日志中（<code>plaintext vault audit Infra</code>）。</p>
+<p>智能体从不借用你的会话。你解锁的命令行只在你解锁它的那个终端里有效，而 AI 工具运行的命令没有终端，因此无法借此访问你的保险库。但如果模型以同一用户的身份在同一台机器上拥有 shell，它仍然可以读取该用户的钥匙串和文件，所以请让智能体以独立的系统用户身份运行，或者在容器中运行。</p>
+    <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/sharing/">&larr; 共享</a><a href="/zh-hans/docs/security/">安全模型 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 采用 MIT 许可证，由 <a href="https://borodutch.com">Borodutch</a> 打造。这些文档摘自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，完整细节都在其中。</p>
+  <nav aria-label="页脚">
+    <a href="/zh-hans/">首页</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">版本发布</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a> <a href="/terms/">条款</a> <a href="/privacy/">隐私</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="语言"><a href="/docs/agents/" hreflang="en" lang="en">English</a> <a href="/ar/docs/agents/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/agents/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/agents/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/agents/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/agents/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/agents/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/agents/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/agents/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/agents/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/agents/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/agents/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/agents/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/agents/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/agents/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/agents/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/agents/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/agents/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/agents/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/agents/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/agents/" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a> <a href="/zh-hant/docs/agents/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

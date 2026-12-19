@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr" data-copied="Copié dans le presse-papiers">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèle de sécurité · Documentation Plaintext</title>
+<meta name="description" content="Le modèle de menace et la cryptographie de Plaintext : serveur hostile, mot de passe et clé secrète de 128 bits, scellement hybride X25519 + ML-KEM-768, signatures Ed25519 + ML-DSA-65, XChaCha20-Poly1305 et limites connues.">
+<link rel="canonical" href="https://getplaintext.org/fr/docs/security/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/security/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/security/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/security/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/security/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/security/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/security/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/security/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/security/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/security/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/security/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/security/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/security/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/security/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/security/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/security/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/security/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/security/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/security/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/security/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/security/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/security/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/security/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/security/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://getplaintext.org/fr/docs/security/">
+<meta property="og:title" content="Modèle de sécurité · Documentation Plaintext">
+<meta property="og:description" content="Le modèle de menace et la cryptographie de Plaintext : serveur hostile, mot de passe et clé secrète de 128 bits, scellement hybride X25519 + ML-KEM-768, signatures Ed25519 + ML-DSA-65, XChaCha20-Poly1305 et limites connues.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo Plaintext et la phrase « Un gestionnaire de mots de passe post-quantique qu’aucun serveur ne peut jamais lire » sur des lignes de texte chiffré, sur une page sombre.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/fr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Modèle de sécurité", "item": "https://getplaintext.org/fr/docs/security/"}], "inLanguage": "fr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/fr/" aria-label="Accueil Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/fr/docs/">docs</a> <a href="/fr/docs/self-hosting/">auto-hébergement</a> <a href="/fr/docs/security/" aria-current="page">sécurité</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="X25519 + ML-KEM-768|Ed25519 + ML-DSA-65|Argon2id(m=64 MiB, t=3, p=1)|XChaCha20-Poly1305|HKDF-SHA256|aucune préconnexion à dégrader">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>docs</b> &middot; modèle de sécurité</p>
+    <h1 data-calm>Plaintext est conçu pour un serveur auquel vous ne faites pas confiance</h1>
+    <p data-calm>Plaintext part du principe que le serveur est hostile, et pas seulement que sa base de données pourrait fuiter. Il peut mentir dans n’importe quelle réponse, rejouer d’anciennes données, supprimer ou réordonner des éléments, distribuer de mauvaises clés publiques et journaliser tout ce qu’il reçoit, et rien de tout cela ne doit atteindre vos secrets.</p>
+  </div>
+  <nav class="toc" aria-label="Docs">
+    <ol>
+      <li><a href="/fr/docs/">Vue d’ensemble</a></li>
+      <li><a href="/fr/docs/self-hosting/">Auto-hébergement</a></li>
+      <li><a href="/fr/docs/apps/">Apps</a></li>
+      <li><a href="/fr/docs/extension/">Extension</a></li>
+      <li><a href="/fr/docs/cli/">Ligne de commande</a></li>
+      <li><a href="/fr/docs/sharing/">Partage</a></li>
+      <li><a href="/fr/docs/agents/">Agents et MCP</a></li>
+      <li><a href="/fr/docs/security/" aria-current="page">Modèle de sécurité</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="threat-model">Ce que le serveur peut et ne peut pas faire</h2>
+<table>
+<thead><tr><th scope="col">le serveur peut</th><th scope="col">le serveur ne peut pas</th></tr></thead>
+<tbody>
+<tr><td>voir les noms d’utilisateur, qui fait partie de quel coffre avec quel rôle, le nombre d’éléments, les tailles avec remplissage, les heures d’écriture, les noms des appareils et les adresses IP</td><td>lire un élément, un titre, une URL, une note, un nom de coffre, un message de la boîte de réception ou une pièce jointe, quels qu’ils soient</td></tr>
+<tr><td>refuser le service ou tout supprimer</td><td>trouver un mot de passe par force brute hors ligne, car il lui faudrait aussi la clé secrète de 128 bits</td></tr>
+<tr><td>fournir à un appareil tout neuf une version ancienne mais authentique d’un coffre, ou maintenir deux appareils sur des branches différentes</td><td>remplacer, supprimer, ajouter ou modifier des éléments, ramener un appareil en arrière ou raccorder deux branches, sans que le client le détecte</td></tr>
+<tr><td>présenter un faux utilisateur à quelqu’un qui n’a encore vérifié personne</td><td>remplacer les clés d’une personne que vous avez épinglée ou vérifiée, ou vous donner une clé de coffre sur laquelle le propriétaire ne s’est pas engagé</td></tr>
+<tr><td>laisser un lecteur ou un membre retiré écrire de son côté</td><td>faire accepter cette écriture par les autres membres, car les manifestes sont signés et vérifiés d’après la liste des membres</td></tr>
+</tbody>
+</table>
+<p>Les clients sont de confiance : les apps natives, les versions signées et l’app web de ce site. Un serveur de coffres ne sert aucun code qui manipule des clés : il n’y a donc pas de coffre web qu’il pourrait altérer, et la visionneuse des liens de partage est une page statique de ce site. La seule exception est un choix : une personne qui héberge son propre serveur peut activer la copie de l’app web de ce serveur, pour des personnes qui font déjà confiance à cette machine. Elle est désactivée par défaut.</p>
+
+<h2 id="keys">Vos clés</h2>
+<pre><code>password ──► Argon2id(64 MiB, t=3, p=1, salt from the Secret Key) ─┐
+Secret Key (128 random bits) ──────────────────────► HKDF-SHA256
+                                        ├─► Account Unlock Key
+                                        └─► login key (Ed25519 + ML-DSA-65)
+
+Account Unlock Key ─seals─► Account Key ─seals─► keyring (identity keys, pins)
+identity key ◄─sealed to── Vault Key (per vault and epoch) ─seals─► items</code></pre>
+<ul>
+<li><strong>La clé secrète</strong> est une valeur aléatoire de 128 bits créée sur votre premier appareil et conservée dans son trousseau et dans votre kit d’urgence. Elle ne quitte l’appareil que scellée dans votre propre coffre : une base de données volée ne peut donc pas être cassée en devinant des mots de passe.</li>
+<li><strong>Rien de ce que choisit le serveur n’entre dans le calcul d’une clé.</strong> Le sel et les paramètres d’Argon2id sont fixés pour chaque version du protocole, et il n’existe pas d’appel de préconnexion dans lequel un serveur pourrait mentir : il ne peut donc pas amener vos appareils à un chiffrement plus faible.</li>
+<li><strong>La connexion</strong> signe un horodatage et l’adresse du serveur avec la clé de connexion : le serveur ne stocke donc qu’une clé publique, une connexion interceptée ne peut pas être rejouée, et un serveur imitant le vrai ne peut pas la relayer jusqu’au vrai.</li>
+<li><strong>Les clés d’identité sont aléatoires</strong>, et non dérivées du mot de passe : un changement de mot de passe conserve donc votre identité, les épinglages que les autres en ont faits et tous vos coffres.</li>
+<li><strong>Il n’y a aucune récupération.</strong> Si vous perdez le mot de passe, ou la clé secrète ainsi que tous vos appareils, les données sont perdues, car une récupération par un administrateur ou par la famille reviendrait à un séquestre de clés.</li>
+</ul>
+
+<h2 id="post-quantum">Post-quantique</h2>
+<p>Un attaquant qui enregistre du texte chiffré aujourd’hui peut attendre qu’un ordinateur quantique le casse plus tard : Plaintext associe donc chaque opération à clé publique à une opération post-quantique.</p>
+<ul>
+<li><strong>Le scellement pour une personne</strong>, qui couvre les clés de coffre et les messages de la boîte de réception, utilise à la fois une clé X25519 éphémère et ML-KEM-768 (FIPS 203). La clé du bloc est obtenue par le combinateur de X-Wing, un hachage SHA3-256 des deux secrets partagés et des clés publiques X25519 éphémère et du destinataire, suivi de HKDF-SHA256. Le contenu reste scellé à moins que X25519 et ML-KEM-768 ne soient tous deux cassés : une faille dans ML-KEM, plus récent, laisse donc toujours X25519.</li>
+<li><strong>Les signatures</strong> des identités, des listes des membres, des manifestes, des messages et des connexions sont des signatures Ed25519 et ML-DSA-65 (FIPS 204) sur les mêmes octets, et une signature ne compte que si les deux moitiés sont valides.</li>
+<li><strong>Tout le reste</strong> est symétrique, avec des clés de 256 bits, que l’algorithme de Grover ne fait que réduire de moitié.</li>
+<li><strong>Les connexions</strong> des apps et de la ligne de commande proposent en premier l’échange de clés X25519MLKEM768, et les navigateurs font de même pour l’extension ; qu’une connexion en bénéficie ou non dépend du TLS du serveur.</li>
+</ul>
+<p>Il y a quatre exceptions :</p>
+<ul>
+<li><strong>La clé secrète</strong> offre environ 64 bits de sécurité face à l’algorithme de Grover contre quelqu’un qui détient aussi la base de données du serveur, en plus de votre mot de passe et d’un calcul Argon2id pour chaque essai, comme tout secret de 128 bits.</li>
+<li><strong>Les clés de sécurité</strong> répondent avec de l’ECDSA ou de l’Ed25519 produit par leur matériel. Cela ne sert qu’à prouver la possession de la clé ; cela ne donne jamais à qui que ce soit une clé des coffres.</li>
+<li><strong>Les clés d’accès</strong> enregistrées pour des sites web utilisent l’algorithme que demande chaque site, c’est-à-dire P-256 aujourd’hui.</li>
+<li><strong>Les empreintes de clé</strong> font 120 bits de SHA-256, assez courtes pour être lues à voix haute ; en faire correspondre une demande environ 2<sup>60</sup> évaluations quantiques de hachage, chacune comprenant une génération de clé.</li>
+</ul>
+
+<h2 id="blobs">Une seule construction partout</h2>
+<p>Chaque bloc scellé est <code>0x01 ‖ nonce(24) ‖ XChaCha20-Poly1305(plaintext)</code>, avec l’octet de version dans les données associées et sans second algorithme de chiffrement ni chemin hérité. Chaque élément forme un seul bloc, lié par ses données associées à son coffre et à son propre identifiant : le serveur ne peut donc pas intervertir des champs ou des éléments. Le JSON des éléments est complété jusqu’à un multiple de 256 octets et les pièces jointes jusqu’aux paliers de Padmé : le serveur ne connaît donc la taille d’un fichier qu’à environ six pour cent près.</p>
+
+<h2 id="tamper">Détecter les falsifications</h2>
+<p>Chaque coffre a un manifeste signé qui engage chaque élément, et chaque appareil tient un compteur par coffre : il refuse donc un serveur qui supprime un élément, en ajoute un ou sert une copie plus ancienne d’un coffre qu’il a déjà vu. L’appartenance est une liste des membres signée et chaînée par hachage, et chaque clé de coffre encapsulée est vérifiée d’après une valeur signée par le propriétaire : le serveur ne peut donc pas vous remettre une clé sur laquelle le propriétaire ne s’est pas engagé. Les clés des contacts sont épinglées la première fois qu’un client les voit et vérifiées par empreinte de clé ou par invitation ; <a href="/fr/docs/sharing/#verifying">la page sur le partage</a> explique comment.</p>
+
+<h2 id="bitwarden">Les leçons de Bitwarden et Vaultwarden</h2>
+<p>Scarlata et al., dans <a href="https://eprint.iacr.org/2026/058"><em>Zero Knowledge (About) Encryption: A Comparative Security Analysis of Four Cloud-based Password Managers</em></a> (USENIX Security 2026), ont découvert des attaques de protocole dans quatre gestionnaires de mots de passe dans le cloud. La conception de Plaintext répond aux attaques qu’ils ont découvertes dans Bitwarden et Vaultwarden :</p>
+<table>
+<thead><tr><th scope="col">attaque</th><th scope="col">ce que fait Plaintext</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dégradation de la KDF à la préconnexion</th><td>Il n’y a pas de préconnexion ; les paramètres sont fixés et le sel provient de la clé secrète.</td></tr>
+<tr><th scope="row">Essais de mots de passe hors ligne à partir d’une base de données divulguée</th><td>Le vérificateur est une clé publique hybride qui nécessite aussi la clé secrète de 128 bits.</td></tr>
+<tr><th scope="row">Interversion de champs et d’éléments</th><td>Un bloc AEAD par élément, les identifiants dans les données associées, et chaque bloc engagé par un manifeste signé.</td></tr>
+<tr><th scope="row">Désactivation par le serveur des clés par élément</th><td>Il n’existe aucun paramètre cryptographique contrôlé par le serveur.</td></tr>
+<tr><th scope="row">Anciens algorithmes de chiffrement non authentifiés</th><td>Un seul AEAD et un octet de version, sans chemin hérité.</td></tr>
+<tr><th scope="row">Séquestre de clés et clés injectées</th><td>Identités épinglées, preuves d’invitation et empreintes de clé, listes des membres signées par le propriétaire, vérification de chaque clé encapsulée, et ni séquestre ni récupération par un administrateur.</td></tr>
+<tr><th scope="row">Code de coffre web malveillant</th><td>Aucun coffre web hébergé par le serveur, sauf si une personne qui s’auto-héberge active sa propre copie ; la visionneuse des liens est une page statique sur getplaintext.org.</td></tr>
+</tbody>
+</table>
+
+<h2 id="limits">Limites connues</h2>
+<ul>
+<li><strong>Les métadonnées</strong>, comme les noms d’utilisateur, les appartenances, le nombre d’éléments, les tailles, les horaires, les noms des appareils et les adresses IP, sont visibles par le serveur.</li>
+<li><strong>Un nouvel appareil fait confiance à sa première synchronisation</strong>, et une personne qui n’a encore vérifié personne fait confiance à l’annuaire lors de la première utilisation ; les invitations et les empreintes de clé comblent la seconde lacune.</li>
+<li><strong>Divergences entre appareils.</strong> Le serveur peut indéfiniment cacher à un appareil les écritures d’un autre. Aucune des deux branches ne peut être raccordée à l’autre, mais elles restent séparées jusqu’à ce que le serveur les réunisse.</li>
+<li><strong>L’historique est conservé en entier</strong> : un coffre utilisé pendant des années porte donc son historique signé dans son quota de stockage.</li>
+</ul>
+<p>La section <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md#known-limits">Known limits</a> de DESIGN.md les détaille toutes, avec le protocole complet.</p>
+    <nav class="next" aria-label="Précédent et suivant"><a href="/fr/docs/agents/">&larr; Agents et MCP</a><span></span></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext est sous licence MIT et conçu par <a href="https://borodutch.com">Borodutch</a>. Cette documentation s’appuie sur <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> et <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, qui contiennent tous les détails.</p>
+  <nav aria-label="Pied de page">
+    <a href="/fr/">accueil</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versions</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a> <a href="/fr/terms/">conditions</a> <a href="/fr/privacy/">confidentialité</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Langue"><a href="/docs/security/" hreflang="en" lang="en">English</a> <a href="/ar/docs/security/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/security/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/security/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/security/" hreflang="fr" lang="fr" aria-current="page">Français</a> <a href="/hi/docs/security/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/security/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/security/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/security/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/security/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/security/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/security/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/security/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/security/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/security/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/security/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/security/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/security/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/security/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/security/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/security/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/security/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

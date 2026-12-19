@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="tr" data-copied="Panoya kopyalandı">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komut satırı · Plaintext belgeleri</title>
+<meta name="description" content="plaintext komut satırını macOS, Linux ya da Windows’a kurun, bir sürümü doğrulayın, kaydolun, öğeleri, kasaları ve hesapları yönetin, kilidi terminal başına açın ve bir FIDO2 güvenlik anahtarı kullanın.">
+<link rel="canonical" href="https://getplaintext.org/tr/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://getplaintext.org/tr/docs/cli/">
+<meta property="og:title" content="Komut satırı · Plaintext belgeleri">
+<meta property="og:description" content="plaintext komut satırını macOS, Linux ya da Windows’a kurun, bir sürümü doğrulayın, kaydolun, öğeleri, kasaları ve hesapları yönetin, kilidi terminal başına açın ve bir FIDO2 güvenlik anahtarı kullanın.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Koyu bir sayfada, şifreli metin satırlarının üzerinde Plaintext logosu ve “Hiçbir sunucunun okuyamayacağı kuantum sonrası bir parola yöneticisi” yazısı.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Komut satırı", "item": "https://getplaintext.org/tr/docs/cli/"}], "inLanguage": "tr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/tr/" aria-label="Plaintext ana sayfası" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/tr/docs/">belgeler</a> <a href="/tr/docs/self-hosting/">kendi sunucunuz</a> <a href="/tr/docs/security/">güvenlik</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>belgeler</b> &middot; komut satırı</p>
+    <h1 data-calm>plaintext komutuyla kasanız terminalden de çalışır</h1>
+    <p data-calm>Komut satırı bugün en eksiksiz Plaintext istemcisidir: kaydolmaktan kasa paylaşmaya, ajanlardan içe aktarmaya kadar her şeyi kapsar ve gizli anahtarınızı ve oturumunuzu işletim sisteminin anahtar zincirinde tutar.</p>
+  </div>
+  <nav class="toc" aria-label="Belgeler">
+    <ol>
+      <li><a href="/tr/docs/">Genel bakış</a></li>
+      <li><a href="/tr/docs/self-hosting/">Kendi sunucunuzda barındırma</a></li>
+      <li><a href="/tr/docs/apps/">Uygulamalar</a></li>
+      <li><a href="/tr/docs/extension/">Uzantı</a></li>
+      <li><a href="/tr/docs/cli/" aria-current="page">Komut satırı</a></li>
+      <li><a href="/tr/docs/sharing/">Paylaşım</a></li>
+      <li><a href="/tr/docs/agents/">Ajanlar ve MCP</a></li>
+      <li><a href="/tr/docs/security/">Güvenlik modeli</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">Kurulum</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>Yükleyici herhangi bir şeyi açmadan önce, sürümün sağlama toplamlarının Plaintext sürüm anahtarıyla imzalandığını ve indirilen dosyanın bunlarla eşleştiğini denetler. npm paketleri aynı sürüm ikili dosyalarını içerir, yayımlanmadan önce aynı şekilde denetlenir ve 0.1.8’den sonraki ilk sürümden itibaren Windows’ta da çalışır. Windows’ta <a href="https://scoop.sh">Scoop</a>, komut satırını bucket’ımızdan <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> ve ardından <code>scoop install plaintext/plaintext</code> ile kurar, <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> ise <code>choco install plaintext</code> ile kurar; Windows derlemeleri <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler sayfasında</a> da bulunur. <code>cargo install</code> ise komut satırını kaynak koddan derler; bunun için Linux’ta libudev başlık dosyaları ve pkg-config gerekir (Debian ve Ubuntu’da <code>libudev-dev</code>, Fedora’da <code>systemd-devel</code>).</p>
+
+<h3 id="linux">Linux paket depoları</h3>
+<p>Debian 13, Ubuntu 24.04 ve Fedora 40 ya da sonrasında apt veya dnf depomuzu bir kez eklediğinizde, komut satırı (<code>plaintext</code>, x86-64 ve 64 bit ARM için) ve masaüstü uygulaması (<code>plaintext-desktop</code>, x86-64 için) sisteminizin geri kalanıyla birlikte kurulur ve güncellenir. Depolar, deponun kendi anahtarlarıyla imzalanır (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). Bunlar, her sürümün <code>SHA256SUMS</code> dosyasını imzalayan sürüm anahtarı değildir (<a href="#verify">aşağıya</a> bakın). Paketlerin her biri değil, yalnızca depoların dizinleri imzalanır: apt ve dnf her paketi imzalı dizindeki SHA-256 değerine göre denetler; dnf deposunun <code>repo_gpgcheck=1</code> ile birlikte <code>gpgcheck=0</code> ayarlamasının nedeni budur.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Ubuntu 24.04 LTS ve 26.04 LTS’te bunun yerine PPA’mızı kullanabilirsiniz. Launchpad bu PPA’yı, masaüstü uygulaması dahil, x86-64 ve 64 bit ARM için kaynak koddan derler ve kendi anahtarıyla imzalar:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>Her sürüm ayrıca <code>.deb</code> ve <code>.rpm</code> dosyalarının kendisini de içerir; AUR’da ise <code>plaintext-bin</code> ve <code>plaintext-desktop-bin</code> bulunur.</p>
+
+<h3 id="verify">Bir sürümü kendiniz denetleme</h3>
+<p>Her sürümde sürüm anahtarıyla imzalanmış bir <code>SHA256SUMS</code> dosyası bulunur; böylece sürümden indirdiğiniz her şeyi denetleyebilirsiniz. İstediğiniz arşivi <code>SHA256SUMS</code> ve <code>SHA256SUMS.sig</code> dosyalarıyla birlikte aynı klasöre indirin ve anahtarı da orada bir dosyaya koyun. Ardından macOS’la ve Linux’ta OpenSSH ile birlikte gelen <code>ssh-keygen</code> aracına imzanın geçerli olup olmadığını sorun ve arşivinizin sağlama toplamlarıyla eşleştiğini <code>shasum</code> ile, <code>shasum</code> bulunmayan bir Linux sisteminde ise <code>sha256sum -c --ignore-missing SHA256SUMS</code> ile denetleyin (Alpine’de önce coreutils paketini kurun).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">İlk adımlar</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code> gizli anahtarınızı bir kez yazdırır ve ayrıca yeni hesap için kişisel kasasına, parolayı ve gizli anahtarı tutan bir giriş bilgisi kaydeder; tıpkı 1Password’ün kendi hesap öğesi gibi. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz.</p>
+
+<h2 id="accounts">Birden çok hesap</h2>
+<p>Biri ailenizin, biri iş için olmak üzere birkaç sunucuda hesabınız olabilir. Her <code>signup</code> ya da <code>signin</code> bir hesap ekler ve onu varsayılan yapar. <code>plaintext account ls</code> hesapları listeler, <code>plaintext account use NAME</code> hesap değiştirir, <code>--account alice@vault.example.com</code> (ya da <code>PLAINTEXT_ACCOUNT</code>) ise tek bir komut için bir hesap seçer. <code>plaintext account delete</code>, parolanızı ve kullanıcı adınızı sorduktan sonra hesabı sunucusundan kalıcı olarak siler; paylaştığınız kasalar diğer kişilerde kalır.</p>
+
+<h2 id="unlocking">Kilidi açma ve kilitleme</h2>
+<p>Gizli anahtarınız ve kilidi açılmış oturumunuz işletim sisteminin anahtar zincirinde durur: macOS Anahtar Zinciri, Windows Credential Manager ya da Linux Secret Service. Anahtar zinciri olmayan makinelerde <code>PLAINTEXT_KEYCHAIN=file</code> bunları bunun yerine 0600 izinli dosyalarda tutar.</p>
+<ul>
+<li><strong>Terminal başına.</strong> Kilit açma 12 saat sürer ve macOS ile Linux’ta, <code>sudo</code> gibi, yalnızca kilidi açtığınız terminalde geçerlidir. Betik, arka plan işi ya da bir yapay zekâ aracının çalıştırdığı herhangi bir şey gibi terminali olmayan bir komut bunu kullanamaz ve bir <a href="/tr/docs/agents/">ajan anahtarı</a> kullanmalıdır. Windows’ta oturum şimdilik kullanıcınızın tüm programları tarafından paylaşılır.</li>
+<li><strong>Kilitleme.</strong> <code>plaintext lock</code> sunucudaki oturumu da sonlandırır; anahtarla birlikte kalan güvenlik anahtarı oturumu hariç.</li>
+<li><strong>Oturumlar.</strong> <code>plaintext sessions</code> cihazlarınızın oturumlarını listeler, <code>--end</code> ise bir oturumu kapatır.</li>
+</ul>
+
+<h2 id="security-keys">Güvenlik anahtarları</h2>
+<p>Oturumu zaten açık olan bir bilgisayarda <code>plaintext key add NAME</code>, takılı olan YubiKey gibi bir FIDO2 güvenlik anahtarını kurar. Bundan sonra yeni bir terminaldeki <code>plaintext unlock</code> (ya da herhangi bir komut), parolanız yerine anahtarın PIN’ini ve anahtara dokunmanızı ister. Anahtarın bir FIDO2 PIN’i olması gerekir, bu yüzden yalnızca dokunmak kilidi asla açmaz; YubiKey’de <code>ykman fido access change-pin</code> bir PIN ayarlar. Bir anahtarı kaybetmenin hiçbir bedeli yoktur, çünkü parolanız kilidi yine açar; yeni bir cihaz da yine parolanızı ve gizli anahtarınızı ister. <code>plaintext key ls</code> anahtarları listeler, <code>plaintext key remove NAME</code> ise birini kaldırır.</p>
+<p>Bu özellik macOS, Windows ve Linux’ta çalışır. Linux’ta kaynak koddan derlemek için libudev ve pkg-config gerekir; kullanıcınızın da systemd’nin bilgisayarda oturum açmış kişiye verdiği <code>/dev/hidraw*</code> erişimine ihtiyacı vardır. Windows ve eski anahtarlarla ilgili ayrıntılar <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> dosyasındadır.</p>
+
+<h3 id="signin-keys">Oturum açmak için güvenlik anahtarı</h3>
+<p><code>plaintext signin-key add NAME</code>, takılı anahtarı, hesabınızda yeni bir cihazda oturum açmak için parolanıza ve gizli anahtarınıza ek olarak gerekli hale getirir; böylece çalınan bir parola ve gizli anahtar yetmez. On kurtarma kodunu bir kez gösterir; bunları anahtarlarınızdan ayrı saklamalısınız. Komut satırı ve uzantı anahtarı kendileri sorar; uygulamalar ise sunucunuzda, anahtarı tarayıcıda soran bir sayfa açar ve orada yalnızca az önce kendi başlattığınız bir oturum açmayı onaylamalısınız. <code>plaintext signin-key direct-only on</code> bu sayfayı hesabınız için kapatır. Şifreleme değişmez: anahtar kimin oturum alacağını korur, kasa anahtarlarını asla korumaz.</p>
+
+<h2 id="secrets">Sırları argümanların dışında tutma</h2>
+<p>Değer verilmeden kullanılan <code>--password</code>, <code>--totp</code> ve <code>--concealed LABEL</code> sırrı sorar ya da stdin bir yönlendirmeden geliyorsa bu sırayla her biri için bir satır okur, çünkü bilgisayarın diğer kullanıcıları bir komutun argümanlarını görebilir.</p>
+<p><code>add --conceal-notes</code> ya da <code>edit --conceal-notes</code>, ekranda görünmesini istemediğiniz bir güvenli not için uygulamaların yaptığı gibi, bir öğenin notlarını gösterilene kadar gizler. Bundan sonra <code>get</code> notları, <code>--json</code> ile de, yalnızca <code>--reveal</code> verildiğinde yazdırır; <code>get ITEM --field notes</code> ise notları doğrudan ister, <code>--no-conceal-notes</code> de onları yeniden her zamanki gibi gösterir.</p>
+
+<h2 id="commands">Başka neler yapar</h2>
+<table>
+<thead><tr><th scope="col">alan</th><th scope="col">komutlar</th></tr></thead>
+<tbody>
+<tr><th scope="row">Öğeler</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">Kasalar</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">Kişiler</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">Paylaşım</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">Ajanlar</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">Kripto cüzdanları</th><td><code>wallet new</code> (kurtarma ifadesi ve anahtarlar doğrudan kasaya gider ve hiçbir zaman yazdırılmaz), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">İçe ve dışa aktarma</th><td><code>import</code> (1PUX, Bitwarden JSON, Credential Exchange, CSV) ve <code>export</code> (Bitwarden JSON)</td></tr>
+<tr><th scope="row">Hesap</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>Her komutun bir <code>--help</code> seçeneği vardır. Parolanızı <code>plaintext passwd</code> ile değiştirdiğinizde kişisel kasanızda kayıtlı giriş bilgisini de güncelleyin, çünkü o sizin için güncellenmez.</p>
+    <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/extension/">&larr; Uzantı</a><a href="/tr/docs/sharing/">Paylaşım &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT lisanslıdır ve <a href="https://borodutch.com">Borodutch</a> tarafından geliştirilmiştir. Bu belgeler, tüm ayrıntıları içeren <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> ve <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> dosyalarından derlenmiştir.</p>
+  <nav aria-label="Alt bilgi">
+    <a href="/tr/">ana sayfa</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümler</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">kaynak kod</a> <a href="/terms/">koşullar</a> <a href="/privacy/">gizlilik</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Dil"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr" aria-current="page">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

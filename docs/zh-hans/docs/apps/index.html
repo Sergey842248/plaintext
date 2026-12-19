@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hans" data-copied="已复制到剪贴板">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>应用 · Plaintext 文档</title>
+<meta name="description" content="适用于 iPhone、iPad、Mac 和 Android 的 Plaintext 应用：基于同一个 Rust 核心的原生 SwiftUI 和 Compose 应用，支持自动填充、通行密钥和生物识别解锁，另有适用于 Linux 和 Windows 的原生应用。">
+<link rel="canonical" href="https://getplaintext.org/zh-hans/docs/apps/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/apps/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/apps/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/apps/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/apps/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/apps/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/apps/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/apps/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/apps/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/apps/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/apps/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/apps/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/apps/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/apps/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/apps/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/apps/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/apps/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/apps/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/apps/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/apps/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/apps/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/apps/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/apps/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/apps/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://getplaintext.org/zh-hans/docs/apps/">
+<meta property="og:title" content="应用 · Plaintext 文档">
+<meta property="og:description" content="适用于 iPhone、iPad、Mac 和 Android 的 Plaintext 应用：基于同一个 Rust 核心的原生 SwiftUI 和 Compose 应用，支持自动填充、通行密钥和生物识别解锁，另有适用于 Linux 和 Windows 的原生应用。">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="深色页面上，Plaintext 标志和“一款任何服务器都永远无法读取的后量子密码管理器”这句话，浮在一行行密文之上。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hans/"}, {"@type": "ListItem", "position": 2, "name": "文档", "item": "https://getplaintext.org/zh-hans/docs/"}, {"@type": "ListItem", "position": 3, "name": "应用", "item": "https://getplaintext.org/zh-hans/docs/apps/"}], "inLanguage": "zh-Hans"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/zh-hans/" aria-label="Plaintext 首页" translate="no">plain<span>text</span></a>
+  <nav aria-label="网站">
+    <a href="/zh-hans/docs/">文档</a> <a href="/zh-hans/docs/self-hosting/">自托管</a> <a href="/zh-hans/docs/security/">安全</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="Face ID and Touch ID|AutoFill and passkeys on Apple devices|Android Keystore|UniFFI for Swift and Kotlin">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>文档</b> &middot; 应用</p>
+    <h1 data-calm>每个应用都是原生应用，共用同一个 Rust 核心</h1>
+    <p data-calm>每个 Plaintext 应用都是其平台的原生应用，所有密码学运算都调用同一个 Rust 核心（在 iPhone、iPad、Mac 和 Android 上通过 UniFFI），因此需要审计的协议实现只有一份。</p>
+  </div>
+  <nav class="toc" aria-label="文档">
+    <ol>
+      <li><a href="/zh-hans/docs/">概览</a></li>
+      <li><a href="/zh-hans/docs/self-hosting/">自托管</a></li>
+      <li><a href="/zh-hans/docs/apps/" aria-current="page">应用</a></li>
+      <li><a href="/zh-hans/docs/extension/">浏览器扩展</a></li>
+      <li><a href="/zh-hans/docs/cli/">命令行</a></li>
+      <li><a href="/zh-hans/docs/sharing/">共享</a></li>
+      <li><a href="/zh-hans/docs/agents/">智能体与 MCP</a></li>
+      <li><a href="/zh-hans/docs/security/">安全模型</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">状态</h2>
+<p>iPhone、iPad 和 Mac 应用已<a href="https://apps.apple.com/app/id6840159660">上架 App Store</a>，Android 应用已<a href="https://play.google.com/store/apps/details?id=com.borodutch.plaintext">上架 Google Play</a>。</p>
+
+<h2 id="platforms">平台</h2>
+<table>
+<thead><tr><th scope="col">平台</th><th scope="col">应用</th><th scope="col">解锁</th></tr></thead>
+<tbody>
+<tr><th scope="row">iPhone 和 iPad</th><td>SwiftUI，带有自动填充凭据提供程序和通行密钥提供程序</td><td>Face ID 或 Touch ID 从钥匙串中释放账户密钥</td></tr>
+<tr><th scope="row">Mac</th><td>SwiftUI，承载 Safari 扩展和自动填充提供程序</td><td>Touch ID 或 Mac 的密码，通过钥匙串</td></tr>
+<tr><th scope="row">Android</th><td>Compose，带有自动填充服务；在 Android 14 及更高版本上，还带有凭据管理器通行密钥提供程序</td><td>通过 BiometricPrompt 和 Android Keystore 使用强指纹或面部识别</td></tr>
+<tr><th scope="row">Linux 和 Windows</th><td>原生桌面应用随<a href="/zh-hans/#download">每个版本</a>一同发布，命令行也可以使用</td><td>命令行在 Linux 上使用 Secret Service，在 Windows 上使用凭据管理器</td></tr>
+</tbody>
+</table>
+
+<h2 id="signup">注册和添加设备</h2>
+<p>注册时，设备上会生成你的秘密密钥，并为你提供紧急工具包（一份带二维码的可打印 PDF），同时直白地警告你：没有它，什么都无法恢复。应用还会在个人保险库中为该账户保存一条登录信息，包含密码、秘密密钥和工具包，像其他项目一样封装起来。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。由于这个保险库保存着账户自己的登录信息，应用从不会把它共享给任何人。</p>
+<p>要添加设备，需要向它提供服务器地址、你的秘密密钥和密码。全新的设备总是需要秘密密钥，正因如此，仅凭被盗的密码无法在任何地方打开你的账户。</p>
+
+<h2 id="unlock">解锁</h2>
+<p>快速解锁始终意味着账户密钥存放在操作系统的钥匙串中，受生物识别保护；你的密码从不会为此而被保存。在 iPhone 和 iPad 上，这是指 Face ID、Touch ID 或锁屏密码；在 Mac 上是 Touch ID 或 Mac 的密码，因为钥匙串项目要求的系统验证与锁定屏幕相同。Android 只在强指纹或面部识别的保护下保存会话，所以只设置了屏幕锁 PIN 码的手机需要改用你的 Plaintext 密码解锁。会话过期后，应用会再次要求输入密码。</p>
+
+<h2 id="autofill">iPhone、iPad 和 Mac 上的自动填充和通行密钥</h2>
+<p>应用带有两个扩展：一个是自动填充提供程序，可以在 iPhone、iPad 和 Mac 上从系统的自动填充面板中填充密码和通行密钥；另一个是 Mac 上的 Safari 扩展。两者都不会保留自己的副本。它们打开的是应用已经保存的封装保险库副本，所以无需联网，列表也能立即显示；而且它们只有在自己完成 Face ID 或 Touch ID 验证后才会读取应用的会话，自动填充面板每次打开时都会要求这项验证。</p>
+<ul>
+<li>如果某条登录信息不是为发起请求的网站保存的，需要先确认才能填充，因此仿冒域名无法凭一次轻点得到任何东西。</li>
+<li>系统的建议列表只会得到网站、用户名和通行密钥 ID，从不包含密码或密钥；每当有账户离开该设备，这个列表都会被清空。</li>
+<li>通行密钥存放在你的项目中，就在密码旁边，由 Rust 核心生成和使用。新的通行密钥会存入已为该用户保存通行密钥的项目，否则会存入该网站使用该用户名的登录信息。</li>
+</ul>
+
+<h2 id="android">Android</h2>
+<p>Android 应用把会话保存在 Android Keystore 中，受强指纹或面部识别保护，手机支持 StrongBox 时还会使用它。它通过 Android 自动填充服务填充登录信息，并在 Android 14 及更高版本上通过凭据管理器提供通行密钥。设置中还提供通过 Credential Exchange 从其他应用导入的功能，通行密钥也会一并导入。</p>
+
+<h2 id="everyday">日常功能</h2>
+<ul>
+<li>最近删除：已删除的项目会保留 30 天，之后由每位编辑者的同步将其永久删除；还有归档，用来存放你想暂时收起来的项目。</li>
+<li>可在设置中导出为未加密的 Bitwarden JSON。</li>
+<li>在账户下查看你的 Plaintext Cloud 方案，在商店允许的情况下还可以直接订阅。</li>
+</ul>
+<p>PARITY.md 逐项列出了与 1Password 相比，应用中已经完成的功能和尚待实现的功能。</p>
+    <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/self-hosting/">&larr; 自托管</a><a href="/zh-hans/docs/extension/">浏览器扩展 &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext 采用 MIT 许可证，由 <a href="https://borodutch.com">Borodutch</a> 打造。这些文档摘自 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> 和 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>，完整细节都在其中。</p>
+  <nav aria-label="页脚">
+    <a href="/zh-hans/">首页</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">版本发布</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">源代码</a> <a href="/terms/">条款</a> <a href="/privacy/">隐私</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="语言"><a href="/docs/apps/" hreflang="en" lang="en">English</a> <a href="/ar/docs/apps/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/apps/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/apps/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/apps/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/apps/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/apps/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/apps/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/apps/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/apps/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/apps/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/apps/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/apps/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/apps/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/apps/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/apps/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/apps/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/apps/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/apps/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/apps/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/apps/" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a> <a href="/zh-hant/docs/apps/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

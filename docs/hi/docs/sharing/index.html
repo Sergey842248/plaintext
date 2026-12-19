@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="hi" data-copied="क्लिपबोर्ड पर कॉपी किया गया">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>शेयरिंग · Plaintext दस्तावेज़</title>
+<meta name="description" content="साइन की हुई, हैश-चेन वाली सदस्य सूचियों के तहत रोल और मियाद के साथ Plaintext वॉल्ट शेयर करें, लोगों को कुंजी फ़िंगरप्रिंट या आमंत्रण से सत्यापित करें, अलग-अलग आइटम इनबॉक्स में भेजें, और ऐसे शेयर लिंक बनाएं जो ब्राउज़र में डिक्रिप्ट होते हैं।">
+<link rel="canonical" href="https://getplaintext.org/hi/docs/sharing/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/sharing/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/sharing/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/sharing/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/sharing/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/sharing/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/sharing/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/sharing/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/sharing/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/sharing/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/sharing/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/sharing/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/sharing/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/sharing/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/sharing/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/sharing/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/sharing/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/sharing/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/sharing/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/sharing/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/sharing/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/sharing/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/sharing/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://getplaintext.org/hi/docs/sharing/">
+<meta property="og:title" content="शेयरिंग · Plaintext दस्तावेज़">
+<meta property="og:description" content="साइन की हुई, हैश-चेन वाली सदस्य सूचियों के तहत रोल और मियाद के साथ Plaintext वॉल्ट शेयर करें, लोगों को कुंजी फ़िंगरप्रिंट या आमंत्रण से सत्यापित करें, अलग-अलग आइटम इनबॉक्स में भेजें, और ऐसे शेयर लिंक बनाएं जो ब्राउज़र में डिक्रिप्ट होते हैं।">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="अंधेरे पेज पर सिफ़रटेक्स्ट की पंक्तियों के ऊपर Plaintext का लोगो और यह लाइन: “एक पोस्ट-क्वांटम पासवर्ड मैनेजर, जिसे कोई भी सर्वर कभी नहीं पढ़ सकता”।">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "शेयरिंग", "item": "https://getplaintext.org/hi/docs/sharing/"}], "inLanguage": "hi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/hi/" aria-label="Plaintext होम" translate="no">plain<span>text</span></a>
+  <nav aria-label="साइट">
+    <a href="/hi/docs/">दस्तावेज़</a> <a href="/hi/docs/self-hosting/">सेल्फ़-होस्ट</a> <a href="/hi/docs/security/">सुरक्षा</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="reader, writer, owner|--expires 30d|signed, hash-chained rosters|compare fingerprints|the key stays in the fragment">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; शेयरिंग</p>
+    <h1 data-calm>आप सर्वर पर भरोसा किए बिना शेयर कर सकते हैं</h1>
+    <p data-calm>Plaintext वॉल्ट, अलग-अलग आइटम और लिंक इस तरह शेयर करता है कि सर्वर सील किया गया डेटा आगे भेजता है, लेकिन न किसी को जोड़ सकता है, न आपके सत्यापित किए गए किसी व्यक्ति की कुंजियां बदल सकता है और न ही जो कुछ वह ले जा रहा है उसे पढ़ सकता है।</p>
+  </div>
+  <nav class="toc" aria-label="दस्तावेज़">
+    <ol>
+      <li><a href="/hi/docs/">अवलोकन</a></li>
+      <li><a href="/hi/docs/self-hosting/">सेल्फ़-होस्टिंग</a></li>
+      <li><a href="/hi/docs/apps/">ऐप</a></li>
+      <li><a href="/hi/docs/extension/">एक्सटेंशन</a></li>
+      <li><a href="/hi/docs/cli/">कमांड लाइन</a></li>
+      <li><a href="/hi/docs/sharing/" aria-current="page">शेयरिंग</a></li>
+      <li><a href="/hi/docs/agents/">एजेंट और MCP</a></li>
+      <li><a href="/hi/docs/security/">सुरक्षा मॉडल</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="vaults">वॉल्ट और रोल</h2>
+<p>हर वॉल्ट के अपने सदस्य होते हैं, और हर सदस्य पाठक, संपादक या मालिक होता है, और पाठकों और संपादकों की एक्सेस की मियाद हो सकती है। वॉल्ट एक ही सर्वर के अंदर शेयर किए जाते हैं।</p>
+<pre><code>plaintext vault create Family
+plaintext vault share Family bob --role writer
+plaintext vault share Family carol --role reader --expires 30d
+plaintext vault members Family
+plaintext vault revoke Family carol</code></pre>
+<p>वॉल्ट की सदस्यता एक सदस्य सूची है: एक साइन किया हुआ, हैश-चेन वाला दस्तावेज़ जिसे हर डिवाइस उसके पहले वर्शन से जांचता है, और जिसके हर नए वर्शन पर पिछले वर्शन के किसी मालिक का सिग्नेचर ज़रूरी है। सर्वर किसी को वॉल्ट में नहीं जोड़ सकता, और वॉल्ट के आइटम के हर मैनिफ़ेस्ट पर ऐसे व्यक्ति का सिग्नेचर ज़रूरी है जो उस समय बदलाव कर सकता था, इसलिए कोई पाठक या हटाया गया सदस्य दूसरे सदस्यों से कोई बदलाव स्वीकार नहीं करवा सकता।</p>
+<ul>
+<li>किसी को <strong>एक्सेस देने</strong> पर उसे मौजूदा वॉल्ट कुंजी मिलती है, इसलिए वह वॉल्ट का इतिहास पढ़ सकता है।</li>
+<li>किसी को <strong>हटाने या उसका रोल घटाने</strong> पर एक नया दौर शुरू होता है: एक नई वॉल्ट कुंजी, जो बचे हुए सदस्यों के लिए सील की जाती है, और उसी बदलाव में हर आइटम फिर से सील किया जाता है, इसलिए उसके बाद लिखी गई कोई भी चीज़ पुरानी कुंजी से नहीं पढ़ी जा सकती।</li>
+<li><strong>मियाद</strong> खत्म होने के बाद सदस्य को हटाया गया माना जाता है, और उसके बाद सिंक करने वाले पहले मालिक का डिवाइस कुंजी को असल में बदल देता है।</li>
+<li><strong>छोड़ना।</strong> सूची में शामिल कोई भी व्यक्ति <code>plaintext vault leave</code> से वॉल्ट छोड़ सकता है।</li>
+</ul>
+<p>साइन अप के समय बना आपका निजी वॉल्ट शेयर नहीं किया जा सकता, क्योंकि उसमें आपके खाते का अपना लॉगिन होता है, ठीक वैसे ही जैसे 1Password का Private वॉल्ट शेयर नहीं किया जा सकता।</p>
+
+<h2 id="verifying">लोगों को सत्यापित करना</h2>
+<p>क्लाइंट किसी व्यक्ति की कुंजियां पहली बार देखते ही पिन कर लेता है और बाद के किसी भी बदलाव को ठुकरा देता है, और ये पिन आपकी एन्क्रिप्टेड कीरिंग में सिंक होते हैं। यह पक्का करने के लिए कि पहली कुंजियां सच में उसी व्यक्ति की थीं, आमने-सामने या QR कोड से कुंजी फ़िंगरप्रिंट मिलाएं, जो छह-छह अक्षरों के चार समूह होते हैं, और उन्हें <code>plaintext user verify NAME --yes</code> से सत्यापित मार्क करें, या जिस व्यक्ति की कुंजी सर्वर ने बदल दी हो, उसे <code>--fingerprint</code> और उसके पढ़कर सुनाए गए कुंजी फ़िंगरप्रिंट से फिर से पिन करें। आमंत्रण यह काम आपके लिए कर देता है: कोड में एक गोपनीय वैल्यू होती है, और नया खाता उससे अपनी कुंजियां साबित करता है, इसलिए आमंत्रित करने वाले के डिवाइस सर्वर पर भरोसा किए बिना नए व्यक्ति की कुंजियां जांच सकते हैं, और नए व्यक्ति का क्लाइंट कोड से आमंत्रित करने वाले का कुंजी फ़िंगरप्रिंट जांचता है। जहां भी ज़रूरी हो, ऐप हर असत्यापित व्यक्ति के बगल में “सत्यापित नहीं” दिखाते हैं।</p>
+
+<h2 id="send">एक आइटम भेजना</h2>
+<p><code>plaintext send ITEM --to USER --expires 7d</code> आइटम के मौजूदा फ़ील्ड की एक कॉपी प्राप्तकर्ता की पिन की गई कुंजियों के लिए सील करता है, उस पर सिग्नेचर करता है और उसे उनके इनबॉक्स में डाल देता है, जहां वे उसे <code>plaintext inbox --save ID</code> से किसी वॉल्ट में सेव कर सकते हैं या मिटा सकते हैं। बाद में किए गए बदलाव उस कॉपी तक नहीं पहुंचते।</p>
+
+<h2 id="links">शेयर लिंक</h2>
+<p>जिसके पास खाता नहीं है, उसके लिए <code>plaintext link ITEM --expires 7d --views N</code> एक लिंक बनाता है। आइटम के मौजूदा फ़ील्ड, पासवर्ड हिस्ट्री, पासकी या अटैचमेंट के बिना, एक रैंडम कुंजी से सील किए जाते हैं जो सिर्फ़ लिंक के फ़्रैगमेंट में होती है, यानी <code>#</code> के बाद वाला हिस्सा, जिसे ब्राउज़र कभी किसी सर्वर को नहीं भेजते। सर्वर सील की गई कॉपी ज़्यादा से ज़्यादा 30 दिनों तक स्टोर करता है, अगर आप कोई सीमा सेट करते हैं तो व्यू की गिनती घटाता है, और उसे बिना लॉगिन के देता है, और लिंक <code>getplaintext.org/s/</code> पर एक स्टैटिक पेज खोलता है जो ब्राउज़र में डिक्रिप्ट करता है। सेल्फ़-होस्ट करने वाले उस पेज की अपनी कॉपी चला सकते हैं, जैसा <a href="/hi/docs/self-hosting/#links">सेल्फ़-होस्टिंग गाइड</a> में बताया गया है। <code>plaintext open LINK</code> टर्मिनल में लिंक खोलता है।</p>
+
+<h2 id="agents">एजेंट और अनुरोध</h2>
+<p>AI एजेंट और स्क्रिप्ट लोगों की तरह ही वॉल्ट के सदस्य होते हैं, अपने खातों, रोल और मियाद के साथ। जब किसी एजेंट को और एक्सेस चाहिए, तो वह आपको एक साइन किया हुआ, सील किया हुआ एक्सेस अनुरोध भेजता है जो आपके इनबॉक्स में आता है, और आप उसे <code>vault share</code> से मंज़ूर करते हैं या उसे आइटम भेज देते हैं। <a href="/hi/docs/agents/">एजेंट वाला पेज</a> इनके बारे में बताता है।</p>
+
+<h2 id="audit">ऑडिट लॉग</h2>
+<p><code>plaintext vault audit VAULT</code> वॉल्ट के मालिकों को उसके ऑडिट लॉग की आखिरी हज़ार एंट्री दिखाता है, जिनमें एजेंट की हर रीड और हर बदलाव शामिल है।</p>
+    <nav class="next" aria-label="पिछला और अगला"><a href="/hi/docs/cli/">&larr; कमांड लाइन</a><a href="/hi/docs/agents/">एजेंट और MCP &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext MIT लाइसेंस के तहत है और इसे <a href="https://borodutch.com">Borodutch</a> ने बनाया है। ये दस्तावेज़ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> और <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a> से लिए गए हैं, जिनमें हर बारीकी है।</p>
+  <nav aria-label="फ़ुटर">
+    <a href="/hi/">होम</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">सोर्स कोड</a> <a href="/terms/">शर्तें</a> <a href="/privacy/">प्राइवेसी</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="भाषा"><a href="/docs/sharing/" hreflang="en" lang="en">English</a> <a href="/ar/docs/sharing/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/sharing/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/sharing/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/sharing/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/sharing/" hreflang="hi" lang="hi" aria-current="page">हिन्दी</a> <a href="/id/docs/sharing/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/sharing/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/sharing/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/sharing/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/sharing/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/sharing/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/sharing/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/sharing/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/sharing/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/sharing/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/sharing/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/sharing/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/sharing/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/sharing/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/sharing/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/sharing/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

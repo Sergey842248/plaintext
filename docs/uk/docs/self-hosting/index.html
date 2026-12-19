@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="uk" data-copied="Скопійовано в буфер обміну">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Власний сервер · документація Plaintext</title>
+<meta name="description" content="Запустіть сервер Plaintext однією командою Docker або як статичний двійковий файл, розмістіть за HTTPS на власному домені, адресі в локальній мережі чи імені Tailscale, налаштуйте, створюйте резервні копії й відновлюйте.">
+<link rel="canonical" href="https://getplaintext.org/uk/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://getplaintext.org/uk/docs/self-hosting/">
+<meta property="og:title" content="Власний сервер · документація Plaintext">
+<meta property="og:description" content="Запустіть сервер Plaintext однією командою Docker або як статичний двійковий файл, розмістіть за HTTPS на власному домені, адресі в локальній мережі чи імені Tailscale, налаштуйте, створюйте резервні копії й відновлюйте.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип Plaintext і рядок «Постквантовий менеджер паролів, який жоден сервер ніколи не зможе прочитати» на тлі рядків шифротексту на темній сторінці.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/uk/"}, {"@type": "ListItem", "position": 2, "name": "Документація", "item": "https://getplaintext.org/uk/docs/"}, {"@type": "ListItem", "position": 3, "name": "Власний сервер", "item": "https://getplaintext.org/uk/docs/self-hosting/"}], "inLanguage": "uk"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Перейти до вмісту</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/uk/" aria-label="Головна сторінка Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Сайт">
+    <a href="/uk/docs/">документація</a> <a href="/uk/docs/self-hosting/" aria-current="page">власний сервер</a> <a href="/uk/docs/security/">безпека</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|a LAN address or a Tailscale name|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>документація</b> &middot; власний сервер</p>
+    <h1 data-calm>Запустіть власний сервер Plaintext</h1>
+    <p data-calm>Сервер — це один статичний двійковий файл на Rust із базою SQLite, який зберігає запечатані блоки й перевіряє, хто може їх отримати. Інших сервісів йому не потрібно, тож вистачить невеликого VPS або домашнього комп’ютера.</p>
+  </div>
+  <nav class="toc" aria-label="Документація">
+    <ol>
+      <li><a href="/uk/docs/">Огляд</a></li>
+      <li><a href="/uk/docs/self-hosting/" aria-current="page">Власний сервер</a></li>
+      <li><a href="/uk/docs/apps/">Застосунки</a></li>
+      <li><a href="/uk/docs/extension/">Розширення</a></li>
+      <li><a href="/uk/docs/cli/">Командний рядок</a></li>
+      <li><a href="/uk/docs/sharing/">Спільний доступ</a></li>
+      <li><a href="/uk/docs/agents/">Агенти та MCP</a></li>
+      <li><a href="/uk/docs/security/">Модель безпеки</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Запуск сервера</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>Образ працює на amd64 і arm64 та містить лише статичний двійковий файл сервера. На Docker Hub той самий образ доступний як <code>backmeupplz/plaintext-server</code>, а <code>docker build -t plaintext .</code> у репозиторії збирає образ із вихідного коду. Якщо Docker вам не підходить, кожен <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуск</a> містить також двійкові файли <code>plaintext-server</code> для Linux (статичний) і macOS, які читають ті самі налаштування й зберігають базу даних там, куди вказує <code>PLAINTEXT_DB</code>.</p>
+<p>Образ працює на amd64 і arm64 та містить лише статичний двійковий файл сервера, а <code>docker build -t plaintext .</code> у репозиторії збирає образ із вихідного коду. Якщо Docker вам не підходить, кожен <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуск</a> містить також двійкові файли <code>plaintext-server</code> для Linux (статичний) і macOS, які читають ті самі налаштування й зберігають базу даних там, куди вказує <code>PLAINTEXT_DB</code>.</p>
+<p>В Umbrel відкрийте меню App Store, виберіть <em>Community App Stores</em> і додайте <code>https://github.com/backmeupplz/plaintext-apps</code>, а потім установіть звідти Plaintext. Застосунок уже знає ім’я вашого Umbrel у домашній мережі, а в umbrelOS 2.0 і новіших будь-яку іншу адресу, за якою ви під’єднуєтеся, наприклад IP-адресу, можна вказати в налаштуваннях застосунку поруч із цим ім’ям.</p>
+<p>У TrueNAS знайдіть Plaintext серед застосунків спільноти в каталозі Apps, установіть його й вкажіть адресу, яку використовують ваші пристрої, наприклад <code>http://truenas.local:30727</code> з іменем вашого сервера.</p>
+<p>В образі немає оболонки, curl чи wget, тож перевірку стану контейнера виконує сам двійковий файл сервера (версії 0.1.11 і новіші): <code>/plaintext-server health</code> звертається до <code>/health</code> за адресою <code>PLAINTEXT_ADDR</code> (через loopback, якщо це адреса-шаблон на кшталт <code>0.0.0.0</code>) і завершується з кодом 0, якщо за кілька секунд отримує відповідь 200, і з кодом 1 в іншому разі. У Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Дайте йому адресу</h2>
+<p>Розмістіть сервер за HTTPS на будь-якій адресі — на власному домені, на адресі в локальній мережі чи під іменем Tailscale — і задайте цю адресу в <code>PLAINTEXT_URL</code>. Клієнти підписують кожен вхід для адреси, яку ввели, а сервер відхиляє входи, підписані для будь-якої іншої, тож сервер-двійник не може переслати ваш вхід справжньому. Без <code>PLAINTEXT_URL</code> увійти можна лише з <code>localhost</code>. Якщо клієнти звертаються до сервера під кількома іменами, перелічіть їх через кому.</p>
+<p>Команда вище відкриває порт лише на самій машині, тож до нього може дістатися зворотний проксі на тій самій машині. Якщо ваш проксі працює деінде, приберіть <code>127.0.0.1:</code>. З адресою <code>https://</code> кожна відповідь також надсилає <code>Strict-Transport-Security</code>. Командний рядок відмовляється працювати через звичайний <code>http://</code>, крім вашої власної машини й приватних мереж.</p>
+
+<h2 id="first-account">Створіть перший обліковий запис</h2>
+<p>Перший зареєстрований обліковий запис стає адміністратором без жодного коду, тож створіть свій, щойно сервер запрацює, у застосунку чи командою <code>plaintext signup</code>. Усім наступним потрібне одноразове запрошення від адміністратора, яке створює <code>plaintext user invite</code> і яке діє сім днів. Запрошення також взаємно перевіряє обох людей, тож жодній із них не доводиться довіряти серверу щодо ключів іншої. Сервер не зберігає адрес електронної пошти.</p>
+
+<h2 id="settings">Налаштування</h2>
+<p>Усе необов’язкове, крім <code>PLAINTEXT_URL</code> будь-де, окрім вашої власної машини.</p>
+<table>
+<thead><tr><th scope="col">змінна</th><th scope="col">що він робить</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>Адреса, яку використовують клієнти, наприклад <code>https://vault.example.com</code> (кілька адрес — через кому). Входи підписуються для неї, і сервер відхиляє входи, підписані для будь-якої іншої адреси.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>Адреса, яку слухає сервер, за замовчуванням <code>0.0.0.0:8080</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>Шлях до бази даних: <code>plaintext.db</code> або <code>/data/plaintext.db</code> в образі.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>Сервер стоїть за одним зворотним проксі, який задає <code>X-Forwarded-For</code>, тож обмеження частоти запитів враховують адресу, яку побачив проксі. Не задавайте цю змінну, якщо клієнти можуть звертатися до сервера напряму, інакше вони зможуть самі вибрати собі адресу.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Скільки може зберігати кожен обліковий запис. Записи понад цей обсяг відхиляються, а читання, видалення та вилучення людей із сейфів працюють і далі. Якщо не задано, обмежень немає.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Її читає командний рядок, а не сервер: де відкриваються посилання для доступу, якщо ви розміщуєте власну копію переглядача (див. <a href="#links">посилання для доступу</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Публічний сервіс</h3>
+<p>Той самий сервер може обслуговувати незнайомих вам людей, як це робить Plaintext Cloud. Ці налаштування потрібні лише для такого випадку:</p>
+<table>
+<thead><tr><th scope="col">змінна</th><th scope="col">що він робить</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Будь-хто може зареєструватися без запрошення. Тоді людей шукають за точним іменем користувача, бачити список усіх можуть лише адміністратори, а з кожної адреси можливо щонайбільше 10 реєстрацій і 30 невдалих спроб входу на годину.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Обов’язковий за відкритої реєстрації, поки на сервері немає облікових записів: випадковий рядок без крапок, який має вказати перший обліковий запис, щоб адміністратором стали саме ви, а не перший незнайомець, який натрапить на сервер.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>Кожен обліковий запис після першого починає з пробного тарифу на стільки днів. Коли тариф закінчується, обліковий запис стає доступним лише для читання, доки його не поновлять, хоча читання, експорт і видалення працюють. Тарифи адміністратор задає командою <code>plaintext user plan</code>. Задайте також <code>PLAINTEXT_QUOTA_MB</code>, бо саме стільки можуть зберігати пробні й платні тарифи.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>Видаляє облікові записи, які 12 місяців були доступні лише для читання без жодного входу, рахуючи не раніше ніж від цього моменту (секунди від 1970 року). Задавайте її, лише якщо ваші умови використання це дозволяють і всі застосунки, якими користуються ваші люди, про це попереджають. Обліковий запис, який хоч раз платив через Stripe, видаляється лише через 60 днів після листа на адресу, вказану під час оплати, а для цього потрібні <code>PLAINTEXT_MAILGUN_API_KEY</code> і <code>PLAINTEXT_MAILGUN_DOMAIN</code>. Цей лист написано для Plaintext Cloud (він згадує його, містить посилання на його умови, а відповіді надходять на його адресу підтримки), тож на власному сервері не задавайте цих змінних, і такі облікові записи залишаться. Якщо змінну не задано, ніщо ніколи не видаляється.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Дає подіям оплати й рахунків Stripe продовжувати тарифи платних облікових записів, лише для вказаних ідентифікаторів цін.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Обмежений ключ із правом Subscriptions: write, щоб видалення чи вимкнення облікового запису скасовувало його підписку (і Checkout Sessions: read для листа перед видаленням, див. вище). Окрім Mailgun (вище) і бакета (нижче), це єдине вихідне з’єднання сервера.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Дає одній людині змогу оплачувати тарифи інших людей як команду, за кожне місце через Stripe Checkout Sessions, які створює сервер, і вибирати, хто в ній. Власник не може читати нічиїх даних. Вимкніть зміну кількості на клієнтському порталі Stripe, бо кількість місць змінюється через Plaintext, і налаштуйте вебхук так, щоб він надсилав також <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Де люди оплачують тариф, наприклад Stripe Payment Link. Її отримують люди з пробним або простроченим тарифом, а застосунки пропонують її, лише якщо вона розміщена на власному домені Stripe.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> та інші <code>PLAINTEXT_S3_*</code></th><td>Зберігає вкладення в S3-сумісному бакеті (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) замість бази даних. <code>plaintext-server move-files-to-s3</code> переносить уже збережені вкладення просто під час роботи сервера. Робіть резервні копії бакета за допомогою версіонування й правила життєвого циклу, як пояснює README.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Повідомлення, яке кожен застосунок показує кожній людині, доки вона його не закриє, наприклад про майбутні зміни в умовах використання (<code>\n</code> починає новий рядок), з кнопкою, що відкриває звичайну адресу <code>https://</code>, якщо ви її вкажете.</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> докладно описує кожну з цих змінних, а розділ «Plans» у DESIGN.md пояснює, як працюють тарифи й події Stripe.</p>
+
+<h2 id="links">Посилання для доступу</h2>
+<p>Посилання для доступу відкриваються на статичній сторінці <code>getplaintext.org/s/</code>, яка розшифровує дані в браузері, а ваш сервер ніколи не бачить ключа, бо той передається лише у фрагменті посилання. Щоб і для цієї сторінки використовувати власний домен, розмістіть копію <code>docs/s/</code> з репозиторію будь-де, крім самого сервера сейфів, і задайте <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>, зберігши скісну риску в кінці, бо сторінка завантажує свої файли з тієї самої теки. Це не може бути сервер сейфів, бо той, хто віддає скрипт цієї сторінки, міг би прочитати ключ.</p>
+
+<h2 id="backups">Резервні копії</h2>
+<p>Робіть резервні копії тому <code>plaintext</code>. Якщо копіювати робочу базу SQLite пофайлово, можна застати її посеред запису, тож сервер також записує свою цілісну копію в <code>/data/backup/plaintext.db</code> під час запуску й далі щогодини, замінюючи попередню копію за один крок. Тож кожна резервна копія тому містить повну базу даних, давність якої не перевищує години, навіть якщо робочі файли в ній не узгоджені. Ваші сейфи зберігаються в ній лише як шифротекст, але вона містить і те, що бачить сервер, як-от імена користувачів, членство, назви пристроїв та IP-адреси, тож зберігайте її так само приватно, як і сам сервер.</p>
+
+<h3 id="restore">Відновлення</h3>
+<p>Спершу зупиніть сервер і не запускайте його, доки копію не буде на місці, бо працюючий сервер перезаписав би справну копію одним із відновлених робочих файлів. Відновіть том із резервної копії, потім замініть робочу базу даних копією й видаліть робочий журнал попереднього запису поруч із нею, бо інакше SQLite застосує старий журнал до відновленого файлу:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Керування людьми</h2>
+<p>Адміністратор запрошує людей командою <code>plaintext user invite</code>, переглядає їхній список командою <code>plaintext user ls</code> і може вимкнути обліковий запис командою <code>plaintext user disable</code>, яка завершує його сеанси й вимикає агентів, що йому належать. Якщо це була помилка, <code>plaintext user enable</code> дає людині змогу знову ввійти, хоча її агенти залишаються вимкненими, а підписка Stripe, скасована під час вимкнення, залишається скасованою. Ніхто, зокрема й адміністратор, не може відновити обліковий запис чи прочитати сейф: втрачений пароль або втрачений секретний ключ разом з усіма пристроями означає, що дані цього облікового запису зникли, бо будь-яке відновлення означало б копію ключів деінде.</p>
+    <nav class="next" aria-label="Попередня й наступна сторінки"><a href="/uk/docs/">&larr; Огляд</a><a href="/uk/docs/apps/">Застосунки &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext має ліцензію MIT і створений <a href="https://borodutch.com">Borodutch</a>. Ця документація спирається на <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> і <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, де є всі подробиці.</p>
+  <nav aria-label="Нижній колонтитул">
+    <a href="/uk/">головна</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">випуски</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">вихідний код</a> <a href="/terms/">умови</a> <a href="/privacy/">конфіденційність</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Мова"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk" aria-current="page">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

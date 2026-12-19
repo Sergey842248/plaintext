@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi" data-copied="Đã sao chép vào bảng nhớ tạm">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dòng lệnh · Tài liệu Plaintext</title>
+<meta name="description" content="Cài công cụ dòng lệnh plaintext trên macOS, Linux hoặc Windows, xác minh bản phát hành, đăng ký, quản lý mục, kho và tài khoản, mở khóa theo từng terminal và dùng khóa bảo mật FIDO2.">
+<link rel="canonical" href="https://getplaintext.org/vi/docs/cli/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/cli/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/cli/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/cli/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/cli/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/cli/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/cli/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/cli/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/cli/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/cli/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/cli/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/cli/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/cli/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/cli/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/cli/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/cli/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/cli/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/cli/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/cli/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/cli/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/cli/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/cli/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/cli/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/cli/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://getplaintext.org/vi/docs/cli/">
+<meta property="og:title" content="Dòng lệnh · Tài liệu Plaintext">
+<meta property="og:description" content="Cài công cụ dòng lệnh plaintext trên macOS, Linux hoặc Windows, xác minh bản phát hành, đăng ký, quản lý mục, kho và tài khoản, mở khóa theo từng terminal và dùng khóa bảo mật FIDO2.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext và dòng chữ “Trình quản lý mật khẩu hậu lượng tử mà không máy chủ nào có thể đọc được” trên các hàng bản mã, nền trang tối.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Dòng lệnh", "item": "https://getplaintext.org/vi/docs/cli/"}], "inLanguage": "vi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/vi/" aria-label="Trang chủ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Trang web">
+    <a href="/vi/docs/">tài liệu</a> <a href="/vi/docs/self-hosting/">tự vận hành</a> <a href="/vi/docs/security/">bảo mật</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="plaintext get github|plaintext unlock|plaintext key add yubikey|ssh-keygen -Y verify|SHA256SUMS.sig">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>tài liệu</b> &middot; dòng lệnh</p>
+    <h1 data-calm>Dùng kho của bạn ngay trong terminal với lệnh plaintext</h1>
+    <p data-calm>Hiện nay, công cụ dòng lệnh là ứng dụng Plaintext đầy đủ nhất, bao quát mọi thứ từ đăng ký và chia sẻ kho đến tác nhân và nhập dữ liệu, và nó giữ khóa bí mật cùng phiên của bạn trong chuỗi khóa của hệ điều hành.</p>
+  </div>
+  <nav class="toc" aria-label="Tài liệu">
+    <ol>
+      <li><a href="/vi/docs/">Tổng quan</a></li>
+      <li><a href="/vi/docs/self-hosting/">Tự vận hành</a></li>
+      <li><a href="/vi/docs/apps/">Ứng dụng</a></li>
+      <li><a href="/vi/docs/extension/">Tiện ích mở rộng</a></li>
+      <li><a href="/vi/docs/cli/" aria-current="page">Dòng lệnh</a></li>
+      <li><a href="/vi/docs/sharing/">Chia sẻ</a></li>
+      <li><a href="/vi/docs/agents/">Tác nhân và MCP</a></li>
+      <li><a href="/vi/docs/security/">Mô hình bảo mật</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="install">Cài đặt</h2>
+<pre><code>curl -fsSL https://getplaintext.org/install | sh   <span class="c"># macOS and Linux</span>
+brew install backmeupplz/tap/plaintext            <span class="c"># or with Homebrew</span>
+yay -S plaintext-bin                              <span class="c"># on Arch, from the AUR</span>
+npm install -g plaintext-cli                      <span class="c"># or with npm, on Node.js 18 or later</span>
+sudo apt install plaintext                        <span class="c"># or dnf, once you add <a href="#linux">our repository</a></span>
+cargo install --locked plaintext-cli              <span class="c"># or build it from crates.io</span></code></pre>
+<p>Trước khi giải nén bất cứ thứ gì, trình cài đặt kiểm tra rằng các mã kiểm tra (checksum) của bản phát hành đã được ký bằng khóa phát hành của Plaintext và tệp tải về khớp với chúng. Các gói npm chứa cùng các tệp nhị phân của bản phát hành, được kiểm tra theo cùng cách trước khi xuất bản, và chạy được trên Windows từ bản phát hành đầu tiên sau 0.1.8. Trên Windows, <a href="https://scoop.sh">Scoop</a> cài đặt từ bucket của chúng tôi bằng <code>scoop bucket add plaintext https://github.com/backmeupplz/scoop-bucket</code> rồi <code>scoop install plaintext/plaintext</code>, <a href="https://community.chocolatey.org/packages/plaintext">Chocolatey</a> cài đặt bằng <code>choco install plaintext</code>, và các bản dựng cho Windows cũng có trên <a href="https://github.com/backmeupplz/plaintext/releases/latest">trang bản phát hành</a>, còn <code>cargo install</code> dựng từ mã nguồn, việc này trên Linux cần header của libudev và pkg-config (<code>libudev-dev</code> trên Debian và Ubuntu, <code>systemd-devel</code> trên Fedora).</p>
+
+<h3 id="linux">Kho gói cho Linux</h3>
+<p>Trên Debian 13, Ubuntu 24.04 và Fedora 40 trở lên, bạn có thể thêm kho apt hoặc dnf của chúng tôi một lần, sau đó công cụ dòng lệnh (<code>plaintext</code>, cho x86-64 và ARM 64 bit) và ứng dụng máy tính (<code>plaintext-desktop</code>, cho x86-64) sẽ được cài đặt và cập nhật cùng phần còn lại của hệ thống. Các kho gói được ký bằng khóa riêng của kho (apt: <code>6523 8A5F A59E D3A3 5CB5 ED2E AC8A F201 7E16 4AAF</code>, dnf: <code>1B2F D137 76AE D721 60D2 30B5 0E8F 3580 98D6 B4E4</code>). Đây không phải khóa phát hành dùng để ký <code>SHA256SUMS</code> của mỗi bản phát hành (<a href="#verify">xem bên dưới</a>). Chỉ chỉ mục của kho gói được ký, không phải từng gói: apt và dnf kiểm tra mọi gói theo mã SHA-256 trong chỉ mục đã ký, đó là lý do kho dnf đặt <code>gpgcheck=0</code> cùng với <code>repo_gpgcheck=1</code>.</p>
+<pre><code><span class="c"># Debian and Ubuntu</span>
+sudo curl -fsSLo /etc/apt/keyrings/plaintext.asc https://git.borodutch.com/api/packages/backmeupplz/debian/repository.key
+echo "deb [signed-by=/etc/apt/keyrings/plaintext.asc] https://git.borodutch.com/api/packages/backmeupplz/debian stable main" | sudo tee /etc/apt/sources.list.d/plaintext.list
+sudo apt update &amp;&amp; sudo apt install plaintext
+sudo apt install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span>
+
+<span class="c"># Fedora</span>
+sudo tee /etc/yum.repos.d/plaintext.repo &lt;&lt;'REPO'
+[plaintext]
+name=Plaintext
+baseurl=https://git.borodutch.com/api/packages/backmeupplz/rpm
+enabled=1
+repo_gpgcheck=1
+gpgcheck=0
+gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
+REPO
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Trên Ubuntu 24.04 LTS và 26.04 LTS, bạn có thể dùng PPA của chúng tôi thay thế. Launchpad dựng PPA này từ mã nguồn cho x86-64 và ARM 64 bit, kể cả ứng dụng máy tính, và ký bằng khóa riêng của Launchpad:</p>
+<pre><code>sudo add-apt-repository ppa:borodutch/plaintext
+sudo apt install plaintext plaintext-desktop</code></pre>
+<p>Mỗi bản phát hành cũng kèm sẵn các tệp <code>.deb</code> và <code>.rpm</code>, và AUR có <code>plaintext-bin</code> cùng <code>plaintext-desktop-bin</code>.</p>
+
+<h3 id="verify">Tự kiểm tra một bản phát hành</h3>
+<p>Mỗi bản phát hành có một tệp <code>SHA256SUMS</code> được ký bằng khóa phát hành, nên bạn có thể kiểm tra bất cứ thứ gì tải về từ đó. Tải tệp nén bạn muốn cùng với <code>SHA256SUMS</code> và <code>SHA256SUMS.sig</code> vào cùng một thư mục và lưu khóa vào một tệp ở đó. Sau đó dùng <code>ssh-keygen</code>, có sẵn trên macOS và đi kèm OpenSSH trên Linux, để kiểm tra chữ ký có hợp lệ không, và kiểm tra tệp nén của bạn khớp với các mã băm bằng <code>shasum</code>, hoặc bằng <code>sha256sum -c --ignore-missing SHA256SUMS</code> trên hệ thống Linux không có <code>shasum</code> (trên Alpine, hãy cài coreutils trước).</p>
+<pre><code>echo "release@getplaintext.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN/TcFdPnP6bWhdxrnNt1Ef2hEAmCgB+kRyGWOmpZqQC" > signers
+ssh-keygen -Y verify -f signers -I release@getplaintext.org -n plaintext-release -s SHA256SUMS.sig &lt; SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS</code></pre>
+
+<h2 id="start">Những bước đầu tiên</h2>
+<pre><code><span class="c"># CODE is the invite an admin sent you; the first account on a new server needs none</span>
+plaintext signup --server https://vault.example.com --username alice --invite CODE
+plaintext add GitHub --username alice --generate --url https://github.com
+plaintext get github
+plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
+plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
+<p><code>signup</code> in khóa bí mật của bạn một lần và còn lưu một thông tin đăng nhập cho tài khoản mới trong kho cá nhân của tài khoản đó, chứa mật khẩu và khóa bí mật, giống mục tài khoản của chính 1Password. Hãy giữ khóa bí mật ở cả bên ngoài kho nữa, vì bản sao bên trong không thể mở được kho.</p>
+
+<h2 id="accounts">Nhiều tài khoản</h2>
+<p>Bạn có thể có tài khoản trên nhiều máy chủ, chẳng hạn máy chủ của gia đình và một máy chủ công việc. Mỗi lần <code>signup</code> hoặc <code>signin</code> sẽ thêm một tài khoản và đặt nó làm mặc định. <code>plaintext account ls</code> liệt kê các tài khoản, <code>plaintext account use NAME</code> chuyển đổi giữa chúng, và <code>--account alice@vault.example.com</code> (hoặc <code>PLAINTEXT_ACCOUNT</code>) chọn một tài khoản cho một lệnh duy nhất. <code>plaintext account delete</code> xóa vĩnh viễn tài khoản khỏi máy chủ của nó, sau khi hỏi mật khẩu và tên người dùng của bạn; các kho bạn chia sẻ vẫn ở lại với những người khác.</p>
+
+<h2 id="unlocking">Mở khóa và khóa</h2>
+<p>Khóa bí mật và phiên đã mở khóa của bạn nằm trong chuỗi khóa của hệ điều hành: Chuỗi khóa của macOS, Windows Credential Manager hoặc Linux Secret Service. Trên máy không có chuỗi khóa, <code>PLAINTEXT_KEYCHAIN=file</code> lưu chúng vào các tệp 0600 thay thế.</p>
+<ul>
+<li><strong>Theo từng terminal.</strong> Mỗi lần mở khóa kéo dài 12 giờ, và trên macOS và Linux chỉ có hiệu lực trong terminal nơi bạn mở khóa, giống như <code>sudo</code>. Một lệnh không có terminal, như script, tác vụ nền hay bất cứ thứ gì do công cụ AI chạy, không thể dùng phiên đó và nên dùng <a href="/vi/docs/agents/">khóa tác nhân</a>. Trên Windows, hiện tại phiên được dùng chung cho mọi chương trình của người dùng.</li>
+<li><strong>Khóa.</strong> <code>plaintext lock</code> cũng kết thúc phiên trên máy chủ, trừ phiên của khóa bảo mật, phiên đó vẫn gắn với khóa bảo mật.</li>
+<li><strong>Phiên.</strong> <code>plaintext sessions</code> liệt kê các phiên trên thiết bị của bạn, và <code>--end</code> đăng xuất một phiên.</li>
+</ul>
+
+<h2 id="security-keys">Khóa bảo mật</h2>
+<p>Trên máy tính đã đăng nhập, <code>plaintext key add NAME</code> thiết lập khóa bảo mật FIDO2 đang cắm vào, chẳng hạn YubiKey. Sau đó, <code>plaintext unlock</code> (hoặc bất kỳ lệnh nào) trong terminal mới sẽ hỏi mã PIN của khóa bảo mật và một lần chạm thay vì mật khẩu. Khóa bảo mật cần có mã PIN FIDO2, nên chỉ chạm thôi không bao giờ mở khóa được; trên YubiKey, <code>ykman fido access change-pin</code> đặt mã PIN. Mất khóa bảo mật cũng không sao, vì mật khẩu của bạn vẫn mở khóa được, và thiết bị mới vẫn cần mật khẩu và khóa bí mật của bạn. <code>plaintext key ls</code> liệt kê các khóa bảo mật và <code>plaintext key remove NAME</code> gỡ một khóa.</p>
+<p>Tính năng này hoạt động trên macOS, Windows và Linux. Dựng từ mã nguồn trên Linux cần libudev và pkg-config, và người dùng của bạn cần quyền truy cập <code>/dev/hidraw*</code>, quyền mà systemd cấp cho người đang đăng nhập trực tiếp tại máy. <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> có thông tin chi tiết cho Windows và các khóa bảo mật đời cũ.</p>
+
+<h3 id="signin-keys">Khóa bảo mật để đăng nhập</h3>
+<p><code>plaintext signin-key add NAME</code> biến khóa bảo mật đang cắm vào thành thứ bắt buộc khi đăng nhập tài khoản của bạn trên thiết bị mới, ngoài mật khẩu và khóa bí mật, nên một mật khẩu và khóa bí mật bị đánh cắp là không đủ. Lệnh này hiện mười mã khôi phục một lần, và bạn nên cất chúng tách biệt với các khóa bảo mật. Công cụ dòng lệnh và tiện ích mở rộng tự hỏi khóa bảo mật; còn các ứng dụng mở một trang trên máy chủ của bạn để hỏi khóa bảo mật trong trình duyệt, và ở đó bạn chỉ nên phê duyệt lần đăng nhập mà chính bạn vừa bắt đầu. <code>plaintext signin-key direct-only on</code> tắt trang đó cho tài khoản của bạn. Việc mã hóa không thay đổi: khóa bảo mật kiểm soát ai được cấp phiên, không bao giờ kiểm soát khóa kho.</p>
+
+<h2 id="secrets">Giữ bí mật ngoài tham số dòng lệnh</h2>
+<p><code>--password</code>, <code>--totp</code> và <code>--concealed LABEL</code> khi không kèm giá trị sẽ hỏi bí mật, hoặc khi stdin được nối ống (pipe), đọc mỗi tham số một dòng theo đúng thứ tự đó, vì những người dùng khác trên máy tính có thể thấy tham số của một lệnh.</p>
+<p><code>add --conceal-notes</code> hoặc <code>edit --conceal-notes</code> ẩn ghi chú của một mục cho đến khi được hiện ra, như các ứng dụng làm với một ghi chú bảo mật bạn không muốn hiện trên màn hình. Khi đó <code>get</code> chỉ in chúng ra, kể cả với <code>--json</code>, khi có <code>--reveal</code>, còn <code>get ITEM --field notes</code> thì yêu cầu ghi chú một cách trực tiếp, và <code>--no-conceal-notes</code> cho ghi chú hiện lại như bình thường.</p>
+
+<h2 id="commands">Những gì công cụ còn làm được</h2>
+<table>
+<thead><tr><th scope="col">lĩnh vực</th><th scope="col">lệnh</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mục</th><td><code>ls</code>, <code>get</code>, <code>add</code>, <code>edit</code>, <code>rm</code>, <code>totp</code>, <code>attach</code>, <code>download</code>, <code>tag ls</code>, <code>tag rename</code>, <code>tag rm</code>, <code>watchtower</code></td></tr>
+<tr><th scope="row">Kho</th><td><code>vault create</code>, <code>rename</code>, <code>members</code>, <code>share</code>, <code>revoke</code>, <code>audit</code>, <code>leave</code></td></tr>
+<tr><th scope="row">Người dùng</th><td><code>user ls</code>, <code>invite</code>, <code>verify</code>, <code>disable</code>, <code>plan</code></td></tr>
+<tr><th scope="row">Chia sẻ</th><td><code>send</code>, <code>link</code>, <code>open</code>, <code>inbox</code>, <code>request</code></td></tr>
+<tr><th scope="row">Tác nhân</th><td><code>agent create</code>, <code>run</code>, <code>inject</code>, <code>mcp</code></td></tr>
+<tr><th scope="row">Ví tiền mã hóa</th><td><code>wallet new</code> (cụm từ khôi phục và các khóa được đưa thẳng vào kho và không bao giờ được in ra), <code>wallet chains</code>, <code>wallet address</code></td></tr>
+<tr><th scope="row">Chuyển vào và chuyển ra</th><td><code>import</code> (1PUX, Bitwarden JSON, Credential Exchange, CSV) và <code>export</code> (Bitwarden JSON)</td></tr>
+<tr><th scope="row">Tài khoản</th><td><code>passwd</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
+</tbody>
+</table>
+<p>Mỗi lệnh đều có <code>--help</code>. Khi đổi mật khẩu bằng <code>plaintext passwd</code>, hãy cập nhật cả thông tin đăng nhập được lưu trong kho cá nhân, vì nó không được cập nhật tự động.</p>
+    <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/extension/">&larr; Tiện ích mở rộng</a><a href="/vi/docs/sharing/">Chia sẻ &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext được cấp phép MIT và do <a href="https://borodutch.com">Borodutch</a> phát triển. Tài liệu này được soạn từ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> và <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, nơi có mọi chi tiết.</p>
+  <nav aria-label="Chân trang">
+    <a href="/vi/">trang chủ</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a> <a href="/terms/">điều khoản</a> <a href="/privacy/">quyền riêng tư</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Ngôn ngữ"><a href="/docs/cli/" hreflang="en" lang="en">English</a> <a href="/ar/docs/cli/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/cli/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/cli/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/cli/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/cli/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/cli/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/cli/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/cli/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/cli/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/cli/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/cli/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/cli/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/cli/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/cli/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/cli/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/cli/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/cli/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/cli/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/cli/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/docs/cli/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/cli/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

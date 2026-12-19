@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" data-copied="Copié dans le presse-papiers">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extension · Documentation Plaintext</title>
+<meta name="description" content="L’extension Plaintext pour Chrome et Firefox exécute le cœur Rust en WebAssembly, ne remplit que sur le site correspondant et se déverrouille par mot de passe, clé de sécurité, Touch ID ou Windows Hello.">
+<link rel="canonical" href="https://getplaintext.org/fr/docs/extension/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/extension/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/extension/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/extension/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/extension/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/extension/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/extension/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/extension/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/extension/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/extension/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/extension/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/extension/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/extension/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/extension/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/extension/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/extension/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/extension/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/extension/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/extension/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/extension/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/extension/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/extension/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/extension/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/extension/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://getplaintext.org/fr/docs/extension/">
+<meta property="og:title" content="Extension · Documentation Plaintext">
+<meta property="og:description" content="L’extension Plaintext pour Chrome et Firefox exécute le cœur Rust en WebAssembly, ne remplit que sur le site correspondant et se déverrouille par mot de passe, clé de sécurité, Touch ID ou Windows Hello.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le logo Plaintext et la phrase « Un gestionnaire de mots de passe post-quantique qu’aucun serveur ne peut jamais lire » sur des lignes de texte chiffré, sur une page sombre.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/fr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Extension", "item": "https://getplaintext.org/fr/docs/extension/"}], "inLanguage": "fr"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/fr/" aria-label="Accueil Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/fr/docs/">docs</a> <a href="/fr/docs/self-hosting/">auto-hébergement</a> <a href="/fr/docs/security/">sécurité</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="WebAssembly, le même coeur|cadre principal uniquement|correspondance eTLD+1|https jamais rempli sur http|storage.session">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>docs</b> &middot; extension</p>
+    <h1 data-calm>L’extension remplit vos identifiants dans Chrome et Firefox</h1>
+    <p data-calm>L’extension exécute le même client Plaintext que la ligne de commande, compilé en WebAssembly : elle vérifie, fusionne et se protège contre les retours en arrière exactement comme tous les autres clients. JavaScript ne fait que déplacer des octets et dessiner la fenêtre contextuelle.</p>
+  </div>
+  <nav class="toc" aria-label="Docs">
+    <ol>
+      <li><a href="/fr/docs/">Vue d’ensemble</a></li>
+      <li><a href="/fr/docs/self-hosting/">Auto-hébergement</a></li>
+      <li><a href="/fr/docs/apps/">Apps</a></li>
+      <li><a href="/fr/docs/extension/" aria-current="page">Extension</a></li>
+      <li><a href="/fr/docs/cli/">Ligne de commande</a></li>
+      <li><a href="/fr/docs/sharing/">Partage</a></li>
+      <li><a href="/fr/docs/agents/">Agents et MCP</a></li>
+      <li><a href="/fr/docs/security/">Modèle de sécurité</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="status">État</h2>
+<p>L’extension est <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">sur le Chrome Web Store</a>, où Brave et les autres navigateurs Chromium s’approvisionnent aussi, et <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">sur Edge Add-ons</a> pour Microsoft Edge. La version Firefox attend l’examen de Mozilla sur Firefox Add-ons. Vous vous y connectez avec un compte que vous avez déjà, car l’extension ne crée pas de comptes. Sur Mac, Safari dispose de la même extension, intégrée à l’app Plaintext.</p>
+
+<h2 id="filling">Remplissage</h2>
+<ul>
+<li><strong>Correspondance.</strong> Un identifiant est proposé sur le même domaine enregistrable que celui pour lequel il a été enregistré, d’après une Public Suffix List intégrée, ou uniquement sur l’hôte exact quand l’élément le demande. Un identifiant <code>https://</code> n’est jamais proposé à une simple page <code>http://</code>.</li>
+<li><strong>Où le remplissage a lieu.</strong> Un remplissage ne se fait que dans le cadre principal de l’onglet, jamais dans des sous-cadres. L’extension prend l’adresse de la page auprès du navigateur, jamais auprès de la page, et un formulaire qui envoie le mot de passe à un autre site n’obtient rien, sauf si l’identifiant est aussi enregistré pour ce site, ce qui est vérifié d’après l’action du formulaire et la cible de chaque bouton d’envoi.</li>
+<li><strong>Quand le remplissage a lieu.</strong> Les secrets n’atteignent une page que lorsque vous choisissez un identifiant dans la fenêtre contextuelle ou appuyez sur le raccourci de remplissage. La petite marque dans les champs de connexion ne fait qu’ouvrir la fenêtre contextuelle : une page ne peut donc ni restyler ni masquer ce qui remplit.</li>
+<li><strong>Enregistrement.</strong> Après l’envoi d’un formulaire de connexion, le bouton de la barre d’outils affiche un badge et la fenêtre contextuelle vous propose d’enregistrer l’identifiant ou de mettre à jour son mot de passe. Dans un cas comme dans l’autre, la page ne voit rien. Les nouveaux identifiants vont dans le coffre par défaut du compte.</li>
+</ul>
+
+<h2 id="unlock">Déverrouillage</h2>
+<p>Vous déverrouillez avec votre mot de passe, avec une clé de sécurité FIDO2 et son code PIN, ou avec l’authentificateur de l’ordinateur, comme Touch ID ou Windows Hello, au moyen d’une clé d’accès. Les clés de sécurité et les clés d’accès n’ont été testées jusqu’ici qu’avec des authentificateurs émulés. Une telle clé d’accès peut se synchroniser avec vos autres appareils via votre compte Apple, Google ou Microsoft, et les paramètres de l’extension le signalent avant d’en créer une. Une clé de sécurité ou une clé d’accès ne fait que libérer une copie de la clé du compte déjà présente dans ce navigateur, scellée avec la sortie PRF de la clé de sécurité ou de la clé d’accès ; elle ne remplace jamais la clé secrète ni votre mot de passe sur un nouvel appareil. La perdre ne coûte rien, car votre mot de passe déverrouille toujours. L’ajout se fait dans l’onglet des paramètres de l’extension, car la fenêtre contextuelle de la barre d’outils se ferme quand l’invite du navigateur prend le focus.</p>
+
+<h2 id="storage">Ce qu’elle conserve</h2>
+<ul>
+<li><strong>Dans <code>storage.local</code> :</strong> le serveur, le nom d’utilisateur et la clé secrète de chaque compte, scellés avec votre mot de passe via Argon2id, ainsi que les copies des coffres et le trousseau de clés du compte, scellés avec la clé du compte, pour que les protections contre les retours en arrière et les épinglages survivent aux redémarrages.</li>
+<li><strong>Dans <code>storage.session</code> :</strong> le jeton de session et la clé du compte tant que l’extension est déverrouillée. Ce stockage n’existe qu’en mémoire et disparaît quand le navigateur se ferme.</li>
+<li><strong>Le compromis.</strong> Un profil de navigateur n’a pas de trousseau système : quelqu’un qui copie le profil peut donc deviner votre mot de passe hors ligne à la vitesse d’Argon2, ce qui revient à détenir la base de données du serveur avec votre clé secrète.</li>
+</ul>
+
+<h2 id="locking">Verrouillage</h2>
+<p>L’extension se verrouille après la durée d’inactivité que vous choisissez, dix minutes par défaut, et à la fermeture du navigateur. Verrouiller depuis l’extension met aussi fin à la session sur le serveur. Fermer le navigateur ne le peut pas : ce jeton expire alors selon le calendrier du serveur, mais aucune copie n’en subsiste sur l’appareil. L’exception est la session propre à une clé de sécurité, que le verrouillage laisse intacte et dont le jeton reste dans le stockage de l’extension, scellé avec la sortie de la clé de sécurité, jusqu’à ce que vous retiriez la clé de sécurité ou le compte de l’extension.</p>
+    <nav class="next" aria-label="Précédent et suivant"><a href="/fr/docs/apps/">&larr; Apps</a><a href="/fr/docs/cli/">Ligne de commande &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext est sous licence MIT et conçu par <a href="https://borodutch.com">Borodutch</a>. Cette documentation s’appuie sur <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> et <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, qui contiennent tous les détails.</p>
+  <nav aria-label="Pied de page">
+    <a href="/fr/">accueil</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versions</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">code source</a> <a href="/fr/terms/">conditions</a> <a href="/fr/privacy/">confidentialité</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Langue"><a href="/docs/extension/" hreflang="en" lang="en">English</a> <a href="/ar/docs/extension/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/extension/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/extension/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/extension/" hreflang="fr" lang="fr" aria-current="page">Français</a> <a href="/hi/docs/extension/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/extension/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/extension/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/extension/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/extension/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/extension/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/extension/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/extension/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/extension/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/extension/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/extension/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/extension/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/extension/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/extension/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/extension/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/extension/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/extension/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

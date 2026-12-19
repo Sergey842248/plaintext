@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi" data-copied="Đã sao chép vào bảng nhớ tạm">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tự vận hành · Tài liệu Plaintext</title>
+<meta name="description" content="Chạy máy chủ Plaintext bằng một lệnh Docker hoặc một tệp nhị phân tĩnh, đặt nó sau HTTPS tại tên miền riêng, địa chỉ LAN hoặc tên Tailscale, cấu hình, sao lưu và khôi phục.">
+<link rel="canonical" href="https://getplaintext.org/vi/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://getplaintext.org/vi/docs/self-hosting/">
+<meta property="og:title" content="Tự vận hành · Tài liệu Plaintext">
+<meta property="og:description" content="Chạy máy chủ Plaintext bằng một lệnh Docker hoặc một tệp nhị phân tĩnh, đặt nó sau HTTPS tại tên miền riêng, địa chỉ LAN hoặc tên Tailscale, cấu hình, sao lưu và khôi phục.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Plaintext và dòng chữ “Trình quản lý mật khẩu hậu lượng tử mà không máy chủ nào có thể đọc được” trên các hàng bản mã, nền trang tối.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tự vận hành", "item": "https://getplaintext.org/vi/docs/self-hosting/"}], "inLanguage": "vi"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/vi/" aria-label="Trang chủ Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Trang web">
+    <a href="/vi/docs/">tài liệu</a> <a href="/vi/docs/self-hosting/" aria-current="page">tự vận hành</a> <a href="/vi/docs/security/">bảo mật</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|địa chỉ lan hoặc tên tailscale|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>tài liệu</b> &middot; tự vận hành</p>
+    <h1 data-calm>Chạy máy chủ Plaintext của riêng bạn</h1>
+    <p data-calm>Máy chủ là một tệp nhị phân Rust tĩnh duy nhất chạy trên SQLite, lưu các khối đã niêm phong và kiểm tra ai được phép lấy chúng. Nó không cần dịch vụ nào khác, nên một VPS nhỏ hay một máy tính ở nhà là đủ.</p>
+  </div>
+  <nav class="toc" aria-label="Tài liệu">
+    <ol>
+      <li><a href="/vi/docs/">Tổng quan</a></li>
+      <li><a href="/vi/docs/self-hosting/" aria-current="page">Tự vận hành</a></li>
+      <li><a href="/vi/docs/apps/">Ứng dụng</a></li>
+      <li><a href="/vi/docs/extension/">Tiện ích mở rộng</a></li>
+      <li><a href="/vi/docs/cli/">Dòng lệnh</a></li>
+      <li><a href="/vi/docs/sharing/">Chia sẻ</a></li>
+      <li><a href="/vi/docs/agents/">Tác nhân và MCP</a></li>
+      <li><a href="/vi/docs/security/">Mô hình bảo mật</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Khởi chạy máy chủ</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>Ảnh chạy được trên amd64 và arm64 và chỉ chứa tệp nhị phân máy chủ tĩnh. Docker Hub có cùng ảnh này với tên <code>backmeupplz/plaintext-server</code>, và <code>docker build -t plaintext .</code> trong kho mã nguồn sẽ dựng ảnh từ mã nguồn. Nếu không muốn dùng Docker, mỗi <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> cũng có tệp nhị phân <code>plaintext-server</code> cho Linux (tĩnh) và macOS, đọc cùng các thiết lập và lưu cơ sở dữ liệu ở bất cứ đâu <code>PLAINTEXT_DB</code> trỏ tới.</p>
+<p>Ảnh chạy được trên amd64 và arm64 và chỉ chứa tệp nhị phân máy chủ tĩnh, và <code>docker build -t plaintext .</code> trong kho mã nguồn sẽ dựng ảnh từ mã nguồn. Nếu không muốn dùng Docker, mỗi <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> cũng có tệp nhị phân <code>plaintext-server</code> cho Linux (tĩnh) và macOS, đọc cùng các thiết lập và lưu cơ sở dữ liệu ở bất cứ đâu <code>PLAINTEXT_DB</code> trỏ tới.</p>
+<p>Trên Umbrel, mở menu của App Store, chọn <em>Community App Stores</em> và thêm <code>https://github.com/backmeupplz/plaintext-apps</code>, rồi cài Plaintext từ đó. Ứng dụng đã biết tên của Umbrel trong mạng gia đình bạn, và trên umbrelOS 2.0 trở lên, mọi địa chỉ khác mà bạn dùng để kết nối, chẳng hạn địa chỉ IP, được thêm trong phần cài đặt của ứng dụng, cạnh tên đó.</p>
+<p>Trên TrueNAS, tìm Plaintext trong các ứng dụng cộng đồng ở danh mục Apps, cài đặt và cung cấp cho nó địa chỉ mà các thiết bị của bạn dùng, chẳng hạn <code>http://truenas.local:30727</code> với tên máy chủ của bạn.</p>
+<p>Ảnh không có shell, curl hay wget, nên bước kiểm tra sức khỏe của container chạy chính tệp nhị phân máy chủ (phiên bản 0.1.11 trở lên): <code>/plaintext-server health</code> gửi yêu cầu đến <code>/health</code> tại <code>PLAINTEXT_ADDR</code> (qua loopback khi đó là địa chỉ đại diện như <code>0.0.0.0</code>) và thoát với mã 0 nếu nhận được phản hồi 200 trong vài giây, còn không thì thoát với mã 1. Trong Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Cấp cho máy chủ một địa chỉ</h2>
+<p>Đặt máy chủ sau HTTPS tại bất kỳ địa chỉ nào bạn muốn, dù là tên miền riêng, một địa chỉ trong mạng LAN hay một tên Tailscale, và đặt <code>PLAINTEXT_URL</code> thành địa chỉ đó. Ứng dụng ký mỗi lần đăng nhập cho đúng địa chỉ đã nhập, và máy chủ từ chối những lần đăng nhập được ký cho địa chỉ khác, nên một máy chủ giả mạo không thể chuyển tiếp lần đăng nhập của bạn đến máy chủ thật. Khi không có <code>PLAINTEXT_URL</code>, chỉ <code>localhost</code> mới đăng nhập được. Nếu ứng dụng truy cập máy chủ qua nhiều tên, hãy phân tách chúng bằng dấu phẩy.</p>
+<p>Lệnh trên chỉ mở cổng trên chính máy đó, để một reverse proxy trên cùng máy có thể truy cập. Nếu proxy của bạn chạy ở nơi khác, hãy bỏ <code>127.0.0.1:</code>. Một địa chỉ <code>https://</code> cũng khiến mọi phản hồi gửi kèm <code>Strict-Transport-Security</code>. Công cụ dòng lệnh từ chối <code>http://</code> thông thường, trừ trên chính máy của bạn và trong mạng riêng.</p>
+
+<h2 id="first-account">Tạo tài khoản đầu tiên</h2>
+<p>Tài khoản đầu tiên đăng ký sẽ trở thành quản trị viên mà không cần nhập mã nào, vì vậy hãy tạo tài khoản của bạn ngay khi máy chủ khởi động, trong một ứng dụng hoặc bằng <code>plaintext signup</code>. Mọi người sau đó cần một lời mời dùng một lần từ quản trị viên, do <code>plaintext user invite</code> tạo ra và có hiệu lực bảy ngày. Lời mời cũng xác minh hai người với nhau, nên không ai phải tin máy chủ về khóa của người kia. Máy chủ không lưu địa chỉ email nào.</p>
+
+<h2 id="settings">Thiết lập</h2>
+<p>Mọi thứ đều là tùy chọn, trừ <code>PLAINTEXT_URL</code> khi chạy ở bất cứ đâu ngoài máy của chính bạn.</p>
+<table>
+<thead><tr><th scope="col">biến</th><th scope="col">chức năng</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>Địa chỉ mà ứng dụng dùng, chẳng hạn <code>https://vault.example.com</code> (phân tách nhiều địa chỉ bằng dấu phẩy). Các lần đăng nhập được ký cho địa chỉ này, và máy chủ từ chối những lần đăng nhập được ký cho bất kỳ địa chỉ nào khác.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>Địa chỉ lắng nghe, mặc định là <code>0.0.0.0:8080</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>Đường dẫn cơ sở dữ liệu, <code>plaintext.db</code>, hoặc <code>/data/plaintext.db</code> trong ảnh.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>Máy chủ nằm sau một reverse proxy duy nhất có đặt <code>X-Forwarded-For</code>, nên giới hạn tần suất tính theo địa chỉ mà proxy thấy. Hãy để trống nếu ứng dụng có thể truy cập máy chủ trực tiếp, nếu không chúng có thể tự chọn địa chỉ của mình.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Mỗi tài khoản được lưu bao nhiêu. Các lần ghi vượt quá mức này sẽ bị từ chối, còn việc đọc, xóa và gỡ người khỏi kho vẫn hoạt động. Để trống nghĩa là không giới hạn.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Do công cụ dòng lệnh đọc, không phải máy chủ: nơi liên kết chia sẻ được mở, nếu bạn tự lưu trữ bản sao trình xem của riêng mình (xem <a href="#links">liên kết chia sẻ</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Vận hành một dịch vụ lưu trữ</h3>
+<p>Cùng máy chủ này có thể vận hành một dịch vụ cho những người bạn không quen biết, như cách Plaintext Cloud làm. Các thiết lập sau chỉ dành cho trường hợp đó:</p>
+<table>
+<thead><tr><th scope="col">biến</th><th scope="col">chức năng</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Bất kỳ ai cũng có thể đăng ký mà không cần lời mời. Khi đó, mọi người được tìm theo tên người dùng chính xác, chỉ quản trị viên mới liệt kê được tất cả, và mỗi địa chỉ có tối đa 10 lần đăng ký và 30 lần đăng nhập thất bại mỗi giờ.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Bắt buộc khi mở đăng ký tự do trong lúc máy chủ chưa có tài khoản nào: một chuỗi ngẫu nhiên không có dấu chấm mà tài khoản đầu tiên phải cung cấp, để bạn trở thành quản trị viên thay vì người lạ đầu tiên tìm thấy máy chủ.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>Mọi tài khoản sau tài khoản đầu tiên bắt đầu với gói dùng thử kéo dài số ngày này. Khi gói hết hạn, tài khoản chuyển sang chỉ đọc cho đến khi được gia hạn, dù việc đọc, xuất và xóa vẫn hoạt động. Quản trị viên đặt gói bằng <code>plaintext user plan</code>. Hãy đặt cả <code>PLAINTEXT_QUOTA_MB</code>, vì đó là dung lượng mà gói dùng thử và gói trả phí được phép lưu.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>Xóa các tài khoản đã ở chế độ chỉ đọc 12 tháng mà không có lần đăng nhập nào, tính sớm nhất từ thời điểm này (số giây kể từ năm 1970). Chỉ đặt giá trị này nếu điều khoản của bạn cho phép, và khi mọi ứng dụng mà người dùng của bạn dùng đều đã cảnh báo về điều đó. Một tài khoản từng thanh toán qua Stripe chỉ bị xóa 60 ngày sau khi một email được gửi đến địa chỉ đã dùng khi thanh toán, việc này cần <code>PLAINTEXT_MAILGUN_API_KEY</code> và <code>PLAINTEXT_MAILGUN_DOMAIN</code>. Email đó được viết cho Plaintext Cloud (nó nêu tên dịch vụ, dẫn liên kết đến điều khoản và chuyển thư trả lời đến địa chỉ hỗ trợ của dịch vụ), nên trên máy chủ của riêng bạn, hãy để trống các biến đó, và những tài khoản như vậy sẽ được giữ lại. Khi để trống, không có gì bị xóa cả.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Cho phép các sự kiện thanh toán và hóa đơn của Stripe duy trì gói của các tài khoản trả phí, chỉ với các id giá được liệt kê.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Một khóa hạn chế có quyền Subscriptions: write, để việc xóa hoặc vô hiệu hóa tài khoản sẽ hủy gói đăng ký của tài khoản đó (và Checkout Sessions: read để lấy email trước khi xóa, như trên). Ngoài Mailgun (ở trên) và một bucket (ở dưới), đây là kết nối ra ngoài duy nhất của máy chủ.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Cho phép một người trả tiền cho gói của những người khác dưới dạng nhóm, theo từng chỗ qua các Stripe Checkout Session do máy chủ tạo, và chọn ai ở trong nhóm. Chủ sở hữu không thể đọc dữ liệu của bất kỳ ai. Hãy tắt việc thay đổi số lượng trong cổng khách hàng của Stripe, vì số chỗ được thay đổi qua Plaintext, và cho webhook gửi cả <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Nơi mọi người thanh toán cho gói, chẳng hạn một Stripe Payment Link. Người đang dùng thử hoặc có gói đã hết hạn sẽ nhận được liên kết này, và các ứng dụng chỉ hiển thị nó khi nó nằm trên tên miền của chính Stripe.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> và các biến <code>PLAINTEXT_S3_*</code> còn lại</th><td>Lưu tệp đính kèm trong một bucket tương thích S3 (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) thay vì trong cơ sở dữ liệu. <code>plaintext-server move-files-to-s3</code> chuyển các tệp đã lưu sang, trong khi máy chủ vẫn chạy. Hãy sao lưu bucket bằng versioning và một quy tắc lifecycle, như README giải thích.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Một thông báo mà mọi ứng dụng hiển thị cho từng người cho đến khi họ đóng nó, chẳng hạn về một thay đổi sắp tới trong điều khoản của bạn (<code>\n</code> bắt đầu dòng mới), kèm một nút mở địa chỉ <code>https://</code> thông thường nếu bạn cung cấp.</td></tr>
+</tbody>
+</table>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> mô tả đầy đủ từng thiết lập này, và phần “Plans” của DESIGN.md giải thích cách hoạt động của các gói và sự kiện Stripe.</p>
+
+<h2 id="links">Liên kết chia sẻ</h2>
+<p>Liên kết chia sẻ mở trên một trang tĩnh tại <code>getplaintext.org/s/</code>, trang này giải mã ngay trong trình duyệt, và máy chủ của bạn không bao giờ thấy khóa, vì khóa chỉ nằm trong phần fragment của liên kết. Để dùng tên miền riêng cho cả trang đó, hãy lưu trữ một bản sao của <code>docs/s/</code> từ kho mã nguồn ở bất cứ đâu ngoại trừ chính máy chủ kho, và đặt <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>, giữ nguyên dấu gạch chéo ở cuối, vì trang tải các tệp của nó từ cùng vị trí. Trang đó không được nằm trên máy chủ kho, vì bất kỳ ai cung cấp script của trang đều có thể đọc được khóa.</p>
+
+<h2 id="backups">Sao lưu</h2>
+<p>Hãy sao lưu volume <code>plaintext</code>. Sao chép từng tệp của một cơ sở dữ liệu SQLite đang chạy có thể bắt gặp nó giữa chừng một lần ghi, nên máy chủ còn ghi một bản sao nhất quán của chính nó vào <code>/data/backup/plaintext.db</code> khi khởi động và mỗi giờ sau đó, thay bản sao trước chỉ trong một bước. Vì vậy, mọi bản sao lưu của volume đều chứa một cơ sở dữ liệu hoàn chỉnh cũ nhất là một giờ, kể cả khi các tệp đang chạy trong đó không khớp nhau. Các kho của bạn chỉ có trong đó dưới dạng bản mã, nhưng bản sao lưu cũng chứa những gì máy chủ có thể thấy, như tên người dùng, tư cách thành viên, tên thiết bị và địa chỉ IP, nên hãy giữ nó riêng tư như chính máy chủ.</p>
+
+<h3 id="restore">Khôi phục</h3>
+<p>Hãy dừng máy chủ trước và giữ nguyên trạng thái dừng cho đến khi bản sao vào đúng chỗ, vì một máy chủ đang chạy sẽ ghi đè bản sao tốt bằng một trong các tệp đang chạy vừa được khôi phục. Khôi phục volume từ bản sao lưu, sau đó thay cơ sở dữ liệu đang chạy bằng bản sao và xóa nhật ký ghi trước (write-ahead log) đang chạy nằm cạnh nó, vì nếu không SQLite sẽ phát lại nhật ký cũ lên tệp vừa khôi phục:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Quản lý người dùng</h2>
+<p>Quản trị viên mời người khác bằng <code>plaintext user invite</code>, liệt kê họ bằng <code>plaintext user ls</code> và có thể vô hiệu hóa một tài khoản bằng <code>plaintext user disable</code>, lệnh này kết thúc các phiên của tài khoản và vô hiệu hóa các tác nhân thuộc sở hữu của nó. Nếu đó là nhầm lẫn, <code>plaintext user enable</code> cho phép người đó đăng nhập lại, dù các tác nhân của họ vẫn bị tắt và mọi gói đăng ký Stripe đã bị hủy khi vô hiệu hóa vẫn bị hủy. Không ai, kể cả quản trị viên, có thể khôi phục tài khoản hay đọc một kho: mất mật khẩu, hoặc mất khóa bí mật cùng với mọi thiết bị, đồng nghĩa với việc dữ liệu của tài khoản đó sẽ mất hẳn, vì bất kỳ cách khôi phục nào cũng sẽ là một bản sao của các khóa nằm ở nơi khác.</p>
+    <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/">&larr; Tổng quan</a><a href="/vi/docs/apps/">Ứng dụng &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>Plaintext được cấp phép MIT và do <a href="https://borodutch.com">Borodutch</a> phát triển. Tài liệu này được soạn từ <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> và <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, nơi có mọi chi tiết.</p>
+  <nav aria-label="Chân trang">
+    <a href="/vi/">trang chủ</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">mã nguồn</a> <a href="/terms/">điều khoản</a> <a href="/privacy/">quyền riêng tư</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Ngôn ngữ"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi" aria-current="page">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>

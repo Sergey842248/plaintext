@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR" data-copied="Copiado para a área de transferência">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://vault.getplaintext.org; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-hospedagem do servidor · Documentação do Plaintext</title>
+<meta name="description" content="Rode o servidor do Plaintext com um único comando do Docker ou um binário estático, coloque-o atrás de HTTPS no seu domínio, em um endereço da rede local ou em um nome do Tailscale, configure-o, faça backup e restaure.">
+<link rel="canonical" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<!-- hreflang -->
+<link rel="alternate" hreflang="en" href="https://getplaintext.org/docs/self-hosting/">
+<link rel="alternate" hreflang="ar" href="https://getplaintext.org/ar/docs/self-hosting/">
+<link rel="alternate" hreflang="de" href="https://getplaintext.org/de/docs/self-hosting/">
+<link rel="alternate" hreflang="es" href="https://getplaintext.org/es/docs/self-hosting/">
+<link rel="alternate" hreflang="fr" href="https://getplaintext.org/fr/docs/self-hosting/">
+<link rel="alternate" hreflang="hi" href="https://getplaintext.org/hi/docs/self-hosting/">
+<link rel="alternate" hreflang="id" href="https://getplaintext.org/id/docs/self-hosting/">
+<link rel="alternate" hreflang="it" href="https://getplaintext.org/it/docs/self-hosting/">
+<link rel="alternate" hreflang="ja" href="https://getplaintext.org/ja/docs/self-hosting/">
+<link rel="alternate" hreflang="ko" href="https://getplaintext.org/ko/docs/self-hosting/">
+<link rel="alternate" hreflang="nl" href="https://getplaintext.org/nl/docs/self-hosting/">
+<link rel="alternate" hreflang="pl" href="https://getplaintext.org/pl/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-BR" href="https://getplaintext.org/pt-br/docs/self-hosting/">
+<link rel="alternate" hreflang="pt-PT" href="https://getplaintext.org/pt-pt/docs/self-hosting/">
+<link rel="alternate" hreflang="ru" href="https://getplaintext.org/ru/docs/self-hosting/">
+<link rel="alternate" hreflang="sv" href="https://getplaintext.org/sv/docs/self-hosting/">
+<link rel="alternate" hreflang="th" href="https://getplaintext.org/th/docs/self-hosting/">
+<link rel="alternate" hreflang="tr" href="https://getplaintext.org/tr/docs/self-hosting/">
+<link rel="alternate" hreflang="uk" href="https://getplaintext.org/uk/docs/self-hosting/">
+<link rel="alternate" hreflang="vi" href="https://getplaintext.org/vi/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hans" href="https://getplaintext.org/zh-hans/docs/self-hosting/">
+<link rel="alternate" hreflang="zh-Hant" href="https://getplaintext.org/zh-hant/docs/self-hosting/">
+<link rel="alternate" hreflang="x-default" href="https://getplaintext.org/docs/self-hosting/">
+<!-- /hreflang -->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=3">
+<script type="module" src="/field.js?v=4"></script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Plaintext">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://getplaintext.org/pt-br/docs/self-hosting/">
+<meta property="og:title" content="Auto-hospedagem do servidor · Documentação do Plaintext">
+<meta property="og:description" content="Rode o servidor do Plaintext com um único comando do Docker ou um binário estático, coloque-o atrás de HTTPS no seu domínio, em um endereço da rede local ou em um nome do Tailscale, configure-o, faça backup e restaure.">
+<meta property="og:image" content="https://getplaintext.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O logotipo do Plaintext e a frase “Um gerenciador de senhas pós-quântico que nenhum servidor jamais consegue ler” sobre linhas de texto cifrado em uma página escura.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getplaintext.org/og.png">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pt-br/"}, {"@type": "ListItem", "position": 2, "name": "Documentação", "item": "https://getplaintext.org/pt-br/docs/"}, {"@type": "ListItem", "position": 3, "name": "Auto-hospedagem do servidor", "item": "https://getplaintext.org/pt-br/docs/self-hosting/"}], "inLanguage": "pt-BR"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="sky band" aria-hidden="true" data-density="0.8"></div>
+
+<header class="top" data-calm>
+  <a class="mark" href="/pt-br/" aria-label="Página inicial do Plaintext" translate="no">plain<span>text</span></a>
+  <nav aria-label="Site">
+    <a href="/pt-br/docs/">documentação</a> <a href="/pt-br/docs/self-hosting/" aria-current="page">auto-hospedagem</a> <a href="/pt-br/docs/security/">segurança</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a>
+  </nav>
+</header>
+
+<main id="main" class="docs" data-say="docker run ghcr.io/backmeupplz/plaintext-server|PLAINTEXT_URL=https://vault.example.com|um endereco local ou do tailscale|/data/backup/plaintext.db">
+  <div class="dochead">
+    <p class="kicker" data-calm><b>documentação</b> &middot; auto-hospedagem</p>
+    <h1 data-calm>Rode seu próprio servidor do Plaintext</h1>
+    <p data-calm>O servidor é um único binário estático em Rust com SQLite, que armazena blocos selados e confere quem pode buscá-los. Ele não precisa de nenhum outro serviço, então uma VPS pequena ou um computador em casa já bastam.</p>
+  </div>
+  <nav class="toc" aria-label="Documentação">
+    <ol>
+      <li><a href="/pt-br/docs/">Visão geral</a></li>
+      <li><a href="/pt-br/docs/self-hosting/" aria-current="page">Auto-hospedagem</a></li>
+      <li><a href="/pt-br/docs/apps/">Apps</a></li>
+      <li><a href="/pt-br/docs/extension/">Extensão</a></li>
+      <li><a href="/pt-br/docs/cli/">Linha de comando</a></li>
+      <li><a href="/pt-br/docs/sharing/">Compartilhamento</a></li>
+      <li><a href="/pt-br/docs/agents/">Agentes e MCP</a></li>
+      <li><a href="/pt-br/docs/security/">Modelo de segurança</a></li>
+    </ol>
+  </nav>
+  <article>
+<h2 id="run">Iniciar o servidor</h2>
+<pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
+  -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
+<p>A imagem roda em amd64 e arm64 e contém só o binário estático do servidor. O Docker Hub tem a mesma imagem como <code>backmeupplz/plaintext-server</code>, e <code>docker build -t plaintext .</code> no repositório gera uma imagem a partir do código-fonte. Se preferir não usar o Docker, cada <a href="https://github.com/backmeupplz/plaintext/releases/latest">versão</a> também traz binários <code>plaintext-server</code> para Linux (estáticos) e macOS, que leem as mesmas configurações e guardam o banco de dados onde <code>PLAINTEXT_DB</code> indicar.</p>
+<p>A imagem roda em amd64 e arm64 e contém só o binário estático do servidor, e <code>docker build -t plaintext .</code> no repositório gera uma imagem a partir do código-fonte. Se preferir não usar o Docker, cada <a href="https://github.com/backmeupplz/plaintext/releases/latest">versão</a> também traz binários <code>plaintext-server</code> para Linux (estáticos) e macOS, que leem as mesmas configurações e guardam o banco de dados onde <code>PLAINTEXT_DB</code> indicar.</p>
+<p>No Umbrel, abra o menu da App Store, escolha <em>Community App Stores</em> e adicione <code>https://github.com/backmeupplz/plaintext-apps</code>; depois instale o Plaintext a partir dela. Ele já conhece o nome do seu Umbrel na rede de casa, e no umbrelOS 2.0 ou mais recente qualquer outro endereço pelo qual você se conecte, como o endereço IP, vai nas configurações do app, ao lado desse nome.</p>
+<p>No TrueNAS, encontre o Plaintext entre os apps da comunidade no catálogo de Apps, instale-o e informe o endereço que seus dispositivos usam, como <code>http://truenas.local:30727</code> com o nome do seu servidor.</p>
+<p>A imagem não tem shell, curl nem wget, então uma verificação de saúde do contêiner roda o próprio binário do servidor (versão 0.1.11 ou mais recente): <code>/plaintext-server health</code> faz uma requisição a <code>/health</code> em <code>PLAINTEXT_ADDR</code> (no loopback, quando esse endereço é curinga, como <code>0.0.0.0</code>) e sai com 0 se receber 200 em poucos segundos, ou com 1 caso contrário. No Docker Compose:</p>
+<pre><code>healthcheck:
+  test: ["CMD", "/plaintext-server", "health"]
+  interval: 30s
+  timeout: 10s</code></pre>
+
+<h2 id="address">Dê um endereço a ele</h2>
+<p>Coloque o servidor atrás de HTTPS no endereço que quiser, seja seu próprio domínio, um endereço na sua rede local ou um nome do Tailscale, e defina <code>PLAINTEXT_URL</code> com esse endereço. Os clientes assinam cada login para o endereço que digitaram, e o servidor recusa logins assinados para qualquer outro, então um servidor parecido não consegue repassar seu login ao verdadeiro. Sem <code>PLAINTEXT_URL</code>, só <code>localhost</code> consegue entrar. Se os clientes acessam o servidor por vários nomes, separe-os com vírgulas.</p>
+<p>O comando acima publica a porta só na própria máquina, para que um proxy reverso nessa mesma máquina consiga acessá-la. Se o seu proxy roda em outro lugar, tire o <code>127.0.0.1:</code>. Um endereço <code>https://</code> também faz toda resposta enviar <code>Strict-Transport-Security</code>. A linha de comando recusa <code>http://</code> simples, exceto na sua própria máquina e em redes privadas.</p>
+
+<h2 id="first-account">Criar a primeira conta</h2>
+<p>A primeira conta criada se torna a de administrador, sem nenhum código para digitar, então crie a sua assim que o servidor estiver no ar, em um app ou com <code>plaintext signup</code>. Todos os outros precisam de um convite de uso único de um administrador, que <code>plaintext user invite</code> cria e que vale por sete dias. Um convite também verifica as duas pessoas uma para a outra, então nenhuma delas precisa confiar no servidor quanto às chaves da outra. O servidor não armazena endereços de e-mail.</p>
+
+<h2 id="settings">Configurações</h2>
+<p>Tudo é opcional, exceto <code>PLAINTEXT_URL</code> em qualquer lugar que não seja sua própria máquina.</p>
+<table>
+<thead><tr><th scope="col">variável</th><th scope="col">o que faz</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_URL</code></th><td>O endereço que os clientes usam, como <code>https://vault.example.com</code> (separe vários com vírgulas). Os logins são assinados para ele, e o servidor recusa logins assinados para qualquer outro endereço.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_ADDR</code></th><td>O endereço de escuta, <code>0.0.0.0:8080</code> por padrão.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_DB</code></th><td>O caminho do banco de dados, <code>plaintext.db</code>, ou <code>/data/plaintext.db</code> na imagem.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRUST_PROXY=1</code></th><td>O servidor fica atrás de um único proxy reverso que define <code>X-Forwarded-For</code>, então os limites de requisições contam o endereço que o proxy viu. Deixe sem definir se os clientes podem acessar o servidor diretamente, senão eles poderiam escolher o próprio endereço.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_QUOTA_MB</code></th><td>Quanto cada conta pode armazenar. Gravações acima disso são recusadas, enquanto ler, apagar e remover pessoas de cofres continuam funcionando. Sem definir, não há limite.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_LINK_PAGE</code></th><td>Lida pela linha de comando, não pelo servidor: onde os links de compartilhamento abrem, se você hospeda sua própria cópia do visualizador (veja <a href="#links">links de compartilhamento</a>).</td></tr>
+</tbody>
+</table>
+
+<h3 id="hosted">Como oferecer um serviço hospedado</h3>
+<p>O mesmo servidor pode oferecer um serviço para pessoas que você não conhece, como faz o Plaintext Cloud. Estas configurações servem só para isso:</p>
+<table>
+<thead><tr><th scope="col">variável</th><th scope="col">o que faz</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>PLAINTEXT_SIGNUP=open</code></th><td>Qualquer pessoa pode criar uma conta sem convite. As pessoas passam a ser encontradas pelo nome de usuário exato, só administradores podem listar todo mundo, e cada endereço tem no máximo 10 cadastros e 30 tentativas de login falhas por hora.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_SETUP_CODE</code></th><td>Obrigatório com cadastro aberto enquanto o servidor não tem nenhuma conta: uma sequência aleatória sem pontos que a primeira conta precisa informar, para que você se torne o administrador, e não o primeiro estranho que encontrar o servidor.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TRIAL_DAYS</code></th><td>Cada conta depois da primeira começa em um plano de teste com essa quantidade de dias. Quando um plano vence, a conta fica somente leitura até ser renovada, embora ler, exportar e apagar continuem funcionando. O administrador define os planos com <code>plaintext user plan</code>. Defina também <code>PLAINTEXT_QUOTA_MB</code>, já que é isso que os planos de teste e pagos podem armazenar.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_PURGE_SINCE</code></th><td>Apaga contas que estão somente leitura há 12 meses sem nenhuma entrada, contando a partir deste momento (segundos desde 1970), no mínimo. Defina só se os seus termos permitirem isso, e depois que todos os apps que as pessoas do seu servidor usam avisarem sobre isso. Uma conta que já pagou pelo Stripe só é apagada 60 dias depois de um e-mail para o endereço informado no checkout, o que exige <code>PLAINTEXT_MAILGUN_API_KEY</code> e <code>PLAINTEXT_MAILGUN_DOMAIN</code>. Esse e-mail foi escrito para o Plaintext Cloud (ele cita o nome do serviço, aponta para os termos dele e manda as respostas para o endereço de suporte dele), então no seu próprio servidor deixe essas variáveis sem definir, e essas contas permanecem. Sem definir, nada nunca é apagado.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_WEBHOOK_SECRET</code>, <code>PLAINTEXT_STRIPE_PRICES</code></th><td>Deixa os eventos de checkout e de fatura do Stripe manterem ativos os planos das contas pagantes, só para os ids de preço listados.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_STRIPE_API_KEY</code></th><td>Uma chave restrita com Subscriptions: write, para que apagar ou desativar uma conta cancele a assinatura dela (e Checkout Sessions: read para o e-mail antes de uma exclusão, acima). Além do Mailgun (acima) e de um bucket (abaixo), é a única conexão de saída do servidor.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_TEAMS=1</code></th><td>Permite que uma pessoa pague os planos de outras pessoas como uma equipe, por vaga, por meio de Checkout Sessions do Stripe que o servidor cria, e escolha quem faz parte dela. O proprietário não consegue ler os dados de ninguém. Deixe as mudanças de quantidade desativadas no portal do cliente do Stripe, já que as vagas mudam pelo Plaintext, e faça o webhook também enviar <code>customer.subscription.deleted</code>.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_CHECKOUT_URL</code></th><td>Onde as pessoas pagam por um plano, como um Payment Link do Stripe. Quem está em um plano de teste ou vencido recebe esse endereço, e os apps só o oferecem quando ele fica no próprio domínio do Stripe.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_S3_BUCKET</code> e o resto de <code>PLAINTEXT_S3_*</code></th><td>Guarda os anexos em um bucket compatível com S3 (Amazon S3, Cloudflare R2, Backblaze B2, MinIO) em vez do banco de dados. O <code>plaintext-server move-files-to-s3</code> move os que já estão armazenados, com o servidor rodando. Faça backup do bucket com versionamento e uma regra de ciclo de vida, como o README explica.</td></tr>
+<tr><th scope="row"><code>PLAINTEXT_NOTICE</code>, <code>PLAINTEXT_NOTICE_URL</code></th><td>Um aviso que todos os apps mostram a cada pessoa até ela dispensá-lo, como uma mudança futura nos seus termos (<code>\n</code> começa uma nova linha), com um botão que abre o endereço <code>https://</code> simples, se você informar um.</td></tr>
+</tbody>
+</table>
+<p>O <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> descreve cada uma delas por completo, e a seção “Plans” do DESIGN.md explica como funcionam os planos e os eventos do Stripe.</p>
+
+<h2 id="links">Links de compartilhamento</h2>
+<p>Os links de compartilhamento abrem em uma página estática em <code>getplaintext.org/s/</code> que descriptografa no navegador, e o seu servidor nunca vê a chave do link, que só viaja no fragmento do link. Para usar seu próprio domínio também para essa página, hospede uma cópia de <code>docs/s/</code> do repositório em qualquer lugar, menos no próprio servidor de cofres, e defina <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>, mantendo a barra no final, já que a página carrega os arquivos dela do mesmo lugar onde está. Ela não pode ficar no servidor de cofres, porque quem serve o script dessa página poderia ler a chave do link.</p>
+
+<h2 id="backups">Backups</h2>
+<p>Faça backup do volume <code>plaintext</code>. Copiar arquivo por arquivo um banco de dados SQLite em uso pode pegá-lo no meio de uma gravação, então o servidor também grava uma cópia consistente de si mesmo em <code>/data/backup/plaintext.db</code> quando inicia e a cada hora depois disso, substituindo a cópia anterior de uma só vez. Assim, todo backup do volume contém um banco de dados inteiro com no máximo uma hora, mesmo que os arquivos em uso dentro dele não batam. Seus cofres estão nele só como texto cifrado, mas ele também contém o que o servidor consegue ver, como nomes de usuário, participações em cofres, nomes de dispositivos e endereços IP, então mantenha-o tão privado quanto o próprio servidor.</p>
+
+<h3 id="restore">Restauração</h3>
+<p>Pare o servidor primeiro e mantenha-o parado até a cópia estar no lugar, porque um servidor rodando sobrescreveria a cópia boa com um dos arquivos em uso restaurados. Restaure o volume a partir do backup, depois substitua o banco de dados em uso pela cópia e apague o log write-ahead em uso ao lado dele, já que, do contrário, o SQLite reaplicaria o log antigo no arquivo restaurado:</p>
+<pre><code>docker stop plaintext
+<span class="c"># restore the plaintext volume from your backup here</span>
+docker run --rm -v plaintext:/data busybox sh -c 'rm -f /data/plaintext.db-wal /data/plaintext.db-shm && cp /data/backup/plaintext.db /data/plaintext.db && chown -R 65532:65532 /data'
+docker start plaintext</code></pre>
+
+<h2 id="admin">Cuidando das pessoas</h2>
+<p>Um administrador convida pessoas com <code>plaintext user invite</code>, lista todas com <code>plaintext user ls</code> e pode desativar uma conta com <code>plaintext user disable</code>, o que encerra as sessões dela e desativa os agentes que pertencem a ela. Se foi um engano, <code>plaintext user enable</code> deixa a pessoa entrar de novo, mas os agentes dela continuam desativados, e qualquer assinatura do Stripe que a desativação cancelou continua cancelada. Ninguém, nem mesmo o administrador, consegue recuperar uma conta ou ler um cofre: uma senha perdida, ou uma chave secreta perdida junto com todos os dispositivos, significa que os dados dessa conta se foram, porque qualquer recuperação seria uma cópia das chaves em outro lugar.</p>
+    <nav class="next" aria-label="Anterior e próxima"><a href="/pt-br/docs/">&larr; Visão geral</a><a href="/pt-br/docs/apps/">Apps &rarr;</a></nav>
+  </article>
+</main>
+
+<footer>
+  <p>O Plaintext tem licença MIT e é feito por <a href="https://borodutch.com">Borodutch</a>. Esta documentação vem do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md">README.md</a> e do <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/DESIGN.md">DESIGN.md</a>, que trazem todos os detalhes.</p>
+  <nav aria-label="Rodapé">
+    <a href="/pt-br/">início</a> <a href="https://github.com/backmeupplz/plaintext/releases/latest">versões</a> <a href="https://git.borodutch.com/backmeupplz/plaintext">código-fonte</a> <a href="/terms/">termos</a> <a href="/privacy/">privacidade</a>
+  </nav>
+    <!-- languages --><nav class="langs" aria-label="Idioma"><a href="/docs/self-hosting/" hreflang="en" lang="en">English</a> <a href="/ar/docs/self-hosting/" hreflang="ar" lang="ar">العربية</a> <a href="/de/docs/self-hosting/" hreflang="de" lang="de">Deutsch</a> <a href="/es/docs/self-hosting/" hreflang="es" lang="es">Español</a> <a href="/fr/docs/self-hosting/" hreflang="fr" lang="fr">Français</a> <a href="/hi/docs/self-hosting/" hreflang="hi" lang="hi">हिन्दी</a> <a href="/id/docs/self-hosting/" hreflang="id" lang="id">Bahasa Indonesia</a> <a href="/it/docs/self-hosting/" hreflang="it" lang="it">Italiano</a> <a href="/ja/docs/self-hosting/" hreflang="ja" lang="ja">日本語</a> <a href="/ko/docs/self-hosting/" hreflang="ko" lang="ko">한국어</a> <a href="/nl/docs/self-hosting/" hreflang="nl" lang="nl">Nederlands</a> <a href="/pl/docs/self-hosting/" hreflang="pl" lang="pl">Polski</a> <a href="/pt-br/docs/self-hosting/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a> <a href="/pt-pt/docs/self-hosting/" hreflang="pt-PT" lang="pt-PT">Português (Portugal)</a> <a href="/ru/docs/self-hosting/" hreflang="ru" lang="ru">Русский</a> <a href="/sv/docs/self-hosting/" hreflang="sv" lang="sv">Svenska</a> <a href="/th/docs/self-hosting/" hreflang="th" lang="th">ไทย</a> <a href="/tr/docs/self-hosting/" hreflang="tr" lang="tr">Türkçe</a> <a href="/uk/docs/self-hosting/" hreflang="uk" lang="uk">Українська</a> <a href="/vi/docs/self-hosting/" hreflang="vi" lang="vi">Tiếng Việt</a> <a href="/zh-hans/docs/self-hosting/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a> <a href="/zh-hant/docs/self-hosting/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></nav><!-- /languages -->
+</footer>
+</body>
+</html>
