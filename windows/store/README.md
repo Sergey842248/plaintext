@@ -40,31 +40,13 @@ Both keep their data in the same `%LOCALAPPDATA%\Plaintext`, since the manifest 
 **Markets:** all. **Privacy policy:** https://getplaintext.org/privacy/. **Website:** https://getplaintext.org.
 **Support contact:** support@borodutch.com.
 
-**Short description:** A password manager that encrypts your vaults on your own devices, with post-quantum
-cryptography, before any server sees them.
-
-**Description:**
-
-Plaintext is an open-source password manager that keeps your logins, passkeys, notes and files in vaults encrypted on your own devices, with post-quantum cryptography, before anything reaches a server. You can sync through Plaintext Cloud or run the server yourself, and either way the server only ever holds ciphertext.
-
-The Windows app holds your vaults and everything in them. You can search and edit items, generate strong passwords, keep one-time codes, attach files, share a vault with family or a team, and send a single item to someone through a link that needs no account. Watchtower points out weak, reused and exposed passwords.
-
-You unlock with your password or with Windows Hello, and Plaintext locks itself again when you step away. The Plaintext browser extension can unlock through the app, so the browser never needs your password.
-
-Your account starts with a password and a Secret Key that never leaves your devices, which means nobody but you can open your vaults, not even the people who run the server. The same account works in every other Plaintext app, in the web app at getplaintext.org and from the command line.
-
-Keep lists of platforms and other products out of the description: the Chrome Web Store rejected one as keyword spam.
-
-**Features** (one per line in Partner Center):
-- Vaults encrypted on your device with post-quantum cryptography
-- Sync through Plaintext Cloud or a server you run yourself
-- Unlock with Windows Hello
-- Logins, passkeys, one-time codes, notes and files
-- Shared vaults for families and teams
-- Watchtower for weak, reused and exposed passwords
-- Open source under the MIT license
-
-**Search terms:** password manager, passwords, passkeys, post-quantum, encryption, self-hosted, two-factor.
+**Short description, description, features and search terms:** `listing/en.md`, and in each of the 21 languages
+`listing/<language>.md` (the codes of `i18n/`; `tools/store/check.py` checks them in CI). To put them all into Partner
+Center at once, run `python3 tools/store/msstore.py <folder>` and import that folder in the submission (Store
+listings → Import listings → Import folder). It fills one column per language of the MSIX manifest, with the
+screenshots below in the default column for every language. Partner Center's guidance is to keep URLs out of the
+description, and keep lists of platforms and other products out too: the Chrome Web Store rejected one as keyword
+spam.
 
 **Screenshots:** 1-items.png, 2-family.png, 3-watchtower.png and 4-generator.png here, 1440×900 (the Store takes
 1366×768 or larger). They come from a `build.ps1 -Screenshots` build (windows/README.md: the PC captures WinUI windows

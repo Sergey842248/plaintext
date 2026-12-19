@@ -9,6 +9,7 @@ The listings live in the repo, in English and in the 21 languages of `i18n/` (th
 | Google Play | `fastlane/metadata/android/<language>/` (F-Droid reads it too) | `listings.py play`, by hand |
 | Firefox Add-ons | `extension/store/listing/<code>.txt` and the summaries in `extension/_locales/`; AMO doesn't take ar, hi, id or th, which see the English | release.yml's firefox job (`publish.py firefox-listing`) |
 | Chrome Web Store, Edge Add-ons | the same files | their dashboards, by hand |
+| Microsoft Store (the Windows app) | `windows/store/listing/<code>.md` | `msstore.py <folder>`, then Partner Center's Import listings |
 
 `es-MX` (App Store) and `es-419` (Play) are copies of the Spanish, for Latin America. `python3 tools/store/check.py`
 (run in CI) checks every language is there, within each store's limits, and keeps the English URLs and numbers.
@@ -77,5 +78,9 @@ key, and that is on purpose: Edge would otherwise need a description and logo in
 release job's next submission. Add each language by hand in Partner Center (Edge → the extension → Store listings →
 Add a language), paste its description, and duplicate the logo to it; the short description stays the English one.
 
-The Windows app isn't in the Microsoft Store yet; its listing will need the same texts and the languages declared in
-the MSIX manifest.
+## Microsoft Store
+
+The Windows app isn't in the Microsoft Store yet. Its listing is in `windows/store/listing/`, one file per language,
+and `python3 tools/store/msstore.py <folder>` turns them into a folder that Partner Center's Import listings takes in
+one go (windows/store/README.md has the rest of the submission). The MSIX declares English and the same 21 languages (check.py makes sure), so Partner
+Center shows a listing for each of them as soon as the package is uploaded.

@@ -4,7 +4,8 @@
     python3 tools/store/check.py [LANGUAGE...]
 
 Each language needs its App Store listing (appstore/<locale>/listing.md), its Google Play texts
-(fastlane/metadata/android/<language>/) and its browser-store description (extension/store/listing/<language>.txt),
+(fastlane/metadata/android/<language>/), its browser-store description (extension/store/listing/<language>.txt) and
+its Microsoft Store listing (windows/store/listing/<language>.md),
 every field within its store's limit, and every URL and number of the English text (prices, key sizes, days), and its
 screenshots (tools/store/shots.py): every set listings.py sends, each with its screens at its store's sizes.
 es-MX (App Store) and es-419 (Play) are copies of the Spanish, for Latin America."""
@@ -27,6 +28,10 @@ APPSTORE = {"Name": 30, "Subtitle": 30, "Keywords": 100, "Description": 4000}
 OPTIONAL = {"Promotional text": 170}
 PLAY = {"title.txt": 30, "short_description.txt": 80, "full_description.txt": 4000}
 BROWSER = (250, 10000)  # Edge's limits, the narrowest of the browser stores
+# windows/store/listing/<language>.md (Partner Center): a field's limit; Features and Search terms are one per line,
+# at most 20 features and 7 search terms of 21 words in all. The short description takes 1000, but only 270 show.
+WINDOWS = {"Short description": 270, "Description": 10000, "Features": 200, "Search terms": 30}
+WINDOWS_LINES = {"Features": 20, "Search terms": 7}
 # appstore/screenshots/<locale>/<folder>: each screen's size, in order (listings.DISPLAYS); a Duo's are 3 of its cover
 # display, then 2 of the inner one; a Mac's at 1x or 2x
 SHOTS = {"": [{(1320, 2868)}] * 3, "ipad-13": [{(2064, 2752)}] * 3, "duo": [{(1398, 2034)}] * 3 + [{(2853, 2007)}] * 2,
@@ -131,7 +136,50 @@ def check(language, errors):
         errors.append(f"extension/store/listing/{language}.txt: lost {lost}")
 
 
+def check_windows(language, errors):
+    path = f"windows/store/listing/{language}.md"
+    if not os.path.isfile(os.path.join(ROOT, path)):
+        return errors.append(f"{path}: missing")
+    english, texts = sections(os.path.join(ROOT, "windows/store/listing/en.md")), sections(os.path.join(ROOT, path))
+    if list(texts) != list(english):
+        errors.append(f"{path}: sections {list(texts)}, not {list(english)}")
+    split = lambda name, text: text.splitlines() if name in WINDOWS_LINES else [text]
+    for name, limit in WINDOWS.items():
+        lines, want = split(name, texts.get(name, "")), len(split(name, english[name]))
+        if len(lines) != want or len(lines) > WINDOWS_LINES.get(name, 1):
+            errors.append(f"{path}: {name} has {len(lines)} lines; the English has {want}, and Partner Center takes {WINDOWS_LINES.get(name, 1)} at most")
+        for line in lines:
+            if len(line) > limit:
+                errors.append(f"{path}: {name} \"{line[:40]}\" is {len(line)} characters, over {limit}")
+            if not line or (name in WINDOWS_LINES and (line != line.strip() or line[0] in "-*•")):
+                errors.append(f"{path}: {name} line \"{line[:40]}\" is empty, padded or bulleted")
+            if re.search(r"https?://|getplaintext\.org", line):
+                errors.append(f"{path}: a URL in {name} (Partner Center asks for none)")
+    lost = missing(english["Description"], texts.get("Description", ""))
+    if lost and language != "en":
+        errors.append(f"{path}: the Description lost {lost}")
+    terms = texts.get("Search terms", "").split()
+    if len(terms) > 21:
+        errors.append(f"{path}: Search terms have {len(terms)} words, over 21")
+
+
+def check_windows_package(languages, errors):
+    """The MSIX declares en-us and every listing's language, and the screenshots fit Partner Center"""
+    xml = read("windows/App/AppxManifest.xml")
+    declared = {c.lower() for c in re.findall(r'<Resource Language="([^"]+)"', xml)}
+    if declared != {"en-us", *(c.lower() for c in languages)}:
+        errors.append(f"windows/App/AppxManifest.xml: declares {sorted(declared)}, not en-us and {sorted(languages)}")
+    shots = glob.glob(os.path.join(ROOT, "windows/store/*.png"))
+    if not 1 <= len(shots) <= 9:
+        errors.append(f"windows/store: {len(shots)} screenshots, not 1–9")
+    for f in shots:
+        w, h = size(f) or (0, 0)  # not a PNG or JPEG
+        if min(w, h) < 768 or max(w, h) < 1366:
+            errors.append(f"windows/store/{os.path.basename(f)}: {w}×{h}, under 1366×768")
+
+
 def check_english(errors):
+    check_windows("en", errors)
     texts = sections(os.path.join(ROOT, "appstore/listing.md"))
     for name, limit in {**APPSTORE, **OPTIONAL}.items():
         if len(texts.get(name, "")) > limit:
@@ -151,8 +199,10 @@ def main():
         sys.exit(f"No stores for {sorted(unknown)}: add them to STORES in tools/store/check.py")
     for language in languages:
         check(language, errors)
+        check_windows(language, errors)
     if not sys.argv[1:]:
         check_english(errors)
+        check_windows_package(languages, errors)
         for copy, source in COPIES.items():
             if not os.path.isfile(os.path.join(ROOT, copy)) or read(copy) != read(source):
                 errors.append(f"{copy}: not the same as {source}")
