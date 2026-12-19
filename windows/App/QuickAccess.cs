@@ -24,7 +24,7 @@ sealed class QuickAccessWindow : Window
     readonly MainWindow main;
     public IntPtr Hwnd { get; }
     readonly Grid root = new() { Padding = new Thickness(12) };
-    readonly TextBox search = new() { PlaceholderText = "Search Plaintext", FontSize = 16 };
+    readonly TextBox search = new() { PlaceholderText = L("Search Plaintext"), FontSize = 16 };
     readonly ListView list = new() { SelectionMode = ListViewSelectionMode.Single, Margin = new Thickness(0, 8, 0, 8) };
     readonly StackPanel footer = new() { Spacing = 6 };
     readonly Border locked = new() { Padding = new Thickness(12, 24, 12, 12) };
@@ -41,7 +41,7 @@ sealed class QuickAccessWindow : Window
     {
         this.model = model;
         this.main = main;
-        Title = "Plaintext Quick Access";
+        Title = L("Plaintext Quick Access");
         Hwnd = WindowNative.GetWindowHandle(this);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "plaintext.ico"));
         var p = OverlappedPresenter.Create();
@@ -53,7 +53,7 @@ sealed class QuickAccessWindow : Window
         AppWindow.SetPresenter(p);
         AppWindow.IsShownInSwitchers = false;
 
-        AutomationProperties.SetName(search, "Search Plaintext");
+        AutomationProperties.SetName(search, L("Search Plaintext"));
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -65,6 +65,7 @@ sealed class QuickAccessWindow : Window
         Grid.SetRow(footer, 2);
         root.Children.Add(footer);
         Content = root;
+        Ui.Localize(root);
 
         search.TextChanged += (_, _) => { model.Touch(); Fill(); };
         list.SelectionChanged += (_, _) => { if (!filling) Footer(); };
@@ -162,15 +163,15 @@ sealed class QuickAccessWindow : Window
         var col = Col(12);
         if (model.Known.Count == 0 || model.Onboarding)
         {
-            col.Children.Add(Title("Plaintext isn't set up yet", 20));
-            col.Children.Add(Primary("Open Plaintext", OpenMain));
+            col.Children.Add(Title(L("Plaintext isn't set up yet"), 20));
+            col.Children.Add(Primary(L("Open Plaintext"), OpenMain));
         }
         else
         {
-            col.Children.Add(Title("Plaintext is locked", 20));
+            col.Children.Add(Title(L("Plaintext is locked"), 20));
             if (model.Banner != null && !model.Unlocking) col.Children.Add(ErrorNote(model.Banner));
-            if (CanHello) col.Children.Add(Primary(model.Unlocking ? "Waiting for Windows Hello…" : "Unlock with Windows Hello", Unlock, enabled: !model.Unlocking));
-            col.Children.Add(CanHello ? Secondary("Unlock with password", OpenMain) : Primary("Open Plaintext to unlock", OpenMain));
+            if (CanHello) col.Children.Add(Primary(model.Unlocking ? L("Waiting for Windows Hello…") : L("Unlock with Windows Hello"), Unlock, enabled: !model.Unlocking));
+            col.Children.Add(CanHello ? Secondary(L("Unlock with password"), OpenMain) : Primary(L("Open Plaintext to unlock"), OpenMain));
         }
         locked.Child = col;
     }
@@ -202,7 +203,7 @@ sealed class QuickAccessWindow : Window
             AutomationProperties.SetName(item, Text.Untitled(s.Title) + (secondary.Length > 0 ? ", " + secondary : ""));
             list.Items.Add(item);
         }
-        if (items.Count == 0) list.Items.Add(new ListViewItem { Content = Muted(q.Length == 0 ? "No items yet." : $"Nothing matches “{q}”."), IsEnabled = false });
+        if (items.Count == 0) list.Items.Add(new ListViewItem { Content = Muted(q.Length == 0 ? L("No items yet") : Lf("Nothing matches “{query}”.", ("query", q))), IsEnabled = false });
         list.SelectedItem = list.Items.OfType<ListViewItem>().FirstOrDefault(i => i.Tag is ItemSummary s && was != null && Same(s, was))
             ?? list.Items.OfType<ListViewItem>().FirstOrDefault(i => i.Tag is ItemSummary);
         filling = false;
@@ -230,18 +231,18 @@ sealed class QuickAccessWindow : Window
             b.Click += (_, _) => act();
             buttons.Children.Add(b);
         }
-        if (CanType(s)) Add("Type", "Enter", () => Type(s), accent: true);
-        if (CanTypeCode(s)) Add("Type one-time code", CanType(s) ? "Ctrl+Enter" : "Enter", () => TypeCode(s), accent: !CanType(s));
-        if (s.HasPassword) Add("Copy password", "Ctrl+C", () => Copy(s, "password"));
-        if (s.HasUsername) Add("Copy username", "Ctrl+Shift+C", () => Copy(s, "username"));
-        if (s.HasTotp) Add("Copy one-time code", "Ctrl+Alt+C", () => Copy(s, "totp"));
+        if (CanType(s)) Add(L("Auto-Type"), "Enter", () => Type(s), accent: true);
+        if (CanTypeCode(s)) Add(L("Type one-time code"), CanType(s) ? "Ctrl+Enter" : "Enter", () => TypeCode(s), accent: !CanType(s));
+        if (s.HasPassword) Add(L("Copy password"), "Ctrl+C", () => Copy(s, "password"));
+        if (s.HasUsername) Add(L("Copy username"), "Ctrl+Shift+C", () => Copy(s, "username"));
+        if (s.HasTotp) Add(L("Copy one-time code"), "Ctrl+Alt+C", () => Copy(s, "totp"));
         var typing = CanType(s) || CanTypeCode(s);
-        Add("Open in Plaintext", typing ? "Ctrl+O" : "Enter", () => OpenItem(s), accent: !typing);
-        if (typing) footer.Children.Add(T($"Types into {Shorten(targetTitle)}", 12, P.Muted, wrap: false));
+        Add(L("Open in Plaintext"), typing ? "Ctrl+O" : "Enter", () => OpenItem(s), accent: !typing);
+        if (typing) footer.Children.Add(T(targetTitle.Length > 0 ? Lf("Types into {name}", ("name", Shorten(targetTitle))) : L("Types into the app you were in"), 12, P.Muted, wrap: false));
         footer.Children.Add(new ScrollViewer { Content = buttons, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
     }
 
-    static string Shorten(string title) => title.Length == 0 ? "the app you were in" : title.Length > 60 ? title[..(char.IsHighSurrogate(title[58]) ? 58 : 59)] + "…" : title;
+    static string Shorten(string title) => title.Length > 60 ? title[..(char.IsHighSurrogate(title[58]) ? 58 : 59)] + "…" : title;
 
     void Default()
     {
@@ -275,6 +276,7 @@ sealed class QuickAccessWindow : Window
     {
         var to = target;
         var name = Shorten(targetTitle);
+        var named = name.Length > 0;
         // Enter's repeats would reach the app before the keys and submit its form empty.
         for (var i = 0; i < 60 && Native.KeyDown(0x0D); i++) await Task.Delay(50);
         // It closed (or opened again over another app), Plaintext locked, or Enter is still held: nothing typed.
@@ -282,15 +284,16 @@ sealed class QuickAccessWindow : Window
         Hide();
         try
         {
-            if (!Native.IsWindow(to) || Native.ProcessOf(to) != targetProcess) { main.Notify($"Plaintext typed nothing, because {name} has closed."); return; }
-            if (Native.Elevated(to)) { main.Notify($"Windows doesn't let Plaintext type into {name}, which runs as administrator. Copy the password from Quick Access instead."); return; }
+            if (!Native.IsWindow(to) || Native.ProcessOf(to) != targetProcess) { main.Notify(named ? Lf("Plaintext typed nothing, because {name} has closed.", ("name", name)) : L("Plaintext typed nothing, because the app you were in has closed.")); return; }
+            if (Native.Elevated(to)) { main.Notify(named ? Lf("Windows doesn't let Plaintext type into {name}, which runs as administrator. Copy the password from Quick Access instead.", ("name", name)) : L("Windows doesn't let Plaintext type into the app you were in, which runs as administrator. Copy the password from Quick Access instead.")); return; }
             Native.SetForegroundWindow(to);
             for (var i = 0; i < 60 && (Native.GetForegroundWindow() != to || Native.ModifiersDown()); i++) await Task.Delay(50);
-            if (Native.GetForegroundWindow() != to) { main.Notify($"Plaintext couldn't bring {name} to the front, so it typed nothing."); return; }
-            if (Native.ModifiersDown()) { main.Notify("A key was still held, so Plaintext typed nothing. Let go of it and try again."); return; }
+            if (Native.GetForegroundWindow() != to) { main.Notify(named ? Lf("Plaintext couldn't bring {name} to the front, so it typed nothing.", ("name", name)) : L("Plaintext couldn't bring the app you were in to the front, so it typed nothing.")); return; }
+            if (Native.ModifiersDown()) { main.Notify(L("A key was still held, so Plaintext typed nothing. Let go of it and try again.")); return; }
             // Read only now: a one-time code is the current one, and nothing is typed if Plaintext locked meanwhile.
             if (model.Locked || what() is not { } keys) return;
-            if (!Native.Type(keys)) main.Notify($"Windows stopped Plaintext from typing into {name}.");
+            if (!Native.Type(keys)) main.Notify(named ? Lf("Windows stopped Plaintext from typing into {name}.", ("name", name)) : L("Windows stopped Plaintext from typing into the app you were in."));
+
             model.Touch();
         }
         catch (Exception e) { main.Notify(Text.Error(e)); }

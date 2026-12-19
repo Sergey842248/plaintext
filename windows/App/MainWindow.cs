@@ -76,6 +76,7 @@ sealed class MainWindow : Window
         root.Children.Add(banner);
         root.Children.Add(toast);
         Content = root;
+        Ui.Localize(root);
         banner.Closed += (_, _) => Model.DismissBanner();
         root.ActualThemeChanged += (_, _) => { Ui.P.Set(root.ActualTheme == ElementTheme.Dark); Render(); };
         Ui.P.Set(root.ActualTheme == ElementTheme.Dark);
@@ -235,7 +236,7 @@ sealed class MainWindow : Window
         {
             if (banner.ActionButton?.Tag as string != account + "/" + vault)
             {
-                var leave = new Button { Content = "Leave…", Tag = account + "/" + vault };
+                var leave = new Button { Content = L("Leave…"), Tag = account + "/" + vault };
                 leave.Click += (_, _) => Dialogs.Leave(Model, root.XamlRoot!, account, vault);
                 banner.ActionButton = leave;
             }
@@ -254,15 +255,15 @@ sealed class MainWindow : Window
         var d = new ContentDialog
         {
             XamlRoot = root.XamlRoot,
-            Title = $"A notice from {host}",
+            Title = Lf("A notice from {server}", ("server", host)),
             // Focusable, so the dialog focuses the text rather than OK, and the arrow keys scroll it. The margin keeps
             // the focus outline off the first letters and the overlay scrollbar off the last.
             Content = new ScrollViewer { IsTabStop = true, Content = new TextBlock { Text = n.Text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, Margin = new Thickness(6, 4, 18, 4) }, MaxHeight = 400 },
             // No close button and no default one: it pops up after a render, and an Enter or Escape
             // meant for something else mustn't dismiss it unread. Escaped, it's offered again.
-            PrimaryButtonText = "OK",
-            SecondaryButtonText = url != null ? $"Read more on {url.Host}" : "",
-        };
+            PrimaryButtonText = L("OK"),
+            SecondaryButtonText = url != null ? Lf("Read more on {host}", ("host", url.Host)) : "",
+        }.Localized();
         ContentDialogResult r;
         try { r = await d.ShowAsync(); }
         catch (Exception) { Model.NoticeNotShown(a.Id, n.Id); return; } // another dialog is open: the next render offers it again
@@ -291,7 +292,8 @@ sealed class MainWindow : Window
         var row = Ui.Row(8, text);
         if (t.Undo != null)
         {
-            var undo = new Button { Content = Ui.T("Undo", 14, Ui.P.Bg, bold: true), Background = new SolidColorBrush(Colors.Transparent), BorderThickness = new Thickness(0) };
+            var undo = new Button { Content = Ui.T(L("Undo"), 14,
+ Ui.P.Bg, bold: true), Background = new SolidColorBrush(Colors.Transparent), BorderThickness = new Thickness(0) };
             undo.Click += (_, _) => { t.Undo(); Model.DismissToast(t.Id); };
             row.Children.Add(undo);
         }

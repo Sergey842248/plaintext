@@ -17,7 +17,7 @@ namespace Plaintext;
 /// </summary>
 sealed class TeamSection
 {
-    const string Leaving = "They keep the team's cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.";
+    static string Leaving => L("They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.");
 
     readonly Model model;
     readonly string account;
@@ -56,34 +56,37 @@ sealed class TeamSection
 
     void Build()
     {
-        var col = Col(8, Label("Team").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        var col = Col(8, Label(L("Team")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         host.Child = col;
         host.Visibility = error != null || state != null ? Visibility.Visible : Visibility.Collapsed;
         if (error != null)
         {
             col.Children.Add(ErrorNote(error));
-            col.Children.Add(Secondary("Try again", () => _ = Load()).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Secondary(L("Try again"), () => _ = Load()).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
             return;
         }
         if (state == null) return;
         foreach (var i in state.Invites)
-            col.Children.Add(Card(Col(10, Line($"{i.Owner}'s team ", i.Name, " invites you."), Row(8,
-                Primary("Join", () => Dialogs.Run(model, () => Join(i)), !busy).Also(b => { b.MinWidth = 120; AutomationProperties.SetName(b, $"Join {i.Owner}'s team {i.Name}"); }),
-                Secondary("Decline", () => Do(c => c.DeclineTeam(account, i.Team), $"Declined {i.Owner}'s team {i.Name}."), !busy).Also(b => { b.MinWidth = 120; AutomationProperties.SetName(b, $"Decline {i.Owner}'s team {i.Name}"); }))), 14));
+            col.Children.Add(Card(Col(10, Line(Lf("{owner}’s team {team} invites you.", ("owner", i.Owner)), i.Name), Row(8,
+                Primary(L("Join"), () => Dialogs.Run(model, () => Join(i)), !busy).Also(b => { b.MinWidth = 120; AutomationProperties.SetName(b, Lf("Join {owner}'s team {team}", ("owner", i.Owner), ("team", i.Name))); }),
+                Secondary(L("Decline"), () => Do(c => c.DeclineTeam(account, i.Team), Lf("Declined {owner}’s team {team}.", ("owner", i.Owner), ("team", i.Name))), !busy).Also(b => { b.MinWidth = 120; AutomationProperties.SetName(b, Lf("Decline {owner}'s team {team}", ("owner", i.Owner), ("team", i.Name))); }))), 14));
         var t = state.Team;
         if (t == null)
         {
             if (state.Invites.Length > 0) return;
-            col.Children.Add(Muted("Pay for your family or team: one person pays for everyone's plan, and nobody can see anyone else's items."));
-            col.Children.Add(Secondary("Make a team", () => Dialogs.Run(model, NewTeam), !busy, Symbol.People).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Muted(L("Pay for your family or team: one person pays for everyone’s plan, and nobody can see anyone else’s items.")));
+            col.Children.Add(Secondary(L("Make a team"), () => Dialogs.Run(model, NewTeam), !busy, Symbol.People).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
             return;
         }
         if (!t.IsOwner)
         {
-            col.Children.Add(Line($"You're in {t.Owner}'s team ", t.Name, $", {Text.Paid(t)}."));
+            var date = t.Until is ulong until ? Text.DayOr(until) : "";
+            col.Children.Add(Line(t.Until == null ? Lf("You’re in {owner}’s team {team}, not paid for yet.", ("owner", t.Owner))
+                : t.Paid ? Lf("You’re in {owner}’s team {team}, paid until {date}.", ("owner", t.Owner), ("date", date))
+                : Lf("You’re in {owner}’s team {team}, its payment ran out on {date}.", ("owner", t.Owner), ("date", date)), t.Name));
             // A former owner whose card still pays for it (a handover) manages that subscription, and leaving cancels it.
-            if (Https(t.Manage) is { } m) col.Children.Add(Web($"Manage subscription at {m.Host}", m));
-            col.Children.Add(Danger("Leave team", () => Dialogs.Run(model, () => Leave(t))));
+            if (Https(t.Manage) is { } m) col.Children.Add(Web(Lf("Manage subscription at {host}", ("host", m.Host)), m));
+            col.Children.Add(Danger(L("Leave team"), () => Dialogs.Run(model, () => Leave(t))));
             return;
         }
         Owner(col, t);
@@ -91,55 +94,60 @@ sealed class TeamSection
 
     void Owner(StackPanel col, TeamInfo t)
     {
-        col.Children.Add(Line("", t.Name, $": {Text.Seats(t)}, {Text.Paid(t)}."));
-        if (Https(t.Checkout) is { } pay) col.Children.Add(Web($"Pay for {t.Asked} seat{(t.Asked == 1 ? "" : "s")} at {pay.Host}", pay));
-        if (t.Until == null) col.Children.Add(Muted("Once it's paid for, invite the people it pays for.", 12));
-        if (Https(t.Manage) is { } manage) col.Children.Add(Web($"Manage subscription at {manage.Host}", manage));
+        var (seats, date) = (Text.Seats(t), t.Until is ulong until ? Text.DayOr(until) : "");
+        col.Children.Add(Line(t.Until == null ? Lf("{team}: {seats}, not paid for yet.", ("seats", seats))
+            : t.Paid ? Lf("{team}: {seats}, paid until {date}.", ("seats", seats), ("date", date))
+            : Lf("{team}: {seats}, its payment ran out on {date}.", ("seats", seats), ("date", date)), t.Name));
+        if (Https(t.Checkout) is { } pay) col.Children.Add(Web(Lf("Pay for {n} seats at {host}", ("n", t.Asked), ("host", pay.Host)), pay));
+        if (t.Until == null) col.Children.Add(Muted(L("Once it’s paid for, invite the people it pays for."), 12));
+        if (Https(t.Manage) is { } manage) col.Children.Add(Web(Lf("Manage subscription at {host}", ("host", manage.Host)), manage));
 
         var list = Col(0);
         foreach (var m in t.Members)
         {
             var name = Row(6, T(m.Username, 15, semibold: true),
-                m.Verified ? Glyph("\uE8FB", 14, P.Accent).Also(g => { g.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(g, "Verified"); }) : null);
+                m.Verified ? Glyph("\uE8FB", 14, P.Accent).Also(g => { g.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(g, L("Verified")); }) : null);
             var actions = Row(4);
-            if (!m.Verified) actions.Children.Add(Link("Verify", () => verify(m.Username)).Also(b => AutomationProperties.SetName(b, $"Verify {m.Username}")));
+            if (!m.Verified) actions.Children.Add(Link(L("Verify"), () => verify(m.Username)).Also(b => AutomationProperties.SetName(b, Lf("Verify {name}", ("name", m.Username)))));
             if (!m.IsMe)
-                actions.Children.Add(Link("Remove", () => Dialogs.Run(model, () => Remove(m.Username))).Also(b =>
+                actions.Children.Add(Link(L("Remove"), () => Dialogs.Run(model, () => Remove(m.Username))).Also(b =>
                 {
                     b.Foreground = P.Danger;
                     b.IsEnabled = !busy;
-                    AutomationProperties.SetName(b, $"Remove {m.Username}");
+                    AutomationProperties.SetName(b, Lf("Remove {name}", ("name", m.Username)));
                 }));
             actions.VerticalAlignment = VerticalAlignment.Center;
             list.Children.Add(Spread(Col(2, name, Muted(Text.TeamMember(m), 12)), actions).Also(g => g.Padding = new Thickness(12, 8, 4, 8)));
         }
         foreach (var u in t.Invited)
-            list.Children.Add(Spread(Col(2, T(u, 15, semibold: true), Muted("Invited", 12)),
-                Link("Cancel invite", () => Do(c => c.TeamUninvite(account, u), $"{u} isn't invited any more.")).Also(b =>
+            list.Children.Add(Spread(Col(2, T(u, 15, semibold: true), Muted(L("Invited"), 12)),
+                Link(L("Cancel invite"), () => Do(c => c.TeamUninvite(account, u), Lf("{name} isn’t invited any more.", ("name", u)))).Also(b =>
                 {
                     b.VerticalAlignment = VerticalAlignment.Center;
                     b.IsEnabled = !busy;
-                    AutomationProperties.SetName(b, $"Cancel invite for {u}");
+                    AutomationProperties.SetName(b, Lf("Cancel the invite for {name}", ("name", u)));
                 })).Also(g => g.Padding = new Thickness(12, 8, 4, 8)));
         col.Children.Add(Card(list, 4));
 
         var others = t.Members.Where(m => !m.IsMe).ToArray();
         col.Children.Add(Row(8,
-            Secondary("Invite", () => Dialogs.Run(model, Invite), !busy, Symbol.AddFriend),
-            Secondary("Team vault", () => Dialogs.Run(model, TeamVault), !busy, Symbol.NewFolder),
-            Secondary("Seats", () => Dialogs.Run(model, () => Seats(t)), !busy, Symbol.People)));
+            Secondary(L("Invite"), () => Dialogs.Run(model, Invite), !busy, Symbol.AddFriend),
+            Secondary(L("Team vault"), () => Dialogs.Run(model, TeamVault), !busy, Symbol.NewFolder),
+            Secondary(L("Seats"), () => Dialogs.Run(model, () => Seats(t)), !busy, Symbol.People)));
         col.Children.Add(Row(8,
-            others.Length > 0 ? Secondary("Hand over", () => Dialogs.Run(model, () => HandOver(t, others)), !busy, Symbol.Switch) : null,
-            Danger("Delete team", () => Dialogs.Run(model, () => Delete(t)))));
+            others.Length > 0 ? Secondary(L("Hand over"), () => Dialogs.Run(model, () => HandOver(t, others)), !busy, Symbol.Switch) : null,
+            Danger(L("Delete team"), () => Dialogs.Run(model, () => Delete(t)))));
     }
 
     /// <summary>A sentence with the team's name in it, set off as the web app does.</summary>
-    static TextBlock Line(string before, string name, string after)
+    static TextBlock Line(string text, string name)
     {
         var t = T("");
-        t.Inlines.Add(new Run { Text = before });
-        t.Inlines.Add(new Run { Text = name, FontWeight = FontWeights.SemiBold });
-        t.Inlines.Add(new Run { Text = after });
+        var at = text.IndexOf("{team}", StringComparison.Ordinal);
+        if (at < 0) { t.Inlines.Add(new Run { Text = text }); return t; }
+        t.Inlines.Add(new Run { Text = text[..at] });
+        t.Inlines.Add(new Run { Text = L10n.Rtl ? "\u2068" + name + "\u2069" : name, FontWeight = FontWeights.SemiBold }); // isolated, as Lf does
+        t.Inlines.Add(new Run { Text = text[(at + "{team}".Length)..] });
         return t;
     }
 
@@ -173,21 +181,21 @@ sealed class TeamSection
 
     async Task Join(TeamInviteInfo i)
     {
-        if (await Confirm(Root, $"Join {i.Owner}'s team {i.Name}?", "It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.", "Join", danger: false))
-            Do(c => c.JoinTeam(account, i.Team), $"You're in {i.Owner}'s team {i.Name} now.");
+        if (await Confirm(Root, Lf("Join {owner}'s team {team}?", ("owner", i.Owner), ("team", i.Name)), L("It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it."), L("Join"), danger: false))
+            Do(c => c.JoinTeam(account, i.Team), Lf("You’re in {owner}’s team {team} now.", ("owner", i.Owner), ("team", i.Name)));
     }
 
     async Task Leave(TeamInfo t)
     {
-        var paying = t.Bought ? " Your subscription for it is cancelled, so it runs out unless its owner subscribes." : "";
-        if (await Confirm(Root, $"Leave {t.Owner}'s team {t.Name}?", $"It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours.{paying}", "Leave team"))
-            Do(c => c.LeaveTeam(account), $"You've left {t.Name}.");
+        var paying = t.Bought ? " " + L("Your subscription for it is cancelled, so it runs out unless its owner subscribes.") : "";
+        if (await Confirm(Root, Lf("Leave {owner}'s team {team}?", ("owner", t.Owner), ("team", t.Name)), L("It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours.") + paying, L("Leave team")))
+            Do(c => c.LeaveTeam(account), Lf("You’ve left {team}.", ("team", t.Name)));
     }
 
     async Task Delete(TeamInfo t)
     {
-        if (await Confirm(Root, $"Delete {t.Name}?", "Its subscription is cancelled, and everyone in it keeps its cover for as long as they were in it, up to 30 days. Nobody's items or vaults change.", "Delete team"))
-            Do(c => c.DeleteTeam(account), $"{t.Name} is deleted.");
+        if (await Confirm(Root, Lf("Delete {team}?", ("team", t.Name)), L("Its subscription is cancelled, and everyone in it keeps its cover for as long as they were in it, up to 30 days. Nobody's items or vaults change."), L("Delete team")))
+            Do(c => c.DeleteTeam(account), Lf("{team} is deleted.", ("team", t.Name)));
     }
 
     /// <summary>How many people, from <paramref name="min"/> to 100 000; null while it's something else.</summary>
@@ -195,7 +203,7 @@ sealed class TeamSection
 
     static TextBox PeopleBox(uint value) => new()
     {
-        Header = "People",
+        Header = L("People"),
         Text = value.ToString(System.Globalization.CultureInfo.InvariantCulture),
         InputScope = new Microsoft.UI.Xaml.Input.InputScope { Names = { new Microsoft.UI.Xaml.Input.InputScopeName(Microsoft.UI.Xaml.Input.InputScopeNameValue.Number) } },
         CornerRadius = new CornerRadius(8),
@@ -215,12 +223,12 @@ sealed class TeamSection
     /// <summary>Make a team: its name and how many people it pays for, the owner included.</summary>
     Task NewTeam()
     {
-        var name = new TextBox { Header = "Name", MaxLength = 64, CornerRadius = new CornerRadius(8), MinWidth = 320 };
+        var name = new TextBox { Header = L("Name"), MaxLength = 64, CornerRadius = new CornerRadius(8), MinWidth = 320 };
         var seats = PeopleBox(2);
-        return Ask("Make a team", Col(12,
-                Muted("For your family or team. You pay for everyone's plan, and nobody can see anyone else's items."),
-                name, seats, Muted("You count as one. On Plaintext Cloud each costs $0.99 a month or $3.49 a year.", 12)),
-            "Make team", SharingPage.ErrorText(), async () =>
+        return Ask(L("Make a team"), Col(12,
+                Muted(L("For your family or team. You pay for everyone’s plan, and nobody can see anyone else’s items.")),
+                name, seats, Muted(L("You count as one. On Plaintext Cloud each costs $0.99 a month or $3.49 a year."), 12)),
+            L("Make team"), SharingPage.ErrorText(), async () =>
             {
                 // Read here: the controls belong to this thread, the call runs on another.
                 var (n, s) = (name.Text.Trim(), People(seats, 1)!.Value);
@@ -232,10 +240,10 @@ sealed class TeamSection
     Task Invite()
     {
         var error = SharingPage.ErrorText();
-        var name = new TextBox { Header = "Username", MaxLength = 64, CornerRadius = new CornerRadius(8), MinWidth = 320, IsSpellCheckEnabled = false };
+        var name = new TextBox { Header = L("Username"), MaxLength = 64, CornerRadius = new CornerRadius(8), MinWidth = 320, IsSpellCheckEnabled = false };
         var shown = Col(12);
         Button link = null!;
-        link = Secondary("Make an invite link instead", () => _ = MakeLink(), icon: Symbol.Link).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left);
+        link = Secondary(L("Make an invite link instead"), () => _ = MakeLink(), icon: Symbol.Link).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left);
         async Task MakeLink()
         {
             link.IsEnabled = false;
@@ -244,21 +252,21 @@ sealed class TeamSection
             {
                 var code = await model.Call(c => c.TeamInviteLink(account));
                 shown.Children.Clear();
-                shown.Children.Add(AccountPage.QrImage(code, 200, "Invite code").Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
+                shown.Children.Add(AccountPage.QrImage(code, 200, L("Invite code")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
                 shown.Children.Add(Card(T(code, 13, mono: true).Also(t => t.IsTextSelectionEnabled = true), 12));
                 shown.Children.Add(Row(8,
-                    Secondary("Copy invite", () => model.Copy(code, "Invite"), icon: Symbol.Copy),
-                    Secondary("Share invite", () => Share(code), icon: Symbol.Share)));
-                shown.Children.Add(Muted("It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other.", 12));
+                    Secondary(L("Copy invite"), () => model.Copy(code, L("Invite")), icon: Symbol.Copy),
+                    Secondary(L("Share invite"), () => Share(code), icon: Symbol.Share)));
+                shown.Children.Add(Muted(L("It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other."), 12));
             }
             catch (Exception e) { error.Text = Text.Error(e); }
             finally { link.IsEnabled = true; }
         }
-        return Ask("Invite to your team", Col(12, name, Muted("They join from Team in their own Plaintext.", 12), link, shown), "Invite", error, async () =>
+        return Ask(L("Invite to your team"), Col(12, name, Muted(L("They join from Team in their own Plaintext."), 12), link, shown), L("Invite"), error, async () =>
         {
             var u = name.Text.Trim().ToLowerInvariant();
             await model.Call(c => c.TeamInvite(account, u));
-            model.Flash($"Invited {u}.");
+            model.Flash(Lf("Invited {name}.", ("name", u)));
         }, () => name.Text.Trim().Length > 0, name);
     }
 
@@ -273,13 +281,13 @@ sealed class TeamSection
             requested = (m, e) =>
             {
                 m.DataRequested -= requested;
-                e.Request.Data.Properties.Title = "Plaintext team invite";
+                e.Request.Data.Properties.Title = L("Plaintext team invite");
                 e.Request.Data.SetText(text);
             };
             manager.DataRequested += requested;
             DataTransferManagerInterop.ShowShareUIForWindow(hwnd);
         }
-        catch (Exception) { model.Say("Windows couldn't open its Share window. Copy the invite instead."); }
+        catch (Exception) { model.Say(L("Windows couldn't open its Share window. Copy the invite instead.")); }
     }
 
     /// <summary>
@@ -301,10 +309,10 @@ sealed class TeamSection
         var removal = new TeamRemoval(username, [.. ids.Select(id => (id, model.Vault(account, id) is { } v ? Text.VaultName(v) : Text.VaultName("")))],
             () => model.Call(c => c.RemoveTeamMember(account, username)),
             id => model.Call(c => c.Revoke(account, id, username)));
-        var names = T($"Also remove them from {removal.Names} (each gets a new key)");
+        var names = T(Lf("Also remove them from {vaults} (each gets a new key)", ("vaults", removal.Names)));
         var also = new CheckBox { Content = names, IsChecked = true };
         var error = SharingPage.ErrorText();
-        var d = SharingPage.Sheet(Root, $"Remove {username}?", Col(12, T(Leaving), removal.Vaults.Count > 0 ? also : null, error), "Remove", error, async () =>
+        var d = SharingPage.Sheet(Root, Lf("Remove {name}?", ("name", username)), Col(12, T(Leaving), removal.Vaults.Count > 0 ? also : null, error), L("Remove"), error, async () =>
         {
             var vaults = also.IsChecked == true;
             try { model.Flash(await removal.Run(vaults)); }
@@ -312,7 +320,7 @@ sealed class TeamSection
             {
                 if (removal.Removed) _ = Load();
                 model.Reload();
-                names.Text = $"Also remove them from {removal.Names} (each gets a new key)";
+                names.Text = Lf("Also remove them from {vaults} (each gets a new key)", ("vaults", removal.Names));
             }
             return true;
         }, () => true);
@@ -323,9 +331,9 @@ sealed class TeamSection
     async Task TeamVault()
     {
         var error = SharingPage.ErrorText();
-        var name = new TextBox { Header = "Name", CornerRadius = new CornerRadius(8), MinWidth = 320 };
+        var name = new TextBox { Header = L("Name"), CornerRadius = new CornerRadius(8), MinWidth = 320 };
         string? made = null;
-        var d = SharingPage.Sheet(Root, "New team vault", Col(12, name, error), "Create", error, async () =>
+        var d = SharingPage.Sheet(Root, L("New team vault"), Col(12, name, error), L("Create"), error, async () =>
         {
             var n = name.Text.Trim();
             made = await model.Call(c => c.CreateVault(account, n));
@@ -344,10 +352,10 @@ sealed class TeamSection
     {
         var min = (uint)Math.Max(1, t.Members.Length);
         var seats = PeopleBox(Math.Max(t.Asked, t.Seats));
-        return Ask("Seats", Col(12, seats, Muted(t.Paid && t.Bought
-                ? "Your card is charged or credited the difference right away. Remove someone first to go below the people in it."
-                : "What paying for the team buys. Remove someone first to go below the people in it.", 12)),
-            "Save", SharingPage.ErrorText(), async () =>
+        return Ask(L("Seats"), Col(12, seats, Muted(t.Paid && t.Bought
+                ? L("Your card is charged or credited the difference right away. Remove someone first to go below the people in it.")
+                : L("What paying for the team buys. Remove someone first to go below the people in it."), 12)),
+            L("Save"), SharingPage.ErrorText(), async () =>
             {
                 var s = People(seats, min)!.Value;
                 await model.Call(c => c.SetTeamSeats(account, s));
@@ -357,14 +365,14 @@ sealed class TeamSection
     /// <summary>Hand the team to another member.</summary>
     Task HandOver(TeamInfo t, TeamMemberInfo[] others)
     {
-        var pick = SharingPage.Choice("New owner", others.Select(m => m.Username).ToArray(), u => u);
-        return Ask("Hand over the team", Col(12, pick.Box,
-                Muted($"They manage it from then on.{(t.Bought ? " Its subscription keeps billing your card until they subscribe themselves, and it's cancelled then." : "")}", 12)),
-            "Hand over", SharingPage.ErrorText(), async () =>
+        var pick = SharingPage.Choice(L("New owner"), others.Select(m => m.Username).ToArray(), u => u);
+        return Ask(L("Hand over the team"), Col(12, pick.Box,
+                Muted(L("They manage it from then on.") + (t.Bought ? " " + L("Its subscription keeps billing your card until they subscribe themselves, and it’s cancelled then.") : ""), 12)),
+            L("Hand over"), SharingPage.ErrorText(), async () =>
             {
                 var u = pick.Value;
                 await model.Call(c => c.SetTeamOwner(account, u));
-                model.Flash($"{u} owns the team now.");
+                model.Flash(Lf("{name} owns the team now.", ("name", u)));
             }, () => true);
     }
 }

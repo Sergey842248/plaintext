@@ -233,7 +233,7 @@ static class Passkeys
         var r = Ctap.ParseMakeCredential(body);
         if (!r.Es256) throw new COMException("Only ES256 passkeys.", HResult.NTE_NOT_SUPPORTED);
         // The person is checked first, so a site can't learn which passkeys Plaintext holds without them (as CTAP asks).
-        if (!await Open(ct)) await Verify(caller, tx, r.UserName, $"Save a passkey for {r.RpId}", ct);
+        if (!await Open(ct)) await Verify(caller, tx, r.UserName, Lf("Save a passkey for {site}", ("site", r.RpId)), Lf("Save a passkey for {site} as {user}", ("site", r.RpId), ("user", r.UserName)), ct);
         ct.ThrowIfCancellationRequested();
         var mine = await model.Call(c => c.PasskeysFor(r.RpId));
         if (mine.Any(p => r.Exclude.Any(x => x.AsSpan().SequenceEqual(p.CredentialId))))
@@ -253,7 +253,7 @@ static class Passkeys
         // a way to unlock one account on top of others, which the lock screen doesn't have.
         if (found.Count == 0) throw new COMException("No passkey for this site.", HResult.NTE_NOT_FOUND);
         var p = found.Count == 1 ? found[0] : await Choose(r.RpId, found, ct);
-        if (!unlocked) await Verify(caller, tx, p.UserName, $"Sign in to {r.RpId}", ct);
+        if (!unlocked) await Verify(caller, tx, p.UserName, Lf("Sign in to {site}", ("site", r.RpId)), Lf("Sign in to {site} as {user}", ("site", r.RpId), ("user", p.UserName)), ct);
         ct.ThrowIfCancellationRequested();
         var a = await model.Call(c => c.PasskeyAssert(p.AccountId, p.VaultId, p.ItemId, r.RpId, p.CredentialId, r.ClientDataHash));
         return Ctap.GetAssertionReply(p.CredentialId, a.AuthenticatorData, a.Signature, a.UserHandle, p.UserName);
@@ -301,7 +301,7 @@ static class Passkeys
     /// Windows Hello through the plugin API, over Plaintext's window when it's in front, else the browser's. Windows makes
     /// the key it signs with when Plaintext is turned on in its Settings; without one, Plaintext asks Windows Hello itself.
     /// </summary>
-    static async Task Verify(IntPtr caller, Guid tx, string userName, string what, CancellationToken ct)
+    static async Task Verify(IntPtr caller, Guid tx, string userName, string what, string whatAs, CancellationToken ct)
     {
         var hwnd = InFront ? window.Hwnd : caller;
         model.External = true; // the prompt taking the focus doesn't lock Plaintext
@@ -310,7 +310,7 @@ static class Passkeys
             var hr = await Task.Run(() => WebAuthn.VerifyUser(hwnd, tx, userName, what), ct);
             if (hr == HResult.NTE_NO_KEY)
             {
-                if (!await new WindowsHello(() => hwnd, _ => { }).Confirm(userName.Length > 0 ? $"{what} as {userName}" : what)) throw new OperationCanceledException();
+                if (!await new WindowsHello(() => hwnd, _ => { }).Confirm(userName.Length > 0 ? whatAs : what)) throw new OperationCanceledException();
                 return;
             }
             Check(hr);
@@ -330,12 +330,13 @@ static class Passkeys
         var d = new ContentDialog
         {
             XamlRoot = window.Content.XamlRoot,
-            Title = $"Sign in to {rpId}",
+            Title = Lf("Sign in to {site}", ("site", rpId)),
             Content = list,
-            PrimaryButtonText = "Sign in",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = L("Sign in"),
+            CloseButtonText = L("Cancel"),
+
             DefaultButton = ContentDialogButton.Primary,
-        };
+        }.Localized();
         using (ct.Register(() => window.DispatcherQueue.TryEnqueue(d.Hide)))
         {
             if (await d.ShowAsync() != ContentDialogResult.Primary || list.SelectedIndex < 0 || ct.IsCancellationRequested) throw new OperationCanceledException();

@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Core/*.cs" />
+    <EmbeddedResource Include="../Core/i18n/*.json" LogicalName="i18n.%(Filename).json" />
     <Compile Include="../Generated/plaintext_ffi.cs" />
     <None Include="../Generated/libplaintext_ffi.*" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="QRCoder" Version="1.9.0" />

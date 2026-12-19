@@ -42,19 +42,19 @@ sealed class SigninKeysSection(Model model, string account)
 
     void Build()
     {
-        var col = Col(8, Label("Security keys for signing in").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        var col = Col(8, Label(L("Security keys for signing in")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         host.Child = col;
         // Before anything from the server: they need none, and a failed read mustn't hide them.
         if (model.UnseenCodes(account) is { } unseen)
         {
-            col.Children.Add(Note("Your recovery codes are waiting to be saved. They're shown only until you press Done."));
-            col.Children.Add(Primary("Show recovery codes", () => _ = ShowCodes(unseen)).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Note(L("Your recovery codes are waiting to be saved. They're shown only until you press Done.")));
+            col.Children.Add(Primary(L("Show recovery codes"), () => _ = ShowCodes(unseen)).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
             _ = ShowCodes(unseen);
         }
         if (error != null)
         {
             col.Children.Add(ErrorNote(error));
-            col.Children.Add(Secondary("Try again", () => _ = Load()).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Secondary(L("Try again"), () => _ = Load()).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
             return;
         }
         if (keys is not { } k)
@@ -67,15 +67,15 @@ sealed class SigninKeysSection(Model model, string account)
             var list = Col(0);
             foreach (var key in k.Keys)
             {
-                var row = Spread(Col(0, T(key.Name, 15), Muted($"Added {Text.Day(key.Added)}", 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
+                var row = Spread(Col(0, T(key.Name, 15), Muted(Lf("Added {date}", ("date", Text.Day(key.Added))), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
                     new Button
                     {
-                        Content = T("Remove", 14, P.Danger),
+                        Content = T(L("Remove"), 14, P.Danger),
                         Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
                         BorderThickness = new Thickness(0),
                     }.Also(b =>
                     {
-                        AutomationProperties.SetName(b, $"Remove {key.Name}");
+                        AutomationProperties.SetName(b, Lf("Remove {name}", ("name", key.Name)));
                         b.Click += (_, _) => Dialogs.Run(model, () => Remove(key, last: k.Keys.Length == 1));
                     }));
                 row.MinHeight = 52;
@@ -84,36 +84,36 @@ sealed class SigninKeysSection(Model model, string account)
             col.Children.Add(Card(list, 12));
         }
         col.Children.Add(Muted(k.Keys.Length == 0
-            ? "Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too."
-            : $"Signing in on a new device needs one of these keys, besides your password and Secret Key. {Text.Count(k.CodesLeft, "recovery code", "recovery codes")} left."));
+            ? L("Signing in on a new device needs only your password and Secret Key. With a security key added, it needs the key too.")
+            : Lf("Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.", ("n", k.CodesLeft))));
         var hasSk = model.Store.SecretKey(account) != null;
-        col.Children.Add(Secondary("Add a security key", () => Dialogs.Run(model, () => Add(k.Keys)), hasSk, Symbol.Permissions)
+        col.Children.Add(Secondary(L("Add a security key"), () => Dialogs.Run(model, () => Add(k.Keys)), hasSk, Symbol.Permissions)
             .Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         if (k.Keys.Length == 0) return;
-        col.Children.Add(Secondary("New recovery codes", () => Dialogs.Run(model, NewCodes), hasSk, Symbol.Refresh)
+        col.Children.Add(Secondary(L("New recovery codes"), () => Dialogs.Run(model, NewCodes), hasSk, Symbol.Refresh)
             .Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
-        var direct = new ToggleSwitch { Header = "Refuse sign-ins approved on the server's page", IsOn = k.DirectOnly, IsEnabled = hasSk };
+        var direct = new ToggleSwitch { Header = L("Refuse sign-ins approved on the server’s page"), IsOn = k.DirectOnly, IsEnabled = hasSk, OnContent = L("On"), OffContent = L("Off") };
         direct.Toggled += (_, _) => { if (direct.IsOn != k.DirectOnly) Dialogs.Run(model, () => DirectOnly(direct.IsOn)); };
         col.Children.Add(direct);
-        col.Children.Add(Muted("Then only a key asked by the device signing in (the Plaintext CLI, the browser extension, the Plaintext apps, or the web app at your server's own address), or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad then needs a recovery code to sign in, except on Plaintext Cloud. Turning it on signs out the devices your key didn't let in.", 12));
+        col.Children.Add(Muted(L("Then only a key asked by the device signing in (the Plaintext CLI, the browser extension, the Plaintext apps, or the web app at your server's own address), or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad then needs a recovery code to sign in, except on Plaintext Cloud. Turning it on signs out the devices your key didn't let in."), 12));
     }
 
     /// <summary>The password, then the new codes show as the first key's do, kept through a lock until Done.</summary>
-    Task NewCodes() => Change("New recovery codes?", "The recovery codes you have now stop working, and the new ones show once.", "Make new codes",
+    Task NewCodes() => Change(L("New recovery codes?"), L("The recovery codes you have now stop working, and the new ones show once."), L("Make new codes"),
         pw => model.NewRecoveryCodes(account, pw), null);
 
     /// <summary>Turn direct-only on or off with the password; a cancel or a refusal puts the switch back.</summary>
     Task DirectOnly(bool on) => on
-        ? Change("Refuse the approval page?", "Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a PC then takes your key itself, or a recovery code.", "Refuse",
-            async pw => { await model.SetSigninDirectOnly(account, pw, true); SessionsEnded?.Invoke(); }, "The approval page is refused now")
-        : Change("Allow the approval page again?", "Sign-ins can then be approved on the server's page with your key again.", "Allow",
-            pw => model.SetSigninDirectOnly(account, pw, false), "The approval page works again");
+        ? Change(L("Refuse the approval page?"), L("Sign-ins approved on the server's page stop working, and the devices your key didn't let in are signed out. Signing in on a PC then takes your key itself, or a recovery code."), L("Refuse"),
+            async pw => { await model.SetSigninDirectOnly(account, pw, true); SessionsEnded?.Invoke(); }, L("The approval page is refused now"))
+        : Change(L("Allow the approval page again?"), L("Sign-ins can then be approved on the server's page with your key again."), L("Allow"),
+            pw => model.SetSigninDirectOnly(account, pw, false), L("The approval page works again"));
 
     /// <summary>A change to the sign-in keys signed with the password, then the section again (with any codes it made).</summary>
     async Task Change(string title, string text, string confirm, Func<string, Task> change, string? done)
     {
         var error = SharingPage.ErrorText();
-        var password = Password("Password", "", _ => { });
+        var password = Password(L("Password"), "", _ => { });
         var d = SharingPage.Sheet(Root, title, Col(12, T(text), password, error), confirm, error, async () =>
         {
             await change(password.Password);
@@ -131,24 +131,24 @@ sealed class SigninKeysSection(Model model, string account)
     async Task Add(SigninKeyData[] have)
     {
         var error = SharingPage.ErrorText();
-        var name = new TextBox { Header = "Name", Text = have.Length == 0 ? "YubiKey" : $"YubiKey {have.Length + 1}", MaxLength = 64, CornerRadius = new CornerRadius(8) };
-        var password = Password("Password", "", _ => { });
+        var name = new TextBox { Header = L("Name"), Text = have.Length == 0 ? "YubiKey" : $"YubiKey {have.Length + 1}", MaxLength = 64, CornerRadius = new CornerRadius(8) };
+        var password = Password(L("Password"), "", _ => { });
         var form = Col(12,
             name,
             password,
-            Muted("Your current Plaintext password, the one you unlock with. It signs this change, so nobody holding your unlocked PC can add a key of their own.", 12),
+            Muted(L("Your current Plaintext password, the one you unlock with. It signs this change, so nobody holding your unlocked PC can add a key of their own."), 12),
             Muted(have.Length == 0
-                ? "Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it."
-                : "Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same.", 12),
-            Muted("Windows then asks for the key twice: plug it in and touch it each time, and type its PIN if it asks.", 12),
+                ? L("Once it's added, signing in on a new device needs this key too, besides your password and Secret Key. You'll get recovery codes for when you don't have it.")
+                : L("Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same."), 12),
+            Muted(L("Windows then asks for the key twice: plug it in and touch it each time, and type its PIN if it asks."), 12),
             error);
-        var d = SharingPage.Sheet(Root, "Add a security key", form, "Add", error, async () =>
+        var d = SharingPage.Sheet(Root, L("Add a security key"), form, L("Add"), error, async () =>
         {
             // Read here: the controls belong to this thread, the calls run on another.
             var (n, pw) = (name.Text.Trim(), password.Password);
             var codes = await model.AddSigninKey(account, pw, n, new WindowsSecurityKey(MainWindow.Instance.Hwnd, model), (byte[][])[.. have.Select(k => k.Id)]);
             password.Password = "";
-            if (codes.Length == 0) model.Flash($"Added {n}");
+            if (codes.Length == 0) model.Flash(Lf("Added {name}.", ("name", n)));
             return true;
         }, Ready);
         bool Ready() => name.Text.Trim().Length > 0 && password.Password.Length > 0 && model.Store.SecretKey(account) != null;
@@ -175,18 +175,18 @@ sealed class SigninKeysSection(Model model, string account)
             var d = new ContentDialog
             {
                 XamlRoot = Root,
-                Title = "Recovery codes",
+                Title = L("Recovery codes"),
                 Content = new ScrollViewer
                 {
                     Content = Col(12,
-                        T("Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again."),
+                        T(L("Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.")),
                         Card(T(string.Join("\n", codes), 15, mono: true).Also(t => t.IsTextSelectionEnabled = true), 12),
-                        Secondary("Copy", () => model.Copy(string.Join("\r\n", codes), "Recovery codes"), icon: Symbol.Copy).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left)),
+                        Secondary(L("Copy"), () => model.Copy(string.Join("\r\n", codes), L("Recovery codes")), icon: Symbol.Copy).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left)),
                     MinWidth = 360,
                 },
-                PrimaryButtonText = "Done",
+                PrimaryButtonText = L("Done"),
                 DefaultButton = ContentDialogButton.None, // a stray Enter doesn't close the only view of them
-            };
+            }.Localized();
             // Escape doesn't close it either; a lock does, and they're kept for after it.
             d.Closing += (_, e) => { if (e.Result != ContentDialogResult.Primary && !model.Locked) e.Cancel = true; };
             if (await d.ShowAsync() == ContentDialogResult.Primary)
@@ -200,9 +200,9 @@ sealed class SigninKeysSection(Model model, string account)
         finally { showingCodes = false; }
     }
 
-    Task Remove(SigninKeyData key, bool last) => Change($"Remove {key.Name}?",
-        last ? "It's the last one, so signing in won't need a key any more, and the recovery codes stop working." : "Signing in won't take this key any more.",
-        "Remove", pw => model.RemoveSigninKey(account, pw, key.Id, last), $"Removed {key.Name}");
+    Task Remove(SigninKeyData key, bool last) => Change(Lf("Remove {name}?", ("name", key.Name)),
+        last ? L("It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.") : L("Signing in won't take this key any more."),
+        L("Remove"), pw => model.RemoveSigninKey(account, pw, key.Id, last), Lf("Removed {name}", ("name", key.Name)));
 }
 
 /// <summary>
@@ -291,7 +291,7 @@ sealed class WindowsSecurityKey(IntPtr window, Model model) : ISecurityKey
                     if (hr < 0 || a == null) throw Failed(hr);
                     // A key may leave the credential out when there was only one to choose from.
                     var id = a->Credential.CbId > 0 ? new Span<byte>(a->Credential.PbId, (int)a->Credential.CbId).ToArray()
-                        : ids.Count == 1 ? ids[0] : throw new UserError("The security key didn't say which of its logins answered. Try again.");
+                        : ids.Count == 1 ? ids[0] : throw new UserError(L("The security key didn't say which of its logins answered. Try again."));
                     return (id, new Span<byte>(a->PbAuthenticatorData, (int)a->CbAuthenticatorData).ToArray(), new Span<byte>(a->PbSignature, (int)a->CbSignature).ToArray());
                 }
                 finally { if (a != null) WebAuthNFreeAssertion(a); }
@@ -303,7 +303,7 @@ sealed class WindowsSecurityKey(IntPtr window, Model model) : ISecurityKey
     /// <summary>Windows' prompt takes the focus: "Lock immediately" waits for it, as for Windows Hello's.</summary>
     async Task<T> Prompt<T>(Func<T> ask)
     {
-        if (!NativeLibrary.TryLoad("webauthn.dll", typeof(WindowsSecurityKey).Assembly, DllImportSearchPath.System32, out _)) throw new UserError("This version of Windows can't use security keys. Update Windows, then try again.");
+        if (!NativeLibrary.TryLoad("webauthn.dll", typeof(WindowsSecurityKey).Assembly, DllImportSearchPath.System32, out _)) throw new UserError(L("This version of Windows can't use security keys. Update Windows, then try again."));
         model.External = true;
         try { return await Task.Run(ask); }
         finally { model.External = false; }
@@ -325,10 +325,10 @@ sealed class WindowsSecurityKey(IntPtr window, Model model) : ISecurityKey
         var name = p != null ? new string(p) : "";
         return new UserError(name switch
         {
-            "NotAllowedError" => "Windows got no answer from the security key: it was cancelled, it timed out, or the key plugged in can't do this. Try again.",
-            "InvalidStateError" => "This key is already added to this account.",
-            "NotSupportedError" => "This security key can't make the kind of login Plaintext uses. Try another key.",
-            _ => "The security key didn't work. Try again, or try another key.",
+            "NotAllowedError" => L("Windows got no answer from the security key: it was cancelled, it timed out, or the key plugged in can't do this. Try again."),
+            "InvalidStateError" => L("This key is already added to this account."),
+            "NotSupportedError" => L("This security key can't make the kind of login Plaintext uses. Try another key."),
+            _ => L("The security key didn't work. Try again, or try another key."),
         });
     }
 

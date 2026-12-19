@@ -23,8 +23,8 @@ internal sealed record GenOptions(
     bool Capitalize = false,
     bool Number = false)
 {
-    public static readonly (string Value, string Name)[] Separators =
-        [("-", "Hyphens"), (".", "Periods"), ("_", "Underscores"), (" ", "Spaces"), (",", "Commas")];
+    public static (string Value, string Name)[] Separators =>
+        [("-", L("Hyphens")), (".", L("Periods")), ("_", L("Underscores")), (" ", L("Spaces")), (",", L("Commas"))];
 
     public static GenKind[] Kinds(GenScope s) => s == GenScope.Account ? [GenKind.Random, GenKind.Words] : [GenKind.Random, GenKind.Words, GenKind.Pin];
 

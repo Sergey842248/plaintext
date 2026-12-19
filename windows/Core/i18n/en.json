@@ -1,0 +1,62 @@
+{
+"Imported {n} items.": {
+"one": "Imported {n} item.",
+"other": "Imported {n} items."
+},
+"Inbox, {n}": {
+"one": "Inbox, {n}",
+"other": "Inbox, {n}"
+},
+"Pay for {n} seats at {host}": {
+"one": "Pay for {n} seat at {host}",
+"other": "Pay for {n} seats at {host}"
+},
+"Plaintext imported {n} items before it locked.": {
+"one": "Plaintext imported {n} item before it locked.",
+"other": "Plaintext imported {n} items before it locked."
+},
+"Seen in {n} breaches": {
+"one": "Seen in {n} breach",
+"other": "Seen in {n} breaches"
+},
+"Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left.": {
+"one": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery code left.",
+"other": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left."
+},
+"This password appeared in {n} data breaches. Change it.": {
+"one": "This password appeared in {n} data breach. Change it.",
+"other": "This password appeared in {n} data breaches. Change it."
+},
+"This password is reused in {n} other items. Change it.": {
+"one": "This password is reused in {n} other item. Change it.",
+"other": "This password is reused in {n} other items. Change it."
+},
+"Used in {n} other items": {
+"one": "Used in {n} other item",
+"other": "Used in {n} other items"
+},
+"With {names} and {n} more": {
+"one": "With {names} and {n} more",
+"other": "With {names} and {n} more"
+},
+"{label} · {n} bits": {
+"one": "{label} · {n} bit",
+"other": "{label} · {n} bits"
+},
+"{n} items": {
+"one": "{n} item",
+"other": "{n} items"
+},
+"{n} items to check": {
+"one": "{n} item to check",
+"other": "{n} items to check"
+},
+"{n} seats paid for": {
+"one": "{n} seat paid for",
+"other": "{n} seats paid for"
+},
+"{n} seconds left": {
+"one": "{n} second left",
+"other": "{n} seconds left"
+}
+}

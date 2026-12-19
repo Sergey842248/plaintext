@@ -110,7 +110,7 @@ sealed class OnboardingScreen : IScreen
         var col = Col(16);
         if (canGoBack)
         {
-            var back = Icon(Microsoft.UI.Xaml.Controls.Symbol.Back, "Back", Back);
+            var back = Icon(Ui.BackSymbol, L("Back"), Back);
             back.HorizontalAlignment = HorizontalAlignment.Left;
             back.IsEnabled = !busy;
             col.Children.Add(back);
@@ -128,13 +128,13 @@ sealed class OnboardingScreen : IScreen
     {
         var col = Col(20,
             Wordmark(44).Also(w => w.HorizontalAlignment = HorizontalAlignment.Center),
-            T(adding ? "Add an account on any server: your family's, your work's, or Plaintext Cloud."
-                : "Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext.",
+            T(adding ? L("Add an account on any server: your family’s, your work’s, or Plaintext Cloud.")
+                : L("Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext."),
                 17, P.Muted).Also(t => t.TextAlignment = TextAlignment.Center),
             Col(12,
-                Primary("Create account", () => { create = true; Go(Step.Server); }),
-                Secondary("Sign in", () => { create = false; Go(Step.Server); })).Also(c => c.Margin = new Thickness(0, 24, 0, 0)),
-            onClose == null ? null : Link("Cancel", onClose),
+                Primary(L("Create account"), () => { create = true; Go(Step.Server); }),
+                Secondary(L("Sign in"), () => { create = false; Go(Step.Server); })).Also(c => c.Margin = new Thickness(0, 24, 0, 0)),
+            onClose == null ? null : Link(L("Cancel"), onClose),
             adding ? null : FeedbackLink(model));
         col.MaxWidth = 440;
         col.VerticalAlignment = VerticalAlignment.Center;
@@ -155,19 +155,19 @@ sealed class OnboardingScreen : IScreen
             cont.IsEnabled = !busy && (useCloud || custom.Trim().Length > 0);
             bool insecure;
             try { insecure = !useCloud && Ffi.ServerAddress(custom).Insecure; } catch (PlaintextException) { insecure = false; }
-            insecureNote.Content = insecure ? Note("Without https, anyone on your network can see which server you use.") : null;
+            insecureNote.Content = insecure ? Note(L("Without https, anyone on your network can see which server you use.")) : null;
         }
-        var address = Field("Server address", custom, v => { custom = v; errorText.Text = ""; Update(); }, "vault.example.com", mono: true);
-        AutomationProperties.SetHelpText(address, "A domain, an IP address or a Tailscale name, with a port if it needs one.");
+        var address = Field(L("Server address"), custom, v => { custom = v; errorText.Text = ""; Update(); }, "vault.example.com", mono: true);
+        AutomationProperties.SetHelpText(address, L("A domain, an IP address or a Tailscale name, with a port if it needs one."));
         OnEnter(address, () => Next(!signIn && create));
-        var addressBox = Col(6, address, Muted("A domain, an IP address or a Tailscale name, with a port if it needs one.", 12), insecureNote);
+        var addressBox = Col(6, address, Muted(L("A domain, an IP address or a Tailscale name, with a port if it needs one."), 12), insecureNote);
         if (recents.Count > 0)
         {
-            addressBox.Children.Add(Label("Recent").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            addressBox.Children.Add(Label(L("Recent")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             foreach (var r in recents) addressBox.Children.Add(new HyperlinkButton { Content = T(r, 13, P.Accent, mono: true) }.Also(h => h.Click += (_, _) => address.Text = r));
         }
         addressBox.Visibility = useCloud ? Visibility.Collapsed : Visibility.Visible;
-        cont = Primary("Continue", () => Next(!signIn && create), useCloud || custom.Trim().Length > 0);
+        cont = Primary(L("Continue"), () => Next(!signIn && create), useCloud || custom.Trim().Length > 0);
         RadioButton Choice(bool selected, string title, string detail, string glyph)
         {
             var rb = new RadioButton
@@ -181,8 +181,8 @@ sealed class OnboardingScreen : IScreen
             AutomationProperties.SetName(rb, title);
             return rb;
         }
-        var cloudChoice = Choice(useCloud, "Plaintext Cloud", "We run the server, so there's nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them.", "\uE753");
-        var ownChoice = Choice(!useCloud, "My own server", "The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them.", "\uE968");
+        var cloudChoice = Choice(useCloud, L("Plaintext Cloud"), L("We run the server, so there’s nothing to set up. Your vaults reach it already encrypted, and neither we nor anyone who breaks in can read them."), "\uE753");
+        var ownChoice = Choice(!useCloud, L("My own server"), L("The Plaintext server you or your family run. Your vaults reach it already encrypted too, so nobody who breaks in can read them."), "\uE968");
         cloudChoice.Checked += (_, _) => { useCloud = true; addressBox.Visibility = Visibility.Collapsed; Update(); };
         ownChoice.Checked += (_, _) => { useCloud = false; addressBox.Visibility = Visibility.Visible; Update(); };
 
@@ -206,7 +206,7 @@ sealed class OnboardingScreen : IScreen
                 {
                     if (mine != attempt || !busy) return;
                     slow.Children.Clear();
-                    slow.Children.Add(Spread(Muted($"Still connecting to {Text.Host(a.Url)}…", 12), Link("Stop waiting", () => { attempt++; busy = false; slow.Children.Clear(); Update(); })));
+                    slow.Children.Add(Spread(Muted(Lf("Still connecting to {server}…", ("server", Text.Host(a.Url))), 12), Link(L("Stop waiting"), () => { attempt++; busy = false; slow.Children.Clear(); Update(); })));
                 }, TaskScheduler.FromCurrentSynchronizationContext());
                 try
                 {
@@ -231,13 +231,13 @@ sealed class OnboardingScreen : IScreen
         }
         Update();
         return Page(
-            signIn ? "Sign in to your account" : "Where are your vaults?",
-            signIn ? "Start with the server your account is on. Your Emergency Kit names it."
-                : "Pick the server that keeps your encrypted vaults. You can add accounts on other servers later.",
+            signIn ? L("Sign in to your account") : L("Where are your vaults?"),
+            signIn ? L("Start with the server your account is on. Your Emergency Kit names it.")
+                : L("Pick the server that keeps your encrypted vaults. You can add accounts on other servers later."),
             true,
             [cloudChoice, ownChoice, addressBox, errorText],
             cont,
-            signIn ? Link("Create a new account instead", () => Next(true)) : null,
+            signIn ? Link(L("Create a new account instead"), () => Next(true)) : null,
             slow);
     }
 
@@ -252,25 +252,25 @@ sealed class OnboardingScreen : IScreen
             && (!needsInvite || setup || invite.Trim().Length > 0) && (!setup || invite.Trim().Length > 0);
         void Update() { if (go != null) go.IsEnabled = Ready() && !busy; }
 
-        var user = Field("Username", username, v => { username = v.ToLowerInvariant(); Update(); }, "alex");
+        var user = Field(L("Username"), username, v => { username = v.ToLowerInvariant(); Update(); }, "alex");
         user.CharacterCasing = CharacterCasing.Lower;
         var body = new List<UIElement?>
         {
-            Col(6, user, Muted("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.", 12)),
-            Col(8, NewPassword(model, () => view.XamlRoot, "Password", password, v => { password = v; Update(); }), Muted("Not sure? The wand next to the eye suggests one that's easy to remember.", 12)),
+            Col(6, user, Muted(L("Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name."), 12)),
+            Col(8, NewPassword(model, () => view.XamlRoot, L("Password"), password, v => { password = v; Update(); }), Muted(L("Not sure? The wand next to the eye suggests one that’s easy to remember."), 12)),
         };
         if (setup)
         {
-            body.Add(Col(6, Field("Setup code", invite, v => { invite = v; Update(); }, mono: true), Muted("The code the person who runs this server set, so nobody else can claim it first.", 12)));
+            body.Add(Col(6, Field(L("Setup code"), invite, v => { invite = v; Update(); }, mono: true), Muted(L("The code the person who runs this server set, so nobody else can claim it first."), 12)));
         }
         else if (needsInvite)
         {
-            body.Add(Col(6, Field("Invite code", invite, v => { invite = v; Update(); }, "Paste the invite code", mono: true), Muted("From the person who invited you. It also confirms who they are.", 12)));
+            body.Add(Col(6, Field(L("Invite code"), invite, v => { invite = v; Update(); }, L("Paste the invite code"), mono: true), Muted(L("From the person who invited you. It also confirms who they are."), 12)));
         }
-        if (first) body.Add(Note("Nobody has an account on this server yet, so yours becomes its admin.", warn: false));
+        if (first) body.Add(Note(L("Nobody has an account on this server yet, so yours becomes its admin."), warn: false));
         body.Add(errorText);
 
-        go = Primary("Create account", () => _ = Create(), Ready());
+        go = Primary(L("Create account"), () => _ = Create(), Ready());
         async Task Create()
         {
             if (busy || !Ready()) return;
@@ -283,7 +283,7 @@ sealed class OnboardingScreen : IScreen
                 var r = await model.AddAccount(c => c.Signup(srv, user, pass, code.Length == 0 ? null : code), r => (r.Account, r.SecretKey, r.Unlock));
                 signup = r;
                 // Best effort, with the password still at hand: signup has succeeded either way, and the kit shows meanwhile.
-                if (r.Unlock == null) accountLogin = (false, new UserError("Not signed in"));
+                if (r.Unlock == null) accountLogin = (false, new UserError(L("Not signed in")));
                 else _ = SaveLogin(r, pass);
                 password = "";
                 busy = false;
@@ -293,7 +293,7 @@ sealed class OnboardingScreen : IScreen
             finally { busy = false; Update(); }
         }
         Update();
-        return Page("Create your account", $"on {Text.Host(server)}", true, [.. body], go);
+        return Page(L("Create your account"), Lf("on {host}", ("host", Text.Host(server))), true, [.. body], go);
     }
 
     /// <summary>A new password: the field with its eye and the generator's wand, and the strength meter under it.</summary>
@@ -301,8 +301,8 @@ sealed class OnboardingScreen : IScreen
     {
         var password = value;
         var meter = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = Strength(value) };
-        var pw = new TextBox { Header = Header(header), Text = value, PlaceholderText = "A long, memorable password", FontFamily = Mono, CornerRadius = new CornerRadius(8) };
-        var hidden = new PasswordBox { Header = Header(header), Password = value, PlaceholderText = "A long, memorable password", FontFamily = Mono, CornerRadius = new CornerRadius(8) };
+        var pw = new TextBox { Header = Header(header), Text = value, PlaceholderText = L("A long, memorable password"), FontFamily = Mono, CornerRadius = new CornerRadius(8) };
+        var hidden = new PasswordBox { Header = Header(header), Password = value, PlaceholderText = L("A long, memorable password"), FontFamily = Mono, CornerRadius = new CornerRadius(8) };
         AutomationProperties.SetName(pw, header);
         AutomationProperties.SetName(hidden, header);
         var revealed = false;
@@ -323,11 +323,11 @@ sealed class OnboardingScreen : IScreen
         {
             revealed = on;
             pwHost.Content = on ? pw : hidden;
-            AutomationProperties.SetName(eye, on ? "Hide password" : "Show password");
-            ToolTipService.SetToolTip(eye, on ? "Hide password" : "Show password");
+            AutomationProperties.SetName(eye, on ? L("Hide password") : L("Show password"));
+            ToolTipService.SetToolTip(eye, on ? L("Hide password") : L("Show password"));
         }
-        eye = Icon(Symbol.View, "Show password", () => Reveal(!revealed));
-        var wand = Icon(Symbol.Edit, "Generate a password", async () =>
+        eye = Icon(Symbol.View, L("Show password"), () => Reveal(!revealed));
+        var wand = Icon(Symbol.Edit, L("Generate a password"), async () =>
         {
             if (await GeneratorDialog.Show(root(), model, GenScope.Account) is string g)
             {
@@ -358,7 +358,7 @@ sealed class OnboardingScreen : IScreen
         {
             accountLogin = (false, e);
             // Past the kit step already: its note isn't there to say so.
-            if (!model.Locked && step != Step.Kit) model.Say("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself.");
+            if (!model.Locked && step != Step.Kit) model.Say(L("Plaintext couldn't save a login for this account in your Account vault. You can add it yourself."));
         }
         if (step == Step.Kit) Show();
     }
@@ -368,34 +368,36 @@ sealed class OnboardingScreen : IScreen
         var r = signup!;
         var body = new List<UIElement?>
         {
-            Col(6, Label("Secret Key"), Card(T(r.SecretKey, 24, mono: true, semibold: true).Also(t =>
+            Col(6, Label(L("Secret Key")), Card(T(r.SecretKey, 24, mono: true, semibold: true).Also(t =>
             {
-                AutomationProperties.SetName(t, "Secret Key " + string.Join(" ", r.SecretKey.ToCharArray()));
+                AutomationProperties.SetName(t, Lf("Secret Key {key}", ("key", string.Join(" ", r.SecretKey.ToCharArray()))));
             }), 16).Also(c => c.Background = P.Code)),
-            Col(2, Label("Server"), T(r.Account.Server, 14, mono: true)),
-            Col(2, Label("Username"), T(r.Account.Username, 14, mono: true)),
-            r.Warning == null ? null : Note(r.Warning),
+            Col(2, Label(L("Server")), T(r.Account.Server, 14, mono: true)),
+            Col(2, Label(L("Username")), T(r.Account.Username, 14, mono: true)),
+            r.Warning == null ? null : Note(Lookup(r.Warning)),
         };
         if (accountLogin is var (attached, err))
         {
             body.Add(err == null
-                ? Note($"Your password and Secret Key are also in a login in your Account vault{(attached ? ", with this kit attached" : ", but the kit couldn't be attached to it")}. Keep the kit outside the vault too: a copy inside can't open it.", warn: false)
-                : Note("Plaintext couldn't save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later."));
+                ? Note(attached
+                    ? L("Your password and Secret Key are also in a login in your Account vault, with this kit attached. Keep the kit outside the vault too: a copy inside can’t open it.")
+                    : L("Your password and Secret Key are also in a login in your Account vault, but the kit couldn’t be attached to it. Keep the kit outside the vault too: a copy inside can’t open it."), warn: false)
+                : Note(L("Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.")));
         }
         var buttons = new Grid { ColumnSpacing = 12 };
         buttons.ColumnDefinitions.Add(new ColumnDefinition());
         buttons.ColumnDefinitions.Add(new ColumnDefinition());
         buttons.ColumnDefinitions.Add(new ColumnDefinition());
-        var save = Secondary("Save as PDF", () => _ = SaveKit(r.SecretKey, r.Account.Server, r.Account.Username), icon: Symbol.Save);
-        var print = Secondary("Print", async () =>
+        var save = Secondary(L("Save as PDF"), () => _ = SaveKit(r.SecretKey, r.Account.Server, r.Account.Username), icon: Symbol.Save);
+        var print = Secondary(L("Print"), async () =>
         {
             if (!await PrintKit(model, r.SecretKey, r.Account.Server, r.Account.Username)) return;
             kitSaved = true;
             Show();
         }, icon: Symbol.Print);
-        var copy = Secondary("Copy as text", () =>
+        var copy = Secondary(L("Copy as text"), () =>
         {
-            model.Copy(Kit.AsText(r.SecretKey, r.Account.Server, r.Account.Username), "Emergency Kit");
+            model.Copy(Kit.AsText(r.SecretKey, r.Account.Server, r.Account.Username), L("Emergency Kit"));
             kitSaved = true;
             Show();
         }, icon: Symbol.Copy);
@@ -405,12 +407,12 @@ sealed class OnboardingScreen : IScreen
         buttons.Children.Add(print);
         buttons.Children.Add(copy);
         return Page(
-            "Save your Emergency Kit",
-            "Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe.",
+            L("Save your Emergency Kit"),
+            L("Your Secret Key and your password together open your account. Nobody can recover them for you, not even whoever runs your server, so keep this kit somewhere safe."),
             false, [.. body],
             buttons,
-            Primary("I've saved it", () => Go(Step.Hello), kitSaved),
-            kitSaved ? null : Muted("Save, print or copy the kit first.", 12).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center));
+            Primary(L("I’ve saved it"), () => Go(Step.Hello), kitSaved),
+            kitSaved ? null : Muted(L("Save, print or copy the kit first."), 12).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center));
     }
 
     async Task SaveKit(string sk, string srv, string user)
@@ -437,12 +439,12 @@ sealed class OnboardingScreen : IScreen
         {
             var pdf = Kit.Pdf(sk, srv, user);
             await File.WriteAllBytesAsync(file.Path, pdf);
-            model.Flash("Emergency Kit saved");
+            model.Flash(L("Emergency Kit saved"));
             return true;
         }
         catch (Exception)
         {
-            model.Say("Couldn't save the Emergency Kit there. Try another place.");
+            model.Say(L("Couldn't save the Emergency Kit there. Try another place."));
             return false;
         }
     }
@@ -481,7 +483,7 @@ sealed class OnboardingScreen : IScreen
         }
         catch (Exception)
         {
-            model.Say("Couldn't print the Emergency Kit. Save it as PDF and print that instead.");
+            model.Say(L("Couldn't print the Emergency Kit. Save it as PDF and print that instead."));
             return false;
         }
         var sheet = new Grid { Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White), Children = { image } };
@@ -517,7 +519,7 @@ sealed class OnboardingScreen : IScreen
         }
         catch (Exception)
         {
-            model.Say("Windows couldn't open its Print dialog. Save the Emergency Kit as PDF and print that instead.");
+            model.Say(L("Windows couldn't open its Print dialog. Save the Emergency Kit as PDF and print that instead."));
             return false;
         }
         finally
@@ -547,27 +549,27 @@ sealed class OnboardingScreen : IScreen
         icon.Margin = new Thickness(0, 24, 0, 24);
         AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         return Page(
-            "Unlock with Windows Hello",
+            L("Unlock with Windows Hello"),
             available
-                ? "Open Plaintext with your face, fingerprint or PIN instead of typing your password each time. This doesn't store your password; the key that opens your vaults stays in this PC's security chip."
-                : "This PC has no Windows Hello set up, so you'll type your password to unlock. You can turn it on later in Settings → Security once Windows Hello is set up in Windows Settings.",
+                ? L("Open Plaintext with your face, fingerprint or PIN instead of typing your password each time. This doesn't store your password; the key that opens your vaults stays in this PC's security chip.")
+                : L("This PC has no Windows Hello set up, so you'll type your password to unlock. You can turn it on later in Settings → Security once Windows Hello is set up in Windows Settings."),
             false, [icon],
-            available ? Primary(running ? "Turning on Windows Hello…" : "Turn on Windows Hello", () => Done(true), !running) : null,
-            Secondary(available ? "Not now" : "Continue", () => Done(false), !running));
+            available ? Primary(running ? L("Turning on Windows Hello…") : L("Turn on Windows Hello"), () => Done(true), !running) : null,
+            Secondary(available ? L("Not now") : L("Continue"), () => Done(false), !running));
     }
 
     UIElement UsernameStep()
     {
         Button typed = null!;
-        var user = Field("Username", username, v => { username = v.ToLowerInvariant(); typed.IsEnabled = Ffi.ValidUsername(username); }, "alex");
+        var user = Field(L("Username"), username, v => { username = v.ToLowerInvariant(); typed.IsEnabled = Ffi.ValidUsername(username); }, "alex");
         user.CharacterCasing = CharacterCasing.Lower;
-        typed = Secondary("Enter Secret Key", () => { if (Ffi.ValidUsername(username)) Go(Step.SecretKey); }, Ffi.ValidUsername(username));
+        typed = Secondary(L("Enter Secret Key"), () => { if (Ffi.ValidUsername(username)) Go(Step.SecretKey); }, Ffi.ValidUsername(username));
         OnEnter(user, () => { if (Ffi.ValidUsername(username)) Go(Step.SecretKey); });
-        return Page("Sign in",
-            "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.",
+        return Page(L("Sign in"),
+            L("Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs."),
             true, [user],
-            Primary("Show a code to scan", () => { Go(Step.ShowCode); _ = Pair(); }),
-            Secondary("Scan your Emergency Kit or another device", () => Go(Step.Scan)),
+            Primary(L("Show a code to scan"), () => { Go(Step.ShowCode); _ = Pair(); }),
+            Secondary(L("Scan your Emergency Kit or another device"), () => Go(Step.Scan)),
             typed);
     }
 
@@ -625,18 +627,18 @@ sealed class OnboardingScreen : IScreen
     UIElement ShowCodeStep()
     {
         var body = new List<UIElement?>();
-        if (pairCode != null) body.Add(AccountPage.QrImage(pairCode, 260, "Sign-in code for your phone").Also(i => i.HorizontalAlignment = HorizontalAlignment.Center));
+        if (pairCode != null) body.Add(AccountPage.QrImage(pairCode, 260, L("Sign-in code for your phone")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Center));
         if (pairError == null)
         {
-            var status = Muted(pairCode == null ? "Opening a code…" : "Waiting for your phone…", 14);
+            var status = Muted(pairCode == null ? L("Opening a code…") : L("Waiting for your phone…"), 14);
             AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
             body.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, status).Also(r => r.HorizontalAlignment = HorizontalAlignment.Center));
         }
         else body.Add(ErrorNote(pairError));
-        return Page("Scan this code with your phone",
-            "On a phone or tablet that's signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you'll type it next.",
+        return Page(L("Scan this code with your phone"),
+            L("On a phone or tablet that’s signed in to this account, open Settings, choose the account, then Add a device → Scan a code on the new device. Your password stays here: you’ll type it next."),
             true, [.. body],
-            pairError == null ? null : Primary("Refresh the code", () => _ = Pair()).Also(b => b.Loaded += (_, _) => b.Focus(FocusState.Programmatic)));
+            pairError == null ? null : Primary(L("Refresh the code"), () => _ = Pair()).Also(b => b.Loaded += (_, _) => b.Focus(FocusState.Programmatic)));
     }
 
     QrCamera? camera;
@@ -665,7 +667,7 @@ sealed class OnboardingScreen : IScreen
         bool Use(string code)
         {
             if (step != Step.Scan) return false;
-            if (Ffi.ParseDeviceCode(code.Trim()) is not { } d) { scanError.Text = "That isn't a Plaintext sign-in code."; return false; }
+            if (Ffi.ParseDeviceCode(code.Trim()) is not { } d) { scanError.Text = L("That isn't a Plaintext sign-in code."); return false; }
             try { server = Ffi.ServerAddress(d.Server).Url; }
             catch (Exception e) { scanError.Text = Text.Error(e); return false; }
             username = d.Username;
@@ -695,7 +697,7 @@ sealed class OnboardingScreen : IScreen
         var preview = new Border { CornerRadius = new CornerRadius(12), Background = P.Code, Height = 280, Visibility = Visibility.Collapsed };
         if (camera != null) { preview.Child = camera.Preview.Detach(); preview.Visibility = Visibility.Visible; }
         Button cam = null!;
-        cam = Secondary(camera == null ? "Use the camera" : "Turn the camera off", async () =>
+        cam = Secondary(camera == null ? L("Use the camera") : L("Turn the camera off"), async () =>
         {
             if (camera != null) { await StopCamera(); return; }
             cam.IsEnabled = false;
@@ -709,10 +711,10 @@ sealed class OnboardingScreen : IScreen
             MainWindow.Instance.Away += CameraAway;
             Show();
         }, icon: Symbol.Camera);
-        var screen = Secondary("Scan the screen", () => _ = Try(() => Scan.FromScreen(MainWindow.Instance.Hwnd),
-            "There's no QR code on the screen. Open the code on this screen, then try again.",
-            "Plaintext couldn't look at the screen. Choose an image of the code instead."), icon: Symbol.FullScreen);
-        var image = Secondary("Choose an image", () => _ = Try(async () =>
+        var screen = Secondary(L("Scan the screen"), () => _ = Try(() => Scan.FromScreen(MainWindow.Instance.Hwnd),
+            L("There's no QR code on the screen. Open the code on this screen, then try again."),
+            L("Plaintext couldn't look at the screen. Choose an image of the code instead.")), icon: Symbol.FullScreen);
+        var image = Secondary(L("Choose an image"), () => _ = Try(async () =>
         {
             var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary, ViewMode = PickerViewMode.Thumbnail };
             foreach (var t in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".webp" }) picker.FileTypeFilter.Add(t);
@@ -722,13 +724,13 @@ sealed class OnboardingScreen : IScreen
             try { file = await picker.PickSingleFileAsync(); }
             finally { Files.Returned(model); }
             return file == null ? "" : await Scan.FromFile(file);
-        }, "There's no QR code in that image.", "Plaintext can't read that image. Choose a PNG or JPEG of the code."), icon: Symbol.Pictures);
+        }, L("There's no QR code in that image."), L("Plaintext can't read that image. Choose a PNG or JPEG of the code.")), icon: Symbol.Pictures);
         Button go = null!;
-        var paste = Field("Or paste the code", pasted, v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, "plaintext:device:…", mono: true);
+        var paste = Field(L("Or paste the code"), pasted, v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, "plaintext:device:…", mono: true);
         OnEnter(paste, () => Use(pasted));
-        go = Primary("Use this code", () => Use(pasted), pasted.Trim().Length > 0);
-        return Page("Scan a sign-in code",
-            "Use the code on your Emergency Kit, or the one under Settings → Add a device on a device where you're already signed in. Hold it up to this PC's camera, open it on this screen, or choose a photo or screenshot of it.",
+        go = Primary(L("Use this code"), () => Use(pasted), pasted.Trim().Length > 0);
+        return Page(L("Scan a sign-in code"),
+            L("Use the code on your Emergency Kit, or the one under Settings → Add a device on a device where you're already signed in. Hold it up to this PC's camera, open it on this screen, or choose a photo or screenshot of it."),
             true, [preview, Col(10, cam, screen, image), paste, errorText], go);
     }
 
@@ -741,10 +743,10 @@ sealed class OnboardingScreen : IScreen
             try { secretKey = Ffi.NormalizeSecretKey(secretKey); Go(Step.Password); }
             catch (Exception e) { errorText.Text = Text.Error(e); }
         }
-        var field = Field("Secret Key", secretKey, v => { secretKey = v; next.IsEnabled = v.Length >= 10; }, "A1-XXXXXX-…", mono: true);
+        var field = Field(L("Secret Key"), secretKey, v => { secretKey = v; next.IsEnabled = v.Length >= 10; }, "A1-XXXXXX-…", mono: true);
         OnEnter(field, Next);
-        next = Primary("Continue", Next, secretKey.Length >= 10);
-        return Page("Enter your Secret Key", "It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter.", true, [field, errorText], next);
+        next = Primary(L("Continue"), Next, secretKey.Length >= 10);
+        return Page(L("Enter your Secret Key"), L("It's on your Emergency Kit and starts with A1. Dashes and capitals don't matter."), true, [field, errorText], next);
     }
 
     UIElement PasswordStep()
@@ -760,11 +762,11 @@ sealed class OnboardingScreen : IScreen
                 login = await model.AddAccount(how, r => (r.Account, sk, r.Unlock));
                 Go(Step.Hello);
             });
-            return Page("Enter your password", Text.AccountLabel(server, username), false, [keyStep.View.Detach()]);
+            return Page(L("Enter your password"), Text.AccountLabel(server, username), false, [keyStep.View.Detach()]);
         }
         Button go = null!;
-        var pw = Password("Password", password, v => { password = v; go.IsEnabled = v.Length > 0 && !busy; }, () => _ = SignIn());
-        go = Primary("Sign in", () => _ = SignIn(), password.Length > 0);
+        var pw = Password(L("Password"), password, v => { password = v; go.IsEnabled = v.Length > 0 && !busy; }, () => _ = SignIn());
+        go = Primary(L("Sign in"), () => _ = SignIn(), password.Length > 0);
         async Task SignIn()
         {
             if (password.Length == 0 || busy) return;
@@ -792,8 +794,8 @@ sealed class OnboardingScreen : IScreen
             catch (Exception e) { errorText.Text = Text.SetupError(e); }
             finally { busy = false; go.IsEnabled = password.Length > 0; }
         }
-        return Page("Enter your password", Text.AccountLabel(server, username), true,
-            [pw, insecure ? Note("Without https, anyone on your network can see which server you use.") : null, errorText], go);
+        return Page(L("Enter your password"), Text.AccountLabel(server, username), true,
+            [pw, insecure ? Note(L("Without https, anyone on your network can see which server you use.")) : null, errorText], go);
     }
 
     /// <summary>The Secret Key of a sign-in this step left waiting for the account's security key, and that step.</summary>
@@ -822,7 +824,7 @@ sealed class KeyStep
         var errorText = new TextBlock { Foreground = Ui.P.Danger, TextWrapping = TextWrapping.Wrap, FontSize = 13, Text = cantAsk ?? "" };
         Button go = null!, useKey = null!;
         // Not while the server answers: a cancelled sign-in would still finish.
-        var cancel = Ui.Link("Cancel", model.CancelKeyStep).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left);
+        var cancel = Ui.Link(L("Cancel"), model.CancelKeyStep).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left);
         bool Ready() => !busy && (!direct || code.Trim().Length > 0);
         void Busy(bool b) { busy = b; go.IsEnabled = Ready(); useKey.IsEnabled = cancel.IsEnabled = !b; }
         async Task Finish(Func<Task<Func<PlaintextApp, LoginResult>>> how)
@@ -844,22 +846,22 @@ sealed class KeyStep
             finally { Busy(false); }
         }
         void Ask() => _ = Finish(() => model.AskKey(new WindowsSecurityKey(MainWindow.Instance.Hwnd, model)));
-        useKey = Ui.Primary("Use my security key", Ask);
-        go = Ui.Secondary("Continue", () =>
+        useKey = Ui.Primary(L("Use my security key"), Ask);
+        go = Ui.Secondary(L("Continue"), () =>
         {
             var c = code.Trim().Length == 0 ? null : code.Trim();
             _ = Finish(() => Task.FromResult<Func<PlaintextApp, LoginResult>>(app => app.FinishLogin(c)));
         });
         go.IsEnabled = Ready();
-        var field = Ui.Field(direct ? "Recovery code" : "Or a recovery code", "", v => { code = v; go.IsEnabled = Ready(); }, mono: true);
+        var field = Ui.Field(direct ? L("Recovery code") : L("Or a recovery code"), "", v => { code = v; go.IsEnabled = Ready(); }, mono: true);
         View = Ui.Col(12,
-            Ui.T("This account needs your security key to sign in on this device.", 16),
-            cantAsk == null ? Ui.Col(12, useKey, Ui.Muted("Plug it in or hold it to the reader, and touch it when it blinks. Windows asks for its PIN if it needs one.", 12)) : null,
+            Ui.T(L("This account needs your security key to sign in on this device."), 16),
+            cantAsk == null ? Ui.Col(12, useKey, Ui.Muted(L("Plug it in or hold it to the reader, and touch it when it blinks. Windows asks for its PIN if it needs one."), 12)) : null,
             errorText,
             direct
-                ? (UIElement)Ui.Muted("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here.", 12)
+                ? (UIElement)Ui.Muted(L("This account refuses sign-ins approved on your server's page, so only your key or one of your recovery codes signs in here."), 12)
                 : Ui.Col(12,
-                    Ui.Secondary("Approve on my server's page instead", async () =>
+                    Ui.Secondary(L("Approve on my server’s page instead"), async () =>
                     {
                         if (Uri.TryCreate(model.KeyPage, UriKind.Absolute, out var page) && page.Scheme is "https" or "http")
                         {
@@ -867,7 +869,7 @@ sealed class KeyStep
                             if (!await Windows.System.Launcher.LaunchUriAsync(page)) model.Approving = false;
                         }
                     }),
-                    Ui.Muted("That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this PC will ask for the key again at its next sign-in.", 12)),
+                    Ui.Muted(L("That opens a page on your server in the browser, which asks your key. Then come back here and continue. Only approve a sign-in you just started yourself. Because that page could be sent to you by someone else, this PC will ask for the key again at its next sign-in."), 12)),
             field,
             Ui.Spread(cancel, go.Also(g => { g.HorizontalAlignment = HorizontalAlignment.Right; g.MinWidth = 120; })));
         // Asked right away: the key is usually plugged in already.

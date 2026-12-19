@@ -32,7 +32,7 @@ sealed class UnlockScreen : IScreen
         this.model = model;
         live = this;
         accountId = model.LockedAccounts.FirstOrDefault()?.Id ?? "";
-        pw = Password("Password", "", v => { password = v; }, () => _ = Unlock());
+        pw = Password(L("Password"), "", v => { password = v; }, () => _ = Unlock());
         Show();
         pw.Loaded += (_, _) => pw.Focus(FocusState.Programmatic);
         if (!watching)
@@ -105,7 +105,7 @@ sealed class UnlockScreen : IScreen
         var target = Target;
         // Which account this opens; with several, the picker below names each.
         if (model.Known.Count == 1 && target != null)
-            col.Children.Add(T($"{target.Username} on {target.Host}", 16, P.Muted).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center));
+            col.Children.Add(T(Lf("{name} on {host}", ("name", target.Username), ("host", target.Host)), 16, P.Muted).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center));
         if (CanHello)
         {
             var hello = new Button
@@ -116,16 +116,16 @@ sealed class UnlockScreen : IScreen
                 IsEnabled = !model.Unlocking,
                 Content = Col(8,
                     model.Unlocking ? new ProgressRing { IsActive = true, Width = 48, Height = 48 } : Glyph("\uEB68", 52, P.Accent).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
-                    T("Unlock with Windows Hello", 16, P.Accent).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)),
+                    T(L("Unlock with Windows Hello"), 16, P.Accent).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)),
             };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(hello, "Unlock with Windows Hello");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(hello, L("Unlock with Windows Hello"));
             hello.Click += (_, _) => _ = Hello();
             col.Children.Add(hello);
         }
         if (model.Known.Count > 1)
         {
             var locked = model.LockedAccounts.ToList();
-            var pick = new ComboBox { Header = "Account", ItemsSource = locked.Select(k => k.Name).ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
+            var pick = new ComboBox { Header = L("Account"), ItemsSource = locked.Select(k => k.Name).ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
             pick.SelectedIndex = Math.Max(0, locked.FindIndex(k => k.Id == target?.Id));
             pick.SelectionChanged += (_, _) => { if (pick.SelectedIndex >= 0) { accountId = locked[pick.SelectedIndex].Id; Show(); } };
             col.Children.Add(pick);
@@ -133,10 +133,10 @@ sealed class UnlockScreen : IScreen
         if (keyStep != null && model.KeyPage != null) col.Children.Add(keyStep.View.Detach());
         else
         {
-            pw.Header = model.Known.Count > 1 ? $"Password for {target?.Username ?? ""}" : "Password";
+            pw.Header = model.Known.Count > 1 ? Lf("Password for {name}", ("name", target?.Username ?? "")) : L("Password");
             pw.IsEnabled = !busy;
             var go = busy ? (UIElement)new ProgressRing { IsActive = true, Width = 24, Height = 24, Margin = new Thickness(8, 0, 8, 6) }
-                : Icon(Symbol.Forward, "Unlock", () => _ = Unlock(), P.Accent);
+                : Icon(ForwardSymbol, L("Unlock"), () => _ = Unlock(), P.Accent);
             ((FrameworkElement)go).VerticalAlignment = VerticalAlignment.Bottom;
             col.Children.Add(Spread(pw.Detach(), go));
             if (ErrorNote(error) is { } e) col.Children.Add(e);
@@ -145,7 +145,7 @@ sealed class UnlockScreen : IScreen
         // Not without Windows Hello: signing out of every account there brings back first run.
         if (model.HelloAvailable)
         {
-            col.Children.Add(Link("Sign in with your Emergency Kit", async () =>
+            col.Children.Add(Link(L("Sign in with your Emergency Kit"), async () =>
             {
                 if (confirming) return;
                 if (model.KeyPage != null) model.CancelKeyStep();

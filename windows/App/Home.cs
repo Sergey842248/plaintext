@@ -21,10 +21,10 @@ sealed class HomeScreen : IScreen
     readonly Border detailPane = new();
     readonly ListView sideList = new() { SelectionMode = ListViewSelectionMode.Single };
     readonly ListView list = new() { SelectionMode = ListViewSelectionMode.Single, Padding = new Thickness(0, 0, 0, 24) };
-    readonly AutoSuggestBox search = new() { PlaceholderText = "Search", QueryIcon = new SymbolIcon(Symbol.Find), Margin = new Thickness(12, 4, 12, 8) };
-    readonly TextBlock listTitle = T("All items", 20, semibold: true, wrap: false);
+    readonly AutoSuggestBox search = new() { PlaceholderText = L("Search"), QueryIcon = new SymbolIcon(Symbol.Find), Margin = new Thickness(12, 4, 12, 8) };
+    readonly TextBlock listTitle = T(L("All items"), 20, semibold: true, wrap: false);
     readonly DropDownButton vaultMenu = new() { Visibility = Visibility.Collapsed };
-    readonly Button vaultMore = Icon(Symbol.More, "Vault actions", () => { });
+    readonly Button vaultMore = Icon(Symbol.More, L("Vault actions"), () => { });
     readonly ProgressRing syncing = new() { IsActive = true, Width = 16, Height = 16, Visibility = Visibility.Collapsed };
     readonly Border listHost = new();
 
@@ -60,7 +60,7 @@ sealed class HomeScreen : IScreen
         listPane.BorderThickness = new Thickness(1, 0, 1, 0);
 
         // The list: title (or the vault menu), search, items.
-        var add = Icon(Symbol.Add, "New item (Ctrl+N)", () => PickKind(), P.Accent);
+        var add = Icon(Symbol.Add, Lf("New item ({keys})", ("keys", "Ctrl+N")), () => PickKind(), P.Accent);
         listPane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         listPane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         listPane.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -71,9 +71,9 @@ sealed class HomeScreen : IScreen
         listPane.Children.Add(search);
         Grid.SetRow(listHost, 2);
         listPane.Children.Add(listHost);
-        AutomationProperties.SetName(search, "Search");
-        AutomationProperties.SetName(list, "Items");
-        AutomationProperties.SetName(sideList, "Vaults");
+        AutomationProperties.SetName(search, L("Search"));
+        AutomationProperties.SetName(list, L("Items"));
+        AutomationProperties.SetName(sideList, L("Vaults"));
         search.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) model.SetQuery(search.Text); };
         search.KeyDown += (_, e) => { if (e.Key == VirtualKey.Down && list.Items.Count > 0) { list.Focus(FocusState.Keyboard); e.Handled = true; } };
         list.SelectionChanged += (_, _) =>
@@ -114,7 +114,7 @@ sealed class HomeScreen : IScreen
     }
 
     /// <summary>Back, in a narrow window, to the list.</summary>
-    Button? BackButton() => narrow ? Icon(Symbol.Back, "Back", () => Close()) : null;
+    Button? BackButton() => narrow ? Icon(BackSymbol, L("Back"), () => Close()) : null;
 
     public void Refresh()
     {
@@ -143,26 +143,26 @@ sealed class HomeScreen : IScreen
 
     string FilterName(Filter f) => f switch
     {
-        Filter.Favorites => "Favorites",
-        Filter.Archive => "Archive",
-        Filter.Trash => "Recently Deleted",
-        Filter.Vault v => model.Vault(v.Account, v.Id) is { } x ? (x.Name.Length == 0 ? "Untitled vault" : x.Name) : "Vault",
-        _ => "All items",
+        Filter.Favorites => L("Favorites"),
+        Filter.Archive => L("Archive"),
+        Filter.Trash => L("Recently Deleted"),
+        Filter.Vault v => model.Vault(v.Account, v.Id) is { } x ? Text.VaultName(x.Name) : L("Vault"),
+        _ => L("All items"),
     };
 
     /// <summary>The vault picker: All items, Favorites, each account's vaults, Archive, Recently Deleted.</summary>
     IEnumerable<(Filter? Filter, string Name, string Glyph, string? Detail)> Filters()
     {
-        yield return (new Filter.All(), "All items", "\uE8D7", null);
-        yield return (new Filter.Favorites(), "Favorites", "\uE734", null);
+        yield return (new Filter.All(), L("All items"), "\uE8D7", null);
+        yield return (new Filter.Favorites(), L("Favorites"), "\uE734", null);
         foreach (var a in model.Accounts)
         {
             if (model.Accounts.Length > 1) yield return (null, Text.AccountLabel(a.Server, a.Username), "", null);
             foreach (var v in model.Vaults.Where(v => v.AccountId == a.Id))
-                yield return (new Filter.Vault(v.AccountId, v.Id), v.Name.Length == 0 ? "Untitled vault" : v.Name, v.Members.Length > 1 ? "\uE716" : "\uE72E", v.ItemCount.ToString());
+                yield return (new Filter.Vault(v.AccountId, v.Id), Text.VaultName(v.Name), v.Members.Length > 1 ? "\uE716" : "\uE72E", v.ItemCount.ToString());
         }
-        yield return (new Filter.Archive(), "Archive", "\uE7B8", null);
-        yield return (new Filter.Trash(), "Recently Deleted", "\uE74D", null);
+        yield return (new Filter.Archive(), L("Archive"), "\uE7B8", null);
+        yield return (new Filter.Trash(), L("Recently Deleted"), "\uE74D", null);
     }
 
     UIElement Sidebar()
@@ -184,16 +184,16 @@ sealed class HomeScreen : IScreen
             if (f == model.Filter) sideList.SelectedItem = item;
         }
         updatingList = false;
-        var newVaultRow = NavButton("\uE710", "New vault", () => Dialogs.Run(model, () => Dialogs.NewVault(model, view.XamlRoot)));
+        var newVaultRow = NavButton("\uE710", L("New vault"), () => Dialogs.Run(model, () => Dialogs.NewVault(model, view.XamlRoot)));
         // Findings in the warning color (the Inbox's count is news, in the accent), named for what they count.
-        var watchRow = NavButton("\uEA18", "Watchtower", ShowWatchtower, model.Watch.Length > 0 ? model.Watch.Length.ToString() : null, P.Warn, Text.Count(model.Watch.Length, "item to check", "items to check"));
+        var watchRow = NavButton("\uEA18", L("Watchtower"), ShowWatchtower, model.Watch.Length > 0 ? model.Watch.Length.ToString() : null, P.Warn, Lf("{n} items to check", ("n", model.Watch.Length)));
         var inboxCount = model.InboxCount;
-        var inboxRow = NavButton("\uE715", "Inbox", () => Show(Pane.Inbox), inboxCount > 0 ? inboxCount.ToString() : null);
-        var sharingRow = NavButton("\uE716", "Vaults and sharing", () => Show(Pane.Sharing));
-        var agentsRow = NavButton("\uE99A", "Agents", () => Show(Pane.Agents));
-        var settingsRow = NavButton("\uE713", "Settings", ShowSettings);
-        var lockRow = NavButton("\uE72E", "Lock (Ctrl+L)", model.Lock);
-        var feedbackRow = NavButton("\uED15", "Feedback", () => Feedback.Send(model));
+        var inboxRow = NavButton("\uE715", L("Inbox"), () => Show(Pane.Inbox), inboxCount > 0 ? inboxCount.ToString() : null);
+        var sharingRow = NavButton("\uE716", L("Vaults and sharing"), () => Show(Pane.Sharing));
+        var agentsRow = NavButton("\uE99A", L("Agents"), () => Show(Pane.Agents));
+        var settingsRow = NavButton("\uE713", L("Settings"), ShowSettings);
+        var lockRow = NavButton("\uE72E", Lf("Lock ({keys})", ("keys", "Ctrl+L")), model.Lock);
+        var feedbackRow = NavButton("\uED15", L("Feedback"), () => Feedback.Send(model));
         var g = new Grid();
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -234,31 +234,31 @@ sealed class HomeScreen : IScreen
             menu.Items.Add(i);
         }
         menu.Items.Add(new MenuFlyoutSeparator());
-        var nv = new MenuFlyoutItem { Text = "New vault…", Icon = new FontIcon { Glyph = "\uE710" } };
+        var nv = new MenuFlyoutItem { Text = L("New vault…"), Icon = new FontIcon { Glyph = "\uE710" } };
         nv.Click += (_, _) => Dialogs.Run(model, () => Dialogs.NewVault(model, view.XamlRoot));
         menu.Items.Add(nv);
-        var wt = new MenuFlyoutItem { Text = model.Watch.Length > 0 ? $"Watchtower ({model.Watch.Length})" : "Watchtower", Icon = new FontIcon { Glyph = "\uEA18" } };
+        var wt = new MenuFlyoutItem { Text = model.Watch.Length > 0 ? $"{L("Watchtower")} ({model.Watch.Length})" : L("Watchtower"), Icon = new FontIcon { Glyph = "\uEA18" } };
         wt.Click += (_, _) => ShowWatchtower();
         menu.Items.Add(wt);
         var unread = model.InboxCount;
-        foreach (var (text, glyph, p) in new[] { (unread > 0 ? $"Inbox ({unread})" : "Inbox", "\uE715", Pane.Inbox), ("Vaults and sharing", "\uE716", Pane.Sharing), ("Agents", "\uE99A", Pane.Agents) })
+        foreach (var (text, glyph, p) in new[] { (unread > 0 ? $"{L("Inbox")} ({unread})" : L("Inbox"), "\uE715", Pane.Inbox), (L("Vaults and sharing"), "\uE716", Pane.Sharing), (L("Agents"), "\uE99A", Pane.Agents) })
         {
             var i = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
             i.Click += (_, _) => Show(p);
             menu.Items.Add(i);
         }
-        var s = new MenuFlyoutItem { Text = "Settings", Icon = new FontIcon { Glyph = "\uE713" } };
+        var s = new MenuFlyoutItem { Text = L("Settings"), Icon = new FontIcon { Glyph = "\uE713" } };
         s.Click += (_, _) => ShowSettings();
         menu.Items.Add(s);
-        var fb = new MenuFlyoutItem { Text = "Send feedback…", Icon = new FontIcon { Glyph = "\uED15" } };
+        var fb = new MenuFlyoutItem { Text = L("Send feedback…"), Icon = new FontIcon { Glyph = "\uED15" } };
         fb.Click += (_, _) => Feedback.Send(model);
         menu.Items.Add(fb);
-        var l = new MenuFlyoutItem { Text = "Lock", Icon = new FontIcon { Glyph = "\uE72E" } };
+        var l = new MenuFlyoutItem { Text = L("Lock"), Icon = new FontIcon { Glyph = "\uE72E" } };
         l.Click += (_, _) => model.Lock();
         menu.Items.Add(l);
         vaultMenu.Content = T(FilterName(model.Filter), 18, semibold: true, wrap: false);
         vaultMenu.Flyout = menu;
-        AutomationProperties.SetName(vaultMenu, "Choose vault");
+        AutomationProperties.SetName(vaultMenu, L("Choose vault"));
     }
 
     void BuildList()
@@ -275,17 +275,17 @@ sealed class HomeScreen : IScreen
         listHost.Child = list;
         var favorites = model.Filter is Filter.Favorites or Filter.Trash || model.Store.SortRecent ? [] : items.Where(i => i.Favorite).ToArray();
         void Section(string name) => list.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(16, 12, 16, 4) });
-        if (favorites.Length > 0) Section("Favorites");
+        if (favorites.Length > 0) Section(L("Favorites"));
         // ponytail: rows are made up front (no virtualization); fine for thousands of items, a data template if more.
         foreach (var s in favorites) list.Items.Add(ItemRow(s));
-        if (favorites.Length > 0) Section("All items");
+        if (favorites.Length > 0) Section(L("All items"));
         foreach (var s in items.Where(i => !favorites.Contains(i))) list.Items.Add(ItemRow(s));
         if (model.Filter is Filter.Trash) list.Items.Add(new ListViewItem { Content = Muted(TrashNote, 12), IsEnabled = false, Padding = new Thickness(16) });
         if (selected != null) list.SelectedItem = list.Items.OfType<ListViewItem>().FirstOrDefault(i => i.Tag is ItemSummary s && Is(s, selected));
         updatingList = false;
     }
 
-    const string TrashNote = "Deleted items stay here for 30 days, then they're deleted for good.";
+    static string TrashNote => L("Deleted items stay here for 30 days, then they're deleted for good.");
 
     static bool Is(ItemSummary s, ItemRef r) => s.AccountId == r.Account && s.VaultId == r.Vault && s.Id == r.Item;
 
@@ -296,11 +296,11 @@ sealed class HomeScreen : IScreen
         if (model.Query.Length == 0 && model.Filter is Filter.All)
         {
             glyph = "\uE8D7";
-            text = "Add your first login, or import from 1Password or Bitwarden.";
-            actions = Col(10, Primary("Add a login", () => NewItem("login")), Secondary("Import", () => Dialogs.Run(model, () => Dialogs.Import(model, view.XamlRoot))));
+            text = L("Add your first login, or import from 1Password or Bitwarden.");
+            actions = Col(10, Primary(L("Add a login"), () => NewItem("login")), Secondary(L("Import"), () => Dialogs.Run(model, () => Dialogs.Import(model, view.XamlRoot))));
         }
         else if (model.Query.Length == 0 && model.Filter is Filter.Trash) (glyph, text) = ("\uE74D", TrashNote);
-        else (glyph, text) = ("\uE721", model.Query.Length == 0 ? "Nothing here yet." : $"Nothing matches “{model.Query}”.");
+        else (glyph, text) = ("\uE721", model.Query.Length == 0 ? L("Nothing here yet.") : Lf("Nothing matches “{query}”.", ("query", model.Query)));
         var col = Col(16, Glyph(glyph, 40, P.Muted).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
             T(text, 14, P.Muted).Also(t => t.TextAlignment = TextAlignment.Center), actions);
         col.VerticalAlignment = VerticalAlignment.Center;
@@ -314,12 +314,12 @@ sealed class HomeScreen : IScreen
     {
         var r = new ItemRef(s.AccountId, s.VaultId, s.Id);
         var multi = model.Accounts.Length > 1 || model.Vaults.Length > 1;
-        var secondary = model.Filter is Filter.Vault || !multi ? s.Subtitle : string.Join(" · ", new[] { s.Subtitle, s.VaultName }.Where(x => x.Length > 0));
+        var secondary = model.Filter is Filter.Vault || !multi ? s.Subtitle : string.Join(" · ", new[] { s.Subtitle, s.VaultName.Length > 0 ? Text.VaultName(s.VaultName) : "" }.Where(x => x.Length > 0));
         var title = Row(4, T(Text.Untitled(s.Title), 14, semibold: true, wrap: false),
-            s.Favorite ? Glyph("\uE735", 12, new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE0, 0xA8, 0))).Also(g => AutomationProperties.SetName(g, "Favorite")) : null);
+            s.Favorite ? Glyph("\uE735", 12, new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE0, 0xA8, 0))).Also(g => AutomationProperties.SetName(g, L("Favorite"))) : null);
         var text = Col(2, title, secondary.Length > 0 ? T(secondary, 13, P.Muted, wrap: false) : null);
         text.VerticalAlignment = VerticalAlignment.Center;
-        var copy = s.HasPassword ? Icon(Symbol.Copy, "Copy password", () => model.CopyField(r, "password"), P.Accent) : null;
+        var copy = s.HasPassword ? Icon(Symbol.Copy, L("Copy password"), () => model.CopyField(r, "password"), P.Accent) : null;
         if (copy != null) copy.Opacity = 0;
         var row = Spread(Row(12, Monogram(s.Title), text), copy);
         var item = new ListViewItem { Content = row, Tag = s, MinHeight = 60, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(16, 6, 8, 6) };
@@ -346,29 +346,29 @@ sealed class HomeScreen : IScreen
             i.Click += (_, _) => a();
             m.Items.Add(i);
         }
-        if (s.HasUsername) Add("Copy username", () => model.CopyField(r, "username"), "Ctrl+Shift+C");
-        if (s.HasPassword) Add("Copy password", () => model.CopyField(r, "password"), "Ctrl+C");
-        if (s.HasTotp) Add("Copy one-time code", () => model.CopyField(r, "totp"), "Ctrl+Alt+C");
+        if (s.HasUsername) Add(L("Copy username"), () => model.CopyField(r, "username"), "Ctrl+Shift+C");
+        if (s.HasPassword) Add(L("Copy password"), () => model.CopyField(r, "password"), "Ctrl+C");
+        if (s.HasTotp) Add(L("Copy one-time code"), () => model.CopyField(r, "totp"), "Ctrl+Alt+C");
         if (m.Items.Count > 0) m.Items.Add(new MenuFlyoutSeparator());
         var flagging = model.Running.Contains("flags/" + r.Key);
         if (s.Trashed > 0)
         {
             if (model.CanWrite(r.Account, r.Vault))
             {
-                Add("Restore", () => model.Restore(r));
-                Add("Delete for good", () => _ = DeleteForGood(s, r), danger: true);
+                Add(L("Restore"), () => model.Restore(r));
+                Add(L("Delete for good"), () => _ = DeleteForGood(s, r), danger: true);
             }
         }
         else
         {
-            Add(s.Favorite ? "Remove from Favorites" : "Add to Favorites", () => model.SetFlags(r, !s.Favorite, s.Archived), enabled: !flagging);
+            Add(s.Favorite ? L("Remove from Favorites") : L("Add to Favorites"), () => model.SetFlags(r, !s.Favorite, s.Archived), enabled: !flagging);
             if (model.CanWrite(r.Account, r.Vault))
             {
-                Add(s.Archived ? "Unarchive" : "Archive", () => model.SetFlags(r, s.Favorite, !s.Archived), enabled: !flagging);
-                Add("Edit", () => Edit(r), "Ctrl+E");
-                Add("Move to vault…", () => Dialogs.Run(model, () => Move(r)));
+                Add(s.Archived ? L("Unarchive") : L("Archive"), () => model.SetFlags(r, s.Favorite, !s.Archived), enabled: !flagging);
+                Add(L("Edit"), () => Edit(r), "Ctrl+E");
+                Add(L("Move to vault…"), () => Dialogs.Run(model, () => Move(r)));
                 void Delete() => model.Delete(r, s.Title, () => Gone(r, null));
-                Add("Delete", () => { if (!AskFirst(r, Delete)) Delete(); }, danger: true);
+                Add(L("Delete"), () => { if (!AskFirst(r, Delete)) Delete(); }, danger: true);
             }
         }
         return m;
@@ -376,7 +376,7 @@ sealed class HomeScreen : IScreen
 
     public async Task DeleteForGood(ItemSummary s, ItemRef r)
     {
-        if (await Confirm(view.XamlRoot, $"Delete {Text.Untitled(s.Title)} for good?", "It's gone from every device, with its attachments and history. This can't be undone.", "Delete for good"))
+        if (await Confirm(view.XamlRoot, Lf("Delete {title} for good?", ("title", Text.Untitled(s.Title))), L("It's gone from every device, with its attachments and history. This can't be undone."), L("Delete for good")))
         {
             Gone(r, null);
             model.DeleteForGood(r);
@@ -440,7 +440,7 @@ sealed class HomeScreen : IScreen
 
     public void NewItem(string kind)
     {
-        if (model.NewItemTarget() is not var (a, v)) { model.Say("There's no vault you can add items to yet."); return; }
+        if (model.NewItemTarget() is not var (a, v)) { model.Say(L("There's no vault you can add items to yet.")); return; }
         if (AskFirst(() => NewItem(kind))) return;
         var data = Ffi.ItemTemplate(kind);
         if (kind is "login" or "password") data = data with { Password = GenOptions.For(model.Store, GenScope.Item, prefill: true) };
@@ -521,7 +521,7 @@ sealed class HomeScreen : IScreen
 
     UIElement NothingOpen() => new Grid
     {
-        Children = { Col(12, Glyph("\uE8D7", 48, P.Line).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center), Muted("Pick an item to see it here.").Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)).Also(c => c.VerticalAlignment = VerticalAlignment.Center) },
+        Children = { Col(12, Glyph("\uE8D7", 48, P.Line).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center), Muted(L("Pick an item to see it here.")).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)).Also(c => c.VerticalAlignment = VerticalAlignment.Center) },
     };
 
     public void ShowSettings()
@@ -566,15 +566,15 @@ sealed class HomeScreen : IScreen
         foreach (var k in Ffi.ItemKinds())
         {
             var tile = Col(6, Glyph(KindGlyph(k.Id), 22, P.Accent).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
-                T(k.Name, 12, wrap: true).Also(t => { t.TextAlignment = TextAlignment.Center; t.MaxLines = 2; }));
+                T(Lookup(k.Name), 12, wrap: true).Also(t => { t.TextAlignment = TextAlignment.Center; t.MaxLines = 2; }));
             tile.Width = 92;
             tile.Padding = new Thickness(4, 12, 4, 12);
             tile.Tag = k.Id;
             var item = new GridViewItem { Content = tile, Tag = k.Id };
-            AutomationProperties.SetName(item, k.Name);
+            AutomationProperties.SetName(item, Lookup(k.Name));
             grid.Items.Add(item);
         }
-        var flyout = new Flyout { Content = Col(8, T("New item", 18, semibold: true), grid) };
+        var flyout = new Flyout { Content = Col(8, T(L("New item"), 18, semibold: true), grid) };
         grid.ItemClick += (_, e) => { flyout.Hide(); if (e.ClickedItem is FrameworkElement { Tag: string kind }) NewItem(kind); };
         flyout.ShowAt(listTitle.Visibility == Visibility.Visible ? listTitle : vaultMenu);
         grid.Loaded += (_, _) => (grid.ContainerFromIndex(0) as GridViewItem)?.Focus(FocusState.Programmatic);

@@ -78,7 +78,7 @@ internal sealed partial class Model
         this.clipboard = clipboard;
         Known = Store.Known;
         if (Store.MovedAside != null)
-            Warn($"Plaintext's settings file was damaged, so it starts afresh. The old file is kept as {Path.GetFileName(Store.MovedAside)} in {Path.GetDirectoryName(Store.MovedAside)}.");
+            Warn(Lf("Plaintext's settings file was damaged, so it starts afresh. The old file is kept as {file} in {folder}.", ("file", Path.GetFileName(Store.MovedAside)), ("folder", Path.GetDirectoryName(Store.MovedAside))));
     }
 
     /// <summary>Something on screen may have changed.</summary>
@@ -190,7 +190,7 @@ internal sealed partial class Model
     public void Flash(string text, Action? undo = null, bool asked = false, bool @long = false) { if (!MayAdd && !asked) return; Toast = new Toast(text, undo, ++toastId, @long); Notify(); }
     public void DismissToast(long id) { if (Toast?.Id == id) { Toast = null; Notify(); } }
 
-    public const string CopyFailed = "Couldn't copy. Another app is using the clipboard, so try again.";
+    public static string CopyFailed => L("Couldn't copy. Another app is using the clipboard, so try again.");
 
     /// <summary>
     /// Copy <paramref name="text"/>; a secret is kept out of clipboard history and cleared after the set time. False
@@ -205,7 +205,7 @@ internal sealed partial class Model
             Flash(CopyFailed);
             return false;
         }
-        Flash($"{what} copied");
+        Flash(Lf("{label} copied", ("label", what)));
         var seconds = Store.ClipboardSeconds;
         if (!sensitive || seconds <= 0) return true;
         var at = DateTime.UtcNow.Ticks;
@@ -273,14 +273,14 @@ internal sealed partial class Model
         foreach (var o in old) { inbox.Remove(o.Id); saved &= Saved(() => Store.Forget(o.Id)); }
         saved &= Saved(() => Store.SaveSecretKey(info.Id, secretKey));
         if (unlock != null) saved &= Saved(() => RecordSession(info.Id, Ffi.SessionId(unlock.Token)));
-        if (!saved) Warn($"This PC couldn't store the Secret Key of {k.Name}. Keep its Emergency Kit: you'll need it to sign in here again.");
+        if (!saved) Warn(Lf("This PC couldn't store the Secret Key of {name}. Keep its Emergency Kit: you'll need it to sign in here again.", ("name", k.Name)));
         Notify();
     }
 
     /// <summary>Signup or sign-in that keeps the Secret Key of an account that now exists, even if a lock comes meanwhile.</summary>
     public async Task<T> AddAccount<T>(Func<PlaintextApp, T> work, Func<T, (AccountInfo, string, UnlockData?)> parts)
     {
-        if (!MayAdd) throw new UserError("Plaintext locked. Unlock it first, then add the account.");
+        if (!MayAdd) throw new UserError(L("Plaintext locked. Unlock it first, then add the account."));
         var e = epoch;
         var r = await Call(work);
         var (info, sk, u) = parts(r);
@@ -302,7 +302,7 @@ internal sealed partial class Model
     /// <summary>The lock screen's "Sign in with your Emergency Kit": Windows Hello confirms the PC's owner first.</summary>
     public async Task<bool> ConfirmOwner()
     {
-        if (!await hello.Confirm("Confirm it's you to add an account")) return false;
+        if (!await hello.Confirm(L("Confirm it's you to add an account"))) return false;
         OwnerChecked = true;
         Touch();
         WatchIdle();
@@ -346,7 +346,7 @@ internal sealed partial class Model
     {
         if (pending is not var (id, _)) return;
         pending = null;
-        if (KnownAccount(id) is { } k) Warn($"{k.Name} was added. Save its Emergency Kit from Settings → {k.Username}.");
+        if (KnownAccount(id) is { } k) Warn(Lf("{name} was added. Save its Emergency Kit from Settings → {username}.", ("name", k.Name), ("username", k.Username)));
     }
 
     /// <summary>A lock leaves Windows Hello's sessions open on the server, so the next unlock needs no password.</summary>
@@ -365,7 +365,7 @@ internal sealed partial class Model
             var key = helloKey ?? await hello.Key(create);
             if (key == null)
             {
-                Say("Windows Hello didn't confirm it's you, so use your password to unlock for now. Turn Windows Hello on again in Settings → Security.");
+                Say(L("Windows Hello didn't confirm it's you, so use your password to unlock for now. Turn Windows Hello on again in Settings → Security."));
                 return false;
             }
             helloKey = key;
@@ -377,7 +377,7 @@ internal sealed partial class Model
         catch (Exception)
         {
             Saved(() => Store.ForgetSession(account));
-            Warn("This PC couldn't set up unlocking with Windows Hello, so use your password for now. Try turning it off and on again in Settings → Security.");
+            Warn(L("This PC couldn't set up unlocking with Windows Hello, so use your password for now. Try turning it off and on again in Settings → Security."));
             return false;
         }
     }
@@ -453,7 +453,7 @@ internal sealed partial class Model
                 // No Hello key: Windows Hello was reset (a new PIN, say), or the other build sealed these (the MSIX and the
                 // zip are different apps to Windows, which can each get a Hello key of their own). They never open here.
                 foreach (var k in Known) Saved(() => Store.ForgetSession(k.Id));
-                Say("Enter your password once to turn unlocking with Windows Hello back on. That's needed after Windows Hello is set up again, or after switching between the installed and the portable Plaintext.");
+                Say(L("Enter your password once to turn unlocking with Windows Hello back on. That's needed after Windows Hello is set up again, or after switching between the installed and the portable Plaintext."));
             }
             try { key = await hello.Key(create: false); }
             catch (CryptographicException) { Reset(); return; }
@@ -474,7 +474,7 @@ internal sealed partial class Model
                 {
                     // Only this account's stored session is damaged: the others still open.
                     Saved(() => Store.ForgetSession(k.Id));
-                    errors.Add($"{k.Name} couldn't open with Windows Hello. Enter its password to turn it back on.");
+                    errors.Add(Lf("{name} couldn't open with Windows Hello. Enter its password to turn it back on.", ("name", k.Name)));
                     continue;
                 }
                 if (u == null) continue;
@@ -488,7 +488,7 @@ internal sealed partial class Model
                 catch (PlaintextException.SignedOut)
                 {
                     Saved(() => Store.ForgetSession(k.Id));
-                    errors.Add($"{k.Name} was signed out. Enter its password to sign in again.");
+                    errors.Add(Lf("{name} was signed out. Enter its password to sign in again.", ("name", k.Name)));
                 }
                 catch (Exception x) { errors.Add(Text.Error(x)); }
                 finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
@@ -503,7 +503,7 @@ internal sealed partial class Model
             {
                 // Sealed under another key (one from before a Windows Hello reset) or damaged: only that one is dropped.
                 Saved(() => Store.ForgetSession(k.Id));
-                errors.Add($"{k.Name} couldn't open with Windows Hello. Enter its password to turn it back on.");
+                errors.Add(Lf("{name} couldn't open with Windows Hello. Enter its password to turn it back on.", ("name", k.Name)));
             }
             if (opened == 0)
             {
@@ -511,7 +511,7 @@ internal sealed partial class Model
                 Wipe(ref key);
                 if (epoch != e) return;
                 if (errors.Count > 0) Banner = AfterWarning(errors[0]);
-                else Say("Nothing here opens with Windows Hello yet. Enter your password once to turn it on.");
+                else Say(L("Nothing here opens with Windows Hello yet. Enter your password once to turn it on."));
                 return;
             }
             helloKey = key;
@@ -613,10 +613,10 @@ internal sealed partial class Model
         WatchIdle();
         SyncAll();
         // In place of the lock screen's "unlock it for a note".
-        if (heldWarning is var (account, text) && Account(account) != null) { heldWarning = null; Banner = null; warned = null; Warn(text); }
+        if (heldWarning is var (account, text) && Account(account) != null) { heldWarning = null; Banner = null; warned = null; Warn(Lookup(text)); }
         // Codes a lock closed (or that came back after it) wait on the account's page; each unlock says so until they're seen.
         foreach (var a in unseenCodes.Keys.Where(a => Account(a) != null && KnownAccount(a) != null))
-            Warn($"The new recovery codes for {KnownAccount(a)!.Name} haven't been saved yet. Open Settings → {KnownAccount(a)!.Username} to see them.");
+            Warn(Lf("The new recovery codes for {name} haven't been saved yet. Open Settings → {username} to see them.", ("name", KnownAccount(a)!.Name), ("username", KnownAccount(a)!.Username)));
     }
 
     /// <summary>Auto-lock after the idle time, while unlocked or in the lock screen's sign-in.</summary>
@@ -746,7 +746,7 @@ internal sealed partial class Model
             Known = (KnownAccount[])[.. Known.Where(k => k.Id != id)];
             inbox.Remove(id);
             saved &= Saved(() => Store.Known = Known);
-            if (!saved) Warn($"This PC couldn't save that it signed out of {account.Name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.");
+            if (!saved) Warn(Lf("This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.", ("name", account.Name)));
             if (Known.Count == 0)
             {
                 Toast = null;
@@ -762,7 +762,7 @@ internal sealed partial class Model
         if (Known.Count > 0 && Accounts.Length == 0) Lock();
     }
 
-    public const string LostKey = "This PC lost its copy of the Secret Key. Sign in again with your Emergency Kit.";
+    public static string LostKey => L("This PC lost its copy of the Secret Key. Sign in again with your Emergency Kit.");
 
     /// <summary>
     /// Delete the account on its server for good (DESIGN "Deleting an account"), with the password, then forget it here
@@ -782,7 +782,7 @@ internal sealed partial class Model
     public async Task<bool> AnswerPairing(string id, PairingAsk ask)
     {
         var sk = Store.SecretKey(id) ?? throw new UserError(LostKey);
-        if (HelloAvailable && !await hello.Confirm($"Confirm it's you to sign in {ask.Device()}")) return false;
+        if (HelloAvailable && !await hello.Confirm(Lf("Confirm it's you to sign in {device}", ("device", ask.Device())))) return false;
         await Call(c => c.AnswerPairing(ask, sk));
         return true;
     }
@@ -835,8 +835,8 @@ internal sealed partial class Model
         catch (PlaintextException.Network x)
         {
             // A lock meanwhile closed the dialog this would show in.
-            if (epoch != e) Warn("Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.");
-            throw new UserError($"{x.Message} Your old recovery codes may no longer work, so make new ones again.");
+            if (epoch != e) Warn(L("Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account."));
+            throw new UserError(Lookup(x.Message) + " " + L("Your old recovery codes may no longer work, so make new ones again."));
         }
         unseenCodes[id] = codes;
         return codes;
@@ -899,7 +899,7 @@ internal sealed partial class Model
     public async Task<string?> DeviceCode(string id)
     {
         var sk = Store.SecretKey(id) ?? throw new UserError(LostKey);
-        if (HelloAvailable && !await hello.Confirm("Confirm it's you to show the sign-in code")) return null;
+        if (HelloAvailable && !await hello.Confirm(L("Confirm it's you to show the sign-in code"))) return null;
         return Core.AddDeviceCode(id, sk);
     }
 
@@ -907,7 +907,7 @@ internal sealed partial class Model
     /// Settings → Emergency Kit's Save as PDF, Print and Copy as text: the kit holds the Secret Key, so Windows Hello
     /// confirms it's the PC's owner first where it's set up, as for the sign-in code. False when it didn't.
     /// </summary>
-    public async Task<bool> ConfirmKit() => !HelloAvailable || await hello.Confirm("Confirm it's you to get your Emergency Kit");
+    public async Task<bool> ConfirmKit() => !HelloAvailable || await hello.Confirm(L("Confirm it's you to get your Emergency Kit"));
 
     // ----- Data -----
 
@@ -995,7 +995,7 @@ internal sealed partial class Model
                     }
                     inbox.Remove(id);
                     // Named: a Windows Hello unlock opens every account before this sync finds which one was signed out.
-                    first ??= KnownAccount(id) is { } k ? new UserError($"{k.Name} was signed out. Enter its password to sign in again.") : err;
+                    first ??= KnownAccount(id) is { } k ? new UserError(Lf("{name} was signed out. Enter its password to sign in again.", ("name", k.Name))) : err;
                     break;
                 default: first ??= err; break;
             }
@@ -1096,7 +1096,7 @@ internal sealed partial class Model
         if (epoch != e) return;
         closed?.Invoke();
         Reload();
-        Flash($"Moved {Text.Untitled(title)} to Recently Deleted", () => Restore(r));
+        Flash(Lf("Moved {title} to Recently Deleted", ("title", Text.Untitled(title))), () => Restore(r));
     });
 
     public void Restore(ItemRef r) => Act("restore/" + r.Key, async () =>
@@ -1115,7 +1115,7 @@ internal sealed partial class Model
     {
         await Call(c => c.RestoreVersion(r.Account, r.Vault, r.Item, index));
         Reload();
-        Flash("Version restored");
+        Flash(L("Version restored"));
     });
 
     // ----- Vaults -----
@@ -1127,7 +1127,7 @@ internal sealed partial class Model
         var id = await Call(c => c.CreateVault(account, name));
         if (epoch != e) return;
         SetFilter(new Filter.Vault(account, id));
-        Flash($"Created {Text.VaultName(name.Trim())}");
+        Flash(Lf("Created {name}", ("name", Text.VaultName(name.Trim()))));
     });
 
     public void RenameVault(string account, string vault, string name) => Act($"vault/{account}/{vault}", async () =>
@@ -1173,7 +1173,7 @@ internal sealed partial class Model
         if (epoch != e) return;
         AfterLeave();
         if (wasProblem && Banner == shown && !IsProblem(shown)) { Banner = null; ShowProblems(); }
-        Flash($"Left {(name == null ? "the vault" : Text.VaultName(name))}");
+        Flash(name == null ? L("Left the vault") : Lf("Left {name}", ("name", Text.VaultName(name))));
 
         void AfterLeave()
         {
@@ -1215,7 +1215,7 @@ internal sealed partial class Model
         if (epoch != e) return;
         Reload();
         moved?.Invoke(new ItemRef(to.AccountId, to.Id, nid));
-        Flash($"Moved to {Text.VaultName((Vault(to.AccountId, to.Id) ?? to).Name)}");
+        Flash(Lf("Moved to {vault}", ("vault", Text.VaultName((Vault(to.AccountId, to.Id) ?? to).Name))));
     });
 
     // ----- Attachments -----
@@ -1314,17 +1314,17 @@ internal sealed partial class Model
         {
             try
             {
-                if (new FileInfo(path).Length > MaxFile) throw new UserError("Attachments can be up to 64 MB.");
+                if (new FileInfo(path).Length > MaxFile) throw new UserError(L("Attachments can be up to 64 MB."));
                 return File.ReadAllBytes(path);
             }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError("Couldn't read that file. Check that no other app has it open, then try again."); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError(L("Couldn't read that file. Check that no other app has it open, then try again.")); }
         });
         var e = epoch;
         try { await Call(c => c.AttachFile(r.Account, r.Vault, r.Item, name, bytes)); }
         finally { CryptographicOperations.ZeroMemory(bytes); }
         if (epoch != e) return;
         Reload();
-        Flash($"Attached {name}");
+        Flash(Lf("Attached {name}", ("name", name)));
     });
 
     public void RemoveFile(ItemRef r, FileData f) => Act("file/" + f.Id, async () =>
@@ -1350,7 +1350,7 @@ internal sealed partial class Model
                 // Read-only, as Android grants only reading: an edit saved here would go with the next wipe, unannounced.
                 File.SetAttributes(path, FileAttributes.ReadOnly);
             }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError("Couldn't open the attachment on this PC."); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError(L("Couldn't open the attachment on this PC.")); }
             // Locked or signed out while writing: the wipe may have run before the file was there.
             if (epoch != e || Locked || KnownAccount(r.Account) == null) { WipeOpenedFile(path); return; }
             open(path);
@@ -1369,8 +1369,8 @@ internal sealed partial class Model
         {
             if (epoch != e || Locked) { Unpicked(path); return; }
             try { await WriteFile(path, bytes); }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Unpicked(path); throw new UserError("Couldn't save the file there. Try another place."); }
-            Flash($"Saved {f.Name}");
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Unpicked(path); throw new UserError(L("Couldn't save the file there. Try another place.")); }
+            Flash(Lf("Saved {name}", ("name", f.Name)));
         }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     });
@@ -1404,7 +1404,7 @@ internal sealed partial class Model
         var bytes = await Task.Run(() =>
         {
             try { return File.ReadAllBytes(path); }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError("Couldn't read that file. Check that no other app has it open, then try again."); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError(L("Couldn't read that file. Check that no other app has it open, then try again.")); }
         });
         ImportResult r;
         try
@@ -1416,24 +1416,24 @@ internal sealed partial class Model
         catch (PlaintextException.Locked) when (epoch != e)
         {
             if (!Locked) Reload();
-            Warn("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.");
+            Warn(L("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then."));
             return;
         }
         finally { CryptographicOperations.ZeroMemory(bytes); }
-        var n = Text.Count(r.Items, "item", "items");
+        var imported = Lf("Plaintext imported {n} items before it locked.", ("n", r.Items));
         if (epoch != e)
         {
             if (!Locked) Reload();
             // The lock screen names nothing from the vault, so the warning (which may name attachments) waits for the unlock.
             if (Locked && r.Warning != null) heldWarning = (account, r.Warning);
-            Warn(r.Warning == null ? $"Plaintext imported {n} before it locked."
-                : Locked ? $"Plaintext imported {n} before it locked. Unlock it for a note about the import, and keep that file until then."
-                : $"Plaintext imported {n} before it locked. {r.Warning}");
+            Warn(r.Warning == null ? imported
+                : Locked ? imported + " " + L("Unlock it for a note about the import, and keep that file until then.")
+                : imported + " " + Lookup(r.Warning));
             return;
         }
         Reload();
-        Flash($"Imported {n}");
-        if (r.Warning != null) Warn(r.Warning);
+        Flash(Lf("Imported {n} items.", ("n", r.Items)));
+        if (r.Warning != null) Warn(Lookup(r.Warning));
     });
 
     /// <summary>
@@ -1450,8 +1450,8 @@ internal sealed partial class Model
             if (path == null) return;
             if (epoch != e || Locked) { Unpicked(path); return; }
             try { await File.WriteAllBytesAsync(path, bytes); }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Unpicked(path); throw new UserError("Couldn't save the file there. Try another place."); }
-            Flash("Exported");
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Unpicked(path); throw new UserError(L("Couldn't save the file there. Try another place.")); }
+            Flash(L("Exported"));
         }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     });
@@ -1502,7 +1502,7 @@ internal sealed partial class Model
                 {
                     // Stops at the first failed lookup: offline, each of the rest would wait out its own timeout.
                     try { n = await Task.Run(() => Ffi.BreachCount(pw)); }
-                    catch (PlaintextException.Network) { throw new UserError("Couldn't reach Have I Been Pwned, so the breach check didn't finish. Check your connection and try again."); }
+                    catch (PlaintextException.Network) { throw new UserError(L("Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.")); }
                     if (run != breachRun) return; // and a lock meanwhile cleared what was seen: nothing outlasts it
                     breachSeen[hash] = n;
                 }
@@ -1544,9 +1544,9 @@ internal sealed partial class Model
         if (d == null) return true;
         return which switch
         {
-            "username" => d.Username.Length == 0 || Copy(d.Username, "Username", sensitive: false),
-            "totp" => Ffi.TotpCode(d.Totp) is not { } t || Copy(t.Code, "One-time code"),
-            _ => d.Password.Length == 0 || Copy(d.Password, "Password"),
+            "username" => d.Username.Length == 0 || Copy(d.Username, L("Username"), sensitive: false),
+            "totp" => Ffi.TotpCode(d.Totp) is not { } t || Copy(t.Code, L("One-time code")),
+            _ => d.Password.Length == 0 || Copy(d.Password, L("Password")),
         };
     }
 }

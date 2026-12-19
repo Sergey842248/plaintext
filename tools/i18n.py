@@ -33,7 +33,12 @@ viewer/i18n.js (the share-link page, every language in one file), apple/Shared/L
 apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the Apple apps' String Catalogs),
 android/app/src/main/res/values*/i18n.xml (Android's string resources, one name per English text) and
 android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt (the English text -> resource table t() looks in),
-linux/src/i18n/<lang>.json (the Linux app's strings, which it embeds).
+linux/src/i18n/<lang>.json (the Linux app's strings, which it embeds), windows/Core/i18n/<lang>.json (the Windows
+app's, which it embeds).
+
+The Windows app's strings are L("…") and Lf("…", …) calls in its C# (windows/App, windows/Core), and literals marked
+/* i18n */ (kept in tables, shown through Lookup()), plus the core's errors as the Apple apps get them, which
+Text.Error() and Text.Problem() translate by lookup.
 """
 import hashlib
 import html.parser
@@ -101,6 +106,13 @@ LINUX = "linux/src"
 # t("…") or tf("…", …), and /* i18n */ "…"; a Rust literal may go on over lines (a \ at a line's end).
 RS_T = re.compile(r'(?<![\w.:])(?:(?:crate::)?l10n::)?tf?\(\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
 RS_MARKED = re.compile(r'/\*\s*i18n\s*\*/\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
+WINDOWS = ["windows/App", "windows/Core"]
+WINDOWS_OUT = "windows/Core/i18n"
+# L("…") or Lf("…", …), and /* i18n */ "…". What comes before the quote ($ or @) and a + after it are refused, since the
+# key must be the whole literal; so is L( or Lf( with no literal at all (other text goes through Lookup()).
+CS_T = re.compile(r'(?<![\w.])Lf?\(\s*([$@]*)("(?:[^"\\\n]|\\.)*")(\s*\+)?')
+CS_BARE = re.compile(r'(?<![\w.])Lf?\((?!\s*[$@]*")|(?:(?<![\w.])Lf?\(|/\*\s*i18n\s*\*/)\s*[$@]*"""')
+CS_MARKED = re.compile(r'/\*\s*i18n\s*\*/\s*([$@]*)("(?:[^"\\\n]|\\.)*")(\s*\+)?')
 
 STR = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`"""
 T_CALL = re.compile(r"(?<![\w$])(?:(?<=\.\.\.)|(?<!\.))t\(\s*(" + STR + r")")
@@ -242,6 +254,31 @@ def linux_keys():
     return out, bad
 
 
+def cs_unquote(s):
+    return re.sub(r"\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{1,4}|.)", lambda m: {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}.get(m[1], chr(int(m[1][1:], 16)) if m[1][0] in "ux" and len(m[1]) > 1 else m[1]), s[1:-1])
+
+
+def windows_keys():
+    """[(where, key)] of the L("…")/Lf("…") calls and /* i18n */ literals in the Windows app, and [(where, problem)]."""
+    out, bad = [], []
+    for p in sorted(f for d in WINDOWS for f in (root / d).glob("*.cs")):
+        if p.name == "L10n.cs":
+            continue
+        # Comments go (a <c>L("…")</c> in a doc comment), keeping the line count; "//" inside a literal is left alone.
+        src = re.sub(r'^(\s*)//.*$', r"\1", p.read_text(encoding="utf-8"), flags=re.M)
+        for m in [*CS_T.finditer(src), *CS_MARKED.finditer(src)]:
+            where = f"{p.relative_to(root)}:{src.count(chr(10), 0, m.start()) + 1}"
+            if m[1]:
+                bad.append((where, f"{m[1]}{m[2]} isn't a plain literal: write Lf(\"… {{name}} …\", (\"name\", x)) instead"))
+            elif m[3]:
+                bad.append((where, f"{m[2]} + …: the key must be one whole literal"))
+            elif m[2] != '""':
+                out.append((where, cs_unquote(m[2])))
+        for m in CS_BARE.finditer(src):
+            bad.append((f"{p.relative_to(root)}:{src.count(chr(10), 0, m.start()) + 1}", "L()/Lf() take one plain \"…\" literal: use Lookup() for other text"))
+    return out, bad
+
+
 def sentence(s):
     """A refusal as the ffi shows it (PlaintextError::Invalid's capitalize())."""
     s = s[:1].upper() + s[1:]
@@ -326,7 +363,12 @@ def keys():
     usb = (root / "ffi/src/usb_key.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
     for m in re.finditer(r'(?<!const ACCESS: &str = )"([A-Z][^"\\{]*[.!?])"', usb):
         linux.setdefault(m[1], "ffi/src/usb_key.rs")
-    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android, "linux": linux}
+    windows = {}
+    for where, s in windows_keys()[0]:
+        windows.setdefault(s, where)
+    for f, s in [*rust_keys(), *apple_rust_keys()]:
+        windows.setdefault(s, f)
+    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android, "linux": linux, "windows": windows}
 
 
 def all_keys(k):
@@ -374,6 +416,8 @@ def generated(k):
         d = load(lang)
         sub = {s: d[s] for s in k["linux"] if s in d}
         out[f"{LINUX}/i18n/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
+        sub = {s: d[s] for s in k["windows"] if s in d}
+        out[f"{WINDOWS_OUT}/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     return out
 
 
@@ -510,12 +554,13 @@ def check(k):
     errors += [f"{where}: {problem}" for where, problem in swift_keys()[1]]
     errors += [f"{where}: {problem}" for where, problem in kotlin_keys()[1]]
     errors += [f"{where}: {problem}" for where, problem in linux_keys()[1]]
+    errors += [f"{where}: {problem}" for where, problem in windows_keys()[1]]
     made = generated(k)
     for path, content in made.items():
         p = root / path
         if not p.exists() or p.read_text(encoding="utf-8") != content:
             errors.append(f"{path} is out of date: run python3 tools/i18n.py gen")
-    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml"), *(root / LINUX / "i18n").glob("*")]:
+    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml"), *(root / LINUX / "i18n").glob("*"), *(root / WINDOWS_OUT).glob("*")]:
         if p.relative_to(root).as_posix() not in made:
             errors.append(f"{p.relative_to(root)} isn't one tools/i18n.py writes: remove it")
     for e in errors:

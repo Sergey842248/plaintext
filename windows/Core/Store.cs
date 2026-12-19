@@ -146,6 +146,15 @@ internal sealed class Store
     public string LinkPage { get => Get("linkPage", ""); set => Set("linkPage", value); }
     /// <summary>Watchtower asks Have I Been Pwned about each password (opt-in).</summary>
     public bool BreachCheck { get => Get("breachCheck", false); set => Set("breachCheck", value); }
+    /// <summary>Settings → Language: one of L10n.Languages' codes, or "" to follow Windows. Applies at the next start.</summary>
+    public string Language { get => Get("language", ""); set => Set("language", value); }
+
+    /// <summary>The language setting, read straight from plaintext.json before anything else opens it ("" when there is none).</summary>
+    public static string ReadLanguage(string dir)
+    {
+        try { return (string?)JsonNode.Parse(File.ReadAllText(Path.Combine(dir, "plaintext.json")))?["language"] ?? ""; }
+        catch (Exception) { return ""; } // missing, damaged or held by another app: Store itself says so later
+    }
 
     public IReadOnlyList<string> RecentServers
     {

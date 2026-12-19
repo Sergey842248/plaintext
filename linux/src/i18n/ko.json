@@ -390,7 +390,7 @@
 "Its {n} child agents go too, with their copies.": {
 "other": "하위 에이전트 {n}개도 사본과 함께 사라져요."
 },
-"It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.": "마지막 키라서 제거하면 로그인할 때 더 이상 키가 필요 없고, 복구 코드도 작동하지 않아요.",
+"It’s the last one, so signing in won’t need a key any more, and the recovery codes stop working.": "마지막 보안 키라서 제거하면 로그인할 때 더 이상 보안 키가 필요 없고, 복구 코드도 작동하지 않아요.",
 "I’ve saved it": "저장했어요",
 "Join": "참여",
 "Join {owner}'s team {team}": "{owner}의 팀 {team}에 참여",
@@ -1100,7 +1100,7 @@
 "Your password and Secret Key are also in a login in your Account vault, but the kit couldn’t be attached to it. Keep the kit outside the vault too: a copy inside can’t open it.": "비밀번호와 비밀 키는 계정 보관함의 로그인 정보에도 저장되어 있지만, 키트는 첨부하지 못했어요. 키트는 보관함 밖에도 보관하세요. 보관함 안의 사본으로는 보관함을 열 수 없어요.",
 "Your password and Secret Key are also in a login in your Account vault, with this kit attached. Keep the kit outside the vault too: a copy inside can’t open it.": "비밀번호와 비밀 키는 계정 보관함의 로그인 정보에도 이 키트와 함께 저장되어 있어요. 키트는 보관함 밖에도 보관하세요. 보관함 안의 사본으로는 보관함을 열 수 없어요.",
 "Your passwords, encrypted on your devices with post-quantum cryptography. Even a breached server sees them only as ciphertext.": "비밀번호는 내 기기에서 포스트 양자 암호로 암호화돼요. 서버가 침해되더라도 서버에 보이는 것은 암호문뿐이에요.",
-"Your security key hasn't approved this sign-in yet. Open the approval page, touch your key there, then continue.": "보안 키가 아직 이 로그인을 승인하지 않았어요. 승인 페이지를 열고 그곳에서 키를 터치한 다음 계속하세요.",
+"Your security key hasn't approved this sign-in yet. Open the approval page, touch your key there, then continue.": "보안 키가 아직 이 로그인을 승인하지 않았어요. 승인 페이지를 열고 그곳에서 보안 키를 터치한 다음 계속하세요.",
 "Your security key is still busy with an earlier sign-in. Touch it or wait a moment, then try again.": "보안 키가 아직 이전 로그인을 처리하고 있어요. 보안 키를 터치하거나 잠시 기다린 다음 다시 시도하세요.",
 "Your server allows this only if this computer signed in with the key itself or a recovery code. If it signed in through the approval page, remove the key from the CLI or the web app instead.": "이 컴퓨터가 보안 키 자체나 복구 코드로 로그인한 경우에만 서버가 이를 허용해요. 승인 페이지를 통해 로그인했다면 대신 CLI나 웹 앱에서 보안 키를 제거하세요.",
 "Your server sent an older copy of a vault than this device has seen, so nothing was changed. Contact whoever runs your server.": "서버가 이 기기가 이미 본 것보다 오래된 보관함 사본을 보내서 아무것도 변경하지 않았어요. 서버 운영자에게 문의하세요.",

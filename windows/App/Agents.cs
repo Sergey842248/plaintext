@@ -71,18 +71,18 @@ sealed class AgentsPage
             + string.Join(",", model.Vaults.Select(v => v.Id + v.Name + v.Role)) + string.Join(",", model.Running.Where(r => r.StartsWith("agent/")));
         if (now == shown) return;
         shown = now;
-        var col = Col(12, Title("Agents", 26),
-            Muted("An agent is an account for a script or an AI assistant. It reaches only the vaults you give it, and asks you in the Inbox when it needs more."));
+        var col = Col(12, Title(L("Agents"), 26),
+            Muted(L("An agent is an account for a script or an AI assistant. It reaches only the vaults you give it, and asks you in the Inbox when it needs more.")));
         foreach (var a in model.Accounts)
         {
-            col.Children.Add(Label(model.Accounts.Length > 1 ? Text.AccountLabel(a.Server, a.Username) : "Your agents").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(model.Accounts.Length > 1 ? Text.AccountLabel(a.Server, a.Username) : L("Your agents")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (errors.TryGetValue(a.Id, out var err)) col.Children.Add(ErrorNote(err));
             else if (!agents.TryGetValue(a.Id, out var list)) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
             else foreach (var ag in list) col.Children.Add(Agent(a.Id, ag));
-            col.Children.Add(Secondary("New agent", () => _ = NewAgent(a), icon: Symbol.Add).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Secondary(L("New agent"), () => _ = NewAgent(a), icon: Symbol.Add).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         }
         col.Children.Add(new Border { Height = 24 });
-        AutomationProperties.SetName(col, "Agents");
+        AutomationProperties.SetName(col, L("Agents"));
         host.Child = Page(col, 680);
     }
 
@@ -90,12 +90,12 @@ sealed class AgentsPage
     {
         var key = $"agent/{account}/{ag.Name}";
         var busy = model.Running.Contains(key);
-        var on = new ToggleSwitch { IsOn = !ag.Disabled, IsEnabled = !ag.Disabled && !busy, OnContent = "On", OffContent = "Off", MinWidth = 0 };
-        AutomationProperties.SetName(on, $"{ag.Name} on");
+        var on = new ToggleSwitch { IsOn = !ag.Disabled, IsEnabled = !ag.Disabled && !busy, OnContent = L("On"), OffContent = L("Off"), MinWidth = 0 };
+        AutomationProperties.SetName(on, Lf("{name} on", ("name", ag.Name)));
         on.Toggled += async (_, _) =>
         {
             if (on.IsOn) return;
-            if (await Confirm(host.XamlRoot, $"Turn off {ag.Name}?", "Its key stops working everywhere. This can't be undone; make a new agent if you need one again.", "Turn off"))
+            if (await Confirm(host.XamlRoot, Lf("Turn off {name}?", ("name", ag.Name)), L("Its key stops working everywhere. This can't be undone; make a new agent if you need one again."), L("Turn off")))
                 model.Act(key, async () => { try { await model.Call(c => c.DisableUser(account, ag.Name)); } finally { await Load(account); } });
             else on.IsOn = true;
         };
@@ -103,15 +103,16 @@ sealed class AgentsPage
         var managed = model.Shareable(account);
         foreach (var x in ag.Access)
         {
-            var line = Muted($"{(x.VaultName.Length == 0 ? "Untitled vault" : x.VaultName)}: {Text.RoleName(x.Role).ToLowerInvariant()}{(x.Expires is ulong e ? $", until {Text.Day(e)}" : "")}", 13).Also(t => t.VerticalAlignment = VerticalAlignment.Center);
+            var line = Muted(x.Expires is ulong e ? Lf("{vault}: {role}, until {date}", ("vault", Text.VaultName(x.VaultName)), ("role", Lower(Text.RoleName(x.Role))), ("date", Text.Day(e)))
+                : Lf("{vault}: {role}", ("vault", Text.VaultName(x.VaultName)), ("role", Lower(Text.RoleName(x.Role)))), 13).Also(t => t.VerticalAlignment = VerticalAlignment.Center);
             // Taking it away gives the vault a new key, as for a person.
             var remove = !ag.Disabled && managed.Any(v => v.Id == x.VaultId)
-                ? Link("Remove", () => _ = Revoke(account, ag.Name, x)).Also(b => { b.Foreground = P.Danger; b.IsEnabled = !busy; }) : null;
+                ? Link(L("Remove"), () => _ = Revoke(account, ag.Name, x)).Also(b => { b.Foreground = P.Danger; b.IsEnabled = !busy; }) : null;
             col.Children.Add(Spread(line, remove));
         }
         var mine = verified.GetValueOrDefault(account)?.Contains(ag.Name) == true;
         if (!ag.Disabled && !mine)
-            col.Children.Add(T("Not verified on this PC, so it can't be given a vault here. If you made it on another device, give it access there.", 12, P.Warn));
+            col.Children.Add(T(L("Not verified on this PC, so it can't be given a vault here. If you made it on another device, give it access there."), 12, P.Warn));
         if (!ag.Disabled && mine)
         {
             var give = new MenuFlyout();
@@ -127,7 +128,7 @@ sealed class AgentsPage
                         {
                             await model.Call(c => c.ShareVault(account, v.Id, ag.Name, r, null));
                             model.Reload();
-                            model.Flash($"{ag.Name} can {(r == Role.Writer ? "edit" : "view")} {Text.VaultName(v)} now");
+                            model.Flash(r == Role.Writer ? Lf("{name} can edit {vault} now.", ("name", ag.Name), ("vault", Text.VaultName(v))) : Lf("{name} can view {vault} now.", ("name", ag.Name), ("vault", Text.VaultName(v))));
                         }
                         finally { await Load(account); }
                     });
@@ -136,23 +137,23 @@ sealed class AgentsPage
                 give.Items.Add(sub);
             }
             if (give.Items.Count > 0)
-                col.Children.Add(new DropDownButton { Content = "Give access to a vault", Flyout = give, IsEnabled = !busy, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 4, 0, 0) });
+                col.Children.Add(new DropDownButton { Content = L("Give access to a vault…"), Flyout = give, IsEnabled = !busy, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 4, 0, 0) });
         }
-        col.Children.Add(Muted(ag.LastActive is ulong t ? $"Last active {Text.When(t)}" : "Not used yet", 12));
+        col.Children.Add(Muted(ag.LastActive is ulong t ? Lf("Last active {date}", ("date", Text.When(t))) : L("Not used yet"), 12));
         return Card(col, 14);
     }
 
     async Task Revoke(string account, string agent, AgentAccess x)
     {
-        var vault = x.VaultName.Length == 0 ? "Untitled vault" : x.VaultName;
-        if (!await Confirm(host.XamlRoot, $"Take {vault} away from {agent}?", "The vault gets a new key, so its key can't open anything added from now on.", "Remove from vault")) return;
+        var vault = Text.VaultName(x.VaultName);
+        if (!await Confirm(host.XamlRoot, Lf("Take {vault} away from {name}?", ("vault", vault), ("name", agent)), L("The vault gets a new key, so its key can't open anything added from now on."), L("Remove from vault"))) return;
         model.Act($"agent/{account}/{agent}", async () =>
         {
             try
             {
                 await model.Call(c => c.Revoke(account, x.VaultId, agent));
                 model.Reload();
-                model.Flash($"Removed {agent} from {vault}");
+                model.Flash(Lf("Removed {name} from {vault}", ("name", agent), ("vault", vault)));
             }
             finally { await Load(account); }
         });
@@ -163,15 +164,15 @@ sealed class AgentsPage
     {
         var owned = model.Shareable(a.Id);
         var error = SharingPage.ErrorText();
-        var name = new TextBox { Header = "Name", PlaceholderText = "deploy-bot", CornerRadius = new CornerRadius(8) };
-        var vault = SharingPage.Choice("Vault", owned, Text.VaultName);
-        var role = SharingPage.Choice("Role", [Role.Reader, Role.Writer], r => Text.RoleName(r));
-        var expiry = SharingPage.Choice("Expires", Model.Expiries, e => e.Name);
-        var form = Col(12, name, owned.Length == 0 ? Muted("Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account.") : vault.Box, role.Box, expiry.Box);
+        var name = new TextBox { Header = L("Name"), PlaceholderText = "deploy-bot", CornerRadius = new CornerRadius(8) };
+        var vault = SharingPage.Choice(L("Vault"), owned, Text.VaultName);
+        var role = SharingPage.Choice(L("Role"), [Role.Reader, Role.Writer], r => Text.RoleName(r));
+        var expiry = SharingPage.Choice(L("Expires"), Model.Expiries, e => e.Name);
+        var form = Col(12, name, owned.Length == 0 ? Muted(L("Make another vault to share first. The one made when you signed up can't be shared: it holds the login for your Plaintext account.")) : vault.Box, role.Box, expiry.Box);
         var result = Col(12).Also(c => c.Visibility = Visibility.Collapsed);
         string? key = null;
         ContentDialog d = null!;
-        d = SharingPage.Sheet(host.XamlRoot, "New agent", Col(12, form, result, error), "Create", error, async () =>
+        d = SharingPage.Sheet(host.XamlRoot, L("New agent"), Col(12, form, result, error), L("Create"), error, async () =>
         {
             if (key != null) return true; // Done
             // Read here: the controls belong to this thread, the call runs on another.
@@ -179,17 +180,17 @@ sealed class AgentsPage
             var made = await model.Call(c => c.CreateAgent(a.Id, n, v, r, until));
             key = made.Key;
             form.Visibility = Visibility.Collapsed;
-            result.Children.Add(Label("Agent key"));
+            result.Children.Add(Label(L("Agent key")));
             result.Children.Add(Card(T(key, 14, mono: true).Also(t => t.IsTextSelectionEnabled = false), 12));
-            result.Children.Add(Secondary("Copy", () => model.Copy(key, "Agent key"), icon: Symbol.Copy).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
-            if (made.Warning is { } w) result.Children.Add(Note(w));
-            result.Children.Add(Muted($"This is the only time it's shown. Store it where the agent runs; anyone with it acts as {n}.", 12));
-            result.Children.Add(Label("Use it").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            result.Children.Add(Secondary(L("Copy"), () => model.Copy(key, L("Agent key")), icon: Symbol.Copy).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            if (made.Warning is { } w) result.Children.Add(Note(Lookup(w)));
+            result.Children.Add(Muted(Lf("This is the only time it's shown. Store it where the agent runs; anyone with it acts as {name}.", ("name", n)), 12));
+            result.Children.Add(Label(L("Use it")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             result.Children.Add(Card(T($"$env:PLAINTEXT_SERVER = \"{a.Server}\"\n$env:PLAINTEXT_AGENT_KEY = \"…\"\n$env:API_TOKEN = \"pt://Vault/Item/password\"\nplaintext run -- powershell -File .\\deploy.ps1", 12, mono: true).Also(t => t.IsTextSelectionEnabled = true), 12));
-            result.Children.Add(Muted("plaintext run swaps each pt:// reference in the environment for the secret.", 12));
-            result.Children.Add(Muted("For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.", 12));
+            result.Children.Add(Muted(L("plaintext run swaps each pt:// reference in the environment for the secret."), 12));
+            result.Children.Add(Muted(L("For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables."), 12));
             result.Visibility = Visibility.Visible;
-            d.PrimaryButtonText = "Done";
+            d.PrimaryButtonText = L("Done");
             d.CloseButtonText = "";
             d.DefaultButton = ContentDialogButton.None; // a stray Enter doesn't close the only view of the key
             model.Reload();

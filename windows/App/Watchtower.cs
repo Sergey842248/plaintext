@@ -19,42 +19,42 @@ static class WatchtowerPage
         var breachKnown = breachOn && !model.BreachChecking && model.BreachError == null;
         var breached = model.Core.Items(null, null, "", false)
             .Where(s => model.Breached.ContainsKey(new ItemRef(s.AccountId, s.VaultId, s.Id).Key))
-            .Select(s => new WatchItem(s.AccountId, s.VaultId, s.Id, s.Title, $"Seen in {Text.Count((long)model.Breached[new ItemRef(s.AccountId, s.VaultId, s.Id).Key], "breach", "breaches")}", [], 0))
+            .Select(s => new WatchItem(s.AccountId, s.VaultId, s.Id, s.Title, Lf("Seen in {n} breaches", ("n", model.Breached[new ItemRef(s.AccountId, s.VaultId, s.Id).Key])), [], 0))
             .ToList();
 
-        var col = Col(12, Title("Watchtower", 26));
+        var col = Col(12, Title(L("Watchtower"), 26));
         var stats = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 120, ItemHeight = 76 };
         foreach (var (label, n) in new (string, int?)[]
         {
-            ("Weak", With(Finding.Weak).Count), ("Reused", With(Finding.Reused).Count), ("Breached", breachKnown ? breached.Count : null),
-            ("Unsecured", With(Finding.Unsecured).Count), ("No 2FA", With(Finding.NoTwoFactor).Count),
+            (L("Weak"), With(Finding.Weak).Count), (L("Reused"), With(Finding.Reused).Count), (L("Breached"), breachKnown ? breached.Count : null),
+            (L("Unsecured"), With(Finding.Unsecured).Count), (L("No 2FA"), With(Finding.NoTwoFactor).Count),
         })
         {
             var stat = Card(Col(0, T(n?.ToString() ?? "–", 24, n > 0 ? P.Warn : P.Fg, semibold: true).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center),
                 Muted(label, 12).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)).Also(c => c.VerticalAlignment = VerticalAlignment.Center), 8);
             stat.Margin = new Thickness(0, 0, 8, 8);
-            AutomationProperties.SetName(stat, $"{label}: {n?.ToString() ?? "not checked"}");
+            AutomationProperties.SetName(stat, n is int count ? Lf("{label}: {count}", ("label", label), ("count", count)) : Lf("{label}: not checked", ("label", label)));
             stats.Children.Add(stat);
         }
         col.Children.Add(stats);
 
         var toggle = new ToggleSwitch { IsOn = breachOn, OnContent = "", OffContent = "", MinWidth = 0 };
-        AutomationProperties.SetName(toggle, "Check for breached passwords");
+        AutomationProperties.SetName(toggle, L("Check for breached passwords"));
         toggle.Toggled += (_, _) => { if (toggle.IsOn != model.Store.BreachCheck) model.SetBreachCheck(toggle.IsOn); };
-        var breachCard = Col(6, Spread(T("Check for breached passwords").Also(t => t.VerticalAlignment = VerticalAlignment.Center), toggle));
-        if (model.BreachChecking) breachCard.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted("Checking…")));
+        var breachCard = Col(6, Spread(T(L("Check for breached passwords")).Also(t => t.VerticalAlignment = VerticalAlignment.Center), toggle));
+        if (model.BreachChecking) breachCard.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted(L("Checking…"))));
         if (breachOn && !model.BreachChecking && model.BreachError != null)
         {
             breachCard.Children.Add(ErrorNote(model.BreachError));
-            breachCard.Children.Add(Link("Try again", model.CheckBreaches).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
+            breachCard.Children.Add(Link(L("Try again"), model.CheckBreaches).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
         }
-        breachCard.Children.Add(Muted("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this PC, never the password.", 12));
+        breachCard.Children.Add(Muted(L("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this PC, never the password."), 12));
         col.Children.Add(Card(breachCard, 14));
 
         foreach (var (title, list, fixable) in new (string, List<WatchItem>, bool)[]
         {
-            ("Breached", breached, true), ("Weak passwords", With(Finding.Weak), true), ("Reused passwords", With(Finding.Reused), true),
-            ("Unsecured websites", With(Finding.Unsecured), false), ("Two-factor available", With(Finding.NoTwoFactor), false),
+            (L("Breached"), breached, true), (L("Weak passwords"), With(Finding.Weak), true), (L("Reused passwords"), With(Finding.Reused), true),
+            (L("Unsecured websites"), With(Finding.Unsecured), false), (L("Two-factor available"), With(Finding.NoTwoFactor), false),
         })
         {
             if (list.Count == 0) continue;
@@ -62,16 +62,16 @@ static class WatchtowerPage
             foreach (var w in list) col.Children.Add(ItemRow(model, home, w, fixable));
         }
         if (model.Watch.Length == 0 && breached.Count == 0 && (!breachOn || breachKnown))
-            col.Children.Add(Row(8, Glyph("", 18, P.Accent), T("Nothing to fix. Nice.", 14, P.Accent)).Also(r => r.Margin = new Thickness(0, 16, 0, 0)));
+            col.Children.Add(Row(8, Glyph("", 18, P.Accent), T(L("Nothing to fix. Nice."), 14, P.Accent)).Also(r => r.Margin = new Thickness(0, 16, 0, 0)));
         col.Children.Add(new Border { Height = 24 });
-        AutomationProperties.SetName(col, "Watchtower");
+        AutomationProperties.SetName(col, L("Watchtower"));
         return Ui.Page(col, 760);
     }
 
     static UIElement ItemRow(Model model, HomeScreen home, WatchItem w, bool fixable)
     {
         var r = new ItemRef(w.AccountId, w.VaultId, w.Id);
-        var sub = w.ReusedWith > 0 ? $"Used in {Text.Count(w.ReusedWith, "other item", "other items")}" : w.Subtitle;
+        var sub = w.ReusedWith > 0 ? Lf("Used in {n} other items", ("n", w.ReusedWith)) : w.Subtitle;
         var open = new Button
         {
             Content = Row(12, Monogram(w.Title, 34), Col(0, T(Text.Untitled(w.Title), 14, wrap: false), sub.Length > 0 ? Muted(sub, 12).Also(t => t.TextWrapping = TextWrapping.NoWrap) : null).Also(c => c.VerticalAlignment = VerticalAlignment.Center)),
@@ -84,11 +84,11 @@ static class WatchtowerPage
         AutomationProperties.SetName(open, Text.Untitled(w.Title) + (sub.Length > 0 ? ", " + sub : ""));
         open.Click += (_, _) => home.Open(r);
         var change = fixable && model.CanWrite(w.AccountId, w.VaultId)
-            ? Secondary("Change", () => model.ChangePassword(r, data =>
+            ? Secondary(L("Change"), () => model.ChangePassword(r, data =>
             {
                 home.Edit(r, data);
                 if (data.Urls.FirstOrDefault() is string url) _ = ItemDetail.OpenUrl(url);
-            })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Right; b.MinWidth = 88; b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, $"Change the password of {Text.Untitled(w.Title)}"); })
+            })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Right; b.MinWidth = 88; b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lf("Change the password of {title}", ("title", Text.Untitled(w.Title)))); })
             : null;
         return Card(Spread(open, change), 4);
     }

@@ -56,8 +56,24 @@ static class Ui
         };
         if (bold) t.FontWeight = FontWeights.Bold;
         if (semibold) t.FontWeight = FontWeights.SemiBold;
-        if (mono) t.FontFamily = Mono;
+        if (mono)
+        {
+            // Keys, codes and addresses read left to right in Arabic too, with Western digits, at the line's start. (Other
+            // text finds its direction from its first letter; Lf isolates the values in an Arabic sentence, so that's Arabic.)
+            t.FontFamily = Mono;
+            t.FlowDirection = FlowDirection.LeftToRight;
+            if (L10n.Rtl) { t.Language = "en-US"; t.TextAlignment = TextAlignment.Right; }
+        }
         return t;
+    }
+
+    /// <summary>A window's content in the app's language: right to left in Arabic, and the language's own glyphs where
+    /// they differ (Han characters in Japanese, Korean and Chinese). Arabic keeps Windows' own XAML language, since "ar"
+    /// would write every number, a server's address included, in Arabic-Indic digits.</summary>
+    public static void Localize(FrameworkElement e)
+    {
+        e.FlowDirection = L10n.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        if (L10n.Language is "ja" or "ko" or "zh-Hans" or "zh-Hant") e.Language = L10n.Language;
     }
 
     public static TextBlock Muted(string text, double size = 13) => T(text, size, P.Muted);
@@ -67,7 +83,7 @@ static class Ui
     /// <summary>The wordmark: <c>plain</c> in fg and <c>text</c> in accent, monospace, bold.</summary>
     public static TextBlock Wordmark(double size)
     {
-        var t = new TextBlock { FontFamily = Mono, FontSize = size, FontWeight = FontWeights.Bold };
+        var t = new TextBlock { FontFamily = Mono, FontSize = size, FontWeight = FontWeights.Bold, FlowDirection = FlowDirection.LeftToRight };
         t.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "plain", Foreground = P.Fg });
         t.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = "text", Foreground = P.Accent });
         AutomationProperties.SetName(t, "Plaintext");
@@ -86,6 +102,17 @@ static class Ui
         var s = new StackPanel { Orientation = Orientation.Horizontal, Spacing = spacing };
         foreach (var c in children) if (c != null) s.Children.Add(c);
         return s;
+    }
+
+    /// <summary>A dialog in the app's language (<see cref="Localize"/>): dialogs sit over the window, so they don't take on its direction.</summary>
+    public static T Localized<T>(this T e) where T : FrameworkElement { Localize(e); return e; }
+
+    /// <summary>Buttons in a row that goes on to a new line when it runs out of room: a narrow window, or longer words.</summary>
+    public static WrapPanel Wrap(double spacing, params UIElement?[] children)
+    {
+        var w = new WrapPanel { Spacing = spacing };
+        foreach (var c in children) if (c != null) w.Children.Add(c);
+        return w;
     }
 
     /// <summary>Content that stretches, followed by fixed-width content, in one row.</summary>
@@ -138,7 +165,7 @@ static class Ui
 
     /// <summary>The small *Send feedback* link under the first-run and unlock screens, where people get stuck.</summary>
     public static HyperlinkButton FeedbackLink(Model model) =>
-        Link("Send feedback", () => Feedback.Send(model)).Also(l => { l.HorizontalAlignment = HorizontalAlignment.Center; l.FontSize = 12; l.Foreground = P.Muted; });
+        Link(L("Send feedback"), () => Feedback.Send(model)).Also(l => { l.HorizontalAlignment = HorizontalAlignment.Center; l.FontSize = 12; l.Foreground = P.Muted; });
 
     public static HyperlinkButton Link(string text, Action onClick)
     {
@@ -165,6 +192,11 @@ static class Ui
         return b;
     }
 
+    /// <summary>Back and forward arrows, and the chevron that opens a page: they point the other way right to left.</summary>
+    public static Symbol BackSymbol => L10n.Rtl ? Symbol.Forward : Symbol.Back;
+    public static Symbol ForwardSymbol => L10n.Rtl ? Symbol.Back : Symbol.Forward;
+    public static string Chevron => L10n.Rtl ? "\uE76B" : "\uE76C";
+
     /// <summary>A glyph from Segoe Fluent Icons (Windows 11) or Segoe MDL2 Assets (Windows 10).</summary>
     public static FontIcon Glyph(string glyph, double size = 16, Brush? color = null) =>
         new() { Glyph = glyph, FontSize = size, Foreground = color ?? P.Accent, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets") };
@@ -180,6 +212,14 @@ static class Ui
             // The value in monospace, its label in the system font.
             t.FontFamily = Mono;
             t.Header = Header(header);
+            if (L10n.Rtl)
+            {
+                // An address, a code or a card number is typed left to right in Arabic too, at the side its label is on.
+                t.FlowDirection = FlowDirection.LeftToRight;
+                t.TextAlignment = TextAlignment.Right;
+                ((TextBlock)t.Header).FlowDirection = FlowDirection.RightToLeft;
+                ((TextBlock)t.Header).HorizontalAlignment = HorizontalAlignment.Right;
+            }
             AutomationProperties.SetName(t, header);
         }
         t.TextChanged += (_, _) => onChange(t.Text);
@@ -268,8 +308,8 @@ static class Ui
         var s = Ffi.PasswordStrength(password);
         var color = s.Level switch { 0 => P.Danger, 1 => P.Warn, _ => P.Accent };
         var bar = new ProgressBar { Value = (s.Level + 1) * 25, Foreground = color, Background = P.Line, MinHeight = 6, CornerRadius = new CornerRadius(3), VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(bar, "Password strength");
-        return Spread(bar, Muted($"{Text.Strength(s.Level)} · {(int)s.Bits} bits", 12).Also(t => t.Margin = new Thickness(8, 0, 0, 0)));
+        AutomationProperties.SetName(bar, L("Password strength"));
+        return Spread(bar, Muted(Lf("{label} · {n} bits", ("label", Text.Strength(s.Level)), ("n", (int)s.Bits)), 12).Also(t => t.Margin = new Thickness(8, 0, 0, 0)));
     }
 
     public static T Also<T>(this T t, Action<T> a) { a(t); return t; }
@@ -295,7 +335,7 @@ static class Ui
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
     };
 
-    public static async Task<bool> Confirm(XamlRoot root, string title, string text, string yes, bool danger = true, string no = "Cancel")
+    public static async Task<bool> Confirm(XamlRoot root, string title, string text, string yes, bool danger = true, string? no = null)
     {
         var d = new ContentDialog
         {
@@ -303,10 +343,48 @@ static class Ui
             Title = title,
             Content = text.Length > 0 ? T(text) : null,
             PrimaryButtonText = yes,
-            CloseButtonText = no,
+            CloseButtonText = no ?? L("Cancel"),
+
             DefaultButton = danger ? ContentDialogButton.Close : ContentDialogButton.Primary,
-        };
+        }.Localized();
         if (danger) d.PrimaryButtonStyle = new Style(typeof(Button)).Also(s => s.Setters.Add(new Setter(Control.ForegroundProperty, P.Danger)));
         return await d.ShowAsync() == ContentDialogResult.Primary;
+    }
+}
+
+/// <summary>Children side by side (right to left in Arabic, which layout mirrors), wrapping onto a new line when the row is full.</summary>
+sealed partial class WrapPanel : Panel
+{
+    public double Spacing { get; set; }
+
+    protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size available)
+    {
+        double x = 0, y = 0, line = 0, width = 0;
+        foreach (var c in Children)
+        {
+            c.Measure(new Windows.Foundation.Size(available.Width, double.PositiveInfinity));
+            if (c.Visibility == Visibility.Collapsed) continue;
+            var d = c.DesiredSize;
+            if (x > 0 && x + d.Width > available.Width + 0.5) { y += line + Spacing; x = 0; line = 0; } // as ArrangeOverride
+            width = Math.Max(width, x + d.Width);
+            x += d.Width + Spacing;
+            line = Math.Max(line, d.Height);
+        }
+        return new Windows.Foundation.Size(width, y + line);
+    }
+
+    protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size final)
+    {
+        double x = 0, y = 0, line = 0;
+        foreach (var c in Children)
+        {
+            if (c.Visibility == Visibility.Collapsed) continue;
+            var d = c.DesiredSize;
+            if (x > 0 && x + d.Width > final.Width + 0.5) { y += line + Spacing; x = 0; line = 0; } // layout rounding
+            c.Arrange(new Windows.Foundation.Rect(x, y, d.Width, d.Height));
+            x += d.Width + Spacing;
+            line = Math.Max(line, d.Height);
+        }
+        return final;
     }
 }

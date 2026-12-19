@@ -195,15 +195,15 @@ sealed class ClientPipe : IClientPrompts
         var d = new ContentDialog
         {
             XamlRoot = Root,
-            Title = $"Pair {name} with Plaintext?",
+            Title = Lf("Pair {name} with Plaintext?", ("name", name)),
             Content = Col(12,
-                T($"{name} shows a pairing code. Pair only if it's this one:"),
+                T(Lf("{name} shows a pairing code. Pair only if it's this one:", ("name", name))),
                 T(code, 28, semibold: true, mono: true),
-                Muted($"Once paired, {name} can ask to use your vaults, and Plaintext asks you each time it unlocks. Remove it any time in Settings.")),
-            PrimaryButtonText = "Pair",
-            CloseButtonText = "Don't pair",
+                Muted(Lf("Once paired, {name} can ask to use your vaults, and Plaintext asks you each time it unlocks. Remove it any time in Settings.", ("name", name)))),
+            PrimaryButtonText = L("Pair"),
+            CloseButtonText = L("Don't pair"),
             DefaultButton = ContentDialogButton.Close,
-        };
+        }.Localized();
         return d;
     }
 
@@ -231,10 +231,11 @@ sealed class ClientPipe : IClientPrompts
             {
                 XamlRoot = Root,
                 Title = message,
-                PrimaryButtonText = "Allow",
-                CloseButtonText = "Don't allow",
+                PrimaryButtonText = L("Allow"),
+                CloseButtonText = L("Don't allow"),
+
                 DefaultButton = ContentDialogButton.Close,
-            });
+            }.Localized());
         }
         finally { Down(); }
     }

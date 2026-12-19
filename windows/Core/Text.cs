@@ -13,21 +13,22 @@ internal static partial class Text
     /// <summary>The sentence to show: written in Rust, so every app says the same.</summary>
     public static string Error(Exception e) => e switch
     {
-        PlaintextException or UserError => e.Message,
-        _ => "Something went wrong. Try again.",
+        PlaintextException => Lookup(e.Message),
+        UserError => e.Message,
+        _ => L("Something went wrong. Try again."),
     };
 
     /// <summary>Rust's network message talks about items already on this device, and there are none yet.</summary>
     public static string SetupError(Exception e, bool typedAddress = false) => e switch
     {
         not PlaintextException.Network => Error(e),
-        _ when typedAddress => "Couldn't reach that server. Check the address, and add http:// if it doesn't use https.",
-        _ => "Couldn't reach the server. Check your connection and try again.",
+        _ when typedAddress => L("Couldn't reach that server. Check the address, and add http:// if it doesn't use https."),
+        _ => L("Couldn't reach the server. Check your connection and try again."),
     };
 
     /// <summary>The taskbar's Inbox badge for <paramref name="count"/> entries (none at 0): what it shows, and what Narrator says.</summary>
     public static (string Label, string Description)? TaskbarBadge(int count) =>
-        count <= 0 ? null : (count > 9 ? "9+" : count.ToString(CultureInfo.InvariantCulture), $"Inbox, {count}");
+        count <= 0 ? null : (count > 9 ? "9+" : count.ToString(CultureInfo.InvariantCulture), Lf("Inbox, {n}", ("n", count)));
 
     public static string Host(string server) => server.Contains("://") ? server[(server.IndexOf("://") + 3)..] : server;
     public static string AccountLabel(string server, string username) => $"{username}@{Host(server)}";
@@ -37,37 +38,52 @@ internal static partial class Text
     {
         var i = p.IndexOf(" (plaintext ");
         var s = i >= 0 ? p[..i] : p;
-        return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+        return s.Length == 0 ? s : Lookup(char.ToUpperInvariant(s[0]) + s[1..]);
     }
 
     public static string Date(ulong ms) => DateTimeOffset.FromUnixTimeMilliseconds((long)ms).LocalDateTime.ToString("g", CultureInfo.CurrentCulture);
 
     /// <summary>"Dec 29, 2026", from seconds since 1970.</summary>
-    public static string Day(ulong seconds) => DateTimeOffset.FromUnixTimeSeconds((long)seconds).LocalDateTime.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+    public static string Day(ulong seconds)
+    {
+        var d = DateTimeOffset.FromUnixTimeSeconds((long)seconds).LocalDateTime;
+        // Another language: the system's short date, as the Linux app does.
+        return Language == "en" ? d.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) : d.ToString("d", CultureInfo.CurrentCulture);
+    }
+
+    /// <summary>The plans whose names are translated (any other shows as the server names it).</summary>
+    static readonly string[] PlanNames = [/* i18n */ "Trial", /* i18n */ "Personal", /* i18n */ "Team"];
 
     /// <summary>"Trial, until Dec 29, 2026" or "Personal, ended Dec 29, 2026".</summary>
     public static string Plan(PlanInfo p)
     {
         var name = p.Name.Length == 0 ? p.Name : char.ToUpperInvariant(p.Name[0]) + p.Name[1..];
-        return p.Until is ulong until ? $"{name}, {(p.Lapsed ? "ended" : "until")} {Day(until)}" : name;
+        if (PlanNames.Contains(name)) name = Lookup(name);
+        if (p.Until is not ulong until) return name;
+        return p.Lapsed ? Lf("{plan}, ended {date}", ("plan", name), ("date", Day(until))) : Lf("{plan}, until {date}", ("plan", name), ("date", Day(until)));
     }
 
     public static string KindName(string kind) =>
-        Ffi.ItemKinds().FirstOrDefault(k => k.Id == kind)?.Name ?? (kind.Length == 0 ? kind : char.ToUpperInvariant(kind[0]) + kind[1..].Replace('_', ' '));
+        Lookup(Ffi.ItemKinds().FirstOrDefault(k => k.Id == kind)?.Name ?? (kind.Length == 0 ? kind : char.ToUpperInvariant(kind[0]) + kind[1..].Replace('_', ' ')));
 
     /// <summary>Field kinds whose values are secrets: dots until revealed, copied as sensitive.</summary>
     public static bool Concealed(string kind) => kind is "concealed" or "ssh_key";
 
-    public static string Strength(byte level) => level switch { 0 => "Weak", 1 => "Fair", 2 => "Good", _ => "Strong" };
+    public static string Strength(byte level) => level switch { 0 => L("Weak"), 1 => L("Fair"), 2 => L("Good"), _ => L("Strong") };
 
     /// <summary>"123 456" for a six-digit code.</summary>
     public static string Grouped(string code) => code.Length == 6 ? code[..3] + " " + code[3..] : code;
 
-    public static string Untitled(string title) => title.Length == 0 ? "Untitled" : title;
-    public static string VaultName(string name) => name.Length == 0 ? "Untitled vault" : name;
+    public static string Untitled(string title) => title.Length == 0 ? L("Untitled") : title;
+    /// <summary>A vault's name as shown: the built-in vaults' names (stored in English) in the app's language.</summary>
+    public static string VaultName(string name) => name switch
+    {
+        "" => L("Untitled vault"),
+        "Personal" => L("Personal"),
+        "Account" => L("Account"),
+        _ => name,
+    };
 
-    /// <summary>"1 item", "3 items".</summary>
-    public static string Count(long n, string one, string many) => $"{n} {(n == 1 ? one : many)}";
 
     public static string Size(ulong bytes) => bytes switch
     {
@@ -80,11 +96,11 @@ internal static partial class Text
     public static string LeaveWarning(string vault, LeaveCheck c)
     {
         // A vault this PC can't open has no name here: say which one by its id.
-        var s = c.Name == null ? $"Vault {vault}. " : "";
-        s += "This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.";
-        if (c.OnlyOwner) s += " You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.";
-        if (c.MayDelete) s += " It counts against your storage: if none of the others has room for it, it's deleted for everyone.";
-        if (c.Unsent) s += " Changes to it that haven't reached the server yet are lost.";
+        var s = c.Name == null ? Lf("Vault {id}.", ("id", vault)) + " " : "";
+        s += L("This takes you and your agents out of the vault. If nobody else uses it, it's deleted with everything in it.");
+        if (c.OnlyOwner) s += " " + L("You're its only owner: the others keep it, but nobody can add people to it or replace its key any more.");
+        if (c.MayDelete) s += " " + L("It counts against your storage: if none of the others has room for it, it's deleted for everyone.");
+        if (c.Unsent) s += " " + L("Changes to it that haven't reached the server yet are lost.");
         return s;
     }
 

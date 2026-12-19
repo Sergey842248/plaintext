@@ -26,7 +26,7 @@ static class Files
         // Only a plain extension is offered as the type (Windows' dialog refuses others); the name keeps it either way.
         var ext = System.Text.RegularExpressions.Regex.IsMatch(Path.GetExtension(name), @"^\.[A-Za-z0-9]{1,16}$") ? Path.GetExtension(name) : "";
         var p = new FileSavePicker { SuggestedFileName = ext.Length > 0 ? Path.GetFileNameWithoutExtension(name) : name, SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
-        p.FileTypeChoices.Add(type ?? (ext.Length > 0 ? $"{ext.TrimStart('.').ToUpperInvariant()} file" : "File"), [ext.Length > 0 ? ext : "."]);
+        p.FileTypeChoices.Add(type ?? (ext.Length > 0 ? Lf("{type} file", ("type", ext.TrimStart('.').ToUpperInvariant())) : L("File")), [ext.Length > 0 ? ext : "."]);
         WinRT.Interop.InitializeWithWindow.Initialize(p, MainWindow.Instance.Hwnd);
         model.External = true;
         try { return (await p.PickSaveFileAsync())?.Path; }
@@ -58,7 +58,7 @@ static class Files
 
     public static bool Openable(string name) => Path.GetExtension(Text.FileName(name)) is var ext && (ext.Length == 0 || Documents.Contains(ext));
 
-    public const string NotOpened = "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.";
+    public static string NotOpened => L("Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.");
 
     /// <summary>Open a decrypted attachment in its app.</summary>
     public static async void Launch(Model model, string path)
@@ -69,26 +69,26 @@ static class Files
             if (await Windows.System.Launcher.LaunchFileAsync(file)) return;
         }
         catch (Exception) { }
-        model.Say($"Windows didn't open {Path.GetFileName(path)}. Save it instead, then open it from there.");
+        model.Say(Lf("Windows didn't open {name}. Save it instead, then open it from there.", ("name", Path.GetFileName(path))));
     }
 }
 
 /// <summary>The dialogs for vaults, moving items, import and export.</summary>
 static class Dialogs
 {
-    static ContentDialog Make(XamlRoot root, string title, UIElement content, string primary) => new()
+    static ContentDialog Make(XamlRoot root, string title, UIElement content, string primary) => new ContentDialog()
     {
         XamlRoot = root,
         Title = title,
         Content = content,
         PrimaryButtonText = primary,
-        CloseButtonText = "Cancel",
+        CloseButtonText = L("Cancel"),
         DefaultButton = ContentDialogButton.Primary,
-    };
+    }.Localized();
 
     static TextBox NameBox(ContentDialog d, string value)
     {
-        var t = new TextBox { Header = "Name", Text = value, CornerRadius = new CornerRadius(8), MinWidth = 320 };
+        var t = new TextBox { Header = L("Name"), Text = value, CornerRadius = new CornerRadius(8), MinWidth = 320 };
         d.IsPrimaryButtonEnabled = value.Trim().Length > 0;
         t.TextChanged += (_, _) => d.IsPrimaryButtonEnabled = t.Text.Trim().Length > 0;
         t.Loaded += (_, _) => { t.Focus(FocusState.Programmatic); t.SelectAll(); };
@@ -110,10 +110,10 @@ static class Dialogs
         var accounts = model.Accounts;
         if (accounts.Length == 0) return;
         var content = Col(12);
-        var d = Make(root, "New vault", content, "Create");
+        var d = Make(root, L("New vault"), content, L("Create"));
         var name = NameBox(d, "");
         content.Children.Add(name);
-        var account = accounts.Length > 1 ? Choice("Account", accounts.Select(AccountName), Array.FindIndex(accounts, a => a.Id == (model.Filter as Filter.Vault)?.Account)) : null;
+        var account = accounts.Length > 1 ? Choice(L("Account"), accounts.Select(AccountName), Array.FindIndex(accounts, a => a.Id == (model.Filter as Filter.Vault)?.Account)) : null;
         if (account != null) content.Children.Add(account);
         if (await d.ShowAsync() != ContentDialogResult.Primary || name.Text.Trim().Length == 0) return;
         model.CreateVault(accounts[account?.SelectedIndex ?? 0].Id, name.Text);
@@ -122,7 +122,7 @@ static class Dialogs
     public static async Task Rename(Model model, XamlRoot root, VaultInfo v)
     {
         var content = Col(12);
-        var d = Make(root, "Rename vault", content, "Save");
+        var d = Make(root, L("Rename vault"), content, L("Save"));
         var name = NameBox(d, v.Name);
         content.Children.Add(name);
         if (await d.ShowAsync() != ContentDialogResult.Primary || name.Text.Trim().Length == 0 || name.Text.Trim() == v.Name) return;
@@ -133,7 +133,7 @@ static class Dialogs
     public static void Leave(Model model, XamlRoot root, string account, string vault) => Run(model, async () =>
     {
         if (await model.LeaveCheck(account, vault) is not { } c) return;
-        if (await Confirm(root, $"Leave {(c.Name == null ? "this vault" : Text.VaultName(c.Name))}?", Text.LeaveWarning(vault, c), "Leave vault"))
+        if (await Confirm(root, c.Name == null ? L("Leave this vault?") : Lf("Leave {vault}?", ("vault", Text.VaultName(c.Name))), Text.LeaveWarning(vault, c), L("Leave vault")))
             model.Leave(account, vault, c.Name);
     });
 
@@ -150,14 +150,14 @@ static class Dialogs
         var m = new MenuFlyout();
         if (v.Role == Role.Owner)
         {
-            var rename = new MenuFlyoutItem { Text = "Rename vault…", Icon = new SymbolIcon(Symbol.Rename) };
+            var rename = new MenuFlyoutItem { Text = L("Rename vault…"), Icon = new SymbolIcon(Symbol.Rename) };
             rename.Click += (_, _) => Run(model, () => Rename(model, root(), v));
             m.Items.Add(rename);
         }
         // Not the default vault (new items go there), nor the Account vault (it holds the account's own login).
         if (!v.IsDefault && !v.IsAccount)
         {
-            var leave = new MenuFlyoutItem { Text = "Leave vault…", Foreground = P.Danger, Icon = new SymbolIcon(Symbol.LeaveChat) };
+            var leave = new MenuFlyoutItem { Text = L("Leave vault…"), Foreground = P.Danger, Icon = new SymbolIcon(Symbol.LeaveChat) };
             leave.Click += (_, _) => Leave(model, root(), v.AccountId, v.Id);
             m.Items.Add(leave);
         }
@@ -169,7 +169,7 @@ static class Dialogs
     {
         var targets = model.MoveTargets(r).ToList();
         var list = new ListView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 360, MinWidth = 320 };
-        AutomationProperties.SetName(list, "Vaults");
+        AutomationProperties.SetName(list, L("Vaults"));
         foreach (var v in targets)
         {
             var account = model.Account(v.AccountId);
@@ -180,7 +180,7 @@ static class Dialogs
             AutomationProperties.SetName(item, Text.VaultName(v.Name));
             list.Items.Add(item);
         }
-        var d = Make(root, "Move to vault", targets.Count == 0 ? Muted("There's no other vault you can move it to.") : list, "");
+        var d = Make(root, L("Move to vault"), targets.Count == 0 ? Muted(L("There’s no other vault you can move it to.")) : list, "");
         VaultInfo? chosen = null;
         list.ItemClick += (_, e) => { if (e.ClickedItem is FrameworkElement { Tag: VaultInfo v }) { chosen = v; d.Hide(); } };
         await d.ShowAsync();
@@ -188,25 +188,26 @@ static class Dialogs
     }
 
     static readonly (ImportFormat Format, string Name)[] Formats =
-        [(ImportFormat.OnePux, "1Password (.1pux)"), (ImportFormat.Bitwarden, "Bitwarden (.json)"), (ImportFormat.Csv, "CSV (Chrome, Edge, Firefox, Safari, others)"),
-            (ImportFormat.Cxf, "Credential Exchange (.json)")];
+        [(ImportFormat.OnePux, "1Password (.1pux)"), (ImportFormat.Bitwarden, "Bitwarden (.json)"), (ImportFormat.Csv, L("CSV (Chrome, Edge, Firefox, Safari, others)")),
+            (ImportFormat.Cxf, L("Credential Exchange (.json)"))];
+
 
     /// <summary>Import: the format and account, then the file.</summary>
     public static async Task Import(Model model, XamlRoot root)
     {
         var accounts = model.Accounts;
         if (accounts.Length == 0) return;
-        var format = Choice("Format", Formats.Select(f => f.Name), 0);
-        var account = accounts.Length > 1 ? Choice("Account", accounts.Select(AccountName), 0) : null;
+        var format = Choice(L("Format"), Formats.Select(f => f.Name), 0);
+        var account = accounts.Length > 1 ? Choice(L("Account"), accounts.Select(AccountName), 0) : null;
         var into = Muted("", 12);
         // A Credential Exchange file goes into the default vault, as the other apps import one.
-        void Into() => into.Text = Formats[format.SelectedIndex].Format == ImportFormat.Cxf ? "Items go into your default vault." : "Items go into vaults with the same names as in your old password manager.";
+        void Into() => into.Text = Formats[format.SelectedIndex].Format == ImportFormat.Cxf ? L("Items go into your default vault.") : L("Items go into vaults with the same names as in your old password manager.");
         format.SelectionChanged += (_, _) => Into();
         Into();
         var content = Col(12, format, account, into,
-            Note("Export unencrypted from your old password manager, import here, then delete the export file."));
+            Note(L("Export unencrypted from your old password manager, import here, then delete the export file.")));
         content.MaxWidth = 420;
-        if (await Make(root, "Import", content, "Choose file…").ShowAsync() != ContentDialogResult.Primary) return;
+        if (await Make(root, L("Import"), content, L("Choose file…")).ShowAsync() != ContentDialogResult.Primary) return;
         var (f, a) = (Formats[format.SelectedIndex].Format, accounts[account?.SelectedIndex ?? 0].Id);
         if (await Files.Open(model) is string path) model.Import(a, f, path);
     }
@@ -216,16 +217,17 @@ static class Dialogs
     {
         var vaults = model.Vaults.Where(v => v.Role != null).ToArray();
         if (model.Accounts.Length == 0) return;
-        var choice = Choice("Export", vaults.Select(v => model.Accounts.Length > 1 && model.Account(v.AccountId) is { } a ? $"{Text.VaultName(v.Name)} ({a.Username})" : Text.VaultName(v.Name)).Prepend("Every vault"), 0);
+        var choice = Choice(L("Export"), vaults.Select(v => model.Accounts.Length > 1 && model.Account(v.AccountId) is { } a ? $"{Text.VaultName(v.Name)} ({a.Username})" : Text.VaultName(v.Name)).Prepend(L("Every vault")), 0);
         var locked = model.LockedAccounts.Select(k => k.Name).ToList();
-        var lockedNote = locked.Count == 0 ? null : Muted($"Locked accounts aren't in it: {string.Join(", ", locked)}. Unlock them first to include them.", 12);
+        var lockedNote = locked.Count == 0 ? null : Muted(Lf("Locked accounts aren't in it: {names}. Unlock them first to include them.", ("names", string.Join(", ", locked))), 12);
         choice.SelectionChanged += (_, _) => { if (lockedNote != null) lockedNote.Visibility = choice.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed; };
         var content = Col(12, choice,
-            Muted("A Bitwarden JSON file, which most password managers can import. It leaves out attachments, passkeys, tags, password history, earlier versions and vault names. Archived items come out like the rest, and cards, identities and other kinds become logins that keep their fields but not their section headings.", 12),
-            Note("The file isn't encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it."),
+            Muted(L("A Bitwarden JSON file, which most password managers can import. It leaves out attachments, passkeys, tags, password history, earlier versions and vault names. Archived items come out like the rest, and cards, identities and other kinds become logins that keep their fields but not their section headings."), 12),
+            Note(L("The file isn't encrypted: anyone who opens it can read every password in it. Import it where you need it, then delete it.")),
             lockedNote);
         content.MaxWidth = 420;
-        if (await Make(root, "Export", content, "Save file…").ShowAsync() != ContentDialogResult.Primary) return;
+        if (await Make(root, L("Export"), content, L("Save file…"))
+.ShowAsync() != ContentDialogResult.Primary) return;
         var v = choice.SelectedIndex > 0 ? vaults[choice.SelectedIndex - 1] : null;
         model.Export(v?.AccountId, v?.Id, () => Files.Save(model, "Plaintext export.json", "JSON"));
     }

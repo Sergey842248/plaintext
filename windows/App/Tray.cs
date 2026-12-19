@@ -131,16 +131,17 @@ sealed class Tray : IDisposable
     void Menu()
     {
         var m = CreatePopupMenu();
-        AppendMenu(m, 0, 1, "Quick Access" + (Hotkey is { } k ? "\t" + k : ""));
-        AppendMenu(m, 0, 2, "Open Plaintext");
-        AppendMenu(m, window.Model.Locked ? 0x1u /* MF_GRAYED */ : 0, 3, "Lock");
+        AppendMenu(m, 0, 1, L("Quick Access") + (Hotkey is { } k ? "\t" + k : ""));
+        AppendMenu(m, 0, 2, L("Open Plaintext"));
+        AppendMenu(m, window.Model.Locked ? 0x1u /* MF_GRAYED */ : 0, 3, L("Lock"));
         AppendMenu(m, 0x800 /* MF_SEPARATOR */, 0, null);
-        AppendMenu(m, 0, 4, "Quit Plaintext");
+        AppendMenu(m, 0, 4, L("Quit Plaintext"));
+
         GetCursorPos(out var at);
         var front = LastFront;
         // The menu closes on a click elsewhere only if its window is in front (Shell_NotifyIcon's documented quirk).
         Native.SetForegroundWindow(hwnd);
-        var chosen = TrackPopupMenuEx(m, 0x100 | 0x2 | 0x80 /* return the choice, right button, no notify */, at.X, at.Y, hwnd, IntPtr.Zero);
+        var chosen = TrackPopupMenuEx(m, 0x100 | 0x2 | 0x80 /* return the choice, right button, no notify */ | (L10n.Rtl ? 0x8000u /* TPM_LAYOUTRTL */ : 0), at.X, at.Y, hwnd, IntPtr.Zero);
         PostMessage(hwnd, 0, IntPtr.Zero, IntPtr.Zero);
         DestroyMenu(m);
         window.DispatcherQueue.TryEnqueue(() =>

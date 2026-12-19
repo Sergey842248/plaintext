@@ -12,6 +12,13 @@ public partial class App : Application
 
     public App()
     {
+        // The language before any text or window: Settings → Language (PLAINTEXT_LANG overrides it, for screenshots), else
+        // Windows' languages in the order the person put them.
+        var chosen = Environment.GetEnvironmentVariable("PLAINTEXT_LANG") ?? Store.ReadLanguage(MainWindow.DataDir);
+        string[] system;
+        try { system = [.. Windows.System.UserProfile.GlobalizationPreferences.Languages]; }
+        catch (Exception) { system = [System.Globalization.CultureInfo.CurrentUICulture.Name]; }
+        L10n.Init(chosen, system);
         InitializeComponent();
         // PLAINTEXT_THEME=light|dark overrides Windows' app mode (dialogs and menus included), to check both themes without changing Windows.
         switch (Environment.GetEnvironmentVariable("PLAINTEXT_THEME"))
@@ -46,7 +53,7 @@ public partial class App : Application
         catch (UnauthorizedAccessException) { owned = false; } // the other copy runs as administrator
         if (!owned)
         {
-            Native.MessageBox(IntPtr.Zero, "Plaintext is already open in another copy of the app on this PC, with the same data. Close that one, then start Plaintext again.", "Plaintext", Native.MB_ICONERROR);
+            Native.MessageBox(IntPtr.Zero, L("Plaintext is already open in another copy of the app on this PC, with the same data. Close that one, then start Plaintext again."), "Plaintext", Native.MB_ICONERROR | Native.MessageBoxRtl);
             Exit();
             return;
         }
@@ -56,7 +63,7 @@ public partial class App : Application
         catch (Exception e)
         {
             // Most likely the settings file, held by another app past Store's retries: say so rather than vanish.
-            Native.MessageBox(IntPtr.Zero, $"Plaintext couldn't start: {e.Message}\n\nIf a backup, sync or antivirus tool is using Plaintext's files in {MainWindow.DataDir}, wait a moment and start Plaintext again.", "Plaintext", Native.MB_ICONERROR);
+            Native.MessageBox(IntPtr.Zero, Lf("Plaintext couldn't start: {error}\n\nIf a backup, sync or antivirus tool is using Plaintext's files in {folder}, wait a moment and start Plaintext again.", ("error", e.Message), ("folder", MainWindow.DataDir)), "Plaintext", Native.MB_ICONERROR | Native.MessageBoxRtl);
             Exit();
             return;
         }
@@ -69,7 +76,8 @@ public partial class App : Application
         {
             if (e.Exception is not (IOException or UnauthorizedAccessException)) return;
             e.Handled = true;
-            w.Model.Show(new UserError("Plaintext couldn't save its settings. Check that the disk has free space, then try again."));
+            w.Model.Show(new UserError(L("Plaintext couldn't save its settings. Check that the disk has free space, then try again."))
+);
         };
         instance.Activated += (_, _) => w.DispatcherQueue.TryEnqueue(w.Raise);
         // Started by Windows for a passkey: the window shows only if the operation needs it.

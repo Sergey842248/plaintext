@@ -107,7 +107,7 @@ sealed class QrCamera
     {
         this.found = found;
         Preview.Source = picture;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, "Camera");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, L("Camera"));
     }
 
     /// <summary>Turns the camera on; a <see cref="UserError"/> says why it couldn't.</summary>
@@ -118,7 +118,7 @@ sealed class QrCamera
             .SelectMany(g => g.SourceInfos.Where(s => s.SourceKind == MediaFrameSourceKind.Color).Select(s => (g, s)))
             .OrderBy(p => p.s.MediaStreamType == MediaStreamType.VideoPreview ? 0 : 1)
             .FirstOrDefault();
-        if (group == null) throw new UserError("Plaintext can't find a camera on this PC. Open the code on this screen and choose Scan the screen, or choose an image of it.");
+        if (group == null) throw new UserError(L("Plaintext can't find a camera on this PC. Open the code on this screen and choose Scan the screen, or choose an image of it."));
         var cam = new QrCamera(found) { capture = new MediaCapture() };
         try
         {
@@ -133,7 +133,7 @@ sealed class QrCamera
             cam.reader = await cam.capture.CreateFrameReaderAsync(cam.capture.FrameSources[source.Id], MediaEncodingSubtypes.Bgra8);
             cam.reader.AcquisitionMode = MediaFrameReaderAcquisitionMode.Realtime;
             cam.reader.FrameArrived += cam.Arrived;
-            if (await cam.reader.StartAsync() != MediaFrameReaderStartStatus.Success) throw new UserError("The camera didn't start. If another app is using it, close that app, then try again.");
+            if (await cam.reader.StartAsync() != MediaFrameReaderStartStatus.Success) throw new UserError(L("The camera didn't start. If another app is using it, close that app, then try again."));
             return cam;
         }
         catch (Exception e)
@@ -142,8 +142,9 @@ sealed class QrCamera
             throw e switch
             {
                 UserError => e,
-                UnauthorizedAccessException => new UserError("Windows doesn't let Plaintext use the camera. Turn on camera access for Plaintext (or, outside the installed app, for desktop apps) in Windows Settings → Privacy & security → Camera, then try again."),
-                _ => new UserError("The camera didn't start. If another app is using it, close that app, then try again."),
+                UnauthorizedAccessException => new UserError(L("Windows doesn't let Plaintext use the camera. Turn on camera access for Plaintext (or, outside the installed app, for desktop apps) in Windows Settings → Privacy & security → Camera, then try again.")),
+                _ => new UserError(L("The camera didn't start. If another app is using it, close that app, then try again.")),
+
             };
         }
     }

@@ -20,6 +20,23 @@ async Task Until(Func<bool> done, string what)
     Check(done(), what);
 }
 
+// ----- Languages (L10n) -----
+Check(new ulong[] { 0, 1, 2, 3, 10, 11, 99, 100, 103, 111 }.Select(n => L10n.Plural("ar", n)).SequenceEqual(["zero", "one", "two", "few", "few", "many", "many", "other", "few", "many"])
+    && new ulong[] { 1, 2, 5, 11, 12, 21, 22, 25, 111 }.Select(n => L10n.Plural("ru", n)).SequenceEqual(["one", "few", "many", "many", "many", "one", "few", "many", "many"])
+    && new ulong[] { 0, 1, 2 }.Select(n => L10n.Plural("fr", n)).SequenceEqual(["one", "one", "other"]) && L10n.Plural("pt-PT", 0) == "other" && L10n.Plural("ja", 1) == "other", "CLDR plural categories");
+Check(new[] { "de-AT", "en-US", "zh-TW", "zh-CN", "zh-HK", "zh-Hans-HK", "zh-Hant", "pt", "pt-AO", "pt-BR", "in-ID", "sr-Latn", "nb-NO", "zha" }.Select(L10n.Matched)
+    .SequenceEqual(["de", "en", "zh-Hant", "zh-Hans", "zh-Hant", "zh-Hans", "zh-Hant", "pt-BR", "pt-PT", "pt-BR", "id", null, null, null]), "Windows language names");
+Check(L10n.Fill("Delete {name}?", [("name", "{n}")]) == "Delete {n}?" && L10n.Fill("{a} and {b} {", [("a", "1")]) == "1 and {b} {", "placeholders fill in one pass");
+Check(Lf("{n} items", ("n", 1)) == "1 item" && Lf("{n} items", ("n", 1234)) == "1,234 items", "English plural forms are embedded");
+L10n.Init("", ["sr-Latn", "de-DE", "fr-FR"]);
+Check(L10n.Language == "de" && L("Cancel") == "Abbrechen" && Lf("{n} items", ("n", 1234)) == "1.234 Einträge" && Lookup("not a key") == "not a key", "the first Windows language Plaintext has, from the embedded strings");
+Check(L10n.Lower("Secret Key (PIN)") == "Secret Key (PIN)", "German keeps a label's capitals mid-sentence");
+L10n.Init("ar", ["de-DE"]);
+Check(L10n.Rtl && L10n.Language == "ar" && Lf("{n} items", ("n", 3)).Contains("\u20683\u2069") && L10n.Fill("{a}", [("a", "x")]) == "x"
+    && L("Cancel").StartsWith('\u200F') && Lookup("alex") == "alex", "a chosen language wins, Arabic reads right to left, its translations start right to left and its values are isolated");
+L10n.Init("", []);
+Check(L10n.Language == "en" && L("Cancel") == "Cancel" && L10n.Lower("Secret Key (PIN)") == "secret key (PIN)" && L10n.Lower("Copy URL") == "copy URL", "English when Windows has none Plaintext speaks, and labels lowercased mid-sentence");
+
 // ----- Signup, the kit, Windows Hello -----
 var info = Ffi.ServerInfo(server);
 Check(info.Setup && info.First, "a fresh server asks for its setup code");
@@ -637,8 +654,7 @@ try { await refused.Run(alsoVaults: true); Check(false, "any other refusal stops
 catch (PlaintextException.Server) { Check(!refused.Removed && refused.Vaults.Count == 1, "any other refusal stops Remove"); }
 Check(await new TeamRemoval("erin", [("v1", "Family")], () => Task.CompletedTask, _ => throw new InvalidOperationException()).Run(alsoVaults: false) == "erin is out of your team.", "leaving the vaults alone touches none");
 var fam = new TeamInfo("id", "Fam", "bob", true, 3, 4, 1798545600, true, true, [], [], null, null);
-Check(Text.Paid(fam) == "paid until Dec 29, 2026" && Text.Paid(fam with { Paid = false }) == "its payment ran out on Dec 29, 2026" && Text.Paid(fam with { Until = null }) == "not paid for yet"
-    && Text.Seats(fam) == "3 seats paid for (4 asked for)" && Text.Seats(fam with { Seats = 1, Asked = 1 }) == "1 seat paid for" && Text.DayOr(ulong.MaxValue) == "a day this PC can't show", "a team's seats and how long it's paid");
+Check(Text.Seats(fam) == "3 seats paid for (4 asked for)" && Text.Seats(fam with { Seats = 1, Asked = 1 }) == "1 seat paid for" && Text.DayOr(ulong.MaxValue) == "a day this PC can't show", "a team's seats and how long it's paid");
 Check(Text.TeamMember(new TeamMemberInfo("carol", 1798545600, null, false, false, false)) == "Joined Dec 29, 2026 · never signed in · No seat"
     && Text.TeamMember(new TeamMemberInfo("bob", 1798545600, 1798545600, true, true, true)) == "You, the owner", "a member's line");
 

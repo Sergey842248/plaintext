@@ -25,6 +25,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Core/*.cs" />
+    <EmbeddedResource Include="../Core/i18n/*.json" LogicalName="i18n.%(Filename).json" />
     <Compile Include="../Generated/plaintext_ffi.cs" />
     <None Include="../Generated/plaintext_ffi.dll" CopyToOutputDirectory="PreserveNewest" Link="plaintext_ffi.dll" />
     <None Include="../Generated/plaintext-native-host.exe" CopyToOutputDirectory="PreserveNewest" Link="plaintext-native-host.exe" />

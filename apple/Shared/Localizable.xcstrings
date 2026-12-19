@@ -2895,43 +2895,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge einen Schlüssel mit `plaintext signin-key add` in der CLI hinzu, in der Web-App unter der eigenen Adresse deines Servers oder in der Android-, Windows- oder Linux-App."
+            "value": "Füge einen Sicherheitsschlüssel mit `plaintext signin-key add` in der CLI hinzu, in der Web-App unter der eigenen Adresse deines Servers oder in der Android-, Windows- oder Linux-App."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade una llave con `plaintext signin-key add` en la CLI, en la app web en la propia dirección de tu servidor o en la app de Android, Windows o Linux."
+            "value": "Añade una llave de seguridad con `plaintext signin-key add` en la CLI, en la app web en la propia dirección de tu servidor o en la app de Android, Windows o Linux."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez une clé avec `plaintext signin-key add` dans la CLI, dans l’app web à l’adresse de votre serveur, ou dans l’app Android, Windows ou Linux."
+            "value": "Ajoutez une clé de sécurité avec `plaintext signin-key add` dans la CLI, dans l’app web à l’adresse de votre serveur, ou dans l’app Android, Windows ou Linux."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "CLI में `plaintext signin-key add` से, अपने सर्वर के अपने पते पर वेब ऐप में, या Android, Windows या Linux ऐप में कुंजी जोड़ें।"
+            "value": "CLI में `plaintext signin-key add` से, अपने सर्वर के अपने पते पर वेब ऐप में, या Android, Windows या Linux ऐप में सुरक्षा कुंजी जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan kunci dengan `plaintext signin-key add` di CLI, di aplikasi web pada alamat server Anda sendiri, atau di aplikasi Android, Windows, atau Linux."
+            "value": "Tambahkan kunci keamanan dengan `plaintext signin-key add` di CLI, di aplikasi web pada alamat server Anda sendiri, atau di aplikasi Android, Windows, atau Linux."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi una chiave con `plaintext signin-key add` nella CLI, nella web app all’indirizzo del tuo server, oppure nell’app per Android, Windows o Linux."
+            "value": "Aggiungi una chiave di sicurezza con `plaintext signin-key add` nella CLI, nella web app all’indirizzo del tuo server, oppure nell’app per Android, Windows o Linux."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーは、CLIの`plaintext signin-key add`、サーバー自体のアドレスにあるウェブアプリ、またはAndroid、Windows、Linuxアプリで追加できます。"
+            "value": "セキュリティキーは、CLIの`plaintext signin-key add`、サーバー自体のアドレスにあるウェブアプリ、またはAndroid、Windows、Linuxアプリで追加できます。"
           }
         },
         "ko": {
@@ -2943,55 +2943,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voeg een sleutel toe met `plaintext signin-key add` in de CLI, in de web-app op het eigen adres van je server, of in de app voor Android, Windows of Linux."
+            "value": "Voeg een beveiligingssleutel toe met `plaintext signin-key add` in de CLI, in de web-app op het eigen adres van je server, of in de app voor Android, Windows of Linux."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj klucz poleceniem `plaintext signin-key add` w CLI, w aplikacji webowej pod adresem Twojego serwera albo w aplikacji na Androida, Windows lub Linuksa."
+            "value": "Dodaj klucz bezpieczeństwa poleceniem `plaintext signin-key add` w CLI, w aplikacji webowej pod adresem Twojego serwera albo w aplikacji na Androida, Windows lub Linuksa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicione uma chave com `plaintext signin-key add` na CLI, no app web no endereço do seu próprio servidor ou no app para Android, Windows ou Linux."
+            "value": "Adicione uma chave de segurança com `plaintext signin-key add` na CLI, no app web no endereço do seu próprio servidor ou no app para Android, Windows ou Linux."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicione uma chave com `plaintext signin-key add` na CLI, na aplicação web no endereço do seu próprio servidor, ou na aplicação para Android, Windows ou Linux."
+            "value": "Adicione uma chave de segurança com `plaintext signin-key add` na CLI, na aplicação web no endereço do seu próprio servidor, ou na aplicação para Android, Windows ou Linux."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавьте ключ командой `plaintext signin-key add` в CLI, в веб-приложении по собственному адресу вашего сервера или в приложении для Android, Windows или Linux."
+            "value": "Добавьте ключ безопасности командой `plaintext signin-key add` в CLI, в веб-приложении по собственному адресу вашего сервера или в приложении для Android, Windows или Linux."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till en nyckel med `plaintext signin-key add` i CLI:t, i webbappen på din servers egen adress eller i appen för Android, Windows eller Linux."
+            "value": "Lägg till en säkerhetsnyckel med `plaintext signin-key add` i CLI:t, i webbappen på din servers egen adress eller i appen för Android, Windows eller Linux."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพิ่มคีย์ด้วย `plaintext signin-key add` ใน CLI ในเว็บแอปที่ที่อยู่ของเซิร์ฟเวอร์คุณเอง หรือในแอป Android, Windows หรือ Linux"
+            "value": "เพิ่มคีย์ความปลอดภัยด้วย `plaintext signin-key add` ใน CLI ในเว็บแอปที่ที่อยู่ของเซิร์ฟเวอร์คุณเอง หรือในแอป Android, Windows หรือ Linux"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarı CLI’da `plaintext signin-key add` ile, sunucunuzun kendi adresindeki web uygulamasında ya da Android, Windows veya Linux uygulamasında ekleyin."
+            "value": "Güvenlik anahtarını CLI’da `plaintext signin-key add` ile, sunucunuzun kendi adresindeki web uygulamasında ya da Android, Windows veya Linux uygulamasında ekleyin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте ключ командою `plaintext signin-key add` у CLI, у вебзастосунку за власною адресою вашого сервера або в застосунку для Android, Windows чи Linux."
+            "value": "Додайте ключ безпеки командою `plaintext signin-key add` у CLI, у вебзастосунку за власною адресою вашого сервера або в застосунку для Android, Windows чи Linux."
           }
         },
         "vi": {
@@ -3003,13 +3003,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请用 CLI 中的 `plaintext signin-key add`、你服务器自己地址上的网页应用，或 Android、Windows 或 Linux 应用添加密钥。"
+            "value": "请用 CLI 中的 `plaintext signin-key add`、你服务器自己地址上的网页应用，或 Android、Windows 或 Linux 应用添加安全密钥。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請用 CLI 中的 `plaintext signin-key add`、你伺服器自己位址上的網頁應用程式，或 Android、Windows 或 Linux 應用程式新增金鑰。"
+            "value": "請用 CLI 中的 `plaintext signin-key add`、你伺服器自己位址上的網頁應用程式，或 Android、Windows 或 Linux 應用程式新增安全金鑰。"
           }
         }
       }
@@ -8030,43 +8030,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder deiner Schlüssel reicht zum Anmelden, ein an einem sicheren Ort aufbewahrter Ersatz deckt also einen verlorenen ab. Deine Wiederherstellungscodes bleiben gleich."
+            "value": "Jeder deiner Sicherheitsschlüssel reicht zum Anmelden, ein an einem sicheren Ort aufbewahrter Ersatz deckt also einen verlorenen ab. Deine Wiederherstellungscodes bleiben gleich."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cualquiera de tus llaves sirve para iniciar sesión, así que una de repuesto guardada en un lugar seguro cubre una perdida. Tus códigos de recuperación no cambian."
+            "value": "Cualquiera de tus llaves de seguridad sirve para iniciar sesión, así que una de repuesto guardada en un lugar seguro cubre una perdida. Tus códigos de recuperación no cambian."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "N’importe laquelle de vos clés permet de se connecter : une clé de secours gardée en lieu sûr remplace une clé perdue. Vos codes de récupération restent les mêmes."
+            "value": "N’importe laquelle de vos clés de sécurité permet de se connecter : une clé de secours gardée en lieu sûr remplace une clé perdue. Vos codes de récupération restent les mêmes."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपकी कोई भी एक कुंजी साइन इन कर देगी, इसलिए किसी सुरक्षित जगह रखी एक अतिरिक्त कुंजी खोई हुई कुंजी की कमी पूरी कर देती है। आपके रिकवरी कोड वही रहते हैं।"
+            "value": "आपकी कोई भी एक सुरक्षा कुंजी साइन इन कर देगी, इसलिए किसी सुरक्षित जगह रखी एक अतिरिक्त कुंजी खोई हुई कुंजी की कमी पूरी कर देती है। आपके रिकवरी कोड वही रहते हैं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci mana pun milik Anda dapat dipakai untuk masuk, jadi kunci cadangan yang disimpan di tempat aman dapat menggantikan kunci yang hilang. Kode pemulihan Anda tetap sama."
+            "value": "Kunci keamanan mana pun milik Anda dapat dipakai untuk masuk, jadi kunci cadangan yang disimpan di tempat aman dapat menggantikan kunci yang hilang. Kode pemulihan Anda tetap sama."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una qualsiasi delle tue chiavi consente l’accesso, quindi una di riserva conservata in un posto sicuro sostituisce una persa. I tuoi codici di recupero restano gli stessi."
+            "value": "Una qualsiasi delle tue chiavi di sicurezza consente l’accesso, quindi una di riserva conservata in un posto sicuro sostituisce una persa. I tuoi codici di recupero restano gli stessi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "どのキーでもサインインできるので、予備のキーを安全な場所に保管しておけば、キーをなくしても困りません。リカバリーコードは変わりません。"
+            "value": "どのセキュリティキーでもサインインできるので、予備のキーを安全な場所に保管しておけば、キーをなくしても困りません。リカバリーコードは変わりません。"
           }
         },
         "ko": {
@@ -8078,55 +8078,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Met elk van je sleutels kun je inloggen, dus een reservesleutel op een veilige plek vangt een verloren sleutel op. Je herstelcodes blijven hetzelfde."
+            "value": "Met elk van je beveiligingssleutels kun je inloggen, dus een reservesleutel op een veilige plek vangt een verloren sleutel op. Je herstelcodes blijven hetzelfde."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do logowania wystarczy dowolny z Twoich kluczy, więc zapasowy, przechowywany w bezpiecznym miejscu, zastąpi zgubiony. Twoje kody odzyskiwania pozostają bez zmian."
+            "value": "Do logowania wystarczy dowolny z Twoich kluczy bezpieczeństwa, więc zapasowy, przechowywany w bezpiecznym miejscu, zastąpi zgubiony. Twoje kody odzyskiwania pozostają bez zmian."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualquer uma das suas chaves permite entrar, então uma reserva guardada em um lugar seguro cobre uma perdida. Seus códigos de recuperação continuam os mesmos."
+            "value": "Qualquer uma das suas chaves de segurança permite entrar, então uma reserva guardada em um lugar seguro cobre uma perdida. Seus códigos de recuperação continuam os mesmos."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualquer uma das suas chaves inicia sessão, por isso uma chave de reserva guardada num local seguro substitui uma perdida. Os seus códigos de recuperação mantêm-se."
+            "value": "Qualquer uma das suas chaves de segurança inicia sessão, por isso uma chave de reserva guardada num local seguro substitui uma perdida. Os seus códigos de recuperação mantêm-se."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для входа подойдет любой из ваших ключей, поэтому запасной, хранящийся в надежном месте, заменит потерянный. Коды восстановления останутся прежними."
+            "value": "Для входа подойдет любой из ваших ключей безопасности, поэтому запасной, хранящийся в надежном месте, заменит потерянный. Коды восстановления останутся прежними."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vilken som helst av dina nycklar kan logga in, så en reservnyckel på ett säkert ställe ersätter en som tappas bort. Dina återställningskoder förblir desamma."
+            "value": "Vilken som helst av dina säkerhetsnycklar kan logga in, så en reservnyckel på ett säkert ställe ersätter en som tappas bort. Dina återställningskoder förblir desamma."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์ใดก็ได้ของคุณใช้ลงชื่อเข้าใช้ได้ คีย์สำรองที่เก็บไว้ในที่ปลอดภัยจึงใช้แทนคีย์ที่หายได้ รหัสกู้คืนของคุณยังคงเดิม"
+            "value": "คีย์ความปลอดภัยใดก็ได้ของคุณใช้ลงชื่อเข้าใช้ได้ คีย์สำรองที่เก็บไว้ในที่ปลอดภัยจึงใช้แทนคีย์ที่หายได้ รหัสกู้คืนของคุณยังคงเดิม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarlarınızdan herhangi biriyle oturum açılabilir, bu yüzden güvenli bir yerde saklanan yedek bir anahtar kaybolan birinin yerini tutar. Kurtarma kodlarınız aynı kalır."
+            "value": "Güvenlik anahtarlarınızdan herhangi biriyle oturum açılabilir, bu yüzden güvenli bir yerde saklanan yedek bir anahtar kaybolan birinin yerini tutar. Kurtarma kodlarınız aynı kalır."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для входу підійде будь-який із ваших ключів, тож запасний, збережений у надійному місці, замінить загублений. Коди відновлення залишаться тими самими."
+            "value": "Для входу підійде будь-який із ваших ключів безпеки, тож запасний, збережений у надійному місці, замінить загублений. Коди відновлення залишаться тими самими."
           }
         },
         "vi": {
@@ -8138,13 +8138,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的任何一个密钥都能登录，所以在安全的地方存放一个备用密钥，就能应对密钥丢失。你的恢复码保持不变。"
+            "value": "你的任何一个安全密钥都能登录，所以在安全的地方存放一个备用密钥，就能应对密钥丢失。你的恢复码保持不变。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的任何一把金鑰都能登入，所以在安全的地方存放一把備用金鑰，就能應付金鑰遺失。你的復原碼維持不變。"
+            "value": "你的任何一把安全金鑰都能登入，所以在安全的地方存放一把備用金鑰，就能應付金鑰遺失。你的復原碼維持不變。"
           }
         }
       }
@@ -11567,37 +11567,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abgebrochen. Versuch es noch einmal, wenn du deinen Schlüssel zur Hand hast."
+            "value": "Abgebrochen. Versuch es noch einmal, wenn du deinen Sicherheitsschlüssel zur Hand hast."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelado. Vuelve a intentarlo cuando tengas la llave a mano."
+            "value": "Cancelado. Vuelve a intentarlo cuando tengas la llave de seguridad a mano."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulé. Réessayez quand vous aurez votre clé sous la main."
+            "value": "Annulé. Réessayez quand vous aurez votre clé de sécurité sous la main."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "रद्द किया गया। जब आपकी कुंजी पास हो, तब फिर से कोशिश करें।"
+            "value": "रद्द किया गया। जब आपकी सुरक्षा कुंजी पास हो, तब फिर से कोशिश करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dibatalkan. Coba lagi saat kunci Anda sudah tersedia."
+            "value": "Dibatalkan. Coba lagi saat kunci keamanan Anda sudah tersedia."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annullato. Riprova quando hai la chiave a portata di mano."
+            "value": "Annullato. Riprova quando hai la chiave di sicurezza a portata di mano."
           }
         },
         "ja": {
@@ -11615,7 +11615,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geannuleerd. Probeer het opnieuw als je sleutel bij de hand is."
+            "value": "Geannuleerd. Probeer het opnieuw als je beveiligingssleutel bij de hand is."
           }
         },
         "pl": {
@@ -11627,43 +11627,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelado. Tente de novo quando estiver com sua chave em mãos."
+            "value": "Cancelado. Tente de novo quando estiver com sua chave de segurança em mãos."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelado. Tente novamente quando tiver a sua chave à mão."
+            "value": "Cancelado. Tente novamente quando tiver a sua chave de segurança à mão."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отменено. Повторите попытку, когда ключ будет под рукой."
+            "value": "Отменено. Повторите попытку, когда ключ безопасности будет под рукой."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avbrutet. Försök igen när du har nyckeln till hands."
+            "value": "Avbrutet. Försök igen när du har säkerhetsnyckeln till hands."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ยกเลิกแล้ว ลองอีกครั้งเมื่อมีคีย์อยู่ใกล้มือ"
+            "value": "ยกเลิกแล้ว ลองอีกครั้งเมื่อมีคีย์ความปลอดภัยอยู่ใกล้มือ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İptal edildi. Anahtarınız yanınızdayken tekrar deneyin."
+            "value": "İptal edildi. Güvenlik anahtarınız yanınızdayken tekrar deneyin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скасовано. Спробуйте ще раз, коли ключ буде під рукою."
+            "value": "Скасовано. Спробуйте ще раз, коли ключ безпеки буде під рукою."
           }
         },
         "vi": {
@@ -11675,13 +11675,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已取消。等密钥在手边时再试。"
+            "value": "已取消。等安全密钥在手边时再试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已取消。等金鑰在手邊時再試一次。"
+            "value": "已取消。等安全金鑰在手邊時再試一次。"
           }
         }
       }
@@ -24981,43 +24981,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder ersetzt deinen Schlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Schlüsseln auf: Sie werden nicht noch einmal angezeigt."
+            "value": "Jeder ersetzt deinen Sicherheitsschlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Sicherheitsschlüsseln auf: Sie werden nicht noch einmal angezeigt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada uno sirve para iniciar sesión una vez en lugar de tu llave. Anótalos ahora y guárdalos lejos de tus llaves: no se volverán a mostrar."
+            "value": "Cada uno sirve para iniciar sesión una vez en lugar de tu llave de seguridad. Anótalos ahora y guárdalos lejos de tus llaves de seguridad: no se volverán a mostrar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque code permet une connexion à la place de votre clé. Notez-les maintenant et gardez-les à l’écart de vos clés : ils ne seront plus affichés."
+            "value": "Chaque code permet une connexion à la place de votre clé de sécurité. Notez-les maintenant et gardez-les à l’écart de vos clés de sécurité : ils ne seront plus affichés."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हर कोड आपकी कुंजी की जगह एक बार साइन इन करता है। इन्हें अभी लिख लें और अपनी कुंजियों से अलग रखें: ये फिर नहीं दिखाए जाएंगे।"
+            "value": "हर कोड आपकी सुरक्षा कुंजी की जगह एक बार साइन इन करता है। इन्हें अभी लिख लें और अपनी सुरक्षा कुंजियों से अलग रखें: ये फिर नहीं दिखाए जाएंगे।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setiap kode dapat dipakai masuk sekali sebagai pengganti kunci Anda. Catat sekarang dan simpan terpisah dari kunci Anda: kode ini tidak akan ditampilkan lagi."
+            "value": "Setiap kode dapat dipakai masuk sekali sebagai pengganti kunci keamanan Anda. Catat sekarang dan simpan terpisah dari kunci keamanan Anda: kode ini tidak akan ditampilkan lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ognuno consente un accesso al posto della tua chiave. Annotali subito e conservali lontano dalle tue chiavi: non verranno mostrati di nuovo."
+            "value": "Ognuno consente un accesso al posto della tua chiave di sicurezza. Annotali subito e conservali lontano dalle tue chiavi di sicurezza: non verranno mostrati di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各コードは、キーの代わりに1回だけサインインに使えます。今すぐ書き留めて、キーとは別の場所に保管してください。再表示はされません。"
+            "value": "各コードは、セキュリティキーの代わりに1回だけサインインに使えます。今すぐ書き留めて、セキュリティキーとは別の場所に保管してください。再表示はされません。"
           }
         },
         "ko": {
@@ -25029,55 +25029,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Met elke code log je één keer in zonder je sleutel. Schrijf ze nu op en bewaar ze apart van je sleutels: ze worden niet meer getoond."
+            "value": "Met elke code log je één keer in zonder je beveiligingssleutel. Schrijf ze nu op en bewaar ze apart van je beveiligingssleutels: ze worden niet meer getoond."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy: nie zostaną pokazane ponownie."
+            "value": "Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy bezpieczeństwa: nie zostaną pokazane ponownie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada um permite entrar uma vez no lugar da sua chave. Anote-os agora e guarde-os longe das suas chaves: eles não serão mostrados de novo."
+            "value": "Cada um permite entrar uma vez no lugar da sua chave de segurança. Anote-os agora e guarde-os longe das suas chaves de segurança: eles não serão mostrados de novo."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada um inicia sessão uma vez em vez da sua chave. Anote-os agora e guarde-os separados das suas chaves: não vão ser mostrados novamente."
+            "value": "Cada um inicia sessão uma vez em vez da sua chave de segurança. Anote-os agora e guarde-os separados das suas chaves de segurança: não vão ser mostrados novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Каждый код позволяет один раз войти вместо ключа. Запишите их сейчас и храните отдельно от ключей: они больше не будут показаны."
+            "value": "Каждый код позволяет один раз войти вместо ключа безопасности. Запишите их сейчас и храните отдельно от ключей безопасности: они больше не будут показаны."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varje kod loggar in en gång i stället för din nyckel. Skriv ned dem nu och förvara dem åtskilda från dina nycklar: de visas inte igen."
+            "value": "Varje kod loggar in en gång i stället för din säkerhetsnyckel. Skriv ned dem nu och förvara dem åtskilda från dina säkerhetsnycklar: de visas inte igen."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ได้หนึ่งครั้ง จดไว้ตอนนี้และเก็บแยกจากคีย์ของคุณ รหัสเหล่านี้จะไม่แสดงอีก"
+            "value": "แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ความปลอดภัยได้หนึ่งครั้ง จดไว้ตอนนี้และเก็บแยกจากคีย์ความปลอดภัยของคุณ รหัสเหล่านี้จะไม่แสดงอีก"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her biri, anahtarınız yerine bir kez oturum açar. Onları şimdi not edin ve anahtarlarınızdan ayrı saklayın: bir daha gösterilmeyecekler."
+            "value": "Her biri, güvenlik anahtarınız yerine bir kez oturum açar. Onları şimdi not edin ve güvenlik anahtarlarınızdan ayrı saklayın: bir daha gösterilmeyecekler."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кожен код дає один вхід замість ключа. Запишіть їх зараз і зберігайте окремо від ключів: їх більше не буде показано."
+            "value": "Кожен код дає один вхід замість ключа безпеки. Запишіть їх зараз і зберігайте окремо від ключів безпеки: їх більше не буде показано."
           }
         },
         "vi": {
@@ -25089,13 +25089,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每个恢复码可代替密钥登录一次。请现在就把它们写下来，并与密钥分开存放：它们不会再次显示。"
+            "value": "每个恢复码可代替安全密钥登录一次。请现在就把它们写下来，并与安全密钥分开存放：它们不会再次显示。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每個復原碼可代替你的金鑰登入一次。請現在就把它們寫下來，並和金鑰分開存放：它們不會再顯示。"
+            "value": "每個復原碼可代替你的安全金鑰登入一次。請現在就把它們寫下來，並和安全金鑰分開存放：它們不會再顯示。"
           }
         }
       }
@@ -32055,43 +32055,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte deinen Schlüssel oben an dein iPhone (1 von 2)."
+            "value": "Halte deinen Sicherheitsschlüssel oben an dein iPhone (1 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca tu llave a la parte superior del iPhone (1 de 2)."
+            "value": "Acerca tu llave de seguridad a la parte superior del iPhone (1 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approchez votre clé du haut de votre iPhone (1 sur 2)."
+            "value": "Approchez votre clé de sécurité du haut de votre iPhone (1 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी को अपने iPhone के ऊपरी हिस्से से लगाएं (2 में से 1)।"
+            "value": "अपनी सुरक्षा कुंजी को अपने iPhone के ऊपरी हिस्से से लगाएं (2 में से 1)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dekatkan kunci Anda ke bagian atas iPhone (1 dari 2)."
+            "value": "Dekatkan kunci keamanan Anda ke bagian atas iPhone (1 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvicina la chiave alla parte superiore dell’iPhone (1 di 2)."
+            "value": "Avvicina la chiave di sicurezza alla parte superiore dell’iPhone (1 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーをiPhoneの上部にかざしてください（1/2）。"
+            "value": "セキュリティキーをiPhoneの上部にかざしてください（1/2）。"
           }
         },
         "ko": {
@@ -32103,7 +32103,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houd je sleutel tegen de bovenkant van je iPhone (1 van 2)."
+            "value": "Houd je beveiligingssleutel tegen de bovenkant van je iPhone (1 van 2)."
           }
         },
         "pl": {
@@ -32115,43 +32115,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime sua chave da parte de cima do iPhone (1 de 2)."
+            "value": "Aproxime sua chave de segurança da parte de cima do iPhone (1 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime a sua chave da parte superior do iPhone (1 de 2)."
+            "value": "Aproxime a sua chave de segurança da parte superior do iPhone (1 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поднесите ключ к верхней части iPhone (1 из 2)."
+            "value": "Поднесите ключ безопасности к верхней части iPhone (1 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Håll nyckeln mot ovankanten av din iPhone (1 av 2)."
+            "value": "Håll säkerhetsnyckeln mot ovankanten av din iPhone (1 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ถือคีย์ไว้ที่ด้านบนของ iPhone (1 จาก 2)"
+            "value": "ถือคีย์ความปลอดภัยไว้ที่ด้านบนของ iPhone (1 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınızı iPhone’unuzun üst kısmına tutun (1/2)."
+            "value": "Güvenlik anahtarınızı iPhone’unuzun üst kısmına tutun (1/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Піднесіть ключ до верхньої частини iPhone (1 з 2)."
+            "value": "Піднесіть ключ безпеки до верхньої частини iPhone (1 з 2)."
           }
         },
         "vi": {
@@ -32163,13 +32163,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将密钥靠近 iPhone 顶部（第 1 次，共 2 次）。"
+            "value": "将安全密钥靠近 iPhone 顶部（第 1 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將金鑰靠近 iPhone 頂端（第 1 次，共 2 次）。"
+            "value": "將安全金鑰靠近 iPhone 頂端（第 1 次，共 2 次）。"
           }
         }
       }
@@ -32186,43 +32186,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte deinen Schlüssel oben an dein iPhone, wenn du dazu aufgefordert wirst."
+            "value": "Halte deinen Sicherheitsschlüssel oben an dein iPhone, wenn du dazu aufgefordert wirst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca tu llave a la parte superior del iPhone cuando se te pida."
+            "value": "Acerca tu llave de seguridad a la parte superior del iPhone cuando se te pida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approchez votre clé du haut de votre iPhone quand on vous le demande."
+            "value": "Approchez votre clé de sécurité du haut de votre iPhone quand on vous le demande."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पूछे जाने पर अपनी कुंजी को अपने iPhone के ऊपरी हिस्से से लगाएं।"
+            "value": "पूछे जाने पर अपनी सुरक्षा कुंजी को अपने iPhone के ऊपरी हिस्से से लगाएं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dekatkan kunci Anda ke bagian atas iPhone saat diminta."
+            "value": "Dekatkan kunci keamanan Anda ke bagian atas iPhone saat diminta."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvicina la chiave alla parte superiore dell’iPhone quando richiesto."
+            "value": "Avvicina la chiave di sicurezza alla parte superiore dell’iPhone quando richiesto."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "求められたら、キーをiPhoneの上部にかざしてください。"
+            "value": "求められたら、セキュリティキーをiPhoneの上部にかざしてください。"
           }
         },
         "ko": {
@@ -32234,7 +32234,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houd je sleutel tegen de bovenkant van je iPhone als erom wordt gevraagd."
+            "value": "Houd je beveiligingssleutel tegen de bovenkant van je iPhone als erom wordt gevraagd."
           }
         },
         "pl": {
@@ -32246,43 +32246,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime sua chave da parte de cima do iPhone quando ela for pedida."
+            "value": "Aproxime sua chave de segurança da parte de cima do iPhone quando ela for pedida."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime a sua chave da parte superior do iPhone quando lhe for pedido."
+            "value": "Aproxime a sua chave de segurança da parte superior do iPhone quando lhe for pedido."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда появится запрос, поднесите ключ к верхней части iPhone."
+            "value": "Когда появится запрос, поднесите ключ безопасности к верхней части iPhone."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Håll nyckeln mot ovankanten av din iPhone när du blir ombedd."
+            "value": "Håll säkerhetsnyckeln mot ovankanten av din iPhone när du blir ombedd."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ถือคีย์ไว้ที่ด้านบนของ iPhone เมื่อระบบขอ"
+            "value": "ถือคีย์ความปลอดภัยไว้ที่ด้านบนของ iPhone เมื่อระบบขอ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstendiğinde anahtarınızı iPhone’unuzun üst kısmına tutun."
+            "value": "İstendiğinde güvenlik anahtarınızı iPhone’unuzun üst kısmına tutun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коли попросять, піднесіть ключ до верхньої частини iPhone."
+            "value": "Коли попросять, піднесіть ключ безпеки до верхньої частини iPhone."
           }
         },
         "vi": {
@@ -32294,13 +32294,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收到提示时，将密钥靠近 iPhone 顶部。"
+            "value": "收到提示时，将安全密钥靠近 iPhone 顶部。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "出現提示時，將金鑰靠近 iPhone 頂端。"
+            "value": "出現提示時，將安全金鑰靠近 iPhone 頂端。"
           }
         }
       }
@@ -32317,43 +32317,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte deinen Schlüssel noch einmal an dein iPhone (2 von 2)."
+            "value": "Halte deinen Sicherheitsschlüssel noch einmal an dein iPhone (2 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a acercar tu llave al iPhone (2 de 2)."
+            "value": "Vuelve a acercar tu llave de seguridad al iPhone (2 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approchez encore une fois votre clé de votre iPhone (2 sur 2)."
+            "value": "Approchez encore une fois votre clé de sécurité de votre iPhone (2 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी को एक बार फिर अपने iPhone से लगाएं (2 में से 2)।"
+            "value": "अपनी सुरक्षा कुंजी को एक बार फिर अपने iPhone से लगाएं (2 में से 2)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dekatkan kunci Anda ke iPhone sekali lagi (2 dari 2)."
+            "value": "Dekatkan kunci keamanan Anda ke iPhone sekali lagi (2 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvicina ancora una volta la chiave all’iPhone (2 di 2)."
+            "value": "Avvicina ancora una volta la chiave di sicurezza all’iPhone (2 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度キーをiPhoneにかざしてください（2/2）。"
+            "value": "もう一度セキュリティキーをiPhoneにかざしてください（2/2）。"
           }
         },
         "ko": {
@@ -32365,7 +32365,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houd je sleutel nog een keer tegen je iPhone (2 van 2)."
+            "value": "Houd je beveiligingssleutel nog een keer tegen je iPhone (2 van 2)."
           }
         },
         "pl": {
@@ -32377,43 +32377,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime sua chave do iPhone mais uma vez (2 de 2)."
+            "value": "Aproxime sua chave de segurança do iPhone mais uma vez (2 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aproxime novamente a sua chave do iPhone (2 de 2)."
+            "value": "Aproxime novamente a sua chave de segurança do iPhone (2 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поднесите ключ к iPhone еще раз (2 из 2)."
+            "value": "Поднесите ключ безопасности к iPhone еще раз (2 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Håll nyckeln mot din iPhone en gång till (2 av 2)."
+            "value": "Håll säkerhetsnyckeln mot din iPhone en gång till (2 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ถือคีย์ไว้ที่ iPhone อีกครั้ง (2 จาก 2)"
+            "value": "ถือคีย์ความปลอดภัยไว้ที่ iPhone อีกครั้ง (2 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınızı iPhone’unuza bir kez daha tutun (2/2)."
+            "value": "Güvenlik anahtarınızı iPhone’unuza bir kez daha tutun (2/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Піднесіть ключ до iPhone ще раз (2 з 2)."
+            "value": "Піднесіть ключ безпеки до iPhone ще раз (2 з 2)."
           }
         },
         "vi": {
@@ -32425,13 +32425,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次将密钥靠近 iPhone（第 2 次，共 2 次）。"
+            "value": "再次将安全密钥靠近 iPhone（第 2 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再將金鑰靠近 iPhone 一次（第 2 次，共 2 次）。"
+            "value": "再將安全金鑰靠近 iPhone 一次（第 2 次，共 2 次）。"
           }
         }
       }
@@ -39024,37 +39024,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es ist der letzte, deshalb braucht die Anmeldung danach keinen Schlüssel mehr, und die Wiederherstellungscodes funktionieren nicht mehr."
+            "value": "Es ist der letzte, deshalb braucht die Anmeldung danach keinen Sicherheitsschlüssel mehr, und die Wiederherstellungscodes funktionieren nicht mehr."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es la última, así que para iniciar sesión ya no hará falta una llave y los códigos de recuperación dejarán de funcionar."
+            "value": "Es la última, así que para iniciar sesión ya no hará falta una llave de seguridad y los códigos de recuperación dejarán de funcionar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C’est la dernière : la connexion n’exigera plus de clé, et les codes de récupération cesseront de fonctionner."
+            "value": "C’est la dernière : la connexion n’exigera plus de clé de sécurité, et les codes de récupération cesseront de fonctionner."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह आखिरी कुंजी है, इसलिए साइन इन करने के लिए फिर कुंजी की ज़रूरत नहीं होगी, और रिकवरी कोड काम करना बंद कर देंगे।"
+            "value": "यह आखिरी सुरक्षा कुंजी है, इसलिए साइन इन करने के लिए फिर कुंजी की ज़रूरत नहीं होगी, और रिकवरी कोड काम करना बंद कर देंगे।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ini kunci terakhir, jadi masuk tidak lagi memerlukan kunci, dan kode pemulihan tidak berfungsi lagi."
+            "value": "Ini yang terakhir, jadi masuk tidak lagi memerlukan kunci keamanan, dan kode pemulihan tidak berfungsi lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "È l’ultima, quindi per accedere non servirà più una chiave e i codici di recupero smetteranno di funzionare."
+            "value": "È l’ultima, quindi per accedere non servirà più una chiave di sicurezza e i codici di recupero smetteranno di funzionare."
           }
         },
         "ja": {
@@ -39066,67 +39066,67 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막 키라서 제거하면 로그인할 때 더 이상 키가 필요 없고, 복구 코드도 작동하지 않아요."
+            "value": "마지막 보안 키라서 제거하면 로그인할 때 더 이상 보안 키가 필요 없고, 복구 코드도 작동하지 않아요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het is de laatste, dus voor inloggen is daarna geen sleutel meer nodig, en de herstelcodes werken niet meer."
+            "value": "Het is de laatste, dus voor inloggen is daarna geen beveiligingssleutel meer nodig, en de herstelcodes werken niet meer."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To ostatni klucz, więc logowanie nie będzie już wymagać klucza bezpieczeństwa, a kody odzyskiwania przestaną działać."
+            "value": "To ostatni klucz bezpieczeństwa, więc logowanie nie będzie go już wymagać, a kody odzyskiwania przestaną działać."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "É a última, então entrar não vai mais exigir uma chave, e os códigos de recuperação deixam de funcionar."
+            "value": "É a última, então entrar não vai mais exigir uma chave de segurança, e os códigos de recuperação deixam de funcionar."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "É a última, por isso iniciar sessão deixa de precisar de uma chave e os códigos de recuperação deixam de funcionar."
+            "value": "É a última, por isso iniciar sessão deixa de precisar de uma chave de segurança e os códigos de recuperação deixam de funcionar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это последний ключ, поэтому для входа ключ больше не понадобится, а коды восстановления перестанут работать."
+            "value": "Это последний ключ безопасности, поэтому для входа ключ безопасности больше не понадобится, а коды восстановления перестанут работать."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det är den sista, så inloggning kräver inte längre någon nyckel, och återställningskoderna slutar fungera."
+            "value": "Det är den sista, så inloggning kräver inte längre någon säkerhetsnyckel, och återställningskoderna slutar fungera."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "นี่คือคีย์สุดท้าย การลงชื่อเข้าใช้จึงจะไม่ต้องใช้คีย์อีก และรหัสกู้คืนจะใช้ไม่ได้"
+            "value": "นี่คือคีย์ความปลอดภัยตัวสุดท้าย การลงชื่อเข้าใช้จึงจะไม่ต้องใช้คีย์อีก และรหัสกู้คืนจะใช้ไม่ได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu sonuncusu, bu yüzden oturum açmak artık anahtar gerektirmeyecek ve kurtarma kodları çalışmayı bırakacak."
+            "value": "Bu sonuncusu, bu yüzden oturum açmak artık güvenlik anahtarı gerektirmeyecek ve kurtarma kodları çalışmayı bırakacak."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Це останній ключ, тож для входу більше не знадобиться ключ, а коди відновлення перестануть працювати."
+            "value": "Це останній ключ безпеки, тож для входу він більше не знадобиться, а коди відновлення перестануть працювати."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đây là khóa cuối cùng, nên việc đăng nhập sẽ không cần khóa nữa, và các mã khôi phục sẽ ngừng hoạt động."
+            "value": "Đây là khóa bảo mật cuối cùng, nên việc đăng nhập sẽ không cần khóa bảo mật nữa, và các mã khôi phục sẽ ngừng hoạt động."
           }
         },
         "zh-Hans": {
@@ -39679,43 +39679,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel-PIN"
+            "value": "Sicherheitsschlüssel-PIN"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN de la llave"
+            "value": "PIN de la llave de seguridad"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Code PIN de la clé"
+            "value": "Code PIN de la clé de sécurité"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी का PIN"
+            "value": "सुरक्षा कुंजी का PIN"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN kunci"
+            "value": "PIN kunci keamanan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN della chiave"
+            "value": "PIN della chiave di sicurezza"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーのPIN"
+            "value": "セキュリティキーのPIN"
           }
         },
         "ko": {
@@ -39727,73 +39727,73 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pincode van de sleutel"
+            "value": "Pincode van de beveiligingssleutel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN klucza"
+            "value": "PIN klucza bezpieczeństwa"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN da chave"
+            "value": "PIN da chave de segurança"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN da chave"
+            "value": "PIN da chave de segurança"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа"
+            "value": "PIN-код ключа безопасности"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyckelns PIN-kod"
+            "value": "Säkerhetsnyckelns PIN-kod"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN ของคีย์"
+            "value": "PIN ของคีย์ความปลอดภัย"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar PIN’i"
+            "value": "Güvenlik anahtarı PIN’i"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа"
+            "value": "PIN-код ключа безпеки"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mã PIN của khóa"
+            "value": "Mã PIN của khóa bảo mật"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密钥 PIN 码"
+            "value": "安全密钥 PIN 码"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "金鑰 PIN 碼"
+            "value": "安全金鑰 PIN 碼"
           }
         }
       }
@@ -46229,43 +46229,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib dem Schlüssel einen Namen mit 1 bis 64 Zeichen."
+            "value": "Gib dem Sicherheitsschlüssel einen Namen mit 1 bis 64 Zeichen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponle a la llave un nombre de 1 a 64 caracteres."
+            "value": "Ponle a la llave de seguridad un nombre de 1 a 64 caracteres."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Donnez à la clé un nom de 1 à 64 caractères."
+            "value": "Donnez à la clé de sécurité un nom de 1 à 64 caractères."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी को 1 से 64 अक्षरों का नाम दें।"
+            "value": "सुरक्षा कुंजी को 1 से 64 अक्षरों का नाम दें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beri nama kunci dengan 1 hingga 64 karakter."
+            "value": "Beri nama kunci keamanan dengan 1 hingga 64 karakter."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dai alla chiave un nome da 1 a 64 caratteri."
+            "value": "Dai alla chiave di sicurezza un nome da 1 a 64 caratteri."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーの名前は1〜64文字で付けてください。"
+            "value": "セキュリティキーの名前は1〜64文字で付けてください。"
           }
         },
         "ko": {
@@ -46277,55 +46277,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geef de sleutel een naam van 1 tot 64 tekens."
+            "value": "Geef de beveiligingssleutel een naam van 1 tot 64 tekens."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nadaj kluczowi nazwę o długości od 1 do 64 znaków."
+            "value": "Nadaj kluczowi bezpieczeństwa nazwę o długości od 1 do 64 znaków."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dê à chave um nome de 1 a 64 caracteres."
+            "value": "Dê à chave de segurança um nome de 1 a 64 caracteres."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dê à chave um nome com 1 a 64 caracteres."
+            "value": "Dê à chave de segurança um nome com 1 a 64 caracteres."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Название ключа должно содержать от 1 до 64 символов."
+            "value": "Название ключа безопасности должно содержать от 1 до 64 символов."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ge nyckeln ett namn på 1 till 64 tecken."
+            "value": "Ge säkerhetsnyckeln ett namn på 1 till 64 tecken."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตั้งชื่อคีย์ยาว 1 ถึง 64 ตัวอักษร"
+            "value": "ตั้งชื่อคีย์ความปลอดภัยยาว 1 ถึง 64 ตัวอักษร"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtara 1 ila 64 karakterlik bir ad verin."
+            "value": "Güvenlik anahtarına 1 ila 64 karakterlik bir ad verin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назва ключа має містити від 1 до 64 символів."
+            "value": "Назва ключа безпеки має містити від 1 до 64 символів."
           }
         },
         "vi": {
@@ -46337,13 +46337,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请为密钥命名，长度为 1 到 64 个字符。"
+            "value": "请为安全密钥命名，长度为 1 到 64 个字符。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請為金鑰命名，長度為 1 到 64 個字元。"
+            "value": "請為安全金鑰命名，長度為 1 到 64 個字元。"
           }
         }
       }
@@ -59748,43 +59748,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steck deinen Schlüssel ein oder halte ihn an das Gerät, wenn du dazu aufgefordert wirst, und berühre ihn dann."
+            "value": "Steck deinen Sicherheitsschlüssel ein oder halte ihn an das Gerät, wenn du dazu aufgefordert wirst, und berühre ihn dann."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu llave o acércala al dispositivo cuando se te pida, y luego tócala."
+            "value": "Conecta tu llave de seguridad o acércala al dispositivo cuando se te pida, y luego tócala."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branchez votre clé ou approchez-la de l’appareil quand on vous le demande, puis touchez-la."
+            "value": "Branchez votre clé de sécurité ou approchez-la de l’appareil quand on vous le demande, puis touchez-la."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पूछे जाने पर अपनी कुंजी प्लग इन करें या उसे डिवाइस से लगाएं, फिर उसे छुएं।"
+            "value": "पूछे जाने पर अपनी सुरक्षा कुंजी प्लग इन करें या उसे डिवाइस से लगाएं, फिर उसे छुएं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colokkan kunci Anda atau dekatkan ke perangkat saat diminta, lalu sentuh."
+            "value": "Colokkan kunci keamanan Anda atau dekatkan ke perangkat saat diminta, lalu sentuh."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega la chiave o avvicinala al dispositivo quando richiesto, poi toccala."
+            "value": "Collega la chiave di sicurezza o avvicinala al dispositivo quando richiesto, poi toccala."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "求められたら、キーを差し込むかデバイスにかざしてから、キーに触れてください。"
+            "value": "求められたら、セキュリティキーを差し込むかデバイスにかざしてから、キーに触れてください。"
           }
         },
         "ko": {
@@ -59796,7 +59796,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steek je sleutel erin of houd hem tegen het apparaat als erom wordt gevraagd, en raak hem dan aan."
+            "value": "Steek je beveiligingssleutel erin of houd hem tegen het apparaat als erom wordt gevraagd, en raak hem dan aan."
           }
         },
         "pl": {
@@ -59808,43 +59808,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecte sua chave ou aproxime-a do dispositivo quando ela for pedida e depois toque nela."
+            "value": "Conecte sua chave de segurança ou aproxime-a do dispositivo quando ela for pedida e depois toque nela."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligue a sua chave ou aproxime-a do dispositivo quando lhe for pedido e depois toque-lhe."
+            "value": "Ligue a sua chave de segurança ou aproxime-a do dispositivo quando lhe for pedido e depois toque-lhe."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Когда появится запрос, вставьте ключ или поднесите его к устройству, затем коснитесь его."
+            "value": "Когда появится запрос, вставьте ключ безопасности или поднесите его к устройству, затем коснитесь его."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anslut nyckeln eller håll den mot enheten när du blir ombedd, och rör sedan vid den."
+            "value": "Anslut säkerhetsnyckeln eller håll den mot enheten när du blir ombedd, och rör sedan vid den."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เสียบคีย์หรือถือคีย์ไว้ที่อุปกรณ์เมื่อระบบขอ แล้วแตะคีย์"
+            "value": "เสียบคีย์ความปลอดภัยหรือถือคีย์ไว้ที่อุปกรณ์เมื่อระบบขอ แล้วแตะคีย์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstendiğinde anahtarınızı takın ya da cihaza tutun, ardından ona dokunun."
+            "value": "İstendiğinde güvenlik anahtarınızı takın ya da cihaza tutun, ardından ona dokunun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коли попросять, під’єднайте ключ або піднесіть його до пристрою, а потім торкніться його."
+            "value": "Коли попросять, під’єднайте ключ безпеки або піднесіть його до пристрою, а потім торкніться його."
           }
         },
         "vi": {
@@ -59856,13 +59856,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收到提示时，插入密钥或将它靠近设备，然后触摸它。"
+            "value": "收到提示时，插入安全密钥或将它靠近设备，然后触摸它。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "出現提示時，插入金鑰或將它靠近裝置，然後觸碰它。"
+            "value": "出現提示時，插入安全金鑰或將它靠近裝置，然後觸碰它。"
           }
         }
       }
@@ -59879,43 +59879,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steck deinen Schlüssel ein und berühre ihn, wenn er blinkt (1 von 2)."
+            "value": "Steck deinen Sicherheitsschlüssel ein und berühre ihn, wenn er blinkt (1 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu llave y tócala cuando parpadee (1 de 2)."
+            "value": "Conecta tu llave de seguridad y tócala cuando parpadee (1 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branchez votre clé, puis touchez-la quand elle clignote (1 sur 2)."
+            "value": "Branchez votre clé de sécurité, puis touchez-la quand elle clignote (1 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी प्लग इन करें, फिर जब वह ब्लिंक करे तो उसे छुएं (2 में से 1)।"
+            "value": "अपनी सुरक्षा कुंजी प्लग इन करें, फिर जब वह ब्लिंक करे तो उसे छुएं (2 में से 1)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colokkan kunci Anda, lalu sentuh saat berkedip (1 dari 2)."
+            "value": "Colokkan kunci keamanan Anda, lalu sentuh saat berkedip (1 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega la chiave, poi toccala quando lampeggia (1 di 2)."
+            "value": "Collega la chiave di sicurezza, poi toccala quando lampeggia (1 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーを差し込み、点滅したら触れてください（1/2）。"
+            "value": "セキュリティキーを差し込み、点滅したら触れてください（1/2）。"
           }
         },
         "ko": {
@@ -59927,7 +59927,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steek je sleutel erin en raak hem aan als hij knippert (1 van 2)."
+            "value": "Steek je beveiligingssleutel erin en raak hem aan als hij knippert (1 van 2)."
           }
         },
         "pl": {
@@ -59939,43 +59939,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecte sua chave e toque nela quando piscar (1 de 2)."
+            "value": "Conecte sua chave de segurança e toque nela quando piscar (1 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligue a sua chave e toque-lhe quando piscar (1 de 2)."
+            "value": "Ligue a sua chave de segurança e toque-lhe quando piscar (1 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте ключ, затем коснитесь его, когда он замигает (1 из 2)."
+            "value": "Вставьте ключ безопасности, затем коснитесь его, когда он замигает (1 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anslut nyckeln och rör sedan vid den när den blinkar (1 av 2)."
+            "value": "Anslut säkerhetsnyckeln och rör sedan vid den när den blinkar (1 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เสียบคีย์ แล้วแตะคีย์เมื่อไฟกะพริบ (1 จาก 2)"
+            "value": "เสียบคีย์ความปลอดภัย แล้วแตะคีย์เมื่อไฟกะพริบ (1 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınızı takın, yanıp söndüğünde ona dokunun (1/2)."
+            "value": "Güvenlik anahtarınızı takın, yanıp söndüğünde ona dokunun (1/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Під’єднайте ключ, а коли він заблимає, торкніться його (1 з 2)."
+            "value": "Під’єднайте ключ безпеки, а коли він заблимає, торкніться його (1 з 2)."
           }
         },
         "vi": {
@@ -59987,13 +59987,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入密钥，在它闪烁时触摸它（第 1 次，共 2 次）。"
+            "value": "插入安全密钥，在它闪烁时触摸它（第 1 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入金鑰，在它閃爍時觸碰它（第 1 次，共 2 次）。"
+            "value": "插入安全金鑰，在它閃爍時觸碰它（第 1 次，共 2 次）。"
           }
         }
       }
@@ -60010,43 +60010,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steck deinen Schlüssel ein und berühre ihn, wenn er blinkt."
+            "value": "Steck deinen Sicherheitsschlüssel ein und berühre ihn, wenn er blinkt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta tu llave y tócala cuando parpadee."
+            "value": "Conecta tu llave de seguridad y tócala cuando parpadee."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branchez votre clé, puis touchez-la quand elle clignote."
+            "value": "Branchez votre clé de sécurité, puis touchez-la quand elle clignote."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी प्लग इन करें, फिर जब वह ब्लिंक करे तो उसे छुएं।"
+            "value": "अपनी सुरक्षा कुंजी प्लग इन करें, फिर जब वह ब्लिंक करे तो उसे छुएं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colokkan kunci Anda, lalu sentuh saat berkedip."
+            "value": "Colokkan kunci keamanan Anda, lalu sentuh saat berkedip."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega la chiave, poi toccala quando lampeggia."
+            "value": "Collega la chiave di sicurezza, poi toccala quando lampeggia."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーを差し込み、点滅したら触れてください。"
+            "value": "セキュリティキーを差し込み、点滅したら触れてください。"
           }
         },
         "ko": {
@@ -60058,7 +60058,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steek je sleutel erin en raak hem aan als hij knippert."
+            "value": "Steek je beveiligingssleutel erin en raak hem aan als hij knippert."
           }
         },
         "pl": {
@@ -60070,43 +60070,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecte sua chave e toque nela quando piscar."
+            "value": "Conecte sua chave de segurança e toque nela quando piscar."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligue a sua chave e toque-lhe quando piscar."
+            "value": "Ligue a sua chave de segurança e toque-lhe quando piscar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вставьте ключ, затем коснитесь его, когда он замигает."
+            "value": "Вставьте ключ безопасности, затем коснитесь его, когда он замигает."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anslut nyckeln och rör sedan vid den när den blinkar."
+            "value": "Anslut säkerhetsnyckeln och rör sedan vid den när den blinkar."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เสียบคีย์ แล้วแตะคีย์เมื่อไฟกะพริบ"
+            "value": "เสียบคีย์ความปลอดภัย แล้วแตะคีย์เมื่อไฟกะพริบ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınızı takın, yanıp söndüğünde ona dokunun."
+            "value": "Güvenlik anahtarınızı takın, yanıp söndüğünde ona dokunun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Під’єднайте ключ, а коли він заблимає, торкніться його."
+            "value": "Під’єднайте ключ безпеки, а коли він заблимає, торкніться його."
           }
         },
         "vi": {
@@ -60118,13 +60118,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入密钥，在它闪烁时触摸它。"
+            "value": "插入安全密钥，在它闪烁时触摸它。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "插入金鑰，在它閃爍時觸碰它。"
+            "value": "插入安全金鑰，在它閃爍時觸碰它。"
           }
         }
       }
@@ -77896,7 +77896,7 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "नए डिवाइस पर साइन इन करने के लिए सिर्फ़ आपका पासवर्ड और सीक्रेट कुंजी चाहिए। सुरक्षा कुंजी जोड़ने पर वह कुंजी भी चाहिए होगी।"
+            "value": "नए डिवाइस पर साइन इन करने के लिए सिर्फ़ आपका पासवर्ड और सीक्रेट कुंजी चाहिए। सुरक्षा कुंजी जोड़ने पर वह भी चाहिए होगी।"
           }
         },
         "id": {
@@ -77962,7 +77962,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การลงชื่อเข้าใช้บนอุปกรณ์ใหม่ต้องใช้เพียงรหัสผ่านและคีย์ลับของคุณ หากเพิ่มคีย์ความปลอดภัยไว้ ก็จะต้องใช้คีย์นั้นด้วย"
+            "value": "การลงชื่อเข้าใช้บนอุปกรณ์ใหม่ต้องใช้เพียงรหัสผ่านและคีย์ลับของคุณ หากเพิ่มคีย์ความปลอดภัยไว้ ก็จะต้องใช้คีย์ความปลอดภัยด้วย"
           }
         },
         "tr": {
@@ -77992,7 +77992,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在新裝置上登入只需要你的密碼和秘密金鑰。新增安全金鑰後，也會需要這把金鑰。"
+            "value": "在新裝置上登入只需要你的密碼和秘密金鑰。新增安全金鑰後，也會需要這把安全金鑰。"
           }
         }
       }
@@ -78009,37 +78009,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Schlüssel wird bei der Anmeldung nicht mehr akzeptiert."
+            "value": "Dieser Sicherheitsschlüssel wird bei der Anmeldung nicht mehr akzeptiert."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta llave ya no servirá para iniciar sesión."
+            "value": "Esta llave de seguridad ya no servirá para iniciar sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion n’acceptera plus cette clé."
+            "value": "La connexion n’acceptera plus cette clé de sécurité."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "साइन इन करने के लिए अब यह कुंजी नहीं चलेगी।"
+            "value": "साइन इन करने के लिए अब यह सुरक्षा कुंजी नहीं चलेगी।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci ini tidak lagi dapat dipakai untuk masuk."
+            "value": "Kunci keamanan ini tidak lagi dapat dipakai untuk masuk."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’accesso non accetterà più questa chiave."
+            "value": "L’accesso non accetterà più questa chiave di sicurezza."
           }
         },
         "ja": {
@@ -78057,55 +78057,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inloggen werkt niet meer met deze sleutel."
+            "value": "Inloggen werkt niet meer met deze beveiligingssleutel."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logowanie nie będzie już przyjmować tego klucza."
+            "value": "Logowanie nie będzie już przyjmować tego klucza bezpieczeństwa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave não será mais aceita para entrar."
+            "value": "Esta chave de segurança não será mais aceita para entrar."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O início de sessão deixa de aceitar esta chave."
+            "value": "O início de sessão deixa de aceitar esta chave de segurança."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот ключ больше не будет приниматься при входе."
+            "value": "Этот ключ безопасности больше не будет приниматься при входе."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inloggning godtar inte längre den här nyckeln."
+            "value": "Inloggning godtar inte längre den här säkerhetsnyckeln."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การลงชื่อเข้าใช้จะไม่รับคีย์นี้อีกต่อไป"
+            "value": "การลงชื่อเข้าใช้จะไม่รับคีย์ความปลอดภัยนี้อีกต่อไป"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oturum açarken bu anahtar artık kabul edilmeyecek."
+            "value": "Oturum açarken bu güvenlik anahtarı artık kabul edilmeyecek."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для входу цей ключ більше не прийматиметься."
+            "value": "Для входу цей ключ безпеки більше не прийматиметься."
           }
         },
         "vi": {
@@ -78123,7 +78123,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "登入將不再接受這把金鑰。"
+            "value": "登入將不再接受這把安全金鑰。"
           }
         }
       }
@@ -84951,43 +84951,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dadurch öffnet sich im Browser eine Seite auf deinem Server, die deinen Schlüssel abfragt: Halte ihn an das Gerät oder steck ihn ein. Komm dann hierher zurück und fahre fort. Gib nur eine Anmeldung frei, die du gerade selbst begonnen hast. Da dir jemand anderes diese Seite geschickt haben könnte, fragt dieses Gerät bei seiner nächsten Anmeldung erneut nach dem Schlüssel."
+            "value": "Dadurch öffnet sich im Browser eine Seite auf deinem Server, die deinen Sicherheitsschlüssel abfragt: Halte ihn an das Gerät oder steck ihn ein. Komm dann hierher zurück und fahre fort. Gib nur eine Anmeldung frei, die du gerade selbst begonnen hast. Da dir jemand anderes diese Seite geschickt haben könnte, fragt dieses Gerät bei seiner nächsten Anmeldung erneut nach dem Sicherheitsschlüssel."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eso abre en el navegador una página de tu servidor, que pide tu llave: acércala al dispositivo o conéctala. Luego vuelve aquí y continúa. Aprueba solo un inicio de sesión que acabes de empezar tú. Como otra persona podría enviarte esa página, este dispositivo volverá a pedir la llave en su próximo inicio de sesión."
+            "value": "Eso abre en el navegador una página de tu servidor, que pide tu llave de seguridad: acércala al dispositivo o conéctala. Luego vuelve aquí y continúa. Aprueba solo un inicio de sesión que acabes de empezar tú. Como otra persona podría enviarte esa página, este dispositivo volverá a pedir la llave de seguridad en su próximo inicio de sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela ouvre dans le navigateur une page de votre serveur, qui interroge votre clé : approchez-la de l’appareil ou branchez-la. Revenez ensuite ici et continuez. N’approuvez qu’une connexion que vous venez de lancer vous-même. Comme cette page pourrait vous être envoyée par quelqu’un d’autre, cet appareil demandera à nouveau la clé lors de sa prochaine connexion."
+            "value": "Cela ouvre dans le navigateur une page de votre serveur, qui interroge votre clé de sécurité : approchez-la de l’appareil ou branchez-la. Revenez ensuite ici et continuez. N’approuvez qu’une connexion que vous venez de lancer vous-même. Comme cette page pourrait vous être envoyée par quelqu’un d’autre, cet appareil demandera à nouveau la clé de sécurité lors de sa prochaine connexion."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इससे ब्राउज़र में आपके सर्वर का एक पेज खुलता है, जो आपकी कुंजी से पूछता है: उसे डिवाइस से लगाएं या प्लग इन करें। फिर यहां वापस आकर जारी रखें। सिर्फ़ वही साइन-इन मंज़ूर करें जो आपने अभी खुद शुरू किया है। क्योंकि वह पेज आपको कोई और भी भेज सकता है, इसलिए यह डिवाइस अपने अगले साइन-इन पर फिर से कुंजी मांगेगा।"
+            "value": "इससे ब्राउज़र में आपके सर्वर का एक पेज खुलता है, जो आपकी सुरक्षा कुंजी से पूछता है: उसे डिवाइस से लगाएं या प्लग इन करें। फिर यहां वापस आकर जारी रखें। सिर्फ़ वही साइन-इन मंज़ूर करें जो आपने अभी खुद शुरू किया है। क्योंकि वह पेज आपको कोई और भी भेज सकता है, इसलिए यह डिवाइस अपने अगले साइन-इन पर फिर से सुरक्षा कुंजी मांगेगा।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ini membuka halaman di server Anda di browser, yang akan meminta kunci Anda: dekatkan ke perangkat atau colokkan. Lalu kembali ke sini dan lanjutkan. Setujui hanya proses masuk yang baru saja Anda mulai sendiri. Karena halaman itu bisa saja dikirimkan kepada Anda oleh orang lain, perangkat ini akan meminta kunci lagi pada proses masuk berikutnya."
+            "value": "Ini membuka halaman di server Anda di browser, yang akan meminta kunci keamanan Anda: dekatkan ke perangkat atau colokkan. Lalu kembali ke sini dan lanjutkan. Setujui hanya proses masuk yang baru saja Anda mulai sendiri. Karena halaman itu bisa saja dikirimkan kepada Anda oleh orang lain, perangkat ini akan meminta kunci keamanan lagi pada proses masuk berikutnya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si apre una pagina del tuo server nel browser, che interroga la tua chiave: avvicinala al dispositivo o collegala. Poi torna qui e continua. Approva solo un accesso che hai appena avviato tu. Poiché quella pagina potrebbe esserti stata inviata da qualcun altro, al prossimo accesso questo dispositivo chiederà di nuovo la chiave."
+            "value": "Si apre una pagina del tuo server nel browser, che interroga la tua chiave di sicurezza: avvicinala al dispositivo o collegala. Poi torna qui e continua. Approva solo un accesso che hai appena avviato tu. Poiché quella pagina potrebbe esserti stata inviata da qualcun altro, al prossimo accesso questo dispositivo chiederà di nuovo la chiave di sicurezza."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブラウザでサーバーのページが開き、キーの確認を求められます。キーをデバイスにかざすか、差し込んでください。その後ここに戻って続行してください。自分で開始したばかりのサインインだけを承認してください。このページは他人から送られてくる可能性もあるため、このデバイスは次回のサインイン時にもう一度キーを求めます。"
+            "value": "ブラウザでサーバーのページが開き、セキュリティキーの確認を求められます。セキュリティキーをデバイスにかざすか、差し込んでください。その後ここに戻って続行してください。自分で開始したばかりのサインインだけを承認してください。このページは他人から送られてくる可能性もあるため、このデバイスは次回のサインイン時にもう一度セキュリティキーを求めます。"
           }
         },
         "ko": {
@@ -84999,7 +84999,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daarmee opent een pagina van je server in de browser, die je sleutel vraagt: houd hem tegen het apparaat of steek hem erin. Kom daarna hier terug en ga verder. Keur alleen een inlogpoging goed die je net zelf hebt gestart. Omdat iemand anders je die pagina kan sturen, vraagt dit apparaat bij de volgende keer inloggen opnieuw om de sleutel."
+            "value": "Daarmee opent een pagina van je server in de browser, die je beveiligingssleutel vraagt: houd hem tegen het apparaat of steek hem erin. Kom daarna hier terug en ga verder. Keur alleen een inlogpoging goed die je net zelf hebt gestart. Omdat iemand anders je die pagina kan sturen, vraagt dit apparaat bij de volgende keer inloggen opnieuw om de beveiligingssleutel."
           }
         },
         "pl": {
@@ -85011,43 +85011,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Isso abre uma página do seu servidor no navegador, que pede sua chave: aproxime-a do dispositivo ou conecte-a. Depois volte aqui e continue. Só aprove uma entrada que você mesmo acabou de iniciar. Como essa página poderia ter sido enviada a você por outra pessoa, este dispositivo vai pedir a chave de novo na próxima entrada."
+            "value": "Isso abre uma página do seu servidor no navegador, que pede sua chave de segurança: aproxime-a do dispositivo ou conecte-a. Depois volte aqui e continue. Só aprove uma entrada que você mesmo acabou de iniciar. Como essa página poderia ter sido enviada a você por outra pessoa, este dispositivo vai pedir a chave de segurança de novo na próxima entrada."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Isto abre no navegador uma página do seu servidor, que pede a sua chave: aproxime-a do dispositivo ou ligue-a. Depois volte aqui e continue. Aprove apenas um início de sessão que tenha acabado de iniciar. Como essa página lhe pode ser enviada por outra pessoa, este dispositivo vai pedir novamente a chave no próximo início de sessão."
+            "value": "Isto abre no navegador uma página do seu servidor, que pede a sua chave de segurança: aproxime-a do dispositivo ou ligue-a. Depois volte aqui e continue. Aprove apenas um início de sessão iniciado por si há instantes. Como essa página lhe pode ser enviada por outra pessoa, este dispositivo vai pedir novamente a chave de segurança no próximo início de sessão."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откроется страница вашего сервера в браузере, которая запросит ваш ключ: поднесите его к устройству или вставьте. Затем вернитесь сюда и продолжите. Подтверждайте только вход, который вы только что начали сами. Поскольку эту страницу мог прислать вам кто-то другой, при следующем входе это устройство снова запросит ключ."
+            "value": "Откроется страница вашего сервера в браузере, которая запросит ваш ключ безопасности: поднесите его к устройству или вставьте. Затем вернитесь сюда и продолжите. Подтверждайте только вход, который вы только что начали сами. Поскольку эту страницу мог прислать вам кто-то другой, при следующем входе это устройство снова запросит ключ безопасности."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Då öppnas en sida på din server i webbläsaren, som frågar efter din nyckel: håll den mot enheten eller anslut den. Kom sedan tillbaka hit och fortsätt. Godkänn bara en inloggning som du själv nyss startade. Eftersom den sidan kan ha skickats till dig av någon annan frågar den här enheten efter nyckeln igen vid nästa inloggning."
+            "value": "Då öppnas en sida på din server i webbläsaren, som frågar efter din säkerhetsnyckel: håll den mot enheten eller anslut den. Kom sedan tillbaka hit och fortsätt. Godkänn bara en inloggning som du själv nyss startade. Eftersom den sidan kan ha skickats till dig av någon annan frågar den här enheten efter säkerhetsnyckeln igen vid nästa inloggning."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การดำเนินการนี้จะเปิดหน้าบนเซิร์ฟเวอร์ของคุณในเบราว์เซอร์ ซึ่งจะขอคีย์ของคุณ ถือคีย์ไว้ที่อุปกรณ์หรือเสียบคีย์ จากนั้นกลับมาที่นี่แล้วดำเนินการต่อ อนุมัติเฉพาะการลงชื่อเข้าใช้ที่คุณเพิ่งเริ่มเองเท่านั้น เนื่องจากอาจมีคนอื่นส่งหน้านั้นมาให้คุณได้ อุปกรณ์นี้จะขอคีย์อีกครั้งในการลงชื่อเข้าใช้ครั้งถัดไป"
+            "value": "การดำเนินการนี้จะเปิดหน้าบนเซิร์ฟเวอร์ของคุณในเบราว์เซอร์ ซึ่งจะขอคีย์ความปลอดภัยของคุณ ถือคีย์ไว้ที่อุปกรณ์หรือเสียบคีย์ จากนั้นกลับมาที่นี่แล้วดำเนินการต่อ อนุมัติเฉพาะการลงชื่อเข้าใช้ที่คุณเพิ่งเริ่มเองเท่านั้น เนื่องจากอาจมีคนอื่นส่งหน้านั้นมาให้คุณได้ อุปกรณ์นี้จะขอคีย์ความปลอดภัยอีกครั้งในการลงชื่อเข้าใช้ครั้งถัดไป"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu, tarayıcıda sunucunuzdaki bir sayfayı açar ve sayfa anahtarınıza sorar: anahtarı cihaza tutun ya da takın. Ardından buraya dönüp devam edin. Yalnızca az önce kendinizin başlattığı bir oturum açmayı onaylayın. O sayfa size başka biri tarafından gönderilmiş olabileceğinden, bu cihaz bir sonraki oturum açmada anahtarı yeniden isteyecek."
+            "value": "Bu, tarayıcıda sunucunuzdaki bir sayfayı açar ve sayfa güvenlik anahtarınıza sorar: anahtarı cihaza tutun ya da takın. Ardından buraya dönüp devam edin. Yalnızca az önce kendinizin başlattığı bir oturum açmayı onaylayın. O sayfa size başka biri tarafından gönderilmiş olabileceğinden, bu cihaz bir sonraki oturum açmada güvenlik anahtarını yeniden isteyecek."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкриється сторінка вашого сервера в браузері, яка запитає ваш ключ: піднесіть його до пристрою або під’єднайте. Потім поверніться сюди і продовжте. Схвалюйте лише вхід, який ви щойно розпочали самі. Оскільки цю сторінку вам міг надіслати хтось інший, цей пристрій запитає ключ знову під час наступного входу."
+            "value": "Відкриється сторінка вашого сервера в браузері, яка запитає ваш ключ безпеки: піднесіть його до пристрою або під’єднайте. Потім поверніться сюди і продовжте. Схвалюйте лише вхід, який ви щойно розпочали самі. Оскільки цю сторінку вам міг надіслати хтось інший, цей пристрій запитає ключ безпеки знову під час наступного входу."
           }
         },
         "vi": {
@@ -85059,13 +85059,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这会在浏览器中打开你服务器上的一个页面，由该页面询问你的密钥：请将密钥靠近设备或插入设备。然后回到这里继续。只批准你自己刚刚发起的登录。由于该页面可能是别人发给你的，此设备在下次登录时会再次要求使用密钥。"
+            "value": "这会在浏览器中打开你服务器上的一个页面，由该页面询问你的安全密钥：请将安全密钥靠近设备或插入设备。然后回到这里继续。只批准你自己刚刚发起的登录。由于该页面可能是别人发给你的，此设备在下次登录时会再次要求使用安全密钥。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這會在瀏覽器中開啟你伺服器上的一個頁面，由它詢問你的金鑰：請將金鑰靠近裝置或插入。然後回到這裡繼續。只核准你自己剛剛開始的登入。由於那個頁面可能是別人傳給你的，這台裝置下次登入時會再次要求金鑰。"
+            "value": "這會在瀏覽器中開啟你伺服器上的一個頁面，由它詢問你的安全金鑰：請將安全金鑰靠近裝置或插入。然後回到這裡繼續。只核准你自己剛剛開始的登入。由於那個頁面可能是別人傳給你的，這台裝置下次登入時會再次要求安全金鑰。"
           }
         }
       }
@@ -87565,49 +87565,49 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رمز PIN لمفتاح الأمان هو رمز FIDO2 PIN الخاص بالمفتاح نفسه، وليس كلمة مرورك: يطلبه المفتاح قبل أن ينشئ بيانات اعتماد. اتركه فارغًا إن لم يكن لمفتاحك رمز."
+            "value": "رمز PIN لمفتاح الأمان هو رمز FIDO2 PIN الخاص بالمفتاح نفسه، وليس كلمة مرورك: يطلبه المفتاح قبل أن ينشئ بيانات اعتماد. اتركه فارغًا إن لم يكن لمفتاح الأمان رمز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Schlüssel-PIN ist die eigene FIDO2-PIN des Schlüssels, nicht dein Passwort: Der Schlüssel fragt danach, bevor er Anmeldedaten erstellt. Lass sie leer, wenn dein Schlüssel keine hat."
+            "value": "Die Sicherheitsschlüssel-PIN ist die eigene FIDO2-PIN des Schlüssels, nicht dein Passwort: Der Schlüssel fragt danach, bevor er Anmeldedaten erstellt. Lass sie leer, wenn dein Sicherheitsschlüssel keine hat."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El PIN de la llave es el propio PIN FIDO2 de la llave, no tu contraseña: la llave lo pide antes de crear una credencial. Déjalo vacío si tu llave no tiene."
+            "value": "El PIN de la llave de seguridad es su propio PIN FIDO2, no tu contraseña: la llave lo pide antes de crear una credencial. Déjalo vacío si tu llave de seguridad no tiene."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le code PIN de la clé est son propre code PIN FIDO2, pas votre mot de passe : la clé le demande avant de créer un identifiant. Laissez-le vide si votre clé n’en a pas."
+            "value": "Le code PIN de la clé de sécurité est son propre code PIN FIDO2, pas votre mot de passe : la clé le demande avant de créer un identifiant. Laissez-le vide si votre clé de sécurité n’en a pas."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी का PIN कुंजी का अपना FIDO2 PIN है, आपका पासवर्ड नहीं: कुंजी लॉगिन बनाने से पहले इसे मांगती है। अगर आपकी कुंजी का कोई PIN नहीं है, तो इसे खाली छोड़ें।"
+            "value": "सुरक्षा कुंजी का PIN उसका अपना FIDO2 PIN है, आपका पासवर्ड नहीं: वह लॉगिन बनाने से पहले इसे मांगती है। अगर आपकी सुरक्षा कुंजी का कोई PIN नहीं है, तो इसे खाली छोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN kunci adalah PIN FIDO2 milik kunci itu sendiri, bukan kata sandi Anda: kunci memintanya sebelum membuat kredensial masuk. Kosongkan jika kunci Anda tidak memilikinya."
+            "value": "PIN kunci keamanan adalah PIN FIDO2 milik kunci itu sendiri, bukan kata sandi Anda: kunci memintanya sebelum membuat kredensial masuk. Kosongkan jika kunci keamanan Anda tidak memilikinya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PIN della chiave è il PIN FIDO2 della chiave stessa, non la tua password: la chiave lo chiede prima di creare un login. Lascialo vuoto se la tua chiave non ne ha uno."
+            "value": "Il PIN della chiave di sicurezza è il PIN FIDO2 della chiave stessa, non la tua password: la chiave lo chiede prima di creare un login. Lascialo vuoto se la tua chiave di sicurezza non ne ha uno."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーのPINは、パスワードではなくキー自体のFIDO2 PINです。キーはログインを作成する前にPINを求めます。キーにPINがない場合は空欄のままにしてください。"
+            "value": "セキュリティキーのPINは、パスワードではなくキー自体のFIDO2 PINです。セキュリティキーはログインを作成する前にPINを求めます。セキュリティキーにPINがない場合は空欄のままにしてください。"
           }
         },
         "ko": {
@@ -87619,73 +87619,73 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De pincode van de sleutel is de eigen FIDO2-pincode van de sleutel, niet je wachtwoord: de sleutel vraagt erom voordat hij een login aanmaakt. Laat het leeg als je sleutel er geen heeft."
+            "value": "De pincode van de beveiligingssleutel is de eigen FIDO2-pincode van de sleutel, niet je wachtwoord: de sleutel vraagt erom voordat hij een login aanmaakt. Laat het leeg als je beveiligingssleutel er geen heeft."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN klucza to własny PIN FIDO2 klucza bezpieczeństwa, a nie Twoje hasło: klucz prosi o niego, zanim utworzy poświadczenie. Zostaw to pole puste, jeśli Twój klucz nie ma PIN-u."
+            "value": "PIN klucza bezpieczeństwa to własny PIN FIDO2 tego klucza, a nie Twoje hasło: klucz prosi o niego, zanim utworzy poświadczenie. Zostaw to pole puste, jeśli Twój klucz bezpieczeństwa nie ma PIN-u."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PIN da chave é o próprio PIN FIDO2 da chave, não a sua senha: a chave o pede antes de criar um login. Deixe em branco se sua chave não tiver um."
+            "value": "O PIN da chave de segurança é o próprio PIN FIDO2 dela, não a sua senha: ela o pede antes de criar um login. Deixe em branco se sua chave de segurança não tiver um."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PIN da chave é o PIN FIDO2 da própria chave, não a sua palavra-passe: a chave pede-o antes de criar uma credencial. Deixe-o vazio se a sua chave não tiver PIN."
+            "value": "O PIN da chave de segurança é o PIN FIDO2 da própria chave, não a sua palavra-passe: a chave pede-o antes de criar uma credencial. Deixe-o vazio se a sua chave de segurança não tiver PIN."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа — это собственный PIN-код FIDO2 самого ключа, а не ваш пароль: ключ запрашивает его, прежде чем создать учетные данные. Оставьте поле пустым, если у ключа его нет."
+            "value": "PIN-код ключа безопасности — это собственный PIN-код FIDO2 самого ключа, а не ваш пароль: ключ запрашивает его, прежде чем создать учетные данные. Оставьте поле пустым, если у ключа безопасности его нет."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyckelns PIN-kod är nyckelns egen FIDO2-PIN, inte ditt lösenord: nyckeln frågar efter den innan den skapar en inloggning. Lämna den tom om nyckeln inte har någon."
+            "value": "Säkerhetsnyckelns PIN-kod är nyckelns egen FIDO2-PIN, inte ditt lösenord: nyckeln frågar efter den innan den skapar en inloggning. Lämna den tom om säkerhetsnyckeln inte har någon."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN ของคีย์คือ PIN FIDO2 ของคีย์เอง ไม่ใช่รหัสผ่านของคุณ คีย์จะขอ PIN ก่อนสร้างข้อมูลรับรอง เว้นว่างไว้หากคีย์ของคุณไม่มี PIN"
+            "value": "PIN ของคีย์ความปลอดภัยคือ PIN FIDO2 ของคีย์เอง ไม่ใช่รหัสผ่านของคุณ คีย์จะขอ PIN ก่อนสร้างข้อมูลรับรอง เว้นว่างไว้หากคีย์ความปลอดภัยของคุณไม่มี PIN"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar PIN’i, parolanız değil, anahtarın kendi FIDO2 PIN’idir: anahtar bir oturum açma kimlik bilgisi oluşturmadan önce bunu ister. Anahtarınızın PIN’i yoksa boş bırakın."
+            "value": "Güvenlik anahtarı PIN’i, parolanız değil, anahtarın kendi FIDO2 PIN’idir: anahtar bir oturum açma kimlik bilgisi oluşturmadan önce bunu ister. Güvenlik anahtarınızın PIN’i yoksa boş bırakın."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа — це власний PIN-код FIDO2 самого ключа, а не ваш пароль: ключ запитує його, перш ніж створити облікові дані. Залиште поле порожнім, якщо ключ його не має."
+            "value": "PIN-код ключа безпеки — це власний PIN-код FIDO2 самого ключа, а не ваш пароль: ключ запитує його, перш ніж створити облікові дані. Залиште поле порожнім, якщо ключ безпеки його не має."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mã PIN của khóa là mã PIN FIDO2 riêng của khóa bảo mật, không phải mật khẩu của bạn: khóa sẽ yêu cầu mã này trước khi tạo thông tin xác thực. Để trống nếu khóa của bạn không có."
+            "value": "Mã PIN của khóa bảo mật là mã PIN FIDO2 riêng của chính khóa đó, không phải mật khẩu của bạn: khóa sẽ yêu cầu mã này trước khi tạo thông tin xác thực. Để trống nếu khóa bảo mật của bạn không có."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密钥 PIN 码是密钥自身的 FIDO2 PIN 码，而不是你的密码：密钥在创建登录凭据前会要求输入它。如果你的密钥没有 PIN 码，请留空。"
+            "value": "安全密钥 PIN 码是安全密钥自身的 FIDO2 PIN 码，而不是你的密码：安全密钥在创建登录凭据前会要求输入它。如果你的安全密钥没有 PIN 码，请留空。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "金鑰 PIN 碼是金鑰本身的 FIDO2 PIN 碼，不是你的密碼：金鑰在建立登入憑證前會要求輸入它。如果你的金鑰沒有 PIN 碼，請留空。"
+            "value": "安全金鑰 PIN 碼是安全金鑰本身的 FIDO2 PIN 碼，不是你的密碼：安全金鑰在建立登入憑證前會要求輸入它。如果你的安全金鑰沒有 PIN 碼，請留空。"
           }
         }
       }
@@ -87702,37 +87702,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüssel hat nicht angegeben, welche seiner Anmeldedaten geantwortet hat. Versuch es noch einmal."
+            "value": "Der Sicherheitsschlüssel hat nicht angegeben, welche seiner Anmeldedaten geantwortet hat. Versuch es noch einmal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La llave no indicó cuál de sus credenciales respondió. Vuelve a intentarlo."
+            "value": "La llave de seguridad no indicó cuál de sus credenciales respondió. Vuelve a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé n’a pas indiqué lequel de ses identifiants a répondu. Réessayez."
+            "value": "La clé de sécurité n’a pas indiqué lequel de ses identifiants a répondu. Réessayez."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी ने नहीं बताया कि उसके किस लॉगिन ने जवाब दिया। फिर से कोशिश करें।"
+            "value": "सुरक्षा कुंजी ने नहीं बताया कि उसके किस लॉगिन ने जवाब दिया। फिर से कोशिश करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci tidak memberi tahu kredensial mana yang menjawab. Coba lagi."
+            "value": "Kunci keamanan tidak memberi tahu kredensial mana yang menjawab. Coba lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave non ha indicato quale dei suoi login ha risposto. Riprova."
+            "value": "La chiave di sicurezza non ha indicato quale dei suoi login ha risposto. Riprova."
           }
         },
         "ja": {
@@ -87750,55 +87750,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De sleutel gaf niet aan welke van zijn logins antwoordde. Probeer het opnieuw."
+            "value": "De beveiligingssleutel gaf niet aan welke van zijn logins antwoordde. Probeer het opnieuw."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz nie podał, które z jego poświadczeń odpowiedziało. Spróbuj ponownie."
+            "value": "Klucz bezpieczeństwa nie podał, które z jego poświadczeń odpowiedziało. Spróbuj ponownie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave não informou qual dos logins dela respondeu. Tente de novo."
+            "value": "A chave de segurança não informou qual dos logins dela respondeu. Tente de novo."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave não indicou qual das respetivas credenciais respondeu. Tente novamente."
+            "value": "A chave de segurança não indicou qual das respetivas credenciais respondeu. Tente novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ не сообщил, какие учетные данные на нем ответили. Повторите попытку."
+            "value": "Ключ безопасности не сообщил, какие учетные данные на нем ответили. Повторите попытку."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyckeln angav inte vilken av sina inloggningar som svarade. Försök igen."
+            "value": "Säkerhetsnyckeln angav inte vilken av sina inloggningar som svarade. Försök igen."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์ไม่ได้ระบุว่าข้อมูลรับรองใดของคีย์ที่ตอบกลับ ลองอีกครั้ง"
+            "value": "คีย์ความปลอดภัยไม่ได้ระบุว่าข้อมูลรับรองใดของคีย์ที่ตอบกลับ ลองอีกครั้ง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar, kayıtlı kimlik bilgilerinden hangisinin yanıt verdiğini bildirmedi. Tekrar deneyin."
+            "value": "Güvenlik anahtarı, kayıtlı kimlik bilgilerinden hangisinin yanıt verdiğini bildirmedi. Tekrar deneyin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ не повідомив, які з його облікових даних відповіли. Спробуйте ще раз."
+            "value": "Ключ безпеки не повідомив, які з його облікових даних відповіли. Спробуйте ще раз."
           }
         },
         "vi": {
@@ -87810,13 +87810,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "该密钥没有说明是其中哪个登录凭据作出了响应。请重试。"
+            "value": "该安全密钥没有说明是其中哪个登录凭据作出了响应。请重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這把金鑰沒有說明是它的哪一筆登入憑證回應的。請再試一次。"
+            "value": "這把安全金鑰沒有說明是它的哪一筆登入憑證回應的。請再試一次。"
           }
         }
       }
@@ -87833,37 +87833,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüssel wurde entfernt, bevor er geantwortet hat. Halte ihn ruhig oben an dein iPhone, bis das Häkchen erscheint."
+            "value": "Der Sicherheitsschlüssel wurde entfernt, bevor er geantwortet hat. Halte ihn ruhig oben an dein iPhone, bis das Häkchen erscheint."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La llave se apartó antes de responder. Mantenla quieta contra la parte superior del iPhone hasta que aparezca la marca de verificación."
+            "value": "La llave de seguridad se apartó antes de responder. Mantenla quieta contra la parte superior del iPhone hasta que aparezca la marca de verificación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé s’est éloignée avant de répondre. Maintenez-la immobile contre le haut de votre iPhone jusqu’à la coche."
+            "value": "La clé de sécurité s’est éloignée avant de répondre. Maintenez-la immobile contre le haut de votre iPhone jusqu’à la coche."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "जवाब देने से पहले कुंजी हट गई। टिक दिखने तक इसे अपने iPhone के ऊपरी हिस्से से बिना हिलाए लगाए रखें।"
+            "value": "जवाब देने से पहले सुरक्षा कुंजी हट गई। टिक दिखने तक इसे अपने iPhone के ऊपरी हिस्से से बिना हिलाए लगाए रखें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci menjauh sebelum menjawab. Tahan kunci di bagian atas iPhone tanpa bergerak sampai muncul tanda centang."
+            "value": "Kunci keamanan menjauh sebelum menjawab. Tahan di bagian atas iPhone tanpa bergerak sampai muncul tanda centang."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave si è allontanata prima di rispondere. Tienila ferma contro la parte superiore dell’iPhone fino al segno di spunta."
+            "value": "La chiave di sicurezza si è allontanata prima di rispondere. Tienila ferma contro la parte superiore dell’iPhone fino al segno di spunta."
           }
         },
         "ja": {
@@ -87881,73 +87881,73 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De sleutel werd weggehaald voordat hij antwoordde. Houd hem stil tegen de bovenkant van je iPhone tot het vinkje verschijnt."
+            "value": "De beveiligingssleutel werd weggehaald voordat hij antwoordde. Houd hem stil tegen de bovenkant van je iPhone tot het vinkje verschijnt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz został odsunięty, zanim odpowiedział. Trzymaj go nieruchomo przy górnej części iPhone’a, aż pojawi się znacznik."
+            "value": "Klucz bezpieczeństwa został odsunięty, zanim odpowiedział. Trzymaj go nieruchomo przy górnej części iPhone’a, aż pojawi się znacznik."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave se afastou antes de responder. Mantenha-a parada na parte de cima do iPhone até aparecer o sinal de confirmação."
+            "value": "A chave de segurança se afastou antes de responder. Mantenha-a parada na parte de cima do iPhone até aparecer o sinal de confirmação."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave afastou-se antes de responder. Mantenha-a imóvel junto à parte superior do iPhone até aparecer o visto."
+            "value": "A chave de segurança afastou-se antes de responder. Mantenha-a imóvel junto à parte superior do iPhone até aparecer o visto."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ отодвинулся, прежде чем ответил. Держите его неподвижно у верхней части iPhone, пока не появится галочка."
+            "value": "Ключ безопасности отодвинулся, прежде чем ответил. Держите его неподвижно у верхней части iPhone, пока не появится галочка."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyckeln flyttades bort innan den svarade. Håll den stilla mot ovankanten av din iPhone tills bocken visas."
+            "value": "Säkerhetsnyckeln flyttades bort innan den svarade. Håll den stilla mot ovankanten av din iPhone tills bocken visas."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์เคลื่อนออกไปก่อนที่จะตอบกลับ ถือคีย์ไว้นิ่งๆ ที่ด้านบนของ iPhone จนกว่าจะเห็นเครื่องหมายถูก"
+            "value": "คีย์ความปลอดภัยเคลื่อนออกไปก่อนที่จะตอบกลับ ถือไว้นิ่งๆ ที่ด้านบนของ iPhone จนกว่าจะเห็นเครื่องหมายถูก"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtar, yanıt vermeden önce uzaklaştı. Onay işareti görünene kadar iPhone’unuzun üst kısmında sabit tutun."
+            "value": "Güvenlik anahtarı, yanıt vermeden önce uzaklaştı. Onay işareti görünene kadar iPhone’unuzun üst kısmında sabit tutun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ віддалився, перш ніж відповів. Тримайте його нерухомо біля верхньої частини iPhone, доки не з’явиться позначка."
+            "value": "Ключ безпеки віддалився, перш ніж відповів. Тримайте його нерухомо біля верхньої частини iPhone, доки не з’явиться позначка."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa bảo mật đã bị dịch ra trước khi phản hồi. Hãy giữ yên khóa sát phần trên cùng của iPhone cho đến khi thấy dấu kiểm."
+            "value": "Khóa bảo mật đã bị dịch ra trước khi phản hồi. Hãy giữ yên khóa bảo mật sát phần trên cùng của iPhone cho đến khi thấy dấu kiểm."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密钥在响应前被移开了。请将它稳稳贴住 iPhone 顶部，直到出现对勾。"
+            "value": "安全密钥在响应前被移开了。请将它稳稳贴住 iPhone 顶部，直到出现对勾。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "金鑰在回應前就移開了。請將它穩穩貼在 iPhone 頂端，直到出現勾號。"
+            "value": "安全金鑰在回應前就移開了。請將它穩穩貼在 iPhone 頂端，直到出現勾號。"
           }
         }
       }
@@ -87964,43 +87964,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die eigene FIDO2-PIN des Schlüssels, nicht dein Passwort."
+            "value": "Die eigene FIDO2-PIN des Sicherheitsschlüssels, nicht dein Passwort."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El propio PIN FIDO2 de la llave, no tu contraseña."
+            "value": "El propio PIN FIDO2 de la llave de seguridad, no tu contraseña."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le propre code PIN FIDO2 de la clé, pas votre mot de passe."
+            "value": "Le propre code PIN FIDO2 de la clé de sécurité, pas votre mot de passe."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कुंजी का अपना FIDO2 PIN, आपका पासवर्ड नहीं।"
+            "value": "सुरक्षा कुंजी का अपना FIDO2 PIN, आपका पासवर्ड नहीं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN FIDO2 milik kunci itu sendiri, bukan kata sandi Anda."
+            "value": "PIN FIDO2 milik kunci keamanan itu sendiri, bukan kata sandi Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PIN FIDO2 della chiave stessa, non la tua password."
+            "value": "Il PIN FIDO2 della chiave di sicurezza stessa, non la tua password."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスワードではなく、キー自体のFIDO2 PINです。"
+            "value": "パスワードではなく、セキュリティキー自体のFIDO2 PINです。"
           }
         },
         "ko": {
@@ -88012,7 +88012,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De eigen FIDO2-pincode van de sleutel, niet je wachtwoord."
+            "value": "De eigen FIDO2-pincode van de beveiligingssleutel, niet je wachtwoord."
           }
         },
         "pl": {
@@ -88024,43 +88024,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O próprio PIN FIDO2 da chave, não a sua senha."
+            "value": "O próprio PIN FIDO2 da chave de segurança, não a sua senha."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PIN FIDO2 da própria chave, não a sua palavra-passe."
+            "value": "O PIN FIDO2 da própria chave de segurança, não a sua palavra-passe."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собственный PIN-код FIDO2 самого ключа, а не ваш пароль."
+            "value": "Собственный PIN-код FIDO2 самого ключа безопасности, а не ваш пароль."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyckelns egen FIDO2-PIN, inte ditt lösenord."
+            "value": "Säkerhetsnyckelns egen FIDO2-PIN, inte ditt lösenord."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN FIDO2 ของคีย์เอง ไม่ใช่รหัสผ่านของคุณ"
+            "value": "PIN FIDO2 ของคีย์ความปลอดภัยเอง ไม่ใช่รหัสผ่านของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parolanız değil, anahtarın kendi FIDO2 PIN’i."
+            "value": "Parolanız değil, güvenlik anahtarının kendi FIDO2 PIN’i."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Власний PIN-код FIDO2 ключа, а не ваш пароль."
+            "value": "Власний PIN-код FIDO2 ключа безпеки, а не ваш пароль."
           }
         },
         "vi": {
@@ -88072,13 +88072,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密钥自身的 FIDO2 PIN 码，而不是你的密码。"
+            "value": "安全密钥自身的 FIDO2 PIN 码，而不是你的密码。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "金鑰本身的 FIDO2 PIN 碼，不是你的密碼。"
+            "value": "安全金鑰本身的 FIDO2 PIN 碼，不是你的密碼。"
           }
         }
       }
@@ -89274,7 +89274,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die PIN des Sicherheitsschlüssels ist endgültig gesperrt. Nur ein Zurücksetzen, das den Schlüssel löscht, hebt die Sperre auf."
+            "value": "Die PIN des Sicherheitsschlüssels ist endgültig gesperrt. Nur ein Zurücksetzen, das den Sicherheitsschlüssel löscht, hebt die Sperre auf."
           }
         },
         "es": {
@@ -89286,31 +89286,31 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le code PIN de la clé de sécurité est bloqué définitivement. Seule une réinitialisation, qui efface la clé, le débloque."
+            "value": "Le code PIN de la clé de sécurité est bloqué définitivement. Seule une réinitialisation, qui efface la clé de sécurité, le débloque."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सुरक्षा कुंजी का PIN हमेशा के लिए ब्लॉक हो गया है। सिर्फ़ रीसेट से ही यह अनब्लॉक होता है, और रीसेट कुंजी को मिटा देता है।"
+            "value": "सुरक्षा कुंजी का PIN हमेशा के लिए ब्लॉक हो गया है। सिर्फ़ रीसेट से ही यह अनब्लॉक होता है, और रीसेट सुरक्षा कुंजी को मिटा देता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN kunci keamanan diblokir secara permanen. Hanya reset, yang menghapus isi kunci, yang dapat membuka blokirnya."
+            "value": "PIN kunci keamanan diblokir secara permanen. Hanya reset, yang menghapus isi kunci keamanan, yang dapat membuka blokirnya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il PIN della chiave di sicurezza è bloccato per sempre. Solo un ripristino, che cancella la chiave, lo sblocca."
+            "value": "Il PIN della chiave di sicurezza è bloccato per sempre. Solo un ripristino, che cancella la chiave di sicurezza, lo sblocca."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セキュリティキーのPINは完全にブロックされました。ブロックを解除するには、キーを消去するリセットを行うしかありません。"
+            "value": "セキュリティキーのPINは完全にブロックされました。ブロックを解除するには、セキュリティキーを消去するリセットを行うしかありません。"
           }
         },
         "ko": {
@@ -89322,37 +89322,37 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De pincode van de beveiligingssleutel is definitief geblokkeerd. Alleen een reset, die de sleutel wist, heft de blokkering op."
+            "value": "De pincode van de beveiligingssleutel is definitief geblokkeerd. Alleen een reset, die de beveiligingssleutel wist, heft de blokkering op."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN klucza bezpieczeństwa jest zablokowany na stałe. Odblokuje go tylko reset, który wymaże klucz."
+            "value": "PIN klucza bezpieczeństwa jest zablokowany na stałe. Odblokuje go tylko reset, który wymaże klucz bezpieczeństwa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PIN da chave de segurança está bloqueado de vez. Só uma redefinição, que apaga a chave, o desbloqueia."
+            "value": "O PIN da chave de segurança está bloqueado de vez. Só uma redefinição, que apaga a chave de segurança, o desbloqueia."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O PIN da chave de segurança está bloqueado de vez. Só uma reposição, que apaga a chave, o desbloqueia."
+            "value": "O PIN da chave de segurança está bloqueado de vez. Só uma reposição, que apaga a chave de segurança, o desbloqueia."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа безопасности заблокирован навсегда. Разблокировать его можно только сбросом, который стирает ключ."
+            "value": "PIN-код ключа безопасности заблокирован навсегда. Разблокировать его можно только сбросом, который стирает ключ безопасности."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Säkerhetsnyckelns PIN-kod är spärrad för gott. Bara en återställning, som raderar nyckeln, häver spärren."
+            "value": "Säkerhetsnyckelns PIN-kod är spärrad för gott. Bara en återställning, som raderar säkerhetsnyckeln, häver spärren."
           }
         },
         "th": {
@@ -89364,31 +89364,31 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Güvenlik anahtarının PIN’i kalıcı olarak engellendi. Engeli yalnızca anahtarı silen bir sıfırlama kaldırır."
+            "value": "Güvenlik anahtarının PIN’i kalıcı olarak engellendi. Engeli yalnızca güvenlik anahtarını silen bir sıfırlama kaldırır."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "PIN-код ключа безпеки заблоковано назавжди. Розблокувати його можна лише скиданням, яке стирає ключ."
+            "value": "PIN-код ключа безпеки заблоковано назавжди. Розблокувати його можна лише скиданням, яке стирає ключ безпеки."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mã PIN của khóa bảo mật đã bị chặn vĩnh viễn. Chỉ có đặt lại, thao tác sẽ xóa sạch khóa, mới gỡ chặn được."
+            "value": "Mã PIN của khóa bảo mật đã bị chặn vĩnh viễn. Chỉ có đặt lại, thao tác sẽ xóa sạch khóa bảo mật, mới gỡ chặn được."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安全密钥的 PIN 码已被永久锁定。只有重置密钥才能解除锁定，而重置会抹掉密钥。"
+            "value": "安全密钥的 PIN 码已被永久锁定。只有重置安全密钥才能解除锁定，而重置会抹掉密钥。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "安全金鑰的 PIN 碼已被永久封鎖。只有重設金鑰才能解除，而重設會清除金鑰。"
+            "value": "安全金鑰的 PIN 碼已被永久封鎖。只有重設安全金鑰才能解除，而重設會清除金鑰。"
           }
         }
       }
@@ -89590,7 +89590,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czytnik odcisków palców klucza bezpieczeństwa jest zablokowany po zbyt wielu próbach. PIN klucza nadal działa."
+            "value": "Czytnik odcisków palców klucza bezpieczeństwa jest zablokowany po zbyt wielu próbach. Jego PIN nadal działa."
           }
         },
         "pt-BR": {
@@ -89638,7 +89638,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đầu đọc vân tay của khóa bảo mật đã bị chặn sau quá nhiều lần thử. Mã PIN của khóa vẫn dùng được."
+            "value": "Đầu đọc vân tay của khóa bảo mật đã bị chặn sau quá nhiều lần thử. Mã PIN của khóa bảo mật vẫn dùng được."
           }
         },
         "zh-Hans": {
@@ -92418,43 +92418,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Konto lehnt Anmeldungen ab, die auf der Seite deines Servers freigegeben wurden, und dieses Gerät kann deinen Schlüssel hier nicht selbst abfragen. Anmelden kannst du dich darauf deshalb nur mit einem deiner Wiederherstellungscodes."
+            "value": "Dieses Konto lehnt Anmeldungen ab, die auf der Seite deines Servers freigegeben wurden, und dieses Gerät kann deinen Sicherheitsschlüssel hier nicht selbst abfragen. Anmelden kannst du dich darauf deshalb nur mit einem deiner Wiederherstellungscodes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta cuenta rechaza los inicios de sesión aprobados en la página de tu servidor, y este dispositivo no puede pedir aquí tu llave por sí mismo, así que solo uno de tus códigos de recuperación sirve para iniciar sesión en él."
+            "value": "Esta cuenta rechaza los inicios de sesión aprobados en la página de tu servidor, y este dispositivo no puede pedir aquí tu llave de seguridad por sí mismo, así que solo uno de tus códigos de recuperación sirve para iniciar sesión en él."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce compte refuse les connexions approuvées sur la page de votre serveur, et cet appareil ne peut pas interroger lui-même votre clé ici : seul l’un de vos codes de récupération permet de s’y connecter."
+            "value": "Ce compte refuse les connexions approuvées sur la page de votre serveur, et cet appareil ne peut pas interroger lui-même votre clé de sécurité ici : seul l’un de vos codes de récupération permet de s’y connecter."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह खाता आपके सर्वर के पेज पर मंज़ूर किए गए साइन-इन अस्वीकार करता है, और यह डिवाइस यहां खुद आपकी कुंजी से नहीं पूछ सकता, इसलिए इस पर सिर्फ़ आपका कोई रिकवरी कोड ही साइन इन करता है।"
+            "value": "यह खाता आपके सर्वर के पेज पर मंज़ूर किए गए साइन-इन अस्वीकार करता है, और यह डिवाइस यहां खुद आपकी सुरक्षा कुंजी से नहीं पूछ सकता, इसलिए इस पर सिर्फ़ आपका कोई रिकवरी कोड ही साइन इन करता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Akun ini menolak proses masuk yang disetujui di halaman server Anda, dan perangkat ini tidak dapat meminta kunci Anda secara langsung di sini, jadi hanya salah satu kode pemulihan Anda yang dapat dipakai masuk di perangkat ini."
+            "value": "Akun ini menolak proses masuk yang disetujui di halaman server Anda, dan perangkat ini tidak dapat meminta kunci keamanan Anda secara langsung di sini, jadi hanya salah satu kode pemulihan Anda yang dapat dipakai masuk di perangkat ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo account rifiuta gli accessi approvati sulla pagina del tuo server, e qui questo dispositivo non può interrogare direttamente la tua chiave, quindi solo uno dei tuoi codici di recupero consente l’accesso su di esso."
+            "value": "Questo account rifiuta gli accessi approvati sulla pagina del tuo server, e qui questo dispositivo non può interrogare direttamente la tua chiave di sicurezza, quindi solo uno dei tuoi codici di recupero consente l’accesso su di esso."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このアカウントはサーバーのページで承認されたサインインを拒否しており、このデバイスはここでキーに直接確認できないため、このデバイスでサインインできるのはリカバリーコードだけです。"
+            "value": "このアカウントはサーバーのページで承認されたサインインを拒否しており、このデバイスはここでセキュリティキーに直接確認できないため、このデバイスでサインインできるのはリカバリーコードだけです。"
           }
         },
         "ko": {
@@ -92466,7 +92466,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit account weigert inlogpogingen die zijn goedgekeurd op de pagina van je server, en dit apparaat kan je sleutel hier niet zelf vragen, dus alleen met een van je herstelcodes kun je erop inloggen."
+            "value": "Dit account weigert inlogpogingen die zijn goedgekeurd op de pagina van je server, en dit apparaat kan je beveiligingssleutel hier niet zelf vragen, dus alleen met een van je herstelcodes kun je erop inloggen."
           }
         },
         "pl": {
@@ -92478,43 +92478,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta conta recusa entradas aprovadas na página do seu servidor, e este dispositivo não consegue pedir sua chave diretamente aqui, então só um dos seus códigos de recuperação permite entrar nele."
+            "value": "Esta conta recusa entradas aprovadas na página do seu servidor, e este dispositivo não consegue pedir sua chave de segurança diretamente aqui, então só um dos seus códigos de recuperação permite entrar nele."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta conta recusa inícios de sessão aprovados na página do seu servidor, e este dispositivo não consegue pedir aqui a sua chave diretamente, por isso só um dos seus códigos de recuperação inicia sessão nele."
+            "value": "Esta conta recusa inícios de sessão aprovados na página do seu servidor, e este dispositivo não consegue pedir aqui a sua chave de segurança diretamente, por isso só um dos seus códigos de recuperação inicia sessão nele."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот аккаунт не принимает входы, подтвержденные на странице вашего сервера, а это устройство здесь не может само запросить ваш ключ, поэтому войти на нем можно только с одним из ваших кодов восстановления."
+            "value": "Этот аккаунт не принимает входы, подтвержденные на странице вашего сервера, а это устройство здесь не может само запросить ваш ключ безопасности, поэтому войти на нем можно только с одним из ваших кодов восстановления."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det här kontot nekar inloggningar som godkänts på din servers sida, och den här enheten kan inte fråga din nyckel själv här, så bara en av dina återställningskoder kan logga in på den."
+            "value": "Det här kontot nekar inloggningar som godkänts på din servers sida, och den här enheten kan inte fråga din säkerhetsnyckel själv här, så bara en av dina återställningskoder kan logga in på den."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บัญชีนี้ไม่รับการลงชื่อเข้าใช้ที่อนุมัติบนหน้าของเซิร์ฟเวอร์ของคุณ และอุปกรณ์นี้ขอคีย์ของคุณโดยตรงที่นี่ไม่ได้ จึงลงชื่อเข้าใช้บนอุปกรณ์นี้ได้ด้วยรหัสกู้คืนเท่านั้น"
+            "value": "บัญชีนี้ไม่รับการลงชื่อเข้าใช้ที่อนุมัติบนหน้าของเซิร์ฟเวอร์ของคุณ และอุปกรณ์นี้ขอคีย์ความปลอดภัยของคุณโดยตรงที่นี่ไม่ได้ จึงลงชื่อเข้าใช้บนอุปกรณ์นี้ได้ด้วยรหัสกู้คืนเท่านั้น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesap, sunucunuzun sayfasında onaylanan oturum açmaları reddeder ve bu cihaz burada anahtarınıza kendisi soramaz, bu yüzden bu cihazda yalnızca kurtarma kodlarınızdan biriyle oturum açılabilir."
+            "value": "Bu hesap, sunucunuzun sayfasında onaylanan oturum açmaları reddeder ve bu cihaz burada güvenlik anahtarınıza kendisi soramaz, bu yüzden bu cihazda yalnızca kurtarma kodlarınızdan biriyle oturum açılabilir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей обліковий запис забороняє входи, схвалені на сторінці вашого сервера, а цей пристрій не може тут сам запитати ваш ключ, тож увійти на ньому можна лише одним із ваших кодів відновлення."
+            "value": "Цей обліковий запис забороняє входи, схвалені на сторінці вашого сервера, а цей пристрій не може тут сам запитати ваш ключ безпеки, тож увійти на ньому можна лише одним із ваших кодів відновлення."
           }
         },
         "vi": {
@@ -92526,13 +92526,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此账户拒绝在你的服务器页面上批准的登录，而此设备无法在这里直接询问你的密钥，所以只能用你的某个恢复码在此设备上登录。"
+            "value": "此账户拒绝在你的服务器页面上批准的登录，而此设备无法在这里直接询问你的安全密钥，所以只能用你的某个恢复码在此设备上登录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個帳號拒絕在你伺服器頁面上核准的登入，而這台裝置無法在這裡直接詢問你的金鑰，所以只有你的其中一個復原碼能在這台裝置上登入。"
+            "value": "這個帳號拒絕在你伺服器頁面上核准的登入，而這台裝置無法在這裡直接詢問你的安全金鑰，所以只有你的其中一個復原碼能在這台裝置上登入。"
           }
         }
       }
@@ -92549,37 +92549,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Konto lehnt Anmeldungen ab, die auf der Seite deines Servers freigegeben wurden. Anmelden kannst du dich hier deshalb nur mit deinem Schlüssel oder einem deiner Wiederherstellungscodes."
+            "value": "Dieses Konto lehnt Anmeldungen ab, die auf der Seite deines Servers freigegeben wurden. Anmelden kannst du dich hier deshalb nur mit deinem Sicherheitsschlüssel oder einem deiner Wiederherstellungscodes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta cuenta rechaza los inicios de sesión aprobados en la página de tu servidor, así que aquí solo sirven para iniciar sesión tu llave o uno de tus códigos de recuperación."
+            "value": "Esta cuenta rechaza los inicios de sesión aprobados en la página de tu servidor, así que aquí solo sirven para iniciar sesión tu llave de seguridad o uno de tus códigos de recuperación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce compte refuse les connexions approuvées sur la page de votre serveur : seule votre clé ou l’un de vos codes de récupération permet de se connecter ici."
+            "value": "Ce compte refuse les connexions approuvées sur la page de votre serveur : seule votre clé de sécurité ou l’un de vos codes de récupération permet de se connecter ici."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह खाता आपके सर्वर के पेज पर मंज़ूर किए गए साइन-इन अस्वीकार करता है, इसलिए यहां सिर्फ़ आपकी कुंजी या आपका कोई रिकवरी कोड ही साइन इन करता है।"
+            "value": "यह खाता आपके सर्वर के पेज पर मंज़ूर किए गए साइन-इन अस्वीकार करता है, इसलिए यहां सिर्फ़ आपकी सुरक्षा कुंजी या आपका कोई रिकवरी कोड ही साइन इन करता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Akun ini menolak proses masuk yang disetujui di halaman server Anda, jadi hanya kunci Anda atau salah satu kode pemulihan Anda yang dapat dipakai masuk di sini."
+            "value": "Akun ini menolak proses masuk yang disetujui di halaman server Anda, jadi hanya kunci keamanan Anda atau salah satu kode pemulihan Anda yang dapat dipakai masuk di sini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo account rifiuta gli accessi approvati sulla pagina del tuo server, quindi qui consentono l’accesso solo la tua chiave o uno dei tuoi codici di recupero."
+            "value": "Questo account rifiuta gli accessi approvati sulla pagina del tuo server, quindi qui consentono l’accesso solo la tua chiave di sicurezza o uno dei tuoi codici di recupero."
           }
         },
         "ja": {
@@ -92597,7 +92597,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit account weigert inlogpogingen die zijn goedgekeurd op de pagina van je server, dus alleen met je sleutel of een van je herstelcodes kun je hier inloggen."
+            "value": "Dit account weigert inlogpogingen die zijn goedgekeurd op de pagina van je server, dus alleen met je beveiligingssleutel of een van je herstelcodes kun je hier inloggen."
           }
         },
         "pl": {
@@ -92609,43 +92609,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta conta recusa entradas aprovadas na página do seu servidor, então só sua chave ou um dos seus códigos de recuperação permite entrar aqui."
+            "value": "Esta conta recusa entradas aprovadas na página do seu servidor, então só sua chave de segurança ou um dos seus códigos de recuperação permite entrar aqui."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta conta recusa inícios de sessão aprovados na página do seu servidor, por isso só a sua chave ou um dos seus códigos de recuperação inicia sessão aqui."
+            "value": "Esta conta recusa inícios de sessão aprovados na página do seu servidor, por isso só a sua chave de segurança ou um dos seus códigos de recuperação inicia sessão aqui."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот аккаунт не принимает входы, подтвержденные на странице вашего сервера, поэтому войти здесь можно только с вашим ключом или одним из кодов восстановления."
+            "value": "Этот аккаунт не принимает входы, подтвержденные на странице вашего сервера, поэтому войти здесь можно только с вашим ключом безопасности или одним из кодов восстановления."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det här kontot nekar inloggningar som godkänts på din servers sida, så bara din nyckel eller en av dina återställningskoder kan logga in här."
+            "value": "Det här kontot nekar inloggningar som godkänts på din servers sida, så bara din säkerhetsnyckel eller en av dina återställningskoder kan logga in här."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บัญชีนี้ไม่รับการลงชื่อเข้าใช้ที่อนุมัติบนหน้าของเซิร์ฟเวอร์ของคุณ จึงลงชื่อเข้าใช้ที่นี่ได้ด้วยคีย์หรือรหัสกู้คืนของคุณเท่านั้น"
+            "value": "บัญชีนี้ไม่รับการลงชื่อเข้าใช้ที่อนุมัติบนหน้าของเซิร์ฟเวอร์ของคุณ จึงลงชื่อเข้าใช้ที่นี่ได้ด้วยคีย์ความปลอดภัยหรือรหัสกู้คืนของคุณเท่านั้น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesap, sunucunuzun sayfasında onaylanan oturum açmaları reddeder, bu yüzden burada yalnızca anahtarınızla ya da kurtarma kodlarınızdan biriyle oturum açılabilir."
+            "value": "Bu hesap, sunucunuzun sayfasında onaylanan oturum açmaları reddeder, bu yüzden burada yalnızca güvenlik anahtarınızla ya da kurtarma kodlarınızdan biriyle oturum açılabilir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей обліковий запис забороняє входи, схвалені на сторінці вашого сервера, тож увійти тут можна лише вашим ключем або одним із ваших кодів відновлення."
+            "value": "Цей обліковий запис забороняє входи, схвалені на сторінці вашого сервера, тож увійти тут можна лише вашим ключем безпеки або одним із ваших кодів відновлення."
           }
         },
         "vi": {
@@ -92663,7 +92663,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個帳號拒絕在你伺服器頁面上核准的登入，所以只有你的金鑰或其中一個復原碼能在這裡登入。"
+            "value": "這個帳號拒絕在你伺服器頁面上核准的登入，所以只有你的安全金鑰或其中一個復原碼能在這裡登入。"
           }
         }
       }
@@ -94514,43 +94514,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Anmeldung dieses Geräts kann deine Schlüssel nicht ändern (sie wurde auf der Seite des Servers freigegeben oder hat begonnen, bevor das Konto Schlüssel hatte): Melde dich hier erneut mit einem Wiederherstellungscode an oder ändere sie auf einem Gerät, das es kann."
+            "value": "Die Anmeldung dieses Geräts kann deine Sicherheitsschlüssel nicht ändern (sie wurde auf der Seite des Servers freigegeben oder hat begonnen, bevor das Konto welche hatte): Melde dich hier erneut mit einem Wiederherstellungscode an oder ändere sie auf einem Gerät, das es kann."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El inicio de sesión de este dispositivo no puede cambiar tus llaves (se aprobó en la página del servidor o empezó antes de que la cuenta tuviera llaves): vuelve a iniciar sesión aquí con un código de recuperación o cámbialas desde un dispositivo que pueda hacerlo."
+            "value": "El inicio de sesión de este dispositivo no puede cambiar tus llaves de seguridad (se aprobó en la página del servidor o empezó antes de que la cuenta tuviera llaves): vuelve a iniciar sesión aquí con un código de recuperación o cámbialas desde un dispositivo que pueda hacerlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion de cet appareil ne peut pas modifier vos clés (elle a été approuvée sur la page du serveur, ou commencée avant que le compte ait des clés) : reconnectez-vous ici avec un code de récupération, ou modifiez-les depuis un appareil qui le peut."
+            "value": "La connexion de cet appareil ne peut pas modifier vos clés de sécurité (elle a été approuvée sur la page du serveur, ou commencée avant que le compte ait des clés) : reconnectez-vous ici avec un code de récupération, ou modifiez-les depuis un appareil qui le peut."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस का साइन-इन आपकी कुंजियां नहीं बदल सकता (इसे सर्वर के पेज पर मंज़ूर किया गया था, या यह खाते में कुंजियां होने से पहले शुरू हुआ था): यहां रिकवरी कोड से फिर से साइन इन करें, या उन्हें किसी ऐसे डिवाइस से बदलें जो बदल सकता हो।"
+            "value": "इस डिवाइस का साइन-इन आपकी सुरक्षा कुंजियां नहीं बदल सकता (इसे सर्वर के पेज पर मंज़ूर किया गया था, या यह खाते में कुंजियां होने से पहले शुरू हुआ था): यहां रिकवरी कोड से फिर से साइन इन करें, या उन्हें किसी ऐसे डिवाइस से बदलें जो बदल सकता हो।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proses masuk perangkat ini tidak dapat mengubah kunci Anda (proses itu disetujui di halaman server, atau dimulai sebelum akun memiliki kunci): masuk lagi di sini dengan kode pemulihan, atau ubah dari perangkat yang bisa."
+            "value": "Proses masuk perangkat ini tidak dapat mengubah kunci keamanan Anda (proses itu disetujui di halaman server, atau dimulai sebelum akun memiliki kunci): masuk lagi di sini dengan kode pemulihan, atau ubah dari perangkat yang bisa."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’accesso di questo dispositivo non può modificare le tue chiavi (è stato approvato sulla pagina del server, o è iniziato prima che l’account avesse delle chiavi): accedi di nuovo qui con un codice di recupero, oppure modificale da un dispositivo che può farlo."
+            "value": "L’accesso di questo dispositivo non può modificare le tue chiavi di sicurezza (è stato approvato sulla pagina del server, o è iniziato prima che l’account avesse delle chiavi): accedi di nuovo qui con un codice di recupero, oppure modificale da un dispositivo che può farlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスのサインインではキーを変更できません（サーバーのページで承認されたか、アカウントにキーが設定される前に開始されたため）。リカバリーコードでここにもう一度サインインするか、変更できるデバイスから変更してください。"
+            "value": "このデバイスのサインインではセキュリティキーを変更できません（サーバーのページで承認されたか、アカウントにセキュリティキーが設定される前に開始されたため）。リカバリーコードでここにもう一度サインインするか、変更できるデバイスから変更してください。"
           }
         },
         "ko": {
@@ -94562,55 +94562,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Met de inlogsessie van dit apparaat kun je je sleutels niet wijzigen (hij is goedgekeurd op de pagina van de server, of gestart voordat het account sleutels had): log hier opnieuw in met een herstelcode, of wijzig ze vanaf een apparaat dat het wel kan."
+            "value": "Met de inlogsessie van dit apparaat kun je je beveiligingssleutels niet wijzigen (hij is goedgekeurd op de pagina van de server, of gestart voordat het account beveiligingssleutels had): log hier opnieuw in met een herstelcode, of wijzig ze vanaf een apparaat dat het wel kan."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logowanie na tym urządzeniu nie może zmieniać Twoich kluczy (zostało zatwierdzone na stronie serwera albo rozpoczęte, zanim konto miało klucze): zaloguj się tu ponownie kodem odzyskiwania albo zmień je z urządzenia, które może to zrobić."
+            "value": "Logowanie na tym urządzeniu nie może zmieniać Twoich kluczy bezpieczeństwa (zostało zatwierdzone na stronie serwera albo rozpoczęte, zanim konto miało klucze): zaloguj się tu ponownie kodem odzyskiwania albo zmień je z urządzenia, które może to zrobić."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A entrada deste dispositivo não pode alterar suas chaves (ela foi aprovada na página do servidor ou começou antes de a conta ter chaves): entre aqui de novo com um código de recuperação ou altere-as em um dispositivo que possa."
+            "value": "A entrada deste dispositivo não pode alterar suas chaves de segurança (ela foi aprovada na página do servidor ou começou antes de a conta ter chaves): entre aqui de novo com um código de recuperação ou altere-as em um dispositivo que possa."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sessão deste dispositivo não pode alterar as suas chaves (foi aprovada na página do servidor ou iniciada antes de a conta ter chaves): inicie sessão aqui novamente com um código de recuperação, ou altere-as a partir de um dispositivo que o possa fazer."
+            "value": "A sessão deste dispositivo não pode alterar as suas chaves de segurança (foi aprovada na página do servidor ou iniciada antes de a conta ter chaves): inicie sessão aqui novamente com um código de recuperação, ou altere-as a partir de um dispositivo que o possa fazer."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вход на этом устройстве не может изменять ваши ключи (он был подтвержден на странице сервера или начат до того, как у аккаунта появились ключи): войдите здесь снова с кодом восстановления или измените их с устройства, которое может это сделать."
+            "value": "Вход на этом устройстве не может изменять ваши ключи безопасности (он был подтвержден на странице сервера или начат до того, как у аккаунта появились ключи): войдите здесь снова с кодом восстановления или измените их с устройства, которое может это сделать."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den här enhetens inloggning kan inte ändra dina nycklar (den godkändes på serverns sida, eller startades innan kontot hade nycklar): logga in här igen med en återställningskod, eller ändra dem från en enhet som kan."
+            "value": "Den här enhetens inloggning kan inte ändra dina säkerhetsnycklar (den godkändes på serverns sida, eller startades innan kontot hade några): logga in här igen med en återställningskod, eller ändra dem från en enhet som kan."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การลงชื่อเข้าใช้ของอุปกรณ์นี้เปลี่ยนคีย์ของคุณไม่ได้ (เพราะได้รับการอนุมัติบนหน้าของเซิร์ฟเวอร์ หรือเริ่มก่อนที่บัญชีจะมีคีย์) ลงชื่อเข้าใช้ที่นี่อีกครั้งด้วยรหัสกู้คืน หรือเปลี่ยนคีย์จากอุปกรณ์ที่ทำได้"
+            "value": "การลงชื่อเข้าใช้ของอุปกรณ์นี้เปลี่ยนคีย์ความปลอดภัยของคุณไม่ได้ (เพราะได้รับการอนุมัติบนหน้าของเซิร์ฟเวอร์ หรือเริ่มก่อนที่บัญชีจะมีคีย์) ลงชื่อเข้าใช้ที่นี่อีกครั้งด้วยรหัสกู้คืน หรือเปลี่ยนคีย์ความปลอดภัยจากอุปกรณ์ที่ทำได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu cihazın oturumu anahtarlarınızı değiştiremez (sunucunun sayfasında onaylandı ya da hesabın anahtarları olmadan önce başladı): burada bir kurtarma koduyla yeniden oturum açın ya da anahtarları bunu yapabilen bir cihazdan değiştirin."
+            "value": "Bu cihazın oturumu güvenlik anahtarlarınızı değiştiremez (sunucunun sayfasında onaylandı ya da hesabın güvenlik anahtarları olmadan önce başladı): burada bir kurtarma koduyla yeniden oturum açın ya da anahtarları bunu yapabilen bir cihazdan değiştirin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вхід на цьому пристрої не може змінювати ваші ключі (його схвалено на сторінці сервера або розпочато ще до того, як в облікового запису з’явилися ключі): увійдіть тут знову з кодом відновлення або змініть їх із пристрою, який це може."
+            "value": "Вхід на цьому пристрої не може змінювати ваші ключі безпеки (його схвалено на сторінці сервера або розпочато ще до того, як в облікового запису з’явилися ключі): увійдіть тут знову з кодом відновлення або змініть їх із пристрою, який це може."
           }
         },
         "vi": {
@@ -94622,13 +94622,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此设备的登录无法更改你的密钥（它是在服务器页面上批准的，或是在账户拥有密钥之前开始的）：请在这里用恢复码重新登录，或从可以更改的设备上进行更改。"
+            "value": "此设备的登录无法更改你的安全密钥（它是在服务器页面上批准的，或是在账户拥有安全密钥之前开始的）：请在这里用恢复码重新登录，或从可以更改的设备上进行更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這台裝置的登入無法變更你的金鑰（它是在伺服器頁面上核准的，或是在帳號有金鑰之前開始的）：請在這裡用復原碼重新登入，或從可以變更的裝置進行變更。"
+            "value": "這台裝置的登入無法變更你的安全金鑰（它是在伺服器頁面上核准的，或是在帳號有安全金鑰之前開始的）：請在這裡用復原碼重新登入，或從可以變更的裝置進行變更。"
           }
         }
       }
@@ -95169,37 +95169,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit diesem Schlüssel meldet sich dieses Konto nicht an. Versuch einen anderen Schlüssel."
+            "value": "Mit diesem Sicherheitsschlüssel meldet sich dieses Konto nicht an. Versuch einen anderen Sicherheitsschlüssel."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta llave no es una de las que usa esta cuenta para iniciar sesión. Prueba con otra llave."
+            "value": "Esta llave de seguridad no es una de las que usa esta cuenta para iniciar sesión. Prueba con otra."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce compte ne se connecte pas avec cette clé. Essayez une autre clé."
+            "value": "Ce compte ne se connecte pas avec cette clé de sécurité. Essayez-en une autre."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कुंजी उन कुंजियों में नहीं है जिनसे यह खाता साइन इन करता है। कोई दूसरी कुंजी आज़माएं।"
+            "value": "यह सुरक्षा कुंजी उन कुंजियों में नहीं है जिनसे यह खाता साइन इन करता है। कोई दूसरी सुरक्षा कुंजी आज़माएं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci ini bukan kunci yang dipakai akun ini untuk masuk. Coba kunci lain."
+            "value": "Kunci keamanan ini bukan yang dipakai akun ini untuk masuk. Coba kunci keamanan lain."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa chiave non è tra quelle con cui accede questo account. Prova un’altra chiave."
+            "value": "Questa chiave di sicurezza non è tra quelle con cui accede questo account. Provane un’altra."
           }
         },
         "ja": {
@@ -95217,73 +95217,73 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Met deze sleutel logt dit account niet in. Probeer een andere sleutel."
+            "value": "Met deze beveiligingssleutel logt dit account niet in. Probeer een andere beveiligingssleutel."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To konto nie loguje się tym kluczem. Spróbuj innego klucza."
+            "value": "To konto nie loguje się tym kluczem bezpieczeństwa. Spróbuj innego klucza bezpieczeństwa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave não é uma das que esta conta usa para entrar. Tente outra chave."
+            "value": "Esta chave de segurança não é uma das que esta conta usa para entrar. Tente outra chave de segurança."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave não é uma das que esta conta usa para iniciar sessão. Experimente outra chave."
+            "value": "Esta chave de segurança não é uma das que esta conta usa para iniciar sessão. Experimente outra chave de segurança."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот ключ не используется для входа в этот аккаунт. Попробуйте другой ключ."
+            "value": "Этот ключ безопасности не используется для входа в этот аккаунт. Попробуйте другой ключ безопасности."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den här nyckeln används inte för inloggning på det här kontot. Försök med en annan nyckel."
+            "value": "Den här säkerhetsnyckeln används inte för inloggning på det här kontot. Försök med en annan säkerhetsnyckel."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บัญชีนี้ไม่ได้ใช้คีย์นี้ลงชื่อเข้าใช้ ลองคีย์อื่น"
+            "value": "บัญชีนี้ไม่ได้ใช้คีย์ความปลอดภัยนี้ลงชื่อเข้าใช้ ลองคีย์ความปลอดภัยอื่น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesap bu anahtarla oturum açmıyor. Başka bir anahtar deneyin."
+            "value": "Bu hesap bu güvenlik anahtarıyla oturum açmıyor. Başka bir güvenlik anahtarı deneyin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей ключ не використовується для входу в цей обліковий запис. Спробуйте інший ключ."
+            "value": "Цей ключ безпеки не використовується для входу в цей обліковий запис. Спробуйте інший ключ безпеки."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tài khoản này không dùng khóa bảo mật này để đăng nhập. Hãy thử khóa khác."
+            "value": "Tài khoản này không dùng khóa bảo mật này để đăng nhập. Hãy thử khóa bảo mật khác."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密钥不是此账户用来登录的密钥。请换一个密钥再试。"
+            "value": "此安全密钥不是此账户用来登录的安全密钥。请换一个安全密钥再试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這把金鑰不是這個帳號用來登入的金鑰。請換一把金鑰再試。"
+            "value": "這把安全金鑰不是這個帳號用來登入的安全金鑰。請換一把安全金鑰再試。"
           }
         }
       }
@@ -95300,43 +95300,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Schlüssel braucht seine PIN. Gib sie ein und tippe dann auf „Meinen Sicherheitsschlüssel verwenden“."
+            "value": "Dieser Sicherheitsschlüssel braucht seine PIN. Gib sie ein und tippe dann auf „Meinen Sicherheitsschlüssel verwenden“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta llave pide su PIN. Escríbelo y toca Usar mi llave de seguridad."
+            "value": "Esta llave de seguridad pide su PIN. Escríbelo y toca Usar mi llave de seguridad."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette clé demande son code PIN. Saisissez-le, puis touchez Utiliser ma clé de sécurité."
+            "value": "Cette clé de sécurité demande son code PIN. Saisissez-le, puis touchez Utiliser ma clé de sécurité."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कुंजी अपना PIN मांग रही है। उसे लिखें, फिर मेरी सुरक्षा कुंजी इस्तेमाल करें पर टैप करें।"
+            "value": "यह सुरक्षा कुंजी अपना PIN मांग रही है। उसे लिखें, फिर मेरी सुरक्षा कुंजी इस्तेमाल करें पर टैप करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci ini memerlukan PIN-nya. Ketik PIN, lalu ketuk Gunakan kunci keamanan saya."
+            "value": "Kunci keamanan ini memerlukan PIN-nya. Ketik PIN, lalu ketuk Gunakan kunci keamanan saya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa chiave richiede il suo PIN. Inseriscilo, poi tocca Usa la mia chiave di sicurezza."
+            "value": "Questa chiave di sicurezza richiede il suo PIN. Inseriscilo, poi tocca Usa la mia chiave di sicurezza."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このキーにはPINが必要です。PINを入力してから、「セキュリティキーを使う」をタップしてください。"
+            "value": "このセキュリティキーにはPINが必要です。PINを入力してから、「セキュリティキーを使う」をタップしてください。"
           }
         },
         "ko": {
@@ -95348,73 +95348,73 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze sleutel vraagt om de pincode. Typ die en tik dan op Mijn beveiligingssleutel gebruiken."
+            "value": "Deze beveiligingssleutel vraagt om de pincode. Typ die en tik dan op Mijn beveiligingssleutel gebruiken."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten klucz wymaga PIN-u. Wpisz go, a potem stuknij Użyj mojego klucza bezpieczeństwa."
+            "value": "Ten klucz bezpieczeństwa wymaga PIN-u. Wpisz go, a potem stuknij Użyj mojego klucza bezpieczeństwa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave pede o PIN. Digite-o e toque em Usar minha chave de segurança."
+            "value": "Esta chave de segurança pede o PIN. Digite-o e toque em Usar minha chave de segurança."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave pede o respetivo PIN. Introduza-o e toque em Usar a minha chave de segurança."
+            "value": "Esta chave de segurança pede o respetivo PIN. Introduza-o e toque em Usar a minha chave de segurança."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот ключ запрашивает PIN-код. Введите его, затем нажмите «Использовать мой ключ безопасности»."
+            "value": "Этот ключ безопасности запрашивает PIN-код. Введите его, затем нажмите «Использовать мой ключ безопасности»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den här nyckeln vill ha sin PIN-kod. Ange den och tryck sedan på Använd min säkerhetsnyckel."
+            "value": "Den här säkerhetsnyckeln vill ha sin PIN-kod. Ange den och tryck sedan på Använd min säkerhetsnyckel."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์นี้ต้องการ PIN พิมพ์ PIN แล้วแตะ “ใช้คีย์ความปลอดภัยของฉัน”"
+            "value": "คีย์ความปลอดภัยนี้ต้องการ PIN พิมพ์ PIN แล้วแตะ “ใช้คีย์ความปลอดภัยของฉัน”"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu anahtar PIN’ini istiyor. PIN’i girin, ardından Güvenlik anahtarımı kullan’a dokunun."
+            "value": "Bu güvenlik anahtarı PIN’ini istiyor. PIN’i girin, ardından Güvenlik anahtarımı kullan’a dokunun."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей ключ запитує PIN-код. Введіть його, а потім торкніться «Використати ключ безпеки»."
+            "value": "Цей ключ безпеки запитує PIN-код. Введіть його, а потім торкніться «Використати ключ безпеки»."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa này cần mã PIN. Hãy nhập mã, rồi chạm vào Dùng khóa bảo mật của tôi."
+            "value": "Khóa bảo mật này cần mã PIN. Hãy nhập mã, rồi chạm vào Dùng khóa bảo mật của tôi."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此密钥需要 PIN 码。请输入后轻点“使用我的安全密钥”。"
+            "value": "此安全密钥需要 PIN 码。请输入后轻点“使用我的安全密钥”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這把金鑰需要它的 PIN 碼。請輸入後點一下「使用我的安全金鑰」。"
+            "value": "這把安全金鑰需要它的 PIN 碼。請輸入後點一下「使用我的安全金鑰」。"
           }
         }
       }
@@ -98627,37 +98627,37 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu oft hintereinander eine falsche PIN. Nimm den Schlüssel weg und versuch es dann noch einmal."
+            "value": "Zu oft hintereinander eine falsche PIN. Nimm den Sicherheitsschlüssel weg und versuch es dann noch einmal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demasiados PIN incorrectos seguidos. Aparta la llave y vuelve a intentarlo."
+            "value": "Demasiados PIN incorrectos seguidos. Aparta la llave de seguridad y vuelve a intentarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trop de codes PIN incorrects d’affilée. Éloignez la clé, puis réessayez."
+            "value": "Trop de codes PIN incorrects d’affilée. Éloignez la clé de sécurité, puis réessayez."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "लगातार बहुत ज़्यादा गलत PIN डाले गए। कुंजी हटाएं, फिर से कोशिश करें।"
+            "value": "लगातार बहुत ज़्यादा गलत PIN डाले गए। सुरक्षा कुंजी हटाएं, फिर से कोशिश करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terlalu banyak PIN salah berturut-turut. Jauhkan kuncinya, lalu coba lagi."
+            "value": "Terlalu banyak PIN salah berturut-turut. Jauhkan kunci keamanan, lalu coba lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Troppi PIN errati di seguito. Allontana la chiave, poi riprova."
+            "value": "Troppi PIN errati di seguito. Allontana la chiave di sicurezza, poi riprova."
           }
         },
         "ja": {
@@ -98675,55 +98675,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te vaak achter elkaar een onjuiste pincode. Haal de sleutel weg en probeer het opnieuw."
+            "value": "Te vaak achter elkaar een onjuiste pincode. Haal de beveiligingssleutel weg en probeer het opnieuw."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zbyt wiele błędnych PIN-ów z rzędu. Odsuń klucz, a potem spróbuj ponownie."
+            "value": "Zbyt wiele błędnych PIN-ów z rzędu. Odsuń klucz bezpieczeństwa, a potem spróbuj ponownie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "PINs incorretos demais seguidos. Afaste a chave e tente de novo."
+            "value": "PINs incorretos demais seguidos. Afaste a chave de segurança e tente de novo."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demasiados PIN errados seguidos. Afaste a chave e tente novamente."
+            "value": "Demasiados PIN errados seguidos. Afaste a chave de segurança e tente novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Слишком много неверных PIN-кодов подряд. Уберите ключ, затем повторите попытку."
+            "value": "Слишком много неверных PIN-кодов подряд. Уберите ключ безопасности, затем повторите попытку."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "För många felaktiga PIN-koder i rad. Ta bort nyckeln och försök sedan igen."
+            "value": "För många felaktiga PIN-koder i rad. Ta bort säkerhetsnyckeln och försök sedan igen."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใส่ PIN ผิดติดต่อกันหลายครั้งเกินไป นำคีย์ออก แล้วลองอีกครั้ง"
+            "value": "ใส่ PIN ผิดติดต่อกันหลายครั้งเกินไป นำคีย์ความปลอดภัยออก แล้วลองอีกครั้ง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arka arkaya çok fazla yanlış PIN girildi. Anahtarı uzaklaştırın, ardından tekrar deneyin."
+            "value": "Arka arkaya çok fazla yanlış PIN girildi. Güvenlik anahtarını uzaklaştırın, ardından tekrar deneyin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Забагато неправильних PIN-кодів поспіль. Приберіть ключ, а потім спробуйте ще раз."
+            "value": "Забагато неправильних PIN-кодів поспіль. Приберіть ключ безпеки, а потім спробуйте ще раз."
           }
         },
         "vi": {
@@ -98735,13 +98735,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连续输错 PIN 码的次数过多。请将密钥移开，然后重试。"
+            "value": "连续输错 PIN 码的次数过多。请将安全密钥移开，然后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "連續輸錯 PIN 碼太多次。請將金鑰移開，然後再試一次。"
+            "value": "連續輸錯 PIN 碼太多次。請將安全金鑰移開，然後再試一次。"
           }
         }
       }
@@ -98889,43 +98889,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berühre deinen Schlüssel noch einmal (2 von 2)."
+            "value": "Berühre deinen Sicherheitsschlüssel noch einmal (2 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a tocar tu llave (2 de 2)."
+            "value": "Vuelve a tocar tu llave de seguridad (2 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez encore une fois votre clé (2 sur 2)."
+            "value": "Touchez encore une fois votre clé de sécurité (2 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी को एक बार फिर छुएं (2 में से 2)।"
+            "value": "अपनी सुरक्षा कुंजी को एक बार फिर छुएं (2 में से 2)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sentuh kunci Anda sekali lagi (2 dari 2)."
+            "value": "Sentuh kunci keamanan Anda sekali lagi (2 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca ancora una volta la chiave (2 di 2)."
+            "value": "Tocca ancora una volta la chiave di sicurezza (2 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度キーに触れてください（2/2）。"
+            "value": "もう一度セキュリティキーに触れてください（2/2）。"
           }
         },
         "ko": {
@@ -98937,7 +98937,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raak je sleutel nog een keer aan (2 van 2)."
+            "value": "Raak je beveiligingssleutel nog een keer aan (2 van 2)."
           }
         },
         "pl": {
@@ -98949,43 +98949,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque na sua chave mais uma vez (2 de 2)."
+            "value": "Toque na sua chave de segurança mais uma vez (2 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque novamente na sua chave (2 de 2)."
+            "value": "Toque novamente na sua chave de segurança (2 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коснитесь ключа еще раз (2 из 2)."
+            "value": "Коснитесь ключа безопасности еще раз (2 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rör vid nyckeln en gång till (2 av 2)."
+            "value": "Rör vid säkerhetsnyckeln en gång till (2 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แตะคีย์อีกครั้ง (2 จาก 2)"
+            "value": "แตะคีย์ความปลอดภัยอีกครั้ง (2 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınıza bir kez daha dokunun (2/2)."
+            "value": "Güvenlik anahtarınıza bir kez daha dokunun (2/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Торкніться ключа ще раз (2 з 2)."
+            "value": "Торкніться ключа безпеки ще раз (2 з 2)."
           }
         },
         "vi": {
@@ -98997,13 +98997,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次触摸密钥（第 2 次，共 2 次）。"
+            "value": "再次触摸安全密钥（第 2 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再觸碰金鑰一次（第 2 次，共 2 次）。"
+            "value": "再觸碰安全金鑰一次（第 2 次，共 2 次）。"
           }
         }
       }
@@ -103474,43 +103474,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwende deinen Schlüssel noch einmal (2 von 2)."
+            "value": "Verwende deinen Sicherheitsschlüssel noch einmal (2 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a usar tu llave (2 de 2)."
+            "value": "Vuelve a usar tu llave de seguridad (2 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez encore une fois votre clé (2 sur 2)."
+            "value": "Utilisez encore une fois votre clé de sécurité (2 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अपनी कुंजी एक बार फिर इस्तेमाल करें (2 में से 2)।"
+            "value": "अपनी सुरक्षा कुंजी एक बार फिर इस्तेमाल करें (2 में से 2)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gunakan kunci Anda sekali lagi (2 dari 2)."
+            "value": "Gunakan kunci keamanan Anda sekali lagi (2 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa ancora una volta la chiave (2 di 2)."
+            "value": "Usa ancora una volta la chiave di sicurezza (2 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度キーを使ってください（2/2）。"
+            "value": "もう一度セキュリティキーを使ってください（2/2）。"
           }
         },
         "ko": {
@@ -103522,7 +103522,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gebruik je sleutel nog een keer (2 van 2)."
+            "value": "Gebruik je beveiligingssleutel nog een keer (2 van 2)."
           }
         },
         "pl": {
@@ -103534,43 +103534,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use sua chave mais uma vez (2 de 2)."
+            "value": "Use sua chave de segurança mais uma vez (2 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use novamente a sua chave (2 de 2)."
+            "value": "Use novamente a sua chave de segurança (2 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используйте ключ еще раз (2 из 2)."
+            "value": "Используйте ключ безопасности еще раз (2 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Använd nyckeln en gång till (2 av 2)."
+            "value": "Använd säkerhetsnyckeln en gång till (2 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใช้คีย์อีกครั้ง (2 จาก 2)"
+            "value": "ใช้คีย์ความปลอดภัยอีกครั้ง (2 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anahtarınızı bir kez daha kullanın (2/2)."
+            "value": "Güvenlik anahtarınızı bir kez daha kullanın (2/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скористайтеся ключем ще раз (2 з 2)."
+            "value": "Скористайтеся ключем безпеки ще раз (2 з 2)."
           }
         },
         "vi": {
@@ -103582,13 +103582,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再次使用密钥（第 2 次，共 2 次）。"
+            "value": "再次使用安全密钥（第 2 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再使用金鑰一次（第 2 次，共 2 次）。"
+            "value": "再使用安全金鑰一次（第 2 次，共 2 次）。"
           }
         }
       }
@@ -103605,43 +103605,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verwende deinen Schlüssel, wenn du dazu aufgefordert wirst (1 von 2)."
+            "value": "Verwende deinen Sicherheitsschlüssel, wenn du dazu aufgefordert wirst (1 von 2)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa tu llave cuando se te pida (1 de 2)."
+            "value": "Usa tu llave de seguridad cuando se te pida (1 de 2)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilisez votre clé quand on vous le demande (1 sur 2)."
+            "value": "Utilisez votre clé de sécurité quand on vous le demande (1 sur 2)."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पूछे जाने पर अपनी कुंजी इस्तेमाल करें (2 में से 1)।"
+            "value": "पूछे जाने पर अपनी सुरक्षा कुंजी इस्तेमाल करें (2 में से 1)।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gunakan kunci Anda saat diminta (1 dari 2)."
+            "value": "Gunakan kunci keamanan Anda saat diminta (1 dari 2)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa la chiave quando richiesto (1 di 2)."
+            "value": "Usa la chiave di sicurezza quando richiesto (1 di 2)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "求められたらキーを使ってください（1/2）。"
+            "value": "求められたらセキュリティキーを使ってください（1/2）。"
           }
         },
         "ko": {
@@ -103653,7 +103653,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gebruik je sleutel als erom wordt gevraagd (1 van 2)."
+            "value": "Gebruik je beveiligingssleutel als erom wordt gevraagd (1 van 2)."
           }
         },
         "pl": {
@@ -103665,43 +103665,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use sua chave quando ela for pedida (1 de 2)."
+            "value": "Use sua chave de segurança quando ela for pedida (1 de 2)."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use a sua chave quando lhe for pedido (1 de 2)."
+            "value": "Use a sua chave de segurança quando lhe for pedido (1 de 2)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используйте ключ, когда появится запрос (1 из 2)."
+            "value": "Используйте ключ безопасности, когда появится запрос (1 из 2)."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Använd nyckeln när du blir ombedd (1 av 2)."
+            "value": "Använd säkerhetsnyckeln när du blir ombedd (1 av 2)."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใช้คีย์ของคุณเมื่อระบบขอ (1 จาก 2)"
+            "value": "ใช้คีย์ความปลอดภัยของคุณเมื่อระบบขอ (1 จาก 2)"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstendiğinde anahtarınızı kullanın (1/2)."
+            "value": "İstendiğinde güvenlik anahtarınızı kullanın (1/2)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скористайтеся ключем, коли попросять (1 з 2)."
+            "value": "Скористайтеся ключем безпеки, коли попросять (1 з 2)."
           }
         },
         "vi": {
@@ -103713,13 +103713,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收到提示时使用你的密钥（第 1 次，共 2 次）。"
+            "value": "收到提示时使用你的安全密钥（第 1 次，共 2 次）。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "出現提示時使用你的金鑰（第 1 次，共 2 次）。"
+            "value": "出現提示時使用你的安全金鑰（第 1 次，共 2 次）。"
           }
         }
       }
@@ -110443,43 +110443,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein aktuelles Plaintext-Passwort, mit dem du entsperrst. Es signiert diese Änderung, damit niemand, der dein entsperrtes Gerät in der Hand hat, einen eigenen Schlüssel hinzufügen kann."
+            "value": "Dein aktuelles Plaintext-Passwort, mit dem du entsperrst. Es signiert diese Änderung, damit niemand, der dein entsperrtes Gerät in der Hand hat, einen eigenen Sicherheitsschlüssel hinzufügen kann."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu contraseña actual de Plaintext, con la que desbloqueas. Firma este cambio, para que nadie que tenga tu dispositivo desbloqueado pueda añadir una llave propia."
+            "value": "Tu contraseña actual de Plaintext, con la que desbloqueas. Firma este cambio, para que nadie que tenga tu dispositivo desbloqueado pueda añadir una llave de seguridad propia."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre mot de passe Plaintext actuel, celui avec lequel vous déverrouillez. Il signe cette modification, pour que personne ayant en main votre appareil déverrouillé ne puisse ajouter sa propre clé."
+            "value": "Votre mot de passe Plaintext actuel, celui avec lequel vous déverrouillez. Il signe cette modification, pour que personne ayant en main votre appareil déverrouillé ne puisse ajouter sa propre clé de sécurité."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका मौजूदा Plaintext पासवर्ड, जिससे आप अनलॉक करते हैं। यह इस बदलाव पर हस्ताक्षर करता है, इसलिए आपका अनलॉक डिवाइस हाथ में लिए कोई भी व्यक्ति अपनी खुद की कुंजी नहीं जोड़ सकता।"
+            "value": "आपका मौजूदा Plaintext पासवर्ड, जिससे आप अनलॉक करते हैं। यह इस बदलाव पर हस्ताक्षर करता है, इसलिए आपका अनलॉक डिवाइस हाथ में लिए कोई भी व्यक्ति अपनी खुद की सुरक्षा कुंजी नहीं जोड़ सकता।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kata sandi Plaintext Anda saat ini, yang Anda pakai untuk membuka kunci. Kata sandi ini menandatangani perubahan ini, jadi siapa pun yang memegang perangkat Anda dalam keadaan tidak terkunci tidak dapat menambahkan kuncinya sendiri."
+            "value": "Kata sandi Plaintext Anda saat ini, yang Anda pakai untuk membuka kunci. Kata sandi ini menandatangani perubahan ini, jadi siapa pun yang memegang perangkat Anda dalam keadaan tidak terkunci tidak dapat menambahkan kunci keamanannya sendiri."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua attuale password di Plaintext, quella con cui sblocchi. Firma questa modifica, così nessuno che abbia in mano il tuo dispositivo sbloccato può aggiungere una propria chiave."
+            "value": "La tua attuale password di Plaintext, quella con cui sblocchi. Firma questa modifica, così nessuno che abbia in mano il tuo dispositivo sbloccato può aggiungere una propria chiave di sicurezza."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在のPlaintextのパスワード（ロック解除に使うもの）です。この変更に署名するため、ロック解除されたデバイスを手にした人が自分のキーを追加することはできません。"
+            "value": "現在のPlaintextのパスワード（ロック解除に使うもの）です。この変更に署名するため、ロック解除されたデバイスを手にした人が自分のセキュリティキーを追加することはできません。"
           }
         },
         "ko": {
@@ -110491,55 +110491,55 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je huidige Plaintext-wachtwoord, waarmee je ontgrendelt. Het ondertekent deze wijziging, zodat niemand die je ontgrendelde apparaat in handen heeft een eigen sleutel kan toevoegen."
+            "value": "Je huidige Plaintext-wachtwoord, waarmee je ontgrendelt. Het ondertekent deze wijziging, zodat niemand die je ontgrendelde apparaat in handen heeft een eigen beveiligingssleutel kan toevoegen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje obecne hasło Plaintext, którym odblokowujesz aplikację. Podpisuje tę zmianę, więc nikt, kto trzyma Twoje odblokowane urządzenie, nie może dodać własnego klucza."
+            "value": "Twoje obecne hasło Plaintext, którym odblokowujesz aplikację. Podpisuje tę zmianę, więc nikt, kto trzyma Twoje odblokowane urządzenie, nie może dodać własnego klucza bezpieczeństwa."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sua senha atual do Plaintext, a que você usa para desbloquear. Ela assina esta alteração, para que ninguém com seu dispositivo desbloqueado nas mãos consiga adicionar uma chave própria."
+            "value": "Sua senha atual do Plaintext, a que você usa para desbloquear. Ela assina esta alteração, para que ninguém com seu dispositivo desbloqueado nas mãos consiga adicionar uma chave de segurança própria."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua palavra-passe atual do Plaintext, a que usa para desbloquear. Assina esta alteração, para que ninguém com o seu dispositivo desbloqueado possa adicionar uma chave própria."
+            "value": "A sua palavra-passe atual do Plaintext, a que usa para desbloquear. Assina esta alteração, para que ninguém com o seu dispositivo desbloqueado possa adicionar uma chave de segurança própria."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш текущий пароль Plaintext, которым вы разблокируете приложение. Он подписывает это изменение, поэтому никто, у кого в руках ваше разблокированное устройство, не сможет добавить свой ключ."
+            "value": "Ваш текущий пароль Plaintext, которым вы разблокируете приложение. Он подписывает это изменение, поэтому никто, у кого в руках ваше разблокированное устройство, не сможет добавить свой ключ безопасности."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt nuvarande Plaintext-lösenord, det du låser upp med. Det signerar ändringen, så att ingen som har din upplåsta enhet kan lägga till en egen nyckel."
+            "value": "Ditt nuvarande Plaintext-lösenord, det du låser upp med. Det signerar ändringen, så att ingen som har din upplåsta enhet kan lägga till en egen säkerhetsnyckel."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รหัสผ่าน Plaintext ปัจจุบันของคุณที่ใช้ปลดล็อก รหัสผ่านนี้ใช้ลงนามการเปลี่ยนแปลงนี้ ผู้ที่ถืออุปกรณ์ที่ปลดล็อกอยู่ของคุณจึงเพิ่มคีย์ของตัวเองไม่ได้"
+            "value": "รหัสผ่าน Plaintext ปัจจุบันของคุณที่ใช้ปลดล็อก รหัสผ่านนี้ใช้ลงนามการเปลี่ยนแปลงนี้ ผู้ที่ถืออุปกรณ์ที่ปลดล็อกอยู่ของคุณจึงเพิ่มคีย์ความปลอดภัยของตัวเองไม่ได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilidi açarken kullandığınız mevcut Plaintext parolanız. Bu değişikliği imzalar, böylece kilidi açık cihazınızı elinde tutan hiç kimse kendi anahtarını ekleyemez."
+            "value": "Kilidi açarken kullandığınız mevcut Plaintext parolanız. Bu değişikliği imzalar, böylece kilidi açık cihazınızı elinde tutan hiç kimse kendi güvenlik anahtarını ekleyemez."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш поточний пароль Plaintext, яким ви розблоковуєте. Він підписує цю зміну, тож ніхто, у чиїх руках ваш розблокований пристрій, не зможе додати власний ключ."
+            "value": "Ваш поточний пароль Plaintext, яким ви розблоковуєте. Він підписує цю зміну, тож ніхто, у чиїх руках ваш розблокований пристрій, не зможе додати власний ключ безпеки."
           }
         },
         "vi": {
@@ -110551,13 +110551,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你当前的 Plaintext 密码，也就是你用来解锁的密码。它会为此更改签名，这样即使有人拿着你已解锁的设备，也无法添加他们自己的密钥。"
+            "value": "你当前的 Plaintext 密码，也就是你用来解锁的密码。它会为此更改签名，这样即使有人拿着你已解锁的设备，也无法添加他们自己的安全密钥。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你目前的 Plaintext 密碼，也就是你用來解鎖的密碼。它會為這項變更簽章，所以拿著你已解鎖裝置的人無法新增自己的金鑰。"
+            "value": "你目前的 Plaintext 密碼，也就是你用來解鎖的密碼。它會為這項變更簽章，所以拿著你已解鎖裝置的人無法新增自己的安全金鑰。"
           }
         }
       }
@@ -111360,115 +111360,115 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Sicherheitsschlüssel hat diese Anmeldung noch nicht freigegeben. Öffne die Freigabeseite, berühre dort deinen Schlüssel und fahre dann fort."
+            "value": "Dein Sicherheitsschlüssel hat diese Anmeldung noch nicht freigegeben. Öffne die Freigabeseite, berühre ihn dort und fahre dann fort."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu llave de seguridad todavía no aprobó este inicio de sesión. Abre la página de aprobación, toca allí tu llave y luego continúa."
+            "value": "Tu llave de seguridad todavía no aprobó este inicio de sesión. Abre la página de aprobación, tócala allí y luego continúa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre clé de sécurité n’a pas encore approuvé cette connexion. Ouvrez la page d’approbation, touchez-y votre clé, puis continuez."
+            "value": "Votre clé de sécurité n’a pas encore approuvé cette connexion. Ouvrez la page d’approbation, touchez-y votre clé de sécurité, puis continuez."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपकी सुरक्षा कुंजी ने अभी यह साइन-इन मंज़ूर नहीं किया है। मंज़ूरी पेज खोलें, वहां अपनी कुंजी छुएं, फिर जारी रखें।"
+            "value": "आपकी सुरक्षा कुंजी ने अभी यह साइन-इन मंज़ूर नहीं किया है। मंज़ूरी पेज खोलें, वहां अपनी सुरक्षा कुंजी छुएं, फिर जारी रखें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci keamanan Anda belum menyetujui proses masuk ini. Buka halaman persetujuan, sentuh kunci Anda di sana, lalu lanjutkan."
+            "value": "Kunci keamanan Anda belum menyetujui proses masuk ini. Buka halaman persetujuan, sentuh kunci keamanan Anda di sana, lalu lanjutkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua chiave di sicurezza non ha ancora approvato questo accesso. Apri la pagina di approvazione, tocca lì la chiave, poi continua."
+            "value": "La tua chiave di sicurezza non ha ancora approvato questo accesso. Apri la pagina di approvazione, tocca lì la chiave di sicurezza, poi continua."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セキュリティキーはまだこのサインインを承認していません。承認ページを開いてキーに触れてから、続けてください。"
+            "value": "セキュリティキーはまだこのサインインを承認していません。承認ページを開いてセキュリティキーに触れてから、続けてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보안 키가 아직 이 로그인을 승인하지 않았어요. 승인 페이지를 열고 그곳에서 키를 터치한 다음 계속하세요."
+            "value": "보안 키가 아직 이 로그인을 승인하지 않았어요. 승인 페이지를 열고 그곳에서 보안 키를 터치한 다음 계속하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je beveiligingssleutel heeft dit inloggen nog niet goedgekeurd. Open de goedkeuringspagina, raak daar je sleutel aan en ga dan verder."
+            "value": "Je beveiligingssleutel heeft dit inloggen nog niet goedgekeurd. Open de goedkeuringspagina, raak hem daar aan en ga dan verder."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klucz bezpieczeństwa nie zatwierdził jeszcze tego logowania. Otwórz stronę zatwierdzania, dotknij tam klucza, a potem kontynuuj."
+            "value": "Klucz bezpieczeństwa nie zatwierdził jeszcze tego logowania. Otwórz stronę zatwierdzania, dotknij tam klucza bezpieczeństwa, a potem kontynuuj."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sua chave de segurança ainda não aprovou esta entrada. Abra a página de aprovação, toque na sua chave lá e depois continue."
+            "value": "Sua chave de segurança ainda não aprovou esta entrada. Abra a página de aprovação, toque na sua chave de segurança lá e depois continue."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua chave de segurança ainda não aprovou este início de sessão. Abra a página de aprovação, toque lá na sua chave e depois continue."
+            "value": "A sua chave de segurança ainda não aprovou este início de sessão. Abra a página de aprovação, toque lá na sua chave de segurança e depois continue."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ безопасности еще не подтвердил этот вход. Откройте страницу подтверждения, коснитесь там ключа, затем продолжите."
+            "value": "Ключ безопасности еще не подтвердил этот вход. Откройте страницу подтверждения, коснитесь там ключа безопасности, затем продолжите."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din säkerhetsnyckel har inte godkänt inloggningen än. Öppna godkännandesidan, rör vid nyckeln där och fortsätt sedan."
+            "value": "Din säkerhetsnyckel har inte godkänt inloggningen än. Öppna godkännandesidan, rör vid den där och fortsätt sedan."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์ความปลอดภัยของคุณยังไม่ได้อนุมัติการลงชื่อเข้าใช้นี้ เปิดหน้าอนุมัติ แตะคีย์ที่นั่น แล้วดำเนินการต่อ"
+            "value": "คีย์ความปลอดภัยของคุณยังไม่ได้อนุมัติการลงชื่อเข้าใช้นี้ เปิดหน้าอนุมัติ แตะคีย์ความปลอดภัยที่นั่น แล้วดำเนินการต่อ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Güvenlik anahtarınız bu oturum açmayı henüz onaylamadı. Onay sayfasını açın, orada anahtarınıza dokunun, ardından devam edin."
+            "value": "Güvenlik anahtarınız bu oturum açmayı henüz onaylamadı. Onay sayfasını açın, orada güvenlik anahtarınıza dokunun, ardından devam edin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ безпеки ще не схвалив цей вхід. Відкрийте сторінку схвалення, торкніться там ключа, а потім продовжте."
+            "value": "Ключ безпеки ще не схвалив цей вхід. Відкрийте сторінку схвалення, торкніться там ключа безпеки, а потім продовжте."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa bảo mật của bạn chưa phê duyệt lần đăng nhập này. Hãy mở trang phê duyệt, chạm vào khóa ở đó, rồi tiếp tục."
+            "value": "Khóa bảo mật của bạn chưa phê duyệt lần đăng nhập này. Hãy mở trang phê duyệt, chạm vào khóa bảo mật ở đó, rồi tiếp tục."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的安全密钥还没有批准此次登录。请打开批准页面，在那里触摸密钥，然后继续。"
+            "value": "你的安全密钥还没有批准此次登录。请打开批准页面，在那里触摸安全密钥，然后继续。"
           }
         },
         "zh-Hant": {
@@ -111515,7 +111515,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunci keamanan Anda masih sibuk dengan proses masuk sebelumnya. Sentuh kunci itu atau tunggu sebentar, lalu coba lagi."
+            "value": "Kunci keamanan Anda masih sibuk dengan proses masuk sebelumnya. Sentuh kunci keamanan Anda atau tunggu sebentar, lalu coba lagi."
           }
         },
         "it": {
@@ -111527,7 +111527,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セキュリティキーはまだ前のサインインの処理中です。キーに触れるか少し待ってから、もう一度お試しください。"
+            "value": "セキュリティキーはまだ前のサインインの処理中です。セキュリティキーに触れるか少し待ってから、もう一度お試しください。"
           }
         },
         "ko": {
@@ -111575,7 +111575,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คีย์ความปลอดภัยของคุณยังทำงานกับการลงชื่อเข้าใช้ครั้งก่อนอยู่ แตะคีย์หรือรอสักครู่ แล้วลองอีกครั้ง"
+            "value": "คีย์ความปลอดภัยของคุณยังทำงานกับการลงชื่อเข้าใช้ครั้งก่อนอยู่ แตะคีย์ความปลอดภัยหรือรอสักครู่ แล้วลองอีกครั้ง"
           }
         },
         "tr": {
@@ -111593,7 +111593,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khóa bảo mật vẫn đang bận với một lần đăng nhập trước. Hãy chạm vào khóa hoặc chờ một lát, rồi thử lại."
+            "value": "Khóa bảo mật vẫn đang bận với một lần đăng nhập trước. Hãy chạm vào khóa bảo mật hoặc chờ một lát, rồi thử lại."
           }
         },
         "zh-Hans": {

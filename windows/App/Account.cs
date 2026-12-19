@@ -44,7 +44,7 @@ sealed class AccountPage
         this.model = model;
         this.known = known;
         this.close = close;
-        pw = Password("Password", "", _ => { }, () => _ = Unlock());
+        pw = Password(L("Password"), "", _ => { }, () => _ = Unlock());
         team = new TeamSection(model, known.Id, ShowVerify);
         signinKeys = new SigninKeysSection(model, known.Id) { SessionsEnded = () => _ = Load() };
         // Devices (and people) are read again whenever the page comes back on screen, after a failed read too.
@@ -108,83 +108,83 @@ sealed class AccountPage
         if (pairing != null) { host.Child = pairing; return; }
         var info = Info;
         var sk = model.Store.SecretKey(known.Id);
-        var back = Icon(Symbol.Back, "Settings", Leave);
+        var back = Icon(BackSymbol, L("Settings"), Leave);
         back.HorizontalAlignment = HorizontalAlignment.Left;
         var col = Col(12, back, Title(known.Username, 26), Muted(known.Host, 14));
 
         var who = Col(8,
-            Col(2, Label("Username"), T(known.Username, 14, mono: true)),
-            Col(2, Label("Server"), T(known.Server, 14, mono: true).Also(t => t.IsTextSelectionEnabled = true)));
+            Col(2, Label(L("Username")), T(known.Username, 14, mono: true)),
+            Col(2, Label(L("Server")), T(known.Server, 14, mono: true).Also(t => t.IsTextSelectionEnabled = true)));
         if (info != null)
         {
-            who.Children.Add(Col(2, Label("Your fingerprint"), T(info.Fingerprint, 14, mono: true).Also(t => t.IsTextSelectionEnabled = true)));
-            if (info.Admin) who.Children.Add(Muted("Server admin"));
+            who.Children.Add(Col(2, Label(L("Your fingerprint")), T(info.Fingerprint, 14, mono: true).Also(t => t.IsTextSelectionEnabled = true)));
+            if (info.Admin) who.Children.Add(Muted(L("Server admin")));
         }
         col.Children.Add(Card(who, 14));
 
         if (info?.Plan is { } plan)
         {
-            var p = Col(6, Col(2, Label("Plan"), T(Text.Plan(plan))));
-            if (plan.Lapsed) p.Children.Add(Muted("This account is read-only until its plan is renewed. You can still read and export items and delete them for good, and new changes wait on this PC until then. If it stays read-only for 12 months with no sign-in, it may be deleted, along with the vaults nobody else uses.", 12));
+            var p = Col(6, Col(2, Label(L("Plan")), T(Text.Plan(plan))));
+            if (plan.Lapsed) p.Children.Add(Muted(L("This account is read-only until its plan is renewed. You can still read and export items and delete them for good, and new changes wait on this PC until then. If it stays read-only for 12 months with no sign-in, it may be deleted, along with the vaults nobody else uses."), 12));
             // Rust passes on only a Stripe page on Stripe's own host. Windows has no app store between us and paying.
             if (plan.Checkout is { } url && Uri.TryCreate(url, UriKind.Absolute, out var page) && page.Scheme == "https")
-                p.Children.Add(new HyperlinkButton { Content = $"Subscribe at {page.Host}", NavigateUri = page, Padding = new Thickness(0, 4, 0, 4) });
+                p.Children.Add(new HyperlinkButton { Content = Lf("Subscribe at {host}", ("host", page.Host)), NavigateUri = page, Padding = new Thickness(0, 4, 0, 4) });
             // Rust passes on only Stripe's portal or a store's subscriptions page.
             if (plan.Manage is { } m && Uri.TryCreate(m, UriKind.Absolute, out var manage) && manage.Scheme == "https")
-                p.Children.Add(new HyperlinkButton { Content = $"Manage subscription at {manage.Host}", NavigateUri = manage, Padding = new Thickness(0, 4, 0, 4) });
+                p.Children.Add(new HyperlinkButton { Content = Lf("Manage subscription at {host}", ("host", manage.Host)), NavigateUri = manage, Padding = new Thickness(0, 4, 0, 4) });
             col.Children.Add(Card(p, 14));
         }
 
         if (info == null)
         {
-            col.Children.Add(Label("Locked").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Locked")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (keyStep != null && model.KeyPage != null) col.Children.Add(keyStep.View.Detach());
             else
             {
                 keyStep = null;
-                pw.Header = Header($"Password for {known.Username}");
-                AutomationProperties.SetName(pw, $"Password for {known.Username}");
+                pw.Header = Header(Lf("Password for {name}", ("name", known.Username)));
+                AutomationProperties.SetName(pw, Lf("Password for {name}", ("name", known.Username)));
                 pw.IsEnabled = !busy;
                 col.Children.Add(pw.Detach());
                 if (ErrorNote(error) is { } e) col.Children.Add(e);
-                col.Children.Add(Primary(busy ? "Unlocking…" : "Unlock", () => _ = Unlock(), !busy).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
+                col.Children.Add(Primary(busy ? L("Unlocking…") : L("Unlock"), () => _ = Unlock(), !busy).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
             }
         }
         else
         {
             col.Children.Add(team.View.Detach());
-            col.Children.Add(Label("Add a device").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
-            col.Children.Add(Muted("On the new device, choose Sign in, then Show a code to scan, and scan it here."));
-            col.Children.Add(Primary("Scan a code on the new device", ShowPairing, sk != null && !model.Running.Contains("pair/" + known.Id))
+            col.Children.Add(Label(L("Add a device")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Muted(L("On the new device, choose Sign in, then Show a code to scan, and scan it here.")));
+            col.Children.Add(Primary(L("Scan a code on the new device"), ShowPairing, sk != null && !model.Running.Contains("pair/" + known.Id))
                 .Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 240; }));
-            col.Children.Add(Muted("Or show this PC's code. On the new device, choose Scan your Emergency Kit or another device."));
-            col.Children.Add(Muted("That code holds your Secret Key, so only show it to your own devices."));
+            col.Children.Add(Muted(L("Or show this PC's code. On the new device, choose Scan your Emergency Kit or another device.")));
+            col.Children.Add(Muted(L("That code holds your Secret Key, so only show it to your own devices.")));
             if (code != null)
             {
-                col.Children.Add(QrImage(code, 240, "Sign-in code").Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
-                col.Children.Add(T("Scan this only with the Plaintext app. It holds your Secret Key.", 13, semibold: true));
-                col.Children.Add(Spread(Muted("It hides itself in a minute.", 12), Link("Hide it now", () => { code = null; Refresh(); })));
+                col.Children.Add(QrImage(code, 240, L("Sign-in code")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
+                col.Children.Add(T(L("Scan this only with the Plaintext app. It holds your Secret Key."), 13, semibold: true));
+                col.Children.Add(Spread(Muted(L("It hides itself in a minute."), 12), Link(L("Hide it now"), () => { code = null; Refresh(); })));
             }
-            else col.Children.Add(Secondary("Show the code", ShowCode, sk != null).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            else col.Children.Add(Secondary(L("Show the code"), ShowCode, sk != null).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
 
-            col.Children.Add(Label("Emergency Kit").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Emergency Kit")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (sk == null) col.Children.Add(Note(Model.LostKey));
             else
             {
-                col.Children.Add(Row(8,
-                    Secondary("Save as PDF", () => GiveKit(() => OnboardingScreen.SaveKitFile(model, sk, known.Server, known.Username)), icon: Symbol.Save),
-                    Secondary("Print", () => GiveKit(() => OnboardingScreen.PrintKit(model, sk, known.Server, known.Username)), icon: Symbol.Print),
-                    Secondary("Copy as text", () => GiveKit(() =>
+                col.Children.Add(Wrap(8,
+                    Secondary(L("Save as PDF"), () => GiveKit(() => OnboardingScreen.SaveKitFile(model, sk, known.Server, known.Username)), icon: Symbol.Save),
+                    Secondary(L("Print"), () => GiveKit(() => OnboardingScreen.PrintKit(model, sk, known.Server, known.Username)), icon: Symbol.Print),
+                    Secondary(L("Copy as text"), () => GiveKit(() =>
                     {
-                        model.Copy(Kit.AsText(sk, known.Server, known.Username), "Emergency Kit");
+                        model.Copy(Kit.AsText(sk, known.Server, known.Username), L("Emergency Kit"));
                         return Task.CompletedTask;
                     }), icon: Symbol.Copy)));
             }
 
-            col.Children.Add(Label("Password").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
-            col.Children.Add(Secondary("Change password", () => { changing = ChangePassword(); Build(); }, sk != null).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            col.Children.Add(Label(L("Password")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Secondary(L("Change password"), () => { changing = ChangePassword(); Build(); }, sk != null).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
 
-            col.Children.Add(Label("Devices").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Devices")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (sessionsError != null) col.Children.Add(ErrorNote(sessionsError));
             else if (sessions == null) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
             else
@@ -196,16 +196,16 @@ sealed class AccountPage
                 {
                     var ending = model.Running.Contains("session/" + s.Id);
                     var here = s.Current || s.Id == hello;
-                    var row = Spread(Col(0, T(s.Device, 15), Muted(s.Current ? "This PC" : here ? "This PC, for Windows Hello" : $"Since {Text.Day(s.Created)}", 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
+                    var row = Spread(Col(0, T(s.Device, 15), Muted(s.Current ? L("This PC") : here ? L("This PC, for Windows Hello") : Lf("Since {date}", ("date", Text.Day(s.Created))), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
                         here ? null : new Button
                         {
-                            Content = T("Sign out", 14, P.Danger),
+                            Content = T(L("Sign out"), 14, P.Danger),
                             IsEnabled = !ending,
                             Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
                             BorderThickness = new Thickness(0),
                         }.Also(b =>
                         {
-                            AutomationProperties.SetName(b, $"Sign out {s.Device}");
+                            AutomationProperties.SetName(b, Lf("Sign out {device}", ("device", s.Device)));
                             b.Click += (_, _) => model.Act("session/" + s.Id, async () =>
                             {
                                 await model.Call(c => c.EndSession(known.Id, s.Id));
@@ -225,21 +225,21 @@ sealed class AccountPage
 
         var signOut = new Button
         {
-            Content = T("Sign out of this account", 14, P.Danger),
+            Content = T(L("Sign out of this account"), 14, P.Danger),
             Margin = new Thickness(0, 16, 0, 24),
             MinHeight = 40,
             CornerRadius = new CornerRadius(8),
         };
         signOut.Click += async (_, _) =>
         {
-            if (await Confirm(host.XamlRoot, $"Sign out of {known.Name}?", "This PC forgets the account and its Secret Key. To use it here again, sign in with its Emergency Kit.", "Sign out"))
+            if (await Confirm(host.XamlRoot, Lf("Sign out of {name}?", ("name", known.Name)), L("This PC forgets the account and its Secret Key. To use it here again, sign in with its Emergency Kit."), L("Sign out")))
                 model.Act("signout/" + known.Id, () => model.SignOut(known.Id));
         };
         col.Children.Add(signOut);
         if (info != null)
         {
             signOut.Margin = new Thickness(0, 16, 0, 0);
-            var delete = new Button { Content = T("Delete account", 14, P.Danger), Margin = new Thickness(0, 4, 0, 24), MinHeight = 40, CornerRadius = new CornerRadius(8) };
+            var delete = new Button { Content = T(L("Delete account"), 14, P.Danger), Margin = new Thickness(0, 4, 0, 24), MinHeight = 40, CornerRadius = new CornerRadius(8) };
             delete.Click += (_, _) =>
             {
                 if (model.Store.SecretKey(known.Id) == null) model.Say(Model.LostKey);
@@ -254,33 +254,33 @@ sealed class AccountPage
     /// <summary>Everyone else on the server, as Android's People: an admin disables anyone but themselves.</summary>
     void People(StackPanel col, AccountInfo info)
     {
-        col.Children.Add(Label("Everyone on this server").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        col.Children.Add(Label(L("Everyone on this server")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         if (usersError != null) { col.Children.Add(ErrorNote(usersError)); return; }
         if (users == null) { col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left }); return; }
         var others = users.Where(u => u.Username != info.Username).ToArray();
-        if (others.Length == 0) { col.Children.Add(Muted("Nobody else has an account here yet.")); return; }
+        if (others.Length == 0) { col.Children.Add(Muted(L("Nobody else has an account here yet."))); return; }
         var list = Col(0);
         foreach (var u in others)
         {
             var key = $"disable/{known.Id}/{u.Username}";
             var who = Col(0, T(u.Username, 15, u.Disabled ? P.Muted : null)).Also(c => c.VerticalAlignment = VerticalAlignment.Center);
-            if (u.IsAgent) who.Children.Add(Muted(u.Owner is { } o ? $"Agent of {o}" : "Agent", 12));
+            if (u.IsAgent) who.Children.Add(Muted(u.Owner is { } o ? Lf("Agent of {owner}", ("owner", o)) : L("Agent"), 12));
             var row = Spread(who, u.Disabled
-                ? Muted("Disabled", 14).Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 12, 0); })
+                ? Muted(L("Disabled"), 14).Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(0, 0, 12, 0); })
                 : new Button
                 {
-                    Content = T("Disable", 14, P.Danger),
+                    Content = T(L("Disable"), 14, P.Danger),
                     IsEnabled = !model.Running.Contains(key),
                     Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
                     BorderThickness = new Thickness(0),
                 }.Also(b =>
                 {
-                    AutomationProperties.SetName(b, $"Disable {u.Username}");
+                    AutomationProperties.SetName(b, Lf("Disable {name}", ("name", u.Username)));
                     b.Click += async (_, _) =>
                     {
-                        if (!await Confirm(host.XamlRoot, $"Disable {u.Username}?",
-                            u.IsAgent ? "The agent can't sign in any more, and its sessions end. This can't be undone." : "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.",
-                            "Disable")) return;
+                        if (!await Confirm(host.XamlRoot, Lf("Disable {name}?", ("name", u.Username)),
+                            u.IsAgent ? L("The agent can't sign in any more, and its sessions end. This can't be undone.") : L("They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone."),
+                            L("Disable"))) return;
                         model.Act(key, async () =>
                         {
                             try { await model.Call(c => c.DisableUser(known.Id, u.Username)); }
@@ -301,24 +301,24 @@ sealed class AccountPage
     async Task DeleteAccount(PlanInfo? plan)
     {
         var error = SharingPage.ErrorText();
-        var password = Password("Password", "", _ => { });
-        var limited = Muted("A shared vault that counts against your storage is deleted for everyone if none of the others has room for it, unless you created it, still own it and this PC can open it: then your account can't be deleted until one of them has room or you remove them.", 12)
+        var password = Password(L("Password"), "", _ => { });
+        var limited = Muted(L("A shared vault that counts against your storage is deleted for everyone if none of the others has room for it, unless you created it, still own it and this PC can open it: then your account can't be deleted until one of them has room or you remove them."), 12)
             .Also(t => t.Visibility = Visibility.Collapsed);
         var body = Col(12,
-            T($"This deletes {known.Name} for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data."),
+            T(Lf("This deletes {account} for good, with its agents, inbox and share links, and every vault nobody else uses. Vaults you share stay with the other members. Nobody can undo this or recover the data.", ("account", known.Name))),
             plan == null ? null : T(DeletePlanText(plan.Billed)),
             limited,
             password,
-            Muted("Enter this account's password to confirm.", 12),
+            Muted(L("Enter this account's password to confirm."), 12),
             error);
         body.MaxWidth = 440;
         ContentDialog d = null!;
-        d = SharingPage.Sheet(host.XamlRoot, "Delete account", body, "Delete", error, async () =>
+        d = SharingPage.Sheet(host.XamlRoot, L("Delete account"), body, L("Delete"), error, async () =>
         {
             var pw = password.Password;
             await model.DeleteAccount(known.Id, pw);
             password.Password = "";
-            model.Flash($"Deleted {known.Name}");
+            model.Flash(Lf("Deleted {name}", ("name", known.Name)));
             return true;
         }, () => password.Password.Length > 0);
         password.PasswordChanged += (_, _) => d.IsPrimaryButtonEnabled = password.Password.Length > 0;
@@ -336,9 +336,9 @@ sealed class AccountPage
     /// <summary>Android's words: a store subscription isn't the server's to cancel.</summary>
     static string DeletePlanText(string? billed) => billed switch
     {
-        "play" => "Its plan ends with it, but its Google Play subscription doesn't: cancel it first under Manage subscription, or it keeps renewing.",
-        "apple" => "Its plan ends with it, but its App Store subscription doesn't: cancel it first under Manage subscription, or it keeps renewing.",
-        _ => "Its plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with.",
+        "play" => L("Its plan ends with it, but its Google Play subscription doesn't: cancel it first under Manage subscription, or it keeps renewing."),
+        "apple" => L("Its plan ends with it, but its App Store subscription doesn't: cancel it first under Manage subscription, or it keeps renewing."),
+        _ => L("Its plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with."),
     };
 
     /// <summary>
@@ -348,11 +348,11 @@ sealed class AccountPage
     /// </summary>
     void ShowPairing()
     {
-        pairScan = new QrInput(model, "That isn't a code from a new device's sign-in screen.", Paired, Ffi.IsPairingCode, "plaintext:pair:…", "Or paste its code");
-        var back = Icon(Symbol.Back, known.Username, ClosePairing);
+        pairScan = new QrInput(model, L("That isn't a code from a new device's sign-in screen."), Paired, Ffi.IsPairingCode, "plaintext:pair:…", L("Or paste its code"));
+        var back = Icon(BackSymbol, known.Username, ClosePairing);
         back.HorizontalAlignment = HorizontalAlignment.Left;
-        pairing = Ui.Page(Col(16, back, Title("Scan the new device's code", 26), Muted(known.Name, 14),
-            Muted("On the new device, choose Sign in, then Show a code to scan. Hold it up to this PC's camera, open it on this screen, or choose a photo or screenshot of it."),
+        pairing = Ui.Page(Col(16, back, Title(L("Scan the new device’s code"), 26), Muted(known.Name, 14),
+            Muted(L("On the new device, choose Sign in, then Show a code to scan. Hold it up to this PC's camera, open it on this screen, or choose a photo or screenshot of it.")),
             pairScan.View), 640);
         host.Child = pairing;
     }
@@ -376,9 +376,9 @@ sealed class AccountPage
         {
             var device = ask.Device();
             var ip = ask.Ip();
-            if (!await Confirm(host.XamlRoot, $"Sign in {device} as {known.Name}?",
-                "Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password." + (ip.Length > 0 ? $" It asked from {ip}." : ""),
-                "Sign it in", danger: false)) return false;
+            if (!await Confirm(host.XamlRoot, Lf("Sign in {device} as {name}?", ("device", device), ("name", known.Name)),
+                L("Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account. That device gets your username and Secret Key, and still needs your password.") + (ip.Length > 0 ? " " + Lf("It asked from {ip}.", ("ip", ip)) : ""),
+                L("Sign it in"), danger: false)) return false;
             var key = "pair/" + known.Id;
             if (!model.Running.Add(key)) return false;
             model.Notify();
@@ -388,7 +388,7 @@ sealed class AccountPage
             }
             catch (Exception e) { pairScan?.Error(Text.Error(e)); return false; }
             finally { model.Running.Remove(key); model.Notify(); }
-            model.Flash($"{device} is signing in: type your password there");
+            model.Flash(Lf("{device} is signing in: type your password there", ("device", device)));
         }
         ClosePairing();
         return true;
@@ -459,8 +459,8 @@ sealed class AccountPage
             cancel.IsEnabled = back.IsEnabled = !working;
         }
         void Close() { if (!working) { changing = null; Build(); } }
-        var current = Password("Current password", "", v => { old = v; Update(); });
-        go = Primary("Change password", () => _ = Change(), false);
+        var current = Password(L("Current password"), "", v => { old = v; Update(); });
+        go = Primary(L("Change password"), () => _ = Change(), false);
         async Task Change()
         {
             if (working) return;
@@ -470,9 +470,9 @@ sealed class AccountPage
             try
             {
                 await model.ChangePassword(known.Id, old, password);
-                model.Flash("Password changed");
+                model.Flash(L("Password changed"));
                 // The login signup saved isn't edited along with it.
-                model.Warn("If your Account vault has a login for this Plaintext account, update its password there too.");
+                model.Warn(L("If your Account vault has a login for this Plaintext account, update its password there too."));
                 working = false;
                 Close();
                 // The server ended the other sessions.
@@ -481,16 +481,16 @@ sealed class AccountPage
             catch (Exception e) { errorText.Text = Text.Error(e); }
             finally { working = false; Update(); }
         }
-        cancel = Secondary("Cancel", Close);
-        back = Icon(Symbol.Back, "Back", Close);
+        cancel = Secondary(L("Cancel"), Close);
+        back = Icon(BackSymbol, L("Back"), Close);
         back.HorizontalAlignment = HorizontalAlignment.Left;
         return Ui.Page(Col(16,
             back,
-            Title("Change password", 26),
+            Title(L("Change password"), 26),
             Muted(known.Name, 14),
             current,
-            OnboardingScreen.NewPassword(model, () => host.XamlRoot, "New password", "", v => { password = v; Update(); }),
-            Muted("Your other devices sign in again with the new password. Your Secret Key stays the same.", 12),
+            OnboardingScreen.NewPassword(model, () => host.XamlRoot, L("New password"), "", v => { password = v; Update(); }),
+            Muted(L("Your other devices sign in again with the new password. Your Secret Key stays the same."), 12),
             errorText,
             Row(12, go.Also(b => b.MinWidth = 180), cancel.Also(b => b.MinWidth = 120))), 640);
     }

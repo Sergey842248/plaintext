@@ -25,7 +25,7 @@ internal sealed class TeamRemoval(string username, (string Id, string Name)[] va
             catch (PlaintextException e) when (Regex.IsMatch(e.Message, "aren.t in the team")) { }
             Removed = true;
         }
-        if (!alsoVaults || Vaults.Count == 0) return $"{username} is out of your team.";
+        if (!alsoVaults || Vaults.Count == 0) return Lf("{name} is out of your team.", ("name", username));
         try
         {
             while (Vaults.Count > 0)
@@ -34,8 +34,8 @@ internal sealed class TeamRemoval(string username, (string Id, string Name)[] va
                 Vaults.RemoveAt(0);
             }
         }
-        catch (Exception e) { throw new UserError($"{username} is out of your team, but still in {Names}: {Text.Error(e)}"); }
-        return $"{username} is out of your team and its vaults.";
+        catch (Exception e) { throw new UserError(Lf("{name} is out of your team, but still in {vaults}: {error}", ("name", username), ("vaults", Names), ("error", Text.Error(e)))); }
+        return Lf("{name} is out of your team and its vaults.", ("name", username));
     }
 }
 
@@ -44,25 +44,21 @@ internal static partial class Text
     /// <summary><see cref="Day"/>, for a day a server sent that may be past what .NET holds.</summary>
     public static string DayOr(ulong seconds)
     {
-        const string beyond = "a day this PC can't show";
+        var beyond = L("a day this PC can't show");
         if (seconds > 253_402_300_799) return beyond; // past 9999, and past long's range
         try { return Day(seconds); }
         catch (ArgumentOutOfRangeException) { return beyond; } // the last hours of 9999, in a time zone east of UTC
     }
 
-    /// <summary>"paid until Dec 29, 2026", "its payment ran out on …" or "not paid for yet".</summary>
-    public static string Paid(TeamInfo t) =>
-        t.Until is not ulong until ? "not paid for yet" : t.Paid ? $"paid until {DayOr(until)}" : $"its payment ran out on {DayOr(until)}";
-
     /// <summary>"3 seats paid for (4 asked for)".</summary>
-    public static string Seats(TeamInfo t) => $"{t.Seats} seat{(t.Seats == 1 ? "" : "s")} paid for{(t.Asked != t.Seats ? $" ({t.Asked} asked for)" : "")}";
+    public static string Seats(TeamInfo t) => Lf("{n} seats paid for", ("n", t.Seats)) + (t.Asked != t.Seats ? " " + Lf("({count} asked for)", ("count", t.Asked)) : "");
 
     /// <summary>A member's line under their name: "You, the owner", or when they joined and last signed in, and "No seat".</summary>
     public static string TeamMember(TeamMemberInfo m)
     {
-        List<string> parts = m.IsMe ? ["you, the owner"] : [$"joined {DayOr(m.Joined)}", m.LastActive is ulong l ? $"last signed in {DayOr(l)}" : "never signed in"];
-        if (!m.Covered) parts.Add("No seat");
+        List<string> parts = m.IsMe ? [L("you, the owner")] : [Lf("joined {date}", ("date", DayOr(m.Joined))), m.LastActive is ulong l ? Lf("last signed in {date}", ("date", DayOr(l))) : L("never signed in")];
+        if (!m.Covered) parts.Add(L("No seat"));
         var s = string.Join(" · ", parts);
-        return char.ToUpperInvariant(s[0]) + s[1..];
+        return s[..1].ToUpper(System.Globalization.CultureInfo.GetCultureInfo(L10n.Language)) + s[1..];
     }
 }

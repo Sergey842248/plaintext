@@ -157,7 +157,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
     {
         try { return new JsonObject { ["ok"] = await Ask(msg) }; }
         catch (Refusal r) { return Error(r.Name, r.Message); }
-        catch (PlaintextException e) { return Error(Name(e), Text.Error(e)); }
+        catch (PlaintextException e) { return Error(Name(e), e.Message); } // English, as everything sent: the extension translates it itself
     }
 
     public static JsonObject Error(string name, string message) => new() { ["error"] = new JsonObject { ["name"] = name, ["message"] = message } };
@@ -476,7 +476,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         model.Changed += Wipe;
         try
         {
-            await Allowed($"Let {p.Name} unlock {k.Name}? It stays unlocked there for 12 hours.", epoch);
+            await Allowed(Lf("Let {name} unlock {account}? It stays unlocked there for 12 hours.", ("name", p.Name), ("account", k.Name)), epoch);
             Still(p);
             return new JsonObject
             {

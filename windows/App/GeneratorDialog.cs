@@ -21,11 +21,11 @@ static class GeneratorDialog
         var dialog = new ContentDialog
         {
             XamlRoot = root,
-            Title = "Generate a password",
-            PrimaryButtonText = "Use",
-            CloseButtonText = "Cancel",
+            Title = L("Generate a password"),
+            PrimaryButtonText = L("Use"),
+            CloseButtonText = L("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
-        };
+        }.Localized();
         Button copy = null!;
 
         void Set(GenOptions o, bool rebuild = false)
@@ -35,10 +35,10 @@ static class GeneratorDialog
             password = Ffi.GeneratePassword(o.Recipe());
             ((TextBlock)preview.Child).Text = password;
             meter.Content = Strength(password);
-            copy.Content = "Copy";
+            copy.Content = L("Copy");
             // An account password must be at least fair (what signup and change password ask for).
             var tooWeak = scope == GenScope.Account && Ffi.PasswordStrength(password).Level < 1;
-            note.Content = tooWeak ? Note("Too weak for your account password. Make it longer or add digits or symbols.") : null;
+            note.Content = tooWeak ? Note(L("Too weak for your account password. Make it longer or add digits or symbols.")) : null;
             dialog.IsPrimaryButtonEnabled = !tooWeak;
             if (rebuild) Options();
         }
@@ -68,38 +68,38 @@ static class GeneratorDialog
             options.Children.Clear();
             var kinds = GenOptions.Kinds(scope);
             var seg = new RadioButtons { MaxColumns = kinds.Length };
-            foreach (var k in kinds) seg.Items.Add(k switch { GenKind.Random => "Characters", GenKind.Words => "Words", _ => "PIN" });
+            foreach (var k in kinds) seg.Items.Add(k switch { GenKind.Random => L("Characters"), GenKind.Words => L("Words"), _ => L("PIN") });
             seg.SelectedIndex = Array.IndexOf(kinds, opts.Kind);
-            AutomationProperties.SetName(seg, "Kind of password");
+            AutomationProperties.SetName(seg, L("Kind of password"));
             seg.SelectionChanged += (_, _) => { if (seg.SelectedIndex >= 0 && kinds[seg.SelectedIndex] != opts.Kind) Set(opts with { Kind = kinds[seg.SelectedIndex] }, rebuild: true); };
             options.Children.Add(seg);
             switch (opts.Kind)
             {
                 case GenKind.Random:
-                    options.Children.Add(Number("Length", opts.Length, 8, 64, v => opts with { Length = v }));
-                    options.Children.Add(Switch("Digits", opts.Digits, v => opts with { Digits = v }));
-                    options.Children.Add(Switch("Symbols", opts.Symbols, v => opts with { Symbols = v }));
+                    options.Children.Add(Number(L("Length"), opts.Length, 8, 64, v => opts with { Length = v }));
+                    options.Children.Add(Switch(L("Digits"), opts.Digits, v => opts with { Digits = v }));
+                    options.Children.Add(Switch(L("Symbols"), opts.Symbols, v => opts with { Symbols = v }));
                     break;
                 case GenKind.Words:
-                    options.Children.Add(Number("Words", opts.Words, 3, 10, v => opts with { Words = v }));
-                    var sep = new ComboBox { Header = "Separator", ItemsSource = GenOptions.Separators.Select(x => x.Name).ToList() };
+                    options.Children.Add(Number(L("Words"), opts.Words, 3, 10, v => opts with { Words = v }));
+                    var sep = new ComboBox { Header = L("Separator"), ItemsSource = GenOptions.Separators.Select(x => x.Name).ToList() };
                     sep.SelectedIndex = Array.FindIndex(GenOptions.Separators, x => x.Value == opts.Separator);
                     sep.SelectionChanged += (_, _) => Set(opts with { Separator = GenOptions.Separators[sep.SelectedIndex].Value });
                     options.Children.Add(sep);
-                    options.Children.Add(Switch("Capitalize", opts.Capitalize, v => opts with { Capitalize = v }));
-                    options.Children.Add(Switch("Add a number", opts.Number, v => opts with { Number = v }));
+                    options.Children.Add(Switch(L("Capitalize"), opts.Capitalize, v => opts with { Capitalize = v }));
+                    options.Children.Add(Switch(L("Add a number"), opts.Number, v => opts with { Number = v }));
                     break;
                 default:
-                    options.Children.Add(Number("Length", opts.PinLength, 4, 12, v => opts with { PinLength = v }));
+                    options.Children.Add(Number(L("Length"), opts.PinLength, 4, 12, v => opts with { PinLength = v }));
                     break;
             }
         }
 
-        copy = Secondary("Copy", () => { model.Copy(password, "Password"); copy.Content = "Copied"; }, icon: Symbol.Copy);
+        copy = Secondary(L("Copy"), () => { model.Copy(password, L("Password")); copy.Content = L("Copied"); }, icon: Symbol.Copy);
         var buttons = new Grid { ColumnSpacing = 8 };
         buttons.ColumnDefinitions.Add(new ColumnDefinition());
         buttons.ColumnDefinitions.Add(new ColumnDefinition());
-        buttons.Children.Add(Secondary("Another one", () => Set(opts), icon: Symbol.Refresh));
+        buttons.Children.Add(Secondary(L("Another one"), () => Set(opts), icon: Symbol.Refresh));
         Grid.SetColumn(copy, 1);
         buttons.Children.Add(copy);
         Set(opts, rebuild: true);

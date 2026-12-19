@@ -27,7 +27,7 @@ sealed class ItemDetail
         var data = model.Item(r);
         if (data == null)
         {
-            View = new Grid { Children = { Muted("This item is no longer here.").Also(t => { t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; }) } };
+            View = new Grid { Children = { Muted(L("This item is no longer here.")).Also(t => { t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; }) } };
             return;
         }
         var vault = model.Vault(r.Account, r.Vault);
@@ -43,29 +43,29 @@ sealed class ItemDetail
         {
             if (canWrite)
             {
-                actions.Children.Add(Secondary("Restore", () => model.Restore(r)).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
-                actions.Children.Add(Secondary("Delete for good", () => { if (model.Summary(r) is { } s) _ = home.DeleteForGood(s, r); }).Also(b => { b.Foreground = P.Danger; b.HorizontalAlignment = HorizontalAlignment.Left; }));
+                actions.Children.Add(Secondary(L("Restore"), () => model.Restore(r)).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+                actions.Children.Add(Secondary(L("Delete for good"), () => { if (model.Summary(r) is { } s) _ = home.DeleteForGood(s, r); }).Also(b => { b.Foreground = P.Danger; b.HorizontalAlignment = HorizontalAlignment.Left; }));
             }
         }
         else
         {
-            actions.Children.Add(Icon(data.Favorite ? Symbol.SolidStar : Symbol.OutlineStar, data.Favorite ? "Remove from Favorites" : "Add to Favorites",
+            actions.Children.Add(Icon(data.Favorite ? Symbol.SolidStar : Symbol.OutlineStar, data.Favorite ? L("Remove from Favorites") : L("Add to Favorites"),
                 () => model.SetFlags(r, !data.Favorite, data.Archived), data.Favorite ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE0, 0xA8, 0)) : null).Also(b => b.IsEnabled = !flagging));
-            if (canEdit) actions.Children.Add(Icon(Symbol.Edit, "Edit (Ctrl+E)", () => home.Edit(r)));
-            actions.Children.Add(Icon(Symbol.Share, "Share", () => _ = ShareItem.Show(model, View!.XamlRoot, r, title)));
+            if (canEdit) actions.Children.Add(Icon(Symbol.Edit, Lf("Edit ({keys})", ("keys", "Ctrl+E")), () => home.Edit(r)));
+            actions.Children.Add(Icon(Symbol.Share, L("Share"), () => _ = ShareItem.Show(model, View!.XamlRoot, r, title)));
             if (canEdit)
             {
                 var more = new MenuFlyout();
-                var archive = new MenuFlyoutItem { Text = data.Archived ? "Unarchive" : "Archive", IsEnabled = !flagging, Icon = new FontIcon { Glyph = "\uE7B8" } };
+                var archive = new MenuFlyoutItem { Text = data.Archived ? L("Unarchive") : L("Archive"), IsEnabled = !flagging, Icon = new FontIcon { Glyph = "\uE7B8" } };
                 archive.Click += (_, _) => model.SetFlags(r, data.Favorite, !data.Archived);
-                var move = new MenuFlyoutItem { Text = "Move to vault…", Icon = new SymbolIcon(Symbol.MoveToFolder) };
+                var move = new MenuFlyoutItem { Text = L("Move to vault…"), Icon = new SymbolIcon(Symbol.MoveToFolder) };
                 move.Click += (_, _) => Dialogs.Run(model, () => home.Move(r));
-                var delete = new MenuFlyoutItem { Text = "Delete", Foreground = P.Danger, Icon = new FontIcon { Glyph = "\uE74D" } };
+                var delete = new MenuFlyoutItem { Text = L("Delete"), Foreground = P.Danger, Icon = new FontIcon { Glyph = "\uE74D" } };
                 delete.Click += (_, _) => model.Delete(r, data.Title, () => home.Gone(r, null));
                 more.Items.Add(archive);
                 more.Items.Add(move);
                 more.Items.Add(delete);
-                var moreButton = Icon(Symbol.More, "More actions", () => { });
+                var moreButton = Icon(Symbol.More, L("More actions"), () => { });
                 moreButton.Flyout = more;
                 actions.Children.Add(moreButton);
             }
@@ -74,39 +74,39 @@ sealed class ItemDetail
         var col = Col(12);
         col.Children.Add(Spread(Row(14, Monogram(data.Title, 56), Col(2,
             T(Text.Untitled(data.Title), 22, semibold: true),
-            Muted(string.Join(" · ", new[] { vault?.Name, Text.KindName(data.Kind) }.Where(x => !string.IsNullOrEmpty(x)))))
+            Muted(string.Join(" · ", new[] { vault?.Name is { Length: > 0 } vn ? Text.VaultName(vn) : null, Text.KindName(data.Kind) }.Where(x => !string.IsNullOrEmpty(x)))))
             .Also(c => c.VerticalAlignment = VerticalAlignment.Center)), actions.Also(a => a.VerticalAlignment = VerticalAlignment.Center)));
-        if (trashed) col.Children.Add(Muted($"Deleted {Text.Date(data.Trashed)}. It's deleted for good 30 days after that."));
+        if (trashed) col.Children.Add(Muted(Lf("Deleted {date}. It’s deleted for good 30 days after that.", ("date", Text.Date(data.Trashed)))));
         var watch = model.Watch.FirstOrDefault(w => w.AccountId == r.Account && w.VaultId == r.Vault && w.Id == r.Item);
         ulong? breaches = model.Breached.TryGetValue(r.Key, out var n) ? n : null;
         if (watch != null || breaches != null) col.Children.Add(WatchNotes(watch, breaches));
 
         var main = Group();
-        if (data.Username.Length > 0) main.Children.Add(FieldRow("Username", data.Username, secret: false, mono: false));
-        if (data.Password.Length > 0) main.Children.Add(FieldRow("Password", data.Password, secret: true, mono: true));
-        if (data.Totp.Length > 0) main.Children.Add(TotpRow(data.Totp, "One-time code"));
-        foreach (var u in data.Urls) main.Children.Add(UrlRow(u, "Website"));
+        if (data.Username.Length > 0) main.Children.Add(FieldRow(L("Username"), data.Username, secret: false, mono: false));
+        if (data.Password.Length > 0) main.Children.Add(FieldRow(L("Password"), data.Password, secret: true, mono: true));
+        if (data.Totp.Length > 0) main.Children.Add(TotpRow(data.Totp, L("One-time code")));
+        foreach (var u in data.Urls) main.Children.Add(UrlRow(u, L("Website")));
         if (main.Children.Count > 0) col.Children.Add(Card(main, 4));
         foreach (var s in data.Sections)
         {
             var fields = s.Fields.Where(f => f.Value.Length > 0).ToList();
             if (fields.Count == 0) continue;
-            if (s.Title.Length > 0) col.Children.Add(Label(s.Title).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            if (s.Title.Length > 0) col.Children.Add(Label(Lookup(s.Title)).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             var g = Group();
             foreach (var f in fields)
             {
                 g.Children.Add(f.Kind switch
                 {
-                    "otp" => TotpRow(f.Value, f.Label.Length == 0 ? "One-time code" : f.Label),
-                    "url" => UrlRow(f.Value, f.Label.Length == 0 ? "Website" : f.Label),
-                    _ => FieldRow(f.Label.Length == 0 ? "Field" : f.Label, f.Value, Text.Concealed(f.Kind), Text.Concealed(f.Kind) || f.Kind == "card_number"),
+                    "otp" => TotpRow(f.Value, f.Label.Length == 0 ? L("One-time code") : Lookup(f.Label)),
+                    "url" => UrlRow(f.Value, f.Label.Length == 0 ? L("Website") : Lookup(f.Label)),
+                    _ => FieldRow(f.Label.Length == 0 ? L("Field") : Lookup(f.Label), f.Value, Text.Concealed(f.Kind), Text.Concealed(f.Kind) || f.Kind == "card_number"),
                 });
             }
             col.Children.Add(Card(g, 4));
         }
         // Plain text only: links in notes are never clickable (audit finding 2).
-        if (data.Notes.Length > 0 && data.ConcealNotes) col.Children.Add(Card(FieldRow("Notes", data.Notes, secret: true, mono: false, large: false), 4));
-        else if (data.Notes.Length > 0) col.Children.Add(Card(Col(4, Label("Notes"), T(data.Notes).Also(t => t.IsTextSelectionEnabled = true)), 12));
+        if (data.Notes.Length > 0 && data.ConcealNotes) col.Children.Add(Card(FieldRow(L("Notes"), data.Notes, secret: true, mono: false, large: false), 4));
+        else if (data.Notes.Length > 0) col.Children.Add(Card(Col(4, Label(L("Notes")), T(data.Notes).Also(t => t.IsTextSelectionEnabled = true)), 12));
         if (data.Tags.Length > 0)
         {
             var tags = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -116,24 +116,24 @@ sealed class ItemDetail
         if (data.Files.Length > 0 || canEdit) col.Children.Add(Attachments(data, canEdit));
         if (data.PasswordHistory.Length > 0)
         {
-            col.Children.Add(Label("Password history").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Password history")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             var g = Group();
             foreach (var p in data.PasswordHistory) g.Children.Add(FieldRow(Text.Date(p.Changed), p.Password, secret: true, mono: true, large: false));
             col.Children.Add(Card(g, 4));
         }
         if (data.History.Length > 0 && canEdit)
         {
-            col.Children.Add(Label("Earlier versions").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Earlier versions")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             var g = Group();
             for (var i = 0; i < data.History.Length; i++)
             {
                 var v = data.History[i];
                 var index = (uint)i;
-                g.Children.Add(Spread(Col(0, T(Text.Untitled(v.Title)), Muted(Text.Date(v.Updated), 12)), Link("Restore", () => model.RestoreVersion(r, index))).Also(x => x.Padding = new Thickness(12, 6, 4, 6)));
+                g.Children.Add(Spread(Col(0, T(Text.Untitled(v.Title)), Muted(Text.Date(v.Updated), 12)), Link(L("Restore"), () => model.RestoreVersion(r, index))).Also(x => x.Padding = new Thickness(12, 6, 4, 6)));
             }
             col.Children.Add(Card(g, 4));
         }
-        col.Children.Add(Muted($"Created {Text.Date(data.Created)} · Updated {Text.Date(data.Updated)}", 12).Also(t => t.Margin = new Thickness(0, 12, 0, 24)));
+        col.Children.Add(Muted(Lf("Created {created} · Updated {updated}", ("created", Text.Date(data.Created)), ("updated", Text.Date(data.Updated))), 12).Also(t => t.Margin = new Thickness(0, 12, 0, 24)));
         var page = Ui.Page(col, 760);
         page.Unloaded += (_, _) => timer.Stop();
         View = page;
@@ -150,23 +150,23 @@ sealed class ItemDetail
             // Shown as it's saved: no characters that reorder it (a shared vault's "invoice\u202Efdp.exe").
             var f = file with { Name = Text.FileName(file.Name) };
             var row = Spread(Row(10, Glyph("\uE723", 16, P.Muted).Also(x => x.VerticalAlignment = VerticalAlignment.Center), Col(0, T(f.Name), Muted(Text.Size(f.Size), 12))),
-                Icon(Symbol.OpenFile, $"Open {f.Name}", () => { if (Files.Openable(f.Name)) model.OpenFile(r, f, path => Files.Launch(model, path)); else model.Say(Files.NotOpened); }),
-                Icon(Symbol.Save, $"Save {f.Name}", () => Dialogs.Run(model, async () => { if (await Files.Save(model, Text.FileName(f.Name)) is string path) model.SaveFile(r, f, path); })),
-                canEdit ? Icon(Symbol.Delete, $"Remove {f.Name}", () => Dialogs.Run(model, async () =>
+                Icon(Symbol.OpenFile, Lf("Open {name}", ("name", f.Name)), () => { if (Files.Openable(f.Name)) model.OpenFile(r, f, path => Files.Launch(model, path)); else model.Say(Files.NotOpened); }),
+                Icon(Symbol.Save, Lf("Save {name}", ("name", f.Name)), () => Dialogs.Run(model, async () => { if (await Files.Save(model, Text.FileName(f.Name)) is string path) model.SaveFile(r, f, path); })),
+                canEdit ? Icon(Symbol.Delete, Lf("Remove {name}", ("name", f.Name)), () => Dialogs.Run(model, async () =>
                 {
-                    if (await Confirm(View.XamlRoot, $"Remove {f.Name}?", "It's taken off this item on all your devices.", "Remove")) model.RemoveFile(r, f);
+                    if (await Confirm(View.XamlRoot, Lf("Remove {name}?", ("name", f.Name)), L("It's taken off this item on all your devices."), L("Remove"))) model.RemoveFile(r, f);
                 })) : null);
             row.Padding = new Thickness(12, 6, 4, 6);
             g.Children.Add(row);
         }
         if (canEdit)
         {
-            var add = Link("Add attachment", () => Dialogs.Run(model, async () => { if (await Files.Open(model) is string path) model.Attach(r, path); }));
+            var add = Link(L("Add attachment"), () => Dialogs.Run(model, async () => { if (await Files.Open(model) is string path) model.Attach(r, path); }));
             add.HorizontalAlignment = HorizontalAlignment.Left;
             add.Margin = new Thickness(4, 2, 0, 2);
             g.Children.Add(add);
         }
-        return Col(4, Label("Attachments").Also(l => l.Margin = new Thickness(0, 8, 0, 0)), Card(g, 4));
+        return Col(4, Label(L("Attachments")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)), Card(g, 4));
     }
 
     /// <summary>Label above value. Clicking copies; secrets show dots with reveal and large-type buttons.</summary>
@@ -180,17 +180,17 @@ sealed class ItemDetail
         if (secret)
         {
             Button eye = null!;
-            eye = Icon(Symbol.View, $"Reveal {label}", () =>
+            eye = Icon(Symbol.View, Lf("Reveal {label}", ("label", label)), () =>
             {
                 shown = !shown;
                 text.Text = shown ? value : "••••••••••••";
-                AutomationProperties.SetName(eye, shown ? $"Hide {label}" : $"Reveal {label}");
-                ToolTipService.SetToolTip(eye, shown ? $"Hide {label}" : $"Reveal {label}");
+                AutomationProperties.SetName(eye, shown ? Lf("Hide {label}", ("label", label)) : Lf("Reveal {label}", ("label", label)));
+                ToolTipService.SetToolTip(eye, shown ? Lf("Hide {label}", ("label", label)) : Lf("Reveal {label}", ("label", label)));
             });
             trailing.Add(eye);
-            if (large) trailing.Add(Icon(Symbol.FontSize, $"Show {label} in large type", () => _ = LargeType(value)));
+            if (large) trailing.Add(Icon(Symbol.FontSize, Lf("Show {label} in large type", ("label", label)), () => _ = LargeType(value)));
         }
-        trailing.Add(Icon(Symbol.Copy, $"Copy {label}", () => model.Copy(value, label, sensitive: secret), P.Accent));
+        trailing.Add(Icon(Symbol.Copy, Lf("Copy {label}", ("label", label)), () => model.Copy(value, label, sensitive: secret), P.Accent));
         var row = Spread(Col(2, Label(label), text).Also(c => c.VerticalAlignment = VerticalAlignment.Center), [.. trailing]);
         return Clickable(row, () => model.Copy(value, label, sensitive: secret));
     }
@@ -198,8 +198,8 @@ sealed class ItemDetail
     UIElement UrlRow(string url, string label)
     {
         var row = Spread(Col(2, Label(label), T(url, 15, P.Accent)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
-            Icon(Symbol.Copy, $"Copy {label}", () => model.Copy(url, label, sensitive: false)),
-            Icon(Symbol.Globe, $"Open {label}", () => _ = OpenUrl(url)));
+            Icon(Symbol.Copy, Lf("Copy {label}", ("label", label)), () => model.Copy(url, label, sensitive: false)),
+            Icon(Symbol.Globe, Lf("Open {name}", ("name", label)), () => _ = OpenUrl(url)));
         return Clickable(row, () => _ = OpenUrl(url));
     }
 
@@ -213,7 +213,7 @@ sealed class ItemDetail
     /// <summary>The current code with a countdown ring; clicking copies; the next code shows in the last five seconds.</summary>
     UIElement TotpRow(string spec, string label)
     {
-        if (Ffi.TotpCode(spec) == null) return FieldRow(label, "That one-time code setup isn't valid.", secret: false, mono: false);
+        if (Ffi.TotpCode(spec) == null) return FieldRow(label, L("That one-time code setup isn't valid."), secret: false, mono: false);
         var code = T("", 22, mono: true);
         var next = Muted("", 12);
         next.FontFamily = Mono;
@@ -226,19 +226,19 @@ sealed class ItemDetail
             current = Ffi.TotpCode(spec);
             if (current == null) return;
             code.Text = Text.Grouped(current.Code);
-            next.Text = current.Remaining <= 5 ? $"Next: {Text.Grouped(current.Next)}" : "";
+            next.Text = current.Remaining <= 5 ? Lf("Next: {code}", ("code", Text.Grouped(current.Next))) : "";
             next.Visibility = current.Remaining <= 5 ? Visibility.Visible : Visibility.Collapsed;
             ring.Value = (double)current.Remaining / current.Period;
             ring.Foreground = current.Remaining <= 5 ? P.Warn : P.Accent;
             seconds.Text = current.Remaining.ToString();
-            AutomationProperties.SetName(ringBox, $"{current.Remaining} seconds left");
+            AutomationProperties.SetName(ringBox, Lf("{n} seconds left", ("n", current.Remaining)));
         }
         Tick();
         timer.Tick += (_, _) => Tick();
         timer.Start();
         var row = Spread(Col(2, Label(label), code, next).Also(c => c.VerticalAlignment = VerticalAlignment.Center), ringBox,
-            Icon(Symbol.Copy, "Copy one-time code", () => { if (current != null) model.Copy(current.Code, "One-time code"); }, P.Accent));
-        return Clickable(row, () => { if (current != null) model.Copy(current.Code, "One-time code"); });
+            Icon(Symbol.Copy, L("Copy one-time code"), () => { if (current != null) model.Copy(current.Code, L("One-time code")); }, P.Accent));
+        return Clickable(row, () => { if (current != null) model.Copy(current.Code, L("One-time code")); });
     }
 
     static UIElement Clickable(Grid row, Action onClick)
@@ -253,15 +253,15 @@ sealed class ItemDetail
     UIElement WatchNotes(WatchItem? w, ulong? breaches)
     {
         var col = Col(6);
-        if (breaches != null) col.Children.Add(Note($"This password appeared in {Text.Count((long)breaches, "data breach", "data breaches")}. Change it."));
+        if (breaches != null) col.Children.Add(Note(Lf("This password appeared in {n} data breaches. Change it.", ("n", breaches.Value))));
         foreach (var f in w?.Findings ?? [])
         {
             col.Children.Add(Note(f switch
             {
-                Finding.Weak => "This password is easy to guess. Change it.",
-                Finding.Reused => $"This password is reused in {w!.ReusedWith} other {(w.ReusedWith == 1 ? "item" : "items")}. Change it.",
-                Finding.Unsecured => "This website address doesn't use https.",
-                _ => "This site offers two-factor authentication. Add a one-time code.",
+                Finding.Weak => L("This password is easy to guess. Change it."),
+                Finding.Reused => Lf("This password is reused in {n} other items. Change it.", ("n", w!.ReusedWith)),
+                Finding.Unsecured => L("This website address doesn't use https."),
+                _ => L("This site offers two-factor authentication. Add a one-time code."),
             }));
         }
         return Card(col, 12);
@@ -284,6 +284,6 @@ sealed class ItemDetail
                     Muted((i + 1).ToString(), 10).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)),
             });
         }
-        await new ContentDialog { XamlRoot = View.XamlRoot, Content = new ScrollViewer { Content = wrap }, CloseButtonText = "Done" }.ShowAsync();
+        await new ContentDialog { XamlRoot = View.XamlRoot, Content = new ScrollViewer { Content = wrap }, CloseButtonText = L("Done") }.Localized().ShowAsync();
     }
 }

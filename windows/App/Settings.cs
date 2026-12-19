@@ -49,7 +49,7 @@ sealed class SettingsPage
 
     static ToggleSwitch Switch(string header, bool on, Action<bool> onChange, bool enabled = true)
     {
-        var t = new ToggleSwitch { Header = header, IsOn = on, IsEnabled = enabled };
+        var t = new ToggleSwitch { Header = header, IsOn = on, IsEnabled = enabled, OnContent = L("On"), OffContent = L("Off") };
         t.Toggled += (_, _) => onChange(t.IsOn);
         return t;
     }
@@ -59,15 +59,15 @@ sealed class SettingsPage
         shown = Key();
         if (adding != null) { host.Child = adding.View; return; }
         if (account != null) { host.Child = account.View; return; }
-        var col = Col(12, Title("Settings", 26));
+        var col = Col(12, Title(L("Settings"), 26));
 
-        col.Children.Add(Label("Accounts").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        col.Children.Add(Label(L("Accounts")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         foreach (var k in model.Known)
         {
             var info = model.Account(k.Id);
-            var status = info == null ? " · Locked" : info.Pending ? " · Changes waiting to sync" : "";
+            var status = info == null ? " · " + L("Locked") : info.Pending ? " · " + L("Changes waiting to sync") : "";
             var row = Spread(Row(12, Glyph("\uE77B", 18, P.Accent), Col(0, T(k.Username, 15), Muted(k.Host + status, 12))).Also(r => r.VerticalAlignment = VerticalAlignment.Center),
-                Glyph("\uE76C", 12, P.Muted).Also(g => g.VerticalAlignment = VerticalAlignment.Center)); // the chevron
+                Glyph(Chevron, 12, P.Muted).Also(g => g.VerticalAlignment = VerticalAlignment.Center)); // the chevron
             var open = new Button
             {
                 Content = row,
@@ -88,80 +88,89 @@ sealed class SettingsPage
             };
             col.Children.Add(open);
         }
-        col.Children.Add(Secondary("Add account", () =>
+        col.Children.Add(Secondary(L("Add account"), () =>
         {
             adding = new OnboardingScreen(model, adding: true, signIn: false, onClose: () => { adding = null; Build(); });
             Build();
         }, icon: Symbol.Add).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
 
-        col.Children.Add(Label("Security").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Label(L("Security")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         var s = model.Store;
-        col.Children.Add(Choice("Auto-lock", s.AutoLockMinutes,
-            [(0, "Immediately"), (1, "After 1 minute"), (5, "After 5 minutes"), (10, "After 10 minutes"), (60, "After 1 hour"), (480, "After 8 hours")],
+        col.Children.Add(Choice(L("Auto-lock"), s.AutoLockMinutes,
+            [(0, L("Immediately")), (1, L("After 1 minute")), (5, L("After 5 minutes")), (10, L("After 10 minutes")), (60, L("After 1 hour")), (480, L("After 8 hours"))],
             v => s.AutoLockMinutes = v));
-        col.Children.Add(Switch("Unlock with Windows Hello", s.Hello && model.HelloAvailable, model.HelloChanged,
+        col.Children.Add(Switch(L("Unlock with Windows Hello"), s.Hello && model.HelloAvailable, model.HelloChanged,
             enabled: model.HelloAvailable && !model.Running.Contains(Model.HelloWork)));
-        col.Children.Add(Choice("Clear copied secrets", s.ClipboardSeconds, [(30, "After 30 seconds"), (90, "After 90 seconds"), (300, "After 5 minutes")], v => s.ClipboardSeconds = v));
-        col.Children.Add(Switch("Hide from screenshots and screen sharing", s.HideFromCapture, on => { try { s.HideFromCapture = on; } finally { MainWindow.Instance.ApplyCapture(); } }));
+        col.Children.Add(Choice(L("Clear copied secrets"), s.ClipboardSeconds, [(30, L("After 30 seconds")), (90, L("After 90 seconds")), (300, L("After 5 minutes"))], v => s.ClipboardSeconds = v));
+        col.Children.Add(Switch(L("Hide from screenshots and screen sharing"), s.HideFromCapture, on => { try { s.HideFromCapture = on; } finally { MainWindow.Instance.ApplyCapture(); } }));
         if (Passkeys.Supported)
         {
-            col.Children.Add(Switch("Save and use passkeys with Plaintext", Passkeys.State != null,
+            col.Children.Add(Switch(L("Save and use passkeys with Plaintext"), Passkeys.State != null,
                 on => model.Act(PasskeyWork, on ? Passkeys.TurnOn : Passkeys.TurnOff), enabled: !model.Running.Contains(PasskeyWork)));
             if (Passkeys.State == false)
-                col.Children.Add(Col(0, Muted("To finish, turn on Plaintext in Windows Settings under Accounts, Passkeys, Advanced options.", 12),
-                    new HyperlinkButton { Content = "Open Windows Settings", Padding = new Thickness(0, 4, 0, 4) }.Also(b => b.Click += (_, _) => _ = Passkeys.OpenWindowsSettings())));
+                col.Children.Add(Col(0, Muted(L("To finish, turn on Plaintext in Windows Settings under Accounts, Passkeys, Advanced options."), 12),
+                    new HyperlinkButton { Content = L("Open Windows Settings"), Padding = new Thickness(0, 4, 0, 4) }.Also(b => b.Click += (_, _) => _ = Passkeys.OpenWindowsSettings())));
             else if (Passkeys.State == true)
-                col.Children.Add(Muted("Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.", 12));
+                col.Children.Add(Muted(L("Edge, Chrome and other apps save new passkeys to your vaults and sign in with them."), 12));
         }
         col.Children.Add(Muted(
-            "Plaintext also locks when Windows locks and when the PC sleeps or hibernates. Copied passwords and codes stay out of clipboard history and aren't synced to your other devices." +
-            (model.HelloAvailable ? "" : " Set up Windows Hello (a face, a fingerprint or a PIN) in Windows Settings to unlock with it."), 12));
+            L("Plaintext also locks when Windows locks and when the PC sleeps or hibernates. Copied passwords and codes stay out of clipboard history and aren't synced to your other devices.") +
+            (model.HelloAvailable ? "" : " " + L("Set up Windows Hello (a face, a fingerprint or a PIN) in Windows Settings to unlock with it.")), 12));
 
-        col.Children.Add(Label("Quick Access").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Label(L("Quick Access")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         var keys = Tray.Shortcuts.Select(k => k.Name).Append("Off").ToArray();
-        col.Children.Add(Choice("Shortcut", Math.Max(0, Array.IndexOf(keys, s.QuickAccessKey)), [.. keys.Select((k, i) => (i, k == "Off" ? "None" : k))], v =>
+        col.Children.Add(Choice(L("Shortcut"), Math.Max(0, Array.IndexOf(keys, s.QuickAccessKey)), [.. keys.Select((k, i) => (i, k == "Off" ? L("None") : k))], v =>
         {
             s.QuickAccessKey = keys[v];
             MainWindow.Instance.BindHotkey();
             Build();
         }));
         col.Children.Add(Muted(
-            (s.QuickAccessKey == "Off" ? "Open Quick Access from Plaintext's icon in the notification area."
-                : MainWindow.Instance.HotkeyTaken ? $"Another app already uses {s.QuickAccessKey}, so pick another shortcut or open Quick Access from Plaintext's icon in the notification area."
-                : $"Press {s.QuickAccessKey} in any app to open Quick Access.") +
-            " It searches your items above the app you're in. Enter types a login's username and password into that app, Ctrl+Enter its one-time code, and Ctrl+C copies the password.", 12));
-        col.Children.Add(Switch("Keep Plaintext in the notification area when its window closes", s.KeepInTray, on => s.KeepInTray = on));
+            (s.QuickAccessKey == "Off" ? L("Open Quick Access from Plaintext's icon in the notification area.")
+                : MainWindow.Instance.HotkeyTaken ? Lf("Another app already uses {keys}, so pick another shortcut or open Quick Access from Plaintext's icon in the notification area.", ("keys", s.QuickAccessKey))
+                : Lf("Press {keys} in any app to open Quick Access.", ("keys", s.QuickAccessKey))) +
+            " " + L("It searches your items above the app you're in. Enter types a login's username and password into that app, Ctrl+Enter its one-time code, and Ctrl+C copies the password."), 12));
+        col.Children.Add(Switch(L("Keep Plaintext in the notification area when its window closes"), s.KeepInTray, on => s.KeepInTray = on));
 
-        col.Children.Add(Label("Browsers and the CLI").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
-        col.Children.Add(Muted("The Plaintext extension in Chrome, Edge or Firefox can fill from your vaults through this app, and the plaintext CLI can unlock through it. Pair the extension in its settings, or run plaintext pair. Plaintext asks you each time one of them unlocks.", 12));
+        col.Children.Add(Label(L("Browsers and the CLI")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Muted(L("The Plaintext extension in Chrome, Edge or Firefox can fill from your vaults through this app, and the plaintext CLI can unlock through it. Pair the extension in its settings, or run plaintext pair. Plaintext asks you each time one of them unlocks."), 12));
         var clients = MainWindow.Instance.Pipe.Clients;
         foreach (var p in clients.Paired)
-            col.Children.Add(Spread(Col(0, T(p.Name, 15), Muted("Paired " + Text.Day((ulong)p.Added), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
-                Secondary("Remove", () => clients.Remove(p.Id)).Also(b => AutomationProperties.SetName(b, "Remove " + p.Name))));
+            col.Children.Add(Spread(Col(0, T(p.Name, 15), Muted(Lf("Paired {date}", ("date", Text.Day((ulong)p.Added))), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
+                Secondary(L("Remove"), () => clients.Remove(p.Id)).Also(b => AutomationProperties.SetName(b, Lf("Remove {name}", ("name", p.Name))))));
 
-        col.Children.Add(Label("Items").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
-        col.Children.Add(Switch("Sort by recently changed", s.SortRecent, on => { s.SortRecent = on; model.Reload(); }));
+        col.Children.Add(Label(L("Items")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Switch(L("Sort by recently changed"), s.SortRecent, on => { s.SortRecent = on; model.Reload(); }));
 
-        col.Children.Add(Label("Import and export").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
-        col.Children.Add(Muted("Bring your items over from 1Password, Bitwarden, a browser or a Credential Exchange file, or save them as a file another password manager can import.", 12));
+        col.Children.Add(Label(L("Import and export")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Muted(L("Bring your items over from 1Password, Bitwarden, a browser or a Credential Exchange file, or save them as a file another password manager can import."), 12));
         col.Children.Add(Row(8,
-            Secondary("Import…", () => Dialogs.Run(model, () => Dialogs.Import(model, host.XamlRoot))).Also(b => b.MinWidth = 120),
-            Secondary("Export…", () => Dialogs.Run(model, () => Dialogs.Export(model, host.XamlRoot))).Also(b => b.MinWidth = 120)));
-        col.Children.Add(Label("Share links").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+            Secondary(L("Import…"), () => Dialogs.Run(model, () => Dialogs.Import(model, host.XamlRoot))).Also(b => b.MinWidth = 120),
+            Secondary(L("Export…"), () => Dialogs.Run(model, () => Dialogs.Export(model, host.XamlRoot))).Also(b => b.MinWidth = 120)));
+        col.Children.Add(Label(L("Share links")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         var defaultPage = Ffi.DefaultLinkPage();
-        col.Children.Add(Field("Link page", s.LinkPage.Length == 0 ? defaultPage : s.LinkPage, v => s.LinkPage = v.Trim() == defaultPage ? "" : v.Trim(), mono: true));
-        col.Children.Add(Muted("The page that opens shared links. If you host your own copy, put its address here; never host it on your vault server.", 12));
+        col.Children.Add(Field(L("Link page"), s.LinkPage.Length == 0 ? defaultPage : s.LinkPage, v => s.LinkPage = v.Trim() == defaultPage ? "" : v.Trim(), mono: true));
+        col.Children.Add(Muted(L("The page that opens shared links. If you host your own copy, put its address here; never host it on your vault server."), 12));
 
-        col.Children.Add(Label("About").Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        col.Children.Add(Label(L("Language")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
+        var language = new ComboBox { ItemsSource = new[] { L("Same as this device") }.Concat(L10n.Languages.Select(l => l.Name)).ToList(), MinWidth = 220 };
+        language.SelectedIndex = Array.FindIndex(L10n.Languages, l => l.Code == s.Language) + 1;
+        language.SelectionChanged += (_, _) => { if (language.SelectedIndex >= 0) s.Language = language.SelectedIndex == 0 ? "" : L10n.Languages[language.SelectedIndex - 1].Code; };
+        AutomationProperties.SetName(language, L("Language"));
+        col.Children.Add(language);
+        col.Children.Add(Muted(L("Plaintext speaks it the next time it opens."), 12));
+
+        col.Children.Add(Label(L("About")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         var version = typeof(SettingsPage).Assembly.GetName().Version;
-        col.Children.Add(Spread(T("Version"), Muted($"{version?.Major}.{version?.Minor}.{version?.Build}")));
-        col.Children.Add(Row(16,
-            Link("Send feedback…", () => Feedback.Send(model)),
-            new HyperlinkButton { Content = "Source code", NavigateUri = new Uri("https://github.com/backmeupplz/plaintext") },
+        col.Children.Add(Spread(T(L("Version")), Muted($"{version?.Major}.{version?.Minor}.{version?.Build}")));
+        col.Children.Add(Wrap(16,
+            Link(L("Send feedback…"), () => Feedback.Send(model)),
+            new HyperlinkButton { Content = L("Source code"), NavigateUri = new Uri("https://github.com/backmeupplz/plaintext") },
             new HyperlinkButton { Content = "getplaintext.org", NavigateUri = new Uri("https://getplaintext.org") }));
-        col.Children.Add(Muted("Plaintext uses post-quantum cryptography: vault keys are sealed with ML-KEM-768 + X25519, signatures use ML-DSA-65 + Ed25519, and HTTPS offers X25519MLKEM768. Your vaults are encrypted on your devices, and Plaintext Cloud or your own server keeps them only as ciphertext, so nobody who breaks in can read them or crack your password offline. The server does see usernames, device names, IP addresses, who shares which vault, item counts, sizes and timing.", 12));
-        col.Children.Add(Primary("Lock now", model.Lock).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; b.Margin = new Thickness(0, 12, 0, 24); }));
-        AutomationProperties.SetName(col, "Settings");
+        col.Children.Add(Muted(L("Plaintext uses post-quantum cryptography: vault keys are sealed with ML-KEM-768 + X25519, signatures use ML-DSA-65 + Ed25519, and HTTPS offers X25519MLKEM768. Your vaults are encrypted on your devices, and Plaintext Cloud or your own server keeps them only as ciphertext, so nobody who breaks in can read them or crack your password offline. The server does see usernames, device names, IP addresses, who shares which vault, item counts, sizes and timing."), 12));
+        col.Children.Add(Primary(L("Lock now"), model.Lock).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; b.Margin = new Thickness(0, 12, 0, 24); }));
+        AutomationProperties.SetName(col, L("Settings"));
+
         host.Child = Ui.Page(col, 640);
     }
 }

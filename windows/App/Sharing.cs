@@ -89,8 +89,8 @@ sealed class SharingPage
 
     UIElement Vaults()
     {
-        var col = Col(12, Title("Vaults and sharing", 26),
-            Muted("Share a vault to give people its items. Each person you share with gets the vault's key, sealed to their own, so the server can't read it."));
+        var col = Col(12, Title(L("Vaults and sharing"), 26),
+            Muted(L("Share a vault to give people its items. Each person you share with gets the vault's key, sealed to their own, so the server can't read it.")));
         foreach (var a in model.Accounts)
         {
             if (model.Accounts.Length > 1) col.Children.Add(Label(Text.AccountLabel(a.Server, a.Username)).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
@@ -98,18 +98,18 @@ sealed class SharingPage
             foreach (var v in model.Vaults.Where(v => v.AccountId == a.Id))
             {
                 var others = v.Members.Where(n => n != a.Username).ToArray();
-                var detail = $"{v.ItemCount} {(v.ItemCount == 1 ? "item" : "items")} · {Text.RoleName(v.Role)}";
-                var with = others.Length == 0 ? null : Muted("With " + string.Join(", ", others.Take(3)) + (others.Length > 3 ? $" and {others.Length - 3} more" : ""), 12);
+                var detail = Lf("{n} items", ("n", v.ItemCount)) + " · " + Text.RoleName(v.Role);
+                var with = others.Length == 0 ? null : Muted(others.Length > 3 ? Lf("With {names} and {n} more", ("names", string.Join(", ", others.Take(3))), ("n", others.Length - 3)) : Lf("With {names}", ("names", string.Join(", ", others))), 12);
                 var row = Spread(Row(12, Glyph(others.Length > 0 ? "" : "", 18, P.Accent).Also(g => g.VerticalAlignment = VerticalAlignment.Center),
-                        Col(0, T(v.Name.Length == 0 ? "Untitled vault" : v.Name, 15), Muted(detail, 12), with)),
+                        Col(0, T(Text.VaultName(v), 15), Muted(detail, 12), with)),
                     Glyph("", 12, P.Muted).Also(g => g.VerticalAlignment = VerticalAlignment.Center));
                 list.Children.Add(RowButton(row, $"{Text.VaultName(v)}, {detail}", () => Open((v.AccountId, v.Id))));
             }
             col.Children.Add(Card(list, 4));
             if (a.Admin || openServers.Contains(a.Id))
-                col.Children.Add(Secondary("Invite someone", () => _ = Invite(a), icon: Symbol.AddFriend).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+                col.Children.Add(Secondary(L("Invite someone"), () => _ = Invite(a), icon: Symbol.AddFriend).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         }
-        AutomationProperties.SetName(col, "Vaults and sharing");
+        AutomationProperties.SetName(col, L("Vaults and sharing"));
         return Page(col, 680);
     }
 
@@ -140,25 +140,25 @@ sealed class SharingPage
         catch (Exception e) { model.Show(e); return; }
         finally { inviting = false; }
         if (model.Locked) return;
-        if (host.XamlRoot == null) { model.Say("The invite couldn't be shown. Make another one."); return; }
+        if (host.XamlRoot == null) { model.Say(L("The invite couldn't be shown. Make another one.")); return; }
         var d = new ContentDialog
         {
             XamlRoot = host.XamlRoot,
-            Title = "Invite someone",
+            Title = L("Invite someone"),
             Content = new ScrollViewer
             {
                 Content = Col(12,
-                    Muted("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other. They scan the code with Plaintext as they create their account, or paste it there."),
-                    AccountPage.QrImage(link, 220, "Invite code").Also(i => i.HorizontalAlignment = HorizontalAlignment.Center),
+                    Muted(L("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other. They scan the code with Plaintext as they create their account, or paste it there.")),
+                    AccountPage.QrImage(link, 220, L("Invite code")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Center),
                     T(link, 13, mono: true).Also(t => t.IsTextSelectionEnabled = true)),
             },
-            PrimaryButtonText = "Copy invite",
-            CloseButtonText = "Done",
+            PrimaryButtonText = L("Copy invite"),
+            CloseButtonText = L("Done"),
             DefaultButton = ContentDialogButton.Primary,
-        };
-        d.PrimaryButtonClick += (_, e) => { e.Cancel = true; model.Copy(link, "Invite"); };
+        }.Localized();
+        d.PrimaryButtonClick += (_, e) => { e.Cancel = true; model.Copy(link, L("Invite")); };
         try { await d.ShowAsync(); }
-        catch (Exception) { model.Say("The invite couldn't be shown. Make another one."); } // another dialog was open
+        catch (Exception) { model.Say(L("The invite couldn't be shown. Make another one.")); } // another dialog was open
     }
 
     UIElement VaultView(string account, string id)
@@ -166,15 +166,15 @@ sealed class SharingPage
         var v = model.Vault(account, id)!;
         var owner = v.Role == Role.Owner;
         var col = Col(12);
-        col.Children.Add(Icon(Symbol.Back, "Vaults and sharing", Back).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
-        col.Children.Add(Title(v.Name.Length == 0 ? "Untitled vault" : v.Name, 26));
-        col.Children.Add(Muted($"{v.ItemCount} {(v.ItemCount == 1 ? "item" : "items")} · {Text.RoleName(v.Role)}"));
-        if (owner && !v.IsAccount) col.Children.Add(Primary("Share vault", () => _ = ShareVault(model, host.XamlRoot, account, id, () => { if (open == (account, id)) _ = Load(account, id); })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
-        if (owner && v.IsAccount) col.Children.Add(Muted("This vault can't be shared: it holds the login for your Plaintext account, with its Secret Key."));
+        col.Children.Add(Icon(BackSymbol, L("Vaults and sharing"), Back).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+        col.Children.Add(Title(Text.VaultName(v), 26));
+        col.Children.Add(Muted(Lf("{n} items", ("n", v.ItemCount)) + " · " + Text.RoleName(v.Role)));
+        if (owner && !v.IsAccount) col.Children.Add(Primary(L("Share vault"), () => _ = ShareVault(model, host.XamlRoot, account, id, () => { if (open == (account, id)) _ = Load(account, id); })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
+        if (owner && v.IsAccount) col.Children.Add(Muted(L("This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key.")));
         if (model.Running.Any(r => r.StartsWith($"revoke/{account}/{id}/")))
-            col.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted("Replacing the vault key…")));
+            col.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted(L("Replacing the vault key…"))));
 
-        col.Children.Add(Label("Members").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        col.Children.Add(Label(L("Members")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         if (membersError != null) col.Children.Add(ErrorNote(membersError));
         else if (members == null) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
         else
@@ -182,14 +182,14 @@ sealed class SharingPage
             var list = Col(0);
             foreach (var m in members)
             {
-                var name = Row(6, T(m.Username + (m.IsMe ? " (you)" : ""), 15, semibold: true),
-                    m.Verified && !m.IsMe ? Glyph("", 14, P.Accent).Also(g => { g.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(g, "Verified"); }) : null);
-                var role = Muted(Text.RoleName(m.Role) + (m.Expires is ulong e ? $", until {Text.Day(e)}" : ""), 12);
-                var unverified = !m.Verified && !m.IsMe ? T("Not verified yet", 12, P.Warn) : null;
+                var name = Row(6, T(m.Username + (m.IsMe ? " " + L("(you)") : ""), 15, semibold: true),
+                    m.Verified && !m.IsMe ? Glyph("", 14, P.Accent).Also(g => { g.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(g, L("Verified")); }) : null);
+                var role = Muted(Text.RoleName(m.Role) + (m.Expires is ulong e ? ", " + Lf("until {date}", ("date", Text.Day(e))) : ""), 12);
+                var unverified = !m.Verified && !m.IsMe ? T(L("Not verified yet"), 12, P.Warn) : null;
                 var actions = Row(4);
-                if (!m.IsMe && !m.Verified) actions.Children.Add(Link("Verify", () => ShowVerify(account, m.Username)));
+                if (!m.IsMe && !m.Verified) actions.Children.Add(Link(L("Verify"), () => ShowVerify(account, m.Username)));
                 if (!m.IsMe && owner)
-                    actions.Children.Add(Link("Remove", () => _ = Remove(account, id, m.Username)).Also(b => { b.Foreground = P.Danger; b.IsEnabled = !model.Running.Any(r => r.StartsWith($"revoke/{account}/{id}/")); }));
+                    actions.Children.Add(Link(L("Remove"), () => _ = Remove(account, id, m.Username)).Also(b => { b.Foreground = P.Danger; b.IsEnabled = !model.Running.Any(r => r.StartsWith($"revoke/{account}/{id}/")); }));
                 actions.VerticalAlignment = VerticalAlignment.Center;
                 list.Children.Add(Spread(Col(2, name, role, unverified), actions).Also(g => g.Padding = new Thickness(12, 8, 4, 8)));
             }
@@ -197,27 +197,27 @@ sealed class SharingPage
         }
         if (owner && audit.Length > 0)
         {
-            col.Children.Add(Label("Activity").Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Label(L("Activity")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             var list = Col(0);
             foreach (var e in audit.Take(50))
-                list.Children.Add(Col(0, T($"{e.Username} {e.Action}"), Muted(Text.When(e.Ts), 12)).Also(c => c.Padding = new Thickness(12, 6, 12, 6)));
+                list.Children.Add(Col(0, T($"{e.Username} {Lookup(e.Action)}"), Muted(Text.When(e.Ts), 12)).Also(c => c.Padding = new Thickness(12, 6, 12, 6)));
             col.Children.Add(Card(list, 4));
         }
         col.Children.Add(new Border { Height = 24 });
-        AutomationProperties.SetName(col, v.Name);
+        AutomationProperties.SetName(col, Text.VaultName(v));
         return Page(col, 680);
     }
 
     async Task Remove(string account, string id, string username)
     {
-        if (!await Confirm(host.XamlRoot, $"Remove {username}?",
-            "The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices.", "Remove from vault")) return;
+        if (!await Confirm(host.XamlRoot, Lf("Remove {name}?", ("name", username)),
+            L("The vault gets a new key, so they can't open anything added from now on. Anything they already saw may still be on their devices."), L("Remove from vault"))) return;
         model.Act($"revoke/{account}/{id}/{username}", async () =>
         {
             try
             {
                 await model.Call(c => c.Revoke(account, id, username));
-                model.Flash($"Removed {username}");
+                model.Flash(Lf("Removed {name}", ("name", username)));
             }
             finally
             {
@@ -246,17 +246,17 @@ sealed class SharingPage
     {
         string? found = null;
         var error = ErrorText();
-        var username = new TextBox { Header = "Their username", PlaceholderText = "username", CornerRadius = new CornerRadius(8), MinWidth = 320 };
+        var username = new TextBox { Header = L("Their username"), PlaceholderText = L("username"), CornerRadius = new CornerRadius(8), MinWidth = 320 };
         var who = Col(6);
-        var role = Choice("Role", [Role.Reader, Role.Writer, Role.Owner], r => Text.RoleName(r));
-        var expiry = Choice("Expires", Model.Expiries, e => e.Name);
+        var role = Choice(L("Role"), [Role.Reader, Role.Writer, Role.Owner], r => Text.RoleName(r));
+        var expiry = Choice(L("Expires"), Model.Expiries, e => e.Name);
         var details = Col(12, who, role.Box, expiry.Box).Also(c => c.Visibility = Visibility.Collapsed);
         role.Box.SelectionChanged += (_, _) => expiry.Box.Visibility = role.Value == Role.Owner ? Visibility.Collapsed : Visibility.Visible; // managers can't be given an expiry
         // Selecting picks someone (as the keyboard and screen readers do), but moving the focus with the arrows doesn't.
         var people = new ListView { SelectionMode = ListViewSelectionMode.Single, SingleSelectionFollowsFocus = false, MaxHeight = 220 };
-        AutomationProperties.SetName(people, "Everyone on this server");
-        var peopleBox = Col(4, Label("Everyone on this server"), people).Also(c => c.Visibility = Visibility.Collapsed);
-        var d = Sheet(root, "Share vault", Col(12, username, peopleBox, details, error), "Share", error, async () =>
+        AutomationProperties.SetName(people, L("Everyone on this server"));
+        var peopleBox = Col(4, Label(L("Everyone on this server")), people).Also(c => c.Visibility = Visibility.Collapsed);
+        var d = Sheet(root, L("Share vault"), Col(12, username, peopleBox, details, error), L("Share"), error, async () =>
         {
             // Read here: the controls belong to this thread, the call runs on another.
             var (person, r) = (found, role.Value);
@@ -264,7 +264,7 @@ sealed class SharingPage
             var until = r == Role.Owner ? null : Model.ExpiresAt(expiry.Value.Seconds);
             await model.Call(c => c.ShareVault(account, vault, person, r, until));
             model.Reload();
-            model.Flash($"Shared with {person}");
+            model.Flash(Lf("Shared with {name}", ("name", person)));
             shared?.Invoke();
             return true;
         }, () => found != null);
@@ -280,7 +280,7 @@ sealed class SharingPage
                 if (username.Text.Trim().ToLowerInvariant() != u) return; // the field changed meanwhile: this answer is about someone else
                 found = u;
                 who.Children.Clear();
-                who.Children.Add(Row(6, T(u, 15, semibold: true), verified ? Glyph("", 14, P.Accent).Also(g => AutomationProperties.SetName(g, "Verified")) : T("Not verified yet", 12, P.Warn).Also(t => t.VerticalAlignment = VerticalAlignment.Center)));
+                who.Children.Add(Row(6, T(u, 15, semibold: true), verified ? Glyph("", 14, P.Accent).Also(g => AutomationProperties.SetName(g, L("Verified"))) : T(L("Not verified yet"), 12, P.Warn).Also(t => t.VerticalAlignment = VerticalAlignment.Center)));
                 details.Visibility = Visibility.Visible;
                 peopleBox.Visibility = Visibility.Collapsed;
                 d.IsPrimaryButtonEnabled = true;
@@ -297,8 +297,8 @@ sealed class SharingPage
             d.IsPrimaryButtonEnabled = false;
         };
         username.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter && found == null) { e.Handled = true; _ = Find(username.Text); } };
-        username.Header = Spread(T("Their username"), Link("Find", () => _ = Find(username.Text)).Also(l => l.Padding = new Thickness(4, 0, 4, 0)));
-        AutomationProperties.SetName(username, "Their username");
+        username.Header = Spread(T(L("Their username")), Link(L("Find"), () => _ = Find(username.Text)).Also(l => l.Padding = new Thickness(4, 0, 4, 0)));
+        AutomationProperties.SetName(username, L("Their username"));
         people.SelectionChanged += (_, _) => { if (people.SelectedItem is ListViewItem { Tag: string u }) { username.Text = u; _ = Find(u); } };
         username.Loaded += (_, _) => username.Focus(FocusState.Programmatic);
         _ = LoadPeople();
@@ -310,9 +310,9 @@ sealed class SharingPage
             var me = model.Account(account)?.Username;
             foreach (var u in all.Where(u => !u.Disabled && u.Username != me))
             {
-                var row = Row(6, T(u.Username), u.Verified ? Glyph("", 14, P.Accent) : null, u.IsAgent ? Muted(u.Owner is { } o ? $"agent of {o}" : "agent", 12) : null);
+                var row = Row(6, T(u.Username), u.Verified ? Glyph("", 14, P.Accent) : null, u.IsAgent ? Muted(u.Owner is { } o ? Lf("agent of {name}", ("name", o)) : L("agent"), 12) : null);
                 var item = new ListViewItem { Content = row, Tag = u.Username };
-                AutomationProperties.SetName(item, u.Username + (u.Verified ? ", verified" : "") + (u.IsAgent ? ", agent" : ""));
+                AutomationProperties.SetName(item, u.Username + (u.Verified ? ", " + Lower(L("Verified")) : "") + (u.IsAgent ? ", " + L("agent") : ""));
                 people.Items.Add(item);
             }
             if (found == null && people.Items.Count > 0) peopleBox.Visibility = Visibility.Visible;
@@ -338,9 +338,9 @@ sealed class SharingPage
             Title = title,
             Content = new ScrollViewer { Content = content, MinWidth = 360 },
             PrimaryButtonText = primary,
-            CloseButtonText = "Cancel",
+            CloseButtonText = L("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
-        };
+        }.Localized();
         var busy = false;
         d.IsPrimaryButtonEnabled = ready();
         d.PrimaryButtonClick += async (_, e) =>
@@ -396,23 +396,23 @@ sealed class VerifyPage
         this.account = account;
         this.username = username;
         this.done = done;
-        scan = new QrInput(model, $"That isn't {username}'s Plaintext code.", Scanned);
-        match = Secondary("The numbers match", () => model.Act(Key, async () =>
+        scan = new QrInput(model, Lf("That isn't {name}'s Plaintext code.", ("name", username)), Scanned);
+        match = Secondary(L("The numbers match"), () => model.Act(Key, async () =>
         {
             await model.Call(c => c.MarkVerified(account, username));
             Verified(username);
         }), icon: Symbol.Accept).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.Visibility = Visibility.Collapsed; });
         view = Page(Col(12,
-            Icon(Symbol.Back, "Back", Close).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left),
-            Title($"Verify {username}", 26),
-            Muted("This makes sure your server can't swap their key for its own. Compare the numbers in person or on a call, or scan each other's code."),
+            Icon(BackSymbol, L("Back"), Close).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left),
+            Title(Lf("Verify {name}", ("name", username)), 26),
+            Muted(L("This makes sure your server can’t swap their key for its own. Compare the numbers in person or on a call, or scan each other’s code.")),
             theirsSlot,
-            Label("Your fingerprint"),
+            Label(L("Your fingerprint")),
             Card(T(model.Account(account)?.Fingerprint ?? "", 18, mono: true).Also(t => t.IsTextSelectionEnabled = true), 14),
             match,
             codeSlot,
-            Label("Their code").Also(l => l.Margin = new Thickness(0, 8, 0, 0)),
-            Muted($"Ask {username} to open Verify on their device, then scan the code it shows."),
+            Label(L("Their code")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)),
+            Muted(Lf("Ask {name} to open Verify on their device, then scan the code it shows.", ("name", username))),
             scan.View,
             errorSlot,
             new Border { Height = 24 }), 680);
@@ -436,11 +436,11 @@ sealed class VerifyPage
     {
         if (model.Account(account) == null) { Close(); return; } // locked or signed out
         if (theirs != null && theirsSlot.Child == null)
-            theirsSlot.Child = Col(12, Label($"{username}'s fingerprint"), Card(T(theirs, 22, mono: true).Also(t => t.IsTextSelectionEnabled = true), 14));
+            theirsSlot.Child = Col(12, Label(Lf("{name}’s fingerprint", ("name", username))), Card(T(theirs, 22, mono: true).Also(t => t.IsTextSelectionEnabled = true), 14));
         if (code != null && codeSlot.Child == null)
-            codeSlot.Child = Col(12, Label("Your code").Also(l => l.Margin = new Thickness(0, 8, 0, 0)),
-                AccountPage.QrImage(code, 200, "Your verification code").Also(i => i.HorizontalAlignment = HorizontalAlignment.Left),
-                Muted($"Let {username} scan this with Plaintext's Verify."));
+            codeSlot.Child = Col(12, Label(L("Your code")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)),
+                AccountPage.QrImage(code, 200, L("Your verification code")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Left),
+                Muted(Lf("Let {name} scan this with Plaintext's Verify.", ("name", username))));
         if (error != null && errorSlot.Child == null) errorSlot.Child = ErrorNote(error);
         match.Visibility = theirs != null ? Visibility.Visible : Visibility.Collapsed;
         match.IsEnabled = !model.Running.Contains(Key);
@@ -453,7 +453,7 @@ sealed class VerifyPage
         try
         {
             var who = await model.Call(x => x.VerifyScanned(account, c.Trim()));
-            if (who != username) { model.Reload(); model.Flash($"{who} is verified"); return true; }
+            if (who != username) { model.Reload(); model.Flash(Lf("{name} is verified", ("name", who))); return true; }
             Verified(who);
             return true;
         }
@@ -462,7 +462,7 @@ sealed class VerifyPage
 
     void Verified(string who)
     {
-        model.Flash($"{who} is verified");
+        model.Flash(Lf("{name} is verified", ("name", who)));
         model.Reload();
         Close();
     }
@@ -498,17 +498,17 @@ sealed class QrInput
     string? refused;
     string pasted = "";
 
-    public QrInput(Model model, string notOurs, Func<string, Task<bool>> use, Func<string, bool>? ours = null, string placeholder = "plaintext:verify:…", string paste = "Or paste their code")
+    public QrInput(Model model, string notOurs, Func<string, Task<bool>> use, Func<string, bool>? ours = null, string placeholder = "plaintext:verify:…", string? paste = null)
     {
         this.model = model;
         this.notOurs = notOurs;
         this.use = use;
         this.ours = ours ?? (c => c.StartsWith("plaintext:verify:"));
-        cam = Secondary("Use the camera", () => _ = Camera(), icon: Symbol.Camera);
-        var screen = Secondary("Scan the screen", () => _ = Try(() => Scan.FromScreen(MainWindow.Instance.Hwnd),
-            "There's no QR code on the screen. Open the code on this screen, then try again.",
-            "Plaintext couldn't look at the screen. Choose an image of the code instead."), icon: Symbol.FullScreen);
-        var image = Secondary("Choose an image", () => _ = Try(async () =>
+        cam = Secondary(L("Use the camera"), () => _ = Camera(), icon: Symbol.Camera);
+        var screen = Secondary(L("Scan the screen"), () => _ = Try(() => Scan.FromScreen(MainWindow.Instance.Hwnd),
+            L("There's no QR code on the screen. Open the code on this screen, then try again."),
+            L("Plaintext couldn't look at the screen. Choose an image of the code instead.")), icon: Symbol.FullScreen);
+        var image = Secondary(L("Choose an image"), () => _ = Try(async () =>
         {
             var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.PicturesLibrary, ViewMode = PickerViewMode.Thumbnail };
             foreach (var t in new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".webp" }) picker.FileTypeFilter.Add(t);
@@ -518,13 +518,13 @@ sealed class QrInput
             try { file = await picker.PickSingleFileAsync(); }
             finally { Files.Returned(model); }
             return file == null ? "" : await Scan.FromFile(file);
-        }, "There's no QR code in that image.", "Plaintext can't read that image. Choose a PNG or JPEG of the code."), icon: Symbol.Pictures);
+        }, L("There's no QR code in that image."), L("Plaintext can't read that image. Choose a PNG or JPEG of the code.")), icon: Symbol.Pictures);
         Button go = null!;
-        var field = Field(paste, "", v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, placeholder, mono: true);
+        var field = Field(paste ?? L("Or paste their code"), "", v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, placeholder, mono: true);
         OnEnter(field, () => _ = Take(pasted));
-        go = Secondary("Use this code", () => _ = Take(pasted), false);
+        go = Secondary(L("Use this code"), () => _ = Take(pasted), false);
         foreach (var b in new[] { cam, screen, image, go }) b.HorizontalAlignment = HorizontalAlignment.Left;
-        view = Col(10, preview, Row(8, cam, screen, image), field, go, error);
+        view = Col(10, preview, Wrap(8, cam, screen, image), field, go, error);
         view.Unloaded += (_, _) => _ = Stop(); // the page left: the camera goes off
     }
 
@@ -574,8 +574,8 @@ sealed class QrInput
         MainWindow.Instance.Away += Away;
         preview.Child = c.Preview.Detach();
         preview.Visibility = Visibility.Visible;
-        cam.Content = "Turn the camera off";
-        AutomationProperties.SetName(cam, "Turn the camera off");
+        cam.Content = L("Turn the camera off");
+        AutomationProperties.SetName(cam, L("Turn the camera off"));
     }
 
     void Away() => _ = Stop();
@@ -588,8 +588,8 @@ sealed class QrInput
         MainWindow.Instance.Away -= Away;
         preview.Child = null;
         preview.Visibility = Visibility.Collapsed;
-        cam.Content = Row(8, new SymbolIcon(Symbol.Camera), new TextBlock { Text = "Use the camera" });
-        AutomationProperties.SetName(cam, "Use the camera");
+        cam.Content = Row(8, new SymbolIcon(Symbol.Camera), new TextBlock { Text = L("Use the camera") });
+        AutomationProperties.SetName(cam, L("Use the camera"));
         await c.Stop();
     }
 }
@@ -600,28 +600,28 @@ static class ShareItem
     public static async Task Show(Model model, XamlRoot root, ItemRef r, string title)
     {
         var error = SharingPage.ErrorText();
-        var mode = new RadioButtons { MaxColumns = 2, Items = { "Send to a person", "Create a link" }, SelectedIndex = 0 };
-        AutomationProperties.SetName(mode, "How to share");
+        var mode = new RadioButtons { MaxColumns = 2, Items = { L("Send to a person"), L("Create a link") }, SelectedIndex = 0 };
+        AutomationProperties.SetName(mode, L("How to share"));
         var to = new TextBox { CornerRadius = new CornerRadius(8) };
-        AutomationProperties.SetName(to, "Their username");
-        var expiry = SharingPage.Choice("Expires", Model.Expiries, e => e.Name);
+        AutomationProperties.SetName(to, L("Their username"));
+        var expiry = SharingPage.Choice(L("Expires"), Model.Expiries, e => e.Name);
         // Who Find found: Send goes only to them, as a typo can be someone else.
         string? found = null;
         var sending = false; // a Find answering or a mode switch meanwhile doesn't turn Send or Create back on under it
         string? finding = null; // the name the latest lookup is for: not looked up twice at once
         var who = Col(6);
-        var person = Col(12, Muted("It lands in their Inbox, encrypted to their key. Attachments stay in your vault."), to, who, expiry.Box);
-        var linkExpiry = SharingPage.Choice("Expires", Model.LinkExpiries, e => e.Name);
+        var person = Col(12, Muted(L("It lands in their Inbox, encrypted to their key. Attachments stay in your vault.")), to, who, expiry.Box);
+        var linkExpiry = SharingPage.Choice(L("Expires"), Model.LinkExpiries, e => e.Name);
         linkExpiry.Box.SelectedIndex = 1;
-        var oneView = new ToggleSwitch { Header = "Only one view" };
-        var link = Col(12, Muted("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it."), linkExpiry.Box, oneView)
+        var oneView = new ToggleSwitch { Header = L("Only one view"), OnContent = L("On"), OffContent = L("Off") };
+        var link = Col(12, Muted(L("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")), linkExpiry.Box, oneView)
             .Also(c => c.Visibility = Visibility.Collapsed);
         var made = Col(12).Also(c => c.Visibility = Visibility.Collapsed);
         string? url = null;
         ContentDialog d = null!;
-        d = SharingPage.Sheet(root, $"Share {Text.Untitled(title)}", Col(14, mode, person, link, made, error), "Send", error, async () =>
+        d = SharingPage.Sheet(root, Lf("Share {title}", ("title", Text.Untitled(title))), Col(14, mode, person, link, made, error), L("Send"), error, async () =>
         {
-            if (url != null) { model.Copy(url, "Link"); return false; } // Copy link: the dialog stays
+            if (url != null) { model.Copy(url, L("Link")); return false; } // Copy link: the dialog stays
             if (mode.SelectedIndex == 0)
             {
                 // Read here: the controls belong to this thread, the calls run on another.
@@ -630,7 +630,7 @@ static class ShareItem
                 sending = true;
                 try { await model.Call(c => c.SendItem(r.Account, r.Vault, r.Item, u, until)); } // sealed to the key Find pinned
                 finally { sending = false; }
-                model.Flash($"Sent to {u}");
+                model.Flash(Lf("Sent to {name}", ("name", u)));
                 return true;
             }
             var (page, seconds, once) = (model.Store.LinkPage, (ulong)linkExpiry.Value.Seconds, oneView.IsOn);
@@ -638,11 +638,11 @@ static class ShareItem
             try { url = await model.Call(c => c.CreateLink(r.Account, r.Vault, r.Item, page, seconds, once)); }
             finally { sending = false; }
             mode.Visibility = link.Visibility = person.Visibility = Visibility.Collapsed; // (switched to a person meanwhile)
-            made.Children.Add(Muted("Anyone with this link can see this item until it expires."));
+            made.Children.Add(Muted(L("Anyone with this link can see this item until it expires.")));
             made.Children.Add(Card(T(url, 13, mono: true).Also(t => t.IsTextSelectionEnabled = true), 12));
             made.Visibility = Visibility.Visible;
-            d.PrimaryButtonText = "Copy link";
-            d.CloseButtonText = "Done";
+            d.PrimaryButtonText = L("Copy link");
+            d.CloseButtonText = L("Done");
             return false;
         }, () => url != null || mode.SelectedIndex == 1 || found != null);
         async Task Find(string u)
@@ -658,7 +658,7 @@ static class ShareItem
                 if (to.Text.Trim().ToLowerInvariant() != u) return; // the field changed meanwhile: this answer is about someone else
                 found = u;
                 who.Children.Clear();
-                who.Children.Add(Row(6, T(u, 15, semibold: true), verified ? Glyph("", 14, P.Accent).Also(g => AutomationProperties.SetName(g, "Verified")) : T("Not verified yet", 12, P.Warn).Also(t => t.VerticalAlignment = VerticalAlignment.Center)));
+                who.Children.Add(Row(6, T(u, 15, semibold: true), verified ? Glyph("", 14, P.Accent).Also(g => AutomationProperties.SetName(g, L("Verified"))) : T(L("Not verified yet"), 12, P.Warn).Also(t => t.VerticalAlignment = VerticalAlignment.Center)));
                 Update();
             }
             catch (Exception e) { if (to.Text.Trim().ToLowerInvariant() == u) error.Text = Text.Error(e); }
@@ -670,7 +670,7 @@ static class ShareItem
             person.Visibility = mode.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
             link.Visibility = mode.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
             who.Visibility = found != null ? Visibility.Visible : Visibility.Collapsed;
-            d.PrimaryButtonText = mode.SelectedIndex == 0 ? "Send" : "Create a link";
+            d.PrimaryButtonText = mode.SelectedIndex == 0 ? L("Send") : L("Create a link");
             d.IsPrimaryButtonEnabled = !sending && (mode.SelectedIndex == 1 || found != null);
         }
         mode.SelectionChanged += (_, _) => Update();
@@ -682,7 +682,7 @@ static class ShareItem
         };
         // Enter finds; once found, it's the dialog's Send.
         to.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter && found == null) { e.Handled = true; _ = Find(to.Text); } };
-        to.Header = Spread(T("Their username"), Link("Find", () => _ = Find(to.Text)).Also(l => l.Padding = new Thickness(4, 0, 4, 0)));
+        to.Header = Spread(T(L("Their username")), Link(L("Find"), () => _ = Find(to.Text)).Also(l => l.Padding = new Thickness(4, 0, 4, 0)));
         Update();
         await d.ShowAsync();
     }

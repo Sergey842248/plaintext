@@ -157,6 +157,8 @@ static class Native
     /// </summary>
     [DllImport("wer.dll", CharSet = CharSet.Unicode)] public static extern int WerAddExcludedApplication(string exe, bool allUsers);
     public const uint MB_ICONERROR = 0x10;
+    /// <summary>MB_RTLREADING | MB_RIGHT in Arabic.</summary>
+    public static uint MessageBoxRtl => L10n.Rtl ? 0x100000u | 0x80000u : 0;
 
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
@@ -440,7 +442,8 @@ static class Feedback
         }
         catch (Exception) { /* as with no mail app */ }
         try { new WinClipboard().Copy(mail.Text, sensitive: false); }
-        catch (Exception) { model.Flash("No mail app opened. Write to support@borodutch.com.", asked: true, @long: true); return; }
-        model.Flash("No mail app opened, so the address and details are copied: paste them into an email.", asked: true, @long: true);
+        catch (Exception) { model.Flash(L("No mail app opened. Write to support@borodutch.com."), asked: true, @long: true); return; }
+        model.Flash(L("No mail app opened, so the address and details are copied: paste them into an email."),
+ asked: true, @long: true);
     }
 }

@@ -56,7 +56,10 @@ static class Screenshots
             if (popup.Child is not FrameworkElement child || child.ActualWidth == 0) continue;
             var at = child.TransformToVisual(root).TransformPoint(new Windows.Foundation.Point(0, 0));
             var (cw, ch, cpx) = await Draw(child);
-            Over(px, w, h, cpx, cw, ch, (int)(at.X * scale), (int)(at.Y * scale));
+            // A left-to-right popup over a right-to-left window comes back with its top-right corner.
+            var x = (int)(at.X * scale);
+            if (root is FrameworkElement { FlowDirection: FlowDirection.RightToLeft } && child.FlowDirection == FlowDirection.LeftToRight) x -= cw;
+            Over(px, w, h, cpx, cw, ch, x, (int)(at.Y * scale));
         }
         using var file = File.Create(Path.Combine(Dir!, name + ".png"));
         var enc = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, file.AsRandomAccessStream());

@@ -15,8 +15,9 @@ sealed class Editor
 {
     static readonly (string Kind, string Name)[] FieldKinds =
     [
-        ("text", "Text"), ("concealed", "Hidden"), ("url", "Website"), ("email", "Email"), ("phone", "Phone"),
-        ("date", "Date"), ("month_year", "Month and year"), ("otp", "One-time code"), ("address", "Address"), ("ssh_key", "SSH key"),
+        ("text", /* i18n */ "Text"), ("concealed", /* i18n */ "Hidden"), ("url", /* i18n */ "Website"), ("email", /* i18n */ "Email"),
+        ("phone", /* i18n */ "Phone"), ("date", /* i18n */ "Date"), ("month_year", /* i18n */ "Month and year"),
+        ("otp", /* i18n */ "One-time code"), ("address", /* i18n */ "Address"), ("ssh_key", /* i18n */ "SSH key"),
     ];
 
     public readonly ItemRef? Ref;
@@ -45,10 +46,10 @@ sealed class Editor
         this.original = original ?? data;
         d = data;
         error.Foreground = P.Danger;
-        save = Primary("Save", () => _ = Save());
+        save = Primary(L("Save"), () => _ = Save());
         save.HorizontalAlignment = HorizontalAlignment.Right;
         save.MinWidth = 96;
-        ToolTipService.SetToolTip(save, "Save (Ctrl+S)");
+        ToolTipService.SetToolTip(save, Lf("Save ({keys})", ("keys", "Ctrl+S")));
         Build();
     }
 
@@ -77,13 +78,13 @@ sealed class Editor
 
     public async Task AskDiscard(Action discard)
     {
-        if (await Confirm(host.XamlRoot, "Discard your changes?", "", "Discard changes", no: "Keep editing")) discard();
+        if (await Confirm(host.XamlRoot, L("Discard your changes?"), "", L("Discard changes"), no: L("Keep editing"))) discard();
     }
 
     async Task Save()
     {
         if (busy) return;
-        if (d.Totp.Trim().Length > 0 && Ffi.TotpCode(d.Totp.Trim()) == null) { error.Text = "That isn't a valid one-time code setup."; return; }
+        if (d.Totp.Trim().Length > 0 && Ffi.TotpCode(d.Totp.Trim()) == null) { error.Text = L("That isn't a valid one-time code setup."); return; }
         busy = true;
         save.IsEnabled = false;
         error.Text = "";
@@ -93,7 +94,7 @@ sealed class Editor
             // Locked meanwhile (a slow server can take a while): the lock closed the editor already.
             if (model.Locked) return;
             home.EditorClosed(new ItemRef(account, vault, item ?? newId));
-            model.Flash("Saved");
+            model.Flash(L("Saved"));
         }
         catch (Exception e) { error.Text = Text.Error(e); }
         finally { busy = false; save.IsEnabled = true; }
@@ -103,38 +104,38 @@ sealed class Editor
     {
         var loginish = d.Kind is "login" or "password";
         var col = Col(14);
-        var title = item == null ? $"New {Text.KindName(d.Kind)}" : "Edit";
-        col.Children.Add(Spread(Row(8, Icon(Symbol.Cancel, "Cancel", Cancel), T(title, 22, semibold: true).Also(t => t.VerticalAlignment = VerticalAlignment.Center)), save.Detach()));
+        var title = item == null ? Lf("New {kind}", ("kind", Text.KindName(d.Kind))) : L("Edit");
+        col.Children.Add(Spread(Row(8, Icon(Symbol.Cancel, L("Cancel"), Cancel), T(title, 22, semibold: true).Also(t => t.VerticalAlignment = VerticalAlignment.Center)), save.Detach()));
         col.Children.Add(error.Detach());
-        var titleBox = Field("Title", d.Title, v => d = d with { Title = v }, Text.KindName(d.Kind));
+        var titleBox = Field(L("Title"), d.Title, v => d = d with { Title = v }, Text.KindName(d.Kind));
         titleBox.Loaded += (_, _) => titleBox.Focus(FocusState.Programmatic);
         col.Children.Add(titleBox);
-        if (model.Vault(account, vault) is { } v) col.Children.Add(Muted($"In {v.Name}", 12));
+        if (model.Vault(account, vault) is { } v) col.Children.Add(Muted(Lf("In {vault}", ("vault", Text.VaultName(v.Name))), 12));
         if (loginish)
         {
-            if (d.Kind == "login") col.Children.Add(Field("Username", d.Username, x => d = d with { Username = x }));
-            col.Children.Add(PasswordEditor("Password", d.Password, x => d = d with { Password = x }));
+            if (d.Kind == "login") col.Children.Add(Field(L("Username"), d.Username, x => d = d with { Username = x }));
+            col.Children.Add(PasswordEditor(L("Password"), d.Password, x => d = d with { Password = x }));
             if (d.Kind == "login")
             {
                 for (var i = 0; i < d.Urls.Length; i++)
                 {
                     var index = i;
-                    var url = Field("Website", d.Urls[i], x => d = d with { Urls = [.. d.Urls.Select((u, j) => j == index ? x : u)] }, mono: false);
-                    col.Children.Add(Spread(url, Icon(Symbol.Remove, "Remove website", () => { d = d with { Urls = [.. d.Urls.Where((_, j) => j != index)] }; Build(); }).Also(b => b.VerticalAlignment = VerticalAlignment.Bottom)));
+                    var url = Field(L("Website"), d.Urls[i], x => d = d with { Urls = [.. d.Urls.Select((u, j) => j == index ? x : u)] }, mono: false);
+                    col.Children.Add(Spread(url, Icon(Symbol.Remove, L("Remove website"), () => { d = d with { Urls = [.. d.Urls.Where((_, j) => j != index)] }; Build(); }).Also(b => b.VerticalAlignment = VerticalAlignment.Bottom)));
                 }
-                col.Children.Add(Link("Add website", () => { d = d with { Urls = [.. d.Urls, ""] }; Build(); }).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
-                var exact = new CheckBox { Content = "Fill only on these exact websites, not other subdomains of their sites", IsChecked = d.ExactHost };
+                col.Children.Add(Link(L("Add website"), () => { d = d with { Urls = [.. d.Urls, ""] }; Build(); }).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
+                var exact = new CheckBox { Content = L("Fill only on these exact websites, not other subdomains of their sites"), IsChecked = d.ExactHost };
                 exact.Click += (_, _) => d = d with { ExactHost = exact.IsChecked == true };
                 col.Children.Add(exact);
-                col.Children.Add(Field("One-time code", d.Totp, x => d = d with { Totp = x }, "Paste an otpauth:// link or the setup key", mono: true));
+                col.Children.Add(Field(L("One-time code"), d.Totp, x => d = d with { Totp = x }, L("Paste an otpauth:// link or the setup key"), mono: true));
             }
         }
         for (var si = 0; si < d.Sections.Length; si++) col.Children.Add(SectionEditor(si));
-        var add = new DropDownButton { Content = "Add field" };
+        var add = new DropDownButton { Content = L("Add field") };
         var menu = new MenuFlyout();
         foreach (var (kind, name) in FieldKinds)
         {
-            var mi = new MenuFlyoutItem { Text = name };
+            var mi = new MenuFlyoutItem { Text = Lookup(name) };
             mi.Click += (_, _) =>
             {
                 var f = new FieldData(name, kind, "", "");
@@ -148,13 +149,13 @@ sealed class Editor
         }
         add.Flyout = menu;
         col.Children.Add(add);
-        var notes = new TextBox { Header = "Notes", Text = d.Notes, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, CornerRadius = new CornerRadius(8) };
+        var notes = new TextBox { Header = L("Notes"), Text = d.Notes, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, CornerRadius = new CornerRadius(8) };
         notes.TextChanged += (_, _) => d = d with { Notes = notes.Text };
         col.Children.Add(notes);
-        var hide = new ToggleSwitch { Header = "Hide notes until revealed", IsOn = d.ConcealNotes };
+        var hide = new ToggleSwitch { Header = L("Hide notes until revealed"), IsOn = d.ConcealNotes, OnContent = L("On"), OffContent = L("Off") };
         hide.Toggled += (_, _) => d = d with { ConcealNotes = hide.IsOn };
         col.Children.Add(hide);
-        col.Children.Add(Col(6, Field("Tags", string.Join(", ", d.Tags), x => d = d with { Tags = [.. x.Split(',').Select(t => t.TrimStart())] }), Muted("Separate tags with commas.", 12)));
+        col.Children.Add(Col(6, Field(L("Tags"), string.Join(", ", d.Tags), x => d = d with { Tags = [.. x.Split(',').Select(t => t.TrimStart())] }), Muted(L("Separate tags with commas."), 12)));
         host.Child = Ui.Page(col, 760);
     }
 
@@ -162,7 +163,7 @@ sealed class Editor
     {
         var s = d.Sections[si];
         var col = Col(10);
-        if (s.Title.Length > 0) col.Children.Add(Label(s.Title));
+        if (s.Title.Length > 0) col.Children.Add(Label(Lookup(s.Title)));
         for (var fi = 0; fi < s.Fields.Length; fi++)
         {
             var index = fi;
@@ -175,7 +176,7 @@ sealed class Editor
                 sections[si] = sections[si] with { Fields = fields };
                 d = d with { Sections = sections };
             }
-            var remove = Icon(Symbol.Remove, "Remove field", () =>
+            var remove = Icon(Symbol.Remove, L("Remove field"), () =>
             {
                 var sections = d.Sections.ToArray();
                 sections[si] = sections[si] with { Fields = [.. sections[si].Fields.Where((_, j) => j != index)] };
@@ -184,17 +185,17 @@ sealed class Editor
             });
             remove.VerticalAlignment = VerticalAlignment.Bottom;
             UIElement editor;
-            if (f.Kind == "concealed" && f.Label.Contains("password", StringComparison.OrdinalIgnoreCase)) editor = PasswordEditor(f.Label, f.Value, Set);
+            if (f.Kind == "concealed" && f.Label.Contains("password", StringComparison.OrdinalIgnoreCase)) editor = PasswordEditor(Lookup(f.Label), f.Value, Set);
             else if (Text.Concealed(f.Kind) || f.Kind == "otp")
             {
                 editor = f.Kind == "ssh_key"
-                    ? new TextBox { Header = f.Label.Length == 0 ? "Hidden" : f.Label, Text = f.Value, AcceptsReturn = true, FontFamily = Mono, TextWrapping = TextWrapping.Wrap, CornerRadius = new CornerRadius(8) }.Also(t => t.TextChanged += (_, _) => Set(t.Text))
-                    : Password(f.Label.Length == 0 ? "Hidden" : f.Label, f.Value, Set);
+                    ? new TextBox { Header = f.Label.Length == 0 ? L("Hidden") : Lookup(f.Label), Text = f.Value, AcceptsReturn = true, FontFamily = Mono, TextWrapping = TextWrapping.Wrap, CornerRadius = new CornerRadius(8) }.Also(t => t.TextChanged += (_, _) => Set(t.Text))
+                    : Password(f.Label.Length == 0 ? L("Hidden") : Lookup(f.Label), f.Value, Set);
                 editor = Spread(editor, remove);
             }
             else
             {
-                var box = Field(f.Label.Length == 0 ? "Field" : f.Label, f.Value, Set, f.Kind switch { "date" => "YYYY-MM-DD", "month_year" => "MM/YYYY", _ => null }, mono: f.Kind == "card_number");
+                var box = Field(f.Label.Length == 0 ? L("Field") : Lookup(f.Label), f.Value, Set, f.Kind switch { "date" => "YYYY-MM-DD", "month_year" => "MM/YYYY", _ => null }, mono: f.Kind == "card_number");
                 if (f.Kind == "address") { box.AcceptsReturn = true; box.TextWrapping = TextWrapping.Wrap; }
                 editor = Spread(box, remove);
             }
@@ -228,12 +229,12 @@ sealed class Editor
         void Reveal(bool on)
         {
             box.Content = on ? shown : hidden;
-            AutomationProperties.SetName(eye, on ? "Hide password" : "Show password");
-            ToolTipService.SetToolTip(eye, on ? "Hide password" : "Show password");
+            AutomationProperties.SetName(eye, on ? L("Hide password") : L("Show password"));
+            ToolTipService.SetToolTip(eye, on ? L("Hide password") : L("Show password"));
         }
-        eye = Icon(Symbol.View, "Show password", () => Reveal(ReferenceEquals(box.Content, hidden)));
-        var refresh = Icon(Symbol.Refresh, "Replace with a new password", () => { Set(GenOptions.For(model.Store, GenScope.Item)); Reveal(true); }, P.Accent);
-        var wand = Icon(Symbol.Edit, "Generate a password", async () =>
+        eye = Icon(Symbol.View, L("Show password"), () => Reveal(ReferenceEquals(box.Content, hidden)));
+        var refresh = Icon(Symbol.Refresh, L("Replace with a new password"), () => { Set(GenOptions.For(model.Store, GenScope.Item)); Reveal(true); }, P.Accent);
+        var wand = Icon(Symbol.Edit, L("Generate a password"), async () =>
         {
             if (await GeneratorDialog.Show(host.XamlRoot, model, GenScope.Item) is string g) { Set(g); Reveal(true); }
         }, P.Accent);

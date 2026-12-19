@@ -36,10 +36,10 @@ internal sealed partial class Model
     public static bool FromMyAgent(InboxEntry e) => e.FromAgentOfMine && e.Verified;
 
     /// <summary>Expiry choices for a vault role or a sent item, in seconds from now (0 = never).</summary>
-    public static readonly (long Seconds, string Name)[] Expiries = [(0, "Never"), (86_400, "In a day"), (604_800, "In a week"), (2_592_000, "In 30 days")];
+    public static (long Seconds, string Name)[] Expiries => [(0, L("Never")), (86_400, L("In a day")), (604_800, L("In a week")), (2_592_000, L("In 30 days"))];
 
     /// <summary>A share link's choices: it always expires, after 30 days at most.</summary>
-    public static readonly (long Seconds, string Name)[] LinkExpiries = [(3_600, "In an hour"), (86_400, "In a day"), (604_800, "In a week"), (2_592_000, "In 30 days")];
+    public static (long Seconds, string Name)[] LinkExpiries => [(3_600, L("In an hour")), (86_400, L("In a day")), (604_800, L("In a week")), (2_592_000, L("In 30 days"))];
 
     /// <summary>Unix seconds <paramref name="seconds"/> from now, or null for never.</summary>
     public static ulong? ExpiresAt(long seconds) => seconds == 0 ? null : (ulong)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + seconds);
@@ -50,14 +50,14 @@ internal static partial class Text
     /// <summary>A vault role as the apps word it; null is a role that expired.</summary>
     public static string RoleName(Role? r) => r switch
     {
-        Role.Owner => "Can manage",
-        Role.Writer => "Can edit",
-        Role.Reader => "Can view",
-        _ => "Access ended",
+        Role.Owner => L("Can manage"),
+        Role.Writer => L("Can edit"),
+        Role.Reader => L("Can view"),
+        _ => L("Access ended"),
     };
 
     /// <summary>A vault's name, or "Untitled vault".</summary>
-    public static string VaultName(VaultInfo v) => v.Name.Length == 0 ? "Untitled vault" : v.Name;
+    public static string VaultName(VaultInfo v) => VaultName(v.Name);
 
     /// <summary>A Unix time in seconds, with its time of day (an agent's last activity, an audit entry).</summary>
     public static string When(ulong seconds) => Date(seconds * 1000);
