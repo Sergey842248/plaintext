@@ -43,14 +43,17 @@ Both keep their data in the same `%LOCALAPPDATA%\Plaintext`, since the manifest 
 **Short description, description, features and search terms:** `listing/en.md`, and in each of the 21 languages
 `listing/<language>.md` (the codes of `i18n/`; `tools/store/check.py` checks them in CI). To put them all into Partner
 Center at once, run `python3 tools/store/msstore.py <folder>` and import that folder in the submission (Store
-listings → Import listings → Import folder). It fills one column per language of the MSIX manifest, with the
-screenshots below in the default column for every language. Partner Center's guidance is to keep URLs out of the
-description, and keep lists of platforms and other products out too: the Chrome Web Store rejected one as keyword
-spam.
+listings → Import listings → Import folder). It fills one column per language of the MSIX manifest, each with that
+language's screenshots below, and the English ones in the default column. Partner Center's guidance is to keep URLs
+out of the description, and keep lists of platforms and other products out too: the Chrome Web Store rejected one as
+keyword spam.
 
-**Screenshots:** 1-items.png, 2-family.png, 3-watchtower.png and 4-generator.png here, 1440×900 (the Store takes
-1366×768 or larger). They come from a `build.ps1 -Screenshots` build (windows/README.md: the PC captures WinUI windows
-black, so the app saves its own window), signed in to a local server with apple/mac-store-shots.sh's demo account.
+**Screenshots:** 1-items.png, 2-family.png, 3-watchtower.png and 4-generator.png here in English, and the same four
+in each language in `shots/<language>/`, 1440×900 (the Store takes 1366×768 or larger). They come from a
+`build.ps1 -Screenshots` build (windows/README.md: the PC captures WinUI windows black, so the app saves its own
+window) in a dark theme, signed in to a local server with apple/mac-store-shots.sh's demo account. For each language
+the app runs with `PLAINTEXT_LANG=<language>`, and the demo items take that language's names first
+(`tools/store/demo.py <from> <language> --family`, as mac-store-shots.sh does).
 
 ## Age rating (IARC questionnaire)
 

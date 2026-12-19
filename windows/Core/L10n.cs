@@ -95,7 +95,7 @@ static class L10n
                 return (v.Key, Grouped(c));
             }
             return (v.Key, Convert.ToString(v.Value, CultureInfo.InvariantCulture) ?? "");
-        }).Select(v => Rtl ? (v.Key, "\u2068" + v.Item2 + "\u2069") : v).ToArray(); // in Arabic each value is isolated (FSI…PDI), so a name or address keeps its own direction
+        }).Select(v => Rtl ? (v.Key, Isolate(v.Item2)) : v).ToArray();
         var text = s;
         if (Strings().TryGetValue(s, out var t))
         {
@@ -104,6 +104,15 @@ static class L10n
                 text = (t.TryGetProperty(n is ulong c ? Plural(Language, c) : "other", out var f) || t.TryGetProperty("other", out f)) && f.ValueKind == JsonValueKind.String ? Mark + f.GetString() : s;
         }
         return Fill(text, filled);
+    }
+
+    /// <summary>In Arabic each value is isolated (FSI…PDI), so a name or address keeps its own direction. XAML's TextBlock
+    /// lays the isolate out as if it weren't there, so a value that doesn't start Arabic also gets left-to-right marks
+    /// inside it: without them a date ("12/19/2026 12:13 PM") or "Disney+" comes apart in an Arabic sentence.</summary>
+    internal static string Isolate(string value)
+    {
+        var arabic = value.FirstOrDefault(char.IsLetter) is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFDFF' or >= '\uFE70' and <= '\uFEFF';
+        return "\u2068" + (arabic ? value : "\u200E" + value + "\u200E") + "\u2069";
     }
 
     /// <summary>One pass, so a value with braces in it (a device named "{name}") stays as it is.</summary>

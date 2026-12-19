@@ -4,11 +4,12 @@
     python3 tools/store/check.py [LANGUAGE...]
 
 Each language needs its App Store listing (appstore/<locale>/listing.md), its Google Play texts
-(fastlane/metadata/android/<language>/), its browser-store description (extension/store/listing/<language>.txt) and
-its Microsoft Store listing (windows/store/listing/<language>.md), its browser-store screenshots' headlines
-(extension/store/headlines.json) and screenshots (extension/store/shots/<language>/, extension/store/shots.mjs),
-every field within its store's limit, and every URL and number of the English text (prices, key sizes, days), and its
-screenshots (tools/store/shots.py): every set listings.py sends, each with its screens at its store's sizes.
+(fastlane/metadata/android/<language>/), its browser-store description (extension/store/listing/<language>.txt) and its
+Microsoft Store listing (windows/store/listing/<language>.md) and screenshots (windows/store/shots/<language>/), its
+browser-store screenshots' headlines (extension/store/headlines.json) and screenshots
+(extension/store/shots/<language>/, extension/store/shots.mjs), every field within its store's limit, and every URL and
+number of the English text (prices, key sizes, days), and its screenshots (tools/store/shots.py): every set listings.py
+sends, each with its screens at its store's sizes.
 es-MX (App Store) and es-419 (Play) are copies of the Spanish, for Latin America."""
 import glob, json, os, re, struct, sys
 
@@ -182,7 +183,7 @@ def check_windows(language, errors):
 
 
 def check_windows_package(languages, errors):
-    """The MSIX declares en-us and every listing's language, and the screenshots fit Partner Center"""
+    """The MSIX declares en-us and every listing's language, every language has its screenshots, and they fit Partner Center"""
     xml = read("windows/App/AppxManifest.xml")
     declared = {c.lower() for c in re.findall(r'<Resource Language="([^"]+)"', xml)}
     if declared != {"en-us", *(c.lower() for c in languages)}:
@@ -190,10 +191,20 @@ def check_windows_package(languages, errors):
     shots = glob.glob(os.path.join(ROOT, "windows/store/*.png"))
     if not 1 <= len(shots) <= 9:
         errors.append(f"windows/store: {len(shots)} screenshots, not 1–9")
+    english = sorted(os.path.basename(f) for f in shots)
+    for language in languages:  # each language's own set: windows/store/shots/<language>/, the English's names
+        folder = f"windows/store/shots/{language}"
+        names = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, folder, "*.*")))
+        if names != english:
+            errors.append(f"{folder}: {names}, not {english}")
+        shots += [os.path.join(ROOT, folder, n) for n in names]
+        same = lambda n: open(os.path.join(ROOT, folder, n), "rb").read() == open(os.path.join(ROOT, "windows/store", n), "rb").read()
+        if any(same(n) for n in set(names) & set(english)):
+            errors.append(f"{folder}: a screenshot is the English one")
     for f in shots:
         w, h = size(f) or (0, 0)  # not a PNG or JPEG
         if min(w, h) < 768 or max(w, h) < 1366:
-            errors.append(f"windows/store/{os.path.basename(f)}: {w}×{h}, under 1366×768")
+            errors.append(f"{os.path.relpath(f, ROOT)}: {w}×{h}, under 1366×768")
 
 
 def check_english(errors):

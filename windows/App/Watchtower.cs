@@ -23,12 +23,15 @@ static class WatchtowerPage
             .ToList();
 
         var col = Col(12, Title(L("Watchtower"), 26));
-        var stats = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = 120, ItemHeight = 76 };
-        foreach (var (label, n) in new (string, int?)[]
+        var counts = new (string, int?)[]
         {
             (L("Weak"), With(Finding.Weak).Count), (L("Reused"), With(Finding.Reused).Count), (L("Breached"), breachKnown ? breached.Count : null),
             (L("Unsecured"), With(Finding.Unsecured).Count), (L("No 2FA"), With(Finding.NoTwoFactor).Count),
-        })
+        };
+        // Tiles share one width: 120, or wider when a label ("Mehrfach verwendet") needs it, so none wraps out of its tile.
+        var widest = counts.Max(c => Muted(c.Item1, 12).Also(t => t.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity))).DesiredSize.Width);
+        var stats = new VariableSizedWrapGrid { Orientation = Orientation.Horizontal, ItemWidth = Math.Max(120, Math.Ceiling(widest) + 28), ItemHeight = 76 };
+        foreach (var (label, n) in counts)
         {
             var stat = Card(Col(0, T(n?.ToString() ?? "–", 24, n > 0 ? P.Warn : P.Fg, semibold: true).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center),
                 Muted(label, 12).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)).Also(c => c.VerticalAlignment = VerticalAlignment.Center), 8);

@@ -146,7 +146,7 @@ sealed class TeamSection
         var at = text.IndexOf("{team}", StringComparison.Ordinal);
         if (at < 0) { t.Inlines.Add(new Run { Text = text }); return t; }
         t.Inlines.Add(new Run { Text = text[..at] });
-        t.Inlines.Add(new Run { Text = L10n.Rtl ? "\u2068" + name + "\u2069" : name, FontWeight = FontWeights.SemiBold }); // isolated, as Lf does
+        t.Inlines.Add(new Run { Text = L10n.Rtl ? L10n.Isolate(name) : name, FontWeight = FontWeights.SemiBold }); // isolated, as Lf does
         t.Inlines.Add(new Run { Text = text[(at + "{team}".Length)..] });
         return t;
     }

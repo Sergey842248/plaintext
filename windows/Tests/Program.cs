@@ -32,7 +32,8 @@ L10n.Init("", ["sr-Latn", "de-DE", "fr-FR"]);
 Check(L10n.Language == "de" && L("Cancel") == "Abbrechen" && Lf("{n} items", ("n", 1234)) == "1.234 Einträge" && Lookup("not a key") == "not a key", "the first Windows language Plaintext has, from the embedded strings");
 Check(L10n.Lower("Secret Key (PIN)") == "Secret Key (PIN)", "German keeps a label's capitals mid-sentence");
 L10n.Init("ar", ["de-DE"]);
-Check(L10n.Rtl && L10n.Language == "ar" && Lf("{n} items", ("n", 3)).Contains("\u20683\u2069") && L10n.Fill("{a}", [("a", "x")]) == "x"
+Check(L10n.Rtl && L10n.Language == "ar" && Lf("{n} items", ("n", 3)).Contains("\u2068\u200E3\u200E\u2069")
+    && L10n.Isolate("Disney+") == "\u2068\u200EDisney+\u200E\u2069" && L10n.Isolate("العائلة") == "\u2068العائلة\u2069" && L10n.Fill("{a}", [("a", "x")]) == "x"
     && L("Cancel").StartsWith('\u200F') && Lookup("alex") == "alex", "a chosen language wins, Arabic reads right to left, its translations start right to left and its values are isolated");
 L10n.Init("", []);
 Check(L10n.Language == "en" && L("Cancel") == "Cancel" && L10n.Lower("Secret Key (PIN)") == "secret key (PIN)" && L10n.Lower("Copy URL") == "copy URL", "English when Windows has none Plaintext speaks, and labels lowercased mid-sentence");
