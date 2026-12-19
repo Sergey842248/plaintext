@@ -960,11 +960,16 @@ pub async fn disable_agent<T: AsyncTransport>(s: &Session<T>, name: &str) -> Res
 }
 
 /// A vault's activity, newest first, as the server keeps it (the last 1,000; owners
-/// only): `[{ts, username, action}]`, `ts` in seconds and `action` in the apps' words, with the titles of the items it names.
-pub async fn audit<T: AsyncTransport>(s: &Session<T>, vault: &str) -> Result<Value, Error> {
+/// only): `[{ts, username, action, text}]`, `ts` in seconds, `action` in the apps' words, with the titles of the items it
+/// names, and `text` the whole line, their name first, in `lang` (`de`, `pt-BR`: the page's).
+pub async fn audit<T: AsyncTransport>(s: &Session<T>, vault: &str, lang: &str) -> Result<Value, Error> {
     let id = vault_id(vault)?;
     let log = s.audit_async(&id).await.map_err(server_said)?;
-    Ok(json!(log.into_iter().map(|e| json!({ "ts": e.ts, "username": core::api::safe_text(&e.username, 64, false), "action": core::api::safe_text(&s.describe(&id, &e.action, &e.items, &e.deleted), 200, false) })).collect::<Vec<_>>()))
+    Ok(json!(log.into_iter().map(|e| {
+        let username = core::api::safe_text(&e.username, 64, false);
+        let line = s.describe_line(&id, &username, &e.action, &e.items, &e.deleted);
+        json!({ "ts": e.ts, "username": username, "action": core::api::safe_text(&line.predicate(), 200, false), "text": line.say(lang) })
+    }).collect::<Vec<_>>()))
 }
 
 // ---------- Teams (DESIGN "Teams", UI.md "Team") ----------
@@ -1921,9 +1926,9 @@ impl Account {
     }
 
     /// See `audit`, as JSON.
-    pub async fn audit(&self, vault: String) -> Result<String, JsValue> {
+    pub async fn audit(&self, vault: String, lang: String) -> Result<String, JsValue> {
         let s = self.take()?;
-        let r = audit(&s, &vault).await;
+        let r = audit(&s, &vault, &lang).await;
         *self.0.borrow_mut() = Some(s);
         r.map(|v| v.to_string()).map_err(js_err)
     }

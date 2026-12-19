@@ -3811,14 +3811,14 @@ async function drawAudit(box, v) {
   const mine = (box.asking = {})
   let log
   try {
-    log = await ask('audit', { key: v.key, vault: v.id })
+    log = await ask('audit', { key: v.key, vault: v.id, lang: LANG })
   } catch (x) {
     return box.isConnected && box.asking === mine && box.replaceChildren(el('p', { class: 'note' }, explain(x)), el('button', { type: 'button', onclick: () => drawAudit(box, v) }, t('Try again')))
   }
   if (!box.isConnected || box.asking !== mine) return
   box.replaceChildren(
     log.length
-      ? el('ol', { class: 'timeline', 'aria-label': v.name ? t('Activity in {vault}', { vault: v.name }) : t('Activity in the vault') }, log.map((e) => el('li', {}, el('span', {}, el('strong', {}, e.username), ` ${t(e.action)}`), el('time', { class: 'note', datetime: new Date(e.ts * 1000).toISOString() }, date(e.ts * 1000)))))
+      ? el('ol', { class: 'timeline', 'aria-label': v.name ? t('Activity in {vault}', { vault: v.name }) : t('Activity in the vault') }, log.map((e) => el('li', {}, el('span', {}, e.text), el('time', { class: 'note', datetime: new Date(e.ts * 1000).toISOString() }, date(e.ts * 1000)))))
       : el('p', { class: 'note' }, t('Nothing yet.')),
   )
 }

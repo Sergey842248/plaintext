@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "una cassaforte non presente su questo dispositivo",
+"an item no longer here": "un elemento non più presente",
+"an untitled item": "un elemento senza titolo",
+"{a} and {b}": "{a} e {b}",
+"{a} and {n} more": {
+"one": "{a} e {n} altro",
+"other": "{a} e altri {n}"
+},
+"{a}, {b} and {c}": "{a}, {b} e {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} e {n} altro",
+"other": "{a}, {b} e altri {n}"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} e {n} altro",
+"other": "{a}, {b}, {c} e altri {n}"
+},
+"{n} items": {
+"one": "{n} elemento",
+"other": "{n} elementi"
+},
+"{n} items no longer here": {
+"one": "{n} elemento non più presente",
+"other": "{n} elementi non più presenti"
+},
+"{who} changed who has access": "{who} ha cambiato chi ha accesso",
+"{who} checked items with {tool}": "{who} ha controllato gli elementi con {tool}",
+"{who} cleared {agent}'s activity": "{who} ha cancellato l’attività di {agent}",
+"{who} deleted their account": "{who} ha eliminato il proprio account",
+"{who} deleted {items}": "{who} ha eliminato {items}",
+"{who} downloaded an attachment": "{who} ha scaricato un allegato",
+"{who} downloaded an attachment of {items} with {tool}": "{who} ha scaricato un allegato di {items} con {tool}",
+"{who} downloaded an attachment of {item}": "{who} ha scaricato un allegato di {item}",
+"{who} downloaded an attachment with {tool}": "{who} ha scaricato un allegato con {tool}",
+"{who} left the vault": "{who} ha lasciato la cassaforte",
+"{who} listed items with {tool}": "{who} ha elencato gli elementi con {tool}",
+"{who} listed tags with {tool}": "{who} ha elencato i tag con {tool}",
+"{who} looked at items with {tool}": "{who} ha visualizzato elementi con {tool}",
+"{who} looked at {items} with {tool}": "{who} ha visualizzato {items} con {tool}",
+"{who} looked for duplicates with {tool}": "{who} ha cercato duplicati con {tool}",
+"{who} opened the vault": "{who} ha aperto la cassaforte",
+"{who} read a one-time code with {tool}": "{who} ha letto un codice monouso con {tool}",
+"{who} read items with {tool}": "{who} ha letto elementi con {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} ha letto il codice monouso di {items} con {tool}",
+"{who} read {items} with {tool}": "{who} ha letto {items} con {tool}",
+"{who} saved {items}": "{who} ha salvato {items}",
+"{who} saved {items} and deleted {deleted}": "{who} ha salvato {items} ed eliminato {deleted}",
+"{who} searched items with {tool}": "{who} ha cercato tra gli elementi con {tool}",
+"{who} started saving a large change": "{who} ha iniziato a salvare una modifica di grandi dimensioni",
+"{who} updated the vault": "{who} ha modificato la cassaforte",
+"{who} used {items} with {tool}": "{who} ha usato {items} con {tool}",
+"{who} used {tool}": "{who} ha usato {tool}",
+"“{title}”": "“{title}”"
+}

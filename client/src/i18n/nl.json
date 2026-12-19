@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "een kluis die niet op dit apparaat staat",
+"an item no longer here": "een item dat er niet meer is",
+"an untitled item": "een naamloos item",
+"{a} and {b}": "{a} en {b}",
+"{a} and {n} more": {
+"one": "{a} en nog {n}",
+"other": "{a} en nog {n}"
+},
+"{a}, {b} and {c}": "{a}, {b} en {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} en nog {n}",
+"other": "{a}, {b} en nog {n}"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} en nog {n}",
+"other": "{a}, {b}, {c} en nog {n}"
+},
+"{n} items": {
+"one": "{n} item",
+"other": "{n} items"
+},
+"{n} items no longer here": {
+"one": "{n} item dat er niet meer is",
+"other": "{n} items die er niet meer zijn"
+},
+"{who} changed who has access": "{who} heeft gewijzigd wie toegang heeft",
+"{who} checked items with {tool}": "{who} heeft items gecontroleerd met {tool}",
+"{who} cleared {agent}'s activity": "{who} heeft de activiteit van {agent} gewist",
+"{who} deleted their account": "{who} heeft het eigen account verwijderd",
+"{who} deleted {items}": "{who} heeft {items} verwijderd",
+"{who} downloaded an attachment": "{who} heeft een bijlage gedownload",
+"{who} downloaded an attachment of {items} with {tool}": "{who} heeft met {tool} een bijlage van {items} gedownload",
+"{who} downloaded an attachment of {item}": "{who} heeft een bijlage van {item} gedownload",
+"{who} downloaded an attachment with {tool}": "{who} heeft een bijlage gedownload met {tool}",
+"{who} left the vault": "{who} heeft de kluis verlaten",
+"{who} listed items with {tool}": "{who} heeft de itemlijst opgevraagd met {tool}",
+"{who} listed tags with {tool}": "{who} heeft de taglijst opgevraagd met {tool}",
+"{who} looked at items with {tool}": "{who} heeft items bekeken met {tool}",
+"{who} looked at {items} with {tool}": "{who} heeft met {tool} {items} bekeken",
+"{who} looked for duplicates with {tool}": "{who} heeft naar dubbele items gezocht met {tool}",
+"{who} opened the vault": "{who} heeft de kluis geopend",
+"{who} read a one-time code with {tool}": "{who} heeft een eenmalige code gelezen met {tool}",
+"{who} read items with {tool}": "{who} heeft items gelezen met {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} heeft met {tool} de eenmalige code van {items} gelezen",
+"{who} read {items} with {tool}": "{who} heeft met {tool} {items} gelezen",
+"{who} saved {items}": "{who} heeft {items} opgeslagen",
+"{who} saved {items} and deleted {deleted}": "{who} heeft {items} opgeslagen en {deleted} verwijderd",
+"{who} searched items with {tool}": "{who} heeft items doorzocht met {tool}",
+"{who} started saving a large change": "{who} is begonnen met het opslaan van een grote wijziging",
+"{who} updated the vault": "{who} heeft de kluis bijgewerkt",
+"{who} used {items} with {tool}": "{who} heeft met {tool} {items} gebruikt",
+"{who} used {tool}": "{who} heeft {tool} gebruikt",
+"“{title}”": "“{title}”"
+}

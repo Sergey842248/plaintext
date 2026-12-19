@@ -1,0 +1,50 @@
+{
+"a vault not on this device": "이 기기에 없는 보관함",
+"an item no longer here": "더 이상 없는 항목",
+"an untitled item": "제목 없는 항목",
+"{a} and {b}": "{a}, {b}",
+"{a} and {n} more": {
+"other": "{a} 외 {n}개"
+},
+"{a}, {b} and {c}": "{a}, {b}, {c}",
+"{a}, {b} and {n} more": {
+"other": "{a}, {b} 외 {n}개"
+},
+"{a}, {b}, {c} and {n} more": {
+"other": "{a}, {b}, {c} 외 {n}개"
+},
+"{n} items": {
+"other": "항목 {n}개"
+},
+"{n} items no longer here": {
+"other": "더 이상 없는 항목 {n}개"
+},
+"{who} changed who has access": "{who} 님이 접근 권한을 변경했어요",
+"{who} checked items with {tool}": "{who} 님이 {tool}에서 항목을 점검했어요",
+"{who} cleared {agent}'s activity": "{who} 님이 {agent}의 활동을 지웠어요",
+"{who} deleted their account": "{who} 님이 계정을 삭제했어요",
+"{who} deleted {items}": "{who} 님이 삭제했어요: {items}",
+"{who} downloaded an attachment": "{who} 님이 첨부 파일을 다운로드했어요",
+"{who} downloaded an attachment of {items} with {tool}": "{who} 님이 {tool}에서 첨부 파일을 다운로드했어요: {items}",
+"{who} downloaded an attachment of {item}": "{who} 님이 첨부 파일을 다운로드했어요: {item}",
+"{who} downloaded an attachment with {tool}": "{who} 님이 {tool}에서 첨부 파일을 다운로드했어요",
+"{who} left the vault": "{who} 님이 보관함에서 나갔어요",
+"{who} listed items with {tool}": "{who} 님이 {tool}에서 항목 목록을 조회했어요",
+"{who} listed tags with {tool}": "{who} 님이 {tool}에서 태그 목록을 조회했어요",
+"{who} looked at items with {tool}": "{who} 님이 {tool}에서 항목을 조회했어요",
+"{who} looked at {items} with {tool}": "{who} 님이 {tool}에서 조회했어요: {items}",
+"{who} looked for duplicates with {tool}": "{who} 님이 {tool}에서 중복 항목을 찾아봤어요",
+"{who} opened the vault": "{who} 님이 보관함을 열었어요",
+"{who} read a one-time code with {tool}": "{who} 님이 {tool}에서 일회용 코드를 읽었어요",
+"{who} read items with {tool}": "{who} 님이 {tool}에서 항목을 읽었어요",
+"{who} read the one-time code of {items} with {tool}": "{who} 님이 {tool}에서 일회용 코드를 읽었어요: {items}",
+"{who} read {items} with {tool}": "{who} 님이 {tool}에서 읽었어요: {items}",
+"{who} saved {items}": "{who} 님이 저장했어요: {items}",
+"{who} saved {items} and deleted {deleted}": "{who} 님이 저장했어요: {items}, 삭제했어요: {deleted}",
+"{who} searched items with {tool}": "{who} 님이 {tool}에서 항목을 검색했어요",
+"{who} started saving a large change": "{who} 님이 큰 변경 사항 저장을 시작했어요",
+"{who} updated the vault": "{who} 님이 보관함을 업데이트했어요",
+"{who} used {items} with {tool}": "{who} 님이 {tool}에서 사용했어요: {items}",
+"{who} used {tool}": "{who} 님이 사용했어요: {tool}",
+"“{title}”": "“{title}”"
+}

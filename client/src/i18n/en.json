@@ -1,0 +1,22 @@
+{
+"{a} and {n} more": {
+"one": "{a} and {n} more",
+"other": "{a} and {n} more"
+},
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} and {n} more",
+"other": "{a}, {b} and {n} more"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} and {n} more",
+"other": "{a}, {b}, {c} and {n} more"
+},
+"{n} items": {
+"one": "{n} item",
+"other": "{n} items"
+},
+"{n} items no longer here": {
+"one": "{n} item no longer here",
+"other": "{n} items no longer here"
+}
+}

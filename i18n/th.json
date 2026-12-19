@@ -2260,6 +2260,7 @@
  "a passkey": "พาสคีย์",
  "a team needs a name and seats": "ทีมต้องมีชื่อและจำนวนที่นั่ง",
  "a vault needs a name": "ตู้นิรภัยต้องมีชื่อ",
+ "a vault not on this device": "ตู้นิรภัยที่ไม่ได้อยู่ในอุปกรณ์นี้",
  "about:addons (Manage Extension Shortcuts)": "about:addons (จัดการทางลัดของส่วนขยาย)",
  "added {date}": "เพิ่มเมื่อ {date}",
  "adds items": "เพิ่มรายการ",
@@ -2269,6 +2270,8 @@
  "alex": "alex",
  "already has access": "มีสิทธิ์เข้าถึงอยู่แล้ว",
  "an agent can view or edit a vault, nothing else": "เอเจนต์ดูหรือแก้ไขตู้นิรภัยได้เท่านั้น ทำอย่างอื่นไม่ได้",
+ "an item no longer here": "รายการที่ไม่มีอยู่แล้ว",
+ "an untitled item": "รายการที่ไม่มีชื่อ",
  "another device changed a vault just now, so nothing was deleted: try again": "อุปกรณ์อื่นเพิ่งเปลี่ยนตู้นิรภัย จึงไม่มีการลบสิ่งใด ลองอีกครั้ง",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "อุปกรณ์อื่นเปลี่ยนรายการนี้ระหว่างที่กำลังย้าย ตอนนี้จึงมีอยู่ในทั้งสองตู้นิรภัย รายการที่นี่มีการเปลี่ยนแปลงล่าสุด",
  "api_credential": "ข้อมูลรับรอง API",
@@ -2383,6 +2386,17 @@
  "your agent": "เอเจนต์ของคุณ",
  "your passcode": "รหัสของคุณ",
  "your vault": "ตู้นิรภัยของคุณ",
+ "{a} and {b}": "{a} และ {b}",
+ "{a} and {n} more": {
+  "other": "{a} และอีก {n} รายการ"
+ },
+ "{a}, {b} and {c}": "{a}, {b} และ {c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}, {b} และอีก {n} รายการ"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}, {b}, {c} และอีก {n} รายการ"
+ },
  "{counts} in {file}": "{counts} ใน {file}",
  "{counts} → new vault {name}": "{counts} → ตู้นิรภัยใหม่ {name}",
  "{counts} → your default vault": "{counts} → ตู้นิรภัยเริ่มต้นของคุณ",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "ลบ {n} รายการ"
  },
+ "{n} items no longer here": {
+  "other": "{n} รายการที่ไม่มีอยู่แล้ว"
+ },
  "{n} items selected": {
   "other": "เลือกแล้ว {n} รายการ"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role} ถึง {date}",
  "{what} added": "เพิ่ม {what} แล้ว",
  "{what} changed": "เปลี่ยน {what} แล้ว",
- "{what} removed": "นำ {what} ออกแล้ว"
+ "{what} removed": "นำ {what} ออกแล้ว",
+ "{who} changed who has access": "{who} เปลี่ยนผู้ที่มีสิทธิ์เข้าถึง",
+ "{who} checked items with {tool}": "{who} ตรวจสอบรายการด้วย {tool}",
+ "{who} cleared {agent}'s activity": "{who} ล้างกิจกรรมของ {agent}",
+ "{who} deleted their account": "{who} ลบบัญชีของตนเอง",
+ "{who} deleted {items}": "{who} ลบ {items}",
+ "{who} downloaded an attachment": "{who} ดาวน์โหลดไฟล์แนบ",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} ดาวน์โหลดไฟล์แนบของ {items} ด้วย {tool}",
+ "{who} downloaded an attachment of {item}": "{who} ดาวน์โหลดไฟล์แนบของ {item}",
+ "{who} downloaded an attachment with {tool}": "{who} ดาวน์โหลดไฟล์แนบด้วย {tool}",
+ "{who} left the vault": "{who} ออกจากตู้นิรภัย",
+ "{who} listed items with {tool}": "{who} แสดงรายชื่อรายการด้วย {tool}",
+ "{who} listed tags with {tool}": "{who} แสดงรายชื่อแท็กด้วย {tool}",
+ "{who} looked at items with {tool}": "{who} ดูรายการด้วย {tool}",
+ "{who} looked at {items} with {tool}": "{who} ดู {items} ด้วย {tool}",
+ "{who} looked for duplicates with {tool}": "{who} ค้นหารายการซ้ำด้วย {tool}",
+ "{who} opened the vault": "{who} เปิดตู้นิรภัย",
+ "{who} read a one-time code with {tool}": "{who} อ่านรหัสใช้ครั้งเดียวด้วย {tool}",
+ "{who} read items with {tool}": "{who} อ่านรายการด้วย {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who} อ่านรหัสใช้ครั้งเดียวของ {items} ด้วย {tool}",
+ "{who} read {items} with {tool}": "{who} อ่าน {items} ด้วย {tool}",
+ "{who} saved {items}": "{who} บันทึก {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} บันทึก {items} และลบ {deleted}",
+ "{who} searched items with {tool}": "{who} ค้นหารายการด้วย {tool}",
+ "{who} started saving a large change": "{who} เริ่มบันทึกการเปลี่ยนแปลงขนาดใหญ่",
+ "{who} updated the vault": "{who} อัปเดตตู้นิรภัย",
+ "{who} used {items} with {tool}": "{who} ใช้ {items} ด้วย {tool}",
+ "{who} used {tool}": "{who} ใช้ {tool}",
+ "“{title}”": "“{title}”"
 }

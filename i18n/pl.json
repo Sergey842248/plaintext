@@ -2374,6 +2374,7 @@
  "a passkey": "klucz dostępu",
  "a team needs a name and seats": "zespół potrzebuje nazwy i liczby miejsc",
  "a vault needs a name": "sejf potrzebuje nazwy",
+ "a vault not on this device": "sejf, którego nie ma na tym urządzeniu",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Zarządzaj skrótami rozszerzeń)",
  "added {date}": "dodano {date}",
  "adds items": "dodaje elementy",
@@ -2383,6 +2384,8 @@
  "alex": "ania",
  "already has access": "ma już dostęp",
  "an agent can view or edit a vault, nothing else": "agent może przeglądać lub edytować sejf, nic więcej",
+ "an item no longer here": "element, którego już tu nie ma",
+ "an untitled item": "element bez tytułu",
  "another device changed a vault just now, so nothing was deleted: try again": "inne urządzenie właśnie zmieniło sejf, więc nic nie zostało usunięte: spróbuj ponownie",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "inne urządzenie zmieniło go podczas przenoszenia, więc jest teraz w obu sejfach: ten tutaj ma najnowszą zmianę",
  "api_credential": "dane dostępowe API",
@@ -2497,6 +2500,26 @@
  "your agent": "Twój agent",
  "your passcode": "kod urządzenia",
  "your vault": "Twój sejf",
+ "{a} and {b}": "{a} i {b}",
+ "{a} and {n} more": {
+  "few": "{a} i jeszcze {n}",
+  "many": "{a} i jeszcze {n}",
+  "one": "{a} i jeszcze {n}",
+  "other": "{a} i jeszcze {n}"
+ },
+ "{a}, {b} and {c}": "{a}, {b} i {c}",
+ "{a}, {b} and {n} more": {
+  "few": "{a}, {b} i jeszcze {n}",
+  "many": "{a}, {b} i jeszcze {n}",
+  "one": "{a}, {b} i jeszcze {n}",
+  "other": "{a}, {b} i jeszcze {n}"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "few": "{a}, {b}, {c} i jeszcze {n}",
+  "many": "{a}, {b}, {c} i jeszcze {n}",
+  "one": "{a}, {b}, {c} i jeszcze {n}",
+  "other": "{a}, {b}, {c} i jeszcze {n}"
+ },
  "{counts} in {file}": "{counts} w pliku {file}",
  "{counts} → new vault {name}": "{counts} → nowy sejf {name}",
  "{counts} → your default vault": "{counts} → domyślny sejf",
@@ -2630,6 +2653,12 @@
   "one": "Usunięto {n} element",
   "other": "Usunięto {n} elementu"
  },
+ "{n} items no longer here": {
+  "few": "{n} elementy, których już tu nie ma",
+  "many": "{n} elementów, których już tu nie ma",
+  "one": "{n} element, którego już tu nie ma",
+  "other": "{n} elementu, których już tu nie ma"
+ },
  "{n} items selected": {
   "few": "Zaznaczono {n} elementy",
   "many": "Zaznaczono {n} elementów",
@@ -2728,5 +2757,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, do {date}",
  "{what} added": "Dodano pole „{what}”",
  "{what} changed": "Zmieniono pole „{what}”",
- "{what} removed": "Usunięto pole „{what}”"
+ "{what} removed": "Usunięto pole „{what}”",
+ "{who} changed who has access": "{who}: zmieniono, kto ma dostęp",
+ "{who} checked items with {tool}": "{who}: sprawdzono elementy za pomocą {tool}",
+ "{who} cleared {agent}'s activity": "{who}: wyczyszczono aktywność agenta {agent}",
+ "{who} deleted their account": "{who}: usunięto własne konto",
+ "{who} deleted {items}": "{who}: usunięto {items}",
+ "{who} downloaded an attachment": "{who}: pobrano załącznik",
+ "{who} downloaded an attachment of {items} with {tool}": "{who}: za pomocą {tool} pobrano załącznik ({items})",
+ "{who} downloaded an attachment of {item}": "{who}: pobrano załącznik ({item})",
+ "{who} downloaded an attachment with {tool}": "{who}: pobrano załącznik za pomocą {tool}",
+ "{who} left the vault": "{who}: opuszczono sejf",
+ "{who} listed items with {tool}": "{who}: pobrano listę elementów za pomocą {tool}",
+ "{who} listed tags with {tool}": "{who}: pobrano listę tagów za pomocą {tool}",
+ "{who} looked at items with {tool}": "{who}: wyświetlono elementy za pomocą {tool}",
+ "{who} looked at {items} with {tool}": "{who}: za pomocą {tool} wyświetlono {items}",
+ "{who} looked for duplicates with {tool}": "{who}: wyszukano duplikaty za pomocą {tool}",
+ "{who} opened the vault": "{who}: otwarto sejf",
+ "{who} read a one-time code with {tool}": "{who}: odczytano kod jednorazowy za pomocą {tool}",
+ "{who} read items with {tool}": "{who}: odczytano elementy za pomocą {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who}: za pomocą {tool} odczytano kod jednorazowy ({items})",
+ "{who} read {items} with {tool}": "{who}: za pomocą {tool} odczytano {items}",
+ "{who} saved {items}": "{who}: zapisano {items}",
+ "{who} saved {items} and deleted {deleted}": "{who}: zapisano {items} i usunięto {deleted}",
+ "{who} searched items with {tool}": "{who}: przeszukano elementy za pomocą {tool}",
+ "{who} started saving a large change": "{who}: rozpoczęto zapisywanie dużej zmiany",
+ "{who} updated the vault": "{who}: zaktualizowano sejf",
+ "{who} used {items} with {tool}": "{who}: za pomocą {tool} wykorzystano {items}",
+ "{who} used {tool}": "{who}: użyto {tool}",
+ "“{title}”": "„{title}”"
 }

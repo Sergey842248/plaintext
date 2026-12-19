@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "एक वॉल्ट जो इस डिवाइस पर नहीं है",
+"an item no longer here": "एक आइटम जो अब यहां नहीं है",
+"an untitled item": "बिना शीर्षक वाला एक आइटम",
+"{a} and {b}": "{a} और {b}",
+"{a} and {n} more": {
+"one": "{a} और {n} अन्य",
+"other": "{a} और {n} अन्य"
+},
+"{a}, {b} and {c}": "{a}, {b} और {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} और {n} अन्य",
+"other": "{a}, {b} और {n} अन्य"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} और {n} अन्य",
+"other": "{a}, {b}, {c} और {n} अन्य"
+},
+"{n} items": {
+"one": "{n} आइटम",
+"other": "{n} आइटम"
+},
+"{n} items no longer here": {
+"one": "{n} आइटम जो अब यहां नहीं है",
+"other": "{n} आइटम जो अब यहां नहीं हैं"
+},
+"{who} changed who has access": "{who} ने बदला कि किसके पास एक्सेस है",
+"{who} checked items with {tool}": "{who} ने {tool} से आइटम जांचे",
+"{who} cleared {agent}'s activity": "{who} ने {agent} की गतिविधि साफ़ की",
+"{who} deleted their account": "{who} ने अपना खाता मिटा दिया",
+"{who} deleted {items}": "{who} ने मिटाया: {items}",
+"{who} downloaded an attachment": "{who} ने एक अटैचमेंट डाउनलोड किया",
+"{who} downloaded an attachment of {items} with {tool}": "{who} ने {tool} से एक अटैचमेंट डाउनलोड किया, आइटम: {items}",
+"{who} downloaded an attachment of {item}": "{who} ने एक अटैचमेंट डाउनलोड किया, आइटम: {item}",
+"{who} downloaded an attachment with {tool}": "{who} ने {tool} से एक अटैचमेंट डाउनलोड किया",
+"{who} left the vault": "{who} ने वॉल्ट छोड़ दिया",
+"{who} listed items with {tool}": "{who} ने {tool} से आइटम की सूची देखी",
+"{who} listed tags with {tool}": "{who} ने {tool} से टैग की सूची देखी",
+"{who} looked at items with {tool}": "{who} ने {tool} से आइटम देखे",
+"{who} looked at {items} with {tool}": "{who} ने {tool} से देखा: {items}",
+"{who} looked for duplicates with {tool}": "{who} ने {tool} से डुप्लिकेट खोजे",
+"{who} opened the vault": "{who} ने वॉल्ट खोला",
+"{who} read a one-time code with {tool}": "{who} ने {tool} से एक वन-टाइम कोड पढ़ा",
+"{who} read items with {tool}": "{who} ने {tool} से आइटम पढ़े",
+"{who} read the one-time code of {items} with {tool}": "{who} ने {tool} से वन-टाइम कोड पढ़ा, आइटम: {items}",
+"{who} read {items} with {tool}": "{who} ने {tool} से पढ़ा: {items}",
+"{who} saved {items}": "{who} ने सेव किया: {items}",
+"{who} saved {items} and deleted {deleted}": "{who} ने सेव किया: {items}; मिटाया: {deleted}",
+"{who} searched items with {tool}": "{who} ने {tool} से आइटम खोजे",
+"{who} started saving a large change": "{who} ने एक बड़ा बदलाव सेव करना शुरू किया",
+"{who} updated the vault": "{who} ने वॉल्ट अपडेट किया",
+"{who} used {items} with {tool}": "{who} ने {tool} से इस्तेमाल किया: {items}",
+"{who} used {tool}": "{who} ने {tool} का इस्तेमाल किया",
+"“{title}”": "“{title}”"
+}

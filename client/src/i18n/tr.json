@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "bu cihazda olmayan bir kasa",
+"an item no longer here": "artık burada olmayan bir öğe",
+"an untitled item": "adsız bir öğe",
+"{a} and {b}": "{a} ve {b}",
+"{a} and {n} more": {
+"one": "{a} ve {n} öğe daha",
+"other": "{a} ve {n} öğe daha"
+},
+"{a}, {b} and {c}": "{a}, {b} ve {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} ve {n} öğe daha",
+"other": "{a}, {b} ve {n} öğe daha"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} ve {n} öğe daha",
+"other": "{a}, {b}, {c} ve {n} öğe daha"
+},
+"{n} items": {
+"one": "{n} öğe",
+"other": "{n} öğe"
+},
+"{n} items no longer here": {
+"one": "artık burada olmayan {n} öğe",
+"other": "artık burada olmayan {n} öğe"
+},
+"{who} changed who has access": "{who} kimlerin erişebileceğini değiştirdi",
+"{who} checked items with {tool}": "{who}, {tool} ile öğeleri denetledi",
+"{who} cleared {agent}'s activity": "{who}, {agent} ajanının etkinliğini temizledi",
+"{who} deleted their account": "{who} hesabını sildi",
+"{who} deleted {items}": "{who} sildi: {items}",
+"{who} downloaded an attachment": "{who} bir ek indirdi",
+"{who} downloaded an attachment of {items} with {tool}": "{who}, {tool} ile ek indirdi: {items}",
+"{who} downloaded an attachment of {item}": "{who} şu öğenin bir ekini indirdi: {item}",
+"{who} downloaded an attachment with {tool}": "{who}, {tool} ile bir ek indirdi",
+"{who} left the vault": "{who} kasadan ayrıldı",
+"{who} listed items with {tool}": "{who}, {tool} ile öğeleri listeledi",
+"{who} listed tags with {tool}": "{who}, {tool} ile etiketleri listeledi",
+"{who} looked at items with {tool}": "{who}, {tool} ile öğeleri görüntüledi",
+"{who} looked at {items} with {tool}": "{who}, {tool} ile görüntüledi: {items}",
+"{who} looked for duplicates with {tool}": "{who}, {tool} ile yinelenen öğeleri aradı",
+"{who} opened the vault": "{who} kasayı açtı",
+"{who} read a one-time code with {tool}": "{who}, {tool} ile bir tek kullanımlık kod okudu",
+"{who} read items with {tool}": "{who}, {tool} ile öğeleri okudu",
+"{who} read the one-time code of {items} with {tool}": "{who}, {tool} ile tek kullanımlık kod okudu: {items}",
+"{who} read {items} with {tool}": "{who}, {tool} ile okudu: {items}",
+"{who} saved {items}": "{who} kaydetti: {items}",
+"{who} saved {items} and deleted {deleted}": "{who} kaydetti: {items}; sildi: {deleted}",
+"{who} searched items with {tool}": "{who}, {tool} ile öğelerde arama yaptı",
+"{who} started saving a large change": "{who} büyük bir değişikliği kaydetmeye başladı",
+"{who} updated the vault": "{who} kasayı güncelledi",
+"{who} used {items} with {tool}": "{who}, {tool} ile kullandı: {items}",
+"{who} used {tool}": "{who} şunu kullandı: {tool}",
+"“{title}”": "“{title}”"
+}

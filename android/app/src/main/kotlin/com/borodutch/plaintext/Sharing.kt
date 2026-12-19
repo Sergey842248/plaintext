@@ -164,7 +164,7 @@ fun ActivityScreen(account: String, vault: String) {
             else -> LazyColumn(m.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(list) { e ->
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text("${e.username} ${e.action}", color = P.fg)
+                        Text(e.text, color = P.fg)
                         Text(dateText(e.ts.toLong() * 1000), color = P.muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }

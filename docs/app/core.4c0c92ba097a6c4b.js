@@ -1048,9 +1048,9 @@ const handlers = {
     return serial(() => change(key, (a) => a.disableAgent(name)))
   },
 
-  /** A vault's activity, newest first (owners only): `[{ts, username, action}]`. */
-  audit({ key, vault }) {
-    return serial(() => change(key, (a) => a.audit(vault))).then(JSON.parse)
+  /** A vault's activity, newest first (owners only): `[{ts, username, action, text}]`, `text` in `lang`. */
+  audit({ key, vault, lang }) {
+    return serial(() => change(key, (a) => a.audit(vault, lang ?? 'en'))).then(JSON.parse)
   },
 
   // ---------- Teams (UI.md "Team") ----------

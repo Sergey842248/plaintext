@@ -1,0 +1,65 @@
+{
+"a vault not on this device": "сейф, якого немає на цьому пристрої",
+"an item no longer here": "запис, якого тут уже немає",
+"an untitled item": "запис без назви",
+"{a} and {b}": "{a} і {b}",
+"{a} and {n} more": {
+"few": "{a} і ще {n}",
+"many": "{a} і ще {n}",
+"one": "{a} і ще {n}",
+"other": "{a} і ще {n}"
+},
+"{a}, {b} and {c}": "{a}, {b} і {c}",
+"{a}, {b} and {n} more": {
+"few": "{a}, {b} і ще {n}",
+"many": "{a}, {b} і ще {n}",
+"one": "{a}, {b} і ще {n}",
+"other": "{a}, {b} і ще {n}"
+},
+"{a}, {b}, {c} and {n} more": {
+"few": "{a}, {b}, {c} і ще {n}",
+"many": "{a}, {b}, {c} і ще {n}",
+"one": "{a}, {b}, {c} і ще {n}",
+"other": "{a}, {b}, {c} і ще {n}"
+},
+"{n} items": {
+"few": "{n} записи",
+"many": "{n} записів",
+"one": "{n} запис",
+"other": "{n} запису"
+},
+"{n} items no longer here": {
+"few": "{n} записи, яких тут уже немає",
+"many": "{n} записів, яких тут уже немає",
+"one": "{n} запис, якого тут уже немає",
+"other": "{n} запису, яких тут уже немає"
+},
+"{who} changed who has access": "{who}: змінено доступ до сейфа",
+"{who} checked items with {tool}": "{who}: перевірено записи через {tool}",
+"{who} cleared {agent}'s activity": "{who}: очищено активність агента {agent}",
+"{who} deleted their account": "{who}: видалено власний обліковий запис",
+"{who} deleted {items}": "{who}: видалено {items}",
+"{who} downloaded an attachment": "{who}: завантажено вкладення",
+"{who} downloaded an attachment of {items} with {tool}": "{who}: завантажено вкладення ({items}) через {tool}",
+"{who} downloaded an attachment of {item}": "{who}: завантажено вкладення ({item})",
+"{who} downloaded an attachment with {tool}": "{who}: завантажено вкладення через {tool}",
+"{who} left the vault": "{who}: вихід із сейфа",
+"{who} listed items with {tool}": "{who}: отримано список записів через {tool}",
+"{who} listed tags with {tool}": "{who}: отримано список тегів через {tool}",
+"{who} looked at items with {tool}": "{who}: переглянуто записи через {tool}",
+"{who} looked at {items} with {tool}": "{who}: переглянуто {items} через {tool}",
+"{who} looked for duplicates with {tool}": "{who}: виконано пошук дублікатів через {tool}",
+"{who} opened the vault": "{who}: відкрито сейф",
+"{who} read a one-time code with {tool}": "{who}: прочитано одноразовий код через {tool}",
+"{who} read items with {tool}": "{who}: прочитано записи через {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who}: прочитано одноразовий код ({items}) через {tool}",
+"{who} read {items} with {tool}": "{who}: прочитано {items} через {tool}",
+"{who} saved {items}": "{who}: збережено {items}",
+"{who} saved {items} and deleted {deleted}": "{who}: збережено {items} і видалено {deleted}",
+"{who} searched items with {tool}": "{who}: виконано пошук записів через {tool}",
+"{who} started saving a large change": "{who}: розпочато збереження великої зміни",
+"{who} updated the vault": "{who}: оновлено сейф",
+"{who} used {items} with {tool}": "{who}: використано {items} через {tool}",
+"{who} used {tool}": "{who}: використано {tool}",
+"“{title}”": "«{title}»"
+}

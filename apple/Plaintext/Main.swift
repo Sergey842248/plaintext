@@ -13,6 +13,7 @@ struct PlaintextMain: App {
     #endif
 
     init() {
+        setLanguage(code: appLanguage)
         #if os(macOS)
         LanguageSection.matchDirection()
         #endif

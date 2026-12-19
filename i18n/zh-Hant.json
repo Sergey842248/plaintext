@@ -2260,6 +2260,7 @@
  "a passkey": "密碼金鑰",
  "a team needs a name and seats": "團隊需要名稱和席位",
  "a vault needs a name": "保險庫需要名稱",
+ "a vault not on this device": "不在這台裝置上的保險庫",
  "about:addons (Manage Extension Shortcuts)": "about:addons（管理擴充套件快速鍵）",
  "added {date}": "新增於 {date}",
  "adds items": "新增項目",
@@ -2269,6 +2270,8 @@
  "alex": "alex",
  "already has access": "已有存取權",
  "an agent can view or edit a vault, nothing else": "代理程式只能檢視或編輯保險庫，不能做其他事",
+ "an item no longer here": "一個已不在這裡的項目",
+ "an untitled item": "一個未命名項目",
  "another device changed a vault just now, so nothing was deleted: try again": "另一台裝置剛剛變更了保險庫，所以沒有刪除任何東西：請再試一次",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "移動期間另一台裝置變更了它，所以它現在同時在兩個保險庫中：這裡的這份有最新的變更",
  "api_credential": "API 憑證",
@@ -2383,6 +2386,17 @@
  "your agent": "你的代理程式",
  "your passcode": "裝置密碼",
  "your vault": "你的保險庫",
+ "{a} and {b}": "{a}和{b}",
+ "{a} and {n} more": {
+  "other": "{a}及另外 {n} 個"
+ },
+ "{a}, {b} and {c}": "{a}、{b}和{c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}、{b}及另外 {n} 個"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}、{b}、{c}及另外 {n} 個"
+ },
  "{counts} in {file}": "{file} 中有 {counts}",
  "{counts} → new vault {name}": "{counts} → 新保險庫 {name}",
  "{counts} → your default vault": "{counts} → 你的預設保險庫",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "已刪除 {n} 個項目"
  },
+ "{n} items no longer here": {
+  "other": "{n} 個已不在這裡的項目"
+ },
  "{n} items selected": {
   "other": "已選取 {n} 個項目"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}：{role}，直到 {date}",
  "{what} added": "已新增 {what}",
  "{what} changed": "已變更 {what}",
- "{what} removed": "已移除 {what}"
+ "{what} removed": "已移除 {what}",
+ "{who} changed who has access": "{who} 變更了有權存取的成員",
+ "{who} checked items with {tool}": "{who} 透過 {tool} 檢查了項目",
+ "{who} cleared {agent}'s activity": "{who} 清除了 {agent} 的活動",
+ "{who} deleted their account": "{who} 刪除了自己的帳號",
+ "{who} deleted {items}": "{who} 刪除了{items}",
+ "{who} downloaded an attachment": "{who} 下載了一個附件",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} 透過 {tool} 下載了{items}的附件",
+ "{who} downloaded an attachment of {item}": "{who} 下載了{item}的一個附件",
+ "{who} downloaded an attachment with {tool}": "{who} 透過 {tool} 下載了一個附件",
+ "{who} left the vault": "{who} 離開了保險庫",
+ "{who} listed items with {tool}": "{who} 透過 {tool} 列出了項目",
+ "{who} listed tags with {tool}": "{who} 透過 {tool} 列出了標籤",
+ "{who} looked at items with {tool}": "{who} 透過 {tool} 檢視了項目",
+ "{who} looked at {items} with {tool}": "{who} 透過 {tool} 檢視了{items}",
+ "{who} looked for duplicates with {tool}": "{who} 透過 {tool} 尋找了重複項目",
+ "{who} opened the vault": "{who} 開啟了保險庫",
+ "{who} read a one-time code with {tool}": "{who} 透過 {tool} 讀取了一個一次性驗證碼",
+ "{who} read items with {tool}": "{who} 透過 {tool} 讀取了項目",
+ "{who} read the one-time code of {items} with {tool}": "{who} 透過 {tool} 讀取了{items}的一次性驗證碼",
+ "{who} read {items} with {tool}": "{who} 透過 {tool} 讀取了{items}",
+ "{who} saved {items}": "{who} 儲存了{items}",
+ "{who} saved {items} and deleted {deleted}": "{who} 儲存了{items}，並刪除了{deleted}",
+ "{who} searched items with {tool}": "{who} 透過 {tool} 搜尋了項目",
+ "{who} started saving a large change": "{who} 開始儲存一項大型變更",
+ "{who} updated the vault": "{who} 更新了保險庫",
+ "{who} used {items} with {tool}": "{who} 透過 {tool} 使用了{items}",
+ "{who} used {tool}": "{who} 使用了 {tool}",
+ "“{title}”": "「{title}」"
 }

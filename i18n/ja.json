@@ -2260,6 +2260,7 @@
  "a passkey": "パスキー",
  "a team needs a name and seats": "チームには名前と席数が必要です",
  "a vault needs a name": "保管庫には名前が必要です",
+ "a vault not on this device": "このデバイスにない保管庫",
  "about:addons (Manage Extension Shortcuts)": "about:addons（拡張機能のショートカットキーを管理）",
  "added {date}": "{date}に追加",
  "adds items": "アイテムを追加",
@@ -2269,6 +2270,8 @@
  "alex": "taro",
  "already has access": "アクセス権あり",
  "an agent can view or edit a vault, nothing else": "エージェントができるのは保管庫の閲覧か編集だけです",
+ "an item no longer here": "もう存在しないアイテム",
+ "an untitled item": "無題のアイテム",
  "another device changed a vault just now, so nothing was deleted: try again": "別のデバイスがたった今保管庫を変更したため、何も削除していません。もう一度お試しください",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "移動中に別のデバイスが変更したため、両方の保管庫にあります。こちらに最新の変更があります",
  "api_credential": "API認証情報",
@@ -2383,6 +2386,17 @@
  "your agent": "あなたのエージェント",
  "your passcode": "パスコード",
  "your vault": "保管庫",
+ "{a} and {b}": "{a}と{b}",
+ "{a} and {n} more": {
+  "other": "{a}ほか{n}件"
+ },
+ "{a}, {b} and {c}": "{a}、{b}、{c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}、{b}ほか{n}件"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}、{b}、{c}ほか{n}件"
+ },
  "{counts} in {file}": "{file}：{counts}",
  "{counts} → new vault {name}": "{counts} → 新しい保管庫「{name}」",
  "{counts} → your default vault": "{counts} → デフォルトの保管庫",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "削除したアイテム{n}件"
  },
+ "{n} items no longer here": {
+  "other": "もう存在しないアイテム{n}件"
+ },
  "{n} items selected": {
   "other": "{n}件のアイテムを選択中"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}：{role}、{date}まで",
  "{what} added": "{what}を追加",
  "{what} changed": "{what}を変更",
- "{what} removed": "{what}を削除"
+ "{what} removed": "{what}を削除",
+ "{who} changed who has access": "{who}がアクセス権を変更しました",
+ "{who} checked items with {tool}": "{who}が{tool}でアイテムをチェックしました",
+ "{who} cleared {agent}'s activity": "{who}が{agent}のアクティビティを消去しました",
+ "{who} deleted their account": "{who}がアカウントを削除しました",
+ "{who} deleted {items}": "{who}が{items}を削除しました",
+ "{who} downloaded an attachment": "{who}が添付ファイルをダウンロードしました",
+ "{who} downloaded an attachment of {items} with {tool}": "{who}が{tool}で{items}の添付ファイルをダウンロードしました",
+ "{who} downloaded an attachment of {item}": "{who}が{item}の添付ファイルをダウンロードしました",
+ "{who} downloaded an attachment with {tool}": "{who}が{tool}で添付ファイルをダウンロードしました",
+ "{who} left the vault": "{who}が保管庫から退出しました",
+ "{who} listed items with {tool}": "{who}が{tool}でアイテムの一覧を取得しました",
+ "{who} listed tags with {tool}": "{who}が{tool}でタグの一覧を取得しました",
+ "{who} looked at items with {tool}": "{who}が{tool}でアイテムを表示しました",
+ "{who} looked at {items} with {tool}": "{who}が{tool}で{items}を表示しました",
+ "{who} looked for duplicates with {tool}": "{who}が{tool}で重複を探しました",
+ "{who} opened the vault": "{who}が保管庫を開きました",
+ "{who} read a one-time code with {tool}": "{who}が{tool}でワンタイムコードを読み取りました",
+ "{who} read items with {tool}": "{who}が{tool}でアイテムを読み取りました",
+ "{who} read the one-time code of {items} with {tool}": "{who}が{tool}で{items}のワンタイムコードを読み取りました",
+ "{who} read {items} with {tool}": "{who}が{tool}で{items}を読み取りました",
+ "{who} saved {items}": "{who}が{items}を保存しました",
+ "{who} saved {items} and deleted {deleted}": "{who}が{items}を保存し、{deleted}を削除しました",
+ "{who} searched items with {tool}": "{who}が{tool}でアイテムを検索しました",
+ "{who} started saving a large change": "{who}が大きな変更の保存を開始しました",
+ "{who} updated the vault": "{who}が保管庫を更新しました",
+ "{who} used {items} with {tool}": "{who}が{tool}で{items}を使用しました",
+ "{who} used {tool}": "{who}が{tool}を使用しました",
+ "“{title}”": "「{title}」"
 }

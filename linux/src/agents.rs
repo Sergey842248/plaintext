@@ -53,12 +53,6 @@ fn change_index(p: &AgentPolicy) -> u32 {
     }
 }
 
-/// `s` with a capital first letter.
-fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
-}
-
 /// "Names only · adds items", with the expiry; on the agent's page (`tag_line`) its tags on a line of their own. As
 /// the core's agent_policy_summary says it, in the app's language.
 fn summary(p: &AgentPolicy, expires: Option<u64>, tag_line: bool) -> String {
@@ -630,7 +624,7 @@ impl State {
             let list = boxed_list();
             for e in &events {
                 let row = adw::ActionRow::new();
-                row.set_title(&glib::markup_escape_text(&capital(&e.action)));
+                row.set_title(&glib::markup_escape_text(&e.text));
                 row.set_title_lines(3);
                 row.set_subtitle(&glib::markup_escape_text(&format!("{} · {}", vault_name(&e.vault_name), date_text(e.ts * 1000))));
                 list.append(&row);

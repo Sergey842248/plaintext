@@ -19,6 +19,7 @@ public partial class App : Application
         try { system = [.. Windows.System.UserProfile.GlobalizationPreferences.Languages]; }
         catch (Exception) { system = [System.Globalization.CultureInfo.CurrentUICulture.Name]; }
         L10n.Init(chosen, system);
+        Ffi.SetLanguage(L10n.Language);
         InitializeComponent();
         // PLAINTEXT_THEME=light|dark overrides Windows' app mode (dialogs and menus included), to check both themes without changing Windows.
         switch (Environment.GetEnvironmentVariable("PLAINTEXT_THEME"))

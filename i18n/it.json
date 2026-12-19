@@ -2298,6 +2298,7 @@
  "a passkey": "una passkey",
  "a team needs a name and seats": "un team ha bisogno di un nome e di posti",
  "a vault needs a name": "una cassaforte ha bisogno di un nome",
+ "a vault not on this device": "una cassaforte non presente su questo dispositivo",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Gestisci scorciatoie da tastiera delle estensioni)",
  "added {date}": "aggiunta il {date}",
  "adds items": "aggiunge elementi",
@@ -2307,6 +2308,8 @@
  "alex": "marco",
  "already has access": "ha già accesso",
  "an agent can view or edit a vault, nothing else": "un agente può visualizzare o modificare una cassaforte, nient’altro",
+ "an item no longer here": "un elemento non più presente",
+ "an untitled item": "un elemento senza titolo",
  "another device changed a vault just now, so nothing was deleted: try again": "un altro dispositivo ha appena modificato una cassaforte, quindi non è stato eliminato nulla: riprova",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "un altro dispositivo l’ha modificato mentre veniva spostato, quindi ora è in entrambe le casseforti: quello qui ha la modifica più recente",
  "api_credential": "credenziale API",
@@ -2421,6 +2424,20 @@
  "your agent": "il tuo agente",
  "your passcode": "il tuo codice",
  "your vault": "la tua cassaforte",
+ "{a} and {b}": "{a} e {b}",
+ "{a} and {n} more": {
+  "one": "{a} e {n} altro",
+  "other": "{a} e altri {n}"
+ },
+ "{a}, {b} and {c}": "{a}, {b} e {c}",
+ "{a}, {b} and {n} more": {
+  "one": "{a}, {b} e {n} altro",
+  "other": "{a}, {b} e altri {n}"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "one": "{a}, {b}, {c} e {n} altro",
+  "other": "{a}, {b}, {c} e altri {n}"
+ },
  "{counts} in {file}": "{counts} in {file}",
  "{counts} → new vault {name}": "{counts} → nuova cassaforte {name}",
  "{counts} → your default vault": "{counts} → la tua cassaforte predefinita",
@@ -2534,6 +2551,10 @@
   "one": "{n} elemento eliminato",
   "other": "{n} elementi eliminati"
  },
+ "{n} items no longer here": {
+  "one": "{n} elemento non più presente",
+  "other": "{n} elementi non più presenti"
+ },
  "{n} items selected": {
   "one": "{n} elemento selezionato",
   "other": "{n} elementi selezionati"
@@ -2608,5 +2629,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, fino al {date}",
  "{what} added": "Campo “{what}” aggiunto",
  "{what} changed": "Campo “{what}” modificato",
- "{what} removed": "Campo “{what}” rimosso"
+ "{what} removed": "Campo “{what}” rimosso",
+ "{who} changed who has access": "{who} ha cambiato chi ha accesso",
+ "{who} checked items with {tool}": "{who} ha controllato gli elementi con {tool}",
+ "{who} cleared {agent}'s activity": "{who} ha cancellato l’attività di {agent}",
+ "{who} deleted their account": "{who} ha eliminato il proprio account",
+ "{who} deleted {items}": "{who} ha eliminato {items}",
+ "{who} downloaded an attachment": "{who} ha scaricato un allegato",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} ha scaricato un allegato di {items} con {tool}",
+ "{who} downloaded an attachment of {item}": "{who} ha scaricato un allegato di {item}",
+ "{who} downloaded an attachment with {tool}": "{who} ha scaricato un allegato con {tool}",
+ "{who} left the vault": "{who} ha lasciato la cassaforte",
+ "{who} listed items with {tool}": "{who} ha elencato gli elementi con {tool}",
+ "{who} listed tags with {tool}": "{who} ha elencato i tag con {tool}",
+ "{who} looked at items with {tool}": "{who} ha visualizzato elementi con {tool}",
+ "{who} looked at {items} with {tool}": "{who} ha visualizzato {items} con {tool}",
+ "{who} looked for duplicates with {tool}": "{who} ha cercato duplicati con {tool}",
+ "{who} opened the vault": "{who} ha aperto la cassaforte",
+ "{who} read a one-time code with {tool}": "{who} ha letto un codice monouso con {tool}",
+ "{who} read items with {tool}": "{who} ha letto elementi con {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who} ha letto il codice monouso di {items} con {tool}",
+ "{who} read {items} with {tool}": "{who} ha letto {items} con {tool}",
+ "{who} saved {items}": "{who} ha salvato {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} ha salvato {items} ed eliminato {deleted}",
+ "{who} searched items with {tool}": "{who} ha cercato tra gli elementi con {tool}",
+ "{who} started saving a large change": "{who} ha iniziato a salvare una modifica di grandi dimensioni",
+ "{who} updated the vault": "{who} ha modificato la cassaforte",
+ "{who} used {items} with {tool}": "{who} ha usato {items} con {tool}",
+ "{who} used {tool}": "{who} ha usato {tool}",
+ "“{title}”": "“{title}”"
 }

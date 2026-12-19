@@ -2260,6 +2260,7 @@
  "a passkey": "通行密钥",
  "a team needs a name and seats": "团队需要名称和席位",
  "a vault needs a name": "保险库需要名称",
+ "a vault not on this device": "不在此设备上的保险库",
  "about:addons (Manage Extension Shortcuts)": "about:addons（管理扩展快捷键）",
  "added {date}": "添加于 {date}",
  "adds items": "添加项目",
@@ -2269,6 +2270,8 @@
  "alex": "alex",
  "already has access": "已有权限",
  "an agent can view or edit a vault, nothing else": "智能体只能查看或编辑保险库，不能做其他事",
+ "an item no longer here": "一个已不在此处的项目",
+ "an untitled item": "一个无标题项目",
  "another device changed a vault just now, so nothing was deleted: try again": "另一台设备刚刚更改了一个保险库，因此未删除任何内容：请重试",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "移动期间另一台设备更改了它，因此它现在同时在两个保险库中：这里的这份包含最新更改",
  "api_credential": "API 凭据",
@@ -2383,6 +2386,17 @@
  "your agent": "你的智能体",
  "your passcode": "设备密码",
  "your vault": "你的保险库",
+ "{a} and {b}": "{a}和{b}",
+ "{a} and {n} more": {
+  "other": "{a}及另外 {n} 项"
+ },
+ "{a}, {b} and {c}": "{a}、{b}和{c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}、{b}及另外 {n} 项"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}、{b}、{c}及另外 {n} 项"
+ },
  "{counts} in {file}": "{file} 中有 {counts}",
  "{counts} → new vault {name}": "{counts} → 新保险库 {name}",
  "{counts} → your default vault": "{counts} → 你的默认保险库",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "已删除 {n} 个项目"
  },
+ "{n} items no longer here": {
+  "other": "{n} 个已不在此处的项目"
+ },
  "{n} items selected": {
   "other": "已选择 {n} 个项目"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}：{role}，至 {date}",
  "{what} added": "已添加 {what}",
  "{what} changed": "已更改 {what}",
- "{what} removed": "已移除 {what}"
+ "{what} removed": "已移除 {what}",
+ "{who} changed who has access": "{who} 更改了有权访问的成员",
+ "{who} checked items with {tool}": "{who} 通过 {tool} 检查了项目",
+ "{who} cleared {agent}'s activity": "{who} 清除了 {agent} 的活动",
+ "{who} deleted their account": "{who} 删除了自己的账户",
+ "{who} deleted {items}": "{who} 删除了{items}",
+ "{who} downloaded an attachment": "{who} 下载了一个附件",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} 通过 {tool} 下载了{items}的附件",
+ "{who} downloaded an attachment of {item}": "{who} 下载了{item}的一个附件",
+ "{who} downloaded an attachment with {tool}": "{who} 通过 {tool} 下载了一个附件",
+ "{who} left the vault": "{who} 离开了保险库",
+ "{who} listed items with {tool}": "{who} 通过 {tool} 列出了项目",
+ "{who} listed tags with {tool}": "{who} 通过 {tool} 列出了标签",
+ "{who} looked at items with {tool}": "{who} 通过 {tool} 查看了项目",
+ "{who} looked at {items} with {tool}": "{who} 通过 {tool} 查看了{items}",
+ "{who} looked for duplicates with {tool}": "{who} 通过 {tool} 查找了重复项",
+ "{who} opened the vault": "{who} 打开了保险库",
+ "{who} read a one-time code with {tool}": "{who} 通过 {tool} 读取了一个一次性验证码",
+ "{who} read items with {tool}": "{who} 通过 {tool} 读取了项目",
+ "{who} read the one-time code of {items} with {tool}": "{who} 通过 {tool} 读取了{items}的一次性验证码",
+ "{who} read {items} with {tool}": "{who} 通过 {tool} 读取了{items}",
+ "{who} saved {items}": "{who} 保存了{items}",
+ "{who} saved {items} and deleted {deleted}": "{who} 保存了{items}，并删除了{deleted}",
+ "{who} searched items with {tool}": "{who} 通过 {tool} 搜索了项目",
+ "{who} started saving a large change": "{who} 开始保存一项大型更改",
+ "{who} updated the vault": "{who} 更新了保险库",
+ "{who} used {items} with {tool}": "{who} 通过 {tool} 使用了{items}",
+ "{who} used {tool}": "{who} 使用了 {tool}",
+ "“{title}”": "“{title}”"
 }

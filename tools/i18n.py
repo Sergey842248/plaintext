@@ -34,7 +34,8 @@ apple/Plaintext/InfoPlist.xcstrings and apple/AutoFill/InfoPlist.xcstrings (the 
 android/app/src/main/res/values*/i18n.xml (Android's string resources, one name per English text) and
 android/app/src/main/kotlin/com/borodutch/plaintext/Strings.kt (the English text -> resource table t() looks in),
 linux/src/i18n/<lang>.json (the Linux app's strings, which it embeds), windows/Core/i18n/<lang>.json (the Windows
-app's, which it embeds).
+app's, which it embeds), client/src/i18n/<lang>.json (the vault activity lines the core says in every app's language,
+from the /* i18n */ literals in client/src/l10n.rs).
 
 The Windows app's strings are L("…") and Lf("…", …) calls in its C# (windows/App, windows/Core), and literals marked
 /* i18n */ (kept in tables, shown through Lookup()), plus the core's errors as the Apple apps get them, which
@@ -106,6 +107,9 @@ LINUX = "linux/src"
 # t("…") or tf("…", …), and /* i18n */ "…"; a Rust literal may go on over lines (a \ at a line's end).
 RS_T = re.compile(r'(?<![\w.:])(?:(?:crate::)?l10n::)?tf?\(\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
 RS_MARKED = re.compile(r'/\*\s*i18n\s*\*/\s*(r#*)?("(?:[^"\\]|\\.)*")', re.S)
+# The activity lines the Rust core says in the apps' languages (client/src/l10n.rs): its /* i18n */ literals.
+CLIENT = "client/src/l10n.rs"
+CLIENT_OUT = "client/src/i18n"
 WINDOWS = ["windows/App", "windows/Core"]
 WINDOWS_OUT = "windows/Core/i18n"
 # L("…") or Lf("…", …), and /* i18n */ "…". What comes before the quote ($ or @) and a + after it are refused, since the
@@ -368,7 +372,9 @@ def keys():
         windows.setdefault(s, where)
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         windows.setdefault(s, f)
-    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android, "linux": linux, "windows": windows}
+    src = (root / CLIENT).read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    client = {rust_unquote(m[2]): f"{CLIENT}:{src.count(chr(10), 0, m.start()) + 1}" for m in RS_MARKED.finditer(src)}
+    return {"js": js, "viewer": viewer, "ext": ext, "apple": apple, "android": android, "linux": linux, "windows": windows, "client": client}
 
 
 def all_keys(k):
@@ -418,6 +424,8 @@ def generated(k):
         out[f"{LINUX}/i18n/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
         sub = {s: d[s] for s in k["windows"] if s in d}
         out[f"{WINDOWS_OUT}/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
+        sub = {s: d[s] for s in k["client"] if s in d}
+        out[f"{CLIENT_OUT}/{lang}.json"] = json.dumps(sub, ensure_ascii=False, indent=0, sort_keys=True) + "\n"
     return out
 
 
@@ -560,7 +568,7 @@ def check(k):
         p = root / path
         if not p.exists() or p.read_text(encoding="utf-8") != content:
             errors.append(f"{path} is out of date: run python3 tools/i18n.py gen")
-    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml"), *(root / LINUX / "i18n").glob("*"), *(root / WINDOWS_OUT).glob("*")]:
+    for p in [*(root / "extension/lib/i18n").glob("*"), *(root / "extension/_locales").glob("*/*"), *(root / ANDROID_RES).glob("values*/i18n.xml"), *(root / LINUX / "i18n").glob("*"), *(root / WINDOWS_OUT).glob("*"), *(root / CLIENT_OUT).glob("*")]:
         if p.relative_to(root).as_posix() not in made:
             errors.append(f"{p.relative_to(root)} isn't one tools/i18n.py writes: remove it")
     for e in errors:

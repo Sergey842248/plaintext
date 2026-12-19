@@ -1,0 +1,50 @@
+{
+"a vault not on this device": "một kho không có trên thiết bị này",
+"an item no longer here": "một mục không còn ở đây",
+"an untitled item": "một mục không có tiêu đề",
+"{a} and {b}": "{a} và {b}",
+"{a} and {n} more": {
+"other": "{a} và {n} mục khác"
+},
+"{a}, {b} and {c}": "{a}, {b} và {c}",
+"{a}, {b} and {n} more": {
+"other": "{a}, {b} và {n} mục khác"
+},
+"{a}, {b}, {c} and {n} more": {
+"other": "{a}, {b}, {c} và {n} mục khác"
+},
+"{n} items": {
+"other": "{n} mục"
+},
+"{n} items no longer here": {
+"other": "{n} mục không còn ở đây"
+},
+"{who} changed who has access": "{who} đã thay đổi những người có quyền truy cập",
+"{who} checked items with {tool}": "{who} đã kiểm tra các mục bằng {tool}",
+"{who} cleared {agent}'s activity": "{who} đã xóa hoạt động của {agent}",
+"{who} deleted their account": "{who} đã xóa tài khoản của mình",
+"{who} deleted {items}": "{who} đã xóa {items}",
+"{who} downloaded an attachment": "{who} đã tải xuống một tệp đính kèm",
+"{who} downloaded an attachment of {items} with {tool}": "{who} đã tải xuống tệp đính kèm của {items} bằng {tool}",
+"{who} downloaded an attachment of {item}": "{who} đã tải xuống tệp đính kèm của {item}",
+"{who} downloaded an attachment with {tool}": "{who} đã tải xuống một tệp đính kèm bằng {tool}",
+"{who} left the vault": "{who} đã rời kho",
+"{who} listed items with {tool}": "{who} đã liệt kê các mục bằng {tool}",
+"{who} listed tags with {tool}": "{who} đã liệt kê các thẻ bằng {tool}",
+"{who} looked at items with {tool}": "{who} đã xem các mục bằng {tool}",
+"{who} looked at {items} with {tool}": "{who} đã xem {items} bằng {tool}",
+"{who} looked for duplicates with {tool}": "{who} đã tìm mục trùng lặp bằng {tool}",
+"{who} opened the vault": "{who} đã mở kho",
+"{who} read a one-time code with {tool}": "{who} đã đọc một mã dùng một lần bằng {tool}",
+"{who} read items with {tool}": "{who} đã đọc các mục bằng {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} đã đọc mã dùng một lần của {items} bằng {tool}",
+"{who} read {items} with {tool}": "{who} đã đọc {items} bằng {tool}",
+"{who} saved {items}": "{who} đã lưu {items}",
+"{who} saved {items} and deleted {deleted}": "{who} đã lưu {items} và xóa {deleted}",
+"{who} searched items with {tool}": "{who} đã tìm kiếm các mục bằng {tool}",
+"{who} started saving a large change": "{who} đã bắt đầu lưu một thay đổi lớn",
+"{who} updated the vault": "{who} đã cập nhật kho",
+"{who} used {items} with {tool}": "{who} đã dùng {items} bằng {tool}",
+"{who} used {tool}": "{who} đã dùng {tool}",
+"“{title}”": "“{title}”"
+}

@@ -2298,6 +2298,7 @@
  "a passkey": "en lösennyckel",
  "a team needs a name and seats": "ett team behöver ett namn och platser",
  "a vault needs a name": "ett valv behöver ett namn",
+ "a vault not on this device": "ett valv som inte finns på den här enheten",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Hantera kortkommandon för tillägg)",
  "added {date}": "tillagd {date}",
  "adds items": "lägger till objekt",
@@ -2307,6 +2308,8 @@
  "alex": "alex",
  "already has access": "har redan åtkomst",
  "an agent can view or edit a vault, nothing else": "en agent kan visa eller redigera ett valv, inget annat",
+ "an item no longer here": "ett objekt som inte längre finns",
+ "an untitled item": "ett namnlöst objekt",
  "another device changed a vault just now, so nothing was deleted: try again": "en annan enhet ändrade ett valv nyss, så inget raderades: försök igen",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "en annan enhet ändrade det medan det flyttades, så det finns i båda valven nu: det här har den senaste ändringen",
  "api_credential": "API-inloggningsuppgifter",
@@ -2421,6 +2424,20 @@
  "your agent": "din agent",
  "your passcode": "din lösenkod",
  "your vault": "ditt valv",
+ "{a} and {b}": "{a} och {b}",
+ "{a} and {n} more": {
+  "one": "{a} och {n} till",
+  "other": "{a} och {n} till"
+ },
+ "{a}, {b} and {c}": "{a}, {b} och {c}",
+ "{a}, {b} and {n} more": {
+  "one": "{a}, {b} och {n} till",
+  "other": "{a}, {b} och {n} till"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "one": "{a}, {b}, {c} och {n} till",
+  "other": "{a}, {b}, {c} och {n} till"
+ },
  "{counts} in {file}": "{counts} i {file}",
  "{counts} → new vault {name}": "{counts} → nytt valv {name}",
  "{counts} → your default vault": "{counts} → ditt standardvalv",
@@ -2534,6 +2551,10 @@
   "one": "{n} objekt raderat",
   "other": "{n} objekt raderade"
  },
+ "{n} items no longer here": {
+  "one": "{n} objekt som inte längre finns",
+  "other": "{n} objekt som inte längre finns"
+ },
  "{n} items selected": {
   "one": "{n} objekt markerat",
   "other": "{n} objekt markerade"
@@ -2608,5 +2629,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, till {date}",
  "{what} added": "{what} har lagts till",
  "{what} changed": "{what} har ändrats",
- "{what} removed": "{what} har tagits bort"
+ "{what} removed": "{what} har tagits bort",
+ "{who} changed who has access": "{who} ändrade vem som har åtkomst",
+ "{who} checked items with {tool}": "{who} kontrollerade objekt med {tool}",
+ "{who} cleared {agent}'s activity": "{who} rensade aktiviteten för {agent}",
+ "{who} deleted their account": "{who} raderade sitt konto",
+ "{who} deleted {items}": "{who} raderade {items}",
+ "{who} downloaded an attachment": "{who} laddade ned en bilaga",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} laddade ned en bilaga till {items} med {tool}",
+ "{who} downloaded an attachment of {item}": "{who} laddade ned en bilaga till {item}",
+ "{who} downloaded an attachment with {tool}": "{who} laddade ned en bilaga med {tool}",
+ "{who} left the vault": "{who} lämnade valvet",
+ "{who} listed items with {tool}": "{who} listade objekt med {tool}",
+ "{who} listed tags with {tool}": "{who} listade taggar med {tool}",
+ "{who} looked at items with {tool}": "{who} tittade på objekt med {tool}",
+ "{who} looked at {items} with {tool}": "{who} tittade på {items} med {tool}",
+ "{who} looked for duplicates with {tool}": "{who} letade efter dubbletter med {tool}",
+ "{who} opened the vault": "{who} öppnade valvet",
+ "{who} read a one-time code with {tool}": "{who} läste en engångskod med {tool}",
+ "{who} read items with {tool}": "{who} läste objekt med {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who} läste engångskoden för {items} med {tool}",
+ "{who} read {items} with {tool}": "{who} läste {items} med {tool}",
+ "{who} saved {items}": "{who} sparade {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} sparade {items} och raderade {deleted}",
+ "{who} searched items with {tool}": "{who} sökte bland objekt med {tool}",
+ "{who} started saving a large change": "{who} började spara en stor ändring",
+ "{who} updated the vault": "{who} uppdaterade valvet",
+ "{who} used {items} with {tool}": "{who} använde {items} med {tool}",
+ "{who} used {tool}": "{who} använde {tool}",
+ "“{title}”": "”{title}”"
 }

@@ -2298,6 +2298,7 @@
  "a passkey": "une clé d’accès",
  "a team needs a name and seats": "une équipe a besoin d’un nom et de places",
  "a vault needs a name": "un coffre a besoin d’un nom",
+ "a vault not on this device": "un coffre absent de cet appareil",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Gérer les raccourcis d’extensions)",
  "added {date}": "ajoutée le {date}",
  "adds items": "ajoute des éléments",
@@ -2307,6 +2308,8 @@
  "alex": "alex",
  "already has access": "a déjà accès",
  "an agent can view or edit a vault, nothing else": "un agent peut consulter ou modifier un coffre, rien d’autre",
+ "an item no longer here": "un élément qui n’est plus là",
+ "an untitled item": "un élément sans titre",
  "another device changed a vault just now, so nothing was deleted: try again": "un autre appareil vient de modifier un coffre, rien n’a donc été supprimé : réessayez",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "un autre appareil l’a modifié pendant son déplacement, il est donc maintenant dans les deux coffres : celui d’ici contient la dernière modification",
  "api_credential": "accès API",
@@ -2421,6 +2424,20 @@
  "your agent": "votre agent",
  "your passcode": "votre code",
  "your vault": "votre coffre",
+ "{a} and {b}": "{a} et {b}",
+ "{a} and {n} more": {
+  "one": "{a} et {n} autre",
+  "other": "{a} et {n} autres"
+ },
+ "{a}, {b} and {c}": "{a}, {b} et {c}",
+ "{a}, {b} and {n} more": {
+  "one": "{a}, {b} et {n} autre",
+  "other": "{a}, {b} et {n} autres"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "one": "{a}, {b}, {c} et {n} autre",
+  "other": "{a}, {b}, {c} et {n} autres"
+ },
  "{counts} in {file}": "{counts} dans {file}",
  "{counts} → new vault {name}": "{counts} → nouveau coffre {name}",
  "{counts} → your default vault": "{counts} → votre coffre par défaut",
@@ -2534,6 +2551,10 @@
   "one": "{n} élément supprimé",
   "other": "{n} éléments supprimés"
  },
+ "{n} items no longer here": {
+  "one": "{n} élément qui n’est plus là",
+  "other": "{n} éléments qui ne sont plus là"
+ },
  "{n} items selected": {
   "one": "{n} élément sélectionné",
   "other": "{n} éléments sélectionnés"
@@ -2608,5 +2629,33 @@
  "{vault}: {role}, until {date}": "{vault} : {role}, jusqu’au {date}",
  "{what} added": "Champ « {what} » ajouté",
  "{what} changed": "Champ « {what} » modifié",
- "{what} removed": "Champ « {what} » supprimé"
+ "{what} removed": "Champ « {what} » supprimé",
+ "{who} changed who has access": "{who} a modifié qui a accès",
+ "{who} checked items with {tool}": "{who} a vérifié les éléments avec {tool}",
+ "{who} cleared {agent}'s activity": "{who} a effacé l’activité de {agent}",
+ "{who} deleted their account": "{who} a supprimé son compte",
+ "{who} deleted {items}": "{who} a supprimé {items}",
+ "{who} downloaded an attachment": "{who} a téléchargé une pièce jointe",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} a téléchargé une pièce jointe depuis {items} avec {tool}",
+ "{who} downloaded an attachment of {item}": "{who} a téléchargé une pièce jointe depuis {item}",
+ "{who} downloaded an attachment with {tool}": "{who} a téléchargé une pièce jointe avec {tool}",
+ "{who} left the vault": "{who} a quitté le coffre",
+ "{who} listed items with {tool}": "{who} a listé les éléments avec {tool}",
+ "{who} listed tags with {tool}": "{who} a listé les étiquettes avec {tool}",
+ "{who} looked at items with {tool}": "{who} a consulté des éléments avec {tool}",
+ "{who} looked at {items} with {tool}": "{who} a consulté {items} avec {tool}",
+ "{who} looked for duplicates with {tool}": "{who} a cherché des doublons avec {tool}",
+ "{who} opened the vault": "{who} a ouvert le coffre",
+ "{who} read a one-time code with {tool}": "{who} a lu un code à usage unique avec {tool}",
+ "{who} read items with {tool}": "{who} a lu des éléments avec {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who} a lu le code à usage unique pour {items} avec {tool}",
+ "{who} read {items} with {tool}": "{who} a lu {items} avec {tool}",
+ "{who} saved {items}": "{who} a enregistré {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} a enregistré {items} et supprimé {deleted}",
+ "{who} searched items with {tool}": "{who} a fait une recherche dans les éléments avec {tool}",
+ "{who} started saving a large change": "{who} a commencé à enregistrer une modification volumineuse",
+ "{who} updated the vault": "{who} a modifié le coffre",
+ "{who} used {items} with {tool}": "{who} a utilisé {items} avec {tool}",
+ "{who} used {tool}": "{who} a utilisé {tool}",
+ "“{title}”": "« {title} »"
 }

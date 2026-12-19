@@ -1008,6 +1008,13 @@ fn leaving_a_vault() {
     let log = alice.audit(a.clone(), team.clone()).unwrap();
     assert_eq!(log.iter().map(|e| e.action.as_str()).position(|x| x == "saved an untitled item"), Some(0), "{:?}", log.iter().map(|e| &e.action).collect::<Vec<_>>());
     assert!(log[1..].iter().any(|e| e.action == "changed who has access"));
+    // The whole line in the app's language (no other test reads `text`, so the global language is safe to set here).
+    set_language("de".into());
+    let de = alice.audit(a.clone(), team.clone());
+    set_language(String::new());
+    let de = de.unwrap();
+    assert_eq!(de[0].text, "\u{2068}alice\u{2069} hat gespeichert: ein Eintrag ohne Titel", "{:?}", de.iter().map(|e| &e.text).collect::<Vec<_>>());
+    assert_eq!(de[0].action, "saved an untitled item");
     let c = alice.leave_check(a.clone(), team.clone()).unwrap();
     assert!(c.only_owner && !c.unsent && c.name.as_deref() == Some("Team"));
 

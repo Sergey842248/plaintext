@@ -200,7 +200,7 @@ sealed class SharingPage
             col.Children.Add(Label(L("Activity")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             var list = Col(0);
             foreach (var e in audit.Take(50))
-                list.Children.Add(Col(0, T($"{e.Username} {Lookup(e.Action)}"), Muted(Text.When(e.Ts), 12)).Also(c => c.Padding = new Thickness(12, 6, 12, 6)));
+                list.Children.Add(Col(0, T(e.Text), Muted(Text.When(e.Ts), 12)).Also(c => c.Padding = new Thickness(12, 6, 12, 6)));
             col.Children.Add(Card(list, 4));
         }
         col.Children.Add(new Border { Height = 24 });

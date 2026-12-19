@@ -2374,6 +2374,7 @@
  "a passkey": "ключ доступа",
  "a team needs a name and seats": "у команды должны быть название и места",
  "a vault needs a name": "у сейфа должно быть название",
+ "a vault not on this device": "сейф, которого нет на этом устройстве",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Управление горячими клавишами расширений)",
  "added {date}": "добавлен {date}",
  "adds items": "добавляет записи",
@@ -2383,6 +2384,8 @@
  "alex": "alex",
  "already has access": "уже есть доступ",
  "an agent can view or edit a vault, nothing else": "агент может просматривать или редактировать сейф, и ничего больше",
+ "an item no longer here": "запись, которой здесь больше нет",
+ "an untitled item": "запись без названия",
  "another device changed a vault just now, so nothing was deleted: try again": "другое устройство только что изменило сейф, поэтому ничего не удалено: повторите попытку",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "другое устройство изменило ее во время перемещения, поэтому теперь она в обоих сейфах: в копии здесь последнее изменение",
  "api_credential": "учетные данные API",
@@ -2497,6 +2500,26 @@
  "your agent": "ваш агент",
  "your passcode": "код-пароль",
  "your vault": "ваш сейф",
+ "{a} and {b}": "{a} и {b}",
+ "{a} and {n} more": {
+  "few": "{a} и еще {n}",
+  "many": "{a} и еще {n}",
+  "one": "{a} и еще {n}",
+  "other": "{a} и еще {n}"
+ },
+ "{a}, {b} and {c}": "{a}, {b} и {c}",
+ "{a}, {b} and {n} more": {
+  "few": "{a}, {b} и еще {n}",
+  "many": "{a}, {b} и еще {n}",
+  "one": "{a}, {b} и еще {n}",
+  "other": "{a}, {b} и еще {n}"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "few": "{a}, {b}, {c} и еще {n}",
+  "many": "{a}, {b}, {c} и еще {n}",
+  "one": "{a}, {b}, {c} и еще {n}",
+  "other": "{a}, {b}, {c} и еще {n}"
+ },
  "{counts} in {file}": "{file}: {counts}",
  "{counts} → new vault {name}": "{counts} → новый сейф {name}",
  "{counts} → your default vault": "{counts} → сейф по умолчанию",
@@ -2630,6 +2653,12 @@
   "one": "Удалена {n} запись",
   "other": "Удалено {n} записи"
  },
+ "{n} items no longer here": {
+  "few": "{n} записи, которых здесь больше нет",
+  "many": "{n} записей, которых здесь больше нет",
+  "one": "{n} запись, которой здесь больше нет",
+  "other": "{n} записи, которых здесь больше нет"
+ },
  "{n} items selected": {
   "few": "Выбрано {n} записи",
   "many": "Выбрано {n} записей",
@@ -2728,5 +2757,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, до {date}",
  "{what} added": "Поле «{what}» добавлено",
  "{what} changed": "Поле «{what}» изменено",
- "{what} removed": "Поле «{what}» удалено"
+ "{what} removed": "Поле «{what}» удалено",
+ "{who} changed who has access": "Участник {who} изменил, у кого есть доступ",
+ "{who} checked items with {tool}": "Участник {who} проверил записи через {tool}",
+ "{who} cleared {agent}'s activity": "Участник {who} очистил активность агента {agent}",
+ "{who} deleted their account": "Участник {who} удалил свой аккаунт",
+ "{who} deleted {items}": "Участник {who} удалил {items}",
+ "{who} downloaded an attachment": "Участник {who} скачал вложение",
+ "{who} downloaded an attachment of {items} with {tool}": "Участник {who} через {tool} скачал вложение ({items})",
+ "{who} downloaded an attachment of {item}": "Участник {who} скачал вложение ({item})",
+ "{who} downloaded an attachment with {tool}": "Участник {who} скачал вложение через {tool}",
+ "{who} left the vault": "Участник {who} покинул сейф",
+ "{who} listed items with {tool}": "Участник {who} получил список записей через {tool}",
+ "{who} listed tags with {tool}": "Участник {who} получил список тегов через {tool}",
+ "{who} looked at items with {tool}": "Участник {who} просмотрел записи через {tool}",
+ "{who} looked at {items} with {tool}": "Участник {who} через {tool} просмотрел {items}",
+ "{who} looked for duplicates with {tool}": "Участник {who} искал дубликаты через {tool}",
+ "{who} opened the vault": "Участник {who} открыл сейф",
+ "{who} read a one-time code with {tool}": "Участник {who} прочитал одноразовый код через {tool}",
+ "{who} read items with {tool}": "Участник {who} прочитал записи через {tool}",
+ "{who} read the one-time code of {items} with {tool}": "Участник {who} через {tool} прочитал одноразовый код ({items})",
+ "{who} read {items} with {tool}": "Участник {who} через {tool} прочитал {items}",
+ "{who} saved {items}": "Участник {who} сохранил {items}",
+ "{who} saved {items} and deleted {deleted}": "Участник {who} сохранил {items} и удалил {deleted}",
+ "{who} searched items with {tool}": "Участник {who} искал записи через {tool}",
+ "{who} started saving a large change": "Участник {who} начал сохранять большое изменение",
+ "{who} updated the vault": "Участник {who} обновил сейф",
+ "{who} used {items} with {tool}": "Участник {who} через {tool} использовал {items}",
+ "{who} used {tool}": "Участник {who} использовал {tool}",
+ "“{title}”": "«{title}»"
 }

@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "um cofre que não está neste dispositivo",
+"an item no longer here": "um item que não está mais aqui",
+"an untitled item": "um item sem título",
+"{a} and {b}": "{a} e {b}",
+"{a} and {n} more": {
+"one": "{a} e mais {n}",
+"other": "{a} e mais {n}"
+},
+"{a}, {b} and {c}": "{a}, {b} e {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} e mais {n}",
+"other": "{a}, {b} e mais {n}"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} e mais {n}",
+"other": "{a}, {b}, {c} e mais {n}"
+},
+"{n} items": {
+"one": "{n} item",
+"other": "{n} itens"
+},
+"{n} items no longer here": {
+"one": "{n} item que não está mais aqui",
+"other": "{n} itens que não estão mais aqui"
+},
+"{who} changed who has access": "{who} mudou quem tem acesso",
+"{who} checked items with {tool}": "{who} verificou itens com {tool}",
+"{who} cleared {agent}'s activity": "{who} limpou a atividade de {agent}",
+"{who} deleted their account": "{who} apagou a própria conta",
+"{who} deleted {items}": "{who} apagou {items}",
+"{who} downloaded an attachment": "{who} baixou um anexo",
+"{who} downloaded an attachment of {items} with {tool}": "{who} usou {tool} para baixar um anexo de {items}",
+"{who} downloaded an attachment of {item}": "{who} baixou um anexo de {item}",
+"{who} downloaded an attachment with {tool}": "{who} baixou um anexo com {tool}",
+"{who} left the vault": "{who} saiu do cofre",
+"{who} listed items with {tool}": "{who} listou itens com {tool}",
+"{who} listed tags with {tool}": "{who} listou tags com {tool}",
+"{who} looked at items with {tool}": "{who} visualizou itens com {tool}",
+"{who} looked at {items} with {tool}": "{who} usou {tool} para visualizar {items}",
+"{who} looked for duplicates with {tool}": "{who} procurou itens duplicados com {tool}",
+"{who} opened the vault": "{who} abriu o cofre",
+"{who} read a one-time code with {tool}": "{who} leu um código de uso único com {tool}",
+"{who} read items with {tool}": "{who} leu itens com {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} usou {tool} para ler o código de uso único de {items}",
+"{who} read {items} with {tool}": "{who} usou {tool} para ler {items}",
+"{who} saved {items}": "{who} salvou {items}",
+"{who} saved {items} and deleted {deleted}": "{who} salvou {items} e apagou {deleted}",
+"{who} searched items with {tool}": "{who} pesquisou itens com {tool}",
+"{who} started saving a large change": "{who} começou a salvar uma alteração grande",
+"{who} updated the vault": "{who} atualizou o cofre",
+"{who} used {items} with {tool}": "{who} usou {items} com {tool}",
+"{who} used {tool}": "{who} usou {tool}",
+"“{title}”": "“{title}”"
+}

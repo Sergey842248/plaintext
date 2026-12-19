@@ -458,7 +458,7 @@ struct AuditView: View {
     var body: some View {
         List(Array(entries.enumerated()), id: \.offset) { _, e in
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(e.username) \(e.action)").foregroundStyle(Palette.fg)
+                Text(verbatim: e.text).foregroundStyle(Palette.fg)
                 Text(date(seconds: e.ts)).font(.caption).foregroundStyle(Palette.muted)
             }
             .listRowBackground(Palette.surface)

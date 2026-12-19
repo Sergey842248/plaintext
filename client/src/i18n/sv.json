@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "ett valv som inte finns på den här enheten",
+"an item no longer here": "ett objekt som inte längre finns",
+"an untitled item": "ett namnlöst objekt",
+"{a} and {b}": "{a} och {b}",
+"{a} and {n} more": {
+"one": "{a} och {n} till",
+"other": "{a} och {n} till"
+},
+"{a}, {b} and {c}": "{a}, {b} och {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} och {n} till",
+"other": "{a}, {b} och {n} till"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} och {n} till",
+"other": "{a}, {b}, {c} och {n} till"
+},
+"{n} items": {
+"one": "{n} objekt",
+"other": "{n} objekt"
+},
+"{n} items no longer here": {
+"one": "{n} objekt som inte längre finns",
+"other": "{n} objekt som inte längre finns"
+},
+"{who} changed who has access": "{who} ändrade vem som har åtkomst",
+"{who} checked items with {tool}": "{who} kontrollerade objekt med {tool}",
+"{who} cleared {agent}'s activity": "{who} rensade aktiviteten för {agent}",
+"{who} deleted their account": "{who} raderade sitt konto",
+"{who} deleted {items}": "{who} raderade {items}",
+"{who} downloaded an attachment": "{who} laddade ned en bilaga",
+"{who} downloaded an attachment of {items} with {tool}": "{who} laddade ned en bilaga till {items} med {tool}",
+"{who} downloaded an attachment of {item}": "{who} laddade ned en bilaga till {item}",
+"{who} downloaded an attachment with {tool}": "{who} laddade ned en bilaga med {tool}",
+"{who} left the vault": "{who} lämnade valvet",
+"{who} listed items with {tool}": "{who} listade objekt med {tool}",
+"{who} listed tags with {tool}": "{who} listade taggar med {tool}",
+"{who} looked at items with {tool}": "{who} tittade på objekt med {tool}",
+"{who} looked at {items} with {tool}": "{who} tittade på {items} med {tool}",
+"{who} looked for duplicates with {tool}": "{who} letade efter dubbletter med {tool}",
+"{who} opened the vault": "{who} öppnade valvet",
+"{who} read a one-time code with {tool}": "{who} läste en engångskod med {tool}",
+"{who} read items with {tool}": "{who} läste objekt med {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} läste engångskoden för {items} med {tool}",
+"{who} read {items} with {tool}": "{who} läste {items} med {tool}",
+"{who} saved {items}": "{who} sparade {items}",
+"{who} saved {items} and deleted {deleted}": "{who} sparade {items} och raderade {deleted}",
+"{who} searched items with {tool}": "{who} sökte bland objekt med {tool}",
+"{who} started saving a large change": "{who} började spara en stor ändring",
+"{who} updated the vault": "{who} uppdaterade valvet",
+"{who} used {items} with {tool}": "{who} använde {items} med {tool}",
+"{who} used {tool}": "{who} använde {tool}",
+"“{title}”": "”{title}”"
+}

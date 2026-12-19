@@ -1,0 +1,50 @@
+{
+"a vault not on this device": "brankas yang tidak ada di perangkat ini",
+"an item no longer here": "item yang sudah tidak ada",
+"an untitled item": "item tanpa judul",
+"{a} and {b}": "{a} dan {b}",
+"{a} and {n} more": {
+"other": "{a} dan {n} lainnya"
+},
+"{a}, {b} and {c}": "{a}, {b}, dan {c}",
+"{a}, {b} and {n} more": {
+"other": "{a}, {b}, dan {n} lainnya"
+},
+"{a}, {b}, {c} and {n} more": {
+"other": "{a}, {b}, {c}, dan {n} lainnya"
+},
+"{n} items": {
+"other": "{n} item"
+},
+"{n} items no longer here": {
+"other": "{n} item yang sudah tidak ada"
+},
+"{who} changed who has access": "{who} mengubah siapa yang memiliki akses",
+"{who} checked items with {tool}": "{who} memeriksa item dengan {tool}",
+"{who} cleared {agent}'s activity": "{who} menghapus aktivitas {agent}",
+"{who} deleted their account": "{who} menghapus akunnya",
+"{who} deleted {items}": "{who} menghapus {items}",
+"{who} downloaded an attachment": "{who} mengunduh lampiran",
+"{who} downloaded an attachment of {items} with {tool}": "{who} mengunduh lampiran dari {items} dengan {tool}",
+"{who} downloaded an attachment of {item}": "{who} mengunduh lampiran dari {item}",
+"{who} downloaded an attachment with {tool}": "{who} mengunduh lampiran dengan {tool}",
+"{who} left the vault": "{who} keluar dari brankas",
+"{who} listed items with {tool}": "{who} menampilkan daftar item dengan {tool}",
+"{who} listed tags with {tool}": "{who} menampilkan daftar tag dengan {tool}",
+"{who} looked at items with {tool}": "{who} melihat item dengan {tool}",
+"{who} looked at {items} with {tool}": "{who} melihat {items} dengan {tool}",
+"{who} looked for duplicates with {tool}": "{who} mencari duplikat dengan {tool}",
+"{who} opened the vault": "{who} membuka brankas",
+"{who} read a one-time code with {tool}": "{who} membaca kode sekali pakai dengan {tool}",
+"{who} read items with {tool}": "{who} membaca item dengan {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} membaca kode sekali pakai dari {items} dengan {tool}",
+"{who} read {items} with {tool}": "{who} membaca {items} dengan {tool}",
+"{who} saved {items}": "{who} menyimpan {items}",
+"{who} saved {items} and deleted {deleted}": "{who} menyimpan {items} dan menghapus {deleted}",
+"{who} searched items with {tool}": "{who} mencari item dengan {tool}",
+"{who} started saving a large change": "{who} mulai menyimpan perubahan besar",
+"{who} updated the vault": "{who} memperbarui brankas",
+"{who} used {items} with {tool}": "{who} menggunakan {items} dengan {tool}",
+"{who} used {tool}": "{who} menggunakan {tool}",
+"“{title}”": "“{title}”"
+}

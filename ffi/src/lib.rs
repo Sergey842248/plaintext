@@ -11,7 +11,7 @@ use plaintext_client::plaintext_core::api::{AccountResponse, ApplePurchase, Chan
 use plaintext_client::plaintext_core::crypto::{SecretKey, derive};
 use plaintext_client::plaintext_core::item::{Field, Item, Section};
 use plaintext_client::plaintext_core::{self as core, Account, Content, tools};
-use plaintext_client::{Error as ClientError, Http, Pending, Session, SignIn, Step, Transport, import, now, now_ms};
+use plaintext_client::{Error as ClientError, Http, Pending, Session, SignIn, Step, Transport, import, l10n, now, now_ms};
 use zeroize::Zeroizing;
 
 uniffi::setup_scaffolding!();
@@ -906,8 +906,10 @@ pub struct AgentEvent {
     pub seq: u64,
     pub ts: u64,
     pub vault_name: String,
-    /// In the apps' words, with the items' titles where this device has them ("saved “GitHub”").
+    /// In the apps' words, with the items' titles where this device has them ("saved “GitHub”"). English.
     pub action: String,
+    /// The whole line, the agent's name first, in the language `set_language` named.
+    pub text: String,
 }
 
 /// A page of an agent's activity (`agent_activity`): `more`, older events wait.
@@ -918,7 +920,22 @@ pub struct AgentActivityPage {
 }
 
 fn event(e: plaintext_client::AgentEvent) -> AgentEvent {
-    AgentEvent { seq: e.seq, ts: e.ts, vault_name: e.vault_name, action: e.action }
+    let lang = language();
+    let vault_name = if e.vault_missing { l10n::lookup(l10n::NO_VAULT, &lang) } else { e.vault_name };
+    AgentEvent { seq: e.seq, ts: e.ts, vault_name, text: e.line.say(&lang), action: e.action }
+}
+
+static LANGUAGE: std::sync::RwLock<String> = std::sync::RwLock::new(String::new());
+
+/// The language the app speaks, as i18n/ names it (`de`, `pt-BR`, `zh-Hant`), for the activity lines it gets from
+/// here (`AuditData::text`, `AgentEvent::text`): English until it says.
+#[uniffi::export]
+pub fn set_language(code: String) {
+    *LANGUAGE.write().unwrap_or_else(|e| e.into_inner()) = code;
+}
+
+fn language() -> String {
+    LANGUAGE.read().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 /// A policy in the apps' words: "names only · edits and deletes".
@@ -971,8 +988,10 @@ pub struct ChildAgent {
 pub struct AuditData {
     pub ts: u64,
     pub username: String,
-    /// What they did, in the apps' words ("saved 2 items"), to follow their name.
+    /// What they did, in the apps' words ("saved 2 items"), to follow their name. English.
     pub action: String,
+    /// The whole line, their name first, in the language `set_language` named.
+    pub text: String,
 }
 
 #[derive(uniffi::Record, Clone, PartialEq)]
@@ -2557,7 +2576,16 @@ impl PlaintextApp {
     /// A vault's activity, newest first, as the server keeps it (the last 1000).
     pub fn audit(&self, account: String, vault: String) -> Res<Vec<AuditData>> {
         let id = hex_id(&vault)?;
-        self.peek(&account, |s| Ok(s.audit(&id)?.into_iter().map(|e| AuditData { ts: e.ts, action: s.describe(&id, &e.action, &e.items, &e.deleted), username: e.username }).collect()))
+        let lang = language();
+        self.peek(&account, |s| {
+            Ok(s.audit(&id)?
+                .into_iter()
+                .map(|e| {
+                    let line = s.describe_line(&id, &e.username, &e.action, &e.items, &e.deleted);
+                    AuditData { ts: e.ts, action: line.predicate(), text: line.say(&lang), username: e.username }
+                })
+                .collect())
+        })
     }
 
     /// The people this account may browse: everyone for admins and on

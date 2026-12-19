@@ -7212,7 +7212,7 @@ fn agent_activity_pages_names_items_and_clears() {
     }
     assert_eq!(all.len() as i64, total);
     assert!(all.windows(2).all(|w| w[0].seq > w[1].seq));
-    assert_eq!(all[0].action, "looked at with plaintext get");
+    assert_eq!(all[0].action, "looked at items with plaintext get");
 
     // Only bot's owner clears it, from a person's session, and only in vaults they own; each says it was cleared.
     let mine = bob.default_vault().unwrap();

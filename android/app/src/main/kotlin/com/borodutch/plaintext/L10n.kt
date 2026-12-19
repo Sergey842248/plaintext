@@ -72,6 +72,8 @@ object L10n {
             // Below 13 the system doesn't know the choice: text shaping (Han glyph forms) and formats use the default.
             if (Build.VERSION.SDK_INT < 33) LocaleList.setDefault(it.configuration.locales)
         }
+        // The vault activity lines the core writes.
+        uniffi.plaintext_ffi.setLanguage(language)
     }
 }
 

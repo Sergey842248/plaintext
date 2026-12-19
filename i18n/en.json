@@ -151,6 +151,18 @@
   "one": "With {names} and {n} more",
   "other": "With {names} and {n} more"
  },
+ "{a} and {n} more": {
+  "one": "{a} and {n} more",
+  "other": "{a} and {n} more"
+ },
+ "{a}, {b} and {n} more": {
+  "one": "{a}, {b} and {n} more",
+  "other": "{a}, {b} and {n} more"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "one": "{a}, {b}, {c} and {n} more",
+  "other": "{a}, {b}, {c} and {n} more"
+ },
  "{items}, {n} attachments ({size})": {
   "one": "{items}, {n} attachment ({size})",
   "other": "{items}, {n} attachments ({size})"
@@ -190,6 +202,10 @@
  "{n} items deleted": {
   "one": "{n} item deleted",
   "other": "{n} items deleted"
+ },
+ "{n} items no longer here": {
+  "one": "{n} item no longer here",
+  "other": "{n} items no longer here"
  },
  "{n} items selected": {
   "one": "{n} item selected",

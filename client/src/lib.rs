@@ -19,6 +19,7 @@ pub use plaintext_core;
 
 pub mod brands;
 pub mod import;
+pub mod l10n;
 pub mod organize;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pqtls;
@@ -3576,11 +3577,10 @@ impl<T: AsyncTransport> Session<T> {
         let events = page
             .entries
             .into_iter()
-            .map(|e| AgentEvent {
-                seq: e.seq,
-                ts: e.ts,
-                vault_name: self.vault_title(&e.vault).unwrap_or_else(|| "a vault not on this device".into()),
-                action: self.describe(&e.vault, &e.action, &e.items, &e.deleted),
+            .map(|e| {
+                let line = self.describe_line(&e.vault, name, &e.action, &e.items, &e.deleted);
+                let vault = self.vault_title(&e.vault);
+                AgentEvent { seq: e.seq, ts: e.ts, vault_missing: vault.is_none(), vault_name: vault.unwrap_or_else(|| l10n::NO_VAULT.into()), action: line.predicate(), line }
             })
             .collect();
         Ok((events, page.more))
@@ -3595,67 +3595,15 @@ impl<T: AsyncTransport> Session<T> {
     }
 
     /// An audit entry in the apps' words (`activity`), with the titles of the items it names where this device has
-    /// them: "saved GitHub and AWS", "used Deploy token with run_with_secrets (MCP)".
+    /// them: "saved “GitHub” and “AWS”", "used “Deploy token” with run_with_secrets (MCP)". English: `describe_line`
+    /// says it in another language.
     pub fn describe(&self, vault: &Hex, action: &str, items: &[Hex], deleted: &[Hex]) -> String {
-        let v = self.vaults.get(vault).or_else(|| self.child_vaults.get(vault));
-        let quoted = |t: &str| if t.trim().is_empty() { "an untitled item".to_string() } else { format!("\u{201c}{t}\u{201d}") };
-        let title = |id: &Hex| v.and_then(|v| v.get(id)).map(|i| quoted(&i.title));
-        // Up to three titles, then how many more (items deleted for good since have none here).
-        let names = |ids: &[Hex], total: u64| -> Option<String> {
-            let known: Vec<String> = ids.iter().filter_map(title).take(3).collect();
-            match (known.as_slice(), total.saturating_sub(known.len() as u64)) {
-                ([], _) => None,
-                ([a], 0) => Some(a.clone()),
-                (k, 0) => Some(format!("{} and {}", k[..k.len() - 1].join(", "), k[k.len() - 1])),
-                (k, r) => Some(format!("{} and {r} more", k.join(", "))),
-            }
-        };
-        let n = |s: &str| s.trim().parse::<u64>().ok();
-        if let Some((w, d)) = action.strip_prefix("write ").and_then(|r| r.split_once(" items, delete "))
-            && let (Some(w), Some(d)) = (n(w), n(d))
-        {
-            let (sw, sd) = (names(items, w), names(deleted, d));
-            if sw.is_some() || sd.is_some() {
-                let one = |s: Option<String>, k: u64| s.unwrap_or_else(|| format!("{k} {}", if k == 1 { "item" } else { "items" }));
-                return match (w, d) {
-                    (_, 0) => format!("saved {}", one(sw, w)),
-                    (0, _) => format!("deleted {}", one(sd, d)),
-                    _ => format!("saved {} and deleted {}", one(sw, w), one(sd, d)),
-                };
-            }
-        }
-        if action == "read file"
-            && let Some(f) = items.first()
-            && let Some(it) = v.and_then(|v| v.items().find(|(_, i)| i.files.iter().any(|x| x.id == *f)))
-        {
-            return format!("downloaded an attachment of {}", quoted(&it.1.title));
-        }
-        if let Some(tool) = action.strip_prefix("use ") {
-            let (via, verb) = match tool {
-                "cli:run" => ("plaintext run", "used"),
-                "cli:inject" => ("plaintext inject", "used"),
-                "cli:get" => ("plaintext get", "looked at"),
-                "cli:read" => ("plaintext read", "read"),
-                "cli:totp" => ("plaintext totp", "read the one-time code of"),
-                "cli:download" => ("plaintext download", "downloaded an attachment of"),
-                "cli:ls" => ("plaintext ls", "listed items"),
-                "mcp:run_with_secrets" => ("run_with_secrets (MCP)", "used"),
-                "mcp:read_secret" => ("read_secret (MCP)", "read"),
-                "mcp:get_item" => ("get_item (MCP)", "looked at"),
-                "mcp:list_items" => ("list_items (MCP)", "listed items"),
-                "mcp:search_items" => ("search_items (MCP)", "searched items"),
-                "mcp:find_duplicates" => ("find_duplicates (MCP)", "looked for duplicates"),
-                "mcp:watchtower" => ("watchtower (MCP)", "checked items with Watchtower"),
-                "mcp:list_tags" => ("list_tags (MCP)", "listed tags"),
-                t => (t, "used"),
-            };
-            return match names(items, items.len() as u64) {
-                Some(what) => format!("{verb} {what} with {via}"),
-                None if items.is_empty() => format!("{verb} with {via}"),
-                None => format!("{verb} {} with {via}", if items.len() == 1 { "an item no longer here".to_string() } else { format!("{} items no longer here", items.len()) }),
-            };
-        }
-        activity(action)
+        self.describe_line(vault, "", action, items, deleted).predicate()
+    }
+
+    /// `describe`'s line with `who` (the entry's username) first, for `Line::say`.
+    pub fn describe_line(&self, vault: &Hex, who: &str, action: &str, items: &[Hex], deleted: &[Hex]) -> l10n::Line {
+        l10n::describe(self.vaults.get(vault).or_else(|| self.child_vaults.get(vault)), who, action, items, deleted)
     }
 
     /// See `disable_user`.
@@ -4218,6 +4166,12 @@ pub struct AgentEvent {
     pub vault_name: String,
     /// In the apps' words (`activity`).
     pub action: String,
+    /// `action` with the agent's name first, to say in another language (`Line::say`).
+    #[serde(skip)]
+    pub line: l10n::Line,
+    /// `vault_name` is `l10n::NO_VAULT`: this device doesn't have the vault.
+    #[serde(skip)]
+    pub vault_missing: bool,
 }
 
 /// One of this account's agents (`Session::agents`).
@@ -4259,34 +4213,7 @@ pub struct ChildInfo {
 
 /// An audit entry's action in the apps' words ("saved 2 items"), to follow the username.
 pub fn activity(action: &str) -> String {
-    let n = |s: &str| s.trim().parse::<u64>().ok();
-    let items = |k: u64| format!("{k} {}", if k == 1 { "item" } else { "items" });
-    if let Some((w, d)) = action.strip_prefix("write ").and_then(|r| r.split_once(" items, delete "))
-        && let (Some(w), Some(d)) = (n(w), n(d))
-    {
-        return match (w, d) {
-            // A rename, say.
-            (0, 0) => "updated the vault".into(),
-            (0, d) => format!("deleted {}", items(d)),
-            (w, 0) => format!("saved {}", items(w)),
-            (w, d) => format!("saved {} and deleted {}", items(w), items(d)),
-        };
-    }
-    if action.starts_with("roster v") {
-        return "changed who has access".into();
-    }
-    if let Some(agent) = action.strip_prefix("clear ") {
-        return format!("cleared {agent}'s activity");
-    }
-    match action {
-        // A pull: every item it may have, which is all the server can tell (what it used is `use TOOL`).
-        "read" => "opened the vault".into(),
-        "read file" => "downloaded an attachment".into(),
-        "staging a big push" => "started saving a large change".into(),
-        "left" => "left the vault".into(),
-        "account deleted" => "deleted their account".into(),
-        other => other.replace('_', " "),
-    }
+    l10n::describe(None, "", action, &[], &[]).predicate()
 }
 
 impl<T: Transport> Session<T> {

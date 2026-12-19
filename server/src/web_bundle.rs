@@ -1,8 +1,8 @@
 // Every file in docs/app, written by wasm/web.sh.
 bundle![
     "SHA256SUMS",
-    "app.67da9ba193c05815.js",
-    "core.8548adfaf645b36f.js",
+    "app.bfb42f222ee8bbbf.js",
+    "core.4c0c92ba097a6c4b.js",
     "favicon.svg",
     "index.html",
     "lib/i18n.22d2ae6f1102ba94.js",
@@ -32,7 +32,7 @@ bundle![
     "lib/net.cd9b749ae9c61107.js",
     "lib/style.28ecaef64cf787a6.css",
     "lib/ui.4ff0f66722bbbc99.js",
-    "pkg/plaintext_wasm.aa326a864dfdf56c.js",
-    "pkg/plaintext_wasm_bg.964870fb4729c53c.wasm",
+    "pkg/plaintext_wasm.ece8eb818dba047d.js",
+    "pkg/plaintext_wasm_bg.c3270b156c3fdfd0.wasm",
     "style.28128951c704cbbb.css",
 ]

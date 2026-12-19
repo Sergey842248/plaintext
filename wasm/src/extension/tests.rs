@@ -1132,9 +1132,11 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     let ak = AgentKey::parse(&key).unwrap();
     Session::login(Http::new(&url), &derive_agent(&ak), "ci").unwrap().sync().unwrap();
     assert!(run(agents(&s)).unwrap()[0]["last_active"].as_u64().is_some_and(|t| t.abs_diff(now()) < 60));
-    let log = run(audit(&s, &work)).unwrap();
+    let log = run(audit(&s, &work, "de")).unwrap();
     assert!(log.as_array().unwrap().iter().any(|e| e["username"] == "deploy-bot" && e["action"] == "opened the vault"), "{log}");
     assert!(log.as_array().unwrap().iter().any(|e| e["username"] == "alice" && e["action"] == "changed who has access"), "{log}");
+    // The whole line in the page's language.
+    assert!(log.as_array().unwrap().iter().any(|e| e["text"] == "\u{2068}deploy-bot\u{2069} hat den Tresor geöffnet"), "{log}");
 
     // Someone else's vault: alice may only edit it, so no agent is made for it, and its timeline is the
     // owner's alone. An agent made while she owns it keeps its key, with a warning, when the share fails.
@@ -1149,7 +1151,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     let refused = run(create_agent(&mut s, "helper", &team.to_string(), "reader", None));
     assert!(matches!(&refused, Err(Error::Refused(m)) if m.contains("owners")), "{refused:?}");
     assert!(!run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper"));
-    assert!(matches!(run(audit(&s, &team.to_string())), Err(Error::Refused(_))));
+    assert!(matches!(run(audit(&s, &team.to_string(), "en")), Err(Error::Refused(_))));
     // Made an owner, alice makes helper; bob takes ownership back before this tab syncs, so the share fails
     // after the agent exists: its key still comes back, with a warning.
     bob.share_vault(&team, "alice", Role::Owner, None).unwrap();
@@ -1166,7 +1168,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     run(s.share_vault_async(&team, "helper", Role::Reader, None)).unwrap();
     bob.sync().unwrap();
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
-    assert!(run(audit(&s, &team.to_string())).is_err());
+    assert!(run(audit(&s, &team.to_string(), "en")).is_err());
     let list = run(agents(&s)).unwrap();
     assert!(list.as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"][0]["role"] == "reader"), "{list}");
 

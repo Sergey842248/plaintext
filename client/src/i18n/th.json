@@ -1,0 +1,50 @@
+{
+"a vault not on this device": "ตู้นิรภัยที่ไม่ได้อยู่ในอุปกรณ์นี้",
+"an item no longer here": "รายการที่ไม่มีอยู่แล้ว",
+"an untitled item": "รายการที่ไม่มีชื่อ",
+"{a} and {b}": "{a} และ {b}",
+"{a} and {n} more": {
+"other": "{a} และอีก {n} รายการ"
+},
+"{a}, {b} and {c}": "{a}, {b} และ {c}",
+"{a}, {b} and {n} more": {
+"other": "{a}, {b} และอีก {n} รายการ"
+},
+"{a}, {b}, {c} and {n} more": {
+"other": "{a}, {b}, {c} และอีก {n} รายการ"
+},
+"{n} items": {
+"other": "{n} รายการ"
+},
+"{n} items no longer here": {
+"other": "{n} รายการที่ไม่มีอยู่แล้ว"
+},
+"{who} changed who has access": "{who} เปลี่ยนผู้ที่มีสิทธิ์เข้าถึง",
+"{who} checked items with {tool}": "{who} ตรวจสอบรายการด้วย {tool}",
+"{who} cleared {agent}'s activity": "{who} ล้างกิจกรรมของ {agent}",
+"{who} deleted their account": "{who} ลบบัญชีของตนเอง",
+"{who} deleted {items}": "{who} ลบ {items}",
+"{who} downloaded an attachment": "{who} ดาวน์โหลดไฟล์แนบ",
+"{who} downloaded an attachment of {items} with {tool}": "{who} ดาวน์โหลดไฟล์แนบของ {items} ด้วย {tool}",
+"{who} downloaded an attachment of {item}": "{who} ดาวน์โหลดไฟล์แนบของ {item}",
+"{who} downloaded an attachment with {tool}": "{who} ดาวน์โหลดไฟล์แนบด้วย {tool}",
+"{who} left the vault": "{who} ออกจากตู้นิรภัย",
+"{who} listed items with {tool}": "{who} แสดงรายชื่อรายการด้วย {tool}",
+"{who} listed tags with {tool}": "{who} แสดงรายชื่อแท็กด้วย {tool}",
+"{who} looked at items with {tool}": "{who} ดูรายการด้วย {tool}",
+"{who} looked at {items} with {tool}": "{who} ดู {items} ด้วย {tool}",
+"{who} looked for duplicates with {tool}": "{who} ค้นหารายการซ้ำด้วย {tool}",
+"{who} opened the vault": "{who} เปิดตู้นิรภัย",
+"{who} read a one-time code with {tool}": "{who} อ่านรหัสใช้ครั้งเดียวด้วย {tool}",
+"{who} read items with {tool}": "{who} อ่านรายการด้วย {tool}",
+"{who} read the one-time code of {items} with {tool}": "{who} อ่านรหัสใช้ครั้งเดียวของ {items} ด้วย {tool}",
+"{who} read {items} with {tool}": "{who} อ่าน {items} ด้วย {tool}",
+"{who} saved {items}": "{who} บันทึก {items}",
+"{who} saved {items} and deleted {deleted}": "{who} บันทึก {items} และลบ {deleted}",
+"{who} searched items with {tool}": "{who} ค้นหารายการด้วย {tool}",
+"{who} started saving a large change": "{who} เริ่มบันทึกการเปลี่ยนแปลงขนาดใหญ่",
+"{who} updated the vault": "{who} อัปเดตตู้นิรภัย",
+"{who} used {items} with {tool}": "{who} ใช้ {items} ด้วย {tool}",
+"{who} used {tool}": "{who} ใช้ {tool}",
+"“{title}”": "“{title}”"
+}

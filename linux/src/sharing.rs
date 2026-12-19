@@ -3,7 +3,7 @@
 //! the pieces the Inbox and Agents use, and sharing one item (to a person's Inbox, or as a link).
 
 use crate::home::Pane;
-use crate::l10n::{lookup, t, tf};
+use crate::l10n::{t, tf};
 use crate::model::{ItemRef, Model, NEW_VAULT, account_label, date_text, day_text, error_text, vault_key};
 use crate::ui::{self, boxed_list, hbox, label, set_note, vbox};
 use adw::prelude::*;
@@ -462,7 +462,7 @@ impl State {
             // `audit` comes newest first.
             for e in audit.iter().take(50) {
                 let row = adw::ActionRow::new();
-                row.set_title(&glib::markup_escape_text(&format!("{} {}", e.username, lookup(&e.action))));
+                row.set_title(&glib::markup_escape_text(&e.text));
                 row.set_subtitle(&date_text(e.ts * 1000));
                 list.append(&row);
             }

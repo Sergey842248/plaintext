@@ -1,0 +1,55 @@
+{
+"a vault not on this device": "ein Tresor, der nicht auf diesem Gerät ist",
+"an item no longer here": "ein nicht mehr vorhandener Eintrag",
+"an untitled item": "ein Eintrag ohne Titel",
+"{a} and {b}": "{a} und {b}",
+"{a} and {n} more": {
+"one": "{a} und {n} weiterer",
+"other": "{a} und {n} weitere"
+},
+"{a}, {b} and {c}": "{a}, {b} und {c}",
+"{a}, {b} and {n} more": {
+"one": "{a}, {b} und {n} weiterer",
+"other": "{a}, {b} und {n} weitere"
+},
+"{a}, {b}, {c} and {n} more": {
+"one": "{a}, {b}, {c} und {n} weiterer",
+"other": "{a}, {b}, {c} und {n} weitere"
+},
+"{n} items": {
+"one": "{n} Eintrag",
+"other": "{n} Einträge"
+},
+"{n} items no longer here": {
+"one": "{n} nicht mehr vorhandener Eintrag",
+"other": "{n} nicht mehr vorhandene Einträge"
+},
+"{who} changed who has access": "{who} hat geändert, wer Zugriff hat",
+"{who} checked items with {tool}": "{who} hat mit {tool} Einträge geprüft",
+"{who} cleared {agent}'s activity": "{who} hat die Aktivität von {agent} gelöscht",
+"{who} deleted their account": "{who} hat das eigene Konto gelöscht",
+"{who} deleted {items}": "{who} hat gelöscht: {items}",
+"{who} downloaded an attachment": "{who} hat einen Anhang heruntergeladen",
+"{who} downloaded an attachment of {items} with {tool}": "{who} hat mit {tool} einen Anhang heruntergeladen von: {items}",
+"{who} downloaded an attachment of {item}": "{who} hat einen Anhang heruntergeladen von: {item}",
+"{who} downloaded an attachment with {tool}": "{who} hat mit {tool} einen Anhang heruntergeladen",
+"{who} left the vault": "{who} hat den Tresor verlassen",
+"{who} listed items with {tool}": "{who} hat mit {tool} Einträge aufgelistet",
+"{who} listed tags with {tool}": "{who} hat mit {tool} Tags aufgelistet",
+"{who} looked at items with {tool}": "{who} hat mit {tool} Einträge angesehen",
+"{who} looked at {items} with {tool}": "{who} hat mit {tool} angesehen: {items}",
+"{who} looked for duplicates with {tool}": "{who} hat mit {tool} nach Duplikaten gesucht",
+"{who} opened the vault": "{who} hat den Tresor geöffnet",
+"{who} read a one-time code with {tool}": "{who} hat mit {tool} einen Einmalcode ausgelesen",
+"{who} read items with {tool}": "{who} hat mit {tool} Einträge ausgelesen",
+"{who} read the one-time code of {items} with {tool}": "{who} hat mit {tool} den Einmalcode ausgelesen von: {items}",
+"{who} read {items} with {tool}": "{who} hat mit {tool} ausgelesen: {items}",
+"{who} saved {items}": "{who} hat gespeichert: {items}",
+"{who} saved {items} and deleted {deleted}": "{who} hat gespeichert: {items}; gelöscht: {deleted}",
+"{who} searched items with {tool}": "{who} hat mit {tool} Einträge durchsucht",
+"{who} started saving a large change": "{who} hat begonnen, eine große Änderung zu speichern",
+"{who} updated the vault": "{who} hat den Tresor geändert",
+"{who} used {items} with {tool}": "{who} hat mit {tool} verwendet: {items}",
+"{who} used {tool}": "{who} hat {tool} verwendet",
+"“{title}”": "„{title}“"
+}

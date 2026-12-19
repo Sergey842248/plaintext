@@ -2260,6 +2260,7 @@
  "a passkey": "패스키",
  "a team needs a name and seats": "팀에는 이름과 좌석 수가 필요해요",
  "a vault needs a name": "보관함에는 이름이 필요해요",
+ "a vault not on this device": "이 기기에 없는 보관함",
  "about:addons (Manage Extension Shortcuts)": "about:addons(확장 기능 단축키 관리)",
  "added {date}": "{date}에 추가됨",
  "adds items": "항목 추가",
@@ -2269,6 +2270,8 @@
  "alex": "jiwoo",
  "already has access": "이미 접근 권한 있음",
  "an agent can view or edit a vault, nothing else": "에이전트는 보관함을 보거나 편집하는 것만 할 수 있어요",
+ "an item no longer here": "더 이상 없는 항목",
+ "an untitled item": "제목 없는 항목",
  "another device changed a vault just now, so nothing was deleted: try again": "방금 다른 기기에서 보관함을 변경해서 아무것도 삭제하지 않았어요. 다시 시도하세요",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "옮기는 동안 다른 기기에서 변경되어 이제 두 보관함 모두에 있어요. 여기 있는 항목에 최신 변경 사항이 있어요",
  "api_credential": "API 자격 증명",
@@ -2383,6 +2386,17 @@
  "your agent": "내 에이전트",
  "your passcode": "기기 암호",
  "your vault": "내 보관함",
+ "{a} and {b}": "{a}, {b}",
+ "{a} and {n} more": {
+  "other": "{a} 외 {n}개"
+ },
+ "{a}, {b} and {c}": "{a}, {b}, {c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}, {b} 외 {n}개"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}, {b}, {c} 외 {n}개"
+ },
  "{counts} in {file}": "{file}의 {counts}",
  "{counts} → new vault {name}": "{counts} → 새 보관함 {name}",
  "{counts} → your default vault": "{counts} → 기본 보관함",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "항목 {n}개 삭제됨"
  },
+ "{n} items no longer here": {
+  "other": "더 이상 없는 항목 {n}개"
+ },
  "{n} items selected": {
   "other": "항목 {n}개 선택됨"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, {date}까지",
  "{what} added": "{what} 추가됨",
  "{what} changed": "{what} 변경됨",
- "{what} removed": "{what} 제거됨"
+ "{what} removed": "{what} 제거됨",
+ "{who} changed who has access": "{who} 님이 접근 권한을 변경했어요",
+ "{who} checked items with {tool}": "{who} 님이 {tool}에서 항목을 점검했어요",
+ "{who} cleared {agent}'s activity": "{who} 님이 {agent}의 활동을 지웠어요",
+ "{who} deleted their account": "{who} 님이 계정을 삭제했어요",
+ "{who} deleted {items}": "{who} 님이 삭제했어요: {items}",
+ "{who} downloaded an attachment": "{who} 님이 첨부 파일을 다운로드했어요",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} 님이 {tool}에서 첨부 파일을 다운로드했어요: {items}",
+ "{who} downloaded an attachment of {item}": "{who} 님이 첨부 파일을 다운로드했어요: {item}",
+ "{who} downloaded an attachment with {tool}": "{who} 님이 {tool}에서 첨부 파일을 다운로드했어요",
+ "{who} left the vault": "{who} 님이 보관함에서 나갔어요",
+ "{who} listed items with {tool}": "{who} 님이 {tool}에서 항목 목록을 조회했어요",
+ "{who} listed tags with {tool}": "{who} 님이 {tool}에서 태그 목록을 조회했어요",
+ "{who} looked at items with {tool}": "{who} 님이 {tool}에서 항목을 조회했어요",
+ "{who} looked at {items} with {tool}": "{who} 님이 {tool}에서 조회했어요: {items}",
+ "{who} looked for duplicates with {tool}": "{who} 님이 {tool}에서 중복 항목을 찾아봤어요",
+ "{who} opened the vault": "{who} 님이 보관함을 열었어요",
+ "{who} read a one-time code with {tool}": "{who} 님이 {tool}에서 일회용 코드를 읽었어요",
+ "{who} read items with {tool}": "{who} 님이 {tool}에서 항목을 읽었어요",
+ "{who} read the one-time code of {items} with {tool}": "{who} 님이 {tool}에서 일회용 코드를 읽었어요: {items}",
+ "{who} read {items} with {tool}": "{who} 님이 {tool}에서 읽었어요: {items}",
+ "{who} saved {items}": "{who} 님이 저장했어요: {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} 님이 저장했어요: {items}, 삭제했어요: {deleted}",
+ "{who} searched items with {tool}": "{who} 님이 {tool}에서 항목을 검색했어요",
+ "{who} started saving a large change": "{who} 님이 큰 변경 사항 저장을 시작했어요",
+ "{who} updated the vault": "{who} 님이 보관함을 업데이트했어요",
+ "{who} used {items} with {tool}": "{who} 님이 {tool}에서 사용했어요: {items}",
+ "{who} used {tool}": "{who} 님이 사용했어요: {tool}",
+ "“{title}”": "“{title}”"
 }

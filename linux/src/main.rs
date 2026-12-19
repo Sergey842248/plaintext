@@ -45,6 +45,7 @@ fn main() -> glib::ExitCode {
     // SAFETY: setrlimit only reads the struct it's given.
     unsafe { libc::setrlimit(libc::RLIMIT_CORE, &libc::rlimit { rlim_cur: 0, rlim_max: 0 }) };
     l10n::init(&store::chosen_language());
+    plaintext_ffi::set_language(l10n::language().into());
     let app = adw::Application::builder().application_id(APP_ID).build();
     // For a key bound in the desktop's own settings where its portal can't add one (shortcut.rs): handed to the
     // Plaintext that runs, or, with none running, this one starts as usual.

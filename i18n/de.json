@@ -2298,6 +2298,7 @@
  "a passkey": "einem Passkey",
  "a team needs a name and seats": "ein Team braucht einen Namen und Plätze",
  "a vault needs a name": "ein Tresor braucht einen Namen",
+ "a vault not on this device": "ein Tresor, der nicht auf diesem Gerät ist",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Tastenkombinationen für Erweiterungen verwalten)",
  "added {date}": "hinzugefügt am {date}",
  "adds items": "fügt Einträge hinzu",
@@ -2307,6 +2308,8 @@
  "alex": "alex",
  "already has access": "hat bereits Zugriff",
  "an agent can view or edit a vault, nothing else": "ein Agent kann einen Tresor ansehen oder bearbeiten, sonst nichts",
+ "an item no longer here": "ein nicht mehr vorhandener Eintrag",
+ "an untitled item": "ein Eintrag ohne Titel",
  "another device changed a vault just now, so nothing was deleted: try again": "ein anderes Gerät hat gerade einen Tresor geändert, deshalb wurde nichts gelöscht: versuch es noch einmal",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "ein anderes Gerät hat ihn geändert, während er verschoben wurde, deshalb ist er jetzt in beiden Tresoren: der hier hat die neueste Änderung",
  "api_credential": "API-Zugangsdaten",
@@ -2421,6 +2424,20 @@
  "your agent": "dein Agent",
  "your passcode": "deinem Code",
  "your vault": "Dein Tresor",
+ "{a} and {b}": "{a} und {b}",
+ "{a} and {n} more": {
+  "one": "{a} und {n} weiterer",
+  "other": "{a} und {n} weitere"
+ },
+ "{a}, {b} and {c}": "{a}, {b} und {c}",
+ "{a}, {b} and {n} more": {
+  "one": "{a}, {b} und {n} weiterer",
+  "other": "{a}, {b} und {n} weitere"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "one": "{a}, {b}, {c} und {n} weiterer",
+  "other": "{a}, {b}, {c} und {n} weitere"
+ },
  "{counts} in {file}": "{counts} in {file}",
  "{counts} → new vault {name}": "{counts} → neuer Tresor {name}",
  "{counts} → your default vault": "{counts} → dein Standardtresor",
@@ -2534,6 +2551,10 @@
   "one": "{n} Eintrag gelöscht",
   "other": "{n} Einträge gelöscht"
  },
+ "{n} items no longer here": {
+  "one": "{n} nicht mehr vorhandener Eintrag",
+  "other": "{n} nicht mehr vorhandene Einträge"
+ },
  "{n} items selected": {
   "one": "{n} Eintrag ausgewählt",
   "other": "{n} Einträge ausgewählt"
@@ -2608,5 +2629,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, bis {date}",
  "{what} added": "{what} hinzugefügt",
  "{what} changed": "{what} geändert",
- "{what} removed": "{what} entfernt"
+ "{what} removed": "{what} entfernt",
+ "{who} changed who has access": "{who} hat geändert, wer Zugriff hat",
+ "{who} checked items with {tool}": "{who} hat mit {tool} Einträge geprüft",
+ "{who} cleared {agent}'s activity": "{who} hat die Aktivität von {agent} gelöscht",
+ "{who} deleted their account": "{who} hat das eigene Konto gelöscht",
+ "{who} deleted {items}": "{who} hat gelöscht: {items}",
+ "{who} downloaded an attachment": "{who} hat einen Anhang heruntergeladen",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} hat mit {tool} einen Anhang heruntergeladen von: {items}",
+ "{who} downloaded an attachment of {item}": "{who} hat einen Anhang heruntergeladen von: {item}",
+ "{who} downloaded an attachment with {tool}": "{who} hat mit {tool} einen Anhang heruntergeladen",
+ "{who} left the vault": "{who} hat den Tresor verlassen",
+ "{who} listed items with {tool}": "{who} hat mit {tool} Einträge aufgelistet",
+ "{who} listed tags with {tool}": "{who} hat mit {tool} Tags aufgelistet",
+ "{who} looked at items with {tool}": "{who} hat mit {tool} Einträge angesehen",
+ "{who} looked at {items} with {tool}": "{who} hat mit {tool} angesehen: {items}",
+ "{who} looked for duplicates with {tool}": "{who} hat mit {tool} nach Duplikaten gesucht",
+ "{who} opened the vault": "{who} hat den Tresor geöffnet",
+ "{who} read a one-time code with {tool}": "{who} hat mit {tool} einen Einmalcode ausgelesen",
+ "{who} read items with {tool}": "{who} hat mit {tool} Einträge ausgelesen",
+ "{who} read the one-time code of {items} with {tool}": "{who} hat mit {tool} den Einmalcode ausgelesen von: {items}",
+ "{who} read {items} with {tool}": "{who} hat mit {tool} ausgelesen: {items}",
+ "{who} saved {items}": "{who} hat gespeichert: {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} hat gespeichert: {items}; gelöscht: {deleted}",
+ "{who} searched items with {tool}": "{who} hat mit {tool} Einträge durchsucht",
+ "{who} started saving a large change": "{who} hat begonnen, eine große Änderung zu speichern",
+ "{who} updated the vault": "{who} hat den Tresor geändert",
+ "{who} used {items} with {tool}": "{who} hat mit {tool} verwendet: {items}",
+ "{who} used {tool}": "{who} hat {tool} verwendet",
+ "“{title}”": "„{title}“"
 }

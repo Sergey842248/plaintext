@@ -2260,6 +2260,7 @@
  "a passkey": "khóa truy cập",
  "a team needs a name and seats": "nhóm cần có tên và số chỗ",
  "a vault needs a name": "kho cần có tên",
+ "a vault not on this device": "một kho không có trên thiết bị này",
  "about:addons (Manage Extension Shortcuts)": "about:addons (Quản lý phím tắt tiện ích)",
  "added {date}": "đã thêm {date}",
  "adds items": "thêm mục",
@@ -2269,6 +2270,8 @@
  "alex": "minh",
  "already has access": "đã có quyền truy cập",
  "an agent can view or edit a vault, nothing else": "tác nhân chỉ có thể xem hoặc sửa kho, không gì khác",
+ "an item no longer here": "một mục không còn ở đây",
+ "an untitled item": "một mục không có tiêu đề",
  "another device changed a vault just now, so nothing was deleted: try again": "một thiết bị khác vừa thay đổi một kho, nên không có gì bị xóa: hãy thử lại",
  "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "một thiết bị khác đã thay đổi mục này trong lúc đang chuyển, nên giờ nó có ở cả hai kho: bản ở đây có thay đổi mới nhất",
  "api_credential": "thông tin xác thực API",
@@ -2383,6 +2386,17 @@
  "your agent": "tác nhân của bạn",
  "your passcode": "mật mã",
  "your vault": "kho của bạn",
+ "{a} and {b}": "{a} và {b}",
+ "{a} and {n} more": {
+  "other": "{a} và {n} mục khác"
+ },
+ "{a}, {b} and {c}": "{a}, {b} và {c}",
+ "{a}, {b} and {n} more": {
+  "other": "{a}, {b} và {n} mục khác"
+ },
+ "{a}, {b}, {c} and {n} more": {
+  "other": "{a}, {b}, {c} và {n} mục khác"
+ },
  "{counts} in {file}": "{counts} trong {file}",
  "{counts} → new vault {name}": "{counts} → kho mới {name}",
  "{counts} → your default vault": "{counts} → kho mặc định của bạn",
@@ -2486,6 +2500,9 @@
  "{n} items deleted": {
   "other": "Đã xóa {n} mục"
  },
+ "{n} items no longer here": {
+  "other": "{n} mục không còn ở đây"
+ },
  "{n} items selected": {
   "other": "Đã chọn {n} mục"
  },
@@ -2548,5 +2565,33 @@
  "{vault}: {role}, until {date}": "{vault}: {role}, đến {date}",
  "{what} added": "Đã thêm {what}",
  "{what} changed": "Đã đổi {what}",
- "{what} removed": "Đã xóa {what}"
+ "{what} removed": "Đã xóa {what}",
+ "{who} changed who has access": "{who} đã thay đổi những người có quyền truy cập",
+ "{who} checked items with {tool}": "{who} đã kiểm tra các mục bằng {tool}",
+ "{who} cleared {agent}'s activity": "{who} đã xóa hoạt động của {agent}",
+ "{who} deleted their account": "{who} đã xóa tài khoản của mình",
+ "{who} deleted {items}": "{who} đã xóa {items}",
+ "{who} downloaded an attachment": "{who} đã tải xuống một tệp đính kèm",
+ "{who} downloaded an attachment of {items} with {tool}": "{who} đã tải xuống tệp đính kèm của {items} bằng {tool}",
+ "{who} downloaded an attachment of {item}": "{who} đã tải xuống tệp đính kèm của {item}",
+ "{who} downloaded an attachment with {tool}": "{who} đã tải xuống một tệp đính kèm bằng {tool}",
+ "{who} left the vault": "{who} đã rời kho",
+ "{who} listed items with {tool}": "{who} đã liệt kê các mục bằng {tool}",
+ "{who} listed tags with {tool}": "{who} đã liệt kê các thẻ bằng {tool}",
+ "{who} looked at items with {tool}": "{who} đã xem các mục bằng {tool}",
+ "{who} looked at {items} with {tool}": "{who} đã xem {items} bằng {tool}",
+ "{who} looked for duplicates with {tool}": "{who} đã tìm mục trùng lặp bằng {tool}",
+ "{who} opened the vault": "{who} đã mở kho",
+ "{who} read a one-time code with {tool}": "{who} đã đọc một mã dùng một lần bằng {tool}",
+ "{who} read items with {tool}": "{who} đã đọc các mục bằng {tool}",
+ "{who} read the one-time code of {items} with {tool}": "{who} đã đọc mã dùng một lần của {items} bằng {tool}",
+ "{who} read {items} with {tool}": "{who} đã đọc {items} bằng {tool}",
+ "{who} saved {items}": "{who} đã lưu {items}",
+ "{who} saved {items} and deleted {deleted}": "{who} đã lưu {items} và xóa {deleted}",
+ "{who} searched items with {tool}": "{who} đã tìm kiếm các mục bằng {tool}",
+ "{who} started saving a large change": "{who} đã bắt đầu lưu một thay đổi lớn",
+ "{who} updated the vault": "{who} đã cập nhật kho",
+ "{who} used {items} with {tool}": "{who} đã dùng {items} bằng {tool}",
+ "{who} used {tool}": "{who} đã dùng {tool}",
+ "“{title}”": "“{title}”"
 }
