@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "有 {n} 個帳號使用其他密碼，因此仍保持鎖定。"
 },
+"{n} characters": {
+"other": "{n} 個字元"
+},
 "{n} days left": {
 "other": "還剩 {n} 天"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds} 秒",
 "{server} doesn't look like a Plaintext server.": "{server} 看起來不是 Plaintext 伺服器。",
 "{server} · locked": "{server} · 已鎖定",
+"{shown}, {n} characters": {
+"other": "{shown}，{n} 個字元"
+},
 "{team} is deleted.": "「{team}」已刪除。",
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付費已於 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付費。",

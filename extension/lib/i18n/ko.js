@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "계정 {n}개는 다른 비밀번호를 사용해서 잠긴 상태로 남았어요."
 },
+"{n} characters": {
+"other": "{n}자"
+},
 "{n} days left": {
 "other": "{n}일 남음"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds}초",
 "{server} doesn't look like a Plaintext server.": "{server}은(는) Plaintext 서버가 아닌 것 같아요.",
 "{server} · locked": "{server} · 잠김",
+"{shown}, {n} characters": {
+"other": "{shown}, {n}자"
+},
 "{team} is deleted.": "{team}을(를) 삭제했어요.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, {date}에 결제 만료.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, 아직 결제되지 않음.",

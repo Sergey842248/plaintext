@@ -196,7 +196,7 @@ const typed = await updateOffer(async () => {
   await site.type('[name=password]', 'typed-new-pass-1x')
   await site.keyboard.press('Backspace')
 })
-check(/Update the saved password for new@example\.com/.test(typed) && /New password: t••••••1, 16 characters/.test(typed), `an update is offered for a typed password, with its first and last characters and length (${typed})`)
+check(/Update the saved password for new@example\.com/.test(typed) && /New password: \u2068?t••••••1\u2069?, 16 characters/.test(typed), `an update is offered for a typed password, with its first and last characters and length (${typed})`)
 
 // A password the page set is offered only as a new login: should a login for it be saved before the person clicks
 // Save (another tab, a sync), the save is refused rather than put in its place (#1609).

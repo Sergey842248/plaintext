@@ -2699,6 +2699,14 @@
   "two": "حسابان يستخدمان كلمة مرور أخرى وبقيا مقفلين.",
   "zero": "لا توجد حسابات تستخدم كلمة مرور أخرى."
  },
+ "{n} characters": {
+  "few": "{n} أحرف",
+  "many": "{n} حرفًا",
+  "one": "حرف واحد",
+  "other": "{n} حرف",
+  "two": "حرفان",
+  "zero": "{n} حرف"
+ },
  "{n} child agents": {
   "few": "{n} وكلاء فرعيين",
   "many": "{n} وكيلًا فرعيًا",
@@ -2869,6 +2877,14 @@
  "{seconds} s": "{seconds} ث",
  "{server} doesn't look like a Plaintext server.": "لا يبدو {server} خادم Plaintext.",
  "{server} · locked": "{server} · مقفل",
+ "{shown}, {n} characters": {
+  "few": "{shown}، {n} أحرف",
+  "many": "{shown}، {n} حرفًا",
+  "one": "{shown}، حرف واحد",
+  "other": "{shown}، {n} حرف",
+  "two": "{shown}، حرفان",
+  "zero": "{shown}، {n} حرف"
+ },
  "{site} in {app}": "{site} في {app}",
  "{team} is deleted.": "حُذف {team}.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}، انتهى الدفع في {date}.",

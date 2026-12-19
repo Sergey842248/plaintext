@@ -2523,6 +2523,10 @@
   "one": "{n} account gebruikt een ander wachtwoord en is vergrendeld gebleven.",
   "other": "{n} accounts gebruiken een ander wachtwoord en zijn vergrendeld gebleven."
  },
+ "{n} characters": {
+  "one": "{n} teken",
+  "other": "{n} tekens"
+ },
  "{n} child agents": {
   "one": "{n} subagent",
   "other": "{n} subagents"
@@ -2613,6 +2617,10 @@
  "{seconds} s": "{seconds} s",
  "{server} doesn't look like a Plaintext server.": "{server} lijkt geen Plaintext-server te zijn.",
  "{server} · locked": "{server} · vergrendeld",
+ "{shown}, {n} characters": {
+  "one": "{shown}, {n} teken",
+  "other": "{shown}, {n} tekens"
+ },
  "{site} in {app}": "{site} in {app}",
  "{team} is deleted.": "{team} is verwijderd.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, de betaling is op {date} verlopen.",

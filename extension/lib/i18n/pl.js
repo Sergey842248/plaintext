@@ -1140,6 +1140,12 @@ export default {
 "one": "{n} konto używa innego hasła i pozostało zablokowane.",
 "other": "{n} konta używa innego hasła i pozostało zablokowane."
 },
+"{n} characters": {
+"few": "{n} znaki",
+"many": "{n} znaków",
+"one": "{n} znak",
+"other": "{n} znaku"
+},
 "{n} days left": {
 "few": "zostały {n} dni",
 "many": "zostało {n} dni",
@@ -1182,6 +1188,12 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} nie wygląda na serwer Plaintext.",
 "{server} · locked": "{server} · zablokowane",
+"{shown}, {n} characters": {
+"few": "{shown}, {n} znaki",
+"many": "{shown}, {n} znaków",
+"one": "{shown}, {n} znak",
+"other": "{shown}, {n} znaku"
+},
 "{team} is deleted.": "Usunięto zespół {team}.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, opłata wygasła {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, jeszcze nieopłacone.",

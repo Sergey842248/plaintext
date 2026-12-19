@@ -76,7 +76,7 @@ export const stale = () => fail('refused', /* i18n */ "A login for this was save
  *  so the person can tell it's the one they just typed (a short one, its length alone). */
 export function shownPending(p) {
   const pw = [...p.password]
-  const hint = pw.length >= 8 ? `${pw[0]}${'•'.repeat(6)}${pw.at(-1)}, ${pw.length} characters` : `${pw.length} characters`
+  const hint = pw.length >= 8 ? { shown: `${pw[0]}${'•'.repeat(6)}${pw.at(-1)}`, n: pw.length } : { n: pw.length } // the popup says it
   return { offer: p.offer, username: p.shown ?? p.username, host: hostOf(p.page), vault: p.vault ?? null, hint }
 }
 

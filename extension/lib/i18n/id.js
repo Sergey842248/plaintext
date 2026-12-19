@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "{n} akun memakai kata sandi lain dan tetap terkunci."
 },
+"{n} characters": {
+"other": "{n} karakter"
+},
 "{n} days left": {
 "other": "{n} hari lagi"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds} dtk",
 "{server} doesn't look like a Plaintext server.": "{server} sepertinya bukan server Plaintext.",
 "{server} · locked": "{server} · terkunci",
+"{shown}, {n} characters": {
+"other": "{shown}, {n} karakter"
+},
 "{team} is deleted.": "{team} telah dihapus.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, pembayarannya berakhir pada {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, belum dibayar.",

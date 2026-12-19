@@ -67,7 +67,8 @@ fn wasm_bridge_under_node() {
 /// A demo account for trying the extension against a local server:
 ///   PLAINTEXT_SEED=http://localhost:8080 cargo test -p plaintext-wasm --test extension seed -- --ignored --nocapture
 /// Prints the Secret Key. `PLAINTEXT_SEED_SITE` (default http://localhost:8090)
-/// is where the demo login is saved.
+/// is where the demo login is saved; `PLAINTEXT_SEED_LOGINS` leaves out the card
+/// and identities (the store screenshots, extension/store/shots.mjs).
 #[test]
 #[ignore]
 fn seed() {
@@ -90,6 +91,9 @@ fn seed() {
         // The same as the Identity template keeps it: one Address field, on several lines.
         Item { kind: "identity".into(), title: "Alice at work".into(), sections: vec![section(&[("First name", "text", "Alice"), ("Last name", "text", "Example")]), section(&[("Address", "address", "2 Work Rd\n62702 Springfield\nGermany")]), section(&[("Email", "email", "alice@work.example")])], ..Default::default() },
     ] {
+        if it.kind != "login" && std::env::var_os("PLAINTEXT_SEED_LOGINS").is_some() {
+            continue;
+        }
         s.put_item(&vault, plaintext_client::plaintext_core::new_item_id(), it).unwrap();
     }
     // A second account, with a password of its own.

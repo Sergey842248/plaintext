@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "{n} tài khoản dùng mật khẩu khác và vẫn đang khóa."
 },
+"{n} characters": {
+"other": "{n} ký tự"
+},
 "{n} days left": {
 "other": "Còn {n} ngày"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds} giây",
 "{server} doesn't look like a Plaintext server.": "{server} có vẻ không phải máy chủ Plaintext.",
 "{server} · locked": "{server} · đã khóa",
+"{shown}, {n} characters": {
+"other": "{shown}, {n} ký tự"
+},
 "{team} is deleted.": "Đã xóa {team}.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, khoản thanh toán đã hết hạn vào {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, chưa được thanh toán.",

@@ -34,7 +34,7 @@ Publish API before then and replace the secret.
 [developer panel](https://addons.opera.com/developer/package/310595/?tab=versions), upload the release's
 `plaintext-chrome-<version>.zip` as a new version, copy the metadata from the previous version, point both source
 links and the build instructions at the new tag, and click Submit changes on its General tab. Opera takes at most
-three screenshots (`1-popup.png`, `2-fill.png` and `5-save.png`) and a 64×64 icon, and the package is set for
+three screenshots (`shots/en/1-popup.png`, `2-fill.png` and `5-save.png`) and a 64×64 icon, and the package is set for
 Opera's automatic moderation. The reviewers are told, in the add-on's Conversation tab, to create their own trial
 account from the popup's Create an account. The developer account is "Opera" in the AI agents vault.
 
@@ -66,9 +66,13 @@ is a subscription after its trial and the full view links to its Stripe checkout
 Distribution tab says "Contains in-app purchases" and AMO's listing has "requires payment" set. A self-hosted server
 costs nothing.
 
-**Screenshots** (1280×800, in this folder): `1-popup.png` (the popup on a sign-in page), `2-fill.png` (the
-login filled into the page), `3-settings.png` (accounts and unlocking in settings), `4-generator.png` and
-`5-save.png` (the offer to save a new login); `frame.mjs` makes them. **Icon:** `extension/icons/128.png`.
+**Screenshots** (1280×800, in `shots/<language>/`, English and the 21 of `i18n/`): `1-popup.png` (the popup on a
+sign-in page), `2-fill.png` (the login filled into the page), `3-settings.png` (accounts and unlocking in settings),
+`4-generator.png` and `5-save.png` (the offer to save a new login). `shots.mjs` takes them from the packaged
+extension in each language and frames them with their headlines from `headlines.json`; run it again after a change
+to the popup or settings that shows in them, or to a headline (`tools/store/check.py` checks every language has its
+five). The Chrome Web Store and Edge take each language's set in its listing language; AMO and Opera have one set, the
+English. **Icon:** `extension/icons/128.png`.
 **Small promo tile** (440×280, required by the Chrome Web Store): `promo.png`, a screenshot of `promo.html` at that
 size.
 

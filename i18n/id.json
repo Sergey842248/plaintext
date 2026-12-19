@@ -2479,6 +2479,9 @@
  "{n} accounts use another password and stayed locked.": {
   "other": "{n} akun memakai kata sandi lain dan tetap terkunci."
  },
+ "{n} characters": {
+  "other": "{n} karakter"
+ },
  "{n} child agents": {
   "other": "{n} agen turunan"
  },
@@ -2549,6 +2552,9 @@
  "{seconds} s": "{seconds} dtk",
  "{server} doesn't look like a Plaintext server.": "{server} sepertinya bukan server Plaintext.",
  "{server} · locked": "{server} · terkunci",
+ "{shown}, {n} characters": {
+  "other": "{shown}, {n} karakter"
+ },
  "{site} in {app}": "{site} di {app}",
  "{team} is deleted.": "{team} telah dihapus.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, pembayarannya berakhir pada {date}.",

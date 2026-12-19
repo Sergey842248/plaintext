@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} account gebruikt een ander wachtwoord en is vergrendeld gebleven.",
 "other": "{n} accounts gebruiken een ander wachtwoord en zijn vergrendeld gebleven."
 },
+"{n} characters": {
+"one": "{n} teken",
+"other": "{n} tekens"
+},
 "{n} days left": {
 "one": "nog {n} dag",
 "other": "nog {n} dagen"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} lijkt geen Plaintext-server te zijn.",
 "{server} · locked": "{server} · vergrendeld",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} teken",
+"other": "{shown}, {n} tekens"
+},
 "{team} is deleted.": "{team} is verwijderd.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, de betaling is op {date} verlopen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, nog niet betaald.",

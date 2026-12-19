@@ -62,21 +62,25 @@ checks each set's count and sizes:
     STORE=1 STORE_LANGS="ar de …" HINGE=<duo-hinge> apple/autofill.sh <iPhone Duo> <dir> && python3 tools/store/shots.py ios <dir> duo
     SHOT_LANGS="ar de …" apple/mac-store-shots.sh <dir>                                && python3 tools/store/shots.py mac <dir>
     android/store-shots.py <emulator> <dir> ar de …                                    && python3 tools/store/shots.py play <dir>
+    CHROME_PATH=<Chrome for Testing> node extension/store/shots.mjs [ar de …]   (the browser stores', into extension/store/shots/)
 
 apple/TESTING.md has the simulators' setup (status bar at 9:41, building `duo-hinge`); `android/store-shots.py` needs the
-debug APK built first. The Spanish goes to es-MX and es-419 as well.
+debug APK built first, and `shots.mjs` the local server and the packaged extension (its header has the commands). The
+Spanish goes to es-MX and es-419 as well.
 
 ## Chrome Web Store and Edge Add-ons
 
 The Chrome Web Store offers a listing language for each language in the published package's `_locales/`, so after the
 first release that has them, paste `extension/store/listing/<code>.txt` as each language's description in the
-[dashboard](https://chrome.google.com/webstore/devconsole) (Store listing → language); the summary comes from the
-package.
+[dashboard](https://chrome.google.com/webstore/devconsole) (Store listing → language) and replace that language's
+screenshots with the five in `extension/store/shots/<code>/`; the summary comes from the package.
 
 Edge reads only the package's default language, since the manifest's `name` is plain text rather than a `__MSG_`
 key, and that is on purpose: Edge would otherwise need a description and logo in every language before it takes the
 release job's next submission. Add each language by hand in Partner Center (Edge → the extension → Store listings →
-Add a language), paste its description, and duplicate the logo to it; the short description stays the English one.
+Add a language), paste its description, upload its screenshots from `extension/store/shots/<code>/`, and duplicate
+the logo to it; the short description stays the English one. The English listings of both stores take
+`extension/store/shots/en/` in place of the screenshots they have now.
 
 ## Microsoft Store
 

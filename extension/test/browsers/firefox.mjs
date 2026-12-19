@@ -185,7 +185,7 @@ check(reversed === null, `no update offered when the page moves the caret so the
 const dropped = await updateOffer(() => $('[name=password]').sendKeys('mysecret1'), '/login-drop')
 check(dropped === null, `no update offered when the page drops one of the person's keystrokes (${dropped})`)
 const typedOffer = await updateOffer(() => $('[name=password]').sendKeys('typed-new-pass-1x', '\uE003'))
-check(/Update the saved password for new@example\.com/.test(typedOffer) && /New password: t••••••1, 16 characters/.test(typedOffer), `an update is offered for a typed password, with its first and last characters and length (${typedOffer})`)
+check(/Update the saved password for new@example\.com/.test(typedOffer) && /New password: \u2068?t••••••1\u2069?, 16 characters/.test(typedOffer), `an update is offered for a typed password, with its first and last characters and length (${typedOffer})`)
 
 await site('/offsite')
 await popup()

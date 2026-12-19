@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} konto använder ett annat lösenord och förblev låst.",
 "other": "{n} konton använder ett annat lösenord och förblev låsta."
 },
+"{n} characters": {
+"one": "{n} tecken",
+"other": "{n} tecken"
+},
 "{n} days left": {
 "one": "{n} dag kvar",
 "other": "{n} dagar kvar"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} ser inte ut som en Plaintext-server.",
 "{server} · locked": "{server} · låst",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} tecken",
+"other": "{shown}, {n} tecken"
+},
 "{team} is deleted.": "{team} har raderats.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, betalningen gick ut {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, inte betalt än.",

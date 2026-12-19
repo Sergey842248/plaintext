@@ -175,6 +175,10 @@
   "one": "{n} account uses another password and stayed locked.",
   "other": "{n} accounts use another password and stayed locked."
  },
+ "{n} characters": {
+  "one": "{n} character",
+  "other": "{n} characters"
+ },
  "{n} child agents": {
   "one": "{n} child agent",
   "other": "{n} child agents"
@@ -254,5 +258,9 @@
  "{n}s left": {
   "one": "{n}s left",
   "other": "{n}s left"
+ },
+ "{shown}, {n} characters": {
+  "one": "{shown}, {n} character",
+  "other": "{shown}, {n} characters"
  }
 }

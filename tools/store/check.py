@@ -5,11 +5,12 @@
 
 Each language needs its App Store listing (appstore/<locale>/listing.md), its Google Play texts
 (fastlane/metadata/android/<language>/), its browser-store description (extension/store/listing/<language>.txt) and
-its Microsoft Store listing (windows/store/listing/<language>.md),
+its Microsoft Store listing (windows/store/listing/<language>.md), its browser-store screenshots' headlines
+(extension/store/headlines.json) and screenshots (extension/store/shots/<language>/, extension/store/shots.mjs),
 every field within its store's limit, and every URL and number of the English text (prices, key sizes, days), and its
 screenshots (tools/store/shots.py): every set listings.py sends, each with its screens at its store's sizes.
 es-MX (App Store) and es-419 (Play) are copies of the Spanish, for Latin America."""
-import glob, os, re, struct, sys
+import glob, json, os, re, struct, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +38,8 @@ WINDOWS_LINES = {"Features": 20, "Search terms": 7}
 SHOTS = {"": [{(1320, 2868)}] * 3, "ipad-13": [{(2064, 2752)}] * 3, "duo": [{(1398, 2034)}] * 3 + [{(2853, 2007)}] * 2,
          "mac": [{(1440, 900), (2880, 1800)}] * 3}
 PLAY_SHOTS = {"phoneScreenshots": (1080, 1920), "sevenInchScreenshots": (1920, 1080), "tenInchScreenshots": (2560, 1440)}
+BROWSER_SHOTS = ["1-popup.png", "2-fill.png", "3-settings.png", "4-generator.png", "5-save.png"]  # each 1280×800
+HEADLINES = json.load(open(os.path.join(ROOT, "extension/store/headlines.json"), encoding="utf-8"))
 
 
 def size(path):
@@ -134,6 +137,21 @@ def check(language, errors):
     lost = missing(read("extension/store/listing/en.txt"), value)
     if lost:
         errors.append(f"extension/store/listing/{language}.txt: lost {lost}")
+    check_browser_shots(language, errors)
+
+
+def check_browser_shots(language, errors):
+    pairs = HEADLINES.get(language)
+    if not (isinstance(pairs, list) and len(pairs) == len(HEADLINES["en"])
+            and all(isinstance(p, list) and len(p) == 2 and all(isinstance(t, str) and t.strip() for t in p) for p in pairs)):
+        errors.append(f"extension/store/headlines.json: {language} needs {len(HEADLINES['en'])} [headline, line] pairs")
+    elif language != "en" and pairs == HEADLINES["en"]:
+        errors.append(f"extension/store/headlines.json: {language} is the English, not translated")
+    folder = f"extension/store/shots/{language}"
+    names = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, folder, "*.*")))
+    if names != BROWSER_SHOTS:
+        errors.append(f"{folder}: {names}, not {BROWSER_SHOTS}")
+    check_shots(folder, [{(1280, 800)}] * len(BROWSER_SHOTS), errors)
 
 
 def check_windows(language, errors):
@@ -189,6 +207,7 @@ def check_english(errors):
             errors.append(f"fastlane/metadata/android/en-US/{f}: over {limit} characters")
     if not BROWSER[0] <= len(read("extension/store/listing/en.txt")) <= BROWSER[1]:
         errors.append(f"extension/store/listing/en.txt: not {BROWSER[0]}–{BROWSER[1]} characters")
+    check_browser_shots("en", errors)
 
 
 def main():

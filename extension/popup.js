@@ -324,8 +324,8 @@ async function offerSave(note) {
               : t('Update the saved password for this login on {host}?', { host: p.host }),
       ),
       el('div', { class: 'muted small-text' }, p.username ? t('Username: {name}', { name: p.username }) : t('No username')),
-      // Enough of the password to tell it's the one just typed, never all of it.
-      p.hint && el('div', { class: 'muted small-text' }, update ? t('New password: {hint}', { hint: p.hint }) : t('Password: {hint}', { hint: p.hint })),
+      // Enough of the password to tell it's the one just typed, never all of it; isolated so an RTL line keeps its order.
+      p.hint && el('div', { class: 'muted small-text' }, ((hint) => (update ? t('New password: {hint}', { hint }) : t('Password: {hint}', { hint })))(p.hint.shown ? t('{shown}, {n} characters', { ...p.hint, shown: `\u2068${p.hint.shown}\u2069` }) : t('{n} characters', p.hint))),
     ),
     el(
       'div',
@@ -650,7 +650,7 @@ async function render(list) {
 }
 
 function row(r, data) {
-  const secondary = [r.username, data.several ? r.account_name || r.account : null].filter(Boolean).join(' · ') || r.vault_name
+  const secondary = [r.username, data.several ? r.account_name || r.account : null].filter(Boolean).join(' · ') || vaultName({ name: r.vault_name })
   const actions = el('div', { class: 'row-actions' })
   if (canFill(r)) actions.append(el('button', { class: 'primary small', type: 'button', onclick: (e) => (e.stopPropagation(), fillItem(r, e.currentTarget)) }, t('Fill')))
   if (r.username) actions.append(iconButton('user', t('Copy username for {title}', { title: r.title }), (e) => (e.stopPropagation(), copy(r.username, say))))
@@ -740,7 +740,7 @@ async function itemView(r, row) {
         canFillHere(r) ? el('button', { class: 'primary small', onclick: (e) => fillItem(r, e.currentTarget) }, t('Fill')) : null,
       ),
     ),
-    el('div', { class: 'item-head' }, monogram(it.title), el('div', {}, el('h2', { class: 'item-title' }, it.title || t('Untitled')), el('div', { class: 'muted small-text' }, `${r.vault_name} · ${it.kind ? t(it.kind) : t('item')}`))),
+    el('div', { class: 'item-head' }, monogram(it.title), el('div', {}, el('h2', { class: 'item-title' }, it.title || t('Untitled')), el('div', { class: 'muted small-text' }, `${vaultName({ name: r.vault_name })} · ${it.kind ? t(it.kind) : t('item')}`))),
     el('div', { class: 'fields' }, ...fields),
   )
   main.querySelector('button')?.focus()

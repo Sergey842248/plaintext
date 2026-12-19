@@ -2523,6 +2523,10 @@
   "one": "{n} account usa un’altra password ed è rimasto bloccato.",
   "other": "{n} account usano un’altra password e sono rimasti bloccati."
  },
+ "{n} characters": {
+  "one": "{n} carattere",
+  "other": "{n} caratteri"
+ },
  "{n} child agents": {
   "one": "{n} agente figlio",
   "other": "{n} agenti figli"
@@ -2613,6 +2617,10 @@
  "{seconds} s": "{seconds} s",
  "{server} doesn't look like a Plaintext server.": "{server} non sembra un server Plaintext.",
  "{server} · locked": "{server} · bloccato",
+ "{shown}, {n} characters": {
+  "one": "{shown}, {n} carattere",
+  "other": "{shown}, {n} caratteri"
+ },
  "{site} in {app}": "{site} in {app}",
  "{team} is deleted.": "{team} è stato eliminato.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, il pagamento è scaduto il {date}.",

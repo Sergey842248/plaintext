@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} खाता दूसरा पासवर्ड इस्तेमाल करता है और लॉक रहा।",
 "other": "{n} खाते दूसरा पासवर्ड इस्तेमाल करते हैं और लॉक रहे।"
 },
+"{n} characters": {
+"one": "{n} अक्षर",
+"other": "{n} अक्षर"
+},
 "{n} days left": {
 "one": "{n} दिन बचा है",
 "other": "{n} दिन बचे हैं"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} से॰",
 "{server} doesn't look like a Plaintext server.": "{server} Plaintext सर्वर जैसा नहीं लगता।",
 "{server} · locked": "{server} · लॉक है",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} अक्षर",
+"other": "{shown}, {n} अक्षर"
+},
 "{team} is deleted.": "{team} मिटा दी गई है।",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, भुगतान {date} को खत्म हो गया।",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, अभी भुगतान नहीं हुआ है।",

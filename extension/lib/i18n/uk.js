@@ -1140,6 +1140,12 @@ export default {
 "one": "{n} обліковий запис використовує інший пароль і залишився заблокованим.",
 "other": "{n} облікового запису використовують інший пароль і залишилися заблокованими."
 },
+"{n} characters": {
+"few": "{n} символи",
+"many": "{n} символів",
+"one": "{n} символ",
+"other": "{n} символу"
+},
 "{n} days left": {
 "few": "Залишилося {n} дні",
 "many": "Залишилося {n} днів",
@@ -1182,6 +1188,12 @@ export default {
 "{seconds} s": "{seconds} с",
 "{server} doesn't look like a Plaintext server.": "{server} не схожий на сервер Plaintext.",
 "{server} · locked": "{server} · заблоковано",
+"{shown}, {n} characters": {
+"few": "{shown}, {n} символи",
+"many": "{shown}, {n} символів",
+"one": "{shown}, {n} символ",
+"other": "{shown}, {n} символу"
+},
 "{team} is deleted.": "{team} видалено.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, оплата закінчилася {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ще не оплачено.",

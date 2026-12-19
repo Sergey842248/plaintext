@@ -1168,6 +1168,14 @@ export default {
 "two": "حسابان يستخدمان كلمة مرور أخرى وبقيا مقفلين.",
 "zero": "لا توجد حسابات تستخدم كلمة مرور أخرى."
 },
+"{n} characters": {
+"few": "{n} أحرف",
+"many": "{n} حرفًا",
+"one": "حرف واحد",
+"other": "{n} حرف",
+"two": "حرفان",
+"zero": "{n} حرف"
+},
 "{n} days left": {
 "few": "تبقّت {n} أيام",
 "many": "تبقّى {n} يومًا",
@@ -1222,6 +1230,14 @@ export default {
 "{seconds} s": "{seconds} ث",
 "{server} doesn't look like a Plaintext server.": "لا يبدو {server} خادم Plaintext.",
 "{server} · locked": "{server} · مقفل",
+"{shown}, {n} characters": {
+"few": "{shown}، {n} أحرف",
+"many": "{shown}، {n} حرفًا",
+"one": "{shown}، حرف واحد",
+"other": "{shown}، {n} حرف",
+"two": "{shown}، حرفان",
+"zero": "{shown}، {n} حرف"
+},
 "{team} is deleted.": "حُذف {team}.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}، انتهى الدفع في {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}، لم يُدفع ثمنه بعد.",

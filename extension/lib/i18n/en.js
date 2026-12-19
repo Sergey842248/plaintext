@@ -56,6 +56,10 @@ export default {
 "one": "{n} account uses another password and stayed locked.",
 "other": "{n} accounts use another password and stayed locked."
 },
+"{n} characters": {
+"one": "{n} character",
+"other": "{n} characters"
+},
 "{n} days left": {
 "one": "{n} day left",
 "other": "{n} days left"
@@ -79,5 +83,9 @@ export default {
 "{n} seats paid for": {
 "one": "{n} seat paid for",
 "other": "{n} seats paid for"
+},
+"{shown}, {n} characters": {
+"one": "{shown}, {n} character",
+"other": "{shown}, {n} characters"
 }
 }

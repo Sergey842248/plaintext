@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "{n} 个账户使用其他密码，仍保持锁定。"
 },
+"{n} characters": {
+"other": "{n} 个字符"
+},
 "{n} days left": {
 "other": "剩余 {n} 天"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds} 秒",
 "{server} doesn't look like a Plaintext server.": "{server} 看起来不是 Plaintext 服务器。",
 "{server} · locked": "{server} · 已锁定",
+"{shown}, {n} characters": {
+"other": "{shown}，{n} 个字符"
+},
 "{team} is deleted.": "“{team}”已删除。",
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付费已于 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付费。",

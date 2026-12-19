@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} conta usa outra palavra-passe e ficou bloqueada.",
 "other": "{n} contas usam outra palavra-passe e ficaram bloqueadas."
 },
+"{n} characters": {
+"one": "{n} carácter",
+"other": "{n} caracteres"
+},
 "{n} days left": {
 "one": "Falta {n} dia",
 "other": "Faltam {n} dias"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} não parece ser um servidor Plaintext.",
 "{server} · locked": "{server} · bloqueada",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} carácter",
+"other": "{shown}, {n} caracteres"
+},
 "{team} is deleted.": "{team} foi apagada.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, o pagamento terminou a {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ainda não pago.",

@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "{n} บัญชีใช้รหัสผ่านอื่นและยังล็อกอยู่"
 },
+"{n} characters": {
+"other": "{n} ตัวอักษร"
+},
 "{n} days left": {
 "other": "เหลืออีก {n} วัน"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds} วิ",
 "{server} doesn't look like a Plaintext server.": "{server} ดูไม่เหมือนเซิร์ฟเวอร์ Plaintext",
 "{server} · locked": "{server} · ล็อกอยู่",
+"{shown}, {n} characters": {
+"other": "{shown} ยาว {n} ตัวอักษร"
+},
 "{team} is deleted.": "ลบ {team} แล้ว",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats} การชำระเงินหมดอายุเมื่อ {date}",
 "{team}: {seats}, not paid for yet.": "{team}: {seats} ยังไม่ได้ชำระเงิน",

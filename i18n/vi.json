@@ -2479,6 +2479,9 @@
  "{n} accounts use another password and stayed locked.": {
   "other": "{n} tài khoản dùng mật khẩu khác và vẫn đang khóa."
  },
+ "{n} characters": {
+  "other": "{n} ký tự"
+ },
  "{n} child agents": {
   "other": "{n} tác nhân con"
  },
@@ -2549,6 +2552,9 @@
  "{seconds} s": "{seconds} giây",
  "{server} doesn't look like a Plaintext server.": "{server} có vẻ không phải máy chủ Plaintext.",
  "{server} · locked": "{server} · đã khóa",
+ "{shown}, {n} characters": {
+  "other": "{shown}, {n} ký tự"
+ },
  "{site} in {app}": "{site} trong {app}",
  "{team} is deleted.": "Đã xóa {team}.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, khoản thanh toán đã hết hạn vào {date}.",

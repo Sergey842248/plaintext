@@ -2523,6 +2523,10 @@
   "one": "{n} hesap başka bir parola kullanıyor ve kilitli kaldı.",
   "other": "{n} hesap başka bir parola kullanıyor ve kilitli kaldı."
  },
+ "{n} characters": {
+  "one": "{n} karakter",
+  "other": "{n} karakter"
+ },
  "{n} child agents": {
   "one": "{n} alt ajan",
   "other": "{n} alt ajan"
@@ -2613,6 +2617,10 @@
  "{seconds} s": "{seconds} sn",
  "{server} doesn't look like a Plaintext server.": "{server} bir Plaintext sunucusuna benzemiyor.",
  "{server} · locked": "{server} · kilitli",
+ "{shown}, {n} characters": {
+  "one": "{shown}, {n} karakter",
+  "other": "{shown}, {n} karakter"
+ },
  "{site} in {app}": "{app} içindeki {site}",
  "{team} is deleted.": "{team} ekibi silindi.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, ödemesi {date} tarihinde sona erdi.",

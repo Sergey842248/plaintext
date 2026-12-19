@@ -2479,6 +2479,9 @@
  "{n} accounts use another password and stayed locked.": {
   "other": "{n} บัญชีใช้รหัสผ่านอื่นและยังล็อกอยู่"
  },
+ "{n} characters": {
+  "other": "{n} ตัวอักษร"
+ },
  "{n} child agents": {
   "other": "เอเจนต์ย่อย {n} ตัว"
  },
@@ -2549,6 +2552,9 @@
  "{seconds} s": "{seconds} วิ",
  "{server} doesn't look like a Plaintext server.": "{server} ดูไม่เหมือนเซิร์ฟเวอร์ Plaintext",
  "{server} · locked": "{server} · ล็อกอยู่",
+ "{shown}, {n} characters": {
+  "other": "{shown} ยาว {n} ตัวอักษร"
+ },
  "{site} in {app}": "{site} ใน {app}",
  "{team} is deleted.": "ลบ {team} แล้ว",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats} การชำระเงินหมดอายุเมื่อ {date}",

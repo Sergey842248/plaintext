@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} Konto verwendet ein anderes Passwort und bleibt gesperrt.",
 "other": "{n} Konten verwenden ein anderes Passwort und bleiben gesperrt."
 },
+"{n} characters": {
+"one": "{n} Zeichen",
+"other": "{n} Zeichen"
+},
 "{n} days left": {
 "one": "noch {n} Tag",
 "other": "noch {n} Tage"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} scheint kein Plaintext-Server zu sein.",
 "{server} · locked": "{server} · gesperrt",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} Zeichen",
+"other": "{shown}, {n} Zeichen"
+},
 "{team} is deleted.": "{team} ist gelöscht.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, die Zahlung ist am {date} ausgelaufen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, noch nicht bezahlt.",

@@ -2611,6 +2611,12 @@
   "one": "{n} обліковий запис використовує інший пароль і залишився заблокованим.",
   "other": "{n} облікового запису використовують інший пароль і залишилися заблокованими."
  },
+ "{n} characters": {
+  "few": "{n} символи",
+  "many": "{n} символів",
+  "one": "{n} символ",
+  "other": "{n} символу"
+ },
  "{n} child agents": {
   "few": "{n} дочірні агенти",
   "many": "{n} дочірніх агентів",
@@ -2741,6 +2747,12 @@
  "{seconds} s": "{seconds} с",
  "{server} doesn't look like a Plaintext server.": "{server} не схожий на сервер Plaintext.",
  "{server} · locked": "{server} · заблоковано",
+ "{shown}, {n} characters": {
+  "few": "{shown}, {n} символи",
+  "many": "{shown}, {n} символів",
+  "one": "{shown}, {n} символ",
+  "other": "{shown}, {n} символу"
+ },
  "{site} in {app}": "{site} у {app}",
  "{team} is deleted.": "{team} видалено.",
  "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, оплата закінчилася {date}.",

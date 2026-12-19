@@ -1098,6 +1098,9 @@ export default {
 "{n} accounts use another password and stayed locked.": {
 "other": "{n}個のアカウントは別のパスワードを使っているため、ロックされたままです。"
 },
+"{n} characters": {
+"other": "{n}文字"
+},
 "{n} days left": {
 "other": "残り{n}日"
 },
@@ -1122,6 +1125,9 @@ export default {
 "{seconds} s": "{seconds}秒",
 "{server} doesn't look like a Plaintext server.": "{server}はPlaintextサーバーではないようです。",
 "{server} · locked": "{server} · ロック中",
+"{shown}, {n} characters": {
+"other": "{shown}、{n}文字"
+},
 "{team} is deleted.": "{team}を削除しました。",
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}、支払いは{date}に期限切れになりました。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}、まだ支払いはされていません。",

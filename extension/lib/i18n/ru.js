@@ -1140,6 +1140,12 @@ export default {
 "one": "{n} аккаунт использует другой пароль и остался заблокированным.",
 "other": "{n} аккаунта используют другой пароль и остались заблокированными."
 },
+"{n} characters": {
+"few": "{n} символа",
+"many": "{n} символов",
+"one": "{n} символ",
+"other": "{n} символа"
+},
 "{n} days left": {
 "few": "Осталось {n} дня",
 "many": "Осталось {n} дней",
@@ -1182,6 +1188,12 @@ export default {
 "{seconds} s": "{seconds} с",
 "{server} doesn't look like a Plaintext server.": "{server} не похож на сервер Plaintext.",
 "{server} · locked": "{server} · заблокирован",
+"{shown}, {n} characters": {
+"few": "{shown}, {n} символа",
+"many": "{shown}, {n} символов",
+"one": "{shown}, {n} символ",
+"other": "{shown}, {n} символа"
+},
 "{team} is deleted.": "Команда {team} удалена.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, оплата закончилась {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, еще не оплачено.",

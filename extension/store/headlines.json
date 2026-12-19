@@ -1,0 +1,486 @@
+{
+ "en": [
+  [
+   "Your logins for this site come first",
+   "Open Plaintext on a sign-in page and the logins saved for that site sit at the top, ready to fill."
+  ],
+  [
+   "Filled only on the right site",
+   "Pick a login from the list under the field, press Fill or use the shortcut. Plaintext fills it only on the site it belongs to, never into another site’s frame."
+  ],
+  [
+   "Sign in with your Emergency Kit",
+   "Add accounts on Plaintext Cloud or your own server, then unlock with your password or a security key."
+  ],
+  [
+   "Strong passwords on the spot",
+   "The generator makes a new password and puts it straight into the sign-up form you are on."
+  ],
+  [
+   "New logins saved as you go",
+   "After you sign up somewhere, the popup offers to save the login. The offer never appears inside the page."
+  ]
+ ],
+ "ar": [
+  [
+   "بيانات تسجيل الدخول لهذا الموقع أولًا",
+   "افتح Plaintext في صفحة تسجيل دخول، وستجد بيانات تسجيل الدخول المحفوظة لهذا الموقع في الأعلى، جاهزة للملء."
+  ],
+  [
+   "لا تُملأ إلا في الموقع الصحيح",
+   "اختر بيانات تسجيل دخول من القائمة أسفل الحقل، أو اضغط «ملء»، أو استخدم الاختصار. لا يملؤها Plaintext إلا في موقعها، ولا يملؤها أبدًا داخل إطار لموقع آخر."
+  ],
+  [
+   "سجّل الدخول بمجموعة الطوارئ",
+   "أضف حسابات على Plaintext Cloud أو على خادمك الخاص، ثم افتح القفل بكلمة المرور أو بمفتاح أمان."
+  ],
+  [
+   "كلمات مرور قوية في الحال",
+   "يولّد مولّد كلمات المرور كلمة مرور جديدة ويضعها مباشرةً في نموذج التسجيل المفتوح أمامك."
+  ],
+  [
+   "بيانات تسجيل دخول جديدة تُحفظ أولًا بأول",
+   "بعد التسجيل في أي موقع، تقترح النافذة المنبثقة حفظ بيانات تسجيل الدخول. ولا يظهر هذا الاقتراح أبدًا داخل الصفحة."
+  ]
+ ],
+ "de": [
+  [
+   "Logins für diese Website zuerst",
+   "Öffne Plaintext auf einer Anmeldeseite: Die für diese Website gespeicherten Logins stehen ganz oben, bereit zum Ausfüllen."
+  ],
+  [
+   "Nur auf der richtigen Website",
+   "Wähle ein Login unter dem Feld, drücke Ausfüllen oder die Tastenkombination. Ausgefüllt wird nur auf der zugehörigen Website, nie im Frame einer anderen."
+  ],
+  [
+   "Mit deinem Notfall‑Kit anmelden",
+   "Füge Konten auf Plaintext Cloud oder deinem eigenen Server hinzu und entsperre dann mit deinem Passwort oder einem Sicherheitsschlüssel."
+  ],
+  [
+   "Starke Passwörter im Handumdrehen",
+   "Der Passwortgenerator generiert ein neues Passwort und trägt es direkt in das Registrierungsformular ein, das du gerade offen hast."
+  ],
+  [
+   "Neue Logins gleich gespeichert",
+   "Nach einer Registrierung bietet das Popup an, das Login zu speichern. Das Angebot erscheint nie innerhalb der Seite."
+  ]
+ ],
+ "es": [
+  [
+   "Primero, las credenciales de este sitio",
+   "Abre Plaintext en una página de inicio de sesión y verás arriba las credenciales guardadas para ese sitio, listas para rellenar."
+  ],
+  [
+   "Solo en el sitio correcto",
+   "Elige una credencial de la lista bajo el campo, pulsa Rellenar o usa el atajo. Solo se rellena en su propio sitio, nunca en un marco de otro sitio."
+  ],
+  [
+   "Inicia sesión con tu kit de emergencia",
+   "Añade cuentas en Plaintext Cloud o en tu propio servidor y desbloquea con tu contraseña o una llave de seguridad."
+  ],
+  [
+   "Contraseñas fuertes al instante",
+   "El generador de contraseñas genera una nueva y la escribe directamente en el formulario de registro que tienes abierto."
+  ],
+  [
+   "Credenciales nuevas guardadas al vuelo",
+   "Cuando te registras en un sitio, la ventana emergente te ofrece guardar la credencial. Este aviso nunca aparece dentro de la página."
+  ]
+ ],
+ "fr": [
+  [
+   "Vos identifiants pour ce site en premier",
+   "Ouvrez Plaintext sur une page de connexion : les identifiants enregistrés pour ce site s’affichent en haut, prêts à être remplis."
+  ],
+  [
+   "Seulement sur le bon site",
+   "Choisissez un identifiant sous le champ, appuyez sur Remplir ou sur le raccourci. Il n’est rempli que sur son site, jamais dans le sous-cadre d’un autre."
+  ],
+  [
+   "Connectez-vous avec votre kit d’urgence",
+   "Ajoutez des comptes sur Plaintext Cloud ou votre propre serveur, puis déverrouillez avec votre mot de passe ou une clé de sécurité."
+  ],
+  [
+   "Mots de passe robustes à la volée",
+   "Le générateur de mots de passe en génère un nouveau et le place directement dans le formulaire d’inscription ouvert."
+  ],
+  [
+   "Chaque nouvel identifiant enregistré",
+   "Après votre inscription sur un site, la fenêtre contextuelle propose d’enregistrer l’identifiant. Cette proposition n’apparaît jamais dans la page."
+  ]
+ ],
+ "hi": [
+  [
+   "इस साइट के आपके लॉगिन सबसे पहले",
+   "किसी लॉगिन पेज पर Plaintext खोलें, और उस साइट के लिए सेव किए गए लॉगिन सबसे ऊपर दिखेंगे, भरने के लिए तैयार।"
+  ],
+  [
+   "सिर्फ़ सही साइट पर भरा जाता है",
+   "फ़ील्ड के नीचे की सूची से लॉगिन चुनें, “भरें” दबाएं या शॉर्टकट इस्तेमाल करें। Plaintext उसे सिर्फ़ उसी साइट पर भरता है जिसका वह लॉगिन है, दूसरी साइट के फ़्रेम में कभी नहीं।"
+  ],
+  [
+   "अपनी इमरजेंसी किट से साइन इन करें",
+   "Plaintext Cloud या अपने खुद के सर्वर पर खाते जोड़ें, फिर अपने पासवर्ड या सुरक्षा कुंजी से अनलॉक करें।"
+  ],
+  [
+   "तुरंत मज़बूत पासवर्ड",
+   "पासवर्ड जनरेटर नया पासवर्ड जनरेट करता है और उसे सीधे उसी साइन-अप फ़ॉर्म में डाल देता है जिस पर आप हैं।"
+  ],
+  [
+   "नए लॉगिन साथ-साथ सेव होते जाते हैं",
+   "कहीं साइन अप करने के बाद पॉपअप लॉगिन सेव करने की पेशकश करता है। यह पेशकश पेज के अंदर कभी नहीं दिखती।"
+  ]
+ ],
+ "id": [
+  [
+   "Info masuk situs ini tampil duluan",
+   "Buka Plaintext di halaman masuk, dan info masuk yang tersimpan untuk situs itu ada di paling atas, siap diisi."
+  ],
+  [
+   "Hanya diisi di situs yang benar",
+   "Pilih info masuk dari daftar di bawah kolom, tekan Isi, atau pakai pintasan. Plaintext hanya mengisinya di situs asalnya, tak pernah di frame situs lain."
+  ],
+  [
+   "Masuk dengan Kit Darurat Anda",
+   "Tambahkan akun di Plaintext Cloud atau server Anda sendiri, lalu buka kunci dengan kata sandi atau kunci keamanan Anda."
+  ],
+  [
+   "Kata sandi kuat seketika",
+   "Pembuat kata sandi membuat kata sandi baru dan langsung memasukkannya ke formulir pendaftaran yang sedang Anda buka."
+  ],
+  [
+   "Info masuk baru langsung tersimpan",
+   "Setelah Anda mendaftar di suatu situs, popup menawarkan untuk menyimpan info masuknya. Tawaran itu tidak pernah muncul di dalam halaman."
+  ]
+ ],
+ "it": [
+  [
+   "Prima i login di questo sito",
+   "Apri Plaintext su una pagina di accesso e trovi in cima i login salvati per quel sito, pronti da compilare."
+  ],
+  [
+   "Compilato solo sul sito giusto",
+   "Scegli un login dall’elenco sotto il campo, premi Compila o usa la scorciatoia. Viene compilato solo sul sito a cui appartiene, mai nel frame di un altro."
+  ],
+  [
+   "Accedi con il tuo kit di emergenza",
+   "Aggiungi account su Plaintext Cloud o sul tuo server, poi sblocca con la tua password o una chiave di sicurezza."
+  ],
+  [
+   "Password robuste all’istante",
+   "Il generatore di password ne genera una nuova e la inserisce direttamente nel modulo di registrazione che hai davanti."
+  ],
+  [
+   "Nuovi login salvati strada facendo",
+   "Dopo che ti registri da qualche parte, il popup ti propone di salvare il login. La proposta non compare mai dentro la pagina."
+  ]
+ ],
+ "ja": [
+  [
+   "このサイトのログインが先頭に",
+   "サインインページでPlaintextを開くと、そのサイトに保存したログインが一番上に並び、すぐに入力できます。"
+  ],
+  [
+   "入力するのは正しいサイトだけ",
+   "フィールドの下のリストで選ぶか、「入力」かショートカットを使います。ログインは保存先のサイトでだけ入力され、別のサイトのフレームには決して入りません。"
+  ],
+  [
+   "緊急キットでサインイン",
+   "Plaintext Cloudか自分のサーバーのアカウントを追加し、パスワードかセキュリティキーでロック解除します。"
+  ],
+  [
+   "強力なパスワードをその場で",
+   "パスワード生成ツールが新しいパスワードを作り、開いている登録フォームにそのまま入力します。"
+  ],
+  [
+   "新しいログインもその都度保存",
+   "どこかでアカウントを作成すると、ポップアップがログインの保存を提案します。この提案がページ内に表示されることはありません。"
+  ]
+ ],
+ "ko": [
+  [
+   "이 사이트의 로그인 정보가 맨 위에",
+   "로그인 페이지에서 Plaintext를 열면 그 사이트에 저장된 로그인 정보가 맨 위에 있어 바로 채울 수 있어요."
+  ],
+  [
+   "올바른 사이트에서만 채워요",
+   "필드 아래 목록에서 고르거나, 채우기를 누르거나 단축키를 쓰세요. 로그인 정보는 해당 사이트에서만 채워지고, 다른 사이트의 프레임에는 절대 채워지지 않아요."
+  ],
+  [
+   "비상 키트로 로그인",
+   "Plaintext Cloud나 내 서버의 계정을 추가한 다음, 비밀번호나 보안 키로 잠금 해제하세요."
+  ],
+  [
+   "강력한 비밀번호를 바로",
+   "비밀번호 생성기가 새 비밀번호를 만들어, 지금 보고 있는 가입 양식에 바로 넣어 줘요."
+  ],
+  [
+   "새 로그인 정보는 그때그때 저장",
+   "어딘가에 가입하면 팝업에서 로그인 정보를 저장할지 물어요. 이 제안은 페이지 안에는 절대 나타나지 않아요."
+  ]
+ ],
+ "nl": [
+  [
+   "Je logins voor deze site bovenaan",
+   "Open Plaintext op een inlogpagina en de logins die voor die site zijn opgeslagen staan bovenaan, klaar om in te vullen."
+  ],
+  [
+   "Alleen ingevuld op de juiste site",
+   "Kies een login onder het veld, druk op Invullen of gebruik de sneltoets. Hij wordt alleen ingevuld op zijn eigen site, nooit in een frame van een andere site."
+  ],
+  [
+   "Inloggen met je noodkit",
+   "Voeg accounts toe op Plaintext Cloud of je eigen server en ontgrendel daarna met je wachtwoord of een beveiligingssleutel."
+  ],
+  [
+   "Sterke wachtwoorden ter plekke",
+   "De wachtwoordgenerator maakt een nieuw wachtwoord en zet het meteen in het registratieformulier waarop je zit."
+  ],
+  [
+   "Nieuwe logins onderweg opgeslagen",
+   "Nadat je je ergens hebt geregistreerd, biedt de pop-up aan om de login op te slaan. Dat aanbod verschijnt nooit in de pagina zelf."
+  ]
+ ],
+ "pl": [
+  [
+   "Najpierw dane logowania tej strony",
+   "Otwórz Plaintext na stronie logowania, a dane logowania zapisane dla tej strony będą na samej górze, gotowe do wypełnienia."
+  ],
+  [
+   "Wypełnia tylko na właściwej stronie",
+   "Wybierz dane logowania z listy pod polem, naciśnij Wypełnij lub użyj skrótu. Wypełniają się tylko na swojej stronie, nigdy w ramce innej strony."
+  ],
+  [
+   "Zaloguj się zestawem awaryjnym",
+   "Dodaj konta w Plaintext Cloud lub na własnym serwerze, a potem odblokowuj hasłem albo kluczem bezpieczeństwa."
+  ],
+  [
+   "Silne hasła od ręki",
+   "Generator haseł tworzy nowe hasło i od razu wpisuje je w formularz rejestracji, na którym jesteś."
+  ],
+  [
+   "Zapisuj dane logowania na bieżąco",
+   "Gdy założysz gdzieś konto, okienko zaproponuje zapisanie danych logowania. Ta propozycja nigdy nie pojawia się na samej stronie."
+  ]
+ ],
+ "pt-BR": [
+  [
+   "Os logins deste site vêm primeiro",
+   "Abra o Plaintext em uma página de entrada e os logins salvos para esse site aparecem no topo, prontos para preencher."
+  ],
+  [
+   "Preenchido só no site certo",
+   "Escolha um login na lista abaixo do campo, clique em Preencher ou use o atalho. Ele só é preenchido no próprio site, nunca no frame de outro site."
+  ],
+  [
+   "Entrar com seu kit de emergência",
+   "Adicione contas no Plaintext Cloud ou no seu próprio servidor e depois desbloqueie com sua senha ou uma chave de segurança."
+  ],
+  [
+   "Senhas fortes ali mesmo",
+   "O gerador de senhas cria uma senha nova e a coloca direto no formulário de cadastro em que você está."
+  ],
+  [
+   "Logins novos salvos na hora",
+   "Depois que você se cadastra em algum lugar, o pop-up oferece salvar o login. Essa sugestão nunca aparece dentro da página."
+  ]
+ ],
+ "pt-PT": [
+  [
+   "As credenciais deste site primeiro",
+   "Abra o Plaintext numa página de início de sessão e as credenciais guardadas para esse site aparecem no topo, prontas a preencher."
+  ],
+  [
+   "Preenchido só no site certo",
+   "Escolha uma credencial na lista por baixo do campo, clique em Preencher ou use o atalho. Só é preenchida no próprio site, nunca no frame de outro site."
+  ],
+  [
+   "Iniciar sessão com o seu kit de emergência",
+   "Adicione contas no Plaintext Cloud ou no seu próprio servidor e desbloqueie com a sua palavra-passe ou uma chave de segurança."
+  ],
+  [
+   "Palavras-passe fortes na hora",
+   "O gerador de palavras-passe cria uma nova palavra-passe e coloca-a diretamente no formulário de registo em que está."
+  ],
+  [
+   "Cada credencial nova fica guardada",
+   "Depois de criar conta num site, a janela pop-up propõe guardar a credencial. A proposta nunca aparece dentro da página."
+  ]
+ ],
+ "ru": [
+  [
+   "Логины этого сайта — первыми",
+   "Откройте Plaintext на странице входа, и логины, сохраненные для этого сайта, будут наверху, готовые к заполнению."
+  ],
+  [
+   "Заполняет только на нужном сайте",
+   "Выберите логин в списке под полем, нажмите «Заполнить» или сочетание клавиш. Логин заполняется только на своем сайте и никогда во фрейме чужого сайта."
+  ],
+  [
+   "Войти с аварийным набором",
+   "Добавьте аккаунты в Plaintext Cloud или на собственном сервере, а затем разблокируйте паролем или ключом безопасности."
+  ],
+  [
+   "Надежные пароли сразу",
+   "Генератор паролей создает новый пароль и сразу вставляет его в форму регистрации, на которой вы находитесь."
+  ],
+  [
+   "Новые логины сохраняются по ходу",
+   "Когда вы где-то регистрируетесь, всплывающее окно предлагает сохранить логин. Это предложение никогда не появляется внутри страницы."
+  ]
+ ],
+ "sv": [
+  [
+   "Webbplatsens inloggningar först",
+   "Öppna Plaintext på en inloggningssida så ligger inloggningarna som sparats för webbplatsen överst, redo att fyllas i."
+  ],
+  [
+   "Fylls bara i på rätt webbplats",
+   "Välj en inloggning i listan under fältet, tryck på ”Fyll i” eller använd kortkommandot. Den fylls bara i på sin egen webbplats, aldrig i en ram från en annan webbplats."
+  ],
+  [
+   "Logga in med ditt nödkit",
+   "Lägg till konton på Plaintext Cloud eller din egen server och lås sedan upp med ditt lösenord eller en säkerhetsnyckel."
+  ],
+  [
+   "Starka lösenord direkt",
+   "Generatorn skapar ett nytt lösenord och fyller i det direkt i registreringsformuläret du har öppet."
+  ],
+  [
+   "Nya inloggningar sparas i farten",
+   "När du har registrerat dig någonstans erbjuder popupfönstret att spara inloggningen. Erbjudandet visas aldrig inne på sidan."
+  ]
+ ],
+ "th": [
+  [
+   "ข้อมูลเข้าสู่ระบบของเว็บนี้มาก่อน",
+   "เปิด Plaintext ในหน้าลงชื่อเข้าใช้ แล้วข้อมูลเข้าสู่ระบบที่บันทึกไว้สำหรับเว็บไซต์นั้นจะอยู่บนสุด พร้อมให้ป้อน"
+  ],
+  [
+   "ป้อนเฉพาะในเว็บไซต์ที่ถูกต้อง",
+   "เลือกข้อมูลเข้าสู่ระบบจากรายการใต้ช่อง กด “ป้อน” หรือใช้แป้นพิมพ์ลัด Plaintext จะป้อนเฉพาะบนเว็บไซต์ของข้อมูลนั้น และไม่ป้อนลงในเฟรมของเว็บไซต์อื่นเลย"
+  ],
+  [
+   "ลงชื่อเข้าใช้ด้วยชุดฉุกเฉิน",
+   "เพิ่มบัญชีบน Plaintext Cloud หรือเซิร์ฟเวอร์ของคุณเอง แล้วปลดล็อกด้วยรหัสผ่านหรือคีย์ความปลอดภัย"
+  ],
+  [
+   "รหัสผ่านที่รัดกุมได้ทันที",
+   "ตัวสร้างรหัสผ่านจะสร้างรหัสผ่านใหม่และป้อนลงในฟอร์มสมัครที่คุณเปิดอยู่ทันที"
+  ],
+  [
+   "บันทึกข้อมูลเข้าสู่ระบบใหม่ได้ทันที",
+   "หลังจากคุณสมัครที่ใดสักแห่ง ป๊อปอัปจะเสนอให้บันทึกข้อมูลเข้าสู่ระบบ ข้อเสนอนี้จะไม่ปรากฏภายในหน้าเว็บเลย"
+  ]
+ ],
+ "tr": [
+  [
+   "Önce bu sitenin giriş bilgileri",
+   "Plaintext’i bir giriş sayfasında açın; o site için kaydedilen giriş bilgileri, doldurulmaya hazır şekilde en üstte durur."
+  ],
+  [
+   "Yalnızca doğru sitede doldurulur",
+   "Alanın altındaki listeden seçin, Doldur’a basın ya da kısayolu kullanın. Plaintext giriş bilgisini yalnızca ait olduğu sitede doldurur, başka bir sitenin çerçevesine asla doldurmaz."
+  ],
+  [
+   "Acil durum kitinizle oturum açın",
+   "Hesapları Plaintext Cloud’da ya da kendi sunucunuzda ekleyin, ardından parolanızla veya bir güvenlik anahtarıyla kilidi açın."
+  ],
+  [
+   "Anında güçlü parolalar",
+   "Parola oluşturucu yeni bir parola üretir ve onu doğrudan bulunduğunuz kayıt formuna doldurur."
+  ],
+  [
+   "Yeni giriş bilgileri anında kaydedilir",
+   "Bir yere kaydolduktan sonra açılır pencere giriş bilgisini kaydetmeyi önerir. Bu öneri asla sayfanın içinde görünmez."
+  ]
+ ],
+ "uk": [
+  [
+   "Логіни цього сайту — першими",
+   "Відкрийте Plaintext на сторінці входу, і логіни, збережені для цього сайту, будуть угорі, готові до заповнення."
+  ],
+  [
+   "Заповнення лише на потрібному сайті",
+   "Виберіть логін у списку під полем, натисніть «Заповнити» або скористайтеся скороченням. Plaintext заповнює логін лише на його сайті, ніколи — у фреймі іншого сайту."
+  ],
+  [
+   "Увійдіть з аварійним набором",
+   "Додайте облікові записи в Plaintext Cloud або на власному сервері, а потім розблоковуйте паролем чи ключем безпеки."
+  ],
+  [
+   "Надійні паролі за мить",
+   "Генератор паролів створює новий пароль і одразу вставляє його у відкриту форму реєстрації."
+  ],
+  [
+   "Нові логіни зберігаються одразу",
+   "Після реєстрації на будь-якому сайті спливне вікно запропонує зберегти логін. Ця пропозиція ніколи не з’являється всередині сторінки."
+  ]
+ ],
+ "vi": [
+  [
+   "Thông tin đăng nhập của trang web lên đầu",
+   "Mở Plaintext trên trang đăng nhập, thông tin đăng nhập đã lưu cho trang web đó sẽ nằm ngay trên cùng, sẵn sàng để điền."
+  ],
+  [
+   "Chỉ điền trên đúng trang web",
+   "Chọn từ danh sách dưới trường, nhấn Điền hoặc dùng phím tắt. Plaintext chỉ điền thông tin đăng nhập trên đúng trang web mà nó thuộc về, không bao giờ vào khung của trang web khác."
+  ],
+  [
+   "Đăng nhập bằng bộ khẩn cấp",
+   "Thêm tài khoản trên Plaintext Cloud hoặc máy chủ của riêng bạn, rồi mở khóa bằng mật khẩu hoặc khóa bảo mật."
+  ],
+  [
+   "Mật khẩu mạnh ngay tức thì",
+   "Trình tạo mật khẩu tạo một mật khẩu mới và điền ngay vào biểu mẫu đăng ký bạn đang mở."
+  ],
+  [
+   "Lưu ngay thông tin đăng nhập mới",
+   "Sau khi bạn đăng ký ở đâu đó, cửa sổ bật lên sẽ đề xuất lưu thông tin đăng nhập. Đề xuất này không bao giờ xuất hiện bên trong trang."
+  ]
+ ],
+ "zh-Hans": [
+  [
+   "本网站的登录信息优先显示",
+   "在登录页面上打开 Plaintext，为该网站保存的登录信息就排在最前面，随时可以填充。"
+  ],
+  [
+   "只在正确的网站上填充",
+   "从字段下方的列表中选择登录信息、按“填充”或使用快捷键即可。Plaintext 只在登录信息所属的网站上填充，绝不会填充到其他网站的内嵌框架中。"
+  ],
+  [
+   "用紧急工具包登录",
+   "在 Plaintext Cloud 或你自己的服务器上添加账户，然后用密码或安全密钥解锁。"
+  ],
+  [
+   "当场生成强密码",
+   "密码生成器会生成新密码，并直接填充到你当前打开的注册表单中。"
+  ],
+  [
+   "新登录信息随手保存",
+   "在任意网站注册后，弹出窗口会提示保存登录信息。这个提示绝不会出现在网页内。"
+  ]
+ ],
+ "zh-Hant": [
+  [
+   "這個網站的登入資料優先顯示",
+   "在登入頁面上開啟 Plaintext，為這個網站儲存的登入資料就會排在最上方，隨時可以填入。"
+  ],
+  [
+   "只在正確的網站上填入",
+   "從欄位下方的清單選擇登入資料、按「填入」或使用快速鍵即可。Plaintext 只會在登入資料所屬的網站上填入，絕不會填入其他網站的內嵌框架。"
+  ],
+  [
+   "用緊急工具包登入",
+   "在 Plaintext Cloud 或你自己的伺服器上新增帳號，然後用密碼或安全金鑰解鎖。"
+  ],
+  [
+   "當場產生強密碼",
+   "密碼產生器會產生新密碼，並直接填入你目前開啟的註冊表單。"
+  ],
+  [
+   "新登入資料隨手儲存",
+   "在任何網站註冊後，彈出式視窗會詢問是否儲存登入資料。這項詢問絕不會出現在網頁內。"
+  ]
+ ]
+}

@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} compte utilise un autre mot de passe et est resté verrouillé.",
 "other": "{n} comptes utilisent un autre mot de passe et sont restés verrouillés."
 },
+"{n} characters": {
+"one": "{n} caractère",
+"other": "{n} caractères"
+},
 "{n} days left": {
 "one": "{n} jour restant",
 "other": "{n} jours restants"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} s",
 "{server} doesn't look like a Plaintext server.": "{server} ne semble pas être un serveur Plaintext.",
 "{server} · locked": "{server} · verrouillé",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} caractère",
+"other": "{shown}, {n} caractères"
+},
 "{team} is deleted.": "{team} est supprimée.",
 "{team}: {seats}, its payment ran out on {date}.": "{team} : {seats}, paiement expiré le {date}.",
 "{team}: {seats}, not paid for yet.": "{team} : {seats}, pas encore payée.",

@@ -1112,6 +1112,10 @@ export default {
 "one": "{n} hesap başka bir parola kullanıyor ve kilitli kaldı.",
 "other": "{n} hesap başka bir parola kullanıyor ve kilitli kaldı."
 },
+"{n} characters": {
+"one": "{n} karakter",
+"other": "{n} karakter"
+},
 "{n} days left": {
 "one": "{n} gün kaldı",
 "other": "{n} gün kaldı"
@@ -1142,6 +1146,10 @@ export default {
 "{seconds} s": "{seconds} sn",
 "{server} doesn't look like a Plaintext server.": "{server} bir Plaintext sunucusuna benzemiyor.",
 "{server} · locked": "{server} · kilitli",
+"{shown}, {n} characters": {
+"one": "{shown}, {n} karakter",
+"other": "{shown}, {n} karakter"
+},
 "{team} is deleted.": "{team} ekibi silindi.",
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, ödemesi {date} tarihinde sona erdi.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ödemesi henüz yapılmadı.",
