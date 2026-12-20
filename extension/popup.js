@@ -2,7 +2,7 @@
 // generator, an item view, and adding or editing a login. Secrets come from the
 // background one item at a time, only when the user opens or copies them.
 // Everything else is in the full view (app.html), or in Safari the Mac app.
-import { ask, busy, copy as copyText, el, explain, icon, iconButton, keyStep, monogram, problemText, sendFeedback, useKeys } from './lib/ui.js'
+import { ask, busy, copy as copyText, el, explain, icon, iconButton, keyStep, monogram, problemText, sendFeedback, unsentText, useKeys } from './lib/ui.js'
 import { LANG, lower, t } from './lib/i18n.js'
 
 const main = document.getElementById('main')
@@ -547,12 +547,7 @@ async function reviewUnsent(note, banner, p, btn) {
   // reads differently (that one has its own Review…).
   if (!banner.isConnected) banner = note.querySelector(`.problem${unsentSelector(p)}`)
   if (!banner) return
-  const shown = c.changed.slice(0, 8)
-  const lines = [
-    shown.length && (c.changed.length > shown.length ? t('Added or edited: {items} and {n} more', { items: shown.join(', '), n: c.changed.length - shown.length }) : t('Added or edited: {items}', { items: shown.join(', ') })),
-    c.deleted && t('{n} items deleted', { n: c.deleted }),
-    c.renamed && t("The vault's name or description changed"),
-  ].filter(Boolean)
+  const { lead, lines, after } = unsentText(c)
   const drop = el('button', { class: 'primary small', type: 'button', onclick: () => discard() }, t('Drop changes'))
   const keep = el('button', { class: 'small', type: 'button', onclick: () => box.replaceWith(problem(note, p)) }, t('Keep'))
   const box = el(
@@ -562,25 +557,9 @@ async function reviewUnsent(note, banner, p, btn) {
     el(
       'div',
       { class: 'row-text' },
-      el(
-        'div',
-        {},
-        c.unlisted
-          ? lines.length
-            ? t("{name} isn't shared with you any more, so these changes on this device can't be sent:", { name: c.name })
-            : t("{name} isn't shared with you any more, so these changes on this device can't be sent.", { name: c.name })
-          : lines.length
-            ? t("You can only read {name} now, so these changes on this device can't be sent:", { name: c.name })
-            : t("You can only read {name} now, so these changes on this device can't be sent.", { name: c.name }),
-      ),
+      el('div', {}, lead),
       lines.length ? el('ul', {}, ...lines.map((l) => el('li', {}, l))) : null,
-      el(
-        'div',
-        { class: 'muted small-text' },
-        c.unlisted
-          ? t("This device has the only copy of these changes, so they can't be recovered once dropped.")
-          : t('Dropping them downloads the vault again from the server. Copy out anything you want to keep first.'),
-      ),
+      el('div', { class: 'muted small-text' }, after),
       el('div', { class: 'row-actions' }, keep, drop),
     ),
   )
@@ -769,21 +748,25 @@ function field(label, value, { secret = false, mono = secret } = {}) {
 async function otpField(spec) {
   const code = el('div', { class: 'value mono' })
   const left = el('span', { class: 'muted small-text' })
+  // The code after this one, in the last 5 seconds (UI.md "Item detail"); an older desktop app doesn't send it.
+  const next = el('span', { class: 'muted small-text' })
+  const group = (c) => `${c.slice(0, c.length / 2)} ${c.slice(c.length / 2)}`
   let current = ''
   const tick = async () => {
     if (!code.isConnected && current) return clearInterval(timer)
     const now = await ask('totp', { spec }).catch(() => null)
     if (!now) return (code.textContent = t('Unreadable one-time code'))
     current = now[0]
-    code.textContent = `${current.slice(0, 3)} ${current.slice(3)}`
+    code.textContent = group(current)
     left.textContent = ` ${t('{seconds} s', { seconds: now[1] })}`
+    next.textContent = now[1] <= 5 && now[2] ? ` · ${t('Next: {code}', { code: `\u2068${group(now[2])}\u2069` })}` : ''
   }
   const timer = setInterval(tick, 1000)
   await tick()
   return el(
     'div',
     { class: 'field' },
-    el('div', { class: 'field-text' }, el('div', { class: 'label' }, t('One-time code'), left), code),
+    el('div', { class: 'field-text' }, el('div', { class: 'label' }, t('One-time code'), left, next), code),
     el('div', { class: 'row-actions' }, iconButton('copy', t('Copy one-time code'), () => copy(current, say))),
   )
 }

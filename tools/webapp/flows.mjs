@@ -1404,6 +1404,17 @@ try {
   await bp.locator('.row', { hasText: 'Garage' }).first().waitFor()
   check(true, 'the saved item is in bob’s list')
 
+  // A change bob makes in the shared vault that doesn't reach the server (its push refused here) stays on his phone.
+  await bside()
+  await bp.getByRole('button', { name: /^Family vault/ }).click()
+  await bp.locator('.row', { hasText: 'Garage' }).first().click()
+  await bp.getByRole('button', { name: 'Edit' }).click()
+  await bp.locator('form.editor').getByLabel('Notes', { exact: true }).fill('Changed on the phone')
+  await bp.route(`${server}/v1/vaults/**`, (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()))
+  await bp.getByRole('button', { name: 'Save' }).click()
+  await bp.getByText('Changed on the phone').waitFor()
+  await bp.getByRole('button', { name: 'Back to the list' }).click()
+
   // Removing bob replaces the key: his next sync drops the vault.
   await al.getByRole('button', { name: /^Family vault/ }).click()
   await al.locator('.vault-bar').getByRole('button', { name: 'Members' }).click()
@@ -1412,7 +1423,18 @@ try {
   await mem.locator('.people li', { hasText: 'bob' }).waitFor({ state: 'detached' })
   check(al.dialogs.some((m) => m.includes('gets a new key')), 'removing someone says the key is replaced, and does it')
   await mem.getByRole('button', { name: 'Done' }).click()
+  await bp.unroute(`${server}/v1/vaults/**`)
   await brelock()
+  // His change to it can't be sent now: the banner offers to review it and drop it.
+  await bp.locator('.banner').getByRole('button', { name: 'Review…' }).click()
+  const unsent = bp.locator('dialog[open]')
+  await unsent.getByRole('heading', { name: 'Unsent changes to Family vault' }).waitFor()
+  check(await unsent.getByText('Added or edited: Garage').isVisible() && (await unsent.getByText('can’t be recovered once dropped').count()) + (await unsent.getByText("can't be recovered once dropped").count()) > 0, 'the review says what would be lost, and that it can’t come back')
+  check(await bp.evaluate(() => document.activeElement?.textContent) === 'Keep', 'the review starts on Keep, so Enter drops nothing')
+  await shot(bp, '25-phone-unsent-dark')
+  await unsent.getByRole('button', { name: 'Drop changes' }).click()
+  await bp.getByText('Dropped 1 unsent change to Family vault.').waitFor()
+  check(!(await bp.locator('.banner').getByRole('button', { name: 'Review…' }).count()), 'dropping them clears the warning')
   await bside()
   await bp.getByRole('button', { name: /^Personal/ }).waitFor()
   check(!(await bp.getByRole('button', { name: /^Family vault/ }).count()), 'a removed member loses the vault')

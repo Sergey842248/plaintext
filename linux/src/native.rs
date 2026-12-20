@@ -300,7 +300,7 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
             let bits = plaintext_ffi::password_strength(pw.clone()).bits;
             return Ok(json!({ "password": pw, "bits": bits }));
         }
-        "totp" => return Ok(plaintext_ffi::totp_code(str("spec")).map_or(Value::Null, |t| json!([t.code, t.remaining]))),
+        "totp" => return Ok(plaintext_ffi::totp_code(str("spec")).map_or(Value::Null, |t| json!([t.code, t.remaining, t.next]))),
         // The browser copies, and clears what it copied after this time (0: never), as another app's clipboard
         // isn't the app's to clear.
         "copied" => return Ok(json!({ "count": 0, "seconds": model.settings.borrow().clipboard_seconds })),

@@ -217,7 +217,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                     var pw = Ffi.GeneratePassword(PopupRecipe(msg?["recipe"]));
                     return new JsonObject { ["password"] = pw, ["bits"] = Ffi.PasswordStrength(pw).Bits };
                 }
-            case "totp": return Ffi.TotpCode(Str(msg, "spec")) is { } t ? new JsonArray(t.Code, t.Remaining) : null;
+            case "totp": return Ffi.TotpCode(Str(msg, "spec")) is { } t ? new JsonArray(t.Code, t.Remaining, t.Next) : null;
             // The browser copies and clears what it copied after this time: another app's clipboard isn't the app's to clear.
             case "copied": return new JsonObject { ["count"] = 0, ["seconds"] = model.Store.ClipboardSeconds };
             case "clearClipboard": return false;

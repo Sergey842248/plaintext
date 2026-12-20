@@ -66,6 +66,6 @@ enum Answers {
 
     static func totp(_ spec: String) -> Any {
         guard let t = totpCode(spec: spec) else { return NSNull() }
-        return [t.code, t.remaining] as [Any]
+        return [t.code, t.remaining, t.next] as [Any]
     }
 }

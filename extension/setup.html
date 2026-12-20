@@ -79,7 +79,10 @@
       <option value="240" data-i18n>4 hours</option>
     </select>
     <p id="lock-msg" class="error" role="alert"></p>
-    <p class="muted" data-i18n>Plaintext also locks when you quit the browser. Copied passwords are cleared from the clipboard after 90 seconds.</p>
+    <label for="clip" data-i18n>Clear copied secrets</label>
+    <select id="clip"></select>
+    <p id="clip-msg" class="error" role="alert"></p>
+    <p class="muted" id="locks"></p>
     <p class="muted" id="shortcut"></p>
   </section>
 

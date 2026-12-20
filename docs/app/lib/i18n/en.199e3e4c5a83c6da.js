@@ -16,10 +16,6 @@ export default {
 "one": "After {n} minute",
 "other": "After {n} minutes"
 },
-"Copied secrets clear from the clipboard after {n} seconds.": {
-"one": "Copied secrets clear from the clipboard after {n} second.",
-"other": "Copied secrets clear from the clipboard after {n} seconds."
-},
 "Create {n} vaults and import": {
 "one": "Create {n} vault and import",
 "other": "Create {n} vaults and import"

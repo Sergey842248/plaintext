@@ -27,10 +27,6 @@
   "one": "Connected to {n} browser",
   "other": "Connected to {n} browsers"
  },
- "Copied secrets clear from the clipboard after {n} seconds.": {
-  "one": "Copied secrets clear from the clipboard after {n} second.",
-  "other": "Copied secrets clear from the clipboard after {n} seconds."
- },
  "Copying {n} items to {name}…": {
   "one": "Copying {n} item to {name}…",
   "other": "Copying {n} items to {name}…"

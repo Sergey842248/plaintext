@@ -1,8 +1,8 @@
 // The web app's pages (DESIGN "The web app", UI.md). Everything that touches a
 // key happens in Plaintext's core through core.js; this file draws and asks.
-import { appPaired, CLEAR_S, copyToKeep, DEFAULT_SERVER, deviceCode, EXTENSION, generate, holdTab, holding, isPairingCode, isVerifyCode, itemKinds, itemTemplate, KEY_RP, KEYS, keysFor, maxAttachment, newItemId, parseDeviceCode, qrCode, readQr, ready, strength, totp, whenLocked } from './core.js'
+import { appPaired, CLEAR_CHOICES, copyToKeep, DEFAULT_SERVER, deviceCode, EXTENSION, generate, holdTab, holding, isPairingCode, isVerifyCode, itemKinds, itemTemplate, KEY_RP, KEYS, keysFor, maxAttachment, newItemId, parseDeviceCode, qrCode, readQr, ready, SCREEN_LOCK, strength, totp, whenLocked } from './core.js'
 import { t, LANG, LANGS, LOCALE, lower as lowerWord, chosen, choose as chooseLang } from './lib/i18n.js'
-import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetPasskey, icon, iconButton, keyError, keySecret, keyStep, makeKey, monogram, named, noun, platformAuthenticator, problemText, sendFeedback, touchKey, useKeys } from './lib/ui.js'
+import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetPasskey, icon, iconButton, keyError, keySecret, keyStep, makeKey, monogram, named, noun, platformAuthenticator, problemText, sendFeedback, touchKey, unsentText, useKeys } from './lib/ui.js'
 
 const app = document.getElementById('app')
 const toastBox = document.getElementById('toast')
@@ -960,8 +960,51 @@ async function syncNow() {
 }
 
 function renderProblems() {
-  banner.replaceChildren(...ui.problems.map((p) => (p.notice ? notice(p) : el('p', {}, icon('triangle-alert'), problemText(p)))))
+  const review = (p) => p.unsent && el('button', { type: 'button', class: 'link', onclick: (e) => reviewUnsent(p, e.currentTarget) }, t('Review…'))
+  banner.replaceChildren(...ui.problems.map((p) => (p.notice ? notice(p) : el('p', {}, icon('triangle-alert'), el('span', {}, problemText(p)), review(p)))))
   banner.hidden = !ui.problems.length
+}
+
+/** Changes to a vault that can't be sent (you can only read it now, or it isn't shared with you any more): what
+ *  dropping them would lose, shown before anything is dropped, as the popup shows it. */
+async function reviewUnsent(p, btn) {
+  let c
+  busy(btn, true)
+  try {
+    c = await ask('unsentChanges', { key: p.key, vault: p.unsent })
+  } catch (x) {
+    return toast(explain(x))
+  } finally {
+    busy(btn, false)
+  }
+  // Busy took the focus off it: back on it, so closing the sheet returns there.
+  if (btn.isConnected) btn.focus()
+  const { lead, lines, after } = unsentText(c)
+  const err = el('p', { class: 'error', role: 'alert' })
+  const keep = el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Keep'))
+  const drop = el('button', { type: 'button', class: 'danger' }, t('Drop changes'))
+  drop.onclick = async () => {
+    err.textContent = ''
+    busy(drop, true)
+    d.hold(true)
+    try {
+      const n = await ask('discardChanges', { key: p.key, vault: p.unsent })
+      d.hold(false)
+      d.close()
+      toast(n ? t('Dropped {n} unsent changes to {name}.', { n, name: c.name }) : t('Nothing was left to drop in {name}.', { name: c.name }))
+      ui.problems = ui.problems.filter((x) => x.key !== p.key || x.unsent !== p.unsent)
+      renderProblems()
+      syncNow()
+    } catch (x) {
+      err.textContent = explain(x)
+      d.hold(false)
+    } finally {
+      busy(drop, false)
+    }
+  }
+  const d = sheet(t('Unsent changes to {name}', { name: c.name }), el('p', {}, lead), lines.length ? el('ul', {}, lines.map((l) => el('li', {}, l))) : null, el('p', { class: 'note' }, after), err, el('div', { class: 'actions' }, keep, drop))
+  // Not the button that drops them: Enter shouldn't.
+  keep.focus()
 }
 
 /** The server's notice (core.js `notice`), until OK: no device shows it again. */
@@ -1339,21 +1382,26 @@ function otpRow(spec) {
   const code = el('span', { class: 'value mono otp' })
   const left = el('span', { class: 'note otp-left' })
   const ring = el('span', { class: 'ring', 'aria-hidden': 'true' })
+  // The code after this one, in the last 5 seconds (UI.md "Item detail").
+  const next = el('span', { class: 'note otp-next' })
+  const group = (c) => `${c.slice(0, c.length / 2)} ${c.slice(c.length / 2)}`
   let current = ''
   const tick = () => {
-    const got = totp(spec, Date.now() / 1000)
+    const now = Math.floor(Date.now() / 1000)
+    const got = totp(spec, now)
     if (!got) return (code.textContent = t('This one-time code setting isn’t valid.'))
     const [c, s] = JSON.parse(got)
     current = c
-    code.textContent = `${c.slice(0, c.length / 2)} ${c.slice(c.length / 2)}`
+    code.textContent = group(c)
     left.textContent = t('{seconds} s', { seconds: s })
     ring.style.setProperty('--left', s / 30)
+    next.textContent = s <= 5 ? t('Next: {code}', { code: `\u2068${group(JSON.parse(totp(spec, now + s))[0])}\u2069` }) : ''
   }
   tick()
   // Two views drawn at once (a refresh while one loads) keep one timer, never a stray one that outlives its view.
   clearInterval(otpTimer)
   otpTimer = setInterval(tick, 1000)
-  return el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('One-time code')), el('div', { class: 'value-row' }, code, ring, left, iconButton('copy', t('Copy one-time code'), () => copy(current))))
+  return el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('One-time code')), el('div', { class: 'value-row' }, code, ring, left, next, iconButton('copy', t('Copy one-time code'), () => copy(current))))
 }
 
 async function trash(s) {
@@ -1542,7 +1590,19 @@ function editor(e) {
     parts.push(el('div', { class: 'field' }, el('span', { class: 'label' }, t('Websites')), list))
     parts.push(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!it.exact_host, onchange: (x) => (it.exact_host = x.target.checked) }), t('Fill only on these exact websites, not other subdomains of their sites')))
   }
-  if (login || it.totp) parts.push(field(t('One-time code'), input({ class: 'mono', value: it.totp ?? '', placeholder: t('otpauth:// link or secret'), oninput: (x) => (it.totp = x.target.value) }), t('Paste the otpauth:// link or the secret the site shows when you turn on two-factor sign-in.')))
+  if (login || it.totp) {
+    const otp = input({ class: 'mono', value: it.totp ?? '', placeholder: t('otpauth:// link or secret'), oninput: (x) => (it.totp = x.target.value) })
+    const scan = async () => {
+      // A pasted secret counts; the camera stops only on a setup link, not on any QR that happens to read as base32.
+      const valid = (x) => totp(x.trim(), 0) != null
+      const text = await scanCode({ title: t('Add a one-time code'), note: t('Scan the QR code the website shows when you turn on two-factor authentication.'), placeholder: 'otpauth://totp/…', ok: (x) => /^otpauth:\/\/totp\//i.test(x.trim()) && valid(x), none: t("That isn't a one-time code setup.") })
+      if (text == null || !otp.isConnected) return
+      if (!valid(text)) return toast(t("That isn't a one-time code setup."))
+      otp.value = it.totp = text.trim()
+      dirty()
+    }
+    parts.push(field(t('One-time code'), el('div', { class: 'inline' }, otp, iconButton('scan-line', t('Scan QR code'), scan)), t('Paste the otpauth:// link or the secret the site shows when you turn on two-factor sign-in.')))
+  }
   const sections = el('div', { class: 'stack' })
   const drawSections = () => sections.replaceChildren(...(it.sections ?? []).map((sec, si) => sectionEditor(it, sec, si, drawSections, dirty)))
   drawSections()
@@ -1568,6 +1628,21 @@ function editor(e) {
         },
         icon('plus'),
         t('Add field'),
+      ),
+      el(
+        'button',
+        {
+          type: 'button',
+          onclick: () => {
+            // With a field to start, as the Apple apps add one (a section with neither isn't kept), named as Add field names it.
+            ;(it.sections ||= []).push({ title: '', fields: [{ label: FIELD_TYPES[0][1], type: 'text', value: '' }] })
+            dirty()
+            drawSections()
+            sections.querySelector('.section-edit:last-of-type legend input')?.focus()
+          },
+        },
+        icon('plus'),
+        t('Add section'),
       ),
     ),
   )
@@ -2504,9 +2579,51 @@ async function changeItemPassword(w, btn) {
 function settingsPage() {
   const lockSel = el(
     'select',
-    { onchange: async (x) => (await ask('setSettings', { lockMinutes: +x.target.value }), say(t('Saved.'))) },
+    { onchange: async (x) => (await ask('setSettings', { lockMinutes: +x.target.value }), (ui.settings = { ...ui.settings, lockMinutes: +x.target.value }), say(t('Saved.'))) },
     [1, 5, 10, 30, 60, 240].map((m) => el('option', { value: m, selected: m === ui.settings?.lockMinutes }, m < 60 ? t('After {n} minutes', { n: m }) : t('After {n} hours', { n: m / 60 }))),
   )
+  const clipSel = el(
+    'select',
+    { onchange: async (x) => (await ask('setSettings', { clipboardSeconds: +x.target.value }), (ui.settings = { ...ui.settings, clipboardSeconds: +x.target.value }), say(t('Saved.'))) },
+    CLEAR_CHOICES.map((s) => el('option', { value: s, selected: s === (ui.settings?.clipboardSeconds ?? 90) }, { 30: t('After 30 seconds'), 90: t('After 90 seconds') }[s] ?? t('After {n} minutes', { n: s / 60 }))),
+  )
+  // Chromium tells a page when the screen locks, once the person allows it: asked as they turn this on, the
+  // browser's prompt needing their click. Firefox and Safari tell a page nothing, so it isn't offered there.
+  const refused = t('Your browser didn’t let Plaintext know when the screen locks. Allow it in the site’s settings, then try again.')
+  const screenNote = el('p', { class: 'note' })
+  const screenBox =
+    SCREEN_LOCK &&
+    el('input', {
+      type: 'checkbox',
+      checked: !!ui.settings?.lockWithScreen,
+      onchange: async (x) => {
+        const box = x.target
+        screenNote.textContent = ''
+        if (box.checked && (await IdleDetector.requestPermission().catch(() => 'denied')) !== 'granted') {
+          box.checked = false
+          return say(refused)
+        }
+        try {
+          await ask('setSettings', { lockWithScreen: box.checked })
+        } catch (e) {
+          box.checked = !box.checked
+          return say(explain(e))
+        }
+        ui.settings = { ...ui.settings, lockWithScreen: box.checked }
+        say(t('Saved.'))
+      },
+    })
+  // On, but the browser no longer allows it (taken back in the site's settings): shown off, and why, rather than a
+  // tick that does nothing.
+  if (screenBox?.checked)
+    navigator.permissions.query({ name: 'idle-detection' }).then((p) => p.state !== 'granted' && ((screenBox.checked = false), (screenNote.textContent = refused)), () => {})
+  // Each server's version (`/v1/info`), filled in as they answer.
+  const servers = [...new Set(ui.accounts.map((a) => a.server))]
+  const versions = servers.map((server) => {
+    const value = el('dd', {}, t('Checking…'))
+    ask('info', { server }).then((i) => (value.textContent = i.version || t('Not reachable')), () => (value.textContent = t('Not reachable')))
+    return [el('dt', {}, servers.length > 1 ? t('Server {host}', { host: hostOf(server) }) : t('Server version')), value]
+  })
   const keys = [
     [`${MOD}F`, t('Search')],
     ['↑ ↓', t('Move through the list')],
@@ -2551,6 +2668,10 @@ function settingsPage() {
         ? t('When you haven’t used it for this long, here or from the toolbar button. Locking it here locks the toolbar button too, and the other way round.')
         : t('When you haven’t used it for this long. Reloading or closing the page locks it too.'),
     ),
+    screenBox && el('label', { class: 'check' }, screenBox, t('Lock when you lock the screen')),
+    screenBox && screenNote,
+    // Only the extension and Chromium can clear it later (core.js `copied`); elsewhere there's no time to choose.
+    (EXTENSION || navigator.userAgentData) && field(t('Clear copied secrets'), clipSel),
     el('h3', {}, t('General')),
     field(
       t('Language'),
@@ -2567,6 +2688,7 @@ function settingsPage() {
     el('h3', {}, t('Keyboard')),
     el('dl', { class: 'keys' }, keys.flatMap(([k, d]) => [el('dt', {}, el('kbd', {}, k)), el('dd', {}, d)])),
     el('h3', {}, t('About')),
+    versions.length > 0 && el('dl', { class: 'keys versions' }, versions.flat()),
     el(
       'p',
       { class: 'note' },
@@ -2578,7 +2700,6 @@ function settingsPage() {
       EXTENSION
         ? t('This is the same open-source code as Plaintext’s web app, packaged inside the extension, and it runs only in your browser.')
         : t('This web app is the same open-source code on every server, built reproducibly from the Plaintext repository, and it runs only in your browser.'),
-      ` ${t('Copied secrets clear from the clipboard after {n} seconds.', { n: CLEAR_S })}`,
     ),
     el('div', { class: 'actions' }, el('button', { type: 'button', onclick: feedback }, icon('message-square'), t('Send feedback…'))),
   )

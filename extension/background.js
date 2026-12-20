@@ -8,7 +8,7 @@
 //            seckeys: {salt, account_id, keys: [{name, cred, session, sealed, added}]}, the security
 //            keys that unlock it here, each sealing a session of its own (DESIGN "Security keys"))
 //            local:<key>  this device's vault and keyring copies, sealed with the Account Key
-//            settings {lockMinutes}
+//            settings {lockMinutes, clipboardSeconds}
 //            app {id, secret}  the pairing with the Plaintext app on this computer: while it's set, every page
 //            question goes to the app instead (lib/app.js, DESIGN "Unlocking through the desktop app")
 //   session  session:<key>  token + Account Key while unlocked (memory only, gone when the browser closes)
@@ -30,7 +30,6 @@ const DEVICE = `${FIREFOX ? 'Firefox' : 'Chrome'} extension`
 const BRANDS = navigator.userAgentData?.brands ?? []
 const BROWSER = FIREFOX ? 'Firefox' : BRANDS.some((b) => b.brand === 'Microsoft Edge') ? 'Edge' : BRANDS.some((b) => b.brand.startsWith('Opera')) ? 'Opera' : 'Chrome'
 const HOST = 'com.borodutch.plaintext'
-const CLEAR_AFTER_S = 90
 /** The server forgets a sign-in waiting for its security key after 5 minutes. */
 const SIGNIN_FOR_MS = 5 * 60_000
 /** The RP ID of the credentials that unlock: a host no web page can have (RFC 6761
@@ -77,7 +76,7 @@ async function dropChanged() {
 const local = async (k) => (await chrome.storage.local.get(k))[k]
 const session = async (k) => (await chrome.storage.session.get(k))[k]
 const accounts = async () => (await local('accounts')) ?? []
-const settings = async () => ({ lockMinutes: 10, ...(await local('settings')) })
+const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, ...(await local('settings')) })
 
 async function save(key, acct) {
   const rev = crypto.randomUUID()
@@ -234,6 +233,9 @@ async function lockIfIdle() {
   if (at && Date.now() > at) await lock()
 }
 
+// Locking the screen locks Plaintext (UI.md "Settings"), where the browser says so: Chrome and Edge do, Firefox may not.
+chrome.idle?.onStateChanged.addListener((state) => state === 'locked' && session('lockAt').then((at) => at && lockNow()))
+
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === 'autolock') session('lockAt').then((at) => at && Date.now() > at && lockNow())
   if (alarm.name === 'signin-expire') serial(awaitingKey)
@@ -248,7 +250,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 async function clearClipboard() {
   if (globalThis.document) return wipe()
   try {
-    await chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['CLIPBOARD'], justification: 'Clear a copied password after 90 seconds' })
+    await chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['CLIPBOARD'], justification: 'Clear a copied password a while after the copy' })
   } catch {
     // Already open.
   }
@@ -438,12 +440,16 @@ async function fromPage(msg) {
       }
       return { rpId: KEY_RP, passkeys }
     }
-    case 'settings':
-      // The full view's own settings (the breach check) stay.
-      await chrome.storage.local.set({ settings: { ...(await local('settings')), lockMinutes: Number(msg.lockMinutes) || 10 } })
+    case 'settings': {
+      // Only what's given changes; the full view's own settings (the breach check) stay. Choices as the pages offer them.
+      const now = { ...(await local('settings')) }
+      if ('lockMinutes' in msg) now.lockMinutes = [1, 5, 10, 30, 60, 240].includes(Number(msg.lockMinutes)) ? Number(msg.lockMinutes) : 10
+      if ('clipboardSeconds' in msg) now.clipboardSeconds = [30, 90, 300].includes(Number(msg.clipboardSeconds)) ? Number(msg.clipboardSeconds) : 90
+      await chrome.storage.local.set({ settings: now })
       // A new idle time counts from now (lockAt is set only while something is unlocked).
-      if (await session('lockAt')) await touch()
+      if ('lockMinutes' in msg && (await session('lockAt'))) await touch()
       return true
+    }
     case 'sync': {
       // `ifOlderThan`: the popup's quiet refresh when it opens.
       if (msg.ifOlderThan && Date.now() - ((await session('lastSync')) ?? 0) < msg.ifOlderThan) return null
@@ -558,11 +564,17 @@ async function fromPage(msg) {
     }
     case 'totp': {
       await ready
-      return JSON.parse(totp(msg.spec, Date.now() / 1000) ?? 'null')
+      // [code, seconds left, the code after it]
+      const now = Math.floor(Date.now() / 1000)
+      const got = JSON.parse(totp(msg.spec, now) ?? 'null')
+      return got && [...got, JSON.parse(totp(msg.spec, now + got[1]))[0]]
     }
-    case 'copied':
-      chrome.alarms.create('clear-clipboard', { delayInMinutes: CLEAR_AFTER_S / 60 })
-      return true
+    case 'copied': {
+      // The seconds it clears in, for the page to say.
+      const { clipboardSeconds } = await settings()
+      chrome.alarms.create('clear-clipboard', { delayInMinutes: clipboardSeconds / 60 })
+      return clipboardSeconds
+    }
     case 'vaults': {
       // Where the popup can add a login: every unlocked account's vaults that take new items, its default first.
       const out = []

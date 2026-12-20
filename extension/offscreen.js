@@ -1,5 +1,5 @@
 // Chrome's background has no page to touch the clipboard from, so it opens this
-// one to clear a copied secret after 90 seconds.
+// one to clear a copied secret once its time (Settings) is up.
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || msg?.action !== 'wipe-clipboard') return false
   const onCopy = (e) => {

@@ -133,6 +133,25 @@ export function explain(e) {
 export function problemText(p) {
   return p.tpl ? say(p) : t(p.text.split(' (plaintext ')[0])
 }
+/** What dropping a vault's unsent changes would lose (the core's `unsentChanges`), for the popup's and the web
+ *  app's review: `{lead, lines, after}`. */
+export function unsentText(c) {
+  const shown = c.changed.slice(0, 8)
+  const lines = [
+    shown.length && (c.changed.length > shown.length ? t('Added or edited: {items} and {n} more', { items: shown.join(', '), n: c.changed.length - shown.length }) : t('Added or edited: {items}', { items: shown.join(', ') })),
+    c.deleted && t('{n} items deleted', { n: c.deleted }),
+    c.renamed && t("The vault's name or description changed"),
+  ].filter(Boolean)
+  const lead = c.unlisted
+    ? lines.length
+      ? t("{name} isn't shared with you any more, so these changes on this device can't be sent:", { name: c.name })
+      : t("{name} isn't shared with you any more, so these changes on this device can't be sent.", { name: c.name })
+    : lines.length
+      ? t("You can only read {name} now, so these changes on this device can't be sent:", { name: c.name })
+      : t("You can only read {name} now, so these changes on this device can't be sent.", { name: c.name })
+  const after = c.unlisted ? t("This device has the only copy of these changes, so they can't be recovered once dropped.") : t('Dropping them downloads the vault again from the server. Copy out anything you want to keep first.')
+  return { lead, lines, after }
+}
 /** A message the background made from a template (tabs.js fail, said) in this language; an `error` in it is the
  *  core's English, translated too. Else its English text, looked up. */
 const say = (m) => (m.tpl ? t(m.tpl, m.vars?.error ? { ...m.vars, error: t(String(m.vars.error).split(' (plaintext ')[0]) } : m.vars) : t(m.message))
@@ -190,8 +209,8 @@ function drawBrand(t, b) {
   t.replaceChildren(svg)
 }
 
-const CLEAR_S = 90
-/** Copy, and have the background clear the clipboard (after 90 seconds, or Safari's app's time).
+const CLEAR_S = 90 // an older background's `true`
+/** Copy, and have the background clear the clipboard (after the chosen time, or the desktop app's).
  *  `viaApp` (Safari): the Mac app copies, as it copies itself: to this Mac only (no Universal Clipboard) and
  *  hidden from clipboard managers. An older app can't, so then the page copies. */
 export async function copy(text, say, viaApp = false) {

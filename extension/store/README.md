@@ -90,7 +90,9 @@ end-to-end encrypted Plaintext password vaults.
   installed or updated, when the person fills a login there, and on Linux registers the extension's packaged
   passkey scripts while it is paired with the Plaintext desktop app. It never runs code from anywhere else.
 - `alarms`: locks the extension after the idle time the person chose, and clears a copied password from the
-  clipboard after 90 seconds.
+  clipboard after the time they chose (90 seconds unless they change it).
+- `idle`: locks the extension when the person locks the computer's screen. It reads only whether the screen is
+  locked, nothing else.
 - `offscreen` (Chrome and Edge): the background service worker has no page to reach the clipboard from, so it opens
   an offscreen document, with the CLIPBOARD reason, only to clear a copied password.
 - `contextMenus`: adds Open Plaintext to the toolbar button's own right-click menu, which opens the full app inside

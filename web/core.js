@@ -12,7 +12,8 @@
 //             the passkeys and security keys that unlock it here, each sealing a session of its own
 //             under its PRF output, as the extension keeps them (DESIGN "Security keys"))
 //   local:<key>  this device's vault and keyring copies, sealed with the Account Key
-//   settings  {lockMinutes, breachCheck}  (breachCheck: the person turned the breach check on)
+//   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck}  (breachCheck: the person turned the breach
+//             check on; lockWithScreen: lock when the screen locks, where the browser tells a page, `IdleDetector`)
 // Memory only: each unlocked account's session (token and Account Key, the key only inside the core), so reloading locks.
 //
 // Opened inside the browser extension (its full view, extension/package.py), the same pages keep nothing of
@@ -32,7 +33,11 @@ export { deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemKin
 export const EXTENSION = /^(chrome|moz)-extension:$/.test(location.protocol)
 /** Plaintext Cloud, or the server this copy of the app came from (a self-hosted one). */
 export const DEFAULT_SERVER = EXTENSION || location.hostname === 'getplaintext.org' ? 'https://vault.getplaintext.org' : location.origin
-export const CLEAR_S = 90
+/** The browser tells a page when the screen locks (`IdleDetector`, Chromium): `lockWithScreen` can be offered. */
+export const SCREEN_LOCK = !EXTENSION && 'IdleDetector' in globalThis
+let screenWatch = null // the running detector's AbortController (`watchScreen`)
+/** How long a copied secret stays on the clipboard: the settings' `clipboardSeconds` choices. */
+export const CLEAR_CHOICES = [30, 90, 300]
 const BROWSER = /Firefox\//.test(navigator.userAgent) ? 'Firefox' : /Edg\//.test(navigator.userAgent) ? 'Edge' : /Chrome\//.test(navigator.userAgent) ? 'Chrome' : /Safari\//.test(navigator.userAgent) ? 'Safari' : 'a browser'
 // The extension's sessions are named as its background names them.
 const DEVICE = EXTENSION ? `${BROWSER === 'Firefox' ? 'Firefox' : 'Chrome'} extension` : `Web app in ${BROWSER}`
@@ -105,9 +110,32 @@ export const accounts = async () => (await get('accounts')) ?? []
 /** The extension is paired with the desktop app, whose vaults it fills from instead (extension/lib/app.js). */
 export const appPaired = async () => EXTENSION && !!(await get('app'))
 export async function settings() {
-  const s = { lockMinutes: 10, breachCheck: false, ...(await get('settings')) }
+  const s = { lockMinutes: 10, clipboardSeconds: 90, lockWithScreen: false, breachCheck: false, ...(await get('settings')) }
   lockMs = s.lockMinutes * 60_000
+  clearS = s.clipboardSeconds
+  watchScreen(s.lockWithScreen)
   return s
+}
+
+/** Where the browser tells a page that the screen locked (`IdleDetector`, Chromium) and the person turned it on: lock
+ *  then too. The permission is asked when they turn it on (app.js); a page that hasn't it watches nothing. In the
+ *  extension the background watches (chrome.idle). */
+let screenWanted = false // the latest `on`, which a call still asking for the permission checks again
+async function watchScreen(on) {
+  screenWanted = on
+  if (!on || !SCREEN_LOCK) return screenWatch?.abort(), (screenWatch = null)
+  if (screenWatch) return
+  const granted = (await navigator.permissions.query({ name: 'idle-detection' }).catch(() => null))?.state === 'granted'
+  if (!granted || screenWatch || !screenWanted) return
+  const c = (screenWatch = new AbortController())
+  try {
+    const d = new IdleDetector()
+    d.addEventListener('change', () => d.screenState === 'locked' && open.size && lock())
+    await d.start({ threshold: 60_000, signal: c.signal })
+  } catch {
+    // Refused after all (the permission taken back): the next settings read tries again.
+    if (screenWatch === c) screenWatch = null
+  }
 }
 
 // ---------- Accounts ----------
@@ -181,12 +209,13 @@ async function save(key, acct) {
   if (held && accountsCache.some((x) => x.key === key) && !unmerged.has(key)) await set(`local:${key}`, acct.localState())
 }
 
-/** Sync, keep the copies, and say what the user should know: `[{text, key}]`. */
+/** Sync, keep the copies, and say what the user should know: `[{text, key, unsent}]`, `unsent` a vault whose
+ *  changes can't be sent (`unsentChanges`, `discardChanges`). */
 async function syncOne(key, acct) {
   dropWatch() // a sync that fails partway may still have changed items
   let problems
   try {
-    problems = JSON.parse(await acct.sync()).map((p) => ({ text: cap(p.text), key }))
+    problems = JSON.parse(await acct.sync()).map((p) => ({ text: cap(p.text), key, unsent: p.unsent }))
     problems.unshift(...notice(key, acct))
   } catch (e) {
     // Not one this page locked meanwhile, whose logout is what the server answered.
@@ -386,6 +415,7 @@ function keyStepFor(key, server, p, sealed) {
 let lastActive = Date.now()
 let importing = 0 // imports running: one the person started counts as use while it runs (see the 15 s check)
 let lockMs = 10 * 60_000 // settings' lockMinutes, kept here for the checks that can't wait for storage
+let clearS = 90 // and its clipboardSeconds
 let onLock = () => {}
 /** `f` runs whenever Plaintext locks (idle, another tab took over, or by hand). */
 export const whenLocked = (f) => (onLock = f)
@@ -1235,6 +1265,15 @@ const handlers = {
   leaveVault({ key, vault }) {
     return serial(() => change(key, (a) => a.leaveVault(vault)))
   },
+  /** What a vault's changes that can't be sent are: `{name, changed, deleted, renamed, unlisted}`. */
+  unsentChanges({ key, vault }) {
+    // A read: nothing to keep afterwards.
+    return serial(() => acct(key).unsentChanges(vault)).then(JSON.parse)
+  },
+  /** Drop them, downloading the vault again (`change` keeps the copy, so a restored one can't bring them back): how many went. */
+  discardChanges({ key, vault }) {
+    return serial(() => change(key, (a) => a.discardChanges(vault)))
+  },
   /** Someone by exact username: `{username, fingerprint, verified}`. */
   findPerson({ key, username }) {
     return serial(() => change(key, (a) => a.findPerson(username))).then(JSON.parse)
@@ -1549,13 +1588,14 @@ const handlers = {
   },
 
   /** What to say after a copy (lib/ui.js `copy`). */
-  copied() {
+  async copied() {
+    await settings()
     // The background clears it, even once this page is closed.
-    if (EXTENSION) return tell('copied'), t('Copied. Clears in {seconds} s.', { seconds: CLEAR_S })
+    if (EXTENSION) return tell('copied'), t('Copied. Clears in {seconds} s.', { seconds: clearS })
     clearLater()
     // Only Chromium lets a page write the clipboard later, without a click.
     return navigator.userAgentData
-      ? t('Copied. Clears in {seconds} s, or when Plaintext locks, while this page stays open.', { seconds: CLEAR_S })
+      ? t('Copied. Clears in {seconds} s, or when Plaintext locks, while this page stays open.', { seconds: clearS })
       : t("Copied. This browser doesn't let Plaintext clear it later, so clear the clipboard yourself when you're done.")
   },
 }
@@ -1678,12 +1718,12 @@ async function settleUnlocked(key, account, server, at, trust) {
 }
 
 let clearTimer
-/** Clear the clipboard 90 seconds after a copy. Browsers let a page write it only
+/** Clear the clipboard a while after a copy (`clipboardSeconds`). Browsers let a page write it only
  *  while it has the focus, so a clear that comes while it hasn't waits for it. */
 function clearLater() {
   clearTimeout(clearTimer)
   removeEventListener('focus', clearNow) // an earlier copy's clear, waiting for the focus
-  clearTimer = setTimeout(clearNow, CLEAR_S * 1000)
+  clearTimer = setTimeout(clearNow, clearS * 1000)
 }
 function clearNow() {
   if (!document.hasFocus()) return addEventListener('focus', clearNow, { once: true })

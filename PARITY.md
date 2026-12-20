@@ -397,8 +397,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Security keys as sign-in keys, with recovery codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The iPad adds keys only on Plaintext Cloud: it has no NFC, and Apple's API covers only Plaintext Cloud's domain (DESIGN "What Apple allows"). |
 | Biometric unlock | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | Web and extension: browsers give pages no biometric API, so a passkey or security key unlocks instead. CLI: through the paired desktop app. |
 | Several accounts, unlocked together | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Auto-lock after idle time and when the device locks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | — | The web app can learn of a screen lock only where the browser has `IdleDetector` (Chromium); Firefox and Safari give pages no signal. CLI: an unlock lasts 12 hours per terminal, with `plaintext lock`. |
-| Clipboard clear time setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | — | Browsers can't mark a copy as sensitive. The CLI prints, never copies. |
+| Auto-lock after idle time and when the device locks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The web app can learn of a screen lock only where the browser has `IdleDetector` (Chromium), and only once the person turns *Lock when you lock the screen* on and allows it; Firefox and Safari give pages no such signal. The extension listens to `chrome.idle` (`locked`), which Chromium reports on Windows and the Mac; Firefox may not, nor Chromium on a Linux desktop without a screensaver service (sway, Hyprland), so its settings promise it on neither. CLI: an unlock lasts 12 hours per terminal, with `plaintext lock`. |
+| Clipboard clear time setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | Browsers can't mark a copy as sensitive. The CLI prints, never copies. |
 | Change password; devices and sessions; delete account | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Plan and Subscribe | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | In-app purchase only where a store sells it (App Store, Google Play). |
 | Teams | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -408,7 +408,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Share-link page address setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | The web app (and the extension's full view) links to its own server's page. CLI: `PLAINTEXT_LINK_PAGE`. |
 | Website icons (brand logos, site icons, the setting) | #1737 | #1737 | #1737 | #1745 | #1752 | ✓ | ✓ | ✓ | — | The web app and the extension have the built-in logos only, and so no setting: a browser can't check where a site's name resolves or keep its cookies out before asking it for an icon, as DESIGN.md "Website icons" requires. Paired with the Linux app the extension gets each row's logo from it. Paired with Windows or the Mac it shows monograms until those apps send each row's logo (#1752, #1737), and Safari's until the Mac app also answers `brandTile`, passed on to it by lib/app.js (Safari's extension has no WebAssembly). No icons in a terminal. |
 | Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | #1763 | #1763 | ✓ | Only the Apple apps, Linux and the CLI (`whoami`) show the server's version. |
+| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | ✓ | ✓ | ✓ | The Apple apps, Linux, the web app, the extension's full view and the CLI (`whoami`) show each server's version. |
 | Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
@@ -419,10 +419,10 @@ Every feature is in every app, and a release waits until each app has every feat
 | Filter by tag | #1738 | ✓ | ✓ | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
 | Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux has it in the sidebar's tag menu, through ffi `retag`, which the other apps call too. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
-| One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | ✓ | The web app and the popup don't preview the next code. |
-| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | #1763 | #1763 | ✓ | CLI: takes the pasted `otpauth://` link. |
+| One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
+| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
 | Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `add --kind K` starts from the kind's template, and `--field` fills its fields by label. |
-| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | #1763 | #1763 | ✓ | Only the Apple apps, Linux and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
+| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | ✓ | ✓ | ✓ | The Apple apps, Linux, the web app, the extension's full view and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
 | Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -435,7 +435,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | #1763 | ✓ | ✓ | CLI: `plaintext vault reset`. |
+| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
 | Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | #1760 | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |

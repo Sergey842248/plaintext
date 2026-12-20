@@ -26,6 +26,7 @@ async function refresh() {
   dropUnstored()
   servers = st.accounts.map((a) => a.server)
   $('lock').value = String(st.lockMinutes)
+  $('clip').value = String(st.clipboardSeconds)
   $('accounts').replaceChildren(
     ...(st.accounts.length
       ? st.accounts.map((a, i) => {
@@ -407,6 +408,19 @@ if (handed) {
     })
     .catch((x) => step.replaceChildren(el('p', { class: 'error' }, explain(x))))
 }
+
+// The choices the web app's Settings offer (web/core.js CLEAR_CHOICES); the Plaintext app, once paired, keeps its own.
+$('clip').replaceChildren(...[[30, t('After 30 seconds')], [90, t('After 90 seconds')], [300, t('After {n} minutes', { n: 5 })]].map(([s, l]) => el('option', { value: s }, l)))
+$('clip').addEventListener('change', () => {
+  $('clip-msg').textContent = ''
+  ask('settings', { clipboardSeconds: $('clip').value }).catch((x) => {
+    $('clip-msg').textContent = explain(x)
+    ask('status').then((st) => ($('clip').value = String(st.clipboardSeconds)), () => {})
+  })
+})
+// Chrome and Edge tell the background when the screen locks (background.js, chrome.idle); Firefox may not, nor Chromium
+// on a Linux desktop without the screensaver D-Bus service (sway, Hyprland), so there it is not promised.
+$('locks').textContent = FIREFOX || /Linux/.test(navigator.userAgent) ? t('Plaintext also locks when you quit the browser.') : `${t('Plaintext also locks when you quit the browser.')} ${t('Plaintext also locks when you lock the screen.')}`
 
 $('lock').addEventListener('change', () => {
   $('lock-msg').textContent = ''
