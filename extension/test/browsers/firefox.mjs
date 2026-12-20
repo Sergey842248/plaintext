@@ -48,7 +48,11 @@ await d.wait(async () => {
   return false
 }, 15000)
 // These checks fill without pressing the page's button: Sign in automatically off (autofill-firefox.mjs covers it).
-await d.executeScript("const e = document.getElementById('auto'); if (e.checked) e.click()")
+// A click before setup.js has run saves nothing (and its first read turns the switch back on): click until it's saved.
+await d.wait(async () => {
+  await d.executeScript("const e = document.getElementById('auto'); if (e.checked) e.click()")
+  return (await jsAsync(async () => (await chrome.storage.local.get('autofill')).autofill?.auto === false && !document.getElementById('auto').checked)) === true
+}, 15000)
 await $('#server').sendKeys(server)
 await $('#sk').sendKeys(secretKey)
 await $('#pw').sendKeys(password)

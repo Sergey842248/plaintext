@@ -42,7 +42,12 @@ log('extension base', base)
 await setup.setViewport({ width: 800, height: 900 })
 await setup.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }])
 // These checks fill without pressing the page's button: Sign in automatically off (autofill.mjs covers it).
-await setup.$eval('#auto', (e) => e.checked && e.click())
+// A click before setup.js has run saves nothing (and its first read turns the switch back on): click until it's saved.
+await setup.waitForFunction(async () => {
+  const e = document.querySelector('#auto')
+  if (e.checked) e.click()
+  return (await chrome.storage.local.get('autofill')).autofill?.auto === false && !e.checked
+}, { polling: 200, timeout: 15000 })
 await setup.type('#server', server)
 await setup.type('#sk', secretKey)
 await setup.type('#pw', password)

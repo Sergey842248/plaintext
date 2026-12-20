@@ -6,7 +6,7 @@ This is a test build for Chrome and Firefox. It fills logins, saves new ones and
 
 The test builds are handed over as files, not through a store: `plaintext-chrome-….zip` and `plaintext-firefox-….xpi` in `~/Downloads/plaintext-test/`.
 
-**Chrome (or Chromium, Edge, Brave, Arc):**
+**Chrome (or Chromium, Edge, Brave, Arc, Vivaldi):**
 1. Unzip `plaintext-chrome-….zip`.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder.
