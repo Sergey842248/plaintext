@@ -28,6 +28,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 docs = root / "docs"
 mem = root / "i18n" / "site"
 ORIGIN = "https://getplaintext.org"
+BLOG = "https://blog.getplaintext.org"  # in every language too, at BLOG/<folder>/
 
 # (folder, BCP 47 tag, name in the language itself, og:locale), ABS+'s 21 languages, as absplus.app names them.
 LANGS = [("ar", "ar", "العربية", "ar_AR"), ("de", "de", "Deutsch", "de_DE"), ("es", "es", "Español", "es_ES"),
@@ -41,8 +42,8 @@ TAG = {f: c for f, c, *_ in LANGS}
 RTL = {"ar"}
 # field.js draws its phrases with ASCII glyphs, so these keep the English ones.
 NOT_LATIN = {"ar", "hi", "ja", "ko", "ru", "th", "uk", "zh-hans", "zh-hant"}
-# Pages that stay English and are listed in the sitemap as they are.
-OTHER_URLS = ["/terms/", "/privacy/", "/fr/terms/", "/fr/privacy/"]
+# Pages that stay English, with the French ones as their only alternate (hreflang as in their <head>).
+LEGAL = ["/terms/", "/privacy/"]
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 INLINE = {"a", "abbr", "b", "bdi", "br", "cite", "code", "em", "i", "kbd", "mark", "q", "s", "samp", "small", "span",
@@ -57,7 +58,7 @@ TOKEN = re.compile(r"<!--.*?-->|<![^>]*>|</([a-zA-Z][\w-]*)\s*>"
                    r"|<([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>\"']+))?)*)\s*(/?)>", re.S)
 ATTR = re.compile(r"([^\s=>/]+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"']+)))?")
 PLACE = re.compile(r"<(/?)([a-z]+)(\d+)(/?)>")
-BLOCK = re.compile(r"(<!-- (hreflang|languages) -->)(.*?)(<!-- /\2 -->)", re.S)
+BLOCK = re.compile(r"(<!-- (hreflang|locales|languages) -->)(.*?)(<!-- /\2 -->)", re.S)
 
 
 class El:
@@ -265,6 +266,8 @@ def href(h, d):
     """A link on a page in language d: the home page and the docs have a copy in d, French also privacy and terms."""
     if d == "en":
         return h
+    if h.rstrip("/") == BLOG:
+        return f"{BLOG}/{d}/"
     if h == "/" or h.startswith(("/#", "/docs/", "/?")):
         return f"/{d}{h}"
     if d == "fr" and h.startswith(("/privacy/", "/terms/")):
@@ -427,8 +430,10 @@ def translate(page, d, t):
 
     def block(m):
         if m.group(2) == "hreflang":
-            links = [("en", "/")] + [(c, f"/{f}/") for f, c, *_ in LANGS] + [("x-default", "/")]
-            inner = "".join(f'\n<link rel="alternate" hreflang="{c}" href="{ORIGIN}{p[:-1]}{page.url}">' for c, p in links) + "\n"
+            inner = "".join(f'\n<link rel="alternate" hreflang="{c}" href="{u}">' for c, u in alternates(page.url)) + "\n"
+        elif m.group(2) == "locales":
+            own = "en_US" if d == "en" else next(o for f, *_, o in LANGS if f == d)
+            inner = "".join(f'\n<meta property="og:locale:alternate" content="{o}">' for o in ["en_US"] + [o for *_, o in LANGS] if o != own) + "\n"
         else:
             label = html.escape(t("Language")) if d != "en" else "Language"
             items = [("en", "", "English", "en")] + [(f, f"/{f}", n, c) for f, c, n, _ in LANGS]
@@ -439,14 +444,23 @@ def translate(page, d, t):
     return BLOCK.sub(block, out)
 
 
+def alternates(url):
+    """A translated page's hreflang alternates, (tag, address): in its <head> and in the sitemap."""
+    return [("en", ORIGIN + url)] + [(c, f"{ORIGIN}/{f}{url}") for f, c, *_ in LANGS] + [("x-default", ORIGIN + url)]
+
+
 def sitemap():
-    urls = []
+    urls = []  # (address, its alternates)
     for path in pages():
-        u = "/" + path[: -len("index.html")]
-        urls += [u] + [f"/{f}{u}" for f, *_ in LANGS]
-    urls += OTHER_URLS
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"  <url><loc>{ORIGIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+        alt = alternates("/" + path[: -len("index.html")])
+        urls += [(u, alt) for c, u in alt[:-1]]
+    for u in LEGAL:
+        alt = [("en", ORIGIN + u), ("fr", f"{ORIGIN}/fr{u}")]
+        urls += [(u, alt) for c, u in alt]
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "".join(f"  <url><loc>{u}</loc>" + "".join(f'\n    <xhtml:link rel="alternate" hreflang="{c}" href="{a}"/>' for c, a in alt)
+                      + "\n  </url>\n" for u, alt in urls) + "</urlset>\n")
 
 
 def outputs():
@@ -505,7 +519,12 @@ def main():
             bad += [f"{d}: {k[:70]!r}: {p}" for k, v in have.items() if k in want for p in problems(k, v)]
         for path in pages():
             src = (docs / path).read_text()
-            bad += [f"docs/{path} has no <!-- {b} --> block" for b in ("hreflang", "languages") if f"<!-- {b} -->" not in src]
+            bad += [f"docs/{path} has no <!-- {b} --> block" for b in ("hreflang", "locales", "languages") if f"<!-- {b} -->" not in src]
+            page = Page(path)
+            for el in page.attr_keys(None)[1]:
+                data = json.loads(page.src[el.kids[0].start:el.kids[0].stop])
+                if not isinstance(data, dict) or data.get("inLanguage") != "en":
+                    bad.append(f'docs/{path}: its JSON-LD needs "inLanguage": "en"')
         made = outputs()
         kept = {"fr/privacy/index.html", "fr/terms/index.html"}  # by hand, checked by tools/legal-fr.py
         bad += [f"docs/{p.relative_to(docs)} isn't generated any more: delete it" for d in folders

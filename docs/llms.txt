@@ -1,0 +1,105 @@
+# Plaintext
+
+> Plaintext ([getplaintext.org](https://getplaintext.org/)) is an open-source, post-quantum password manager where every item is encrypted on your device before it leaves, so the server only ever stores ciphertext. Self-hosting is free under the MIT license, and Plaintext Cloud is $3.49 a year or $0.99 a month.
+
+## What it does
+
+- Stores logins, payment cards, secure notes, passkeys, one-time codes (TOTP), crypto wallets, and file attachments in end-to-end encrypted vaults, with built-in Watchtower checks for weak, reused, or breached passwords.
+- Shares vaults with family, teammates, and AI agents using per-vault roles (`owner`, `writer`, `reader`), expiry dates, signed rosters, audit logs, direct inbox sends, and share links whose decryption key stays in the URL fragment (`#`).
+- Supports multiple accounts on different servers (such as a self-hosted home server alongside a Plaintext Cloud account) side by side in the same client.
+- Imports from 1Password, Bitwarden, and Credential Exchange on Android, and exports to standard unencrypted Bitwarden JSON at any time.
+
+## Security model and known limits
+
+- **Hostile-server threat model:** Plaintext assumes the server may be compromised or actively malicious. Items are encrypted on your devices with keys derived from your password and a 128-bit Secret Key created on your first device that the server never receives in the clear. Argon2id (64 MiB, t=3, p=1, salt derived from the Secret Key) and HKDF-SHA256 derive the Account Unlock Key and the login key; there is no prelogin call for the server to downgrade parameters.
+- **Cryptography:** Every item is a single `XChaCha20-Poly1305` AEAD blob (`0x01 || nonce(24) || ciphertext`) bound to its vault and item ID in associated data, with item JSON padded to 256-byte multiples and attachments padded to Padmé steps. Vault keys, shared items, and inbox messages are sealed with hybrid `X25519 + ML-KEM-768` (FIPS 203, X-Wing combiner). Identities, rosters, manifests, messages, and logins are signed with hybrid `Ed25519 + ML-DSA-65` (FIPS 204), requiring both halves to verify. App and CLI HTTPS connections offer `X25519MLKEM768` key exchange first (actual negotiation depends on the server's TLS).
+- **Tamper detection and no escrow:** Signed manifests and per-device rollback counters detect dropped, added, altered, or replayed items. Contact keys are pinned on first use and verified by fingerprint or invite. There is no key escrow or admin recovery: losing your password, or losing both your Secret Key and every signed-in device, makes the vault unrecoverable.
+- **Early development:** Plaintext is in early development and no outside security audit has been published yet. See [DESIGN.md](https://github.com/backmeupplz/plaintext/blob/main/DESIGN.md) for the full protocol and [PARITY.md](https://github.com/backmeupplz/plaintext/blob/main/PARITY.md) for feature gaps against 1Password.
+- **Server-visible metadata:** The server sees usernames, public keys, device names, IP addresses (used in memory for rate limiting and held up to about 15 minutes during pending security-key sign-ins), who shares which vault with which role, item counts, padded sizes, write times, and vault audit logs.
+- **Sync and availability limits:** A new device trusts its first sync, and unverified contacts rely on trust on first use until verified by fingerprint or invite. A hostile server can refuse service, delete stored data, or keep two devices forked on separate consistent branches until compared out of band.
+- **Post-quantum exceptions:** (1) The 128-bit Secret Key has about 64 bits of security under Grover's algorithm (guessing the password still requires an Argon2id run per guess against the server's database); (2) FIDO2 security keys sign with hardware ECDSA or Ed25519 (guarding session possession only, never vault keys) and CTAP PIN key agreement uses P-256 ECDH; (3) website passkeys use each site's requested algorithm (P-256 today); (4) 120-bit SHA-256 fingerprints take about 2^60 quantum hash evaluations; (5) TLS server certificates and handshake authentication remain classical.
+
+## Pricing
+
+- **Self-hosted:** Free forever under the MIT license, with every feature and client included and storage limited only by your own disk.
+- **Plaintext Cloud** (checked 2026-12-19): $3.49 a year or $0.99 a month per account, including 10 GB of encrypted storage and nightly encrypted backups. New accounts start with a 14-day free trial and 1 GB of storage with no card needed. Lapsed accounts become read-only so you can always read and export everything; an account may be deleted only after staying read-only for 12 months with no sign-in following advance warning.
+
+## Clients and stores
+
+Every native app calls one shared Rust core for all cryptography (checked 2026-12-19):
+
+- **iPhone, iPad, and Mac** (SwiftUI, system AutoFill provider, and Safari extension on Mac): [App Store](https://apps.apple.com/app/id6840159660)
+- **Android** (Kotlin, Android Autofill service, Credential Manager passkeys on Android 14+): [Google Play](https://play.google.com/store/apps/details?id=com.borodutch.plaintext)
+- **Browser extension:** Live on the [Chrome Web Store](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho) (Chrome, Brave, and other Chromium browsers) and [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe). The Firefox Add-ons version is currently in review at Mozilla. On Mac, the Safari extension comes inside the App Store app.
+- **Linux and Windows desktop apps:** GTK4 + libadwaita on Linux (`.deb`, `.rpm`, AppImage, tarball, apt/dnf repositories, AUR) and a native Windows 10/11 app with Windows Hello (installer signed with Borodutch's own certificate or portable zip while Microsoft Store review is pending), published on [GitHub Releases](https://github.com/backmeupplz/plaintext/releases/latest).
+- **Web app:** Static client served from [getplaintext.org/app](https://getplaintext.org/app/) so vault servers do not serve code that touches keys by default.
+- **Command line (`plaintext`):** Install via the [install script](https://getplaintext.org/install), Homebrew (`backmeupplz/tap/plaintext`), npm (`plaintext-cli`), Scoop, Chocolatey (`plaintext`), apt/dnf, AUR, crates.io (`plaintext-cli`), or release binaries.
+
+## Self-hosting
+
+- The server is a single static Rust binary backed by SQLite, available on GitHub Container Registry (`ghcr.io/backmeupplz/plaintext-server`) and Docker Hub (`backmeupplz/plaintext-server`) for `amd64` and `arm64`, as static Linux and macOS binaries, in the TrueNAS community apps catalog, and via the [Plaintext Umbrel app store](https://github.com/backmeupplz/plaintext-apps).
+- Put the server behind HTTPS at your own domain, LAN address, or Tailscale name and set `PLAINTEXT_URL` to that address. See the [self-hosting guide](https://getplaintext.org/docs/self-hosting/).
+
+## AI agents and MCP
+
+- Create scoped accounts for scripts or AI agents with `plaintext agent create NAME --vault VAULT --role reader --expires 30d`, which issues a `ptk_...` key once and grants only the vault keys you assign. Every agent read and write appears in `plaintext vault audit`.
+- Inject secrets into commands and templates without printing them using `pt://Vault/Item/field` references with `plaintext run` and `plaintext inject`.
+- Run `plaintext mcp` as a local Model Context Protocol server (listed in the official MCP Registry as `org.getplaintext/plaintext`, with a `.mcpb` bundle for Claude Desktop in releases after 0.1.8) for Claude Code, Claude Desktop, and Cursor. By default it returns `pt://` references instead of raw secret values (unless `PLAINTEXT_MCP_REVEAL=1`), can run commands with secrets injected, and can generate crypto wallets inside the vault (`create_wallet`). Because a model with shell access can still reach whatever its agent account can read, vault scoping is the real security boundary.
+
+## Privacy
+
+- There are no ads and no third-party analytics or trackers in the apps, browser extension, web app, or website.
+- The apps and browser extension count nothing. The marketing site counts anonymous first-party visits and sign-up funnel steps without cookies or IP addresses (daily aggregates deleted after 90 days; nothing is sent if the browser sends Global Privacy Control or Do Not Track).
+- Plaintext Cloud does not ask for your name, email address, or phone number (Stripe collects billing details as merchant of record for card subscriptions; Apple or Google handles in-app store subscriptions). Full details are in the [privacy policy](https://getplaintext.org/privacy/).
+
+## Links
+
+- [Home](https://getplaintext.org/)
+- [Web app](https://getplaintext.org/app/)
+- [Documentation overview](https://getplaintext.org/docs/)
+- [Self-hosting guide](https://getplaintext.org/docs/self-hosting/)
+- [Apps guide](https://getplaintext.org/docs/apps/)
+- [Browser extension guide](https://getplaintext.org/docs/extension/)
+- [Command line guide](https://getplaintext.org/docs/cli/)
+- [Sharing vaults and links](https://getplaintext.org/docs/sharing/)
+- [AI agents and MCP](https://getplaintext.org/docs/agents/)
+- [Security model and known limits](https://getplaintext.org/docs/security/)
+- [Plaintext blog](https://blog.getplaintext.org/)
+- [Privacy policy](https://getplaintext.org/privacy/)
+- [Terms of use](https://getplaintext.org/terms/)
+- [Source code on GitHub](https://github.com/backmeupplz/plaintext)
+- [Source code on Forgejo](https://git.borodutch.com/backmeupplz/plaintext)
+- [Latest releases](https://github.com/backmeupplz/plaintext/releases/latest)
+- [Protocol design (DESIGN.md)](https://github.com/backmeupplz/plaintext/blob/main/DESIGN.md)
+- [1Password feature parity (PARITY.md)](https://github.com/backmeupplz/plaintext/blob/main/PARITY.md)
+- [App Store (iPhone, iPad, Mac)](https://apps.apple.com/app/id6840159660)
+- [Google Play (Android)](https://play.google.com/store/apps/details?id=com.borodutch.plaintext)
+- [Chrome Web Store](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe)
+- Contact: `support@borodutch.com`
+
+## Translations
+
+Plaintext's site, documentation, and blog are available in 21 additional languages:
+
+- `ar`: [Home](https://getplaintext.org/ar/) · [Docs](https://getplaintext.org/ar/docs/) · [Blog](https://blog.getplaintext.org/ar/)
+- `de`: [Home](https://getplaintext.org/de/) · [Docs](https://getplaintext.org/de/docs/) · [Blog](https://blog.getplaintext.org/de/)
+- `es`: [Home](https://getplaintext.org/es/) · [Docs](https://getplaintext.org/es/docs/) · [Blog](https://blog.getplaintext.org/es/)
+- `fr`: [Home](https://getplaintext.org/fr/) · [Docs](https://getplaintext.org/fr/docs/) · [Blog](https://blog.getplaintext.org/fr/)
+- `hi`: [Home](https://getplaintext.org/hi/) · [Docs](https://getplaintext.org/hi/docs/) · [Blog](https://blog.getplaintext.org/hi/)
+- `id`: [Home](https://getplaintext.org/id/) · [Docs](https://getplaintext.org/id/docs/) · [Blog](https://blog.getplaintext.org/id/)
+- `it`: [Home](https://getplaintext.org/it/) · [Docs](https://getplaintext.org/it/docs/) · [Blog](https://blog.getplaintext.org/it/)
+- `ja`: [Home](https://getplaintext.org/ja/) · [Docs](https://getplaintext.org/ja/docs/) · [Blog](https://blog.getplaintext.org/ja/)
+- `ko`: [Home](https://getplaintext.org/ko/) · [Docs](https://getplaintext.org/ko/docs/) · [Blog](https://blog.getplaintext.org/ko/)
+- `nl`: [Home](https://getplaintext.org/nl/) · [Docs](https://getplaintext.org/nl/docs/) · [Blog](https://blog.getplaintext.org/nl/)
+- `pl`: [Home](https://getplaintext.org/pl/) · [Docs](https://getplaintext.org/pl/docs/) · [Blog](https://blog.getplaintext.org/pl/)
+- `pt-br`: [Home](https://getplaintext.org/pt-br/) · [Docs](https://getplaintext.org/pt-br/docs/) · [Blog](https://blog.getplaintext.org/pt-br/)
+- `pt-pt`: [Home](https://getplaintext.org/pt-pt/) · [Docs](https://getplaintext.org/pt-pt/docs/) · [Blog](https://blog.getplaintext.org/pt-pt/)
+- `ru`: [Home](https://getplaintext.org/ru/) · [Docs](https://getplaintext.org/ru/docs/) · [Blog](https://blog.getplaintext.org/ru/)
+- `sv`: [Home](https://getplaintext.org/sv/) · [Docs](https://getplaintext.org/sv/docs/) · [Blog](https://blog.getplaintext.org/sv/)
+- `th`: [Home](https://getplaintext.org/th/) · [Docs](https://getplaintext.org/th/docs/) · [Blog](https://blog.getplaintext.org/th/)
+- `tr`: [Home](https://getplaintext.org/tr/) · [Docs](https://getplaintext.org/tr/docs/) · [Blog](https://blog.getplaintext.org/tr/)
+- `uk`: [Home](https://getplaintext.org/uk/) · [Docs](https://getplaintext.org/uk/docs/) · [Blog](https://blog.getplaintext.org/uk/)
+- `vi`: [Home](https://getplaintext.org/vi/) · [Docs](https://getplaintext.org/vi/docs/) · [Blog](https://blog.getplaintext.org/vi/)
+- `zh-hans`: [Home](https://getplaintext.org/zh-hans/) · [Docs](https://getplaintext.org/zh-hans/docs/) · [Blog](https://blog.getplaintext.org/zh-hans/)
+- `zh-hant`: [Home](https://getplaintext.org/zh-hant/) · [Docs](https://getplaintext.org/zh-hant/docs/) · [Blog](https://blog.getplaintext.org/zh-hant/)
