@@ -236,6 +236,10 @@ def main():
         for copy, source in COPIES.items():
             if not os.path.isfile(os.path.join(ROOT, copy)) or read(copy) != read(source):
                 errors.append(f"{copy}: not the same as {source}")
+        # Release notes (Play and F-Droid take 500 characters), named after the release's versionCode
+        for notes in glob.glob(os.path.join(ROOT, "fastlane/metadata/android/*/changelogs/*.txt")):
+            if len(read(notes)) > 500:
+                errors.append(f"{os.path.relpath(notes, ROOT)}: over Play's and F-Droid's 500 characters")
         for copy, source in (("appstore/screenshots/es-MX", "appstore/screenshots/es-ES"),
                              ("fastlane/metadata/android/es-419/images", "fastlane/metadata/android/es-ES/images")):
             if not same_files(copy, source):

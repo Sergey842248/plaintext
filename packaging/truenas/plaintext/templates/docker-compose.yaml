@@ -5,8 +5,8 @@
 {% set perms_config = {"uid": values.run_as.user, "gid": values.run_as.group, "mode": "check"} %}
 
 {% do c1.set_user(values.run_as.user, values.run_as.group) %}
-{# The image holds only the server binary, with no shell, curl or wget to check it from inside. #}
-{% do c1.healthcheck.disable() %}
+{# The image holds only the server binary, with no shell, curl or wget, so the binary checks itself (0.1.11 and later) #}
+{% do c1.healthcheck.set_custom_test(["CMD", "/plaintext-server", "health"]) %}
 {% do c1.environment.add_env("PLAINTEXT_URL", values.plaintext.url) %}
 {# Listens on the chosen port itself, so host networking uses that port too #}
 {% do c1.environment.add_env("PLAINTEXT_ADDR", "0.0.0.0:%d" % values.network.web_port.port_number) %}

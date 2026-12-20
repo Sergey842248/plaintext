@@ -1,0 +1,6 @@
+Plaintext now speaks 21 languages, in the app, the browser extension and the web app.
+
+• Sign in on a new device by typing your Secret Key, with no other device needed.
+• Agents show clearer activity that you can page through and clear.
+• Autofill suggestions stay readable in dark mode.
+• Every library Plaintext is built on is up to date.

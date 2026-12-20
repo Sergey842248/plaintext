@@ -3,8 +3,10 @@
 # from the fork of the GitHub account gh is signed in as (GH_TOKEN: a token that can fork and open pull requests on
 # public repositories). One package per pull request, as winget-pkgs asks:
 #   packaging/winget/submit.sh OUT/winget/BorodutchLabs.Plaintext.CLI
-# The commit goes on top of winget-pkgs' own master, so the fork never needs syncing. A re-run does nothing once the
-# version is merged; before that it points the branch at a fresh commit of these files and reuses an open pull request.
+# The commit goes on top of the fork's own master, which is never synced: winget-pkgs' newer commits change its
+# .github/workflows, and GitHub refuses a branch that brings those in without the token's `workflow` scope (a 404 when
+# creating the ref). The pull request still shows only these files. A re-run does nothing once the version is merged;
+# before that it points the branch at a fresh commit of these files and reuses an open pull request.
 set -eu
 dir=$1
 id=$(basename "$dir")
@@ -25,8 +27,8 @@ for i in $(seq 30); do # a new fork takes a moment
   [ "$i" -lt 30 ] || { echo "the fork $fork isn't ready" >&2; exit 1; }
   sleep 10
 done
-base=$(gh api "repos/$up/git/ref/heads/master" --jq .object.sha)
-base_tree=$(gh api "repos/$up/git/commits/$base" --jq .tree.sha)
+base=$(gh api "repos/$fork/git/ref/heads/master" --jq .object.sha)
+base_tree=$(gh api "repos/$fork/git/commits/$base" --jq .tree.sha)
 tree=$(for f in "$dir"/*.yaml; do
   jq -n --arg p "$path/$(basename "$f")" --rawfile c "$f" '{path: $p, mode: "100644", type: "blob", content: $c}'
 done | jq -s --arg b "$base_tree" '{base_tree: $b, tree: .}' | gh api "repos/$fork/git/trees" --input - --jq .sha)
