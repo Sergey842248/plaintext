@@ -23,7 +23,7 @@ fn reveal() -> bool {
 
 /// The tools an agent's policies allow in some vault (DESIGN "Agents"); each call checks its own vault again.
 /// `children`: whether this account may make child agents (`makes_children`).
-fn tools_list(pols: &[Policy], children: bool) -> Value {
+fn tools_list(pols: &[Policy], children: bool, vaults: bool) -> Value {
     let o = |props: Value, required: &[&str]| json!({"type": "object", "properties": props, "required": required});
     let id = json!({"type": "string", "description": "An item's id, as list_items, search_items and find_duplicates give it"});
     let cursor = json!({"type": "string", "description": "next_cursor of the answer before, for the next page"});
@@ -106,6 +106,10 @@ fn tools_list(pols: &[Policy], children: bool) -> Value {
             "expires": {"type": "string", "description": "Such as 30d or 12h; at most, and by default, when your own access ends"},
             "save_to": {"type": "string", "description": "keychain:SERVICE/ACCOUNT (the OS keychain) or file:PATH (a new file only you can read)"}
         }), &["name", "items", "save_to"])}));
+    }
+    if vaults {
+        tools.push(json!({"name": "create_vault", "description": "Make a vault to move items into. It's your owner's too: they see it and can manage it. level is your own access there (names, use or see, then none, add, edit or delete, joined by +, such as names+delete; by default all, or names+delete as an organizer). You can only move items between vaults where your access to contents is the same, and you can never raise your access there later, only lower it or leave.",
+            "inputSchema": o(json!({"name": {"type": "string"}, "level": {"type": "string"}}), &["name"])}));
     }
     tools.push(json!({"name": "request_access", "description": "Ask a human (usually your owner) for access to something you can't reach. They see it in their Plaintext inbox.",
         "inputSchema": {"type": "object", "properties": {"to": {"type": "string"}, "text": {"type": "string"}}, "required": ["to", "text"]}}));
@@ -305,6 +309,16 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             let (name, went) = crate::child::create(s, arg(a, "name").ok_or("name is required")?, &items, arg(a, "level"), arg(a, "expires"), &d)?;
             format!("Made {name}. Its key is in the {went}; don't print or read it. Give the automation PLAINTEXT_SERVER and the key as PLAINTEXT_AGENT_KEY.")
         }
+        "create_vault" => {
+            let name = arg(a, "name").ok_or("name is required")?;
+            let level = match arg(a, "level") {
+                Some(l) => Some(Policy::parse(l)?),
+                None if s.keyring.organizer => Some(Policy::parse("names+delete")?),
+                None => None,
+            };
+            s.create_agent_vault(name, level)?;
+            format!("Made {name}. It's your owner's too. You can lower your access there or leave it, never raise it.")
+        }
         "request_access" => {
             let to = arg(a, "to").ok_or("to is required")?;
             s.send(to, &Content::Request(arg(a, "text").ok_or("text is required")?.into()), Some(now() + 7 * 86400))?;
@@ -354,6 +368,11 @@ fn shown_rows(s: &S, rows: Vec<(Hex, Hex, &Item)>, a: &Value) -> Res<Value> {
 /// Whether this account may make child agents (DESIGN "Agents"): an agent, not an organizer (it never sees what it
 /// would hand on), nor a child itself, named PARENT.NAME after the agent that owns it (a person's agent that happens to
 /// be named like that just isn't offered the tool; the server decides either way).
+/// Any agent but a child makes vaults that are its owner's too (DESIGN "Agents").
+fn makes_vaults(s: &S) -> bool {
+    s.keyring.owner.as_ref().is_some_and(|o| !s.username().starts_with(&format!("{o}.")))
+}
+
 fn makes_children(s: &S) -> bool {
     s.keyring.owner.as_ref().is_some_and(|o| !s.username().starts_with(&format!("{o}."))) && !s.keyring.organizer
 }
@@ -560,7 +579,7 @@ fn unconfigured(method: &str, req: &Value) -> Option<Value> {
     Some(match method {
         "initialize" => initialize(req, NO_KEY),
         "ping" => json!({}),
-        "tools/list" => tools_list(&[Policy::default()], true),
+        "tools/list" => tools_list(&[Policy::default()], true, true),
         "tools/call" => json!({"content": [{"type": "text", "text": NO_KEY}], "isError": true}),
         _ => return None,
     })
@@ -593,12 +612,12 @@ pub fn serve() -> Res<()> {
     let r = rpc(|method, req| {
         Ok(Some(match method {
             "initialize" => initialize(req, if blind {
-                "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, and each item's history as dates, counts and what changed, never a password, one-time code, note or field value: an item with no password but an earlier one in its history isn't empty. find_duplicates groups likely duplicates; merge_items and update_item tidy them, and move_item and delete_item where you may delete (deleted items stay restorable for 30 days; where you may not, a merge archives the others). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. Agents can't make vaults: ask your owner with request_access."
+                "Plaintext password manager, as an organizer: you tidy vaults without seeing contents. You see titles, usernames, URLs, tags and field labels, and each item's history as dates, counts and what changed, never a password, one-time code, note or field value: an item with no password but an earlier one in its history isn't empty. find_duplicates groups likely duplicates; merge_items and update_item tidy them, and move_item and delete_item where you may delete (deleted items stay restorable for 30 days; where you may not, a merge archives the others). list_tags, rename_tag and remove_tag tidy tags; watchtower names the items with weak, reused or breached passwords, http addresses or no one-time code, so you can tidy those or tell your owner. Scripts may use items through pt://Vault/Title/label references, which renaming, moving or merging breaks: ask your owner before you change an item that looks used that way. create_vault makes a vault that's your owner's too, where you see names only, to move items into."
             } else {
                 "Plaintext password manager. Use run_with_secrets to use credentials without seeing them. If you lack access, use request_access."
             }),
             "ping" => json!({}),
-            "tools/list" => tools_list(&pols(&s), makes_children(&s)),
+            "tools/list" => tools_list(&pols(&s), makes_children(&s), makes_vaults(&s)),
             "tools/call" => {
                 let p = &req["params"];
                 let name = p.get("name").and_then(Value::as_str).unwrap_or_default();
@@ -610,7 +629,7 @@ pub fn serve() -> Res<()> {
                     r => r,
                 };
                 // Only what tools/list offers now: the others are refused before they're looked at.
-                let offered = tools_list(&pols(&s), makes_children(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
+                let offered = tools_list(&pols(&s), makes_children(&s), makes_vaults(&s))["tools"].as_array().is_some_and(|t| t.iter().any(|t| t["name"] == name));
                 // Listings read whole vaults: `vault`, or every one.
                 if ["list_items", "search_items", "find_duplicates", "watchtower", "list_tags"].contains(&name) {
                     let v = a.get("vault").and_then(Value::as_str).and_then(|v| s.vault(v).ok());

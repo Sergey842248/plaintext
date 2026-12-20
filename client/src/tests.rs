@@ -128,7 +128,10 @@ fn family_agent_and_sharing() {
     let put = av.push(&agent_me, now()).unwrap();
     assert_eq!(status(agent.call::<()>("PUT", &format!("/v1/vaults/{ci}"), Some(&put))), 403);
     assert!(alice.audit(&ci).unwrap().iter().any(|e| e.username == "ci-bot" && e.action == "read"));
-    assert_eq!(status(agent.create_vault("mine")), 403);
+    // A vault it makes is its owner's too (DESIGN "Agents").
+    let mine = agent.create_vault("mine").unwrap();
+    alice.sync().unwrap();
+    assert_eq!((alice.vaults[&mine].role("alice", now()), alice.vaults[&mine].role("ci-bot", now())), (Some(Role::Owner), Some(Role::Owner)));
     assert_eq!(status(agent.invite()), 403);
 
     // The agent asks its owner for something; the owner sees it.
@@ -362,7 +365,7 @@ fn a_spare_account_vault_goes() {
     // One made by hand before a sync: leaving it works.
     let mut meta = VaultMeta { name: "Account".into(), ..Default::default() };
     meta.extra.insert(ACCOUNT_MARK.into(), true.into());
-    let spare = block_on(laptop2.create_vault_meta_async(meta)).unwrap();
+    let spare = block_on(laptop2.create_vault_meta_async(meta, None)).unwrap();
     laptop2.leave_vault(&spare).unwrap();
     alice.sync().unwrap();
     assert_eq!((alice.account_vault(), alice.vaults.len()), (Some(account), 2));
@@ -7276,4 +7279,35 @@ fn agent_activity_pages_names_items_and_clears() {
         assert_eq!(alice.audit(&v).unwrap().iter().map(|e| activity(&e.action)).collect::<Vec<_>>()[0], "cleared bot's activity");
     }
     let _ = std::fs::remove_file(&path);
+}
+
+/// An agent makes a vault that's its owner's too, and the server never lets it widen anyone's access there, its own
+/// included, nor take the vault from its owner (DESIGN "Agents"), even from an app that doesn't check.
+#[test]
+fn agent_vaults_never_widen() {
+    let (url, _) = server();
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let docs = alice.create_vault("Docs").unwrap();
+    let names = Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: false, compare: false };
+    let (key, _) = alice.new_agent_with("bot", &[(docs, names.clone())], false, None, |e| e.to_string()).unwrap();
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "agent").unwrap();
+    bot.sync().unwrap();
+    let crypto = bot.create_agent_vault("Crypto", Some(names.clone())).unwrap();
+    alice.sync().unwrap();
+    assert_eq!(alice.vaults[&crypto].role("alice", now()), Some(Role::Owner));
+    // A roster it signs that changes nothing goes through; one raising its own level, or demoting alice, doesn't.
+    let same = bot.vaults[&crypto].grant(&bot.me(), &bot.keyring, "alice", Role::Owner, None, None, now()).unwrap();
+    let changed = |f: &dyn Fn(&mut plaintext_core::api::Roster)| {
+        let mut u = same.clone();
+        let mut r: plaintext_core::api::Roster = serde_json::from_slice(&u.roster.body.0).unwrap();
+        f(&mut r);
+        u.roster = bot.me().sign_doc("roster", &r);
+        block_on(bot.post_roster_async(&crypto, u)).unwrap_err()
+    };
+    let see = |r: &mut plaintext_core::api::Roster| r.members.iter_mut().find(|m| m.username == "bot").unwrap().policy = None;
+    let demote = |r: &mut plaintext_core::api::Roster| r.members.iter_mut().find(|m| m.username == "alice").unwrap().role = Role::Writer;
+    for e in [changed(&see), changed(&demote)] {
+        assert!(matches!(&e, Error::Server(403, m) if m.contains("only take access away")), "{e}");
+    }
+    block_on(bot.post_roster_async(&crypto, same)).unwrap();
 }

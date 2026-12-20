@@ -1952,7 +1952,7 @@ async fn signup(
         )
             .map_err(db_err)?;
     }
-    insert_vault(&tx, req.vault.as_ref().ok_or((BAD, "a personal vault is required"))?, &id.username, None)?;
+    insert_vault(&tx, req.vault.as_ref().ok_or((BAD, "a personal vault is required"))?, &id.username, &id.username, None)?;
     // A day's distinct campaigns stop at 200, so made-up codes can't grow the table without bound.
     let tag = campaign(q.as_deref());
     // Not from a browser that asks not to be tracked (`Sec-GPC: 1`, `DNT: 1`): it still counts for the day, as everyone does.
@@ -4139,17 +4139,16 @@ fn store_put(tx: &Transaction, vault: &[u8], put: &VaultPut, username: &str) -> 
 }
 
 /// `child`: for a child agent's vault (DESIGN "Agents"), the person it counts against and the child.
-fn insert_vault(tx: &Transaction, nv: &NewVault, username: &str, child: Option<(&str, &str)>) -> R<()> {
+/// `username` signs its roster; `creator` pays for it (an agent's owner, for a vault an agent makes); a child vault
+/// names its `child`, and `username` as its parent.
+fn insert_vault(tx: &Transaction, nv: &NewVault, username: &str, creator: &str, child: Option<&str>) -> R<()> {
     verify_signed(tx, &nv.roster, "roster", username)?;
     let r: Roster = parse(&nv.roster)?;
     if r.version != 0 || !r.prev.0.is_empty() || r.epoch != 0 || !r.members.iter().any(|m| m.username == username && m.role == Role::Owner) {
         return Err((BAD, "bad roster"));
     }
     let vault = r.vault_id.0;
-    let (creator, parent, child) = match child {
-        Some((payer, child)) => (payer, Some(username), Some(child)),
-        None => (username, None, None),
-    };
+    let parent = child.map(|_| username);
     tx.execute("INSERT INTO vaults(id, counter, epoch, roster_version, creator, parent, child) VALUES(?,0,0,0,?,?,?)", params![&vault[..], creator, parent, child])
         .map_err(|_| (StatusCode::CONFLICT, "vault exists"))?;
     store_roster(tx, &vault, &nv.roster, &r)?;
@@ -4166,7 +4165,8 @@ async fn create_vault(State(db): State<Db>, axum::Extension(cfg): axum::Extensio
     }
     // A child vault's parent goes in only let in everywhere it asks first, and into each vault its copies come from
     // that asks first; out of the transaction, so a refusal still asks the owner (`need_approval`), for each of them.
-    if !c.human {
+    // A vault an agent makes for its owner starts empty, so it asks nobody.
+    if !c.human && !nv.sources.is_empty() {
         if nv.sources.len() > MAX_MEMBERS {
             return Err((StatusCode::FORBIDDEN, "a child vault's copies come from at most 1000 vaults"));
         }
@@ -4182,14 +4182,30 @@ async fn create_vault(State(db): State<Db>, axum::Extension(cfg): axum::Extensio
     }
     let tx = db.transaction().map_err(db_err)?;
     if c.human {
-        within_quota(&tx, &cfg, Some(&c.username), || insert_vault(&tx, &nv, &c.username, None))?;
+        within_quota(&tx, &cfg, Some(&c.username), || insert_vault(&tx, &nv, &c.username, &c.username, None))?;
+    } else if nv.sources.is_empty() {
+        // A vault an agent makes is its owner's too, and counts against them (DESIGN "Agents").
+        check_agent_vault(&c, &nv)?;
+        within_quota(&tx, &cfg, Some(&c.payer), || insert_vault(&tx, &nv, &c.username, &c.payer, None))?;
     } else {
-        // An agent makes only child vaults, which count against its owner (DESIGN "Agents").
+        // Or a child vault, which counts against its owner too.
         let child = check_child_vault(&tx, &c, &nv)?;
-        within_quota(&tx, &cfg, Some(&c.payer), || insert_vault(&tx, &nv, &c.username, Some((&c.payer, &child))))?;
+        within_quota(&tx, &cfg, Some(&c.payer), || insert_vault(&tx, &nv, &c.username, &c.payer, Some(&child)))?;
     }
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
+}
+
+/// The rules for a vault an agent makes for its owner (DESIGN "Agents"): exactly the agent and its owner, both owners
+/// for good, the owner with no limits. The agent's own entry may limit it; it never widens later (`update_roster`).
+fn check_agent_vault(c: &Caller, nv: &NewVault) -> R<()> {
+    let r: Roster = parse(&nv.roster)?;
+    let owner = |name: &str| r.members.iter().any(|m| m.username == name && m.role == Role::Owner && m.expires.is_none());
+    let person = r.members.iter().any(|m| m.username == c.payer && m.policy.is_none());
+    if c.child || c.payer == c.username || r.members.len() != 2 || !owner(&c.username) || !owner(&c.payer) || !person {
+        return Err((StatusCode::FORBIDDEN, "a vault you make lists you and your owner as its owners, and nobody else"));
+    }
+    Ok(())
 }
 
 /// The rules for a child vault an agent makes (DESIGN "Agents"): exactly the agent and its owner as owners, and one
@@ -4672,6 +4688,21 @@ async fn update_roster(
             let owner = |name: &str| r.members.iter().any(|m| m.username == name && m.role == Role::Owner && m.expires.is_none());
             if !r.members.iter().all(no_more) || !owner(&c.username) || !owner(&c.payer) {
                 return Err((StatusCode::FORBIDDEN, "in a child vault you can only take access away"));
+            }
+        }
+        // Anywhere else an agent only takes access away too, its own included (DESIGN "Agents"): an agent that owns a
+        // vault, say one it made, could otherwise raise its own level there after moving in items from a vault where
+        // it sees less. Nor does it take the vault from its owner.
+        if !c.human {
+            let policy = |m: &Member| m.policy.clone().unwrap_or_default();
+            let no_more = |m: &Member| {
+                prev.members.iter().any(|p| {
+                    p.username == m.username && m.role <= p.role && p.expires.is_none_or(|pe| m.expires.is_some_and(|e| e <= pe)) && policy(m).within(&policy(p))
+                })
+            };
+            let owner = |ms: &[Member]| ms.iter().any(|m| m.username == c.payer && m.role == Role::Owner);
+            if !r.members.iter().all(no_more) || (owner(&prev.members) && !owner(&r.members)) {
+                return Err((StatusCode::FORBIDDEN, "an agent can only take access away, and never from its owner"));
             }
         }
         if !r.members.iter().any(|m| m.username == c.username) {

@@ -2845,12 +2845,32 @@ impl<T: AsyncTransport> Session<T> {
         if name.trim().is_empty() {
             return Err(Error::Refused("a vault needs a name".into()));
         }
-        self.create_vault_meta_async(VaultMeta { name: name.trim().into(), ..Default::default() }).await
+        self.create_vault_meta_async(VaultMeta { name: name.trim().into(), ..Default::default() }, None).await
     }
 
-    async fn create_vault_meta_async(&mut self, meta: VaultMeta) -> Result<Hex> {
+    /// As an agent, make a vault that's its owner's too (both owners, the owner with no limits), where it has
+    /// `level` (all by default). It may only ever take access away there, its own included (DESIGN "Agents"). For a
+    /// person, `create_vault_async`.
+    pub async fn create_agent_vault_async(&mut self, name: &str, level: Option<Policy>) -> Result<Hex> {
+        if name.trim().is_empty() {
+            return Err(Error::Refused("a vault needs a name".into()));
+        }
+        // A person's own entry has no policy, so `level` is only ever an agent's.
+        self.create_vault_meta_async(VaultMeta { name: name.trim().into(), ..Default::default() }, level).await
+    }
+
+    async fn create_vault_meta_async(&mut self, meta: VaultMeta, level: Option<Policy>) -> Result<Hex> {
         let me = self.me();
-        let (v, nv) = Vault::create_meta(&me, meta, vec![me.member(Role::Owner)])?;
+        let mut mine = me.member(Role::Owner);
+        let mut members = vec![];
+        // An agent's vault is its owner's too, so the person sees and manages it (DESIGN "Agents").
+        if let Some(owner) = self.keyring.owner.clone() {
+            let o = self.keyring.contacts.get(&owner).cloned().ok_or_else(|| Error::Refused(format!("{owner}'s keys aren't pinned here")))?;
+            mine.policy = level;
+            members.push(Member { username: owner, sign_pk: o.sign_pk, enc_pk: o.enc_pk, kem_pk: o.kem_pk, role: Role::Owner, expires: None, policy: None });
+        }
+        members.insert(0, mine);
+        let (v, nv) = Vault::create_meta(&me, meta, members)?;
         self.call_async::<()>("POST", "/v1/vaults", Some(&nv)).await?;
         let id = v.id;
         self.vaults.insert(id, v);
@@ -3055,7 +3075,7 @@ impl<T: AsyncTransport> Session<T> {
         let mut meta = VaultMeta { name: "Account".into(), ..Default::default() };
         meta.extra.insert(ACCOUNT_MARK.into(), true.into());
         meta.extra.insert(PERSONAL_EPOCH.into(), (if fresh { epoch } else { epoch + 1 }).into());
-        self.create_vault_meta_async(meta).await
+        self.create_vault_meta_async(meta, None).await
     }
 
     /// Raise the first epoch of Personal's that never sealed the login to at least `epoch`, never lowering it.
@@ -4651,6 +4671,11 @@ impl<T: Transport> Session<T> {
     /// See `create_vault_async`.
     pub fn create_vault(&mut self, name: &str) -> Result<Hex> {
         block_on(self.create_vault_async(name))
+    }
+
+    /// See `create_agent_vault_async`.
+    pub fn create_agent_vault(&mut self, name: &str, level: Option<Policy>) -> Result<Hex> {
+        block_on(self.create_agent_vault_async(name, level))
     }
 
     pub fn rename_vault(&mut self, id: &Hex, meta: VaultMeta) -> Result<()> {

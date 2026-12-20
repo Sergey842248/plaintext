@@ -469,7 +469,13 @@ enum TagCmd {
 enum VaultCmd {
     /// Your vaults
     Ls,
-    Create { name: String },
+    /// Make a vault. An agent makes one that's its owner's too, with --level for its own access there (names, use or
+    /// see, then none, add, edit or delete, joined by +; all by default), which it can only ever lower
+    Create {
+        name: String,
+        #[arg(long)]
+        level: Option<String>,
+    },
     Rename { vault: String, name: String },
     /// Who has access, with fingerprints
     Members { vault: String },
@@ -1775,8 +1781,11 @@ fn vault_cmd(v: VaultCmd) -> Res<()> {
                 say!("{}  {:<24} {:<7} {} items, {} members", &id.to_string()[..8], vl.meta.name, role, vl.items().filter(|(_, i)| !i.is_trashed()).count(), members);
             }
         }
-        VaultCmd::Create { name } => {
-            s.create_vault(&name)?;
+        VaultCmd::Create { name, level } => {
+            match level {
+                Some(l) => s.create_agent_vault(&name, Some(Policy::parse(&l)?))?,
+                None => s.create_vault(&name)?,
+            };
             say!("Created {name}.");
         }
         VaultCmd::Rename { vault, name } => {

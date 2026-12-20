@@ -207,6 +207,13 @@ impl Policy {
         self.tags.is_empty() || tags.iter().any(|t| self.tags.iter().any(|p| p.eq_ignore_ascii_case(t.trim())))
     }
 
+    /// Whether this allows nothing `was` didn't: no more contents or changes, no tag `was` lacks, still asking first
+    /// and comparing values only if `was` did.
+    pub fn within(&self, was: &Policy) -> bool {
+        let tags = was.tags.is_empty() || (!self.tags.is_empty() && self.tags.iter().all(|t| was.covers(std::slice::from_ref(t))));
+        self.contents <= was.contents && self.changes <= was.changes && tags && (self.ask || !was.ask) && (!self.compare || was.compare)
+    }
+
     /// In the apps' words: "names only · can add".
     pub fn summary(&self) -> String {
         let c = self.contents.word();
