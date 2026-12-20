@@ -1107,18 +1107,24 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     run(save_account_login(&mut s, &url, "pw", &r.secret_key, None)).unwrap();
     let personal = vaults(&s)[0]["id"].as_str().unwrap().to_string();
     let account = vaults(&s).iter().find(|v| v["account"] == true).unwrap()["id"].as_str().unwrap().to_string();
+    // One vault and what the agent may do there, as the page sends them.
+    let one = |vault: &str, policy: Value| json!([{ "vault": vault, "policy": policy }]).to_string();
+    let (view, edit) = (json!({"contents": "see", "changes": "none"}), json!({"contents": "see", "changes": "delete"}));
 
-    // Never the Account vault, refused before the agent exists; nor a role or name an agent can't have.
-    assert!(matches!(run(create_agent(&mut s, "ci", &account, "reader", None)), Err(Error::Refused(_))));
-    assert!(matches!(run(create_agent(&mut s, "ci", &personal, "owner", None)), Err(Error::Refused(_))));
-    assert!(matches!(run(create_agent(&mut s, "not a name", &personal, "reader", None)), Err(Error::Refused(_))));
+    // Never the Account vault, refused before the agent exists; nor no vault, a malformed one or a name an agent can't have.
+    assert!(matches!(run(create_agent(&mut s, "ci", &one(&account, view.clone()), None)), Err(Error::Refused(_))));
+    assert!(matches!(run(create_agent(&mut s, "ci", "[]", None)), Err(Error::Refused(_))));
+    assert!(run(create_agent(&mut s, "ci", r#"[{"vault": "nope", "policy": {}}]"#, None)).is_err());
+    assert!(matches!(run(create_agent(&mut s, "not a name", &one(&personal, view.clone()), None)), Err(Error::Refused(_))));
     assert_eq!(run(agents(&s)).unwrap(), json!([]));
 
     let sk = SecretKey::parse(&r.secret_key).unwrap();
     Session::login(Http::new(&url), &crypto::derive("pw", &sk), "CLI").unwrap().create_vault("Work").unwrap();
     run(sync(&mut s)).unwrap();
     let work = vaults(&s).iter().find(|v| v["name"] == "Work").unwrap()["id"].as_str().unwrap().to_string();
-    let made = run(create_agent(&mut s, " Deploy-Bot ", &work, "reader", Some(3600))).unwrap();
+    // A policy without its levels is refused, never read as the default (see and edit and delete).
+    assert!(matches!(run(create_agent(&mut s, "ci", &one(&work, json!({})), None)), Err(Error::Refused(_))));
+    let made = run(create_agent(&mut s, " Deploy-Bot ", &one(&work, view.clone()), Some(3600))).unwrap();
     let key = made["key"].as_str().unwrap().to_string();
     assert!(key.starts_with("ptk_") && made["warning"].is_null(), "{made}");
     let list = run(agents(&s)).unwrap();
@@ -1126,7 +1132,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     assert_eq!((a["name"].as_str(), a["disabled"].as_bool(), a["access"][0]["vault"].as_str(), a["access"][0]["vault_name"].as_str(), a["access"][0]["role"].as_str()), (Some("deploy-bot"), Some(false), Some(work.as_str()), Some("Work"), Some("reader")));
     assert!(a["access"][0]["expires"].as_u64().unwrap().abs_diff(now() + 3600) < 60 && a["last_active"].is_null(), "{a}");
     // A name that's taken is the server's refusal, in its words.
-    assert!(matches!(run(create_agent(&mut s, "deploy-bot", &work, "writer", None)), Err(Error::Refused(m)) if m.contains("taken")));
+    assert!(matches!(run(create_agent(&mut s, "deploy-bot", &one(&work, edit.clone()), None)), Err(Error::Refused(m)) if m.contains("taken")));
 
     // The agent reads the vault: its last activity, and the vault's timeline in the apps' words.
     let ak = AgentKey::parse(&key).unwrap();
@@ -1138,6 +1144,19 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     // The whole line in the page's language.
     assert!(log.as_array().unwrap().iter().any(|e| e["text"] == "\u{2068}deploy-bot\u{2069} hat den Tresor geöffnet"), "{log}");
 
+    // What it may do there, changed (UI.md "Agents"): adding only, a writer then; comparing values goes with names only.
+    let policy = |a: &Value| (a[0]["access"][0]["policy"].clone(), a[0]["access"][0]["role"].as_str().map(String::from), a[0]["access"][0]["expires"].as_u64());
+    let change = |s: &mut Session<Later>, p: Value, until: Option<u64>| run(set_agent_access(s, &work, "deploy-bot", &p.to_string(), until));
+    change(&mut s, json!({"contents": "use", "changes": "add", "tags": ["ci"], "ask": true, "compare": true}), None).unwrap();
+    assert_eq!(policy(&run(agents(&s)).unwrap()), (json!({"contents": "use", "changes": "add", "tags": ["ci"], "ask": true}), Some("writer".into()), None));
+    change(&mut s, json!({"contents": "names", "changes": "none", "compare": true}), Some(now() + 600)).unwrap();
+    let (p, role, until) = policy(&run(agents(&s)).unwrap());
+    assert_eq!((p, role), (json!({"contents": "names", "changes": "none", "compare": true}), Some("reader".into())));
+    assert!(until.unwrap().abs_diff(now() + 600) < 60);
+    assert!(change(&mut s, json!({"contents": "lots", "changes": "lots"}), None).is_ok_and(|()| policy(&run(agents(&s)).unwrap()).0 == json!({"contents": "names", "changes": "none"})), "an unknown level is the least");
+    assert!(matches!(change(&mut s, json!("see"), None), Err(Error::Refused(_))));
+    assert!(matches!(run(set_agent_access(&mut s, &work, "bob", &view.to_string(), None)), Err(Error::Refused(_))), "only this account's own agents");
+
     // Someone else's vault: alice may only edit it, so no agent is made for it, and its timeline is the
     // owner's alone. An agent made while she owns it keeps its key, with a warning, when the share fails.
     let b = run(signup(t, "bob", "pw", None, "Web")).unwrap();
@@ -1146,9 +1165,9 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
     run(sync(&mut s)).unwrap();
     drop(run(signup(|| Later(Http::new(&url)), "eve", "pw", None, "Web")).unwrap());
-    let taken = run(create_agent(&mut s, "eve", &work, "reader", None));
+    let taken = run(create_agent(&mut s, "eve", &one(&work, view.clone()), None));
     assert!(matches!(&taken, Err(Error::Refused(m)) if !m.contains("server said")), "{taken:?}");
-    let refused = run(create_agent(&mut s, "helper", &team.to_string(), "reader", None));
+    let refused = run(create_agent(&mut s, "helper", &one(&team.to_string(), view.clone()), None));
     assert!(matches!(&refused, Err(Error::Refused(m)) if m.contains("owners")), "{refused:?}");
     assert!(!run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper"));
     assert!(matches!(run(audit(&s, &team.to_string(), "en")), Err(Error::Refused(_))));
@@ -1158,7 +1177,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     run(sync(&mut s)).unwrap();
     bob.sync().unwrap();
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
-    let made = run(create_agent(&mut s, "helper", &team.to_string(), "reader", None)).unwrap();
+    let made = run(create_agent(&mut s, "helper", &one(&team.to_string(), view.clone()), None)).unwrap();
     assert!(made["key"].as_str().unwrap().starts_with("ptk_") && made["warning"].as_str().unwrap().contains("was made, but giving it"), "{made}");
     assert!(run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"] == json!([])));
     // Made an owner again, alice gives helper the vault; bob takes ownership back before this tab syncs. The
@@ -1171,6 +1190,13 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     assert!(run(audit(&s, &team.to_string(), "en")).is_err());
     let list = run(agents(&s)).unwrap();
     assert!(list.as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"][0]["role"] == "reader"), "{list}");
+
+    // What an agent is made with comes back as given: names only, adding, tags, asking first and comparing values.
+    let sorter = json!({"contents": "names", "changes": "add", "tags": ["ci"], "ask": true, "compare": true});
+    run(create_agent(&mut s, "sorter", &one(&work, sorter.clone()), None)).unwrap();
+    let list = run(agents(&s)).unwrap();
+    let made = list.as_array().unwrap().iter().find(|a| a["name"] == "sorter").unwrap();
+    assert_eq!((&made["access"][0]["policy"], made["access"][0]["role"].as_str()), (&sorter, Some("writer")), "{made}");
 
     // The off switch: only for this account's own agents, even for the server's admin.
     assert!(matches!(run(disable_agent(&s, "bob")), Err(Error::Refused(_))));

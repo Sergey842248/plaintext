@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Adicione uma conta em qualquer servidor: o da sua família, o do seu trabalho ou o Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">Adicionar anexo</string>
     <string name="t_039c63152c67">Adicionar campo</string>
+    <string name="t_ef0b752c71bf">Adicionar novos itens</string>
     <string name="t_5dfbd9ba8ed9">Adicionar aos favoritos</string>
     <string name="t_cb9082a114f4">Adicionar site</string>
     <string name="t_15dc550a5f8e">Adicione a sua primeira credencial ou importe do 1Password ou do Bitwarden.</string>
@@ -66,6 +67,7 @@
     <string name="t_ac6f56a4ad5a">Qualquer pessoa com esta ligação pode ver este item até a ligação expirar. A chave está na própria ligação, por isso o servidor não o consegue ler.</string>
     <string name="t_97a628ce7f6e">Aprovar antes na página do meu servidor</string>
     <string name="t_2621c6fd51a5">Arquivo</string>
+    <string name="t_518a3257fa7e">Perguntar-me primeiro</string>
     <string name="t_d5424ef7ede9">Peça a {name} que abra Verificar no respetivo dispositivo.</string>
     <string name="t_dee23d692629">Em {host}</string>
     <string name="t_88efa0d5119a">{name} anexado</string>
@@ -81,8 +83,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Comprometidas</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, outros)</string>
+    <string name="t_0718f49a798c">Pode alterar</string>
     <string name="t_cb0ab3da0580">Pode editar</string>
     <string name="t_d4cf1dd0eacb">Pode gerir</string>
+    <string name="t_576ab6e2a245">Pode ver</string>
     <string name="t_1b3e4006db2d">Pode ver</string>
     <string name="t_77dfd2135f4d">Cancelar</string>
     <string name="t_c7a11ebfc146">Cancelar convite</string>
@@ -90,6 +94,8 @@
     <string name="t_bc8091a4c24d">Nome do titular</string>
     <string name="t_64fbd995d3b6">Alterar</string>
     <string name="t_8c684290ce0b">Alterar palavra-passe</string>
+    <string name="t_63e32914d13d">Alterado o que {name} pode fazer</string>
+    <string name="t_4179d17051e3">Altera e combina itens, não apaga nenhum (as cópias combinadas vão para o Arquivo)</string>
     <string name="t_3b0476dcc5e8">As alterações que ainda não chegaram ao servidor perdem-se.</string>
     <string name="t_a21cac4fdd03">Alterações a aguardar sincronização</string>
     <string name="t_b6f59f08fd6d">Caracteres</string>
@@ -97,7 +103,6 @@
     <string name="t_820d6004b037">A verificar…</string>
     <string name="t_3886b658ce31">Escolha novamente Importar de outra aplicação.</string>
     <string name="t_c86b6742e78c">Escolha uma definição para a abrir aqui.</string>
-    <string name="t_ecad6c211565">Escolher um cofre</string>
     <string name="t_186e563ae46d">Escolha um item para o ver aqui.</string>
     <string name="t_3fd5588a2f04">Escolher ficheiro…</string>
     <string name="t_c34c3c2bc3e5">Escolher cofre</string>
@@ -163,6 +168,7 @@
     <string name="t_a9661e7d084d">Apagar equipa</string>
     <string name="t_7e48e97344a6">Apagar {team}?</string>
     <string name="t_1828a843f74a">Apagar «{title}» de vez?</string>
+    <string name="t_6ac1743ec1b5">Os itens apagados vão para Apagados recentemente</string>
     <string name="t_01e2400efe16">Os itens apagados ficam aqui durante 30 dias e depois são apagados de vez.</string>
     <string name="t_0a94dd1d869a">Apagado a {date}. É apagado de vez 30 dias depois.</string>
     <string name="t_94f9867b2e72">{name} apagada</string>
@@ -186,8 +192,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Descartá-las volta a transferir o cofre do servidor. Copie primeiro tudo o que quiser manter.</string>
     <string name="t_212a304f67fc">Cada um inicia sessão uma vez em vez da sua chave de segurança. Anote-os agora e guarde-os separados das suas chaves de segurança: não vão ser mostrados novamente.</string>
+    <string name="t_d68f88450b31">Sempre que arranca, espera que o permita na sua caixa de entrada</string>
     <string name="t_94876667cbe5">Versões anteriores</string>
     <string name="t_5301648dcf6b">Editar</string>
+    <string name="t_18466dfaa7f0">Editar e apagar</string>
     <string name="t_84add5b29527">Email</string>
     <string name="t_edd7b6fb8191">Kit de emergência</string>
     <string name="t_1ba3db159344">Kit de emergência guardado</string>
@@ -197,6 +205,7 @@
     <string name="t_1378167d5266">Introduza a sua palavra-passe</string>
     <string name="t_ee0137b66e2b">Todos os cofres</string>
     <string name="t_57010e2e5885">Todos neste servidor</string>
+    <string name="t_59dba69289bd">Tudo, como alguém que pode ver</string>
     <string name="t_a99be3da0c9d">Expira</string>
     <string name="t_6b440cd50680">Data de validade</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
@@ -226,8 +235,11 @@
     <string name="t_d74f9fb388c9">De outra aplicação</string>
     <string name="t_865b0fe951d0">Da pessoa que o convidou. Também confirma quem ela é.</string>
     <string name="t_eeb692087d62">Nome completo</string>
+    <string name="t_50df436e74d9">Foram dados mais cofres a {name}</string>
     <string name="t_3515f158b978">Gerar uma palavra-passe</string>
+    <string name="t_c846258109b1">Dar acesso</string>
     <string name="t_3c5ed9b97837">Dar acesso a um cofre…</string>
+    <string name="t_bd3c1fb7b933">Dar acesso a mais cofres</string>
     <string name="t_e80d8526bec1">Dar a {name} acesso a</string>
     <string name="t_61dedcf053ff">Boa</string>
     <string name="t_56502bbc7304">O Google Play não consegue vender o plano neste dispositivo de momento. Verifique se a Play Store tem sessão iniciada e está atualizada e depois volte a abrir este ecrã.</string>
@@ -277,12 +289,14 @@
     <string name="t_478832afa8bb">Data de emissão</string>
     <string name="t_25f40d65c0b7">País emissor</string>
     <string name="t_55d2681b6857">O pedido veio de {ip}.</string>
+    <string name="t_519e165fd817">Não pode alterar o cofre</string>
     <string name="t_5dbd6e5b5023">Conta para o seu armazenamento: se nenhum dos outros tiver espaço para ele, é apagado para todos.</string>
     <string name="t_916921553d9f">Oculta-se sozinho dentro de um minuto.</string>
     <string name="t_a9934aa7b31f">Não está guardada para {name}. Preencha apenas se for aqui que usa esta credencial.</string>
     <string name="t_3ed594a48ab8">Continua a pagar o seu plano durante o mesmo tempo que esteve nela, até 30 dias; depois aplica-se o seu próprio plano. Os seus itens continuam a ser seus.</string>
     <string name="t_686a244a9aee">Chega à caixa de entrada dessa pessoa, encriptado com a chave dela. Os anexos ficam no seu cofre.</string>
     <string name="t_a6fa2a9d7b6e">A partir daí, a equipa paga o seu plano. Uma subscrição própria continua até a cancelar onde a comprou.</string>
+    <string name="t_1ca7b4aa201c">Só vê nomes, por isso dê ao assistente apenas o servidor MCP do Plaintext (comando plaintext, argumento mcp, com as duas primeiras variáveis), como acima.\n\nNão lhe dê acesso à shell nem a ficheiros: com uma shell, poderia usar a chave para ler o conteúdo.</string>
     <string name="t_ba954c3b8032">Funciona uma vez, durante 7 dias, para alguém novo no Plaintext: criar conta com ela convida essa pessoa para a sua equipa e verifica-vos um perante o outro.</string>
     <string name="t_9c685cd04efe">Desaparece de todos os dispositivos, com os anexos e o histórico. Isto não pode ser anulado.</string>
     <string name="t_820e642b5197">Está no seu kit de emergência e começa por A1. Os hífenes e as maiúsculas não importam.</string>
@@ -305,6 +319,7 @@
     <string name="t_d4d9e382a983">Continuar a editar</string>
     <string name="t_7316dde8553a">Continue a segurar a chave de segurança…</string>
     <string name="t_bf0336c8effb">PIN da chave de segurança</string>
+    <string name="t_ed21aabe68df">As chaves e o servidor impõem os cofres em que está, o que pode alterar, a restrição a «Adicionar novos itens» e «Perguntar-me primeiro».</string>
     <string name="t_89b86ab0e66f">Idioma</string>
     <string name="t_0af7f0ba1684">Ativo pela última vez a {date}</string>
     <string name="t_adec36a821f8">Apelido</string>
@@ -317,6 +332,7 @@
     <string name="t_0bf37e1486ce">Saiu do cofre</string>
     <string name="t_62f8c0292ba1">Saiu de {name}</string>
     <string name="t_3bade34ecbc5">Comprimento</string>
+    <string name="t_1320ebd7cfe3">Permitir comparar valores</string>
     <string name="t_2ce1948b1720">Deixe {name} digitalizar isto.</string>
     <string name="t_ffa917fd5680">Categoria</string>
     <string name="t_f0bd1434fc27">Chave de licença</string>
@@ -344,6 +360,7 @@
     <string name="t_53bc9670e723">Cartão de sócio</string>
     <string name="t_176f9c52f29f">Mês e ano</string>
     <string name="t_a1e34f91579d">Mais ações</string>
+    <string name="t_f86e8b756073">Mais cofres para {name}</string>
     <string name="t_ea2c08e48ddd">Mover para cofre</string>
     <string name="t_85efc795dc09">Mover para cofre…</string>
     <string name="t_d3523c652ce4">Movido para {vault}</string>
@@ -351,9 +368,11 @@
     <string name="t_666118662328">O meu próprio servidor</string>
     <string name="t_709a23220f2c">Nome</string>
     <string name="t_3ffc260813f0">Titular da conta</string>
+    <string name="t_eb06690a2cb5">Só nomes</string>
     <string name="t_1969ead53749">Nacionalidade</string>
     <string name="t_a5b4702201b4">Nome da rede</string>
     <string name="t_80c3052d33cc">Nunca</string>
+    <string name="t_0be966cac2e9">Nunca altera nem apaga um item</string>
     <string name="t_d200d92a331a">Novo agente</string>
     <string name="t_4a91d6da8265">Novo item</string>
     <string name="t_d43bded873fb">Novo proprietário</string>
@@ -380,6 +399,7 @@
     <string name="t_fbc0fa8650f1">Não verificado</string>
     <string name="t_ae8be8340a0c">Ainda não verificado</string>
     <string name="t_70440046a3dc">Notas</string>
+    <string name="t_4481948392a8">Nada</string>
     <string name="t_978fd3f76cbc">Ainda não aconteceu nada neste cofre.</string>
     <string name="t_ede1ba2f3e54">Ainda não há nada aqui.</string>
     <string name="t_e9d890d97357">Ainda não há nada guardado para {name}. Pesquise para preencher outra credencial.</string>
@@ -402,6 +422,7 @@
     <string name="t_25603dd4125b">Só os proprietários de um cofre o podem dar a um agente.</string>
     <string name="t_181bc4a615a9">Só um agente cria agentes filhos (as pessoas criam agentes).</string>
     <string name="t_1793414f8d9c">Faça isto só com um código num ecrã à sua frente. Alguém que lhe mostre um código, numa chamada, por exemplo, está a tentar entrar na sua conta. Esse dispositivo recebe o seu nome de utilizador e a sua chave secreta, e continua a precisar da sua palavra-passe.</string>
+    <string name="t_f09bdfd40d53">Só itens com as etiquetas (opcional)</string>
     <string name="t_5ac940e3ed9f">Só uma visualização</string>
     <string name="t_5e9c82da86d0">Só os seus próprios agentes podem pedir acesso, por isso este pedido não pode ser aceite aqui.</string>
     <string name="t_cf9b77061f7b">Abrir</string>
@@ -532,14 +553,17 @@
     <string name="t_692aab502737">Lugares</string>
     <string name="t_2969a1865c85">Chave secreta (Secret Key)</string>
     <string name="t_682637254328">Chave secreta {key}</string>
+    <string name="t_04383143da60">Os segredos vão para os comandos, sem nunca lhe serem mostrados</string>
     <string name="t_eb0f7e17baa7">Nota segura</string>
     <string name="t_f25ce1b8a399">Segurança</string>
     <string name="t_1ee813270cdb">Chave de segurança adicionada</string>
     <string name="t_7eb2e8a93e6b">Chaves de segurança para iniciar sessão</string>
+    <string name="t_ce3df4d81831">Ver</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Visto em {n} fuga de dados</item>
         <item quantity="other">Visto em {n} fugas de dados</item>
     </plurals>
+    <string name="t_33b661109bc1">Vê o conteúdo</string>
     <string name="t_9bc2575c3930">Enviar</string>
     <string name="t_d51f0a5ccd5f">Enviar um item…</string>
     <string name="t_c431a2625852">Enviar comentários</string>
@@ -630,6 +654,10 @@
     <string name="t_d21476b25a38">Troque códigos com um dispositivo que já tenha sessão iniciada, ou digitalize o código do seu kit de emergência.\n\nNão tem outro dispositivo consigo? Escreva a chave secreta do seu kit. Com a sua palavra-passe, é tudo de que um novo dispositivo precisa.</string>
     <string name="t_22ad664e9eb9">Símbolos</string>
     <string name="t_848eed0fbd54">Etiquetas</string>
+    <string name="t_ea127dce49e5">Retirar</string>
+    <string name="t_7061690be26e">Retirar {vault}</string>
+    <string name="t_3e3754ad1823">Retirar {vault} a {name}?</string>
+    <string name="t_736b77d527d7">Retirar-lhe toda a capacidade de alterar dá ao cofre uma chave nova, tal como quando alguém é removido.</string>
     <string name="t_218887269ad5">Equipa</string>
     <string name="t_a63546803f56">Cofre da equipa</string>
     <string name="t_c3328c39b0e2">Texto</string>
@@ -677,6 +705,7 @@
     <string name="t_37f3873a0a04">O servidor indicou um proprietário de equipa que não é um nome de utilizador.</string>
     <string name="t_dd8dcb33bfa5">O servidor não aceita as alterações deste cofre num único pedido, por isso o cofre fica aqui até as aceitar.</string>
     <string name="t_71dd91e0b726">A sessão da conta para onde o moveu terminou. Desbloqueie o Plaintext novamente.</string>
+    <string name="t_bd8d0b0fe173">O cofre recebe uma chave nova, por isso a chave do agente não consegue abrir nada do que for adicionado a partir de agora.</string>
     <string name="t_69ade085c307">O cofre recebe uma chave nova, por isso essa pessoa não consegue abrir nada do que for adicionado a partir de agora. O que já viu pode continuar nos dispositivos dela.</string>
     <string name="t_737972491c2e">O nome ou a descrição do cofre mudou</string>
     <string name="t_7ddd5e45802e">O nome de utilizador da pessoa</string>
@@ -745,9 +774,12 @@
     <string name="t_da8cd8beacda">Este cofre voltou a ser partilhado consigo. Sincronize para ver se estas alterações podem ser enviadas.</string>
     <string name="t_3f0c26659f3f">Este cofre não foi partilhado pelo proprietário deste agente, por isso o agente não confia nele.</string>
     <string name="t_7021bbcd1b20">Este endereço de site não usa https.</string>
+    <string name="t_6446b48a7c84">Marque os cofres que pode usar e depois escolha o que pode fazer em cada um.</string>
     <string name="t_768e0c1c6957">Título</string>
+    <string name="t_a7295b1d19fe">Títulos, nomes de utilizador, sites, etiquetas e nomes de campos</string>
     <string name="t_11c3766ce901">Demasiados PIN errados seguidos. Afaste a chave de segurança ou desligue-a e tente novamente.</string>
     <string name="t_153bc11b75f6">Demasiado fraca para a palavra-passe da sua conta. Torne-a mais longa ou adicione algarismos ou símbolos.</string>
+    <string name="t_7cc57f4547de">{vault} retirado a {name}</string>
     <string name="t_ff959beee0a9">Toque na chave de segurança agora (1 de 2).</string>
     <string name="t_eba25d0c4b8a">Toque novamente na chave de segurança (2 de 2).</string>
     <string name="t_5f7537cf06ca">Avaliação</string>
@@ -774,6 +806,7 @@
     <string name="t_fc93220132b1">Cofre sem nome</string>
     <string name="t_357ebb6da695">Sem HTTPS</string>
     <string name="t_19e46ba950ef">Sites não seguros</string>
+    <string name="t_5a3981a12baf">Até {date}</string>
     <string name="t_621521f9a878">Sem título</string>
     <string name="t_ee3bdd54c8fa">Atualizar a palavra-passe guardada?</string>
     <string name="t_1d4d43cc6f3a">Usar</string>
@@ -781,12 +814,14 @@
     <string name="t_377f415dafbf">Como usar</string>
     <string name="t_acd409db861f">Usar a minha chave de segurança</string>
     <string name="t_28cbb194a643">Usar palavra-passe</string>
+    <string name="t_bd005deb8efa">Usar sem ver</string>
     <plurals name="t_deed361dc125">
         <item quantity="one">Usada em {n} outro item</item>
         <item quantity="other">Usada em {n} outros itens</item>
     </plurals>
     <string name="t_84c29015de33">Nome de utilizador</string>
     <string name="t_dabc6cf7e459">Os nomes de utilizador têm 2 a 32 letras minúsculas, algarismos, pontos, hífenes ou traços de sublinhado.</string>
+    <string name="t_d9dcd2731586">Usa sem ver</string>
     <string name="t_160fdedf5c4e">Válido desde</string>
     <string name="t_fb46e3745fd3">Cofre</string>
     <string name="t_3f5615577edd">Cofre {id}.</string>
@@ -805,12 +840,15 @@
     <string name="t_8bfada821419">Fraca</string>
     <string name="t_a1a61d9615fc">Palavras-passe fracas</string>
     <string name="t_2e8a57cc5c47">Site</string>
+    <string name="t_70cc44518639">O que pode ver, a comparação de valores e os limites por etiqueta só se aplicam nas próprias ferramentas do Plaintext. A chave abre cada cofre inteiro, por isso código próprio do agente poderia ler tudo o que lá está.</string>
     <string name="t_01708aeb7ff2">O que o pagamento da equipa cobre. Para ficar abaixo do número de pessoas na equipa, remova primeiro alguém.</string>
     <string name="t_45dda0cb4d44">Onde estão os seus cofres?</string>
     <string name="t_47b45c329e6b">Quem o leu, guardou ou apagou itens e alterou quem tem acesso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">Palavra-passe da rede sem fios</string>
     <string name="t_90c2a9ec2462">Através do Google Play</string>
+    <string name="t_289611081051">Com código próprio, um agente que pode alterar um cofre também poderia fazer desaparecer itens dele, como qualquer pessoa que o possa alterar.</string>
+    <string name="t_69b689754087">Com «Só nomes», vê as impressões digitais dos valores em vez dos valores. Consegue saber que itens partilham uma palavra-passe, mas nunca qual é.</string>
     <string name="t_b973401ca0d1">Sem https, qualquer pessoa na sua rede pode ver que servidor usa.</string>
     <string name="t_d26d55c7f815">Palavras</string>
     <string name="t_06c1371aa49c">Agora só pode ler {name}, por isso estas alterações neste dispositivo não podem ser enviadas.</string>
@@ -849,19 +887,24 @@
     <string name="t_879f458ff8e6">um nome tem letras minúsculas, algarismos, pontos, hífenes ou traços de sublinhado</string>
     <string name="t_d244b6ffe704">uma equipa precisa de um nome e de lugares</string>
     <string name="t_1e8a71ec9a58">um cofre precisa de um nome</string>
+    <string name="t_d4572e4b743d">adiciona itens</string>
     <string name="t_67d57850a64e">agente de {name}</string>
     <string name="t_60c6d277a8bd">alex</string>
-    <string name="t_a48900404d08">um agente pode ver ou editar um cofre, mais nada</string>
     <string name="t_aa888ba06b7c">outro dispositivo alterou um cofre agora mesmo, por isso nada foi apagado: tente novamente</string>
     <string name="t_659ed8f354e0">outro dispositivo alterou-o enquanto estava a ser movido, por isso está agora nos dois cofres: o que está aqui tem a alteração mais recente</string>
     <string name="t_53149c230d6c">credencial de API</string>
+    <string name="t_30e946a2ba7f">pergunta-lhe primeiro</string>
     <string name="t_8ab36b6c63c1">os anexos podem ter até 64 MB</string>
     <string name="t_bdd240c8fe71">conta bancária</string>
     <string name="t_2ab0591dbcf5">cartão</string>
+    <string name="t_420e0a6ca20c">compara valores</string>
     <string name="t_80fc0fa133f4">carteira de criptomoedas</string>
     <string name="t_6d613a1ee01e">base de dados</string>
     <string name="t_4f8278c89ad1">documento</string>
     <string name="t_ed23c71e54e5">carta de condução</string>
+    <string name="t_5381659b2ac4">edita</string>
+    <string name="t_d1bb4d039c66">edita e apaga</string>
+    <string name="t_13ce6adf365c">expirou a {date}</string>
     <string name="t_49dc1cb094df">reconhecimento facial</string>
     <string name="t_b5448ce070e8">impressão digital</string>
     <string name="t_b6cd4f969709">impressão digital ou reconhecimento facial</string>
@@ -873,6 +916,7 @@
     <string name="t_2736fab291f0">credencial</string>
     <string name="t_99ef7e9bc502">cartão de sócio</string>
     <string name="t_98f8dae3be76">nunca iniciou sessão</string>
+    <string name="t_8fae4f2a021e">sem alterações</string>
     <string name="t_c51048b7325d">nota</string>
     <string name="t_5eef0df48609">em {server}</string>
     <string name="t_bc9b5f0a6324">só os proprietários de um cofre o podem dar a um agente</string>
@@ -886,6 +930,7 @@
     <string name="t_ac1108d0b966">licença de software</string>
     <string name="t_ef3cdda2ce89">algo que o servidor enviou não bate certo, por isso nada foi alterado</string>
     <string name="t_7df0bf92a043">chave SSH</string>
+    <string name="t_ccc084f7d38e">etiquetados com {tags}</string>
     <string name="t_19f46faf03f7">essa alteração às chaves de segurança está mal formada</string>
     <string name="t_6f2be1fa7eb1">esse código expirou ou já foi utilizado: mostre um novo no novo dispositivo</string>
     <string name="t_b809a510dca2">isso não é um código de verificação do Plaintext</string>
@@ -924,6 +969,7 @@
     <string name="t_bac05770bc26">{name} (pode ver)</string>
     <string name="t_3216b4c3b451">{name} já tem acesso a todos os cofres que pode partilhar.\n\nPara alterar o que o agente pode fazer, partilhe novamente esse cofre com ele a partir dos Membros do cofre.</string>
     <string name="t_8d99d6021392">{name} já o pode ver</string>
+    <string name="t_38174d212485">{name} em {vault}</string>
     <string name="t_45ea5aa37d53">{name} saiu da sua equipa e dos respetivos cofres.</string>
     <string name="t_019a8dbb83f8">{name} saiu da sua equipa, mas continua em {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} saiu da sua equipa.</string>
@@ -963,6 +1009,4 @@
     <string name="t_5fc8f51e47e7">{team} foi apagada.</string>
     <string name="t_2c4868fe865b">{title} não tem nenhum código de utilização única para preencher.</string>
     <string name="t_9fa9d6dae7bd">{title} não tem nada para preencher aqui.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, até {date}</string>
 </resources>

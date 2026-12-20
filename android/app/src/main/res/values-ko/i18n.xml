@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">어떤 서버의 계정이든 추가하세요. 가족 서버, 회사 서버, Plaintext Cloud 모두 돼요.</string>
     <string name="t_8577cafbeb48">첨부 파일 추가</string>
     <string name="t_039c63152c67">필드 추가</string>
+    <string name="t_ef0b752c71bf">새 항목 추가</string>
     <string name="t_5dfbd9ba8ed9">즐겨찾기에 추가</string>
     <string name="t_cb9082a114f4">웹사이트 추가</string>
     <string name="t_15dc550a5f8e">첫 로그인 정보를 추가하거나 1Password 또는 Bitwarden에서 가져오세요.</string>
@@ -65,6 +66,7 @@
     <string name="t_ac6f56a4ad5a">링크가 만료될 때까지 이 링크가 있는 누구나 이 항목을 볼 수 있어요. 키는 링크 자체에 들어 있어서 서버는 항목을 읽을 수 없어요.</string>
     <string name="t_97a628ce7f6e">대신 내 서버 페이지에서 승인</string>
     <string name="t_2621c6fd51a5">아카이브</string>
+    <string name="t_518a3257fa7e">먼저 나에게 묻기</string>
     <string name="t_d5424ef7ede9">{name}에게 자기 기기에서 확인을 열어 달라고 하세요.</string>
     <string name="t_dee23d692629">{host}에서</string>
     <string name="t_88efa0d5119a">{name}을(를) 첨부했어요</string>
@@ -80,8 +82,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">유출</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari 등)</string>
+    <string name="t_0718f49a798c">변경할 수 있는 것</string>
     <string name="t_cb0ab3da0580">편집 가능</string>
     <string name="t_d4cf1dd0eacb">관리 가능</string>
+    <string name="t_576ab6e2a245">볼 수 있는 것</string>
     <string name="t_1b3e4006db2d">보기 가능</string>
     <string name="t_77dfd2135f4d">취소</string>
     <string name="t_c7a11ebfc146">초대 취소</string>
@@ -89,6 +93,8 @@
     <string name="t_bc8091a4c24d">카드 소유자 이름</string>
     <string name="t_64fbd995d3b6">변경</string>
     <string name="t_8c684290ce0b">비밀번호 변경</string>
+    <string name="t_63e32914d13d">{name}의 권한을 변경했어요</string>
+    <string name="t_4179d17051e3">항목을 변경하고 병합하지만 삭제하지는 않아요(병합된 사본은 아카이브로 이동)</string>
     <string name="t_3b0476dcc5e8">아직 서버에 전달되지 않은 변경 사항은 사라져요.</string>
     <string name="t_a21cac4fdd03">동기화 대기 중인 변경 사항</string>
     <string name="t_b6f59f08fd6d">문자</string>
@@ -96,7 +102,6 @@
     <string name="t_820d6004b037">확인 중…</string>
     <string name="t_3886b658ce31">다른 앱에서 가져오기를 다시 선택하세요.</string>
     <string name="t_c86b6742e78c">설정을 선택하면 여기에 열려요.</string>
-    <string name="t_ecad6c211565">보관함 선택</string>
     <string name="t_186e563ae46d">항목을 선택하면 여기에 표시돼요.</string>
     <string name="t_3fd5588a2f04">파일 선택…</string>
     <string name="t_c34c3c2bc3e5">보관함 선택</string>
@@ -162,6 +167,7 @@
     <string name="t_a9661e7d084d">팀 삭제</string>
     <string name="t_7e48e97344a6">{team}을(를) 삭제할까요?</string>
     <string name="t_1828a843f74a">{title}을(를) 영구 삭제할까요?</string>
+    <string name="t_6ac1743ec1b5">삭제된 항목은 최근 삭제된 항목으로 이동해요</string>
     <string name="t_01e2400efe16">삭제된 항목은 여기에 30일 동안 남아 있다가 영구 삭제돼요.</string>
     <string name="t_0a94dd1d869a">{date}에 삭제됨. 30일 후에 영구 삭제돼요.</string>
     <string name="t_94f9867b2e72">{name}을(를) 삭제했어요</string>
@@ -184,8 +190,10 @@
     </plurals>
     <string name="t_9afe24a7846e">버리면 서버에서 보관함을 다시 다운로드해요. 남겨 두고 싶은 내용은 먼저 복사해 두세요.</string>
     <string name="t_212a304f67fc">각 코드는 보안 키 대신 한 번 로그인할 수 있어요. 지금 적어 두고 보안 키와 따로 보관하세요. 다시 표시되지 않아요.</string>
+    <string name="t_d68f88450b31">시작할 때마다 수신함에서 내가 허용할 때까지 기다려요</string>
     <string name="t_94876667cbe5">이전 버전</string>
     <string name="t_5301648dcf6b">편집</string>
+    <string name="t_18466dfaa7f0">편집 및 삭제</string>
     <string name="t_84add5b29527">이메일</string>
     <string name="t_edd7b6fb8191">비상 키트</string>
     <string name="t_1ba3db159344">비상 키트 저장됨</string>
@@ -195,6 +203,7 @@
     <string name="t_1378167d5266">비밀번호 입력</string>
     <string name="t_ee0137b66e2b">모든 보관함</string>
     <string name="t_57010e2e5885">이 서버의 모든 사용자</string>
+    <string name="t_59dba69289bd">보기 권한이 있는 사람처럼 모든 것</string>
     <string name="t_a99be3da0c9d">만료일</string>
     <string name="t_6b440cd50680">만료일</string>
     <string name="t_f3e4fadb9e37">내보내기</string>
@@ -224,8 +233,11 @@
     <string name="t_d74f9fb388c9">다른 앱에서</string>
     <string name="t_865b0fe951d0">나를 초대한 사람에게서 받은 코드예요. 그 사람이 누구인지도 확인해 줘요.</string>
     <string name="t_eeb692087d62">전체 이름</string>
+    <string name="t_50df436e74d9">{name}에게 보관함을 더 줬어요</string>
     <string name="t_3515f158b978">비밀번호 생성</string>
+    <string name="t_c846258109b1">접근 허용</string>
     <string name="t_3c5ed9b97837">보관함 접근 권한 주기…</string>
+    <string name="t_bd3c1fb7b933">더 많은 보관함에 접근 허용</string>
     <string name="t_e80d8526bec1">{name}에게 접근 권한을 줄 보관함</string>
     <string name="t_61dedcf053ff">좋음</string>
     <string name="t_56502bbc7304">지금은 이 기기에서 Google Play로 요금제를 구입할 수 없어요. Play 스토어에 로그인되어 있고 최신 상태인지 확인한 다음 이 화면을 다시 여세요.</string>
@@ -274,12 +286,14 @@
     <string name="t_478832afa8bb">발급일</string>
     <string name="t_25f40d65c0b7">발급 국가</string>
     <string name="t_55d2681b6857">{ip}에서 요청했어요.</string>
+    <string name="t_519e165fd817">보관함을 변경할 수 없어요</string>
     <string name="t_5dbd6e5b5023">이 보관함은 내 저장 공간을 사용하고 있어요. 다른 멤버 중 아무도 공간이 없으면 모두에게서 삭제돼요.</string>
     <string name="t_916921553d9f">1분 후에 자동으로 숨겨져요.</string>
     <string name="t_a9934aa7b31f">{name}용으로 저장된 로그인 정보가 아니에요. 여기서 사용할 때만 채우세요.</string>
     <string name="t_3ed594a48ab8">팀에 있었던 기간만큼, 최대 30일 동안 팀이 계속 요금제를 결제하고, 그 후에는 내 요금제가 적용돼요. 내 항목은 그대로 내 것이에요.</string>
     <string name="t_686a244a9aee">상대방의 키로 암호화되어 수신함에 도착해요. 첨부 파일은 내 보관함에 남아요.</string>
     <string name="t_a6fa2a9d7b6e">그러면 팀이 내 요금제를 결제해요. 내 구독은 구입한 곳에서 취소할 때까지 계속돼요.</string>
+    <string name="t_1ca7b4aa201c">이름만 볼 수 있으니, 어시스턴트에는 위와 같이 Plaintext MCP 서버만 연결하세요(명령어 plaintext, 인수 mcp, 앞의 두 변수 함께).\n\n셸이나 파일 접근 권한은 주지 마세요. 셸이 있으면 키로 내용을 읽을 수 있어요.</string>
     <string name="t_ba954c3b8032">Plaintext를 처음 쓰는 사람을 위한 링크로, 7일 동안 한 번만 사용할 수 있어요. 이 링크로 가입하면 내 팀에 초대되고, 두 사람이 서로 확인된 상태가 돼요.</string>
     <string name="t_9c685cd04efe">첨부 파일과 기록까지 모든 기기에서 사라져요. 되돌릴 수 없어요.</string>
     <string name="t_820e642b5197">비상 키트에 있으며 A1로 시작해요. 대시와 대소문자는 상관없어요.</string>
@@ -302,6 +316,7 @@
     <string name="t_d4d9e382a983">계속 편집</string>
     <string name="t_7316dde8553a">보안 키를 계속 대고 있으세요…</string>
     <string name="t_bf0336c8effb">보안 키 PIN</string>
+    <string name="t_ed21aabe68df">속한 보관함, 변경할 수 있는 것, ‘새 항목 추가’만 허용, ‘먼저 나에게 묻기’는 키와 서버가 강제해요.</string>
     <string name="t_89b86ab0e66f">언어</string>
     <string name="t_0af7f0ba1684">{date}에 마지막 활동</string>
     <string name="t_adec36a821f8">성</string>
@@ -314,6 +329,7 @@
     <string name="t_0bf37e1486ce">보관함에서 나갔어요</string>
     <string name="t_62f8c0292ba1">{name}에서 나갔어요</string>
     <string name="t_3bade34ecbc5">길이</string>
+    <string name="t_1320ebd7cfe3">값 비교 허용</string>
     <string name="t_2ce1948b1720">{name}에게 이 코드를 스캔하게 하세요.</string>
     <string name="t_ffa917fd5680">면허 종류</string>
     <string name="t_f0bd1434fc27">라이선스 키</string>
@@ -341,6 +357,7 @@
     <string name="t_53bc9670e723">멤버십</string>
     <string name="t_176f9c52f29f">연월</string>
     <string name="t_a1e34f91579d">기타 작업</string>
+    <string name="t_f86e8b756073">{name}에게 보관함 더 주기</string>
     <string name="t_ea2c08e48ddd">보관함으로 이동</string>
     <string name="t_85efc795dc09">보관함으로 이동…</string>
     <string name="t_d3523c652ce4">{vault}(으)로 이동했어요</string>
@@ -348,9 +365,11 @@
     <string name="t_666118662328">내 서버</string>
     <string name="t_709a23220f2c">이름</string>
     <string name="t_3ffc260813f0">예금주</string>
+    <string name="t_eb06690a2cb5">이름만</string>
     <string name="t_1969ead53749">국적</string>
     <string name="t_a5b4702201b4">네트워크 이름</string>
     <string name="t_80c3052d33cc">만료 없음</string>
+    <string name="t_0be966cac2e9">항목을 절대 변경하거나 삭제하지 않아요</string>
     <string name="t_d200d92a331a">새 에이전트</string>
     <string name="t_4a91d6da8265">새 항목</string>
     <string name="t_d43bded873fb">새 소유자</string>
@@ -377,6 +396,7 @@
     <string name="t_fbc0fa8650f1">확인되지 않음</string>
     <string name="t_ae8be8340a0c">아직 확인되지 않음</string>
     <string name="t_70440046a3dc">메모</string>
+    <string name="t_4481948392a8">없음</string>
     <string name="t_978fd3f76cbc">이 보관함에는 아직 아무 활동이 없어요.</string>
     <string name="t_ede1ba2f3e54">아직 아무것도 없어요.</string>
     <string name="t_e9d890d97357">{name}용으로 저장된 항목이 아직 없어요. 검색해서 다른 로그인 정보를 채우세요.</string>
@@ -399,6 +419,7 @@
     <string name="t_25603dd4125b">보관함 소유자만 보관함을 에이전트에게 줄 수 있어요.</string>
     <string name="t_181bc4a615a9">하위 에이전트는 에이전트만 만들 수 있어요(에이전트는 사람이 만들어요).</string>
     <string name="t_1793414f8d9c">눈앞의 화면에 표시된 코드일 때만 진행하세요. 통화 중 등에 코드를 보여 주는 사람은 내 계정에 침입하려는 거예요. 그 기기는 사용자 이름과 비밀 키를 받게 되며, 여전히 비밀번호가 필요해요.</string>
+    <string name="t_f09bdfd40d53">이 태그가 있는 항목만(선택 사항)</string>
     <string name="t_5ac940e3ed9f">한 번만 보기</string>
     <string name="t_5e9c82da86d0">내 에이전트만 접근을 요청할 수 있어서, 이 요청은 여기서 승인할 수 없어요.</string>
     <string name="t_cf9b77061f7b">열기</string>
@@ -528,13 +549,16 @@
     <string name="t_692aab502737">좌석</string>
     <string name="t_2969a1865c85">비밀 키(Secret Key)</string>
     <string name="t_682637254328">비밀 키 {key}</string>
+    <string name="t_04383143da60">비밀 값은 명령에 들어가고, 에이전트에게는 절대 표시되지 않아요</string>
     <string name="t_eb0f7e17baa7">보안 메모</string>
     <string name="t_f25ce1b8a399">보안</string>
     <string name="t_1ee813270cdb">보안 키를 추가했어요</string>
     <string name="t_7eb2e8a93e6b">로그인용 보안 키</string>
+    <string name="t_ce3df4d81831">보기</string>
     <plurals name="t_364324c91871">
         <item quantity="other">데이터 유출 {n}건에서 발견됨</item>
     </plurals>
+    <string name="t_33b661109bc1">내용 보기</string>
     <string name="t_9bc2575c3930">보내기</string>
     <string name="t_d51f0a5ccd5f">항목 보내기…</string>
     <string name="t_c431a2625852">피드백 보내기</string>
@@ -620,6 +644,10 @@
     <string name="t_d21476b25a38">이미 로그인된 기기와 코드를 교환하거나, 비상 키트의 코드를 스캔하세요.\n\n다른 기기가 없나요? 비상 키트에 있는 비밀 키를 입력하세요. 비밀번호와 함께라면 새 기기에는 그것만 있으면 돼요.</string>
     <string name="t_22ad664e9eb9">기호</string>
     <string name="t_848eed0fbd54">태그</string>
+    <string name="t_ea127dce49e5">회수</string>
+    <string name="t_7061690be26e">{vault} 회수</string>
+    <string name="t_3e3754ad1823">{name}에게서 {vault}을(를) 회수할까요?</string>
+    <string name="t_736b77d527d7">변경 권한을 모두 없애면 누군가를 제거할 때처럼 보관함에 새 키가 적용돼요.</string>
     <string name="t_218887269ad5">팀</string>
     <string name="t_a63546803f56">팀 보관함</string>
     <string name="t_c3328c39b0e2">텍스트</string>
@@ -667,6 +695,7 @@
     <string name="t_37f3873a0a04">서버가 알려 준 팀 소유자가 사용자 이름이 아니에요.</string>
     <string name="t_dd8dcb33bfa5">서버가 이 보관함의 변경 사항을 한 번의 요청으로 받지 않아서, 받을 때까지 여기에 남아 있어요.</string>
     <string name="t_71dd91e0b726">옮긴 대상 계정의 세션이 끝났어요. Plaintext를 다시 잠금 해제하세요.</string>
+    <string name="t_bd8d0b0fe173">보관함에 새 키가 적용되므로 에이전트의 키로는 지금부터 추가되는 항목을 열 수 없어요.</string>
     <string name="t_69ade085c307">보관함에 새 키가 적용되므로 상대방은 지금부터 추가되는 항목을 열 수 없어요. 이미 본 내용은 상대방의 기기에 남아 있을 수 있어요.</string>
     <string name="t_737972491c2e">보관함 이름 또는 설명이 변경됨</string>
     <string name="t_7ddd5e45802e">상대방의 사용자 이름</string>
@@ -733,9 +762,12 @@
     <string name="t_da8cd8beacda">이 보관함이 다시 나와 공유되었어요. 이 변경 사항을 보낼 수 있는지 동기화해서 확인하세요.</string>
     <string name="t_3f0c26659f3f">이 에이전트의 소유자가 공유한 보관함이 아니어서 에이전트가 신뢰하지 않아요.</string>
     <string name="t_7021bbcd1b20">이 웹사이트 주소는 https를 사용하지 않아요.</string>
+    <string name="t_6446b48a7c84">사용할 수 있는 보관함을 선택한 다음, 각 보관함에서 할 수 있는 일을 고르세요.</string>
     <string name="t_768e0c1c6957">제목</string>
+    <string name="t_a7295b1d19fe">제목, 사용자 이름, 웹사이트, 태그, 필드 이름</string>
     <string name="t_11c3766ce901">PIN을 연속으로 너무 많이 틀렸어요. 보안 키를 떼거나 뽑았다가 다시 시도하세요.</string>
     <string name="t_153bc11b75f6">계정 비밀번호로 쓰기에는 너무 약해요. 더 길게 만들거나 숫자나 기호를 추가하세요.</string>
+    <string name="t_7cc57f4547de">{name}에게서 {vault}을(를) 회수했어요</string>
     <string name="t_ff959beee0a9">지금 보안 키를 터치하세요(1/2).</string>
     <string name="t_eba25d0c4b8a">보안 키를 한 번 더 터치하세요(2/2).</string>
     <string name="t_5f7537cf06ca">체험판</string>
@@ -762,6 +794,7 @@
     <string name="t_fc93220132b1">이름 없는 보관함</string>
     <string name="t_357ebb6da695">보안 연결 없음</string>
     <string name="t_19e46ba950ef">보안 연결이 없는 웹사이트</string>
+    <string name="t_5a3981a12baf">{date}까지</string>
     <string name="t_621521f9a878">제목 없음</string>
     <string name="t_ee3bdd54c8fa">저장된 비밀번호를 업데이트할까요?</string>
     <string name="t_1d4d43cc6f3a">사용</string>
@@ -769,11 +802,13 @@
     <string name="t_377f415dafbf">사용 방법</string>
     <string name="t_acd409db861f">내 보안 키 사용</string>
     <string name="t_28cbb194a643">비밀번호 사용</string>
+    <string name="t_bd005deb8efa">보지 않고 사용</string>
     <plurals name="t_deed361dc125">
         <item quantity="other">다른 항목 {n}개에서 사용 중</item>
     </plurals>
     <string name="t_84c29015de33">사용자 이름</string>
     <string name="t_dabc6cf7e459">사용자 이름은 영문 소문자, 숫자, 마침표, 대시 또는 밑줄로 된 2~32자예요.</string>
+    <string name="t_d9dcd2731586">보지 않고 사용</string>
     <string name="t_160fdedf5c4e">유효 시작일</string>
     <string name="t_fb46e3745fd3">보관함</string>
     <string name="t_3f5615577edd">보관함 {id}.</string>
@@ -792,12 +827,15 @@
     <string name="t_8bfada821419">약함</string>
     <string name="t_a1a61d9615fc">취약한 비밀번호</string>
     <string name="t_2e8a57cc5c47">웹사이트</string>
+    <string name="t_70cc44518639">볼 수 있는 것, 값 비교, 태그 제한은 Plaintext 자체 도구에서만 지켜져요. 에이전트의 키는 각 보관함 전체를 열 수 있어서, 자체 코드를 쓰면 그 안의 모든 것을 읽을 수 있어요.</string>
     <string name="t_01708aeb7ff2">팀 결제로 이용할 수 있는 좌석 수예요. 현재 인원보다 줄이려면 먼저 사람을 제거하세요.</string>
     <string name="t_45dda0cb4d44">보관함이 어디에 있나요?</string>
     <string name="t_47b45c329e6b">누가 열람하고, 항목을 저장하거나 삭제하고, 접근 권한을 변경했는지</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">무선 비밀번호</string>
     <string name="t_90c2a9ec2462">Google Play로 구입</string>
+    <string name="t_289611081051">보관함을 변경할 수 있는 에이전트가 자체 코드를 쓰면, 보관함을 변경할 수 있는 다른 누구와 마찬가지로 항목을 사라지게 할 수도 있어요.</string>
+    <string name="t_69b689754087">이름만 볼 수 있으면 값 대신 핑거프린트를 봐요. 어떤 항목들이 같은 비밀번호를 쓰는지는 알 수 있지만, 그 비밀번호가 무엇인지는 절대 알 수 없어요.</string>
     <string name="t_b973401ca0d1">https가 없으면 네트워크에 있는 누구나 내가 어떤 서버를 사용하는지 볼 수 있어요.</string>
     <string name="t_d26d55c7f815">단어</string>
     <string name="t_06c1371aa49c">이제 {name}은(는) 읽기만 할 수 있어서 이 기기의 변경 사항을 보낼 수 없어요.</string>
@@ -836,19 +874,24 @@
     <string name="t_879f458ff8e6">이름에는 영문 소문자, 숫자, 마침표, 하이픈, 밑줄만 쓸 수 있어요</string>
     <string name="t_d244b6ffe704">팀에는 이름과 좌석 수가 필요해요</string>
     <string name="t_1e8a71ec9a58">보관함에는 이름이 필요해요</string>
+    <string name="t_d4572e4b743d">항목 추가</string>
     <string name="t_67d57850a64e">{name}의 에이전트</string>
     <string name="t_60c6d277a8bd">jiwoo</string>
-    <string name="t_a48900404d08">에이전트는 보관함을 보거나 편집하는 것만 할 수 있어요</string>
     <string name="t_aa888ba06b7c">방금 다른 기기에서 보관함을 변경해서 아무것도 삭제하지 않았어요. 다시 시도하세요</string>
     <string name="t_659ed8f354e0">옮기는 동안 다른 기기에서 변경되어 이제 두 보관함 모두에 있어요. 여기 있는 항목에 최신 변경 사항이 있어요</string>
     <string name="t_53149c230d6c">API 자격 증명</string>
+    <string name="t_30e946a2ba7f">먼저 물어봄</string>
     <string name="t_8ab36b6c63c1">첨부 파일은 최대 64MB까지 가능해요</string>
     <string name="t_bdd240c8fe71">은행 계좌</string>
     <string name="t_2ab0591dbcf5">신용카드</string>
+    <string name="t_420e0a6ca20c">값 비교</string>
     <string name="t_80fc0fa133f4">암호화폐 지갑</string>
     <string name="t_6d613a1ee01e">데이터베이스</string>
     <string name="t_4f8278c89ad1">문서</string>
     <string name="t_ed23c71e54e5">운전면허증</string>
+    <string name="t_5381659b2ac4">편집</string>
+    <string name="t_d1bb4d039c66">편집 및 삭제</string>
+    <string name="t_13ce6adf365c">{date}에 만료됨</string>
     <string name="t_49dc1cb094df">얼굴</string>
     <string name="t_b5448ce070e8">지문</string>
     <string name="t_b6cd4f969709">지문 또는 얼굴</string>
@@ -860,6 +903,7 @@
     <string name="t_2736fab291f0">로그인 정보</string>
     <string name="t_99ef7e9bc502">멤버십</string>
     <string name="t_98f8dae3be76">로그인한 적 없음</string>
+    <string name="t_8fae4f2a021e">변경 없음</string>
     <string name="t_c51048b7325d">보안 메모</string>
     <string name="t_5eef0df48609">{server}에서</string>
     <string name="t_bc9b5f0a6324">보관함 소유자만 보관함을 에이전트에게 줄 수 있어요</string>
@@ -873,6 +917,7 @@
     <string name="t_ac1108d0b966">소프트웨어 라이선스</string>
     <string name="t_ef3cdda2ce89">서버가 보낸 내용 중 맞지 않는 것이 있어서 아무것도 변경하지 않았어요</string>
     <string name="t_7df0bf92a043">SSH 키</string>
+    <string name="t_ccc084f7d38e">{tags} 태그만</string>
     <string name="t_19f46faf03f7">보안 키 변경 내용의 형식이 잘못되었어요</string>
     <string name="t_6f2be1fa7eb1">그 코드는 만료되었거나 이미 사용되었어요. 새 기기에서 새 코드를 표시하세요</string>
     <string name="t_b809a510dca2">Plaintext 확인 코드가 아니에요</string>
@@ -910,6 +955,7 @@
     <string name="t_bac05770bc26">{name} (보기 가능)</string>
     <string name="t_3216b4c3b451">{name}은(는) 이미 공유할 수 있는 모든 보관함에 접근할 수 있어요.\n\n할 수 있는 작업을 바꾸려면 해당 보관함의 멤버에서 그 보관함을 다시 공유하세요.</string>
     <string name="t_8d99d6021392">이제 {name}이(가) 볼 수 있어요</string>
+    <string name="t_38174d212485">{vault}의 {name}</string>
     <string name="t_45ea5aa37d53">{name}이(가) 팀과 팀 보관함에서 제외되었어요.</string>
     <string name="t_019a8dbb83f8">{name}이(가) 팀에서 제외되었지만 {vaults}에는 아직 남아 있어요: {error}</string>
     <string name="t_b8e79f68660b">{name}이(가) 팀에서 제외되었어요.</string>
@@ -945,6 +991,4 @@
     <string name="t_5fc8f51e47e7">{team}을(를) 삭제했어요.</string>
     <string name="t_2c4868fe865b">{title}에는 채울 일회용 코드가 없어요.</string>
     <string name="t_9fa9d6dae7bd">{title}에는 여기에 채울 내용이 없어요.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, {date}까지</string>
 </resources>

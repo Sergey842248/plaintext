@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Füge ein Konto auf einem beliebigen Server hinzu: dem deiner Familie, dem deiner Arbeit oder Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">Anhang hinzufügen</string>
     <string name="t_039c63152c67">Feld hinzufügen</string>
+    <string name="t_ef0b752c71bf">Neue Einträge hinzufügen</string>
     <string name="t_5dfbd9ba8ed9">Zu Favoriten hinzufügen</string>
     <string name="t_cb9082a114f4">Website hinzufügen</string>
     <string name="t_15dc550a5f8e">Füge dein erstes Login hinzu oder importiere aus 1Password oder Bitwarden.</string>
@@ -66,6 +67,7 @@
     <string name="t_ac6f56a4ad5a">Alle mit diesem Link können diesen Eintrag sehen, bis er abläuft. Der Schlüssel steckt im Link selbst, deshalb kann der Server den Eintrag nicht lesen.</string>
     <string name="t_97a628ce7f6e">Stattdessen auf der Seite meines Servers freigeben</string>
     <string name="t_2621c6fd51a5">Archiv</string>
+    <string name="t_518a3257fa7e">Mich zuerst fragen</string>
     <string name="t_d5424ef7ede9">Bitte {name}, auf dem eigenen Gerät „Verifizieren“ zu öffnen.</string>
     <string name="t_dee23d692629">Auf {host}</string>
     <string name="t_88efa0d5119a">{name} angehängt</string>
@@ -81,8 +83,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Kompromittiert</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, andere)</string>
+    <string name="t_0718f49a798c">Darf ändern</string>
     <string name="t_cb0ab3da0580">Kann bearbeiten</string>
     <string name="t_d4cf1dd0eacb">Kann verwalten</string>
+    <string name="t_576ab6e2a245">Darf sehen</string>
     <string name="t_1b3e4006db2d">Kann ansehen</string>
     <string name="t_77dfd2135f4d">Abbrechen</string>
     <string name="t_c7a11ebfc146">Einladung zurückziehen</string>
@@ -90,6 +94,8 @@
     <string name="t_bc8091a4c24d">Name des Karteninhabers</string>
     <string name="t_64fbd995d3b6">Ändern</string>
     <string name="t_8c684290ce0b">Passwort ändern</string>
+    <string name="t_63e32914d13d">Was {name} darf, wurde geändert</string>
+    <string name="t_4179d17051e3">Ändert und führt Einträge zusammen, löscht keine (zusammengeführte Kopien kommen ins Archiv)</string>
     <string name="t_3b0476dcc5e8">Änderungen daran, die den Server noch nicht erreicht haben, gehen verloren.</string>
     <string name="t_a21cac4fdd03">Änderungen warten auf Synchronisierung</string>
     <string name="t_b6f59f08fd6d">Zeichen</string>
@@ -97,7 +103,6 @@
     <string name="t_820d6004b037">Wird geprüft…</string>
     <string name="t_3886b658ce31">Wähle erneut „Aus anderer App importieren“.</string>
     <string name="t_c86b6742e78c">Wähle eine Einstellung aus, um sie hier zu öffnen.</string>
-    <string name="t_ecad6c211565">Tresor auswählen</string>
     <string name="t_186e563ae46d">Wähle einen Eintrag aus, um ihn hier zu sehen.</string>
     <string name="t_3fd5588a2f04">Datei auswählen…</string>
     <string name="t_c34c3c2bc3e5">Tresor auswählen</string>
@@ -163,6 +168,7 @@
     <string name="t_a9661e7d084d">Team löschen</string>
     <string name="t_7e48e97344a6">{team} löschen?</string>
     <string name="t_1828a843f74a">{title} endgültig löschen?</string>
+    <string name="t_6ac1743ec1b5">Gelöschte Einträge kommen in „Zuletzt gelöscht“</string>
     <string name="t_01e2400efe16">Gelöschte Einträge bleiben 30 Tage hier und werden danach endgültig gelöscht.</string>
     <string name="t_0a94dd1d869a">Gelöscht am {date}. 30 Tage danach wird er endgültig gelöscht.</string>
     <string name="t_94f9867b2e72">{name} gelöscht</string>
@@ -186,8 +192,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Beim Verwerfen wird der Tresor erneut vom Server geladen. Kopiere vorher alles heraus, was du behalten willst.</string>
     <string name="t_212a304f67fc">Jeder ersetzt deinen Sicherheitsschlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Sicherheitsschlüsseln auf: Sie werden nicht noch einmal angezeigt.</string>
+    <string name="t_d68f88450b31">Bei jedem Start wartet er, bis du ihn in deinem Posteingang erlaubst</string>
     <string name="t_94876667cbe5">Frühere Versionen</string>
     <string name="t_5301648dcf6b">Bearbeiten</string>
+    <string name="t_18466dfaa7f0">Bearbeiten und löschen</string>
     <string name="t_84add5b29527">E-Mail</string>
     <string name="t_edd7b6fb8191">Notfall-Kit</string>
     <string name="t_1ba3db159344">Notfall-Kit gespeichert</string>
@@ -197,6 +205,7 @@
     <string name="t_1378167d5266">Gib dein Passwort ein</string>
     <string name="t_ee0137b66e2b">Alle Tresore</string>
     <string name="t_57010e2e5885">Alle auf diesem Server</string>
+    <string name="t_59dba69289bd">Alles, wie jemand, der ansehen kann</string>
     <string name="t_a99be3da0c9d">Läuft ab</string>
     <string name="t_6b440cd50680">Ablaufdatum</string>
     <string name="t_f3e4fadb9e37">Exportieren</string>
@@ -226,8 +235,11 @@
     <string name="t_d74f9fb388c9">Aus einer anderen App</string>
     <string name="t_865b0fe951d0">Von der Person, die dich eingeladen hat. Er bestätigt auch, wer sie ist.</string>
     <string name="t_eeb692087d62">Vollständiger Name</string>
+    <string name="t_50df436e74d9">{name} hat weitere Tresore bekommen</string>
     <string name="t_3515f158b978">Passwort generieren</string>
+    <string name="t_c846258109b1">Zugriff geben</string>
     <string name="t_3c5ed9b97837">Zugriff auf einen Tresor geben…</string>
+    <string name="t_bd3c1fb7b933">Zugriff auf weitere Tresore geben</string>
     <string name="t_e80d8526bec1">{name} Zugriff geben auf</string>
     <string name="t_61dedcf053ff">Gut</string>
     <string name="t_56502bbc7304">Google Play kann den Tarif auf diesem Gerät gerade nicht verkaufen. Prüfe, ob du im Play Store angemeldet bist und er aktuell ist, und öffne diesen Bildschirm dann erneut.</string>
@@ -277,12 +289,14 @@
     <string name="t_478832afa8bb">Ausgestellt am</string>
     <string name="t_25f40d65c0b7">Ausstellungsland</string>
     <string name="t_55d2681b6857">Die Anfrage kam von {ip}.</string>
+    <string name="t_519e165fd817">Er kann den Tresor nicht ändern</string>
     <string name="t_5dbd6e5b5023">Er zählt zu deinem Speicherplatz: Wenn keiner der anderen Platz dafür hat, wird er für alle gelöscht.</string>
     <string name="t_916921553d9f">Er wird in einer Minute automatisch ausgeblendet.</string>
     <string name="t_a9934aa7b31f">Es ist nicht für {name} gespeichert. Fülle es nur aus, wenn du es hier verwendest.</string>
     <string name="t_3ed594a48ab8">Es bezahlt deinen Tarif noch so lange weiter, wie du dabei warst, höchstens 30 Tage, danach gilt dein eigener Tarif. Deine Einträge bleiben deine.</string>
     <string name="t_686a244a9aee">Er landet in deren Posteingang, verschlüsselt mit deren Schlüssel. Anhänge bleiben in deinem Tresor.</string>
     <string name="t_a6fa2a9d7b6e">Es bezahlt dann deinen Tarif. Ein eigenes Abo läuft weiter, bis du es dort kündigst, wo du es abgeschlossen hast.</string>
+    <string name="t_1ca7b4aa201c">Er sieht nur Namen, gib dem Assistenten also nur den MCP-Server von Plaintext (Befehl plaintext, Argument mcp, mit den ersten beiden Variablen), wie oben.\n\nGib ihm keinen Shell- oder Dateizugriff: Mit einer Shell könnte er den Schlüssel nutzen, um Inhalte zu lesen.</string>
     <string name="t_ba954c3b8032">Er funktioniert einmal, 7 Tage lang, für jemanden, der neu bei Plaintext ist: Wer sich damit registriert, wird in dein Team eingeladen, und ihr seid gegenseitig verifiziert.</string>
     <string name="t_9c685cd04efe">Er verschwindet von allen Geräten, samt Anhängen und Verlauf. Das lässt sich nicht rückgängig machen.</string>
     <string name="t_820e642b5197">Er steht auf deinem Notfall-Kit und beginnt mit A1. Bindestriche und Großschreibung spielen keine Rolle.</string>
@@ -305,6 +319,7 @@
     <string name="t_d4d9e382a983">Weiter bearbeiten</string>
     <string name="t_7316dde8553a">Halte den Sicherheitsschlüssel weiter dran…</string>
     <string name="t_bf0336c8effb">Sicherheitsschlüssel-PIN</string>
+    <string name="t_ed21aabe68df">Schlüssel und Server setzen durch, in welchen Tresoren er ist, was er ändern darf, die Beschränkung auf „Neue Einträge hinzufügen“ und „Mich zuerst fragen“.</string>
     <string name="t_89b86ab0e66f">Sprache</string>
     <string name="t_0af7f0ba1684">Zuletzt aktiv am {date}</string>
     <string name="t_adec36a821f8">Nachname</string>
@@ -317,6 +332,7 @@
     <string name="t_0bf37e1486ce">Tresor verlassen</string>
     <string name="t_62f8c0292ba1">{name} verlassen</string>
     <string name="t_3bade34ecbc5">Länge</string>
+    <string name="t_1320ebd7cfe3">Werte vergleichen lassen</string>
     <string name="t_2ce1948b1720">Lass {name} diesen Code scannen.</string>
     <string name="t_ffa917fd5680">Führerscheinklasse</string>
     <string name="t_f0bd1434fc27">Lizenzschlüssel</string>
@@ -344,6 +360,7 @@
     <string name="t_53bc9670e723">Mitgliedschaft</string>
     <string name="t_176f9c52f29f">Monat und Jahr</string>
     <string name="t_a1e34f91579d">Weitere Aktionen</string>
+    <string name="t_f86e8b756073">Weitere Tresore für {name}</string>
     <string name="t_ea2c08e48ddd">In Tresor verschieben</string>
     <string name="t_85efc795dc09">In Tresor verschieben…</string>
     <string name="t_d3523c652ce4">Nach {vault} verschoben</string>
@@ -351,9 +368,11 @@
     <string name="t_666118662328">Mein eigener Server</string>
     <string name="t_709a23220f2c">Name</string>
     <string name="t_3ffc260813f0">Kontoinhaber</string>
+    <string name="t_eb06690a2cb5">Nur Namen</string>
     <string name="t_1969ead53749">Staatsangehörigkeit</string>
     <string name="t_a5b4702201b4">Netzwerkname</string>
     <string name="t_80c3052d33cc">Nie</string>
+    <string name="t_0be966cac2e9">Ändert oder löscht nie einen Eintrag</string>
     <string name="t_d200d92a331a">Neuer Agent</string>
     <string name="t_4a91d6da8265">Neuer Eintrag</string>
     <string name="t_d43bded873fb">Neuer Eigentümer</string>
@@ -380,6 +399,7 @@
     <string name="t_fbc0fa8650f1">Nicht verifiziert</string>
     <string name="t_ae8be8340a0c">Noch nicht verifiziert</string>
     <string name="t_70440046a3dc">Notizen</string>
+    <string name="t_4481948392a8">Nichts</string>
     <string name="t_978fd3f76cbc">In diesem Tresor ist noch nichts passiert.</string>
     <string name="t_ede1ba2f3e54">Hier ist noch nichts.</string>
     <string name="t_e9d890d97357">Für {name} ist noch nichts gespeichert. Suche, um ein anderes Login auszufüllen.</string>
@@ -402,6 +422,7 @@
     <string name="t_25603dd4125b">Nur die Eigentümer eines Tresors können ihn einem Agenten geben.</string>
     <string name="t_181bc4a615a9">Nur ein Agent erstellt Unteragenten (Personen erstellen Agenten).</string>
     <string name="t_1793414f8d9c">Tu das nur für einen Code auf einem Bildschirm direkt vor dir. Wer dir einen Code zeigt, etwa in einem Anruf, versucht, in dein Konto zu gelangen. Das Gerät erhält deinen Benutzernamen und Geheimschlüssel und braucht dann noch dein Passwort.</string>
+    <string name="t_f09bdfd40d53">Nur Einträge mit Tag (optional)</string>
     <string name="t_5ac940e3ed9f">Nur einmal ansehbar</string>
     <string name="t_5e9c82da86d0">Nur deine eigenen Agenten können nach Zugriff fragen, deshalb kann diese Anfrage hier nicht gewährt werden.</string>
     <string name="t_cf9b77061f7b">Öffnen</string>
@@ -532,14 +553,17 @@
     <string name="t_692aab502737">Plätze</string>
     <string name="t_2969a1865c85">Geheimschlüssel</string>
     <string name="t_682637254328">Geheimschlüssel {key}</string>
+    <string name="t_04383143da60">Geheimnisse gehen in Befehle und werden ihm nie gezeigt</string>
     <string name="t_eb0f7e17baa7">Sichere Notiz</string>
     <string name="t_f25ce1b8a399">Sicherheit</string>
     <string name="t_1ee813270cdb">Sicherheitsschlüssel hinzugefügt</string>
     <string name="t_7eb2e8a93e6b">Sicherheitsschlüssel zum Anmelden</string>
+    <string name="t_ce3df4d81831">Sehen</string>
     <plurals name="t_364324c91871">
         <item quantity="one">In {n} Datenleck gefunden</item>
         <item quantity="other">In {n} Datenlecks gefunden</item>
     </plurals>
+    <string name="t_33b661109bc1">Sieht Inhalte</string>
     <string name="t_9bc2575c3930">Senden</string>
     <string name="t_d51f0a5ccd5f">Eintrag senden…</string>
     <string name="t_c431a2625852">Feedback senden</string>
@@ -630,6 +654,10 @@
     <string name="t_d21476b25a38">Tausche Codes mit einem Gerät aus, das bereits angemeldet ist, oder scanne den Code auf deinem Notfall-Kit.\n\nKein anderes Gerät dabei? Gib den Geheimschlüssel aus deinem Kit ein. Zusammen mit deinem Passwort ist das alles, was ein neues Gerät braucht.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
     <string name="t_848eed0fbd54">Tags</string>
+    <string name="t_ea127dce49e5">Entziehen</string>
+    <string name="t_7061690be26e">{vault} entziehen</string>
+    <string name="t_3e3754ad1823">{name} den Tresor {vault} entziehen?</string>
+    <string name="t_736b77d527d7">Wenn du ihm alle Änderungen entziehst, bekommt der Tresor einen neuen Schlüssel, wie wenn jemand entfernt wird.</string>
     <string name="t_218887269ad5">Team</string>
     <string name="t_a63546803f56">Team-Tresor</string>
     <string name="t_c3328c39b0e2">Text</string>
@@ -677,6 +705,7 @@
     <string name="t_37f3873a0a04">Der Server hat als Team-Eigentümer etwas angegeben, das kein Benutzername ist.</string>
     <string name="t_dd8dcb33bfa5">Der Server nimmt die Änderungen dieses Tresors nicht in einer Anfrage an, deshalb bleibt er hier, bis er es tut.</string>
     <string name="t_71dd91e0b726">Die Sitzung des Kontos, in das du ihn verschoben hast, ist beendet. Entsperre Plaintext erneut.</string>
+    <string name="t_bd8d0b0fe173">Der Tresor bekommt einen neuen Schlüssel, deshalb kann sein Schlüssel nichts mehr öffnen, was ab jetzt hinzukommt.</string>
     <string name="t_69ade085c307">Der Tresor bekommt einen neuen Schlüssel, sodass die Person nichts mehr öffnen kann, was ab jetzt hinzukommt. Was sie bereits gesehen hat, kann noch auf ihren Geräten sein.</string>
     <string name="t_737972491c2e">Name oder Beschreibung des Tresors geändert</string>
     <string name="t_7ddd5e45802e">Benutzername der Person</string>
@@ -745,9 +774,12 @@
     <string name="t_da8cd8beacda">Dieser Tresor ist wieder mit dir geteilt. Synchronisiere, um zu sehen, ob diese Änderungen gesendet werden können.</string>
     <string name="t_3f0c26659f3f">Dieser Tresor wurde nicht vom Eigentümer dieses Agenten geteilt, deshalb vertraut der Agent ihm nicht.</string>
     <string name="t_7021bbcd1b20">Diese Website-Adresse verwendet kein https.</string>
+    <string name="t_6446b48a7c84">Hake die Tresore an, die er nutzen darf, und lege dann für jeden fest, was er dort darf.</string>
     <string name="t_768e0c1c6957">Titel</string>
+    <string name="t_a7295b1d19fe">Titel, Benutzernamen, Websites, Tags und Feldnamen</string>
     <string name="t_11c3766ce901">Zu oft hintereinander eine falsche PIN. Nimm den Sicherheitsschlüssel weg oder zieh ihn ab und versuch es dann noch einmal.</string>
     <string name="t_153bc11b75f6">Zu schwach für dein Kontopasswort. Mach es länger oder füge Ziffern oder Symbole hinzu.</string>
+    <string name="t_7cc57f4547de">{name} wurde {vault} entzogen</string>
     <string name="t_ff959beee0a9">Berühre jetzt den Sicherheitsschlüssel (1 von 2).</string>
     <string name="t_eba25d0c4b8a">Berühre den Sicherheitsschlüssel noch einmal (2 von 2).</string>
     <string name="t_5f7537cf06ca">Testphase</string>
@@ -774,6 +806,7 @@
     <string name="t_fc93220132b1">Unbenannter Tresor</string>
     <string name="t_357ebb6da695">Ungesichert</string>
     <string name="t_19e46ba950ef">Ungesicherte Websites</string>
+    <string name="t_5a3981a12baf">Bis {date}</string>
     <string name="t_621521f9a878">Ohne Titel</string>
     <string name="t_ee3bdd54c8fa">Gespeichertes Passwort aktualisieren?</string>
     <string name="t_1d4d43cc6f3a">Verwenden</string>
@@ -781,12 +814,14 @@
     <string name="t_377f415dafbf">So verwendest du ihn</string>
     <string name="t_acd409db861f">Meinen Sicherheitsschlüssel verwenden</string>
     <string name="t_28cbb194a643">Passwort verwenden</string>
+    <string name="t_bd005deb8efa">Nutzen, ohne zu sehen</string>
     <plurals name="t_deed361dc125">
         <item quantity="one">In {n} weiteren Eintrag verwendet</item>
         <item quantity="other">In {n} weiteren Einträgen verwendet</item>
     </plurals>
     <string name="t_84c29015de33">Benutzername</string>
     <string name="t_dabc6cf7e459">Benutzernamen bestehen aus 2–32 Kleinbuchstaben, Ziffern, Punkten, Bindestrichen oder Unterstrichen.</string>
+    <string name="t_d9dcd2731586">Nutzt, ohne zu sehen</string>
     <string name="t_160fdedf5c4e">Gültig ab</string>
     <string name="t_fb46e3745fd3">Tresor</string>
     <string name="t_3f5615577edd">Tresor {id}.</string>
@@ -805,12 +840,15 @@
     <string name="t_8bfada821419">Schwach</string>
     <string name="t_a1a61d9615fc">Schwache Passwörter</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_70cc44518639">Was er sehen darf, das Vergleichen von Werten und Tag-Beschränkungen gelten nur in den eigenen Werkzeugen von Plaintext. Sein Schlüssel öffnet jeden Tresor ganz, deshalb könnte eigener Code dort alles lesen.</string>
     <string name="t_01708aeb7ff2">Wofür die Zahlung für das Team reicht. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>
     <string name="t_47b45c329e6b">Wer ihn gelesen, Einträge gespeichert oder gelöscht und den Zugriff geändert hat</string>
     <string name="t_780ff71c8f1f">WLAN</string>
     <string name="t_5c83612a439e">WLAN-Passwort</string>
     <string name="t_90c2a9ec2462">Über Google Play</string>
+    <string name="t_289611081051">Mit eigenem Code könnte ein Agent, der einen Tresor ändern darf, auch Einträge daraus verschwinden lassen, wie jeder, der ihn ändern darf.</string>
+    <string name="t_69b689754087">Mit „Nur Namen“ sieht er statt der Werte deren digitale Fingerabdrücke. Er erkennt, welche Einträge dasselbe Passwort haben, aber nie, wie es lautet.</string>
     <string name="t_b973401ca0d1">Ohne https kann jeder in deinem Netzwerk sehen, welchen Server du verwendest.</string>
     <string name="t_d26d55c7f815">Wörter</string>
     <string name="t_06c1371aa49c">Du kannst {name} jetzt nur noch lesen, deshalb können diese Änderungen auf diesem Gerät nicht gesendet werden.</string>
@@ -849,19 +887,24 @@
     <string name="t_879f458ff8e6">ein Name besteht aus Kleinbuchstaben, Ziffern, Punkten, Bindestrichen oder Unterstrichen</string>
     <string name="t_d244b6ffe704">ein Team braucht einen Namen und Plätze</string>
     <string name="t_1e8a71ec9a58">ein Tresor braucht einen Namen</string>
+    <string name="t_d4572e4b743d">fügt Einträge hinzu</string>
     <string name="t_67d57850a64e">Agent von {name}</string>
     <string name="t_60c6d277a8bd">alex</string>
-    <string name="t_a48900404d08">ein Agent kann einen Tresor ansehen oder bearbeiten, sonst nichts</string>
     <string name="t_aa888ba06b7c">ein anderes Gerät hat gerade einen Tresor geändert, deshalb wurde nichts gelöscht: versuch es noch einmal</string>
     <string name="t_659ed8f354e0">ein anderes Gerät hat ihn geändert, während er verschoben wurde, deshalb ist er jetzt in beiden Tresoren: der hier hat die neueste Änderung</string>
     <string name="t_53149c230d6c">API-Zugangsdaten</string>
+    <string name="t_30e946a2ba7f">fragt dich zuerst</string>
     <string name="t_8ab36b6c63c1">Anhänge dürfen höchstens 64 MB groß sein</string>
     <string name="t_bdd240c8fe71">Bankkonto</string>
     <string name="t_2ab0591dbcf5">Karte</string>
+    <string name="t_420e0a6ca20c">vergleicht Werte</string>
     <string name="t_80fc0fa133f4">Krypto-Wallet</string>
     <string name="t_6d613a1ee01e">Datenbank</string>
     <string name="t_4f8278c89ad1">Dokument</string>
     <string name="t_ed23c71e54e5">Führerschein</string>
+    <string name="t_5381659b2ac4">bearbeitet</string>
+    <string name="t_d1bb4d039c66">bearbeitet und löscht</string>
+    <string name="t_13ce6adf365c">abgelaufen am {date}</string>
     <string name="t_49dc1cb094df">Gesicht</string>
     <string name="t_b5448ce070e8">Fingerabdruck</string>
     <string name="t_b6cd4f969709">Fingerabdruck oder Gesicht</string>
@@ -873,6 +916,7 @@
     <string name="t_2736fab291f0">Login</string>
     <string name="t_99ef7e9bc502">Mitgliedschaft</string>
     <string name="t_98f8dae3be76">nie angemeldet</string>
+    <string name="t_8fae4f2a021e">keine Änderungen</string>
     <string name="t_c51048b7325d">Notiz</string>
     <string name="t_5eef0df48609">auf {server}</string>
     <string name="t_bc9b5f0a6324">nur die Eigentümer eines Tresors können ihn einem Agenten geben</string>
@@ -886,6 +930,7 @@
     <string name="t_ac1108d0b966">Softwarelizenz</string>
     <string name="t_ef3cdda2ce89">etwas, das der Server gesendet hat, besteht die Prüfung nicht, deshalb wurde nichts geändert</string>
     <string name="t_7df0bf92a043">SSH-Schlüssel</string>
+    <string name="t_ccc084f7d38e">Tag {tags}</string>
     <string name="t_19f46faf03f7">diese Änderung an den Sicherheitsschlüsseln ist fehlerhaft</string>
     <string name="t_6f2be1fa7eb1">dieser Code ist abgelaufen oder wurde schon verwendet: zeige auf dem neuen Gerät einen neuen an</string>
     <string name="t_b809a510dca2">das ist kein Plaintext-Verifizierungscode</string>
@@ -924,6 +969,7 @@
     <string name="t_bac05770bc26">{name} (kann ansehen)</string>
     <string name="t_3216b4c3b451">{name} hat bereits Zugriff auf alle Tresore, die du teilen kannst.\n\nUm zu ändern, was der Agent darf, teile den Tresor über dessen Mitglieder erneut mit ihm.</string>
     <string name="t_8d99d6021392">{name} kann ihn jetzt ansehen</string>
+    <string name="t_38174d212485">{name} in {vault}</string>
     <string name="t_45ea5aa37d53">{name} ist nicht mehr in deinem Team und seinen Tresoren.</string>
     <string name="t_019a8dbb83f8">{name} ist nicht mehr in deinem Team, aber noch in {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} ist nicht mehr in deinem Team.</string>
@@ -963,6 +1009,4 @@
     <string name="t_5fc8f51e47e7">{team} ist gelöscht.</string>
     <string name="t_2c4868fe865b">{title} hat keinen Einmalcode zum Ausfüllen.</string>
     <string name="t_9fa9d6dae7bd">{title} hat hier nichts zum Ausfüllen.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, bis {date}</string>
 </resources>

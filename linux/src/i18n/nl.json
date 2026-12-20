@@ -1151,7 +1151,6 @@
 "adds items": "voegt items toe",
 "agent": "agent",
 "agent of {name}": "agent van {name}",
-"an agent can view or edit a vault, nothing else": "een agent kan een kluis bekijken of bewerken, verder niets",
 "another device changed a vault just now, so nothing was deleted: try again": "een ander apparaat heeft net een kluis gewijzigd, dus er is niets verwijderd: probeer het opnieuw",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "een ander apparaat heeft het gewijzigd terwijl het werd verplaatst, dus het staat nu in beide kluizen: het exemplaar hier heeft de nieuwste wijziging",
 "api_credential": "API-toegangsgegevens",

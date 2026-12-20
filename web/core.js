@@ -1027,12 +1027,13 @@ const handlers = {
     return serial(() => change(key, (a) => a.agents())).then(JSON.parse)
   },
 
-  /** Make an agent: `{key, warning}`. Once the server has it, its key always comes back, whatever fails after. */
-  createAgent({ key, name, vault, role, expiresIn }) {
+  /** Make an agent with `vaults` (`[{vault, policy: {contents, changes, tags, ask, compare}}]`): `{key, warning}`. Once
+   *  the server has it, its key always comes back, whatever fails after. */
+  createAgent({ key, name, vaults, expiresIn }) {
     return serial(async () => {
       let made = null
       try {
-        await change(key, async (a) => (made = JSON.parse(await a.createAgent(name, vault, role, expiresIn ?? null))))
+        await change(key, async (a) => (made = JSON.parse(await a.createAgent(name, JSON.stringify(vaults), expiresIn ?? null))))
       } catch (e) {
         if (!made) throw e
         // The server has it, but keeping the change here failed: the key still shows, with that said.
@@ -1041,6 +1042,12 @@ const handlers = {
       }
       return made
     })
+  },
+
+  /** Give one of the account's agents `vault`, or change what it may do there (`policy` as `createAgent`'s), until
+   *  `expires` (seconds since 1970) or for good. */
+  setAgentAccess({ key, vault, name, policy, expires }) {
+    return serial(() => change(key, (a) => a.setAgentAccess(vault, name, JSON.stringify(policy), expires ?? null)))
   },
 
   /** Turn one of the account's agents off for good. */

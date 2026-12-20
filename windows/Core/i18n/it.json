@@ -816,7 +816,6 @@
 "a vault needs a name": "una cassaforte ha bisogno di un nome",
 "agent": "agente",
 "agent of {name}": "agente di {name}",
-"an agent can view or edit a vault, nothing else": "un agente può visualizzare o modificare una cassaforte, nient’altro",
 "another device changed a vault just now, so nothing was deleted: try again": "un altro dispositivo ha appena modificato una cassaforte, quindi non è stato eliminato nulla: riprova",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "un altro dispositivo l’ha modificato mentre veniva spostato, quindi ora è in entrambe le casseforti: quello qui ha la modifica più recente",
 "api_credential": "credenziale API",

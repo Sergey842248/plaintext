@@ -816,7 +816,6 @@
 "a vault needs a name": "ett valv behöver ett namn",
 "agent": "agent",
 "agent of {name}": "agent för {name}",
-"an agent can view or edit a vault, nothing else": "en agent kan visa eller redigera ett valv, inget annat",
 "another device changed a vault just now, so nothing was deleted: try again": "en annan enhet ändrade ett valv nyss, så inget raderades: försök igen",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "en annan enhet ändrade det medan det flyttades, så det finns i båda valven nu: det här har den senaste ändringen",
 "api_credential": "API-inloggningsuppgifter",

@@ -238,28 +238,24 @@ export class Account {
     /**
      * See `create_agent`: `{key, warning}` as JSON.
      * @param {string} name
-     * @param {string} vault
-     * @param {string} role
+     * @param {string} vaults
      * @param {number | null} [expires_in]
      * @returns {Promise<string>}
      */
-    createAgent(name, vault, role, expires_in) {
-        const val4 = +(isLikeNone(expires_in) ? Number.MAX_SAFE_INTEGER : (expires_in) >>> 0);
-        let ptr0, len0, ptr1, len1, ptr2, len2;
+    createAgent(name, vaults, expires_in) {
+        const val3 = +(isLikeNone(expires_in) ? Number.MAX_SAFE_INTEGER : (expires_in) >>> 0);
+        let ptr0, len0, ptr1, len1;
         try {
             ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             len0 = WASM_VECTOR_LEN;
-            ptr1 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            ptr1 = passStringToWasm0(vaults, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             len1 = WASM_VECTOR_LEN;
-            ptr2 = passStringToWasm0(role, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-            len2 = WASM_VECTOR_LEN;
         } catch (e) {
-            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
             if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
             if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
             throw e;
         }
-        const ret = wasm.account_createAgent(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, val4);
+        const ret = wasm.account_createAgent(this.__wbg_ptr, ptr0, len0, ptr1, len1, val3);
         return ret;
     }
     /**
@@ -1286,6 +1282,33 @@ export class Account {
      */
     sessions() {
         const ret = wasm.account_sessions(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * See `set_agent_access` (`policy` as JSON, `expires`: seconds since 1970, or null).
+     * @param {string} vault
+     * @param {string} name
+     * @param {string} policy
+     * @param {number | null} [expires]
+     * @returns {Promise<void>}
+     */
+    setAgentAccess(vault, name, policy, expires) {
+        const val4 = +(isLikeNone(expires) ? 0 : expires);
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(policy, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.account_setAgentAccess(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, !isLikeNone(expires), val4);
         return ret;
     }
     /**

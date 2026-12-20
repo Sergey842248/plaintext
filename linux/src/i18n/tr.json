@@ -1151,7 +1151,6 @@
 "adds items": "öğe ekler",
 "agent": "ajan",
 "agent of {name}": "{name} kişisinin ajanı",
-"an agent can view or edit a vault, nothing else": "bir ajan bir kasayı yalnızca görüntüleyebilir veya düzenleyebilir, başka bir şey yapamaz",
 "another device changed a vault just now, so nothing was deleted: try again": "başka bir cihaz az önce bir kasayı değiştirdi, bu yüzden hiçbir şey silinmedi: tekrar deneyin",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "taşınırken başka bir cihaz onu değiştirdi, bu yüzden şimdi iki kasada da var: buradaki en son değişikliği içeriyor",
 "api_credential": "API kimlik bilgisi",

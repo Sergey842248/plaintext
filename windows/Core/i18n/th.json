@@ -806,7 +806,6 @@
 "a vault needs a name": "ตู้นิรภัยต้องมีชื่อ",
 "agent": "เอเจนต์",
 "agent of {name}": "เอเจนต์ของ {name}",
-"an agent can view or edit a vault, nothing else": "เอเจนต์ดูหรือแก้ไขตู้นิรภัยได้เท่านั้น ทำอย่างอื่นไม่ได้",
 "another device changed a vault just now, so nothing was deleted: try again": "อุปกรณ์อื่นเพิ่งเปลี่ยนตู้นิรภัย จึงไม่มีการลบสิ่งใด ลองอีกครั้ง",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "อุปกรณ์อื่นเปลี่ยนรายการนี้ระหว่างที่กำลังย้าย ตอนนี้จึงมีอยู่ในทั้งสองตู้นิรภัย รายการที่นี่มีการเปลี่ยนแปลงล่าสุด",
 "api_credential": "ข้อมูลรับรอง API",

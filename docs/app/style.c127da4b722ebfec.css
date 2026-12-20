@@ -214,6 +214,13 @@ input.switch:checked::before { transform: translateX(18px); }
 input.switch:disabled { opacity: 0.5; cursor: default; }
 input.switch:focus { outline: none; }
 input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* An agent's access per vault: Change beside each, and New agent's vaults, each showing what it may do once ticked. */
+.device > span > button.link { align-self: flex-start; }
+.agent-list .note button.link { min-height: 0; font-size: inherit; }
+.agent-vault { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; }
+.agent-vault > .check { min-height: 40px; font-weight: 500; }
+.agent-access { padding: 8px 0 4px; }
+.agent-access .check + .note { margin: 2px 0 12px; padding-inline-start: 26px; }
 .agent-key { display: block; font-family: var(--mono); font-size: 14px; padding: 12px; margin-top: 6px; background: var(--code); border-radius: 8px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 pre.snippet { font-family: var(--mono); font-size: 12px; padding: 12px; margin: 0 0 12px; background: var(--code); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .timeline { list-style: none; padding: 0; margin: 0; }

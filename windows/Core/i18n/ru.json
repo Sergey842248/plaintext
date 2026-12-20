@@ -836,7 +836,6 @@
 "a vault needs a name": "у сейфа должно быть название",
 "agent": "агент",
 "agent of {name}": "агент {name}",
-"an agent can view or edit a vault, nothing else": "агент может просматривать или редактировать сейф, и ничего больше",
 "another device changed a vault just now, so nothing was deleted: try again": "другое устройство только что изменило сейф, поэтому ничего не удалено: повторите попытку",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "другое устройство изменило ее во время перемещения, поэтому теперь она в обоих сейфах: в копии здесь последнее изменение",
 "api_credential": "учетные данные API",

@@ -1127,7 +1127,6 @@
 "adds items": "menambah item",
 "agent": "agen",
 "agent of {name}": "agen milik {name}",
-"an agent can view or edit a vault, nothing else": "agen dapat melihat atau mengedit brankas, tidak lebih",
 "another device changed a vault just now, so nothing was deleted: try again": "perangkat lain baru saja mengubah sebuah brankas, jadi tidak ada yang dihapus: coba lagi",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "perangkat lain mengubahnya saat sedang dipindahkan, jadi sekarang item ini ada di kedua brankas: yang di sini memiliki perubahan terbaru",
 "api_credential": "kredensial API",

@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Herhangi bir sunucuda hesap ekleyin: ailenizinkinde, iş yerinizinkinde ya da Plaintext Cloud’da.</string>
     <string name="t_8577cafbeb48">Ek ekle</string>
     <string name="t_039c63152c67">Alan ekle</string>
+    <string name="t_ef0b752c71bf">Yeni öğe ekle</string>
     <string name="t_5dfbd9ba8ed9">Favorilere ekle</string>
     <string name="t_cb9082a114f4">Web sitesi ekle</string>
     <string name="t_15dc550a5f8e">İlk giriş bilginizi ekleyin ya da 1Password veya Bitwarden’dan içe aktarın.</string>
@@ -66,6 +67,7 @@
     <string name="t_ac6f56a4ad5a">Bu bağlantıya sahip olan herkes, bağlantı sona erene kadar bu öğeyi görebilir. Anahtar bağlantının içindedir, bu yüzden sunucu öğeyi okuyamaz.</string>
     <string name="t_97a628ce7f6e">Bunun yerine sunucumun sayfasında onayla</string>
     <string name="t_2621c6fd51a5">Arşiv</string>
+    <string name="t_518a3257fa7e">Önce bana sor</string>
     <string name="t_d5424ef7ede9">{name} kişisinden kendi cihazında Doğrula’yı açmasını isteyin.</string>
     <string name="t_dee23d692629">{host} üzerinde</string>
     <string name="t_88efa0d5119a">{name} eklendi</string>
@@ -81,8 +83,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Sızdırılmış</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari ve diğerleri)</string>
+    <string name="t_0718f49a798c">Değiştirebilir</string>
     <string name="t_cb0ab3da0580">Düzenleyebilir</string>
     <string name="t_d4cf1dd0eacb">Yönetebilir</string>
+    <string name="t_576ab6e2a245">Görebilir</string>
     <string name="t_1b3e4006db2d">Görüntüleyebilir</string>
     <string name="t_77dfd2135f4d">İptal</string>
     <string name="t_c7a11ebfc146">Daveti iptal et</string>
@@ -90,6 +94,8 @@
     <string name="t_bc8091a4c24d">Kart sahibinin adı</string>
     <string name="t_64fbd995d3b6">Değiştir</string>
     <string name="t_8c684290ce0b">Parolayı değiştir</string>
+    <string name="t_63e32914d13d">{name} ajanının yapabilecekleri değiştirildi</string>
+    <string name="t_4179d17051e3">Öğeleri değiştirir ve birleştirir, hiçbirini silmez (birleştirilen kopyalar Arşiv’e gider)</string>
     <string name="t_3b0476dcc5e8">Kasada yapılan ve henüz sunucuya ulaşmamış değişiklikler kaybolur.</string>
     <string name="t_a21cac4fdd03">Eşzamanlanmayı bekleyen değişiklikler</string>
     <string name="t_b6f59f08fd6d">Karakterler</string>
@@ -97,7 +103,6 @@
     <string name="t_820d6004b037">Kontrol ediliyor…</string>
     <string name="t_3886b658ce31">Başka bir uygulamadan içe aktar’ı yeniden seçin.</string>
     <string name="t_c86b6742e78c">Burada açmak için bir ayar seçin.</string>
-    <string name="t_ecad6c211565">Bir kasa seçin</string>
     <string name="t_186e563ae46d">Burada görmek için bir öğe seçin.</string>
     <string name="t_3fd5588a2f04">Dosya seç…</string>
     <string name="t_c34c3c2bc3e5">Kasa seç</string>
@@ -163,6 +168,7 @@
     <string name="t_a9661e7d084d">Ekibi sil</string>
     <string name="t_7e48e97344a6">{team} ekibi silinsin mi?</string>
     <string name="t_1828a843f74a">{title} kalıcı olarak silinsin mi?</string>
+    <string name="t_6ac1743ec1b5">Silinen öğeler Son Silinenler’e gider</string>
     <string name="t_01e2400efe16">Silinen öğeler 30 gün burada kalır, ardından kalıcı olarak silinir.</string>
     <string name="t_0a94dd1d869a">Silinme: {date}. Bundan 30 gün sonra kalıcı olarak silinir.</string>
     <string name="t_94f9867b2e72">{name} silindi</string>
@@ -186,8 +192,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Onları atmak, kasayı sunucudan yeniden indirir. Saklamak istediğiniz her şeyi önce kopyalayın.</string>
     <string name="t_212a304f67fc">Her biri, güvenlik anahtarınız yerine bir kez oturum açar. Onları şimdi not edin ve güvenlik anahtarlarınızdan ayrı saklayın: bir daha gösterilmeyecekler.</string>
+    <string name="t_d68f88450b31">Her başladığında, Gelen Kutunuzda izin vermenizi bekler</string>
     <string name="t_94876667cbe5">Önceki sürümler</string>
     <string name="t_5301648dcf6b">Düzenle</string>
+    <string name="t_18466dfaa7f0">Düzenle ve sil</string>
     <string name="t_84add5b29527">E-posta</string>
     <string name="t_edd7b6fb8191">Acil durum kiti</string>
     <string name="t_1ba3db159344">Acil durum kiti kaydedildi</string>
@@ -197,6 +205,7 @@
     <string name="t_1378167d5266">Parolanızı girin</string>
     <string name="t_ee0137b66e2b">Tüm kasalar</string>
     <string name="t_57010e2e5885">Bu sunucudaki herkes</string>
+    <string name="t_59dba69289bd">Görüntüleyebilen biri gibi her şeyi</string>
     <string name="t_a99be3da0c9d">Sona erme</string>
     <string name="t_6b440cd50680">Son kullanma tarihi</string>
     <string name="t_f3e4fadb9e37">Dışa aktar</string>
@@ -226,8 +235,11 @@
     <string name="t_d74f9fb388c9">Başka bir uygulamadan</string>
     <string name="t_865b0fe951d0">Sizi davet eden kişiden. Bu kod, o kişinin kim olduğunu da doğrular.</string>
     <string name="t_eeb692087d62">Tam ad</string>
+    <string name="t_50df436e74d9">{name} ajanına daha fazla kasa verildi</string>
     <string name="t_3515f158b978">Parola oluştur</string>
+    <string name="t_c846258109b1">Erişim ver</string>
     <string name="t_3c5ed9b97837">Bir kasaya erişim ver…</string>
+    <string name="t_bd3c1fb7b933">Daha fazla kasaya erişim ver</string>
     <string name="t_e80d8526bec1">{name} için erişim verilecek kasa</string>
     <string name="t_61dedcf053ff">İyi</string>
     <string name="t_56502bbc7304">Google Play şu anda bu cihazda planı satamıyor. Play Store’da oturum açık olduğunu ve uygulamanın güncel olduğunu kontrol edin, ardından bu ekranı yeniden açın.</string>
@@ -277,12 +289,14 @@
     <string name="t_478832afa8bb">Veriliş tarihi</string>
     <string name="t_25f40d65c0b7">Veren ülke</string>
     <string name="t_55d2681b6857">İstek {ip} adresinden geldi.</string>
+    <string name="t_519e165fd817">Kasayı değiştiremez</string>
     <string name="t_5dbd6e5b5023">Kasa sizin depolama alanınızdan sayılıyor: diğerlerinin hiçbirinde ona yer yoksa herkes için silinir.</string>
     <string name="t_916921553d9f">Bir dakika içinde kendiliğinden gizlenir.</string>
     <string name="t_a9934aa7b31f">Bu giriş bilgisi {name} için kaydedilmemiş. Yalnızca onu burada kullanıyorsanız doldurun.</string>
     <string name="t_3ed594a48ab8">Ekip, içinde kaldığınız süre kadar, en fazla 30 gün boyunca planınızın ücretini ödemeye devam eder; sonra kendi planınız geçerli olur. Öğeleriniz sizde kalır.</string>
     <string name="t_686a244a9aee">Kişinin anahtarıyla şifrelenmiş olarak Gelen Kutusu’na düşer. Ekler kasanızda kalır.</string>
     <string name="t_a6fa2a9d7b6e">Bundan sonra planınızın ücretini ekip öder. Kendi aboneliğiniz, satın aldığınız yerde iptal edene kadar devam eder.</string>
+    <string name="t_1ca7b4aa201c">Yalnızca adları görür, bu yüzden asistana yalnızca Plaintext MCP sunucusunu verin (komut plaintext, argüman mcp, ilk iki değişkenle), yukarıdaki gibi.\n\nOna kabuk veya dosya erişimi vermeyin: bir kabukla anahtarı kullanarak içerikleri okuyabilir.</string>
     <string name="t_ba954c3b8032">Plaintext’e yeni gelen biri için 7 gün boyunca bir kez çalışır: bununla kaydolan kişi ekibinize davet edilir ve ikiniz birbirinize karşı doğrulanırsınız.</string>
     <string name="t_9c685cd04efe">Ekleri ve geçmişiyle birlikte tüm cihazlardan silinir. Bu işlem geri alınamaz.</string>
     <string name="t_820e642b5197">Acil durum kitinizde yazar ve A1 ile başlar. Tireler ve büyük harfler önemli değildir.</string>
@@ -305,6 +319,7 @@
     <string name="t_d4d9e382a983">Düzenlemeye devam et</string>
     <string name="t_7316dde8553a">Güvenlik anahtarını tutmaya devam edin…</string>
     <string name="t_bf0336c8effb">Güvenlik anahtarı PIN’i</string>
+    <string name="t_ed21aabe68df">Hangi kasalarda olduğunu, neleri değiştirebileceğini, “Yeni öğe ekle” sınırını ve “Önce bana sor” seçeneğini anahtarlar ve sunucu uygular.</string>
     <string name="t_89b86ab0e66f">Dil</string>
     <string name="t_0af7f0ba1684">Son etkinlik: {date}</string>
     <string name="t_adec36a821f8">Soyad</string>
@@ -317,6 +332,7 @@
     <string name="t_0bf37e1486ce">Kasadan ayrıldınız</string>
     <string name="t_62f8c0292ba1">{name} kasasından ayrıldınız</string>
     <string name="t_3bade34ecbc5">Uzunluk</string>
+    <string name="t_1320ebd7cfe3">Değerleri karşılaştırmasına izin ver</string>
     <string name="t_2ce1948b1720">Bunu {name} kişisine taratın.</string>
     <string name="t_ffa917fd5680">Ehliyet sınıfı</string>
     <string name="t_f0bd1434fc27">Lisans anahtarı</string>
@@ -344,6 +360,7 @@
     <string name="t_53bc9670e723">Üyelik</string>
     <string name="t_176f9c52f29f">Ay ve yıl</string>
     <string name="t_a1e34f91579d">Diğer işlemler</string>
+    <string name="t_f86e8b756073">{name} için daha fazla kasa</string>
     <string name="t_ea2c08e48ddd">Kasaya taşı</string>
     <string name="t_85efc795dc09">Kasaya taşı…</string>
     <string name="t_d3523c652ce4">{vault} kasasına taşındı</string>
@@ -351,9 +368,11 @@
     <string name="t_666118662328">Kendi sunucum</string>
     <string name="t_709a23220f2c">Ad</string>
     <string name="t_3ffc260813f0">Hesap sahibinin adı</string>
+    <string name="t_eb06690a2cb5">Yalnızca adlar</string>
     <string name="t_1969ead53749">Uyruk</string>
     <string name="t_a5b4702201b4">Ağ adı</string>
     <string name="t_80c3052d33cc">Hiçbir zaman</string>
+    <string name="t_0be966cac2e9">Hiçbir öğeyi değiştirmez veya silmez</string>
     <string name="t_d200d92a331a">Yeni ajan</string>
     <string name="t_4a91d6da8265">Yeni öğe</string>
     <string name="t_d43bded873fb">Yeni sahip</string>
@@ -380,6 +399,7 @@
     <string name="t_fbc0fa8650f1">Doğrulanmadı</string>
     <string name="t_ae8be8340a0c">Henüz doğrulanmadı</string>
     <string name="t_70440046a3dc">Notlar</string>
+    <string name="t_4481948392a8">Hiçbir şey</string>
     <string name="t_978fd3f76cbc">Bu kasada henüz hiçbir şey olmadı.</string>
     <string name="t_ede1ba2f3e54">Burada henüz hiçbir şey yok.</string>
     <string name="t_e9d890d97357">{name} için henüz hiçbir şey kaydedilmedi. Başka bir giriş bilgisini doldurmak için arayın.</string>
@@ -402,6 +422,7 @@
     <string name="t_25603dd4125b">Bir kasayı ajana yalnızca kasanın sahipleri verebilir.</string>
     <string name="t_181bc4a615a9">Alt ajanları yalnızca bir ajan oluşturur (ajanları kişiler oluşturur).</string>
     <string name="t_1793414f8d9c">Bunu yalnızca önünüzdeki bir ekranda duran bir kod için yapın. Size bir kod gösteren biri, örneğin bir görüşmede, hesabınıza girmeye çalışıyordur. O cihaz kullanıcı adınızı ve gizli anahtarınızı alır, yine de parolanıza ihtiyaç duyar.</string>
+    <string name="t_f09bdfd40d53">Yalnızca şu etiketlere sahip öğeler (isteğe bağlı)</string>
     <string name="t_5ac940e3ed9f">Yalnızca bir görüntüleme</string>
     <string name="t_5e9c82da86d0">Yalnızca kendi ajanlarınız erişim isteyebilir, bu yüzden bu istek burada onaylanamaz.</string>
     <string name="t_cf9b77061f7b">Aç</string>
@@ -532,14 +553,17 @@
     <string name="t_692aab502737">Koltuklar</string>
     <string name="t_2969a1865c85">Gizli anahtar (Secret Key)</string>
     <string name="t_682637254328">Gizli anahtar {key}</string>
+    <string name="t_04383143da60">Gizli bilgiler komutlara aktarılır, ona asla gösterilmez</string>
     <string name="t_eb0f7e17baa7">Güvenli Not</string>
     <string name="t_f25ce1b8a399">Güvenlik</string>
     <string name="t_1ee813270cdb">Güvenlik anahtarı eklendi</string>
     <string name="t_7eb2e8a93e6b">Oturum açmak için güvenlik anahtarları</string>
+    <string name="t_ce3df4d81831">Gör</string>
     <plurals name="t_364324c91871">
         <item quantity="one">{n} veri sızıntısında görüldü</item>
         <item quantity="other">{n} veri sızıntısında görüldü</item>
     </plurals>
+    <string name="t_33b661109bc1">Tüm içeriği görür</string>
     <string name="t_9bc2575c3930">Gönder</string>
     <string name="t_d51f0a5ccd5f">Öğe gönder…</string>
     <string name="t_c431a2625852">Geri bildirim gönder</string>
@@ -630,6 +654,10 @@
     <string name="t_d21476b25a38">Oturum açmış bir cihazla kod alışverişi yapın ya da acil durum kitinizdeki kodu tarayın.\n\nYanınızda başka cihaz yok mu? Kitinizdeki gizli anahtarı girin. Parolanızla birlikte yeni bir cihazın ihtiyacı olan tek şey bu.</string>
     <string name="t_22ad664e9eb9">Simgeler</string>
     <string name="t_848eed0fbd54">Etiketler</string>
+    <string name="t_ea127dce49e5">Erişimi kaldır</string>
+    <string name="t_7061690be26e">{vault} erişimini kaldır</string>
+    <string name="t_3e3754ad1823">{vault} kasası {name} ajanından geri alınsın mı?</string>
+    <string name="t_736b77d527d7">Tüm değişiklik yetkilerini geri almak, biri çıkarıldığında olduğu gibi kasaya yeni bir anahtar verir.</string>
     <string name="t_218887269ad5">Ekip</string>
     <string name="t_a63546803f56">Ekip kasası</string>
     <string name="t_c3328c39b0e2">Metin</string>
@@ -677,6 +705,7 @@
     <string name="t_37f3873a0a04">Sunucu, kullanıcı adı olmayan bir ekip sahibi bildirdi.</string>
     <string name="t_dd8dcb33bfa5">Sunucu bu kasanın değişikliklerini tek bir istekte kabul etmiyor, bu yüzden kabul edene kadar burada kalır.</string>
     <string name="t_71dd91e0b726">Öğeyi taşıdığınız hesabın oturumu sona erdi. Plaintext’in kilidini yeniden açın.</string>
+    <string name="t_bd8d0b0fe173">Kasa yeni bir anahtar alır, böylece ajanın anahtarı bundan sonra eklenen hiçbir şeyi açamaz.</string>
     <string name="t_69ade085c307">Kasa yeni bir anahtar alır, bu yüzden bundan sonra eklenen hiçbir şeyi açamazlar. Daha önce gördükleri her şey hâlâ cihazlarında olabilir.</string>
     <string name="t_737972491c2e">Kasanın adı veya açıklaması değişti</string>
     <string name="t_7ddd5e45802e">Kişinin kullanıcı adı</string>
@@ -745,9 +774,12 @@
     <string name="t_da8cd8beacda">Bu kasa sizinle yeniden paylaşılıyor. Bu değişikliklerin gönderilip gönderilemeyeceğini görmek için eşzamanlayın.</string>
     <string name="t_3f0c26659f3f">Bu kasa bu ajanın sahibi tarafından paylaşılmadı, bu yüzden ajan ona güvenmiyor.</string>
     <string name="t_7021bbcd1b20">Bu web sitesi adresi https kullanmıyor.</string>
+    <string name="t_6446b48a7c84">Kullanabileceği kasaları işaretleyin, sonra her birinde neler yapabileceğini seçin.</string>
     <string name="t_768e0c1c6957">Başlık</string>
+    <string name="t_a7295b1d19fe">Başlıklar, kullanıcı adları, web siteleri, etiketler ve alan adları</string>
     <string name="t_11c3766ce901">Arka arkaya çok fazla yanlış PIN girildi. Güvenlik anahtarını uzaklaştırın ya da çıkarın, ardından tekrar deneyin.</string>
     <string name="t_153bc11b75f6">Hesap parolanız için çok zayıf. Daha uzun yapın ya da rakam veya simge ekleyin.</string>
+    <string name="t_7cc57f4547de">{vault} kasası {name} ajanından geri alındı</string>
     <string name="t_ff959beee0a9">Şimdi güvenlik anahtarına dokunun (1/2).</string>
     <string name="t_eba25d0c4b8a">Güvenlik anahtarına bir kez daha dokunun (2/2).</string>
     <string name="t_5f7537cf06ca">Deneme</string>
@@ -774,6 +806,7 @@
     <string name="t_fc93220132b1">Adsız kasa</string>
     <string name="t_357ebb6da695">Güvensiz</string>
     <string name="t_19e46ba950ef">Güvensiz web siteleri</string>
+    <string name="t_5a3981a12baf">{date} tarihine kadar</string>
     <string name="t_621521f9a878">Adsız</string>
     <string name="t_ee3bdd54c8fa">Kayıtlı parola güncellensin mi?</string>
     <string name="t_1d4d43cc6f3a">Kullan</string>
@@ -781,12 +814,14 @@
     <string name="t_377f415dafbf">Kullanım</string>
     <string name="t_acd409db861f">Güvenlik anahtarımı kullan</string>
     <string name="t_28cbb194a643">Parolayı kullan</string>
+    <string name="t_bd005deb8efa">Görmeden kullan</string>
     <plurals name="t_deed361dc125">
         <item quantity="one">{n} başka öğede kullanılıyor</item>
         <item quantity="other">{n} başka öğede kullanılıyor</item>
     </plurals>
     <string name="t_84c29015de33">Kullanıcı adı</string>
     <string name="t_dabc6cf7e459">Kullanıcı adları 2–32 karakterden oluşur: küçük harfler, rakamlar, noktalar, tireler veya alt çizgiler.</string>
+    <string name="t_d9dcd2731586">Görmeden kullanır</string>
     <string name="t_160fdedf5c4e">Geçerlilik başlangıcı</string>
     <string name="t_fb46e3745fd3">Kasa</string>
     <string name="t_3f5615577edd">Kasa {id}.</string>
@@ -805,12 +840,15 @@
     <string name="t_8bfada821419">Zayıf</string>
     <string name="t_a1a61d9615fc">Zayıf parolalar</string>
     <string name="t_2e8a57cc5c47">Web sitesi</string>
+    <string name="t_70cc44518639">Neleri görebileceği, değer karşılaştırma ve etiket sınırları yalnızca Plaintext’in kendi araçlarında geçerlidir. Anahtarı her kasanın tamamını açar, bu yüzden ajanın kendi kodu oradaki her şeyi okuyabilir.</string>
     <string name="t_01708aeb7ff2">Ekip için yapılan ödemenin karşıladığı sayı. Ekipteki kişi sayısının altına inmek için önce birini çıkarın.</string>
     <string name="t_45dda0cb4d44">Kasalarınız nerede?</string>
     <string name="t_47b45c329e6b">Kim okudu, öğe kaydetti veya sildi ve erişimi değiştirdi</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">Kablosuz ağ parolası</string>
     <string name="t_90c2a9ec2462">Google Play ile</string>
+    <string name="t_289611081051">Bir kasayı değiştirebilen bir ajan, kendi koduyla, kasayı değiştirebilen herkes gibi ondan öğeleri yok da edebilir.</string>
+    <string name="t_69b689754087">“Yalnızca adlar” ile değerlerin kendisi yerine dijital parmak izlerini görür. Hangi öğelerin aynı parolayı paylaştığını anlayabilir, ama parolanın ne olduğunu asla anlayamaz.</string>
     <string name="t_b973401ca0d1">https olmadan ağınızdaki herkes hangi sunucuyu kullandığınızı görebilir.</string>
     <string name="t_d26d55c7f815">Kelimeler</string>
     <string name="t_06c1371aa49c">Artık {name} kasasını yalnızca okuyabilirsiniz, bu yüzden bu cihazdaki bu değişiklikler gönderilemez.</string>
@@ -849,19 +887,24 @@
     <string name="t_879f458ff8e6">ad küçük harflerden, rakamlardan, noktalardan, kısa çizgilerden veya alt çizgilerden oluşur</string>
     <string name="t_d244b6ffe704">bir ekip için ad ve koltuk sayısı gerekir</string>
     <string name="t_1e8a71ec9a58">bir kasa için ad gerekir</string>
+    <string name="t_d4572e4b743d">öğe ekler</string>
     <string name="t_67d57850a64e">{name} kişisinin ajanı</string>
     <string name="t_60c6d277a8bd">deniz</string>
-    <string name="t_a48900404d08">bir ajan bir kasayı yalnızca görüntüleyebilir veya düzenleyebilir, başka bir şey yapamaz</string>
     <string name="t_aa888ba06b7c">başka bir cihaz az önce bir kasayı değiştirdi, bu yüzden hiçbir şey silinmedi: tekrar deneyin</string>
     <string name="t_659ed8f354e0">taşınırken başka bir cihaz onu değiştirdi, bu yüzden şimdi iki kasada da var: buradaki en son değişikliği içeriyor</string>
     <string name="t_53149c230d6c">API kimlik bilgisi</string>
+    <string name="t_30e946a2ba7f">önce size sorar</string>
     <string name="t_8ab36b6c63c1">ekler en fazla 64 MB olabilir</string>
     <string name="t_bdd240c8fe71">banka hesabı</string>
     <string name="t_2ab0591dbcf5">kart</string>
+    <string name="t_420e0a6ca20c">değerleri karşılaştırır</string>
     <string name="t_80fc0fa133f4">kripto cüzdanı</string>
     <string name="t_6d613a1ee01e">veritabanı</string>
     <string name="t_4f8278c89ad1">belge</string>
     <string name="t_ed23c71e54e5">ehliyet</string>
+    <string name="t_5381659b2ac4">düzenler</string>
+    <string name="t_d1bb4d039c66">düzenler ve siler</string>
+    <string name="t_13ce6adf365c">{date} tarihinde sona erdi</string>
     <string name="t_49dc1cb094df">yüz</string>
     <string name="t_b5448ce070e8">parmak izi</string>
     <string name="t_b6cd4f969709">parmak izi veya yüz</string>
@@ -873,6 +916,7 @@
     <string name="t_2736fab291f0">giriş bilgisi</string>
     <string name="t_99ef7e9bc502">üyelik</string>
     <string name="t_98f8dae3be76">hiç oturum açmadı</string>
+    <string name="t_8fae4f2a021e">değişiklik yok</string>
     <string name="t_c51048b7325d">not</string>
     <string name="t_5eef0df48609">{server} üzerinde</string>
     <string name="t_bc9b5f0a6324">bir kasayı ajana yalnızca kasanın sahipleri verebilir</string>
@@ -886,6 +930,7 @@
     <string name="t_ac1108d0b966">yazılım lisansı</string>
     <string name="t_ef3cdda2ce89">sunucunun gönderdiği bir şey doğrulanamadı, bu yüzden hiçbir şey değiştirilmedi</string>
     <string name="t_7df0bf92a043">SSH anahtarı</string>
+    <string name="t_ccc084f7d38e">{tags} etiketli</string>
     <string name="t_19f46faf03f7">güvenlik anahtarlarındaki bu değişiklik hatalı biçimlendirilmiş</string>
     <string name="t_6f2be1fa7eb1">bu kodun süresi doldu veya kod zaten kullanıldı: yeni cihazda yeni bir kod gösterin</string>
     <string name="t_b809a510dca2">bu bir Plaintext doğrulama kodu değil</string>
@@ -924,6 +969,7 @@
     <string name="t_bac05770bc26">{name} (görüntüleyebilir)</string>
     <string name="t_3216b4c3b451">{name} ajanının, paylaşabileceğiniz tüm kasalara zaten erişimi var.\n\nNeler yapabileceğini değiştirmek için o kasayı, kasanın Üyeler bölümünden onunla yeniden paylaşın.</string>
     <string name="t_8d99d6021392">{name} artık görüntüleyebilir</string>
+    <string name="t_38174d212485">{vault} kasasında {name}</string>
     <string name="t_45ea5aa37d53">{name} artık ekibinizde ve ekibin kasalarında değil.</string>
     <string name="t_019a8dbb83f8">{name} artık ekibinizde değil, ancak hâlâ {vaults} kasalarında: {error}</string>
     <string name="t_b8e79f68660b">{name} artık ekibinizde değil.</string>
@@ -963,6 +1009,4 @@
     <string name="t_5fc8f51e47e7">{team} ekibi silindi.</string>
     <string name="t_2c4868fe865b">{title} öğesinde doldurulacak tek kullanımlık kod yok.</string>
     <string name="t_9fa9d6dae7bd">{title} öğesinde burada doldurulacak bir şey yok.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, {date} tarihine kadar</string>
 </resources>

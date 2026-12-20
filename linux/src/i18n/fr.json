@@ -1151,7 +1151,6 @@
 "adds items": "ajoute des éléments",
 "agent": "agent",
 "agent of {name}": "agent de {name}",
-"an agent can view or edit a vault, nothing else": "un agent peut consulter ou modifier un coffre, rien d’autre",
 "another device changed a vault just now, so nothing was deleted: try again": "un autre appareil vient de modifier un coffre, rien n’a donc été supprimé : réessayez",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "un autre appareil l’a modifié pendant son déplacement, il est donc maintenant dans les deux coffres : celui d’ici contient la dernière modification",
 "api_credential": "accès API",

@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Voeg een account toe op elke server: die van je gezin, die van je werk of Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">Bijlage toevoegen</string>
     <string name="t_039c63152c67">Veld toevoegen</string>
+    <string name="t_ef0b752c71bf">Nieuwe items toevoegen</string>
     <string name="t_5dfbd9ba8ed9">Toevoegen aan favorieten</string>
     <string name="t_cb9082a114f4">Website toevoegen</string>
     <string name="t_15dc550a5f8e">Voeg je eerste login toe, of importeer uit 1Password of Bitwarden.</string>
@@ -66,6 +67,7 @@
     <string name="t_ac6f56a4ad5a">Iedereen met deze link kan dit item zien tot de link verloopt. De sleutel zit in de link zelf, dus de server kan het niet lezen.</string>
     <string name="t_97a628ce7f6e">Liever goedkeuren op de pagina van mijn server</string>
     <string name="t_2621c6fd51a5">Archief</string>
+    <string name="t_518a3257fa7e">Eerst mij vragen</string>
     <string name="t_d5424ef7ede9">Vraag {name} om Verifiëren te openen op diens apparaat.</string>
     <string name="t_dee23d692629">Op {host}</string>
     <string name="t_88efa0d5119a">{name} toegevoegd</string>
@@ -81,8 +83,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Gelekt</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari, andere)</string>
+    <string name="t_0718f49a798c">Kan wijzigen</string>
     <string name="t_cb0ab3da0580">Kan bewerken</string>
     <string name="t_d4cf1dd0eacb">Kan beheren</string>
+    <string name="t_576ab6e2a245">Kan zien</string>
     <string name="t_1b3e4006db2d">Kan bekijken</string>
     <string name="t_77dfd2135f4d">Annuleren</string>
     <string name="t_c7a11ebfc146">Uitnodiging intrekken</string>
@@ -90,6 +94,8 @@
     <string name="t_bc8091a4c24d">Naam kaarthouder</string>
     <string name="t_64fbd995d3b6">Wijzigen</string>
     <string name="t_8c684290ce0b">Wachtwoord wijzigen</string>
+    <string name="t_63e32914d13d">Gewijzigd wat {name} mag doen</string>
+    <string name="t_4179d17051e3">Wijzigt items en voegt ze samen, verwijdert er geen (samengevoegde kopieën gaan naar Archief)</string>
     <string name="t_3b0476dcc5e8">Wijzigingen die de server nog niet hebben bereikt, gaan verloren.</string>
     <string name="t_a21cac4fdd03">Wijzigingen die wachten op synchronisatie</string>
     <string name="t_b6f59f08fd6d">Tekens</string>
@@ -97,7 +103,6 @@
     <string name="t_820d6004b037">Controleren…</string>
     <string name="t_3886b658ce31">Kies opnieuw Importeren uit een andere app.</string>
     <string name="t_c86b6742e78c">Kies een instelling om die hier te openen.</string>
-    <string name="t_ecad6c211565">Kies een kluis</string>
     <string name="t_186e563ae46d">Kies een item om het hier te zien.</string>
     <string name="t_3fd5588a2f04">Kies bestand…</string>
     <string name="t_c34c3c2bc3e5">Kluis kiezen</string>
@@ -163,6 +168,7 @@
     <string name="t_a9661e7d084d">Team verwijderen</string>
     <string name="t_7e48e97344a6">{team} verwijderen?</string>
     <string name="t_1828a843f74a">{title} definitief verwijderen?</string>
+    <string name="t_6ac1743ec1b5">Verwijderde items gaan naar Recent verwijderd</string>
     <string name="t_01e2400efe16">Verwijderde items blijven hier 30 dagen staan en worden daarna definitief verwijderd.</string>
     <string name="t_0a94dd1d869a">Verwijderd op {date}. 30 dagen daarna wordt het definitief verwijderd.</string>
     <string name="t_94f9867b2e72">{name} verwijderd</string>
@@ -186,8 +192,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Als je ze weggooit, wordt de kluis opnieuw van de server gedownload. Kopieer eerst alles wat je wilt bewaren.</string>
     <string name="t_212a304f67fc">Met elke code log je één keer in zonder je beveiligingssleutel. Schrijf ze nu op en bewaar ze apart van je beveiligingssleutels: ze worden niet meer getoond.</string>
+    <string name="t_d68f88450b31">Elke keer dat hij start, wacht hij tot je hem toestaat in je Inbox</string>
     <string name="t_94876667cbe5">Eerdere versies</string>
     <string name="t_5301648dcf6b">Bewerken</string>
+    <string name="t_18466dfaa7f0">Bewerken en verwijderen</string>
     <string name="t_84add5b29527">E-mail</string>
     <string name="t_edd7b6fb8191">Noodkit</string>
     <string name="t_1ba3db159344">Noodkit opgeslagen</string>
@@ -197,6 +205,7 @@
     <string name="t_1378167d5266">Voer je wachtwoord in</string>
     <string name="t_ee0137b66e2b">Alle kluizen</string>
     <string name="t_57010e2e5885">Iedereen op deze server</string>
+    <string name="t_59dba69289bd">Alles, zoals iemand die kan bekijken</string>
     <string name="t_a99be3da0c9d">Verloopt</string>
     <string name="t_6b440cd50680">Vervaldatum</string>
     <string name="t_f3e4fadb9e37">Exporteren</string>
@@ -226,8 +235,11 @@
     <string name="t_d74f9fb388c9">Uit een andere app</string>
     <string name="t_865b0fe951d0">Van de persoon die je heeft uitgenodigd. De code bevestigt ook wie diegene is.</string>
     <string name="t_eeb692087d62">Volledige naam</string>
+    <string name="t_50df436e74d9">{name} heeft meer kluizen gekregen</string>
     <string name="t_3515f158b978">Wachtwoord genereren</string>
+    <string name="t_c846258109b1">Toegang geven</string>
     <string name="t_3c5ed9b97837">Toegang tot een kluis geven…</string>
+    <string name="t_bd3c1fb7b933">Toegang tot meer kluizen geven</string>
     <string name="t_e80d8526bec1">{name} toegang geven tot</string>
     <string name="t_61dedcf053ff">Goed</string>
     <string name="t_56502bbc7304">Google Play kan het plan nu niet verkopen op dit apparaat. Controleer of je bent ingelogd in de Play Store en of die up-to-date is, en open dit scherm daarna opnieuw.</string>
@@ -277,12 +289,14 @@
     <string name="t_478832afa8bb">Afgegeven op</string>
     <string name="t_25f40d65c0b7">Land van afgifte</string>
     <string name="t_55d2681b6857">Het verzoek kwam van {ip}.</string>
+    <string name="t_519e165fd817">Hij kan de kluis niet wijzigen</string>
     <string name="t_5dbd6e5b5023">Hij telt mee voor je opslag: als geen van de anderen er ruimte voor heeft, wordt hij voor iedereen verwijderd.</string>
     <string name="t_916921553d9f">Hij verdwijnt over een minuut vanzelf.</string>
     <string name="t_a9934aa7b31f">Het is niet opgeslagen voor {name}. Vul het alleen in als je het hier gebruikt.</string>
     <string name="t_3ed594a48ab8">Het team blijft je plan betalen zolang je erin zat, tot 30 dagen, en daarna geldt je eigen plan. Je items blijven van jou.</string>
     <string name="t_686a244a9aee">Het komt in diens Inbox terecht, versleuteld met diens sleutel. Bijlagen blijven in je kluis.</string>
     <string name="t_a6fa2a9d7b6e">Het team betaalt dan voor je plan. Een eigen abonnement loopt door tot je het opzegt waar je het hebt afgesloten.</string>
+    <string name="t_1ca7b4aa201c">Hij ziet alleen namen, dus geef de assistent alleen de MCP-server van Plaintext (opdracht plaintext, argument mcp, met de eerste twee variabelen), zoals hierboven.\n\nGeef hem geen shell- of bestandstoegang: met een shell zou hij de sleutel kunnen gebruiken om de inhoud te lezen.</string>
     <string name="t_ba954c3b8032">Hij werkt één keer, 7 dagen lang, voor iemand die nieuw is bij Plaintext: wie zich ermee aanmeldt, wordt uitgenodigd voor je team, en jullie hebben elkaar dan meteen geverifieerd.</string>
     <string name="t_9c685cd04efe">Het verdwijnt van alle apparaten, met de bijlagen en geschiedenis. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="t_820e642b5197">Hij staat op je noodkit en begint met A1. Streepjes en hoofdletters maken niet uit.</string>
@@ -305,6 +319,7 @@
     <string name="t_d4d9e382a983">Verder bewerken</string>
     <string name="t_7316dde8553a">Blijf de beveiligingssleutel ertegen houden…</string>
     <string name="t_bf0336c8effb">Pincode van de beveiligingssleutel</string>
+    <string name="t_ed21aabe68df">Sleutels en de server dwingen af in welke kluizen hij zit, wat hij mag wijzigen, de beperking tot Nieuwe items toevoegen, en Eerst mij vragen.</string>
     <string name="t_89b86ab0e66f">Taal</string>
     <string name="t_0af7f0ba1684">Laatst actief op {date}</string>
     <string name="t_adec36a821f8">Achternaam</string>
@@ -317,6 +332,7 @@
     <string name="t_0bf37e1486ce">Kluis verlaten</string>
     <string name="t_62f8c0292ba1">{name} verlaten</string>
     <string name="t_3bade34ecbc5">Lengte</string>
+    <string name="t_1320ebd7cfe3">Waarden laten vergelijken</string>
     <string name="t_2ce1948b1720">Laat {name} dit scannen.</string>
     <string name="t_ffa917fd5680">Rijbewijscategorie</string>
     <string name="t_f0bd1434fc27">Licentiesleutel</string>
@@ -344,6 +360,7 @@
     <string name="t_53bc9670e723">Lidmaatschap</string>
     <string name="t_176f9c52f29f">Maand en jaar</string>
     <string name="t_a1e34f91579d">Meer acties</string>
+    <string name="t_f86e8b756073">Meer kluizen voor {name}</string>
     <string name="t_ea2c08e48ddd">Naar kluis verplaatsen</string>
     <string name="t_85efc795dc09">Naar kluis verplaatsen…</string>
     <string name="t_d3523c652ce4">Verplaatst naar {vault}</string>
@@ -351,9 +368,11 @@
     <string name="t_666118662328">Mijn eigen server</string>
     <string name="t_709a23220f2c">Naam</string>
     <string name="t_3ffc260813f0">Naam rekeninghouder</string>
+    <string name="t_eb06690a2cb5">Alleen namen</string>
     <string name="t_1969ead53749">Nationaliteit</string>
     <string name="t_a5b4702201b4">Netwerknaam</string>
     <string name="t_80c3052d33cc">Nooit</string>
+    <string name="t_0be966cac2e9">Wijzigt of verwijdert nooit een item</string>
     <string name="t_d200d92a331a">Nieuwe agent</string>
     <string name="t_4a91d6da8265">Nieuw item</string>
     <string name="t_d43bded873fb">Nieuwe eigenaar</string>
@@ -380,6 +399,7 @@
     <string name="t_fbc0fa8650f1">Niet geverifieerd</string>
     <string name="t_ae8be8340a0c">Nog niet geverifieerd</string>
     <string name="t_70440046a3dc">Notities</string>
+    <string name="t_4481948392a8">Niets</string>
     <string name="t_978fd3f76cbc">Er is nog niets gebeurd in deze kluis.</string>
     <string name="t_ede1ba2f3e54">Hier staat nog niets.</string>
     <string name="t_e9d890d97357">Er is nog niets opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
@@ -402,6 +422,7 @@
     <string name="t_25603dd4125b">Alleen de eigenaars van een kluis kunnen hem aan een agent geven.</string>
     <string name="t_181bc4a615a9">Alleen een agent maakt subagents (personen maken agents).</string>
     <string name="t_1793414f8d9c">Doe dit alleen voor een code op een scherm vlak voor je. Iemand die je een code laat zien, bijvoorbeeld tijdens een gesprek, probeert in je account te komen. Dat apparaat krijgt je gebruikersnaam en geheime sleutel, en heeft dan nog je wachtwoord nodig.</string>
+    <string name="t_f09bdfd40d53">Alleen items met deze tags (optioneel)</string>
     <string name="t_5ac940e3ed9f">Maar één keer te bekijken</string>
     <string name="t_5e9c82da86d0">Alleen je eigen agents kunnen om toegang vragen, dus dit verzoek kan hier niet worden ingewilligd.</string>
     <string name="t_cf9b77061f7b">Openen</string>
@@ -532,14 +553,17 @@
     <string name="t_692aab502737">Plaatsen</string>
     <string name="t_2969a1865c85">Geheime sleutel (Secret Key)</string>
     <string name="t_682637254328">Geheime sleutel {key}</string>
+    <string name="t_04383143da60">Geheimen gaan in opdrachten en worden hem nooit getoond</string>
     <string name="t_eb0f7e17baa7">Beveiligde notitie</string>
     <string name="t_f25ce1b8a399">Beveiliging</string>
     <string name="t_1ee813270cdb">Beveiligingssleutel toegevoegd</string>
     <string name="t_7eb2e8a93e6b">Beveiligingssleutels om in te loggen</string>
+    <string name="t_ce3df4d81831">Zien</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Gezien in {n} datalek</item>
         <item quantity="other">Gezien in {n} datalekken</item>
     </plurals>
+    <string name="t_33b661109bc1">Ziet inhoud</string>
     <string name="t_9bc2575c3930">Versturen</string>
     <string name="t_d51f0a5ccd5f">Item versturen…</string>
     <string name="t_c431a2625852">Feedback sturen</string>
@@ -630,6 +654,10 @@
     <string name="t_d21476b25a38">Wissel codes uit met een apparaat dat al is ingelogd, of scan de code op je noodkit.\n\nGeen ander apparaat bij de hand? Typ de geheime sleutel van je kit. Samen met je wachtwoord is dat alles wat een nieuw apparaat nodig heeft.</string>
     <string name="t_22ad664e9eb9">Symbolen</string>
     <string name="t_848eed0fbd54">Tags</string>
+    <string name="t_ea127dce49e5">Afnemen</string>
+    <string name="t_7061690be26e">{vault} afnemen</string>
+    <string name="t_3e3754ad1823">{vault} afnemen van {name}?</string>
+    <string name="t_736b77d527d7">Als je hem alle wijzigrechten afneemt, krijgt de kluis een nieuwe sleutel, net als wanneer iemand wordt verwijderd.</string>
     <string name="t_218887269ad5">Team</string>
     <string name="t_a63546803f56">Teamkluis</string>
     <string name="t_c3328c39b0e2">Tekst</string>
@@ -677,6 +705,7 @@
     <string name="t_37f3873a0a04">De server noemde een teameigenaar die geen gebruikersnaam is.</string>
     <string name="t_dd8dcb33bfa5">De server neemt de wijzigingen van deze kluis niet in één verzoek aan, dus hij blijft hier tot dat wel lukt.</string>
     <string name="t_71dd91e0b726">De sessie van het account waar je het naartoe hebt verplaatst, is beëindigd. Ontgrendel Plaintext opnieuw.</string>
+    <string name="t_bd8d0b0fe173">De kluis krijgt een nieuwe sleutel, dus de sleutel van de agent kan niets openen wat vanaf nu wordt toegevoegd.</string>
     <string name="t_69ade085c307">De kluis krijgt een nieuwe sleutel, dus diegene kan niets openen wat vanaf nu wordt toegevoegd. Wat diegene al heeft gezien, kan nog op diens apparaten staan.</string>
     <string name="t_737972491c2e">De naam of beschrijving van de kluis is gewijzigd</string>
     <string name="t_7ddd5e45802e">Diens gebruikersnaam</string>
@@ -745,9 +774,12 @@
     <string name="t_da8cd8beacda">Deze kluis wordt weer met je gedeeld. Synchroniseer om te zien of deze wijzigingen kunnen worden verstuurd.</string>
     <string name="t_3f0c26659f3f">Deze kluis is niet gedeeld door de eigenaar van deze agent, dus de agent vertrouwt hem niet.</string>
     <string name="t_7021bbcd1b20">Dit websiteadres gebruikt geen https.</string>
+    <string name="t_6446b48a7c84">Vink de kluizen aan die hij mag gebruiken en kies dan per kluis wat hij daar mag doen.</string>
     <string name="t_768e0c1c6957">Titel</string>
+    <string name="t_a7295b1d19fe">Titels, gebruikersnamen, websites, tags en veldnamen</string>
     <string name="t_11c3766ce901">Te vaak achter elkaar een onjuiste pincode. Haal de beveiligingssleutel weg of trek hem eruit en probeer het opnieuw.</string>
     <string name="t_153bc11b75f6">Te zwak voor je accountwachtwoord. Maak het langer of voeg cijfers of symbolen toe.</string>
+    <string name="t_7cc57f4547de">{vault} afgenomen van {name}</string>
     <string name="t_ff959beee0a9">Raak de beveiligingssleutel nu aan (1 van 2).</string>
     <string name="t_eba25d0c4b8a">Raak de beveiligingssleutel nog een keer aan (2 van 2).</string>
     <string name="t_5f7537cf06ca">Proefperiode</string>
@@ -774,6 +806,7 @@
     <string name="t_fc93220132b1">Naamloze kluis</string>
     <string name="t_357ebb6da695">Onbeveiligd</string>
     <string name="t_19e46ba950ef">Onbeveiligde websites</string>
+    <string name="t_5a3981a12baf">Tot {date}</string>
     <string name="t_621521f9a878">Naamloos</string>
     <string name="t_ee3bdd54c8fa">Het opgeslagen wachtwoord bijwerken?</string>
     <string name="t_1d4d43cc6f3a">Gebruiken</string>
@@ -781,12 +814,14 @@
     <string name="t_377f415dafbf">Zo gebruik je hem</string>
     <string name="t_acd409db861f">Mijn beveiligingssleutel gebruiken</string>
     <string name="t_28cbb194a643">Wachtwoord gebruiken</string>
+    <string name="t_bd005deb8efa">Gebruiken zonder te zien</string>
     <plurals name="t_deed361dc125">
         <item quantity="one">Gebruikt in {n} ander item</item>
         <item quantity="other">Gebruikt in {n} andere items</item>
     </plurals>
     <string name="t_84c29015de33">Gebruikersnaam</string>
     <string name="t_dabc6cf7e459">Gebruikersnamen bestaan uit 2–32 kleine letters, cijfers, punten, streepjes of underscores.</string>
+    <string name="t_d9dcd2731586">Gebruikt zonder te zien</string>
     <string name="t_160fdedf5c4e">Geldig vanaf</string>
     <string name="t_fb46e3745fd3">Kluis</string>
     <string name="t_3f5615577edd">Kluis {id}.</string>
@@ -805,12 +840,15 @@
     <string name="t_8bfada821419">Zwak</string>
     <string name="t_a1a61d9615fc">Zwakke wachtwoorden</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_70cc44518639">Wat hij mag zien, het vergelijken van waarden en beperkingen op tags gelden alleen in de eigen tools van Plaintext. Zijn sleutel opent elke kluis volledig, dus eigen code van de agent zou alles daarin kunnen lezen.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>
     <string name="t_780ff71c8f1f">Wifi</string>
     <string name="t_5c83612a439e">Wifi-wachtwoord</string>
     <string name="t_90c2a9ec2462">Via Google Play</string>
+    <string name="t_289611081051">Met eigen code kan een agent die een kluis mag wijzigen er ook items uit laten verdwijnen, zoals iedereen die de kluis mag wijzigen dat kan.</string>
+    <string name="t_69b689754087">Met alleen namen ziet hij sleutelvingerafdrukken in plaats van waarden. Hij kan zien welke items hetzelfde wachtwoord hebben, nooit wat het is.</string>
     <string name="t_b973401ca0d1">Zonder https kan iedereen op je netwerk zien welke server je gebruikt.</string>
     <string name="t_d26d55c7f815">Woorden</string>
     <string name="t_06c1371aa49c">Je kunt {name} nu alleen nog lezen, dus deze wijzigingen op dit apparaat kunnen niet worden verstuurd.</string>
@@ -849,19 +887,24 @@
     <string name="t_879f458ff8e6">een naam bestaat uit kleine letters, cijfers, punten, streepjes of underscores</string>
     <string name="t_d244b6ffe704">een team heeft een naam en plaatsen nodig</string>
     <string name="t_1e8a71ec9a58">een kluis heeft een naam nodig</string>
+    <string name="t_d4572e4b743d">voegt items toe</string>
     <string name="t_67d57850a64e">agent van {name}</string>
     <string name="t_60c6d277a8bd">alex</string>
-    <string name="t_a48900404d08">een agent kan een kluis bekijken of bewerken, verder niets</string>
     <string name="t_aa888ba06b7c">een ander apparaat heeft net een kluis gewijzigd, dus er is niets verwijderd: probeer het opnieuw</string>
     <string name="t_659ed8f354e0">een ander apparaat heeft het gewijzigd terwijl het werd verplaatst, dus het staat nu in beide kluizen: het exemplaar hier heeft de nieuwste wijziging</string>
     <string name="t_53149c230d6c">API-toegangsgegevens</string>
+    <string name="t_30e946a2ba7f">vraagt het je eerst</string>
     <string name="t_8ab36b6c63c1">bijlagen mogen maximaal 64 MB zijn</string>
     <string name="t_bdd240c8fe71">bankrekening</string>
     <string name="t_2ab0591dbcf5">kaart</string>
+    <string name="t_420e0a6ca20c">vergelijkt waarden</string>
     <string name="t_80fc0fa133f4">cryptowallet</string>
     <string name="t_6d613a1ee01e">database</string>
     <string name="t_4f8278c89ad1">document</string>
     <string name="t_ed23c71e54e5">rijbewijs</string>
+    <string name="t_5381659b2ac4">bewerkt</string>
+    <string name="t_d1bb4d039c66">bewerkt en verwijdert</string>
+    <string name="t_13ce6adf365c">verlopen op {date}</string>
     <string name="t_49dc1cb094df">gezicht</string>
     <string name="t_b5448ce070e8">vingerafdruk</string>
     <string name="t_b6cd4f969709">vingerafdruk of gezicht</string>
@@ -873,6 +916,7 @@
     <string name="t_2736fab291f0">login</string>
     <string name="t_99ef7e9bc502">lidmaatschap</string>
     <string name="t_98f8dae3be76">nooit ingelogd</string>
+    <string name="t_8fae4f2a021e">geen wijzigingen</string>
     <string name="t_c51048b7325d">notitie</string>
     <string name="t_5eef0df48609">op {server}</string>
     <string name="t_bc9b5f0a6324">alleen de eigenaars van een kluis kunnen die aan een agent geven</string>
@@ -886,6 +930,7 @@
     <string name="t_ac1108d0b966">softwarelicentie</string>
     <string name="t_ef3cdda2ce89">iets wat de server stuurde klopt niet, dus er is niets gewijzigd</string>
     <string name="t_7df0bf92a043">SSH-sleutel</string>
+    <string name="t_ccc084f7d38e">met de tag {tags}</string>
     <string name="t_19f46faf03f7">die wijziging aan de beveiligingssleutels is ongeldig</string>
     <string name="t_6f2be1fa7eb1">die code is verlopen of al gebruikt: toon een nieuwe op het nieuwe apparaat</string>
     <string name="t_b809a510dca2">dat is geen verificatiecode van Plaintext</string>
@@ -924,6 +969,7 @@
     <string name="t_bac05770bc26">{name} (kan bekijken)</string>
     <string name="t_3216b4c3b451">{name} heeft al toegang tot alle kluizen die je kunt delen.\n\nWil je wijzigen wat de agent mag, deel die kluis dan opnieuw met de agent via Leden van de kluis.</string>
     <string name="t_8d99d6021392">{name} kan het nu bekijken</string>
+    <string name="t_38174d212485">{name} in {vault}</string>
     <string name="t_45ea5aa37d53">{name} zit niet meer in je team en de kluizen ervan.</string>
     <string name="t_019a8dbb83f8">{name} zit niet meer in je team, maar nog wel in {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} zit niet meer in je team.</string>
@@ -963,6 +1009,4 @@
     <string name="t_5fc8f51e47e7">{team} is verwijderd.</string>
     <string name="t_2c4868fe865b">{title} heeft geen eenmalige code om in te vullen.</string>
     <string name="t_9fa9d6dae7bd">{title} heeft hier niets om in te vullen.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, tot {date}</string>
 </resources>

@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use base64::{Engine, engine::general_purpose::STANDARD};
-use plaintext_client::plaintext_core::api::{Hex, Role, manage_page, stripe_page};
+use plaintext_client::plaintext_core::api::{Contents, Hex, Policy, Role, manage_page, stripe_page};
 use plaintext_client::plaintext_core::crypto::{self, SecretKey};
 use plaintext_client::plaintext_core::item::Item;
 use plaintext_client::plaintext_core::{self as core, Account as Keys, Vault};
@@ -931,27 +931,37 @@ pub async fn agents<T: AsyncTransport>(s: &Session<T>) -> Result<Value, Error> {
     Ok(json!(s.agents_async().await.map_err(server_said)?))
 }
 
-/// Make an agent with `role` (`reader` or `writer`) in one vault, for `expires_in`
-/// seconds or for good, as the apps do (`Session::new_agent_async`): `{key, warning}`,
-/// the key shown once. Once the agent exists its key always comes back; what failed
-/// after that is the warning.
-pub async fn create_agent<T: AsyncTransport>(s: &mut Session<T>, name: &str, vault: &str, role: &str, expires_in: Option<u32>) -> Result<Value, Error> {
-    let role = match role {
-        "reader" => Role::Reader,
-        "writer" => Role::Writer,
-        _ => return Err(Error::Refused("an agent can view or edit a vault, nothing else".into())),
-    };
-    let vid = vault_id(vault)?;
+/// What an agent may do in a vault (`Policy` as the apps send it: `{contents, changes, tags, ask, compare}`), with
+/// compare kept to names only, as `Policy::parse` keeps it (DESIGN "Agents").
+fn policy_of(v: Value) -> Result<Policy, Error> {
+    let mut p: Policy = serde_json::from_value(v).map_err(|_| Error::Refused("bad JSON from the extension".into()))?;
+    p.compare &= p.contents == Contents::Names;
+    Ok(p)
+}
+
+/// Make an agent with access to each of `vaults` (`[{vault, policy}]`, see `policy_of`), for `expires_in` seconds or
+/// for good, as the apps do (`Session::new_agent_with_async`): `{key, warning}`, the key shown once. Once the agent
+/// exists its key always comes back; what failed after that is the warning.
+pub async fn create_agent<T: AsyncTransport>(s: &mut Session<T>, name: &str, vaults: &str, expires_in: Option<u32>) -> Result<Value, Error> {
+    let list: Vec<Value> = serde_json::from_str(vaults).map_err(|_| Error::Refused("bad JSON from the extension".into()))?;
+    let grants = list.into_iter().map(|g| Ok((vault_id(g["vault"].as_str().unwrap_or_default())?, policy_of(g["policy"].clone())?))).collect::<Result<Vec<_>, Error>>()?;
     if !core::identity::valid_username(&name.trim().to_lowercase()) {
         return Err(Error::Refused("a name has lowercase letters, digits, dots, dashes or underscores".into()));
     }
     let expires = expires_in.map(|e| now() + u64::from(e));
-    let (key, warning) = s.new_agent_async(name, &vid, role, false, expires, |e| said(&e)).await.map_err(|e| match e {
+    let (key, warning) = s.new_agent_with_async(name, &grants, false, expires, |e| said(&e)).await.map_err(|e| match e {
         // Its answer may be what got lost, with the agent made: the list says.
         Error::Network(_) => Error::Refused(format!("Couldn't reach your Plaintext server, so it may or may not have made {}. Look for it in your agents before you try again.", name.trim().to_lowercase())),
         e => server_said(e),
     })?;
     Ok(json!({ "key": key, "warning": warning }))
+}
+
+/// Give one of this account's agents `vault` as `policy` says (see `policy_of`), or change what it may do there, until
+/// `expires` (seconds since 1970) or for good (`Session::set_agent_access_async`).
+pub async fn set_agent_access<T: AsyncTransport>(s: &mut Session<T>, vault: &str, name: &str, policy: &str, expires: Option<u64>) -> Result<(), Error> {
+    let policy = policy_of(serde_json::from_str(policy).map_err(|_| Error::Refused("bad JSON from the extension".into()))?)?;
+    s.set_agent_access_async(&vault_id(vault)?, name, policy, expires).await.map_err(server_said)
 }
 
 /// Turn off one of this account's agents for good (`Session::disable_agent_async`).
@@ -1892,11 +1902,20 @@ impl Account {
 
     /// See `create_agent`: `{key, warning}` as JSON.
     #[wasm_bindgen(js_name = createAgent)]
-    pub async fn create_agent(&self, name: String, vault: String, role: String, expires_in: Option<u32>) -> Result<String, JsValue> {
+    pub async fn create_agent(&self, name: String, vaults: String, expires_in: Option<u32>) -> Result<String, JsValue> {
         let mut s = self.take()?;
-        let r = create_agent(&mut s, &name, &vault, &role, expires_in).await;
+        let r = create_agent(&mut s, &name, &vaults, expires_in).await;
         *self.0.borrow_mut() = Some(s);
         r.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `set_agent_access` (`policy` as JSON, `expires`: seconds since 1970, or null).
+    #[wasm_bindgen(js_name = setAgentAccess)]
+    pub async fn set_agent_access(&self, vault: String, name: String, policy: String, expires: Option<f64>) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = set_agent_access(&mut s, &vault, &name, &policy, expires.map(|e| e as u64)).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
     }
 
     /// See `disable_agent`.

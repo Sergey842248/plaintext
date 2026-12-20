@@ -806,7 +806,6 @@
 "a vault needs a name": "保險庫需要名稱",
 "agent": "代理程式",
 "agent of {name}": "{name} 的代理程式",
-"an agent can view or edit a vault, nothing else": "代理程式只能檢視或編輯保險庫，不能做其他事",
 "another device changed a vault just now, so nothing was deleted: try again": "另一台裝置剛剛變更了保險庫，所以沒有刪除任何東西：請再試一次",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "移動期間另一台裝置變更了它，所以它現在同時在兩個保險庫中：這裡的這份有最新的變更",
 "api_credential": "API 憑證",

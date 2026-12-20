@@ -816,7 +816,6 @@
 "a vault needs a name": "um cofre precisa de um nome",
 "agent": "agente",
 "agent of {name}": "agente de {name}",
-"an agent can view or edit a vault, nothing else": "um agente pode ver ou editar um cofre, mais nada",
 "another device changed a vault just now, so nothing was deleted: try again": "outro dispositivo alterou um cofre agora mesmo, por isso nada foi apagado: tente novamente",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "outro dispositivo alterou-o enquanto estava a ser movido, por isso está agora nos dois cofres: o que está aqui tem a alteração mais recente",
 "api_credential": "credencial de API",

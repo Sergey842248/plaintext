@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Dodaj konto na dowolnym serwerze: rodzinnym, firmowym lub w Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">Dodaj załącznik</string>
     <string name="t_039c63152c67">Dodaj pole</string>
+    <string name="t_ef0b752c71bf">Dodawaj nowe elementy</string>
     <string name="t_5dfbd9ba8ed9">Dodaj do ulubionych</string>
     <string name="t_cb9082a114f4">Dodaj stronę</string>
     <string name="t_15dc550a5f8e">Dodaj pierwsze dane logowania albo zaimportuj je z 1Password lub Bitwarden.</string>
@@ -68,6 +69,7 @@
     <string name="t_ac6f56a4ad5a">Każdy, kto ma ten link, może zobaczyć ten element, dopóki link nie wygaśnie. Klucz jest w samym linku, więc serwer nie może odczytać elementu.</string>
     <string name="t_97a628ce7f6e">Zatwierdź zamiast tego na stronie mojego serwera</string>
     <string name="t_2621c6fd51a5">Archiwum</string>
+    <string name="t_518a3257fa7e">Najpierw pytaj mnie</string>
     <string name="t_d5424ef7ede9">Poproś użytkownika {name} o otwarcie ekranu weryfikacji na jego urządzeniu.</string>
     <string name="t_dee23d692629">Na {host}</string>
     <string name="t_88efa0d5119a">Załączono plik {name}</string>
@@ -83,8 +85,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Z wycieku</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari i inne)</string>
+    <string name="t_0718f49a798c">Może zmieniać</string>
     <string name="t_cb0ab3da0580">Może edytować</string>
     <string name="t_d4cf1dd0eacb">Może zarządzać</string>
+    <string name="t_576ab6e2a245">Może widzieć</string>
     <string name="t_1b3e4006db2d">Może przeglądać</string>
     <string name="t_77dfd2135f4d">Anuluj</string>
     <string name="t_c7a11ebfc146">Anuluj zaproszenie</string>
@@ -92,6 +96,8 @@
     <string name="t_bc8091a4c24d">Imię i nazwisko posiadacza</string>
     <string name="t_64fbd995d3b6">Zmień</string>
     <string name="t_8c684290ce0b">Zmień hasło</string>
+    <string name="t_63e32914d13d">Zmieniono uprawnienia agenta {name}</string>
+    <string name="t_4179d17051e3">Zmienia i scala elementy, niczego nie usuwa (scalone kopie trafiają do archiwum)</string>
     <string name="t_3b0476dcc5e8">Zmiany w nim, które nie dotarły jeszcze na serwer, zostaną utracone.</string>
     <string name="t_a21cac4fdd03">Zmiany czekające na synchronizację</string>
     <string name="t_b6f59f08fd6d">Znaki</string>
@@ -99,7 +105,6 @@
     <string name="t_820d6004b037">Sprawdzanie…</string>
     <string name="t_3886b658ce31">Ponownie wybierz Importuj z innej aplikacji.</string>
     <string name="t_c86b6742e78c">Wybierz ustawienie, aby otworzyć je tutaj.</string>
-    <string name="t_ecad6c211565">Wybierz sejf</string>
     <string name="t_186e563ae46d">Wybierz element, aby go tu zobaczyć.</string>
     <string name="t_3fd5588a2f04">Wybierz plik…</string>
     <string name="t_c34c3c2bc3e5">Wybierz sejf</string>
@@ -165,6 +170,7 @@
     <string name="t_a9661e7d084d">Usuń zespół</string>
     <string name="t_7e48e97344a6">Usunąć zespół {team}?</string>
     <string name="t_1828a843f74a">Usunąć „{title}” na zawsze?</string>
+    <string name="t_6ac1743ec1b5">Usunięte elementy trafiają do Ostatnio usuniętych</string>
     <string name="t_01e2400efe16">Usunięte elementy zostają tutaj przez 30 dni, a potem są usuwane na zawsze.</string>
     <string name="t_0a94dd1d869a">Usunięto {date}. Po 30 dniach zostanie usunięty na zawsze.</string>
     <string name="t_94f9867b2e72">Usunięto konto {name}</string>
@@ -190,8 +196,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Odrzucenie ich ponownie pobierze sejf z serwera. Najpierw skopiuj wszystko, co chcesz zachować.</string>
     <string name="t_212a304f67fc">Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy bezpieczeństwa: nie zostaną pokazane ponownie.</string>
+    <string name="t_d68f88450b31">Przy każdym uruchomieniu czeka, aż zezwolisz mu w skrzynce odbiorczej</string>
     <string name="t_94876667cbe5">Wcześniejsze wersje</string>
     <string name="t_5301648dcf6b">Edytuj</string>
+    <string name="t_18466dfaa7f0">Edytuj i usuwaj</string>
     <string name="t_84add5b29527">E-mail</string>
     <string name="t_edd7b6fb8191">Zestaw awaryjny</string>
     <string name="t_1ba3db159344">Zapisano zestaw awaryjny</string>
@@ -201,6 +209,7 @@
     <string name="t_1378167d5266">Wpisz hasło</string>
     <string name="t_ee0137b66e2b">Wszystkie sejfy</string>
     <string name="t_57010e2e5885">Wszyscy na tym serwerze</string>
+    <string name="t_59dba69289bd">Wszystko, jak ktoś z prawem przeglądania</string>
     <string name="t_a99be3da0c9d">Wygasa</string>
     <string name="t_6b440cd50680">Data ważności</string>
     <string name="t_f3e4fadb9e37">Eksportuj</string>
@@ -230,8 +239,11 @@
     <string name="t_d74f9fb388c9">Z innej aplikacji</string>
     <string name="t_865b0fe951d0">Od osoby, która Cię zaprosiła. Potwierdza też, kim ona jest.</string>
     <string name="t_eeb692087d62">Imię i nazwisko</string>
+    <string name="t_50df436e74d9">Przyznano agentowi {name} dostęp do kolejnych sejfów</string>
     <string name="t_3515f158b978">Wygeneruj hasło</string>
+    <string name="t_c846258109b1">Daj dostęp</string>
     <string name="t_3c5ed9b97837">Daj dostęp do sejfu…</string>
+    <string name="t_bd3c1fb7b933">Daj dostęp do kolejnych sejfów</string>
     <string name="t_e80d8526bec1">Daj agentowi {name} dostęp do</string>
     <string name="t_61dedcf053ff">Dobre</string>
     <string name="t_56502bbc7304">Google Play nie może teraz sprzedać planu na tym urządzeniu. Sprawdź, czy Sklep Play jest zalogowany i zaktualizowany, a potem ponownie otwórz ten ekran.</string>
@@ -283,12 +295,14 @@
     <string name="t_478832afa8bb">Data wydania</string>
     <string name="t_25f40d65c0b7">Kraj wydania</string>
     <string name="t_55d2681b6857">Prośba przyszła z adresu {ip}.</string>
+    <string name="t_519e165fd817">Nie może zmieniać sejfu</string>
     <string name="t_5dbd6e5b5023">Wlicza się do Twojego miejsca: jeśli nikt z pozostałych nie ma na niego miejsca, zostanie usunięty dla wszystkich.</string>
     <string name="t_916921553d9f">Ukryje się sam za minutę.</string>
     <string name="t_a9934aa7b31f">Te dane logowania nie są zapisane dla {name}. Wypełnij je tylko wtedy, gdy używasz ich właśnie tutaj.</string>
     <string name="t_3ed594a48ab8">Zespół nadal płaci za Twój plan przez tyle czasu, ile trwało Twoje członkostwo, maksymalnie 30 dni, a potem obowiązuje Twój własny plan. Twoje elementy pozostają Twoje.</string>
     <string name="t_686a244a9aee">Trafi do skrzynki odbiorczej tej osoby, zaszyfrowany jej kluczem. Załączniki zostają w Twoim sejfie.</string>
     <string name="t_a6fa2a9d7b6e">Zespół będzie wtedy płacić za Twój plan. Twoja własna subskrypcja trwa, dopóki nie anulujesz jej tam, gdzie została kupiona.</string>
+    <string name="t_1ca7b4aa201c">Widzi tylko nazwy, więc daj asystentowi wyłącznie serwer MCP Plaintext (polecenie plaintext, argument mcp, z dwiema pierwszymi zmiennymi), jak powyżej.\n\nNie dawaj mu dostępu do powłoki ani plików: z powłoką mógłby użyć klucza do odczytania zawartości.</string>
     <string name="t_ba954c3b8032">Działa raz, przez 7 dni, dla kogoś nowego w Plaintext: rejestracja przez ten link zaprasza tę osobę do Twojego zespołu i weryfikuje was nawzajem.</string>
     <string name="t_9c685cd04efe">Zniknie ze wszystkich urządzeń razem z załącznikami i historią. Tego nie można cofnąć.</string>
     <string name="t_820e642b5197">Jest w zestawie awaryjnym i zaczyna się od A1. Myślniki i wielkość liter nie mają znaczenia.</string>
@@ -311,6 +325,7 @@
     <string name="t_d4d9e382a983">Kontynuuj edycję</string>
     <string name="t_7316dde8553a">Trzymaj dalej klucz bezpieczeństwa…</string>
     <string name="t_bf0336c8effb">PIN klucza bezpieczeństwa</string>
+    <string name="t_ed21aabe68df">Klucze i serwer egzekwują, do których sejfów ma dostęp, co może zmieniać, ograniczenie do opcji „Dodawaj nowe elementy” i opcję „Najpierw pytaj mnie”.</string>
     <string name="t_89b86ab0e66f">Język</string>
     <string name="t_0af7f0ba1684">Ostatnia aktywność {date}</string>
     <string name="t_adec36a821f8">Nazwisko</string>
@@ -323,6 +338,7 @@
     <string name="t_0bf37e1486ce">Opuszczono sejf</string>
     <string name="t_62f8c0292ba1">Opuszczono sejf {name}</string>
     <string name="t_3bade34ecbc5">Długość</string>
+    <string name="t_1320ebd7cfe3">Pozwól porównywać wartości</string>
     <string name="t_2ce1948b1720">Niech {name} to zeskanuje.</string>
     <string name="t_ffa917fd5680">Kategoria</string>
     <string name="t_f0bd1434fc27">Klucz licencyjny</string>
@@ -350,6 +366,7 @@
     <string name="t_53bc9670e723">Członkostwo</string>
     <string name="t_176f9c52f29f">Miesiąc i rok</string>
     <string name="t_a1e34f91579d">Więcej czynności</string>
+    <string name="t_f86e8b756073">Kolejne sejfy dla agenta {name}</string>
     <string name="t_ea2c08e48ddd">Przenieś do sejfu</string>
     <string name="t_85efc795dc09">Przenieś do sejfu…</string>
     <string name="t_d3523c652ce4">Przeniesiono do sejfu {vault}</string>
@@ -357,9 +374,11 @@
     <string name="t_666118662328">Mój własny serwer</string>
     <string name="t_709a23220f2c">Nazwa</string>
     <string name="t_3ffc260813f0">Właściciel konta</string>
+    <string name="t_eb06690a2cb5">Tylko nazwy</string>
     <string name="t_1969ead53749">Obywatelstwo</string>
     <string name="t_a5b4702201b4">Nazwa sieci</string>
     <string name="t_80c3052d33cc">Nigdy</string>
+    <string name="t_0be966cac2e9">Nigdy nie zmienia ani nie usuwa elementów</string>
     <string name="t_d200d92a331a">Nowy agent</string>
     <string name="t_4a91d6da8265">Nowy element</string>
     <string name="t_d43bded873fb">Nowy właściciel</string>
@@ -386,6 +405,7 @@
     <string name="t_fbc0fa8650f1">Nie zweryfikowano</string>
     <string name="t_ae8be8340a0c">Jeszcze nie zweryfikowano</string>
     <string name="t_70440046a3dc">Notatki</string>
+    <string name="t_4481948392a8">Nic</string>
     <string name="t_978fd3f76cbc">W tym sejfie jeszcze nic się nie wydarzyło.</string>
     <string name="t_ede1ba2f3e54">Nic tu jeszcze nie ma.</string>
     <string name="t_e9d890d97357">Dla {name} nic jeszcze nie zapisano. Wyszukaj inne dane logowania, aby je wypełnić.</string>
@@ -408,6 +428,7 @@
     <string name="t_25603dd4125b">Tylko właściciele sejfu mogą przyznać do niego dostęp agentowi.</string>
     <string name="t_181bc4a615a9">Tylko agent tworzy agentów podrzędnych (ludzie tworzą agentów).</string>
     <string name="t_1793414f8d9c">Rób to tylko dla kodu na ekranie, który masz przed sobą. Ktoś, kto pokazuje Ci kod, na przykład podczas rozmowy, próbuje dostać się do Twojego konta. To urządzenie otrzyma Twoją nazwę użytkownika i tajny klucz, a nadal będzie potrzebować Twojego hasła.</string>
+    <string name="t_f09bdfd40d53">Tylko elementy z tagami (opcjonalnie)</string>
     <string name="t_5ac940e3ed9f">Tylko jedno wyświetlenie</string>
     <string name="t_5e9c82da86d0">O dostęp mogą prosić tylko Twoi własni agenci, więc tej prośby nie można tu spełnić.</string>
     <string name="t_cf9b77061f7b">Otwórz</string>
@@ -540,16 +561,19 @@
     <string name="t_692aab502737">Miejsca</string>
     <string name="t_2969a1865c85">Tajny klucz (Secret Key)</string>
     <string name="t_682637254328">Tajny klucz {key}</string>
+    <string name="t_04383143da60">Sekrety trafiają do poleceń, ale nigdy nie są mu pokazywane</string>
     <string name="t_eb0f7e17baa7">Bezpieczna notatka</string>
     <string name="t_f25ce1b8a399">Bezpieczeństwo</string>
     <string name="t_1ee813270cdb">Dodano klucz bezpieczeństwa</string>
     <string name="t_7eb2e8a93e6b">Klucze bezpieczeństwa do logowania</string>
+    <string name="t_ce3df4d81831">Pełny wgląd</string>
     <plurals name="t_364324c91871">
         <item quantity="few">Wykryto w {n} wyciekach</item>
         <item quantity="many">Wykryto w {n} wyciekach</item>
         <item quantity="one">Wykryto w {n} wycieku</item>
         <item quantity="other">Wykryto w {n} wycieku</item>
     </plurals>
+    <string name="t_33b661109bc1">Widzi zawartość</string>
     <string name="t_9bc2575c3930">Wyślij</string>
     <string name="t_d51f0a5ccd5f">Wyślij element…</string>
     <string name="t_c431a2625852">Wyślij opinię</string>
@@ -650,6 +674,10 @@
     <string name="t_d21476b25a38">Wymień kody z urządzeniem, które jest już zalogowane, albo zeskanuj kod z zestawu awaryjnego.\n\nNie masz przy sobie innego urządzenia? Wpisz tajny klucz z zestawu. Razem z hasłem to wszystko, czego potrzebuje nowe urządzenie.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
     <string name="t_848eed0fbd54">Tagi</string>
+    <string name="t_ea127dce49e5">Odbierz</string>
+    <string name="t_7061690be26e">Odbierz dostęp do sejfu {vault}</string>
+    <string name="t_3e3754ad1823">Odebrać agentowi {name} dostęp do sejfu {vault}?</string>
+    <string name="t_736b77d527d7">Odebranie wszystkich uprawnień do zmian daje sejfowi nowy klucz, tak jak przy usunięciu kogoś.</string>
     <string name="t_218887269ad5">Zespół</string>
     <string name="t_a63546803f56">Sejf zespołu</string>
     <string name="t_c3328c39b0e2">Tekst</string>
@@ -697,6 +725,7 @@
     <string name="t_37f3873a0a04">Serwer podał właściciela zespołu, który nie jest nazwą użytkownika.</string>
     <string name="t_dd8dcb33bfa5">Serwer nie przyjmuje zmian w tym sejfie w jednym żądaniu, więc zostają tutaj, dopóki ich nie przyjmie.</string>
     <string name="t_71dd91e0b726">Sesja konta, do którego to przeniesiono, zakończyła się. Odblokuj ponownie Plaintext.</string>
+    <string name="t_bd8d0b0fe173">Sejf dostanie nowy klucz, więc klucz agenta nie otworzy niczego, co zostanie dodane od teraz.</string>
     <string name="t_69ade085c307">Sejf dostanie nowy klucz, więc ta osoba nie może otworzyć niczego, co zostanie dodane od teraz. To, co już widziała, może nadal być na jej urządzeniach.</string>
     <string name="t_737972491c2e">Zmieniono nazwę lub opis sejfu</string>
     <string name="t_7ddd5e45802e">Nazwa użytkownika tej osoby</string>
@@ -769,9 +798,12 @@
     <string name="t_da8cd8beacda">Ten sejf jest Ci znów udostępniony. Zsynchronizuj, aby sprawdzić, czy te zmiany można wysłać.</string>
     <string name="t_3f0c26659f3f">Ten sejf nie został udostępniony przez właściciela tego agenta, więc agent mu nie ufa.</string>
     <string name="t_7021bbcd1b20">Ten adres strony nie używa https.</string>
+    <string name="t_6446b48a7c84">Zaznacz sejfy, z których może korzystać, a potem wybierz, co może robić w każdym z nich.</string>
     <string name="t_768e0c1c6957">Tytuł</string>
+    <string name="t_a7295b1d19fe">Tytuły, nazwy użytkowników, strony, tagi i nazwy pól</string>
     <string name="t_11c3766ce901">Zbyt wiele błędnych PIN-ów z rzędu. Odsuń klucz bezpieczeństwa lub go odłącz, a potem spróbuj ponownie.</string>
     <string name="t_153bc11b75f6">Za słabe na hasło do konta. Wydłuż je albo dodaj cyfry lub symbole.</string>
+    <string name="t_7cc57f4547de">Odebrano agentowi {name} dostęp do sejfu {vault}</string>
     <string name="t_ff959beee0a9">Dotknij teraz klucza bezpieczeństwa (1 z 2).</string>
     <string name="t_eba25d0c4b8a">Dotknij klucza bezpieczeństwa jeszcze raz (2 z 2).</string>
     <string name="t_5f7537cf06ca">Próbny</string>
@@ -798,6 +830,7 @@
     <string name="t_fc93220132b1">Sejf bez nazwy</string>
     <string name="t_357ebb6da695">Niezabezpieczone</string>
     <string name="t_19e46ba950ef">Niezabezpieczone strony</string>
+    <string name="t_5a3981a12baf">Do {date}</string>
     <string name="t_621521f9a878">Bez tytułu</string>
     <string name="t_ee3bdd54c8fa">Zaktualizować zapisane hasło?</string>
     <string name="t_1d4d43cc6f3a">Użyj</string>
@@ -805,6 +838,7 @@
     <string name="t_377f415dafbf">Jak go użyć</string>
     <string name="t_acd409db861f">Użyj mojego klucza bezpieczeństwa</string>
     <string name="t_28cbb194a643">Użyj hasła</string>
+    <string name="t_bd005deb8efa">Używanie bez wglądu</string>
     <plurals name="t_deed361dc125">
         <item quantity="few">Użyte w {n} innych elementach</item>
         <item quantity="many">Użyte w {n} innych elementach</item>
@@ -813,6 +847,7 @@
     </plurals>
     <string name="t_84c29015de33">Nazwa użytkownika</string>
     <string name="t_dabc6cf7e459">Nazwa użytkownika to 2–32 małe litery, cyfry, kropki, myślniki lub podkreślenia.</string>
+    <string name="t_d9dcd2731586">Używa bez wglądu</string>
     <string name="t_160fdedf5c4e">Ważna od</string>
     <string name="t_fb46e3745fd3">Sejf</string>
     <string name="t_3f5615577edd">Sejf {id}.</string>
@@ -831,12 +866,15 @@
     <string name="t_8bfada821419">Słabe</string>
     <string name="t_a1a61d9615fc">Słabe hasła</string>
     <string name="t_2e8a57cc5c47">Strona internetowa</string>
+    <string name="t_70cc44518639">To, co może widzieć, porównywanie wartości i ograniczenia tagów obowiązują tylko w narzędziach Plaintext. Jego klucz otwiera każdy sejf w całości, więc jego własny kod mógłby odczytać wszystko, co w nim jest.</string>
     <string name="t_01708aeb7ff2">Za tyle płaci zespół. Aby zejść poniżej liczby osób w zespole, najpierw kogoś usuń.</string>
     <string name="t_45dda0cb4d44">Gdzie są Twoje sejfy?</string>
     <string name="t_47b45c329e6b">Kto go czytał, zapisywał lub usuwał elementy i zmieniał dostęp</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">Hasło sieci bezprzewodowej</string>
     <string name="t_90c2a9ec2462">Przez Google Play</string>
+    <string name="t_289611081051">Agent, który może zmieniać sejf, mógłby własnym kodem także sprawić, że elementy z niego znikną, tak jak każdy, kto może go zmieniać.</string>
+    <string name="t_69b689754087">Przy dostępie tylko do nazw widzi odciski wartości zamiast samych wartości. Rozpozna, które elementy mają to samo hasło, ale nigdy nie pozna samego hasła.</string>
     <string name="t_b973401ca0d1">Bez https każdy w Twojej sieci może zobaczyć, z którego serwera korzystasz.</string>
     <string name="t_d26d55c7f815">Słowa</string>
     <string name="t_06c1371aa49c">Możesz teraz tylko odczytywać sejf {name}, więc tych zmian z tego urządzenia nie można wysłać.</string>
@@ -875,19 +913,24 @@
     <string name="t_879f458ff8e6">nazwa może zawierać małe litery, cyfry, kropki, myślniki i podkreślenia</string>
     <string name="t_d244b6ffe704">zespół potrzebuje nazwy i liczby miejsc</string>
     <string name="t_1e8a71ec9a58">sejf potrzebuje nazwy</string>
+    <string name="t_d4572e4b743d">dodaje elementy</string>
     <string name="t_67d57850a64e">agent użytkownika {name}</string>
     <string name="t_60c6d277a8bd">ania</string>
-    <string name="t_a48900404d08">agent może przeglądać lub edytować sejf, nic więcej</string>
     <string name="t_aa888ba06b7c">inne urządzenie właśnie zmieniło sejf, więc nic nie zostało usunięte: spróbuj ponownie</string>
     <string name="t_659ed8f354e0">inne urządzenie zmieniło go podczas przenoszenia, więc jest teraz w obu sejfach: ten tutaj ma najnowszą zmianę</string>
     <string name="t_53149c230d6c">dane dostępowe API</string>
+    <string name="t_30e946a2ba7f">najpierw pyta</string>
     <string name="t_8ab36b6c63c1">załączniki mogą mieć do 64 MB</string>
     <string name="t_bdd240c8fe71">konto bankowe</string>
     <string name="t_2ab0591dbcf5">karta kredytowa</string>
+    <string name="t_420e0a6ca20c">porównuje wartości</string>
     <string name="t_80fc0fa133f4">portfel kryptowalut</string>
     <string name="t_6d613a1ee01e">baza danych</string>
     <string name="t_4f8278c89ad1">dokument</string>
     <string name="t_ed23c71e54e5">prawo jazdy</string>
+    <string name="t_5381659b2ac4">edytuje</string>
+    <string name="t_d1bb4d039c66">edytuje i usuwa</string>
+    <string name="t_13ce6adf365c">wygasł {date}</string>
     <string name="t_49dc1cb094df">twarz</string>
     <string name="t_b5448ce070e8">odcisk palca</string>
     <string name="t_b6cd4f969709">odcisk palca lub twarz</string>
@@ -899,6 +942,7 @@
     <string name="t_2736fab291f0">dane logowania</string>
     <string name="t_99ef7e9bc502">członkostwo</string>
     <string name="t_98f8dae3be76">nigdy się nie logowano</string>
+    <string name="t_8fae4f2a021e">bez zmian</string>
     <string name="t_c51048b7325d">bezpieczna notatka</string>
     <string name="t_5eef0df48609">na {server}</string>
     <string name="t_bc9b5f0a6324">tylko właściciele sejfu mogą przyznać do niego dostęp agentowi</string>
@@ -912,6 +956,7 @@
     <string name="t_ac1108d0b966">licencja oprogramowania</string>
     <string name="t_ef3cdda2ce89">coś, co wysłał serwer, nie przechodzi weryfikacji, więc nic nie zostało zmienione</string>
     <string name="t_7df0bf92a043">klucz SSH</string>
+    <string name="t_ccc084f7d38e">z tagami {tags}</string>
     <string name="t_19f46faf03f7">ta zmiana kluczy bezpieczeństwa jest nieprawidłowa</string>
     <string name="t_6f2be1fa7eb1">ten kod wygasł lub został już użyty: wyświetl nowy na nowym urządzeniu</string>
     <string name="t_b809a510dca2">to nie jest kod weryfikacyjny Plaintext</string>
@@ -952,6 +997,7 @@
     <string name="t_bac05770bc26">{name} (może przeglądać)</string>
     <string name="t_3216b4c3b451">Agent {name} ma już dostęp do każdego sejfu, który możesz udostępnić.\n\nAby zmienić, co może robić, udostępnij mu ten sejf ponownie w sekcji Członkowie tego sejfu.</string>
     <string name="t_8d99d6021392">{name} może teraz przeglądać ten sejf</string>
+    <string name="t_38174d212485">{name} w sejfie {vault}</string>
     <string name="t_45ea5aa37d53">{name} nie należy już do Twojego zespołu ani jego sejfów.</string>
     <string name="t_019a8dbb83f8">{name} nie należy już do Twojego zespołu, ale nadal ma dostęp do: {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} nie należy już do Twojego zespołu.</string>
@@ -999,6 +1045,4 @@
     <string name="t_5fc8f51e47e7">Usunięto zespół {team}.</string>
     <string name="t_2c4868fe865b">„{title}” nie ma kodu jednorazowego do wypełnienia.</string>
     <string name="t_9fa9d6dae7bd">„{title}” nie ma tu nic do wypełnienia.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, do {date}</string>
 </resources>

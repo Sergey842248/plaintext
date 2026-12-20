@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">أضف حسابًا على أي خادم: خادم عائلتك، أو خادم عملك، أو Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">إضافة مرفق</string>
     <string name="t_039c63152c67">إضافة حقل</string>
+    <string name="t_ef0b752c71bf">إضافة عناصر جديدة</string>
     <string name="t_5dfbd9ba8ed9">إضافة إلى المفضلة</string>
     <string name="t_cb9082a114f4">إضافة موقع</string>
     <string name="t_15dc550a5f8e">أضف أول بيانات تسجيل دخول، أو استورد من 1Password أو Bitwarden.</string>
@@ -70,6 +71,7 @@
     <string name="t_ac6f56a4ad5a">يستطيع أي شخص لديه هذا الرابط رؤية هذا العنصر حتى تنتهي صلاحيته. المفتاح موجود في الرابط نفسه، فلا يستطيع الخادم قراءة العنصر.</string>
     <string name="t_97a628ce7f6e">الموافقة في صفحة خادمي بدلًا من ذلك</string>
     <string name="t_2621c6fd51a5">الأرشيف</string>
+    <string name="t_518a3257fa7e">اسألني أولًا</string>
     <string name="t_d5424ef7ede9">اطلب من {name} فتح «تحقّق» على جهازه.</string>
     <string name="t_dee23d692629">على {host}</string>
     <string name="t_88efa0d5119a">أُرفق {name}</string>
@@ -85,8 +87,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">مسرّبة</string>
     <string name="t_c562731191ed">CSV (Chrome وFirefox وSafari وغيرها)</string>
+    <string name="t_0718f49a798c">يمكنه أن يغيّر</string>
     <string name="t_cb0ab3da0580">يمكنه التعديل</string>
     <string name="t_d4cf1dd0eacb">يمكنه الإدارة</string>
+    <string name="t_576ab6e2a245">يمكنه أن يرى</string>
     <string name="t_1b3e4006db2d">يمكنه العرض</string>
     <string name="t_77dfd2135f4d">إلغاء</string>
     <string name="t_c7a11ebfc146">إلغاء الدعوة</string>
@@ -94,6 +98,8 @@
     <string name="t_bc8091a4c24d">اسم حامل البطاقة</string>
     <string name="t_64fbd995d3b6">تغيير</string>
     <string name="t_8c684290ce0b">تغيير كلمة المرور</string>
+    <string name="t_63e32914d13d">تم تغيير ما يُسمح لـ {name} بفعله</string>
+    <string name="t_4179d17051e3">يغيّر العناصر ويدمجها، ولا يحذف أيًّا منها (تذهب النسخ المدمجة إلى الأرشيف)</string>
     <string name="t_3b0476dcc5e8">ستضيع تغييراتها التي لم تصل إلى الخادم بعد.</string>
     <string name="t_a21cac4fdd03">تغييرات في انتظار المزامنة</string>
     <string name="t_b6f59f08fd6d">أحرف</string>
@@ -101,7 +107,6 @@
     <string name="t_820d6004b037">جارٍ الفحص…</string>
     <string name="t_3886b658ce31">اختر «الاستيراد من تطبيق آخر» مجددًا.</string>
     <string name="t_c86b6742e78c">اختر إعدادًا لفتحه هنا.</string>
-    <string name="t_ecad6c211565">اختيار خزنة</string>
     <string name="t_186e563ae46d">اختر عنصرًا لتراه هنا.</string>
     <string name="t_3fd5588a2f04">اختيار ملف…</string>
     <string name="t_c34c3c2bc3e5">اختيار الخزنة</string>
@@ -167,6 +172,7 @@
     <string name="t_a9661e7d084d">حذف الفريق</string>
     <string name="t_7e48e97344a6">هل تريد حذف {team}؟</string>
     <string name="t_1828a843f74a">هل تريد حذف {title} نهائيًا؟</string>
+    <string name="t_6ac1743ec1b5">تذهب العناصر المحذوفة إلى المحذوفة مؤخرًا</string>
     <string name="t_01e2400efe16">تبقى العناصر المحذوفة هنا 30 يومًا، ثم تُحذف نهائيًا.</string>
     <string name="t_0a94dd1d869a">حُذف في {date}. ويُحذف نهائيًا بعد ذلك بـ 30 يومًا.</string>
     <string name="t_94f9867b2e72">حُذف {name}</string>
@@ -194,8 +200,10 @@
     </plurals>
     <string name="t_9afe24a7846e">تجاهلها يعيد تنزيل الخزنة من الخادم. انسخ أولًا أي شيء تريد الاحتفاظ به.</string>
     <string name="t_212a304f67fc">كل رمز يسجّل الدخول مرة واحدة بدلًا من مفتاح الأمان. دوّنها الآن واحفظها بعيدًا عن مفاتيح الأمان: لن تُعرض مرة أخرى.</string>
+    <string name="t_d68f88450b31">في كل مرة يبدأ فيها، ينتظر أن تسمح له في صندوق الوارد</string>
     <string name="t_94876667cbe5">النسخ السابقة</string>
     <string name="t_5301648dcf6b">تعديل</string>
+    <string name="t_18466dfaa7f0">التعديل والحذف</string>
     <string name="t_84add5b29527">البريد الإلكتروني</string>
     <string name="t_edd7b6fb8191">مجموعة الطوارئ</string>
     <string name="t_1ba3db159344">تم حفظ مجموعة الطوارئ</string>
@@ -205,6 +213,7 @@
     <string name="t_1378167d5266">أدخل كلمة مرورك</string>
     <string name="t_ee0137b66e2b">كل الخزنات</string>
     <string name="t_57010e2e5885">كل من على هذا الخادم</string>
+    <string name="t_59dba69289bd">كل شيء، مثل من يمكنه العرض</string>
     <string name="t_a99be3da0c9d">تاريخ الانتهاء</string>
     <string name="t_6b440cd50680">تاريخ الانتهاء</string>
     <string name="t_f3e4fadb9e37">تصدير</string>
@@ -234,8 +243,11 @@
     <string name="t_d74f9fb388c9">من تطبيق آخر</string>
     <string name="t_865b0fe951d0">من الشخص الذي دعاك. ويؤكد أيضًا هويته.</string>
     <string name="t_eeb692087d62">الاسم الكامل</string>
+    <string name="t_50df436e74d9">مُنح {name} خزنات أخرى</string>
     <string name="t_3515f158b978">توليد كلمة مرور</string>
+    <string name="t_c846258109b1">منح الوصول</string>
     <string name="t_3c5ed9b97837">منح الوصول إلى خزنة…</string>
+    <string name="t_bd3c1fb7b933">منح الوصول إلى خزنات أخرى</string>
     <string name="t_e80d8526bec1">منح {name} الوصول إلى</string>
     <string name="t_61dedcf053ff">جيدة</string>
     <string name="t_56502bbc7304">لا يستطيع Google Play بيع الخطة على هذا الجهاز الآن. تأكّد من تسجيل الدخول إلى Play Store ومن أنه محدَّث، ثم افتح هذه الشاشة مجددًا.</string>
@@ -289,12 +301,14 @@
     <string name="t_478832afa8bb">تاريخ الإصدار</string>
     <string name="t_25f40d65c0b7">بلد الإصدار</string>
     <string name="t_55d2681b6857">جاء الطلب من {ip}.</string>
+    <string name="t_519e165fd817">لا يستطيع تغيير الخزنة</string>
     <string name="t_5dbd6e5b5023">إنها محسوبة من مساحة تخزينك: إن لم تتسع لها مساحة أي من الآخرين، فستُحذف للجميع.</string>
     <string name="t_916921553d9f">سيختفي تلقائيًا بعد دقيقة.</string>
     <string name="t_a9934aa7b31f">إنه غير محفوظ لـ {name}. لا تملأه إلا إن كنت تستخدمه هنا.</string>
     <string name="t_3ed594a48ab8">سيستمر الفريق في دفع ثمن خطتك مدةً تساوي مدة بقائك فيه، حتى 30 يومًا، ثم تسري خطتك الخاصة. وتبقى عناصرك ملكًا لك.</string>
     <string name="t_686a244a9aee">يصل إلى صندوق الوارد لديه، مشفّرًا بمفتاحه. وتبقى المرفقات في خزنتك.</string>
     <string name="t_a6fa2a9d7b6e">سيدفع الفريق حينها ثمن خطتك. أما اشتراكك الخاص فيستمر حتى تلغيه حيث اشتريته.</string>
+    <string name="t_1ca7b4aa201c">يرى الأسماء فقط، لذا لا تمنح المساعد إلا خادم Plaintext MCP (الأمر plaintext، والوسيط mcp، مع المتغيرين الأولين)، كما في الأعلى.\n\nلا تمنحه وصولًا إلى الطرفية أو الملفات: فمع الطرفية يمكنه استخدام المفتاح لقراءة المحتوى.</string>
     <string name="t_ba954c3b8032">يعمل مرة واحدة، لمدة 7 أيام، لشخص جديد على Plaintext: التسجيل به يدعوه إلى فريقك، ويجعل كلًّا منكما قد تحقّق من الآخر.</string>
     <string name="t_9c685cd04efe">سيُحذف من كل الأجهزة، مع مرفقاته وسجله. لا يمكن التراجع عن ذلك.</string>
     <string name="t_820e642b5197">تجده في مجموعة الطوارئ ويبدأ بـ A1. لا تهم الشرطات ولا الأحرف الكبيرة.</string>
@@ -317,6 +331,7 @@
     <string name="t_d4d9e382a983">متابعة التعديل</string>
     <string name="t_7316dde8553a">أبقِ مفتاح الأمان قريبًا…</string>
     <string name="t_bf0336c8effb">رمز PIN لمفتاح الأمان</string>
+    <string name="t_ed21aabe68df">تفرض المفاتيح والخادم الخزنات التي هو فيها، وما يمكنه تغييره، والاقتصار على «إضافة عناصر جديدة»، و«اسألني أولًا».</string>
     <string name="t_89b86ab0e66f">اللغة</string>
     <string name="t_0af7f0ba1684">آخر نشاط {date}</string>
     <string name="t_adec36a821f8">اسم العائلة</string>
@@ -329,6 +344,7 @@
     <string name="t_0bf37e1486ce">غادرت الخزنة</string>
     <string name="t_62f8c0292ba1">غادرت {name}</string>
     <string name="t_3bade34ecbc5">الطول</string>
+    <string name="t_1320ebd7cfe3">السماح له بمقارنة القيم</string>
     <string name="t_2ce1948b1720">دع {name} يمسح هذا الرمز.</string>
     <string name="t_ffa917fd5680">فئة الرخصة</string>
     <string name="t_f0bd1434fc27">مفتاح الترخيص</string>
@@ -356,6 +372,7 @@
     <string name="t_53bc9670e723">عضوية</string>
     <string name="t_176f9c52f29f">الشهر والسنة</string>
     <string name="t_a1e34f91579d">مزيد من الإجراءات</string>
+    <string name="t_f86e8b756073">خزنات أخرى لـ {name}</string>
     <string name="t_ea2c08e48ddd">نقل إلى خزنة</string>
     <string name="t_85efc795dc09">نقل إلى خزنة…</string>
     <string name="t_d3523c652ce4">نُقل إلى {vault}</string>
@@ -363,9 +380,11 @@
     <string name="t_666118662328">خادمي الخاص</string>
     <string name="t_709a23220f2c">الاسم</string>
     <string name="t_3ffc260813f0">اسم صاحب الحساب</string>
+    <string name="t_eb06690a2cb5">الأسماء فقط</string>
     <string name="t_1969ead53749">الجنسية</string>
     <string name="t_a5b4702201b4">اسم الشبكة</string>
     <string name="t_80c3052d33cc">أبدًا</string>
+    <string name="t_0be966cac2e9">لا يغيّر أي عنصر ولا يحذفه أبدًا</string>
     <string name="t_d200d92a331a">وكيل جديد</string>
     <string name="t_4a91d6da8265">عنصر جديد</string>
     <string name="t_d43bded873fb">المالك الجديد</string>
@@ -392,6 +411,7 @@
     <string name="t_fbc0fa8650f1">لم يتم التحقق</string>
     <string name="t_ae8be8340a0c">لم يتم التحقق بعد</string>
     <string name="t_70440046a3dc">ملاحظات</string>
+    <string name="t_4481948392a8">لا شيء</string>
     <string name="t_978fd3f76cbc">لم يحدث شيء في هذه الخزنة بعد.</string>
     <string name="t_ede1ba2f3e54">لا شيء هنا بعد.</string>
     <string name="t_e9d890d97357">لا شيء محفوظ لـ {name} بعد. ابحث لملء بيانات تسجيل دخول أخرى.</string>
@@ -414,6 +434,7 @@
     <string name="t_25603dd4125b">لا يستطيع منح الخزنة لوكيل إلا مالكوها.</string>
     <string name="t_181bc4a615a9">لا ينشئ الوكلاء الفرعيين إلا وكيل (أما الأشخاص فينشئون الوكلاء).</string>
     <string name="t_1793414f8d9c">افعل هذا فقط لرمز على شاشة أمامك. من يعرض عليك رمزًا، في مكالمة مثلًا، يحاول الدخول إلى حسابك. سيحصل ذلك الجهاز على اسم المستخدم والمفتاح السري، وسيظل يحتاج إلى كلمة مرورك.</string>
+    <string name="t_f09bdfd40d53">العناصر الموسومة بهذه الوسوم فقط (اختياري)</string>
     <string name="t_5ac940e3ed9f">مشاهدة واحدة فقط</string>
     <string name="t_5e9c82da86d0">وحدهم وكلاؤك يمكنهم طلب الوصول، لذا لا يمكن منح هذا الطلب هنا.</string>
     <string name="t_cf9b77061f7b">فتح</string>
@@ -548,10 +569,12 @@
     <string name="t_692aab502737">المقاعد</string>
     <string name="t_2969a1865c85">المفتاح السري (Secret Key)</string>
     <string name="t_682637254328">المفتاح السري {key}</string>
+    <string name="t_04383143da60">تدخل الأسرار في الأوامر، ولا تُعرض عليه أبدًا</string>
     <string name="t_eb0f7e17baa7">ملاحظة آمنة</string>
     <string name="t_f25ce1b8a399">الأمان</string>
     <string name="t_1ee813270cdb">أُضيف مفتاح الأمان</string>
     <string name="t_7eb2e8a93e6b">مفاتيح الأمان لتسجيل الدخول</string>
+    <string name="t_ce3df4d81831">الرؤية</string>
     <plurals name="t_364324c91871">
         <item quantity="few">ظهرت في {n} تسريبات بيانات</item>
         <item quantity="many">ظهرت في {n} تسريبًا للبيانات</item>
@@ -560,6 +583,7 @@
         <item quantity="two">ظهرت في تسريبَي بيانات</item>
         <item quantity="zero">لم تظهر في أي تسريب بيانات</item>
     </plurals>
+    <string name="t_33b661109bc1">يرى المحتوى</string>
     <string name="t_9bc2575c3930">إرسال</string>
     <string name="t_d51f0a5ccd5f">إرسال عنصر…</string>
     <string name="t_c431a2625852">إرسال تعليقات</string>
@@ -670,6 +694,10 @@
     <string name="t_d21476b25a38">تبادل الرموز مع جهاز سجّلت الدخول عليه من قبل، أو امسح الرمز الموجود في مجموعة الطوارئ.\n\nليس معك جهاز آخر؟ اكتب المفتاح السري من مجموعتك. مع كلمة مرورك، هذا كل ما يحتاج إليه الجهاز الجديد.</string>
     <string name="t_22ad664e9eb9">رموز</string>
     <string name="t_848eed0fbd54">الوسوم</string>
+    <string name="t_ea127dce49e5">سحب</string>
+    <string name="t_7061690be26e">سحب {vault} منه</string>
+    <string name="t_3e3754ad1823">هل تريد سحب {vault} من {name}؟</string>
+    <string name="t_736b77d527d7">سحب كل صلاحيات التغيير منه يمنح الخزنة مفتاحًا جديدًا، كما يحدث عند إزالة أحد.</string>
     <string name="t_218887269ad5">الفريق</string>
     <string name="t_a63546803f56">خزنة الفريق</string>
     <string name="t_c3328c39b0e2">نص</string>
@@ -717,6 +745,7 @@
     <string name="t_37f3873a0a04">ذكر الخادم مالكًا للفريق ليس اسم مستخدم.</string>
     <string name="t_dd8dcb33bfa5">لا يقبل الخادم تغييرات هذه الخزنة في طلب واحد، لذا تبقى هنا حتى يقبلها.</string>
     <string name="t_71dd91e0b726">انتهت جلسة الحساب الذي نقلته إليه. افتح قفل Plaintext مجددًا.</string>
+    <string name="t_bd8d0b0fe173">ستحصل الخزنة على مفتاح جديد، فلا يستطيع مفتاحه فتح أي شيء يُضاف من الآن فصاعدًا.</string>
     <string name="t_69ade085c307">ستحصل الخزنة على مفتاح جديد، فلا يستطيع فتح أي شيء يُضاف من الآن فصاعدًا. أما ما رآه من قبل فقد يبقى على أجهزته.</string>
     <string name="t_737972491c2e">تغيّر اسم الخزنة أو وصفها</string>
     <string name="t_7ddd5e45802e">اسم المستخدم الخاص به</string>
@@ -793,9 +822,12 @@
     <string name="t_da8cd8beacda">أصبحت هذه الخزنة مشتركة معك مجددًا. زامن لترى ما إذا كان يمكن إرسال هذه التغييرات.</string>
     <string name="t_3f0c26659f3f">لم يشارك مالك هذا الوكيل هذه الخزنة، لذا لا يثق بها الوكيل.</string>
     <string name="t_7021bbcd1b20">عنوان هذا الموقع لا يستخدم https.</string>
+    <string name="t_6446b48a7c84">حدّد الخزنات التي يمكنه استخدامها، ثم اختر ما يمكنه فعله في كل منها.</string>
     <string name="t_768e0c1c6957">العنوان</string>
+    <string name="t_a7295b1d19fe">العناوين وأسماء المستخدمين والمواقع والوسوم وأسماء الحقول</string>
     <string name="t_11c3766ce901">أُدخل رمز PIN خاطئ مرات كثيرة متتالية. أبعِد مفتاح الأمان أو افصله، ثم حاول مرة أخرى.</string>
     <string name="t_153bc11b75f6">ضعيفة جدًا لتكون كلمة مرور حسابك. اجعلها أطول أو أضف أرقامًا أو رموزًا.</string>
+    <string name="t_7cc57f4547de">سُحبت {vault} من {name}</string>
     <string name="t_ff959beee0a9">المس مفتاح الأمان الآن (1 من 2).</string>
     <string name="t_eba25d0c4b8a">المس مفتاح الأمان مرة أخرى (2 من 2).</string>
     <string name="t_5f7537cf06ca">تجريبية</string>
@@ -822,6 +854,7 @@
     <string name="t_fc93220132b1">خزنة بلا اسم</string>
     <string name="t_357ebb6da695">غير آمنة</string>
     <string name="t_19e46ba950ef">مواقع غير آمنة</string>
+    <string name="t_5a3981a12baf">حتى {date}</string>
     <string name="t_621521f9a878">بلا عنوان</string>
     <string name="t_ee3bdd54c8fa">هل تريد تحديث كلمة المرور المحفوظة؟</string>
     <string name="t_1d4d43cc6f3a">استخدام</string>
@@ -829,6 +862,7 @@
     <string name="t_377f415dafbf">استخدامه</string>
     <string name="t_acd409db861f">استخدام مفتاح الأمان الخاص بي</string>
     <string name="t_28cbb194a643">استخدام كلمة المرور</string>
+    <string name="t_bd005deb8efa">الاستخدام دون رؤية</string>
     <plurals name="t_deed361dc125">
         <item quantity="few">مستخدمة في {n} عناصر أخرى</item>
         <item quantity="many">مستخدمة في {n} عنصرًا آخر</item>
@@ -839,6 +873,7 @@
     </plurals>
     <string name="t_84c29015de33">اسم المستخدم</string>
     <string name="t_dabc6cf7e459">يتكون اسم المستخدم من 2 إلى 32 رمزًا: أحرف لاتينية صغيرة أو أرقام أو نقاط أو شرطات أو شرطات سفلية.</string>
+    <string name="t_d9dcd2731586">يستخدم دون أن يرى</string>
     <string name="t_160fdedf5c4e">صالحة من</string>
     <string name="t_fb46e3745fd3">الخزنة</string>
     <string name="t_3f5615577edd">الخزنة {id}.</string>
@@ -857,12 +892,15 @@
     <string name="t_8bfada821419">ضعيفة</string>
     <string name="t_a1a61d9615fc">كلمات المرور الضعيفة</string>
     <string name="t_2e8a57cc5c47">الموقع</string>
+    <string name="t_70cc44518639">أما ما يمكنه رؤيته، ومقارنة القيم، وحدود الوسوم، فلا تسري إلا في أدوات Plaintext نفسها. يفتح مفتاحه كل خزنة بالكامل، لذا يمكن لشيفرة خاصة به قراءة كل ما فيها.</string>
     <string name="t_01708aeb7ff2">ما يغطيه الدفع عن الفريق. أزل أحدًا أولًا لتنزل إلى أقل من عدد الأشخاص فيه.</string>
     <string name="t_45dda0cb4d44">أين خزناتك؟</string>
     <string name="t_47b45c329e6b">من قرأها، ومن حفظ عناصر أو حذفها، ومن غيّر صلاحيات الوصول</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">كلمة مرور الشبكة اللاسلكية</string>
     <string name="t_90c2a9ec2462">عبر Google Play</string>
+    <string name="t_289611081051">بشيفرة خاصة به، يمكن للوكيل المسموح له بتغيير خزنة أن يجعل عناصر تختفي منها أيضًا، كما يستطيع أي شخص مسموح له بتغييرها.</string>
+    <string name="t_69b689754087">مع الأسماء فقط، يرى بصمات القيم بدلًا من القيم نفسها. يمكنه معرفة العناصر التي تشترك في كلمة مرور، لكنه لا يعرف أبدًا ما هي.</string>
     <string name="t_b973401ca0d1">بدون https، يستطيع أي شخص على شبكتك رؤية الخادم الذي تستخدمه.</string>
     <string name="t_d26d55c7f815">كلمات</string>
     <string name="t_06c1371aa49c">يمكنك الآن قراءة {name} فقط، لذا لا يمكن إرسال هذه التغييرات الموجودة على هذا الجهاز.</string>
@@ -901,19 +939,24 @@
     <string name="t_879f458ff8e6">يتكوّن الاسم من أحرف لاتينية صغيرة أو أرقام أو نقاط أو شرطات أو شرطات سفلية</string>
     <string name="t_d244b6ffe704">يحتاج الفريق إلى اسم ومقاعد</string>
     <string name="t_1e8a71ec9a58">تحتاج الخزنة إلى اسم</string>
+    <string name="t_d4572e4b743d">يضيف عناصر</string>
     <string name="t_67d57850a64e">وكيل {name}</string>
     <string name="t_60c6d277a8bd">ahmed</string>
-    <string name="t_a48900404d08">يمكن للوكيل عرض خزنة أو تعديلها، لا أكثر</string>
     <string name="t_aa888ba06b7c">غيّر جهاز آخر خزنة للتو، لذا لم يُحذف شيء: حاول مرة أخرى</string>
     <string name="t_659ed8f354e0">غيّره جهاز آخر أثناء نقله، لذا أصبح الآن في الخزنتين: النسخة الموجودة هنا فيها أحدث تغيير</string>
     <string name="t_53149c230d6c">بيانات اعتماد API</string>
+    <string name="t_30e946a2ba7f">يسألك أولًا</string>
     <string name="t_8ab36b6c63c1">الحد الأقصى للمرفقات 64 MB</string>
     <string name="t_bdd240c8fe71">حساب بنكي</string>
     <string name="t_2ab0591dbcf5">بطاقة</string>
+    <string name="t_420e0a6ca20c">يقارن القيم</string>
     <string name="t_80fc0fa133f4">محفظة عملات مشفّرة</string>
     <string name="t_6d613a1ee01e">قاعدة بيانات</string>
     <string name="t_4f8278c89ad1">مستند</string>
     <string name="t_ed23c71e54e5">رخصة قيادة</string>
+    <string name="t_5381659b2ac4">يعدّل</string>
+    <string name="t_d1bb4d039c66">يعدّل ويحذف</string>
+    <string name="t_13ce6adf365c">انتهى في {date}</string>
     <string name="t_49dc1cb094df">الوجه</string>
     <string name="t_b5448ce070e8">بصمة الإصبع</string>
     <string name="t_b6cd4f969709">بصمة الإصبع أو الوجه</string>
@@ -925,6 +968,7 @@
     <string name="t_2736fab291f0">بيانات تسجيل دخول</string>
     <string name="t_99ef7e9bc502">عضوية</string>
     <string name="t_98f8dae3be76">لم يسجّل الدخول قط</string>
+    <string name="t_8fae4f2a021e">بلا تغييرات</string>
     <string name="t_c51048b7325d">ملاحظة</string>
     <string name="t_5eef0df48609">على {server}</string>
     <string name="t_bc9b5f0a6324">لا يمنح الخزنة لوكيل إلا مالكوها</string>
@@ -938,6 +982,7 @@
     <string name="t_ac1108d0b966">ترخيص برمجيات</string>
     <string name="t_ef3cdda2ce89">شيء أرسله الخادم لم يجتز التحقق، لذا لم يتغيّر شيء</string>
     <string name="t_7df0bf92a043">مفتاح SSH</string>
+    <string name="t_ccc084f7d38e">موسومة بـ {tags}</string>
     <string name="t_19f46faf03f7">هذا التغيير على مفاتيح الأمان مشوّه</string>
     <string name="t_6f2be1fa7eb1">انتهت صلاحية هذا الرمز أو استُخدم من قبل: اعرض رمزًا جديدًا على الجهاز الجديد</string>
     <string name="t_b809a510dca2">هذا ليس رمز تحقق من Plaintext</string>
@@ -980,6 +1025,7 @@
     <string name="t_bac05770bc26">{name} (يمكنه العرض)</string>
     <string name="t_3216b4c3b451">لدى {name} وصول بالفعل إلى كل خزنة يمكنك مشاركتها.\n\nلتغيير ما يمكنه فعله، شارك تلك الخزنة معه مجددًا من «الأعضاء» في الخزنة.</string>
     <string name="t_8d99d6021392">يمكن لـ {name} عرضها الآن</string>
+    <string name="t_38174d212485">{name} في {vault}</string>
     <string name="t_45ea5aa37d53">خرج {name} من فريقك ومن خزناته.</string>
     <string name="t_019a8dbb83f8">خرج {name} من فريقك، لكنه لا يزال في {vaults}: {error}</string>
     <string name="t_b8e79f68660b">خرج {name} من فريقك.</string>
@@ -1035,6 +1081,4 @@
     <string name="t_5fc8f51e47e7">حُذف {team}.</string>
     <string name="t_2c4868fe865b">لا يحتوي {title} على رمز لمرة واحدة لملئه.</string>
     <string name="t_9fa9d6dae7bd">لا يحتوي {title} على ما يمكن ملؤه هنا.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}، حتى {date}</string>
 </resources>

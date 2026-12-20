@@ -806,7 +806,6 @@
 "a vault needs a name": "보관함에는 이름이 필요해요",
 "agent": "에이전트",
 "agent of {name}": "{name}의 에이전트",
-"an agent can view or edit a vault, nothing else": "에이전트는 보관함을 보거나 편집하는 것만 할 수 있어요",
 "another device changed a vault just now, so nothing was deleted: try again": "방금 다른 기기에서 보관함을 변경해서 아무것도 삭제하지 않았어요. 다시 시도하세요",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "옮기는 동안 다른 기기에서 변경되어 이제 두 보관함 모두에 있어요. 여기 있는 항목에 최신 변경 사항이 있어요",
 "api_credential": "API 자격 증명",

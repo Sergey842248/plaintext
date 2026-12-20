@@ -816,7 +816,6 @@
 "a vault needs a name": "una bóveda necesita un nombre",
 "agent": "agente",
 "agent of {name}": "agente de {name}",
-"an agent can view or edit a vault, nothing else": "un agente puede ver o editar una bóveda, nada más",
 "another device changed a vault just now, so nothing was deleted: try again": "otro dispositivo acaba de cambiar una bóveda, así que no se eliminó nada: vuelve a intentarlo",
 "another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change": "otro dispositivo lo cambió mientras se movía, así que ahora está en ambas bóvedas: el de aquí tiene el último cambio",
 "api_credential": "credencial de API",

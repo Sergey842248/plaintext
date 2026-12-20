@@ -30,6 +30,7 @@
     <string name="t_fa3b05b89fd9">Añade una cuenta en cualquier servidor: el de tu familia, el de tu trabajo o Plaintext Cloud.</string>
     <string name="t_8577cafbeb48">Añadir archivo adjunto</string>
     <string name="t_039c63152c67">Añadir campo</string>
+    <string name="t_ef0b752c71bf">Añadir elementos nuevos</string>
     <string name="t_5dfbd9ba8ed9">Añadir a Favoritos</string>
     <string name="t_cb9082a114f4">Añadir sitio web</string>
     <string name="t_15dc550a5f8e">Añade tu primera credencial o importa desde 1Password o Bitwarden.</string>
@@ -66,6 +67,7 @@
     <string name="t_ac6f56a4ad5a">Cualquiera que tenga este enlace puede ver este elemento hasta que caduque. La clave está en el propio enlace, así que el servidor no puede leer el elemento.</string>
     <string name="t_97a628ce7f6e">Aprobar en la página de mi servidor</string>
     <string name="t_2621c6fd51a5">Archivados</string>
+    <string name="t_518a3257fa7e">Preguntarme antes</string>
     <string name="t_d5424ef7ede9">Pide a {name} que abra Verificar en su dispositivo.</string>
     <string name="t_dee23d692629">En {host}</string>
     <string name="t_88efa0d5119a">Se adjuntó {name}</string>
@@ -81,8 +83,10 @@
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Filtradas</string>
     <string name="t_c562731191ed">CSV (Chrome, Firefox, Safari y otros)</string>
+    <string name="t_0718f49a798c">Puede cambiar</string>
     <string name="t_cb0ab3da0580">Puede editar</string>
     <string name="t_d4cf1dd0eacb">Puede administrar</string>
+    <string name="t_576ab6e2a245">Puede ver</string>
     <string name="t_1b3e4006db2d">Puede ver</string>
     <string name="t_77dfd2135f4d">Cancelar</string>
     <string name="t_c7a11ebfc146">Cancelar invitación</string>
@@ -90,6 +94,8 @@
     <string name="t_bc8091a4c24d">Nombre del titular</string>
     <string name="t_64fbd995d3b6">Cambiar</string>
     <string name="t_8c684290ce0b">Cambiar contraseña</string>
+    <string name="t_63e32914d13d">Se cambió lo que puede hacer {name}</string>
+    <string name="t_4179d17051e3">Cambia y combina elementos, no elimina ninguno (las copias combinadas van a Archivados)</string>
     <string name="t_3b0476dcc5e8">Los cambios que todavía no hayan llegado al servidor se pierden.</string>
     <string name="t_a21cac4fdd03">Cambios pendientes de sincronizar</string>
     <string name="t_b6f59f08fd6d">Caracteres</string>
@@ -97,7 +103,6 @@
     <string name="t_820d6004b037">Comprobando…</string>
     <string name="t_3886b658ce31">Vuelve a elegir Importar desde otra app.</string>
     <string name="t_c86b6742e78c">Elige una configuración para abrirla aquí.</string>
-    <string name="t_ecad6c211565">Elegir una bóveda</string>
     <string name="t_186e563ae46d">Elige un elemento para verlo aquí.</string>
     <string name="t_3fd5588a2f04">Elegir archivo…</string>
     <string name="t_c34c3c2bc3e5">Elegir bóveda</string>
@@ -163,6 +168,7 @@
     <string name="t_a9661e7d084d">Eliminar equipo</string>
     <string name="t_7e48e97344a6">¿Eliminar {team}?</string>
     <string name="t_1828a843f74a">¿Eliminar {title} definitivamente?</string>
+    <string name="t_6ac1743ec1b5">Los elementos eliminados van a Eliminados recientemente</string>
     <string name="t_01e2400efe16">Los elementos eliminados se quedan aquí 30 días y luego se eliminan definitivamente.</string>
     <string name="t_0a94dd1d869a">Eliminado el {date}. Se elimina definitivamente 30 días después.</string>
     <string name="t_94f9867b2e72">Se eliminó {name}</string>
@@ -186,8 +192,10 @@
     </plurals>
     <string name="t_9afe24a7846e">Al descartarlos, la bóveda se vuelve a descargar del servidor. Copia antes lo que quieras conservar.</string>
     <string name="t_212a304f67fc">Cada uno sirve para iniciar sesión una vez en lugar de tu llave de seguridad. Anótalos ahora y guárdalos lejos de tus llaves de seguridad: no se volverán a mostrar.</string>
+    <string name="t_d68f88450b31">Cada vez que se inicia, espera a que lo permitas en tu Bandeja de entrada</string>
     <string name="t_94876667cbe5">Versiones anteriores</string>
     <string name="t_5301648dcf6b">Editar</string>
+    <string name="t_18466dfaa7f0">Editar y eliminar</string>
     <string name="t_84add5b29527">Correo electrónico</string>
     <string name="t_edd7b6fb8191">Kit de emergencia</string>
     <string name="t_1ba3db159344">Kit de emergencia guardado</string>
@@ -197,6 +205,7 @@
     <string name="t_1378167d5266">Escribe tu contraseña</string>
     <string name="t_ee0137b66e2b">Todas las bóvedas</string>
     <string name="t_57010e2e5885">Todas las personas de este servidor</string>
+    <string name="t_59dba69289bd">Todo, como alguien que puede ver</string>
     <string name="t_a99be3da0c9d">Caduca</string>
     <string name="t_6b440cd50680">Fecha de vencimiento</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
@@ -226,8 +235,11 @@
     <string name="t_d74f9fb388c9">Desde otra app</string>
     <string name="t_865b0fe951d0">De quien te invitó. También confirma quién es.</string>
     <string name="t_eeb692087d62">Nombre completo</string>
+    <string name="t_50df436e74d9">Se dieron más bóvedas a {name}</string>
     <string name="t_3515f158b978">Generar una contraseña</string>
+    <string name="t_c846258109b1">Dar acceso</string>
     <string name="t_3c5ed9b97837">Dar acceso a una bóveda…</string>
+    <string name="t_bd3c1fb7b933">Dar acceso a más bóvedas</string>
     <string name="t_e80d8526bec1">Dar a {name} acceso a</string>
     <string name="t_61dedcf053ff">Buena</string>
     <string name="t_56502bbc7304">Google Play no puede vender el plan en este dispositivo ahora mismo. Comprueba que Play Store tenga una sesión iniciada y esté actualizada, y luego vuelve a abrir esta pantalla.</string>
@@ -277,12 +289,14 @@
     <string name="t_478832afa8bb">Fecha de expedición</string>
     <string name="t_25f40d65c0b7">País emisor</string>
     <string name="t_55d2681b6857">La solicitud vino de {ip}.</string>
+    <string name="t_519e165fd817">No puede cambiar la bóveda</string>
     <string name="t_5dbd6e5b5023">Cuenta para tu almacenamiento: si ninguno de los demás tiene espacio para ella, se elimina para todos.</string>
     <string name="t_916921553d9f">Se oculta solo en un minuto.</string>
     <string name="t_a9934aa7b31f">No está guardada para {name}. Rellénala solo si es aquí donde la usas.</string>
     <string name="t_3ed594a48ab8">Seguirá pagando tu plan durante el tiempo que estuviste en él, hasta 30 días, y después se aplica tu propio plan. Tus elementos siguen siendo tuyos.</string>
     <string name="t_686a244a9aee">Llega a su Bandeja de entrada, cifrado con su clave. Los archivos adjuntos se quedan en tu bóveda.</string>
     <string name="t_a6fa2a9d7b6e">A partir de entonces, el equipo paga tu plan. Una suscripción propia sigue activa hasta que la canceles donde la compraste.</string>
+    <string name="t_1ca7b4aa201c">Solo ve nombres, así que dale al asistente únicamente el servidor MCP de Plaintext (comando plaintext, argumento mcp, con las dos primeras variables), como arriba.\n\nNo le des acceso a una shell ni a archivos: con una shell podría usar la clave para leer el contenido.</string>
     <string name="t_ba954c3b8032">Funciona una sola vez, durante 7 días, para alguien nuevo en Plaintext: al registrarse con él, queda invitado a tu equipo, y los dos quedan verificados entre sí.</string>
     <string name="t_9c685cd04efe">Desaparece de todos los dispositivos, con sus archivos adjuntos y su historial. No se puede deshacer.</string>
     <string name="t_820e642b5197">Está en tu kit de emergencia y empieza por A1. Los guiones y las mayúsculas no importan.</string>
@@ -305,6 +319,7 @@
     <string name="t_d4d9e382a983">Seguir editando</string>
     <string name="t_7316dde8553a">Mantén la llave de seguridad junto al teléfono…</string>
     <string name="t_bf0336c8effb">PIN de la llave de seguridad</string>
+    <string name="t_ed21aabe68df">Las claves y el servidor imponen en qué bóvedas está, lo que puede cambiar, Añadir elementos nuevos solamente y Preguntarme antes.</string>
     <string name="t_89b86ab0e66f">Idioma</string>
     <string name="t_0af7f0ba1684">Última actividad: {date}</string>
     <string name="t_adec36a821f8">Apellidos</string>
@@ -317,6 +332,7 @@
     <string name="t_0bf37e1486ce">Saliste de la bóveda</string>
     <string name="t_62f8c0292ba1">Saliste de {name}</string>
     <string name="t_3bade34ecbc5">Longitud</string>
+    <string name="t_1320ebd7cfe3">Dejar que compare valores</string>
     <string name="t_2ce1948b1720">Deja que {name} lo escanee.</string>
     <string name="t_ffa917fd5680">Clase de licencia</string>
     <string name="t_f0bd1434fc27">Clave de licencia</string>
@@ -344,6 +360,7 @@
     <string name="t_53bc9670e723">Membresía</string>
     <string name="t_176f9c52f29f">Mes y año</string>
     <string name="t_a1e34f91579d">Más acciones</string>
+    <string name="t_f86e8b756073">Más bóvedas para {name}</string>
     <string name="t_ea2c08e48ddd">Mover a una bóveda</string>
     <string name="t_85efc795dc09">Mover a una bóveda…</string>
     <string name="t_d3523c652ce4">Se movió a {vault}</string>
@@ -351,9 +368,11 @@
     <string name="t_666118662328">Mi propio servidor</string>
     <string name="t_709a23220f2c">Nombre</string>
     <string name="t_3ffc260813f0">Titular de la cuenta</string>
+    <string name="t_eb06690a2cb5">Solo nombres</string>
     <string name="t_1969ead53749">Nacionalidad</string>
     <string name="t_a5b4702201b4">Nombre de la red</string>
     <string name="t_80c3052d33cc">Nunca</string>
+    <string name="t_0be966cac2e9">Nunca cambia ni elimina un elemento</string>
     <string name="t_d200d92a331a">Nuevo agente</string>
     <string name="t_4a91d6da8265">Nuevo elemento</string>
     <string name="t_d43bded873fb">Nuevo propietario</string>
@@ -380,6 +399,7 @@
     <string name="t_fbc0fa8650f1">Sin verificar</string>
     <string name="t_ae8be8340a0c">Aún sin verificar</string>
     <string name="t_70440046a3dc">Notas</string>
+    <string name="t_4481948392a8">Nada</string>
     <string name="t_978fd3f76cbc">Todavía no ha pasado nada en esta bóveda.</string>
     <string name="t_ede1ba2f3e54">Todavía no hay nada aquí.</string>
     <string name="t_e9d890d97357">Todavía no hay nada guardado para {name}. Busca para rellenar otra credencial.</string>
@@ -402,6 +422,7 @@
     <string name="t_25603dd4125b">Solo los propietarios de una bóveda pueden dársela a un agente.</string>
     <string name="t_181bc4a615a9">Solo un agente crea agentes hijos (las personas crean agentes).</string>
     <string name="t_1793414f8d9c">Hazlo solo con un código que esté en una pantalla delante de ti. Si alguien te muestra un código, por ejemplo en una llamada, está intentando entrar en tu cuenta. Ese dispositivo recibe tu nombre de usuario y tu clave secreta, y aun así necesita tu contraseña.</string>
+    <string name="t_f09bdfd40d53">Solo elementos con estas etiquetas (opcional)</string>
     <string name="t_5ac940e3ed9f">Solo una visualización</string>
     <string name="t_5e9c82da86d0">Solo tus propios agentes pueden pedir acceso, así que esta solicitud no se puede conceder aquí.</string>
     <string name="t_cf9b77061f7b">Abrir</string>
@@ -532,14 +553,17 @@
     <string name="t_692aab502737">Puestos</string>
     <string name="t_2969a1865c85">Clave secreta (Secret Key)</string>
     <string name="t_682637254328">Clave secreta {key}</string>
+    <string name="t_04383143da60">Los secretos van a los comandos y nunca se le muestran</string>
     <string name="t_eb0f7e17baa7">Nota segura</string>
     <string name="t_f25ce1b8a399">Seguridad</string>
     <string name="t_1ee813270cdb">Llave de seguridad añadida</string>
     <string name="t_7eb2e8a93e6b">Llaves de seguridad para iniciar sesión</string>
+    <string name="t_ce3df4d81831">Ver</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Visto en {n} filtración de datos</item>
         <item quantity="other">Visto en {n} filtraciones de datos</item>
     </plurals>
+    <string name="t_33b661109bc1">Ve el contenido</string>
     <string name="t_9bc2575c3930">Enviar</string>
     <string name="t_d51f0a5ccd5f">Enviar un elemento…</string>
     <string name="t_c431a2625852">Enviar comentarios</string>
@@ -630,6 +654,10 @@
     <string name="t_d21476b25a38">Intercambia códigos con un dispositivo que ya tenga la sesión iniciada, o escanea el código de tu kit de emergencia.\n\n¿No tienes otro dispositivo contigo? Escribe la clave secreta de tu kit. Junto con tu contraseña, es todo lo que necesita un dispositivo nuevo.</string>
     <string name="t_22ad664e9eb9">Símbolos</string>
     <string name="t_848eed0fbd54">Etiquetas</string>
+    <string name="t_ea127dce49e5">Quitar</string>
+    <string name="t_7061690be26e">Quitarle {vault}</string>
+    <string name="t_3e3754ad1823">¿Quitarle {vault} a {name}?</string>
+    <string name="t_736b77d527d7">Quitarle todos sus cambios le da a la bóveda una clave nueva, igual que cuando se quita a alguien.</string>
     <string name="t_218887269ad5">Equipo</string>
     <string name="t_a63546803f56">Bóveda del equipo</string>
     <string name="t_c3328c39b0e2">Texto</string>
@@ -677,6 +705,7 @@
     <string name="t_37f3873a0a04">El servidor indicó un propietario de equipo que no es un nombre de usuario.</string>
     <string name="t_dd8dcb33bfa5">El servidor no acepta los cambios de esta bóveda en una sola solicitud, así que se quedan aquí hasta que lo haga.</string>
     <string name="t_71dd91e0b726">Terminó la sesión de la cuenta a la que lo moviste. Vuelve a desbloquear Plaintext.</string>
+    <string name="t_bd8d0b0fe173">La bóveda recibe una clave nueva, así que su clave no puede abrir nada de lo que se añada a partir de ahora.</string>
     <string name="t_69ade085c307">La bóveda recibe una clave nueva, así que no podrá abrir nada de lo que se añada a partir de ahora. Lo que ya haya visto puede seguir en sus dispositivos.</string>
     <string name="t_737972491c2e">Cambió el nombre o la descripción de la bóveda</string>
     <string name="t_7ddd5e45802e">Su nombre de usuario</string>
@@ -745,9 +774,12 @@
     <string name="t_da8cd8beacda">Esta bóveda vuelve a estar compartida contigo. Sincroniza para ver si se pueden enviar estos cambios.</string>
     <string name="t_3f0c26659f3f">El propietario de este agente no compartió esta bóveda, así que el agente no confía en ella.</string>
     <string name="t_7021bbcd1b20">Esta dirección web no usa https.</string>
+    <string name="t_6446b48a7c84">Marca las bóvedas que puede usar y luego elige lo que puede hacer en cada una.</string>
     <string name="t_768e0c1c6957">Título</string>
+    <string name="t_a7295b1d19fe">Títulos, nombres de usuario, sitios web, etiquetas y nombres de campos</string>
     <string name="t_11c3766ce901">Demasiados PIN incorrectos seguidos. Aparta la llave de seguridad o desconéctala y vuelve a intentarlo.</string>
     <string name="t_153bc11b75f6">Demasiado débil para la contraseña de tu cuenta. Hazla más larga o añade números o símbolos.</string>
+    <string name="t_7cc57f4547de">Se le quitó {vault} a {name}</string>
     <string name="t_ff959beee0a9">Toca la llave de seguridad ahora (1 de 2).</string>
     <string name="t_eba25d0c4b8a">Vuelve a tocar la llave de seguridad (2 de 2).</string>
     <string name="t_5f7537cf06ca">Prueba</string>
@@ -774,6 +806,7 @@
     <string name="t_fc93220132b1">Bóveda sin nombre</string>
     <string name="t_357ebb6da695">Sin HTTPS</string>
     <string name="t_19e46ba950ef">Sitios web sin HTTPS</string>
+    <string name="t_5a3981a12baf">Hasta el {date}</string>
     <string name="t_621521f9a878">Sin título</string>
     <string name="t_ee3bdd54c8fa">¿Actualizar la contraseña guardada?</string>
     <string name="t_1d4d43cc6f3a">Usar</string>
@@ -781,12 +814,14 @@
     <string name="t_377f415dafbf">Cómo usarla</string>
     <string name="t_acd409db861f">Usar mi llave de seguridad</string>
     <string name="t_28cbb194a643">Usar contraseña</string>
+    <string name="t_bd005deb8efa">Usar sin ver</string>
     <plurals name="t_deed361dc125">
         <item quantity="one">Usado en {n} elemento más</item>
         <item quantity="other">Usado en {n} elementos más</item>
     </plurals>
     <string name="t_84c29015de33">Nombre de usuario</string>
     <string name="t_dabc6cf7e459">Los nombres de usuario tienen de 2 a 32 letras minúsculas, números, puntos, guiones o guiones bajos.</string>
+    <string name="t_d9dcd2731586">Usa sin ver</string>
     <string name="t_160fdedf5c4e">Válida desde</string>
     <string name="t_fb46e3745fd3">Bóveda</string>
     <string name="t_3f5615577edd">Bóveda {id}.</string>
@@ -805,12 +840,15 @@
     <string name="t_8bfada821419">Débil</string>
     <string name="t_a1a61d9615fc">Contraseñas débiles</string>
     <string name="t_2e8a57cc5c47">Sitio web</string>
+    <string name="t_70cc44518639">Lo que puede ver, la comparación de valores y los límites por etiqueta solo se cumplen en las propias herramientas de Plaintext. Su clave abre cada bóveda entera, así que un código propio del agente podría leer todo lo que hay en ella.</string>
     <string name="t_01708aeb7ff2">Lo que cubre el pago del equipo. Para bajar del número de personas que hay, quita primero a alguien.</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>
     <string name="t_47b45c329e6b">Quién la leyó, guardó o eliminó elementos y cambió quién tiene acceso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_5c83612a439e">Contraseña de la red inalámbrica</string>
     <string name="t_90c2a9ec2462">Con Google Play</string>
+    <string name="t_289611081051">Con un código propio, un agente que puede cambiar una bóveda también podría hacer desaparecer elementos de ella, como puede hacerlo cualquiera que pueda cambiarla.</string>
+    <string name="t_69b689754087">Si solo ve nombres, ve huellas en lugar de valores. Puede saber qué elementos comparten una contraseña, pero nunca cuál es.</string>
     <string name="t_b973401ca0d1">Sin https, cualquiera en tu red puede ver qué servidor usas.</string>
     <string name="t_d26d55c7f815">Palabras</string>
     <string name="t_06c1371aa49c">Ahora solo puedes leer {name}, así que estos cambios de este dispositivo no se pueden enviar.</string>
@@ -849,19 +887,24 @@
     <string name="t_879f458ff8e6">un nombre tiene letras minúsculas, dígitos, puntos, guiones o guiones bajos</string>
     <string name="t_d244b6ffe704">un equipo necesita un nombre y puestos</string>
     <string name="t_1e8a71ec9a58">una bóveda necesita un nombre</string>
+    <string name="t_d4572e4b743d">añade elementos</string>
     <string name="t_67d57850a64e">agente de {name}</string>
     <string name="t_60c6d277a8bd">alex</string>
-    <string name="t_a48900404d08">un agente puede ver o editar una bóveda, nada más</string>
     <string name="t_aa888ba06b7c">otro dispositivo acaba de cambiar una bóveda, así que no se eliminó nada: vuelve a intentarlo</string>
     <string name="t_659ed8f354e0">otro dispositivo lo cambió mientras se movía, así que ahora está en ambas bóvedas: el de aquí tiene el último cambio</string>
     <string name="t_53149c230d6c">credencial de API</string>
+    <string name="t_30e946a2ba7f">te pregunta antes</string>
     <string name="t_8ab36b6c63c1">los archivos adjuntos pueden ocupar hasta 64 MB</string>
     <string name="t_bdd240c8fe71">cuenta bancaria</string>
     <string name="t_2ab0591dbcf5">tarjeta</string>
+    <string name="t_420e0a6ca20c">compara valores</string>
     <string name="t_80fc0fa133f4">cartera de criptomonedas</string>
     <string name="t_6d613a1ee01e">base de datos</string>
     <string name="t_4f8278c89ad1">documento</string>
     <string name="t_ed23c71e54e5">licencia de conducir</string>
+    <string name="t_5381659b2ac4">edita</string>
+    <string name="t_d1bb4d039c66">edita y elimina</string>
+    <string name="t_13ce6adf365c">venció el {date}</string>
     <string name="t_49dc1cb094df">rostro</string>
     <string name="t_b5448ce070e8">huella digital</string>
     <string name="t_b6cd4f969709">huella digital o rostro</string>
@@ -873,6 +916,7 @@
     <string name="t_2736fab291f0">credencial</string>
     <string name="t_99ef7e9bc502">membresía</string>
     <string name="t_98f8dae3be76">nunca inició sesión</string>
+    <string name="t_8fae4f2a021e">sin cambios</string>
     <string name="t_c51048b7325d">nota segura</string>
     <string name="t_5eef0df48609">en {server}</string>
     <string name="t_bc9b5f0a6324">solo los propietarios de una bóveda pueden dársela a un agente</string>
@@ -886,6 +930,7 @@
     <string name="t_ac1108d0b966">licencia de software</string>
     <string name="t_ef3cdda2ce89">algo que envió el servidor no supera la verificación, así que no se cambió nada</string>
     <string name="t_7df0bf92a043">clave SSH</string>
+    <string name="t_ccc084f7d38e">etiquetados con {tags}</string>
     <string name="t_19f46faf03f7">ese cambio en las llaves de seguridad no tiene el formato correcto</string>
     <string name="t_6f2be1fa7eb1">ese código caducó o ya se usó: muestra uno nuevo en el dispositivo nuevo</string>
     <string name="t_b809a510dca2">ese no es un código de verificación de Plaintext</string>
@@ -924,6 +969,7 @@
     <string name="t_bac05770bc26">{name} (puede ver)</string>
     <string name="t_3216b4c3b451">{name} ya tiene acceso a todas las bóvedas que puedes compartir.\n\nPara cambiar lo que puede hacer, vuelve a compartirle esa bóveda desde Miembros de la bóveda.</string>
     <string name="t_8d99d6021392">{name} ya puede verlo</string>
+    <string name="t_38174d212485">{name} en {vault}</string>
     <string name="t_45ea5aa37d53">{name} ya no está en tu equipo ni en sus bóvedas.</string>
     <string name="t_019a8dbb83f8">{name} ya no está en tu equipo, pero sigue en {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} ya no está en tu equipo.</string>
@@ -963,6 +1009,4 @@
     <string name="t_5fc8f51e47e7">Se eliminó {team}.</string>
     <string name="t_2c4868fe865b">{title} no tiene ningún código de un solo uso que rellenar.</string>
     <string name="t_9fa9d6dae7bd">{title} no tiene nada que rellenar aquí.</string>
-    <string name="t_0c4670ef828f">{vault}: {role}</string>
-    <string name="t_febcd15cf13f">{vault}: {role}, hasta el {date}</string>
 </resources>

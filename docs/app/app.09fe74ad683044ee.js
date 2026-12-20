@@ -3619,9 +3619,116 @@ function planLines(p) {
 
 // ---------- Agents and the audit log (UI.md "Agents") ----------
 
-/** A role mid-sentence ("Backups: can edit"). */
-const ACCESS = { reader: t('can view'), writer: t('can edit'), owner: t('owner') }
 const NO_SHAREABLE = t('Make another vault to share first, with New vault in the sidebar: the one made when you signed up can’t be shared, since it holds the login for your Plaintext account.')
+
+/** What an agent may see and change in a vault (UI.md "Agents"), each with its help, in the Linux app's words. */
+const SEE = [
+  ['names', t('Names only'), t('Titles, usernames, websites, tags and field names')],
+  ['use', t('Use without seeing'), t('Secrets go into commands, never shown to it')],
+  ['see', t('See'), t('Everything, as someone who can view')],
+]
+const CHANGE = [
+  ['none', t('Nothing'), t("It can't change the vault")],
+  ['add', t('Add new items'), t('Never changes or deletes an item')],
+  ['edit', t('Edit'), t('Changes and merges items, deletes none (merged copies go to Archive)')],
+  ['delete', t('Edit and delete'), t('Deleted items go to Recently Deleted')],
+]
+/** What it may see, as a summary starts: "Names only · adds items". */
+const LEVEL = { names: t('Names only'), use: t('Uses without seeing'), see: t('Sees contents') }
+/** What keys and the server enforce, and what only Plaintext's tools keep (DESIGN "Agents"), in short paragraphs. */
+const ENFORCED = [
+  t("Keys and the server enforce which vaults it's in, what it may change, Add new items only, and Ask me first."),
+  t("What it may see, comparing values and tag limits hold only in Plaintext's own tools. Its key opens each whole vault, so code of its own could read everything there."),
+  t('With code of its own, an agent that may change a vault could also make items vanish from it, as anyone who may change it can.'),
+]
+/** A new grant's start: secrets used, never shown, nothing changed. */
+const START = { contents: 'use', changes: 'none', tags: [], ask: false, compare: false }
+const EXPIRES = [['', t('Never')], [86_400, t('In a day')], [604_800, t('In a week')], [2_592_000, t('In 30 days')]]
+
+/** "names only · adds items · tagged x · asks you first", as the Linux app says it mid-line, with the expiry. */
+function policyText(p, expires) {
+  const changes = { add: t('adds items'), edit: t('edits'), delete: t('edits and deletes') }
+  const day = (s) => new Date(s * 1000).toLocaleDateString(LOCALE, { dateStyle: 'medium' })
+  return [
+    lowerWord(LEVEL[p.contents] ?? LEVEL.names),
+    changes[p.changes] ?? t('no changes'),
+    p.tags?.length && t('tagged {tags}', { tags: p.tags.join(', ') }),
+    p.ask && t('asks you first'),
+    p.compare && p.contents === 'names' && t('compares values'),
+    expires != null && (expires > Date.now() / 1000 ? t('until {date}', { date: day(expires) }) : t('expired {date}', { date: day(expires) })),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** An expiry to pick: the current one first when there is one, then Never and the rest. `.at()`: seconds since 1970, or null. */
+function expiry(current) {
+  const s = el('select', {}, current != null && el('option', { value: 'keep' }, t('Until {date}', { date: new Date(current * 1000).toLocaleDateString(LOCALE, { dateStyle: 'medium' }) })), EXPIRES.map(([v, l]) => el('option', { value: v }, l)))
+  s.at = () => (s.value === 'keep' ? current : s.value ? Math.floor(Date.now() / 1000) + +s.value : null)
+  return s
+}
+
+/** What an agent may see and change in one vault, its tags, Ask me first and Let it compare values, set as `p` says.
+ *  `.policy()` reads them back. An organizer sees names only, whatever this says, so that can't change here. */
+function accessFields(p, organizer) {
+  const pick = (rows, value) => {
+    const s = el('select', {}, rows.map(([v, l]) => el('option', { value: v, selected: v === value }, l)))
+    const help = el('span', {})
+    const show = () => (help.textContent = rows[s.selectedIndex][2])
+    s.addEventListener('change', show)
+    show()
+    return [s, help]
+  }
+  const [see, seeHelp] = pick(SEE, organizer ? 'names' : p.contents)
+  see.disabled = organizer
+  const [change, changeHelp] = pick(CHANGE, p.changes)
+  const tags = input({ value: (p.tags ?? []).join(', ') })
+  const ask = el('input', { type: 'checkbox', checked: !!p.ask })
+  const compare = el('input', { type: 'checkbox', checked: !!p.compare })
+  // Only with names only: where it may use secrets, it could compare a value it chose with the others'.
+  const gate = () => {
+    compare.disabled = see.value !== 'names'
+    if (compare.disabled) compare.checked = false
+  }
+  see.addEventListener('change', gate)
+  gate()
+  return {
+    el: [
+      field(t('Can see'), see, seeHelp),
+      field(t('Can change'), change, changeHelp),
+      field(t('Only items tagged (optional)'), tags),
+      el('label', { class: 'check' }, ask, t('Ask me first')),
+      el('p', { class: 'note' }, t('Each time it starts, it waits for you to allow it in your Inbox')),
+      el('label', { class: 'check' }, compare, t('Let it compare values')),
+      el('p', { class: 'note' }, t('With names only, it sees fingerprints instead of values. It can tell which items share a password, never what it is.')),
+    ],
+    policy: () => ({
+      contents: see.value,
+      changes: change.value,
+      tags: tags.value.split(',').map((x) => x.trim()).filter(Boolean),
+      ask: ask.checked,
+      compare: compare.checked && see.value === 'names',
+    }),
+  }
+}
+
+/** `vaults` to tick, each showing what the agent may do there once ticked. `.grants()`: `[{vault, policy}]`, ticked. */
+function checklist(vaults, organizer, onTick) {
+  const rows = vaults.map((v) => {
+    const access = accessFields(START, organizer)
+    const box = el('div', { class: 'agent-access', hidden: true }, access.el)
+    const tick = el('input', { type: 'checkbox', onchange: () => ((box.hidden = !tick.checked), onTick()) })
+    return { v, tick, access, el: el('div', { class: 'agent-vault' }, el('label', { class: 'check' }, tick, vaultName(v)), box) }
+  })
+  return {
+    el: el('div', { class: 'stack' }, rows.map((r) => r.el)),
+    grants: () => rows.filter((r) => r.tick.checked).map((r) => ({ vault: r.v.id, name: r.v.name, policy: r.access.policy() })),
+  }
+}
+
+/** The vaults of account `a` it can give an agent: its own, never Account (it holds the account's own login), as the
+ *  client knows them after its last sync (see agentsPage). */
+const shareable = (list, a) => list.find((x) => x.key === a.key)?.vaults.filter((v) => v.role === 'owner' && !v.account) ?? []
 
 /** Every unlocked account's agents, with their access, last activity and an off switch; New agent; and a vault's activity. */
 function agentsPage() {
@@ -3668,17 +3775,21 @@ function agentsPage() {
 /** Focus is nowhere else (on the page itself, or in `box`, which a redraw replaced): a slow redraw mustn't pull it away. */
 const idle = (box) => document.activeElement === document.body || box.contains(document.activeElement)
 
-/** One account's agents, each with its access, when it was last active and the off switch, then New agent. */
+/** One account's agents, each with its access (Change, in vaults it can give) and more vaults, when it was last active
+ *  and the off switch, then New agent. */
 async function drawAgents(box, a) {
   box.replaceChildren(el('p', { class: 'note' }, t('Looking up your agents…')))
-  let list
+  let list, vaults
   try {
-    list = await ask('agents', { key: a.key })
+    ;[list, vaults] = await Promise.all([ask('agents', { key: a.key }), ask('vaults').catch(() => ui.vaults ?? [])])
   } catch (x) {
     return box.isConnected && box.replaceChildren(el('p', { class: 'note' }, explain(x)), el('button', { type: 'button', onclick: () => drawAgents(box, a) }, t('Try again')))
   }
   if (!box.isConnected) return
-  const day = (s) => new Date(s * 1000).toLocaleDateString(LOCALE, { dateStyle: 'medium' })
+  const managed = shareable(vaults, a)
+  const again = (focus) => box.isConnected && drawAgents(box, a).then(() => idle(box) && box.querySelector(focus)?.focus())
+  // Back to the agent's row once its Change or More vaults sheet closes, as after turning it off.
+  const rowOf = (ag) => `.agent-list li[data-name="${CSS.escape(ag.name)}"]`
   const row = (ag) => {
     const sw = el('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: !ag.disabled, disabled: ag.disabled, 'aria-label': ag.name })
     sw.onchange = async () => {
@@ -3695,8 +3806,18 @@ async function drawAgents(box, a) {
         say(explain(x))
       }
     }
-    const now = Date.now() / 1000
-    const access = ag.access.map((x) => el('span', { class: 'note' }, `${vaultName({ name: x.vault_name })}: ${ACCESS[x.role] ?? x.role}${x.expires == null ? '' : x.expires > now ? `, ${t('until {date}', { date: day(x.expires) })}` : `, ${t('expired {date}', { date: day(x.expires) })}`}`))
+    const access = ag.access.map((x) =>
+      el(
+        'span',
+        { class: 'note' },
+        `${vaultName({ name: x.vault_name })} · ${policyText(x.policy, x.expires)} `,
+        // Only in a vault this account can give it: a vault's owners decide who's in it.
+        !ag.disabled &&
+          managed.some((v) => v.id === x.vault) &&
+          el('button', { type: 'button', class: 'link', 'aria-label': `${t('Change')}: ${t('{name} in {vault}', { name: ag.name, vault: vaultName({ name: x.vault_name }) })}`, onclick: () => changeAccess(a, ag, x, () => again(rowOf(ag))) }, t('Change')),
+      ),
+    )
+    const more = ag.disabled ? [] : managed.filter((v) => !ag.access.some((x) => x.vault === v.id))
     return el(
       'li',
       { 'data-name': ag.name, tabindex: '-1' },
@@ -3710,6 +3831,7 @@ async function drawAgents(box, a) {
           el('strong', {}, ag.name, ag.disabled && el('span', { class: 'muted' }, ` · ${t('Off')}`)),
           access.length ? access : el('span', { class: 'note' }, t('No vaults')),
           el('span', { class: 'note' }, ag.last_active ? t('Last active {date}', { date: date(ag.last_active * 1000) }) : t('Not used yet')),
+          more.length > 0 && el('button', { type: 'button', class: 'link', 'aria-label': `${t('Give access to more vaults')}: ${ag.name}`, onclick: () => giveAccess(a, ag, more, () => again(rowOf(ag))) }, t('Give access to more vaults')),
         ),
       ),
       sw,
@@ -3717,32 +3839,13 @@ async function drawAgents(box, a) {
   }
   box.replaceChildren(
     list.length ? el('ul', { class: 'accounts agent-list' }, list.map(row)) : el('p', { class: 'note' }, t('No agents yet.')),
-    el('button', { type: 'button', class: 'new-agent', onclick: (e) => newAgent(a, box, e.currentTarget, () => box.isConnected && drawAgents(box, a).then(() => idle(box) && box.querySelector('.new-agent')?.focus())) }, icon('plus'), t('New agent')),
+    el('button', { type: 'button', class: 'new-agent', onclick: (e) => newAgent(a, box, e.currentTarget, () => again('.new-agent')) }, icon('plus'), t('New agent')),
   )
 }
 
-/** New agent (UI.md "Agents"): name, vault and role, expiry, then its key, shown once, with how to use it. */
-async function newAgent(a, box, button, done) {
-  // The vaults as the client knows them after its last sync (see agentsPage), and never the vault made at signup:
-  // it holds this account's own login. A second click while they come opens no second sheet.
-  if (button.disabled) return
-  button.disabled = true
-  const list = await ask('vaults')
-    .catch(() => ui.vaults ?? [])
-    .finally(() => (button.disabled = false))
-  // Locked, or another page opened, meanwhile: the Agents page this opened from is gone.
-  if (!box.isConnected) return
-  const vs = list.find((x) => x.key === a.key)?.vaults.filter((v) => v.role === 'owner' && !v.account) ?? []
-  const name = input({ autocapitalize: 'none', placeholder: 'deploy-bot', required: true })
-  const vault = el('select', {}, vs.map((v) => el('option', { value: v.id }, vaultName(v))))
-  const role = el('select', {}, el('option', { value: 'reader' }, t('Can view')), el('option', { value: 'writer' }, t('Can edit')))
-  const expires = el(
-    'select',
-    {},
-    [['', t('Never')], [86_400, t('In a day')], [604_800, t('In a week')], [2_592_000, t('In 30 days')]].map(([v, l]) => el('option', { value: v }, l)),
-  )
+/** A sheet's form that runs `work` from its submit button `go`: busy meanwhile, then closed with `done` said, or the error under it. */
+function sheetForm(title, body, go, work, done) {
   const err = el('p', { class: 'error', role: 'alert' })
-  const go = el('button', { class: 'primary', type: 'submit', disabled: !vs.length }, t('Create'))
   const form = el(
     'form',
     {
@@ -3752,22 +3855,144 @@ async function newAgent(a, box, button, done) {
         busy(go, true)
         d.hold(true)
         try {
-          const made = await ask('createAgent', { key: a.key, name: name.value, vault: vault.value, role: role.value, expiresIn: expires.value ? +expires.value : null })
-          // Locked meanwhile (another tab took over, say): the sheet went with it, and the key mustn't come back.
-          if (!d.isConnected) return toast(t('{name} was made, but Plaintext locked before its key showed. Turn it off in Agents and make another.', { name: name.value.trim().toLowerCase() }), { label: t('OK'), run: () => {} })
-          showKey(made, name.value.trim().toLowerCase(), vs[vault.selectedIndex]?.name)
+          await work()
+          say(done)
+          d.hold(false)
+          d.close()
         } catch (x) {
-          // Locked while it was being made: it may exist, with a key nobody has.
-          if (!d.isConnected) return toast(t('Plaintext locked while {name} was being made. If it shows in Agents, turn it off and make another.', { name: name.value.trim().toLowerCase() }), { label: t('OK'), run: () => {} })
           err.textContent = explain(x)
           d.hold(false)
           busy(go, false)
         }
       },
     },
+    body,
+    err,
+    el('div', { class: 'actions' }, go, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))),
+  )
+  const d = sheet(title, form)
+  return d
+}
+
+/** Change what agent `ag` may do in one vault (`x`, from its access), or take the vault away. */
+function changeAccess(a, ag, x, closed) {
+  const vault = vaultName({ name: x.vault_name })
+  const access = accessFields(x.policy, ag.organizer)
+  const exp = expiry(x.expires)
+  const go = el('button', { class: 'primary', type: 'submit', disabled: true }, t('Save'))
+  const was = JSON.stringify([access.policy(), exp.at()])
+  const take = el(
+    'button',
+    {
+      type: 'button',
+      class: 'link danger',
+      onclick: async () => {
+        if (!confirm(`${t('Take {vault} away from {name}?', { vault, name: ag.name })}\n\n${t("The vault gets a new key, so its key can't open anything added from now on.")}`)) return
+        busy(take, true)
+        go.disabled = true
+        d.hold(true)
+        try {
+          await ask('revoke', { key: a.key, vault: x.vault, username: ag.name })
+          say(t('Took {vault} away from {name}', { vault, name: ag.name }))
+          d.hold(false)
+          d.close()
+        } catch (e) {
+          d.querySelector('.error').textContent = explain(e)
+          d.hold(false)
+          busy(take, false)
+          check()
+        }
+      },
+    },
+    t('Take {vault} away', { vault }),
+  )
+  const d = sheetForm(
+    t('{name} in {vault}', { name: ag.name, vault }),
+    [...access.el, field(t('Expires'), exp), el('p', { class: 'note' }, t('Taking away all its changes gives the vault a new key, as when someone is removed.')), take],
+    go,
+    // Not taking the vault away meanwhile: the save would close the sheet over its answer.
+    async () => {
+      busy(take, true)
+      try {
+        await ask('setAgentAccess', { key: a.key, vault: x.vault, name: ag.name, policy: access.policy(), expires: exp.at() })
+      } finally {
+        busy(take, false)
+      }
+    },
+    t('Changed what {name} may do', { name: ag.name }),
+  )
+  // Save once something changed. Not while saving or taking the vault away.
+  const check = () => (go.disabled = go.hasAttribute('aria-busy') || take.disabled || JSON.stringify([access.policy(), exp.at()]) === was)
+  d.addEventListener('change', check)
+  d.addEventListener('input', check)
+  d.addEventListener('close', closed)
+}
+
+/** More vaults for agent `ag`: the same checklist as New agent's, of `vaults` it isn't in. */
+function giveAccess(a, ag, vaults, closed) {
+  const go = el('button', { class: 'primary', type: 'submit', disabled: true }, t('Give access'))
+  // Not while giving: a second Give would run alongside.
+  const list = checklist(vaults, ag.organizer, () => (go.disabled = go.hasAttribute('aria-busy') || !list.grants().length))
+  const exp = expiry(null)
+  const d = sheetForm(
+    t('More vaults for {name}', { name: ag.name }),
+    [el('p', { class: 'note' }, t('Tick the vaults it may use, then choose what it may do in each.')), list.el, field(t('Expires'), exp)],
+    go,
+    async () => {
+      const until = exp.at()
+      for (const g of list.grants()) await ask('setAgentAccess', { key: a.key, vault: g.vault, name: ag.name, policy: g.policy, expires: until })
+    },
+    t('Gave {name} more vaults', { name: ag.name }),
+  )
+  d.addEventListener('close', closed)
+}
+
+/** New agent (UI.md "Agents"): name, the vaults it may use (each with what it may do there), expiry, then its key,
+ *  shown once, with how to use it. */
+async function newAgent(a, box, button, done) {
+  // A second click while the vaults come opens no second sheet.
+  if (button.disabled) return
+  button.disabled = true
+  const vaults = await ask('vaults')
+    .catch(() => ui.vaults ?? [])
+    .finally(() => (button.disabled = false))
+  // Locked, or another page opened, meanwhile: the Agents page this opened from is gone.
+  if (!box.isConnected) return
+  const vs = shareable(vaults, a)
+  const name = input({ autocapitalize: 'none', placeholder: 'deploy-bot', required: true })
+  const go = el('button', { class: 'primary', type: 'submit', disabled: true }, t('Create'))
+  // Not while creating: a second Create would make a second agent, or replace the key shown with an error.
+  const list = checklist(vs, false, () => (go.disabled = go.hasAttribute('aria-busy') || !list.grants().length))
+  const expires = el('select', {}, EXPIRES.map(([v, l]) => el('option', { value: v }, l)))
+  const err = el('p', { class: 'error', role: 'alert' })
+  const form = el(
+    'form',
+    {
+      onsubmit: async (e) => {
+        e.preventDefault()
+        err.textContent = ''
+        const grants = list.grants()
+        busy(go, true)
+        d.hold(true)
+        try {
+          const made = await ask('createAgent', { key: a.key, name: name.value, vaults: grants.map(({ vault, policy }) => ({ vault, policy })), expiresIn: expires.value ? +expires.value : null })
+          // Locked meanwhile (another tab took over, say): the sheet went with it, and the key mustn't come back.
+          if (!d.isConnected) return toast(t('{name} was made, but Plaintext locked before its key showed. Turn it off in Agents and make another.', { name: name.value.trim().toLowerCase() }), { label: t('OK'), run: () => {} })
+          showKey(made, name.value.trim().toLowerCase(), grants)
+        } catch (x) {
+          // Locked while it was being made: it may exist, with a key nobody has.
+          if (!d.isConnected) return toast(t('Plaintext locked while {name} was being made. If it shows in Agents, turn it off and make another.', { name: name.value.trim().toLowerCase() }), { label: t('OK'), run: () => {} })
+          err.textContent = explain(x)
+          d.hold(false)
+          busy(go, false)
+          go.disabled = !list.grants().length
+        }
+      },
+    },
     el('p', { class: 'muted' }, t('{name} on {server}', { name: a.username, server: hostOf(a.server) })),
     field(t('Name'), name, t('Lowercase letters, digits, dots, dashes or underscores. It signs in under this name.')),
-    vs.length ? [field(t('Vault'), vault), field(t('Role'), role), field(t('Access expires'), expires)] : el('p', { class: 'note' }, NO_SHAREABLE),
+    el('h3', {}, t('Vaults')),
+    vs.length ? [el('p', { class: 'note' }, t('Tick the vaults it may use, then choose what it may do in each.')), list.el, field(t('Access expires'), expires), ...ENFORCED.map((x) => el('p', { class: 'note' }, x))] : el('p', { class: 'note' }, NO_SHAREABLE),
     err,
     el('div', { class: 'actions' }, go, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))),
   )
@@ -3776,12 +4001,26 @@ async function newAgent(a, box, button, done) {
   name.focus()
 
   // The key, once: held open (Escape doesn't close it) until Done, so it isn't lost by accident.
-  function showKey(made, who, vaultName) {
+  function showKey(made, who, grants) {
     const snippet = (text) => el('pre', { class: 'snippet' }, text)
     const fin = el('button', { class: 'primary', type: 'button', onclick: () => (d.hold(false), d.close()) }, t('Done'))
     const once = `n${Math.random().toString(36).slice(2, 8)}`
     // Focus on Copy, never on Done, which a second Enter would press; it reads out the note too.
     const copyKey = el('button', { type: 'button', 'aria-describedby': `${once} ${once}-who`, onclick: () => copy(made.key) }, icon('copy'), t('Copy'))
+    // Names only everywhere: an assistant with only the MCP server, and no shell that could use the key to read contents.
+    const how = grants.every((g) => g.policy.contents === 'names')
+      ? [
+          snippet(`export PLAINTEXT_SERVER=${a.server}\nexport PLAINTEXT_AGENT_KEY=…\nclaude -p "Tidy up my vaults" --tools "" \\\n  --strict-mcp-config --allowedTools mcp__plaintext \\\n  --mcp-config '{"mcpServers":{"plaintext":{"command":"plaintext","args":["mcp"]}}}'`),
+          t('It sees names only, so give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables), as above.\n\nGive it no shell or file access: with a shell it could use the key to read contents.')
+            .split('\n\n')
+            .map((x) => el('p', { class: 'note' }, x)),
+        ].flat()
+      : [
+          el('p', { class: 'note' }, t('Run a command with secrets from the vault, as pt:// references in its environment:')),
+          snippet(`PLAINTEXT_SERVER=${a.server} PLAINTEXT_AGENT_KEY=… API_TOKEN="pt://${grants.find((g) => g.policy.contents !== 'names')?.name || 'Vault'}/Item/password" plaintext run -- ./deploy.sh`),
+          el('p', { class: 'note' }, t('Or give an AI assistant the MCP server, which never hands it secret values:')),
+          snippet(`{\n  "mcpServers": {\n    "plaintext": {\n      "command": "plaintext",\n      "args": ["mcp"],\n      "env": { "PLAINTEXT_SERVER": ${JSON.stringify(a.server)}, "PLAINTEXT_AGENT_KEY": "…" }\n    }\n  }\n}`),
+        ]
     form.replaceWith(
       el(
         'div',
@@ -3792,10 +4031,7 @@ async function newAgent(a, box, button, done) {
         el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Agent key')), el('code', { class: 'agent-key' }, made.key)),
         el('div', { class: 'actions' }, copyKey),
         el('h3', {}, t('Use it')),
-        el('p', { class: 'note' }, t('Run a command with secrets from the vault, as pt:// references in its environment:')),
-        snippet(`PLAINTEXT_SERVER=${a.server} PLAINTEXT_AGENT_KEY=… API_TOKEN="pt://${vaultName || 'Vault'}/Item/password" plaintext run -- ./deploy.sh`),
-        el('p', { class: 'note' }, t('Or give an AI assistant the MCP server, which never hands it secret values:')),
-        snippet(`{\n  "mcpServers": {\n    "plaintext": {\n      "command": "plaintext",\n      "args": ["mcp"],\n      "env": { "PLAINTEXT_SERVER": ${JSON.stringify(a.server)}, "PLAINTEXT_AGENT_KEY": "…" }\n    }\n  }\n}`),
+        how,
         el('div', { class: 'actions' }, fin),
       ),
     )
