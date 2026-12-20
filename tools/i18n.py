@@ -87,6 +87,8 @@ DESCRIPTION_MAX = 112
 JS = ["web", "extension", "extension/lib"]
 VIEWER = ["viewer"]
 RUST = ["wasm/src/extension.rs", "client/src/lib.rs", "core/src/lib.rs"]
+# The History lines every app says in its language (client/src/changes.rs): its /* i18n */ literals.
+CHANGES = "client/src/changes.rs"
 # Refusals only a bug or another program would see, which stay English.
 INTERNAL = {"bad JSON from the extension", "bad recipe", "not a team action", "request failed", "another call is still running"}
 
@@ -195,6 +197,13 @@ def rust_keys():
             if " " in s and "{" not in s and s not in INTERNAL:
                 out.append((f, s))
     return out
+
+
+def changes_keys():
+    """The History lines the apps that show History say (client/src/changes.rs): its /* i18n */ literals. Another app
+    takes them too once it shows History."""
+    src = (root / CHANGES).read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    return [(f"{CHANGES}:{src.count(chr(10), 0, m.start()) + 1}", rust_unquote(m[2])) for m in RS_MARKED.finditer(src)]
 
 
 def swift_unquote(s):
@@ -346,7 +355,7 @@ def keys():
             for p in sorted((root / d).glob("*.html")):
                 for line, s in html_keys(p):
                     into.setdefault(s, f"{p.relative_to(root)}:{line}")
-    for f, s in rust_keys():
+    for f, s in [*rust_keys(), *changes_keys()]:
         js.setdefault(s, f)
         if f.endswith("item.rs"):  # the share-link page shows items' built-in field names too
             viewer.setdefault(s, f)
@@ -366,7 +375,7 @@ def keys():
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         android.setdefault(s, f)
     linux = {}
-    for where, s in linux_keys()[0]:
+    for where, s in [*linux_keys()[0], *changes_keys()]:
         linux.setdefault(s, where)
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         linux.setdefault(s, f)

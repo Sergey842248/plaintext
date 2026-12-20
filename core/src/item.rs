@@ -234,6 +234,13 @@ impl Item {
         }
     }
 
+    /// How many passkeys an import brought along but couldn't read, kept as they were in `extra`: Bitwarden's, and
+    /// Credential Exchange's credentials of type passkey.
+    pub fn unreadable_passkeys(&self) -> u32 {
+        let n = |k: &str, f: &dyn Fn(&Value) -> bool| self.extra.get(k).and_then(Value::as_array).map_or(0, |a| a.iter().filter(|c| f(c)).count() as u32);
+        n("bitwarden_passkeys", &|_| true) + n("cxf_credentials", &|c| c["type"] == "passkey")
+    }
+
     /// Archived as people see it: for a trashed item, whether it was before.
     pub fn was_archived(&self) -> bool {
         if self.is_trashed() { self.trashed_archived } else { self.archived }

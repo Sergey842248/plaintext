@@ -18,6 +18,7 @@ use serde::de::DeserializeOwned;
 pub use plaintext_core;
 
 pub mod brands;
+pub mod changes;
 pub mod import;
 pub mod kit;
 pub mod l10n;
@@ -2497,6 +2498,15 @@ impl<T: AsyncTransport> Session<T> {
         self.put_item_async(vault, id, it).await
     }
 
+    /// Dismiss a Watchtower finding on an item, or show it again, and push. It's
+    /// saved with the item (`Item::watchtower_exclusions`), so it holds on every
+    /// device, without a new version. Offline, it waits here like any change.
+    pub async fn set_dismissed_async(&mut self, vault: &Hex, id: Hex, finding: &plaintext_core::tools::Finding, dismissed: bool) -> Result<()> {
+        let mut it = self.vaults.get(vault).and_then(|v| v.get(&id)).cloned().ok_or(Error::NotFound("that item".into()))?;
+        it.exclude(finding.name(), dismissed);
+        self.put_item_async(vault, id, it).await
+    }
+
     /// Bring back an earlier version of an item (`index` into its `history`) and
     /// push; the current one goes into the history in turn. Attachments and
     /// passkeys aren't versioned, so today's stay (a site may hold only the newest
@@ -4473,6 +4483,11 @@ impl<T: Transport> Session<T> {
     /// See `restore_version_async`.
     pub fn restore_version(&mut self, vault: &Hex, id: Hex, index: usize) -> Result<()> {
         block_on(self.restore_version_async(vault, id, index))
+    }
+
+    /// See `set_dismissed_async`.
+    pub fn set_dismissed(&mut self, vault: &Hex, id: Hex, finding: &plaintext_core::tools::Finding, dismissed: bool) -> Result<()> {
+        block_on(self.set_dismissed_async(vault, id, finding, dismissed))
     }
 
     /// See `remove_passkey_async`.

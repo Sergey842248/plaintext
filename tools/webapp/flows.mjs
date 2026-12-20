@@ -301,7 +301,7 @@ try {
   mkdirSync(files, { recursive: true })
   /** Download an attachment from its row: the file's bytes, as the browser saved them. */
   const fetched = async (p, file) => {
-    const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.files li', { hasText: file }).getByRole('button', { name: `Download ${file}` }).click()])
+    const [d] = await Promise.all([p.waitForEvent('download'), p.locator('.files:not(.saves) li', { hasText: file }).getByRole('button', { name: `Download ${file}` }).click()])
     const to = `${files}/got-${d.suggestedFilename()}`
     await d.saveAs(to)
     return readFileSync(to)
@@ -328,10 +328,10 @@ try {
   closeSync(fd)
   await pick.setInputFiles(`${files}/huge.bin`)
   await page.getByText('huge.bin is too big: attachments can be up to 64 MB.').waitFor()
-  check(!(await page.locator('.files li', { hasText: 'huge.bin' }).count()), 'a file over 64 MB is refused before it’s read')
-  await page.locator('.files li', { hasText: 'big.bin' }).getByRole('button', { name: 'Remove big.bin' }).click()
-  await page.locator('.files li', { hasText: 'big.bin' }).waitFor({ state: 'detached' })
-  check(page.dialogs.at(-1)?.startsWith('Remove big.bin?') && (await page.locator('.files li').count()) === 1, 'an attachment comes off after asking')
+  check(!(await page.locator('.files:not(.saves) li', { hasText: 'huge.bin' }).count()), 'a file over 64 MB is refused before it’s read')
+  await page.locator('.files:not(.saves) li', { hasText: 'big.bin' }).getByRole('button', { name: 'Remove big.bin' }).click()
+  await page.locator('.files:not(.saves) li', { hasText: 'big.bin' }).waitFor({ state: 'detached' })
+  check(page.dialogs.at(-1)?.startsWith('Remove big.bin?') && (await page.locator('.files:not(.saves) li').count()) === 1, 'an attachment comes off after asking')
   await shot(page, '05-attachments')
   // Locking cuts an upload off: unlocking doesn't wait for it, and nothing after the lock names the file.
   // Chrome's uplink slowed to 1 MB/s, so the lock surely comes mid-upload (WebKit has no throttling).
@@ -353,12 +353,12 @@ try {
     await cdp.detach()
   }
   await page.locator('.row', { hasText: 'Visa' }).click()
-  await page.locator('.files li', { hasText: 'receipt.txt' }).waitFor()
-  if (cdp) check(!(await page.locator('.files li', { hasText: 'big.bin' }).count()), 'an upload the lock cut off isn’t attached')
+  await page.locator('.files:not(.saves) li', { hasText: 'receipt.txt' }).waitFor()
+  if (cdp) check(!(await page.locator('.files:not(.saves) li', { hasText: 'big.bin' }).count()), 'an upload the lock cut off isn’t attached')
   // On a fast machine it may have gone up before the lock.
-  if (await page.locator('.files li', { hasText: 'big.bin' }).count()) {
+  if (await page.locator('.files:not(.saves) li', { hasText: 'big.bin' }).count()) {
     await page.getByRole('button', { name: 'Remove big.bin' }).click()
-    await page.locator('.files li', { hasText: 'big.bin' }).waitFor({ state: 'detached' })
+    await page.locator('.files:not(.saves) li', { hasText: 'big.bin' }).waitFor({ state: 'detached' })
   }
   // The kit's PDF, attached to the account's own login at signup.
   await page.locator('.row', { hasText: `Plaintext (${HOST})` }).click()
@@ -500,7 +500,7 @@ try {
   await page.getByRole('heading', { name: 'Forum', exact: true }).waitFor()
   check(page.dialogs.length === dialogsBefore, 'saving the change asks nothing (the kept password isn’t taken for another device’s change)')
   check(await page.getByText('Password history (2)').isVisible(), 'the history has the kept new password and the old one')
-  const kept = page.locator('.history', { hasText: 'Password history' }) // not Earlier versions
+  const kept = page.locator('.history', { hasText: 'Password history' })
   await kept.locator('summary').click()
   await kept.locator('button[aria-label^="Show"]').nth(1).click()
   check(await kept.getByText(fresh).isVisible(), 'the new password was kept in the history before the website had it')
@@ -526,6 +526,30 @@ try {
   await page.getByRole('button', { name: 'Restore' }).click()
   await page.getByRole('button', { name: 'All items' }).click()
   await page.locator('.row', { hasText: 'Shop' }).waitFor()
+  // Dismissing a two-factor suggestion (UI.md "Watchtower" → Dismissing): from the item's note, gone at once with Undo
+  // on the toast; from Watchtower's row into Dismissed, and back with Show again.
+  await page.locator('.row', { hasText: 'Forum' }).click()
+  const tfaNote = page.locator('.watch-notes', { hasText: 'two-factor sign-in' })
+  await tfaNote.getByRole('button', { name: 'Dismiss' }).click()
+  await page.locator('#toast', { hasText: 'Stopped suggesting two-factor for Forum' }).waitFor()
+  await page.locator('.watch-notes').waitFor({ state: 'detached' })
+  check(true, 'Dismiss takes the two-factor note off the item at once')
+  await page.locator('#toast').getByRole('button', { name: 'Undo' }).click()
+  await tfaNote.waitFor()
+  check(true, 'Undo on the toast brings it back')
+  await page.getByRole('button', { name: 'Watchtower' }).click()
+  const tfa = page.locator('.watch-group', { hasText: 'Two-factor available' })
+  const noTfa = +(await stat('No 2FA'))
+  await tfa.getByRole('button', { name: 'Dismiss Forum' }).click()
+  const dismissed = page.locator('.watch-group', { hasText: 'Dismissed' })
+  await dismissed.locator('li', { hasText: 'Forum' }).getByRole('button', { name: 'Show again' }).waitFor()
+  check(!(await tfa.locator('.title', { hasText: /^Forum$/ }).count()) && +(await stat('No 2FA')) === noTfa - 1, 'a dismissed item leaves Two-factor available and the count, into Dismissed')
+  check(await page.evaluate(() => /Show again/.test(document.activeElement?.textContent ?? '')), 'the focus follows the item to Show again')
+  await shot(page, '05e-dismissed')
+  await dismissed.locator('li', { hasText: 'Forum' }).getByRole('button', { name: 'Show again' }).click()
+  await tfa.locator('.title', { hasText: /^Forum$/ }).waitFor()
+  check(!(await dismissed.count()) && +(await stat('No 2FA')) === noTfa, 'Show again brings it back')
+  await page.getByRole('button', { name: 'All items' }).click()
   // WebKit drops a closing page's logout while requests are routed.
   await page.unroute('https://api.pwnedpasswords.com/**')
 
@@ -1122,17 +1146,63 @@ try {
   await shot(ap, '12-kit-again')
   await ap.getByRole('button', { name: 'Done' }).click()
 
-  // Earlier versions, and moving an item to the other account's vault.
+  // History, and moving an item to the other account's vault.
   await ap.getByRole('button', { name: 'All items' }).click()
   await ap.locator('.row', { hasText: 'Visa' }).first().click()
   await ap.getByRole('button', { name: 'Edit', exact: true }).click()
   await ap.locator('form.editor').getByLabel('Title').fill('Visa renamed')
   await ap.getByRole('button', { name: 'Save' }).click()
   await ap.locator('.item h2', { hasText: 'Visa renamed' }).waitFor()
-  await ap.getByText(/^Earlier versions/).click()
-  await ap.getByRole('button', { name: /^Restore the version from/ }).first().click()
+  // History (UI.md "Item detail"): what each save changed; an earlier version opens read-only in the item's place, Escape
+  // goes back to its row, and Restore… asks first.
+  const saves = ap.locator('.saves')
+  check((await saves.locator('li').first().textContent()).includes('Renamed from “Visa”') && (await ap.getByText('Plaintext keeps the last 10 versions.').isVisible()), 'History says what the newest save changed')
+  await saves.locator('.history-row').first().click()
+  await ap.getByText(/^Version from /).waitFor()
+  check((await ap.locator('.item h2').textContent()) === 'Visa' && !(await ap.getByRole('button', { name: 'Edit', exact: true }).count()), 'an earlier version opens read-only in the item’s place')
+  await shot(ap, '12b-version')
+  await ap.keyboard.press('Escape')
+  await ap.locator('.item h2', { hasText: 'Visa renamed' }).waitFor()
+  check(await ap.evaluate(() => document.activeElement?.matches('.history-row')), 'Escape goes back to the item, to the row it came from')
+  await saves.locator('.history-row').first().click()
+  await ap.getByRole('button', { name: 'Restore…' }).click()
+  await ap.locator('dialog[open]', { hasText: 'What it is now stays in its history.' }).getByRole('button', { name: 'Restore', exact: true }).click()
   await ap.locator('.item h2', { hasText: /^Visa$/ }).waitFor()
-  check(true, 'an earlier version comes back, and the one it replaced is kept')
+  check((await saves.locator('li').first().textContent()).includes('Renamed from “Visa renamed”'), 'an earlier version comes back, and the one it replaced is kept')
+
+  // Passkeys on an item (a Bitwarden import's): listed, with how many couldn't be read, and one deleted after asking.
+  await ap.getByRole('button', { name: 'Settings' }).click()
+  await ap.getByRole('button', { name: 'Import…' }).click()
+  const bw = ap.locator('dialog[open]', { has: ap.getByRole('heading', { name: 'Import' }) })
+  await bw.getByLabel('From').selectOption('bitwarden')
+  await bw.getByLabel('Account', { exact: true }).selectOption({ label: `alice on ${HOST}` })
+  const keyed = { type: 1, name: 'Keyed', login: { username: 'erin', fido2Credentials: [{ credentialId: 'b64.AQID', keyValue: 'MIGHAgEA', rpId: 'keys.example', userName: 'erin', userHandle: 'ZXJpbg', creationDate: '2026-01-02T03:04:05Z' }, { credentialId: 'not-an-id', keyValue: 'MIGHAgEA', rpId: 'odd.example' }] } }
+  const keysFile = ap.waitForEvent('filechooser')
+  await bw.getByRole('button', { name: 'Choose file…' }).click()
+  await (await keysFile).setFiles({ name: 'keys.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ items: [keyed] })) })
+  await bw.getByLabel('Into').selectOption({ label: 'Personal' })
+  await bw.getByRole('button', { name: 'Import into Personal' }).click()
+  await bw.getByText('Imported 1 item.').waitFor()
+  await bw.getByRole('button', { name: 'Done' }).click()
+  await ap.getByRole('button', { name: 'All items' }).click()
+  await ap.locator('.row', { hasText: 'Keyed' }).click()
+  const keys = ap.locator('.field-view', { has: ap.locator('#passkeys-label') })
+  await keys.getByText('keys.example').waitFor()
+  check((await keys.textContent()).includes('erin') && (await keys.getByText("1 passkey couldn't be imported.").isVisible()), 'an item lists its passkeys, and the one an import couldn’t read')
+  await keys.getByRole('button', { name: 'Delete the passkey for keys.example' }).click()
+  await ap.locator('dialog[open]', { hasText: 'This can\'t be undone.' }).getByRole('button', { name: 'Delete', exact: true }).click()
+  await ap.locator('#toast', { hasText: 'Passkey deleted' }).waitFor()
+  await keys.getByText('keys.example').waitFor({ state: 'detached' })
+  check(true, 'a passkey is deleted after asking')
+  // Gone again, so the rest sees alice's items as before.
+  await ap.getByRole('button', { name: 'Delete', exact: true }).click()
+  await ap.getByRole('button', { name: 'Recently Deleted' }).click()
+  await ap.locator('.row', { hasText: 'Keyed' }).click()
+  await ap.getByRole('button', { name: 'Delete for good' }).click()
+  await ap.locator('.row', { hasText: 'Keyed' }).waitFor({ state: 'detached' })
+  await ap.getByRole('button', { name: 'All items' }).click()
+  await ap.locator('.row', { hasText: 'Visa' }).first().click()
+  await ap.locator('.item h2', { hasText: /^Visa$/ }).waitFor()
   await ap.getByRole('button', { name: 'Move', exact: true }).click()
   await shot(ap, '13-move')
   // dana's Personal, not the Account vault her signup made beside it.

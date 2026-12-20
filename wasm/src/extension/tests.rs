@@ -671,6 +671,34 @@ fn the_web_app_manages_its_account() {
     let got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
     assert_eq!((got.password.as_str(), got.history.len()), ("one", 2));
     assert!(matches!(run(restore_version(&mut s, &vault, &id, 9)), Err(Error::NotFound(_))));
+    // History: what each save changed as a template and its value, newest first, the oldest "Created"; an earlier
+    // version opens as it was.
+    let h = history(&s, &vault, &id).unwrap();
+    assert_eq!(h[0]["changes"], json!([["{what} changed", "what", "Password"]]));
+    assert_eq!((h[0]["version"].clone(), h[1]["version"].clone()), (json!(null), json!(0)));
+    assert_eq!(h[2]["changes"], json!([["Created", null, null]]));
+    assert_eq!(h.as_array().unwrap().len(), 3);
+    assert_eq!(version(&s, &vault, &id, 0).unwrap()["password"], "two");
+    assert!(matches!(version(&s, &vault, &id, 9), Err(Error::NotFound(_))));
+
+    // Passkeys: listed without their private keys, with what an import couldn't read; one removed is gone, also from
+    // the earlier versions.
+    let mut got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
+    let key = |n: u8| core::item::Passkey { rp_id: format!("site{n}.example"), credential_id: core::api::B64(vec![n; 16]), user_handle: core::api::B64(vec![1]), user_name: "carol".into(), private_key: core::api::B64(vec![9; 32]), counter: 0, created: 5, extra: Default::default() };
+    got.passkeys = vec![key(1), key(2)];
+    got.history[0]["passkeys"] = json!([key(1)]);
+    got.extra.insert("bitwarden_passkeys".into(), json!([{}]));
+    got.extra.insert("cxf_credentials".into(), json!([{"type": "passkey"}, {"type": "note"}]));
+    run(s.put_item_async(&vault.parse().unwrap(), id.parse().unwrap(), got)).unwrap();
+    let p = passkeys(&s, &vault, &id).unwrap();
+    assert_eq!(p["unreadable"], 2);
+    assert_eq!(p["passkeys"][0], json!({ "credential_id": STANDARD.encode([1; 16]), "rp_id": "site1.example", "user_name": "carol", "created": 5 }));
+    assert!(!p.to_string().contains(&STANDARD.encode([9; 32])));
+    assert!(matches!(run(remove_passkey(&mut s, &vault, &id, "bm9wZQ==")), Err(Error::NotFound(_))));
+    run(remove_passkey(&mut s, &vault, &id, &STANDARD.encode([1; 16]))).unwrap();
+    let got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
+    assert_eq!(got.passkeys.iter().map(|k| k.rp_id.as_str()).collect::<Vec<_>>(), ["site2.example"]);
+    assert_eq!(got.history[0]["passkeys"], json!([]));
 
     // Move to another vault of this account, then to another account's, with its attachment.
     let sk = SecretKey::parse(&r.secret_key).unwrap();
@@ -1539,6 +1567,27 @@ fn watchtower_across_accounts_change_and_breaches() {
     assert_eq!(brief, [("Own", "hal", 7), ("Shared", "gus", 7)]);
     assert_eq!(b[0]["id"], own);
     assert!(b[0]["updated"].as_u64().unwrap() > 0);
+    // Dismissing the two-factor note: gone from the report into the dismissed list, without a new version; a reader
+    // can't, and showing it again brings it back.
+    // Another finding dismissed (by another app) isn't listed: only the two-factor one can be shown again here.
+    let quiet = Item { kind: "password".into(), title: "Quiet".into(), password: "a".into(), watchtower_exclusions: vec!["weak".into()], ..Default::default() };
+    gus.put_item(&fam, core::new_item_id(), quiet).unwrap();
+    assert!(watch_dismissed(rows!()).iter().any(|w| w["title"] == "Router"));
+    run(set_dismissed(&mut hal, &mine, &own, true)).unwrap();
+    let off = watch_dismissed(rows!());
+    let brief: Vec<_> = off.iter().map(|w| (w["title"].as_str().unwrap(), w["findings"].clone())).collect();
+    assert_eq!(brief, [("Own", json!(["no_two_factor"])), ("Router", json!(["no_two_factor"]))]);
+    macro_rules! own_row {
+        () => {
+            watchtower(rows!()).into_iter().find(|w| w["id"] == own.as_str()).unwrap()
+        };
+    }
+    assert_eq!(own_row!()["findings"], json!(["weak", "reused", "unsecured"]));
+    let it: Item = serde_json::from_value(item(&hal, &mine, &own).unwrap()).unwrap();
+    assert_eq!(it.history.len(), 0);
+    assert_eq!(code(&run(set_dismissed(&mut hal, &f, &shared.to_string(), true)).unwrap_err()), "refused");
+    run(set_dismissed(&mut hal, &mine, &own, false)).unwrap();
+    assert_eq!(own_row!()["findings"], json!(["weak", "reused", "unsecured", "no_two_factor"]));
     // A deleted item's password can't be changed from Watchtower.
     run(set_trashed(&mut hal, &mine, &own, true)).unwrap();
     assert_eq!(code(&run(keep_password(&mut hal, &mine, &own, "x")).unwrap_err()), "refused");

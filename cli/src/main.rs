@@ -923,10 +923,9 @@ fn apply_fields(item: &mut Item, f: &Fields) -> Res<()> {
 /// the apps, it changes without a save: no new version.
 fn two_factor(item: &str, vault: &Option<String>, dismiss: bool) -> Res<()> {
     let mut s = state::open()?;
-    let (vid, id, mut it) = s.one(item, vault_opt(&s, vault)?.as_ref())?;
+    let (vid, id, it) = s.one(item, vault_opt(&s, vault)?.as_ref())?;
     let title = it.title.clone();
-    it.exclude(tools::Finding::NoTwoFactor.name(), dismiss);
-    let r = s.put_item(&vid, id, it);
+    let r = s.set_dismissed(&vid, id, &tools::Finding::NoTwoFactor, dismiss);
     kept(&s, r)?;
     match dismiss {
         true => say!("Watchtower stops suggesting two-factor for {title}. `plaintext watchtower --show-again {}` brings it back.", &id.to_string()[..8]),

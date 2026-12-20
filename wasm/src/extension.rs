@@ -558,17 +558,38 @@ pub fn watch_rows<T: AsyncTransport>(s: &Session<T>) -> impl Iterator<Item = (He
 /// title. `findings` are `weak`, `reused`, `unsecured` and `no_two_factor`,
 /// without what the item dismissed (`Item::watchtower_exclusions`).
 pub fn watchtower<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>) -> Vec<Value> {
+    watch_json(rows, false)
+}
+
+/// The items whose two-factor finding was dismissed (`set_dismissed`) and would show otherwise, as `watchtower` gives
+/// them with `findings` that one (UI.md "Watchtower" → Dismissing). One that has a one-time code since isn't among them.
+pub fn watch_dismissed<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>) -> Vec<Value> {
+    watch_json(rows, true)
+}
+
+fn watch_json<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Item, bool)>, dismissed: bool) -> Vec<Value> {
     core::tools::watch(writable_first(rows).map(|(k, v, i, it, w)| ((k, w), v, i, it)))
         .into_iter()
-        .filter(|f| !f.findings.is_empty())
-        .map(|f| {
-            json!({
-                "key": f.key.0, "vault": f.vault.to_string(), "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(),
-                "kind": f.item.kind, "findings": f.findings, "reused_with": f.reused_with, "writable": f.key.1,
-                "brand": brand(&f.item.title, &f.item.urls),
+        .filter_map(|f| {
+            // Only the two-factor finding can be dismissed here (and shown again): one another app dismissed stays out.
+            let findings: Vec<_> = if dismissed { f.dismissed.iter().filter(|x| **x == core::tools::Finding::NoTwoFactor).cloned().collect() } else { f.findings.clone() };
+            (!findings.is_empty()).then(|| {
+                json!({
+                    "key": f.key.0, "vault": f.vault.to_string(), "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(),
+                    "kind": f.item.kind, "findings": findings, "reused_with": f.reused_with, "writable": f.key.1,
+                    "brand": brand(&f.item.title, &f.item.urls),
+                })
             })
         })
         .collect()
+}
+
+/// Watchtower's two-factor suggestion for an item dismissed, or shown again (UI.md "Watchtower" → Dismissing): saved
+/// with the item, so it holds on every device, without a new version. Only that finding can be dismissed.
+pub async fn set_dismissed<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: &str, dismissed: bool) -> Result<(), Error> {
+    let vid = writable_vault(s, vault)?;
+    let (_, iid, _) = find(s, vault, id)?;
+    kept(s.set_dismissed_async(&vid, iid, &core::tools::Finding::NoTwoFactor, dismissed).await)
 }
 
 /// An item two accounts see (a vault they share) counts as the first one's, so
@@ -603,6 +624,47 @@ pub async fn breaches<'a, T: AsyncTransport>(t: &T, rows: impl IntoIterator<Item
     }
     out.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(out.into_iter().map(|(_, v)| v).collect())
+}
+
+/// An item's History (UI.md "Item detail"): `[{updated, version, changes}]`, one per save, newest first: the item as
+/// it is now (`version` null), then each earlier version (`version`: its index in `history`, for `version` and
+/// `restore_version`). Each change is `[template, name, value]` (`plaintext_client::changes`; a line that has no
+/// value, or that a newer core wrote, comes as `[line, null, null]`), for the page to put in its language. A change
+/// never carries a secret's value (`Item::changes`).
+pub fn history<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str) -> Result<Value, Error> {
+    let (_, _, it) = find(s, vault, id)?;
+    let line = |l: &String| match plaintext_client::changes::change_line(l) {
+        Some((tpl, Some((name, v)))) => json!([tpl, name, v]),
+        Some((tpl, None)) => json!([tpl, null, null]),
+        None => json!([l, null, null]),
+    };
+    let rows = it.history_lines().into_iter().enumerate();
+    Ok(rows.map(|(i, (updated, lines))| json!({ "updated": updated, "version": i.checked_sub(1), "changes": lines.iter().map(line).collect::<Vec<_>>() })).collect())
+}
+
+/// An earlier version of an item (`index` into its `history`), as `item` gives an item, to show it as it was.
+pub fn version<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str, index: usize) -> Result<Value, Error> {
+    let (_, _, it) = find(s, vault, id)?;
+    let v = it.version(index).ok_or_else(|| Error::NotFound("that version".into()))?;
+    Ok(serde_json::to_value(v).expect("serializable"))
+}
+
+/// An item's passkeys, `{passkeys: [{credential_id, rp_id, user_name, created}], unreadable}`: the id in base64, as
+/// `remove_passkey` takes it, never the private key, and how many an import couldn't read
+/// (`Item::unreadable_passkeys`).
+pub fn passkeys<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str) -> Result<Value, Error> {
+    let (_, _, it) = find(s, vault, id)?;
+    let list: Vec<Value> = it.passkeys.iter().map(|p| json!({ "credential_id": p.credential_id, "rp_id": p.rp_id, "user_name": p.user_name, "created": p.created })).collect();
+    Ok(json!({ "passkeys": list, "unreadable": it.unreadable_passkeys() }))
+}
+
+/// Delete a passkey (`credential_id` in base64, as `passkeys` gives it) from an item. Passkeys aren't versioned, so
+/// it's gone for good (from the item's earlier versions too), and the site won't take it again.
+pub async fn remove_passkey<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: &str, credential_id: &str) -> Result<(), Error> {
+    let vid = writable_vault(s, vault)?;
+    let (_, iid, it) = find(s, vault, id)?;
+    let cid = STANDARD.decode(credential_id).ok().filter(|c| it.passkeys.iter().any(|p| p.credential_id.0 == *c)).ok_or_else(|| Error::NotFound("that passkey".into()))?;
+    kept(s.remove_passkey_async(&vid, iid, &cid).await)
 }
 
 /// Bring back an earlier version of an item (`index` into its `history`); the
@@ -1862,6 +1924,39 @@ impl Account {
         r.map_err(js_err)
     }
 
+    /// See `history`, as JSON.
+    pub fn history(&self, vault: String, id: String) -> Result<String, JsValue> {
+        self.with(|s| history(s, &vault, &id).map(|v| v.to_string()))?.map_err(js_err)
+    }
+
+    /// See `version`, as JSON.
+    pub fn version(&self, vault: String, id: String, index: u32) -> Result<String, JsValue> {
+        self.with(|s| version(s, &vault, &id, index as usize).map(|v| v.to_string()))?.map_err(js_err)
+    }
+
+    /// See `passkeys`, as JSON.
+    pub fn passkeys(&self, vault: String, id: String) -> Result<String, JsValue> {
+        self.with(|s| passkeys(s, &vault, &id).map(|v| v.to_string()))?.map_err(js_err)
+    }
+
+    /// See `remove_passkey`.
+    #[wasm_bindgen(js_name = removePasskey)]
+    pub async fn remove_passkey(&self, vault: String, id: String, credential_id: String) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = remove_passkey(&mut s, &vault, &id, &credential_id).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `set_dismissed`.
+    #[wasm_bindgen(js_name = setDismissed)]
+    pub async fn set_dismissed(&self, vault: String, id: String, dismissed: bool) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = set_dismissed(&mut s, &vault, &id, dismissed).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
     /// See `restore_version`.
     #[wasm_bindgen(js_name = restoreVersion)]
     pub async fn restore_version(&self, vault: String, id: String, index: u32) -> Result<(), JsValue> {
@@ -2345,6 +2440,11 @@ impl Watchtower {
     /// See `watchtower`, as JSON.
     pub fn report(&self) -> String {
         json!(watchtower(self.rows())).to_string()
+    }
+
+    /// See `watch_dismissed`, as JSON.
+    pub fn dismissed(&self) -> String {
+        json!(watch_dismissed(self.rows())).to_string()
     }
 
     /// See `breaches`, as JSON. `fetch` is `fetch(method, url)` resolving to

@@ -152,6 +152,10 @@ export default {
 "one": "{n} member",
 "other": "{n} members"
 },
+"{n} passkeys couldn't be imported.": {
+"one": "{n} passkey couldn't be imported.",
+"other": "{n} passkeys couldn't be imported."
+},
 "{n} recovery codes left. Each one signs in once in place of a key.": {
 "one": "{n} recovery code left. Each one signs in once in place of a key.",
 "other": "{n} recovery codes left. Each one signs in once in place of a key."
@@ -163,6 +167,14 @@ export default {
 "{n} vaults": {
 "one": "{n} vault",
 "other": "{n} vaults"
+},
+"{n} websites added": {
+"one": "{n} website added",
+"other": "{n} websites added"
+},
+"{n} websites removed": {
+"one": "{n} website removed",
+"other": "{n} websites removed"
 },
 "{shown}, {n} characters": {
 "one": "{shown}, {n} character",

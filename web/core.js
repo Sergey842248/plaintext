@@ -996,12 +996,16 @@ const handlers = {
     return { items, not, failed }
   },
 
-  /** An item, with its vault's name and whether you may change it: `{item, vault_name, writable}`. */
-  item({ key, vault, id }) {
+  /** An item, with its vault's name and whether you may change it: `{item, vault_name, writable}`. With `page`, its
+   *  History (`[{updated, version, changes}]`, each change `[template, name, value]` for the page to translate) and
+   *  passkeys (`{passkeys: [{credential_id, rp_id, user_name, created}], unreadable}`, without their keys) too, read in
+   *  the same turn. */
+  item({ key, vault, id, page }) {
     return serial(() => {
       const a = acct(key)
       const v = JSON.parse(a.vaults()).find((x) => x.id === vault)
-      return { item: JSON.parse(a.item(vault, id)), vault_name: v?.name ?? '', writable: !!v?.writable }
+      const more = page ? { history: JSON.parse(a.history(vault, id)), passkeys: JSON.parse(a.passkeys(vault, id)) } : {}
+      return { item: JSON.parse(a.item(vault, id)), vault_name: v?.name ?? '', writable: !!v?.writable, ...more }
     })
   },
   /** `was`: the item as the editor opened it (as `item` gave it), if it may only replace that copy. Checked
@@ -1059,6 +1063,24 @@ const handlers = {
   purge({ key, vault, id }) {
     return serial(() => change(key, (a) => a.purge(vault, id)))
   },
+  /** The earlier version of an item saved at `updated` (found in the same turn: a sync may have moved it), as `item`
+   *  gives an item. */
+  version({ key, vault, id, updated }) {
+    return serial(() => {
+      const a = acct(key)
+      const i = JSON.parse(a.history(vault, id)).find((h) => h.updated === updated && h.version != null)
+      if (!i) throw fail('not_found', /* i18n */ 'This item was changed on another device just now. Look at its versions again.')
+      return JSON.parse(a.version(vault, id, i.version))
+    })
+  },
+  /** Delete a passkey from an item, for good: passkeys aren't versioned. */
+  removePasskey({ key, vault, id, credentialId }) {
+    return serial(() => change(key, (a) => a.removePasskey(vault, id, credentialId)))
+  },
+  /** Watchtower's two-factor suggestion for an item dismissed, or shown again, on every device, without a new version. */
+  setDismissed({ key, vault, id, dismissed }) {
+    return serial(() => change(key, (a) => a.setDismissed(vault, id, dismissed)))
+  },
   /** Watchtower's Change: the new password at the top of the item's history first, the current one left as it is. */
   keepPassword({ key, vault, id, password }) {
     return serial(() => change(key, (a) => a.keepPassword(vault, id, password)))
@@ -1068,15 +1090,12 @@ const handlers = {
    *  findings, reused_with, writable}]`, a vault two of them share counted once. Kept until an account
    *  changes (`dropWatch`), so showing an item doesn't run it again. */
   watchtower() {
-    return serial(() => {
-      if (watchReport) return watchReport
-      const w = watch()
-      try {
-        return (watchReport = JSON.parse(w.report()))
-      } finally {
-        w.free()
-      }
-    })
+    return serial(() => watched().list)
+  },
+  /** The items whose two-factor suggestion was dismissed (UI.md "Watchtower" → Dismissing), as `watchtower` gives
+   *  them with `findings` the dismissed ones. */
+  watchDismissed() {
+    return serial(() => watched().off)
   },
 
   /** The opt-in breach check: `[{key, vault, id, title, subtitle, count, writable, updated}]` for every
@@ -1761,7 +1780,17 @@ function watch() {
   return w
 }
 
-let watchReport = null // the last Watchtower report, until an account changes
+let watchReport = null // the last Watchtower report and its dismissed list, until an account changes
+/** `watchReport`, made afresh if an account changed since. Only in the accounts' queue. */
+function watched() {
+  if (watchReport) return watchReport
+  const w = watch()
+  try {
+    return (watchReport = { list: JSON.parse(w.report()), off: JSON.parse(w.dismissed()) })
+  } finally {
+    w.free()
+  }
+}
 let breachCheck = null // the running breach check's AbortController
 /** An account changed (a sync, a save, a lock): the next Watchtower report is made afresh. */
 const dropWatch = () => (watchReport = null)

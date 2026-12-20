@@ -75,6 +75,17 @@ try {
   await page.getByRole('button', { name: 'Save' }).click()
   await page.locator('.item h2', { hasText: 'GitHub' }).waitFor()
   await audit('an item')
+  // Its History, after an edit, and an earlier version open in its place.
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await ed.getByLabel('Title').fill('GitHub work')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.locator('.item h2', { hasText: 'GitHub work' }).waitFor()
+  await audit('an item with its History')
+  await page.locator('.history-row').first().click()
+  await page.getByText(/^Version from /).waitFor()
+  await audit('an earlier version')
+  await page.keyboard.press('Escape')
+  await page.locator('.item h2', { hasText: 'GitHub work' }).waitFor()
   // Every kind of item: made from its template (axe checks each one's fields), edited, then deleted.
   let kinds = null
   for (let i = 0; !kinds || i < kinds.length; i++) {
@@ -99,6 +110,10 @@ try {
   await audit('Recently Deleted')
   await page.getByRole('button', { name: 'Watchtower' }).click()
   await audit('Watchtower')
+  // A two-factor suggestion dismissed: the Dismissed group, with Show again.
+  await page.locator('.watch-group', { hasText: 'Two-factor available' }).getByRole('button', { name: /^Dismiss / }).first().click()
+  await page.locator('.watch-group', { hasText: 'Dismissed' }).waitFor()
+  await audit('Watchtower, with Dismissed')
   await page.getByRole('button', { name: 'Settings' }).click()
   await audit('Settings')
   await page.getByRole('button', { name: /^alice on/ }).click()

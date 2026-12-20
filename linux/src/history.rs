@@ -168,60 +168,22 @@ fn confirm_restore(w: &gtk::Button, model: &Rc<Model>, r: &ItemRef, at: u64) {
     );
     d.set_response_appearance("yes", adw::ResponseAppearance::Suggested);
 }
-/// The lines the core writes for what a save changed (plaintext_core `Item::changes`, `Item::history`), which stay English
-/// for agents and the CLI: the fixed ones by lookup, the rest by the one value each takes. A line neither covers (a
-/// newer core's) shows as written.
-const FIXED: [&str; 18] = [
-    /* i18n */ "Edited", /* i18n */ "Created", /* i18n */ "Oldest version kept", /* i18n */ "Title added",
-    /* i18n */ "Type changed", /* i18n */ "Website changed", /* i18n */ "Websites changed", /* i18n */ "Website added",
-    /* i18n */ "Website removed", /* i18n */ "Fills only on its exact websites", /* i18n */ "Fills anywhere on its websites' sites",
-    /* i18n */ "Notes edited", /* i18n */ "Notes hidden", /* i18n */ "Notes no longer hidden", /* i18n */ "Added to Favorites",
-    /* i18n */ "Removed from Favorites", /* i18n */ "Archived", /* i18n */ "Unarchived",
-];
-/// Most specific first: "{what} added" would take "3 websites added" and "Tag #x added" too.
-const TEMPLATES: [&str; 12] = [
-    /* i18n */ "Renamed from “{title}”", /* i18n */ "{n} websites added", /* i18n */ "{n} websites removed",
-    /* i18n */ "Tag #{tag} added", /* i18n */ "Tag #{tag} removed", /* i18n */ "Attachment “{name}” added",
-    /* i18n */ "Attachment “{name}” removed", /* i18n */ "Passkey for {site} added", /* i18n */ "Passkey for {site} removed",
-    /* i18n */ "{what} added", /* i18n */ "{what} removed", /* i18n */ "{what} changed",
-];
-
-/// One line of an item's History in the app's language; `{what}` is a field's label, a built-in one translated.
+/// One line of an item's History in the app's language (`plaintext_client::changes`); `{what}` is a field's label, a
+/// built-in one translated. A line it doesn't know (a newer core's) shows as written.
 fn change_text(line: &str) -> String {
-    if let Some(f) = FIXED.iter().find(|f| **f == line) {
-        return t(f).to_string();
-    }
-    match template(line) {
-        Some((tpl, "n", v)) => tf(tpl, &[("n", &v.parse::<u64>().unwrap_or_default())]),
-        Some((tpl, "what", v)) => tf(tpl, &[("what", &lookup(v))]),
-        Some((tpl, name, v)) => tf(tpl, &[(name, &v)]),
+    match plaintext_ffi::change_line(line) {
+        Some((tpl, None)) => t(tpl).to_string(),
+        Some((tpl, Some(("n", v)))) => tf(tpl, &[("n", &v.parse::<u64>().unwrap_or_default())]),
+        Some((tpl, Some(("what", v)))) => tf(tpl, &[("what", &lookup(v))]),
+        Some((tpl, Some((name, v)))) => tf(tpl, &[(name, &v)]),
         None => line.to_string(),
     }
 }
 
-/// The template `line` was written from, its placeholder's name and the value in it.
-fn template(line: &str) -> Option<(&'static str, &'static str, &str)> {
-    TEMPLATES.into_iter().find_map(|tpl| {
-        let (open, rest) = tpl.split_once('{')?;
-        let (name, close) = rest.split_once('}')?;
-        let v = line.strip_prefix(open)?.strip_suffix(close).filter(|v| !v.is_empty())?;
-        (name != "n" || v.bytes().all(|b| b.is_ascii_digit())).then_some((tpl, name, v))
-    })
-}
-
-
 #[cfg(test)]
 mod tests {
     #[test]
-    fn change_lines_by_template() {
-        let m = super::template;
-        assert_eq!(m("3 websites added"), Some(("{n} websites added", "n", "3")));
-        assert_eq!(m("+3 websites added"), Some(("{what} added", "what", "+3 websites")));
-        assert_eq!(m("Tag #x added"), Some(("Tag #{tag} added", "tag", "x")));
-        assert_eq!(m("Password changed"), Some(("{what} changed", "what", "Password")));
-        assert_eq!(m("Renamed from “Big “Bank””"), Some(("Renamed from “{title}”", "title", "Big “Bank”")));
-        assert_eq!(m("Attachment “a.pdf” removed"), Some(("Attachment “{name}” removed", "name", "a.pdf")));
-        assert_eq!(m("Something new"), None);
+    fn change_lines() {
         assert_eq!(super::change_text("Archived"), "Archived");
         assert_eq!(super::change_text("Something new"), "Something new");
     }

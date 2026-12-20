@@ -36,7 +36,7 @@ const SECRET = new Set(['concealed', 'password', 'ssh_key', 'card_number', 'otp'
 
 /** What the home page shows: which list (`all`, `favorites`, `kind` or `tag` with `kind` or `tag`, `archive`,
  *  `deleted`; `all` with `key` and `vault` is a vault's), the search, the selected item, and sync problems. */
-const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, rows: [], problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] }
+const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, rows: [], problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [], version: null, versionItem: null }
 /** Settings, Watchtower, Agents, Vaults and sharing, and the Inbox: pages of their own, with no list beside them. */
 const page = () => ['settings', 'watchtower', 'agents', 'inbox', 'sharing'].includes(ui.which)
 /** The list and the item side by side (UI.md "Desktop selection"), as the layout in style.css has them. */
@@ -202,7 +202,7 @@ function forgetPage() {
   dragged = null
   clearInterval(approvalTimer)
   approvalRun++ // an Inbox read still running is dropped
-  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, focus: null, rows: [], vaults: null, problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] })
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, focus: null, rows: [], vaults: null, problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [], version: null, versionItem: null })
   badge()
 }
 
@@ -1474,14 +1474,14 @@ function select(r) {
   ui.selected = ui.anchor = ui.focus = refOf(r)
   ui.picked = []
   local.set('lastItem', ui.selected)
-  ui.editing = null
+  ui.editing = ui.version = ui.versionItem = null
   shell.classList.add('detail-open')
   renderList().then(() => listBox?.querySelector('.row.on')?.focus({ preventScroll: true }))
   renderDetail()
 }
 
 function back() {
-  ui.selected = ui.editing = null
+  ui.selected = ui.editing = ui.version = ui.versionItem = null
   shell?.classList.remove('detail-open')
   renderDetail()
   // Side by side, one item is always selected: the list picks one again.
@@ -1826,9 +1826,10 @@ async function renderDetail() {
     return detail.replaceChildren(ui.query && !ui.rows.length && !page() ? searchMiss() : '')
   }
   const s = ui.selected
-  let it, inVault, writable, watched
+  let it, inVault, writable, watched, saves, keys
   try {
-    ;[{ item: it, vault_name: inVault, writable }, watched] = await Promise.all([ask('item', s), ask('watchtower').catch(() => [])])
+    // The item, its History and its passkeys as of one moment: no sync in between.
+    ;[{ item: it, vault_name: inVault, writable, history: saves, passkeys: keys }, watched] = await Promise.all([ask('item', { ...s, page: true }), ask('watchtower').catch(() => [])])
   } catch {
     if (ui.selected !== s) return
     ui.selected = null
@@ -1838,6 +1839,11 @@ async function renderDetail() {
   // Another item was picked (or an editor opened) while this one loaded: never show, or act on, a stale one.
   if (!detail || ui.selected !== s || ui.editing || page()) return
   const trashed = it.trashed > 0 && it.archived
+  // An earlier version open (UI.md "Item detail" → History), found again by when it was saved: a sync may have moved it.
+  const at = ui.version?.s === s ? (it.history ?? []).findIndex((v) => v.updated === ui.version.updated) : -1
+  drawn = JSON.stringify(it)
+  if (at >= 0) return renderVersion(s, it, at, writable && !trashed)
+  ui.version = ui.versionItem = null
   const act = (label, ico, run, cls = '') => el('button', { type: 'button', class: cls, onclick: run }, icon(ico), label)
   const flags = (want) => setFlags(s, want)
   const share = act(t('Share'), 'share-2', () => shareItem(s, it))
@@ -1853,6 +1859,28 @@ async function renderDetail() {
           act(t('Move'), 'folder-input', () => moveDialog(s, it)),
           act(t('Delete'), 'trash-2', () => trash(s), 'danger'),
         ]
+  const fields = itemFields(it)
+  fields.push(attachments(s, it, writable && !trashed))
+  fields.push(passkeyList(s, keys, writable && !trashed))
+  if (it.password_history?.length)
+    fields.push(el('details', { class: 'history' }, el('summary', {}, t('Password history ({count})', { count: it.password_history.length })), it.password_history.map((p) => secretRow(date(p.changed), p.password))))
+  if (it.history?.length) fields.push(historyList(s, saves))
+  detail.replaceChildren(
+    el(
+      'article',
+      { class: 'item' },
+      el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back to the list'), back, 'icon-btn only-narrow'), monogram(it.title, { title: it.title, urls: it.urls }), el('div', {}, el('h2', {}, it.title || t('Untitled')), el('p', { class: 'muted' }, `${vaultName({ name: inVault })} · ${t(KINDS.get(it.kind) ?? it.kind ?? /* i18n */ 'Item')}`))),
+      trashed && el('p', { class: 'note' }, t('Deleted {date}. It’s deleted for good 30 days after that.', { date: date(it.trashed) })),
+      el('div', { class: 'item-actions' }, actions),
+      watchNotes(s, writable, watched.find((w) => w.vault === s.vault && w.id === s.id), !it.archived && ui.breached?.find((b) => b.vault === s.vault && b.id === s.id && b.updated === it.updated), it.title),
+      fields,
+      el('p', { class: 'note dates' }, it.created ? t('Created {date}', { date: date(it.created) }) : '', it.updated ? ` · ${t('Updated {date}', { date: date(it.updated) })}` : ''),
+    ),
+  )
+}
+
+/** An item's fields as rows to read and copy, for the item and for an earlier version of it. */
+function itemFields(it) {
   const fields = []
   if (it.username) fields.push(valueRow('Username', it.username))
   if (it.password) fields.push(secretRow('Password', it.password))
@@ -1864,42 +1892,119 @@ async function renderDetail() {
   }
   if (it.notes) fields.push(it.conceal_notes ? secretRow('Notes', it.notes, true, false) : el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Notes')), el('p', { class: 'notes' }, it.notes)))
   if (it.tags?.length) fields.push(el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Tags')), el('p', { class: 'tags' }, it.tags.map((t) => el('span', { class: 'tag' }, t)))))
-  fields.push(attachments(s, it, writable && !trashed))
-  if (it.password_history?.length)
-    fields.push(el('details', { class: 'history' }, el('summary', {}, t('Password history ({count})', { count: it.password_history.length })), it.password_history.map((p) => secretRow(date(p.changed), p.password))))
-  drawn = JSON.stringify(it)
-  if (it.history?.length && writable && !trashed) {
-    const was = drawn
-    const restore = (i, b) => {
-      busy(b, true)
-      ask('restoreVersion', { ...s, index: i, was }).then(
-        () => (refresh(), say(t('Version restored. The one it replaced is under Earlier versions.'))),
-        (e) => (busy(b, false), say(explain(e))),
-      )
+  return fields
+}
+
+/** One line of an item's History in this language: the core's template (`history`), its value put in; a built-in
+ *  field's label (`{what}`) translated as the item shows it. */
+const changeText = ([tpl, name, v]) => (name ? t(tpl, { [name]: name === 'n' ? Number(v) : name === 'what' ? t(v) : v }) : t(tpl))
+
+/** History (UI.md "Item detail"): one row per save, newest first, saying what it changed; each earlier one opens
+ *  read-only in the item's place. */
+function historyList(s, saves) {
+  const rows = saves.map((h) => {
+    const what = h.changes.map(changeText).join(', ')
+    if (h.version == null) return el('li', { class: 'value-row' }, el('span', { class: 'value' }, what), el('span', { class: 'note' }, t('Now · {date}', { date: date(h.updated) })))
+    const open = () => {
+      ui.version = { s, updated: h.updated }
+      renderDetail().then(() => detail?.querySelector('.version-back')?.focus())
     }
-    fields.push(
-      el(
-        'details',
-        { class: 'history' },
-        el('summary', {}, t('Earlier versions ({count})', { count: it.history.length })),
-        it.history.map((v, i) => {
-          const b = el('button', { type: 'button', 'aria-label': t('Restore the version from {date}', { date: date(v.updated) }), onclick: () => restore(i, b) }, t('Restore'))
-          return el('div', { class: 'field-view' }, el('div', { class: 'value-row' }, el('span', { class: 'value' }, v.title || t('Untitled'), el('span', { class: 'note' }, ` · ${date(v.updated)}`)), b))
-        }),
-      ),
-    )
-  }
+    return el('li', {}, el('button', { type: 'button', class: 'value-row history-row', 'data-version': String(h.updated), title: t('Open this version'), onclick: open }, el('span', { class: 'value' }, what), el('span', { class: 'note' }, date(h.updated))))
+  })
+  return el('div', { class: 'field-view' }, el('span', { class: 'label', id: 'history-label' }, t('History')), el('ul', { class: 'files saves', 'aria-labelledby': 'history-label' }, rows), el('p', { class: 'note' }, t('Plaintext keeps the last 10 versions.')))
+}
+
+/** Back from an earlier version to the item, where the row it came from has the keyboard. */
+function closeVersion() {
+  const at = ui.version?.updated
+  ui.version = ui.versionItem = null
+  return renderDetail().then(() => detail?.querySelector(`[data-version="${at}"]`)?.focus())
+}
+
+/** An earlier version (`index` into the item's `history`) read-only in the item's place, laid out like the item,
+ *  with Restore…, which asks first, where the item can be changed. */
+async function renderVersion(s, it, index, editable) {
+  const at = it.history[index].updated
+  const was = JSON.stringify(it)
+  let v = null
+  try {
+    v = await ask('version', { ...s, updated: at })
+  } catch {}
+  if (!detail || ui.selected !== s || ui.version?.updated !== at || ui.editing || page()) return
+  ui.versionItem = v
+  const restore =
+    editable &&
+    v &&
+    el('button', {
+      type: 'button',
+      class: 'primary',
+      onclick: async () => {
+        if (!(await ask2(t('Restore the version from {date}', { date: date(at) }), t('The item goes back to how it was then. What it is now stays in its history.'), t('Restore')))) return
+        busy(restore, true)
+        // Only the item as this showed it: another device's change meanwhile asks to look again.
+        ask('restoreVersion', { ...s, index, was }).then(
+          () => ((ui.version = ui.versionItem = null), refresh(), say(t('Version restored'))),
+          (e) => (busy(restore, false), say(explain(e))),
+        )
+      },
+    }, icon('history'), t('Restore…'))
   detail.replaceChildren(
     el(
       'article',
       { class: 'item' },
-      el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back to the list'), back, 'icon-btn only-narrow'), monogram(it.title, { title: it.title, urls: it.urls }), el('div', {}, el('h2', {}, it.title || t('Untitled')), el('p', { class: 'muted' }, `${vaultName({ name: inVault })} · ${t(KINDS.get(it.kind) ?? it.kind ?? /* i18n */ 'Item')}`))),
-      trashed && el('p', { class: 'note' }, t('Deleted {date}. It’s deleted for good 30 days after that.', { date: date(it.trashed) })),
-      el('div', { class: 'item-actions' }, actions),
-      watchNotes(s, writable, watched.find((w) => w.vault === s.vault && w.id === s.id), !it.archived && ui.breached?.find((b) => b.vault === s.vault && b.id === s.id && b.updated === it.updated)),
-      fields,
-      el('p', { class: 'note dates' }, it.created ? t('Created {date}', { date: date(it.created) }) : '', it.updated ? ` · ${t('Updated {date}', { date: date(it.updated) })}` : ''),
+      el(
+        'header',
+        { class: 'item-head' },
+        iconButton('arrow-left', t('Back to the item'), closeVersion, 'icon-btn version-back'),
+        monogram(v?.title ?? it.title, { title: v?.title ?? it.title, urls: v?.urls ?? it.urls }),
+        el('div', {}, el('h2', {}, (v ? v.title : it.title) || t('Untitled')), el('p', { class: 'muted' }, t('Version from {date}', { date: date(at) }))),
+      ),
+      restore && el('div', { class: 'item-actions' }, restore),
+      v ? itemFields(v) : el('p', { class: 'note' }, t("This version can't be read.")),
     ),
+  )
+}
+
+/** A question in a sheet, with Cancel and `label` (`danger`: a red one): resolves to whether it was confirmed. */
+function ask2(title, text, label, danger = false) {
+  return new Promise((done) => {
+    let yes = false
+    const go = el('button', { type: 'button', class: danger ? 'danger' : 'primary', onclick: () => ((yes = true), d.close()) }, label)
+    const no = el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))
+    const d = sheet(title, el('p', {}, text), el('div', { class: 'actions' }, no, go))
+    d.addEventListener('close', () => done(yes))
+    // What can't be undone isn't one Enter away.
+    ;(danger ? no : go).focus()
+  })
+}
+
+/** The item's passkeys (sites, user names, when made), each with Delete where the item can be changed, and how many an
+ *  import couldn't read. */
+function passkeyList(s, p, editable) {
+  if (!p.passkeys.length && !p.unreadable) return null
+  const remove = async (k, b) => {
+    if (!(await ask2(t('Delete the passkey for {site}?', { site: k.rp_id }), t("You won't be able to sign in to that site with it on any of your devices. This can't be undone."), t('Delete'), true))) return
+    busy(b, true)
+    try {
+      await ask('removePasskey', { ...s, credentialId: k.credential_id })
+      say(t('Passkey deleted'))
+      refresh()
+    } catch (e) {
+      busy(b, false)
+      say(explain(e))
+    }
+  }
+  const rows = p.passkeys.map((k) => {
+    const sub = [k.user_name, k.created > 0 && t('Created {date}', { date: date(k.created) })].filter(Boolean).join(' · ')
+    const off = editable && iconButton('trash-2', t('Delete the passkey for {site}', { site: k.rp_id }), () => remove(k, off))
+    return el('li', { class: 'value-row' }, icon('key-round'), el('span', { class: 'value' }, k.rp_id, sub && el('span', { class: 'note' }, ` · ${sub}`)), off)
+  })
+  return el(
+    'div',
+    { class: 'field-view' },
+    el('span', { class: 'label', id: 'passkeys-label' }, t('Passkeys')),
+    rows.length ? el('ul', { class: 'files', 'aria-labelledby': 'passkeys-label' }, rows) : null,
+    p.unreadable > 0 && el('p', { class: 'note' }, t("{n} passkeys couldn't be imported.", { n: p.unreadable })),
   )
 }
 
@@ -2169,6 +2274,7 @@ function editLatest(sel) {
 }
 
 function edit(s, it) {
+  ui.version = ui.versionItem = null
   // `was`: the item as the editor opened it, to tell at Save whether another device changed it meanwhile.
   ui.editing = { item: structuredClone(it), was: JSON.stringify(it), key: s.key, vault: s.vault, id: s.id, fresh: false, dirty: false }
   renderDetail()
@@ -3244,9 +3350,10 @@ let breachRun = 0 // which breach check is the current one: locking or turning i
 async function renderWatch(quiet = false) {
   let list = null
   let live = []
+  let off = []
   let failed = null
   try {
-    ;[list, live] = await Promise.all([ask('watchtower'), ask('items', { which: 'all' })])
+    ;[list, live, off] = await Promise.all([ask('watchtower'), ask('items', { which: 'all' }), ask('watchDismissed')])
   } catch (e) {
     failed = explain(e)
   }
@@ -3254,7 +3361,7 @@ async function renderWatch(quiet = false) {
   const on = !!ui.settings?.breachCheck
   // Only what the check said of passwords still there and unchanged (an edit moves `updated`), not archived or deleted.
   const breached = (ui.breached ?? []).filter((b) => live.some((r) => r.vault === b.vault && r.id === b.id && r.updated === b.updated))
-  const shown = JSON.stringify([list, breached, on, ui.checking, ui.breachError, failed])
+  const shown = JSON.stringify([list, off, breached, on, ui.checking, ui.breachError, failed])
   if (quiet && shown === drawnWatch) return
   drawnWatch = shown
   if (on && !ui.breached && !ui.checking && !ui.breachError) checkBreaches()
@@ -3262,6 +3369,7 @@ async function renderWatch(quiet = false) {
   const known = on && ui.breached
   const stat = (label, n) => el('li', n == null ? { 'aria-label': t('{label}: not checked', { label }) } : {}, el('strong', { class: n ? 'warn' : '' }, n == null ? '–' : String(n)), el('span', {}, label))
   const sub = (w) => (w.count ? t('Seen in {n} breaches', { n: w.count }) : w.reused_with ? t('Used in {n} other items', { n: w.reused_with }) : w.subtitle || '')
+  // `fixable`: Change for the password; 'dismiss' or 'show': the two-factor suggestion dismissed, or shown again.
   const group = (title, rows, fixable) =>
     rows.length > 0 &&
     el(
@@ -3272,8 +3380,22 @@ async function renderWatch(quiet = false) {
         'ul',
         { class: 'watch-list' },
         rows.map((w) => {
-          const fix = fixable && w.writable && el('button', { type: 'button', 'aria-label': t('Change the password of {title}', { title: w.title || t('Untitled') }), 'data-k': `change ${title} ${w.vault} ${w.id}` }, t('Change'))
-          if (fix) fix.onclick = () => changeItemPassword(w, fix)
+          const name = w.title || t('Untitled')
+          const two = fixable === 'dismiss' || fixable === 'show'
+          const fix =
+            fixable &&
+            w.writable &&
+            (two
+              ? // Named with the item for screen readers (its title, hidden), and one `data-k` for both, so the focus
+                // follows the item from one group to the other.
+                el(
+                  'button',
+                  { type: 'button', title: fixable === 'dismiss' ? t('Stop suggesting two-factor for {title}', { title: name }) : t('Suggest two-factor for {title} again', { title: name }), 'data-k': `two-factor ${w.vault} ${w.id}` },
+                  fixable === 'dismiss' ? t('Dismiss') : t('Show again'),
+                  el('span', { class: 'sr-only' }, ` ${name}`),
+                )
+              : el('button', { type: 'button', 'aria-label': t('Change the password of {title}', { title: name }), 'data-k': `change ${title} ${w.vault} ${w.id}` }, t('Change')))
+          if (fix) fix.onclick = () => (two ? dismissTwoFactor(w, fixable === 'dismiss', fix) : changeItemPassword(w, fix))
           return el(
             'li',
             {},
@@ -3329,7 +3451,8 @@ async function renderWatch(quiet = false) {
       group(t('Weak passwords'), of('weak'), true),
       group(t('Reused passwords'), of('reused'), true),
       group(t('Unsecured websites'), of('unsecured'), false),
-      group(t('Two-factor available'), of('no_two_factor'), false),
+      group(t('Two-factor available'), of('no_two_factor'), 'dismiss'),
+      group(t('Dismissed'), off ?? [], 'show'),
     ),
   )
   detail.scrollTop = top
@@ -3364,26 +3487,48 @@ function openFrom(w) {
   select(w)
 }
 
-/** The notes on an item Watchtower flags (UI.md "Item detail"), with Change for its password. */
-function watchNotes(s, writable, w, b) {
+/** The notes on an item Watchtower flags (UI.md "Item detail"), with Change for its password, and Dismiss on the
+ *  two-factor one (UI.md "Watchtower" → Dismissing). */
+function watchNotes(s, writable, w, b, title) {
   // A vault two of your accounts share: Change goes through the one that may write to it.
   const through = writable ? s : [w, b].find((x) => x?.writable)
+  // Each note, and whether it's the two-factor one, which can be dismissed where the item can be changed.
   const lines = [
-    b && t('This password appeared in {n} data breaches. Change it.', { n: b.count }),
-    ...(w?.findings ?? []).map(
-      (f) =>
-        ({
-          weak: t('This password is easy to guess. Change it.'),
-          reused: t('This password is reused in {n} other items. Change it.', { n: w.reused_with }),
-          unsecured: t('This website address doesn’t use https, so anyone on the network can see what you send it.'),
-          no_two_factor: t('If this site offers two-factor sign-in, add its one-time code here.'),
-        })[f],
-    ),
-  ].filter(Boolean)
+    b && [t('This password appeared in {n} data breaches. Change it.', { n: b.count })],
+    ...(w?.findings ?? []).map((f) => [
+      {
+        weak: t('This password is easy to guess. Change it.'),
+        reused: t('This password is reused in {n} other items. Change it.', { n: w.reused_with }),
+        unsecured: t('This website address doesn’t use https, so anyone on the network can see what you send it.'),
+        no_two_factor: t('If this site offers two-factor sign-in, add its one-time code here.'),
+      }[f],
+      f === 'no_two_factor',
+    ]),
+  ].filter((l) => l?.[0])
   if (!lines.length) return null
   const fix = through && (b || w.findings.some((f) => f === 'weak' || f === 'reused')) && el('button', { type: 'button' }, icon('refresh-cw'), t('Change password'))
   if (fix) fix.onclick = () => changeItemPassword(through, fix)
-  return el('div', { class: 'watch-notes', role: 'note', 'aria-label': t('Watchtower') }, lines.map((line) => el('p', {}, icon('triangle-alert'), line)), fix)
+  const off = () => el('button', { type: 'button', class: 'link', title: t('Stop suggesting two-factor for this item, on every device'), onclick: (e) => dismissTwoFactor({ ...through, title }, true, e.currentTarget).then(() => document.activeElement === document.body && detail?.querySelector('.item-actions button')?.focus()) }, t('Dismiss'))
+  return el('div', { class: 'watch-notes', role: 'note', 'aria-label': t('Watchtower') }, lines.map(([line, two]) => el('p', {}, icon('triangle-alert'), el('span', {}, line), two && through && off())), fix)
+}
+
+/** Dismiss Watchtower's two-factor suggestion for an item (`w`: its key, vault, id and title), or show it again, on
+ *  every device; a dismissal has Undo on its toast. */
+async function dismissTwoFactor(w, dismissed, b) {
+  if (b) busy(b, true)
+  try {
+    await ask('setDismissed', { key: w.key, vault: w.vault, id: w.id, dismissed })
+  } catch (e) {
+    if (b?.isConnected) busy(b, false)
+    return say(explain(e))
+  }
+  renderList()
+  const shown = renderDetail()
+  renderSide()
+  const title = w.title || t('Untitled')
+  if (dismissed) toast(t('Stopped suggesting two-factor for {title}', { title }), { label: t('Undo'), run: () => dismissTwoFactor(w, false) })
+  // Drawn again: the note's Dismiss waits for it to put the keyboard back in the item.
+  return shown
 }
 
 /** Change (UI.md "Watchtower"): a fresh password, first kept in the item's history so going to the
@@ -5604,6 +5749,17 @@ addEventListener('keydown', (e) => {
   } else if (k === 'escape' && many() && (!typing || document.activeElement === search)) {
     // Escape anywhere goes back to one item.
     toOne()
+  } else if (mod && e.code === 'KeyC' && (!typing || (document.activeElement === search && search.selectionStart === search.selectionEnd && !ui.editing)) && !getSelection().toString() && ui.selected && ui.version?.s === ui.selected && !page()) {
+    // An earlier version open: from it, as its copy buttons do (nothing, from one that can't be read).
+    const v = ui.versionItem
+    e.preventDefault()
+    if (!v) return
+    if (e.altKey) {
+      const code = v.totp && totp(v.totp, Date.now() / 1000)
+      if (code) copy(JSON.parse(code)[0])
+      else if (v.totp) say(t('That one-time code setting isn’t valid.'))
+    } else if (e.shiftKey) v.username && copy(v.username)
+    else if (v.password) copy(v.password)
   } else if (mod && e.code === 'KeyC' && (!typing || (document.activeElement === search && search.selectionStart === search.selectionEnd && !ui.editing)) && !getSelection().toString() && ui.selected && !page()) {
     // The item's password, username (Shift) or one-time code (Alt), as the item has it now.
     e.preventDefault()
@@ -5628,6 +5784,7 @@ addEventListener('keydown', (e) => {
       return ui.selected ? renderDetail() : back()
     }
     if (shell.classList.contains('side-open')) return shell.classList.remove('side-open')
+    if (ui.version && ui.version.s === ui.selected && !page()) return closeVersion()
     // Esc leaves Settings, Watchtower, Agents, Vaults and sharing and the Inbox too, as the shortcuts say.
     if (ui.which === 'agents' && ui.agent) return closeAgent()
     if (page()) {

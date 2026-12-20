@@ -206,6 +206,10 @@ header.bar { display: flex; align-items: center; gap: 6px; padding: 10px; border
 .files > li { gap: 10px; }
 .files > li > .icon { flex: none; color: var(--muted); }
 .add-file { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; }
+/* History: what each save changed, an earlier one opening in the item's place. */
+.saves .note { flex: none; white-space: nowrap; }
+.history-row { width: 100%; gap: 10px; border: 0; background: none; padding: 0 4px; color: var(--fg); text-align: start; font: inherit; }
+.history-row:hover { background: var(--surface); }
 .history { margin-top: 16px; }
 .history summary { cursor: pointer; color: var(--muted); min-height: 32px; }
 .dates { margin-top: 20px; }
@@ -244,6 +248,8 @@ header.bar { display: flex; align-items: center; gap: 6px; padding: 10px; border
 .watch-notes p { display: flex; gap: 8px; margin: 6px 0; color: var(--warn); font-size: 14px; }
 .watch-notes p .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .watch-notes button { margin: 6px 0; }
+.watch-notes p > span { flex: 1; }
+.watch-notes p > button.link { margin: 0; flex: none; }
 .change-note { border-inline-start-color: var(--accent); }
 .change-note p { margin: 6px 0; font-size: 14px; }
 .change-note a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; }

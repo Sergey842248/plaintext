@@ -2481,8 +2481,7 @@ impl PlaintextApp {
         let r = rows.iter().find(|r| r.account == account && r.vault.to_string() == vault && r.id.to_string() == id).ok_or_else(|| not_found("that item"))?;
         Ok(ItemPasskeys {
             passkeys: r.item.passkeys.iter().map(|p| PasskeyData { credential_id: p.credential_id.0.clone(), rp_id: p.rp_id.clone(), user_name: p.user_name.clone(), created: p.created }).collect(),
-            unreadable: r.item.extra.get("bitwarden_passkeys").and_then(|v| v.as_array()).map_or(0, |a| a.len() as u32)
-                + r.item.extra.get("cxf_credentials").and_then(|v| v.as_array()).map_or(0, |a| a.iter().filter(|c| c["type"] == "passkey").count() as u32),
+            unreadable: r.item.unreadable_passkeys(),
         })
     }
 
@@ -2518,11 +2517,7 @@ impl PlaintextApp {
     /// device: it syncs with the item, without making a new version.
     pub fn set_dismissed(&self, account: String, vault: String, id: String, finding: Finding, dismissed: bool) -> Res<()> {
         let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
-        self.local_first(&account, &vid, |s| {
-            let mut it = get_item(s, &vid, &iid)?;
-            it.exclude(tools::Finding::from(finding).name(), dismissed);
-            Ok(s.put_item(&vid, iid, it)?)
-        })
+        self.local_first(&account, &vid, |s| Ok(s.set_dismissed(&vid, iid, &tools::Finding::from(finding), dismissed)?))
     }
 
     /// Parse and save imported data into one account. Source vaults land in its
@@ -4003,6 +3998,8 @@ pub mod webauthn;
 
 mod site_icons;
 pub use site_icons::{BrandLayer, BrandTile, brand_tile, item_brand, site_icon_host};
+/// How the apps say an item's History lines in their languages.
+pub use plaintext_client::changes::change_line;
 
 #[cfg(any(target_os = "macos", feature = "usb-key"))]
 pub mod usb_key;
