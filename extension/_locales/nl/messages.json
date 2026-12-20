@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Klik op Plaintext in de werkbalk om een login te kiezen, of druk op $1 om de best passende in te vullen."
+  },
+  "unlockAsk": {
+    "message": "Inloggen op $1 met Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext is vergrendeld."
+  },
+  "notNow": {
+    "message": "Niet nu"
+  },
+  "unlock": {
+    "message": "Ontgrendelen"
+  },
+  "unlockFromToolbar": {
+    "message": "Klik op Plaintext in de werkbalk om het te ontgrendelen. Deze pagina logt in zodra het open is."
+  },
+  "openApp": {
+    "message": "Open de Plaintext-app op deze computer."
   }
 }

@@ -43,7 +43,7 @@ async function ext(fn, ...args) {
   return d.executeAsyncScript(`const done = arguments[arguments.length - 1]; (${fn})(...Array.from(arguments).slice(0, -1)).then(done, (e) => done('ERR ' + e))`, ...args)
 }
 const ask = (msg) => ext((msg) => browser.runtime.sendMessage(msg), msg)
-const prefs = (v) => ext((v) => browser.storage.local.set({ autofill: v }), v)
+const prefs = (v) => ext((v) => browser.storage.local.set({ autofill: { ...v, v: 2 } }), v)
 /** Every tab's sign-in forgotten: a new one in the same tab within 2 minutes would otherwise be taken for the page
  *  coming back to its form (the loop guard). */
 const fresh = () =>
@@ -73,7 +73,8 @@ const shot = async (name) => {
 }
 // WebDriver can't enter a frame in a closed shadow root, so the picker is checked through what the background
 // offered the tab (`picker:<tabId>`, which the content script shows at once; the screenshots show it), and its rows
-// are clicked where the card draws them: 4px under the field, the first row's middle 72px down, 54px apart.
+// are clicked where the card draws them: offered as the page loads, its frame sits in the page's top right corner (4px
+// down, 2px in, 364px wide), the first row's middle 88px down and 114px in, 54px apart.
 async function picker(timeout = 8000) {
   for (const end = Date.now() + timeout; Date.now() < end; await sleep(250)) {
     const offered = await ext(async () => {
@@ -89,11 +90,11 @@ async function picker(timeout = 8000) {
   await d.switchTo().window(siteHandle)
   return false
 }
-/** Click row `n` of the picker under `css`. */
+/** Click row `n` of the picker offered on the page (`css`: the field it's for, which no longer places it). */
 async function pickRow(n, css) {
   await d.switchTo().window(siteHandle)
-  const r = await d.executeScript(`const r = document.querySelector(${JSON.stringify(css)}).getBoundingClientRect(); return [r.left, r.bottom]`)
-  await d.actions().move({ x: Math.round(r[0] + 100), y: Math.round(r[1] + 4 + 72 + 54 * n), origin: 'viewport' }).click().perform()
+  const w = await d.executeScript(`return document.querySelector(${JSON.stringify(css)}) && innerWidth`)
+  await d.actions().move({ x: Math.round(w - 366 + 114), y: Math.round(4 + 84 + 54 * n), origin: 'viewport' }).click().perform()
 }
 async function waitUrl(re, timeout = 10000) {
   await d.switchTo().window(siteHandle)
@@ -151,6 +152,9 @@ check((await waitUrl(/\/steps\/done/)) && codeOk(await got()), `Google-style cod
 await forget()
 await prefs({ auto: false, picker: false })
 await go(`${SITE}/steps/code?u=alice@example.com`)
+// Sign in automatically on only now, so the page didn't sign in as it loaded: the popup's Fill then signs in too.
+await sleep(1000)
+await prefs({ auto: true, picker: false })
 await ext(async () => {
   const [t] = await browser.tabs.query({ url: ['http://localhost/*'] })
   await browser.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
@@ -169,8 +173,7 @@ await sleep(1500)
 // (The popup closes itself after a fill.)
 if ((await d.getAllWindowHandles()).includes(popupHandle)) await d.switchTo().window(popupHandle).then(() => d.close()).catch(() => {})
 await d.switchTo().window(siteHandle)
-const filled = await d.findElement(By.css('#totpPin')).getAttribute('value')
-check(codeOk(filled), `the popup's Fill on the code step fills the code (${filled})`)
+check((await waitUrl(/\/steps\/done/)) && codeOk(await got()), `the popup's Fill on the code step fills the code and presses Next (${await got()})`)
 
 // Two accounts' logins for the site.
 if (process.env.BOB_SK) {

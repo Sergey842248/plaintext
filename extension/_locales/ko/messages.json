@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "툴바에서 Plaintext를 클릭해 로그인 정보를 고르거나, $1을(를) 눌러 가장 잘 맞는 로그인 정보를 채우세요."
+  },
+  "unlockAsk": {
+    "message": "Plaintext로 $1에 로그인할까요?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext가 잠겨 있어요."
+  },
+  "notNow": {
+    "message": "나중에"
+  },
+  "unlock": {
+    "message": "잠금 해제"
+  },
+  "unlockFromToolbar": {
+    "message": "툴바에서 Plaintext를 클릭해 잠금 해제하세요. 열리면 이 페이지에서 로그인합니다."
+  },
+  "openApp": {
+    "message": "이 컴퓨터에서 Plaintext 앱을 여세요."
   }
 }

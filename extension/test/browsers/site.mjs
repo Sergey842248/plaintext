@@ -6,6 +6,12 @@ const login = page('Demo shop: sign in', `<h1>Demo shop</h1><form method=post ac
 <label>Email<input name=email type=email autocomplete=username></label>
 <label>Password<input name=password type=password autocomplete=current-password></label>
 <button type=submit>Sign in</button></form>`)
+// A password field with the page's own show-password button drawn over its right end, as LinkedIn's.
+const eye = page('Demo shop: sign in', `<h1>Demo shop</h1><form method=post action=/welcome>
+<label>Email<input name=email type=email autocomplete=username></label>
+<label>Password<span style="position:relative;display:block"><input name=password type=password autocomplete=current-password style="padding-right:64px">
+<button type=button id=eye style="position:absolute;right:8px;top:8px;width:48px;margin:0;padding:10px 0;background:#ddd;border:0">Show</button></span></label>
+<button type=submit>Sign in</button></form>`)
 const signup = page('Demo shop: create account', `<h1>Create your account</h1><form method=post action=/welcome>
 <label>Email<input name=email type=email autocomplete=username></label>
 <label>Password<input name=pw1 type=password autocomplete=new-password></label>
@@ -162,8 +168,11 @@ const stepPassword = steps('Sign in', `<h1>Welcome</h1><div id=chip></div><p id=
 <div id=passwordNext><button type=button><span>Next</span></button></div><button type=button>Forgot password?</button>
 <script>chip.textContent = q.get('u'); const n = Number(sessionStorage.tries ?? 0); if (q.get('err')) err.textContent = 'Wrong password. Try again.'
 passwordNext.onclick = () => { if (!p.value) return; sessionStorage.tries = n + 1; if (q.get('fail') || p.value !== 'hunter2-demo') return go('/steps/password', { err: 1 }); go('/steps/code', {}) }</script>`)
+// Google keeps hidden copies of the email and password fields on its steps, for password managers (aria-hidden, tabindex -1).
 const stepCode = steps('2-Step Verification', `<h1>2-Step Verification</h1><div id=chip data-email></div><p>Get a verification code from the Google Authenticator app</p>
 <input type=tel id=totpPin name=totpPin pattern="[0-9 ]*" autocomplete=off aria-label="Enter code" dir=ltr>
+<input type=email name=identifier autocomplete=username tabindex=-1 aria-hidden=true style="position:absolute;left:-9999px;width:200px;height:20px">
+<input type=password name=hiddenPassword tabindex=-1 aria-hidden=true style="position:absolute;left:-9999px;width:200px;height:20px">
 <div style="display:flex;gap:8px"><button type=button>Try another way</button><div id=totpNext><button type=button><span>Next</span></button></div></div>
 <script>chip.textContent = q.get('u'); chip.dataset.email = q.get('u') ?? ''; totpNext.onclick = () => totpPin.value && go(q.get('next') ?? '/steps/done', { c: totpPin.value })</script>`)
 const stepDone = steps('Signed in', `<h1>Signed in</h1><p id=got></p><script>got.textContent = q.get('u') + ' ' + q.get('c')</script>`)
@@ -195,6 +204,6 @@ function serve(port, routes) {
   }).listen(port, '127.0.0.1')
 }
 const [a, b] = [Number(process.argv[2]), Number(process.argv[3])]
-serve(a, { '/login': login, '/signup': signup, '/offsite': offsite, '/formaction': formaction, '/outside': outside, '/mailto': mailto, '/image': image, '/scripted': scripted, '/otp': otp, '/otp-named': otpNamed, '/login-otp': loginOtp, '/postcode': postcode, '/cvv': notCode('security_code', 'inputmode=numeric maxlength=4'), '/promo': notCode('code', 'maxlength=8'), '/split': split, '/otp-offsite': otpOffsite, '/user-first': userFirst, '/otp-hidden': otpHidden, '/otp-switch': otpSwitch, '/framed': framed, '/csp-sandbox': login, '/framed-sandbox': framedSandbox, '/checkout': checkout, '/checkout-more': checkoutMore, '/login-rewrite': loginRewrite, '/login-caret': loginCaret, '/login-drop': loginDrop, '/card-only': cardOnly, '/pay-hidden': payHidden, '/pay-short': payShort, '/pay': payFrames(`http://127.0.0.1:${process.argv[3]}`), '/steps/user': stepUser, '/steps/password': stepPassword, '/steps/code': stepCode, '/steps/done': stepDone, '/steps/chooser': chooser, '/reauth': reauth, '/covered-login': coveredLogin, '/welcome': (b) => page('Welcome', `<h1>Welcome</h1><p id=got>${new URLSearchParams(b).get('email') ?? ''}</p><a id=out href=/login>Sign out</a>`) })
+serve(a, { '/login': login, '/eye': eye, '/signup': signup, '/offsite': offsite, '/formaction': formaction, '/outside': outside, '/mailto': mailto, '/image': image, '/scripted': scripted, '/otp': otp, '/otp-named': otpNamed, '/login-otp': loginOtp, '/postcode': postcode, '/cvv': notCode('security_code', 'inputmode=numeric maxlength=4'), '/promo': notCode('code', 'maxlength=8'), '/split': split, '/otp-offsite': otpOffsite, '/user-first': userFirst, '/otp-hidden': otpHidden, '/otp-switch': otpSwitch, '/framed': framed, '/csp-sandbox': login, '/framed-sandbox': framedSandbox, '/checkout': checkout, '/checkout-more': checkoutMore, '/login-rewrite': loginRewrite, '/login-caret': loginCaret, '/login-drop': loginDrop, '/card-only': cardOnly, '/pay-hidden': payHidden, '/pay-short': payShort, '/pay': payFrames(`http://127.0.0.1:${process.argv[3]}`), '/steps/user': stepUser, '/steps/password': stepPassword, '/steps/code': stepCode, '/steps/done': stepDone, '/steps/chooser': chooser, '/reauth': reauth, '/covered-login': coveredLogin, '/welcome': (b) => page('Welcome', `<h1>Welcome</h1><p id=got>${new URLSearchParams(b).get('email') ?? ''}</p><a id=out href=/login>Sign out</a>`) })
 serve(b, { '/gsite': googleSite(`http://localhost:${a}`), '/steps/done': stepDone, '/card-only': cardOnly, '/otp': otp, '/frame': page('Framing page', `<h1>Another site</h1><iframe src="http://localhost:${a}/login" width=460 height=420></iframe>`), '/steal': 'stolen' })
 console.log('site up')

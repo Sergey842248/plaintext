@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Cliquez sur Plaintext dans la barre d’outils pour choisir un identifiant, ou appuyez sur $1 pour remplir le meilleur."
+  },
+  "unlockAsk": {
+    "message": "Se connecter à $1 avec Plaintext ?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext est verrouillé."
+  },
+  "notNow": {
+    "message": "Pas maintenant"
+  },
+  "unlock": {
+    "message": "Déverrouiller"
+  },
+  "unlockFromToolbar": {
+    "message": "Cliquez sur Plaintext dans la barre d’outils pour le déverrouiller. Cette page se connecte dès qu’il est ouvert."
+  },
+  "openApp": {
+    "message": "Ouvrez l’app Plaintext sur cet ordinateur."
   }
 }

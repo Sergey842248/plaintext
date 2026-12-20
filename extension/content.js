@@ -29,7 +29,10 @@
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'
   }
-  const usable = (el) => !el.disabled && !el.readOnly && shown(el)
+  // Not a copy kept from people: Google's steps keep hidden email and password fields for password managers to read
+  // (aria-hidden, out of the tab order), which would make its code step look like a password step.
+  const kept = (el) => el.closest('[aria-hidden=true]') || (el.localName === 'input' && el.getAttribute('tabindex') === '-1')
+  const usable = (el) => !el.disabled && !el.readOnly && shown(el) && !kept(el)
   // A password box marked as a one-time-code field is the code's, not the password's.
   const passwords = (scope = document) => [...scope.querySelectorAll('input[type=password]')].filter((i) => usable(i) && !codeLike(i))
   const TEXTY = ['text', 'email', 'tel', '']
@@ -578,7 +581,9 @@
       font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #fbfbf8; color: #1b1b19;
       border: 1px solid #e4e3dc; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
     .toast p { margin: 0; }
-    .row { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .toast .muted { color: #6b6a63; font-size: 13px; margin-top: 2px; }
+    .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+    button.primary { background: #1f7a4d; border-color: #1f7a4d; color: #fff; }
     button { font: inherit; border-radius: 8px; padding: 6px 14px; min-height: 32px; cursor: pointer; border: 1px solid #e4e3dc; background: #f3f2ec; color: #1b1b19; }
     .mark { position: fixed; width: 22px; height: 22px; padding: 0; min-height: 0; border: 0; border-radius: 6px; background: #1f7a4d; color: #fff; display: grid; place-items: center; }
     .mark svg { width: 14px; height: 14px; }
@@ -587,6 +592,7 @@
     @media (prefers-color-scheme: dark) {
       .toast { background: #191917; color: #ecebe5; border-color: #282825; }
       button { background: #1d1d1b; color: #ecebe5; border-color: #282825; } .mark { background: #4cc38a; color: #0d1f16; }
+      button.primary { background: #4cc38a; border-color: #4cc38a; color: #0d1f16; } .toast .muted { color: #9b9a92; }
     }`
   root.append(style)
   const attach = () => host.isConnected || document.documentElement.append(host)
@@ -599,8 +605,9 @@
   /** A message in the browser's language (_locales, written by tools/i18n.py MESSAGES: a content script can't load
    *  the pages' catalogs, so it doesn't follow the language chosen in Settings), or the English. */
   const say = (name, en, subs) => globalThis.chrome?.i18n?.getMessage(name, subs) || en
-  /** A note with a Close button (only for the mark's fallback below). */
-  function note(text) {
+  /** A note in the page's top right corner: `text`, a smaller `sub` line, and buttons `[label, onClick, primary]`
+   *  (Close when none), each acting only on a real click. */
+  function note(text, buttons = [[say('close', 'Close'), closeToast]], sub = '') {
     closeToast()
     attach()
     toastEl = document.createElement('div')
@@ -608,14 +615,54 @@
     toastEl.setAttribute('role', 'status')
     const p = document.createElement('p')
     p.textContent = text
-    const close = document.createElement('button')
-    close.textContent = say('close', 'Close')
-    close.addEventListener('click', (e) => e.isTrusted && closeToast())
+    toastEl.append(p)
+    if (sub) {
+      const q = document.createElement('p')
+      q.className = 'muted'
+      q.textContent = sub
+      toastEl.append(q)
+    }
     const row = document.createElement('div')
     row.className = 'row'
-    row.append(close)
-    toastEl.append(p, row)
+    for (const [label, act, primary] of buttons) {
+      const b = document.createElement('button')
+      b.textContent = label
+      if (primary) b.className = 'primary'
+      b.addEventListener('click', (e) => e.isTrusted && act())
+      row.append(b)
+    }
+    toastEl.append(row)
     root.append(toastEl)
+  }
+
+  /** Plaintext is locked on a login step: Sign in with Plaintext? Unlock opens it (the app's own unlock when paired,
+   *  else the toolbar popup), and once it's open the background has the page look at its step again, which signs in. */
+  let prompting = false
+  function unlockPrompt() {
+    if (prompting) return
+    prompting = true
+    const done = () => {
+      prompting = false
+      closeToast()
+    }
+    const site = location.hostname.replace(/^www\./, '')
+    note(
+      say('unlockAsk', `Sign in to ${site} with Plaintext?`, [site]),
+      [
+        [say('notNow', 'Not now'), () => (done(), ask({ action: 'unlockPrompt', op: 'quiet' }))],
+        [
+          say('unlock', 'Unlock'),
+          async () => {
+            done()
+            const r = await ask({ action: 'unlockPrompt', op: 'unlock' })
+            if (r === false) note(say('unlockFromToolbar', 'Click Plaintext in the toolbar to unlock it. This page signs in once it’s open.'))
+            else if (r === 'no_app') note(say('openApp', 'Open the Plaintext app on this computer.'))
+          },
+          true,
+        ],
+      ],
+      say('unlockLocked', 'Plaintext is locked.'),
+    )
   }
 
   // Lets the background show a waiting save on the toolbar button again after
@@ -721,8 +768,11 @@
     // Both settings off: nothing more to look for on this page.
     if (r?.off) return watcher.disconnect()
     if (r?.choose) return chooseAccount(r.choose)
+    if (r?.unlock) return unlockPrompt()
     if (r?.nonce && reported === s.field && s.field.isConnected) {
-      offer = { nonce: r.nonce, field: s.field }
+      // Offered as the page loads (several logins, say): in the page's top right corner, as other password managers
+      // ask; the mark opens it under the field.
+      offer = { nonce: r.nonce, field: s.field, corner: true }
       closed = false
       showPicker(s.field)
     }
@@ -767,7 +817,7 @@
     try {
       box.showPopover()
     } catch {}
-    pick = { box, frame, field: at }
+    pick = { box, frame, field: at, corner: Boolean(offer.corner) }
     placePicker()
   }
   ownUiBox = () => pick?.box.getBoundingClientRect() ?? null
@@ -780,6 +830,11 @@
   function placePicker() {
     if (!pick) return
     if (!pick.field.isConnected || !usable(pick.field)) return hidePicker()
+    if (pick.corner) {
+      pick.box.style.top = '4px'
+      pick.box.style.left = `${Math.max(0, innerWidth - pick.box.offsetWidth - 2)}px`
+      return
+    }
     const r = pick.field.getBoundingClientRect()
     const h = pick.box.offsetHeight
     const below = r.bottom + h - 8 <= innerHeight || r.top < h
@@ -848,6 +903,15 @@
       f?.focus()
     }
     if (msg.op === 'clickGoogle') googleButton()?.click()
+    // Plaintext was unlocked from the prompt: the step anew, which now signs in.
+    if (msg.op === 'relook') {
+      if (prompting) {
+        prompting = false
+        closeToast()
+      }
+      reported = null
+      report()
+    }
     return false
   })
 
@@ -868,6 +932,25 @@
   }
   mark.append(svg)
   let field = null
+  /** How far in from the field's right edge the mark goes: left of the page's own icons drawn over the field (a
+   *  show-password eye, a clear button), measured when the field takes focus. */
+  let inset = 28
+  function insetFor(f) {
+    const r = f.getBoundingClientRect()
+    const y = r.top + r.height / 2
+    let left = r.right
+    // From the right edge in to the field's middle: whatever is drawn on top there that isn't the field.
+    for (let x = r.right - 2; x > r.left + r.width / 2; x -= 3) {
+      const top = document.elementsFromPoint(x, y).find((e) => e !== host)
+      // Not its own label's text (a floating label), though a button or icon inside the label counts; nor something
+      // laid over most of it (a page's own overlay).
+      if (!top || top === f || f.contains(top) || top.contains(f)) continue
+      if (!top.closest('button, [role=button], a, svg, img, i') && [...(f.labels ?? [])].some((l) => l.contains(top))) continue
+      const b = top.getBoundingClientRect()
+      if (b.width <= r.width / 2) left = Math.min(left, b.left, x)
+    }
+    return Math.min(Math.max(28, r.right - left + 28), r.width / 2)
+  }
   // Keep the field focused while the mark is clicked.
   mark.addEventListener('mousedown', (e) => e.preventDefault())
   mark.addEventListener('click', async (e) => {
@@ -875,7 +958,12 @@
     const at = field
     closed = false
     // The picker, even where it was closed with Not now; it's the extension's own frame, which the page can't read.
-    if (offer) return showPicker(at)
+    if (offer) {
+      // From the mark: under the field, wherever it was offered.
+      offer.corner = false
+      if (pick) pick.corner = false
+      return showPicker(at)
+    }
     const s = loginStep()
     const r = await ask({ action: 'pickerOpen', kind: s?.kind ?? (at.type === 'password' ? 'password' : codeLike(at) ? 'code' : 'username'), emails: shownEmails(), typed: s?.typed ?? '', google: Boolean(googleButton()) })
     if (r?.nonce) {
@@ -895,7 +983,7 @@
     if (!field?.isConnected) return hideMark()
     const r = field.getBoundingClientRect()
     mark.style.top = `${r.top + (r.height - 22) / 2}px`
-    mark.style.left = `${r.right - 28}px`
+    mark.style.left = `${r.right - inset}px`
   }
   function hideMark() {
     mark.remove()
@@ -909,6 +997,7 @@
       const isLogin = t === reported || t.type === 'password' || (TEXTY.includes(t.type) && passwords(t.form ?? document).length && usernameFor(passwords(t.form ?? document)[0]) === t) || (codeLike(t) && loginFields().otp === t)
       if (!isLogin || t.getBoundingClientRect().width < 80) return
       field = t
+      inset = insetFor(t)
       attach()
       root.append(mark)
       place()

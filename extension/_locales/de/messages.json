@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Klicke in der Symbolleiste auf Plaintext, um ein Login auszuwählen, oder drücke $1, um das passendste auszufüllen."
+  },
+  "unlockAsk": {
+    "message": "Mit Plaintext bei $1 anmelden?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext ist gesperrt."
+  },
+  "notNow": {
+    "message": "Nicht jetzt"
+  },
+  "unlock": {
+    "message": "Entsperren"
+  },
+  "unlockFromToolbar": {
+    "message": "Klicke in der Symbolleiste auf Plaintext, um es zu entsperren. Diese Seite meldet dich an, sobald es offen ist."
+  },
+  "openApp": {
+    "message": "Öffne die Plaintext-App auf diesem Computer."
   }
 }

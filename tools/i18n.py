@@ -64,7 +64,8 @@ CATEGORIES = {"zero", "one", "two", "few", "many", "other"}
 # Plural categories that stand for exactly one number, so their form may say it in words instead of {n}.
 EXACT = {"ar": ("zero", "one", "two")}
 
-# The extension's chrome.i18n messages (manifest, context menu, content script): name -> English. {keys} becomes $1.
+# The extension's chrome.i18n messages (manifest, context menu, content script): name -> English. Its one {placeholder}
+# ({keys}, {site}) becomes $1.
 MESSAGES = {
     "description": "Fills and saves logins from Plaintext vaults, post-quantum encrypted on your devices before servers see them.",
     "fill": "Fill the best login for this page",
@@ -73,6 +74,12 @@ MESSAGES = {
     "close": "Close",
     "openFromMenu": "Open Plaintext from the browser’s menu, under Extensions, to choose a login.",
     "openFromToolbar": "Click Plaintext in the toolbar to choose a login, or press {keys} to fill the best one.",
+    "unlockAsk": "Sign in to {site} with Plaintext?",
+    "unlockLocked": "Plaintext is locked.",
+    "notNow": "Not now",
+    "unlock": "Unlock",
+    "unlockFromToolbar": "Click Plaintext in the toolbar to unlock it. This page signs in once it’s open.",
+    "openApp": "Open the Plaintext app on this computer.",
 }
 # Safari refuses a longer manifest description; Chrome's limit is 132.
 DESCRIPTION_MAX = 112
@@ -408,7 +415,7 @@ def generated(k):
         msgs = {}
         for n, s in MESSAGES.items():
             v = d.get(s, s)
-            msgs[n] = {"message": v.replace("{keys}", "$1")}
+            msgs[n] = {"message": re.sub(r"\{\w+\}", "$1", v)}
         out[f"extension/_locales/{loc}/messages.json"] = json.dumps(msgs, ensure_ascii=False, indent=2) + "\n"
     viewer = {lang: {s: load(lang)[s] for s in k["viewer"] if s in load(lang)} for lang in LANGS}
     viewer["en"] = {s: v for s, v in load("en").items() if s in k["viewer"]}

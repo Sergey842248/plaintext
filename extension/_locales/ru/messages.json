@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Нажмите Plaintext на панели инструментов, чтобы выбрать логин, или нажмите $1, чтобы заполнить лучший."
+  },
+  "unlockAsk": {
+    "message": "Войти на $1 с Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext заблокирован."
+  },
+  "notNow": {
+    "message": "Не сейчас"
+  },
+  "unlock": {
+    "message": "Разблокировать"
+  },
+  "unlockFromToolbar": {
+    "message": "Нажмите Plaintext на панели инструментов, чтобы разблокировать его. Эта страница выполнит вход, как только он откроется."
+  },
+  "openApp": {
+    "message": "Откройте приложение Plaintext на этом компьютере."
   }
 }

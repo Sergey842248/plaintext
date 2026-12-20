@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Nhấp vào Plaintext trên thanh công cụ để chọn thông tin đăng nhập, hoặc nhấn $1 để điền thông tin phù hợp nhất."
+  },
+  "unlockAsk": {
+    "message": "Đăng nhập vào $1 bằng Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext đang khóa."
+  },
+  "notNow": {
+    "message": "Để sau"
+  },
+  "unlock": {
+    "message": "Mở khóa"
+  },
+  "unlockFromToolbar": {
+    "message": "Nhấp vào Plaintext trên thanh công cụ để mở khóa. Trang này sẽ đăng nhập ngay khi Plaintext được mở."
+  },
+  "openApp": {
+    "message": "Mở ứng dụng Plaintext trên máy tính này."
   }
 }

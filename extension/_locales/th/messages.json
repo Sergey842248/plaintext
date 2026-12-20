@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "คลิก Plaintext บนแถบเครื่องมือเพื่อเลือกข้อมูลเข้าสู่ระบบ หรือกด $1 เพื่อป้อนรายการที่เหมาะที่สุด"
+  },
+  "unlockAsk": {
+    "message": "ลงชื่อเข้าใช้ $1 ด้วย Plaintext ไหม"
+  },
+  "unlockLocked": {
+    "message": "Plaintext ล็อกอยู่"
+  },
+  "notNow": {
+    "message": "ไว้ทีหลัง"
+  },
+  "unlock": {
+    "message": "ปลดล็อก"
+  },
+  "unlockFromToolbar": {
+    "message": "คลิก Plaintext บนแถบเครื่องมือเพื่อปลดล็อก หน้านี้จะลงชื่อเข้าใช้ทันทีที่ปลดล็อกแล้ว"
+  },
+  "openApp": {
+    "message": "เปิดแอป Plaintext ในคอมพิวเตอร์เครื่องนี้"
   }
 }

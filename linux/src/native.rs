@@ -520,11 +520,25 @@ async fn allowed(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindo
     Ok(())
 }
 
+/// The browser's first Unlock after it started the app has been answered.
+static FOR_BROWSER_SEEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// The extension's Unlock: with the app locked, its window comes up and the person unlocks it there, which unlocks
 /// the browser too, with nothing more to answer.
 async fn unlock(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, p: &Paired) -> Result<Value, Fail> {
     if !open(model, p) {
+        // The window comes up only to be unlocked and goes back to the tray once it is, so the person is back in the
+        // browser, which goes on signing in: when it was in the tray, or the browser started the app for this (the
+        // native host sets PLAINTEXT_FOR_BROWSER, once). Read before the window shows, which takes it out of the tray.
+        let tray = crate::tray::background() && window.upgrade().is_some_and(|w| !w.is_visible());
+        let started = std::env::var_os("PLAINTEXT_FOR_BROWSER").is_some() && !FOR_BROWSER_SEEN.swap(true, std::sync::atomic::Ordering::Relaxed);
+        let back = !app_unlocked(model) && (tray || started);
         unlocked(model, window).await?;
+        // Only with a tray to come back from, as closing the window does (without locking it again).
+        if back && crate::tray::shown() && model.settings.borrow().keep_running && let Some(w) = window.upgrade() {
+            crate::tray::set_background(true);
+            w.set_visible(false);
+        }
         still(model, p)?;
     }
     Ok(model.accounts.borrow().iter().map(|a| json!({ "key": a.id, "ok": true })).collect())
@@ -1003,6 +1017,14 @@ fn install_manifests() {
     }
     if !host.is_file() {
         return;
+    }
+    // How the host starts this app when a browser asks for it while it isn't running: its AppImage, or its executable.
+    let me = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).or_else(|| std::env::current_exe().ok());
+    if let Some(me) = me.and_then(|p| p.to_str().map(str::to_string)) {
+        let file = dir.join("app");
+        if std::fs::read_to_string(&file).ok().as_deref() != Some(&*format!("{me}\n")) {
+            let _ = std::fs::write(&file, format!("{me}\n"));
+        }
     }
     // A manifest's path is JSON text.
     let Some(host) = host.to_str() else { return };

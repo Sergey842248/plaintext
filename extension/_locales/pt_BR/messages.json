@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Clique no Plaintext na barra de ferramentas para escolher um login ou pressione $1 para preencher o melhor."
+  },
+  "unlockAsk": {
+    "message": "Entrar em $1 com o Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "O Plaintext está bloqueado."
+  },
+  "notNow": {
+    "message": "Agora não"
+  },
+  "unlock": {
+    "message": "Desbloquear"
+  },
+  "unlockFromToolbar": {
+    "message": "Clique no Plaintext na barra de ferramentas para desbloqueá-lo. Esta página entra assim que ele estiver aberto."
+  },
+  "openApp": {
+    "message": "Abra o app Plaintext neste computador."
   }
 }

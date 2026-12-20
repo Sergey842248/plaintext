@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Klik Plaintext di toolbar untuk memilih info masuk, atau tekan $1 untuk mengisi yang terbaik."
+  },
+  "unlockAsk": {
+    "message": "Masuk ke $1 dengan Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext terkunci."
+  },
+  "notNow": {
+    "message": "Nanti saja"
+  },
+  "unlock": {
+    "message": "Buka kunci"
+  },
+  "unlockFromToolbar": {
+    "message": "Klik Plaintext di toolbar untuk membuka kuncinya. Halaman ini akan masuk begitu Plaintext terbuka."
+  },
+  "openApp": {
+    "message": "Buka aplikasi Plaintext di komputer ini."
   }
 }

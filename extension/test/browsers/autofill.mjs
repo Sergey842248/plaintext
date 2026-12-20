@@ -65,7 +65,7 @@ await setup.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: theme }
 /** Run `fn` in the settings page, an extension page with the background's storage. */
 const ext = (fn, ...args) => setup.evaluate(fn, ...args)
 const ask = (msg) => ext((msg) => chrome.runtime.sendMessage(msg), msg)
-const prefs = (v) => ext((v) => chrome.storage.local.set({ autofill: v }), v)
+const prefs = (v) => ext((v) => chrome.storage.local.set({ autofill: { ...v, v: 2 } }), v)
 /** Every tab's sign-in forgotten: a new one in the same tab within 2 minutes would otherwise be taken for the page
  *  coming back to its form (the loop guard). */
 const fresh = () => ext(async () => {
@@ -87,10 +87,10 @@ if (PAIRED) {
   check(r?.ok?.username === 'alice', `alice signs in (${JSON.stringify(r?.error ?? r?.ok?.username)})`)
 }
 
-// The settings: both new switches, the picker on and Sign in automatically off by default.
+// The settings: both switches on by default.
 await setup.reload()
 await setup.waitForSelector('#auto')
-check((await setup.$eval('#picker', (e) => e.checked)) && !(await setup.$eval('#auto', (e) => e.checked)), 'the picker is on and Sign in automatically off by default')
+check((await setup.$eval('#picker', (e) => e.checked)) && (await setup.$eval('#auto', (e) => e.checked)), 'the picker and Sign in automatically are on by default')
 await (await setup.$('#fill-h')).scrollIntoView()
 await setup.screenshot({ path: `${shots}/01-settings-${theme}.png` })
 
@@ -110,6 +110,30 @@ const titles = (f) => f.$$eval('.pick .title', (e) => e.map((x) => x.textContent
 const waitUrl = (re, timeout = 10000) => site.waitForFunction((re) => new RegExp(re).test(location.href), { timeout }, re.source).then(() => true, () => false)
 const got = () => site.$eval('#got', (e) => e.textContent).catch(() => '')
 const codeOk = (text) => codes().some((c) => text.includes(c))
+/** The box of Plaintext's own element in the page that `match` picks (it lives in a closed shadow root, which the
+ *  DevTools protocol sees into), as { x, y, w, h }, or null. */
+async function ownBox(match) {
+  const c = await site.createCDPSession()
+  try {
+    const { root } = await c.send('DOM.getDocument', { depth: -1, pierce: true })
+    const walk = (n) => {
+      if (match(n)) return n
+      for (const k of [...(n.shadowRoots ?? []), ...(n.children ?? [])]) {
+        const f = walk(k)
+        if (f) return f
+      }
+      return null
+    }
+    const n = walk(root)
+    if (!n) return null
+    const q = (await c.send('DOM.getBoxModel', { backendNodeId: n.backendNodeId }).catch(() => null))?.model?.border
+    return q && { x: q[0], y: q[1], w: q[2] - q[0], h: q[5] - q[1] }
+  } finally {
+    await c.detach().catch(() => {})
+  }
+}
+const attr = (n, name) => n.attributes?.[n.attributes.indexOf(name) + 1]
+const ownButton = (text) => ownBox((n) => n.nodeName === 'BUTTON' && n.children?.some((t) => t.nodeValue === text))
 async function pickRow(f, title) {
   const rows = await f.$$('.pick')
   for (const r of rows) if ((await r.$eval('.title', (e) => e.textContent)) === title) return r.click()
@@ -170,12 +194,27 @@ await sleep(1500)
 const warned = f ? await f.$eval('#msg', (e) => e.textContent).catch(() => '') : ''
 check(site.url().endsWith('/login') && /over this list/.test(warned), `a covered list: no pick (${site.url()}, ${warned})`)
 
-// Locked: the picker stays closed and nothing signs in; the mark in the field opens it, offering to unlock.
+// The mark sits left of the page's own button drawn over the field's end (a show-password eye).
+await prefs({ auto: false, picker: false })
+await site.goto(`${SITE}/eye`)
+await site.focus('[name=password]')
+await sleep(400)
+const eyeBox = await site.$eval('#eye', (e) => e.getBoundingClientRect().toJSON())
+const markBox = await ownBox((n) => n.nodeName === 'BUTTON' && attr(n, 'class') === 'mark')
+check(markBox && markBox.x + markBox.w <= eyeBox.left && markBox.x > eyeBox.left - 60, `the mark is left of the page's show-password button (${JSON.stringify(markBox)} vs ${eyeBox.left})`)
+await site.screenshot({ path: `${shots}/02a-mark-eye-${theme}.png` })
+
+// Locked: the picker stays closed and nothing signs in. The page shows "Sign in with Plaintext?" in its corner; the
+// mark in the field opens the picker, offering to unlock; Unlock in the prompt signs in once Plaintext is open.
 if (!PAIRED) {
   await fresh()
   await ask({ action: 'lock' })
+  await prefs({ auto: true, picker: true })
   await site.goto(`${SITE}/login`)
   check(!(await picker(2500)) && site.url().endsWith('/login'), 'locked: the picker doesn\'t open by itself')
+  const unlockBtn = await ownButton('Unlock')
+  check(Boolean(unlockBtn), 'locked: the page shows Plaintext\'s prompt with Unlock')
+  await site.screenshot({ path: `${shots}/02c-locked-prompt-${theme}.png` })
   const at = await site.$eval('input', (e) => {
     e.focus()
     const r = e.getBoundingClientRect()
@@ -187,8 +226,15 @@ if (!PAIRED) {
   check(f && (await titles(f)).join() === 'Unlock Plaintext' && site.url().endsWith('/login'), `locked: the mark opens it, offering Unlock (${f && (await titles(f))})`)
   await sleep(300)
   await site.screenshot({ path: `${shots}/02b-picker-locked-${theme}.png` })
+  // Unlock in the prompt (it opens the toolbar popup, where the password goes): unlocked, the page signs in by itself.
+  const b = await ownButton('Unlock')
+  if (b) await site.mouse.click(b.x + b.w / 2, b.y + b.h / 2)
+  await sleep(800)
   const u = await ask({ action: 'unlock', password })
   check(u?.ok?.some?.((x) => x.ok), 'unlocked again')
+  check((await waitUrl(/\/welcome/)) && (await got()) === 'alice@example.com', `Unlock in the prompt: once unlocked, the page signs in (${site.url()})`)
+  for (const t of await browser.targets()) if (t.url().includes('/popup.html')) await (await t.asPage()).close().catch(() => {})
+  await prefs({ auto: false, picker: true })
 }
 
 // A password the page keeps refusing: one try by itself, then the picker.
@@ -218,10 +264,13 @@ await prefs({ auto: true, picker: true })
 await site.goto(`${SITE}/steps/code?u=alice@example.com`)
 check((await waitUrl(/\/steps\/done/)) && codeOk(await got()), `Google-style code step: the named login's code, and Next (${await got()})`)
 
-// The same page from the popup's Fill, as before (it said "couldn't find a login form" there).
+// The same page from the popup's Fill (it once said "couldn't find a login form" there).
 await forget()
 await prefs({ auto: false, picker: false })
 await site.goto(`${SITE}/steps/code?u=alice@example.com`)
+// Sign in automatically on only now, so the page didn't sign in as it loaded: the popup's Fill then signs in too.
+await sleep(1000)
+await prefs({ auto: true, picker: false })
 await site.bringToFront()
 await ext(async () => {
   const [t] = await chrome.tabs.query({ url: ['http://localhost/*'] })
@@ -230,10 +279,9 @@ await ext(async () => {
 const p = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
 await p.waitForSelector('.row', { timeout: 15000 })
 await p.evaluate(() => [...document.querySelectorAll('.row')].find((r) => r.querySelector('.title').textContent === 'Demo shop')?.querySelector('button.primary')?.click())
-await sleep(1500)
-const filledCode = await site.$eval('#totpPin', (e) => e.value)
+// The popup's Fill signs in too: it fills the code and presses Next, as a pick in the picker does.
 const said = await p.$eval('#status', (e) => e.textContent).catch(() => '')
-check(codeOk(filledCode), `the popup's Fill on the code step fills the code (${filledCode || said})`)
+check((await waitUrl(/\/steps\/done/)) && codeOk(await got()), `the popup's Fill on the code step fills the code and presses Next (${(await got()) || said})`)
 await p.close().catch(() => {})
 
 // ---------- Two logins for the site ----------

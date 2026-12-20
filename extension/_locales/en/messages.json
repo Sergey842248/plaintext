@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Click Plaintext in the toolbar to choose a login, or press $1 to fill the best one."
+  },
+  "unlockAsk": {
+    "message": "Sign in to $1 with Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext is locked."
+  },
+  "notNow": {
+    "message": "Not now"
+  },
+  "unlock": {
+    "message": "Unlock"
+  },
+  "unlockFromToolbar": {
+    "message": "Click Plaintext in the toolbar to unlock it. This page signs in once it’s open."
+  },
+  "openApp": {
+    "message": "Open the Plaintext app on this computer."
   }
 }

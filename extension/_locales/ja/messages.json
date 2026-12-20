@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "ツールバーのPlaintextをクリックしてログインを選ぶか、$1を押して最適なログインを入力してください。"
+  },
+  "unlockAsk": {
+    "message": "Plaintextで$1にサインインしますか？"
+  },
+  "unlockLocked": {
+    "message": "Plaintextはロックされています。"
+  },
+  "notNow": {
+    "message": "今はしない"
+  },
+  "unlock": {
+    "message": "ロック解除"
+  },
+  "unlockFromToolbar": {
+    "message": "ツールバーのPlaintextをクリックしてロックを解除してください。開くとこのページでサインインします。"
+  },
+  "openApp": {
+    "message": "このコンピューターでPlaintextアプリを開いてください。"
   }
 }

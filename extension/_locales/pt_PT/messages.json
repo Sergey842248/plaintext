@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Clique no Plaintext na barra de ferramentas para escolher uma credencial, ou prima $1 para preencher a melhor."
+  },
+  "unlockAsk": {
+    "message": "Iniciar sessão em $1 com o Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "O Plaintext está bloqueado."
+  },
+  "notNow": {
+    "message": "Agora não"
+  },
+  "unlock": {
+    "message": "Desbloquear"
+  },
+  "unlockFromToolbar": {
+    "message": "Clique no Plaintext na barra de ferramentas para o desbloquear. Esta página inicia sessão assim que estiver aberto."
+  },
+  "openApp": {
+    "message": "Abra a aplicação Plaintext neste computador."
   }
 }

@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "लॉगिन चुनने के लिए टूलबार में Plaintext पर क्लिक करें, या सबसे सही लॉगिन भरने के लिए $1 दबाएं।"
+  },
+  "unlockAsk": {
+    "message": "Plaintext से $1 में साइन इन करें?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext लॉक है।"
+  },
+  "notNow": {
+    "message": "अभी नहीं"
+  },
+  "unlock": {
+    "message": "अनलॉक करें"
+  },
+  "unlockFromToolbar": {
+    "message": "अनलॉक करने के लिए टूलबार में Plaintext पर क्लिक करें। इसके खुलते ही यह पेज साइन इन कर लेगा।"
+  },
+  "openApp": {
+    "message": "इस कंप्यूटर पर Plaintext ऐप खोलें।"
   }
 }

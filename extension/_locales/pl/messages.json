@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Kliknij Plaintext na pasku narzędzi, aby wybrać dane logowania, albo naciśnij $1, aby wypełnić najlepiej pasujące."
+  },
+  "unlockAsk": {
+    "message": "Zalogować się do $1 przez Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext jest zablokowany."
+  },
+  "notNow": {
+    "message": "Nie teraz"
+  },
+  "unlock": {
+    "message": "Odblokuj"
+  },
+  "unlockFromToolbar": {
+    "message": "Kliknij Plaintext na pasku narzędzi, aby go odblokować. Ta strona zaloguje się, gdy tylko będzie otwarty."
+  },
+  "openApp": {
+    "message": "Otwórz aplikację Plaintext na tym komputerze."
   }
 }

@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "انقر على Plaintext في شريط الأدوات لاختيار بيانات تسجيل دخول، أو اضغط $1 لملء أنسبها."
+  },
+  "unlockAsk": {
+    "message": "تسجيل الدخول إلى $1 باستخدام Plaintext؟"
+  },
+  "unlockLocked": {
+    "message": "Plaintext مقفل."
+  },
+  "notNow": {
+    "message": "ليس الآن"
+  },
+  "unlock": {
+    "message": "فتح القفل"
+  },
+  "unlockFromToolbar": {
+    "message": "انقر على Plaintext في شريط الأدوات لفتح قفله. تسجّل هذه الصفحة الدخول بمجرد فتحه."
+  },
+  "openApp": {
+    "message": "افتح تطبيق Plaintext على هذا الكمبيوتر."
   }
 }

@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Bir giriş bilgisi seçmek için araç çubuğunda Plaintext’e tıklayın ya da en iyisini doldurmak için $1 tuşlarına basın."
+  },
+  "unlockAsk": {
+    "message": "$1 sitesinde Plaintext ile oturum açılsın mı?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext kilitli."
+  },
+  "notNow": {
+    "message": "Şimdi değil"
+  },
+  "unlock": {
+    "message": "Kilidi aç"
+  },
+  "unlockFromToolbar": {
+    "message": "Kilidini açmak için araç çubuğunda Plaintext’e tıklayın. Açılır açılmaz bu sayfa oturum açar."
+  },
+  "openApp": {
+    "message": "Bu bilgisayardaki Plaintext uygulamasını açın."
   }
 }

@@ -19,5 +19,23 @@
   },
   "openFromToolbar": {
     "message": "Klicka på Plaintext i verktygsfältet för att välja en inloggning, eller tryck på $1 för att fylla i den bästa."
+  },
+  "unlockAsk": {
+    "message": "Logga in på $1 med Plaintext?"
+  },
+  "unlockLocked": {
+    "message": "Plaintext är låst."
+  },
+  "notNow": {
+    "message": "Inte nu"
+  },
+  "unlock": {
+    "message": "Lås upp"
+  },
+  "unlockFromToolbar": {
+    "message": "Klicka på Plaintext i verktygsfältet för att låsa upp det. Den här sidan loggar in så snart det är öppet."
+  },
+  "openApp": {
+    "message": "Öppna Plaintext-appen på den här datorn."
   }
 }
