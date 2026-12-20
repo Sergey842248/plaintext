@@ -1231,8 +1231,22 @@ fn the_web_app_imports_and_exports() {
         z.write_all(b"\x89PNG not really").unwrap();
         z.finish().unwrap();
     }
-    let r = run(import_items(&mut s, "1pux", &pux, None)).unwrap();
-    assert_eq!(r, json!({"items": 8, "warning": null}));
+    // Read first: its vaults, their counts and where each goes (Personal to the default vault, Shared made).
+    let default = vaults(&s)[0]["id"].clone();
+    let parts = import_preview(&s, "1pux", &pux).unwrap();
+    assert_eq!(parts[0], json!({"name": "Personal", "items": 7, "attachments": 1, "bytes": 15, "vault": default}), "{parts}");
+    assert_eq!((&parts[1]["name"], &parts[1]["vault"]), (&json!("Shared"), &Value::Null), "{parts}");
+    assert_eq!(vaults(&s).len(), 1, "the preview writes nothing");
+    let mut steps = Vec::new();
+    let r = run(import_items(&mut s, "1pux", &pux, None, |p| {
+        steps.push(import_step(p));
+        true
+    }))
+    .unwrap();
+    assert_eq!(r, json!({"items": 8, "warning": null, "stopped": false, "skipped": 0}));
+    let stages: Vec<&str> = steps.iter().map(|s| s["stage"].as_str().unwrap()).collect();
+    assert_eq!((stages[0], stages[stages.len() - 1]), ("vaults", "sync"), "{stages:?}");
+    assert!(steps.iter().any(|s| s["stage"] == "attachments" && s["bytesTotal"] == 15), "{steps:?}");
     let vs = vaults(&s);
     let names: Vec<&str> = vs.iter().map(|v| v["name"].as_str().unwrap()).collect();
     assert_eq!(names, ["Personal", "Shared"], "Personal goes to the default vault, Shared is made");
@@ -1243,7 +1257,12 @@ fn the_web_app_imports_and_exports() {
 
     // Into a chosen vault, and on the server for the next device.
     let csv = b"name,url,username,password\nMail,https://mail.example,me@example.com,s3cret\n";
-    assert_eq!(run(import_items(&mut s, "csv", csv, Some(&shared))).unwrap()["items"], 1);
+    assert_eq!(run(import_items(&mut s, "csv", csv, Some(&shared), |_| true)).unwrap()["items"], 1);
+    // A Credential Exchange file, and a stop before its first item: nothing comes in, and it says it stopped.
+    let cxf = include_bytes!("../../../client/tests/fixtures/cxf-apple.json");
+    assert!(import_preview(&s, "cxf", cxf).unwrap()[0]["items"].as_u64().unwrap() > 0);
+    let r = run(import_items(&mut s, "cxf", cxf, Some(&shared), |p| p.stage != plaintext_client::ImportStage::Items)).unwrap();
+    assert_eq!((&r["items"], &r["stopped"]), (&json!(0), &json!(true)), "{r}");
     let (mut two, _) = run(add(t(), "pw", &sk, "Web 2")).unwrap();
     run(sync(&mut two)).unwrap();
     assert_eq!(items(&two, "", "all", None).len(), 8, "7 from the file and the one in Shared (the archived one isn't listed)");
@@ -1267,7 +1286,8 @@ fn the_web_app_imports_and_exports() {
         ("csv", b"", "Couldn't import that file: the file is empty."),
         ("keepass", b"x", "Plaintext can't import that kind of file."),
     ] {
-        let e = run(import_items(&mut s, format, data, None)).unwrap_err().to_string();
+        let e = run(import_items(&mut s, format, data, None, |_| true)).unwrap_err().to_string();
+        assert_eq!(import_preview(&s, format, data).unwrap_err().to_string(), e);
         assert!(e.starts_with(says), "{e}");
     }
     assert_eq!(count(&s, None), 8);
@@ -1299,7 +1319,7 @@ fn imports_never_go_into_a_vault_you_only_read() {
     run(sync(&mut s)).unwrap();
     assert_eq!(vaults(&s).iter().find(|v| v["name"] == "Family").unwrap()["writable"], false);
     let csv = b"name,url,username,password\nMail,https://mail.example,me,pw\n";
-    assert_eq!(code(&run(import_items(&mut s, "csv", csv, Some(&fam.to_string()))).unwrap_err()), "refused");
+    assert_eq!(code(&run(import_items(&mut s, "csv", csv, Some(&fam.to_string()), |_| true)).unwrap_err()), "refused");
     assert!(items(&s, "", "all", Some(&fam.to_string())).is_empty(), "nothing was saved there");
 }
 

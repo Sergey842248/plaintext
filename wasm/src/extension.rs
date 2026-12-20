@@ -1098,24 +1098,46 @@ pub fn read_qr(width: usize, height: usize, luma: &[u8]) -> Option<String> {
     img.detect_grids().into_iter().find_map(|g| g.decode().ok().map(|(_, text)| text))
 }
 
-/// Import a file the person picked, as the apps do (`client::import`): `format` is
-/// `1pux`, `bitwarden` or `csv`. Everything goes into `vault`, or with none into our
-/// vaults named as in the file (made if needed). The items are in this device's
-/// copy before anything is pushed, so a push or upload that fails is a `warning`
-/// to show, not an error: `{items, warning}`.
-pub async fn import_items<T: AsyncTransport>(s: &mut Session<T>, format: &str, data: &[u8], vault: Option<&str>) -> Result<Value, Error> {
-    let parsed = match format {
-        "1pux" => import::onepux(data),
-        "bitwarden" => import::bitwarden(data),
-        "csv" => import::csv(&Zeroizing::new(String::from_utf8_lossy(data).into_owned())),
-        _ => return Err(Error::Refused("Plaintext can't import that kind of file.".into())),
+/// A file the person picked, read as `format` (`1pux`, `bitwarden`, `csv` or `cxf`, see `import::Format`).
+fn read_import(format: &str, data: &[u8]) -> Result<Vec<import::Imported>, Error> {
+    let format = import::Format::named(format).ok_or_else(|| Error::Refused("Plaintext can't import that kind of file.".into()))?;
+    format.parse(data).map_err(|e| Error::Refused(format!("Couldn't import that file: {}.", e.0)))
+}
+
+/// What importing a file would do, before anything is written (`Session::import_plan`): each vault in it as
+/// `{name, items, attachments, bytes, vault}`, where `vault` is the vault of ours it goes to, or null for a new
+/// one named `name` (on a Personal or unnamed part, null means this device can't name the default vault).
+pub fn import_preview<T: AsyncTransport>(s: &Session<T>, format: &str, data: &[u8]) -> Result<Value, Error> {
+    let parsed = read_import(format, data)?;
+    let parts = s.import_plan(&parsed);
+    Ok(parts.into_iter().map(|p| json!({"name": p.name, "items": p.items, "attachments": p.attachments, "bytes": p.bytes, "vault": p.to.map(|v| v.to_string())})).collect())
+}
+
+/// One step of an import as JavaScript gets it: `{stage, done, total, bytes, bytesTotal, vault}`, `stage` being
+/// `vaults`, `items`, `attachments` or `sync` (`client::ImportProgress`).
+pub fn import_step(p: &plaintext_client::ImportProgress) -> Value {
+    use plaintext_client::ImportStage::*;
+    let stage = match p.stage {
+        Vaults => "vaults",
+        Items => "items",
+        Attachments => "attachments",
+        Sync => "sync",
     };
-    let parsed = parsed.map_err(|e| Error::Refused(format!("Couldn't import that file: {}.", e.0)))?;
+    json!({"stage": stage, "done": p.done, "total": p.total, "bytes": p.bytes, "bytesTotal": p.bytes_total, "vault": p.vault})
+}
+
+/// Import a file the person picked, as the apps do (`Session::import_progress_async`): `format` as `read_import`
+/// takes it. Everything goes into `vault`, or with none into our vaults named as in the file (made if needed).
+/// `progress` hears each step (`import_step`) and stops it before the next item by answering false. The items are
+/// in this device's copy before anything is pushed, so a push or upload that fails is a `warning` to show, not an
+/// error: `{items, warning, stopped, skipped}` (`skipped`: attachments left out after an upload failed).
+pub async fn import_items<T: AsyncTransport>(s: &mut Session<T>, format: &str, data: &[u8], vault: Option<&str>, progress: impl FnMut(&plaintext_client::ImportProgress) -> bool) -> Result<Value, Error> {
+    let parsed = read_import(format, data)?;
     let into = vault.map(|v| writable_vault(s, v)).transpose()?;
     let unread = import::unread(&parsed);
-    let r = s.import_async(parsed, into).await?;
-    let items = r.items;
-    Ok(json!({"items": items, "warning": r.warning(unread, false, sentence)}))
+    let r = s.import_progress_async(parsed, into, progress).await?;
+    let (items, stopped, skipped) = (r.items, r.stopped, r.skipped.len());
+    Ok(json!({"items": items, "warning": r.warning(unread, format == "cxf", sentence), "stopped": stopped, "skipped": skipped}))
 }
 
 /// An error as a sentence for people, as the apps word it before an import's advice.
@@ -1189,6 +1211,23 @@ impl AsyncTransport for Fetch {
 
     fn login_host(&self) -> String {
         crypto::server_host(&self.base)
+    }
+
+    /// A timer's turn (not a microtask's), so the page draws and takes clicks meanwhile. None in a hidden page,
+    /// which draws nothing and whose timers can wait up to a minute, or where there's no page.
+    async fn pause(&self) {
+        let get = |o: &JsValue, k: &str| js_sys::Reflect::get(o, &k.into()).unwrap_or(JsValue::UNDEFINED);
+        let doc = get(&js_sys::global(), "document");
+        if doc.is_undefined() || get(&doc, "hidden").is_truthy() {
+            return;
+        }
+        let p = js_sys::Promise::new(&mut |resolve, _| {
+            let timer = js_sys::Reflect::get(&js_sys::global(), &"setTimeout".into()).ok().and_then(|f| f.dyn_into::<js_sys::Function>().ok());
+            if timer.is_none_or(|f| f.call2(&JsValue::NULL, &resolve, &0.into()).is_err()) {
+                let _ = resolve.call0(&JsValue::NULL);
+            }
+        });
+        let _ = wasm_bindgen_futures::JsFuture::from(p).await;
     }
 }
 
@@ -1574,12 +1613,26 @@ impl Account {
         r.map_err(js_err)
     }
 
-    /// See `import_items`, as JSON. The file's bytes are wiped here once it's read.
+    /// See `import_preview`, as JSON. The file's bytes are wiped here once it's read.
+    #[wasm_bindgen(js_name = importPreview)]
+    pub fn import_preview(&self, format: String, data: Vec<u8>) -> Result<String, JsValue> {
+        let data = Zeroizing::new(data);
+        self.with(|s| import_preview(s, &format, &data))?.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `import_items`, as JSON. The file's bytes are wiped here once it's read. `progress`, if given, is
+    /// called with each step as an object (`import_step`) while the session is taken: it may only update the
+    /// page, and returning `false` stops the import (a throw doesn't).
     #[wasm_bindgen(js_name = importItems)]
-    pub async fn import_items(&self, format: String, data: Vec<u8>, vault: Option<String>) -> Result<String, JsValue> {
+    pub async fn import_items(&self, format: String, data: Vec<u8>, vault: Option<String>, progress: Option<js_sys::Function>) -> Result<String, JsValue> {
         let data = Zeroizing::new(data);
         let mut s = self.take()?;
-        let r = import_items(&mut s, &format, &data, vault.as_deref()).await;
+        let tell = |p: &plaintext_client::ImportProgress| {
+            let Some(f) = &progress else { return true };
+            let step = js_sys::JSON::parse(&import_step(p).to_string()).unwrap_or(JsValue::NULL);
+            f.call1(&JsValue::NULL, &step).map_or(true, |v| v.as_bool() != Some(false))
+        };
+        let r = import_items(&mut s, &format, &data, vault.as_deref(), tell).await;
         *self.0.borrow_mut() = Some(s);
         r.map(|v| v.to_string()).map_err(js_err)
     }

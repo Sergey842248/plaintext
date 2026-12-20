@@ -32,6 +32,39 @@ pub fn unread(v: &[Imported]) -> usize {
         .sum()
 }
 
+/// The kinds of file every app imports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Format {
+    OnePux,
+    Bitwarden,
+    Csv,
+    /// Credential Exchange (FIDO CXF 1.0) JSON (`cxf`).
+    Cxf,
+}
+
+impl Format {
+    /// By the names the CLI and the web app use: `1pux`, `bitwarden`, `csv`, `cxf`.
+    pub fn named(name: &str) -> Option<Format> {
+        Some(match name {
+            "1pux" => Format::OnePux,
+            "bitwarden" => Format::Bitwarden,
+            "csv" => Format::Csv,
+            "cxf" => Format::Cxf,
+            _ => return None,
+        })
+    }
+
+    /// The file's items, split into its vaults.
+    pub fn parse(self, data: &[u8]) -> Result<Vec<Imported>, ImportError> {
+        match self {
+            Format::OnePux => onepux(data),
+            Format::Bitwarden => bitwarden(data),
+            Format::Csv => csv(&zeroize::Zeroizing::new(String::from_utf8_lossy(data).into_owned())),
+            Format::Cxf => cxf(data),
+        }
+    }
+}
+
 /// An attachment's file name and bytes.
 pub type Attachment = (String, Vec<u8>);
 

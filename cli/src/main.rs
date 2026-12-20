@@ -2054,12 +2054,7 @@ fn run(cli: Cli) -> Res<()> {
             }
             let mut s = state::open()?;
             let data = std::fs::read(&file)?;
-            let imported = match format.as_str() {
-                "1pux" => import::onepux(&data)?,
-                "bitwarden" => import::bitwarden(&data)?,
-                "cxf" => import::cxf(&data)?,
-                _ => import::csv(&String::from_utf8_lossy(&data))?,
-            };
+            let imported = import::Format::named(&format).unwrap_or(import::Format::Csv).parse(&data)?;
             let unread = import::unread(&imported);
             let into = vault.as_deref().map(|v| s.vault(v)).transpose()?;
             if dry_run {

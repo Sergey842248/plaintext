@@ -465,10 +465,10 @@ Every feature is in every app, and a release waits until each app has every feat
 | Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |
 | Dismiss a two-factor finding | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `watchtower --dismiss ITEM`, `--show-again`, `--dismissed`. |
 | **Import and export** | | | | | | | | | | |
-| Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1762 | #1762 | ✓ | The web app doesn't read Credential Exchange files. No app exports Credential Exchange yet. |
+| Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app exports Credential Exchange yet. |
 | Import from another app through the system's Credential Exchange | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | Only iOS, macOS (26) and Android have a system Credential Exchange. |
-| Import Into: same names or one vault, from the vault in view | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | #1762 | #1762 | ✓ |  |
-| Import preview, progress with counts, Stop | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | #1762 | #1762 | ✓ | CLI: `import --dry-run`, progress on stderr, Ctrl+C stops. |
+| Import Into: same names or one vault, from the vault in view | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | ✓ | ✓ | ✓ |  |
+| Import preview, progress with counts, Stop | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | ✓ | ✓ | ✓ | CLI: `import --dry-run`, progress on stderr, Ctrl+C stops. |
 | Export Bitwarden JSON | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | **Autofill and the system** | | | | | | | | | | |
 | Fill logins and one-time codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | Linux and Windows fill browsers through the extension; Windows and Linux also type through Quick Access. A web page can't fill other sites, and the CLI fills nothing. |

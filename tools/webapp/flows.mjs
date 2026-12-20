@@ -639,20 +639,45 @@ try {
   const imp = sheetOf('Import')
   /** Settings, unless it's open already. */
   const inSettings = async () => (await phone.locator('.settings').count()) || settings()
-  const importFile = async (format, into, file) => {
-    await inSettings()
-    await phone.getByRole('button', { name: 'Import…' }).click()
+  let accounts // the Account choices the last importFile saw
+  /** Import…, the format, then Choose file… and the file, which the sheet reads before writing anything. */
+  const importFile = async (format, file, open = async () => (await inSettings(), await phone.getByRole('button', { name: 'Import…' }).click())) => {
+    await open()
     await imp.getByLabel('From').selectOption(format)
-    await imp.getByLabel('Into').selectOption({ label: into })
-    await imp.getByLabel('File').setInputFiles(file)
+    accounts = await imp.getByLabel('Account', { exact: true }).count()
+    const chooser = phone.waitForEvent('filechooser')
+    await imp.getByRole('button', { name: 'Choose file…' }).click()
+    await (await chooser).setFiles(file)
   }
-  // A 1PUX into vaults named as in the file: Personal is the default vault, Shared is made, the picture is uploaded.
-  await importFile('1pux', 'Vaults with the same names', { name: 'export.1pux', mimeType: 'application/zip', buffer: PUX })
-  check(!(await imp.getByLabel('Account').count()), 'one account: no account to choose')
+  const pux = { name: 'export.1pux', mimeType: 'application/zip', buffer: PUX }
+  // A 1PUX is read first: its vaults, their counts and where each goes (Personal to the default vault, Shared made).
+  await importFile('1pux', pux)
+  await imp.getByText('8 items, 1 attachment (1 KB) in export.1pux').waitFor()
+  check(!accounts, 'one account: no account to choose')
+  check((await imp.getByText('7 items, 1 attachment (1 KB) → your vault Personal').isVisible()) && (await imp.getByText('1 item → new vault Shared').isVisible()) && (await imp.getByText('Makes Shared').isVisible()), 'a 1PUX is read first: each of its vaults with its counts and where it goes')
   await shot(phone, '12-phone-import-dark')
+  // Stopped while it makes Shared: nothing comes in, and the end says what it made.
+  let letVault
+  const vaultHeld = new Promise((r) => (letVault = r))
+  await phone.route(`${server}/v1/vaults`, async (r) => (r.request().method() === 'POST' && (await vaultHeld), r.continue()))
+  const making = phone.waitForRequest((r) => r.url().endsWith('/v1/vaults') && r.method() === 'POST')
+  await imp.getByRole('button', { name: 'Create 1 vault and import' }).click()
+  await making
+  check(await imp.getByText('Making vaults…').isVisible(), 'the bar says what it’s doing')
+  await phone.keyboard.press('Escape')
+  await sheetOf('Stop importing?').getByRole('button', { name: 'Stop', exact: true }).click()
+  letVault()
+  await imp.getByText('Stopped after 0 of 8 items').waitFor()
+  check(await imp.getByText('Nothing was imported. It made the vault Shared. You can import this file again.').isVisible(), 'a stop before any item says nothing came in, and names the vault it made')
+  await phone.unroute(`${server}/v1/vaults`)
+  await imp.getByRole('button', { name: 'Done' }).click()
+  // Again, into vaults named as in the file: Shared is there now, and the picture is uploaded.
+  await importFile('1pux', pux)
+  await imp.getByText('1 item → your vault Shared').waitFor()
   await imp.getByRole('button', { name: 'Import', exact: true }).click()
   await imp.getByText('Imported 8 items.').waitFor()
   check(await imp.getByText('1Password’s export file doesn’t include passkeys').isVisible() && (await imp.getByText('Delete the export file now').isVisible()), 'a 1PUX import says passkeys don’t come along and to delete the file')
+  check((await imp.locator('.import-parts li', { hasText: 'Personal' }).innerText()).includes('7 items, 1 attachment (1 KB)') && (await imp.locator('.import-parts li', { hasText: 'Shared' }).innerText()).includes('1 item'), 'the end lists each vault it went into')
   await shot(phone, '13-phone-imported-dark')
   await imp.getByRole('button', { name: 'Done' }).click()
   await phone.getByRole('button', { name: 'Back', exact: true }).click()
@@ -665,26 +690,35 @@ try {
   check(await phone.locator('.side .nav', { hasText: 'Shared' }).isVisible(), 'the file’s Shared vault was made')
   await phone.keyboard.press('Escape')
   // A file it can't read says why, and the sheet stays to try another.
-  await importFile('bitwarden', 'Personal', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('not json') })
-  await imp.getByRole('button', { name: 'Import', exact: true }).click()
+  await importFile('bitwarden', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('not json') })
   await imp.getByText("Couldn't import that file: not JSON").waitFor()
-  check(await imp.getByRole('button', { name: 'Import', exact: true }).isEnabled(), 'a file it can’t read is refused, and the sheet stays')
+  check(await imp.getByRole('button', { name: 'Choose file…' }).isEnabled(), 'a file it can’t read is refused, and the sheet stays')
   await imp.getByRole('button', { name: 'Cancel' }).click()
-  // A CSV into a chosen vault while the server can't be reached: kept here, said so, and sent with the next sync.
+  // A CSV from Shared's own Import, so Into starts on Shared, while the server can't be reached: kept here, said
+  // so, and sent with the next sync.
   const onServer = () => +sql('SELECT count(*) FROM items').toString()
   const stored = onServer()
   let releasePush
   const held = new Promise((r) => (releasePush = r))
   await phone.route(`${server}/v1/vaults/*`, async (r) => (r.request().method() === 'PUT' ? (await held, r.abort()) : r.continue()))
-  await importFile('csv', 'Shared', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('name,url,username,password\nMail,https://mail.example,me@example.com,s3cret\n') })
+  const fromShared = async () => {
+    await phone.keyboard.press('Escape') // out of Settings
+    await side()
+    await phone.locator('.side .nav', { hasText: 'Shared' }).click()
+    await phone.locator('.vault-bar').getByRole('button', { name: 'Import into Shared…' }).click()
+  }
+  await importFile('csv', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('name,url,username,password\nMail,https://mail.example,me@example.com,s3cret\n') }, fromShared)
+  await imp.getByLabel('Into').waitFor()
+  check((await imp.getByLabel('Into').locator('option:checked').innerText()) === 'Shared', 'Into starts on the vault in view')
   const pushed = phone.waitForRequest((r) => r.url().includes('/v1/vaults/') && r.method() === 'PUT')
-  await imp.getByRole('button', { name: 'Import', exact: true }).click()
+  await imp.getByRole('button', { name: 'Import into Shared' }).click()
   await pushed
-  // While it runs, Esc (twice: Chrome lets the second one through) leaves the sheet open for the result.
+  // While it runs, Esc asks whether to stop, and Esc again keeps importing: the sheet stays for the result.
   await phone.keyboard.press('Escape')
+  await sheetOf('Stop importing?').waitFor()
   await phone.keyboard.press('Escape')
   await phone.waitForTimeout(200) // a close comes as its own event, after the key
-  check(await imp.isVisible(), 'the sheet stays while the import runs, even after Esc twice')
+  check((await imp.isVisible()) && !(await sheetOf('Stop importing?').count()), 'while it runs, Esc asks whether to stop it, and Esc again keeps importing')
   releasePush()
   await imp.getByText('Imported 1 item.').waitFor()
   check(await imp.getByText('go to the server with the next sync').isVisible() && (await imp.getByText('Don\'t import this file again').isVisible()), 'a push that failed is said, with not to import the file again')
@@ -692,7 +726,6 @@ try {
   await phone.unroute(`${server}/v1/vaults/*`)
   for (let i = errors.length - 1; i >= 0; i--) if (/net::ERR_FAILED|Failed to fetch|Load failed|cancelled/.test(errors[i])) errors.splice(i, 1)
   await imp.getByRole('button', { name: 'Done' }).click()
-  await phone.keyboard.press('Escape') // out of Settings
   await relock()
   check(onServer() === stored + 1, 'the next sync sends it')
   // Export: every vault as Bitwarden JSON (archived items too), or one vault, never Recently Deleted.

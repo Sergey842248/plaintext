@@ -20,6 +20,10 @@ export default {
 "one": "Copied secrets clear from the clipboard after {n} second.",
 "other": "Copied secrets clear from the clipboard after {n} seconds."
 },
+"Create {n} vaults and import": {
+"one": "Create {n} vault and import",
+"other": "Create {n} vaults and import"
+},
 "Dropped {n} unsent changes to {name}.": {
 "one": "Dropped {n} unsent change to {name}.",
 "other": "Dropped {n} unsent changes to {name}."
@@ -40,6 +44,10 @@ export default {
 "one": "Seen in {n} breach",
 "other": "Seen in {n} breaches"
 },
+"Stopped after {done} of {n} items": {
+"one": "Stopped after {done} of {n} item",
+"other": "Stopped after {done} of {n} items"
+},
 "This password appeared in {n} data breaches. Change it.": {
 "one": "This password appeared in {n} data breach. Change it.",
 "other": "This password appeared in {n} data breaches. Change it."
@@ -51,6 +59,10 @@ export default {
 "Used in {n} other items": {
 "one": "Used in {n} other item",
 "other": "Used in {n} other items"
+},
+"{items}, {n} attachments ({size})": {
+"one": "{items}, {n} attachment ({size})",
+"other": "{items}, {n} attachments ({size})"
 },
 "{n} accounts use another password and stayed locked.": {
 "one": "{n} account uses another password and stayed locked.",

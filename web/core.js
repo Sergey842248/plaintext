@@ -1291,11 +1291,17 @@ const handlers = {
   dismissMessage({ key, id }) {
     return serial(() => change(key, (a) => a.dismissMessage(id)))
   },
-  /** Import a file's bytes into an account (UI.md "Import"): `{items, warning}`. Its copies here are kept
-   *  even when a push fails, so the items go out with the next sync. */
-  importItems({ key, format, data, vault }) {
+  /** What importing a file's bytes into an account would do, before anything is written: each vault in the file
+   *  with its counts and where it goes (`{name, items, attachments, bytes, vault}`, the core's `import_preview`). */
+  importPreview({ key, format, data }) {
+    return serial(() => JSON.parse(acct(key).importPreview(format, data)))
+  },
+  /** Import a file's bytes into an account (UI.md "Import"): `{items, warning, stopped, skipped}`. Its copies here
+   *  are kept even when a push fails, so the items go out with the next sync. `progress(step)` hears how it goes
+   *  (only to show it: the account is busy meanwhile) and stops it by returning false. */
+  importItems({ key, format, data, vault, progress }) {
     importing++
-    return serial(() => change(key, async (a) => JSON.parse(await a.importItems(format, data, vault ?? null)))).finally(() => importing--)
+    return serial(() => change(key, async (a) => JSON.parse(await a.importItems(format, data, vault ?? null, progress ?? null)))).finally(() => importing--)
   },
   /** An account's items, every vault's or one's, as unencrypted Bitwarden JSON. */
   exportItems({ key, vault }) {

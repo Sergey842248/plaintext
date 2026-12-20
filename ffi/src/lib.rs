@@ -1110,11 +1110,12 @@ pub enum ImportFormat {
 /// The file's items, split into its vaults.
 fn parse_import(format: ImportFormat, data: &[u8]) -> Result<Vec<import::Imported>, import::ImportError> {
     match format {
-        ImportFormat::OnePux => import::onepux(data),
-        ImportFormat::Bitwarden => import::bitwarden(data),
-        ImportFormat::Csv => import::csv(&String::from_utf8_lossy(data)),
-        ImportFormat::Cxf => import::cxf(data),
+        ImportFormat::OnePux => import::Format::OnePux,
+        ImportFormat::Bitwarden => import::Format::Bitwarden,
+        ImportFormat::Csv => import::Format::Csv,
+        ImportFormat::Cxf => import::Format::Cxf,
     }
+    .parse(data)
 }
 
 #[derive(uniffi::Record, Debug, PartialEq)]

@@ -1691,6 +1691,7 @@ function renderVaultBar() {
     el('span', { class: 'row-text' }, el('span', { class: 'title' }, vaultName(v)), el('span', { class: 'sub' }, `${ROLES[v.role] ?? t('No access')} · ${members(v.members)}`)),
     shareable && el('button', { type: 'button', onclick: () => shareSheet(ui.key, v.id) }, icon('user-plus'), t('Share')),
     el('button', { type: 'button', onclick: () => vaultSheet(ui.key, v.id) }, icon('users'), t('Members')),
+    v.writable && el('button', { type: 'button', title: t('Import into {name}…', { name: vaultName(v) }), 'aria-label': t('Import into {name}…', { name: vaultName(v) }), onclick: importSheet }, icon('folder-input'), t('Import')),
   )
 }
 
@@ -4066,78 +4067,209 @@ const FORMATS = [
   ['1pux', '1Password (.1pux)', ''],
   ['bitwarden', 'Bitwarden (.json)', '.json,application/json'],
   ['csv', t('CSV (Chrome, Firefox, Safari, KeePass, others)'), '.csv,text/csv'],
+  ['cxf', t('Credential Exchange (.json)'), '.json,application/json'],
 ]
 /** A bigger file would take more of the browser's memory than importing here can count on. */
 const IMPORT_MAX_MB = 256
 
-/** The unlocked accounts to choose from (none, if Plaintext locked meanwhile), and a picker when there are several. */
+/** The unlocked accounts to choose from (none, if Plaintext locked meanwhile), and a picker when there are several,
+ *  starting on account `key` when it's one of them. */
 let choosing = false // an Import… or Export… click waiting for the vaults, so a second one opens no second sheet
-async function accountChoice(onchange) {
+async function accountChoice(onchange, key) {
   if (choosing) return { list: [] }
   choosing = true
   const list = await ask('vaults')
     .catch(() => [])
     .finally(() => (choosing = false))
-  const pick = el('select', { onchange }, list.map((a, i) => el('option', { value: i }, t('{name} on {server}', { name: a.username, server: hostOf(a.server) }))))
+  const pick = el('select', { onchange }, list.map((a, i) => el('option', { value: i, selected: a.key === key }, t('{name} on {server}', { name: a.username, server: hostOf(a.server) }))))
   return { list, pick, chosen: () => list[+pick.value || 0], field: list.length > 1 && field(t('Account'), pick) }
 }
 
-/** Import: the format, the account and where the items go, then the file (UI.md "Import / Export"). */
+/** A part of the file that gets a vault of its own name: not Personal or unnamed ones, which go to the default vault. */
+const namedPart = (p) => p.name !== '' && p.name.toLowerCase() !== 'personal'
+/** "300 items, 4 attachments (24.0 MB)". */
+const partCounts = (items, attachments, size) => (attachments ? t('{items}, {n} attachments ({size})', { items: t('{n} items', { n: items }), n: attachments, size: fileSize(size) }) : t('{n} items', { n: items }))
+/** "Work", "Work and Family", "Work, Family and Shared". */
+const andList = (names) => (names.length < 2 ? (names[0] ?? '') : t('{names} and {last}', { names: names.slice(0, -1).join(', '), last: names.at(-1) }))
+const IMPORT_STAGES = ['vaults', 'items', 'attachments', 'sync']
+
+/** How far an import is, 0 to 1. Each stage with anything to do gets a share of the bar (the uploads and the pushes,
+ *  the slow parts, the most), filled as its count goes. `vaults`, `attachments`: whether it makes any, has any. */
+function importFraction(s, vaults, attachments) {
+  const w = [vaults ? 1 : 0, 1, attachments ? 6 : 0, 3]
+  const i = IMPORT_STAGES.indexOf(s.stage)
+  const part = s.stage === 'attachments' && s.bytesTotal > 0 ? s.bytes / s.bytesTotal : s.total === 0 ? 1 : s.done / s.total
+  const sum = (x) => x.reduce((a, b) => a + b, 0)
+  return (sum(w.slice(0, i)) + w[i] * Math.min(part, 1)) / sum(w)
+}
+
+/** "Saving items 412 of 1,252", "Uploading attachments 3 of 17 (24.0 MB of 130.0 MB)", "Syncing Work…". */
+function importStatus(s) {
+  const size = (n) => (n ? fileSize(n) : '0 KB')
+  if (s.stage === 'vaults') return t('Making vaults…')
+  if (s.stage === 'items') return t('Saving items {done} of {total}', { done: s.done, total: s.total })
+  if (s.stage === 'attachments') return t('Uploading attachments {done} of {total} ({size} of {total_size})', { done: s.done, total: s.total, size: size(s.bytes), total_size: size(s.bytesTotal) })
+  return s.vault ? t('Syncing {name}…', { name: vaultName({ name: s.vault }) }) : t('Syncing…')
+}
+
+/** Import (UI.md "Import / Export"), in one sheet: the format and account, then the file, which is read first; what's
+ *  in it and where each of its vaults goes, before anything is written; a bar while it imports, which closing asks
+ *  to stop; and what it did. Into starts on the vault in view. */
 async function importSheet() {
-  const a = await accountChoice(() => fillInto())
+  // The vault in view: Import pressed from its list.
+  const view = ui.which === 'all' && ui.key && ui.vault ? { key: ui.key, vault: ui.vault } : null
+  const a = await accountChoice(null, view?.key)
   if (!a.list.length) return
   const format = el('select', { onchange: () => (file.accept = FORMATS.find((f) => f[0] === format.value)[2]) }, FORMATS.map(([v, label]) => el('option', { value: v }, label)))
-  const into = el('select')
-  const fillInto = () =>
-    into.replaceChildren(el('option', { value: '' }, t('Vaults with the same names')), ...a.chosen().vaults.filter((v) => v.writable).map((v) => el('option', { value: v.id }, vaultName(v))))
-  fillInto()
-  const file = el('input', { type: 'file', accept: FORMATS[0][2] })
+  const file = el('input', { type: 'file', accept: FORMATS[0][2], hidden: true, onchange: read })
   const err = el('p', { class: 'error', role: 'alert' })
-  const done = el('div', { role: 'status' })
-  const go = el('button', { class: 'primary', type: 'button', onclick: run }, t('Import'))
-  const close = el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))
-  const form = el(
+  const go = el('button', { class: 'primary', type: 'button', onclick: () => file.click() }, t('Choose file…'))
+  const cancel = () => el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))
+  const body = el(
     'div',
     {},
     field(t('From'), format, t('From KeePass, KeePassXC, Dashlane, Keeper or LastPass, export a CSV file.')),
     a.field,
-    field(t('Into'), into),
-    field(t('File'), file),
+    el('p', { class: 'note' }, t('Plaintext reads the file first and shows what’s in it before importing anything.')),
     el('p', { class: 'note warn' }, t('Export unencrypted from your old password manager, import here, then delete the export file.')),
+    file,
+    err,
+    el('div', { class: 'actions' }, go, cancel()),
   )
-  const d = sheet(t('Import'), form, done, err, el('div', { class: 'actions' }, go, close))
+  const d = sheet(t('Import'), body)
   d.classList.add('port')
+  let stop = null // while it imports: asks whether to stop it
+  // Esc while it imports asks whether to stop, unless the browser won't keep the sheet open (it's opened again then).
+  d.addEventListener('cancel', (e) => e.cancelable && stop?.())
 
-  async function run() {
-    err.textContent = ''
+  /** The file chosen: read it and show what's in it. */
+  async function read() {
     const f = file.files[0]
-    if (!f) return (err.textContent = t('Choose the file to import.'))
+    file.value = '' // so choosing the same file again reads it again
+    err.textContent = ''
+    if (!f) return
     if (f.size > IMPORT_MAX_MB << 20) return (err.textContent = t('That file is over {size} MB, too big to import in a browser. Import it with the Plaintext app instead.', { size: IMPORT_MAX_MB }))
     const fmt = format.value
-    d.hold(true)
+    const account = a.chosen()
     busy(go, true)
-    for (const c of form.querySelectorAll('select, input')) c.disabled = true
     let data
     try {
       data = new Uint8Array(await f.arrayBuffer())
+      if (!d.isConnected) return // locked meanwhile
+      const parts = await ask('importPreview', { key: account.key, format: fmt, data })
+      if (d.isConnected) summary(f, fmt, account, parts)
+    } catch (x) {
+      err.textContent = data ? explain(x) : t('Couldn’t read that file. Check that you can open it, then try again.')
+    } finally {
+      data?.fill(0)
+      busy(go, false)
+    }
+  }
+
+  /** What's in the file and where each part goes, with Into: vaults with the same names (a file with vaults besides
+   *  Personal starts there), or one vault, starting on the vault in view, else the default one. */
+  function summary(f, fmt, account, parts) {
+    const vaults = account.vaults.filter((v) => v.writable)
+    const total = parts.reduce((n, p) => ({ items: n.items + p.items, attachments: n.attachments + p.attachments, bytes: n.bytes + p.bytes }), { items: 0, attachments: 0, bytes: 0 })
+    const named = parts.some(namedPart)
+    // The vaults an import into vaults of the same names makes, each once (as the import does).
+    const made = []
+    for (const p of parts) if (!p.vault && namedPart(p) && !made.some((n) => n.toLowerCase() === p.name.toLowerCase())) made.push(p.name)
+    const shown = view?.key === account.key ? account.vaults.find((v) => v.id === view.vault) : null
+    const first = (shown?.writable && shown) || vaults.find((v) => v.default) || vaults[0]
+    const into = el('select', { 'aria-label': named ? t('Put everything into') : null, onchange: () => (other && (other.checked = true), redraw()) }, vaults.map((v) => el('option', { value: v.id, selected: v === first }, vaultName(v))))
+    const group = `g${Math.random().toString(36).slice(2, 8)}`
+    const same = named && el('input', { type: 'radio', name: group, checked: true, onchange: () => redraw() })
+    const other = named && el('input', { type: 'radio', name: group, onchange: () => redraw() })
+    const rows = parts.map((p) => el('span', { class: 'sub' }))
+    const go = el('button', { class: 'primary', type: 'button', disabled: !vaults.length, onclick: () => start() })
+    const chosen = () => (named && same.checked ? null : vaults.find((v) => v.id === into.value))
+    const nameOf = (id) => (account.vaults.find((v) => v.id === id) ? vaultName(account.vaults.find((v) => v.id === id)) : t('your vault'))
+    // Where a part goes now: [vault, 'have' | 'new' | 'default'].
+    const dest = (p, to = chosen()) => (to ? [vaultName(to), 'have'] : p.vault ? [nameOf(p.vault), 'have'] : !namedPart(p) ? [t('Your default vault'), 'default'] : [p.name, 'new'])
+    function redraw() {
+      parts.forEach((p, i) => {
+        const [name, how] = dest(p)
+        const counts = partCounts(p.items, p.attachments, p.bytes)
+        rows[i].textContent = how === 'new' ? t('{counts} → new vault {name}', { counts, name }) : how === 'default' ? t('{counts} → your default vault', { counts }) : t('{counts} → your vault {name}', { counts, name })
+      })
+      const to = chosen()
+      go.textContent = to ? t('Import into {name}', { name: vaultName(to) }) : made.length ? t('Create {n} vaults and import', { n: made.length }) : t('Import')
+    }
+    redraw()
+    const where = named
+      ? [
+          el('ul', { class: 'import-parts' }, parts.map((p, i) => el('li', {}, el('span', { class: 'title' }, p.name || t('Without a vault')), rows[i]))),
+          el('h3', {}, t('Where it goes')),
+          el(
+            'div',
+            { class: 'choices', role: 'radiogroup', 'aria-label': t('Where it goes') },
+            el('label', { class: 'choice' }, same, el('span', {}, el('strong', {}, t('Vaults with the same names')), made.length > 0 && el('span', { class: 'note' }, t('Makes {names}', { names: andList(made) })))),
+            el('label', { class: 'choice' }, other, el('span', { class: 'grow' }, el('strong', {}, t('Put everything into')), into)),
+          ),
+        ]
+      : [
+          field(t('Into'), into),
+          shown && !shown.writable && el('p', { class: 'note' }, first ? t('You can only view {name}, so Into starts on {vault}.', { name: vaultName(shown), vault: vaultName(first) }) : t('You can only view {name}, so Into starts on your default vault.', { name: vaultName(shown) })),
+        ]
+    body.replaceChildren(
+      el('p', { class: 'import-total' }, t('{counts} in {file}', { counts: partCounts(total.items, total.attachments, total.bytes), file: f.name })),
+      ...where,
+      err,
+      el('div', { class: 'actions' }, go, cancel()),
+    )
+    go.focus()
+
+    function start() {
+      const to = chosen()
+      // What goes where, for the end: [vault, items, attachments, bytes, how].
+      const out = []
+      for (const p of parts) {
+        const [name, how] = dest(p, to)
+        const o = out.find((o) => o[0].toLowerCase() === name.toLowerCase() && o[4] === how)
+        if (o) (o[1] += p.items), (o[2] += p.attachments), (o[3] += p.bytes)
+        else out.push([name, p.items, p.attachments, p.bytes, how])
+      }
+      run(f, fmt, account, to, out, !to && made.length > 0, total.attachments > 0)
+    }
+  }
+
+  /** The import itself: a bar and what it's doing until it's done, then what it did. Closing the sheet meanwhile
+   *  asks whether to stop; a stop comes after the item it's on, and what it imported by then stays and is said. */
+  async function run(f, fmt, account, to, out, makes, attachments) {
+    const sid = `p${Math.random().toString(36).slice(2, 8)}`
+    const status = el('p', { class: 'import-status', id: sid, tabindex: '-1' }, makes ? t('Making vaults…') : t('Importing…'))
+    const bar = el('progress', { max: 1, value: 0, 'aria-labelledby': sid })
+    const stopping = { on: false }
+    // Not the second click of a double-click on Import, which this button took the place of.
+    const halt = el('button', { type: 'button', onclick: (e) => e.detail < 2 && stop() }, t('Stop importing'))
+    let asking = null
+    stop = () => {
+      if (stopping.on || asking) return
+      const keep = el('button', { class: 'primary', type: 'button', onclick: () => asking.close() }, t('Keep importing'))
+      const yes = el('button', { class: 'warn', type: 'button', onclick: () => ((stopping.on = true), (status.textContent = t('Stopping after this item…')), (halt.disabled = true), asking.close(), status.focus()) }, t('Stop'))
+      asking = sheet(t('Stop importing?'), el('p', {}, t("It stops after the item it's on. What it imported by then stays in your vaults, so importing this file again would add those items twice.")), el('div', { class: 'actions' }, keep, yes))
+      asking.addEventListener('close', () => (asking = null))
+      keep.focus()
+    }
+    body.replaceChildren(status, bar, el('p', { class: 'note' }, t("Keep Plaintext open until it's done.")), el('div', { class: 'actions' }, halt))
+    halt.focus()
+    d.hold(true)
+    let data, r
+    try {
+      data = new Uint8Array(await f.arrayBuffer())
       if (!d.isConnected) return // locked while the file was read: nothing was imported
-      const r = await ask('importItems', { key: a.chosen().key, format: fmt, data, vault: into.value || null })
-      // Locked meanwhile: said on the unlock page, which names nothing from the vaults (the warning may name files).
-      if (!d.isConnected)
-        return say(
-          t('Plaintext imported {n} items before it locked.', { n: r.items }) +
-            (r.warning ? ` ${t('Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.')}` : ` ${t('Delete the export file now: it holds your passwords unencrypted.')}`),
-        )
-      form.hidden = go.hidden = true
-      close.textContent = t('Done')
-      done.replaceChildren(
-        el('p', {}, icon('check'), ` ${t('Imported {n} items.', { n: r.items })}`),
-        fmt === '1pux' && el('p', { class: 'note' }, t('1Password’s export file doesn’t include passkeys. The Plaintext apps on iPhone, iPad and Android can take them straight from 1Password; otherwise create new ones on the sites where you used them.')),
-        r.warning ? el('p', { class: 'warn import-warning' }, t(r.warning)) : el('p', { class: 'note warn' }, t('Delete the export file now: it holds your passwords unencrypted.')),
-      )
-      d.hold(false)
-      close.focus()
-      refresh()
+      r = await ask('importItems', {
+        key: account.key,
+        format: fmt,
+        data,
+        vault: to?.id ?? null,
+        progress: (s) => {
+          bar.value = importFraction(s, makes, attachments)
+          if (!stopping.on) status.textContent = importStatus(s)
+          return !stopping.on
+        },
+      })
     } catch (x) {
       // Signed out before it started (a push that fails later is a warning, not an error): nothing came in.
       if (!d.isConnected)
@@ -4146,16 +4278,56 @@ async function importSheet() {
           : x.name === 'signed_out' ? t('Plaintext locked before the import started, so nothing was imported.')
           : t('Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.'),
         )
-      err.textContent = data ? explain(x) : t('Couldn’t read that file. Check that you can open it, then try again.')
-      for (const c of form.querySelectorAll('select, input')) c.disabled = false
-      d.hold(false)
-      busy(go, false)
-      go.focus()
+      r = { error: data ? explain(x) : t('Couldn’t read that file. Check that you can open it, then try again.') }
     } finally {
       data?.fill(0)
-      d.hold(false)
-      busy(go, false)
+      stop = null
+      asking?.close()
     }
+    // Locked meanwhile: said on the unlock page, which names nothing from the vaults (the warning may name files).
+    if (!d.isConnected)
+      return say(
+        t('Plaintext imported {n} items before it locked.', { n: r.items }) +
+          ` ${r.stopped && !r.items ? t('You can import this file again.') : r.stopped ? t("Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again.") : r.warning ? t('Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.') : t('Delete the export file now: it holds your passwords unencrypted.')}`,
+      )
+    d.hold(false)
+    report(r, fmt, out)
+    refresh()
+  }
+
+  /** What an import did: what went where (unless it stopped), and what it left out. */
+  function report(r, fmt, out) {
+    const done = el('button', { class: 'primary', type: 'button', onclick: () => d.close() }, t('Done'))
+    let what
+    if (r.error) what = [el('p', { class: 'import-total' }, t("Couldn't import")), el('p', {}, r.error)]
+    else if (r.stopped) {
+      const made = out.filter((o) => o[4] === 'new').map((o) => o[0])
+      const text = [
+        r.items === 0 ? t('Nothing was imported.') : t("They're in your vaults."),
+        made.length === 1 ? t('It made the vault {name}.', { name: made[0] }) : made.length > 1 && t('It made the vaults {names}.', { names: andList(made) }),
+        r.items === 0 ? t('You can import this file again.') : t("Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again."),
+      ]
+      what = [el('p', { class: 'import-total' }, t('Stopped after {done} of {n} items', { done: r.items, n: out.reduce((n, o) => n + o[1], 0) })), el('p', {}, text.filter(Boolean).join(' '))]
+    } else
+      what = [
+        el('p', { class: 'import-total' }, icon('check'), ` ${t('Imported {n} items.', { n: r.items })}`),
+        el(
+          'ul',
+          { class: 'import-parts' },
+          out.map(([name, items, files, size, how]) => {
+            // After a failed upload the warning below says which attachments are missing, so no counts of them here.
+            const counts = r.skipped > 0 ? t('{n} items', { n: items }) : partCounts(items, files, size)
+            return el('li', {}, el('span', { class: 'title' }, name), el('span', { class: 'sub' }, how === 'new' ? `${counts} · ${lowerWord(t('New vault'))}` : counts))
+          }),
+        ),
+        fmt === '1pux' && el('p', { class: 'note' }, t('1Password’s export file doesn’t include passkeys. The Plaintext apps on iPhone, iPad and Android can take them straight from 1Password; otherwise create new ones on the sites where you used them.')),
+      ]
+    body.replaceChildren(
+      ...what,
+      r.warning ? el('p', { class: 'warn import-warning' }, t(r.warning)) : !r.error && !r.stopped && el('p', { class: 'note warn' }, t('Delete the export file now: it holds your passwords unencrypted.')),
+      el('div', { class: 'actions' }, done),
+    )
+    done.focus()
   }
 }
 

@@ -459,6 +459,11 @@ pub trait AsyncTransport {
     fn fetch(&self, method: &str, path: &str, token: Option<&str>, body: Option<Vec<u8>>) -> impl Future<Output = Result<(u16, Vec<u8>)>>;
     /// As `Transport::host`.
     fn login_host(&self) -> String;
+    /// A break in a long stretch of work on this device, so a browser draws and takes clicks meanwhile (the web
+    /// app's waits for a timer). Nothing elsewhere.
+    fn pause(&self) -> impl Future<Output = ()> {
+        std::future::ready(())
+    }
 }
 
 impl<T: Transport> AsyncTransport for T {
@@ -2705,6 +2710,7 @@ impl<T: AsyncTransport> Session<T> {
         step = ImportProgress { stage: ImportStage::Items, total: plain.len(), ..Default::default() };
         let (attachments, bytes_total) = (files.clone().count(), files.map(|(_, b)| b.len() as u64).sum());
         tell.send(&step);
+        let mut drawn = now_ms();
         for (vid, (it, _)) in plain {
             if tell.stop {
                 break;
@@ -2713,6 +2719,13 @@ impl<T: AsyncTransport> Session<T> {
             r.items += 1;
             step.done += 1;
             tell.send(&step);
+            // About ten times a second, so a browser shows the count and takes a Stop between items.
+            if now_ms().wrapping_sub(drawn) >= 100 {
+                self.t.pause().await;
+                drawn = now_ms();
+                // The next step goes through, so a Stop chosen meanwhile comes after the item it's on.
+                tell.at = 0;
+            }
         }
         step = ImportProgress { stage: ImportStage::Attachments, total: attachments, bytes_total, ..Default::default() };
         tell.send(&step);
