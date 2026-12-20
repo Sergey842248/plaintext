@@ -129,6 +129,25 @@ fn layout(unlocked: bool) -> glib::Variant {
     (0i32, root, children).to_variant()
 }
 
+/// The Inbox's count on the app's icon (UI.md "Inbox"), over the Unity LauncherEntry API that KDE's task manager and
+/// the Ubuntu and Dash-to-Dock docks read: a broadcast naming the desktop entry, so it needs no name of its own. 0 hides
+/// it. Docks keep the last count they heard, so the lock sends 0 too.
+pub fn badge(n: usize) {
+    let Ok(conn) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else { return };
+    let _ = conn.emit_signal(None, "/com/borodutch/Plaintext/launcher", "com.canonical.Unity.LauncherEntry", "Update", Some(&launcher_entry(n)));
+    // Out before the app quits (its last 0).
+    let _ = conn.flush_sync(gio::Cancellable::NONE);
+}
+
+/// `Update`'s arguments, `(sa{sv})`: the desktop entry and its count.
+fn launcher_entry(n: usize) -> glib::Variant {
+    use glib::variant::ToVariant;
+    let mut props = HashMap::new();
+    props.insert("count".to_string(), (n as i64).to_variant());
+    props.insert("count-visible".to_string(), (n > 0).to_variant());
+    (format!("application://{}.desktop", crate::APP_ID), props).to_variant()
+}
+
 pub struct Tray {
     conn: gio::DBusConnection,
     revision: Cell<u32>,
@@ -307,6 +326,18 @@ pub async fn start(on: impl Fn(Action) + 'static, unlocked: impl Fn() -> bool + 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_badge_names_the_desktop_entry_with_an_int64_count() {
+        let v = launcher_entry(3);
+        assert_eq!(v.type_().as_str(), "(sa{sv})");
+        assert_eq!(v.child_value(0).get::<String>().as_deref(), Some("application://com.borodutch.Plaintext.desktop"));
+        let p = glib::VariantDict::new(Some(&v.child_value(1)));
+        assert_eq!(p.lookup_value("count", None).and_then(|v| v.get::<i64>()), Some(3));
+        assert_eq!(p.lookup_value("count-visible", None).and_then(|v| v.get::<bool>()), Some(true));
+        let zero = glib::VariantDict::new(Some(&launcher_entry(0).child_value(1)));
+        assert_eq!(zero.lookup_value("count-visible", None).and_then(|v| v.get::<bool>()), Some(false));
+    }
 
     #[test]
     fn the_menu_offers_lock_only_while_unlocked() {

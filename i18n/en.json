@@ -99,6 +99,10 @@
   "one": "Plaintext locked while moving {n} item to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
   "other": "Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were."
  },
+ "Renamed the tag on {n} items": {
+  "one": "Renamed the tag on {n} item",
+  "other": "Renamed the tag on {n} items"
+ },
  "Seen in {n} breaches": {
   "one": "Seen in {n} breach",
   "other": "Seen in {n} breaches"
@@ -142,6 +146,10 @@
  "This password is reused in {n} other items. Change it.": {
   "one": "This password is reused in {n} other item. Change it.",
   "other": "This password is reused in {n} other items. Change it."
+ },
+ "Took the tag off {n} items": {
+  "one": "Took the tag off {n} item",
+  "other": "Took the tag off {n} items"
  },
  "Used in {n} other items": {
   "one": "Used in {n} other item",

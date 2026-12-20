@@ -946,6 +946,65 @@ fn unsendable_changes() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// The sidebar's Rename tag and Remove tag: every vault bob may edit, the view-only ones named; offline, each vault's
+/// change waits here.
+#[test]
+fn retag_every_vault() {
+    let url = server();
+    let (alice, _) = app();
+    let a = alice.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let (bob, dir) = app();
+    let r = bob.signup(url.clone(), "bob".into(), "bob pw".into(), Some(alice.invite(a.clone()).unwrap())).unwrap();
+    let b = r.account.id.clone();
+    alice.sync(a.clone()).unwrap();
+    let fam = alice.create_vault(a.clone(), "Family".into()).unwrap();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    it.tags = vec!["work".into(), "home".into()];
+    alice.put_item(a.clone(), fam.clone(), None, it.clone()).unwrap();
+    alice.share_vault(a.clone(), fam.clone(), "bob".into(), Role::Reader, None).unwrap();
+    let mine = bob.vaults().into_iter().find(|v| v.is_default).unwrap().id;
+    let side = bob.create_vault(b.clone(), "Side".into()).unwrap();
+    for (v, title) in [(&mine, "Mail"), (&mine, "Chat"), (&side, "Bank")] {
+        it.title = title.into();
+        bob.put_item(b.clone(), v.clone(), None, it.clone()).unwrap();
+    }
+    bob.sync(b.clone()).unwrap();
+    assert!(matches!(bob.retag("work".into(), Some(" ".into())), Err(PlaintextError::Invalid { .. })));
+    assert!(matches!(bob.retag("work".into(), Some("work".into())), Err(PlaintextError::Invalid { .. })));
+
+    // Onto a tag they have already: the two become one. Family, which bob can only view, keeps it.
+    assert_eq!(bob.retag("work".into(), Some("home".into())).unwrap(), Retagged { items: 3, skipped: vec!["Family".into()], failed: vec![] });
+    assert_eq!(bob.tags(), ["home", "work"]);
+    let tags = |app: &PlaintextApp, v: &str| app.items(None, Some(v.into()), "".into(), false).into_iter().map(|i| app.item(b.clone(), v.into(), i.id).unwrap().tags).collect::<Vec<_>>();
+    assert_eq!(tags(&bob, &mine), [vec!["home".to_string()], vec!["home".to_string()]]);
+
+    // Offline: every vault's items change here, and go out with the next sync.
+    bob.lock(false);
+    bob.resume(OFFLINE.into(), r.unlock.clone().unwrap()).unwrap();
+    assert_eq!(bob.retag("home".into(), Some("Home".into())).unwrap(), Retagged { items: 3, skipped: vec!["Family".into()], failed: vec![] });
+    assert!(bob.accounts()[0].pending);
+    assert_eq!(tags(&bob, &side), [vec!["Home".to_string()]]);
+    bob.lock(false);
+    bob.resume(url.clone(), r.unlock.clone().unwrap()).unwrap();
+    bob.sync(b.clone()).unwrap();
+    assert!(!bob.accounts()[0].pending);
+    assert_eq!(bob.retag("Home".into(), None).unwrap(), Retagged { items: 3, skipped: vec![], failed: vec![] });
+    assert_eq!(bob.tags(), ["home", "work"]);
+
+    // A second account in bob's app that may edit Family: it changes there once, through that account.
+    let c = bob.signup(url.clone(), "carol".into(), "carol pw".into(), Some(alice.invite(a.clone()).unwrap())).unwrap().account.id;
+    alice.share_vault(a.clone(), fam.clone(), "carol".into(), Role::Writer, None).unwrap();
+    bob.sync(c.clone()).unwrap();
+    assert_eq!(bob.retag("work".into(), Some("job".into())).unwrap(), Retagged { items: 1, skipped: vec![], failed: vec![] });
+    assert_eq!(bob.tags(), ["home", "job"], "bob's own copy of Family follows");
+    alice.sync(a.clone()).unwrap();
+    let router = alice.items(Some(a.clone()), Some(fam.clone()), "".into(), false).pop().unwrap();
+    assert_eq!(alice.item(a.clone(), fam.clone(), router.id.clone()).unwrap().tags, ["job", "home"]);
+    assert_eq!(alice.item_history(a.clone(), fam.clone(), router.id).unwrap().len(), 2, "now and the one before: one new version, not one per account");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// An item added offline to a vault bob was then removed from: the app says
 /// this device has the only copy, and drops it only once the server confirms.
 #[test]

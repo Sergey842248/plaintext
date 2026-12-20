@@ -174,11 +174,15 @@ fn build(app: &adw::Application) {
         }));
         let (b, st, win) = (banner.clone(), shown_toasts.clone(), window.downgrade());
         let over: RefCell<glib::WeakRef<adw::Toast>> = RefCell::default();
-        h.banner = Some(Box::new(move |text, leave| {
+        h.banner = Some(Box::new(move |text, offer| {
             b.set_title(text.unwrap_or(""));
-            // A sync problem naming a vault offers to leave it (the only way to, for one that's no longer listed);
-            // Cancel there dismisses it too.
-            b.set_button_label(Some(if leave { l10n::t(/* i18n */ "Leave…") } else { l10n::t(/* i18n */ "Dismiss") }));
+            // A sync problem naming a vault offers to leave it (the only way to, for one that's no longer listed), or
+            // to review the changes to it that can't be sent; Cancel there dismisses it too.
+            b.set_button_label(Some(match offer {
+                Some(model::Offer::Leave) => l10n::t(/* i18n */ "Leave…"),
+                Some(model::Offer::Unsent) => l10n::t(/* i18n */ "Review…"),
+                None => l10n::t(/* i18n */ "Dismiss"),
+            }));
             b.set_revealed(text.is_some());
             // One at a time, gone with the banner: a toast up blocks the ones after it.
             if let Some(t) = over.borrow().upgrade() {
@@ -245,14 +249,16 @@ fn build(app: &adw::Application) {
     }
     let m = model.clone();
     banner.connect_button_clicked(move |b| {
-        let leave = m.banner_leave();
+        let offer = m.banner_offer();
         // A check, leave or rename of that vault is still running: keep the banner, as Leave… would do nothing now.
-        if leave.as_ref().is_some_and(|(a, v)| m.is_running(&model::vault_key(a, v))) {
+        if offer.as_ref().is_some_and(|(a, v, o)| *o == model::Offer::Leave && m.is_running(&model::vault_key(a, v))) {
             return m.toast(t("Still busy with this vault. Try again in a moment."));
         }
         m.dismiss_banner();
-        if let Some((a, v)) = leave {
-            settings::leave(b, &m, &a, &v, Rc::new(|| {}));
+        match offer {
+            Some((a, v, model::Offer::Leave)) => settings::leave(b, &m, &a, &v, Rc::new(|| {})),
+            Some((a, v, model::Offer::Unsent)) => settings::review_unsent(b, &m, &a, &v),
+            None => {}
         }
     });
     // Before the first screen, so a dialog it puts up is watched too.
@@ -338,7 +344,11 @@ fn build(app: &adw::Application) {
     guard_exit(app, &window, &model);
     // The item last selected (saved a moment after the selection settles) isn't lost to a quick quit.
     let m = model.clone();
-    app.connect_shutdown(move |_| m.settings.borrow().save_now());
+    app.connect_shutdown(move |_| {
+        m.settings.borrow().save_now();
+        // Docks keep the last count they heard.
+        tray::badge(0);
+    });
     // Quit was chosen over a Secret Key kept only in memory; asked again once the window is shown again.
     let quit_anyway = Rc::new(std::cell::Cell::new(false));
     let (q, qt) = (quit_anyway.clone(), quitting.clone());
@@ -837,10 +847,46 @@ fn about(w: &adw::ApplicationWindow, model: &Rc<Model>) {
         }
         true
     });
-    a.set_comments(t(
+    let note = t(
         "Plaintext uses post-quantum cryptography: ML-KEM-768 with X25519 to seal vault keys, ML-DSA-65 with Ed25519 for signatures, and X25519MLKEM768 for HTTPS. Plaintext Cloud or your own server keeps your vaults only as ciphertext, so nobody who breaks in can read them or crack your password offline. The server still sees usernames, device names, IP addresses, who shares which vault, item counts, sizes and timing.",
-    ));
+    );
+    // Each server's version above the note, as each answers (`/v1/info`).
+    let mut servers: Vec<String> = vec![];
+    for k in model.known() {
+        if !servers.contains(&k.server) {
+            servers.push(k.server);
+        }
+    }
+    let versions: Rc<RefCell<Vec<Option<String>>>> = Rc::new(RefCell::new(vec![None; servers.len()]));
+    let show = {
+        let (a, servers, versions) = (a.downgrade(), servers.clone(), versions.clone());
+        move || {
+            let Some(a) = a.upgrade() else { return };
+            let lines: Vec<String> = servers.iter().zip(versions.borrow().iter()).map(|(s, v)| glib::markup_escape_text(&server_line(s, v.as_deref(), servers.len() > 1)).to_string()).collect();
+            // The comments are Pango markup (the note's link), and the server's own text mustn't add any.
+            a.set_comments(&lines.into_iter().chain([note.to_string()]).collect::<Vec<_>>().join("\n\n"));
+        }
+    };
+    show();
+    let show = Rc::new(show);
+    for (i, s) in servers.into_iter().enumerate() {
+        let (m, versions, show) = (model.clone(), versions.clone(), show.clone());
+        glib::spawn_future_local(async move {
+            let r = m.call(move |_| plaintext_ffi::server_info(s)).await;
+            versions.borrow_mut()[i] = Some(r.map_or_else(|_| t("Not reachable").to_string(), |i| i.version.chars().take(40).collect()));
+            show();
+        });
+    }
     a.present(Some(w));
+}
+
+/// About's line for a server: its version, or that it's still being asked; with its host when there are several.
+fn server_line(server: &str, version: Option<&str>, several: bool) -> String {
+    let version = version.unwrap_or(t("Checking…"));
+    match several {
+        true => tf("Server {host}: {version}", &[("host", &server.split("://").last().unwrap_or(server)), ("version", &version)]),
+        false => tf("Server version: {version}", &[("version", &version)]),
+    }
 }
 
 /// Lock with the screen: logind's Lock signal (`loginctl lock-session`, which hypridle and most lockers use) and the

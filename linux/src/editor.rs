@@ -278,6 +278,80 @@ const FIELD_KINDS: [(&str, &str); 10] = [
     ("ssh_key", /* i18n */ "SSH key"),
 ];
 
+/// The one-time code's *Scan QR code*: from a picture (a photo, a screenshot) or from the screen, as sign-in reads codes.
+/// What it reads goes into the setup key, if it's a one-time code setup; otherwise the editor's banner says why.
+fn scan_otp(model: &Rc<Model>, key: &adw::PasswordEntryRow, error: &adw::Banner) -> gtk::MenuButton {
+    let found = {
+        let (k, e) = (key.downgrade(), error.downgrade());
+        Rc::new(move |code: Option<String>, none: &'static str| {
+            let (Some(k), Some(e)) = (k.upgrade(), e.upgrade()) else { return };
+            match code.filter(|c| plaintext_ffi::totp_code(c.trim().to_string()).is_some()) {
+                Some(c) => {
+                    k.set_text(c.trim());
+                    e.set_revealed(false);
+                }
+                None => {
+                    e.set_title(none);
+                    e.set_revealed(true);
+                }
+            }
+        })
+    };
+    let pop = gtk::Popover::new();
+    let col = vbox(0);
+    let image = ui::button(t("Choose an image of the code…"), &["flat"]);
+    let screen = ui::button(t("Scan the screen…"), &["flat"]);
+    for b in [&image, &screen] {
+        b.set_halign(gtk::Align::Fill);
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            l.set_xalign(0.0);
+        }
+        col.append(b);
+    }
+    pop.set_child(Some(&col));
+    let (f, p) = (found.clone(), pop.downgrade());
+    image.connect_clicked(move |b| {
+        if let Some(p) = p.upgrade() {
+            p.popdown();
+        }
+        let f = f.clone();
+        crate::kit::choose_qr_image(b, move |code| f(code.clone(), if code.is_some() { t("That isn't a valid one-time code setup.") } else { t("There's no QR code in that image.") }));
+    });
+    let (p, error, model) = (pop.downgrade(), error.downgrade(), Rc::downgrade(model));
+    screen.connect_clicked(move |_| {
+        if let Some(p) = p.upgrade() {
+            p.popdown();
+        }
+        let f = found.clone();
+        let (e, m) = (error.clone(), model.clone());
+        crate::kit::screen_qr(move |r| match r {
+            Ok((code, kept)) => {
+                f(code.clone(), if code.is_some() { t("That isn't a valid one-time code setup.") } else { t("There's no QR code on the screen.") });
+                // Said over anything else: the file shows the code's secret. On the window's banner when the editor
+                // closed meanwhile.
+                if let Some(path) = kept {
+                    let text = tf("Plaintext couldn't delete the screenshot {path}. Delete it yourself: it shows the code.", &[("path", &path)]);
+                    match (e.upgrade(), m.upgrade()) {
+                        (Some(e), _) => {
+                            e.set_title(&text);
+                            e.set_revealed(true);
+                        }
+                        (None, Some(m)) => m.warn(&text),
+                        _ => {}
+                    }
+                }
+            }
+            Err(()) => f(None, t("This desktop doesn't let apps take a screenshot. Save one yourself, then choose it as an image.")),
+        });
+    });
+    let mb = gtk::MenuButton::new();
+    mb.set_child(Some(&adw::ButtonContent::builder().icon_name("camera-photo-symbolic").label(t("Scan QR code")).build()));
+    mb.add_css_class("flat");
+    mb.set_valign(gtk::Align::Center);
+    mb.set_popover(Some(&pop));
+    mb
+}
+
 /// A kind's name as shown, in the app's language.
 pub fn kind_name(kind: &str) -> String {
     let name = plaintext_ffi::item_kinds().into_iter().find(|k| k.id == kind).map(|k| k.name).unwrap_or_else(|| {
@@ -509,6 +583,7 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
         let dd = d.clone();
         t.connect_changed(move |e| dd.borrow_mut().totp = e.text().to_string());
         otp.add(&t);
+        otp.set_header_suffix(Some(&scan_otp(model, &t, &error)));
         page.add(&otp);
     }
 
@@ -538,6 +613,13 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
     let dd = d.clone();
     hide.connect_active_notify(move |r| dd.borrow_mut().conceal_notes = r.is_active());
     notes_group.add(&hide);
+    // Add section: a new section with a name, under the others, where Add field then puts new fields.
+    let section_group = adw::PreferencesGroup::new();
+    let add_section = gtk::Button::new();
+    add_section.set_child(Some(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(t("Add section")).build()));
+    add_section.add_css_class("flat");
+    add_section.set_halign(gtk::Align::Start);
+    section_group.add(&add_section);
     let tags_group = adw::PreferencesGroup::new();
     let tags = adw::EntryRow::new();
     tags.set_title(t("Tags"));
@@ -559,7 +641,7 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
     {
         // Weak, as the websites' above.
         let (dd, sb, m, rs, af) = (d.clone(), page.downgrade(), model.clone(), Rc::downgrade(&rebuild_sections), add_field.downgrade());
-        let tail = [notes_group.downgrade(), tags_group.downgrade()];
+        let tail = [section_group.downgrade(), notes_group.downgrade(), tags_group.downgrade()];
         let kind = kind.clone();
         let groups: Rc<RefCell<Vec<adw::PreferencesGroup>>> = Rc::default();
         *rebuild_sections.borrow_mut() = Some(Rc::new(move || {
@@ -710,6 +792,19 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
     }
     pop.set_child(Some(&pl));
     add_field.set_popover(Some(&pop));
+    let (dd, rs) = (d.clone(), rebuild_sections.clone());
+    add_section.connect_clicked(move |b| {
+        let (dd, rs) = (dd.clone(), rs.clone());
+        crate::settings::name_dialog(b, t("Add section"), t("Add"), "", None, move |_, name| {
+            // With a field to fill, as Add field makes one, so it's never an empty heading.
+            let (kind, label) = FIELD_KINDS[0];
+            dd.borrow_mut().sections.push(SectionData { title: name, fields: vec![FieldData { label: label.into(), kind: kind.into(), value: String::new(), extra_json: String::new() }] });
+            let f = rs.borrow().clone();
+            if let Some(f) = f {
+                f();
+            }
+        });
+    });
 
     let header = adw::HeaderBar::new();
     header.set_show_end_title_buttons(false);

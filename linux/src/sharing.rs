@@ -673,7 +673,7 @@ fn roster_sig(m: &Model, account: &str, id: &str) -> String {
 }
 
 /// An invite code (it works once), as a link, a QR code and text to copy.
-fn invite(parent: &gtk::Button, m: &Rc<Model>, account: &str) {
+pub fn invite(parent: &gtk::Button, m: &Rc<Model>, account: &str) {
     let a = account.to_string();
     // On the window: the button may be redrawn, or the page left, before the invite comes back.
     let p = parent.root().map(|r| r.downgrade());

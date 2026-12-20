@@ -1,4 +1,8 @@
 {
+"Added or edited: {items} and {n} more": {
+"one": "Added or edited: {items} and {n} more",
+"other": "Added or edited: {items} and {n} more"
+},
 "After {n} hours": {
 "one": "After {n} hour",
 "other": "After {n} hours"
@@ -22,6 +26,10 @@
 "Create {n} vaults and import": {
 "one": "Create {n} vault and import",
 "other": "Create {n} vaults and import"
+},
+"Dropped {n} unsent changes": {
+"one": "Dropped {n} unsent change",
+"other": "Dropped {n} unsent changes"
 },
 "Imported {n} items.": {
 "one": "Imported {n} item.",
@@ -67,6 +75,10 @@
 "one": "Plaintext locked while moving {n} item to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
 "other": "Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were."
 },
+"Renamed the tag on {n} items": {
+"one": "Renamed the tag on {n} item",
+"other": "Renamed the tag on {n} items"
+},
 "Seen in {n} breaches": {
 "one": "Seen in {n} breach",
 "other": "Seen in {n} breaches"
@@ -86,6 +98,10 @@
 "This password is reused in {n} other items. Change it.": {
 "one": "This password is reused in {n} other item. Change it.",
 "other": "This password is reused in {n} other items. Change it."
+},
+"Took the tag off {n} items": {
+"one": "Took the tag off {n} item",
+"other": "Took the tag off {n} items"
 },
 "Used in {n} other items": {
 "one": "Used in {n} other item",
@@ -122,6 +138,10 @@
 "{n} items couldn't be moved:": {
 "one": "{n} item couldn't be moved:",
 "other": "{n} items couldn't be moved:"
+},
+"{n} items deleted": {
+"one": "{n} item deleted",
+"other": "{n} items deleted"
 },
 "{n} items selected": {
 "one": "{n} item selected",

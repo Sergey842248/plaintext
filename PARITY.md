@@ -408,8 +408,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Share-link page address setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | The web app (and the extension's full view) links to its own server's page. CLI: `PLAINTEXT_LINK_PAGE`. |
 | Website icons (brand logos, site icons, the setting) | #1737 | #1737 | #1737 | #1745 | #1752 | ✓ | ✓ | ✓ | — | The web app and the extension have the built-in logos only, and so no setting: a browser can't check where a site's name resolves or keep its cookies out before asking it for an icon, as DESIGN.md "Website icons" requires. Paired with the Linux app the extension gets each row's logo from it. Paired with Windows or the Mac it shows monograms until those apps send each row's logo (#1752, #1737), and Safari's until the Mac app also answers `brandTile`, passed on to it by lib/app.js (Safari's extension has no WebAssembly). No icons in a terminal. |
 | Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | #1764 | #1763 | #1763 | ✓ | Only the Apple apps and the CLI (`whoami`) show the server's version. |
-| Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | #1764 | ✓ | ✓ | ✓ | Linux invites but has no People list to disable someone. |
+| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | #1763 | #1763 | ✓ | Only the Apple apps, Linux and the CLI (`whoami`) show the server's version. |
+| Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -417,12 +417,12 @@ Every feature is in every app, and a release waits until each app has every feat
 | Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
 | Filter by kind | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | CLI: `ls --kind K`. |
 | Filter by tag | #1738 | ✓ | ✓ | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
-| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | #1764 | #1760 | #1760 | ✓ | Only the CLI has it (`plaintext tag rename`, `tag rm`). |
+| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux has it in the sidebar's tag menu, through ffi `retag`, which the other apps call too. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | ✓ | The web app and the popup don't preview the next code. |
-| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | #1764 | #1763 | #1763 | ✓ | CLI: takes the pasted `otpauth://` link. |
+| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | #1763 | #1763 | ✓ | CLI: takes the pasted `otpauth://` link. |
 | Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `add --kind K` starts from the kind's template, and `--field` fills its fields by label. |
-| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | #1764 | #1763 | #1763 | ✓ | Only the Apple apps and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
+| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | #1763 | #1763 | ✓ | Only the Apple apps, Linux and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
 | Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -435,12 +435,12 @@ Every feature is in every app, and a release waits until each app has every feat
 | Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | #1764 | #1763 | ✓ | ✓ | CLI: `plaintext vault reset`. |
+| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | #1763 | ✓ | ✓ | CLI: `plaintext vault reset`. |
 | Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | #1760 | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
 | Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
-| Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | #1754 | #1764 | #1761 | #1761 | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
+| Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | #1754 | ✓ | #1761 | #1761 | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
 | **Vaults and sharing** | | | | | | | | | | |
 | Create, rename, leave a vault | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app deletes a vault outright: leaving deletes one nobody else uses. |
 | Share a vault: people, roles, expiry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app changes a member's role in place; sharing again does. |
@@ -449,7 +449,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Send an item; share links | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Links open on the link page (CLI: `plaintext open`). |
 | Inbox: items and access requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `inbox`, then `agent access` / `send`. |
 | Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ | The CLI: `plaintext inbox`, `--allow` and `--turn-down`. |
-| Inbox badge | ✓ | ✓ | ✓ | — | ✓ | #1764 | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals badge once #1743 posts them, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. |
+| Inbox badge | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals badge once #1743 posts them, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. Linux sets it through the Unity LauncherEntry API, which KDE and the Ubuntu and Dash-to-Dock docks show. |
 | Vault activity (audit log) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | **Agents** | | | | | | | | | | |
 | Agents list with off switch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext agent ls`; `plaintext user disable NAME` turns one off, `agent rm` removes it. |

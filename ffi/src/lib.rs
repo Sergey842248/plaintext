@@ -269,6 +269,15 @@ pub struct ServerInfo {
     pub first: bool,
 }
 
+/// What `retag` did: how many items it changed, the vaults with the tag it left alone (ones you can only view), and
+/// the ones it couldn't change (the server refused, say), which a later try may.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct Retagged {
+    pub items: u32,
+    pub skipped: Vec<String>,
+    pub failed: Vec<String>,
+}
+
 /// One signed-in account. `id` names it in every call that acts as someone.
 #[derive(uniffi::Record, Clone, Debug)]
 pub struct AccountInfo {
@@ -2246,6 +2255,75 @@ impl PlaintextApp {
         t.sort_by_key(|x| x.to_lowercase());
         t.dedup();
         t
+    }
+
+    /// Rename the tag `from` to `to` (or take it off, `to` None) on every live item that has it, archived ones too, in
+    /// every open account, as the sidebar's Tags show it: each item a new version (its earlier one in its history), one
+    /// push per vault (`Session::retag`). Renaming onto a tag an item has already makes the two one. Vaults you can only
+    /// view keep it and are named in `skipped`; a vault two of your accounts share changes once. Offline, each vault's
+    /// change waits on this device, as an edit does. A vault whose change the server won't take doesn't stop the others:
+    /// it's named in `failed`, and its change stays on this device for the next sync to try again.
+    pub fn retag(&self, from: String, to: Option<String>) -> Res<Retagged> {
+        // Refused before any vault changes, rather than once per vault.
+        if let Some(t) = to.as_deref().map(str::trim) {
+            if t.is_empty() || t.chars().any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')) {
+                return Err(PlaintextError::Invalid { message: "a tag is one line, and can't be empty".into() });
+            }
+            if t == from {
+                return Err(PlaintextError::Invalid { message: format!("the tag is already called {from:?}") });
+            }
+        }
+        // Each vault with the tag, its name, the open accounts in it and how many of its items have it. A vault two of
+        // your accounts share changes once, through one that can edit it.
+        let vaults: BTreeMap<Hex, (String, Vec<String>, u32)> = {
+            let rows = self.rows.read().expect("lock");
+            let mut m: BTreeMap<Hex, (String, Vec<String>, u32)> = BTreeMap::new();
+            for r in rows.iter().filter(|r| !r.item.is_trashed() && r.item.tags.contains(&from)) {
+                let e = m.entry(r.vault).or_insert_with(|| (r.vault_name.clone(), vec![], 0));
+                if !e.1.contains(&r.account) {
+                    e.1.push(r.account.clone());
+                }
+                if e.1[0] == r.account {
+                    e.2 += 1;
+                }
+            }
+            m
+        };
+        let mut out = Retagged { items: 0, skipped: vec![], failed: vec![] };
+        for (vault, (name, accounts, n)) in vaults {
+            let mut r = Err(PlaintextError::ReadOnly);
+            let mut by = None;
+            for account in &accounts {
+                by = Some(account);
+                r = self.with(account, |s| {
+                    writable(s, &vault)?;
+                    // No item there has it any more (a sync since the rows were read): nothing left to change.
+                    if !s.vaults.get(&vault).is_some_and(|v| v.items().any(|(_, it)| !it.is_trashed() && it.tags.contains(&from))) {
+                        return Ok((vec![], vec![]));
+                    }
+                    Ok(s.retag(Some(&vault), &from, to.as_deref())?)
+                });
+                if !matches!(r, Err(PlaintextError::ReadOnly)) {
+                    break;
+                }
+            }
+            // The other accounts' copies of a shared vault catch up now, so the lists don't show the old tag there.
+            if r.is_ok() {
+                for other in accounts.iter().filter(|a| Some(*a) != by) {
+                    let _ = self.with(other, |s| Ok(s.sync_vault(&vault)?));
+                }
+            }
+            match r {
+                Ok((changed, _)) => out.items += changed.iter().map(|c| c.1 as u32).sum::<u32>(),
+                Err(PlaintextError::ReadOnly) => out.skipped.push(name),
+                // Made here, sent with the next sync (`kept_here`).
+                Err(PlaintextError::Network { .. } | PlaintextError::Server { code: 500..=506 | 508.., .. }) => out.items += n,
+                // A lock or sign-out meanwhile ends it there.
+                Err(e @ (PlaintextError::Locked | PlaintextError::SignedOut)) => return Err(e),
+                Err(_) => out.failed.push(name),
+            }
+        }
+        Ok(out)
     }
 
     pub fn item(&self, account: String, vault: String, id: String) -> Res<ItemData> {

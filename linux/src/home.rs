@@ -338,8 +338,8 @@ pub fn home(model: &Rc<Model>) -> Home {
             let focused = sidebar_list.root().and_then(|r| r.focus()).is_some_and(|f| f.is_ancestor(&sidebar_list));
             if *drawn.borrow() != sig {
                 *drawn.borrow_mut() = sig;
-                while let Some(c) = sidebar_list.first_child() {
-                    sidebar_list.remove(&c);
+                while let Some(r) = sidebar_list.row_at_index(0) {
+                    sidebar_list.remove(&r);
                 }
                 let mut fs = vec![];
                 let row_with = |icon: &str, text: &str, count: Option<u32>, class: &str| {
@@ -1009,9 +1009,14 @@ pub fn home(model: &Rc<Model>) -> Home {
         let drag = gtk::DragSource::new();
         drag.set_actions(gtk::gdk::DragAction::MOVE);
         let chip: Rc<RefCell<String>> = Rc::default();
+        let swipe_refs = refs.clone();
         let (m, refs, l, chip2, outer_w) = (model.clone(), refs.clone(), list.downgrade(), chip.clone(), outer.downgrade());
-        drag.connect_prepare(move |_, x, y| {
+        drag.connect_prepare(move |d, x, y| {
             let l = l.upgrade()?;
+            // A finger across a row swipes it (below).
+            if d.current_event_device().is_some_and(|dev| dev.source() == gtk::gdk::InputSource::Touchscreen) {
+                return None;
+            }
             // Recently Deleted's items restore rather than move; and only with the vaults on screen to drop them on.
             if *m.filter.borrow() == Filter::Trash || outer_w.upgrade().is_none_or(|o| o.is_collapsed()) {
                 return None;
@@ -1042,6 +1047,72 @@ pub fn home(model: &Rc<Model>) -> Home {
             gtk::DragIcon::for_drag(d).set_child(Some(&l));
         });
         list.add_controller(drag);
+
+        // Swipe actions on a touch screen, as on phones (UI.md "Home"): a row swiped right copies its password, left
+        // offers Favorite, Archive and Delete (Restore in Recently Deleted). A swipe that's mostly up or down scrolls.
+        // On the scrolled window, before its own touch drag (which scrolls, and claims the touch after 8 px in any
+        // direction): a mostly sideways move claims it first, a mostly up-or-down one leaves it to scroll.
+        let swipe = gtk::GestureDrag::new();
+        swipe.set_touch_only(true);
+        swipe.set_propagation_phase(gtk::PropagationPhase::Capture);
+        // The row, its item, and what a swipe right (copy) and left (actions) may do there.
+        let at: Rc<RefCell<Option<(gtk::ListBoxRow, ItemSummary, bool, bool)>>> = Rc::default();
+        let swiping = Rc::new(std::cell::Cell::new(false));
+        let (a, r, l, scw, m) = (at.clone(), swipe_refs, list.downgrade(), list_sw.downgrade(), model.clone());
+        swipe.connect_drag_begin(move |_, x, y| {
+            *a.borrow_mut() = None;
+            let (Some(l), Some(scw)) = (l.upgrade(), scw.upgrade()) else { return };
+            let Some(p) = scw.compute_point(&l, &gtk::graphene::Point::new(x as f32, y as f32)) else { return };
+            let Some(row) = l.row_at_y(p.y() as i32).filter(|r| r.is_selectable()) else { return };
+            let Some(rf) = r.borrow().get(row.index() as usize).filter(|r| !r.item.is_empty()).cloned() else { return };
+            let Some(s) = m.items.borrow().iter().find(|i| ItemRef::of(i) == rf).cloned() else { return };
+            let (copy, act) = (s.has_password && s.trashed == 0, m.can_write(&rf.account, &rf.vault));
+            *a.borrow_mut() = Some((row, s, copy, act));
+        });
+        let (a, sw) = (at.clone(), swiping.clone());
+        swipe.connect_drag_update(move |g, dx, dy| {
+            let Some((row, copy, act)) = a.borrow().as_ref().map(|(r, _, c, x)| (r.clone(), *c, *x)) else { return };
+            if !sw.get() {
+                if dx.abs() > 6.0 && dx.abs() > dy.abs() * 2.0 {
+                    sw.set(true);
+                    g.set_state(gtk::EventSequenceState::Claimed);
+                } else if dy.abs() > 6.0 {
+                    g.set_state(gtk::EventSequenceState::Denied);
+                }
+                return;
+            }
+            // Only toward what it can do there: no password to copy, or a vault you can only view, doesn't move.
+            let dx = if dx > 0.0 && copy || dx < 0.0 && act { dx } else { 0.0 };
+            if let Some(c) = row.child() {
+                c.set_margin_start(dx.max(0.0) as i32);
+                c.set_margin_end((-dx).max(0.0) as i32);
+            }
+            let to = swipe_to(dx, row.width() as f64);
+            for (class, on) in [("swipe-copy", to == Swipe::Copy), ("swipe-actions", to == Swipe::Actions)] {
+                if on { row.add_css_class(class) } else { row.remove_css_class(class) }
+            }
+        });
+        let (m, l) = (model.clone(), list.downgrade());
+        swipe.connect_drag_end(move |_, dx, _| {
+            let was = swiping.replace(false);
+            let Some((row, s, copy, act)) = at.borrow_mut().take() else { return };
+            if let Some(c) = row.child() {
+                c.set_margin_start(0);
+                c.set_margin_end(0);
+            }
+            row.remove_css_class("swipe-copy");
+            row.remove_css_class("swipe-actions");
+            match swipe_to(dx, row.width() as f64) {
+                Swipe::Copy if was && copy => m.copy_field(&ItemRef::of(&s), "password"),
+                Swipe::Actions if was && act => {
+                    if let Some(l) = l.upgrade() {
+                        row_actions(&m, &l, &row, &s);
+                    }
+                }
+                _ => {}
+            }
+        });
+        list_sw.add_controller(swipe);
 
         // Only vaults you can write to take them, and not one they're all in already; the one under the pointer lights up.
         let (m, filters, sl) = (model.clone(), filters.clone(), sidebar_list.downgrade());
@@ -1100,6 +1171,48 @@ pub fn home(model: &Rc<Model>) -> Home {
             true
         });
         sidebar_list.add_controller(drop);
+    }
+    {
+        // A tag's menu: a right-click, a long press, or the Menu key (Shift+F10) on its row.
+        let (m, filters, sl) = (model.clone(), filters.clone(), sidebar_list.downgrade());
+        let menu = Rc::new(move |row: &gtk::ListBoxRow| -> bool {
+            let Some(Nav::Items(Filter::Tag(tag))) = filters.borrow().get(row.index() as usize).cloned() else { return false };
+            let Some(l) = sl.upgrade() else { return false };
+            tag_menu(&m, &l, row, &tag);
+            true
+        });
+        let right = gtk::GestureClick::new();
+        right.set_button(3);
+        let (mn, sl) = (menu.clone(), sidebar_list.downgrade());
+        right.connect_pressed(move |g, _, _, y| {
+            if let Some(row) = sl.upgrade().and_then(|l| l.row_at_y(y as i32))
+                && mn(&row)
+            {
+                g.set_state(gtk::EventSequenceState::Claimed);
+            }
+        });
+        sidebar_list.add_controller(right);
+        let long = gtk::GestureLongPress::new();
+        long.set_touch_only(true);
+        let (mn, sl) = (menu.clone(), sidebar_list.downgrade());
+        long.connect_pressed(move |g, _, y| {
+            if let Some(row) = sl.upgrade().and_then(|l| l.row_at_y(y as i32))
+                && mn(&row)
+            {
+                g.set_state(gtk::EventSequenceState::Claimed);
+            }
+        });
+        sidebar_list.add_controller(long);
+        let keys = gtk::EventControllerKey::new();
+        let sl = sidebar_list.downgrade();
+        keys.connect_key_pressed(move |_, key, _, mods| {
+            let asked = key == gtk::gdk::Key::Menu || (key == gtk::gdk::Key::F10 && mods.contains(gtk::gdk::ModifierType::SHIFT_MASK));
+            match sl.upgrade().and_then(|l| l.focus_child().and_downcast::<gtk::ListBoxRow>()) {
+                Some(row) if asked && menu(&row) => glib::Propagation::Stop,
+                _ => glib::Propagation::Proceed,
+            }
+        });
+        sidebar_list.add_controller(keys);
     }
     {
         let (m, top) = (model.clone(), want_top.clone());
@@ -1273,6 +1386,125 @@ fn status(icon: &str, title: &str, description: &str) -> adw::StatusPage {
     s.set_title(title);
     s.set_description(Some(&glib::markup_escape_text(description)));
     s
+}
+
+/// Where a touch swipe across a list row ends up, by how far it went (px) in a row this wide.
+#[derive(Debug, PartialEq)]
+enum Swipe {
+    /// Right, past a third of the row (at least 80 px): copy the password.
+    Copy,
+    /// Left as far: the row's actions.
+    Actions,
+    /// Less: it springs back.
+    Back,
+}
+
+fn swipe_to(dx: f64, width: f64) -> Swipe {
+    let far = (width / 3.0).max(80.0);
+    match dx {
+        d if d >= far => Swipe::Copy,
+        d if d <= -far => Swipe::Actions,
+        _ => Swipe::Back,
+    }
+}
+
+/// A row swiped to the left: Favorite, Archive and Delete, or Restore in Recently Deleted, by the row.
+fn row_actions(model: &Rc<Model>, list: &gtk::ListBox, row: &gtk::ListBoxRow, s: &ItemSummary) {
+    let r = ItemRef::of(s);
+    let actions: Vec<(&str, &[&str], Box<dyn Fn(&Rc<Model>)>)> = if s.trashed > 0 {
+        vec![(t("Restore"), &[], Box::new(move |m| m.restore(&r)))]
+    } else {
+        let (fav, arch, title) = (s.favorite, s.archived, s.title.clone());
+        let (r1, r2, r3) = (r.clone(), r.clone(), r);
+        vec![
+            (if fav { t("Remove from Favorites") } else { t("Add to Favorites") }, &[], Box::new(move |m| m.set_flags(&r1, !fav, arch))),
+            (if arch { t("Unarchive") } else { t("Archive") }, &[], Box::new(move |m| m.set_flags(&r2, fav, !arch))),
+            (t("Delete"), &["error"], Box::new(move |m| m.delete(&r3, &title))),
+        ]
+    };
+    let pop = gtk::Popover::new();
+    let col = vbox(0);
+    for (text, classes, f) in actions {
+        let b = ui::button(text, &[&["flat"], classes].concat());
+        b.set_halign(gtk::Align::Fill);
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            l.set_xalign(0.0);
+        }
+        let (m, p) = (model.clone(), pop.downgrade());
+        b.connect_clicked(move |_| {
+            if let Some(p) = p.upgrade() {
+                p.popdown();
+            }
+            f(&m);
+        });
+        col.append(&b);
+    }
+    pop.set_child(Some(&col));
+    pop.set_position(gtk::PositionType::Left);
+    popup_by(&pop, list, row);
+}
+
+/// Show `pop` pointing at `row`, on the scrolled window around its list: a sync that draws the list again replaces its
+/// rows, not the menu. Not on the list itself, which can only take rows out: emptying it (a redraw, a lock) would
+/// spin on a popover it can't remove.
+fn popup_by(pop: &gtk::Popover, list: &gtk::ListBox, row: &gtk::ListBoxRow) {
+    let on = list.ancestor(gtk::ScrolledWindow::static_type()).unwrap_or_else(|| row.clone().upcast());
+    pop.set_parent(&on);
+    if let Some(b) = row.compute_bounds(&on) {
+        pop.set_pointing_to(Some(&gtk::gdk::Rectangle::new(b.x() as i32, b.y() as i32, b.width() as i32, b.height() as i32)));
+    }
+    // A lock drops the screen it's on, with it still up: it goes with its parent then, as the scrolled window only
+    // takes out its own children. Otherwise it goes once closed, and so does that watch.
+    let p = pop.downgrade();
+    let watch: Rc<RefCell<Option<glib::SignalHandlerId>>> = Rc::new(RefCell::new(Some(on.connect_destroy(move |_| {
+        if let Some(p) = p.upgrade() {
+            p.unparent();
+        }
+    }))));
+    pop.connect_closed(move |p| {
+        let (p, watch) = (p.clone(), watch.clone());
+        glib::idle_add_local_once(move || {
+            if let Some(on) = p.parent() {
+                if let Some(id) = watch.take() {
+                    on.disconnect(id);
+                }
+                p.unparent();
+            }
+        });
+    });
+    pop.popup();
+}
+
+/// A tag's menu in the sidebar: *Rename tag…* and *Remove tag…*, on every item that has it in every vault you can edit
+/// (UI.md "Home").
+fn tag_menu(model: &Rc<Model>, list: &gtk::ListBox, row: &gtk::ListBoxRow, tag: &str) {
+    let pop = gtk::Popover::new();
+    let col = vbox(0);
+    for (text, remove) in [(t("Rename tag…"), false), (t("Remove tag…"), true)] {
+        let b = ui::button(text, if remove { &["flat", "error"] } else { &["flat"] });
+        b.set_halign(gtk::Align::Fill);
+        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+            l.set_xalign(0.0);
+        }
+        let (m, tag, p, l) = (model.clone(), tag.to_string(), pop.downgrade(), list.downgrade());
+        b.connect_clicked(move |_| {
+            // On the window: a sync may draw the sidebar again while the dialog is up.
+            let Some(w) = l.upgrade().and_then(|l| l.root()) else { return };
+            if let Some(p) = p.upgrade() {
+                p.popdown();
+            }
+            let (m, from) = (m.clone(), tag.clone());
+            if remove {
+                let body = t("It comes off every item that has it. Each item keeps its earlier version in its history.");
+                ui::confirm(&w, &tf("Remove the tag “{tag}”?", &[("tag", &tag)]), body, t("Remove tag"), move || m.retag(&from, None));
+            } else {
+                crate::settings::name_dialog(&w, t("Rename tag"), t("Rename"), &tag, None, move |_, to| m.retag(&from, Some(&to)));
+            }
+        });
+        col.append(&b);
+    }
+    pop.set_child(Some(&col));
+    popup_by(&pop, list, row);
 }
 
 /// An empty list's title and what to do about it.
@@ -2429,6 +2661,16 @@ mod tests {
         // Dragged as far left as it goes: the minimum, not the default (`connect_drag_update` passes at least it).
         assert_eq!(list_width(300.0, 1400.0, 300.0, 420.0), 300.0);
         assert_eq!(list_width(700.0, 620.0, 300.0, 420.0), 300.0);
+    }
+
+    #[test]
+    fn a_swipe_acts_past_a_third_of_the_row() {
+        assert_eq!(swipe_to(150.0, 420.0), Swipe::Copy);
+        assert_eq!(swipe_to(-150.0, 420.0), Swipe::Actions);
+        assert_eq!(swipe_to(120.0, 420.0), Swipe::Back);
+        // A narrow row still needs 80 px.
+        assert_eq!(swipe_to(-70.0, 150.0), Swipe::Back);
+        assert_eq!(swipe_to(-80.0, 150.0), Swipe::Actions);
     }
 
     #[test]

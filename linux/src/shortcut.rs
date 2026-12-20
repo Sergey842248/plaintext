@@ -47,7 +47,13 @@ pub fn options(token: &str, more: &[(&str, glib::Variant)]) -> glib::Variant {
 
 /// Call a portal method that answers on a Request object, and wait for its Response: the results when it succeeded.
 pub async fn request(conn: &gio::DBusConnection, iface: &str, method: &str, args: glib::Variant, token: &str) -> Option<glib::VariantDict> {
-    let path = request_path(conn.unique_name()?.as_str(), token);
+    request_on(conn, iface, method, args, token).await.ok().flatten()
+}
+
+/// `request` on any of the portal's interfaces: Err when the desktop has no such portal (the call failed) or refused
+/// (response 2), None when the person cancelled.
+pub async fn request_on(conn: &gio::DBusConnection, interface: &str, method: &str, args: glib::Variant, token: &str) -> Result<Option<glib::VariantDict>, ()> {
+    let path = request_path(conn.unique_name().ok_or(())?.as_str(), token);
     let (tx, rx) = futures_channel::oneshot::channel::<glib::Variant>();
     let tx = RefCell::new(Some(tx));
     // Subscribed before the call, as the portal may answer before the call returns.
@@ -57,13 +63,18 @@ pub async fn request(conn: &gio::DBusConnection, iface: &str, method: &str, args
             let _ = tx.send(params.clone());
         }
     });
-    let called = conn.call_future(Some(PORTAL), PORTAL_PATH, iface, method, Some(&args), None, gio::DBusCallFlags::NONE, 30_000).await;
+    let called = conn.call_future(Some(PORTAL), PORTAL_PATH, interface, method, Some(&args), None, gio::DBusCallFlags::NONE, 30_000).await;
     // Answered by the person in the desktop's own dialog: no timeout but theirs.
     let answer = if called.is_ok() { rx.await.ok() } else { None };
     #[allow(deprecated)]
     conn.signal_unsubscribe(sub);
-    let answer = answer?;
-    (answer.child_value(0).get::<u32>() == Some(0)).then(|| glib::VariantDict::new(Some(&answer.child_value(1))))
+    called.map_err(drop)?;
+    let Some(answer) = answer else { return Ok(None) };
+    match answer.child_value(0).get::<u32>() {
+        Some(0) => Ok(Some(glib::VariantDict::new(Some(&answer.child_value(1))))),
+        Some(1) => Ok(None),
+        _ => Err(()),
+    }
 }
 
 /// A u32 property of a portal interface: None where this portal hasn't the interface at all.

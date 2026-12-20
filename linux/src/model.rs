@@ -52,6 +52,15 @@ impl ItemRef {
 /// What `running` holds while a sync asked for by hand runs (`sync_all`).
 pub const SYNC: &str = "sync";
 
+/// What the banner's button offers for the vault its sync problem names.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Offer {
+    /// *Leave…*: a vault this device can't open or that counts against your storage.
+    Leave,
+    /// *Review…*: this device's changes to it that can't be sent, to drop.
+    Unsent,
+}
+
 /// What the item list shows.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Filter {
@@ -112,8 +121,8 @@ pub struct Hooks {
     /// A short confirmation, with an Undo action maybe.
     pub toast: Option<Box<dyn Fn(&str, Option<Box<dyn Fn()>>)>>,
     /// An error or warning at the top until dismissed; None hides it.
-    /// The banner's text, and whether it offers to leave the vault it names (`banner_leave`).
-    pub banner: Option<Box<dyn Fn(Option<&str>, bool)>>,
+    /// The banner's text, and what its button offers for the vault it names (`banner_offer`).
+    pub banner: Option<Box<dyn Fn(Option<&str>, Option<Offer>)>>,
     /// A notice from an account's server to show once (`Model::show_notice`).
     pub notice: Option<Box<dyn Fn(&AccountInfo, &NoticeInfo)>>,
     /// What quitting now would lose may have changed (`guard_exit` in main.rs).
@@ -229,8 +238,11 @@ pub struct Model {
     /// `now()`: counts the time asleep too.
     last_touch: Cell<Duration>,
     banner_text: RefCell<Option<String>>,
-    /// The sync problem the banner shows as (text, account, vault) when it names a vault to leave.
-    leave_offer: RefCell<Option<(String, String, String)>>,
+    /// The sync problem the banner shows as (text, account, vault, offer) when it names a vault to leave or a vault
+    /// whose unsent changes to review.
+    leave_offer: RefCell<Option<(String, String, String, Offer)>>,
+    /// The Inbox's count the launcher was last told (`badge`).
+    badged: Cell<usize>,
     /// Said on the banner after the next unlock: what a lock cut short (an agent made, its key never shown).
     after_unlock: RefCell<Vec<String>>,
     /// Server notices shown since the last unlock, as "account/notice": one the server didn't
@@ -321,6 +333,8 @@ impl Model {
             last_touch: Cell::new(now()),
             banner_text: RefCell::default(),
             leave_offer: RefCell::default(),
+            // Sent once at the start too: a count a crash left on the dock goes.
+            badged: Cell::new(usize::MAX),
             after_unlock: RefCell::default(),
             notices_shown: RefCell::default(),
             warned: RefCell::default(),
@@ -369,18 +383,23 @@ impl Model {
 
     fn set_banner(&self, text: Option<String>) {
         *self.banner_text.borrow_mut() = text.clone();
-        let leave = self.banner_leave().is_some();
+        let offer = self.banner_offer().map(|o| o.2);
         if let Some(f) = &self.hooks.borrow().banner {
-            f(text.as_deref(), leave);
+            f(text.as_deref(), offer);
         }
     }
 
-    /// The vault (account, id) the banner's sync problem offers to leave.
-    pub fn banner_leave(&self) -> Option<(String, String)> {
-        let o = self.leave_offer.borrow();
-        let (t, a, v) = o.as_ref()?;
-        (self.banner_text.borrow().as_deref() == Some(t.as_str())).then(|| (a.clone(), v.clone()))
+    pub fn banner_text(&self) -> Option<String> {
+        self.banner_text.borrow().clone()
     }
+
+    /// The vault (account, id) the banner's sync problem names, and what its button offers for it.
+    pub fn banner_offer(&self) -> Option<(String, String, Offer)> {
+        let o = self.leave_offer.borrow();
+        let (t, a, v, what) = o.as_ref()?;
+        (self.banner_text.borrow().as_deref() == Some(t.as_str())).then(|| (a.clone(), v.clone(), *what))
+    }
+
 
     /// Said now if unlocked again already, or else after the next unlock (not over the lock screen).
     pub fn after_unlock(&self, text: String) {
@@ -949,6 +968,7 @@ impl Model {
         crate::icons::clear();
         self.notices_shown.borrow_mut().clear();
         self.locked.set(true);
+        self.badge();
     }
 
     /// Sign out of one account.
@@ -1276,18 +1296,35 @@ impl Model {
     }
 
     /// What the sync couldn't do (a vault that didn't verify, a damaged copy, a vault to leave).
-    fn show_problems(&self) {
+    pub fn show_problems(&self) {
         self.drop_stale_leave();
         if self.warning_up() {
             return;
         }
-        let (all, leave): (Vec<String>, Vec<Option<(String, String)>>) =
-            self.accounts.borrow().iter().flat_map(|a| a.problems.iter().zip(&a.problem_vaults).map(|(p, v)| (p.clone(), v.clone().map(|v| (a.id.clone(), v))))).unzip();
+        // A problem names a vault to leave or one whose unsent changes to review, never both.
+        let (all, offers): (Vec<String>, Vec<Option<(String, String, Offer)>>) = self
+            .accounts
+            .borrow()
+            .iter()
+            .flat_map(|a| {
+                a.problems.iter().zip(a.problem_vaults.iter().zip(&a.problem_unsent)).map(|(p, (l, u))| {
+                    let offer = l.clone().map(|v| (v, Offer::Leave)).or_else(|| u.clone().map(|v| (v, Offer::Unsent)));
+                    (p.clone(), offer.map(|(v, o)| (a.id.clone(), v, o)))
+                })
+            })
+            .unzip();
         let i = self.problem_turn.get() % all.len().max(1);
         if let Some(p) = next_problem(&all, &self.problem_turn) {
-            *self.leave_offer.borrow_mut() = leave[i].clone().map(|(a, v)| (p.clone(), a, v));
+            *self.leave_offer.borrow_mut() = offers[i].clone().map(|(a, v, o)| (p.clone(), a, v, o));
             self.say(&p);
         }
+    }
+
+    /// The sync problem about this vault's unsent changes, as the banner words it, while there is one.
+    pub fn unsent_problem(&self, account: &str, vault: &str) -> Option<String> {
+        let accounts = self.accounts.borrow();
+        let a = accounts.iter().find(|a| a.id == account)?;
+        a.problems.iter().zip(&a.problem_unsent).find(|(_, u)| u.as_deref() == Some(vault)).map(|(p, _)| p.clone())
     }
 
     /// A sync problem names this vault (one this device may not be able to open).
@@ -1295,10 +1332,15 @@ impl Model {
         self.accounts.borrow().iter().any(|x| x.id == account && x.problem_vaults.iter().flatten().any(|p| p == vault))
     }
 
-    /// A banner offering to leave a vault that's no longer a problem (left, here or elsewhere) goes.
+    /// A banner offering to leave a vault that's no longer a problem (left, here or elsewhere) goes, and so does one
+    /// offering to review changes that were sent after all or dropped.
     pub fn drop_stale_leave(&self) {
-        let Some((a, v)) = self.banner_leave() else { return };
-        if !self.is_problem_vault(&a, &v) {
+        let Some((a, v, what)) = self.banner_offer() else { return };
+        let still = match what {
+            Offer::Leave => self.is_problem_vault(&a, &v),
+            Offer::Unsent => self.unsent_problem(&a, &v).is_some(),
+        };
+        if !still {
             self.leave_offer.borrow_mut().take();
             self.set_banner(None);
         }
@@ -1410,9 +1452,65 @@ impl Model {
 
     /// Redraw without reading Rust again.
     pub fn changed(&self) {
+        self.badge();
         if let Some(f) = &self.hooks.borrow().data {
             f();
         }
+    }
+
+    /// The Inbox's count on the app's icon in the dock or taskbar (UI.md "Inbox"), while unlocked.
+    pub fn badge(&self) {
+        let n = if self.locked.get() { 0 } else { self.inbox_count() };
+        if self.badged.replace(n) != n {
+            crate::tray::badge(n);
+        }
+    }
+
+    /// Rename a tag (or take it off, `to` None) on every item that has it, in every account and vault you can edit:
+    /// the sidebar's Tags (UI.md "Home").
+    pub fn retag(self: &Rc<Self>, from: &str, to: Option<&str>) {
+        if !self.start("retag", "retag") {
+            return;
+        }
+        self.redraw();
+        let (f, to) = (from.to_string(), to.map(|t| t.trim().to_string()));
+        let (this, e, from, to2) = (self.clone(), self.epoch.get(), f.clone(), to.clone());
+        glib::spawn_future_local(async move {
+            let r = this.call(move |c| c.retag(f, to)).await;
+            this.running.borrow_mut().remove("retag");
+            if this.epoch.get() != e {
+                return this.redraw();
+            }
+            // The list showing the tag follows it to its new name (not one picked meanwhile).
+            if let (Ok(_), Some(to)) = (&r, &to2)
+                && *this.filter.borrow() == Filter::Tag(from.clone())
+            {
+                *this.filter.borrow_mut() = Filter::Tag(to.clone());
+            }
+            this.reload();
+            let r = match r {
+                Ok(r) => r,
+                Err(x) => return this.show(&x),
+            };
+            if r.items > 0 {
+                this.toast(&match to2 {
+                    Some(_) => tf("Renamed the tag on {n} items", &[("n", &r.items)]),
+                    None => tf("Took the tag off {n} items", &[("n", &r.items)]),
+                });
+            }
+            let names = |l: &[String]| l.iter().map(|v| crate::sharing::vault_name(v)).collect::<Vec<_>>().join(", ");
+            // One banner for both, so neither hides the other.
+            let mut said = vec![];
+            if !r.failed.is_empty() {
+                said.push(tf("The tag changed on this device, but {vaults} didn't take it yet. The next sync tries again.", &[("vaults", &names(&r.failed))]));
+            }
+            if !r.skipped.is_empty() {
+                said.push(tf("You can only view {vaults}, so the items there keep the tag.", &[("vaults", &names(&r.skipped))]));
+            }
+            if !said.is_empty() {
+                this.say(&said.join(" "));
+            }
+        });
     }
 
     /// The Inbox's badge: what can be acted on (an unreadable entry has no id), over the unlocked accounts.
@@ -1607,6 +1705,7 @@ impl Model {
 
     /// Redraw the lists and Settings without reading Rust again.
     pub fn redraw(&self) {
+        self.badge();
         let h = self.hooks.borrow();
         for f in [&h.data, &h.settings].into_iter().flatten() {
             f();

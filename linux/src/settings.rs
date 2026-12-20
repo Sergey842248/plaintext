@@ -570,6 +570,72 @@ pub fn leave(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: &str, v
     });
 }
 
+/// What dropping a vault's unsent changes would lose (ffi `unsent_changes`, in Apple's words), then *Drop changes*: the
+/// sync banner's *Review…* (UI.md "Vaults and sharing").
+pub fn review_unsent(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: &str, vault: &str) {
+    let (m, a, v, root) = (model.clone(), account.to_string(), vault.to_string(), parent.root().map(|w| w.upcast::<gtk::Widget>().downgrade()));
+    let e = model.epoch();
+    glib::spawn_future_local(async move {
+        let (a2, v2) = (a.clone(), v.clone());
+        let r = m.call(move |c| c.unsent_changes(a2, v2)).await;
+        // Locked meanwhile: nothing over the lock screen.
+        if m.epoch() != e {
+            return;
+        }
+        let c = match r {
+            Ok(c) => c,
+            Err(x) => return m.show(&x),
+        };
+        // Its warning gone meanwhile (a sync sent them, or they were dropped elsewhere): nothing to review.
+        if m.unsent_problem(&a, &v).is_none() {
+            return;
+        }
+        let Some(p) = root.and_then(|w| w.upgrade()) else { return };
+        ui::confirm(&p, &tf("Drop changes to {name}?", &[("name", &vault_name(&c.name))]), &unsent_text(&c), t("Drop changes"), move || {
+            let (a, v) = (a.clone(), v.clone());
+            m.act(move |c| c.discard_changes(a, v), |m, n| {
+                m.drop_stale_leave();
+                if m.banner_text().is_none() {
+                    m.show_problems();
+                }
+                m.toast(&if n == 0 { t("Nothing was left to drop").to_string() } else { tf("Dropped {n} unsent changes", &[("n", &n)]) });
+            });
+        });
+    });
+}
+
+/// The changes `review_unsent` would drop, and what dropping them means.
+fn unsent_text(c: &plaintext_ffi::UnsentChanges) -> String {
+    // Ends with a colon when the lines below list the changes.
+    let listed = !c.changed.is_empty() || c.deleted > 0 || c.renamed;
+    let vn = vault_name(&c.name);
+    let name: [(&str, &dyn std::fmt::Display); 1] = [("name", &vn)];
+    let mut lines = vec![match (c.unlisted, listed) {
+        (true, true) => tf("{name} isn't shared with you any more, so these changes on this device can't be sent:", &name),
+        (true, false) => tf("{name} isn't shared with you any more, so these changes on this device can't be sent.", &name),
+        (false, true) => tf("You can only read {name} now, so these changes on this device can't be sent:", &name),
+        (false, false) => tf("You can only read {name} now, so these changes on this device can't be sent.", &name),
+    }];
+    if !c.changed.is_empty() {
+        let items = c.changed.iter().take(8).map(String::as_str).collect::<Vec<_>>().join(", ");
+        lines.push(match c.changed.len() > 8 {
+            true => tf("Added or edited: {items} and {n} more", &[("items", &items), ("n", &(c.changed.len() - 8))]),
+            false => tf("Added or edited: {items}", &[("items", &items)]),
+        });
+    }
+    if c.deleted > 0 {
+        lines.push(tf("{n} items deleted", &[("n", &c.deleted)]));
+    }
+    if c.renamed {
+        lines.push(t("The vault's name or description changed").to_string());
+    }
+    lines.push(match c.unlisted {
+        true => t("This device has the only copy of these changes, so they can't be recovered once dropped.").to_string(),
+        false => t("Dropping them downloads the vault again from the server. Copy out anything you want to keep first.").to_string(),
+    });
+    lines.join("\n")
+}
+
 /// "Trial, until Dec 29, 2026" or "Personal, ended Dec 29, 2026".
 fn plan_text(p: &PlanInfo) -> String {
     let mut c = p.name.chars();
@@ -739,6 +805,9 @@ fn account_content(
         g.add(&change);
         page.add(&g);
         page.add(&sessions_group(model, k));
+        if info.as_ref().is_some_and(|a| a.admin) {
+            page.add(&people_group(model, k));
+        }
     }
 
     let out = group("");
@@ -1390,6 +1459,127 @@ fn sessions_group(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
     let keep = RefCell::new(Some(fill));
     list.connect_destroy(move |_| drop(keep.take()));
     g
+}
+
+/// An admin's People (UI.md "Settings"): everyone else on the server, each with *Disable*, and *Invite someone*.
+fn people_group(model: &Rc<Model>, k: &Known) -> adw::PreferencesGroup {
+    let g = group(t("People"));
+    g.set_description(Some(t("An invite works once. It carries your fingerprint, so the person you invite and you are verified to each other.")));
+    let inv = ui::button(t("Invite someone"), &["flat"]);
+    inv.set_valign(gtk::Align::Center);
+    let (m, id) = (model.clone(), k.id.clone());
+    inv.connect_clicked(move |b| crate::sharing::invite(b, &m, &id));
+    g.set_header_suffix(Some(&inv));
+    let list = boxed_list();
+    list.set_visible(false);
+    g.add(&list);
+    let fill: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::default();
+    let f2 = Rc::downgrade(&fill);
+    let (m, k2, l) = (model.clone(), k.clone(), list.downgrade());
+    *fill.borrow_mut() = Some(Rc::new(move || {
+        let Some(f) = f2.upgrade() else { return };
+        let (m, k, l, e) = (m.clone(), k2.clone(), l.clone(), m.epoch());
+        glib::spawn_future_local(async move {
+            let id = k.id.clone();
+            let r = m.call(move |c| c.users(id)).await;
+            let Some(l) = l.upgrade() else { return };
+            if m.epoch() != e || m.account(&k.id).is_none() {
+                return;
+            }
+            l.remove_all();
+            match r {
+                Ok(people) => {
+                    for p in people.into_iter().filter(|p| p.username != k.username) {
+                        l.append(&person_row(&m, &k, p, &f));
+                    }
+                }
+                Err(e) => {
+                    let row = adw::ActionRow::new();
+                    row.set_title(&glib::markup_escape_text(&error_text(&e)));
+                    let retry = ui::button(t("Try again"), &["flat"]);
+                    retry.set_valign(gtk::Align::Center);
+                    let f = f.clone();
+                    retry.connect_clicked(move |_| {
+                        let g = f.borrow().clone();
+                        if let Some(g) = g {
+                            g();
+                        }
+                    });
+                    row.add_suffix(&retry);
+                    l.append(&row);
+                }
+            }
+            l.set_visible(l.first_child().is_some());
+        });
+    }));
+    let f = fill.borrow().clone();
+    if let Some(f) = f {
+        f();
+    }
+    // Kept with the list (the fill holds the list only weakly).
+    let keep = RefCell::new(Some(fill));
+    list.connect_destroy(move |_| drop(keep.take()));
+    g
+}
+
+/// One person in People: their name, what they are, and *Disable* (confirmed first: it can't be undone).
+fn person_row(m: &Rc<Model>, k: &Known, p: plaintext_ffi::UserData, again: &Rc<RefCell<Option<Rc<dyn Fn()>>>>) -> adw::ActionRow {
+    let row = adw::ActionRow::new();
+    row.set_title(&glib::markup_escape_text(&p.username));
+    let about: Vec<String> = [
+        p.owner.as_ref().filter(|_| p.is_agent).map(|o| tf("agent of {name}", &[("name", o)])),
+        p.admin.then(|| t("admin").to_string()),
+        p.disabled.then(|| t("disabled").to_string()),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    if !about.is_empty() {
+        row.set_subtitle(&glib::markup_escape_text(&about.join(" · ")));
+    }
+    if p.disabled {
+        row.add_css_class("dim-label");
+        return row;
+    }
+    let off = ui::button(t("Disable"), &["flat", "error"]);
+    off.set_valign(gtk::Align::Center);
+    off.update_property(&[gtk::accessible::Property::Label(&tf("Disable {name}", &[("name", &p.username)]))]);
+    let (m, id, name, again) = (m.clone(), k.id.clone(), p.username.clone(), again.clone());
+    off.connect_clicked(move |b| {
+        let (m, id, name, again, bw) = (m.clone(), id.clone(), name.clone(), again.clone(), b.downgrade());
+        let body = t("They can’t sign in or sync any more, on any device. Plaintext can’t undo this.");
+        ui::confirm(b, &tf("Disable {name}?", &[("name", &name)]), body, t("Disable"), move || {
+            if let Some(b) = bw.upgrade() {
+                ui::busy(&b, t("Disabling"));
+            }
+            let (m, id, name, again, bw) = (m.clone(), id.clone(), name.clone(), again.clone(), bw.clone());
+            let e = m.epoch();
+            glib::spawn_future_local(async move {
+                let n = name.clone();
+                let r = m.call(move |c| c.disable_user(id, n)).await;
+                if m.epoch() != e {
+                    return;
+                }
+                match r {
+                    Ok(()) => {
+                        m.toast(&tf("Disabled {name}.", &[("name", &name)]));
+                        let g = again.borrow().clone();
+                        if let Some(g) = g {
+                            g();
+                        }
+                    }
+                    Err(x) => {
+                        if let Some(b) = bw.upgrade() {
+                            ui::unbusy(&b);
+                        }
+                        m.show(&x);
+                    }
+                }
+            });
+        });
+    });
+    row.add_suffix(&off);
+    row
 }
 
 /// The devices in `l`, in place of what it showed.

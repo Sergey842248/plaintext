@@ -224,6 +224,33 @@ pub fn choose_qr_image(from: &impl IsA<gtk::Widget>, done: impl Fn(Option<String
     });
 }
 
+/// Read a QR code off the screen: a screenshot through the desktop's screenshot portal, read (off the main thread: a
+/// big screen takes a while) and then deleted, since it shows a secret. Not interactive: the code is found anywhere on
+/// the screen, and GNOME's screenshot tool would also put an interactive one on the clipboard and in a notification.
+/// `done` gets the code's text (None when there's none) and the screenshot's path when it couldn't be deleted, or
+/// Err(()) when the desktop has no screenshot portal or refused; nothing when the person cancelled.
+pub fn screen_qr(done: impl FnOnce(Result<(Option<String>, Option<String>), ()>) + 'static) {
+    gtk::glib::spawn_future_local(async move {
+        let Ok(conn) = gtk::gio::bus_get_future(gtk::gio::BusType::Session).await else { return done(Err(())) };
+        let token = format!("plaintext_qr_{}", gtk::glib::random_int());
+        let args = gtk::glib::Variant::tuple_from_iter([("").to_variant(), crate::shortcut::options(&token, &[("interactive", false.to_variant())])]);
+        let r = match crate::shortcut::request_on(&conn, "org.freedesktop.portal.Screenshot", "Screenshot", args, &token).await {
+            Err(()) => return done(Err(())),
+            Ok(None) => return,
+            Ok(Some(r)) => r,
+        };
+        let Some(uri) = r.lookup_value("uri", None).and_then(|v| v.get::<String>()) else { return };
+        let file = gtk::gio::File::for_uri(&uri);
+        let u = uri.clone();
+        let code = gtk::gio::spawn_blocking(move || gdk::Texture::from_file(&gtk::gio::File::for_uri(&u)).ok().and_then(|t| read_qr(&t))).await.ok().flatten();
+        let kept = match file.delete_future(gtk::glib::Priority::DEFAULT).await {
+            Err(_) if file.query_exists(gtk::gio::Cancellable::NONE) => Some(file.path().map_or(uri, |p| p.display().to_string())),
+            _ => None,
+        };
+        done(Ok((code, kept)));
+    });
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

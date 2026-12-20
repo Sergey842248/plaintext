@@ -132,6 +132,9 @@ progressbar.thin > trough, progressbar.thin > trough > progress { min-height: 4p
 .navigation-sidebar:drop(active) { box-shadow: none; }
 .navigation-sidebar > row:drop(active) { background: alpha(@accent_bg_color, 0.2); box-shadow: inset 0 0 0 2px @accent_bg_color; }
 .drag-chip { background: @accent_bg_color; color: @accent_fg_color; border-radius: 999px; padding: 6px 14px; font-weight: bold; }
+/* A row being swiped (touch): to the right it copies the password, to the left it offers the row's actions. */
+row.swipe-copy { background: alpha(@accent_bg_color, 0.25); }
+row.swipe-actions { background: alpha(@window_fg_color, 0.12); }
 ";
 
 /// Icons Adwaita doesn't have, as unthemed symbolic icons (GTK recolors them with the text).
