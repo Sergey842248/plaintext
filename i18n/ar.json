@@ -2964,5 +2964,6 @@
  "{who} updated the vault": "{who}: حُدّثت الخزنة",
  "{who} used {items} with {tool}": "{who}: استُخدم {items} عبر {tool}",
  "{who} used {tool}": "{who}: استُخدم {tool}",
- "“{title}”": "«{title}»"
+ "“{title}”": "«{title}»",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "تضيف ⌘+نقرة عنصرًا أو تزيله، وتحدد Shift+نقرة نطاقًا. ويعيد Escape التحديد إلى عنصر واحد."
 }

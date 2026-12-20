@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Ändringar i det som inte har nått servern än går förlorade.",
 "Changes to it that haven’t reached the server yet are lost.": "Ändringar i det som inte har nått servern än går förlorade.",
 "Check for breached passwords": "Sök efter läckta lösenord",
+"Checking {n} items…": {
+"one": "Kontrollerar {n} objekt…",
+"other": "Kontrollerar {n} objekt…"
+},
 "Checking…": "Kontrollerar…",
 "Child agents": "Underagenter",
 "Choose file…": "Välj fil…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "Rensa sökningen eller gå tillbaka",
 "Clear {name}'s activity?": "Rensa aktiviteten för {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Klicka på Plaintext i verktygsfältet för att låsa upp det.",
+"Close": "Stäng",
 "Connect your browser": "Anslut din webbläsare",
 "Contact": "Kontakt",
 "Continue": "Fortsätt",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Kopiera webbplats",
 "Copy {field}": "Kopiera {field}",
 "Copy {label}": "Kopiera {label}",
+"Copying {n} items to {name}…": {
+"one": "Kopierar {n} objekt till {name}…",
+"other": "Kopierar {n} objekt till {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Det gick inte att kopiera. Markera texten och kopiera den själv.",
 "Couldn't import": "Det gick inte att importera",
 "Couldn't reach the server to sync; showing what this device has.": "Det gick inte att nå servern för synkronisering; visar det som finns på den här enheten.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Kreditkort",
 "Crypto Wallet": "Kryptoplånbok",
 "Crypto Wallets": "Kryptoplånböcker",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+klick lägger till eller tar bort ett objekt, och Skift+klick markerar ett intervall. Escape går tillbaka till ett.",
 "Current password": "Nuvarande lösenord",
 "Database": "Databas",
 "Databases": "Databaser",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Månad och år",
 "More vaults for {name}": "Fler valv för {name}",
 "Move": "Flytta",
+"Move to vault": "Flytta till valv",
+"Move to vault…": "Flytta till valv…",
+"Move {n} items to:": {
+"one": "Flytta {n} objekt till:",
+"other": "Flytta {n} objekt till:"
+},
 "Move “{title}”": "Flytta ”{title}”",
 "Moved to Recently Deleted.": "Flyttat till Nyligen raderade.",
 "Moved to {vault}.": "Flyttat till {vault}.",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} objekt har flyttats till Nyligen raderade",
+"other": "{n} objekt har flyttats till Nyligen raderade"
+},
+"Moved {n} items to {name}": {
+"one": "{n} objekt har flyttats till {name}",
+"other": "{n} objekt har flyttats till {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} objekt har flyttats till {name}.",
+"other": "{n} objekt har flyttats till {name}."
+},
 "My own server": "Min egen server",
 "Name": "Namn",
 "Name for this key": "Namn på nyckeln",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Publik nyckel",
 "Put everything into": "Lägg allt i",
 "Random": "Slumpmässigt",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Krypterar om bilagor för {name} ({done} av {total})…",
 "Read more on {host}": "Läs mer på {host}",
 "Recently Deleted": "Nyligen raderade",
 "Recovery codes": "Återställningskoder",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} har tagits bort",
 "Removed {name}.": "{name} har tagits bort.",
 "Removed {name}. The vault has a new key.": "{name} har tagits bort. Valvet har en ny nyckel.",
+"Removing them from where they were…": "Tar bort dem där de låg…",
 "Removing {name} and replacing the vault key…": "Tar bort {name} och byter valvets nyckel…",
 "Rename": "Byt namn",
 "Rename tag": "Byt namn på tagg",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Stjärnmärk ett objekt för att ha det här.",
 "Start pairing again.": "Starta parkopplingen igen.",
 "State": "Delstat/region",
+"Still moving the last items": "Flyttar fortfarande de senaste objekten",
 "Stop": "Stoppa",
 "Stop importing": "Stoppa importen",
 "Stop importing?": "Stoppa importen?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Personens användarnamn",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Då slutförs en inloggning bara med en säkerhetsnyckel som enheten som loggar in ber om, eller med en återställningskod, så ingen kan lura dig att godkänna deras. En iPad som inte använder Plaintext Cloud, och den här webbappen utanför din servers egen adress, kan då bara logga in med en återställningskod.",
 "There's already a key named {name} here. Pick another name.": "Det finns redan en nyckel med namnet {name} här. Välj ett annat namn.",
+"There's no vault you can move them to.": "Det finns inget valv som du kan flytta dem till.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Det finns ingen kod från en ny enhet i bilden. Försök med en skarpare bild eller klistra in koden.",
 "There’s no other vault you can move it to.": "Det finns inget annat valv du kan flytta det till.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Det finns ingen inloggningskod i bilden. Försök med en skarpare bild eller klistra in koden.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Teamet fortsätter att betala för personen lika länge som personen var med, upp till 30 dagar, sedan gäller personens eget abonnemang. Personens objekt förblir personens egna.",
 "They manage it from then on.": "Personen hanterar det därefter.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "De får aldrig mer än {name} får, och slutar fungera när åtkomsten för {name} upphör.",
+"They were all in {name} already.": "Alla fanns redan i {name}.",
 "They're in your vaults.": "De finns i dina valv.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Kontot är låst. Lås Plaintext och lås sedan upp det med kontots lösenord för att ändra dess inställningar.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Kontot är låst. Lås Plaintext och lås sedan upp det med kontots lösenord för att se dess agenter.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} objekt",
 "other": "{n} objekt"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} objekt kunde inte raderas: {error}",
+"other": "{n} objekt kunde inte raderas: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} objekt kunde inte flyttas till {name}: {failures}",
+"other": "{n} objekt kunde inte flyttas till {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} objekt kunde inte flyttas:",
+"other": "{n} objekt kunde inte flyttas:"
+},
 "{n} items deleted": {
 "one": "{n} objekt raderat",
 "other": "{n} objekt raderade"
+},
+"{n} items selected": {
+"one": "{n} objekt markerat",
+"other": "{n} objekt markerade"
+},
+"{n} items were already there.": {
+"one": "{n} objekt fanns redan där.",
+"other": "{n} objekt fanns redan där."
 },
 "{n} members": {
 "one": "{n} medlem",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, betalningen gick ut {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, inte betalt än.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, betalt till {date}.",
-"{title} is saved.": "{title} har sparats."
+"{title} is saved.": "{title} har sparats.",
+"{title}: you can only view its vault.": "{title}: du kan bara visa dess valv.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klick lägger till eller tar bort ett objekt, och Skift+klick markerar ett intervall. Escape går tillbaka till ett."
 }

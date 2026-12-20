@@ -2629,5 +2629,6 @@
  "{who} updated the vault": "{who} memperbarui brankas",
  "{who} used {items} with {tool}": "{who} menggunakan {items} dengan {tool}",
  "{who} used {tool}": "{who} menggunakan {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klik menambah atau menghapus item dari pilihan, dan Shift+klik memilih rentang. Escape kembali ke satu item."
 }

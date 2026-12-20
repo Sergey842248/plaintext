@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "まだサーバーに届いていない変更は失われます。",
 "Changes to it that haven’t reached the server yet are lost.": "まだサーバーに届いていない変更は失われます。",
 "Check for breached passwords": "漏洩したパスワードをチェック",
+"Checking {n} items…": {
+"other": "{n}件のアイテムをチェックしています…"
+},
 "Checking…": "チェックしています…",
 "Child agents": "子エージェント",
 "Choose file…": "ファイルを選択…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "検索をクリア、または戻る",
 "Clear {name}'s activity?": "{name}のアクティビティを消去しますか？",
 "Click Plaintext in the toolbar to unlock it.": "ツールバーのPlaintextをクリックしてロックを解除してください。",
+"Close": "閉じる",
 "Connect your browser": "ブラウザを接続",
 "Contact": "連絡先",
 "Continue": "続ける",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "ウェブサイトをコピー",
 "Copy {field}": "{field}をコピー",
 "Copy {label}": "{label}をコピー",
+"Copying {n} items to {name}…": {
+"other": "{n}件のアイテムを{name}にコピーしています…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
 "Couldn't import": "読み込めませんでした",
 "Couldn't reach the server to sync; showing what this device has.": "同期のためにサーバーに接続できませんでした。このデバイスにある内容を表示しています。",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "クレジットカード",
 "Crypto Wallet": "暗号資産ウォレット",
 "Crypto Wallets": "暗号資産ウォレット",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+クリックでアイテムを追加・解除し、Shift+クリックで範囲を選択します。Escapeで1つの選択に戻ります。",
 "Current password": "現在のパスワード",
 "Database": "データベース",
 "Databases": "データベース",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "年月",
 "More vaults for {name}": "{name}にほかの保管庫を許可",
 "Move": "移動",
+"Move to vault": "保管庫に移動",
+"Move to vault…": "保管庫に移動…",
+"Move {n} items to:": {
+"other": "{n}件のアイテムの移動先："
+},
 "Move “{title}”": "「{title}」を移動",
 "Moved to Recently Deleted.": "「最近削除した項目」に移動しました。",
 "Moved to {vault}.": "{vault}に移動しました。",
+"Moved {n} items to Recently Deleted": {
+"other": "{n}件のアイテムを「最近削除した項目」に移動しました"
+},
+"Moved {n} items to {name}": {
+"other": "{n}件のアイテムを{name}に移動しました"
+},
+"Moved {n} items to {name}.": {
+"other": "{n}件のアイテムを{name}に移動しました。"
+},
 "My own server": "自分のサーバー",
 "Name": "名前",
 "Name for this key": "このキーの名前",
@@ -629,6 +651,7 @@ export default {
 "Public key": "公開鍵",
 "Put everything into": "すべての読み込み先",
 "Random": "ランダム",
+"Re-encrypting attachments for {name} ({done} of {total})…": "{name}用に添付ファイルを暗号化し直しています（{done}/{total}）…",
 "Read more on {host}": "{host}で詳しく見る",
 "Recently Deleted": "最近削除した項目",
 "Recovery codes": "リカバリーコード",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "{name}を削除しました",
 "Removed {name}.": "{name}を削除しました。",
 "Removed {name}. The vault has a new key.": "{name}を外しました。保管庫には新しい鍵が設定されています。",
+"Removing them from where they were…": "元の場所から削除しています…",
 "Removing {name} and replacing the vault key…": "{name}を外して保管庫の鍵を置き換えています…",
 "Rename": "名前を変更",
 "Rename tag": "タグ名を変更",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "アイテムに星を付けると、ここに表示されます。",
 "Start pairing again.": "もう一度ペアリングを始めてください。",
 "State": "州・地域",
+"Still moving the last items": "前回のアイテムをまだ移動しています",
 "Stop": "中止",
 "Stop importing": "読み込みを中止",
 "Stop importing?": "読み込みを中止しますか？",
@@ -872,6 +897,7 @@ export default {
 "Their username": "相手のユーザー名",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "そうすると、サインインを完了できるのは、サインインするデバイスが求めるセキュリティキーかリカバリーコードだけになるため、誰かにだまされて相手のサインインを承認してしまうことはありません。その場合、Plaintext Cloud以外のiPadや、サーバー自身のアドレス以外で開いたこのウェブアプリは、リカバリーコードでしかサインインできなくなります。",
 "There's already a key named {name} here. Pick another name.": "{name}という名前のキーはすでにあります。別の名前を選んでください。",
+"There's no vault you can move them to.": "移動先にできる保管庫がありません。",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "その画像には新しいデバイスのコードがありません。もっと鮮明な画像を試すか、コードを貼り付けてください。",
 "There’s no other vault you can move it to.": "移動先にできる保管庫がほかにありません。",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "その画像にはサインインコードがありません。もっと鮮明な画像を試すか、コードを貼り付けてください。",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "在籍していた期間と同じ長さ（最大30日）はチームの支払いが続き、その後は本人のプランが適用されます。アイテムは引き続き本人のものです。",
 "They manage it from then on.": "以後はその人がチームを管理します。",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "{name}に許可された範囲を超えることはなく、{name}自身のアクセス権が終了すると使えなくなります。",
+"They were all in {name} already.": "すべてすでに{name}にありました。",
 "They're in your vaults.": "読み込んだアイテムは保管庫にあります。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "このアカウントはロックされています。設定を変更するには、Plaintextをロックしてから、このアカウントのパスワードでロックを解除してください。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "このアカウントはロックされています。エージェントを見るには、Plaintextをロックしてから、このアカウントのパスワードでロックを解除してください。",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "アイテム{n}件"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "{n}件のアイテムを削除できませんでした：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "{n}件のアイテムを{name}に移動できませんでした：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "{n}件のアイテムを移動できませんでした："
+},
 "{n} items deleted": {
 "other": "削除したアイテム{n}件"
+},
+"{n} items selected": {
+"other": "{n}件のアイテムを選択中"
+},
+"{n} items were already there.": {
+"other": "{n}件のアイテムはすでに移動先にありました。"
 },
 "{n} members": {
 "other": "メンバー{n}人"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}、支払いは{date}に期限切れになりました。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}、まだ支払いはされていません。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}、{date}まで支払い済みです。",
-"{title} is saved.": "{title}を保存しました。"
+"{title} is saved.": "{title}を保存しました。",
+"{title}: you can only view its vault.": "{title}：保管庫は閲覧のみ可能です。",
+"{title}: {error}": "{title}：{error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+クリックでアイテムを追加・解除し、Shift+クリックで範囲を選択します。Escapeで1つの選択に戻ります。"
 }

@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} atualizou o cofre",
  "{who} used {items} with {tool}": "{who} usou {items} com {tool}",
  "{who} used {tool}": "{who} usou {tool}",
- "“{title}”": "«{title}»"
+ "“{title}”": "«{title}»",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+clique adiciona ou remove um item, e Shift+clique seleciona um intervalo. Escape volta a um só item."
 }

@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "아직 서버에 전달되지 않은 변경 사항은 사라져요.",
 "Changes to it that haven’t reached the server yet are lost.": "아직 서버에 전달되지 않은 변경 사항은 사라져요.",
 "Check for breached passwords": "유출된 비밀번호 확인",
+"Checking {n} items…": {
+"other": "항목 {n}개 확인 중…"
+},
 "Checking…": "확인 중…",
 "Child agents": "하위 에이전트",
 "Choose file…": "파일 선택…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "검색 지우기 또는 뒤로 가기",
 "Clear {name}'s activity?": "{name}의 활동을 지울까요?",
 "Click Plaintext in the toolbar to unlock it.": "툴바에서 Plaintext를 클릭해 잠금 해제하세요.",
+"Close": "닫기",
 "Connect your browser": "브라우저 연결",
 "Contact": "연락처",
 "Continue": "계속",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "웹사이트 복사",
 "Copy {field}": "{field} 복사",
 "Copy {label}": "{label} 복사",
+"Copying {n} items to {name}…": {
+"other": "항목 {n}개를 {name}에 복사하는 중…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "복사하지 못했어요. 텍스트를 선택해서 직접 복사하세요.",
 "Couldn't import": "가져오지 못했어요",
 "Couldn't reach the server to sync; showing what this device has.": "동기화하려고 서버에 연결하지 못했어요. 이 기기에 있는 내용을 표시해요.",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "신용카드",
 "Crypto Wallet": "암호화폐 지갑",
 "Crypto Wallets": "암호화폐 지갑",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+클릭으로 항목을 추가하거나 빼고, Shift+클릭으로 범위를 선택해요. Esc를 누르면 하나만 선택된 상태로 돌아가요.",
 "Current password": "현재 비밀번호",
 "Database": "데이터베이스",
 "Databases": "데이터베이스",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "연월",
 "More vaults for {name}": "{name}에게 보관함 더 주기",
 "Move": "이동",
+"Move to vault": "보관함으로 이동",
+"Move to vault…": "보관함으로 이동…",
+"Move {n} items to:": {
+"other": "항목 {n}개를 이동할 위치:"
+},
 "Move “{title}”": "“{title}” 이동",
 "Moved to Recently Deleted.": "최근 삭제된 항목으로 이동했어요.",
 "Moved to {vault}.": "{vault}(으)로 이동했어요.",
+"Moved {n} items to Recently Deleted": {
+"other": "항목 {n}개를 최근 삭제된 항목으로 이동했어요"
+},
+"Moved {n} items to {name}": {
+"other": "항목 {n}개를 {name}(으)로 옮겼어요"
+},
+"Moved {n} items to {name}.": {
+"other": "항목 {n}개를 {name}(으)로 옮겼어요."
+},
 "My own server": "내 서버",
 "Name": "이름",
 "Name for this key": "이 키의 이름",
@@ -629,6 +651,7 @@ export default {
 "Public key": "공개 키",
 "Put everything into": "모두 넣을 보관함",
 "Random": "무작위",
+"Re-encrypting attachments for {name} ({done} of {total})…": "{name}에 맞게 첨부 파일 다시 암호화하는 중({done}/{total})…",
 "Read more on {host}": "{host}에서 자세히 보기",
 "Recently Deleted": "최근 삭제된 항목",
 "Recovery codes": "복구 코드",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "{name}을(를) 제거했어요",
 "Removed {name}.": "{name}을(를) 제거했어요.",
 "Removed {name}. The vault has a new key.": "{name}을(를) 제거했어요. 보관함에 새 키가 적용되었어요.",
+"Removing them from where they were…": "원래 위치에서 제거하는 중…",
 "Removing {name} and replacing the vault key…": "{name}을(를) 제거하고 보관함 키를 교체하는 중…",
 "Rename": "이름 변경",
 "Rename tag": "태그 이름 변경",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "항목에 별표를 하면 여기에 모아 둘 수 있어요.",
 "Start pairing again.": "페어링을 다시 시작하세요.",
 "State": "주/지역",
+"Still moving the last items": "아직 이전 항목을 옮기는 중이에요",
 "Stop": "중지",
 "Stop importing": "가져오기 중지",
 "Stop importing?": "가져오기를 중지할까요?",
@@ -872,6 +897,7 @@ export default {
 "Their username": "상대방의 사용자 이름",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "그러면 로그인하는 기기가 요청한 보안 키나 복구 코드로만 로그인을 마칠 수 있어서, 누구도 나를 속여 자신의 로그인을 승인하게 할 수 없어요. 이 경우 Plaintext Cloud가 아닌 서버의 iPad와, 서버 자체 주소가 아닌 곳에서 연 이 웹 앱은 복구 코드로만 로그인할 수 있어요.",
 "There's already a key named {name} here. Pick another name.": "여기에 이미 {name}(이)라는 키가 있어요. 다른 이름을 고르세요.",
+"There's no vault you can move them to.": "옮길 수 있는 보관함이 없어요.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "그 사진에는 새 기기의 코드가 없어요. 더 선명한 사진으로 다시 시도하거나 코드를 붙여넣으세요.",
 "There’s no other vault you can move it to.": "옮길 수 있는 다른 보관함이 없어요.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "그 사진에는 로그인 코드가 없어요. 더 선명한 사진으로 다시 시도하거나 코드를 붙여넣으세요.",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "팀에 있었던 기간만큼, 최대 30일 동안 팀의 혜택이 유지되고, 그 후에는 본인의 요금제가 적용돼요. 항목은 그대로 본인 것이에요.",
 "They manage it from then on.": "이후에는 새 소유자가 팀을 관리해요.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "{name}에게 허용된 것 이상은 절대 얻지 못하고, {name}의 접근 권한이 끝나면 함께 멈춰요.",
+"They were all in {name} already.": "모두 이미 {name}에 있었어요.",
 "They're in your vaults.": "가져온 항목은 보관함에 있어요.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "이 계정은 잠겨 있어요. 설정을 변경하려면 Plaintext를 잠근 다음 이 계정의 비밀번호로 잠금 해제하세요.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "이 계정은 잠겨 있어요. 에이전트를 보려면 Plaintext를 잠근 다음 이 계정의 비밀번호로 잠금 해제하세요.",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "항목 {n}개"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "항목 {n}개를 삭제하지 못했어요: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "항목 {n}개를 {name}(으)로 옮기지 못했어요: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "항목 {n}개를 옮기지 못했어요:"
+},
 "{n} items deleted": {
 "other": "항목 {n}개 삭제됨"
+},
+"{n} items selected": {
+"other": "항목 {n}개 선택됨"
+},
+"{n} items were already there.": {
+"other": "항목 {n}개는 이미 거기에 있었어요."
 },
 "{n} members": {
 "other": "멤버 {n}명"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, {date}에 결제 만료.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, 아직 결제되지 않음.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, {date}까지 결제됨.",
-"{title} is saved.": "{title}을(를) 저장했어요."
+"{title} is saved.": "{title}을(를) 저장했어요.",
+"{title}: you can only view its vault.": "{title}: 이 항목의 보관함은 보기만 할 수 있어요.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+클릭으로 항목을 추가하거나 빼고, Shift+클릭으로 범위를 선택해요. Esc를 누르면 하나만 선택된 상태로 돌아가요."
 }

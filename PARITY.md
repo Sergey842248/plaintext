@@ -427,8 +427,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Move to vault (any account) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `mv ITEM VAULT [--to-account A]`. MCP's `move_item` moves within the agent's one account. |
-| Select many: batch move and delete | #1738 | #1738 | #1738 | #1746 | #1754 | ✓ | #1761 | #1761 | — | CLI: scripts. |
-| Drag items onto a sidebar vault | — | #1738 | #1738 | — | #1754 | ✓ | #1761 | #1761 | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
+| Select many: batch move and delete | #1738 | #1738 | #1738 | #1746 | #1754 | ✓ | ✓ | ✓ | — | CLI: scripts. |
+| Drag items onto a sidebar vault | — | #1738 | #1738 | — | #1754 | ✓ | ✓ | ✓ | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
 | Attachments: add, save, remove | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `attach`, `download`, `rm ITEM --attachment NAME`. |
 | Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Item History: what changed, open a version, Restore | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | The others list versions with Restore only. CLI: `history ITEM`, `restore ITEM --version N` (a version opens as `get --json`'s `history`). |
@@ -440,7 +440,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
 | Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
-| Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | #1754 | ✓ | #1761 | #1761 | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
+| Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | #1754 | ✓ | ✓ | ✓ | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
 | **Vaults and sharing** | | | | | | | | | | |
 | Create, rename, leave a vault | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app deletes a vault outright: leaving deletes one nobody else uses. |
 | Share a vault: people, roles, expiry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app changes a member's role in place; sharing again does. |

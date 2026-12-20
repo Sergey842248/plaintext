@@ -140,6 +140,12 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Zmiany w nim, które nie dotarły jeszcze na serwer, zostaną utracone.",
 "Changes to it that haven’t reached the server yet are lost.": "Zmiany w nim, które nie dotarły jeszcze na serwer, zostaną utracone.",
 "Check for breached passwords": "Sprawdzaj hasła z wycieków",
+"Checking {n} items…": {
+"few": "Sprawdzanie {n} elementów…",
+"many": "Sprawdzanie {n} elementów…",
+"one": "Sprawdzanie {n} elementu…",
+"other": "Sprawdzanie {n} elementu…"
+},
 "Checking…": "Sprawdzanie…",
 "Child agents": "Agenci podrzędni",
 "Choose file…": "Wybierz plik…",
@@ -148,6 +154,7 @@ export default {
 "Clear the search, or go back": "Czyszczenie wyszukiwania albo powrót",
 "Clear {name}'s activity?": "Wyczyścić aktywność agenta {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Kliknij Plaintext na pasku narzędzi, aby go odblokować.",
+"Close": "Zamknij",
 "Connect your browser": "Połącz przeglądarkę",
 "Contact": "Kontakt",
 "Continue": "Dalej",
@@ -173,6 +180,12 @@ export default {
 "Copy website": "Kopiuj stronę",
 "Copy {field}": "Kopiuj: {field}",
 "Copy {label}": "Kopiuj: {label}",
+"Copying {n} items to {name}…": {
+"few": "Kopiowanie {n} elementów do sejfu {name}…",
+"many": "Kopiowanie {n} elementów do sejfu {name}…",
+"one": "Kopiowanie {n} elementu do sejfu {name}…",
+"other": "Kopiowanie {n} elementu do sejfu {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Nie udało się skopiować. Zaznacz tekst i skopiuj go samodzielnie.",
 "Couldn't import": "Nie udało się zaimportować",
 "Couldn't reach the server to sync; showing what this device has.": "Nie udało się połączyć z serwerem w celu synchronizacji; pokazywane są dane z tego urządzenia.",
@@ -213,6 +226,7 @@ export default {
 "Credit Cards": "Karty kredytowe",
 "Crypto Wallet": "Portfel kryptowalut",
 "Crypto Wallets": "Portfele kryptowalut",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+kliknięcie dodaje lub usuwa element, a Shift+kliknięcie zaznacza zakres. Escape wraca do jednego elementu.",
 "Current password": "Obecne hasło",
 "Database": "Baza danych",
 "Databases": "Bazy danych",
@@ -492,9 +506,35 @@ export default {
 "Month and year": "Miesiąc i rok",
 "More vaults for {name}": "Kolejne sejfy dla agenta {name}",
 "Move": "Przenieś",
+"Move to vault": "Przenieś do sejfu",
+"Move to vault…": "Przenieś do sejfu…",
+"Move {n} items to:": {
+"few": "Przenieś {n} elementy do:",
+"many": "Przenieś {n} elementów do:",
+"one": "Przenieś {n} element do:",
+"other": "Przenieś {n} elementu do:"
+},
 "Move “{title}”": "Przenieś „{title}”",
 "Moved to Recently Deleted.": "Przeniesiono do Ostatnio usuniętych.",
 "Moved to {vault}.": "Przeniesiono do sejfu {vault}.",
+"Moved {n} items to Recently Deleted": {
+"few": "Przeniesiono {n} elementy do Ostatnio usuniętych",
+"many": "Przeniesiono {n} elementów do Ostatnio usuniętych",
+"one": "Przeniesiono {n} element do Ostatnio usuniętych",
+"other": "Przeniesiono {n} elementu do Ostatnio usuniętych"
+},
+"Moved {n} items to {name}": {
+"few": "Przeniesiono {n} elementy do sejfu {name}",
+"many": "Przeniesiono {n} elementów do sejfu {name}",
+"one": "Przeniesiono {n} element do sejfu {name}",
+"other": "Przeniesiono {n} elementu do sejfu {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "Przeniesiono {n} elementy do sejfu {name}.",
+"many": "Przeniesiono {n} elementów do sejfu {name}.",
+"one": "Przeniesiono {n} element do sejfu {name}.",
+"other": "Przeniesiono {n} elementu do sejfu {name}."
+},
 "My own server": "Mój własny serwer",
 "Name": "Nazwa",
 "Name for this key": "Nazwa tego klucza",
@@ -665,6 +705,7 @@ export default {
 "Public key": "Klucz publiczny",
 "Put everything into": "Wszystko do",
 "Random": "Losowe",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Ponowne szyfrowanie załączników dla sejfu {name} ({done} z {total})…",
 "Read more on {host}": "Więcej na {host}",
 "Recently Deleted": "Ostatnio usunięte",
 "Recovery codes": "Kody odzyskiwania",
@@ -695,6 +736,7 @@ export default {
 "Removed {name}": "Usunięto {name}",
 "Removed {name}.": "Usunięto {name}.",
 "Removed {name}. The vault has a new key.": "Usunięto użytkownika {name}. Sejf ma nowy klucz.",
+"Removing them from where they were…": "Usuwanie ich z poprzedniego miejsca…",
 "Removing {name} and replacing the vault key…": "Usuwanie użytkownika {name} i wymiana klucza sejfu…",
 "Rename": "Zmień nazwę",
 "Rename tag": "Zmień nazwę tagu",
@@ -834,6 +876,7 @@ export default {
 "Star an item to keep it here.": "Oznacz element gwiazdką, aby trzymać go tutaj.",
 "Start pairing again.": "Rozpocznij parowanie od nowa.",
 "State": "Region",
+"Still moving the last items": "Wciąż trwa przenoszenie poprzednich elementów",
 "Stop": "Zatrzymaj",
 "Stop importing": "Zatrzymaj importowanie",
 "Stop importing?": "Zatrzymać importowanie?",
@@ -917,6 +960,7 @@ export default {
 "Their username": "Nazwa użytkownika tej osoby",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Wtedy logowanie kończy tylko klucz bezpieczeństwa, o który prosi logujące się urządzenie, albo kod odzyskiwania, więc nikt nie może podstępem nakłonić Cię do zatwierdzenia cudzego logowania. iPad poza Plaintext Cloud oraz ta aplikacja internetowa poza własnym adresem serwera mogą wtedy logować się tylko kodem odzyskiwania.",
 "There's already a key named {name} here. Pick another name.": "Jest już tutaj klucz o nazwie {name}. Wybierz inną nazwę.",
+"There's no vault you can move them to.": "Nie ma sejfu, do którego możesz je przenieść.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Na tym obrazie nie ma kodu z nowego urządzenia. Spróbuj z ostrzejszym albo wklej kod.",
 "There’s no other vault you can move it to.": "Nie ma innego sejfu, do którego można go przenieść.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Na tym obrazie nie ma kodu logowania. Spróbuj z ostrzejszym albo wklej kod.",
@@ -925,6 +969,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Zespół opłaca plan tej osoby jeszcze przez tyle czasu, ile w nim była, maksymalnie 30 dni, a potem obowiązuje jej własny plan. Jej elementy pozostają jej.",
 "They manage it from then on.": "Od tej chwili ta osoba nim zarządza.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Nigdy nie dostają więcej, niż wolno agentowi {name}, i przestają działać, gdy kończy się dostęp samego agenta {name}.",
+"They were all in {name} already.": "Wszystkie były już w sejfie {name}.",
 "They're in your vaults.": "Są w Twoich sejfach.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "To konto jest zablokowane. Zablokuj Plaintext, a potem odblokuj go hasłem tego konta, aby zmienić jego ustawienia.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "To konto jest zablokowane. Zablokuj Plaintext, a potem odblokuj go hasłem tego konta, aby zobaczyć jego agentów.",
@@ -1373,11 +1418,41 @@ export default {
 "one": "{n} element",
 "other": "{n} elementu"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "Nie udało się usunąć {n} elementów: {error}",
+"many": "Nie udało się usunąć {n} elementów: {error}",
+"one": "Nie udało się usunąć {n} elementu: {error}",
+"other": "Nie udało się usunąć {n} elementu: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "Nie udało się przenieść {n} elementów do sejfu {name}: {failures}",
+"many": "Nie udało się przenieść {n} elementów do sejfu {name}: {failures}",
+"one": "Nie udało się przenieść {n} elementu do sejfu {name}: {failures}",
+"other": "Nie udało się przenieść {n} elementu do sejfu {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "Nie udało się przenieść {n} elementów:",
+"many": "Nie udało się przenieść {n} elementów:",
+"one": "Nie udało się przenieść {n} elementu:",
+"other": "Nie udało się przenieść {n} elementu:"
+},
 "{n} items deleted": {
 "few": "Usunięto {n} elementy",
 "many": "Usunięto {n} elementów",
 "one": "Usunięto {n} element",
 "other": "Usunięto {n} elementu"
+},
+"{n} items selected": {
+"few": "Zaznaczono {n} elementy",
+"many": "Zaznaczono {n} elementów",
+"one": "Zaznaczono {n} element",
+"other": "Zaznaczono {n} elementu"
+},
+"{n} items were already there.": {
+"few": "{n} elementy już tam były.",
+"many": "{n} elementów już tam było.",
+"one": "{n} element już tam był.",
+"other": "{n} elementu już tam było."
 },
 "{n} members": {
 "few": "{n} członków",
@@ -1419,5 +1494,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, opłata wygasła {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, jeszcze nieopłacone.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, opłacone do {date}.",
-"{title} is saved.": "Zapisano „{title}”."
+"{title} is saved.": "Zapisano „{title}”.",
+"{title}: you can only view its vault.": "„{title}”: możesz tylko przeglądać jego sejf.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+kliknięcie dodaje lub usuwa element, a Shift+kliknięcie zaznacza zakres. Escape wraca do jednego elementu."
 }

@@ -16,6 +16,14 @@ export default {
 "one": "After {n} minute",
 "other": "After {n} minutes"
 },
+"Checking {n} items…": {
+"one": "Checking {n} item…",
+"other": "Checking {n} items…"
+},
+"Copying {n} items to {name}…": {
+"one": "Copying {n} item to {name}…",
+"other": "Copying {n} items to {name}…"
+},
 "Create {n} vaults and import": {
 "one": "Create {n} vault and import",
 "other": "Create {n} vaults and import"
@@ -39,6 +47,22 @@ export default {
 "Its {n} child agents go too, with their copies.": {
 "one": "Its {n} child agent goes too, with its copies.",
 "other": "Its {n} child agents go too, with their copies."
+},
+"Move {n} items to:": {
+"one": "Move {n} item to:",
+"other": "Move {n} items to:"
+},
+"Moved {n} items to Recently Deleted": {
+"one": "Moved {n} item to Recently Deleted",
+"other": "Moved {n} items to Recently Deleted"
+},
+"Moved {n} items to {name}": {
+"one": "Moved {n} item to {name}",
+"other": "Moved {n} items to {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "Moved {n} item to {name}.",
+"other": "Moved {n} items to {name}."
 },
 "Pay for {n} seats at {host}": {
 "one": "Pay for {n} seat at {host}",
@@ -100,9 +124,29 @@ export default {
 "one": "{n} item",
 "other": "{n} items"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} item couldn't be deleted: {error}",
+"other": "{n} items couldn't be deleted: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} item couldn't be moved to {name}: {failures}",
+"other": "{n} items couldn't be moved to {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} item couldn't be moved:",
+"other": "{n} items couldn't be moved:"
+},
 "{n} items deleted": {
 "one": "{n} item deleted",
 "other": "{n} items deleted"
+},
+"{n} items selected": {
+"one": "{n} item selected",
+"other": "{n} items selected"
+},
+"{n} items were already there.": {
+"one": "{n} item was already there.",
+"other": "{n} items were already there."
 },
 "{n} members": {
 "one": "{n} member",

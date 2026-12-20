@@ -381,6 +381,18 @@ async function change(key, f) {
   }
 }
 
+/** `items` (`[{key, …}]`) a batch per account, `f(key, list)` giving each one's result in its order: the results in
+ *  the order given, where an account's whole batch failing (locked meanwhile, say) fails each of its items. */
+async function batch(items, f) {
+  const out = []
+  for (const key of new Set(items.map((x) => x.key))) {
+    const at = items.flatMap((x, i) => (x.key === key ? [i] : []))
+    const r = await f(key, at.map((i) => items[i])).catch((e) => at.map(() => ({ message: e.message, name: e.name })))
+    at.forEach((i, n) => (out[i] = r[n]))
+  }
+  return out
+}
+
 /** `change` for a call that changes nothing here (a poll): its copies aren't kept again after it. */
 async function peek(key, f) {
   if (!held) throw fail('busy', TAKEN_OVER)
@@ -1317,7 +1329,8 @@ const handlers = {
 
   /** Move an item to a vault of this account or another unlocked one (`toKey`). Gives the new id. */
   moveItem({ key, vault, id, toKey, toVault }) {
-    return serial(() => {
+    // As an upload: its attachments go up again, which may outlast the idle time.
+    return serial(() => transfer(() => {
       const to = acct(toKey)
       return change(key, async (a) => {
         try {
@@ -1333,7 +1346,40 @@ const handlers = {
           if (toKey !== key) await save(toKey, to)
         }
       })
-    })
+    }))
+  },
+
+  /** Move many items (`[{key, vault, id}]`, of any unlocked accounts) to one vault (UI.md "Selecting many"): one batch
+   *  per account they're in, as the apps' `move_items`. `progress` hears each step (`{step, done, total}`). Gives
+   *  each item's `{id}` (its new id) or `{message, name}`, in the order given. */
+  moveItems({ items, toKey, toVault, progress }) {
+    // As an upload: a batch with attachments may outlast the idle time while someone watches its progress.
+    return serial(() => transfer(() => batch(items, async (key, list) => {
+      const to = acct(toKey)
+      let from
+      const r = await change(key, async (a) => {
+        from = a
+        try {
+          return JSON.parse(await a.moveItems(JSON.stringify(list.map((x) => [x.vault, x.id])), to, toVault, (s) => progress?.(JSON.parse(s))))
+        } finally {
+          if (toKey !== key) await save(toKey, to)
+        }
+      })
+      // The other account's session ended: that one locks. This one's: as `change` does for a thrown one.
+      if (r.some((x) => x?.name === 'target_signed_out') && open.get(toKey) === to) ended(toKey)
+      if (r.some((x) => x?.name === 'signed_out') && open.get(key) === from) ended(key)
+      return r
+    })))
+  },
+  /** Move many items (`[{key, vault, id}]`) to Recently Deleted (`trashed`), or back: one change per vault. Gives
+   *  `null` or `{message, name}` for each, in the order given. */
+  trashItems({ items, trashed }) {
+    return serial(() => batch(items, async (key, list) => {
+      let from
+      const r = await change(key, async (a) => ((from = a), JSON.parse(await a.trashItems(JSON.stringify(list.map((x) => [x.vault, x.id])), trashed))))
+      if (r.some((x) => x?.name === 'signed_out') && open.get(key) === from) ended(key)
+      return r
+    }))
   },
 
   // ---------- Vaults, people and the Inbox (UI.md "Vaults and sharing", "Inbox") ----------

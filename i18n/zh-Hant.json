@@ -2629,5 +2629,6 @@
  "{who} updated the vault": "{who} 更新了保險庫",
  "{who} used {items} with {tool}": "{who} 透過 {tool} 使用了{items}",
  "{who} used {tool}": "{who} 使用了 {tool}",
- "“{title}”": "「{title}」"
+ "“{title}”": "「{title}」",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "按住 ⌘ 再按一下可加入或移除項目，按住 Shift 再按一下可選取範圍。按 Escape 回到只選一個。"
 }

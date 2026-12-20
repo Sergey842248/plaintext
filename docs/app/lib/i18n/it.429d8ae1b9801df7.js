@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Le modifiche che non hanno ancora raggiunto il server andranno perse.",
 "Changes to it that haven’t reached the server yet are lost.": "Le modifiche che non hanno ancora raggiunto il server andranno perse.",
 "Check for breached passwords": "Cerca password compromesse",
+"Checking {n} items…": {
+"one": "Controllo di {n} elemento…",
+"other": "Controllo di {n} elementi…"
+},
 "Checking…": "Controllo in corso…",
 "Child agents": "Agenti figli",
 "Choose file…": "Scegli file…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "Cancella la ricerca o torna indietro",
 "Clear {name}'s activity?": "Cancellare l’attività di {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Fai clic su Plaintext nella barra degli strumenti per sbloccarlo.",
+"Close": "Chiudi",
 "Connect your browser": "Collega il browser",
 "Contact": "Contatti",
 "Continue": "Continua",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Copia sito web",
 "Copy {field}": "Copia {field}",
 "Copy {label}": "Copia {label}",
+"Copying {n} items to {name}…": {
+"one": "Copia di {n} elemento in {name}…",
+"other": "Copia di {n} elementi in {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Impossibile copiare. Seleziona il testo e copialo tu.",
 "Couldn't import": "Impossibile importare",
 "Couldn't reach the server to sync; showing what this device has.": "Impossibile raggiungere il server per sincronizzare; viene mostrato ciò che c’è su questo dispositivo.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Carte di credito",
 "Crypto Wallet": "Portafoglio crypto",
 "Crypto Wallets": "Portafogli crypto",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+clic aggiunge o rimuove un elemento, e Maiusc+clic seleziona un intervallo. Esc torna a uno solo.",
 "Current password": "Password attuale",
 "Database": "Database",
 "Databases": "Database",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Mese e anno",
 "More vaults for {name}": "Altre casseforti per {name}",
 "Move": "Sposta",
+"Move to vault": "Sposta in una cassaforte",
+"Move to vault…": "Sposta in una cassaforte…",
+"Move {n} items to:": {
+"one": "Sposta {n} elemento in:",
+"other": "Sposta {n} elementi in:"
+},
 "Move “{title}”": "Sposta “{title}”",
 "Moved to Recently Deleted.": "Spostato in Eliminati di recente.",
 "Moved to {vault}.": "Spostato in {vault}.",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} elemento spostato in Eliminati di recente",
+"other": "{n} elementi spostati in Eliminati di recente"
+},
+"Moved {n} items to {name}": {
+"one": "{n} elemento spostato in {name}",
+"other": "{n} elementi spostati in {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} elemento spostato in {name}.",
+"other": "{n} elementi spostati in {name}."
+},
 "My own server": "Il mio server",
 "Name": "Nome",
 "Name for this key": "Nome per questa chiave",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Chiave pubblica",
 "Put everything into": "Metti tutto in",
 "Random": "Casuale",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Nuova crittografia degli allegati per {name} ({done} di {total})…",
 "Read more on {host}": "Scopri di più su {host}",
 "Recently Deleted": "Eliminati di recente",
 "Recovery codes": "Codici di recupero",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} rimosso",
 "Removed {name}.": "{name} rimosso.",
 "Removed {name}. The vault has a new key.": "{name} rimosso. La cassaforte ha una nuova chiave.",
+"Removing them from where they were…": "Rimozione dalla posizione precedente…",
 "Removing {name} and replacing the vault key…": "Rimozione di {name} e sostituzione della chiave della cassaforte…",
 "Rename": "Rinomina",
 "Rename tag": "Rinomina tag",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Aggiungi una stella a un elemento per tenerlo qui.",
 "Start pairing again.": "Ricomincia l’associazione.",
 "State": "Stato",
+"Still moving the last items": "Spostamento degli ultimi elementi ancora in corso",
 "Stop": "Interrompi",
 "Stop importing": "Interrompi l’importazione",
 "Stop importing?": "Interrompere l’importazione?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Il suo nome utente",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "A quel punto solo una chiave di sicurezza richiesta dal dispositivo che sta accedendo, o un codice di recupero, completa un accesso, così nessuno può ingannarti per fartene approvare uno suo. Un iPad lontano da Plaintext Cloud, e questa web app lontana dall’indirizzo del tuo server, potranno allora accedere solo con un codice di recupero.",
 "There's already a key named {name} here. Pick another name.": "Qui c’è già una chiave chiamata {name}. Scegli un altro nome.",
+"There's no vault you can move them to.": "Non c’è nessuna cassaforte in cui puoi spostarli.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "In quell’immagine non c’è nessun codice di un nuovo dispositivo. Prova con una più nitida, oppure incolla il codice.",
 "There’s no other vault you can move it to.": "Non c’è nessun’altra cassaforte in cui puoi spostarlo.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "In quell’immagine non c’è nessun codice di accesso. Prova con una più nitida, oppure incolla il codice.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Mantiene la copertura del team per tutto il tempo in cui ne ha fatto parte, fino a 30 giorni, poi si applica il suo piano. I suoi elementi restano suoi.",
 "They manage it from then on.": "Da quel momento lo gestirà lui.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Non ottengono mai più di quanto possa {name}, e si fermano quando finisce l’accesso di {name}.",
+"They were all in {name} already.": "Erano già tutti in {name}.",
 "They're in your vaults.": "Sono nelle tue casseforti.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Questo account è bloccato. Blocca Plaintext, poi sbloccalo con la password di questo account per modificarne le impostazioni.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Questo account è bloccato. Blocca Plaintext, poi sbloccalo con la password di questo account per vederne gli agenti.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} elemento",
 "other": "{n} elementi"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "Non è stato possibile eliminare {n} elemento: {error}",
+"other": "Non è stato possibile eliminare {n} elementi: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "Non è stato possibile spostare {n} elemento in {name}: {failures}",
+"other": "Non è stato possibile spostare {n} elementi in {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "Non è stato possibile spostare {n} elemento:",
+"other": "Non è stato possibile spostare {n} elementi:"
+},
 "{n} items deleted": {
 "one": "{n} elemento eliminato",
 "other": "{n} elementi eliminati"
+},
+"{n} items selected": {
+"one": "{n} elemento selezionato",
+"other": "{n} elementi selezionati"
+},
+"{n} items were already there.": {
+"one": "{n} elemento era già lì.",
+"other": "{n} elementi erano già lì."
 },
 "{n} members": {
 "one": "{n} membro",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, il pagamento è scaduto il {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, non ancora pagato.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, pagato fino al {date}.",
-"{title} is saved.": "{title} è stato salvato."
+"{title} is saved.": "{title} è stato salvato.",
+"{title}: you can only view its vault.": "{title}: puoi solo visualizzare la sua cassaforte.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+clic aggiunge o rimuove un elemento, e Maiusc+clic seleziona un intervallo. Esc torna a uno solo."
 }

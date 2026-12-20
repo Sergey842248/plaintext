@@ -36,7 +36,7 @@ const SECRET = new Set(['concealed', 'password', 'ssh_key', 'card_number', 'otp'
 
 /** What the home page shows: which list (`all`, `favorites`, `kind` or `tag` with `kind` or `tag`, `archive`,
  *  `deleted`; `all` with `key` and `vault` is a vault's), the search, the selected item, and sync problems. */
-const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] }
+const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, rows: [], problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] }
 /** Settings, Watchtower, Agents, Vaults and sharing, and the Inbox: pages of their own, with no list beside them. */
 const page = () => ['settings', 'watchtower', 'agents', 'inbox', 'sharing'].includes(ui.which)
 /** The list and the item side by side (UI.md "Desktop selection"), as the layout in style.css has them. */
@@ -196,12 +196,13 @@ function forgetPage() {
   toastBox.replaceChildren()
   dropExport()
   show()
-  shell = side = listBox = detail = search = banner = vaultBar = syncLine = importBtn = setupBox = drawn = drawnWatch = sharingDrawn = null
+  shell = side = listBox = detail = search = banner = vaultBar = manyBar = syncLine = importBtn = setupBox = drawn = drawnWatch = sharingDrawn = null
   breachRun++ // a breach check still running is dropped
   // The Inbox holds items people sent, secrets and all.
+  dragged = null
   clearInterval(approvalTimer)
   approvalRun++ // an Inbox read still running is dropped
-  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], vaults: null, problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] })
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, picked: [], anchor: null, focus: null, rows: [], vaults: null, problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] })
   badge()
 }
 
@@ -952,7 +953,7 @@ function largeType(text) {
 
 // ---------- Home: vaults, the list, an item ----------
 
-let shell, side, listBox, detail, search, banner, vaultBar, syncLine, importBtn, setupBox
+let shell, side, listBox, detail, search, banner, vaultBar, manyBar, syncLine, importBtn, setupBox
 let syncTimer
 function home() {
   let edge
@@ -963,6 +964,7 @@ function home() {
   detail = el('section', { class: 'detail', 'aria-label': t('Item') })
   banner = el('div', { class: 'banner', role: 'alert' })
   vaultBar = el('div', { class: 'vault-bar', hidden: true })
+  manyBar = el('div', { class: 'many-bar', hidden: true })
   syncLine = el('div', { class: 'sync-line', role: 'status' })
   setupBox = el('div', { class: 'setup-box' })
   importBtn = iconButton('import', t('Import…'), () => importSheet())
@@ -981,6 +983,7 @@ function home() {
       vaultBar,
       setupBox,
       listBox,
+      manyBar,
       (edge = listEdge()),
     ),
     detail,
@@ -1067,7 +1070,7 @@ function shortcutsSheet() {
 /** Go to a list or a page from the sidebar or the menu. */
 function go(sel) {
   if (ui.editing && !confirmLeave()) return
-  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, account: null, agent: null }, sel)
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, account: null, agent: null, picked: [] }, sel)
   ui.selected = ui.editing = null
   shell.classList.remove('side-open', 'detail-open')
   renderSide()
@@ -1228,11 +1231,11 @@ function renderSide() {
     // Vaults and sharing shows the vaults as they are now (a share, a rename), redrawn only when they changed.
     if (ui.which === 'sharing' && JSON.stringify(list) !== sharingDrawn) renderDetail()
     const several = list.length > 1
-    const entry = (label, ico, sel, extra, cls = 'count', aria = null) => {
+    const entry = (label, ico, sel, extra, cls = 'count', aria = null, drop = {}) => {
       const on = ['which', 'key', 'vault', 'kind', 'tag'].every((k) => (ui[k] ?? null) === (sel[k] ?? (k === 'which' ? 'all' : null)))
       return el(
         'button',
-        { type: 'button', class: `nav${on ? ' on' : ''}`, 'aria-current': on ? 'page' : null, 'aria-label': aria, title: label, onclick: () => go(sel) },
+        { type: 'button', class: `nav${on ? ' on' : ''}`, 'aria-current': on ? 'page' : null, 'aria-label': aria, title: label, ...drop, onclick: () => go(sel) },
         icon(ico),
         el('span', {}, label),
         extra != null && el('span', { class: cls }, extra),
@@ -1246,7 +1249,7 @@ function renderSide() {
       entry(t('All items'), 'layers', { which: 'all' }),
       entry(t('Favorites'), 'star', { which: 'favorites' }),
       [...kinds].sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b)).map(([k, n]) => entry(kindList(k), KIND_ICONS[k] ?? 'layers', { which: 'kind', kind: k }, n)),
-      list.map((a) => el('div', { class: 'group' }, el('p', { class: 'group-label' }, several ? t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) : t('Vaults')), a.vaults.map((v) => entry(vaultName(v), v.writable ? 'folder' : 'eye', { which: 'all', key: a.key, vault: v.id }, v.items)))),
+      list.map((a) => el('div', { class: 'group' }, el('p', { class: 'group-label' }, several ? t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) : t('Vaults')), a.vaults.map((v) => entry(vaultName(v), v.writable ? 'folder' : 'eye', { which: 'all', key: a.key, vault: v.id }, v.items, 'count', null, dropOn(a, v))))),
       tags.size > 0 && el('div', { class: 'group' }, el('p', { class: 'group-label' }, t('Tags')), [...tags].sort(([a], [b]) => a.localeCompare(b, LOCALE)).map(([g, n]) => entry(g, 'tag', { which: 'tag', tag: g }, n))),
       el(
         'div',
@@ -1325,6 +1328,14 @@ async function renderList(top = false) {
   if (!listBox || listBox !== box || run !== listRun) return
   listBox.dataset.drawn = '1'
   ui.rows = rows0
+  // Selected items a sync, a search or a move took out of the list are out of the selection too.
+  const kept = ui.picked.filter((p) => ui.rows.some((r) => same(r, p)))
+  if (kept.length !== ui.picked.length) {
+    Object.assign(ui, kept.length > 1 ? { picked: kept } : { picked: [], selected: kept[0] ?? ui.selected })
+    renderDetail()
+  }
+  renderManyBar()
+  listBox.setAttribute('aria-multiselectable', ui.which !== 'deleted')
   renderVaultBar()
   const has = (s) => s && rows0.find((r) => r.id === s.id && r.vault === s.vault && r.key === s.key)
   // One item always selected while the list and the item show side by side (UI.md "Desktop selection"): the one
@@ -1332,14 +1343,16 @@ async function renderList(top = false) {
   // time, nothing is, until someone picks one. (One the list doesn't show, just saved or opened from Watchtower,
   // stays selected.)
   let picked = false
-  if (sideBySide() && !ui.editing && rows0.length && (top || !ui.selected)) {
+  if (sideBySide() && !many() && !ui.editing && rows0.length && (top || !ui.selected)) {
     const r = (top && ui.query ? rows0[0] : has(ui.selected) || has(local.get('lastItem'))) || rows0[0]
     picked = !has(ui.selected) || ui.selected.id !== r.id || ui.selected.vault !== r.vault || ui.selected.key !== r.key
     if (picked) ui.selected = { key: r.key, vault: r.vault, id: r.id }
     local.set('lastItem', ui.selected)
   }
+  // One tab stop in the list: the row the keyboard was last on, else the selected item, else the first row.
+  const stop = [ui.focus, many() ? ui.picked[0] : ui.selected].find((x) => x && ui.rows.some((r) => same(r, x)))
   const rows = rows0.map((r) => {
-    const on = ui.selected && r.id === ui.selected.id && r.vault === ui.selected.vault && r.key === ui.selected.key
+    const on = many() ? ui.picked.some((p) => same(p, r)) : same(ui.selected, r)
     // A pointer's shortcuts, not controls: an option can't hold any a screen reader or the Tab key reaches. The
     // keyboard copies with ⌘C, ⇧⌘C and ⌥⌘C (Ctrl elsewhere), and the item itself has every copy button.
     const tap = (name, label, f) => el('span', { class: 'icon-btn quick-btn', title: label, onclick: (e) => (e.stopPropagation(), f()) }, icon(name))
@@ -1351,14 +1364,27 @@ async function renderList(top = false) {
       r.has_totp && tap('clock', t('Copy one-time code'), () => copySecret(r, 'totp')),
     )
     const title = r.title || t('Untitled')
-    return el(
+    const row = el(
       'div',
-      { class: `row${on ? ' on' : ''}`, role: 'option', 'aria-selected': on ? 'true' : 'false', tabindex: on || (!ui.selected && r === ui.rows[0]) ? '0' : '-1', onclick: () => select(r), onkeydown: (e) => e.key === 'Enter' && select(r) },
+      {
+        class: `row${on ? ' on' : ''}`,
+        role: 'option',
+        'aria-selected': on ? 'true' : 'false',
+        tabindex: same(stop, r) || (!stop && r === ui.rows[0]) ? '0' : '-1',
+        // Recently Deleted's items restore rather than move.
+        draggable: ui.which !== 'deleted' ? 'true' : null,
+        onclick: (e) => click(r, e),
+        onkeydown: (e) => e.key === 'Enter' && select(r),
+        ondragstart: (e) => dragStart(e, r),
+        ondragend: dragEnd,
+      },
       monogram(r.title, r.brand),
       // The title gets the row's width, and shows whole in a tooltip when it's cut short.
       el('span', { class: 'row-text' }, el('span', { class: 'title', title }, el('span', { class: 'name' }, title), r.favorite && el('span', { class: 'star', 'aria-label': t('Favorite') }, icon('star'))), el('span', { class: 'sub' }, r.subtitle || t(KINDS.get(r.kind) || ''))),
       quick,
     )
+    swipes(row, r)
+    return row
   })
   if (rows.length) {
     shell.classList.remove('nothing')
@@ -1445,7 +1471,8 @@ async function copySecret(r, what) {
 
 function select(r) {
   if (ui.editing && !confirmLeave()) return
-  ui.selected = { key: r.key, vault: r.vault, id: r.id }
+  ui.selected = ui.anchor = ui.focus = refOf(r)
+  ui.picked = []
   local.set('lastItem', ui.selected)
   ui.editing = null
   shell.classList.add('detail-open')
@@ -1459,6 +1486,322 @@ function back() {
   renderDetail()
   // Side by side, one item is always selected: the list picks one again.
   if (sideBySide() && !page()) renderList()
+}
+
+// ---------- Selecting many (UI.md "Selecting many") ----------
+
+const same = (a, b) => !!a && !!b && a.key === b.key && a.vault === b.vault && a.id === b.id
+const refOf = (r) => ({ key: r.key, vault: r.vault, id: r.id })
+/** Several items selected: the item pane (on a phone, a bar under the list) acts on them all. */
+const many = () => ui.picked.length > 1
+const rowOf = (p) => ui.rows.find((r) => same(r, p))
+const titleOf = (p) => rowOf(p)?.title || t('Untitled')
+
+/** A click on a row: ⌘-click (Ctrl elsewhere) adds or removes it, Shift-click selects the range from the last one
+ *  clicked. Recently Deleted's list selects one item at a time. */
+function click(r, e) {
+  if (e.currentTarget?.dataset.swiped) return void delete e.currentTarget.dataset.swiped
+  const add = MAC ? e.metaKey : e.ctrlKey
+  if (ui.which === 'deleted' || (!add && !e.shiftKey)) return select(r)
+  if (e.shiftKey) return pick(range(ui.anchor ?? ui.selected ?? r, r), r)
+  const now = ui.picked.length ? ui.picked : ui.selected ? [ui.selected] : []
+  ui.anchor = refOf(r)
+  pick(now.some((p) => same(p, r)) ? now.filter((p) => !same(p, r)) : [...now, refOf(r)], r)
+}
+
+/** The rows from `from` to `to`, as the list shows them. */
+function range(from, to) {
+  const at = (x) => ui.rows.findIndex((y) => same(x, y))
+  const b = at(to)
+  const a = at(from) < 0 ? b : at(from)
+  return ui.rows.slice(Math.min(a, b), Math.max(a, b) + 1).map(refOf)
+}
+
+/** Select `list`: several, one (shown as `select` shows it) or none; the keyboard goes to `focus`'s row. */
+function pick(list, focus) {
+  if (ui.editing && !confirmLeave()) return
+  ui.editing = null
+  Object.assign(ui, list.length > 1 ? { picked: list, selected: null } : { picked: [], selected: list[0] ?? null })
+  if (list.length === 1) local.set('lastItem', ui.selected)
+  if (focus) ui.focus = refOf(focus)
+  // On a phone the list stays, with the bar under it.
+  if (list.length > 1) shell.classList.remove('detail-open')
+  renderList().then(() => focus && listBox?.querySelectorAll('.row')[ui.rows.findIndex((r) => same(r, focus))]?.focus({ preventScroll: true }))
+  renderDetail()
+}
+
+/** Back to one item (Escape): the one last clicked, if it's still selected. */
+function toOne() {
+  const one = ui.picked.find((p) => same(p, ui.anchor)) ?? ui.picked[0]
+  pick([one], one)
+}
+
+/** *Move to vault…* and *Delete* for the selection; neither for items you can only view. */
+function manyActions() {
+  const refs = ui.picked
+  const off = !refs.some((p) => rowOf(p)?.writable)
+  return el(
+    'div',
+    { class: 'actions' },
+    el('button', { type: 'button', class: 'primary', disabled: off, onclick: () => moveMany(refs) }, icon('folder-input'), t('Move to vault…')),
+    el('button', { type: 'button', class: 'danger', disabled: off, onclick: () => trashMany(refs) }, icon('trash-2'), t('Delete')),
+  )
+}
+
+/** On a phone, where list and item are one page at a time: how many are selected, and what can be done to them. */
+function renderManyBar() {
+  manyBar.hidden = !many()
+  if (many()) manyBar.replaceChildren(el('span', {}, t('{n} items selected', { n: ui.picked.length })), manyActions())
+}
+
+const failure = (r) => explain(r instanceof Error ? r : { name: r?.name, message: r?.message })
+
+/** Delete the selection: all to Recently Deleted at once, with one undo that brings them all back. */
+async function trashMany(refs) {
+  let r
+  try {
+    r = await ask('trashItems', { items: refs, trashed: true })
+  } catch (e) {
+    return shell?.isConnected && say(explain(e))
+  }
+  // Locked meanwhile: nothing to say on the lock page.
+  if (!shell?.isConnected) return
+  const done = refs.filter((_, i) => !r[i])
+  const bad = r.find(Boolean)
+  // The ones that stayed stay selected, to try again.
+  const left = refs.filter((_, i) => r[i])
+  Object.assign(ui, left.length > 1 ? { picked: left, selected: null } : { picked: [], selected: left[0] ?? null })
+  refresh()
+  const text = [done.length && t('Moved {n} items to Recently Deleted', { n: done.length }), bad && t("{n} items couldn't be deleted: {error}", { n: refs.length - done.length, error: failure(bad) })].filter(Boolean).join('. ')
+  const undo = () =>
+    ask('trashItems', { items: done, trashed: false }).then(
+      (r) => (refresh(), r.some(Boolean) && say(failure(r.find(Boolean)))),
+      (e) => say(explain(e)),
+    )
+  toast(text, done.length ? { label: t('Undo'), run: undo } : undefined)
+}
+
+/** *Move to vault…* for the selection: every vault you can write to, in any account. */
+function moveMany(refs) {
+  const targets = writableVaults()
+  const several = new Set(targets.map((v) => v.key)).size > 1
+  const d = sheet(
+    t('Move to vault'),
+    el('p', { class: 'note' }, targets.length ? t('Move {n} items to:', { n: refs.length }) : t("There's no vault you can move them to.")),
+    el(
+      'div',
+      { class: 'stack targets' },
+      targets.map((v) => el('button', { type: 'button', class: 'target', onclick: () => (d.close(), moveBatch(refs, v)) }, icon('folder'), el('span', {}, vaultName(v), several && el('span', { class: 'note' }, v.account)))),
+    ),
+    el('div', { class: 'actions' }, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))),
+  )
+}
+
+let moving = false // a batch move running: one at a time
+/** Several items moved to `v` at once (`moveItems`: a few requests however many there are, each one's attachments
+ *  re-encrypted for it), with progress by step. Ones already there are skipped, and ones that fail are listed at the
+ *  end while the rest stay moved. Closing leaves it running, and a toast says how it went. */
+async function moveBatch(refs, v) {
+  if (moving) return say(t('Still moving the last items'))
+  const name = vaultName(v)
+  let skipped = 0
+  const failed = []
+  const work = []
+  for (const p of refs) {
+    if (p.key === v.key && p.vault === v.id) skipped++
+    else if (!rowOf(p)?.writable) failed.push(t('{title}: you can only view its vault.', { title: titleOf(p) }))
+    else work.push(p)
+  }
+  const n = work.length
+  const status = el('p', { role: 'status' }, t('Checking {n} items…', { n }))
+  const bar = el('progress', {})
+  const list = el('ul', { class: 'failures' })
+  const close = el('button', { type: 'button', onclick: () => d.close() }, t('Close'))
+  const d = sheet(t('Move to vault'), status, bar, list, el('div', { class: 'actions' }, close))
+  let closed = false
+  d.addEventListener('close', () => (closed = true))
+  const step = (s) => {
+    if (s.step === 'files') {
+      status.textContent = t('Re-encrypting attachments for {name} ({done} of {total})…', { name, done: s.done + 1, total: s.total })
+      bar.max = s.total
+      bar.value = s.done
+    } else {
+      status.textContent = s.step === 'copying' ? t('Copying {n} items to {name}…', { n, name }) : s.step === 'removing' ? t('Removing them from where they were…') : t('Checking {n} items…', { n })
+      bar.removeAttribute('value')
+    }
+  }
+  moving = true
+  let results = []
+  try {
+    if (n) results = await ask('moveItems', { items: work, toKey: v.key, toVault: v.id, progress: step })
+  } catch (e) {
+    results = work.map(() => e)
+  } finally {
+    moving = false
+  }
+  // Locked meanwhile: the lock took the page. The web app keeps no record of a move cut short, so an item copied before
+  // the lock stays in both vaults.
+  if (!shell?.isConnected) return
+  let moved = 0
+  work.forEach((p, i) => (results[i]?.id ? moved++ : failed.push(t('{title}: {error}', { title: titleOf(p), error: failure(results[i]) }))))
+  // Only these leave the selection: Close leaves the move running, so something else may be selected by now.
+  const gone = (p) => refs.some((r) => same(r, p))
+  const left = ui.picked.filter((p) => !gone(p))
+  Object.assign(ui, left.length > 1 ? { picked: left } : { picked: [], selected: left[0] ?? (gone(ui.selected) ? null : ui.selected) })
+  refresh()
+  if (closed) {
+    const text = [moved && t('Moved {n} items to {name}', { n: moved, name }), failed.length && t("{n} items couldn't be moved to {name}: {failures}", { n: failed.length, name, failures: failed.join('; ') })].filter(Boolean).join('. ')
+    return text && toast(text)
+  }
+  bar.max = bar.value = 1
+  // Whole sentences, one after another.
+  status.textContent = [
+    !moved && !failed.length ? t('They were all in {name} already.', { name }) : t('Moved {n} items to {name}.', { n: moved, name }),
+    skipped && (moved || failed.length) && t('{n} items were already there.', { n: skipped }),
+    failed.length && t("{n} items couldn't be moved:", { n: failed.length }),
+  ]
+    .filter(Boolean)
+    .join(' ')
+  list.replaceChildren(...failed.map((f) => el('li', { class: 'error' }, f)))
+  close.textContent = t('Done')
+  close.classList.add('primary')
+  close.focus()
+}
+
+/** One item moved to `v` (a drag), and still selected where it went. */
+async function moveOne(s, v) {
+  try {
+    const id = await ask('moveItem', { ...s, toKey: v.key, toVault: v.id })
+    if (!shell?.isConnected) return
+    if (same(ui.selected, s)) ui.selected = ui.anchor = { key: v.key, vault: v.id, id }
+    refresh()
+    say(t('Moved to {vault}.', { vault: vaultName(v) }))
+  } catch (x) {
+    if (!shell?.isConnected) return
+    say(explain(x))
+    // An account's session ended (this one's or the other's): Settings and the list learn which.
+    if (/signed_out/.test(x?.name)) route()
+    else refresh()
+  }
+}
+
+// ---------- Dragging items onto a vault ----------
+
+let dragged = null // the items a drag from the list carries
+/** A row dragged onto a vault in the sidebar moves there, with the rest of the selection when it's one of them. The
+ *  browser starts a drag only once the pointer has moved a few pixels, so clicks select and open as before. */
+function dragStart(e, r) {
+  const refs = many() && ui.picked.some((p) => same(p, r)) ? ui.picked : [refOf(r)]
+  // Only with the sidebar on screen to drop them on, and not items you can only view.
+  if (!matchMedia('(min-width: 1100px)').matches || !refs.some((p) => rowOf(p)?.writable)) return e.preventDefault()
+  dragged = refs
+  e.dataTransfer.effectAllowed = 'move'
+  // Firefox starts a drag only with some data; this type is the list's own, so no field or other page takes it.
+  e.dataTransfer.setData('application/x-plaintext-items', String(refs.length))
+  // Under the pointer: the item's title, or how many.
+  const chip = el('div', { class: 'drag-chip' }, refs.length > 1 ? t('{n} items', { n: refs.length }) : r.title || t('Untitled'))
+  document.body.append(chip)
+  e.dataTransfer.setDragImage(chip, 12, 12)
+  setTimeout(() => chip.remove())
+}
+
+function dragEnd() {
+  dragged = null
+  side?.querySelectorAll('.drop').forEach((x) => x.classList.remove('drop'))
+}
+
+/** A sidebar vault's side of a drag: only one you can write to takes the items, and not one they're all in already;
+ *  the one under the pointer lights up. */
+function dropOn(a, v) {
+  const takes = () => dragged && v.writable && !dragged.every((p) => p.key === a.key && p.vault === v.id)
+  return {
+    ondragover: (e) => {
+      if (!takes()) return
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'move'
+      e.currentTarget.classList.add('drop')
+    },
+    // Not when the pointer only passes onto the vault's own name or icon.
+    ondragleave: (e) => e.currentTarget.contains(e.relatedTarget) || e.currentTarget.classList.remove('drop'),
+    ondrop: (e) => {
+      e.preventDefault()
+      const refs = takes() && dragged
+      dragEnd()
+      if (!refs) return
+      // An editor open on one of them would save to where it was.
+      if (ui.editing && refs.some((p) => same(p, ui.editing))) {
+        if (!confirmLeave()) return
+        ui.editing = null
+        renderDetail()
+      }
+      const to = { ...v, key: a.key, account: t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) }
+      if (refs.length === 1) moveOne(refs[0], to)
+      else moveBatch(refs, to)
+    },
+  }
+}
+
+// ---------- Swipes (UI.md "Home") ----------
+
+/** On a touch screen, a finger across a row past a third of it: toward the end of the line (rightward in left-to-right
+ *  languages, from the row's leading edge) copies the password, toward its start opens the row's actions. A swipe that's
+ *  mostly up or down scrolls, and a shorter one springs back. */
+function swipes(row, r) {
+  let start = null
+  const reset = () => {
+    start = null
+    row.style.translate = ''
+    row.classList.remove('swiping')
+  }
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') start = { x: e.clientX, y: e.clientY, id: e.pointerId }
+  })
+  row.addEventListener('pointermove', (e) => {
+    if (start?.id !== e.pointerId) return
+    const [dx, dy] = [e.clientX - start.x, e.clientY - start.y]
+    // Which way it goes is told only after 10 px: a finger's first few moves wander.
+    if (!start.across) {
+      if (Math.hypot(dx, dy) < 10) return
+      if (Math.abs(dy) > Math.abs(dx)) return reset()
+      start.across = true
+    }
+    row.classList.add('swiping')
+    row.style.translate = `${dx}px`
+  })
+  row.addEventListener('pointercancel', reset)
+  row.addEventListener('pointerup', (e) => {
+    if (start?.id !== e.pointerId) return
+    const dx = (e.clientX - start.x) * (document.dir === 'rtl' ? -1 : 1)
+    reset()
+    if (Math.abs(dx) < row.offsetWidth / 3) return
+    // Not the click that may follow: it would open the row.
+    row.dataset.swiped = '1'
+    setTimeout(() => delete row.dataset.swiped, 400)
+    if (dx > 0) return r.has_password && copySecret(r, 'password')
+    if (r.writable) swipeActions(r)
+  })
+}
+
+/** A row's actions after a swipe: Favorite, Archive and Delete, or Restore in Recently Deleted. */
+function swipeActions(r) {
+  const s = refOf(r)
+  const go = (f) => () => (d.close(), f())
+  const act = (label, ico, run, cls = '') => el('button', { type: 'button', class: `target ${cls}`, onclick: go(run) }, icon(ico), el('span', {}, label))
+  const d = sheet(
+    r.title || t('Untitled'),
+    el(
+      'div',
+      { class: 'stack targets' },
+      ui.which === 'deleted'
+        ? act(t('Restore'), 'archive-restore', () => ask('setTrashed', { ...s, trashed: false }).then(refresh, (e) => say(explain(e))))
+        : [
+            act(r.favorite ? t('Unfavorite') : t('Favorite'), 'star', () => setFlags(s, { favorite: !r.favorite })),
+            act(ui.which === 'archive' ? t('Unarchive') : t('Archive'), 'archive', () => setFlags(s, { archived: ui.which !== 'archive' })),
+            act(t('Delete'), 'trash-2', () => trash(s), 'danger'),
+          ],
+    ),
+    el('div', { class: 'actions' }, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))),
+  )
 }
 
 let otpTimer
@@ -1475,6 +1818,7 @@ async function renderDetail() {
   if (ui.which === 'sharing') return detail.replaceChildren(sharingPage())
   if (ui.which === 'watchtower' && !ui.editing) return renderWatch()
   if (ui.editing) return detail.replaceChildren(editor(ui.editing))
+  if (many()) return detail.replaceChildren(el('div', { class: 'empty many' }, el('span', { class: 'tile' }, icon('layers')), el('h2', {}, t('{n} items selected', { n: ui.picked.length })), el('p', { class: 'muted' }, MAC ? t('⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.') : t('Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.')), manyActions()))
   if (!ui.selected) {
     // Nothing to show: on a narrow window the list comes back, never an empty pane without a way back to it. Side by
     // side, the list selects one; a search that found nothing says so here.
@@ -1495,11 +1839,7 @@ async function renderDetail() {
   if (!detail || ui.selected !== s || ui.editing || page()) return
   const trashed = it.trashed > 0 && it.archived
   const act = (label, ico, run, cls = '') => el('button', { type: 'button', class: cls, onclick: run }, icon(ico), label)
-  // The other flag as this device has it now: a sync may have changed it since this was drawn.
-  const flags = (want) =>
-    ask('item', s)
-      .then((r) => (r.item.trashed > 0 && r.item.archived ? say(t('This item was deleted on another device.')) : ask('setFlags', { ...s, favorite: !!r.item.favorite, archived: !!r.item.archived, ...want })))
-      .then(refresh, (e) => say(explain(e)))
+  const flags = (want) => setFlags(s, want)
   const share = act(t('Share'), 'share-2', () => shareItem(s, it))
   const actions = !writable
     ? [share, el('p', { class: 'note' }, t('You can only view this vault.'))]
@@ -1564,6 +1904,13 @@ async function renderDetail() {
 }
 
 const refresh = () => (renderList(), renderDetail(), renderSide())
+
+/** Favorite or archive (`want`), keeping the other flag as this device has it now: a sync may have changed it since
+ *  the item or its row was drawn. */
+const setFlags = (s, want) =>
+  ask('item', s)
+    .then((r) => (r.item.trashed > 0 && r.item.archived ? say(t('This item was deleted on another device.')) : ask('setFlags', { ...s, favorite: !!r.item.favorite, archived: !!r.item.archived, ...want })))
+    .then(refresh, (e) => say(explain(e)))
 
 /** What went wrong, as a sentence after another ("Couldn’t attach x. …"): the core's own words are lowercase. */
 const sentence = (e) => {
@@ -1726,7 +2073,7 @@ async function trash(s) {
   } catch (e) {
     return say(explain(e))
   }
-  back()
+  if (same(ui.selected, s)) back()
   refresh()
   toast(t('Moved to Recently Deleted.'), { label: t('Undo'), run: () => ask('setTrashed', { ...s, trashed: false }).then(refresh, (e) => say(explain(e))) })
 }
@@ -5217,9 +5564,11 @@ function listKeys(e) {
   if (!rows.length) return
   let at = rows.indexOf(document.activeElement)
   if (at < 0) at = rows.findIndex((r) => r.classList.contains('on'))
-  const next = rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]
-  next.focus()
-  next.click()
+  const n = at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
+  // Shift+↑↓ in the list selects a range (UI.md "Selecting many"), from a row the keyboard is on.
+  if (e.shiftKey && rows.includes(document.activeElement) && ui.which !== 'deleted') return pick(range(ui.anchor ?? ui.selected ?? ui.rows[at], ui.rows[n]), ui.rows[n])
+  rows[n].focus()
+  rows[n].click()
 }
 
 /** In the search: ↑ ↓ as in the list, Enter opens the first match, Escape clears it. */
@@ -5247,6 +5596,14 @@ addEventListener('keydown', (e) => {
     e.preventDefault()
     search.focus()
     search.select()
+  } else if (mod && k === 'a' && (!typing || document.activeElement === search) && !page() && !ui.editing && ui.which !== 'deleted' && ui.rows.length) {
+    // Every item the list shows: after a search, only the matches. From the search too, rather than its text.
+    e.preventDefault()
+    const at = [...listBox.querySelectorAll('.row')].indexOf(document.activeElement)
+    pick(ui.rows.map(refOf), ui.rows[at])
+  } else if (k === 'escape' && many() && (!typing || document.activeElement === search)) {
+    // Escape anywhere goes back to one item.
+    toOne()
   } else if (mod && e.code === 'KeyC' && (!typing || (document.activeElement === search && search.selectionStart === search.selectionEnd && !ui.editing)) && !getSelection().toString() && ui.selected && !page()) {
     // The item's password, username (Shift) or one-time code (Alt), as the item has it now.
     e.preventDefault()

@@ -907,6 +907,32 @@ export class Account {
         return ret;
     }
     /**
+     * See `move_items`: `items` is `[[vault, id], …]` of this account, `to` the account whose vault `toVault` is (this
+     * one, or another), `progress` hears each step as JSON. Gives `[{id} | {message, name}]` in the order given, with
+     * the name `target_signed_out` where the other account's session ended.
+     * @param {string} items
+     * @param {Account} to
+     * @param {string} to_vault
+     * @param {Function} progress
+     * @returns {Promise<string>}
+     */
+    moveItems(items, to, to_vault, progress) {
+        _assertClass(to, Account);
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(items, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(to_vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.account_moveItems(this.__wbg_ptr, ptr0, len0, to.__wbg_ptr, ptr1, len1, progress);
+        return ret;
+    }
+    /**
      * The server's notice as of the last sync, `{id, text, url}` (`url` may be
      * null), or null: show it once, as plain text from the server, and
      * `dismissNotice` when the person has read it.
@@ -1670,6 +1696,19 @@ export class Account {
         } finally {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
         }
+    }
+    /**
+     * See `trash_items`: `items` is `[[vault, id], …]` of this account. Gives `[null | {message, name}]` in the order given.
+     * @param {string} items
+     * @param {boolean} trashed
+     * @returns {Promise<string>}
+     */
+    trashItems(items, trashed) {
+        const val2 = +trashed;
+        const ptr0 = passStringToWasm0(items, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_trashItems(this.__wbg_ptr, ptr0, len0, val2);
+        return ret;
     }
     /**
      * @param {Function} fetch

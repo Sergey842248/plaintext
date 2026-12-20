@@ -2629,5 +2629,6 @@
  "{who} updated the vault": "{who} อัปเดตตู้นิรภัย",
  "{who} used {items} with {tool}": "{who} ใช้ {items} ด้วย {tool}",
  "{who} used {tool}": "{who} ใช้ {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+คลิกเพื่อเพิ่มหรือนำรายการออก และ Shift+คลิกเพื่อเลือกเป็นช่วง Escape จะกลับไปเลือกรายการเดียว"
 }

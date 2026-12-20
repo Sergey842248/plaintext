@@ -148,6 +148,14 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "ستضيع تغييراتها التي لم تصل إلى الخادم بعد.",
 "Changes to it that haven’t reached the server yet are lost.": "ستضيع تغييراتها التي لم تصل إلى الخادم بعد.",
 "Check for breached passwords": "البحث عن كلمات المرور المسرّبة",
+"Checking {n} items…": {
+"few": "جارٍ فحص {n} عناصر…",
+"many": "جارٍ فحص {n} عنصرًا…",
+"one": "جارٍ فحص عنصر واحد…",
+"other": "جارٍ فحص {n} عنصر…",
+"two": "جارٍ فحص عنصرين…",
+"zero": "جارٍ فحص {n} عنصر…"
+},
 "Checking…": "جارٍ الفحص…",
 "Child agents": "الوكلاء الفرعيون",
 "Choose file…": "اختيار ملف…",
@@ -156,6 +164,7 @@ export default {
 "Clear the search, or go back": "مسح البحث، أو الرجوع",
 "Clear {name}'s activity?": "هل تريد مسح نشاط {name}؟",
 "Click Plaintext in the toolbar to unlock it.": "انقر على Plaintext في شريط الأدوات لفتح قفله.",
+"Close": "إغلاق",
 "Connect your browser": "اربط متصفحك",
 "Contact": "معلومات الاتصال",
 "Continue": "متابعة",
@@ -181,6 +190,14 @@ export default {
 "Copy website": "نسخ الموقع",
 "Copy {field}": "نسخ {field}",
 "Copy {label}": "نسخ {label}",
+"Copying {n} items to {name}…": {
+"few": "جارٍ نسخ {n} عناصر إلى {name}…",
+"many": "جارٍ نسخ {n} عنصرًا إلى {name}…",
+"one": "جارٍ نسخ عنصر واحد إلى {name}…",
+"other": "جارٍ نسخ {n} عنصر إلى {name}…",
+"two": "جارٍ نسخ عنصرين إلى {name}…",
+"zero": "جارٍ نسخ {n} عنصر إلى {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "تعذّر النسخ. حدّد النص وانسخه بنفسك.",
 "Couldn't import": "تعذّر الاستيراد",
 "Couldn't reach the server to sync; showing what this device has.": "تعذّر الوصول إلى الخادم للمزامنة؛ يُعرض ما على هذا الجهاز.",
@@ -223,6 +240,7 @@ export default {
 "Credit Cards": "بطاقات الائتمان",
 "Crypto Wallet": "محفظة عملات مشفّرة",
 "Crypto Wallets": "محافظ العملات المشفّرة",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "تضيف Ctrl+نقرة عنصرًا أو تزيله، وتحدد Shift+نقرة نطاقًا. ويعيد Escape التحديد إلى عنصر واحد.",
 "Current password": "كلمة المرور الحالية",
 "Database": "قاعدة بيانات",
 "Databases": "قواعد البيانات",
@@ -512,9 +530,43 @@ export default {
 "Month and year": "الشهر والسنة",
 "More vaults for {name}": "خزنات أخرى لـ {name}",
 "Move": "نقل",
+"Move to vault": "نقل إلى خزنة",
+"Move to vault…": "نقل إلى خزنة…",
+"Move {n} items to:": {
+"few": "نقل {n} عناصر إلى:",
+"many": "نقل {n} عنصرًا إلى:",
+"one": "نقل عنصر واحد إلى:",
+"other": "نقل {n} عنصر إلى:",
+"two": "نقل عنصرين إلى:",
+"zero": "نقل {n} عنصر إلى:"
+},
 "Move “{title}”": "نقل «{title}»",
 "Moved to Recently Deleted.": "نُقل إلى المحذوفة مؤخرًا.",
 "Moved to {vault}.": "نُقل إلى {vault}.",
+"Moved {n} items to Recently Deleted": {
+"few": "نُقلت {n} عناصر إلى المحذوفة مؤخرًا",
+"many": "نُقل {n} عنصرًا إلى المحذوفة مؤخرًا",
+"one": "نُقل عنصر واحد إلى المحذوفة مؤخرًا",
+"other": "نُقل {n} عنصر إلى المحذوفة مؤخرًا",
+"two": "نُقل عنصران إلى المحذوفة مؤخرًا",
+"zero": "لم يُنقل أي عنصر إلى المحذوفة مؤخرًا"
+},
+"Moved {n} items to {name}": {
+"few": "نُقلت {n} عناصر إلى {name}",
+"many": "نُقل {n} عنصرًا إلى {name}",
+"one": "نُقل عنصر واحد إلى {name}",
+"other": "نُقل {n} عنصر إلى {name}",
+"two": "نُقل عنصران إلى {name}",
+"zero": "لم يُنقل أي عنصر إلى {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "نُقلت {n} عناصر إلى {name}.",
+"many": "نُقل {n} عنصرًا إلى {name}.",
+"one": "نُقل عنصر واحد إلى {name}.",
+"other": "نُقل {n} عنصر إلى {name}.",
+"two": "نُقل عنصران إلى {name}.",
+"zero": "لم يُنقل أي عنصر إلى {name}."
+},
 "My own server": "خادمي الخاص",
 "Name": "الاسم",
 "Name for this key": "اسم لهذا المفتاح",
@@ -689,6 +741,7 @@ export default {
 "Public key": "المفتاح العام",
 "Put everything into": "وضع كل شيء في",
 "Random": "عشوائية",
+"Re-encrypting attachments for {name} ({done} of {total})…": "جارٍ إعادة تشفير المرفقات لـ {name} ({done} من {total})…",
 "Read more on {host}": "اقرأ المزيد على {host}",
 "Recently Deleted": "المحذوفة مؤخرًا",
 "Recovery codes": "رموز الاسترداد",
@@ -719,6 +772,7 @@ export default {
 "Removed {name}": "أُزيل {name}",
 "Removed {name}.": "أُزيل {name}.",
 "Removed {name}. The vault has a new key.": "أُزيل {name}. للخزنة مفتاح جديد الآن.",
+"Removing them from where they were…": "جارٍ إزالتها من أماكنها السابقة…",
 "Removing {name} and replacing the vault key…": "جارٍ إزالة {name} واستبدال مفتاح الخزنة…",
 "Rename": "إعادة تسمية",
 "Rename tag": "إعادة تسمية الوسم",
@@ -862,6 +916,7 @@ export default {
 "Star an item to keep it here.": "ضع نجمة على عنصر لإبقائه هنا.",
 "Start pairing again.": "ابدأ الاقتران من جديد.",
 "State": "الولاية",
+"Still moving the last items": "ما زال نقل العناصر الأخيرة جاريًا",
 "Stop": "إيقاف",
 "Stop importing": "إيقاف الاستيراد",
 "Stop importing?": "هل تريد إيقاف الاستيراد؟",
@@ -947,6 +1002,7 @@ export default {
 "Their username": "اسم المستخدم الخاص به",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "عندها لا يُكمل تسجيلَ الدخول إلا مفتاحُ أمان يطلبه الجهاز الذي يسجّل الدخول، أو رمزُ استرداد، فلا يستطيع أحد خداعك للموافقة على تسجيل دخوله. وعندها لا يستطيع جهاز iPad خارج Plaintext Cloud، ولا تطبيق الويب هذا خارج عنوان خادمك نفسه، تسجيل الدخول إلا برمز استرداد.",
 "There's already a key named {name} here. Pick another name.": "يوجد هنا مفتاح باسم {name} بالفعل. اختر اسمًا آخر.",
+"There's no vault you can move them to.": "لا توجد خزنة يمكنك نقلها إليها.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "لا يوجد رمز من جهاز جديد في تلك الصورة. جرّب صورة أوضح، أو ألصق الرمز.",
 "There’s no other vault you can move it to.": "لا توجد خزنة أخرى يمكنك نقله إليها.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "لا يوجد رمز تسجيل دخول في تلك الصورة. جرّب صورة أوضح، أو ألصق الرمز.",
@@ -955,6 +1011,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "تبقى تغطية الفريق له مدةً تساوي مدة بقائه فيه، حتى 30 يومًا، ثم تسري خطته الخاصة. وتبقى عناصره ملكًا له.",
 "They manage it from then on.": "سيديره هو من ذلك الحين.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "لا تحصل أبدًا على أكثر مما يُسمح لـ {name}، وتتوقف عندما ينتهي وصول {name} نفسه.",
+"They were all in {name} already.": "كانت كلها في {name} من قبل.",
 "They're in your vaults.": "إنها في خزناتك.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "هذا الحساب مقفل. اقفل Plaintext، ثم افتح قفله بكلمة مرور هذا الحساب لتغيير إعداداته.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "هذا الحساب مقفل. اقفل Plaintext، ثم افتح قفله بكلمة مرور هذا الحساب لرؤية وكلائه.",
@@ -1423,6 +1480,30 @@ export default {
 "two": "عنصران",
 "zero": "لا عناصر"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "تعذّر حذف {n} عناصر: {error}",
+"many": "تعذّر حذف {n} عنصرًا: {error}",
+"one": "تعذّر حذف عنصر واحد: {error}",
+"other": "تعذّر حذف {n} عنصر: {error}",
+"two": "تعذّر حذف عنصرين: {error}",
+"zero": "تعذّر حذف {n} عنصر: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "تعذّر نقل {n} عناصر إلى {name}: {failures}",
+"many": "تعذّر نقل {n} عنصرًا إلى {name}: {failures}",
+"one": "تعذّر نقل عنصر واحد إلى {name}: {failures}",
+"other": "تعذّر نقل {n} عنصر إلى {name}: {failures}",
+"two": "تعذّر نقل عنصرين إلى {name}: {failures}",
+"zero": "تعذّر نقل {n} عنصر إلى {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "تعذّر نقل {n} عناصر:",
+"many": "تعذّر نقل {n} عنصرًا:",
+"one": "تعذّر نقل عنصر واحد:",
+"other": "تعذّر نقل {n} عنصر:",
+"two": "تعذّر نقل عنصرين:",
+"zero": "تعذّر نقل {n} عنصر:"
+},
 "{n} items deleted": {
 "few": "حُذفت {n} عناصر",
 "many": "حُذف {n} عنصرًا",
@@ -1430,6 +1511,22 @@ export default {
 "other": "حُذف {n} عنصر",
 "two": "حُذف عنصران",
 "zero": "لم يُحذف أي عنصر"
+},
+"{n} items selected": {
+"few": "{n} عناصر محددة",
+"many": "{n} عنصرًا محددًا",
+"one": "عنصر واحد محدد",
+"other": "{n} عنصر محدد",
+"two": "عنصران محددان",
+"zero": "لم يُحدَّد أي عنصر"
+},
+"{n} items were already there.": {
+"few": "كانت {n} عناصر هناك من قبل.",
+"many": "كان {n} عنصرًا هناك من قبل.",
+"one": "كان عنصر واحد هناك من قبل.",
+"other": "كان {n} عنصر هناك من قبل.",
+"two": "كان عنصران هناك من قبل.",
+"zero": "لم يكن أي عنصر هناك من قبل."
 },
 "{n} members": {
 "few": "{n} أعضاء",
@@ -1481,5 +1578,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}، انتهى الدفع في {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}، لم يُدفع ثمنه بعد.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}، مدفوع حتى {date}.",
-"{title} is saved.": "حُفظ {title}."
+"{title} is saved.": "حُفظ {title}.",
+"{title}: you can only view its vault.": "{title}: يمكنك عرض خزنته فقط.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "تضيف ⌘+نقرة عنصرًا أو تزيله، وتحدد Shift+نقرة نطاقًا. ويعيد Escape التحديد إلى عنصر واحد."
 }

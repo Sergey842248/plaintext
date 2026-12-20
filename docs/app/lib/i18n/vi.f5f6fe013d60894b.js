@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Những thay đổi chưa đến máy chủ sẽ bị mất.",
 "Changes to it that haven’t reached the server yet are lost.": "Những thay đổi chưa đến máy chủ sẽ bị mất.",
 "Check for breached passwords": "Kiểm tra mật khẩu bị lộ",
+"Checking {n} items…": {
+"other": "Đang kiểm tra {n} mục…"
+},
 "Checking…": "Đang kiểm tra…",
 "Child agents": "Tác nhân con",
 "Choose file…": "Chọn tệp…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "Xóa tìm kiếm, hoặc quay lại",
 "Clear {name}'s activity?": "Xóa hoạt động của {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Nhấp vào Plaintext trên thanh công cụ để mở khóa.",
+"Close": "Đóng",
 "Connect your browser": "Kết nối trình duyệt",
 "Contact": "Liên hệ",
 "Continue": "Tiếp tục",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "Sao chép trang web",
 "Copy {field}": "Sao chép {field}",
 "Copy {label}": "Sao chép {label}",
+"Copying {n} items to {name}…": {
+"other": "Đang sao chép {n} mục sang {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Không sao chép được. Hãy chọn văn bản và tự sao chép.",
 "Couldn't import": "Không nhập được",
 "Couldn't reach the server to sync; showing what this device has.": "Không kết nối được máy chủ để đồng bộ; đang hiển thị dữ liệu có trên thiết bị này.",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "Thẻ tín dụng",
 "Crypto Wallet": "Ví tiền mã hóa",
 "Crypto Wallets": "Ví tiền mã hóa",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+nhấp để thêm hoặc bỏ một mục, và Shift+nhấp để chọn một dải. Escape để quay về một mục.",
 "Current password": "Mật khẩu hiện tại",
 "Database": "Cơ sở dữ liệu",
 "Databases": "Cơ sở dữ liệu",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "Tháng và năm",
 "More vaults for {name}": "Thêm kho cho {name}",
 "Move": "Di chuyển",
+"Move to vault": "Chuyển đến kho",
+"Move to vault…": "Chuyển đến kho…",
+"Move {n} items to:": {
+"other": "Chuyển {n} mục đến:"
+},
 "Move “{title}”": "Di chuyển “{title}”",
 "Moved to Recently Deleted.": "Đã chuyển vào Đã xóa gần đây.",
 "Moved to {vault}.": "Đã chuyển đến {vault}.",
+"Moved {n} items to Recently Deleted": {
+"other": "Đã chuyển {n} mục vào Đã xóa gần đây"
+},
+"Moved {n} items to {name}": {
+"other": "Đã chuyển {n} mục đến {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "Đã chuyển {n} mục đến {name}."
+},
 "My own server": "Máy chủ của riêng tôi",
 "Name": "Tên",
 "Name for this key": "Tên cho khóa này",
@@ -629,6 +651,7 @@ export default {
 "Public key": "Khóa công khai",
 "Put everything into": "Đưa tất cả vào",
 "Random": "Ngẫu nhiên",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Đang mã hóa lại tệp đính kèm cho {name} ({done}/{total})…",
 "Read more on {host}": "Đọc thêm trên {host}",
 "Recently Deleted": "Đã xóa gần đây",
 "Recovery codes": "Mã khôi phục",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "Đã gỡ {name}",
 "Removed {name}.": "Đã gỡ {name}.",
 "Removed {name}. The vault has a new key.": "Đã gỡ {name}. Kho đã có khóa mới.",
+"Removing them from where they were…": "Đang gỡ các mục khỏi vị trí cũ…",
 "Removing {name} and replacing the vault key…": "Đang gỡ {name} và thay khóa kho…",
 "Rename": "Đổi tên",
 "Rename tag": "Đổi tên thẻ",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "Gắn sao cho một mục để giữ mục đó ở đây.",
 "Start pairing again.": "Hãy bắt đầu ghép nối lại.",
 "State": "Tỉnh/bang",
+"Still moving the last items": "Vẫn đang chuyển các mục lần trước",
 "Stop": "Dừng",
 "Stop importing": "Dừng nhập",
 "Stop importing?": "Dừng nhập?",
@@ -872,6 +897,7 @@ export default {
 "Their username": "Tên người dùng của họ",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Khi đó, chỉ khóa bảo mật do chính thiết bị đang đăng nhập yêu cầu, hoặc mã khôi phục, mới hoàn tất được việc đăng nhập, nên không ai lừa được bạn phê duyệt lần đăng nhập của họ. Khi đó, iPad không dùng Plaintext Cloud, và ứng dụng web này khi không ở địa chỉ riêng của máy chủ, chỉ đăng nhập được bằng mã khôi phục.",
 "There's already a key named {name} here. Pick another name.": "Ở đây đã có khóa tên {name}. Hãy chọn tên khác.",
+"There's no vault you can move them to.": "Không có kho nào bạn có thể chuyển các mục này đến.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Không có mã từ thiết bị mới trong ảnh đó. Hãy thử ảnh rõ nét hơn, hoặc dán mã.",
 "There’s no other vault you can move it to.": "Không có kho nào khác để bạn chuyển mục đến.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Không có mã đăng nhập trong ảnh đó. Hãy thử ảnh rõ nét hơn, hoặc dán mã.",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Họ vẫn được nhóm chi trả trong khoảng thời gian bằng thời gian họ ở trong nhóm, tối đa 30 ngày, sau đó gói riêng của họ được áp dụng. Các mục của họ vẫn thuộc về họ.",
 "They manage it from then on.": "Từ đó trở đi họ sẽ quản lý nhóm.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Chúng không bao giờ được nhiều quyền hơn {name}, và sẽ dừng khi quyền truy cập của chính {name} kết thúc.",
+"They were all in {name} already.": "Tất cả các mục đã ở trong {name} rồi.",
 "They're in your vaults.": "Các mục đó đã ở trong kho của bạn.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Tài khoản này đang khóa. Hãy khóa Plaintext, rồi mở khóa bằng mật khẩu của tài khoản này để thay đổi cài đặt của nó.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Tài khoản này đang khóa. Hãy khóa Plaintext, rồi mở khóa bằng mật khẩu của tài khoản này để xem các tác nhân của nó.",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "{n} mục"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "Không xóa được {n} mục: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "Không chuyển được {n} mục đến {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "Không chuyển được {n} mục:"
+},
 "{n} items deleted": {
 "other": "Đã xóa {n} mục"
+},
+"{n} items selected": {
+"other": "Đã chọn {n} mục"
+},
+"{n} items were already there.": {
+"other": "{n} mục đã ở đó rồi."
 },
 "{n} members": {
 "other": "{n} thành viên"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, khoản thanh toán đã hết hạn vào {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, chưa được thanh toán.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, đã thanh toán đến {date}.",
-"{title} is saved.": "Đã lưu {title}."
+"{title} is saved.": "Đã lưu {title}.",
+"{title}: you can only view its vault.": "{title}: bạn chỉ có thể xem kho của mục này.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+nhấp để thêm hoặc bỏ một mục, và Shift+nhấp để chọn một dải. Escape để quay về một mục."
 }

@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Änderungen daran, die den Server noch nicht erreicht haben, gehen verloren.",
 "Changes to it that haven’t reached the server yet are lost.": "Änderungen daran, die den Server noch nicht erreicht haben, gehen verloren.",
 "Check for breached passwords": "Nach kompromittierten Passwörtern suchen",
+"Checking {n} items…": {
+"one": "{n} Eintrag wird geprüft…",
+"other": "{n} Einträge werden geprüft…"
+},
 "Checking…": "Wird geprüft…",
 "Child agents": "Unteragenten",
 "Choose file…": "Datei auswählen…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "Suche leeren oder zurückgehen",
 "Clear {name}'s activity?": "Aktivität von {name} löschen?",
 "Click Plaintext in the toolbar to unlock it.": "Klicke in der Symbolleiste auf Plaintext, um es zu entsperren.",
+"Close": "Schließen",
 "Connect your browser": "Verbinde deinen Browser",
 "Contact": "Kontakt",
 "Continue": "Weiter",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Website kopieren",
 "Copy {field}": "{field} kopieren",
 "Copy {label}": "{label} kopieren",
+"Copying {n} items to {name}…": {
+"one": "{n} Eintrag wird nach {name} kopiert…",
+"other": "{n} Einträge werden nach {name} kopiert…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Kopieren nicht möglich. Markiere den Text und kopiere ihn selbst.",
 "Couldn't import": "Import nicht möglich",
 "Couldn't reach the server to sync; showing what this device has.": "Server zum Synchronisieren nicht erreichbar; angezeigt wird der Stand dieses Geräts.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Kreditkarten",
 "Crypto Wallet": "Krypto-Wallet",
 "Crypto Wallets": "Krypto-Wallets",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Strg+Klick fügt einen Eintrag hinzu oder entfernt ihn, Umschalt+Klick wählt einen Bereich aus. Esc kehrt zu einem zurück.",
 "Current password": "Aktuelles Passwort",
 "Database": "Datenbank",
 "Databases": "Datenbanken",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Monat und Jahr",
 "More vaults for {name}": "Weitere Tresore für {name}",
 "Move": "Verschieben",
+"Move to vault": "In Tresor verschieben",
+"Move to vault…": "In Tresor verschieben…",
+"Move {n} items to:": {
+"one": "{n} Eintrag verschieben nach:",
+"other": "{n} Einträge verschieben nach:"
+},
 "Move “{title}”": "„{title}“ verschieben",
 "Moved to Recently Deleted.": "In „Zuletzt gelöscht“ verschoben.",
 "Moved to {vault}.": "Nach {vault} verschoben.",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} Eintrag in „Zuletzt gelöscht“ verschoben",
+"other": "{n} Einträge in „Zuletzt gelöscht“ verschoben"
+},
+"Moved {n} items to {name}": {
+"one": "{n} Eintrag nach {name} verschoben",
+"other": "{n} Einträge nach {name} verschoben"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} Eintrag nach {name} verschoben.",
+"other": "{n} Einträge nach {name} verschoben."
+},
 "My own server": "Mein eigener Server",
 "Name": "Name",
 "Name for this key": "Name für diesen Schlüssel",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Öffentlicher Schlüssel",
 "Put everything into": "Alles in",
 "Random": "Zufällig",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Anhänge werden für {name} neu verschlüsselt ({done} von {total})…",
 "Read more on {host}": "Mehr dazu auf {host}",
 "Recently Deleted": "Zuletzt gelöscht",
 "Recovery codes": "Wiederherstellungscodes",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} entfernt",
 "Removed {name}.": "{name} entfernt.",
 "Removed {name}. The vault has a new key.": "{name} entfernt. Der Tresor hat einen neuen Schlüssel.",
+"Removing them from where they were…": "Sie werden an ihrem bisherigen Ort entfernt…",
 "Removing {name} and replacing the vault key…": "{name} wird entfernt und der Tresorschlüssel ersetzt…",
 "Rename": "Umbenennen",
 "Rename tag": "Tag umbenennen",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Markiere einen Eintrag mit einem Stern, um ihn hier zu behalten.",
 "Start pairing again.": "Starte die Kopplung erneut.",
 "State": "Bundesland",
+"Still moving the last items": "Die letzten Einträge werden noch verschoben",
 "Stop": "Stoppen",
 "Stop importing": "Import stoppen",
 "Stop importing?": "Import stoppen?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Benutzername der Person",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Dann schließt nur ein Sicherheitsschlüssel, den das sich anmeldende Gerät abfragt, oder ein Wiederherstellungscode eine Anmeldung ab, sodass dich niemand dazu bringen kann, seine Anmeldung freizugeben. Ein iPad außerhalb von Plaintext Cloud und diese Web-App außerhalb der eigenen Adresse deines Servers können sich dann nur mit einem Wiederherstellungscode anmelden.",
 "There's already a key named {name} here. Pick another name.": "Hier gibt es schon einen Schlüssel namens {name}. Wähle einen anderen Namen.",
+"There's no vault you can move them to.": "Es gibt keinen Tresor, in den du sie verschieben kannst.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Auf diesem Bild ist kein Code eines neuen Geräts. Versuch ein schärferes oder füge den Code ein.",
 "There’s no other vault you can move it to.": "Es gibt keinen anderen Tresor, in den du ihn verschieben kannst.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Auf diesem Bild ist kein Anmeldecode. Versuch ein schärferes oder füge den Code ein.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Die Person bleibt so lange über das Team abgedeckt, wie sie dabei war, höchstens 30 Tage, danach gilt ihr eigener Tarif. Ihre Einträge bleiben ihre.",
 "They manage it from then on.": "Diese Person verwaltet es von da an.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Sie bekommen nie mehr, als {name} darf, und hören auf, wenn der Zugriff von {name} selbst endet.",
+"They were all in {name} already.": "Sie waren alle schon in {name}.",
 "They're in your vaults.": "Sie sind in deinen Tresoren.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Dieses Konto ist gesperrt. Sperre Plaintext und entsperre es dann mit dem Passwort dieses Kontos, um seine Einstellungen zu ändern.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Dieses Konto ist gesperrt. Sperre Plaintext und entsperre es dann mit dem Passwort dieses Kontos, um seine Agenten zu sehen.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} Eintrag",
 "other": "{n} Einträge"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} Eintrag konnte nicht gelöscht werden: {error}",
+"other": "{n} Einträge konnten nicht gelöscht werden: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} Eintrag konnte nicht nach {name} verschoben werden: {failures}",
+"other": "{n} Einträge konnten nicht nach {name} verschoben werden: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} Eintrag konnte nicht verschoben werden:",
+"other": "{n} Einträge konnten nicht verschoben werden:"
+},
 "{n} items deleted": {
 "one": "{n} Eintrag gelöscht",
 "other": "{n} Einträge gelöscht"
+},
+"{n} items selected": {
+"one": "{n} Eintrag ausgewählt",
+"other": "{n} Einträge ausgewählt"
+},
+"{n} items were already there.": {
+"one": "{n} Eintrag war schon dort.",
+"other": "{n} Einträge waren schon dort."
 },
 "{n} members": {
 "one": "{n} Mitglied",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, die Zahlung ist am {date} ausgelaufen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, noch nicht bezahlt.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, bezahlt bis {date}.",
-"{title} is saved.": "{title} ist gespeichert."
+"{title} is saved.": "{title} ist gespeichert.",
+"{title}: you can only view its vault.": "{title}: Du kannst seinen Tresor nur ansehen.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+Klick fügt einen Eintrag hinzu oder entfernt ihn, Umschalt+Klick wählt einen Bereich aus. Esc kehrt zu einem zurück."
 }

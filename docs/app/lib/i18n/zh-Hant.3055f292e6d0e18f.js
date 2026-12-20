@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "尚未傳到伺服器的變更會遺失。",
 "Changes to it that haven’t reached the server yet are lost.": "尚未傳到伺服器的變更會遺失。",
 "Check for breached passwords": "檢查已外洩的密碼",
+"Checking {n} items…": {
+"other": "正在檢查 {n} 個項目…"
+},
 "Checking…": "正在檢查…",
 "Child agents": "子代理程式",
 "Choose file…": "選擇檔案…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "清除搜尋，或返回",
 "Clear {name}'s activity?": "要清除 {name} 的活動嗎？",
 "Click Plaintext in the toolbar to unlock it.": "按一下工具列中的 Plaintext 以解鎖。",
+"Close": "關閉",
 "Connect your browser": "連接你的瀏覽器",
 "Contact": "聯絡資訊",
 "Continue": "繼續",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "複製網站",
 "Copy {field}": "複製{field}",
 "Copy {label}": "複製{label}",
+"Copying {n} items to {name}…": {
+"other": "正在將 {n} 個項目複製到 {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "無法複製。請選取文字並自行複製。",
 "Couldn't import": "無法匯入",
 "Couldn't reach the server to sync; showing what this device has.": "無法連線到伺服器進行同步；目前顯示的是這台裝置上已有的內容。",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "信用卡",
 "Crypto Wallet": "加密貨幣錢包",
 "Crypto Wallets": "加密貨幣錢包",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "按住 Ctrl 再按一下可加入或移除項目，按住 Shift 再按一下可選取範圍。按 Escape 回到只選一個。",
 "Current password": "目前的密碼",
 "Database": "資料庫",
 "Databases": "資料庫",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "年月",
 "More vaults for {name}": "給 {name} 更多保險庫",
 "Move": "移動",
+"Move to vault": "移到保險庫",
+"Move to vault…": "移到保險庫…",
+"Move {n} items to:": {
+"other": "將 {n} 個項目移到："
+},
 "Move “{title}”": "移動「{title}」",
 "Moved to Recently Deleted.": "已移到「最近刪除」。",
 "Moved to {vault}.": "已移到 {vault}。",
+"Moved {n} items to Recently Deleted": {
+"other": "已將 {n} 個項目移到「最近刪除」"
+},
+"Moved {n} items to {name}": {
+"other": "已將 {n} 個項目移到 {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "已將 {n} 個項目移到 {name}。"
+},
 "My own server": "我自己的伺服器",
 "Name": "名稱",
 "Name for this key": "名稱",
@@ -629,6 +651,7 @@ export default {
 "Public key": "公開金鑰",
 "Put everything into": "全部匯入到",
 "Random": "隨機",
+"Re-encrypting attachments for {name} ({done} of {total})…": "正在為 {name} 重新加密附件（第 {done} 個，共 {total} 個）…",
 "Read more on {host}": "在 {host} 上閱讀更多",
 "Recently Deleted": "最近刪除",
 "Recovery codes": "復原碼",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "已移除 {name}",
 "Removed {name}.": "已移除 {name}。",
 "Removed {name}. The vault has a new key.": "已移除 {name}。保險庫已換上新的金鑰。",
+"Removing them from where they were…": "正在將它們從原本的位置移除…",
 "Removing {name} and replacing the vault key…": "正在移除 {name} 並更換保險庫金鑰…",
 "Rename": "重新命名",
 "Rename tag": "重新命名標籤",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "為項目加上星號，就能把它放在這裡。",
 "Start pairing again.": "請重新開始配對。",
 "State": "州/省",
+"Still moving the last items": "仍在移動最後幾個項目",
 "Stop": "停止",
 "Stop importing": "停止匯入",
 "Stop importing?": "要停止匯入嗎？",
@@ -872,6 +897,7 @@ export default {
 "Their username": "對方的使用者名稱",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "這樣一來，只有正在登入的裝置所要求的安全金鑰或復原碼才能完成登入，因此沒有人能騙你核准他們的登入。屆時，不使用 Plaintext Cloud 的 iPad，以及不在你伺服器本身位址上的這個網頁應用程式，都只能用復原碼登入。",
 "There's already a key named {name} here. Pick another name.": "這裡已經有名為 {name} 的金鑰。請換一個名稱。",
+"There's no vault you can move them to.": "沒有可以讓你移入的保險庫。",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "這張圖片中找不到新裝置的代碼。請換一張更清晰的，或直接貼上代碼。",
 "There’s no other vault you can move it to.": "沒有其他可以移入的保險庫。",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "這張圖片中找不到登入碼。請換一張更清晰的，或直接貼上代碼。",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "對方在團隊中待了多久，就能繼續享有多久的團隊付費，最多 30 天，之後改用對方自己的方案。對方的項目仍歸對方所有。",
 "They manage it from then on.": "之後由對方管理。",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "它們的權限永遠不會超過 {name}，並會在 {name} 自己的存取權結束時停止運作。",
+"They were all in {name} already.": "它們本來就都在 {name} 中。",
 "They're in your vaults.": "它們已在你的保險庫中。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "這個帳號已鎖定。請鎖定 Plaintext，再用這個帳號的密碼解鎖，才能變更它的設定。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "這個帳號已鎖定。請鎖定 Plaintext，再用這個帳號的密碼解鎖，才能查看它的代理程式。",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "{n} 個項目"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "有 {n} 個項目無法刪除：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "有 {n} 個項目無法移到 {name}：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "有 {n} 個項目無法移動："
+},
 "{n} items deleted": {
 "other": "已刪除 {n} 個項目"
+},
+"{n} items selected": {
+"other": "已選取 {n} 個項目"
+},
+"{n} items were already there.": {
+"other": "有 {n} 個項目本來就在那裡。"
 },
 "{n} members": {
 "other": "{n} 位成員"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付費已於 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付費。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}，已付費至 {date}。",
-"{title} is saved.": "「{title}」已儲存。"
+"{title} is saved.": "「{title}」已儲存。",
+"{title}: you can only view its vault.": "{title}：你只能檢視它所在的保險庫。",
+"{title}: {error}": "{title}：{error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "按住 ⌘ 再按一下可加入或移除項目，按住 Shift 再按一下可選取範圍。按 Escape 回到只選一個。"
 }

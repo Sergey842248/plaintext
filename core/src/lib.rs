@@ -24,7 +24,7 @@ use zeroize::Zeroizing;
 
 pub use vault::{Vault, VaultMeta};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
     BadSecretKey,
     BadInvite,

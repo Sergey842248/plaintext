@@ -140,6 +140,12 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Изменения в нем, которые еще не дошли до сервера, будут потеряны.",
 "Changes to it that haven’t reached the server yet are lost.": "Изменения в нем, которые еще не дошли до сервера, будут потеряны.",
 "Check for breached passwords": "Искать скомпрометированные пароли",
+"Checking {n} items…": {
+"few": "Проверяем {n} записи…",
+"many": "Проверяем {n} записей…",
+"one": "Проверяем {n} запись…",
+"other": "Проверяем {n} записи…"
+},
 "Checking…": "Проверяем…",
 "Child agents": "Дочерние агенты",
 "Choose file…": "Выбрать файл…",
@@ -148,6 +154,7 @@ export default {
 "Clear the search, or go back": "Очистить поиск или вернуться назад",
 "Clear {name}'s activity?": "Очистить активность агента {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Нажмите Plaintext на панели инструментов, чтобы разблокировать его.",
+"Close": "Закрыть",
 "Connect your browser": "Подключите браузер",
 "Contact": "Контакты",
 "Continue": "Продолжить",
@@ -173,6 +180,12 @@ export default {
 "Copy website": "Скопировать сайт",
 "Copy {field}": "Скопировать: {field}",
 "Copy {label}": "Скопировать: {label}",
+"Copying {n} items to {name}…": {
+"few": "Копируем {n} записи в {name}…",
+"many": "Копируем {n} записей в {name}…",
+"one": "Копируем {n} запись в {name}…",
+"other": "Копируем {n} записи в {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Не удалось скопировать. Выделите текст и скопируйте его вручную.",
 "Couldn't import": "Не удалось импортировать",
 "Couldn't reach the server to sync; showing what this device has.": "Не удалось связаться с сервером для синхронизации. Показаны данные с этого устройства.",
@@ -213,6 +226,7 @@ export default {
 "Credit Cards": "Банковские карты",
 "Crypto Wallet": "Криптокошелек",
 "Crypto Wallets": "Криптокошельки",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+щелчок добавляет или убирает запись, а Shift+щелчок выделяет диапазон. Escape возвращает к одной записи.",
 "Current password": "Текущий пароль",
 "Database": "База данных",
 "Databases": "Базы данных",
@@ -492,9 +506,35 @@ export default {
 "Month and year": "Месяц и год",
 "More vaults for {name}": "Другие сейфы для {name}",
 "Move": "Переместить",
+"Move to vault": "Переместить в сейф",
+"Move to vault…": "Переместить в сейф…",
+"Move {n} items to:": {
+"few": "Переместить {n} записи в:",
+"many": "Переместить {n} записей в:",
+"one": "Переместить {n} запись в:",
+"other": "Переместить {n} записи в:"
+},
 "Move “{title}”": "Переместить «{title}»",
 "Moved to Recently Deleted.": "Перемещено в «Недавно удаленные».",
 "Moved to {vault}.": "Перемещено в {vault}.",
+"Moved {n} items to Recently Deleted": {
+"few": "{n} записи перемещены в «Недавно удаленные»",
+"many": "{n} записей перемещено в «Недавно удаленные»",
+"one": "{n} запись перемещена в «Недавно удаленные»",
+"other": "{n} записи перемещено в «Недавно удаленные»"
+},
+"Moved {n} items to {name}": {
+"few": "{n} записи перемещены в {name}",
+"many": "{n} записей перемещено в {name}",
+"one": "{n} запись перемещена в {name}",
+"other": "{n} записи перемещено в {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "{n} записи перемещены в {name}.",
+"many": "{n} записей перемещено в {name}.",
+"one": "{n} запись перемещена в {name}.",
+"other": "{n} записи перемещено в {name}."
+},
 "My own server": "Собственный сервер",
 "Name": "Имя",
 "Name for this key": "Название ключа",
@@ -665,6 +705,7 @@ export default {
 "Public key": "Открытый ключ",
 "Put everything into": "Поместить все в",
 "Random": "Случайный",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Заново шифруем вложения для {name} ({done} из {total})…",
 "Read more on {host}": "Подробнее на {host}",
 "Recently Deleted": "Недавно удаленные",
 "Recovery codes": "Коды восстановления",
@@ -695,6 +736,7 @@ export default {
 "Removed {name}": "Удалено: {name}",
 "Removed {name}.": "Удалено: {name}.",
 "Removed {name}. The vault has a new key.": "Участник {name} удален. У сейфа новый ключ.",
+"Removing them from where they were…": "Удаляем их из прежнего места…",
 "Removing {name} and replacing the vault key…": "Удаляем {name} и заменяем ключ сейфа…",
 "Rename": "Переименовать",
 "Rename tag": "Переименовать тег",
@@ -834,6 +876,7 @@ export default {
 "Star an item to keep it here.": "Отметьте запись звездочкой, чтобы она появилась здесь.",
 "Start pairing again.": "Начните связывание заново.",
 "State": "Регион",
+"Still moving the last items": "Предыдущие записи еще перемещаются",
 "Stop": "Остановить",
 "Stop importing": "Остановить импорт",
 "Stop importing?": "Остановить импорт?",
@@ -917,6 +960,7 @@ export default {
 "Their username": "Имя пользователя",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Тогда вход завершает только ключ безопасности, который запрашивает само входящее устройство, или код восстановления, и никто не сможет обманом заставить вас подтвердить чужой вход. iPad вне Plaintext Cloud и это веб-приложение не по собственному адресу вашего сервера смогут тогда войти только с кодом восстановления.",
 "There's already a key named {name} here. Pick another name.": "Здесь уже есть ключ с названием {name}. Выберите другое название.",
+"There's no vault you can move them to.": "Нет сейфа, в который их можно переместить.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "На этом изображении нет кода нового устройства. Попробуйте более четкое изображение или вставьте код.",
 "There’s no other vault you can move it to.": "Нет другого сейфа, в который ее можно переместить.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "На этом изображении нет кода входа. Попробуйте более четкое изображение или вставьте код.",
@@ -925,6 +969,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Команда продолжит оплачивать тариф участника столько, сколько он в ней состоял, но не более 30 дней, а затем будет действовать его собственный тариф. Его записи остаются его записями.",
 "They manage it from then on.": "С этого момента командой управляет он.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Они никогда не получают больше прав, чем есть у агента {name}, и перестают работать, когда заканчивается доступ самого агента {name}.",
+"They were all in {name} already.": "Все они уже были в {name}.",
 "They're in your vaults.": "Они в ваших сейфах.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Этот аккаунт заблокирован. Чтобы изменить его настройки, заблокируйте Plaintext, а затем разблокируйте паролем этого аккаунта.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Этот аккаунт заблокирован. Чтобы увидеть его агентов, заблокируйте Plaintext, а затем разблокируйте паролем этого аккаунта.",
@@ -1373,11 +1418,41 @@ export default {
 "one": "{n} запись",
 "other": "{n} записи"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "Не удалось удалить {n} записи: {error}",
+"many": "Не удалось удалить {n} записей: {error}",
+"one": "Не удалось удалить {n} запись: {error}",
+"other": "Не удалось удалить {n} записи: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "Не удалось переместить {n} записи в {name}: {failures}",
+"many": "Не удалось переместить {n} записей в {name}: {failures}",
+"one": "Не удалось переместить {n} запись в {name}: {failures}",
+"other": "Не удалось переместить {n} записи в {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "Не удалось переместить {n} записи:",
+"many": "Не удалось переместить {n} записей:",
+"one": "Не удалось переместить {n} запись:",
+"other": "Не удалось переместить {n} записи:"
+},
 "{n} items deleted": {
 "few": "Удалено {n} записи",
 "many": "Удалено {n} записей",
 "one": "Удалена {n} запись",
 "other": "Удалено {n} записи"
+},
+"{n} items selected": {
+"few": "Выбрано {n} записи",
+"many": "Выбрано {n} записей",
+"one": "Выбрана {n} запись",
+"other": "Выбрано {n} записи"
+},
+"{n} items were already there.": {
+"few": "{n} записи уже были там.",
+"many": "{n} записей уже были там.",
+"one": "{n} запись уже была там.",
+"other": "{n} записи уже были там."
 },
 "{n} members": {
 "few": "{n} участника",
@@ -1419,5 +1494,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, оплата закончилась {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, еще не оплачено.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, оплачено до {date}.",
-"{title} is saved.": "«{title}» сохранено."
+"{title} is saved.": "«{title}» сохранено.",
+"{title}: you can only view its vault.": "{title}: сейф этой записи доступен вам только для просмотра.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+щелчок добавляет или убирает запись, а Shift+щелчок выделяет диапазон. Escape возвращает к одной записи."
 }

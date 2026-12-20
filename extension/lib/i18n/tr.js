@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Kasada yapılan ve henüz sunucuya ulaşmamış değişiklikler kaybolur.",
 "Changes to it that haven’t reached the server yet are lost.": "Kasada yapılan ve henüz sunucuya ulaşmamış değişiklikler kaybolur.",
 "Check for breached passwords": "Sızdırılmış parolaları kontrol et",
+"Checking {n} items…": {
+"one": "{n} öğe kontrol ediliyor…",
+"other": "{n} öğe kontrol ediliyor…"
+},
 "Checking…": "Kontrol ediliyor…",
 "Child agents": "Alt ajanlar",
 "Choose file…": "Dosya seç…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "Aramayı temizle ya da geri dön",
 "Clear {name}'s activity?": "{name} ajanının etkinliği temizlensin mi?",
 "Click Plaintext in the toolbar to unlock it.": "Kilidini açmak için araç çubuğunda Plaintext’e tıklayın.",
+"Close": "Kapat",
 "Connect your browser": "Tarayıcınızı bağlayın",
 "Contact": "İletişim",
 "Continue": "Devam",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Web sitesini kopyala",
 "Copy {field}": "{field} alanını kopyala",
 "Copy {label}": "{label} alanını kopyala",
+"Copying {n} items to {name}…": {
+"one": "{n} öğe {name} kasasına kopyalanıyor…",
+"other": "{n} öğe {name} kasasına kopyalanıyor…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
 "Couldn't import": "İçe aktarılamadı",
 "Couldn't reach the server to sync; showing what this device has.": "Eşzamanlamak için sunucuya ulaşılamadı; bu cihazda olanlar gösteriliyor.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Kredi Kartları",
 "Crypto Wallet": "Kripto Cüzdanı",
 "Crypto Wallets": "Kripto Cüzdanları",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+tıklama bir öğe ekler veya çıkarır, Shift+tıklama ise bir aralık seçer. Escape tek öğeye geri döner.",
 "Current password": "Mevcut parola",
 "Database": "Veritabanı",
 "Databases": "Veritabanları",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Ay ve yıl",
 "More vaults for {name}": "{name} için daha fazla kasa",
 "Move": "Taşı",
+"Move to vault": "Kasaya taşı",
+"Move to vault…": "Kasaya taşı…",
+"Move {n} items to:": {
+"one": "{n} öğeyi şuraya taşı:",
+"other": "{n} öğeyi şuraya taşı:"
+},
 "Move “{title}”": "“{title}” öğesini taşı",
 "Moved to Recently Deleted.": "Son Silinenler’e taşındı.",
 "Moved to {vault}.": "{vault} kasasına taşındı.",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} öğe Son Silinenler’e taşındı",
+"other": "{n} öğe Son Silinenler’e taşındı"
+},
+"Moved {n} items to {name}": {
+"one": "{n} öğe {name} kasasına taşındı",
+"other": "{n} öğe {name} kasasına taşındı"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} öğe {name} kasasına taşındı.",
+"other": "{n} öğe {name} kasasına taşındı."
+},
 "My own server": "Kendi sunucum",
 "Name": "Ad",
 "Name for this key": "Bu anahtarın adı",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Açık anahtar",
 "Put everything into": "Her şeyi şuraya koy",
 "Random": "Rastgele",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Ekler {name} için yeniden şifreleniyor ({done}/{total})…",
 "Read more on {host}": "{host} üzerinde devamını okuyun",
 "Recently Deleted": "Son Silinenler",
 "Recovery codes": "Kurtarma kodları",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} kaldırıldı",
 "Removed {name}.": "{name} kaldırıldı.",
 "Removed {name}. The vault has a new key.": "{name} çıkarıldı. Kasanın yeni bir anahtarı var.",
+"Removing them from where they were…": "Öğeler eski yerlerinden kaldırılıyor…",
 "Removing {name} and replacing the vault key…": "{name} çıkarılıyor ve kasa anahtarı değiştiriliyor…",
 "Rename": "Yeniden adlandır",
 "Rename tag": "Etiketi yeniden adlandır",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Burada tutmak için bir öğeyi yıldızlayın.",
 "Start pairing again.": "Eşlemeyi yeniden başlatın.",
 "State": "Eyalet",
+"Still moving the last items": "Son öğeler hâlâ taşınıyor",
 "Stop": "Durdur",
 "Stop importing": "İçe aktarmayı durdur",
 "Stop importing?": "İçe aktarma durdurulsun mu?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Kişinin kullanıcı adı",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Bu durumda bir oturum açmayı yalnızca oturum açan cihazın istediği bir güvenlik anahtarı ya da bir kurtarma kodu tamamlar; böylece hiç kimse sizi kandırıp kendi oturum açmasını onaylatamaz. Plaintext Cloud dışındaki bir iPad ve sunucunuzun kendi adresi dışındaki bu web uygulaması ise yalnızca bir kurtarma koduyla oturum açabilir.",
 "There's already a key named {name} here. Pick another name.": "Burada zaten {name} adında bir anahtar var. Başka bir ad seçin.",
+"There's no vault you can move them to.": "Onları taşıyabileceğiniz bir kasa yok.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Bu resimde yeni bir cihazdan gelen kod yok. Daha net bir resim deneyin ya da kodu yapıştırın.",
 "There’s no other vault you can move it to.": "Öğeyi taşıyabileceğiniz başka bir kasa yok.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Bu resimde oturum açma kodu yok. Daha net bir resim deneyin ya da kodu yapıştırın.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Ekipte kaldıkları süre kadar, en fazla 30 gün boyunca ekibin kapsamını korurlar; sonra kendi planları geçerli olur. Öğeleri kendilerinde kalır.",
 "They manage it from then on.": "Bundan sonra ekibi o yönetir.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Hiçbir zaman {name} ajanının yetkisinden fazlasını almazlar ve {name} ajanının kendi erişimi sona erdiğinde dururlar.",
+"They were all in {name} already.": "Hepsi zaten {name} kasasındaydı.",
 "They're in your vaults.": "Öğeler kasalarınızda.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Bu hesap kilitli. Ayarlarını değiştirmek için Plaintext’i kilitleyin, ardından bu hesabın parolasıyla kilidini açın.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Bu hesap kilitli. Ajanlarını görmek için Plaintext’i kilitleyin, ardından bu hesabın parolasıyla kilidini açın.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} öğe",
 "other": "{n} öğe"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} öğe silinemedi: {error}",
+"other": "{n} öğe silinemedi: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} öğe {name} kasasına taşınamadı: {failures}",
+"other": "{n} öğe {name} kasasına taşınamadı: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} öğe taşınamadı:",
+"other": "{n} öğe taşınamadı:"
+},
 "{n} items deleted": {
 "one": "{n} öğe silindi",
 "other": "{n} öğe silindi"
+},
+"{n} items selected": {
+"one": "{n} öğe seçildi",
+"other": "{n} öğe seçildi"
+},
+"{n} items were already there.": {
+"one": "{n} öğe zaten oradaydı.",
+"other": "{n} öğe zaten oradaydı."
 },
 "{n} members": {
 "one": "{n} üye",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, ödemesi {date} tarihinde sona erdi.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ödemesi henüz yapılmadı.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, ödemesi {date} tarihine kadar yapıldı.",
-"{title} is saved.": "{title} kaydedildi."
+"{title} is saved.": "{title} kaydedildi.",
+"{title}: you can only view its vault.": "{title}: kasasını yalnızca görüntüleyebilirsiniz.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+tıklama bir öğe ekler veya çıkarır, Shift+tıklama ise bir aralık seçer. Escape tek öğeye geri döner."
 }

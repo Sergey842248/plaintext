@@ -2629,5 +2629,6 @@
  "{who} updated the vault": "{who} 更新了保险库",
  "{who} used {items} with {tool}": "{who} 通过 {tool} 使用了{items}",
  "{who} used {tool}": "{who} 使用了 {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+点击可添加或移除一个项目，Shift+点击可选择一个范围。按 Escape 可回到单选。"
 }

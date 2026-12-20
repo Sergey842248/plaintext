@@ -1543,6 +1543,11 @@ fn grouped<T>(items: &[(String, String, String)], out: &mut [Option<Res<T>>]) ->
     g
 }
 
+/// One account's part of `grouped`, as `(place, vault, item)`.
+fn flat(vaults: &BTreeMap<Hex, Vec<(usize, Hex)>>) -> Vec<(usize, Hex, Hex)> {
+    vaults.iter().flat_map(|(v, ids)| ids.iter().map(|(at, i)| (*at, *v, *i))).collect()
+}
+
 /// An error a change made on this device waits out: it goes with the next sync (`local_first`).
 fn kept_here(r: Res<()>) -> Res<()> {
     match r {
@@ -1664,6 +1669,17 @@ fn delete_originals(s: &mut S, vid: &Hex, items: &[(Hex, String)]) -> (Result<()
         }
     }
     s.delete_originals(vid, items)
+}
+
+/// `Session::remove_moved`, with `delete_originals`' test hook.
+fn remove_moved(s: &mut S, vid: &Hex, items: &[(Hex, String)]) -> Vec<Result<(), ClientError>> {
+    #[cfg(test)]
+    {
+        if let Some(f) = tests::BEFORE_DELETE.take() {
+            f(s);
+        }
+    }
+    s.remove_moved(vid, items)
 }
 
 fn get_item(s: &S, vid: &Hex, iid: &Hex) -> Res<Item> {
@@ -3456,27 +3472,24 @@ impl PlaintextApp {
         progress(MoveStep::Checking);
         let mut moving = Vec::new();
         for (account, vaults) in &groups {
+            let list = flat(vaults);
             let r = self.with(account, |s| {
-                let mut ok = Vec::new();
-                for (vid, ids) in vaults {
-                    // The freshest roster, so a stale writer isn't left with a copy in each place.
-                    if let Err(e) = s.writable(vid).map_err(PlaintextError::from) {
-                        ok.extend(ids.iter().map(|(at, _)| (*at, Err(e.clone()))));
-                        continue;
-                    }
-                    for (at, iid) in ids {
-                        let m = get_item(s, vid, iid).map(|item| {
-                            let (nid, hash) = (core::new_item_id(), plaintext_client::item_hash(&item));
+                let checked = s.moving(&list.iter().map(|(_, v, i)| (*v, *i)).collect::<Vec<_>>());
+                Ok(list
+                    .iter()
+                    .zip(checked)
+                    .map(|((at, vid, iid), m)| {
+                        let m = m.map_err(PlaintextError::from).map(|(item, hash)| {
+                            let nid = core::new_item_id();
                             let text = format!("{vid} {iid} {to_account} {to} {nid} {hash}");
                             let record = core::crypto::seal(&s.account.account_key, &move_ad(&s.account), text.as_bytes());
                             // Named after the target account too, so `finish_moves` skips other accounts' records unopened.
                             let mark = self.dir_for(&s.account).join("moves").join(format!("{to_account}-{iid}"));
                             Moving { at: *at, account: account.clone(), vid: *vid, iid: *iid, nid, item, hash, mark, record, failed: None }
                         });
-                        ok.push((*at, m));
-                    }
-                }
-                Ok(ok)
+                        (*at, m)
+                    })
+                    .collect::<Vec<_>>())
             });
             match r {
                 Ok(ok) => {
@@ -3560,12 +3573,9 @@ impl PlaintextApp {
                     // Offline, the deletes don't wait on this device, where they could go out
                     // later on a stale view: the records finish them (`finish_moves`).
                     let originals: Vec<(Hex, String)> = ms.iter().map(|m| (m.iid, m.hash.clone())).collect();
-                    let (r, gone) = delete_originals(s, vid, &originals);
-                    let r = r.map_err(PlaintextError::from);
                     // Edited elsewhere since it was copied, an original stays, and so does its copy:
                     // moved as far as it goes, whatever the others' push did.
-                    let edited = |m: &Moving| s.vaults.get(vid).and_then(|v| v.get(&m.iid)).is_some_and(|i| plaintext_client::item_hash(i) != m.hash);
-                    res.extend(ms.iter().map(|m| (m.at, if gone.contains(&m.iid) || edited(m) { Ok(()) } else { r.clone() })));
+                    res.extend(ms.iter().zip(remove_moved(s, vid, &originals)).map(|(m, r)| (m.at, r.map_err(PlaintextError::from))));
                 }
                 Ok(res)
             });
@@ -3593,25 +3603,10 @@ impl PlaintextApp {
     pub fn trash_items(&self, items: Vec<(String, String, String)>, trashed: bool) -> Vec<Res<()>> {
         let mut out: Vec<Option<Res<()>>> = vec![None; items.len()];
         for (account, vaults) in grouped(&items, &mut out) {
-            let r = self.with(&account, |s| {
-                let mut res = Vec::new();
-                for (vid, ids) in &vaults {
-                    let mut found = Vec::new();
-                    for (at, iid) in ids {
-                        match get_item(s, vid, iid) {
-                            Ok(_) => found.push(*iid),
-                            Err(e) => res.push((*at, Err(e))),
-                        }
-                    }
-                    // Edits to a vault you can only view are refused: they'd never reach the server.
-                    let r = kept_here(writable(s, vid).and_then(|()| Ok(s.set_trashed_many(vid, &found, trashed)?)));
-                    res.extend(ids.iter().filter(|(_, i)| found.contains(i)).map(|(at, _)| (*at, r.clone())));
-                }
-                Ok(res)
-            });
-            match r {
-                Ok(res) => res.into_iter().for_each(|(at, r)| out[at] = Some(r)),
-                Err(e) => vaults.values().flatten().for_each(|(at, _)| out[*at] = Some(kept_here(Err(e.clone())))),
+            let list = flat(&vaults);
+            match self.with(&account, |s| Ok(s.trash_items(&list.iter().map(|(_, v, i)| (*v, *i)).collect::<Vec<_>>(), trashed))) {
+                Ok(res) => list.iter().zip(res).for_each(|((at, ..), r)| out[*at] = Some(kept_here(r.map_err(PlaintextError::from)))),
+                Err(e) => list.iter().for_each(|(at, ..)| out[*at] = Some(kept_here(Err(e.clone())))),
             }
         }
         out.into_iter().map(|r| r.unwrap_or(Err(not_found("that item")))).collect()

@@ -13,6 +13,20 @@ use serde_json::{Value, json};
 
 use crate::{AsyncTransport, Error, Result, Session, item_hash};
 
+/// `items` (`(vault, item)`) by vault, each with its place in the list; one listed again fails in `out`.
+fn by_vault<R>(items: &[(Hex, Hex)], out: &mut [Option<Result<R>>]) -> BTreeMap<Hex, Vec<(usize, Hex)>> {
+    let mut g: BTreeMap<Hex, Vec<(usize, Hex)>> = BTreeMap::new();
+    for (at, (vid, id)) in items.iter().enumerate() {
+        let ids = g.entry(*vid).or_default();
+        if ids.iter().any(|(_, x)| x == id) {
+            out[at] = Some(Err(Error::NotFound("that item".into())));
+        } else {
+            ids.push((at, *id));
+        }
+    }
+    g
+}
+
 /// An item as an organizer sees it: no value of any kind, only whether it has a password, code, notes or passkeys,
 /// and its history as `with_history` shows it. With `fp`, the vault where the agent may compare values
 /// (`Policy::compare`), each of them also as its fingerprint (`fingerprints`).
@@ -626,6 +640,68 @@ impl<T: AsyncTransport> Session<T> {
             return Err(Error::Refused(format!("copied to the other account as {nid}, but the original stayed where it was ({why})")));
         }
         Ok(nid)
+    }
+
+    /// Move to Recently Deleted (`trashed`), or back, many items (`(vault, item)`) of this account's vaults, as one
+    /// change per vault: one pull and one push each (DESIGN "Moving and deleting many items"). Gives each one's result,
+    /// in the order given; an item listed again fails, as one it doesn't have does. Every app's batch delete and its
+    /// undo are this (ffi `trash_items`, the web app's `trashItems`).
+    pub async fn trash_items_async(&mut self, items: &[(Hex, Hex)], trashed: bool) -> Vec<Result<()>> {
+        let mut out: Vec<Option<Result<()>>> = vec![None; items.len()];
+        for (vid, ids) in by_vault(items, &mut out) {
+            let (found, missing): (Vec<_>, Vec<_>) = ids.into_iter().partition(|(_, id)| self.vaults.get(&vid).and_then(|v| v.get(id)).is_some());
+            missing.iter().for_each(|(at, _)| out[*at] = Some(Err(Error::NotFound("that item".into()))));
+            // Edits to a vault you can only view are refused: they'd never reach the server.
+            let r = match self.may_write(&vid) {
+                Ok(()) => self.set_trashed_many_async(&vid, &found.iter().map(|(_, id)| *id).collect::<Vec<_>>(), trashed).await,
+                Err(e) => Err(e),
+            };
+            found.iter().for_each(|(at, _)| out[*at] = Some(r.clone()));
+        }
+        out.into_iter().map(|r| r.unwrap_or(Err(Error::NotFound("that item".into())))).collect()
+    }
+
+    /// A batch move's first step (`move_items` in ffi, the web app's `moveItems`): pulls each vault the items
+    /// (`(vault, item)`) are in once, which also checks you can still write to it, so a writer removed meanwhile isn't
+    /// left with a copy in each place. Gives each item with its `item_hash`, to copy, or why it can't move, in the order
+    /// given; an item listed again fails (moved one at a time, it would be gone by then).
+    pub async fn moving_async(&mut self, items: &[(Hex, Hex)]) -> Vec<Result<(Item, String)>> {
+        let mut out: Vec<Option<Result<(Item, String)>>> = vec![None; items.len()];
+        for (vid, ids) in by_vault(items, &mut out) {
+            let ok = self.writable_async(&vid).await;
+            for (at, id) in ids {
+                out[at] = Some(match &ok {
+                    Err(e) => Err(e.clone()),
+                    Ok(()) => self.vaults.get(&vid).and_then(|v| v.get(&id)).map(|it| (it.clone(), item_hash(it))).ok_or(Error::NotFound("that item".into())),
+                });
+            }
+        }
+        out.into_iter().map(|r| r.unwrap_or(Err(Error::NotFound("that item".into())))).collect()
+    }
+
+    /// A batch move's last step, once the copies are on the server: delete one vault's originals (`(item, hash)`, as
+    /// `moving_async` gave them) in one pull and one push (`delete_originals_async`). Each is Ok once it's gone, or
+    /// when another device edited it since it was copied: then it stays, and so does its copy, moved as far as it goes.
+    pub async fn remove_moved_async(&mut self, vault: &Hex, items: &[(Hex, String)]) -> Vec<Result<()>> {
+        let (r, gone) = self.delete_originals_async(vault, items).await;
+        let v = self.vaults.get(vault);
+        let edited = |id: &Hex, hash: &str| v.and_then(|v| v.get(id)).is_some_and(|i| item_hash(i) != hash);
+        items.iter().map(|(id, hash)| if gone.contains(id) || edited(id, hash) { Ok(()) } else { r.clone() }).collect()
+    }
+
+    /// See `trash_items_async`.
+    pub fn trash_items(&mut self, items: &[(Hex, Hex)], trashed: bool) -> Vec<Result<()>> {
+        crate::block_on(self.trash_items_async(items, trashed))
+    }
+
+    /// See `moving_async`.
+    pub fn moving(&mut self, items: &[(Hex, Hex)]) -> Vec<Result<(Item, String)>> {
+        crate::block_on(self.moving_async(items))
+    }
+
+    /// See `remove_moved_async`.
+    pub fn remove_moved(&mut self, vault: &Hex, items: &[(Hex, String)]) -> Vec<Result<()>> {
+        crate::block_on(self.remove_moved_async(vault, items))
     }
 
     /// See `move_to_account_async`.

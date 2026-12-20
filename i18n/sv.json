@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} uppdaterade valvet",
  "{who} used {items} with {tool}": "{who} använde {items} med {tool}",
  "{who} used {tool}": "{who} använde {tool}",
- "“{title}”": "”{title}”"
+ "“{title}”": "”{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klick lägger till eller tar bort ett objekt, och Skift+klick markerar ett intervall. Escape går tillbaka till ett."
 }

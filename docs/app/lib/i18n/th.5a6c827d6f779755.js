@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "การเปลี่ยนแปลงที่ยังไม่ถึงเซิร์ฟเวอร์จะหายไป",
 "Changes to it that haven’t reached the server yet are lost.": "การเปลี่ยนแปลงที่ยังไม่ถึงเซิร์ฟเวอร์จะหายไป",
 "Check for breached passwords": "ตรวจหารหัสผ่านที่รั่วไหล",
+"Checking {n} items…": {
+"other": "กำลังตรวจสอบ {n} รายการ…"
+},
 "Checking…": "กำลังตรวจสอบ…",
 "Child agents": "เอเจนต์ย่อย",
 "Choose file…": "เลือกไฟล์…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "ล้างการค้นหา หรือย้อนกลับ",
 "Clear {name}'s activity?": "ล้างกิจกรรมของ {name} ใช่ไหม",
 "Click Plaintext in the toolbar to unlock it.": "คลิก Plaintext บนแถบเครื่องมือเพื่อปลดล็อก",
+"Close": "ปิด",
 "Connect your browser": "เชื่อมต่อเบราว์เซอร์ของคุณ",
 "Contact": "ข้อมูลติดต่อ",
 "Continue": "ดำเนินการต่อ",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "คัดลอกเว็บไซต์",
 "Copy {field}": "คัดลอก {field}",
 "Copy {label}": "คัดลอก {label}",
+"Copying {n} items to {name}…": {
+"other": "กำลังคัดลอก {n} รายการไปยัง {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอกเอง",
 "Couldn't import": "นำเข้าไม่ได้",
 "Couldn't reach the server to sync; showing what this device has.": "ติดต่อเซิร์ฟเวอร์เพื่อซิงค์ไม่ได้ กำลังแสดงข้อมูลที่มีในอุปกรณ์นี้",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "บัตรเครดิต",
 "Crypto Wallet": "กระเป๋าเงินคริปโต",
 "Crypto Wallets": "กระเป๋าเงินคริปโต",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+คลิกเพื่อเพิ่มหรือนำรายการออก และ Shift+คลิกเพื่อเลือกเป็นช่วง Escape จะกลับไปเลือกรายการเดียว",
 "Current password": "รหัสผ่านปัจจุบัน",
 "Database": "ฐานข้อมูล",
 "Databases": "ฐานข้อมูล",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "เดือนและปี",
 "More vaults for {name}": "ตู้นิรภัยเพิ่มเติมสำหรับ {name}",
 "Move": "ย้าย",
+"Move to vault": "ย้ายไปยังตู้นิรภัย",
+"Move to vault…": "ย้ายไปยังตู้นิรภัย…",
+"Move {n} items to:": {
+"other": "ย้าย {n} รายการไปยัง:"
+},
 "Move “{title}”": "ย้าย “{title}”",
 "Moved to Recently Deleted.": "ย้ายไปที่ “ที่ลบล่าสุด” แล้ว",
 "Moved to {vault}.": "ย้ายไปที่ {vault} แล้ว",
+"Moved {n} items to Recently Deleted": {
+"other": "ย้าย {n} รายการไปที่ “ที่ลบล่าสุด” แล้ว"
+},
+"Moved {n} items to {name}": {
+"other": "ย้าย {n} รายการไปยัง {name} แล้ว"
+},
+"Moved {n} items to {name}.": {
+"other": "ย้าย {n} รายการไปยัง {name} แล้ว"
+},
 "My own server": "เซิร์ฟเวอร์ของฉันเอง",
 "Name": "ชื่อ",
 "Name for this key": "ชื่อของคีย์นี้",
@@ -629,6 +651,7 @@ export default {
 "Public key": "คีย์สาธารณะ",
 "Put everything into": "ใส่ทั้งหมดลงใน",
 "Random": "สุ่ม",
+"Re-encrypting attachments for {name} ({done} of {total})…": "กำลังเข้ารหัสไฟล์แนบใหม่สำหรับ {name} ({done} จาก {total})…",
 "Read more on {host}": "อ่านเพิ่มเติมที่ {host}",
 "Recently Deleted": "ที่ลบล่าสุด",
 "Recovery codes": "รหัสกู้คืน",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "นำ {name} ออกแล้ว",
 "Removed {name}.": "นำ {name} ออกแล้ว",
 "Removed {name}. The vault has a new key.": "นำ {name} ออกแล้ว ตู้นิรภัยได้คีย์ใหม่แล้ว",
+"Removing them from where they were…": "กำลังนำรายการออกจากที่เดิม…",
 "Removing {name} and replacing the vault key…": "กำลังนำ {name} ออกและเปลี่ยนคีย์ตู้นิรภัย…",
 "Rename": "เปลี่ยนชื่อ",
 "Rename tag": "เปลี่ยนชื่อแท็ก",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "ติดดาวรายการเพื่อเก็บไว้ที่นี่",
 "Start pairing again.": "เริ่มจับคู่อีกครั้ง",
 "State": "รัฐ/จังหวัด",
+"Still moving the last items": "ยังย้ายรายการชุดก่อนหน้าอยู่",
 "Stop": "หยุด",
 "Stop importing": "หยุดนำเข้า",
 "Stop importing?": "หยุดนำเข้าใช่ไหม",
@@ -872,6 +897,7 @@ export default {
 "Their username": "ชื่อผู้ใช้ของผู้นั้น",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "จากนั้นการลงชื่อเข้าใช้จะเสร็จสิ้นได้ด้วยคีย์ความปลอดภัยที่อุปกรณ์ซึ่งกำลังลงชื่อเข้าใช้ขอ หรือด้วยรหัสกู้คืนเท่านั้น จึงไม่มีใครหลอกให้คุณอนุมัติการลงชื่อเข้าใช้ของเขาได้ iPad ที่ไม่ได้ใช้ Plaintext Cloud และเว็บแอปนี้เมื่อไม่ได้เปิดจากที่อยู่ของเซิร์ฟเวอร์คุณเอง จะลงชื่อเข้าใช้ได้ด้วยรหัสกู้คืนเท่านั้น",
 "There's already a key named {name} here. Pick another name.": "มีคีย์ชื่อ {name} อยู่ที่นี่แล้ว เลือกชื่ออื่น",
+"There's no vault you can move them to.": "ไม่มีตู้นิรภัยที่คุณย้ายรายการเหล่านี้ไปได้",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "ไม่พบรหัสจากอุปกรณ์ใหม่ในรูปนั้น ลองใช้รูปที่ชัดกว่านี้ หรือวางรหัสแทน",
 "There’s no other vault you can move it to.": "ไม่มีตู้นิรภัยอื่นที่คุณย้ายรายการนี้ไปได้",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "ไม่พบรหัสลงชื่อเข้าใช้ในรูปนั้น ลองใช้รูปที่ชัดกว่านี้ หรือวางรหัสแทน",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "ผู้นั้นจะยังได้รับความคุ้มครองจากทีมเป็นระยะเวลาเท่ากับที่อยู่ในทีม สูงสุด 30 วัน จากนั้นจะใช้แผนของตัวเอง รายการของผู้นั้นยังเป็นของผู้นั้น",
 "They manage it from then on.": "ผู้นั้นจะจัดการทีมนับจากนั้น",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "เอเจนต์เหล่านี้ไม่มีทางได้สิทธิ์มากกว่าที่ {name} มี และจะหยุดทำงานเมื่อสิทธิ์เข้าถึงของ {name} เองสิ้นสุดลง",
+"They were all in {name} already.": "รายการทั้งหมดอยู่ใน {name} อยู่แล้ว",
 "They're in your vaults.": "รายการเหล่านั้นอยู่ในตู้นิรภัยของคุณแล้ว",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "บัญชีนี้ล็อกอยู่ ล็อก Plaintext แล้วปลดล็อกด้วยรหัสผ่านของบัญชีนี้เพื่อเปลี่ยนการตั้งค่า",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "บัญชีนี้ล็อกอยู่ ล็อก Plaintext แล้วปลดล็อกด้วยรหัสผ่านของบัญชีนี้เพื่อดูเอเจนต์ของบัญชี",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "{n} รายการ"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "ลบ {n} รายการไม่ได้: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "ย้าย {n} รายการไปยัง {name} ไม่ได้: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "ย้าย {n} รายการไม่ได้:"
+},
 "{n} items deleted": {
 "other": "ลบ {n} รายการ"
+},
+"{n} items selected": {
+"other": "เลือกแล้ว {n} รายการ"
+},
+"{n} items were already there.": {
+"other": "มี {n} รายการอยู่ที่นั่นแล้ว"
 },
 "{n} members": {
 "other": "สมาชิก {n} คน"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats} การชำระเงินหมดอายุเมื่อ {date}",
 "{team}: {seats}, not paid for yet.": "{team}: {seats} ยังไม่ได้ชำระเงิน",
 "{team}: {seats}, paid until {date}.": "{team}: {seats} ชำระเงินถึง {date}",
-"{title} is saved.": "บันทึก {title} แล้ว"
+"{title} is saved.": "บันทึก {title} แล้ว",
+"{title}: you can only view its vault.": "{title}: คุณดูตู้นิรภัยของรายการนี้ได้อย่างเดียว",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+คลิกเพื่อเพิ่มหรือนำรายการออก และ Shift+คลิกเพื่อเลือกเป็นช่วง Escape จะกลับไปเลือกรายการเดียว"
 }

@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "इसके जो बदलाव अभी सर्वर तक नहीं पहुंचे हैं, वे खो जाएंगे।",
 "Changes to it that haven’t reached the server yet are lost.": "इसके जो बदलाव अभी सर्वर तक नहीं पहुंचे हैं, वे खो जाएंगे।",
 "Check for breached passwords": "लीक हुए पासवर्ड की जांच करें",
+"Checking {n} items…": {
+"one": "{n} आइटम की जांच हो रही है…",
+"other": "{n} आइटम की जांच हो रही है…"
+},
 "Checking…": "जांच हो रही है…",
 "Child agents": "चाइल्ड एजेंट",
 "Choose file…": "फ़ाइल चुनें…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "खोज साफ़ करें, या वापस जाएं",
 "Clear {name}'s activity?": "{name} की गतिविधि साफ़ करें?",
 "Click Plaintext in the toolbar to unlock it.": "अनलॉक करने के लिए टूलबार में Plaintext पर क्लिक करें।",
+"Close": "बंद करें",
 "Connect your browser": "अपना ब्राउज़र कनेक्ट करें",
 "Contact": "संपर्क",
 "Continue": "जारी रखें",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "वेबसाइट कॉपी करें",
 "Copy {field}": "{field} कॉपी करें",
 "Copy {label}": "{label} कॉपी करें",
+"Copying {n} items to {name}…": {
+"one": "{n} आइटम {name} में कॉपी किया जा रहा है…",
+"other": "{n} आइटम {name} में कॉपी किए जा रहे हैं…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "कॉपी नहीं हो सका। टेक्स्ट चुनें और खुद कॉपी करें।",
 "Couldn't import": "इंपोर्ट नहीं हो सका",
 "Couldn't reach the server to sync; showing what this device has.": "सिंक करने के लिए सर्वर तक नहीं पहुंच सके; इस डिवाइस पर जो है वही दिखाया जा रहा है।",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "क्रेडिट कार्ड",
 "Crypto Wallet": "क्रिप्टो वॉलेट",
 "Crypto Wallets": "क्रिप्टो वॉलेट",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+क्लिक से कोई आइटम जुड़ता या हटता है, और Shift+क्लिक से एक रेंज चुनी जाती है। Escape से फिर एक आइटम पर लौटें।",
 "Current password": "मौजूदा पासवर्ड",
 "Database": "डेटाबेस",
 "Databases": "डेटाबेस",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "महीना और साल",
 "More vaults for {name}": "{name} के लिए और वॉल्ट",
 "Move": "ले जाएं",
+"Move to vault": "वॉल्ट में ले जाएं",
+"Move to vault…": "वॉल्ट में ले जाएं…",
+"Move {n} items to:": {
+"one": "{n} आइटम यहां ले जाएं:",
+"other": "{n} आइटम यहां ले जाएं:"
+},
 "Move “{title}”": "“{title}” को ले जाएं",
 "Moved to Recently Deleted.": "हाल ही में मिटाए गए में ले जाया गया।",
 "Moved to {vault}.": "{vault} में ले जाया गया।",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} आइटम हाल ही में मिटाए गए में ले जाया गया",
+"other": "{n} आइटम हाल ही में मिटाए गए में ले जाए गए"
+},
+"Moved {n} items to {name}": {
+"one": "{n} आइटम {name} में ले जाया गया",
+"other": "{n} आइटम {name} में ले जाए गए"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} आइटम {name} में ले जाया गया।",
+"other": "{n} आइटम {name} में ले जाए गए।"
+},
 "My own server": "मेरा अपना सर्वर",
 "Name": "नाम",
 "Name for this key": "इस कुंजी का नाम",
@@ -641,6 +669,7 @@ export default {
 "Public key": "पब्लिक कुंजी",
 "Put everything into": "सब कुछ इसमें रखें",
 "Random": "रैंडम",
+"Re-encrypting attachments for {name} ({done} of {total})…": "{name} के लिए अटैचमेंट फिर से एन्क्रिप्ट किए जा रहे हैं ({total} में से {done})…",
 "Read more on {host}": "{host} पर और पढ़ें",
 "Recently Deleted": "हाल ही में मिटाए गए",
 "Recovery codes": "रिकवरी कोड",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} हटा दिया गया",
 "Removed {name}.": "{name} हटा दिया गया।",
 "Removed {name}. The vault has a new key.": "{name} को हटा दिया गया। वॉल्ट की कुंजी नई है।",
+"Removing them from where they were…": "उन्हें पिछली जगह से हटाया जा रहा है…",
 "Removing {name} and replacing the vault key…": "{name} को हटाया जा रहा है और वॉल्ट की कुंजी बदली जा रही है…",
 "Rename": "नाम बदलें",
 "Rename tag": "टैग का नाम बदलें",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "किसी आइटम को यहां रखने के लिए उस पर स्टार लगाएं।",
 "Start pairing again.": "फिर से पेयर करना शुरू करें।",
 "State": "राज्य",
+"Still moving the last items": "आखिरी आइटम अभी भी ले जाए जा रहे हैं",
 "Stop": "रोकें",
 "Stop importing": "इंपोर्ट करना रोकें",
 "Stop importing?": "इंपोर्ट करना रोकें?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "उनका उपयोगकर्ता नाम",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "तब साइन-इन सिर्फ़ उसी सुरक्षा कुंजी से पूरा होता है जिसे साइन इन करने वाला डिवाइस मांगे, या किसी रिकवरी कोड से, ताकि कोई आपको धोखे से अपना साइन-इन मंज़ूर न करवा सके। तब Plaintext Cloud से अलग सर्वर पर iPad, और आपके सर्वर के अपने पते से अलग जगह पर यह वेब ऐप, सिर्फ़ रिकवरी कोड से साइन इन कर सकते हैं।",
 "There's already a key named {name} here. Pick another name.": "यहां {name} नाम की कुंजी पहले से है। कोई दूसरा नाम चुनें।",
+"There's no vault you can move them to.": "ऐसा कोई वॉल्ट नहीं है जिसमें आप इन्हें ले जा सकें।",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "उस तस्वीर में किसी नए डिवाइस का कोड नहीं है। ज़्यादा साफ़ तस्वीर आज़माएं या कोड पेस्ट करें।",
 "There’s no other vault you can move it to.": "ऐसा कोई दूसरा वॉल्ट नहीं है जिसमें आप इसे ले जा सकें।",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "उस तस्वीर में कोई साइन-इन कोड नहीं है। ज़्यादा साफ़ तस्वीर आज़माएं या कोड पेस्ट करें।",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "टीम में जितने समय वे रहे, उतने समय तक, ज़्यादा से ज़्यादा 30 दिन, उन्हें टीम का कवर मिलता रहेगा, फिर उनका अपना प्लान लागू होगा। उनके आइटम उन्हीं के रहेंगे।",
 "They manage it from then on.": "उसके बाद से वे इसे मैनेज करेंगे।",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "इन्हें कभी भी {name} से ज़्यादा अनुमति नहीं मिलती, और {name} का अपना एक्सेस खत्म होने पर ये भी रुक जाते हैं।",
+"They were all in {name} already.": "वे सब पहले से {name} में थे।",
 "They're in your vaults.": "वे आपके वॉल्ट में हैं।",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "यह खाता लॉक है। इसकी सेटिंग बदलने के लिए Plaintext लॉक करें, फिर इस खाते के पासवर्ड से अनलॉक करें।",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "यह खाता लॉक है। इसके एजेंट देखने के लिए Plaintext लॉक करें, फिर इस खाते के पासवर्ड से अनलॉक करें।",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} आइटम",
 "other": "{n} आइटम"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} आइटम मिटाया नहीं जा सका: {error}",
+"other": "{n} आइटम मिटाए नहीं जा सके: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} आइटम {name} में नहीं ले जाया जा सका: {failures}",
+"other": "{n} आइटम {name} में नहीं ले जाए जा सके: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} आइटम नहीं ले जाया जा सका:",
+"other": "{n} आइटम नहीं ले जाए जा सके:"
+},
 "{n} items deleted": {
 "one": "{n} आइटम मिटाया गया",
 "other": "{n} आइटम मिटाए गए"
+},
+"{n} items selected": {
+"one": "{n} आइटम चुना गया",
+"other": "{n} आइटम चुने गए"
+},
+"{n} items were already there.": {
+"one": "{n} आइटम पहले से वहां था।",
+"other": "{n} आइटम पहले से वहां थे।"
 },
 "{n} members": {
 "one": "{n} सदस्य",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, भुगतान {date} को खत्म हो गया।",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, अभी भुगतान नहीं हुआ है।",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, {date} तक भुगतान हुआ है।",
-"{title} is saved.": "{title} सेव हो गया।"
+"{title} is saved.": "{title} सेव हो गया।",
+"{title}: you can only view its vault.": "{title}: आप इसका वॉल्ट सिर्फ़ देख सकते हैं।",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+क्लिक से कोई आइटम जुड़ता या हटता है, और Shift+क्लिक से एक रेंज चुनी जाती है। Escape से फिर एक आइटम पर लौटें।"
 }

@@ -2629,5 +2629,6 @@
  "{who} updated the vault": "{who} 님이 보관함을 업데이트했어요",
  "{who} used {items} with {tool}": "{who} 님이 {tool}에서 사용했어요: {items}",
  "{who} used {tool}": "{who} 님이 사용했어요: {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+클릭으로 항목을 추가하거나 빼고, Shift+클릭으로 범위를 선택해요. Esc를 누르면 하나만 선택된 상태로 돌아가요."
 }

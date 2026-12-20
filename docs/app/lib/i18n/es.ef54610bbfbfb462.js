@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Los cambios que todavía no hayan llegado al servidor se pierden.",
 "Changes to it that haven’t reached the server yet are lost.": "Los cambios que todavía no hayan llegado al servidor se pierden.",
 "Check for breached passwords": "Buscar contraseñas filtradas",
+"Checking {n} items…": {
+"one": "Comprobando {n} elemento…",
+"other": "Comprobando {n} elementos…"
+},
 "Checking…": "Comprobando…",
 "Child agents": "Agentes hijos",
 "Choose file…": "Elegir archivo…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "Borrar la búsqueda o volver",
 "Clear {name}'s activity?": "¿Borrar la actividad de {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Haz clic en Plaintext en la barra de herramientas para desbloquearlo.",
+"Close": "Cerrar",
 "Connect your browser": "Conecta tu navegador",
 "Contact": "Contacto",
 "Continue": "Continuar",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Copiar sitio web",
 "Copy {field}": "Copiar {field}",
 "Copy {label}": "Copiar {label}",
+"Copying {n} items to {name}…": {
+"one": "Copiando {n} elemento a {name}…",
+"other": "Copiando {n} elementos a {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "No se pudo copiar. Selecciona el texto y cópialo tú.",
 "Couldn't import": "No se pudo importar",
 "Couldn't reach the server to sync; showing what this device has.": "No se pudo conectar con el servidor para sincronizar; se muestra lo que tiene este dispositivo.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Tarjetas de crédito",
 "Crypto Wallet": "Cartera de criptomonedas",
 "Crypto Wallets": "Carteras de criptomonedas",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+clic añade o quita un elemento, y Mayús+clic selecciona un rango. Esc vuelve a uno solo.",
 "Current password": "Contraseña actual",
 "Database": "Base de datos",
 "Databases": "Bases de datos",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Mes y año",
 "More vaults for {name}": "Más bóvedas para {name}",
 "Move": "Mover",
+"Move to vault": "Mover a una bóveda",
+"Move to vault…": "Mover a una bóveda…",
+"Move {n} items to:": {
+"one": "Mover {n} elemento a:",
+"other": "Mover {n} elementos a:"
+},
 "Move “{title}”": "Mover “{title}”",
 "Moved to Recently Deleted.": "Se movió a Eliminados recientemente.",
 "Moved to {vault}.": "Se movió a {vault}.",
+"Moved {n} items to Recently Deleted": {
+"one": "Se movió {n} elemento a Eliminados recientemente",
+"other": "Se movieron {n} elementos a Eliminados recientemente"
+},
+"Moved {n} items to {name}": {
+"one": "Se movió {n} elemento a {name}",
+"other": "Se movieron {n} elementos a {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "Se movió {n} elemento a {name}.",
+"other": "Se movieron {n} elementos a {name}."
+},
 "My own server": "Mi propio servidor",
 "Name": "Nombre",
 "Name for this key": "Nombre de esta llave",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Clave pública",
 "Put everything into": "Ponerlo todo en",
 "Random": "Aleatoria",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Volviendo a cifrar los archivos adjuntos para {name} ({done} de {total})…",
 "Read more on {host}": "Más información en {host}",
 "Recently Deleted": "Eliminados recientemente",
 "Recovery codes": "Códigos de recuperación",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "Se quitó {name}",
 "Removed {name}.": "Se quitó {name}.",
 "Removed {name}. The vault has a new key.": "Se quitó a {name}. La bóveda tiene una clave nueva.",
+"Removing them from where they were…": "Quitándolos de donde estaban…",
 "Removing {name} and replacing the vault key…": "Quitando a {name} y reemplazando la clave de la bóveda…",
 "Rename": "Cambiar nombre",
 "Rename tag": "Cambiar nombre de la etiqueta",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Marca un elemento con una estrella para tenerlo aquí.",
 "Start pairing again.": "Vuelve a empezar la vinculación.",
 "State": "Estado o provincia",
+"Still moving the last items": "Todavía se están moviendo los últimos elementos",
 "Stop": "Detener",
 "Stop importing": "Detener la importación",
 "Stop importing?": "¿Detener la importación?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Su nombre de usuario",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Así, solo una llave de seguridad que pida el dispositivo que inicia sesión, o un código de recuperación, completa un inicio de sesión, de modo que nadie puede engañarte para que apruebes el suyo. Un iPad fuera de Plaintext Cloud, y esta app web fuera de la dirección propia de tu servidor, solo podrán iniciar sesión con un código de recuperación.",
 "There's already a key named {name} here. Pick another name.": "Ya hay una llave llamada {name} aquí. Elige otro nombre.",
+"There's no vault you can move them to.": "No hay ninguna bóveda a la que puedas moverlos.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "No hay ningún código de un dispositivo nuevo en esa imagen. Prueba con una más nítida o pega el código.",
 "There’s no other vault you can move it to.": "No hay otra bóveda a la que puedas moverlo.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "No hay ningún código de inicio de sesión en esa imagen. Prueba con una más nítida o pega el código.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Conservan la cobertura del equipo durante el tiempo que estuvieron en él, hasta 30 días, y después se aplica su propio plan. Sus elementos siguen siendo suyos.",
 "They manage it from then on.": "A partir de entonces, lo administra esa persona.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Nunca reciben más de lo que {name} puede hacer, y se detienen cuando termina el acceso del propio {name}.",
+"They were all in {name} already.": "Ya estaban todos en {name}.",
 "They're in your vaults.": "Están en tus bóvedas.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Esta cuenta está bloqueada. Bloquea Plaintext y luego desbloquéalo con la contraseña de esta cuenta para cambiar su configuración.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Esta cuenta está bloqueada. Bloquea Plaintext y luego desbloquéalo con la contraseña de esta cuenta para ver sus agentes.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} elemento",
 "other": "{n} elementos"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "No se pudo eliminar {n} elemento: {error}",
+"other": "No se pudieron eliminar {n} elementos: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "No se pudo mover {n} elemento a {name}: {failures}",
+"other": "No se pudieron mover {n} elementos a {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "No se pudo mover {n} elemento:",
+"other": "No se pudieron mover {n} elementos:"
+},
 "{n} items deleted": {
 "one": "{n} elemento eliminado",
 "other": "{n} elementos eliminados"
+},
+"{n} items selected": {
+"one": "{n} elemento seleccionado",
+"other": "{n} elementos seleccionados"
+},
+"{n} items were already there.": {
+"one": "{n} elemento ya estaba allí.",
+"other": "{n} elementos ya estaban allí."
 },
 "{n} members": {
 "one": "{n} miembro",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}; su pago venció el {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, todavía sin pagar.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, pagado hasta el {date}.",
-"{title} is saved.": "Se guardó {title}."
+"{title} is saved.": "Se guardó {title}.",
+"{title}: you can only view its vault.": "{title}: solo puedes ver su bóveda.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+clic añade o quita un elemento, y Mayús+clic selecciona un rango. Esc vuelve a uno solo."
 }

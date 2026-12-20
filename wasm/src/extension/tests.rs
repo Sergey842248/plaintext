@@ -852,6 +852,73 @@ fn the_plan_and_where_to_pay() {
     assert_eq!((plan(&bob)["name"].as_str(), plan(&bob)["checkout"].as_str()), (Some("trial"), None));
 }
 
+/// Selecting many in the web app (UI.md "Selecting many"): deleted and brought back at once, moved in one batch to
+/// this account's vault and another's, with progress by step and the attachments along.
+#[test]
+fn the_web_app_moves_and_deletes_many() {
+    let url = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
+    let t = || Later(Http::new(&url));
+    let r = run(signup(t, "erin", "pw", None, "Web")).unwrap();
+    let mut s = r.session.unwrap();
+    let sk = SecretKey::parse(&r.secret_key).unwrap();
+    Session::login(Http::new(&url), &crypto::derive("pw", &sk), "CLI").unwrap().create_vault("Work").unwrap();
+    run(sync(&mut s)).unwrap();
+    let id_of = |s: &Session<_>, name: &str| vaults(s).iter().find(|v| v["name"] == name).unwrap()["id"].as_str().unwrap().to_string();
+    let (home, work) = (vaults(&s)[0]["id"].as_str().unwrap().to_string(), id_of(&s, "Work"));
+    let (hid, wid): (Hex, Hex) = (home.parse().unwrap(), work.parse().unwrap());
+    let ids: Vec<String> = ["A", "B", "C"].iter().map(|t| run(put_item(&mut s, &home, None, true, &format!(r#"{{"kind":"login","title":"{t}"}}"#))).unwrap()).collect();
+    run(attach_file(&mut s, &home, &ids[0], "a.txt", b"aaa")).unwrap();
+    let pairs: Vec<(Hex, Hex)> = ids.iter().map(|i| (hid, i.parse().unwrap())).collect();
+
+    // Delete three, one listed twice; undo brings them back.
+    let mut twice = pairs.clone();
+    twice.push(pairs[0]);
+    let r = run(trash_items(&mut s, &twice, true));
+    assert!(r[..3].iter().all(Result::is_ok) && matches!(r[3], Err(Error::NotFound(_))), "{r:?}");
+    assert!(ids.iter().all(|i| item(&s, &home, i).unwrap()["trashed"].as_u64().is_some_and(|t| t > 0)));
+    assert!(run(trash_items(&mut s, &pairs, false)).iter().all(Result::is_ok));
+    assert!(ids.iter().all(|i| item(&s, &home, i).unwrap().get("trashed").is_none_or(|t| t.as_u64().unwrap_or(0) == 0)));
+
+    // Move two to Work, with progress by step and the attachment re-encrypted; one already there stays.
+    let steps = RefCell::new(vec![]);
+    let r = run(move_items(&mut s, None, &pairs[..2], &work, |v| steps.borrow_mut().push(v["step"].as_str().unwrap().to_string())));
+    assert_eq!(*steps.borrow(), ["checking", "files", "copying", "removing"]);
+    let moved: Vec<String> = r.into_iter().map(Result::unwrap).collect();
+    assert!(item(&s, &home, &ids[0]).is_err() && item(&s, &home, &ids[1]).is_err());
+    let a: Item = serde_json::from_value(item(&s, &work, &moved[0]).unwrap()).unwrap();
+    assert_eq!((a.title.as_str(), run(s.download_file_async(&wid, &a.files[0])).unwrap()), ("A", b"aaa".to_vec()));
+    let back = [(wid, moved[1].parse().unwrap())];
+    assert!(matches!(&run(move_items(&mut s, None, &back, &work, |_| ()))[0], Err((false, Error::Refused(_)))));
+
+    // To another account: its errors say so, and the items land there.
+    let d = run(signup(t, "frank", "pw2", None, "Web")).unwrap();
+    let mut frank = d.session.unwrap();
+    let fv = vaults(&frank)[0]["id"].as_str().unwrap().to_string();
+    let two = [(wid, moved[0].parse().unwrap()), (hid, ids[2].parse().unwrap())];
+    assert!(run(move_items(&mut s, Some(&mut frank), &two, &work, |_| ())).iter().all(|r| matches!(r, Err((true, Error::NotFound(_))))));
+    let there: Vec<String> = run(move_items(&mut s, Some(&mut frank), &two, &fv, |_| ())).into_iter().map(Result::unwrap).collect();
+    assert!(item(&s, &work, &moved[0]).is_err() && item(&s, &home, &ids[2]).is_err());
+    let a: Item = serde_json::from_value(item(&frank, &fv, &there[0]).unwrap()).unwrap();
+    assert_eq!(run(frank.download_file_async(&fv.parse().unwrap(), &a.files[0])).unwrap(), b"aaa");
+    assert_eq!(item(&frank, &fv, &there[1]).unwrap()["title"], "C");
+
+    // The original edited on another device while it's being moved: both stay, and the move says so.
+    let b: Hex = moved[1].parse().unwrap();
+    let cli = RefCell::new(Session::login(Http::new(&url), &crypto::derive("pw", &sk), "CLI").unwrap());
+    let r = run(move_items(&mut s, None, &[(wid, b)], &home, |v| {
+        if v["step"] == "removing" {
+            let mut c = cli.borrow_mut();
+            c.sync().unwrap();
+            let mut it = c.vaults[&wid].get(&b).unwrap().clone();
+            it.notes = "edited".into();
+            c.put_item(&wid, b, it).unwrap();
+        }
+    }));
+    assert!(matches!(&r[0], Err((false, Error::Refused(m))) if m.starts_with("another device changed it")), "{r:?}");
+    assert_eq!(item(&s, &work, &moved[1]).unwrap()["notes"], "edited");
+    assert!(items(&s, "", "all", Some(&home)).iter().any(|i| i["title"] == "B"), "the copy is there too");
+}
+
 /// Attachments in the web app (UI.md "Item detail"): up, down and off, without a new version,
 /// never past 64 MB or the account's room, and only where you can write.
 #[test]

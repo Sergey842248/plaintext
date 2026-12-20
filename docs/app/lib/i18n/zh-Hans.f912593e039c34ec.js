@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "尚未同步到服务器的更改将会丢失。",
 "Changes to it that haven’t reached the server yet are lost.": "尚未同步到服务器的更改将会丢失。",
 "Check for breached passwords": "检查已泄露的密码",
+"Checking {n} items…": {
+"other": "正在检查 {n} 个项目…"
+},
 "Checking…": "正在检查…",
 "Child agents": "子智能体",
 "Choose file…": "选择文件…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "清除搜索，或返回",
 "Clear {name}'s activity?": "清除 {name} 的活动？",
 "Click Plaintext in the toolbar to unlock it.": "点击工具栏中的 Plaintext 以解锁。",
+"Close": "关闭",
 "Connect your browser": "连接你的浏览器",
 "Contact": "联系方式",
 "Continue": "继续",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "复制网站",
 "Copy {field}": "复制{field}",
 "Copy {label}": "复制{label}",
+"Copying {n} items to {name}…": {
+"other": "正在将 {n} 个项目复制到 {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "无法复制。请选中文本并手动复制。",
 "Couldn't import": "无法导入",
 "Couldn't reach the server to sync; showing what this device has.": "无法连接服务器进行同步；正在显示此设备上已有的内容。",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "信用卡",
 "Crypto Wallet": "加密货币钱包",
 "Crypto Wallets": "加密货币钱包",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+点击可添加或移除一个项目，Shift+点击可选择一个范围。按 Escape 可回到单选。",
 "Current password": "当前密码",
 "Database": "数据库",
 "Databases": "数据库",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "年月",
 "More vaults for {name}": "为 {name} 添加更多保险库",
 "Move": "移动",
+"Move to vault": "移至保险库",
+"Move to vault…": "移至保险库…",
+"Move {n} items to:": {
+"other": "将 {n} 个项目移至："
+},
 "Move “{title}”": "移动“{title}”",
 "Moved to Recently Deleted.": "已移至“最近删除”。",
 "Moved to {vault}.": "已移至 {vault}。",
+"Moved {n} items to Recently Deleted": {
+"other": "已将 {n} 个项目移至“最近删除”"
+},
+"Moved {n} items to {name}": {
+"other": "已将 {n} 个项目移至 {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "已将 {n} 个项目移至 {name}。"
+},
 "My own server": "我自己的服务器",
 "Name": "名称",
 "Name for this key": "此密钥的名称",
@@ -629,6 +651,7 @@ export default {
 "Public key": "公钥",
 "Put everything into": "全部导入到",
 "Random": "随机",
+"Re-encrypting attachments for {name} ({done} of {total})…": "正在为 {name} 重新加密附件（第 {done} 个，共 {total} 个）…",
 "Read more on {host}": "在 {host} 上了解更多",
 "Recently Deleted": "最近删除",
 "Recovery codes": "恢复码",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "已移除 {name}",
 "Removed {name}.": "已移除 {name}。",
 "Removed {name}. The vault has a new key.": "已移除 {name}。保险库已换用新密钥。",
+"Removing them from where they were…": "正在从原位置移除它们…",
 "Removing {name} and replacing the vault key…": "正在移除 {name} 并更换保险库密钥…",
 "Rename": "重命名",
 "Rename tag": "重命名标签",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "为项目加星标，即可将它保留在这里。",
 "Start pairing again.": "请重新开始配对。",
 "State": "州/省",
+"Still moving the last items": "仍在移动上一批项目",
 "Stop": "停止",
 "Stop importing": "停止导入",
 "Stop importing?": "停止导入？",
@@ -872,6 +897,7 @@ export default {
 "Their username": "对方的用户名",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "这样，只有正在登录的设备所请求的安全密钥或恢复码才能完成登录，因此没人能骗你批准他们的登录。届时，不使用 Plaintext Cloud 的 iPad，以及不在你服务器自身地址上的这个网页应用，都只能用恢复码登录。",
 "There's already a key named {name} here. Pick another name.": "这里已有名为 {name} 的密钥。请换一个名称。",
+"There's no vault you can move them to.": "没有可以将它们移入的保险库。",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "这张图片中没有来自新设备的码。请换一张更清晰的，或直接粘贴码。",
 "There’s no other vault you can move it to.": "没有其他可以移入的保险库。",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "这张图片中没有登录码。请换一张更清晰的，或直接粘贴码。",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "对方在团队中待了多久，就继续享有多久的团队付费，最多 30 天，之后改用其自己的方案。其项目仍归其所有。",
 "They manage it from then on.": "此后由对方管理。",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "它们获得的权限绝不会超过 {name}，并会在 {name} 自己的权限结束时停止工作。",
+"They were all in {name} already.": "它们已全部在 {name} 中。",
 "They're in your vaults.": "它们已在你的保险库中。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "此账户已锁定。请锁定 Plaintext，然后用此账户的密码解锁，才能更改它的设置。",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "此账户已锁定。请锁定 Plaintext，然后用此账户的密码解锁，才能查看它的智能体。",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "{n} 个项目"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "有 {n} 个项目无法删除：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "有 {n} 个项目无法移至 {name}：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "有 {n} 个项目无法移动："
+},
 "{n} items deleted": {
 "other": "已删除 {n} 个项目"
+},
+"{n} items selected": {
+"other": "已选择 {n} 个项目"
+},
+"{n} items were already there.": {
+"other": "有 {n} 个项目已在那里。"
 },
 "{n} members": {
 "other": "{n} 位成员"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付费已于 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付费。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}，已付费至 {date}。",
-"{title} is saved.": "“{title}”已保存。"
+"{title} is saved.": "“{title}”已保存。",
+"{title}: you can only view its vault.": "{title}：你只能查看它所在的保险库。",
+"{title}: {error}": "{title}：{error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+点击可添加或移除一个项目，Shift+点击可选择一个范围。按 Escape 可回到单选。"
 }

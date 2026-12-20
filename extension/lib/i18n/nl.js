@@ -132,6 +132,10 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Wijzigingen die de server nog niet hebben bereikt, gaan verloren.",
 "Changes to it that haven’t reached the server yet are lost.": "Wijzigingen die de server nog niet hebben bereikt, gaan verloren.",
 "Check for breached passwords": "Controleren op gelekte wachtwoorden",
+"Checking {n} items…": {
+"one": "{n} item controleren…",
+"other": "{n} items controleren…"
+},
 "Checking…": "Controleren…",
 "Child agents": "Subagents",
 "Choose file…": "Kies bestand…",
@@ -140,6 +144,7 @@ export default {
 "Clear the search, or go back": "De zoekopdracht wissen of teruggaan",
 "Clear {name}'s activity?": "Activiteit van {name} wissen?",
 "Click Plaintext in the toolbar to unlock it.": "Klik op Plaintext in de werkbalk om het te ontgrendelen.",
+"Close": "Sluiten",
 "Connect your browser": "Verbind je browser",
 "Contact": "Contact",
 "Continue": "Doorgaan",
@@ -165,6 +170,10 @@ export default {
 "Copy website": "Website kopiëren",
 "Copy {field}": "{field} kopiëren",
 "Copy {label}": "{label} kopiëren",
+"Copying {n} items to {name}…": {
+"one": "{n} item kopiëren naar {name}…",
+"other": "{n} items kopiëren naar {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",
 "Couldn't import": "Importeren lukte niet",
 "Couldn't reach the server to sync; showing what this device has.": "Kon de server niet bereiken om te synchroniseren; je ziet wat er op dit apparaat staat.",
@@ -203,6 +212,7 @@ export default {
 "Credit Cards": "Creditcards",
 "Crypto Wallet": "Cryptowallet",
 "Crypto Wallets": "Cryptowallets",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+klik voegt een item toe of haalt het weg, en Shift+klik selecteert een reeks. Escape gaat terug naar één.",
 "Current password": "Huidig wachtwoord",
 "Database": "Database",
 "Databases": "Databases",
@@ -472,9 +482,27 @@ export default {
 "Month and year": "Maand en jaar",
 "More vaults for {name}": "Meer kluizen voor {name}",
 "Move": "Verplaatsen",
+"Move to vault": "Naar kluis verplaatsen",
+"Move to vault…": "Naar kluis verplaatsen…",
+"Move {n} items to:": {
+"one": "{n} item verplaatsen naar:",
+"other": "{n} items verplaatsen naar:"
+},
 "Move “{title}”": "“{title}” verplaatsen",
 "Moved to Recently Deleted.": "Verplaatst naar Recent verwijderd.",
 "Moved to {vault}.": "Verplaatst naar {vault}.",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} item verplaatst naar Recent verwijderd",
+"other": "{n} items verplaatst naar Recent verwijderd"
+},
+"Moved {n} items to {name}": {
+"one": "{n} item verplaatst naar {name}",
+"other": "{n} items verplaatst naar {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} item verplaatst naar {name}.",
+"other": "{n} items verplaatst naar {name}."
+},
 "My own server": "Mijn eigen server",
 "Name": "Naam",
 "Name for this key": "Naam voor deze sleutel",
@@ -641,6 +669,7 @@ export default {
 "Public key": "Openbare sleutel",
 "Put everything into": "Alles plaatsen in",
 "Random": "Willekeurig",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Bijlagen opnieuw versleutelen voor {name} ({done} van {total})…",
 "Read more on {host}": "Lees meer op {host}",
 "Recently Deleted": "Recent verwijderd",
 "Recovery codes": "Herstelcodes",
@@ -671,6 +700,7 @@ export default {
 "Removed {name}": "{name} verwijderd",
 "Removed {name}.": "{name} verwijderd.",
 "Removed {name}. The vault has a new key.": "{name} verwijderd. De kluis heeft een nieuwe sleutel.",
+"Removing them from where they were…": "Ze weghalen waar ze stonden…",
 "Removing {name} and replacing the vault key…": "{name} verwijderen en de kluissleutel vervangen…",
 "Rename": "Hernoemen",
 "Rename tag": "Tag hernoemen",
@@ -806,6 +836,7 @@ export default {
 "Star an item to keep it here.": "Geef een item een ster om het hier te bewaren.",
 "Start pairing again.": "Begin opnieuw met koppelen.",
 "State": "Staat/provincie",
+"Still moving the last items": "De vorige items worden nog verplaatst",
 "Stop": "Stoppen",
 "Stop importing": "Importeren stoppen",
 "Stop importing?": "Importeren stoppen?",
@@ -887,6 +918,7 @@ export default {
 "Their username": "Diens gebruikersnaam",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Dan rondt alleen een beveiligingssleutel die het inloggende apparaat zelf vraagt, of een herstelcode, het inloggen af, zodat niemand je kan misleiden om diens inlogpoging goed te keuren. Een iPad buiten Plaintext Cloud, en deze web-app buiten het eigen adres van je server, kunnen dan alleen met een herstelcode inloggen.",
 "There's already a key named {name} here. Pick another name.": "Er is hier al een sleutel met de naam {name}. Kies een andere naam.",
+"There's no vault you can move them to.": "Er is geen kluis waar je ze naartoe kunt verplaatsen.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Er staat geen code van een nieuw apparaat op die afbeelding. Probeer een scherpere, of plak de code.",
 "There’s no other vault you can move it to.": "Er is geen andere kluis waar je het naartoe kunt verplaatsen.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Er staat geen inlogcode op die afbeelding. Probeer een scherpere, of plak de code.",
@@ -895,6 +927,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Diegene blijft door het team gedekt zolang die erin zat, tot 30 dagen, daarna geldt diens eigen plan. Diens items blijven van diegene.",
 "They manage it from then on.": "Diegene beheert het vanaf dan.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Ze krijgen nooit meer dan {name} mag, en stoppen als de eigen toegang van {name} eindigt.",
+"They were all in {name} already.": "Ze stonden allemaal al in {name}.",
 "They're in your vaults.": "Ze staan in je kluizen.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Dit account is vergrendeld. Vergrendel Plaintext en ontgrendel het daarna met het wachtwoord van dit account om de instellingen ervan te wijzigen.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Dit account is vergrendeld. Vergrendel Plaintext en ontgrendel het daarna met het wachtwoord van dit account om de agents ervan te zien.",
@@ -1323,9 +1356,29 @@ export default {
 "one": "{n} item",
 "other": "{n} items"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} item kon niet worden verwijderd: {error}",
+"other": "{n} items konden niet worden verwijderd: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} item kon niet worden verplaatst naar {name}: {failures}",
+"other": "{n} items konden niet worden verplaatst naar {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} item kon niet worden verplaatst:",
+"other": "{n} items konden niet worden verplaatst:"
+},
 "{n} items deleted": {
 "one": "{n} item verwijderd",
 "other": "{n} items verwijderd"
+},
+"{n} items selected": {
+"one": "{n} item geselecteerd",
+"other": "{n} items geselecteerd"
+},
+"{n} items were already there.": {
+"one": "{n} item stond er al.",
+"other": "{n} items stonden er al."
 },
 "{n} members": {
 "one": "{n} lid",
@@ -1357,5 +1410,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, de betaling is op {date} verlopen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, nog niet betaald.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, betaald tot {date}.",
-"{title} is saved.": "{title} is opgeslagen."
+"{title} is saved.": "{title} is opgeslagen.",
+"{title}: you can only view its vault.": "{title}: je kunt de kluis ervan alleen bekijken.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klik voegt een item toe of haalt het weg, en Shift+klik selecteert een reeks. Escape gaat terug naar één."
 }

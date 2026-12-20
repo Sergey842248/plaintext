@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} kasayı güncelledi",
  "{who} used {items} with {tool}": "{who}, {tool} ile kullandı: {items}",
  "{who} used {tool}": "{who} şunu kullandı: {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+tıklama bir öğe ekler veya çıkarır, Shift+tıklama ise bir aralık seçer. Escape tek öğeye geri döner."
 }

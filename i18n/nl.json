@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} heeft de kluis bijgewerkt",
  "{who} used {items} with {tool}": "{who} heeft met {tool} {items} gebruikt",
  "{who} used {tool}": "{who} heeft {tool} gebruikt",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klik voegt een item toe of haalt het weg, en Shift+klik selecteert een reeks. Escape gaat terug naar één."
 }

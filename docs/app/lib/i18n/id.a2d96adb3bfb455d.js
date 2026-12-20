@@ -128,6 +128,9 @@ export default {
 "Changes to it that haven't reached the server yet are lost.": "Perubahan pada brankas ini yang belum sampai ke server akan hilang.",
 "Changes to it that haven’t reached the server yet are lost.": "Perubahan pada brankas ini yang belum sampai ke server akan hilang.",
 "Check for breached passwords": "Periksa kata sandi bocor",
+"Checking {n} items…": {
+"other": "Memeriksa {n} item…"
+},
 "Checking…": "Memeriksa…",
 "Child agents": "Agen turunan",
 "Choose file…": "Pilih file…",
@@ -136,6 +139,7 @@ export default {
 "Clear the search, or go back": "Hapus pencarian, atau kembali",
 "Clear {name}'s activity?": "Hapus aktivitas {name}?",
 "Click Plaintext in the toolbar to unlock it.": "Klik Plaintext di toolbar untuk membuka kuncinya.",
+"Close": "Tutup",
 "Connect your browser": "Hubungkan browser Anda",
 "Contact": "Kontak",
 "Continue": "Lanjutkan",
@@ -161,6 +165,9 @@ export default {
 "Copy website": "Salin situs web",
 "Copy {field}": "Salin {field}",
 "Copy {label}": "Salin {label}",
+"Copying {n} items to {name}…": {
+"other": "Menyalin {n} item ke {name}…"
+},
 "Couldn't copy. Select the text and copy it yourself.": "Tidak dapat menyalin. Pilih teksnya dan salin sendiri.",
 "Couldn't import": "Tidak dapat mengimpor",
 "Couldn't reach the server to sync; showing what this device has.": "Tidak dapat menghubungi server untuk sinkronisasi; menampilkan data yang ada di perangkat ini.",
@@ -198,6 +205,7 @@ export default {
 "Credit Cards": "Kartu Kredit",
 "Crypto Wallet": "Dompet Kripto",
 "Crypto Wallets": "Dompet Kripto",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+klik menambah atau menghapus item dari pilihan, dan Shift+klik memilih rentang. Escape kembali ke satu item.",
 "Current password": "Kata sandi saat ini",
 "Database": "Basis Data",
 "Databases": "Basis Data",
@@ -462,9 +470,23 @@ export default {
 "Month and year": "Bulan dan tahun",
 "More vaults for {name}": "Brankas lain untuk {name}",
 "Move": "Pindahkan",
+"Move to vault": "Pindahkan ke brankas",
+"Move to vault…": "Pindahkan ke brankas…",
+"Move {n} items to:": {
+"other": "Pindahkan {n} item ke:"
+},
 "Move “{title}”": "Pindahkan “{title}”",
 "Moved to Recently Deleted.": "Dipindahkan ke Baru Dihapus.",
 "Moved to {vault}.": "Dipindahkan ke {vault}.",
+"Moved {n} items to Recently Deleted": {
+"other": "{n} item dipindahkan ke Baru Dihapus"
+},
+"Moved {n} items to {name}": {
+"other": "{n} item dipindahkan ke {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "{n} item dipindahkan ke {name}."
+},
 "My own server": "Server saya sendiri",
 "Name": "Nama",
 "Name for this key": "Nama untuk kunci ini",
@@ -629,6 +651,7 @@ export default {
 "Public key": "Kunci publik",
 "Put everything into": "Masukkan semuanya ke",
 "Random": "Acak",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Mengenkripsi ulang lampiran untuk {name} ({done} dari {total})…",
 "Read more on {host}": "Baca selengkapnya di {host}",
 "Recently Deleted": "Baru Dihapus",
 "Recovery codes": "Kode pemulihan",
@@ -659,6 +682,7 @@ export default {
 "Removed {name}": "{name} dihapus",
 "Removed {name}.": "{name} dihapus.",
 "Removed {name}. The vault has a new key.": "{name} telah dikeluarkan. Brankas kini memiliki kunci baru.",
+"Removing them from where they were…": "Menghapusnya dari tempat asalnya…",
 "Removing {name} and replacing the vault key…": "Mengeluarkan {name} dan mengganti kunci brankas…",
 "Rename": "Ganti nama",
 "Rename tag": "Ganti nama tag",
@@ -792,6 +816,7 @@ export default {
 "Star an item to keep it here.": "Beri bintang pada item untuk menyimpannya di sini.",
 "Start pairing again.": "Mulai menyambungkan lagi.",
 "State": "Provinsi",
+"Still moving the last items": "Masih memindahkan item terakhir",
 "Stop": "Hentikan",
 "Stop importing": "Hentikan impor",
 "Stop importing?": "Hentikan impor?",
@@ -872,6 +897,7 @@ export default {
 "Their username": "Nama pengguna mereka",
 "Then only a key asked by the device signing in, or a recovery code, finishes a sign-in, so nobody can trick you into approving theirs. An iPad away from Plaintext Cloud, and this web app away from your server’s own address, can then sign in only with a recovery code.": "Dengan begitu, hanya kunci keamanan yang diminta oleh perangkat yang sedang masuk, atau kode pemulihan, yang dapat menyelesaikan proses masuk, sehingga tidak ada yang bisa menipu Anda agar menyetujui proses masuk mereka. iPad yang tidak memakai Plaintext Cloud, dan aplikasi web ini di luar alamat server Anda sendiri, hanya dapat masuk dengan kode pemulihan.",
 "There's already a key named {name} here. Pick another name.": "Sudah ada kunci bernama {name} di sini. Pilih nama lain.",
+"There's no vault you can move them to.": "Tidak ada brankas tujuan untuk memindahkannya.",
 "There’s no code from a new device in that picture. Try a sharper one, or paste the code.": "Tidak ada kode dari perangkat baru di gambar itu. Coba gambar yang lebih tajam, atau tempel kodenya.",
 "There’s no other vault you can move it to.": "Tidak ada brankas lain tempat Anda dapat memindahkannya.",
 "There’s no sign-in code in that picture. Try a sharper one, or paste the code.": "Tidak ada kode masuk di gambar itu. Coba gambar yang lebih tajam, atau tempel kodenya.",
@@ -880,6 +906,7 @@ export default {
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Mereka tetap ditanggung tim selama mereka dulu berada di dalamnya, hingga 30 hari, lalu paket mereka sendiri berlaku. Item mereka tetap milik mereka.",
 "They manage it from then on.": "Mereka yang mengelolanya sejak saat itu.",
 "They never get more than {name} may, and stop when {name}'s own access ends.": "Agen turunan ini tidak pernah mendapat lebih dari yang boleh dilakukan {name}, dan berhenti saat akses {name} sendiri berakhir.",
+"They were all in {name} already.": "Semuanya sudah ada di {name}.",
 "They're in your vaults.": "Semuanya ada di brankas Anda.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to change its settings.": "Akun ini terkunci. Kunci Plaintext, lalu buka kuncinya dengan kata sandi akun ini untuk mengubah pengaturannya.",
 "This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.": "Akun ini terkunci. Kunci Plaintext, lalu buka kuncinya dengan kata sandi akun ini untuk melihat agennya.",
@@ -1298,8 +1325,23 @@ export default {
 "{n} items": {
 "other": "{n} item"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "{n} item tidak dapat dihapus: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "{n} item tidak dapat dipindahkan ke {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "{n} item tidak dapat dipindahkan:"
+},
 "{n} items deleted": {
 "other": "{n} item dihapus"
+},
+"{n} items selected": {
+"other": "{n} item dipilih"
+},
+"{n} items were already there.": {
+"other": "{n} item sudah ada di sana."
 },
 "{n} members": {
 "other": "{n} anggota"
@@ -1326,5 +1368,8 @@ export default {
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, pembayarannya berakhir pada {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, belum dibayar.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, dibayar hingga {date}.",
-"{title} is saved.": "{title} tersimpan."
+"{title} is saved.": "{title} tersimpan.",
+"{title}: you can only view its vault.": "{title}: Anda hanya dapat melihat brankasnya.",
+"{title}: {error}": "{title}: {error}",
+"⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+klik menambah atau menghapus item dari pilihan, dan Shift+klik memilih rentang. Escape kembali ke satu item."
 }

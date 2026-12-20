@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} actualizó la bóveda",
  "{who} used {items} with {tool}": "{who} usó {items} con {tool}",
  "{who} used {tool}": "{who} usó {tool}",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+clic añade o quita un elemento, y Mayús+clic selecciona un rango. Esc vuelve a uno solo."
 }

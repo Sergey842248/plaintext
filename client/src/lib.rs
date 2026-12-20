@@ -25,7 +25,7 @@ pub mod organize;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod pqtls;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum Error {
     Core(plaintext_core::Error),
     /// The server answered with an error status.

@@ -2696,5 +2696,6 @@
  "{who} updated the vault": "{who} ने वॉल्ट अपडेट किया",
  "{who} used {items} with {tool}": "{who} ने {tool} से इस्तेमाल किया: {items}",
  "{who} used {tool}": "{who} ने {tool} का इस्तेमाल किया",
- "“{title}”": "“{title}”"
+ "“{title}”": "“{title}”",
+ "⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "⌘+क्लिक से कोई आइटम जुड़ता या हटता है, और Shift+क्लिक से एक रेंज चुनी जाती है। Escape से फिर एक आइटम पर लौटें।"
 }

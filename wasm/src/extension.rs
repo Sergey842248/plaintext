@@ -702,11 +702,14 @@ pub async fn move_item<T: AsyncTransport>(from: &mut Session<T>, to: Option<&mut
         )),
         // This account's session ended: said as such (it locks), the copy stays.
         Err(e @ Error::Server(401, _)) => Err((false, e)),
-        Err(e) => {
-            let why = said(&e);
-            Err((false, Error::Refused(format!("it was copied there, but the original couldn't be deleted ({why}), so it's in both vaults now. Delete this one once you've checked the copy"))))
-        }
+        Err(e) => Err((false, both_copies(&e))),
     }
+}
+
+/// A move whose copy landed and whose original stayed: said so, since the web app keeps no record to finish it.
+fn both_copies(e: &Error) -> Error {
+    let why = said(e);
+    Error::Refused(format!("it was copied there, but the original couldn't be deleted ({why}), so it's in both vaults now. Delete this one once you've checked the copy"))
 }
 
 /// `move_item` up to the new copy being on the server: its id, and the original's vault, id and hash.
@@ -742,6 +745,104 @@ async fn copy_for_move<T: AsyncTransport>(from: &mut Session<T>, to: Option<&mut
     }
     t.put_new_async(&tid, nid, it).await.map_err(theirs)?;
     Ok((nid, vid, iid, hash))
+}
+
+/// Many items of this account (`(vault, item)`) moved to one vault, this account's or another's (`to`), each one's
+/// attachments re-encrypted there: the apps' `move_items` (DESIGN "Moving and deleting many items"), with the same
+/// steps from the client (`moving_async`, `put_new_many_async`, `remove_moved_async`), so a batch takes a few requests
+/// however many items there are. `progress` hears each step as it starts: `{"step":"checking"}`, `{"step":"files",
+/// "done":0,"total":3}` (one file at a time), `{"step":"copying"}`, `{"step":"removing"}`. Gives each item's new id,
+/// or why it stayed, in the order given; an error comes with `true` when it's the other account's (`to`).
+// ponytail: no record of a move cut short, as `move_item`: a lock or a lost connection between the copy and the
+// delete leaves both copies, never neither.
+pub async fn move_items<T: AsyncTransport>(from: &mut Session<T>, to: Option<&mut Session<T>>, items: &[(Hex, Hex)], to_vault: &str, progress: impl Fn(Value)) -> Vec<Result<String, (bool, Error)>> {
+    let other = to.is_some();
+    let mut out: Vec<Option<Result<String, (bool, Error)>>> = vec![None; items.len()];
+    let done = |out: Vec<Option<Result<String, (bool, Error)>>>| out.into_iter().map(|r| r.unwrap_or(Err((false, Error::NotFound("item".into()))))).collect();
+    progress(json!({"step": "checking"}));
+    let checked = from.moving_async(items).await;
+    let target = writable_vault(to.as_deref().unwrap_or(from), to_vault);
+    let mut moving = Vec::new();
+    for (at, (&(vid, iid), c)) in items.iter().zip(checked).enumerate() {
+        match (c, &target) {
+            (Err(e), _) => out[at] = Some(Err((false, e))),
+            (Ok(_), Err(e)) => out[at] = Some(Err((other, e.clone()))),
+            (Ok(_), Ok(tid)) if !other && *tid == vid => out[at] = Some(Err((false, Error::Refused("it's in that vault already".into())))),
+            (Ok((item, hash)), Ok(_)) => moving.push((at, vid, iid, item, hash)),
+        }
+    }
+    let Ok(tid) = target else { return done(out) };
+    // One file at a time, so a big batch never holds every attachment at once.
+    let (total, mut n) = (moving.iter().map(|m| m.3.files.len()).sum::<usize>(), 0);
+    let mut copies = Vec::new();
+    'items: for (at, vid, iid, mut item, hash) in moving {
+        for f in std::mem::take(&mut item.files) {
+            progress(json!({"step": "files", "done": n, "total": total}));
+            n += 1;
+            let data = match from.download_file_async(&vid, &f).await {
+                Ok(d) => Zeroizing::new(d),
+                Err(e) => {
+                    out[at] = Some(Err((false, e)));
+                    continue 'items;
+                }
+            };
+            match to.as_deref().unwrap_or(from).upload_file_async(&tid, &f.name, &data).await {
+                Ok(f) => item.files.push(f),
+                Err(e) => {
+                    out[at] = Some(Err((other, e)));
+                    continue 'items;
+                }
+            }
+        }
+        copies.push((at, vid, iid, core::new_item_id(), item, hash));
+    }
+    if copies.is_empty() {
+        return done(out);
+    }
+    progress(json!({"step": "copying"}));
+    let new: Vec<(Hex, Item)> = copies.iter_mut().map(|c| (c.3, std::mem::take(&mut c.4))).collect();
+    let (r, landed) = match to {
+        Some(t) => t.put_new_many_async(&tid, new).await,
+        None => from.put_new_many_async(&tid, new).await,
+    };
+    // A copy that didn't land: its original stays where it is.
+    for c in copies.iter().filter(|c| !landed.contains(&c.3)) {
+        out[c.0] = Some(Err((other, r.clone().err().unwrap_or(Error::Server(507, "not sent".into())))));
+    }
+    copies.retain(|c| landed.contains(&c.3));
+    progress(json!({"step": "removing"}));
+    let mut by_vault: BTreeMap<Hex, Vec<_>> = BTreeMap::new();
+    for c in &copies {
+        by_vault.entry(c.1).or_default().push(c);
+    }
+    for (vid, cs) in by_vault {
+        let originals: Vec<(Hex, String)> = cs.iter().map(|c| (c.2, c.5.clone())).collect();
+        for (c, r) in cs.iter().zip(from.remove_moved_async(&vid, &originals).await) {
+            out[c.0] = Some(match r {
+                // Another device changed the original after the copy, so both stay: said so, as `move_item` does.
+                Ok(()) if from.vaults.get(&vid).is_some_and(|v| v.get(&c.2).is_some()) => Err((
+                    false,
+                    Error::Refused("another device changed it while it was being moved, so it's in both vaults now: the one here has the latest change".into()),
+                )),
+                Ok(()) => Ok(c.3.to_string()),
+                // This account's session ended: said as such (it locks), the copy stays.
+                Err(e @ Error::Server(401, _)) => Err((false, e)),
+                Err(e) => Err((false, both_copies(&e))),
+            });
+        }
+    }
+    done(out)
+}
+
+/// Many items of this account (`(vault, item)`) to Recently Deleted (`trashed`) or back, one change per vault
+/// (`trash_items_async`, as the apps' `trash_items`): each one's result, in the order given. Offline, or with the
+/// server failing, a change stays here and goes with the next sync, as `set_trashed`'s does.
+pub async fn trash_items<T: AsyncTransport>(s: &mut Session<T>, items: &[(Hex, Hex)], trashed: bool) -> Vec<Result<(), Error>> {
+    let read_only = |r| match r {
+        Err(Error::Core(core::Error::ReadOnly)) => Err(Error::Refused("you can only view this vault, so its items can't be changed".into())),
+        r => r,
+    };
+    s.trash_items_async(items, trashed).await.into_iter().map(kept).map(read_only).collect()
 }
 
 /// The account's devices: `[{id, device, created, current}]`.
@@ -1334,6 +1435,27 @@ fn busy() -> JsValue {
     e.into()
 }
 
+/// What a move says when the other account's session ended (`target_signed_out`).
+const TARGET_ENDED: &str = "The session of the account you moved it to ended. Unlock Plaintext again.";
+
+/// `[[vault, id], …]` from JavaScript.
+fn pairs(json: &str) -> Result<Vec<(Hex, Hex)>, JsValue> {
+    let bad = || js_err(Error::Refused("bad JSON from the extension".into()));
+    let list: Vec<(String, String)> = serde_json::from_str(json).map_err(|_| bad())?;
+    list.iter().map(|(v, i)| Ok((v.parse().map_err(|_| bad())?, i.parse().map_err(|_| bad())?))).collect()
+}
+
+/// Each item's result for JavaScript: what it gave, or `{message, name}` (`code`, or `target_signed_out` for a session of
+/// the other account, `true`, that ended).
+fn outcomes(rs: impl Iterator<Item = Result<Value, (bool, Error)>>) -> String {
+    let row = |r: Result<Value, (bool, Error)>| match r {
+        Ok(v) => v,
+        Err((true, Error::Server(401, _))) => json!({ "message": TARGET_ENDED, "name": "target_signed_out" }),
+        Err((_, e)) => json!({ "message": e.to_string(), "name": code(&e) }),
+    };
+    Value::from(rs.map(row).collect::<Vec<_>>()).to_string()
+}
+
 fn parse(json: &str) -> Result<Value, JsValue> {
     serde_json::from_str(json).map_err(|_| js_err(Error::Refused("bad JSON from the extension".into())))
 }
@@ -1784,7 +1906,7 @@ impl Account {
         // The other account's session ended: `target_signed_out`, so the page ends that one, not this.
         let err = |(other, e): (bool, Error)| match e {
             Error::Server(401, _) if other => {
-                let err = js_sys::Error::new("The session of the account you moved it to ended. Unlock Plaintext again.");
+                let err = js_sys::Error::new(TARGET_ENDED);
                 err.set_name("target_signed_out");
                 JsValue::from(err)
             }
@@ -1805,6 +1927,42 @@ impl Account {
         *self.0.borrow_mut() = Some(s);
         *to.0.borrow_mut() = Some(t);
         r.map_err(err)
+    }
+
+    /// See `move_items`: `items` is `[[vault, id], …]` of this account, `to` the account whose vault `toVault` is (this
+    /// one, or another), `progress` hears each step as JSON. Gives `[{id} | {message, name}]` in the order given, with
+    /// the name `target_signed_out` where the other account's session ended.
+    #[wasm_bindgen(js_name = moveItems)]
+    pub async fn move_items(&self, items: String, to: &Account, to_vault: String, progress: js_sys::Function) -> Result<String, JsValue> {
+        let items = pairs(&items)?;
+        let say = |v: Value| drop(progress.call1(&JsValue::NULL, &JsValue::from_str(&v.to_string())));
+        let r = if Rc::ptr_eq(&self.0, &to.0) {
+            let mut s = self.take()?;
+            let r = move_items(&mut s, None, &items, &to_vault, say).await;
+            *self.0.borrow_mut() = Some(s);
+            r
+        } else {
+            let mut s = self.take()?;
+            let Some(mut t) = to.0.borrow_mut().take() else {
+                *self.0.borrow_mut() = Some(s);
+                return Err(busy());
+            };
+            let r = move_items(&mut s, Some(&mut t), &items, &to_vault, say).await;
+            *self.0.borrow_mut() = Some(s);
+            *to.0.borrow_mut() = Some(t);
+            r
+        };
+        Ok(outcomes(r.into_iter().map(|r| r.map(|id| json!({ "id": id })))))
+    }
+
+    /// See `trash_items`: `items` is `[[vault, id], …]` of this account. Gives `[null | {message, name}]` in the order given.
+    #[wasm_bindgen(js_name = trashItems)]
+    pub async fn trash_items(&self, items: String, trashed: bool) -> Result<String, JsValue> {
+        let items = pairs(&items)?;
+        let mut s = self.take()?;
+        let r = trash_items(&mut s, &items, trashed).await;
+        *self.0.borrow_mut() = Some(s);
+        Ok(outcomes(r.into_iter().map(|r| r.map(|()| Value::Null).map_err(|e| (false, e)))))
     }
 
     /// See `sessions`, as JSON.

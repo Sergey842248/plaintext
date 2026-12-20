@@ -1141,6 +1141,67 @@ try {
   check((await ap.locator('.item p.muted').textContent()).startsWith('Personal') && (await ap.locator('.row', { hasText: 'Visa' }).count()) === 1, 'an item moves to another account’s vault, once')
   check((await fetched(ap, 'receipt.txt')).toString() === 'paid in full', 'a moved item’s attachment comes along')
 
+  // Selecting many (UI.md "Selecting many"): ⌘-click (Ctrl elsewhere), Shift+↓, ⌘A and Escape; two dragged onto dana's
+  // vault through the batched move, and back to alice's with Move to vault…; then deleted together, with one undo.
+  const mod = (await ap.evaluate(() => /^Mac|iPhone|iPad/.test(navigator.platform))) ? 'Meta' : 'Control'
+  const picked = () => ap.locator('.list .row[aria-selected=true]').count()
+  const two = async () => {
+    await ap.locator('.row', { hasText: 'Forum' }).click()
+    await ap.locator('.row', { hasText: 'Shop' }).click({ modifiers: [mod] })
+    await ap.locator('.detail h2', { hasText: '2 items selected' }).waitFor()
+  }
+  await ap.getByRole('button', { name: 'All items' }).click()
+  await two()
+  check((await picked()) === 2 && (await ap.locator('.list').getAttribute('aria-multiselectable')) === 'true', 'a modifier-click adds a second item, and the pane says how many')
+  await shot(ap, '13-many')
+  await ap.locator('.row', { hasText: 'Forum' }).click()
+  const last = await ap.evaluate(() => [...document.querySelectorAll('.list .row')].at(-1).textContent.includes('Forum'))
+  await ap.keyboard.press(last ? 'Shift+ArrowUp' : 'Shift+ArrowDown')
+  await ap.locator('.detail h2', { hasText: '2 items selected' }).waitFor()
+  await ap.keyboard.press(`${mod}+a`)
+  await ap.waitForFunction(() => document.querySelectorAll('.list .row[aria-selected=true]').length === document.querySelectorAll('.list .row').length)
+  await ap.keyboard.press('Escape')
+  await ap.waitForFunction(() => document.querySelectorAll('.list .row[aria-selected=true]').length === 1)
+  check(true, 'Shift+↓ and ⌘A (Ctrl+A) select more, and Escape goes back to one')
+  const danaVault = ap.locator('.side .group', { hasText: `dana on ${new URL(elsewhere).host}` }).locator('.nav', { hasText: 'Personal' })
+  await two()
+  // Playwright drives HTML drag and drop reliably in Chrome; the others move through the same batch with Move to vault….
+  if (CHROME) await ap.locator('.row', { hasText: 'Shop' }).dragTo(danaVault)
+  else {
+    await ap.locator('.detail').getByRole('button', { name: 'Move to vault…' }).click()
+    await ap.locator('dialog[open] .target', { hasText: `dana on ${new URL(elsewhere).host}` }).filter({ hasText: 'Personal' }).click()
+  }
+  await ap.locator('dialog[open]').getByText('Moved 2 items to Personal.').waitFor()
+  await ap.locator('dialog[open]').getByRole('button', { name: 'Done' }).click()
+  await danaVault.click()
+  await ap.locator('.row', { hasText: 'Forum' }).waitFor()
+  check((await ap.locator('.row', { hasText: 'Forum' }).count()) + (await ap.locator('.row', { hasText: 'Shop' }).count()) === 2, 'two items dragged onto another account’s vault move there at once')
+  await ap.getByRole('button', { name: 'All items' }).click()
+  await two()
+  await ap.locator('.detail').getByRole('button', { name: 'Move to vault…' }).click()
+  await ap.locator('dialog[open] .target', { hasText: `alice on ${HOST}` }).filter({ hasText: 'Personal' }).click()
+  await ap.locator('dialog[open]').getByText('Moved 2 items to Personal.').waitFor()
+  await ap.locator('dialog[open]').getByRole('button', { name: 'Done' }).click()
+  await two()
+  await ap.locator('.detail').getByRole('button', { name: 'Delete', exact: true }).click()
+  await ap.getByText('Moved 2 items to Recently Deleted').waitFor()
+  check(!(await ap.locator('.row', { hasText: 'Forum' }).count()) && !(await ap.locator('.row', { hasText: 'Shop' }).count()), 'Delete takes the selection to Recently Deleted at once')
+  await ap.getByRole('button', { name: 'Undo' }).click()
+  await ap.locator('.row', { hasText: 'Shop' }).waitFor()
+  check((await ap.locator('.row', { hasText: 'Forum' }).count()) === 1, 'one undo brings them all back')
+  // A finger across a row: toward the start of the line, its actions.
+  const swiped = await ap.locator('.row', { hasText: 'Forum' }).boundingBox()
+  await ap.evaluate(({ x, y, w }) => {
+    const row = document.elementFromPoint(x, y).closest('.row')
+    const at = (type, cx) => row.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 9, clientX: cx, clientY: y, bubbles: true }))
+    at('pointerdown', x)
+    for (let i = 1; i <= 4; i++) at('pointermove', x - (w * 0.6 * i) / 4)
+    at('pointerup', x - w * 0.6)
+  }, { x: swiped.x + swiped.width * 0.8, y: swiped.y + swiped.height / 2, w: swiped.width })
+  await ap.locator('dialog[open]').getByRole('button', { name: 'Archive' }).waitFor()
+  check(await ap.locator('dialog[open]').getByRole('button', { name: 'Delete' }).isVisible(), 'a swipe opens the row’s Favorite, Archive and Delete')
+  await ap.locator('dialog[open]').getByRole('button', { name: 'Cancel' }).click()
+
   // Deleting dana: the password and the username typed out.
   await ap.getByRole('button', { name: 'Settings' }).click()
   await ap.getByRole('button', { name: /^dana on/ }).click()
