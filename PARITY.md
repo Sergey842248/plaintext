@@ -1,6 +1,6 @@
 # 1Password feature parity
 
-This file compares Plaintext with 1Password 8 as of 2026-11-27. The 1Password column summarises the feature inventory (support.1password.com, www.1password.dev and release notes, all fetched on 2026-11-27). The Plaintext column describes the code in this repository, not DESIGN.md, which is being rewritten.
+This file compares Plaintext with 1Password 8 as of 2026-11-27. The 1Password column summarises the feature inventory (support.1password.com, www.1password.dev and release notes, all fetched on 2026-11-27). The Plaintext column describes the code in this repository, not DESIGN.md, which is being rewritten. The last section, "Feature parity across the apps", compares Plaintext's own apps with each other.
 
 **Status**
 
@@ -373,3 +373,124 @@ The following would need new protocol, schema or server work to match 1Password.
 - **Agent limits.** Rate limits per agent, and optional IP allowlists for agent sessions.
 - **Server policies.** Lockout and limits on invite-only servers (open servers already limit signups and failed logins per address), and SCIM endpoints for invite and suspend.
 - **Fork detection.** Devices can be split onto different branches by the server. Detecting this needs devices to compare their manifest heads, for example through gossip inside the vault (a known limit in DESIGN.md).
+
+## Feature parity across the apps
+
+Every feature is in every app, and a release waits until each app has every feature it ships (Nikita, 2026-12-20; UI.md's intro). This table was built from the code of every app on 2026-12-20, not from UI.md or DESIGN.md. ✓ means the app has it, a ticket number means it's missing or partial there and that ticket adds it, and — means it doesn't apply or the platform can't do it, with the reason in Notes.
+
+- **Columns.** The iPhone, iPad and Mac share one SwiftUI codebase, so one ticket covers all three. The extension's full view is the web app's own screens (`extension/package.py` copies `web/app.js` into `app.html`), so a web app ticket fixes the Ext column too. Ext also covers the popup and the in-page account picker. Safari has no full view: *Open Plaintext* brings the Mac app forward.
+- **Grain.** One ticket per codebase and area (agents, the item page, lists, import, layout), so one worker can finish it in one PR. A gap's PR turns its cells into ✓.
+- **Releases.** v0.1.12 doesn't wait for these gaps (Nikita, 2026-12-20); they go into later releases. Before tagging any later release, run `tools/parity-gate.py` (README's release steps say so too). It fails when a cell is neither ✓, — nor ticket numbers; when a cell names a ticket that's done, so the cell needs ✓ or a new ticket; when a row added since the last release still has an open ticket, since that's a new feature some app lacks; and when a cell that was ✓ at the last release now has an open ticket or —. Open tickets in older rows don't block: it lists them. Rows are matched by their name, so keep a row's name when you change its cells.
+- **New features.** A feature gets a row here, and a ticket for every app that lacks it, in the PR that adds it.
+
+| Feature | iPhone | iPad | Mac | Android | Windows | Linux | Web | Ext | CLI | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Account and access** | | | | | | | | | | |
+| Create an account (Cloud or own server, invite / setup code) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Sign in with password and Secret Key | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Emergency Kit at signup (PDF, print, copy as text) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI prints only the Secret Key. |
+| Signup saves the *Plaintext (host)* login with the kit PDF | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI saves it without the PDF; it gets the PDF once it can write the kit. |
+| New device shows a code to scan | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `plaintext signin --qr`. |
+| Approve a new device by scanning its code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
+| Sign in by the kit's or another device's code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | Each app reads the code one way at least (camera, picture, screen or paste); the CLI doesn't take a pasted device code. |
+| Show this device's sign-in code (Add a device) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
+| Security keys as sign-in keys, with recovery codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The iPad adds keys only on Plaintext Cloud: it has no NFC, and Apple's API covers only Plaintext Cloud's domain (DESIGN "What Apple allows"). |
+| Biometric unlock | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | Web and extension: browsers give pages no biometric API, so a passkey or security key unlocks instead. CLI: through the paired desktop app. |
+| Several accounts, unlocked together | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Auto-lock after idle time and when the device locks | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | — | The web app can learn of a screen lock only where the browser has `IdleDetector` (Chromium); Firefox and Safari give pages no signal. CLI: an unlock lasts 12 hours per terminal, with `plaintext lock`. |
+| Clipboard clear time setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | — | Browsers can't mark a copy as sensitive. The CLI prints, never copies. |
+| Change password; devices and sessions; delete account | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Plan and Subscribe | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | In-app purchase only where a store sells it (App Store, Google Play). |
+| Teams | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Server notices | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Language choice (22 languages) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI and MCP server stay in English (UI.md "Languages"). |
+| Hide from screen sharing / app switcher | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | — | Wayland gives apps no way to keep a window out of a capture, and browsers give pages none. A terminal shows what it prints. |
+| Share-link page address setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | The web app (and the extension's full view) links to its own server's page. CLI: `PLAINTEXT_LINK_PAGE`. |
+| Website icons (brand logos, site icons, the setting) | #1737 | #1737 | #1737 | #1745 | #1752 | ✓ | #1759 | #1759 | — | The web app and the extension get the built-in logos only: a browser can't check where a site's name resolves or keep its cookies out before asking it for an icon, as DESIGN.md "Website icons" requires. No icons in a terminal. |
+| Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | #1764 | #1763 | #1763 | #1766 | Only the Apple apps show the server's version. |
+| Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | #1764 | ✓ | ✓ | ✓ | Linux invites but has no People list to disable someone. |
+| Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
+| **Items** | | | | | | | | | | |
+| Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | #1766 | The web app sorts favorites first but has no Favorites list. The CLI can't set or list them (only MCP's `update_item` can, for agents). |
+| Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | #1766 | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. The CLI gets `ls --sort changed`. |
+| Filter by kind | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | #1766 |  |
+| Filter by tag | #1738 | ✓ | ✓ | #1746 | #1753 | ✓ | #1760 | #1760 | #1766 | The iPhone's vault menu has no tags. The CLI's `ls TAG` is a search that also matches titles and fields, not a filter. |
+| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | #1764 | #1760 | #1760 | ✓ | Only the CLI has it (`plaintext tag rename`, `tag rm`). |
+| Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
+| One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1763 | #1763 | ✓ | The web app and the popup don't preview the next code. |
+| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | #1764 | #1763 | #1763 | ✓ | CLI: takes the pasted `otpauth://` link. |
+| Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 | CLI: `--kind` makes an empty item of that kind, without its template's fields. |
+| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | #1764 | #1763 | #1763 | #1766 | Only the Apple apps add a new section; the others put new fields in the last one. |
+| Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 | The CLI can't archive or list archived items (only MCP's `update_item` can, for agents). |
+| Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Move to vault (any account) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 | Only MCP's `move_item` moves, for agents, and within one account. |
+| Select many: batch move and delete | #1738 | #1738 | #1738 | #1746 | #1754 | ✓ | #1761 | #1761 | — | CLI: scripts. |
+| Drag items onto a sidebar vault | — | #1738 | #1738 | — | #1754 | ✓ | #1761 | #1761 | — | No vault sidebar on the iPhone or Android; the CLI gets `mv` in #1766. |
+| Attachments: add, save, remove | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 | The CLI can't remove one. |
+| Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 | The CLI shows it only in `get --json`. |
+| Item History: what changed, open a version, Restore | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | #1766 | The others list versions with Restore only. The CLI lists changes but can't restore. |
+| Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1766 |  |
+| Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | #1764 | #1763 | ✓ | ✓ | CLI: `plaintext vault reset`. |
+| Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | #1760 | ✓ | ✓ | Every CLI command syncs. |
+| Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
+| Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | #1766 | The CLI lists them but can't remove one. |
+| Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
+| Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | #1754 | #1764 | #1761 | #1761 | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
+| **Vaults and sharing** | | | | | | | | | | |
+| Create, rename, leave a vault | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app deletes a vault outright: leaving deletes one nobody else uses. |
+| Share a vault: people, roles, expiry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app changes a member's role in place; sharing again does. |
+| Members, remove with a new vault key | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Verify a person (fingerprints, QR) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: compares fingerprints, no QR. |
+| Send an item; share links | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Links open on the link page (CLI: `plaintext open`). |
+| Inbox: items and access requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `inbox`, then `agent access` / `send`. |
+| Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 |  |
+| Inbox badge | ✓ | ✓ | ✓ | — | ✓ | #1764 | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals badge once #1743 posts them, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. |
+| Vault activity (audit log) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| **Agents** | | | | | | | | | | |
+| Agents list with off switch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI has no `agent ls`. |
+| New agent: per-vault Can see × Can change | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1726 | #1726 | ✓ | The others offer one vault with Can view / Can edit. |
+| Agent options: tags, Ask me first, compare values | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1726 | #1726 | ✓ | The others offer the expiry only. |
+| Agent key once, with how to use it | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Agent page: change access, more vaults | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1726 | #1726 | ✓ | #1726 also brings changing an agent's access to the web app; #1757 builds its page. |
+| Agent activity, Load more, Clear | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 |  |
+| Child agents | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ |  |
+| Remove agent | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 | The others only turn it off. |
+| **Watchtower** | | | | | | | | | | |
+| Weak, reused, unsecured, no 2FA; breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |
+| Dismiss a two-factor finding | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | #1766 |  |
+| **Import and export** | | | | | | | | | | |
+| Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1762 | #1762 | ✓ | The web app doesn't read Credential Exchange files. No app exports Credential Exchange yet. |
+| Import from another app through the system's Credential Exchange | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | Only iOS, macOS (26) and Android have a system Credential Exchange. |
+| Import Into: same names or one vault, from the vault in view | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | #1762 | #1762 | ✓ |  |
+| Import preview, progress with counts, Stop | #1739 | #1739 | #1739 | #1747 | #1755 | ✓ | #1762 | #1762 | #1766 |  |
+| Export Bitwarden JSON | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| **Autofill and the system** | | | | | | | | | | |
+| Fill logins and one-time codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | Linux and Windows fill browsers through the extension; Windows also types through Quick Access. A web page can't fill other sites, and the CLI fills nothing. |
+| Signing in: the account picker in login fields, Fill signs in, Sign in automatically, the locked prompt | — | — | #1774 | — | ✓ | ✓ | — | ✓ | — | Chrome and Firefox have it, on their own or paired with the Mac, Windows or Linux app. Safari doesn't: the Mac app's handler answers no `loginStep`, so there's no picker, no setting and no locked prompt, and Fill doesn't go on through later steps. iOS's and Android's system AutoFill only fill: neither lets the provider press the app's or page's button. The web app and the CLI fill nothing. Windows Auto-Type types the login without pressing Enter. |
+| Passkeys: save and sign in | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | — | By design, passkey keys never enter the browser (DESIGN.md "Passkeys in the browser"): the extension saves and uses them only through the paired Linux app, and on the Mac and Windows the browser uses the system's provider, which the apps are. That's a security choice, not a platform limit. The web app and the CLI sign in to no sites. |
+| Fill cards and identities | #1742 | #1742 | #1774 | #1748 | #1774 | #1774 | — | #1774 | — | The extension fills them only when signed in on its own: paired with the Mac, Windows or Linux app, or in Safari, it fills logins only (`extension/popup.js` `askPageKinds`). A web page can't fill other sites, and the CLI fills nothing. |
+| Offer to save a new login | #1742 | #1742 | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | iOS has offered other password managers a save request since iOS 26.2 (`ASSavePasswordRequest`). The web app and the CLI fill nothing, so there's nothing to save from. |
+| Pair with the browser extension | — | — | ✓ | — | ✓ | ✓ | — | ✓ | — | Phone browsers fill through the system's autofill. The extension pairs with the desktop apps; the web app and the CLI have nothing for it to pair with. |
+| Quick Access shortcut window | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. |
+| Tray / menu bar icon | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. |
+| Stay unlocked in the background when the window closes | — | — | #1741 | — | #1756 | ✓ | — | — | — | Desktop apps only: phones and browsers lock by the system's rules, and the CLI has no window. Linux has *Keep running in the background* and *Lock when the window closes*, so paired browsers keep filling; Windows always locks in the notification area. |
+| Auto-type into other apps | — | — | #1741 | — | ✓ | #1765 | — | — | — | Desktop only. |
+| Keyboard autofill suggestions | ✓ | ✓ | — | ✓ | — | — | — | — | — | The phones' keyboard bars (iOS QuickType, Android's inline suggestions); desktops have none. |
+| **Desktop layout (#1500, Linux first)** | | | | | | | | | | |
+| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
+| Unlock look (wordmark, round fingerprint target, or) | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Unlock" → "The look". Phones, tablets and the CLI keep their own layouts. |
+| Loading: skeleton rows, busy buttons with dots, no spinners | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. |
+| No empty item pane; search miss offers New item | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Getting started card | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| One item always selected | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Desktop selection". Phones, tablets and the CLI keep their own layouts. |
+| Keyboard-first: type to search, Escape, shortcuts window | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| List width drag, remembered | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Header: Import and New item, no Sync button | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| **Agent tooling** | | | | | | | | | | |
+| MCP server; `run`, `read`, `inject`; child agents; wallets | — | — | — | — | — | — | — | — | ✓ | What an agent runs, in the CLI by nature. The apps show the `run` and MCP snippets. |
