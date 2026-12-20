@@ -11,10 +11,10 @@ use std::io::{Read, Write};
 
 use clap::{Parser, Subcommand};
 use plaintext_client::plaintext_core::api::{AccountResponse, Changes, Contents, Hex, Kind, Plan, Policy, Role, SigninKeyAction};
-use plaintext_client::plaintext_core::item::{Field, Item, Section};
+use plaintext_client::plaintext_core::item::{self, Field, Item, Section};
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::{Content, new_item_id};
-use plaintext_client::{Http, Session, import, now, now_ms, organize};
+use plaintext_client::{Http, ImportStage, Session, import, now, now_ms, organize};
 use state::{Config, Res, S};
 use zeroize::Zeroizing;
 
@@ -143,7 +143,7 @@ enum Cmd {
     /// Security keys that signing in to your account on a new device needs, on top of the password
     #[command(subcommand, name = "signin-key")]
     SigninKey(SigninKeyCmd),
-    /// Who you're signed in as, and your fingerprint
+    /// Who you're signed in as, your fingerprint and your server's version
     Whoami,
     /// Save your Emergency Kit as a PDF: your Secret Key, server, username and the code that signs in a new device.
     /// Asks for your password first
@@ -155,7 +155,7 @@ enum Cmd {
     /// Add a device: sign in a new one from this computer, or show the code a new one scans
     #[command(subcommand)]
     Device(DeviceCmd),
-    /// List items, optionally matching a search
+    /// List items, optionally matching a search (archived ones only with --archived)
     Ls {
         query: Option<String>,
         #[arg(long)]
@@ -163,8 +163,23 @@ enum Cmd {
         #[arg(long)]
         json: bool,
         /// Items in Recently Deleted instead (deleted for good after 30 days)
-        #[arg(long)]
+        #[arg(long, conflicts_with = "archived")]
         deleted: bool,
+        /// Archived items instead
+        #[arg(long)]
+        archived: bool,
+        /// Only favorites
+        #[arg(long)]
+        favorites: bool,
+        /// Only items of this kind (login, card, note…)
+        #[arg(long)]
+        kind: Option<String>,
+        /// Only items with this tag
+        #[arg(long)]
+        tag: Option<String>,
+        /// By title (the default), or the most recently changed first
+        #[arg(long, value_parser = ["title", "changed"], default_value = "title")]
+        sort: String,
     },
     /// Show an item, or one field of it
     Get {
@@ -199,17 +214,58 @@ enum Cmd {
         #[arg(long)]
         vault: Option<String>,
     },
-    /// Move an item to Recently Deleted, where it's kept for 30 days
+    /// Move an item to Recently Deleted, where it's kept for 30 days, or take an attachment or a passkey off it
     Rm {
         item: String,
         #[arg(long)]
         vault: Option<String>,
         /// Delete it for good now (also one in Recently Deleted)
-        #[arg(long)]
+        #[arg(long, conflicts_with_all = ["attachment", "passkey"])]
         for_good: bool,
+        /// Remove this attachment from the item instead
+        #[arg(long, conflicts_with = "passkey")]
+        attachment: Option<String>,
+        /// Delete the item's passkey for this site instead (USER@SITE when it has several there, or the start of its
+        /// id as `get --json` shows it), for good: you won't be able to sign in to that site with it on any of your devices
+        #[arg(long)]
+        passkey: Option<String>,
     },
-    /// Bring an item back from Recently Deleted
+    /// Bring an item back from Recently Deleted, or an earlier version of it back (`plaintext history ITEM` lists them)
     Restore {
+        item: String,
+        #[arg(long)]
+        vault: Option<String>,
+        /// The earlier version to bring back, as `history` numbers them. What the item is now stays in its history,
+        /// and its attachments and passkeys stay as they are
+        #[arg(long)]
+        version: Option<usize>,
+    },
+    /// Archive an item: it leaves `ls`, Watchtower and autofill but keeps everything
+    Archive {
+        item: String,
+        #[arg(long)]
+        vault: Option<String>,
+    },
+    /// Take an item out of the archive
+    Unarchive {
+        item: String,
+        #[arg(long)]
+        vault: Option<String>,
+    },
+    /// Move an item to another vault, also one of another of your accounts (it's re-encrypted there). It gets a new id
+    Mv {
+        item: String,
+        /// The vault to move it to
+        to: String,
+        /// The vault it's in, when the name is in several
+        #[arg(long)]
+        vault: Option<String>,
+        /// The account the vault is in, when it's another of yours: username@server, a username, or a server
+        #[arg(long)]
+        to_account: Option<String>,
+    },
+    /// What each save of an item changed, newest first (Plaintext keeps the last 10 versions)
+    History {
         item: String,
         #[arg(long)]
         vault: Option<String>,
@@ -241,6 +297,15 @@ enum Cmd {
         /// [{id, vault, title, flags, reused_with}], flags by name: weak, reused, unsecured, no_two_factor, breached
         #[arg(long)]
         json: bool,
+        /// Stop suggesting two-factor for this item, on every device
+        #[arg(long, conflicts_with_all = ["show_again", "dismissed", "breaches", "json"])]
+        dismiss: Option<String>,
+        /// Suggest two-factor for this item again
+        #[arg(long, conflicts_with_all = ["dismissed", "breaches", "json"])]
+        show_again: Option<String>,
+        /// List the items whose two-factor suggestion you dismissed
+        #[arg(long, conflicts_with = "breaches")]
+        dismissed: bool,
     },
     /// Tags: list them, rename one (onto an existing tag merges the two) or take one off every item
     #[command(subcommand)]
@@ -332,6 +397,9 @@ enum Cmd {
         file: String,
         #[arg(long)]
         vault: Option<String>,
+        /// Only say what the file holds and where each part would go, and import nothing
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Export a vault as an unencrypted Bitwarden JSON file (handle with care)
     Export {
@@ -369,6 +437,8 @@ enum Cmd {
 
 #[derive(clap::Args, Default)]
 struct Fields {
+    /// login (the default), password, note, card, identity, bank, ssh_key, server, wifi… (`add` gives it that kind's
+    /// fields, which --field fills by label)
     #[arg(long)]
     kind: Option<String>,
     #[arg(long)]
@@ -381,6 +451,18 @@ struct Fields {
     generate: bool,
     #[arg(long)]
     url: Vec<String>,
+    /// Fill in this login only on its websites' exact hosts (`www.` aside), as new logins do
+    #[arg(long, overrides_with = "any_subdomain")]
+    exact_websites: bool,
+    /// Fill it in anywhere on its websites' sites, their subdomains too
+    #[arg(long)]
+    any_subdomain: bool,
+    /// Add it to Favorites
+    #[arg(long, overrides_with = "no_favorite")]
+    favorite: bool,
+    /// Take it out of Favorites
+    #[arg(long)]
+    no_favorite: bool,
     #[arg(long)]
     notes: Option<String>,
     /// Hide the notes until revealed (`get` needs --reveal to show them)
@@ -396,10 +478,11 @@ struct Fields {
     totp: bool,
     #[arg(long)]
     tag: Vec<String>,
-    /// label=value
+    /// label=value, or Section/label=value for a field in a section (made if it isn't there). A field with that
+    /// label gets the value and keeps its kind
     #[arg(long)]
     field: Vec<String>,
-    /// A hidden field: its label (you're asked for the value), or label=value
+    /// A hidden field: its label (you're asked for the value), or label=value, either one with Section/ in front
     #[arg(long)]
     concealed: Vec<String>,
 }
@@ -801,6 +884,12 @@ fn apply_fields(item: &mut Item, f: &Fields) -> Res<()> {
     if !f.url.is_empty() {
         item.urls = f.url.clone();
     }
+    if f.exact_websites || f.any_subdomain {
+        item.exact_host = f.exact_websites;
+    }
+    if f.favorite || f.no_favorite {
+        item.favorite = f.favorite;
+    }
     if let Some(n) = &f.notes {
         item.notes = n.clone();
     }
@@ -824,16 +913,166 @@ fn apply_fields(item: &mut Item, f: &Fields) -> Res<()> {
                 }
                 None => return Err("fields are label=value".into()),
             };
-            let fields = &mut item.sections.iter_mut().find(|s| s.title.is_empty()).map(|s| &mut s.fields);
-            let field = Field { label: label.into(), kind: kind.into(), value: value.into(), ..Default::default() };
-            match fields {
-                Some(fs) => {
-                    fs.retain(|x| x.label != label);
-                    fs.push(field);
-                }
-                None => item.sections.push(Section { title: String::new(), fields: vec![field] }),
-            }
+            set_field(item, label, kind, value)?;
         }
+    }
+    Ok(())
+}
+
+/// `watchtower --dismiss` / `--show-again`: Watchtower's two-factor suggestion for an item, on every device. Like
+/// the apps, it changes without a save: no new version.
+fn two_factor(item: &str, vault: &Option<String>, dismiss: bool) -> Res<()> {
+    let mut s = state::open()?;
+    let (vid, id, mut it) = s.one(item, vault_opt(&s, vault)?.as_ref())?;
+    let title = it.title.clone();
+    it.exclude(tools::Finding::NoTwoFactor.name(), dismiss);
+    let r = s.put_item(&vid, id, it);
+    kept(&s, r)?;
+    match dismiss {
+        true => say!("Watchtower stops suggesting two-factor for {title}. `plaintext watchtower --show-again {}` brings it back.", &id.to_string()[..8]),
+        false => say!("Watchtower suggests two-factor for {title} again."),
+    }
+    Ok(())
+}
+
+/// Set by Ctrl+C while an import runs (`stoppable`), which then stops before its next item: what it saved so far
+/// still syncs. A second Ctrl+C ends the process at once, as before.
+static STOP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Runs `f` with Ctrl+C setting `STOP` instead of ending the process.
+fn stoppable<R>(f: impl FnOnce() -> R) -> R {
+    #[cfg(unix)]
+    extern "C" fn on_int(_: libc::c_int) {
+        if STOP.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            // SAFETY: _exit is async-signal-safe.
+            unsafe { libc::_exit(130) };
+        }
+    }
+    #[cfg(unix)]
+    // SAFETY: the handler only stores to an atomic, which is async-signal-safe. Ctrl+C ignored already (a script's
+    // `cmd &`) stays ignored.
+    let old = unsafe { libc::signal(libc::SIGINT, on_int as *const () as libc::sighandler_t) };
+    #[cfg(unix)]
+    if old == libc::SIG_IGN {
+        // SAFETY: puts back what was there.
+        unsafe { libc::signal(libc::SIGINT, old) };
+    }
+    #[cfg(windows)]
+    unsafe extern "system" fn on_ctrl(t: u32) -> windows_sys::core::BOOL {
+        // Not handled (0): Windows ends the process, as for a second Ctrl+C.
+        if t != windows_sys::Win32::System::Console::CTRL_C_EVENT || STOP.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            return 0;
+        }
+        1
+    }
+    #[cfg(windows)]
+    // SAFETY: registers a handler that only stores to an atomic; removed below.
+    unsafe {
+        windows_sys::Win32::System::Console::SetConsoleCtrlHandler(Some(on_ctrl), 1)
+    };
+    let r = f();
+    #[cfg(unix)]
+    // SAFETY: puts back the handler that was there.
+    unsafe {
+        libc::signal(libc::SIGINT, old)
+    };
+    #[cfg(windows)]
+    // SAFETY: removes the handler added above.
+    unsafe {
+        windows_sys::Win32::System::Console::SetConsoleCtrlHandler(Some(on_ctrl), 0)
+    };
+    r
+}
+
+/// Bytes as `1.2 MB`.
+fn size(b: u64) -> String {
+    match b {
+        0..1000 => format!("{b} bytes"),
+        1000..1_000_000 => format!("{:.1} kB", b as f64 / 1e3),
+        1_000_000..1_000_000_000 => format!("{:.1} MB", b as f64 / 1e6),
+        _ => format!("{:.1} GB", b as f64 / 1e9),
+    }
+}
+
+/// `plaintext archive` and `unarchive`. Archive changes without a save, as in the apps: no new version.
+fn archive(item: &str, vault: &Option<String>, archive: bool) -> Res<()> {
+    let mut s = state::open()?;
+    let (vid, id, mut it) = s.one(item, vault_opt(&s, vault)?.as_ref())?;
+    let title = it.title.clone();
+    it.set_archived(archive);
+    let r = s.put_item(&vid, id, it);
+    kept(&s, r)?;
+    match archive {
+        true => say!("Archived {title}. `plaintext ls --archived` lists it, and `plaintext unarchive {}` brings it back.", &id.to_string()[..8]),
+        false => say!("Took {title} out of the archive."),
+    }
+    Ok(())
+}
+
+/// Whether `ls` lists an item: archived ones only with --archived (in Recently Deleted every one is archived), and
+/// only favorites, a kind or a tag when asked. Tags are told apart exactly, as in the apps' sidebar.
+fn listed(i: &Item, archived: bool, favorites: bool, kind: Option<&str>, tag: Option<&str>) -> bool {
+    i.archived == archived && (!favorites || i.favorite) && kind.is_none_or(|k| i.kind == k) && tag.is_none_or(|t| i.tags.iter().any(|x| x == t))
+}
+
+/// The credential id of an item's passkey for `site` (its `rp_id`), or `user@site` when it has several there, or
+/// the start of its id (as `get --json` shows it) when even that names more than one (a site registered again).
+fn passkey_id(it: &Item, site: &str) -> Res<Vec<u8>> {
+    use base64::Engine;
+    let id = |p: &item::Passkey| base64::engine::general_purpose::STANDARD.encode(&p.credential_id.0);
+    let on = |rp: &str| it.passkeys.iter().filter(|p| p.rp_id.eq_ignore_ascii_case(rp)).collect::<Vec<_>>();
+    let mut hits = on(site);
+    if hits.is_empty()
+        && let Some((user, rp)) = site.rsplit_once('@')
+    {
+        hits = on(rp).into_iter().filter(|p| p.user_name == user).collect();
+    }
+    if hits.is_empty() && site.len() >= 4 {
+        hits = it.passkeys.iter().filter(|p| id(p).starts_with(site)).collect();
+    }
+    match hits[..] {
+        [p] => Ok(p.credential_id.0.clone()),
+        [] => Err(format!("{} has no passkey for {site}", it.title).into()),
+        _ => Err(format!(
+            "{} has {} passkeys for {site}: name one as USER@SITE, or by the start of its id ({})",
+            it.title,
+            hits.len(),
+            hits.iter().map(|p| format!("{}@{} {}", p.user_name, p.rp_id, id(p).chars().take(8).collect::<String>())).collect::<Vec<_>>().join(", ")
+        )
+        .into()),
+    }
+}
+
+/// `--field` / `--concealed`: `label`, or `Section/label`, gets `value` (`/label` is the unnamed section's, for a
+/// label with a slash in it; a field already labelled `label`, slash and all, gets it too). A field with that label
+/// keeps its place and kind, but turns hidden for `--concealed`, so a kind's fields fill in by label; else a new field
+/// of `kind` goes at the end of the section, which is made if it isn't there.
+fn set_field(item: &mut Item, label: &str, kind: &str, value: &str) -> Res<()> {
+    let whole = label.trim();
+    let (section, label) = match whole.split_once('/') {
+        _ if item.sections.iter().flat_map(|s| &s.fields).any(|f| f.label.eq_ignore_ascii_case(whole)) => (None, whole),
+        Some((s, l)) => (Some(s.trim()), l.trim()),
+        None => (None, whole),
+    };
+    let fits = |s: &Section| section.is_none_or(|t| s.title.eq_ignore_ascii_case(t));
+    let has = |s: &Section| s.fields.iter().any(|f| f.label.eq_ignore_ascii_case(label));
+    // Named sections may be told apart; two fields of one label in one section can't, so the first gets it.
+    if section.is_none() && item.sections.iter().filter(|s| has(s)).map(|s| s.title.to_lowercase()).collect::<std::collections::BTreeSet<_>>().len() > 1 {
+        return Err(format!("{label} is in more than one section of {}: name one as Section/{label}", item.title).into());
+    }
+    let found = item.sections.iter_mut().filter(|s| fits(s)).flat_map(|s| s.fields.iter_mut()).find(|f| f.label.eq_ignore_ascii_case(label));
+    if let Some(f) = found {
+        f.value = value.into();
+        if kind == "concealed" && !item::SECRET_KINDS.contains(&f.kind.as_str()) {
+            f.kind = kind.into();
+        }
+        return Ok(());
+    }
+    let field = Field { label: label.into(), kind: kind.into(), value: value.into(), ..Default::default() };
+    let title = section.unwrap_or_default();
+    match item.sections.iter_mut().find(|s| s.title.eq_ignore_ascii_case(title)) {
+        Some(s) => s.fields.push(field),
+        None => item.sections.push(Section { title: title.into(), fields: vec![field] }),
     }
     Ok(())
 }
@@ -885,13 +1124,17 @@ fn show(item: &Item, vault: &str) {
         row("file", &format!("{} ({} bytes)", f.name, f.size));
     }
     if !item.passkeys.is_empty() {
-        row("passkeys", &item.passkeys.iter().map(|p| p.rp_id.as_str()).collect::<Vec<_>>().join(", "));
+        row("passkeys", &item.passkeys.iter().map(|p| if p.user_name.is_empty() { p.rp_id.clone() } else { format!("{} ({})", p.rp_id, p.user_name) }).collect::<Vec<_>>().join(", "));
     }
     if let Some(n) = item.extra.get("bitwarden_passkeys").and_then(|v| v.as_array()).map(Vec::len) {
         row("passkeys", &format!("{n} from Bitwarden that couldn't be imported (see `plaintext get ITEM --json`)"));
     }
     if let Some(n) = item.extra.get("cxf_credentials").and_then(|v| v.as_array()).map(Vec::len) {
         row("not imported", &format!("{n} from Credential Exchange that couldn't be read (see `plaintext get ITEM --json`)"));
+    }
+    for p in &item.password_history {
+        // An import may not say when (Bitwarden's history has no date Plaintext keeps).
+        row("old password", &if p.changed == 0 { p.password.clone() } else { format!("{}  (replaced {})", p.password, local_day(p.changed / 1000)) });
     }
     row("notes", &item.notes);
 }
@@ -1043,6 +1286,10 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Whoami => {
             let s = state::open_account()?;
             say!("{}{}  fingerprint {}", s.username(), if s.admin { " (admin)" } else if s.keyring.organizer { " (organizer agent)" } else { "" }, s.me().fingerprint());
+            // Best effort, as the apps' About: whoami works without it.
+            if let Ok(i) = plaintext_client::server_info(&s.t) {
+                say!("server {}, version {}", s.t.base, i.version);
+            }
         }
         Cmd::Kit { output } => {
             let path = std::path::Path::new(&output);
@@ -1099,21 +1346,25 @@ fn run(cli: Cli) -> Res<()> {
             })?;
             say!("{} is signing in: type your password there.", req.device);
         }
-        Cmd::Ls { query, vault, json, deleted } => {
+        Cmd::Ls { query, vault, json, deleted, archived, favorites, kind, tag, sort } => {
             let s = state::open()?;
             let v = vault_opt(&s, &vault)?;
+            let keep = |i: &Item| listed(i, deleted || archived, favorites, kind.as_deref(), tag.as_deref());
             let mut rows: Vec<(Hex, Hex, &Item)> = match &query {
-                Some(q) => s.find_in(q, v.as_ref(), deleted),
-                None => s.items(v.as_ref(), deleted).collect(),
+                Some(q) => s.find_where(q, v.as_ref(), deleted, keep),
+                None => s.items(v.as_ref(), deleted).filter(|(_, _, i)| keep(i)).collect(),
             };
             rows.sort_by_key(|(_, _, i)| i.title.to_lowercase());
+            if sort == "changed" {
+                rows.sort_by_key(|(_, _, i)| std::cmp::Reverse(i.updated));
+            }
             used_vaults(&s, v.as_ref());
             report(&s, "cli:ls");
             if json {
                 let out: Vec<_> = rows
                     .iter()
                     .map(|(vid, id, i)| {
-                        let mut row = serde_json::json!({"id": id, "vault": s.vaults[vid].meta.name, "title": i.title, "kind": i.kind, "username": i.username, "urls": i.urls});
+                        let mut row = serde_json::json!({"id": id, "vault": s.vaults[vid].meta.name, "title": i.title, "kind": i.kind, "username": i.username, "urls": i.urls, "favorite": i.favorite});
                         // An agent that may compare values there (DESIGN "Agents"): each value's fingerprint, by field label.
                         if s.policy(vid).compare {
                             let (mut fps, fields) = plaintext_client::organize::fingerprints(&s.vaults[vid], i);
@@ -1173,7 +1424,13 @@ fn run(cli: Cli) -> Res<()> {
                 Some(v) => v,
                 None => s.default_vault()?,
             };
-            let mut item = Item { kind: "login".into(), title, created: now_ms(), updated: now_ms(), ..Default::default() };
+            let kind = fields.kind.as_deref().unwrap_or("login");
+            if !plaintext_client::plaintext_core::item::KINDS.iter().any(|(k, _, _)| *k == kind) {
+                let known: Vec<&str> = plaintext_client::plaintext_core::item::KINDS.iter().map(|(k, _, _)| *k).collect();
+                note!("{kind} isn't one of Plaintext's kinds, so the apps show it without fields of its own. They are: {}.", known.join(", "));
+            }
+            // The kind's fields, as the apps' editors start it (a login fills only on its exact websites).
+            let mut item = Item { title, created: now_ms(), updated: now_ms(), ..item::template(kind) };
             chosen_password(&s, &vid, &fields)?;
             apply_fields(&mut item, &fields)?;
             s.within_tags(&vid, &mut item);
@@ -1184,21 +1441,55 @@ fn run(cli: Cli) -> Res<()> {
         }
         Cmd::Edit { item, title, fields, vault } => {
             let mut s = state::open()?;
-            let (vid, id, old) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
-            let mut next = old.clone();
+            let (vid, id, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            let was = it.clone();
+            // Favorites change without a save, as in the apps: no new version for them.
+            if fields.favorite || fields.no_favorite {
+                it.favorite = fields.favorite;
+            }
+            let mut next = it.clone();
             next.history.clear();
             if let Some(t) = title {
                 next.title = t;
             }
             chosen_password(&s, &vid, &fields)?;
             apply_fields(&mut next, &fields)?;
-            let mut it = old;
-            it.edit(next, now_ms());
+            if next != (Item { history: vec![], ..it.clone() }) {
+                it.edit(next, now_ms());
+            }
+            if it == was {
+                say!("Nothing to change: {} is like that already.", it.title);
+                return Ok(());
+            }
             let r = s.put_item(&vid, id, it);
             kept(&s, r)?;
             say!("Saved.");
         }
-        Cmd::Rm { item, vault, for_good } => {
+        Cmd::Rm { attachment: Some(_), .. } | Cmd::Rm { passkey: Some(_), .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
+            // Neither is versioned, so taking one off is deleting it for good, which is the people's: an agent's
+            // deletes go to Recently Deleted.
+            return Err("only people take attachments and passkeys off items: it's for good, and an agent's deletes go to Recently Deleted".into());
+        }
+        Cmd::Rm { item, vault, attachment: Some(name), .. } => {
+            let mut s = state::open()?;
+            let (vid, id, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            // The one `download` saves. The file itself stays on the server until a later sync collects it, as in the apps.
+            let at = it.files.iter().position(|f| f.name == name).ok_or(format!("{} has no attachment {name}", it.title))?;
+            it.files.remove(at);
+            let r = s.put_item(&vid, id, it);
+            kept(&s, r)?;
+            say!("Removed {name}.");
+        }
+        Cmd::Rm { item, vault, passkey: Some(site), .. } => {
+            let mut s = state::open()?;
+            let (vid, id, it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            let cid = passkey_id(&it, &site)?;
+            let rp = it.passkeys.iter().find(|p| p.credential_id.0 == cid).map(|p| p.rp_id.clone()).unwrap_or_default();
+            let r = s.remove_passkey(&vid, id, &cid);
+            kept(&s, r)?;
+            say!("Deleted the passkey for {rp}.");
+        }
+        Cmd::Rm { item, vault, for_good, .. } => {
             let mut s = state::open()?;
             let v = vault_opt(&s, &vault)?;
             if for_good {
@@ -1213,7 +1504,75 @@ fn run(cli: Cli) -> Res<()> {
                 say!("Moved {} to Recently Deleted (plaintext restore {} brings it back within 30 days).", it.title, &id.to_string()[..8]);
             }
         }
-        Cmd::Restore { item, vault } => {
+        Cmd::Restore { item, vault, version: Some(n) } => {
+            let mut s = state::open()?;
+            let (vid, id, it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            // It brings back values: as `add` and `edit` refuse values it chose, with names only (`chosen_password`).
+            if s.policy(&vid).contents == Contents::Names {
+                return Err(format!("{} sees names only in {}, so it may not bring back an earlier version's values", s.username(), s.vaults[&vid].meta.name).into());
+            }
+            let i = n.checked_sub(1).filter(|i| *i < it.history.len()).ok_or(format!("{} has no version {n}; `plaintext history {item}` lists them", it.title))?;
+            let at = it.version(i).ok_or("that version can't be read")?;
+            let r = s.restore_version(&vid, id, i);
+            kept(&s, r)?;
+            say!("Restored the version from {} of {}. What it was a moment ago is in its history.", local_time(at.updated), it.title);
+        }
+        Cmd::Archive { item, vault } => archive(&item, &vault, true)?,
+        Cmd::Unarchive { item, vault } => archive(&item, &vault, false)?,
+        Cmd::Mv { to_account: Some(_), .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
+            return Err("an agent has one account, so it moves items only between its own vaults".into());
+        }
+        Cmd::Mv { item, to, vault, to_account } => {
+            let mut s = state::open()?;
+            let (vid, id, it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            let here = state::load_config().ok().map(|c| c.name());
+            let there = to_account.as_deref().map(|a| -> Res<Config> {
+                let list = state::load_accounts()?.accounts;
+                Ok(list[state::pick(&list, a)?].clone())
+            });
+            let (nid, name) = match there.transpose()? {
+                Some(cfg) if Some(cfg.name()) != here => {
+                    let mut o = state::open_for(&cfg)?;
+                    let tv = o.vault(&to)?;
+                    let nid = s.move_to_account(&vid, id, &mut o, &tv)?;
+                    state::save(&o)?;
+                    (nid, format!("{} ({})", o.vaults[&tv].meta.name, cfg.name()))
+                }
+                _ => {
+                    let tv = s.vault(&to)?;
+                    (s.move_item(&vid, id, &tv)?, s.vaults[&tv].meta.name.clone())
+                }
+            };
+            state::save(&s)?;
+            say!("Moved {} to {name}. Its id there is {}.", it.title, &nid.to_string()[..8]);
+        }
+        Cmd::History { item, vault } => {
+            let s = state::open()?;
+            let (vid, id, it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
+            used(vid, Some(id));
+            // What `get --json` shows too, so it's logged as that.
+            report(&s, "cli:get");
+            // What every level may see (`with_history`): a passkey's site only where it may see contents.
+            let saves: Vec<(u64, Vec<String>)> = if s.policy(&vid).contents == Contents::See {
+                it.history_lines()
+            } else {
+                organize::with_history(serde_json::json!({}), &it)["versions"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|v| (v["saved"].as_u64().unwrap_or_default(), v["changes"].as_array().into_iter().flatten().filter_map(|c| c.as_str().map(String::from)).collect()))
+                    .collect()
+            };
+            say!("{}", it.title);
+            for (n, (at, changes)) in saves.iter().enumerate() {
+                let what = if changes.is_empty() { "Edited".to_string() } else { changes.join(", ") };
+                say!("  {:<4} {:<16}  {what}", if n == 0 { "now".to_string() } else { n.to_string() }, local_time(*at));
+            }
+            if saves.len() > 1 {
+                say!("Plaintext keeps the last 10 versions. `plaintext restore {} --version N` brings one back.", &id.to_string()[..8]);
+            }
+        }
+        Cmd::Restore { item, vault, version: None } => {
             let mut s = state::open()?;
             let (vid, id, it) = s.one_in(&item, vault_opt(&s, &vault)?.as_ref(), true)?;
             let r = s.set_trashed(&vid, id, false);
@@ -1237,7 +1596,25 @@ fn run(cli: Cli) -> Res<()> {
             report(&s, "cli:totp");
             say!("{code}  ({left}s left)");
         }
-        Cmd::Watchtower { breaches, vault, json } => {
+        Cmd::Watchtower { dismiss: Some(_), .. } | Cmd::Watchtower { show_again: Some(_), .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
+            // As MCP's update_item: what Watchtower suggests on every device is the people's to decide.
+            return Err("only people dismiss or bring back Watchtower's suggestions".into());
+        }
+        Cmd::Watchtower { vault, dismiss: Some(item), .. } => two_factor(&item, &vault, true)?,
+        Cmd::Watchtower { vault, show_again: Some(item), .. } => two_factor(&item, &vault, false)?,
+        Cmd::Watchtower { vault, json, dismissed: true, .. } => {
+            let s = state::open()?;
+            let v = vault_opt(&s, &vault)?;
+            let rows: Vec<_> = s.items(v.as_ref(), false).map(|(vid, id, it)| ((), vid, id, it)).collect();
+            let off: Vec<_> = tools::watch(rows).into_iter().filter(|f| f.dismissed.contains(&tools::Finding::NoTwoFactor)).collect();
+            if json {
+                say!("{}", serde_json::to_string_pretty(&off.iter().map(|f| serde_json::json!({"id": f.id, "vault": s.vaults[&f.vault].meta.name, "title": f.item.title})).collect::<Vec<_>>())?);
+            }
+            for f in off.iter().filter(|_| !json) {
+                say!("{:<32} {}", f.item.title, s.vaults[&f.vault].meta.name);
+            }
+        }
+        Cmd::Watchtower { breaches, vault, json, .. } => {
             let s = state::open()?;
             let http = breaches.then(|| Http::new(plaintext_client::BREACH_API));
             let rows = s.watchtower(vault_opt(&s, &vault)?.as_ref(), http.as_ref())?;
@@ -1670,9 +2047,9 @@ fn run(cli: Cli) -> Res<()> {
             write_private(std::path::Path::new(&out), &s.download_file(&vid, f)?)?;
             say!("Saved {out}.");
         }
-        Cmd::Import { format, file, vault } => {
+        Cmd::Import { format, file, vault, dry_run } => {
             // Agents keep nothing on the device, so a refused push would lose the import.
-            if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() {
+            if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() && !dry_run {
                 return Err("agents can't import; import as yourself and share the vault with the agent".into());
             }
             let mut s = state::open()?;
@@ -1685,7 +2062,56 @@ fn run(cli: Cli) -> Res<()> {
             };
             let unread = import::unread(&imported);
             let into = vault.as_deref().map(|v| s.vault(v)).transpose()?;
-            let r = s.import(imported, into)?;
+            if dry_run {
+                let plan = s.import_plan(&imported);
+                let (items, files, bytes) = plan.iter().fold((0, 0, 0), |(i, f, b), p| (i + p.items, f + p.attachments, b + p.bytes));
+                say!("{file} holds {items} items and {files} attachments ({}).", size(bytes));
+                for p in &plan {
+                    let to = match (into, p.to) {
+                        (Some(v), _) | (None, Some(v)) => s.vaults[&v].meta.name.clone(),
+                        (None, None) if p.name.is_empty() || p.name.eq_ignore_ascii_case("personal") => "your default vault".into(),
+                        (None, None) => format!("a new vault, {}", p.name),
+                    };
+                    say!("  {:<24} {} items, {} attachments → {to}", if p.name.is_empty() { "(no vault)" } else { &p.name }, p.items, p.attachments);
+                }
+                match std::env::var("PLAINTEXT_AGENT_KEY") {
+                    Ok(_) => say!("Nothing is imported."),
+                    Err(_) => say!("Nothing is imported yet: run it again without --dry-run to import."),
+                }
+                return Ok(());
+            }
+            let (mut shown, mut told) = (None, false);
+            let tty = std::io::IsTerminal::is_terminal(&std::io::stderr());
+            let r = stoppable(|| s.import_progress(imported, into, |p| {
+                let text = match p.stage {
+                    ImportStage::Vaults if p.vault.is_empty() => "Making vaults…".to_string(),
+                    ImportStage::Vaults => format!("Making {}…", p.vault),
+                    ImportStage::Items => format!("Saving items {} of {}", p.done, p.total),
+                    ImportStage::Attachments => format!("Uploading attachments {} of {} ({} of {})", p.done, p.total, size(p.bytes), size(p.bytes_total)),
+                    ImportStage::Sync if p.vault.is_empty() => "Syncing…".to_string(),
+                    ImportStage::Sync => format!("Syncing {}…", p.vault),
+                };
+                // On a terminal one line that updates; elsewhere a line as each stage starts. No vaults to make or
+                // attachments to upload: nothing to say about them.
+                let idle = p.total == 0 && matches!(p.stage, ImportStage::Vaults | ImportStage::Attachments);
+                if tty && !idle {
+                    eprint!("\r\x1b[K{}", clean(&text));
+                } else if !idle && shown != Some(p.stage) {
+                    eprintln!("{text}");
+                }
+                shown = Some(p.stage);
+                let stop = STOP.load(std::sync::atomic::Ordering::Relaxed);
+                // Once it syncs there's no next item to stop before: it finishes.
+                if stop && !told && p.stage != ImportStage::Sync {
+                    eprintln!("{}Stopping before the next item; what's saved so far still goes to the server. Press Ctrl+C again to end it now.", if tty { "\n" } else { "" });
+                    told = true;
+                }
+                !stop
+            }));
+            if tty && shown.is_some() {
+                eprint!("\r\x1b[K");
+            }
+            let r = r?;
             let n = r.items;
             state::save(&s)?;
             if let Some(e) = r.upload_error {
@@ -1709,6 +2135,13 @@ fn run(cli: Cli) -> Res<()> {
             }
             if let Some(e) = r.sync_error {
                 return Err(format!("{e}\nThe {n} items are saved on this device and go to the server with the next sync; don't import {file} again.").into());
+            }
+            if r.stopped {
+                match n {
+                    0 => say!("Stopped. Nothing was imported, so you can import {file} again."),
+                    _ => say!("Stopped after {n} items, which are in your vaults. Importing {file} again would add them twice: add what's missing by hand, or delete what was imported and import it again."),
+                }
+                return Ok(());
             }
             if r.skipped.is_empty() {
                 say!("Imported {n} items. Delete {file} now: it holds your passwords unencrypted.");
@@ -2434,6 +2867,16 @@ fn show_team(v: &plaintext_client::plaintext_core::api::TeamView, s: &S) -> Res<
 }
 
 fn local_day(t: u64) -> String {
+    local(t, false)
+}
+
+/// A Unix ms time as the local date and minute: `2026-12-20 14:03`.
+fn local_time(ms: u64) -> String {
+    local(ms / 1000, true)
+}
+
+fn local(t: u64, minute: bool) -> String {
+    let hm = |h: i64, m: i64| if minute { format!(" {h:02}:{m:02}") } else { String::new() };
     #[cfg(unix)]
     {
         // SAFETY: localtime_r only writes the `tm` it's given.
@@ -2441,10 +2884,10 @@ fn local_day(t: u64) -> String {
         if let Ok(at) = libc::time_t::try_from(t)
             && !unsafe { libc::localtime_r(&at, &mut tm) }.is_null()
         {
-            return format!("{}-{:02}-{:02}", i64::from(tm.tm_year) + 1900, tm.tm_mon + 1, tm.tm_mday);
+            return format!("{}-{:02}-{:02}{}", i64::from(tm.tm_year) + 1900, tm.tm_mon + 1, tm.tm_mday, hm(tm.tm_hour.into(), tm.tm_min.into()));
         }
     }
-    format!("{} UTC", import::days_to_date((t / 86400).min(i64::MAX as u64) as i64))
+    format!("{}{} UTC", import::days_to_date((t / 86400).min(i64::MAX as u64) as i64), hm((t % 86400 / 3600) as i64, (t % 3600 / 60) as i64))
 }
 
 /// Whether a change the server didn't take still waits on this device for the next
@@ -2508,6 +2951,49 @@ fn attach(s: &mut S, vid: &Hex, id: Hex, mut it: Item, name: &str, data: &[u8]) 
 
 #[cfg(test)]
 mod tests {
+    /// A kind's fields fill in by label and keep their kind; sections by name; slashes in labels; one label in two
+    /// sections needs its section.
+    #[test]
+    fn fields_by_label_and_section() {
+        use super::item::template;
+        let mut it = template("card");
+        super::set_field(&mut it, "number", "text", "4111").unwrap();
+        super::set_field(&mut it, "Verification number", "concealed", "123").unwrap();
+        super::set_field(&mut it, "Bank/Phone", "text", "555").unwrap();
+        super::set_field(&mut it, "bank/phone", "text", "556").unwrap();
+        super::set_field(&mut it, "/TCP/IP", "text", "x").unwrap();
+        super::set_field(&mut it, "TCP/IP", "text", "y").unwrap();
+        let f = |label: &str| it.sections.iter().flat_map(|s| &s.fields).find(|f| f.label == label).unwrap().clone();
+        assert_eq!((f("Number").kind.as_str(), f("Number").value.as_str()), ("card_number", "4111"));
+        assert_eq!(f("Verification number").value, "123");
+        assert_eq!(it.sections.iter().filter(|s| s.title == "Bank").map(|s| s.fields.len()).sum::<usize>(), 1);
+        assert_eq!(f("Phone").value, "556");
+        assert_eq!(f("TCP/IP").value, "y", "a label with a slash, matched whole");
+        super::set_field(&mut it, "Work/Phone", "text", "1").unwrap();
+        assert!(super::set_field(&mut it, "Phone", "text", "2").unwrap_err().to_string().contains("name one as Section/Phone"));
+        // Two of one label in one section (an import can make that): the first gets it.
+        it.sections.iter_mut().find(|s| s.title == "Work").unwrap().fields.push(super::Field { label: "Phone".into(), kind: "text".into(), ..Default::default() });
+        super::set_field(&mut it, "Work/Phone", "text", "3").unwrap();
+        assert_eq!(it.sections.iter().find(|s| s.title == "Work").unwrap().fields.iter().map(|f| f.value.as_str()).collect::<Vec<_>>(), ["3", ""]);
+    }
+
+    /// A passkey by its site, or USER@SITE among several there.
+    #[test]
+    fn passkey_by_site() {
+        use plaintext_client::plaintext_core::{api::B64, item::Passkey};
+        let pk = |rp: &str, user: &str, id: u8| Passkey { rp_id: rp.into(), credential_id: B64(vec![id; 6]), user_handle: B64(vec![]), user_name: user.into(), private_key: B64(vec![]), counter: 0, created: 0, extra: Default::default() };
+        let it = super::Item { title: "GitHub".into(), passkeys: vec![pk("github.com", "me", 1), pk("github.com", "a@b.c", 2), pk("gist.github.com", "me", 3)], ..Default::default() };
+        assert_eq!(super::passkey_id(&it, "gist.github.com").unwrap(), [3; 6]);
+        assert_eq!(super::passkey_id(&it, "a@b.c@github.com").unwrap(), [2; 6]);
+        assert!(super::passkey_id(&it, "github.com").unwrap_err().to_string().contains("USER@SITE, or by the start of its id (me@github.com AQEBAQEB, a@b.c@github.com AgICAgIC)"));
+        // Registered again for the same user: told apart by the start of the id (`get --json` shows it).
+        let it = super::Item { title: "GitHub".into(), passkeys: vec![pk("github.com", "me", 1), pk("github.com", "me", 2)], ..Default::default() };
+        assert!(super::passkey_id(&it, "me@github.com").is_err());
+        assert_eq!(super::passkey_id(&it, "AgIC").unwrap(), [2; 6]);
+        assert!(super::passkey_id(&it, "Ag").is_err(), "too short to be an id");
+        assert!(super::passkey_id(&it, "x.com").is_err());
+    }
+
     /// 1971-01-01 00:00 UTC is that day or the one before, wherever this runs.
     #[test]
     fn local_day() {

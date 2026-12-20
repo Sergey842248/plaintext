@@ -7281,6 +7281,33 @@ fn agent_activity_pages_names_items_and_clears() {
     let _ = std::fs::remove_file(&path);
 }
 
+#[test]
+fn a_move_to_another_account_re_encrypts_it_there() {
+    let ((home, p1), (work, p2)) = (server(), server());
+    let (_, mut a) = join(Http::new(&home), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let (_, mut b) = join(Http::new(&work), "alice", "work pw", Some("first-run-code"), "laptop");
+    a.sync().unwrap();
+    b.sync().unwrap();
+    let (from, to) = (a.default_vault().unwrap(), b.default_vault().unwrap());
+    let id = plaintext_core::new_item_id();
+    let mut it = item("Bank", "pw-1");
+    it.files.push(a.upload_file(&from, "statement.pdf", b"%PDF statement").unwrap());
+    a.put_item(&from, id, it).unwrap();
+    let nid = a.move_to_account(&from, id, &mut b, &to).unwrap();
+    b.sync().unwrap();
+    a.sync().unwrap();
+    let moved = b.vaults[&to].get(&nid).unwrap().clone();
+    assert_eq!((moved.title.as_str(), moved.password.as_str()), ("Bank", "pw-1"));
+    assert_eq!(b.download_file(&to, &moved.files[0]).unwrap(), b"%PDF statement", "uploaded again, under the other account's key");
+    assert!(a.vaults[&from].get(&id).is_none(), "the original is gone");
+    // An item that isn't there moves nowhere, and nothing lands in the other account.
+    assert!(a.move_to_account(&from, id, &mut b, &to).is_err());
+    assert_eq!(b.items(Some(&to), false).count(), 1);
+    for p in [p1, p2] {
+        let _ = std::fs::remove_file(p);
+    }
+}
+
 /// An agent makes a vault that's its owner's too, and the server never lets it widen anyone's access there, its own
 /// included, nor take the vault from its owner (DESIGN "Agents"), even from an app that doesn't check.
 #[test]

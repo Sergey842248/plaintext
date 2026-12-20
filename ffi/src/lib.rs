@@ -2395,30 +2395,7 @@ impl PlaintextApp {
     /// good, and the site won't take it again.
     pub fn remove_passkey(&self, account: String, vault: String, id: String, credential_id: Vec<u8>) -> Res<()> {
         let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
-        self.local_first(&account, &vid, |s| {
-            // From the server's latest copy: a stale one would be a change made before
-            // another device's, and the merge gives back the passkeys such a change lacks.
-            // Offline it waits here, and comes back only if the item changes elsewhere first.
-            match s.pull(&vid) {
-                Err(ClientError::Network(_) | ClientError::Server(500..=506 | 508.., _)) => {}
-                r => r?,
-            }
-            let mut it = get_item(s, &vid, &iid)?;
-            let before = it.passkeys.len();
-            it.passkeys.retain(|p| p.credential_id.0 != credential_id);
-            if it.passkeys.len() == before {
-                return Ok(());
-            }
-            // Earlier versions hold whole items, private keys included, and restoring
-            // never brings passkeys back: drop the key from them too.
-            let cid = serde_json::to_value(core::api::B64(credential_id)).expect("JSON");
-            for h in &mut it.history {
-                if let Some(a) = h.get_mut("passkeys").and_then(|v| v.as_array_mut()) {
-                    a.retain(|p| p["credential_id"] != cid);
-                }
-            }
-            Ok(s.put_item(&vid, iid, it)?)
-        })
+        self.local_first(&account, &vid, |s| Ok(s.remove_passkey(&vid, iid, &credential_id)?))
     }
 
     pub fn download_file(&self, account: String, vault: String, id: String, file: String) -> Res<Vec<u8>> {

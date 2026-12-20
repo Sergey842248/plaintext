@@ -1,0 +1,165 @@
+//! Item commands end to end through the real CLI, as an agent that may see and delete in two vaults: kinds and
+//! sections, favorites, archive, filters, history and restoring a version, attachments and passkeys taken off,
+//! Watchtower's dismissed two-factor suggestions, moving, an import's dry run and the server's version.
+
+use std::process::{Command, Stdio};
+
+use plaintext_client::plaintext_core::api::{B64, Changes, Contents, Policy};
+use plaintext_client::plaintext_core::item::{Item, Passkey};
+use plaintext_client::{Http, Session};
+
+fn server() -> String {
+    let path = std::env::temp_dir().join(format!("plaintext-items-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        tokio::runtime::Runtime::new().unwrap().block_on(async move {
+            let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            tx.send(l.local_addr().unwrap()).unwrap();
+            plaintext_server::serve(l, db, Default::default()).await.unwrap();
+        });
+    });
+    format!("http://{}", rx.recv().unwrap())
+}
+
+/// The CLI as the agent with `key`: (exit success, stdout and stderr).
+fn cli(url: &str, key: &str, args: &[&str]) -> (bool, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_plaintext")).args(args).env("PLAINTEXT_SERVER", url).env("PLAINTEXT_AGENT_KEY", key).stdin(Stdio::null()).output().unwrap();
+    (out.status.success(), format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+}
+
+fn ok(url: &str, key: &str, args: &[&str]) -> String {
+    let (ok, out) = cli(url, key, args);
+    assert!(ok, "{args:?}: {out}");
+    out
+}
+
+/// The item titled `title` in vault `v`, as the owner sees it after a sync.
+fn find(s: &mut Session<Http>, v: &plaintext_client::plaintext_core::api::Hex, title: &str) -> Option<Item> {
+    s.sync().unwrap();
+    s.items(Some(v), false).find(|(_, _, i)| i.title == title).map(|(_, _, i)| i.clone())
+}
+
+#[test]
+fn item_commands_end_to_end() {
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let (work, home) = (alice.create_vault("Work").unwrap(), alice.create_vault("Home").unwrap());
+    let all = Policy { contents: Contents::See, changes: Changes::Delete, tags: vec![], ask: false, compare: false };
+    let (key, _) = alice.new_agent_with("helper", &[(work, all.clone()), (home, all)], false, None, |e| e.to_string()).unwrap();
+
+    // whoami names the server and its version.
+    let who = ok(&url, &key, &["whoami"]);
+    assert!(who.contains(&format!("server {url}, version ")), "{who}");
+
+    // A kind's fields fill in by label, keeping their kind; Section/label makes a section.
+    ok(&url, &key, &["add", "Visa", "--vault", "Work", "--kind", "card", "--field", "Number=4111111111111111", "--field", "Bank/Phone=555", "--tag", "money"]);
+    let visa = find(&mut alice, &work, "Visa").unwrap();
+    let number = visa.sections.iter().flat_map(|s| &s.fields).find(|f| f.label == "Number").unwrap();
+    assert_eq!((visa.kind.as_str(), number.kind.as_str(), number.value.as_str()), ("card", "card_number", "4111111111111111"));
+    assert!(visa.sections.iter().any(|s| s.title == "Bank" && s.fields[0].label == "Phone" && s.fields[0].value == "555"), "{:?}", visa.sections);
+    let (_, unknown) = cli(&url, &key, &["add", "Thing", "--vault", "Work", "--kind", "gizmo"]);
+    assert!(unknown.contains("isn't one of Plaintext's kinds"), "{unknown}");
+
+    // A login fills only on its exact websites unless told otherwise.
+    ok(&url, &key, &["add", "GitHub", "--vault", "Work", "--username", "me", "--url", "https://github.com", "--generate"]);
+    assert!(find(&mut alice, &work, "GitHub").unwrap().exact_host);
+    ok(&url, &key, &["edit", "GitHub", "--any-subdomain"]);
+    let gh = find(&mut alice, &work, "GitHub").unwrap();
+    assert!(!gh.exact_host && gh.history.len() == 1);
+
+    // Favorites change without a new version; ls filters.
+    ok(&url, &key, &["edit", "GitHub", "--favorite"]);
+    let gh = find(&mut alice, &work, "GitHub").unwrap();
+    assert!(gh.favorite && gh.history.len() == 1, "no version for a favorite");
+    let favs = ok(&url, &key, &["ls", "--favorites"]);
+    assert!(favs.contains("GitHub") && !favs.contains("Visa"), "{favs}");
+    let cards = ok(&url, &key, &["ls", "--kind", "card"]);
+    assert!(cards.contains("Visa") && !cards.contains("GitHub"), "{cards}");
+    ok(&url, &key, &["edit", "Visa", "--notes", "the blue one"]);
+    let first = |args: &[&str]| ok(&url, &key, args).lines().next().unwrap_or_default().to_string();
+    assert!(first(&["ls", "--sort", "changed"]).contains("Visa"), "the last changed first");
+    assert!(first(&["ls"]).contains("GitHub"), "by title");
+    let tagged = ok(&url, &key, &["ls", "--tag", "money"]);
+    assert!(tagged.contains("Visa") && !tagged.contains("GitHub"), "{tagged}");
+
+    // Archive: out of ls, in ls --archived, back again, no new version.
+    ok(&url, &key, &["archive", "Visa"]);
+    assert!(!ok(&url, &key, &["ls"]).contains("Visa"));
+    assert!(ok(&url, &key, &["ls", "--archived"]).contains("Visa"));
+    assert!(find(&mut alice, &work, "Visa").unwrap().archived);
+    ok(&url, &key, &["unarchive", "Visa"]);
+    let visa = find(&mut alice, &work, "Visa").unwrap();
+    assert!(!visa.archived && visa.history.len() == 1, "only the notes edit made a version");
+    // An archived exact match doesn't hide a live loose one, nor a no-op edit make a version.
+    ok(&url, &key, &["add", "Visa old", "--vault", "Work", "--kind", "card"]);
+    ok(&url, &key, &["archive", "Visa old"]);
+    let found = ok(&url, &key, &["ls", "visa old"]);
+    assert!(found.is_empty(), "{found}");
+    ok(&url, &key, &["archive", "Visa"]);
+    ok(&url, &key, &["unarchive", "Visa old"]);
+    let found = ok(&url, &key, &["ls", "visa"]);
+    assert!(found.contains("Visa old"), "{found}");
+    ok(&url, &key, &["unarchive", "Visa"]);
+    ok(&url, &key, &["rm", "Visa old"]);
+    assert!(ok(&url, &key, &["edit", "Visa", "--tag", "money"]).contains("Nothing to change"));
+
+    // History and restoring a version; get shows the old password.
+    let first = gh.password.clone();
+    ok(&url, &key, &["edit", "GitHub", "--generate", "--title", "GitHub (work)"]);
+    let hist = ok(&url, &key, &["history", "GitHub (work)"]);
+    assert!(hist.contains("now") && hist.contains("Password changed") && hist.contains("Renamed from") && hist.contains("--version N"), "{hist}");
+    assert!(!hist.contains(&first), "no secret in history");
+    assert!(ok(&url, &key, &["get", "GitHub (work)"]).contains(&format!("old password {first}")));
+    let (bad, out) = cli(&url, &key, &["restore", "GitHub (work)", "--version", "9"]);
+    assert!(!bad && out.contains("no version 9"), "{out}");
+    ok(&url, &key, &["restore", "GitHub (work)", "--version", "1"]);
+    let back = find(&mut alice, &work, "GitHub").unwrap();
+    assert_eq!(back.password, first);
+
+    // Taking an attachment or a passkey off is for good, which only people do (the passkey part is the client's
+    // `remove_passkey`, tested with the apps; `passkey_id` has unit tests).
+    let id = alice.items(Some(&work), false).find(|(_, _, i)| i.title == "GitHub").unwrap().1;
+    let mut it = back.clone();
+    it.files.push(alice.upload_file(&work, "codes.txt", b"recovery codes").unwrap());
+    let pk = |user: &str, cid: u8| Passkey { rp_id: "github.com".into(), credential_id: B64(vec![cid; 16]), user_handle: B64(vec![1]), user_name: user.into(), private_key: B64(vec![cid; 32]), counter: 0, created: 0, extra: Default::default() };
+    it.passkeys = vec![pk("me", 7), pk("other", 8)];
+    alice.put_item(&work, id, it).unwrap();
+    for what in [["--attachment", "codes.txt"], ["--passkey", "other@github.com"]] {
+        let (bad, out) = cli(&url, &key, &["rm", "GitHub", what[0], what[1]]);
+        assert!(!bad && out.contains("only people take attachments and passkeys off"), "{out}");
+    }
+    let gh = find(&mut alice, &work, "GitHub").unwrap();
+    assert!(gh.files.len() == 1 && gh.passkeys.len() == 2);
+
+    // Watchtower: dismissing the two-factor suggestion is the people's (an agent's try is refused); a dismissed one
+    // leaves the list and is listed with --dismissed.
+    let flags = |out: &str| out.lines().any(|l| l.starts_with("GitHub") && l.contains("no 2FA code saved"));
+    assert!(flags(&ok(&url, &key, &["watchtower"])));
+    for what in ["--dismiss", "--show-again"] {
+        let (bad, out) = cli(&url, &key, &["watchtower", what, "GitHub"]);
+        assert!(!bad && out.contains("only people dismiss"), "{out}");
+    }
+    let mut it = gh.clone();
+    it.exclude("no_two_factor", true);
+    alice.put_item(&work, id, it).unwrap();
+    assert!(!flags(&ok(&url, &key, &["watchtower"])));
+    assert!(ok(&url, &key, &["watchtower", "--dismissed"]).contains("GitHub"));
+
+    // Moving to another vault, by name. An agent has one account.
+    let (bad, out) = cli(&url, &key, &["mv", "Visa", "Home", "--to-account", "bob"]);
+    assert!(!bad && out.contains("an agent has one account"), "{out}");
+    let moved = ok(&url, &key, &["mv", "Visa", "Home"]);
+    assert!(moved.contains("Moved Visa to Home"), "{moved}");
+    assert!(find(&mut alice, &work, "Visa").is_none() && find(&mut alice, &home, "Visa").is_some());
+
+    // An import's dry run says what the file holds and imports nothing.
+    let file = std::env::temp_dir().join(format!("plaintext-items-{}.json", hex::encode(plaintext_client::plaintext_core::crypto::random::<4>())));
+    std::fs::write(&file, r#"{"encrypted":false,"folders":[],"items":[{"type":1,"name":"Old mail","login":{"username":"me","password":"pw"}},{"type":2,"name":"Note","notes":"n","secureNote":{"type":0}}]}"#).unwrap();
+    let plan = ok(&url, &key, &["import", "bitwarden", file.to_str().unwrap(), "--vault", "Home", "--dry-run"]);
+    let _ = std::fs::remove_file(&file);
+    assert!(plan.contains("holds 2 items and 0 attachments") && plan.contains("2 items, 0 attachments → Home") && plan.contains("Nothing is imported"), "{plan}");
+    assert!(find(&mut alice, &home, "Old mail").is_none());
+}

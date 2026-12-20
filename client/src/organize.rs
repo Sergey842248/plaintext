@@ -603,6 +603,36 @@ impl<T: AsyncTransport> Session<T> {
         Ok(nid)
     }
 
+    /// `move_item_async` to a vault of another account (`other`, a person's: an agent has one account), its
+    /// attachments re-encrypted for it. The copy goes in first, so a failure on the way leaves the original where it
+    /// was. Returns the copy's id.
+    pub async fn move_to_account_async<U: AsyncTransport>(&mut self, from: &Hex, id: Hex, other: &mut Session<U>, to: &Hex) -> Result<Hex> {
+        if self.keyring.owner.is_some() || other.keyring.owner.is_some() {
+            return Err(Error::Refused("an agent has one account, so it moves items only between its own vaults".into()));
+        }
+        self.writable_async(from).await?;
+        other.writable_async(to).await?;
+        let mut item = self.vaults.get(from).and_then(|v| v.get(&id)).filter(|i| !i.is_trashed()).cloned().ok_or(Error::NotFound("that item".into()))?;
+        let hash = item_hash(&item);
+        for f in &mut item.files {
+            let data = zeroize::Zeroizing::new(self.download_file_async(from, f).await?);
+            *f = other.upload_file_async(to, &f.name, &data).await?;
+        }
+        let nid = plaintext_core::new_item_id();
+        other.put_new_async(to, nid, item).await?;
+        let (r, gone) = self.delete_originals_async(from, &[(id, hash)]).await;
+        if !gone.contains(&id) {
+            let why = r.err().map_or("it changed meanwhile".to_string(), |e| e.to_string());
+            return Err(Error::Refused(format!("copied to the other account as {nid}, but the original stayed where it was ({why})")));
+        }
+        Ok(nid)
+    }
+
+    /// See `move_to_account_async`.
+    pub fn move_to_account<U: AsyncTransport>(&mut self, from: &Hex, id: Hex, other: &mut Session<U>, to: &Hex) -> Result<Hex> {
+        crate::block_on(self.move_to_account_async(from, id, other, to))
+    }
+
     /// See `merge_items_async`.
     pub fn merge_items(&mut self, vault: &Hex, keep: Hex, others: &[Hex], trash: bool) -> Result<Vec<String>> {
         crate::block_on(self.merge_items_async(vault, keep, others, trash))

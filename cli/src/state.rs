@@ -529,16 +529,20 @@ pub fn open_now() -> Res<S> {
         }
         return Ok(s);
     }
-    let cfg = load_config()?;
-    let mut s = match resume(&cfg) {
+    open_for(&load_config()?)
+}
+
+/// One of the person's accounts, unlocked and synced (`open_now` for `cfg`).
+pub fn open_for(cfg: &Config) -> Res<S> {
+    let mut s = match resume(cfg) {
         Some(s) => s,
-        None => unlock(&cfg)?,
+        None => unlock(cfg)?,
     };
     load_snapshots(&mut s);
     match sync(&mut s) {
         Err(Error::Server(401, _)) => {
-            let _ = forget(&cfg, false); // unlocking replaces it
-            s = unlock(&cfg)?;
+            let _ = forget(cfg, false); // unlocking replaces it
+            s = unlock(cfg)?;
             load_snapshots(&mut s);
             sync(&mut s)?;
         }

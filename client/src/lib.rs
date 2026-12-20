@@ -2086,6 +2086,11 @@ impl<T: AsyncTransport> Session<T> {
 
     /// `find` in Recently Deleted (`trashed`) or outside it.
     pub fn find_in(&self, query: &str, vault: Option<&Hex>, trashed: bool) -> Vec<(Hex, Hex, &Item)> {
+        self.find_where(query, vault, trashed, |_| true)
+    }
+
+    /// `find_in` among the items `keep` lets through, so an exact match it leaves out doesn't hide the loose ones.
+    pub fn find_where(&self, query: &str, vault: Option<&Hex>, trashed: bool, keep: impl Fn(&Item) -> bool) -> Vec<(Hex, Hex, &Item)> {
         let q = query.to_lowercase();
         let mut exact = Vec::new();
         let mut loose = Vec::new();
@@ -2093,7 +2098,7 @@ impl<T: AsyncTransport> Session<T> {
         // character at a time.
         // One that uses them without seeing is matched on what's shown, never on a secret.
         let levels: BTreeMap<Hex, Contents> = self.vaults.keys().map(|v| (*v, self.policy(v).contents)).collect();
-        for (vid, iid, item) in self.items(vault, trashed) {
+        for (vid, iid, item) in self.items(vault, trashed).filter(|(_, _, i)| keep(i)) {
             let hit = match levels.get(&vid).copied().unwrap_or_default() {
                 Contents::Names => organize::matches(item, query),
                 Contents::Use => item.matches_shown(query),
@@ -2457,6 +2462,34 @@ impl<T: AsyncTransport> Session<T> {
     /// See `writable`.
     pub async fn writable_async(&mut self, id: &Hex) -> Result<()> {
         self.check_async(id).await.map(drop)
+    }
+
+    /// Delete a passkey from an item and push. Passkeys aren't versioned, so it's
+    /// gone for good, and the site won't take it again. Offline, the change waits
+    /// on this device like any other.
+    pub async fn remove_passkey_async(&mut self, vault: &Hex, id: Hex, credential_id: &[u8]) -> Result<()> {
+        // From the server's latest copy: a stale one would be a change made before
+        // another device's, and the merge gives back the passkeys such a change lacks.
+        // Offline it waits here, and comes back only if the item changes elsewhere first.
+        match self.pull_async(vault).await {
+            Err(Error::Network(_) | Error::Server(500..=506 | 508.., _)) => {}
+            r => r?,
+        }
+        let mut it = self.vaults.get(vault).and_then(|v| v.get(&id)).cloned().ok_or(Error::NotFound("that item".into()))?;
+        let before = it.passkeys.len();
+        it.passkeys.retain(|p| p.credential_id.0 != credential_id);
+        if it.passkeys.len() == before {
+            return Ok(());
+        }
+        // Earlier versions hold whole items, private keys included, and restoring
+        // never brings passkeys back: drop the key from them too.
+        let cid = serde_json::to_value(B64(credential_id.to_vec())).expect("JSON");
+        for h in &mut it.history {
+            if let Some(a) = h.get_mut("passkeys").and_then(|v| v.as_array_mut()) {
+                a.retain(|p| p["credential_id"] != cid);
+            }
+        }
+        self.put_item_async(vault, id, it).await
     }
 
     /// Bring back an earlier version of an item (`index` into its `history`) and
@@ -4427,6 +4460,11 @@ impl<T: Transport> Session<T> {
     /// See `restore_version_async`.
     pub fn restore_version(&mut self, vault: &Hex, id: Hex, index: usize) -> Result<()> {
         block_on(self.restore_version_async(vault, id, index))
+    }
+
+    /// See `remove_passkey_async`.
+    pub fn remove_passkey(&mut self, vault: &Hex, id: Hex, credential_id: &[u8]) -> Result<()> {
+        block_on(self.remove_passkey_async(vault, id, credential_id))
     }
 
     /// See `put_new_async`.
