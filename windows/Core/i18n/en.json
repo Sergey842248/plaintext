@@ -3,6 +3,10 @@
 "one": "Added or edited: {items} and {n} more",
 "other": "Added or edited: {items} and {n} more"
 },
+"Create {n} vaults and import": {
+"one": "Create {n} vault and import",
+"other": "Create {n} vaults and import"
+},
 "Dropped {n} unsent changes": {
 "one": "Dropped {n} unsent change",
 "other": "Dropped {n} unsent changes"
@@ -31,6 +35,10 @@
 "one": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery code left.",
 "other": "Signing in on a new device needs one of these keys, besides your password and Secret Key. {n} recovery codes left."
 },
+"Stopped after {done} of {n} items": {
+"one": "Stopped after {done} of {n} item",
+"other": "Stopped after {done} of {n} items"
+},
 "This password appeared in {n} data breaches. Change it.": {
 "one": "This password appeared in {n} data breach. Change it.",
 "other": "This password appeared in {n} data breaches. Change it."
@@ -46,6 +54,10 @@
 "With {names} and {n} more": {
 "one": "With {names} and {n} more",
 "other": "With {names} and {n} more"
+},
+"{items}, {n} attachments ({size})": {
+"one": "{items}, {n} attachment ({size})",
+"other": "{items}, {n} attachments ({size})"
 },
 "{label} · {n} bits": {
 "one": "{label} · {n} bit",

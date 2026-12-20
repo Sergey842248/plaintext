@@ -451,6 +451,53 @@ await Until(() => !m.Running.Contains("import"), "an import cut short by a lock"
 Check(m.Banner == null || m.Banner.Contains("locked during the import") || m.Banner.Contains("before it locked"), "never shows an error for it");
 m.DismissBanner();
 await m.Unlock(m.Known[0], password);
+var parts = await m.ImportPreview(acct, ImportFormat.Bitwarden, export);
+Check(parts.Length == 1 && parts[0].Name == "" && parts[0].Items > 0 && !Imports.Named(parts[0]) && Imports.NewVaults(parts).Length == 0, "the preview reads the file: a Bitwarden export has no vault names, so it goes to the default vault");
+var tooBig = Path.Combine(dir, "big.json");
+using (var big = File.Create(tooBig)) big.SetLength(Imports.Max + 1);
+var bigError = "";
+try { await m.ImportPreview(acct, ImportFormat.Bitwarden, tooBig); } catch (Exception x) { bigError = Text.Error(x); }
+File.Delete(tooBig);
+Check(bigError.Contains("over 1 GB"), "a file over 1 GB isn't read");
+var inOffice = m.Core.Items(acct, work.Id, "", false).Length;
+(ImportResult? R, string? Error)? ended = null;
+var watching = new ImportWatch();
+m.Import(acct, ImportFormat.Bitwarden, export, work.Id, watching, (r, e) => { ended = (r, e); return true; });
+await Until(() => ended != null, "importing into one vault");
+Check(ended?.R is { Stopped: false } done && m.Core.Items(acct, work.Id, "", false).Length == inOffice + done.Items && done.Items == parts[0].Items, "puts every item into the chosen vault");
+Check(watching.Step is { Stage: ImportStage.Sync } && m.Toast?.Message.StartsWith("Imported ") != true, "tells the watch how it goes, and the dialog says the end rather than a toast");
+var stopper = new ImportWatch();
+stopper.Stop();
+ended = null;
+var before = m.Core.Items(null, null, "", false).Length;
+m.Import(acct, ImportFormat.Bitwarden, export, null, stopper, (r, e) => { ended = (r, e); return true; });
+await Until(() => ended != null, "an import stopped before its first item");
+Check(ended?.R is { Stopped: true, Items: 0 } && m.Core.Items(null, null, "", false).Length == before, "imports nothing and says it stopped");
+ended = null;
+m.Import(acct, ImportFormat.Bitwarden, Path.Combine(dir, "gone.json"), null, new ImportWatch(), (r, e) => { ended = (r, e); return true; });
+await Until(() => ended != null, "an import whose file is gone");
+Check(ended is { R: null, Error: { } gone } && gone.StartsWith("Couldn't read that file") && m.Banner == null, "says so in the dialog, not on the banner");
+ended = null;
+m.Import(acct, ImportFormat.Bitwarden, export, null, new ImportWatch(), (r, e) => { ended = (r, e); return true; });
+m.Lock();
+await Until(() => !m.Importing, "an import from the dialog cut short by a lock");
+Check(ended == null && (m.Banner == null || m.Banner.Contains("locked during the import") || m.Banner.Contains("before it locked")), "leaves the dialog (closed by the lock) out, and says what happened on the banner");
+m.DismissBanner();
+await m.Unlock(m.Known[0], password);
+ImportPart Part(string name, string? to) => new(name, 1, 0, 0, to);
+ImportPart[] fileParts = [Part("Personal", null), Part("Work", null), Part("work", null), Part("", null), Part("Shared", null), Part("Family", "v1")];
+Check(Imports.NewVaults(fileParts).SequenceEqual(["Work", "Shared"]), "each new vault once, as the import makes it");
+Check(Imports.Gather(fileParts, x => Imports.Named(x) ? (x.Name, ImportTo.New) : (L("Your default vault"), ImportTo.Default)).Select(o => (o.Name, o.Items)).SequenceEqual([("Your default vault", 2UL), ("Work", 2UL), ("Shared", 1UL), ("Family", 1UL)])
+    && Imports.Same("Work", "wORK") && !Imports.Same("Ärzte", "ärzte"), "the end gathers what went to the same vault, matching names as the import does");
+Check(Imports.AndList(["Work", "Shared", "Home"]) == "Work, Shared and Home" && Imports.Button(2, null) == "Create 2 vaults and import" && Imports.Button(0, null) == "Import" && Imports.Button(2, "Family") == "Import into Family", "the Import button says what it does");
+Check(Imports.Goes(Part("Work", null), "Work", ImportTo.New) == "1 item → new vault Work" && Imports.Counts(3, 2, 2048) == "3 items, 2 attachments (2 KB)", "each vault's line says where it goes");
+ImportStep Step(ImportStage stage, uint done, uint total, ulong bytes) => new(stage, done, total, bytes, 100, "");
+ImportStep[] steps = [Step(ImportStage.Vaults, 0, 2, 0), Step(ImportStage.Vaults, 2, 2, 0), Step(ImportStage.Items, 5, 10, 0), Step(ImportStage.Attachments, 1, 3, 40), Step(ImportStage.Attachments, 3, 3, 100), Step(ImportStage.Sync, 1, 2, 0), Step(ImportStage.Sync, 2, 2, 0)];
+var fill = steps.Select(x => Imports.Fraction(x, true, true)).ToArray();
+Check(fill.Zip(fill.Skip(1)).All(z => z.First <= z.Second) && fill[0] == 0 && fill[^1] == 1 && Imports.Fraction(Step(ImportStage.Sync, 2, 2, 0), false, false) == 1, "the bar only fills, from empty to full");
+Check(Imports.Status(steps[2]) == "Saving items 5 of 10" && Imports.Status(Step(ImportStage.Items, 412, 1252, 0)) == "Saving items 412 of 1,252" && Imports.Status(steps[5] with { Vault = "Work" }) == "Syncing Work…"
+    && Imports.Status(steps[3]) == "Uploading attachments 1 of 3 (40 B of 100 B)", "the status line counts what it's doing");
+Check(Imports.Stopped(0, []) == "Nothing was imported. You can import this file again." && Imports.Stopped(3, ["Work"]).StartsWith("They're in your vaults. It made the vault Work. Importing this file again would add them twice"), "a stop says what's there and whether to import again");
 
 await m.Save(acct, vault, null, Ffi.NewItemId(), Ffi.ItemTemplate("login") with { Title = "Forum", Password = "password1" });
 var weak = new ItemRef(acct, vault, Ffi.NewItemId());

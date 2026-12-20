@@ -95,7 +95,7 @@ static class Dialogs
         return t;
     }
 
-    static ComboBox Choice(string header, IEnumerable<string> names, int selected)
+    static ComboBox Choice(string? header, IEnumerable<string> names, int selected)
     {
         var c = new ComboBox { Header = header, ItemsSource = names.ToList(), HorizontalAlignment = HorizontalAlignment.Stretch };
         c.SelectedIndex = Math.Max(0, selected);
@@ -210,25 +210,226 @@ static class Dialogs
             (ImportFormat.Cxf, L("Credential Exchange (.json)"))];
 
 
-    /// <summary>Import: the format and account, then the file.</summary>
+    /// <summary>
+    /// Import, in one dialog (UI.md "Import on Linux"): the format (and account), then the file; what's in it and where
+    /// it goes, before anything is written; a bar while it imports, which asks before it stops; and what it did. Only one
+    /// ContentDialog can be up, so each step replaces the last in it, the Stop question too.
+    /// </summary>
     public static async Task Import(Model model, XamlRoot root)
     {
         var accounts = model.Accounts;
         if (accounts.Length == 0) return;
+        if (model.Importing) { model.Flash(L("Still importing the last file")); return; }
+        // Into starts on the vault Import was pressed from (the one in view), when it takes items.
+        var shown = model.Filter as Filter.Vault;
         var format = Choice(L("Format"), Formats.Select(f => f.Name), 0);
-        var account = accounts.Length > 1 ? Choice(L("Account"), accounts.Select(AccountName), 0) : null;
-        var into = Muted("", 12);
-        // A Credential Exchange file goes into the default vault, as the other apps import one.
-        void Into() => into.Text = Formats[format.SelectedIndex].Format == ImportFormat.Cxf ? L("Items go into your default vault.") : L("Items go into vaults with the same names as in your old password manager.");
-        format.SelectionChanged += (_, _) => Into();
-        Into();
-        var content = Col(12, format, account, into,
-            Note(L("Export unencrypted from your old password manager, import here, then delete the export file.")));
-        content.MaxWidth = 420;
-        if (await Make(root, L("Import"), content, L("Choose file…")).ShowAsync() != ContentDialogResult.Primary) return;
-        var (f, a) = (Formats[format.SelectedIndex].Format, accounts[account?.SelectedIndex ?? 0].Id);
-        if (await Files.Open(model) is string path) model.Import(a, f, path);
+        // The account of the vault in view, even one only viewed.
+        var account = accounts.Length > 1 ? Choice(L("Account"), accounts.Select(AccountName), Array.FindIndex(accounts, a => a.Id == shown?.Account)) : null;
+        var error = SharingPage.ErrorText();
+        var first = Col(12, format, account,
+            Muted(L("Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file."), 12),
+            Note(L("Export unencrypted from your old password manager, import here, then delete the export file.")), error);
+        var d = Make(root, L("Import"), Step(first), L("Choose file…"));
+        // 0 the file, 1 what's in it, 2 importing, 3 what it did.
+        var step = 0;
+        var open = true;
+        d.Closed += (_, _) => open = false;
+        Action? primary = null;
+        Action? closing = null;
+        d.PrimaryButtonClick += (_, e) => { e.Cancel = true; primary?.Invoke(); };
+        // While it imports, closing asks first. A lock or closing the window to the notification area closes it, and the
+        // import goes on: its end shows as a toast, or on the banner.
+        d.Closing += (_, e) => { if (step == 2 && !model.Locked && MainWindow.Instance.AppWindow.IsVisible) { e.Cancel = true; closing?.Invoke(); } };
+
+        void Report(ImportResult? r, string? err, List<ImportDestination> outs)
+        {
+            step = 3;
+            var body = Col(12);
+            if (r is { Stopped: true })
+            {
+                var total = outs.Aggregate(0UL, (n, o) => n + o.Items);
+                body.Children.Add(T(Lf("Stopped after {done} of {n} items", ("done", L10n.Grouped(r.Items)), ("n", total)), 20, semibold: true));
+                body.Children.Add(T(Imports.Stopped(r.Items, outs.Where(o => o.To == ImportTo.New).Select(o => o.Name).ToArray())));
+            }
+            else if (r != null)
+            {
+                body.Children.Add(T(Lf("Imported {n} items.", ("n", r.Items)), 20, semibold: true));
+                foreach (var o in outs)
+                {
+                    // After a failed upload the warning below says which attachments are missing, so no counts of them here.
+                    var what = r.Skipped > 0 ? Lf("{n} items", ("n", o.Items)) : Imports.Counts(o.Items, o.Attachments, o.Bytes);
+                    body.Children.Add(Col(0, T(o.Name), Muted(o.To == ImportTo.New ? $"{what} · {L10n.Lower(L("New vault"))}" : what, 12)));
+                }
+            }
+            else
+            {
+                body.Children.Add(T(L("Couldn't import"), 20, semibold: true));
+                body.Children.Add(T(err ?? ""));
+            }
+            if (r?.Warning != null) body.Children.Add(Note(Lookup(r.Warning)));
+            Show(L("Import"), body, "", L("Done"), ContentDialogButton.Close);
+        }
+
+        void Start(string a, ImportFormat f, string path, VaultInfo? to, List<ImportDestination> outs, bool makes, bool attachments)
+        {
+            step = 2;
+            var status = T(makes ? L("Making vaults…") : L("Importing…"), semibold: true);
+            var bar = new ProgressBar { Maximum = 1, MinHeight = 6 };
+            AutomationProperties.SetName(bar, L("Importing…"));
+            var running = Col(12, status, bar, Muted(L("Keep Plaintext open until it's done."), 12));
+            var watch = new ImportWatch();
+            void Progress() => Show(L("Import"), running, "", watch.Stopping ? "" : L("Stop importing"));
+            var asking = false;
+            void Ask()
+            {
+                // Stopping already: it ends after the item it's on.
+                if (watch.Stopping) return;
+                asking = true;
+                closing = () => { asking = false; closing = Ask; primary = null; Progress(); }; // Keep importing
+                primary = () =>
+                {
+                    watch.Stop();
+                    asking = false;
+                    status.Text = L("Stopping after this item…");
+                    closing = primary = null;
+                    Progress();
+                };
+                Show(L("Stop importing?"), T(L("It stops after the item it's on. What it imported by then stays in your vaults, so importing this file again would add those items twice.")), L("Stop"), L("Keep importing"), ContentDialogButton.Close);
+            }
+            closing = Ask;
+            primary = null;
+            Progress();
+            stopQuestion = () => { if (!open) return false; if (!asking) closing?.Invoke(); return true; };
+            // The bar follows the import ten times a second, while it runs.
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+            timer.Tick += (_, _) =>
+            {
+                if (!open) { timer.Stop(); return; }
+                if (watch.Step is not { } s) return;
+                bar.Value = Imports.Fraction(s, makes, attachments);
+                status.Text = watch.Stopping ? L("Stopping after this item…") : Imports.Status(s);
+            };
+            timer.Start();
+            model.Import(a, f, path, to?.Id, watch, (r, err) =>
+            {
+                timer.Stop();
+                closing = primary = null;
+                stopQuestion = null;
+                if (!open) return false;
+                Report(r, err, outs);
+                return true;
+            });
+        }
+
+        void Summary(string a, ImportFormat f, string path, ImportPart[] parts, string? start, string? viewOnly)
+        {
+            step = 1;
+            var vaults = model.Vaults.Where(v => v.AccountId == a && v.Role is Role r && r != Role.Reader).ToArray();
+            var (items, files, bytes) = parts.Aggregate((0UL, 0UL, 0UL), (t, p) => (t.Item1 + p.Items, t.Item2 + p.Attachments, t.Item3 + p.Bytes));
+            var body = Col(12, T(Lf("{counts} in {file}", ("counts", Imports.Counts(items, files, bytes)), ("file", Path.GetFileName(path))), semibold: true));
+            var named = parts.Any(Imports.Named);
+            var made = Imports.NewVaults(parts);
+            var firstVault = Math.Max(0, Array.FindIndex(vaults, v => v.Id == start) is var i && i >= 0 ? i : Array.FindIndex(vaults, v => v.IsDefault));
+            var into = Choice(named ? null : L("Into"), vaults.Select(v => Text.VaultName(v.Name)), firstVault);
+            var group = "import" + Environment.TickCount64;
+            var same = new RadioButton { GroupName = group, IsChecked = true, Content = Col(2, T(L("Vaults with the same names")), made.Length == 0 ? null : Muted(Lf("Makes {names}", ("names", Imports.AndList(made))), 12)) };
+            var other = new RadioButton { GroupName = group, Content = T(L("Put everything into")) };
+            var rows = parts.Select(p => Muted("", 12)).ToArray();
+            if (named)
+            {
+                for (var k = 0; k < parts.Length; k++) body.Children.Add(Col(0, T(parts[k].Name.Length == 0 ? L("Without a vault") : parts[k].Name), rows[k]));
+                body.Children.Add(Label(L("Where it goes")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+                body.Children.Add(same);
+                body.Children.Add(other);
+                body.Children.Add(into.Also(c => { c.Margin = new Thickness(28, 0, 0, 0); AutomationProperties.SetName(c, L("Put everything into")); }));
+                // Picking a vault picks that choice too.
+                into.SelectionChanged += (_, _) => other.IsChecked = true;
+            }
+            else
+            {
+                body.Children.Add(into);
+                if (viewOnly != null)
+                {
+                    var name = Text.VaultName(viewOnly);
+                    body.Children.Add(Muted(vaults.Length > firstVault ? Lf("You can only view {name}, so Into starts on {vault}.", ("name", name), ("vault", Text.VaultName(vaults[firstVault].Name)))
+                        : Lf("You can only view {name}, so Into starts on your default vault.", ("name", name)), 12));
+                }
+            }
+            // The chosen vault, when everything goes into one.
+            VaultInfo? Chosen() => named && same.IsChecked == true ? null : vaults.ElementAtOrDefault(into.SelectedIndex);
+            (string, ImportTo) Dest(ImportPart p) => (Chosen(), p.Vault) switch
+            {
+                ({ } v, _) => (Text.VaultName(v.Name), ImportTo.Have),
+                (null, { } id) => (model.Vault(a, id) is { } v ? Text.VaultName(v.Name) : L("your vault"), ImportTo.Have),
+                (null, null) when !Imports.Named(p) => (L("Your default vault"), ImportTo.Default),
+                _ => (p.Name, ImportTo.New),
+            };
+            void Refresh()
+            {
+                for (var k = 0; k < parts.Length; k++) { var (n, to) = Dest(parts[k]); rows[k].Text = Imports.Goes(parts[k], n, to); }
+                var c = Chosen();
+                d.PrimaryButtonText = Imports.Button(c == null ? made.Length : 0, c == null ? null : Text.VaultName(c.Name));
+            }
+            same.Checked += (_, _) => Refresh();
+            other.Checked += (_, _) => Refresh();
+            into.SelectionChanged += (_, _) => Refresh();
+            primary = () =>
+            {
+                if (model.Importing) { model.Flash(L("Still importing the last file")); return; }
+                var to = Chosen();
+                Start(a, f, path, to, Imports.Gather(parts, Dest), to == null && made.Length > 0, files > 0);
+            };
+            Show(L("Import"), body, "", L("Cancel"));
+            Refresh();
+            d.IsPrimaryButtonEnabled = vaults.Length > 0;
+        }
+
+        // Each step in place of the last, with its buttons ("" hides one).
+        void Show(string title, UIElement content, string yes, string no, ContentDialogButton def = ContentDialogButton.Primary)
+        {
+            d.Title = title;
+            d.Content = Step(content);
+            d.PrimaryButtonText = yes;
+            d.CloseButtonText = no;
+            d.IsPrimaryButtonEnabled = true;
+            d.DefaultButton = def;
+        }
+
+        primary = async () =>
+        {
+            var (f, a) = (Formats[format.SelectedIndex].Format, accounts[account?.SelectedIndex ?? 0].Id);
+            var start = shown != null && shown.Account == a && model.CanWrite(a, shown.Id) ? shown.Id : null;
+            var viewOnly = shown != null && shown.Account == a && start == null ? model.Vault(a, shown.Id)?.Name : null;
+            var e = model.Epoch;
+            d.IsPrimaryButtonEnabled = false;
+            error.Text = "";
+            try
+            {
+                // Not after a lock meanwhile.
+                if (await Files.Open(model) is not string path || model.Epoch != e) return;
+                d.PrimaryButtonText = L("Reading");
+                var parts = await model.ImportPreview(a, f, path);
+                if (model.Epoch != e || !open) return;
+                Summary(a, f, path, parts, start, viewOnly);
+            }
+            catch (Exception x) { error.Text = Text.Error(x); }
+            finally
+            {
+                if (step == 0) { d.PrimaryButtonText = L("Choose file…"); d.IsPrimaryButtonEnabled = true; }
+            }
+        };
+        await d.ShowAsync();
     }
+
+    /// <summary>While the Import dialog imports: ask it whether to stop (false when it's gone, closed by a lock).</summary>
+    static Func<bool>? stopQuestion;
+
+    /// <summary>Closing the window for real mid-import asks first, in the Import dialog: true when it's asking (or stopping).</summary>
+    public static bool AskStopImport() => stopQuestion?.Invoke() == true;
+
+    /// <summary>A step of the Import dialog: as wide as the first, scrolling when a file has many vaults. The bar's step
+    /// goes back in after the Stop question, so it leaves its old place first.</summary>
+    static ScrollViewer Step(UIElement content) => new() { Content = content.Detach().Also(c => ((FrameworkElement)c).MaxWidth = 420), MinWidth = 360, MaxHeight = 480 };
 
     /// <summary>Export: every vault or one, as unencrypted Bitwarden JSON.</summary>
     public static async Task Export(Model model, XamlRoot root)

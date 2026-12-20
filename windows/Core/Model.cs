@@ -1436,26 +1436,65 @@ internal sealed partial class Model
     /// <summary>An import's warning that came back while locked, for after its account unlocks.</summary>
     (string Account, string Text)? heldWarning;
 
-    /// <summary>Import a 1Password, Bitwarden or CSV export into <paramref name="account"/>; its vaults keep their names.</summary>
-    public void Import(string account, ImportFormat format, string path) => Act("import", async () =>
+    /// <summary>An import is on its way to the server: importing the file again would add its items twice.</summary>
+    public bool Importing => Running.Contains("import");
+
+    /// <summary>The file to import, whole; what to say instead when it can't be read or is too big to be an export.</summary>
+    static Task<byte[]> ReadImport(string path) => Task.Run(() =>
+    {
+        try
+        {
+            using var f = File.OpenRead(path);
+            if (f.Length > Imports.Max) throw new UserError(L("That file is over 1 GB, too big to be an export. Check that you picked the right one."));
+            var data = new byte[f.Length];
+            try { f.ReadExactly(data); }
+            catch (Exception) { CryptographicOperations.ZeroMemory(data); throw; }
+            return data;
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError(L("Couldn't read that file. Check that no other app has it open, then try again.")); }
+    });
+
+    /// <summary>What importing the file at <paramref name="path"/> would do, before anything is written: each vault in it, with its counts and where it goes.</summary>
+    public async Task<ImportPart[]> ImportPreview(string account, ImportFormat format, string path)
+    {
+        var bytes = await ReadImport(path);
+        try { return await Call(c => c.ImportPreview(account, format, bytes)); }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+
+    /// <summary>
+    /// Import a 1Password, Bitwarden, CSV or Credential Exchange export into <paramref name="account"/>: into
+    /// <paramref name="vault"/>, or with null into its vaults of the same names (Credential Exchange's into the default
+    /// vault), telling <paramref name="watch"/> how it goes. <paramref name="done"/> gets the outcome, or what to say
+    /// instead, unless a lock came first, and says whether it showed it. A lock doesn't stop an import already sent, so
+    /// it says what happened rather than dropping the result, since importing again adds the items twice.
+    /// </summary>
+    public void Import(string account, ImportFormat format, string path, string? vault = null, ImportWatch? watch = null, Func<ImportResult?, string?, bool>? done = null) => Act("import", async () =>
     {
         var e = epoch;
-        var bytes = await Task.Run(() =>
-        {
-            try { return File.ReadAllBytes(path); }
-            catch (Exception x) when (x is IOException or UnauthorizedAccessException) { throw new UserError(L("Couldn't read that file. Check that no other app has it open, then try again.")); }
-        });
+        byte[] bytes;
+        // The file changed since the Import dialog read it (deleted, moved, grown).
+        try { bytes = await ReadImport(path); }
+        // The dialog waits for done, so every failure goes there (out of memory for a big file, say).
+        catch (Exception x) when (done != null && epoch == e) { if (!done(null, Text.Error(x))) Show(x); return; }
         ImportResult r;
         try
         {
             if (epoch != e) return; // locked before anything was sent
-            r = await Call(c => c.ImportItems(account, format, bytes, null));
+            var w = watch ?? new ImportWatch();
+            r = await Call(c => c.ImportItemsWithProgress(account, format, bytes, vault, w));
         }
         // A lock doesn't stop an import already sent: say so, as the lock screen otherwise says nothing about it.
         catch (PlaintextException.Locked) when (epoch != e)
         {
             if (!Locked) Reload();
             Warn(L("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then."));
+            return;
+        }
+        catch (Exception x) when (done != null && epoch == e)
+        {
+            if (x is PlaintextException.SignedOut) Reload();
+            if (!done(null, Text.Error(x))) Show(x);
             return;
         }
         finally { CryptographicOperations.ZeroMemory(bytes); }
@@ -1471,6 +1510,7 @@ internal sealed partial class Model
             return;
         }
         Reload();
+        if (done?.Invoke(r, null) == true) return;
         Flash(Lf("Imported {n} items.", ("n", r.Items)));
         if (r.Warning != null) Warn(Lookup(r.Warning));
     });

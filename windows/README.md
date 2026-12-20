@@ -117,7 +117,7 @@ it is: `Add-AppxPackage -Register windows\dist\Plaintext\AppxManifest.xml`.
   `QuickAccess.cs` is the Quick Access window, `Watchtower.cs` the Watchtower page, and `Dialogs.cs` the dialogs for
   vaults, Move to vault, import and export, with Windows' Open and Save dialogs. `Sharing.cs`, `Inbox.cs` and
   `Agents.cs` are the sharing pages. `Core/AutoType.cs` decides what Auto-Type presses and what Quick Access lists
-  first. `Account.cs` is Settings → an account (its plan, Add a device, the Emergency Kit again, the password, its
+  first, and `Core/Import.cs` what the Import dialog says while it reads, imports and stops a file. `Account.cs` is Settings → an account (its plan, Add a device, the Emergency Kit again, the password, its
   devices and, for an admin, everyone on the server with Disable), and `Scan.cs` reads a sign-in QR code from the
   webcam, the screen or an image, with `Core/Qr.cs` (ZXing) decoding it.
 

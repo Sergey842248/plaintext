@@ -96,7 +96,12 @@ sealed class MainWindow : Window
         // paired browsers and Quick Access keep working until the idle time or Windows locks, or locked if set to.
         AppWindow.Closing += (_, e) =>
         {
-            if (quitting || !Model.Store.KeepInTray || tray?.Shown != true) return;
+            if (quitting || !Model.Store.KeepInTray || tray?.Shown != true)
+            {
+                // Closing for real mid-import asks first, in the Import dialog; a stop ends it after the item it's on.
+                if (Dialogs.AskStopImport()) { e.Cancel = true; quitting = false; }
+                return;
+            }
             e.Cancel = true;
             quick?.Hide();
             AppWindow.Hide();

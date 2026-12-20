@@ -237,6 +237,10 @@ sealed class HomeScreen : IScreen
         var nv = new MenuFlyoutItem { Text = L("New vault…"), Icon = new FontIcon { Glyph = "\uE710" } };
         nv.Click += (_, _) => Dialogs.Run(model, () => Dialogs.NewVault(model, view.XamlRoot));
         menu.Items.Add(nv);
+        var into = model.Filter is Filter.Vault iv && model.CanWrite(iv.Account, iv.Id) ? FilterName(iv) : null;
+        var im = new MenuFlyoutItem { Text = into == null ? L("Import…") : Lf("Import into {name}…", ("name", into)), Icon = new FontIcon { Glyph = "\uE8B5" } };
+        im.Click += (_, _) => Dialogs.Run(model, () => Dialogs.Import(model, view.XamlRoot));
+        menu.Items.Add(im);
         var wt = new MenuFlyoutItem { Text = model.Watch.Length > 0 ? $"{L("Watchtower")} ({model.Watch.Length})" : L("Watchtower"), Icon = new FontIcon { Glyph = "\uEA18" } };
         wt.Click += (_, _) => ShowWatchtower();
         menu.Items.Add(wt);
