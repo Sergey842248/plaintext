@@ -480,7 +480,8 @@ sealed class VerifyPage
 
 /// <summary>
 /// A QR code: from the webcam, the screen, an image, or pasted. <c>use</c> says whether it took it. Someone's verify code
-/// by default; <c>ours</c> and <c>placeholder</c> make it another kind (a new device's sign-in code, say).
+/// by default; <c>ours</c> and <c>placeholder</c> make it another kind (a new device's sign-in code, say). Without
+/// <c>placeholder</c> it has no paste field (the editor's one-time code, whose own field takes a paste).
 /// </summary>
 sealed class QrInput
 {
@@ -498,7 +499,7 @@ sealed class QrInput
     string? refused;
     string pasted = "";
 
-    public QrInput(Model model, string notOurs, Func<string, Task<bool>> use, Func<string, bool>? ours = null, string placeholder = "plaintext:verify:…", string? paste = null)
+    public QrInput(Model model, string notOurs, Func<string, Task<bool>> use, Func<string, bool>? ours = null, string? placeholder = "plaintext:verify:…", string? paste = null)
     {
         this.model = model;
         this.notOurs = notOurs;
@@ -519,12 +520,19 @@ sealed class QrInput
             finally { Files.Returned(model); }
             return file == null ? "" : await Scan.FromFile(file);
         }, L("There's no QR code in that image."), L("Plaintext can't read that image. Choose a PNG or JPEG of the code.")), icon: Symbol.Pictures);
-        Button go = null!;
-        var field = Field(paste ?? L("Or paste their code"), "", v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, placeholder, mono: true);
-        OnEnter(field, () => _ = Take(pasted));
-        go = Secondary(L("Use this code"), () => _ = Take(pasted), false);
-        foreach (var b in new[] { cam, screen, image, go }) b.HorizontalAlignment = HorizontalAlignment.Left;
-        view = Col(10, preview, Wrap(8, cam, screen, image), field, go, error);
+        foreach (var b in new[] { cam, screen, image }) b.HorizontalAlignment = HorizontalAlignment.Left;
+        view = Col(10, preview, Wrap(8, cam, screen, image));
+        if (placeholder != null)
+        {
+            Button go = null!;
+            var field = Field(paste ?? L("Or paste their code"), "", v => { pasted = v; go.IsEnabled = v.Trim().Length > 0; }, placeholder, mono: true);
+            OnEnter(field, () => _ = Take(pasted));
+            go = Secondary(L("Use this code"), () => _ = Take(pasted), false);
+            go.HorizontalAlignment = HorizontalAlignment.Left;
+            view.Children.Add(field);
+            view.Children.Add(go);
+        }
+        view.Children.Add(error);
         view.Unloaded += (_, _) => _ = Stop(); // the page left: the camera goes off
     }
 

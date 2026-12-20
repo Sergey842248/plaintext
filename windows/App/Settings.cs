@@ -39,6 +39,39 @@ sealed class SettingsPage
 
     const string PasskeyWork = "passkeys";
 
+    /// <summary>Each server's version, asked once per page: absent until asked, null while asking.</summary>
+    readonly Dictionary<string, string?> versions = [];
+    /// <summary>What shows each server's version on the page as last drawn.</summary>
+    readonly Dictionary<string, Action> showVersion = [];
+
+    /// <summary>About's line for each server: its version, with its host when there are several.</summary>
+    void ServerVersions(StackPanel col)
+    {
+        var servers = model.Known.Select(k => k.Server).Distinct().ToList();
+        foreach (var server in servers)
+        {
+            var line = Muted("", 13);
+            void Show()
+            {
+                var v = versions.GetValueOrDefault(server) ?? L("Checking…");
+                line.Text = servers.Count > 1 ? Lf("Server {host}: {version}", ("host", Text.Host(server)), ("version", v)) : Lf("Server version: {version}", ("version", v));
+            }
+            Show();
+            showVersion[server] = Show;
+            col.Children.Add(line);
+            if (versions.TryAdd(server, null)) _ = Ask(server);
+        }
+
+        async Task Ask(string server)
+        {
+            string v;
+            try { v = string.Concat((await model.Call(_ => Ffi.ServerInfo(server))).Version.Take(40)); }
+            catch (Exception) { v = L("Not reachable"); }
+            versions[server] = v;
+            if (showVersion.TryGetValue(server, out var show)) show();
+        }
+    }
+
     static ComboBox Choice(string header, int value, (int Value, string Name)[] options, Action<int> onChange)
     {
         var c = new ComboBox { Header = header, ItemsSource = options.Select(o => o.Name).ToList(), MinWidth = 220 };
@@ -130,7 +163,11 @@ sealed class SettingsPage
                 : MainWindow.Instance.HotkeyTaken ? Lf("Another app already uses {keys}, so pick another shortcut or open Quick Access from Plaintext's icon in the notification area.", ("keys", s.QuickAccessKey))
                 : Lf("Press {keys} in any app to open Quick Access.", ("keys", s.QuickAccessKey))) +
             " " + L("It searches your items above the app you're in. Enter types a login's username and password into that app, Ctrl+Enter its one-time code, and Ctrl+C copies the password."), 12));
-        col.Children.Add(Switch(L("Keep Plaintext in the notification area when its window closes"), s.KeepInTray, on => s.KeepInTray = on));
+        ToggleSwitch lockOnClose = null!;
+        col.Children.Add(Switch(L("Keep Plaintext in the notification area when its window closes"), s.KeepInTray, on => { s.KeepInTray = on; lockOnClose.IsEnabled = on; }));
+        // It means nothing when closing quits, so it follows the switch above.
+        col.Children.Add(lockOnClose = Switch(L("Lock when the window closes"), s.LockOnClose, on => s.LockOnClose = on, enabled: s.KeepInTray));
+        col.Children.Add(Muted(L("Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling."), 12));
 
         col.Children.Add(Label(L("Browsers and the CLI")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         col.Children.Add(Muted(L("The Plaintext extension in Chrome, Edge or Firefox can fill from your vaults through this app, and the plaintext CLI can unlock through it. Pair the extension in its settings, or run plaintext pair. Plaintext asks you each time one of them unlocks."), 12));
@@ -163,6 +200,7 @@ sealed class SettingsPage
         col.Children.Add(Label(L("About")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         var version = typeof(SettingsPage).Assembly.GetName().Version;
         col.Children.Add(Spread(T(L("Version")), Muted($"{version?.Major}.{version?.Minor}.{version?.Build}")));
+        ServerVersions(col);
         col.Children.Add(Wrap(16,
             Link(L("Send feedback…"), () => Feedback.Send(model)),
             new HyperlinkButton { Content = L("Source code"), NavigateUri = new Uri("https://github.com/backmeupplz/plaintext") },

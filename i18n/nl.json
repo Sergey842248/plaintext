@@ -1003,6 +1003,7 @@
  "OK": "OK",
  "Occupation": "Beroep",
  "Off": "Uit",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Staat dit uit, dan blijft Plaintext ontgrendeld in het systeemvak tot de inactiviteitstijd verstrijkt of Windows wordt vergrendeld, zodat je browser blijft invullen.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Staat dit uit, dan blijft Plaintext ontgrendeld in het systeemvak tot de inactiviteitstijd verstrijkt of het scherm wordt vergrendeld, zodat Snelle toegang opent zonder te vragen.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Staat dit uit, dan blijft Plaintext ontgrendeld in het systeemvak tot de inactiviteitstijd verstrijkt of het scherm wordt vergrendeld, zodat je browser blijft invullen.",
  "Offer your logins in login fields": "Je logins aanbieden in inlogvelden",

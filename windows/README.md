@@ -40,9 +40,10 @@ Access searches every unlocked account, and items named in the app's window titl
 username, Tab and password into the app (Auto-Type) without pressing Enter, and Ctrl+Enter types its one-time code
 (Enter does, for an item with only a code). Ctrl+C copies the password, Ctrl+Shift+C
 the username, Ctrl+Alt+C the one-time code, and Ctrl+O opens the item in the main window. While Plaintext is locked, it
-asks Windows Hello. Closing the main window locks Plaintext and leaves it running in the notification area, unless
-Settings → Quick Access says otherwise; Quit is in the icon's menu. Windows doesn't let Auto-Type reach an app that runs as
-administrator.
+asks Windows Hello. Closing the main window leaves Plaintext running in the notification area, still unlocked (unless
+Auto-lock is set to Immediately), so the paired browsers and Quick Access keep working until the idle time or Windows
+locks; Settings → Quick Access can make closing lock it (**Lock when the window closes**) or quit it. Quit is in the
+icon's menu. Windows doesn't let Auto-Type reach an app that runs as administrator.
 
 ## The browser extension and the CLI
 

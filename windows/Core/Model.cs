@@ -1161,7 +1161,6 @@ internal sealed partial class Model
         var e = epoch;
         // A problem about the vault on the banner goes with it (the client drops them all).
         var shown = Banner;
-        bool IsProblem(string? b) => b != null && Accounts.Any(a => a.Problems.Any(p => Text.Problem(p) == b));
         var wasProblem = IsProblem(shown);
         try { await Call(c => c.LeaveVault(account, vault)); }
         catch (Exception) when (epoch == e)
@@ -1182,15 +1181,55 @@ internal sealed partial class Model
         }
     });
 
-    /// <summary>The vault the banner's sync problem is about, which the banner then offers to leave.</summary>
-    public (string Account, string Vault)? BannerVault()
+    bool IsProblem(string? b) => b != null && Accounts.Any(a => a.Problems.Any(p => Text.Problem(p) == b));
+
+    /// <summary>
+    /// The vault the banner's sync problem is about, which the banner then offers to leave, or (<c>Unsent</c>) whose
+    /// changes this PC can't send any more, which it offers to review and drop.
+    /// </summary>
+    public (string Account, string Vault, bool Unsent)? BannerVault()
     {
         if (Banner == null) return null;
         foreach (var a in Accounts)
-            for (var i = 0; i < a.Problems.Length && i < a.ProblemVaults.Length; i++)
-                if (a.ProblemVaults[i] is string v && Text.Problem(a.Problems[i]) == Banner) return (a.Id, v);
+            for (var i = 0; i < a.Problems.Length; i++)
+            {
+                if (Text.Problem(a.Problems[i]) != Banner) continue;
+                if (i < a.ProblemVaults.Length && a.ProblemVaults[i] is string v) return (a.Id, v, false);
+                if (i < a.ProblemUnsent.Length && a.ProblemUnsent[i] is string u) return (a.Id, u, true);
+            }
         return null;
     }
+
+    /// <summary>
+    /// What dropping a vault's unsent changes would lose, to confirm (see <see cref="DiscardChanges"/>); null when locked
+    /// meanwhile, when the warning about them went (a sync sent them, or they were dropped), or while the same check runs.
+    /// </summary>
+    public async Task<UnsentChanges?> UnsentChanges(string account, string vault)
+    {
+        var key = $"unsent/{account}/{vault}";
+        if (!Running.Add(key)) return null;
+        Notify();
+        var e = epoch;
+        try
+        {
+            var c = await Call(c => c.UnsentChanges(account, vault));
+            return epoch == e && Account(account)?.ProblemUnsent.Contains(vault) == true ? c : null;
+        }
+        finally { Running.Remove(key); Notify(); }
+    }
+
+    /// <summary>Drop the changes to a vault this PC can't send any more: it's downloaded again, and its warning goes.</summary>
+    public void DiscardChanges(string account, string vault) => Act($"vault/{account}/{vault}", async () =>
+    {
+        var e = epoch;
+        var shown = Banner;
+        var wasProblem = IsProblem(shown);
+        var n = await Call(c => c.DiscardChanges(account, vault));
+        if (epoch != e) return;
+        Reload();
+        if (wasProblem && Banner == shown && !IsProblem(shown)) { Banner = null; ShowProblems(); }
+        Flash(n == 0 ? L("Nothing was left to drop") : Lf("Dropped {n} unsent changes", ("n", n)));
+    });
 
     /// <summary>
     /// Vaults an item in <paramref name="r"/> can move to: writable ones, of any account, but its own. A vault shared

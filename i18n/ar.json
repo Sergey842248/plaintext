@@ -1083,6 +1083,7 @@
  "OK": "حسنًا",
  "Occupation": "المهنة",
  "Off": "متوقف",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "عند إيقافه، يبقى قفل Plaintext مفتوحًا في منطقة الإعلامات حتى انقضاء مدة الخمول أو قفل Windows، فيواصل متصفحك الملء.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "عند إيقافه، يبقى قفل Plaintext مفتوحًا في علبة النظام حتى انقضاء مدة الخمول أو قفل الشاشة، فيُفتح الوصول السريع دون طلب.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "عند إيقافه، يبقى قفل Plaintext مفتوحًا في علبة النظام حتى انقضاء مدة الخمول أو قفل الشاشة، فيواصل متصفحك الملء.",
  "Offer your logins in login fields": "عرض بيانات تسجيل الدخول في حقول تسجيل الدخول",

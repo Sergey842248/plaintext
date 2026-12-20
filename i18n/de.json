@@ -1003,6 +1003,7 @@
  "OK": "OK",
  "Occupation": "Beruf",
  "Off": "Aus",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Wenn aus, bleibt Plaintext im Infobereich entsperrt, bis die Inaktivitätszeit abläuft oder Windows gesperrt wird, sodass dein Browser weiter ausfüllt.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Wenn aus, bleibt Plaintext im Infobereich entsperrt, bis die Inaktivitätszeit abläuft oder der Bildschirm gesperrt wird, sodass sich der Schnellzugriff ohne Nachfrage öffnet.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Wenn aus, bleibt Plaintext im Infobereich entsperrt, bis die Inaktivitätszeit abläuft oder der Bildschirm gesperrt wird, sodass dein Browser weiter ausfüllt.",
  "Offer your logins in login fields": "Logins in Anmeldefeldern anbieten",

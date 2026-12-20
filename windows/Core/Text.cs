@@ -104,6 +104,32 @@ internal static partial class Text
         return s;
     }
 
+    /// <summary>The changes <see cref="Model.DiscardChanges"/> would drop, and what dropping them means, a line each.</summary>
+    public static string UnsentText(UnsentChanges c)
+    {
+        var name = ("name", (object?)VaultName(c.Name));
+        // Ends with a colon when the lines below list the changes.
+        var listed = c.Changed.Length > 0 || c.Deleted > 0 || c.Renamed;
+        var lines = new List<string>
+        {
+            (c.Unlisted, listed) switch
+            {
+                (true, true) => Lf("{name} isn't shared with you any more, so these changes on this device can't be sent:", name),
+                (true, false) => Lf("{name} isn't shared with you any more, so these changes on this device can't be sent.", name),
+                (false, true) => Lf("You can only read {name} now, so these changes on this device can't be sent:", name),
+                (false, false) => Lf("You can only read {name} now, so these changes on this device can't be sent.", name),
+            },
+        };
+        if (c.Changed.Length > 8) lines.Add(Lf("Added or edited: {items} and {n} more", ("items", string.Join(", ", c.Changed.Take(8))), ("n", c.Changed.Length - 8)));
+        else if (c.Changed.Length > 0) lines.Add(Lf("Added or edited: {items}", ("items", string.Join(", ", c.Changed))));
+        if (c.Deleted > 0) lines.Add(Lf("{n} items deleted", ("n", c.Deleted)));
+        if (c.Renamed) lines.Add(L("The vault's name or description changed"));
+        lines.Add(c.Unlisted
+            ? L("This device has the only copy of these changes, so they can't be recovered once dropped.")
+            : L("Dropping them downloads the vault again from the server. Copy out anything you want to keep first."));
+        return string.Join("\n", lines);
+    }
+
     /// <summary>
     /// An attachment's name as a Windows file name: no path or stream separators (it comes from whoever shares the
     /// vault), no device name, no trailing dot or space, and short enough for the folder it goes in. Keeps the extension.

@@ -167,8 +167,9 @@ sealed class SigninKeysSection(Model model, string account)
     /// </summary>
     async Task ShowCodes(string[] codes)
     {
-        // Never over the lock screen: a read that failed because Plaintext locked still redraws this section.
-        if (showingCodes || Root == null || model.Locked || model.Account(account) == null) return;
+        // Never over the lock screen (a read that failed because Plaintext locked still redraws this section), nor in the
+        // hidden window.
+        if (showingCodes || Root == null || model.Locked || MainWindow.Instance.OutOfSight || model.Account(account) == null) return;
         showingCodes = true;
         try
         {
@@ -187,8 +188,9 @@ sealed class SigninKeysSection(Model model, string account)
                 PrimaryButtonText = L("Done"),
                 DefaultButton = ContentDialogButton.None, // a stray Enter doesn't close the only view of them
             }.Localized();
-            // Escape doesn't close it either; a lock does, and they're kept for after it.
-            d.Closing += (_, e) => { if (e.Result != ContentDialogResult.Primary && !model.Locked) e.Cancel = true; };
+            // Escape doesn't close it either; a lock or the window closing to the notification area does, and they're
+            // kept for after it.
+            d.Closing += (_, e) => { if (e.Result != ContentDialogResult.Primary && !model.Locked && !MainWindow.Instance.OutOfSight) e.Cancel = true; };
             if (await d.ShowAsync() == ContentDialogResult.Primary)
             {
                 // Only these: newer ones made meanwhile still wait.

@@ -1003,6 +1003,7 @@
  "OK": "OK",
  "Occupation": "Yrke",
  "Off": "Av",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Av: Plaintext förblir upplåst i meddelandefältet tills inaktivitetstiden har gått eller Windows låses, så din webbläsare fortsätter att fylla i.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Av: Plaintext förblir upplåst i systemfältet tills inaktivitetstiden har gått eller skärmen låses, så Snabbåtkomst öppnas utan fråga.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Av: Plaintext förblir upplåst i systemfältet tills inaktivitetstiden har gått eller skärmen låses, så din webbläsare fortsätter att fylla i.",
  "Offer your logins in login fields": "Erbjud dina inloggningar i inloggningsfält",

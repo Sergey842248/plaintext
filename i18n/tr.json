@@ -1003,6 +1003,7 @@
  "OK": "Tamam",
  "Occupation": "Meslek",
  "Off": "Kapalı",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Kapalıyken Plaintext, boşta kalma süresine veya Windows kilitlenene kadar bildirim alanında kilidi açık kalır, böylece tarayıcınız doldurmaya devam eder.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Kapalıyken Plaintext, boşta kalma süresine veya ekran kilidine kadar sistem tepsisinde kilidi açık kalır, böylece Hızlı Erişim sormadan açılır.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Kapalıyken Plaintext, boşta kalma süresine veya ekran kilidine kadar sistem tepsisinde kilidi açık kalır, böylece tarayıcınız doldurmaya devam eder.",
  "Offer your logins in login fields": "Giriş alanlarında giriş bilgilerinizi öner",

@@ -119,6 +119,16 @@ static class Dialogs
         model.CreateVault(accounts[account?.SelectedIndex ?? 0].Id, name.Text);
     }
 
+    /// <summary>A name for something new (the editor's Add section); null when cancelled.</summary>
+    public static async Task<string?> AskName(XamlRoot root, string title, string go)
+    {
+        var content = Col(12);
+        var d = Make(root, title, content, go);
+        var name = NameBox(d, "");
+        content.Children.Add(name);
+        return await d.ShowAsync() == ContentDialogResult.Primary && name.Text.Trim().Length > 0 ? name.Text.Trim() : null;
+    }
+
     public static async Task Rename(Model model, XamlRoot root, VaultInfo v)
     {
         var content = Col(12);
@@ -135,6 +145,14 @@ static class Dialogs
         if (await model.LeaveCheck(account, vault) is not { } c) return;
         if (await Confirm(root, c.Name == null ? L("Leave this vault?") : Lf("Leave {vault}?", ("vault", Text.VaultName(c.Name))), Text.LeaveWarning(vault, c), L("Leave vault")))
             model.Leave(account, vault, c.Name);
+    });
+
+    /// <summary>The banner's Review…: the changes this PC can't send to a vault any more, and what dropping them means.</summary>
+    public static void ReviewUnsent(Model model, XamlRoot root, string account, string vault) => Run(model, async () =>
+    {
+        if (await model.UnsentChanges(account, vault) is not { } c) return;
+        if (await Confirm(root, Lf("Drop changes to {name}?", ("name", Text.VaultName(c.Name))), Text.UnsentText(c), L("Drop changes")))
+            model.DiscardChanges(account, vault);
     });
 
     /// <summary>A click's async work, whose failure shows on the banner rather than ending the app.</summary>

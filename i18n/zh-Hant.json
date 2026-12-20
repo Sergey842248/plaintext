@@ -983,6 +983,7 @@
  "OK": "好",
  "Occupation": "職業",
  "Off": "已關閉",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "關閉此選項時，Plaintext 會在通知區域中保持解鎖，直到達到閒置時間或 Windows 鎖定為止，所以你的瀏覽器能持續填入。",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "關閉此選項時，Plaintext 會在系統匣中保持解鎖，直到達到閒置時間或螢幕鎖定為止，所以開啟快速存取時不會出現提示。",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "關閉此選項時，Plaintext 會在系統匣中保持解鎖，直到達到閒置時間或螢幕鎖定為止，所以你的瀏覽器能持續填入。",
  "Offer your logins in login fields": "在登入欄位中提供你的登入資料",

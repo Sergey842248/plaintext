@@ -1043,6 +1043,7 @@
  "OK": "OK",
  "Occupation": "Професія",
  "Off": "Вимкнено",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Якщо вимкнено, Plaintext залишається розблокованим в області сповіщень до завершення часу бездіяльності або блокування Windows, тож браузер і далі заповнює дані.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Якщо вимкнено, Plaintext залишається розблокованим у треї до завершення часу бездіяльності або блокування екрана, тож «Швидкий доступ» відкривається без запиту.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Якщо вимкнено, Plaintext залишається розблокованим у треї до завершення часу бездіяльності або блокування екрана, тож браузер і далі заповнює дані.",
  "Offer your logins in login fields": "Пропонувати логіни в полях входу",

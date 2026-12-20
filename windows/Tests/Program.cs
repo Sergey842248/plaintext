@@ -616,6 +616,23 @@ Check(Text.TaskbarBadge(0) == null && Text.TaskbarBadge(1) == ("1", "Inbox, 1") 
 mb.Flash("Saved Netflix");
 Check(mb.Toast == null, "work that ends after a lock shows no toast over the lock screen");
 Check(await m.Call(c => c.VerifyScanned(acct, bobCode)) == "bob", "scanning bob's code verifies him");
+// A change bob made offline, then alex let him only read the vault: the banner offers to review it, and dropping it
+// brings the vault back as the server has it (as the ffi's unsendable_changes test does it).
+var bl = await mb.Call(c => c.Login(server, bs.SecretKey, "a long password for bob"));
+mb.Core.Lock(false);
+mb.Core.Resume("http://127.0.0.1:9", bl.Unlock!);
+mb.Core.PutItem(bob, family, null, Ffi.ItemTemplate("login") with { Title = "Bank" });
+mb.Core.Lock(false);
+await m.Call(c => c.ShareVault(acct, family, "bob", Role.Reader, null));
+await mb.Unlock(mb.KnownAccount(bob)!, "a long password for bob");
+await Until(() => !mb.Syncing && mb.BannerVault() is (_, var v, true) && v == family, "a change to a vault bob may only read now is offered for review on the banner");
+var unsent = await mb.UnsentChanges(bob, family);
+Check(unsent is { Name: "Family", Unlisted: false } && unsent.Changed.SequenceEqual(["Bank"]) && Text.UnsentText(unsent).StartsWith("You can only read Family now") && Text.UnsentText(unsent).Contains("Added or edited: Bank"),
+    "Review… lists what can't be sent");
+mb.DiscardChanges(bob, family);
+await Until(() => mb.Running.Count == 0 && mb.Toast?.Message == "Dropped 1 unsent change", "Drop changes drops it");
+Check(mb.BannerVault() == null && mb.Account(bob)!.ProblemUnsent.All(x => x == null) && mb.Core.Items(bob, family, "Bank", false).Length == 0, "and its warning, and the vault is as the server has it");
+Check(await mb.UnsentChanges(bob, family) == null, "with nothing left to review");
 await m.Call(c => c.Revoke(acct, family, "bob"));
 Check((await m.Call(c => c.Members(acct, family))).All(x => x.Username != "bob"), "removing bob takes him off the vault");
 var newAgent = await m.Call(c => c.CreateAgent(acct, "deploy-bot", family, Role.Reader, Model.ExpiresAt(604_800)));

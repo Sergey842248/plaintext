@@ -1003,6 +1003,7 @@
  "OK": "ठीक है",
  "Occupation": "पेशा",
  "Off": "बंद",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "यह सेटिंग बंद हो, तो Plaintext निष्क्रिय समय पूरा होने या Windows लॉक होने तक सूचना क्षेत्र में अनलॉक रहता है, ताकि आपका ब्राउज़र भरता रहे।",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "यह सेटिंग बंद हो, तो Plaintext निष्क्रिय समय पूरा होने या स्क्रीन लॉक होने तक ट्रे में अनलॉक रहता है, ताकि Quick Access बिना प्रॉम्प्ट के खुले।",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "यह सेटिंग बंद हो, तो Plaintext निष्क्रिय समय पूरा होने या स्क्रीन लॉक होने तक ट्रे में अनलॉक रहता है, ताकि आपका ब्राउज़र भरता रहे।",
  "Offer your logins in login fields": "लॉगिन फ़ील्ड में आपके लॉगिन सुझाएं",

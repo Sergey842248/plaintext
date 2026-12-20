@@ -1043,6 +1043,7 @@
  "OK": "OK",
  "Occupation": "Zawód",
  "Off": "Wyłączony",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Gdy to wyłączone, Plaintext pozostaje odblokowany w obszarze powiadomień do upływu czasu bezczynności lub zablokowania Windows, więc przeglądarka nadal wypełnia dane.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Gdy to wyłączone, Plaintext pozostaje odblokowany w zasobniku do upływu czasu bezczynności lub zablokowania ekranu, więc Szybki dostęp otwiera się bez pytania.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Gdy to wyłączone, Plaintext pozostaje odblokowany w zasobniku do upływu czasu bezczynności lub zablokowania ekranu, więc przeglądarka nadal wypełnia dane.",
  "Offer your logins in login fields": "Proponuj dane logowania w polach logowania",

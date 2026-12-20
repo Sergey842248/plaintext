@@ -92,7 +92,8 @@ sealed class MainWindow : Window
             if (e.WindowActivationState == WindowActivationState.Deactivated) DispatcherQueue.TryEnqueue(() => { if (!Native.OursInFront()) Model.Backgrounded(); });
             else Model.Foregrounded();
         };
-        // Closing leaves Plaintext, locked, in the notification area (Settings → Quick Access), unless it's quitting.
+        // Closing leaves Plaintext in the notification area (Settings → Quick Access), unless it's quitting: unlocked, so
+        // paired browsers and Quick Access keep working until the idle time or Windows locks, or locked if set to.
         AppWindow.Closing += (_, e) =>
         {
             if (quitting || !Model.Store.KeepInTray || tray?.Shown != true) return;
@@ -100,7 +101,11 @@ sealed class MainWindow : Window
             quick?.Hide();
             AppWindow.Hide();
             Away?.Invoke();
-            Model.Lock(); // as quitting did: closing still ends the session, and Quick Access asks Windows Hello
+            // As quitting did: Quick Access then asks Windows Hello. "Lock immediately" locks here too, clearing a copied
+            // secret and opened attachments at once, as closing always did.
+            if (Model.Store.LockOnClose || Model.Store.AutoLockMinutes == 0) Model.Lock();
+            // A dialog left open unseen would block the ones a paired browser or a passkey asks for meanwhile.
+            else if (root.XamlRoot != null) ClosePopups();
         };
         // A copied secret isn't left behind for the next app. Quick Access, hidden, would keep the app running.
         Closed += (_, _) =>
@@ -231,20 +236,35 @@ sealed class MainWindow : Window
         badge.Show(Model.Locked ? 0 : Model.InboxCount);
         banner.Message = Model.Banner ?? "";
         banner.IsOpen = Model.Banner != null;
-        // A sync problem about one vault (one this account can't open, say) offers to leave it.
-        if (Model.BannerVault() is var (account, vault))
+        // A sync problem about one vault offers to leave it (one this account can't open, say), or to review the changes
+        // to it this PC can't send any more.
+        if (Model.BannerVault() is var (account, vault, unsent))
         {
-            if (banner.ActionButton?.Tag as string != account + "/" + vault)
+            var tag = $"{account}/{vault}/{unsent}";
+            if (banner.ActionButton?.Tag as string != tag)
             {
-                var leave = new Button { Content = L("Leave…"), Tag = account + "/" + vault };
-                leave.Click += (_, _) => Dialogs.Leave(Model, root.XamlRoot!, account, vault);
-                banner.ActionButton = leave;
+                var act = new Button { Content = unsent ? L("Review…") : L("Leave…"), Tag = tag };
+                act.Click += (_, _) =>
+                {
+                    if (unsent) Dialogs.ReviewUnsent(Model, root.XamlRoot!, account, vault);
+                    else Dialogs.Leave(Model, root.XamlRoot!, account, vault);
+                };
+                banner.ActionButton = act;
             }
         }
         else banner.ActionButton = null;
         ShowToast(Model.Toast);
-        // Only one dialog can be open at a time: the notice waits for the others.
-        if (root.XamlRoot != null && VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot).Count == 0 && Model.TakeNotice() is { } notice) _ = ShowNotice(notice.Account, notice.Notice);
+        NextNotice();
+    }
+
+    /// <summary>
+    /// A server's notice waiting, shown: only one dialog can be open at a time, so it waits for the others, and for the
+    /// window to be back in sight (one open over the hidden window would refuse what a paired browser asks meanwhile),
+    /// until the next redraw.
+    /// </summary>
+    void NextNotice()
+    {
+        if (root.XamlRoot != null && !OutOfSight && VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot).Count == 0 && Model.TakeNotice() is { } notice) _ = ShowNotice(notice.Account, notice.Notice);
     }
 
     /// <summary>A notice from an account's server (a change to its terms, say), once: said to be from the server, as plain text.</summary>
@@ -273,7 +293,7 @@ sealed class MainWindow : Window
         if (r == ContentDialogResult.Secondary && url != null) await Launcher.LaunchUriAsync(url);
     }
 
-    void ClosePopups()
+    public void ClosePopups()
     {
         foreach (var p in VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot))
         {

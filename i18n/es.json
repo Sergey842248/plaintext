@@ -1003,6 +1003,7 @@
  "OK": "Aceptar",
  "Occupation": "Ocupación",
  "Off": "Desactivado",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Si está desactivado, Plaintext se queda desbloqueado en el área de notificación hasta el tiempo de inactividad o hasta que Windows se bloquee, así que tu navegador sigue rellenando.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Si está desactivado, Plaintext se queda desbloqueado en la bandeja del sistema hasta el tiempo de inactividad o un bloqueo de pantalla, así que Acceso rápido se abre sin pedir nada.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Si está desactivado, Plaintext se queda desbloqueado en la bandeja del sistema hasta el tiempo de inactividad o un bloqueo de pantalla, así que tu navegador sigue rellenando.",
  "Offer your logins in login fields": "Ofrecer tus credenciales en los campos de inicio de sesión",

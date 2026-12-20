@@ -141,6 +141,11 @@ internal sealed class Store
     public bool HideFromCapture { get => Get("hideFromCapture", true); set => Set("hideFromCapture", value); }
     /// <summary>Closing the window leaves Plaintext in the notification area, so Quick Access still opens.</summary>
     public bool KeepInTray { get => Get("keepInTray", true); set => Set("keepInTray", value); }
+    /// <summary>
+    /// With <see cref="KeepInTray"/>, closing the window also locks. Off by default, as on Linux: that lock locked every paired
+    /// browser too, though Plaintext was still running to answer them. The idle time, Windows locking and sleep still lock.
+    /// </summary>
+    public bool LockOnClose { get => Get("lockOnClose", false); set => Set("lockOnClose", value); }
     /// <summary>Quick Access's shortcut in every app: "Ctrl+Shift+Space", "Ctrl+Alt+Space" or "Off".</summary>
     public string QuickAccessKey { get => Get("quickAccessKey", "Ctrl+Shift+Space"); set => Set("quickAccessKey", value); }
     public string LinkPage { get => Get("linkPage", ""); set => Set("linkPage", value); }

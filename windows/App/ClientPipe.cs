@@ -171,12 +171,14 @@ sealed class ClientPipe : IClientPrompts
         window.Raise();
     }
 
-    /// <summary>Hidden again rather than left for the person to close, which would lock Plaintext and the browser with it.</summary>
+    /// <summary>Hidden again rather than left for the person to close, which can lock Plaintext and the browser with it (Lock when the window closes).</summary>
     void Down()
     {
         if (!fromTray) return;
         fromTray = false;
         window.AppWindow.Hide();
+        // Nothing stays open unseen (a server's notice that came up meanwhile, say): it would refuse the next request.
+        if (window.Content?.XamlRoot != null) window.ClosePopups();
     }
 
     public void ShowUnlock() => Up();

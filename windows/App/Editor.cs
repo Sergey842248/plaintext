@@ -9,7 +9,8 @@ namespace Plaintext;
 
 /// <summary>
 /// Add or edit an item: title, the login's username, password (eye, a fresh one, the generator), websites and one-time
-/// code, each section's fields, Add field, notes and tags. Save is always visible; leaving with changes asks first.
+/// code (pasted or scanned), each section's fields, Add field and Add section, notes and tags. Save is always visible;
+/// leaving with changes asks first.
 /// </summary>
 sealed class Editor
 {
@@ -127,7 +128,9 @@ sealed class Editor
                 var exact = new CheckBox { Content = L("Fill only on these exact websites, not other subdomains of their sites"), IsChecked = d.ExactHost };
                 exact.Click += (_, _) => d = d with { ExactHost = exact.IsChecked == true };
                 col.Children.Add(exact);
-                col.Children.Add(Field(L("One-time code"), d.Totp, x => d = d with { Totp = x }, L("Paste an otpauth:// link or the setup key"), mono: true));
+                var scan = Secondary(L("Scan QR code"), () => _ = ScanOtp(), icon: Symbol.Camera);
+                scan.VerticalAlignment = VerticalAlignment.Bottom;
+                col.Children.Add(Spread(Field(L("One-time code"), d.Totp, x => d = d with { Totp = x }, L("Paste an otpauth:// link or the setup key"), mono: true), scan));
             }
         }
         for (var si = 0; si < d.Sections.Length; si++) col.Children.Add(SectionEditor(si));
@@ -148,7 +151,7 @@ sealed class Editor
             menu.Items.Add(mi);
         }
         add.Flyout = menu;
-        col.Children.Add(add);
+        col.Children.Add(Row(8, add, Secondary(L("Add section"), () => _ = AddSection(), icon: Symbol.Add)));
         var notes = new TextBox { Header = L("Notes"), Text = d.Notes, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, CornerRadius = new CornerRadius(8) };
         notes.TextChanged += (_, _) => d = d with { Notes = notes.Text };
         col.Children.Add(notes);
@@ -157,6 +160,37 @@ sealed class Editor
         col.Children.Add(hide);
         col.Children.Add(Col(6, Field(L("Tags"), string.Join(", ", d.Tags), x => d = d with { Tags = [.. x.Split(',').Select(t => t.TrimStart())] }), Muted(L("Separate tags with commas."), 12)));
         host.Child = Ui.Page(col, 760);
+    }
+
+    /// <summary>A new section with a name, under the others, where Add field then puts new fields.</summary>
+    async Task AddSection()
+    {
+        if (await Dialogs.AskName(host.XamlRoot, L("Add section"), L("Add")) is not { } name || model.Locked) return;
+        // With a field to fill, as Add field makes one, so it's never an empty heading.
+        var (kind, label) = FieldKinds[0];
+        d = d with { Sections = [.. d.Sections, new SectionData(name, [new FieldData(label, kind, "", "")])] };
+        Build();
+    }
+
+    /// <summary>
+    /// The one-time code's Scan QR code: from the webcam, the screen or an image, as signing in reads codes. A code that
+    /// is a one-time code setup goes into the field; the field itself takes a pasted one.
+    /// </summary>
+    async Task ScanOtp()
+    {
+        ContentDialog dialog = null!;
+        var epoch = model.Epoch;
+        var input = new QrInput(model, L("That isn't a valid one-time code setup."), code =>
+        {
+            // Locked meanwhile: the lock closed the editor.
+            if (model.Locked || model.Epoch != epoch) return Task.FromResult(false);
+            d = d with { Totp = code.Trim() };
+            dialog.Hide();
+            Build();
+            return Task.FromResult(true);
+        }, c => Ffi.TotpCode(c) != null, placeholder: null);
+        dialog = new ContentDialog { XamlRoot = host.XamlRoot, Title = L("Scan QR code"), Content = input.View, CloseButtonText = L("Cancel") }.Localized();
+        await dialog.ShowAsync();
     }
 
     UIElement SectionEditor(int si)

@@ -1003,6 +1003,7 @@
  "OK": "OK",
  "Occupation": "Profissão",
  "Off": "Desativado",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Com isso desativado, o Plaintext fica desbloqueado na área de notificação até o tempo de inatividade ou até o Windows bloquear, para que seu navegador continue preenchendo.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Com isso desativado, o Plaintext fica desbloqueado na bandeja até o tempo de inatividade ou um bloqueio de tela, para que o Acesso rápido abra sem pedir nada.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Com isso desativado, o Plaintext fica desbloqueado na bandeja até o tempo de inatividade ou um bloqueio de tela, para que seu navegador continue preenchendo.",
  "Offer your logins in login fields": "Oferecer seus logins nos campos de login",

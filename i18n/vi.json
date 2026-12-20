@@ -983,6 +983,7 @@
  "OK": "OK",
  "Occupation": "Nghề nghiệp",
  "Off": "Đã tắt",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "Khi tắt, Plaintext vẫn mở khóa trong vùng thông báo cho đến hết thời gian không hoạt động hoặc khi Windows khóa, nên trình duyệt của bạn vẫn tiếp tục điền.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "Khi tắt, Plaintext vẫn mở khóa trong khay hệ thống cho đến hết thời gian không hoạt động hoặc khi khóa màn hình, nên Truy cập nhanh mở ra mà không cần hỏi.",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "Khi tắt, Plaintext vẫn mở khóa trong khay hệ thống cho đến hết thời gian không hoạt động hoặc khi khóa màn hình, nên trình duyệt của bạn vẫn tiếp tục điền.",
  "Offer your logins in login fields": "Đề xuất thông tin đăng nhập trong trường đăng nhập",

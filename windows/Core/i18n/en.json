@@ -1,4 +1,12 @@
 {
+"Added or edited: {items} and {n} more": {
+"one": "Added or edited: {items} and {n} more",
+"other": "Added or edited: {items} and {n} more"
+},
+"Dropped {n} unsent changes": {
+"one": "Dropped {n} unsent change",
+"other": "Dropped {n} unsent changes"
+},
 "Imported {n} items.": {
 "one": "Imported {n} item.",
 "other": "Imported {n} items."
@@ -46,6 +54,10 @@
 "{n} items": {
 "one": "{n} item",
 "other": "{n} items"
+},
+"{n} items deleted": {
+"one": "{n} item deleted",
+"other": "{n} items deleted"
 },
 "{n} items to check": {
 "one": "{n} item to check",

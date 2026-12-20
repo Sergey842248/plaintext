@@ -983,6 +983,7 @@
  "OK": "ตกลง",
  "Occupation": "อาชีพ",
  "Off": "ปิดอยู่",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "หากปิดไว้ Plaintext จะปลดล็อกอยู่ในพื้นที่แจ้งเตือนจนกว่าจะถึงเวลาไม่มีการใช้งานหรือ Windows ล็อก เบราว์เซอร์ของคุณจึงป้อนข้อมูลต่อได้",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "หากปิดไว้ Plaintext จะปลดล็อกอยู่ในถาดระบบจนกว่าจะถึงเวลาไม่มีการใช้งานหรือล็อกหน้าจอ “เข้าถึงด่วน” จึงเปิดได้โดยไม่ต้องถาม",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "หากปิดไว้ Plaintext จะปลดล็อกอยู่ในถาดระบบจนกว่าจะถึงเวลาไม่มีการใช้งานหรือล็อกหน้าจอ เบราว์เซอร์ของคุณจึงป้อนข้อมูลต่อได้",
  "Offer your logins in login fields": "เสนอข้อมูลเข้าสู่ระบบในช่องลงชื่อเข้าใช้",

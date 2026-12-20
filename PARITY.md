@@ -408,7 +408,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Share-link page address setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | The web app (and the extension's full view) links to its own server's page. CLI: `PLAINTEXT_LINK_PAGE`. |
 | Website icons (brand logos, site icons, the setting) | #1737 | #1737 | #1737 | #1745 | #1752 | ✓ | ✓ | ✓ | — | The web app and the extension have the built-in logos only, and so no setting: a browser can't check where a site's name resolves or keep its cookies out before asking it for an icon, as DESIGN.md "Website icons" requires. Paired with the Linux app the extension gets each row's logo from it. Paired with Windows or the Mac it shows monograms until those apps send each row's logo (#1752, #1737), and Safari's until the Mac app also answers `brandTile`, passed on to it by lib/app.js (Safari's extension has no WebAssembly). No icons in a terminal. |
 | Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | ✓ | ✓ | ✓ | The Apple apps, Linux, the web app, the extension's full view and the CLI (`whoami`) show each server's version. |
+| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | ✓ | ✓ | ✓ | ✓ | ✓ | The Apple apps, Windows, Linux, the web app, the extension's full view and the CLI (`whoami`) show each server's version. |
 | Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
@@ -420,9 +420,9 @@ Every feature is in every app, and a release waits until each app has every feat
 | Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux has it in the sidebar's tag menu, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
-| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
+| Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
 | Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `add --kind K` starts from the kind's template, and `--field` fills its fields by label. |
-| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | #1756 | ✓ | ✓ | ✓ | ✓ | The Apple apps, Linux, the web app, the extension's full view and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
+| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | ✓ | ✓ | ✓ | ✓ | ✓ | The Apple apps, Windows, Linux, the web app, the extension's full view and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
 | Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -435,7 +435,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
+| Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
 | Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
@@ -479,7 +479,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Pair with the browser extension | — | — | ✓ | — | ✓ | ✓ | — | ✓ | — | Phone browsers fill through the system's autofill. The extension pairs with the desktop apps; the web app and the CLI have nothing for it to pair with. |
 | Quick Access shortcut window | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. |
 | Tray / menu bar icon | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. |
-| Stay unlocked in the background when the window closes | — | — | #1741 | — | #1756 | ✓ | — | — | — | Desktop apps only: phones and browsers lock by the system's rules, and the CLI has no window. Linux has *Keep running in the background* and *Lock when the window closes*, so paired browsers keep filling; Windows always locks in the notification area. |
+| Stay unlocked in the background when the window closes | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop apps only: phones and browsers lock by the system's rules, and the CLI has no window. Linux has *Keep running in the background* and Windows *Keep Plaintext in the notification area when its window closes*, each with *Lock when the window closes* (off by default), so paired browsers keep filling. |
 | Auto-type into other apps | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. Linux types through the virtual-keyboard protocol (Sway, Hyprland) or the desktop portal's RemoteDesktop (GNOME, KDE Plasma), and copies where the desktop has neither. |
 | Keyboard autofill suggestions | ✓ | ✓ | — | ✓ | — | — | — | — | — | The phones' keyboard bars (iOS QuickType, Android's inline suggestions); desktops have none. |
 | **Desktop layout (#1500, Linux first)** | | | | | | | | | | |

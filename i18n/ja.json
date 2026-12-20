@@ -983,6 +983,7 @@
  "OK": "OK",
  "Occupation": "職業",
  "Off": "オフ",
+ "Off, Plaintext stays unlocked in the notification area until the idle time or Windows locks, so your browser keeps filling.": "オフの場合、Plaintextは無操作時間が経過するかWindowsがロックされるまで、ロック解除されたまま通知領域に残るため、ブラウザで引き続き入力できます。",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so Quick Access opens without a prompt.": "オフの場合、Plaintextは無操作時間が経過するか画面がロックされるまで、ロック解除されたままシステムトレイに残るため、クイックアクセスを確認なしで開けます。",
  "Off, Plaintext stays unlocked in the tray until the idle time or a screen lock, so your browser keeps filling.": "オフの場合、Plaintextは無操作時間が経過するか画面がロックされるまで、ロック解除されたままシステムトレイに残るため、ブラウザで引き続き入力できます。",
  "Offer your logins in login fields": "ログインのフィールドでログインを提案",
