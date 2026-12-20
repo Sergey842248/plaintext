@@ -283,7 +283,13 @@ pub fn shortcut_text(s: &crate::shortcut::Status) -> String {
 /// Quick Access (the tray's menu or a shortcut, quick.rs) and keeping Plaintext in the tray when its window closes.
 fn quick_group(model: &Rc<Model>) -> adw::PreferencesGroup {
     let g = group(t("Quick Access"));
-    g.set_description(Some(t("A small search window over your unlocked vaults, to copy a username, password or one-time code into another app. It copies; it can't type into other apps on Linux.")));
+    g.set_description(Some(&if crate::autotype::available() {
+        t("A small search window over your unlocked vaults. It types a login into the app you were in, or copies its username, password or one-time code.").to_string()
+    } else if crate::autotype::wayland() {
+        format!("{} {}", t("A small search window over your unlocked vaults, to copy a username, password or one-time code into another app."), t("Your desktop doesn't let apps type into other apps."))
+    } else {
+        t("A small search window over your unlocked vaults, to copy a username, password or one-time code into another app.").to_string()
+    }));
     let keep = adw::SwitchRow::new();
     keep.set_title(t("Keep running in the background"));
     keep.set_subtitle(if crate::tray::shown() && crate::store::in_snap() {

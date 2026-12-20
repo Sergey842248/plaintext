@@ -46,6 +46,9 @@ libc = "0.2"
 glib-unix = "0.22"
 # Waiting for a portal request's answer (gio already builds it).
 futures-channel = "0.3"
+# Auto-Type on wlroots desktops (Sway, Hyprland): the virtual-keyboard protocol, on a Wayland connection of its own.
+wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
 
 # As in the root workspace: unoptimized, the key derivation alone makes unlocking take seconds.
 [profile.dev.package.argon2]

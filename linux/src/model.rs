@@ -915,6 +915,8 @@ impl Model {
             return;
         }
         self.epoch.set(self.epoch.get() + 1);
+        // A login still typing would go on into whatever has the focus now, such as the screen locker.
+        crate::autotype::stop();
         self.abandon_setup();
         // Without a stored session the next unlock signs in again, so end these.
         self.core.lock(!self.sessions_stored());

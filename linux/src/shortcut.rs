@@ -7,8 +7,8 @@ use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-const PORTAL: &str = "org.freedesktop.portal.Desktop";
-const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
+pub const PORTAL: &str = "org.freedesktop.portal.Desktop";
+pub const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
 const SHORTCUTS: &str = "org.freedesktop.portal.GlobalShortcuts";
 const ID: &str = "quick-access";
 
@@ -36,7 +36,7 @@ fn request_path(unique: &str, token: &str) -> String {
     format!("{PORTAL_PATH}/request/{}/{token}", unique.trim_start_matches(':').replace('.', "_"))
 }
 
-fn options(token: &str, more: &[(&str, glib::Variant)]) -> glib::Variant {
+pub fn options(token: &str, more: &[(&str, glib::Variant)]) -> glib::Variant {
     let d = glib::VariantDict::new(None);
     d.insert("handle_token", token);
     for (k, v) in more {
@@ -46,7 +46,7 @@ fn options(token: &str, more: &[(&str, glib::Variant)]) -> glib::Variant {
 }
 
 /// Call a portal method that answers on a Request object, and wait for its Response: the results when it succeeded.
-async fn request(conn: &gio::DBusConnection, method: &str, args: glib::Variant, token: &str) -> Option<glib::VariantDict> {
+pub async fn request(conn: &gio::DBusConnection, iface: &str, method: &str, args: glib::Variant, token: &str) -> Option<glib::VariantDict> {
     let path = request_path(conn.unique_name()?.as_str(), token);
     let (tx, rx) = futures_channel::oneshot::channel::<glib::Variant>();
     let tx = RefCell::new(Some(tx));
@@ -57,13 +57,28 @@ async fn request(conn: &gio::DBusConnection, method: &str, args: glib::Variant, 
             let _ = tx.send(params.clone());
         }
     });
-    let called = conn.call_future(Some(PORTAL), PORTAL_PATH, SHORTCUTS, method, Some(&args), None, gio::DBusCallFlags::NONE, 30_000).await;
+    let called = conn.call_future(Some(PORTAL), PORTAL_PATH, iface, method, Some(&args), None, gio::DBusCallFlags::NONE, 30_000).await;
     // Answered by the person in the desktop's own dialog: no timeout but theirs.
     let answer = if called.is_ok() { rx.await.ok() } else { None };
     #[allow(deprecated)]
     conn.signal_unsubscribe(sub);
     let answer = answer?;
     (answer.child_value(0).get::<u32>() == Some(0)).then(|| glib::VariantDict::new(Some(&answer.child_value(1))))
+}
+
+/// A u32 property of a portal interface: None where this portal hasn't the interface at all.
+pub async fn property(conn: &gio::DBusConnection, iface: &str, name: &str) -> Option<u32> {
+    conn.call_future(Some(PORTAL), PORTAL_PATH, "org.freedesktop.DBus.Properties", "Get", Some(&glib::variant::ToVariant::to_variant(&(iface, name))), None, gio::DBusCallFlags::NONE, 5000)
+        .await
+        .ok()
+        .and_then(|v| v.child_value(0).as_variant())
+        .and_then(|v| v.get::<u32>())
+}
+
+/// The session CreateSession made, from its results (a string, or an object path from some portals).
+pub fn session_handle(results: &glib::VariantDict) -> Option<String> {
+    let v = results.lookup_value("session_handle", None)?;
+    v.get::<String>().or_else(|| v.get::<glib::variant::ObjectPath>().map(|p| p.as_str().to_string()))
 }
 
 /// The `activation_token` in a signal's options, if any.
@@ -91,20 +106,12 @@ pub async fn bind(on: impl Fn(Option<String>) + 'static, changed: impl Fn() + 's
     };
     let Ok(conn) = gio::bus_get_future(gio::BusType::Session).await else { return set(Status::Unavailable) };
     // The interface's version property says whether this portal has it at all.
-    let version = conn
-        .call_future(Some(PORTAL), PORTAL_PATH, "org.freedesktop.DBus.Properties", "Get", Some(&glib::variant::ToVariant::to_variant(&(SHORTCUTS, "version"))), None, gio::DBusCallFlags::NONE, 5000)
-        .await
-        .ok()
-        .and_then(|v| v.child_value(0).as_variant())
-        .and_then(|v| v.get::<u32>());
-    if version.is_none() {
+    if property(&conn, SHORTCUTS, "version").await.is_none() {
         return set(Status::Unavailable);
     }
     let pid = std::process::id();
     let create = glib::Variant::tuple_from_iter([options(&format!("plaintext_create_{pid}"), &[("session_handle_token", glib::variant::ToVariant::to_variant(&format!("plaintext_{pid}")))])]);
-    let Some(session) = request(&conn, "CreateSession", create, &format!("plaintext_create_{pid}")).await.and_then(|r| r.lookup_value("session_handle", None)).and_then(|v| {
-        v.get::<String>().or_else(|| v.get::<glib::variant::ObjectPath>().map(|p| p.as_str().to_string()))
-    }) else {
+    let Some(session) = request(&conn, SHORTCUTS, "CreateSession", create, &format!("plaintext_create_{pid}")).await.as_ref().and_then(session_handle) else {
         return set(Status::Unavailable);
     };
     let on: Rc<dyn Fn(Option<String>)> = Rc::new(on);
@@ -126,7 +133,7 @@ pub async fn bind(on: impl Fn(Option<String>) + 'static, changed: impl Fn() + 's
     let Ok(path) = glib::variant::ObjectPath::try_from(session) else { return set(Status::Unavailable) };
     let token = format!("plaintext_bind_{pid}");
     let args = glib::Variant::tuple_from_iter([glib::variant::ToVariant::to_variant(&path), list, glib::variant::ToVariant::to_variant(""), options(&token, &[])]);
-    match request(&conn, "BindShortcuts", args, &token).await {
+    match request(&conn, SHORTCUTS, "BindShortcuts", args, &token).await {
         Some(r) => set(Status::Bound(trigger(&r))),
         // Declined in the desktop's dialog: the key can still be set in its settings later.
         None => set(Status::Bound(String::new())),

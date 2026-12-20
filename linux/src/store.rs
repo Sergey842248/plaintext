@@ -120,6 +120,9 @@ pub struct Settings {
     pub setup_dismissed: bool,
     /// Settings → Language: the language the app speaks (`de`, `pt-BR`, l10n::LANGUAGES), or "" for the system's.
     pub language: String,
+    /// The desktop portal's restore token for Auto-Type's RemoteDesktop session (autotype.rs), so it asks once; each
+    /// session hands a new one.
+    pub typing_token: String,
     /// The file on disk couldn't be read nor moved aside: never overwrite it.
     #[serde(skip)]
     pub read_only: bool,
@@ -150,6 +153,7 @@ impl Default for Settings {
             browser_dismissed: false,
             setup_dismissed: false,
             language: String::new(),
+            typing_token: String::new(),
             read_only: false,
         }
     }

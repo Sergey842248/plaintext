@@ -4,6 +4,7 @@
 #![allow(clippy::type_complexity)]
 
 mod agents;
+mod autotype;
 mod clip;
 mod editor;
 mod face;
@@ -324,6 +325,9 @@ fn build(app: &adw::Application) {
     // Settings shows the desktop's answer.
     let m = model.clone();
     glib::spawn_future_local(shortcut::bind(move |token| q.show(token), move || m.redraw()));
+    // Settings says whether Quick Access types here.
+    let m = model.clone();
+    glib::spawn_future_local(autotype::detect(move || m.redraw()));
     let m = model.clone();
     glib::spawn_future_local(async move {
         m.check_fingerprint().await;
