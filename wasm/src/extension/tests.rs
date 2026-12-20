@@ -1120,7 +1120,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     assert!(matches!(run(create_agent(&mut s, "ci", "[]", None)), Err(Error::Refused(_))));
     assert!(run(create_agent(&mut s, "ci", r#"[{"vault": "nope", "policy": {}}]"#, None)).is_err());
     assert!(matches!(run(create_agent(&mut s, "not a name", &one(&personal, view.clone()), None)), Err(Error::Refused(_))));
-    assert_eq!(run(agents(&s)).unwrap(), json!([]));
+    assert_eq!(run(agents(&s, "en")).unwrap(), json!([]));
 
     let sk = SecretKey::parse(&r.secret_key).unwrap();
     Session::login(Http::new(&url), &crypto::derive("pw", &sk), "CLI").unwrap().create_vault("Work").unwrap();
@@ -1131,7 +1131,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     let made = run(create_agent(&mut s, " Deploy-Bot ", &one(&work, view.clone()), Some(3600))).unwrap();
     let key = made["key"].as_str().unwrap().to_string();
     assert!(key.starts_with("ptk_") && made["warning"].is_null(), "{made}");
-    let list = run(agents(&s)).unwrap();
+    let list = run(agents(&s, "en")).unwrap();
     let a = &list[0];
     assert_eq!((a["name"].as_str(), a["disabled"].as_bool(), a["access"][0]["vault"].as_str(), a["access"][0]["vault_name"].as_str(), a["access"][0]["role"].as_str()), (Some("deploy-bot"), Some(false), Some(work.as_str()), Some("Work"), Some("reader")));
     assert!(a["access"][0]["expires"].as_u64().unwrap().abs_diff(now() + 3600) < 60 && a["last_active"].is_null(), "{a}");
@@ -1141,7 +1141,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     // The agent reads the vault: its last activity, and the vault's timeline in the apps' words.
     let ak = AgentKey::parse(&key).unwrap();
     Session::login(Http::new(&url), &derive_agent(&ak), "ci").unwrap().sync().unwrap();
-    assert!(run(agents(&s)).unwrap()[0]["last_active"].as_u64().is_some_and(|t| t.abs_diff(now()) < 60));
+    assert!(run(agents(&s, "en")).unwrap()[0]["last_active"].as_u64().is_some_and(|t| t.abs_diff(now()) < 60));
     let log = run(audit(&s, &work, "de")).unwrap();
     assert!(log.as_array().unwrap().iter().any(|e| e["username"] == "deploy-bot" && e["action"] == "opened the vault"), "{log}");
     assert!(log.as_array().unwrap().iter().any(|e| e["username"] == "alice" && e["action"] == "changed who has access"), "{log}");
@@ -1152,12 +1152,12 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     let policy = |a: &Value| (a[0]["access"][0]["policy"].clone(), a[0]["access"][0]["role"].as_str().map(String::from), a[0]["access"][0]["expires"].as_u64());
     let change = |s: &mut Session<Later>, p: Value, until: Option<u64>| run(set_agent_access(s, &work, "deploy-bot", &p.to_string(), until));
     change(&mut s, json!({"contents": "use", "changes": "add", "tags": ["ci"], "ask": true, "compare": true}), None).unwrap();
-    assert_eq!(policy(&run(agents(&s)).unwrap()), (json!({"contents": "use", "changes": "add", "tags": ["ci"], "ask": true}), Some("writer".into()), None));
+    assert_eq!(policy(&run(agents(&s, "en")).unwrap()), (json!({"contents": "use", "changes": "add", "tags": ["ci"], "ask": true}), Some("writer".into()), None));
     change(&mut s, json!({"contents": "names", "changes": "none", "compare": true}), Some(now() + 600)).unwrap();
-    let (p, role, until) = policy(&run(agents(&s)).unwrap());
+    let (p, role, until) = policy(&run(agents(&s, "en")).unwrap());
     assert_eq!((p, role), (json!({"contents": "names", "changes": "none", "compare": true}), Some("reader".into())));
     assert!(until.unwrap().abs_diff(now() + 600) < 60);
-    assert!(change(&mut s, json!({"contents": "lots", "changes": "lots"}), None).is_ok_and(|()| policy(&run(agents(&s)).unwrap()).0 == json!({"contents": "names", "changes": "none"})), "an unknown level is the least");
+    assert!(change(&mut s, json!({"contents": "lots", "changes": "lots"}), None).is_ok_and(|()| policy(&run(agents(&s, "en")).unwrap()).0 == json!({"contents": "names", "changes": "none"})), "an unknown level is the least");
     assert!(matches!(change(&mut s, json!("see"), None), Err(Error::Refused(_))));
     assert!(matches!(run(set_agent_access(&mut s, &work, "bob", &view.to_string(), None)), Err(Error::Refused(_))), "only this account's own agents");
 
@@ -1173,7 +1173,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     assert!(matches!(&taken, Err(Error::Refused(m)) if !m.contains("server said")), "{taken:?}");
     let refused = run(create_agent(&mut s, "helper", &one(&team.to_string(), view.clone()), None));
     assert!(matches!(&refused, Err(Error::Refused(m)) if m.contains("owners")), "{refused:?}");
-    assert!(!run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper"));
+    assert!(!run(agents(&s, "en")).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper"));
     assert!(matches!(run(audit(&s, &team.to_string(), "en")), Err(Error::Refused(_))));
     // Made an owner, alice makes helper; bob takes ownership back before this tab syncs, so the share fails
     // after the agent exists: its key still comes back, with a warning.
@@ -1183,7 +1183,7 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
     let made = run(create_agent(&mut s, "helper", &one(&team.to_string(), view.clone()), None)).unwrap();
     assert!(made["key"].as_str().unwrap().starts_with("ptk_") && made["warning"].as_str().unwrap().contains("was made, but giving it"), "{made}");
-    assert!(run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"] == json!([])));
+    assert!(run(agents(&s, "en")).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"] == json!([])));
     // Made an owner again, alice gives helper the vault; bob takes ownership back before this tab syncs. The
     // vault's log is refused now, but the list (and its off switches) still shows, without that vault's activity.
     bob.share_vault(&team, "alice", Role::Owner, None).unwrap();
@@ -1192,22 +1192,90 @@ fn the_web_app_makes_agents_and_reads_the_audit_log() {
     bob.sync().unwrap();
     bob.share_vault(&team, "alice", Role::Writer, None).unwrap();
     assert!(run(audit(&s, &team.to_string(), "en")).is_err());
-    let list = run(agents(&s)).unwrap();
+    let list = run(agents(&s, "en")).unwrap();
     assert!(list.as_array().unwrap().iter().any(|a| a["name"] == "helper" && a["access"][0]["role"] == "reader"), "{list}");
 
     // What an agent is made with comes back as given: names only, adding, tags, asking first and comparing values.
     let sorter = json!({"contents": "names", "changes": "add", "tags": ["ci"], "ask": true, "compare": true});
     run(create_agent(&mut s, "sorter", &one(&work, sorter.clone()), None)).unwrap();
-    let list = run(agents(&s)).unwrap();
+    let list = run(agents(&s, "en")).unwrap();
     let made = list.as_array().unwrap().iter().find(|a| a["name"] == "sorter").unwrap();
     assert_eq!((&made["access"][0]["policy"], made["access"][0]["role"].as_str()), (&sorter, Some("writer")), "{made}");
 
     // The off switch: only for this account's own agents, even for the server's admin.
     assert!(matches!(run(disable_agent(&s, "bob")), Err(Error::Refused(_))));
     run(disable_agent(&s, "deploy-bot")).unwrap();
-    assert!(run(agents(&s)).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "deploy-bot" && a["disabled"] == true));
+    assert!(run(agents(&s, "en")).unwrap().as_array().unwrap().iter().any(|a| a["name"] == "deploy-bot" && a["disabled"] == true));
     assert!(Session::login(Http::new(&url), &derive_agent(&ak), "ci").is_err(), "its key stops working");
     assert!(run(sync(&mut s)).is_ok());
+}
+
+/// The agent's page (UI.md "Agents"): its activity a page at a time, in the page's language, cleared; its child
+/// agents, removed; and the Inbox's Ask-me-first approvals, answered.
+#[test]
+fn the_web_app_shows_an_agents_page_and_answers_its_approvals() {
+    use plaintext_client::plaintext_core::api::Contents;
+    use plaintext_client::plaintext_core::crypto::{AgentKey, derive_agent};
+    let url = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
+    let r = run(signup(|| Later(Http::new(&url)), "alice", "pw", None, "Web")).unwrap();
+    let mut s = r.session.unwrap();
+    let mut cli = Session::login(Http::new(&url), &crypto::derive("pw", &SecretKey::parse(&r.secret_key).unwrap()), "CLI").unwrap();
+    let work = cli.create_vault("Work").unwrap();
+    let stripe = plaintext_client::plaintext_core::new_item_id();
+    cli.put_item(&work, stripe, Item { title: "Stripe".into(), password: "sk_1".into(), ..Default::default() }).unwrap();
+    run(sync(&mut s)).unwrap();
+    assert_eq!(run(approvals(&s)).unwrap(), json!([]));
+    let grant = json!([{ "vault": work.to_string(), "policy": {"contents": "see", "changes": "none", "ask": true} }]).to_string();
+    let key = run(create_agent(&mut s, "ci", &grant, None)).unwrap()["key"].as_str().unwrap().to_string();
+
+    // Its session waits; the Inbox has it with the vault's name and the session's code, once.
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "ci").unwrap();
+    bot.sync().unwrap();
+    assert_eq!(bot.waiting, [work]);
+    let waiting = run(approvals(&s)).unwrap();
+    let w = &waiting[0];
+    assert_eq!((waiting.as_array().unwrap().len(), w["agent"].as_str(), w["vault"].as_str(), w["vault_name"].as_str()), (1, Some("ci"), Some(work.to_string().as_str()), Some("Work")), "{waiting}");
+    assert!(w["session"].as_str().is_some_and(|c| c.len() == 6) && w["asked"].as_u64().is_some_and(|t| t.abs_diff(now()) < 60), "{w}");
+    // Allowed once; answering again finds it gone, which isn't an error.
+    let id = w["id"].as_str().unwrap();
+    assert!(run(answer_approval(&s, id, true)).unwrap());
+    assert!(!run(answer_approval(&s, id, false)).unwrap(), "answered once: it isn't waiting any more");
+    assert!(run(answer_approval(&s, "nope", true)).is_err());
+    assert_eq!(run(approvals(&s)).unwrap(), json!([]));
+    bot.sync().unwrap();
+    assert!(bot.waiting.is_empty() && bot.vaults.contains_key(&work));
+
+    // What it did, in the page's language, a page of 20 at a time.
+    // (The server logs a report again only once another came between.)
+    for i in 0..24 {
+        bot.report_use(&work, if i % 2 == 0 { "cli:get" } else { "cli:run" }, &[stripe]).unwrap();
+    }
+    let list = run(agents(&s, "de")).unwrap();
+    let a = &list[0];
+    let first = a["activity"].as_array().unwrap();
+    assert_eq!((first.len(), a["more_activity"].as_bool()), (20, Some(true)), "{a}");
+    assert_eq!((first[0]["vault_name"].as_str(), first[0]["action"].as_str()), (Some("Work"), Some("used “Stripe” with plaintext run")), "{a}");
+    assert!(first[0]["text"].as_str().is_some_and(|t| t.starts_with("\u{2068}ci\u{2069} ") && t.contains("Stripe") && !t.contains(" with ")), "{a}");
+    let before = first[19]["seq"].as_u64().unwrap();
+    let page = run(agent_activity(&s, "ci", Some(before), "en")).unwrap();
+    let older = page["events"].as_array().unwrap();
+    assert!(!older.is_empty() && older.iter().all(|e| e["seq"].as_u64().unwrap() < before) && page["more"] == false, "{page}");
+    assert_eq!(first.len() + older.len(), 24 + 1, "its uses and the vault it opened");
+    // Cleared: none of its activity is left, and it's only this account's own agents'.
+    assert!(matches!(run(clear_agent_activity(&s, "bob")), Err(Error::Refused(_))));
+    run(clear_agent_activity(&s, "ci")).unwrap();
+    let a = &run(agents(&s, "en")).unwrap()[0];
+    assert_eq!((a["activity"].clone(), a["more_activity"].as_bool()), (json!([]), Some(false)), "{a}");
+
+    // A child agent it made, on its row, then removed for good.
+    let (child, _) = bot.create_child("deploy", &[(work, stripe)], Contents::Use, None).unwrap();
+    assert_eq!(child, "ci.deploy");
+    run(sync(&mut s)).unwrap();
+    let kids = run(agents(&s, "en")).unwrap()[0]["children"].clone();
+    assert_eq!((kids[0]["name"].as_str(), kids[0]["parent"].as_str(), kids[0]["items"].clone(), kids[0]["level"].as_str()), (Some("ci.deploy"), Some("ci"), json!(["Stripe"]), Some("use")), "{kids}");
+    assert!(matches!(run(remove_child(&mut s, "ci.nobody")), Err(Error::Refused(_))));
+    run(remove_child(&mut s, "ci.deploy")).unwrap();
+    assert_eq!(run(agents(&s, "en")).unwrap()[0]["children"], json!([]));
 }
 
 /// Import and export as the web app does them (UI.md "Import"): a real 1PUX with an attachment into

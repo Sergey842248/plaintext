@@ -967,10 +967,67 @@ pub async fn save_message<T: AsyncTransport>(s: &mut Session<T>, id: &str, vault
 
 // ---------- Agents and the audit log (UI.md "Agents") ----------
 
-/// This account's agents: `[{name, disabled, access: [{vault, vault_name, role, expires}], last_active}]`,
-/// times in seconds since 1970 (`Session::agents_async`).
-pub async fn agents<T: AsyncTransport>(s: &Session<T>) -> Result<Value, Error> {
-    Ok(json!(s.agents_async().await.map_err(server_said)?))
+/// This account's agents (`Session::agents_async`): `[{name, disabled, organizer, access: [{vault, vault_name, role,
+/// expires, policy}], last_active, activity, more_activity, children: [{name, parent, vault, items, level, ask, expires,
+/// last_active}]}]`, times in seconds since 1970, `activity` its latest events (see `event`) in `lang`.
+pub async fn agents<T: AsyncTransport>(s: &Session<T>, lang: &str) -> Result<Value, Error> {
+    let list = s.agents_async().await.map_err(server_said)?;
+    Ok(json!(
+        list.into_iter()
+            .map(|mut a| {
+                let events = std::mem::take(&mut a.activity);
+                let mut v = json!(a);
+                v["activity"] = json!(events.into_iter().map(|e| event(e, lang)).collect::<Vec<_>>());
+                v
+            })
+            .collect::<Vec<_>>()
+    ))
+}
+
+/// Something an agent did in a vault you own: `{seq, ts, vault_name, action, text}`, `text` the whole line, its name
+/// first, in `lang`, as the ffi gives the apps (`AgentEvent`).
+fn event(e: plaintext_client::AgentEvent, lang: &str) -> Value {
+    use plaintext_client::l10n;
+    let vault_name = if e.vault_missing { l10n::lookup(l10n::NO_VAULT, lang) } else { e.vault_name };
+    json!({ "seq": e.seq, "ts": e.ts, "vault_name": vault_name, "action": e.action, "text": e.line.say(lang) })
+}
+
+/// The page of agent `name`'s activity in the vaults you own before event `before` (its `seq`): `{events, more}`.
+pub async fn agent_activity<T: AsyncTransport>(s: &Session<T>, name: &str, before: Option<u64>, lang: &str) -> Result<Value, Error> {
+    let (events, more) = s.agent_activity_async(name, before, plaintext_client::ACTIVITY_PAGE).await.map_err(server_said)?;
+    Ok(json!({ "events": events.into_iter().map(|e| event(e, lang)).collect::<Vec<_>>(), "more": more }))
+}
+
+/// Delete agent `name`'s activity in the vaults you own; each vault's log says it was cleared.
+pub async fn clear_agent_activity<T: AsyncTransport>(s: &Session<T>, name: &str) -> Result<(), Error> {
+    s.clear_agent_activity_async(name).await.map_err(server_said)
+}
+
+/// Remove child agent `name` (`PARENT.NAME`) of one of this account's agents for good: its key stops working and its
+/// vault of copies goes (`Session::remove_child_async`).
+pub async fn remove_child<T: AsyncTransport>(s: &mut Session<T>, name: &str) -> Result<(), Error> {
+    s.remove_child_async(name).await.map_err(server_said)
+}
+
+/// Your agents' sessions waiting for you to let them into a vault that asks you first (DESIGN "Agents"), oldest first:
+/// `[{id, agent, vault, vault_name, asked, session}]`, `vault_name` empty when this device hasn't the vault, `asked` in
+/// seconds since 1970, `session` the code the agent shows where it waits.
+pub async fn approvals<T: AsyncTransport>(s: &Session<T>) -> Result<Value, Error> {
+    let list = s.approvals_async().await.map_err(server_said)?;
+    Ok(json!(
+        list.into_iter()
+            .map(|a| json!({ "id": a.id.to_string(), "agent": a.agent, "vault": a.vault.to_string(), "vault_name": s.vault_title(&a.vault).unwrap_or_default(), "asked": a.asked, "session": a.session }))
+            .collect::<Vec<_>>()
+    ))
+}
+
+/// Let one of `approvals`' sessions into its vault (for as long as an approval lasts), or turn it down. False: it
+/// isn't waiting any more (the session ended, or it asked again), so there's nothing to answer.
+pub async fn answer_approval<T: AsyncTransport>(s: &Session<T>, id: &str, allow: bool) -> Result<bool, Error> {
+    match s.answer_approval_async(&item_id(id)?, allow).await {
+        Err(Error::Server(404, _) | Error::NotFound(_)) => Ok(false),
+        r => r.map(|()| true).map_err(server_said),
+    }
 }
 
 /// What an agent may do in a vault (`Policy` as the apps send it: `{contents, changes, tags, ask, compare}`), with
@@ -1996,11 +2053,55 @@ impl Account {
 #[wasm_bindgen]
 impl Account {
     /// See `agents`, as JSON.
-    pub async fn agents(&self) -> Result<String, JsValue> {
+    pub async fn agents(&self, lang: String) -> Result<String, JsValue> {
         let s = self.take()?;
-        let r = agents(&s).await;
+        let r = agents(&s, &lang).await;
         *self.0.borrow_mut() = Some(s);
         r.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `agent_activity`, as JSON (`before`: an event's `seq`).
+    #[wasm_bindgen(js_name = agentActivity)]
+    pub async fn agent_activity(&self, name: String, before: Option<f64>, lang: String) -> Result<String, JsValue> {
+        let s = self.take()?;
+        let r = agent_activity(&s, &name, before.map(|b| b as u64), &lang).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `clear_agent_activity`.
+    #[wasm_bindgen(js_name = clearAgentActivity)]
+    pub async fn clear_agent_activity(&self, name: String) -> Result<(), JsValue> {
+        let s = self.take()?;
+        let r = clear_agent_activity(&s, &name).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `remove_child`.
+    #[wasm_bindgen(js_name = removeChild)]
+    pub async fn remove_child(&self, name: String) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = remove_child(&mut s, &name).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `approvals`, as JSON.
+    pub async fn approvals(&self) -> Result<String, JsValue> {
+        let s = self.take()?;
+        let r = approvals(&s).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `answer_approval`.
+    #[wasm_bindgen(js_name = answerApproval)]
+    pub async fn answer_approval(&self, id: String, allow: bool) -> Result<bool, JsValue> {
+        let s = self.take()?;
+        let r = answer_approval(&s, &id, allow).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
     }
 
     /// See `create_agent`: `{key, warning}` as JSON.

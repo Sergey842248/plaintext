@@ -36,7 +36,7 @@ const SECRET = new Set(['concealed', 'password', 'ssh_key', 'card_number', 'otp'
 
 /** What the home page shows: which list (`all`, `favorites`, `kind` or `tag` with `kind` or `tag`, `archive`,
  *  `deleted`; `all` with `key` and `vault` is a vault's), the search, the selected item, and sync problems. */
-const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] }
+const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] }
 /** Settings, Watchtower, Agents, Vaults and sharing, and the Inbox: pages of their own, with no list beside them. */
 const page = () => ['settings', 'watchtower', 'agents', 'inbox', 'sharing'].includes(ui.which)
 /** The list and the item side by side (UI.md "Desktop selection"), as the layout in style.css has them. */
@@ -199,7 +199,9 @@ function forgetPage() {
   shell = side = listBox = detail = search = banner = vaultBar = syncLine = importBtn = setupBox = drawn = drawnWatch = sharingDrawn = null
   breachRun++ // a breach check still running is dropped
   // The Inbox holds items people sent, secrets and all.
-  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], vaults: null, problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] })
+  clearInterval(approvalTimer)
+  approvalRun++ // an Inbox read still running is dropped
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], vaults: null, problems: [], editing: null, account: null, agent: null, changed: null, breached: null, breachError: null, checking: false, inbox: [], approvals: [] })
   badge()
 }
 
@@ -237,6 +239,7 @@ async function route() {
   ui.accounts = st.accounts
   // A locked account's messages (whole items) go with it.
   ui.inbox = ui.inbox.filter((m) => st.accounts.some((a) => a.key === m.key && a.unlocked))
+  ui.approvals = ui.approvals.filter((m) => st.accounts.some((a) => a.key === m.key && a.unlocked))
   badge()
   ui.settings = st.settings
   if (!st.accounts.length) return welcome()
@@ -996,6 +999,9 @@ function home() {
   loadInbox()
   clearInterval(syncTimer)
   syncTimer = setInterval(() => document.visibilityState === 'visible' && syncNow(), 5 * 60_000)
+  // An agent's session waits for its owner, whose tab may be in the background: its title says so.
+  clearInterval(approvalTimer)
+  approvalTimer = setInterval(loadApprovals, 30_000)
   if (sideBySide()) search.focus()
 }
 
@@ -1061,7 +1067,7 @@ function shortcutsSheet() {
 /** Go to a list or a page from the sidebar or the menu. */
 function go(sel) {
   if (ui.editing && !confirmLeave()) return
-  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, account: null }, sel)
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, account: null, agent: null }, sel)
   ui.selected = ui.editing = null
   shell.classList.remove('side-open', 'detail-open')
   renderSide()
@@ -2587,6 +2593,7 @@ const gone = new Set()
 let inboxRun = 0
 /** Fetch every unlocked account's Inbox, and show its count on the Inbox entry and the tab. */
 async function loadInbox() {
+  loadApprovals()
   const run = ++inboxRun
   let list = await ask('inbox').catch(() => null)
   // Only the latest fetch counts: an older one may predate a save or dismiss.
@@ -2605,8 +2612,28 @@ async function loadInbox() {
   if (ui.which === 'inbox') renderDetail()
 }
 
+let approvalRun = 0
+let approvalTimer
+/** Fetch your agents' sessions waiting to be let in (UI.md "Inbox"): with the Inbox, and every 30 seconds while unlocked. */
+async function loadApprovals() {
+  const run = ++approvalRun
+  let list = await ask('approvals').catch(() => null)
+  if (run !== approvalRun || !list || !shell?.isConnected) return
+  // An account that couldn't be asked (offline) keeps what it showed.
+  list = list.flatMap((x) => (x.error ? (x.name === 'signed_out' ? [] : ui.approvals.filter((y) => y.key === x.key)) : [x]))
+  const open = new Set(ui.accounts.filter((a) => a.unlocked).map((a) => a.key))
+  list = list.filter((x) => open.has(x.key) && !gone.has(`${x.key} ${x.id}`))
+  const sig = (l) => l.map((x) => `${x.key} ${x.id}`).join()
+  const changed = sig(list) !== sig(ui.approvals)
+  ui.approvals = list
+  badge()
+  if (!changed) return
+  renderSide()
+  if (ui.which === 'inbox') renderDetail()
+}
+
 function badge() {
-  const n = ui.inbox.filter((m) => m.id).length
+  const n = ui.inbox.filter((m) => m.id).length + ui.approvals.length
   document.title = n ? `(${n}) ${TITLE}` : TITLE
   // Only an installed app has an icon to badge.
   ;(n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch(() => {})
@@ -2619,8 +2646,85 @@ function inboxPage() {
     'article',
     { class: 'item settings inbox' },
     el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back'), () => ((ui.which = 'all'), refresh()), 'icon-btn only-narrow'), el('h2', {}, t('Inbox'))),
-    ui.inbox.length ? el('ul', { class: 'messages' }, ui.inbox.map((m) => message(m, several))) : el('p', { class: 'note' }, t('Items people send you and your agents’ requests show up here.')),
+    ui.approvals.length || ui.inbox.length
+      ? el('ul', { class: 'messages' }, ui.approvals.map((x) => approval(x, several)), ui.inbox.map((m) => message(m, several)))
+      : el('p', { class: 'note' }, t('Items people send you and your agents’ requests show up here.')),
   )
+}
+
+/** Gone from the server (a message, or an approval): off the list now, not after the next fetch. `keep`: it may come
+ *  back (an approval found not waiting, which the agent may ask again as the same request), so a later fetch shows it. */
+function inboxGone(key, id, keep) {
+  const is = (x) => x.key === key && x.id === id
+  const at = [...ui.approvals, ...ui.inbox].findIndex(is)
+  if (!keep) gone.add(`${key} ${id}`)
+  ui.approvals = ui.approvals.filter((x) => !is(x))
+  ui.inbox = ui.inbox.filter((x) => !is(x))
+  badge()
+  renderSide()
+  renderDetail()
+  // The focus goes to the next one itself (or the heading), not lost with this one, and not onto a button: a second
+  // Enter never answers the next approval unread.
+  const next = document.querySelectorAll('.inbox .messages > li')[Math.min(at, ui.approvals.length + ui.inbox.length - 1)]
+  const h = document.querySelector('.inbox h2')
+  for (const x of [next, h]) x?.setAttribute('tabindex', '-1')
+  ;(next ?? h)?.focus()
+}
+
+/** One of your agents' sessions waiting to be let into a vault that asks you first: Allow (for up to 12 hours,
+ *  while that session lasts) or Turn down (for that session). */
+function approval(x, several) {
+  const a = ui.accounts.find((y) => y.key === x.key)
+  const vault = x.vault_name && vaultName({ name: x.vault_name })
+  const err = el('p', { class: 'error', role: 'alert' })
+  const li = el('li', { 'aria-label': t('From {name}', { name: x.agent }) })
+  const answer = (allow) => async (e) => {
+    const b = e.currentTarget
+    const all = [...li.querySelectorAll('button')]
+    for (const y of all) y.disabled = true
+    busy(b, true)
+    err.textContent = ''
+    try {
+      const answered = await ask('answerApproval', { key: x.key, id: x.id, allow })
+      // Gone meanwhile (the session ended, or it asked again): off the Inbox all the same.
+      inboxGone(x.key, x.id, !answered)
+      say(
+        !answered
+          ? t("{name}'s session isn't waiting any more", { name: x.agent })
+          : !allow
+            ? t("Turned down {name}'s session", { name: x.agent })
+            : vault
+              ? t('{name} can open {vault} in this session', { name: x.agent, vault })
+              : t('{name} can open a vault in this session', { name: x.agent }),
+      )
+    } catch (y) {
+      err.textContent = explain(y)
+      for (const z of all) z.disabled = false
+      busy(b, false)
+    }
+  }
+  li.append(
+    el(
+      'p',
+      { class: 'msg-head' },
+      icon('key-round'),
+      el('strong', {}, x.agent),
+      el('span', { class: 'note' }, t('your agent')),
+      several && a && el('span', { class: 'note' }, t('to {name} on {server}', { name: a.username, server: hostOf(a.server) })),
+      el('span', { class: 'note' }, date(x.asked * 1000)),
+    ),
+    el(
+      'p',
+      {},
+      vault
+        ? t('A new session of {name} wants to open {vault} and checks with you first. Allow it only if you just started it, or expected it to run now.', { name: x.agent, vault })
+        : t('A new session of {name} wants to open a vault and checks with you first. Allow it only if you just started it, or expected it to run now.', { name: x.agent }),
+    ),
+    x.session && el('p', { class: 'note' }, t('Session {code}: the agent shows the same code where it waits.', { code: x.session })),
+    el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', onclick: answer(true) }, t('Allow')), el('button', { type: 'button', class: 'danger', onclick: answer(false) }, t('Turn down'))),
+    err,
+  )
+  return li
 }
 
 /** One message: who sent it (verified or not, your agent or not) and what you can do with it. */
@@ -2643,20 +2747,7 @@ function message(m, several) {
       busy(b, false)
     }
   }
-  /** Gone from the server: off the list now, not after the next fetch. */
-  const drop = () => {
-    const at = ui.inbox.findIndex((x) => x.key === m.key && x.id === m.id)
-    gone.add(`${m.key} ${m.id}`)
-    ui.inbox = ui.inbox.filter((x) => !(x.key === m.key && x.id === m.id))
-    badge()
-    renderSide()
-    renderDetail()
-    // The focus goes to the next message (or the heading), not lost with this one.
-    const next = document.querySelectorAll('.inbox .messages > li')[Math.min(at, ui.inbox.length - 1)]
-    const h = document.querySelector('.inbox h2')
-    h?.setAttribute('tabindex', '-1')
-    ;(next?.querySelector('button, select') ?? h)?.focus()
-  }
+  const drop = () => inboxGone(m.key, m.id)
   const dismiss = m.id && el('button', { type: 'button', class: 'danger' }, t('Dismiss'))
   if (dismiss) dismiss.onclick = () => run(dismiss, async () => (await ask('dismissMessage', { key: m.key, id: m.id }), drop()))
   const head = el(
@@ -3053,7 +3144,7 @@ function settingsPage() {
     el('button', { type: 'button', onclick: () => welcome(true) }, icon('plus'), t('Add account')),
     el('h3', {}, t('Agents')),
     el('p', { class: 'note' }, t('Accounts for scripts and AI assistants, the vaults they reach, and what they did there.')),
-    el('button', { type: 'button', onclick: () => ((ui.which = 'agents'), refresh()) }, icon('bot'), t('Open Agents')),
+    el('button', { type: 'button', onclick: () => ((ui.which = 'agents'), (ui.agent = null), refresh()) }, icon('bot'), t('Open Agents')),
     el('h3', {}, t('Security')),
     field(
       t('Lock Plaintext'),
@@ -4262,6 +4353,9 @@ const shareable = (list, a) => list.find((x) => x.key === a.key)?.vaults.filter(
 
 /** Every unlocked account's agents, with their access, last activity and an off switch; New agent; and a vault's activity. */
 function agentsPage() {
+  // Synced first: what agents did names items, and their child agents' vaults, as the last sync left them.
+  const synced = syncNow()
+  if (ui.agent) return agentPage(ui.agent, synced)
   const several = ui.accounts.length > 1
   const activity = el('div', {}, el('p', { class: 'note' }, t('Looking up your vaults…')))
   // The vaults as the client knows them now: the sidebar's copy may be from before a sync.
@@ -4291,8 +4385,8 @@ function agentsPage() {
     el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back'), () => ((ui.which = 'all'), refresh()), 'icon-btn only-narrow'), el('h2', {}, t('Agents'))),
     el('p', { class: 'note' }, t('An agent is an account for a script or an AI assistant. It reaches only the vaults you give it, until its access expires or you turn it off.')),
     ui.accounts.map((a) => {
-      const box = el('div', { class: 'agents-box' })
-      if (a.unlocked) drawAgents(box, a)
+      const box = el('div', { class: 'agents-box', 'data-key': a.key })
+      if (a.unlocked) drawAgents(box, a, synced)
       else box.append(el('p', { class: 'note' }, t('This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.')))
       const heading = several ? t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) : t('Your agents')
       return el('section', { 'aria-label': heading }, el('h3', {}, heading), box)
@@ -4305,71 +4399,276 @@ function agentsPage() {
 /** Focus is nowhere else (on the page itself, or in `box`, which a redraw replaced): a slow redraw mustn't pull it away. */
 const idle = (box) => document.activeElement === document.body || box.contains(document.activeElement)
 
-/** One account's agents, each with its access (Change, in vaults it can give) and more vaults, when it was last active
- *  and the off switch, then New agent. */
-async function drawAgents(box, a) {
+/** One account's agents, each with its access in a line, when it was last active and the off switch, opening its page;
+ *  then New agent. */
+async function drawAgents(box, a, synced) {
   box.replaceChildren(el('p', { class: 'note' }, t('Looking up your agents…')))
-  let list, vaults
+  let list
   try {
-    ;[list, vaults] = await Promise.all([ask('agents', { key: a.key }), ask('vaults').catch(() => ui.vaults ?? [])])
+    await synced
+    list = await ask('agents', { key: a.key, lang: LANG })
   } catch (x) {
     return box.isConnected && box.replaceChildren(el('p', { class: 'note' }, explain(x)), el('button', { type: 'button', onclick: () => drawAgents(box, a) }, t('Try again')))
   }
   if (!box.isConnected) return
-  const managed = shareable(vaults, a)
+  // One removed (turned off, in none of the vaults) is gone for good.
+  list = list.filter(listed)
   const again = (focus) => box.isConnected && drawAgents(box, a).then(() => idle(box) && box.querySelector(focus)?.focus())
-  // Back to the agent's row once its Change or More vaults sheet closes, as after turning it off.
-  const rowOf = (ag) => `.agent-list li[data-name="${CSS.escape(ag.name)}"]`
   const row = (ag) => {
-    const sw = el('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: !ag.disabled, disabled: ag.disabled, 'aria-label': ag.name })
-    sw.onchange = async () => {
-      sw.checked = true
-      if (!confirm(t('Turn off {name}? Its key stops working everywhere. This can’t be undone: make a new agent if you need one again.', { name: ag.name }))) return
-      sw.disabled = true
-      try {
-        await ask('disableAgent', { key: a.key, name: ag.name })
-        say(t('Turned off {name}.', { name: ag.name }))
-        // Its switch is off for good now, so focus goes to its row.
-        drawAgents(box, a).then(() => idle(box) && [...box.querySelectorAll('.agent-list li')].find((li) => li.dataset.name === ag.name)?.focus())
-      } catch (x) {
-        sw.disabled = false
-        say(explain(x))
-      }
-    }
-    const access = ag.access.map((x) =>
-      el(
-        'span',
-        { class: 'note' },
-        `${vaultName({ name: x.vault_name })} · ${policyText(x.policy, x.expires)} `,
-        // Only in a vault this account can give it: a vault's owners decide who's in it.
-        !ag.disabled &&
-          managed.some((v) => v.id === x.vault) &&
-          el('button', { type: 'button', class: 'link', 'aria-label': `${t('Change')}: ${t('{name} in {vault}', { name: ag.name, vault: vaultName({ name: x.vault_name }) })}`, onclick: () => changeAccess(a, ag, x, () => again(rowOf(ag))) }, t('Change')),
-      ),
-    )
-    const more = ag.disabled ? [] : managed.filter((v) => !ag.access.some((x) => x.vault === v.id))
+    const one = ag.access.length === 1 && ag.access[0]
+    const access = [one ? `${vaultName({ name: one.vault_name })} · ${policyText(one.policy)}` : ag.access.length ? t('{n} vaults', { n: ag.access.length }) : t('No vaults'), ag.children.length && t('{n} child agents', { n: ag.children.length })].filter(Boolean).join(' · ')
     return el(
       'li',
-      { 'data-name': ag.name, tabindex: '-1' },
+      { 'data-name': ag.name },
       el(
-        'span',
-        { class: 'device' },
+        'button',
+        { type: 'button', class: 'nav device', onclick: () => openAgent(a, ag.name) },
         icon('bot'),
-        el(
-          'span',
-          {},
-          el('strong', {}, ag.name, ag.disabled && el('span', { class: 'muted' }, ` · ${t('Off')}`)),
-          access.length ? access : el('span', { class: 'note' }, t('No vaults')),
-          el('span', { class: 'note' }, ag.last_active ? t('Last active {date}', { date: date(ag.last_active * 1000) }) : t('Not used yet')),
-          more.length > 0 && el('button', { type: 'button', class: 'link', 'aria-label': `${t('Give access to more vaults')}: ${ag.name}`, onclick: () => giveAccess(a, ag, more, () => again(rowOf(ag))) }, t('Give access to more vaults')),
-        ),
+        el('span', {}, el('strong', {}, ag.name, ag.disabled && el('span', { class: 'muted' }, ` · ${t('Off')}`)), el('span', { class: 'note' }, access), el('span', { class: 'note' }, lastActive(ag.last_active))),
       ),
-      sw,
+      // Its switch is off for good now, so focus goes to its row.
+      offSwitch(a, ag, () => again(`.agent-list li[data-name="${CSS.escape(ag.name)}"] .nav`)),
     )
   }
   box.replaceChildren(
     list.length ? el('ul', { class: 'accounts agent-list' }, list.map(row)) : el('p', { class: 'note' }, t('No agents yet.')),
     el('button', { type: 'button', class: 'new-agent', onclick: (e) => newAgent(a, box, e.currentTarget, () => again('.new-agent')) }, icon('plus'), t('New agent')),
+  )
+}
+
+/** Agents worth a row: one removed (turned off, with no vault left) is gone for good. */
+const listed = (ag) => !(ag.disabled && !ag.access.length)
+const lastActive = (when) => (when ? t('Last active {date}', { date: date(when * 1000) }) : t('Not used yet'))
+
+/** An agent's off switch: off is for good, so it asks first. `done` once it's off. */
+function offSwitch(a, ag, done) {
+  const sw = el('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: !ag.disabled, disabled: ag.disabled, 'aria-label': ag.name })
+  sw.onchange = async () => {
+    sw.checked = true
+    if (!confirm(t('Turn off {name}? Its key stops working everywhere. This can’t be undone: make a new agent if you need one again.', { name: ag.name }))) return
+    sw.disabled = true
+    try {
+      await ask('disableAgent', { key: a.key, name: ag.name })
+      say(t('Turned off {name}.', { name: ag.name }))
+      done()
+    } catch (x) {
+      sw.disabled = false
+      say(explain(x))
+    }
+  }
+  return sw
+}
+
+/** Open agent `name`'s page; Load more's pages are kept on `ui.agent` until the page is read again. */
+function openAgent(a, name) {
+  ui.agent = { key: a.key, name, older: [], more: null }
+  renderDetail()
+  document.querySelector('.agent-page h2')?.focus()
+}
+
+/** Back from an agent's page to the list, to the agent's row. */
+function closeAgent() {
+  const { name, key } = ui.agent ?? {}
+  ui.agent = null
+  renderDetail()
+  const box = document.querySelector(`.agents-box[data-key="${CSS.escape(key ?? '')}"]`)
+  // The list is drawn once its agents come.
+  box && new MutationObserver((_, o) => {
+    // Its row, or New agent once it's gone (removed).
+    const drawn = box.querySelector('.new-agent')
+    const b = box.querySelector(`.agent-list li[data-name="${CSS.escape(name)}"] .nav`) ?? drawn
+    if (b && idle(box)) b.focus()
+    if (drawn) o.disconnect()
+  }).observe(box, { childList: true, subtree: true })
+}
+
+/** The agent's page (UI.md "Agents", as the Linux app has it): on or off, its access per vault, its child agents,
+ *  what it did lately, and Remove agent. */
+function agentPage(open, synced) {
+  const a = ui.accounts.find((x) => x.key === open.key && x.unlocked)
+  const box = el('div', { class: 'agents-box' })
+  if (a) drawAgent(box, a, open, synced)
+  else box.append(el('p', { class: 'note' }, t('This account is locked. Lock Plaintext, then unlock it with this account’s password to see its agents.')))
+  return el(
+    'article',
+    { class: 'item settings agents agent-page' },
+    el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back'), closeAgent), el('h2', { tabindex: '-1' }, open.name)),
+    box,
+  )
+}
+
+async function drawAgent(box, a, open, synced) {
+  if (!box.firstChild) box.append(el('p', { class: 'note' }, t('Looking up your agents…')))
+  let list, vaults
+  try {
+    await synced
+    ;[list, vaults] = await Promise.all([ask('agents', { key: a.key, lang: LANG }), ask('vaults').catch(() => ui.vaults ?? [])])
+  } catch (x) {
+    return box.isConnected && box.replaceChildren(el('p', { class: 'note' }, explain(x)), el('button', { type: 'button', onclick: () => drawAgent(box, a, open) }, t('Try again')))
+  }
+  if (!box.isConnected || ui.agent !== open) return
+  const ag = list.find((x) => x.name === open.name)
+  // Removed meanwhile (here, or on another device): back to the list.
+  if (!ag || !listed(ag)) return closeAgent()
+  // Load more's pages start over with each read: events that fell off the first page meanwhile would be a gap.
+  open.older = []
+  open.more = null
+  const managed = shareable(vaults, a)
+  const again = (focus) => box.isConnected && drawAgent(box, a, open).then(() => idle(box) && focus && box.querySelector(focus)?.focus())
+
+  const status = el(
+    'ul',
+    { class: 'accounts agent-list' },
+    el('li', { class: 'status', tabindex: '-1' }, el('span', { class: 'device' }, el('span', {}, el('strong', {}, ag.disabled ? t('Turned off') : t('On')), el('span', { class: 'note' }, lastActive(ag.last_active)))), offSwitch(a, ag, () => again('.status'))),
+  )
+
+  // Its access, a row per vault; in one this account can give it, Change.
+  const more = ag.disabled ? [] : managed.filter((v) => !ag.access.some((x) => x.vault === v.id))
+  const access = [
+    el('h3', {}, t('Access')),
+    ag.access.length
+      ? el(
+          'ul',
+          { class: 'accounts agent-list' },
+          ag.access.map((x) => {
+            const vault = vaultName({ name: x.vault_name })
+            return el(
+              'li',
+              { 'data-vault': x.vault },
+              el('span', { class: 'device' }, el('span', {}, el('strong', {}, vault), el('span', { class: 'note' }, cap(policyText(x.policy, x.expires))))),
+              !ag.disabled &&
+                managed.some((v) => v.id === x.vault) &&
+                el('button', { type: 'button', class: 'link', 'aria-label': `${t('Change')}: ${t('{name} in {vault}', { name: ag.name, vault })}`, onclick: () => changeAccess(a, ag, x, () => again(`li[data-vault="${x.vault}"] button`)) }, t('Change')),
+            )
+          }),
+        )
+      : el('p', { class: 'note' }, t('It has no vaults of yours.')),
+    more.length > 0 && el('button', { type: 'button', class: 'give-more', onclick: () => giveAccess(a, ag, more, () => again('.give-more')) }, icon('plus'), t('Give access to more vaults')),
+    ENFORCED.map((x) => el('p', { class: 'note' }, x)),
+  ]
+
+  // The child agents it made, each reading only copies of a few of its items (DESIGN "Agents").
+  const kids = ag.children.length > 0 && [
+    el('h3', { tabindex: '-1' }, t('Child agents')),
+    el(
+      'ul',
+      { class: 'accounts agent-list' },
+      ag.children.map((c) => {
+        const rm = iconButton('trash-2', t('Remove {name}', { name: c.name }), async () => {
+          if (!confirm(`${t('Remove {name}?', { name: c.name })}\n\n${t("Its key stops working everywhere and its copies are deleted. This can't be undone.")}`)) return
+          busy(rm, true)
+          try {
+            await ask('removeChild', { key: a.key, name: c.name })
+            say(t('Removed {name}', { name: c.name }))
+            again('h3[tabindex]')
+          } catch (x) {
+            busy(rm, false)
+            say(explain(x))
+          }
+        })
+        const about = [LEVEL[c.level] ?? LEVEL.names, c.ask && t('asks you first'), c.expires && t('until {date}', { date: day(c.expires) }), lastActive(c.last_active)].filter(Boolean).join(' · ')
+        return el('li', {}, el('span', { class: 'device' }, el('span', {}, el('strong', {}, c.name), el('span', { class: 'note' }, c.items.length ? c.items.join(', ') : t('No items')), el('span', { class: 'note' }, about))), rm)
+      }),
+    ),
+    el('p', { class: 'note' }, t('{name} made these for its scripts. Each reads only up-to-date copies of the items listed.', { name: ag.name })),
+    el('p', { class: 'note' }, t("They never get more than {name} may, and stop when {name}'s own access ends.", { name: ag.name })),
+  ]
+
+  const activity = el('div', {})
+  drawActivity(activity, a, ag, open)
+
+  // Remove, at the bottom, asked first: its key stops working and it leaves every vault this account can take it out of.
+  const out = ag.access.filter((x) => managed.some((v) => v.id === x.vault))
+  const rm = el('button', { type: 'button', class: 'danger remove-agent' }, icon('trash-2'), t('Remove agent'))
+  rm.onclick = async () => {
+    const text = [
+      out.length === 0 ? t('Its key stops working everywhere.') : out.length === 1 ? t('Its key stops working everywhere, and {vault} gets a new key.', { vault: vaultName({ name: out[0].vault_name }) }) : t("Its key stops working everywhere, and the {n} vaults it's in get new keys.", { n: out.length }),
+      ag.children.length === 1 ? t('Its child agent goes too, with its copies.') : ag.children.length > 1 && t('Its {n} child agents go too, with their copies.', { n: ag.children.length }),
+      t("This can't be undone."),
+    ]
+    if (!confirm(`${t('Remove {name}?', { name: ag.name })}\n\n${text.filter(Boolean).join(' ')}`)) return
+    busy(rm, true)
+    try {
+      // Off first: its key stops working at once, whatever happens to the rest. Each vault is tried even if one
+      // fails, and the page is read again either way, so Remove can simply be tried again.
+      if (!ag.disabled) await ask('disableAgent', { key: a.key, name: ag.name })
+      const failed = []
+      for (const x of out) await ask('revoke', { key: a.key, vault: x.vault, username: ag.name }).catch(() => failed.push(vaultName({ name: x.vault_name })))
+      if (failed.length) {
+        say(t('{name} is off, but taking it out of {vaults} failed: try Remove again', { name: ag.name, vaults: failed.join(', ') }))
+        return again('.remove-agent')
+      }
+      say(t('Removed {name}', { name: ag.name }))
+      if (ui.agent === open) closeAgent()
+    } catch (x) {
+      busy(rm, false)
+      say(explain(x))
+    }
+  }
+
+  box.replaceChildren(status, ...access.flat().filter(Boolean), ...(kids || []), activity, rm)
+}
+
+/** What agent `ag` did, from the logs of the vaults this account owns, newest first, a page at a time (Load more's
+ *  pages kept on `open`), with Clear activity. */
+function drawActivity(box, a, ag, open) {
+  // Load more's pages go after the first: older than its last event, without repeats.
+  const end = ag.activity.at(-1)?.seq ?? Infinity
+  const events = [...ag.activity, ...open.older.filter((e) => e.seq < end)]
+  const more = open.more ?? ag.more_activity
+  const buttons = []
+  if (events.length) {
+    if (more) {
+      const load = el('button', { type: 'button', class: 'load-more' }, t('Load more'))
+      load.onclick = async () => {
+        busy(load, true)
+        try {
+          const page = await ask('agentActivity', { key: a.key, name: ag.name, before: events.at(-1).seq, lang: LANG })
+          if (ui.agent !== open || !box.isConnected) return
+          open.older.push(...page.events)
+          open.more = page.more
+          drawActivity(box, a, ag, open)
+          // On to the first of the new ones.
+          box.querySelectorAll('.timeline li')[events.length]?.focus()
+        } catch (x) {
+          busy(load, false)
+          say(explain(x))
+        }
+      }
+      buttons.push(load)
+    }
+    const clear = el('button', { type: 'button', class: 'danger' }, t('Clear activity'))
+    clear.onclick = async () => {
+      if (!confirm(`${t("Clear {name}'s activity?", { name: ag.name })}\n\n${t("It's deleted for good from the vaults you own.\n\nEach vault's own activity notes that you cleared it.")}`)) return
+      busy(clear, true)
+      try {
+        await ask('clearAgentActivity', { key: a.key, name: ag.name })
+        say(t('Activity cleared'))
+        if (ui.agent !== open || !box.isConnected) return
+        open.older = []
+        open.more = null
+        ag.activity = []
+        ag.more_activity = false
+        drawActivity(box, a, ag, open)
+        box.querySelector('h3')?.focus()
+      } catch (x) {
+        busy(clear, false)
+        say(explain(x))
+      }
+    }
+    buttons.push(clear)
+  }
+  box.replaceChildren(
+    el('h3', { tabindex: '-1' }, t('Activity')),
+    events.length
+      ? el(
+          'ol',
+          { class: 'timeline', 'aria-label': t('Activity') },
+          events.map((e) => el('li', { tabindex: '-1' }, el('span', {}, e.text), el('span', { class: 'note' }, `${vaultName({ name: e.vault_name })} · `, el('time', { datetime: new Date(e.ts * 1000).toISOString() }, date(e.ts * 1000))))),
+        )
+      : el('p', { class: 'note' }, t('Nothing yet. What it opens, uses and changes in your vaults shows here.')),
+    ...(buttons.length ? [el('div', { class: 'actions' }, buttons)] : []),
+    el('p', { class: 'note' }, t("What it used comes from Plaintext's own tools. Code of its own could leave that out.")),
   )
 }
 
@@ -4973,6 +5272,7 @@ addEventListener('keydown', (e) => {
     }
     if (shell.classList.contains('side-open')) return shell.classList.remove('side-open')
     // Esc leaves Settings, Watchtower, Agents, Vaults and sharing and the Inbox too, as the shortcuts say.
+    if (ui.which === 'agents' && ui.agent) return closeAgent()
     if (page()) {
       go({ which: 'all' })
       return search.focus()

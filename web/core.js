@@ -381,6 +381,21 @@ async function change(key, f) {
   }
 }
 
+/** `change` for a call that changes nothing here (a poll): its copies aren't kept again after it. */
+async function peek(key, f) {
+  if (!held) throw fail('busy', TAKEN_OVER)
+  const a = acct(key)
+  try {
+    return await f(a)
+  } catch (e) {
+    if (e.name === 'signed_out' && open.get(key) === a) {
+      await save(key, a)
+      ended(key)
+    }
+    throw e
+  }
+}
+
 /** Run an upload or download: Plaintext doesn't lock for idleness while it runs, as long as the page stays awake
  *  (the 15 s check). Locking by hand (or another tab) still cuts it off (`cut`). */
 async function transfer(f) {
@@ -1110,9 +1125,47 @@ const handlers = {
 
   // ---------- Agents and the audit log (UI.md "Agents") ----------
 
-  /** The account's agents: `[{name, disabled, access: [{vault, vault_name, role, expires}], last_active}]`, times in seconds. */
-  agents({ key }) {
-    return serial(() => change(key, (a) => a.agents())).then(JSON.parse)
+  /** The account's agents: `[{name, disabled, organizer, access: [{vault, vault_name, role, expires, policy}], last_active,
+   *  activity: [{seq, ts, vault_name, action, text}], more_activity, children: [{name, items, level, ask, expires,
+   *  last_active}]}]`, times in seconds, each event's `text` in `lang`. */
+  agents({ key, lang }) {
+    return serial(() => change(key, (a) => a.agents(lang ?? 'en'))).then(JSON.parse)
+  },
+
+  /** The page of agent `name`'s activity before event `before` (its `seq`): `{events, more}`. */
+  agentActivity({ key, name, before, lang }) {
+    return serial(() => change(key, (a) => a.agentActivity(name, before, lang ?? 'en'))).then(JSON.parse)
+  },
+
+  /** Delete agent `name`'s activity in the vaults the account owns (each vault's log says it was cleared). */
+  clearAgentActivity({ key, name }) {
+    return serial(() => change(key, (a) => a.clearAgentActivity(name)))
+  },
+
+  /** Remove child agent `name` (`PARENT.NAME`) of one of the account's agents for good, with its copies. */
+  removeChild({ key, name }) {
+    return serial(() => change(key, (a) => a.removeChild(name)))
+  },
+
+  /** Every unlocked account's agent sessions waiting to be let into a vault that asks first, oldest first:
+   *  `[{key, id, agent, vault, vault_name, asked, session}]`, or `{key, error, name}` for an account that couldn't
+   *  be asked. Read every 30 seconds, so nothing is kept after. */
+  async approvals() {
+    const out = []
+    for (const key of [...open.keys()]) {
+      try {
+        out.push(...JSON.parse(await serial(() => peek(key, (a) => a.approvals()))).map((x) => ({ ...x, key })))
+      } catch (e) {
+        if (e.name === 'busy' && !held) throw e
+        out.push({ key, error: e.message, name: e.name })
+      }
+    }
+    return out.filter((x) => x.error || open.has(x.key))
+  },
+
+  /** Let an agent's session into the vault it waits for, or turn it down. False: it isn't waiting any more. */
+  answerApproval({ key, id, allow }) {
+    return serial(() => change(key, (a) => a.answerApproval(id, allow)))
   },
 
   /** Make an agent with `vaults` (`[{vault, policy: {contents, changes, tags, ask, compare}}]`): `{key, warning}`. Once

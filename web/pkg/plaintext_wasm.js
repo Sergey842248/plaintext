@@ -102,11 +102,50 @@ export class Account {
         return ret;
     }
     /**
-     * See `agents`, as JSON.
+     * See `agent_activity`, as JSON (`before`: an event's `seq`).
+     * @param {string} name
+     * @param {number | null | undefined} before
+     * @param {string} lang
      * @returns {Promise<string>}
      */
-    agents() {
-        const ret = wasm.account_agents(this.__wbg_ptr);
+    agentActivity(name, before, lang) {
+        const val3 = +(isLikeNone(before) ? 0 : before);
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.account_agentActivity(this.__wbg_ptr, ptr0, len0, !isLikeNone(before), val3, ptr1, len1);
+        return ret;
+    }
+    /**
+     * See `agents`, as JSON.
+     * @param {string} lang
+     * @returns {Promise<string>}
+     */
+    agents(lang) {
+        const ptr0 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_agents(this.__wbg_ptr, ptr0, len0);
+        return ret;
+    }
+    /**
+     * See `answer_approval`.
+     * @param {string} id
+     * @param {boolean} allow
+     * @returns {Promise<boolean>}
+     */
+    answerApproval(id, allow) {
+        const val2 = +allow;
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_answerApproval(this.__wbg_ptr, ptr0, len0, val2);
         return ret;
     }
     /**
@@ -130,6 +169,14 @@ export class Account {
             throw e;
         }
         const ret = wasm.account_answerPairing(this.__wbg_ptr, ask.__wbg_ptr, ptr0, len0, ptr1, len1);
+        return ret;
+    }
+    /**
+     * See `approvals`, as JSON.
+     * @returns {Promise<string>}
+     */
+    approvals() {
+        const ret = wasm.account_approvals(this.__wbg_ptr);
         return ret;
     }
     /**
@@ -233,6 +280,17 @@ export class Account {
             throw e;
         }
         const ret = wasm.account_changeSigninKeys(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
+        return ret;
+    }
+    /**
+     * See `clear_agent_activity`.
+     * @param {string} name
+     * @returns {Promise<void>}
+     */
+    clearAgentActivity(name) {
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_clearAgentActivity(this.__wbg_ptr, ptr0, len0);
         return ret;
     }
     /**
@@ -958,6 +1016,17 @@ export class Account {
             throw e;
         }
         const ret = wasm.account_putItem(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
+        return ret;
+    }
+    /**
+     * See `remove_child`.
+     * @param {string} name
+     * @returns {Promise<void>}
+     */
+    removeChild(name) {
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_removeChild(this.__wbg_ptr, ptr0, len0);
         return ret;
     }
     /**
@@ -2920,7 +2989,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 63, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 65, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_8b2cccb8a4205336___convert__closures_____invoke___wasm_bindgen_8b2cccb8a4205336___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_8b2cccb8a4205336___JsError___true_);
             return ret;
         },

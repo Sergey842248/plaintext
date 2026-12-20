@@ -32,6 +32,14 @@ export default {
 "one": "Inbox, {n} new",
 "other": "Inbox, {n} new"
 },
+"Its key stops working everywhere, and the {n} vaults it's in get new keys.": {
+"one": "Its key stops working everywhere, and the {n} vault it's in gets a new key.",
+"other": "Its key stops working everywhere, and the {n} vaults it's in get new keys."
+},
+"Its {n} child agents go too, with their copies.": {
+"one": "Its {n} child agent goes too, with its copies.",
+"other": "Its {n} child agents go too, with their copies."
+},
 "Pay for {n} seats at {host}": {
 "one": "Pay for {n} seat at {host}",
 "other": "Pay for {n} seats at {host}"
@@ -80,6 +88,10 @@ export default {
 "one": "{n} character",
 "other": "{n} characters"
 },
+"{n} child agents": {
+"one": "{n} child agent",
+"other": "{n} child agents"
+},
 "{n} days left": {
 "one": "{n} day left",
 "other": "{n} days left"
@@ -103,6 +115,10 @@ export default {
 "{n} seats paid for": {
 "one": "{n} seat paid for",
 "other": "{n} seats paid for"
+},
+"{n} vaults": {
+"one": "{n} vault",
+"other": "{n} vaults"
 },
 "{shown}, {n} characters": {
 "one": "{shown}, {n} character",
