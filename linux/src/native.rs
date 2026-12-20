@@ -841,6 +841,7 @@ fn list(names: &HashMap<String, String>, all: Vec<ItemSummary>, here: Vec<ItemSu
             "account": s.account_id, "account_name": names.get(&s.account_id).cloned().unwrap_or_default(), "vault": s.vault_id, "id": s.id,
             "vault_name": s.vault_name, "kind": s.kind, "title": s.title, "username": s.subtitle, "favorite": s.favorite, "here": mine,
             "has_password": s.has_password, "has_totp": s.has_totp, "writable": false,
+            "brand": s.brand,
         });
         if mine { first.push(row) } else { rest.push(row) }
     }

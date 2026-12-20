@@ -21,7 +21,7 @@
 // filling and this page. Each call here picks the accounts up from there first, under a lock the background
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
-import init, { Account, Pairing, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemKinds, itemTemplate, maxAttachment, newItemId, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower } from './pkg/plaintext_wasm.js'
+import init, { Account, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower } from './pkg/plaintext_wasm.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
 import { t } from './lib/i18n.js'
@@ -868,6 +868,14 @@ const handlers = {
   /** Each unlocked account's plan as of its last sync, by key (the core's `plan`): null for none. */
   plans() {
     return serial(() => Object.fromEntries([...open].map(([key, a]) => [key, JSON.parse(a.plan())])))
+  },
+
+  /** A built-in logo's tile (lib/ui.js monogram): by a row's `slug`, or for an item's `title` and `urls`; null when
+   *  there's none. */
+  async brandTile({ slug, title = '', urls = [] }) {
+    await ready
+    const tile = brandTile(slug ?? itemBrand(title, urls))
+    return tile ? JSON.parse(tile) : null
   },
 
   /** Rows from every unlocked account (or one vault), each with its account's `key`. */

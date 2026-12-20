@@ -1066,7 +1066,7 @@ async function renderList() {
     return el(
       'div',
       { class: `row${on ? ' on' : ''}`, role: 'option', 'aria-selected': on ? 'true' : 'false', tabindex: on || (!ui.selected && r === ui.rows[0]) ? '0' : '-1', onclick: () => select(r), onkeydown: (e) => e.key === 'Enter' && select(r) },
-      monogram(r.title),
+      monogram(r.title, r.brand),
       el('span', { class: 'row-text' }, el('span', { class: 'title' }, r.title || t('Untitled'), r.favorite && el('span', { class: 'star', 'aria-label': t('Favorite') }, icon('star'))), el('span', { class: 'sub' }, r.subtitle || t(KINDS.get(r.kind) || ''))),
       quick,
     )
@@ -1194,7 +1194,7 @@ async function renderDetail() {
     el(
       'article',
       { class: 'item' },
-      el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back to the list'), back, 'icon-btn only-narrow'), monogram(it.title), el('div', {}, el('h2', {}, it.title || t('Untitled')), el('p', { class: 'muted' }, `${vaultName({ name: inVault })} · ${t(KINDS.get(it.kind) ?? it.kind ?? /* i18n */ 'Item')}`))),
+      el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back to the list'), back, 'icon-btn only-narrow'), monogram(it.title, { title: it.title, urls: it.urls }), el('div', {}, el('h2', {}, it.title || t('Untitled')), el('p', { class: 'muted' }, `${vaultName({ name: inVault })} · ${t(KINDS.get(it.kind) ?? it.kind ?? /* i18n */ 'Item')}`))),
       trashed && el('p', { class: 'note' }, t('Deleted {date}. It’s deleted for good 30 days after that.', { date: date(it.trashed) })),
       el('div', { class: 'item-actions' }, actions),
       watchNotes(s, writable, watched.find((w) => w.vault === s.vault && w.id === s.id), !it.archived && ui.breached?.find((b) => b.vault === s.vault && b.id === s.id && b.updated === it.updated)),
@@ -2205,7 +2205,7 @@ function message(m, several) {
         say(name ? t('Saved to {vault}.', { vault: name }) : t('Saved to your vault.'))
       })
     body = [
-      el('div', { class: 'msg-item' }, monogram(m.item.title), el('span', { class: 'row-text' }, el('span', { class: 'title' }, m.item.title || t('Untitled')), el('span', { class: 'sub' }, t(KINDS.get(m.item.kind) ?? m.item.kind ?? '')))),
+      el('div', { class: 'msg-item' }, monogram(m.item.title, { title: m.item.title, urls: m.item.urls }), el('span', { class: 'row-text' }, el('span', { class: 'title' }, m.item.title || t('Untitled')), el('span', { class: 'sub' }, t(KINDS.get(m.item.kind) ?? m.item.kind ?? '')))),
       el('div', { class: 'actions' }, vs.length ? [to, save] : el('p', { class: 'note' }, t('None of this account’s vaults can take new items.')), dismiss),
     ]
   } else {
@@ -2289,7 +2289,7 @@ function pickItem(m) {
     if (!d.isConnected) return
     list.replaceChildren(
       ...rows.slice(0, 50).map((r) => {
-        const b = el('button', { type: 'button', class: 'target' }, monogram(r.title), el('span', {}, r.title || t('Untitled'), el('span', { class: 'note' }, r.subtitle || t(KINDS.get(r.kind) || ''))))
+        const b = el('button', { type: 'button', class: 'target' }, monogram(r.title, r.brand), el('span', {}, r.title || t('Untitled'), el('span', { class: 'note' }, r.subtitle || t(KINDS.get(r.kind) || ''))))
         b.onclick = async () => {
           for (const x of list.querySelectorAll('button')) x.disabled = true
           busy(b, true)
@@ -2360,7 +2360,7 @@ async function renderWatch(quiet = false) {
           return el(
             'li',
             {},
-            el('button', { type: 'button', class: 'watch-open', 'data-k': `open ${title} ${w.vault} ${w.id}`, onclick: () => openFrom(w) }, monogram(w.title), el('span', { class: 'row-text' }, el('span', { class: 'title' }, w.title || t('Untitled')), el('span', { class: 'sub' }, sub(w)))),
+            el('button', { type: 'button', class: 'watch-open', 'data-k': `open ${title} ${w.vault} ${w.id}`, onclick: () => openFrom(w) }, monogram(w.title, w.brand), el('span', { class: 'row-text' }, el('span', { class: 'title' }, w.title || t('Untitled')), el('span', { class: 'sub' }, sub(w)))),
             fix,
           )
         }),

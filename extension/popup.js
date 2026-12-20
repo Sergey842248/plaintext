@@ -661,7 +661,7 @@ function row(r, data) {
   const div = el(
     'div',
     { class: 'row', tabindex: '0', role: 'button', 'aria-label': `${r.title}, ${secondary}`, onclick: () => itemView(r, div) },
-    monogram(r.title),
+    monogram(r.title, r.brand),
     el('div', { class: 'row-text' }, el('div', { class: 'title' }, r.title || t('Untitled')), el('div', { class: 'muted small-text' }, secondary)),
     actions,
   )
@@ -743,7 +743,7 @@ async function itemView(r, row) {
         canFillHere(r) ? el('button', { class: 'primary small', onclick: (e) => fillItem(r, e.currentTarget) }, t('Fill')) : null,
       ),
     ),
-    el('div', { class: 'item-head' }, monogram(it.title), el('div', {}, el('h2', { class: 'item-title' }, it.title || t('Untitled')), el('div', { class: 'muted small-text' }, `${vaultName({ name: r.vault_name })} · ${it.kind ? t(it.kind) : t('item')}`))),
+    el('div', { class: 'item-head' }, monogram(it.title, r.brand), el('div', {}, el('h2', { class: 'item-title' }, it.title || t('Untitled')), el('div', { class: 'muted small-text' }, `${vaultName({ name: r.vault_name })} · ${it.kind ? t(it.kind) : t('item')}`))),
     el('div', { class: 'fields' }, ...fields),
   )
   main.querySelector('button')?.focus()

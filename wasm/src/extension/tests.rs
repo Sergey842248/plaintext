@@ -159,6 +159,8 @@ fn sign_in_save_fill_and_come_back() {
     let mut back = run(resume(Later(Http::new(&url)), &session)).unwrap();
     run(load_local(&mut back, &local)).unwrap();
     assert_eq!(list(&back, None, "github").len(), 1, "readable before any sync");
+    // The popup's rows carry the built-in logo (UI.md "Icons").
+    assert_eq!(list(&back, None, "github")[0]["brand"], "github");
     run(back.sync_async()).unwrap();
     assert_eq!(list(&back, None, "").len(), 2);
 
@@ -577,6 +579,8 @@ fn the_web_app_signs_up_and_edits_items() {
     let got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
     assert!(got.urls.is_empty() && got.created > 0);
     assert_eq!(items(&s, "visa", "all", None)[0]["subtitle"], "•••• 1234");
+    // Its tile shows the built-in logo (a title that's exactly the brand's name).
+    assert_eq!(items(&s, "visa", "all", None)[0]["brand"], "visa");
     let edited = Item { title: "Visa Gold".into(), ..got.clone() };
     assert_eq!(run(put_item(&mut s, &vault, Some(&id), false, &serde_json::to_string(&edited).unwrap())).unwrap(), id);
     let got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
@@ -1452,4 +1456,21 @@ fn the_web_app_runs_a_team() {
     run(team_do(&mut carol, &url, "delete", "")).unwrap();
     assert_eq!(run(team(&carol)).unwrap(), none);
     let _ = std::fs::remove_file(&path);
+}
+
+/// The built-in logos (UI.md "Icons"), as the web app and the extension draw them: the shared matcher and colors.
+#[test]
+fn brand_tiles() {
+    assert_eq!(brand("Work", &["https://accounts.google.com/".into()]), "google");
+    assert_eq!(brand("Notes about the garden", &[]), "");
+    let t = brand_tile("telegram").unwrap();
+    assert_eq!((t["title"].as_str(), t["light"]["fill"].as_str(), t["light"]["glyph"].as_str()), (Some("Telegram"), Some("#26a5e4"), Some("#ffffff")));
+    assert!(t["light"]["border"].is_null() && t["layers"].as_array().unwrap().is_empty() && t["path"].as_str().unwrap().starts_with(['M', 'm']));
+    // Google's G in its own colors, on white: bordered in light mode only.
+    let g = brand_tile("google").unwrap();
+    assert_eq!((g["layers"].as_array().unwrap().len(), g["layers"][0]["color"].as_str()), (4, Some("#ea4335")));
+    assert_eq!((g["light"]["fill"].as_str(), g["light"]["border"].as_str(), g["dark"]["border"].as_str()), (Some("#ffffff"), Some("#e4e3dc"), None));
+    // Black brands are lifted in dark mode.
+    assert_eq!(brand_tile("anthropic").unwrap()["dark"]["fill"], "#2a2a27");
+    assert!(brand_tile("nope").is_none() && brand_tile("").is_none());
 }

@@ -2,7 +2,8 @@
 // (DESIGN "Signing in by itself"). Being the extension's own origin, the page can't read, style or script what's
 // drawn here, so the logins it lists are never drawn into the page itself. It talks only to the background, naming
 // the nonce the content script was given (in its address's fragment), and the background answers only for the tab
-// it's in: its page's logins (titles and usernames), and a pick, which the background fills and signs in with.
+// it's in: its page's logins (titles and usernames), and a pick, which the background fills and signs in with. It
+// also asks for the built-in logos' tiles (lib/ui.js monogram), which are no secret.
 import { el, icon, iconButton, monogram } from './lib/ui.js'
 import { t } from './lib/i18n.js'
 
@@ -86,10 +87,10 @@ async function load() {
   }
   for (const x of r.rows) {
     const sub = [x.username, x.account_name].filter(Boolean).join(' · ') || t('No username')
-    items.push(row(monogram(x.title), x.title || x.username || t('Login'), sub, t('Sign in as {name}', { name: x.username || x.title }), (e) => working(e.currentTarget, t('Signing in'), () => ask('pick', { key: x.account, vault: x.vault, id: x.id }))))
+    items.push(row(monogram(x.title, x.brand), x.title || x.username || t('Login'), sub, t('Sign in as {name}', { name: x.username || x.title }), (e) => working(e.currentTarget, t('Signing in'), () => ask('pick', { key: x.account, vault: x.vault, id: x.id }))))
   }
   if (r.google) {
-    items.push(row(monogram('Google'), t('Continue with Google'), r.google.email ?? t('As you did on {host} before', { host: r.host }), t('Continue with Google'), (e) => working(e.currentTarget, t('Opening Google'), () => ask('google'))))
+    items.push(row(monogram('Google', 'google'), t('Continue with Google'), r.google.email ?? t('As you did on {host} before', { host: r.host }), t('Continue with Google'), (e) => working(e.currentTarget, t('Opening Google'), () => ask('google'))))
   }
   $('rows').replaceChildren(...items)
   if (!items.length) $('rows').replaceChildren(el('li', { class: 'empty' }, t('No logins saved for this site.')))

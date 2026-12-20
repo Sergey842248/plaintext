@@ -243,7 +243,8 @@ export async function fromLoginPage(ops, msg, sender) {
 }
 
 /** The account picker's frame (picker.html): an extension page, but one any web page can load, so whatever it asks
- *  goes to `fromPickerFrame` and nowhere else, before the background looks at whether it's one of its own pages. Its
+ *  goes to `fromPickerFrame` and nowhere else (but a built-in logo's tile, which is no secret), before the background
+ *  looks at whether it's one of its own pages. Its
  *  address may be Chrome's per-session one (`use_dynamic_url`), so it's known by its path. */
 export function pickerFrame(sender) {
   try {
@@ -472,7 +473,7 @@ async function rowsFor(ops, tabId, page, rec) {
     host: hostOf(page),
     locked,
     unlock: Boolean(ops.unlock),
-    rows: rows.map((r) => ({ account: r.account, account_name: r.account_name ?? null, vault: r.vault, id: r.id, title: r.title, username: r.username })),
+    rows: rows.map((r) => ({ account: r.account, account_name: r.account_name ?? null, vault: r.vault, id: r.id, title: r.title, username: r.username, brand: r.brand })),
     google: google ? { email: google.email ?? null } : null,
   }
 }

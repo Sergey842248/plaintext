@@ -17,7 +17,7 @@
 //            pairing {id, secret} a pairing with the app whose code is showing in Settings
 //   local    rev:<key>  a new value with each write of local:<key>, here or by the full view (app.html, the web
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
-import init, { Account, PendingSignIn, generate, insecureUrl, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
+import init, { Account, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { AUTO, best, fillAndGo, fromLoginPage, fromPickerFrame, noteFill, onPickerPort, pickerFrame } from './lib/auto.js'
 import { send } from './lib/net.js'
@@ -1221,6 +1221,13 @@ async function passkey(msg, sender) {
 const autoOps = async () => ((await local('app')) ? viaApp.ops : own)
 
 async function answer(msg, sender) {
+  // A built-in logo's tile (lib/ui.js monogram) for the popup, the full view or the picker, paired or not: by a
+  // row's slug or an item's title and websites. Nothing secret and nothing kept, so not behind the core's queue.
+  if (msg?.action === 'brandTile') {
+    await ready
+    const tile = brandTile(msg.slug ?? itemBrand(msg.title ?? '', msg.urls ?? []))
+    return tile ? JSON.parse(tile) : null
+  }
   if (pickerFrame(sender)) return fromPickerFrame(await autoOps(), msg, sender)
   if (AUTO.has(msg?.action)) return fromLoginPage(await autoOps(), msg, sender)
   const mine = (sender.url ?? '').startsWith(chrome.runtime.getURL(''))

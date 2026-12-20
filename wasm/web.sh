@@ -32,6 +32,8 @@ put() { # path as the source names it -> copied into docs/app under its hashed n
 
 cd "$app"
 cp "$root/web/favicon.svg" .
+# The built-in brand logos' credits (Font Awesome's CC BY asks for them): the wasm carries the logos.
+cp "$root/client/brands/LICENSE.md" BRANDS.md
 imports= integrity= preload=
 for f in app.js core.js lib/i18n.js lib/icons.js lib/net.js lib/ui.js pkg/plaintext_wasm.js; do
   p=$(put "$f")

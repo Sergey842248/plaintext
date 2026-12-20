@@ -126,6 +126,24 @@ fn load_vaults<T: AsyncTransport>(s: &mut Session<T>, state: &Value) {
     }
 }
 
+/// The built-in logo an item's tile shows (`plaintext_client::brands`, UI.md "Icons"), or "".
+pub fn brand(title: &str, urls: &[String]) -> &'static str {
+    plaintext_client::brands::brand_for(title, urls).map_or("", |b| b.slug.as_str())
+}
+
+/// How `slug`'s tile is drawn, in light mode and dark (`Brand::tile`), with `#rrggbb` colors: `{slug, title, w, h,
+/// path, layers: [{color, path}], light: {fill, glyph, border}, dark}`. None for a slug no brand has.
+pub fn brand_tile(slug: &str) -> Option<Value> {
+    let b = plaintext_client::brands::brand(slug)?;
+    let hex = |c: u32| format!("#{c:06x}");
+    let mode = |dark| {
+        let t = b.tile(dark);
+        json!({ "fill": hex(t.fill), "glyph": hex(t.glyph), "border": t.border.map(hex) })
+    };
+    let layers: Vec<Value> = b.layers.iter().map(|l| json!({ "color": format!("#{}", l.color.to_lowercase()), "path": l.path })).collect();
+    Some(json!({ "slug": b.slug, "title": b.title, "w": b.w, "h": b.h, "path": b.path, "layers": layers, "light": mode(false), "dark": mode(true) }))
+}
+
 fn writable<T: AsyncTransport>(s: &Session<T>, v: &Vault) -> bool {
     v.role(s.username(), now()).is_some_and(|r| r >= Role::Writer)
 }
@@ -143,7 +161,7 @@ pub fn list<T: AsyncTransport>(s: &Session<T>, page: Option<&str>, query: &str) 
             let here = page.is_some_and(|p| it.matches_page(p));
             let row = json!({
                 "vault": vid.to_string(), "id": iid.to_string(), "vault_name": v.meta.name, "kind": it.kind,
-                "title": it.title, "username": it.username, "url": it.urls.first(), "favorite": it.favorite,
+                "title": it.title, "username": it.username, "url": it.urls.first(), "favorite": it.favorite, "brand": brand(&it.title, &it.urls),
                 "here": here, "has_password": !it.password.is_empty(), "has_totp": !it.totp.is_empty(), "writable": writable,
             });
             out.push((here, it, row));
@@ -401,7 +419,7 @@ pub fn items<T: AsyncTransport>(s: &Session<T>, query: &str, which: &str, vault:
             let row = json!({
                 "vault": vid.to_string(), "id": iid.to_string(), "vault_name": v.meta.name, "kind": it.kind, "title": it.title,
                 "subtitle": it.subtitle(), "username": it.username, "url": it.urls.first(), "favorite": it.favorite, "writable": writable,
-                "has_password": !it.password.is_empty(), "has_totp": !it.totp.is_empty(), "trashed": it.trashed, "updated": it.updated,
+                "brand": brand(&it.title, &it.urls), "has_password": !it.password.is_empty(), "has_totp": !it.totp.is_empty(), "trashed": it.trashed, "updated": it.updated,
             });
             out.push((it, row));
         }
@@ -524,6 +542,7 @@ pub fn watchtower<'a>(rows: impl IntoIterator<Item = (&'a str, Hex, Hex, &'a Ite
             json!({
                 "key": f.key.0, "vault": f.vault.to_string(), "id": f.id.to_string(), "title": f.item.title, "subtitle": f.item.subtitle(),
                 "kind": f.item.kind, "findings": f.findings, "reused_with": f.reused_with, "writable": f.key.1,
+                "brand": brand(&f.item.title, &f.item.urls),
             })
         })
         .collect()
@@ -556,7 +575,7 @@ pub async fn breaches<'a, T: AsyncTransport>(t: &T, rows: impl IntoIterator<Item
             None => *counts.entry(&it.password).or_insert(plaintext_client::breach_count_async(t, &it.password).await?),
         };
         if n > 0 {
-            out.push((it.title.to_lowercase(), json!({ "key": key, "vault": vid.to_string(), "id": iid.to_string(), "title": it.title, "subtitle": it.subtitle(), "count": n, "writable": writable, "updated": it.updated })));
+            out.push((it.title.to_lowercase(), json!({ "key": key, "vault": vid.to_string(), "id": iid.to_string(), "title": it.title, "subtitle": it.subtitle(), "count": n, "writable": writable, "updated": it.updated, "brand": brand(&it.title, &it.urls) })));
         }
     }
     out.sort_by(|a, b| a.0.cmp(&b.0));
@@ -2147,6 +2166,18 @@ pub fn generate(recipe: String) -> Result<String, JsValue> {
 #[wasm_bindgen]
 pub fn strength(password: String) -> f64 {
     core::tools::strength_bits(&password)
+}
+
+/// See `brand`: the logo for an item with this title and these websites, or "".
+#[wasm_bindgen(js_name = itemBrand)]
+pub fn item_brand(title: String, urls: Vec<String>) -> String {
+    brand(&title, &urls).to_string()
+}
+
+/// See `brand_tile`, as JSON.
+#[wasm_bindgen(js_name = brandTile)]
+pub fn js_brand_tile(slug: String) -> Option<String> {
+    brand_tile(&slug).map(|v| v.to_string())
 }
 
 /// Whether talking to `url` would expose sign-ins to the network (plain http

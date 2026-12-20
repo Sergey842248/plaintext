@@ -137,6 +137,8 @@ for name, manifest, skip, ext in [("chrome", base if store else {**base, "key": 
         shutil.copytree(src, dst) if src.is_dir() else shutil.copy2(src, dst)
     for f, to in WEB.items():
         shutil.copy2(here.parent / "web" / f, out / to)
+    # The built-in brand logos' credits (Font Awesome's CC BY asks for them): the wasm carries the logos.
+    shutil.copy2(here.parent / "client/brands/LICENSE.md", out / "BRANDS.md")
     (out / "app.html").write_text(app_page())
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     archive = dist / f"plaintext-{name}-{version}.{ext}"

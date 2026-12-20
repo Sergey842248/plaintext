@@ -137,13 +137,57 @@ export function problemText(p) {
  *  core's English, translated too. Else its English text, looked up. */
 const say = (m) => (m.tpl ? t(m.tpl, m.vars?.error ? { ...m.vars, error: t(String(m.vars.error).split(' (plaintext ')[0]) } : m.vars) : t(m.message))
 
-/** A tile with the title's first letter on a tint from the title (never a favicon). */
-export function monogram(title) {
+/** An item's tile (UI.md "Icons"): its brand's built-in logo when `brand` names one (a row's `brand`, or `{title,
+ *  urls}` for a whole item), else the title's first letter on a tint from the title. Never a site's icon: a browser
+ *  can't ask a site for one the way DESIGN "Website icons" requires. */
+export function monogram(title, brand) {
   let h = 0
   for (const c of title || '?') h = (h * 31 + c.codePointAt(0)) % 360
   const t = el('span', { class: 'tile', 'aria-hidden': 'true' }, [...(title || '?').trim()][0]?.toUpperCase() ?? '?')
   t.style.setProperty('--hue', h) // CSSOM, which the strict CSP allows (style attributes it doesn't)
+  if (brand) {
+    const known = typeof brand === 'string' && tiles.get(brand)
+    if (known && !(known instanceof Promise)) drawBrand(t, known)
+    else
+      brandTile(brand).then(
+        (b) => b && drawBrand(t, b),
+        () => {},
+      )
+  }
   return t
+}
+
+/** Brand tiles by slug, asked once (a promise while asked): the logos are in the core (`brandTile`). */
+const tiles = new Map()
+function brandTile(brand) {
+  if (typeof brand !== 'string') return ask('brandTile', brand)
+  if (!tiles.has(brand)) {
+    tiles.set(brand, ask('brandTile', { slug: brand }).then((b) => (tiles.set(brand, b), b)))
+    tiles.get(brand).catch(() => tiles.delete(brand))
+  }
+  return Promise.resolve(tiles.get(brand))
+}
+
+const SVG = 'http://www.w3.org/2000/svg'
+/** The logo in `t` in place of its letter, on the brand's color for each mode (lib/style.css `.tile.brand`). */
+function drawBrand(t, b) {
+  const svg = document.createElementNS(SVG, 'svg')
+  // Most of the tile, as the other apps draw it.
+  const side = Math.max(b.w, b.h) / 0.56
+  svg.setAttribute('viewBox', `${(b.w - side) / 2} ${(b.h - side) / 2} ${side} ${side}`)
+  for (const l of b.layers.length ? b.layers : [{ path: b.path }]) {
+    const p = document.createElementNS(SVG, 'path')
+    p.setAttribute('d', l.path)
+    p.setAttribute('fill', l.color ?? 'currentColor')
+    svg.append(p)
+  }
+  for (const [mode, c] of Object.entries({ l: b.light, d: b.dark })) {
+    t.style.setProperty(`--fill-${mode}`, c.fill)
+    t.style.setProperty(`--glyph-${mode}`, c.glyph)
+    t.style.setProperty(`--edge-${mode}`, c.border ?? 'transparent')
+  }
+  t.classList.add('brand')
+  t.replaceChildren(svg)
 }
 
 const CLEAR_S = 90

@@ -1,8 +1,9 @@
 // Every file in docs/app, written by wasm/web.sh.
 bundle![
+    "BRANDS.md",
     "SHA256SUMS",
-    "app.09fe74ad683044ee.js",
-    "core.3ec0abaab524ae7b.js",
+    "app.331cff41977480f6.js",
+    "core.d260805a5bc3fb27.js",
     "favicon.svg",
     "index.html",
     "lib/i18n.22d2ae6f1102ba94.js",
@@ -30,9 +31,9 @@ bundle![
     "lib/i18n/zh-Hant.2e8f269c7de7e8d7.js",
     "lib/icons.141d3ea76c4ef6ad.js",
     "lib/net.cd9b749ae9c61107.js",
-    "lib/style.28ecaef64cf787a6.css",
-    "lib/ui.4ff0f66722bbbc99.js",
-    "pkg/plaintext_wasm.8f27916ba5dab7f4.js",
-    "pkg/plaintext_wasm_bg.f5f210a26279b5c5.wasm",
+    "lib/style.137b785b75aabe3f.css",
+    "lib/ui.adaf9eb8a6bf4d7f.js",
+    "pkg/plaintext_wasm.1295dded14ff4ff2.js",
+    "pkg/plaintext_wasm_bg.5ab8bd0c76570c53.wasm",
     "style.c127da4b722ebfec.css",
 ]
