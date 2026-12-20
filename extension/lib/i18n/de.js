@@ -691,6 +691,7 @@ export default {
 "Signing in": "Wird angemeldet",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Für die Anmeldung auf einem neuen Gerät ist neben Passwort und Geheimschlüssel einer dieser Schlüssel nötig.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Für die Anmeldung auf einem neuen Gerät sind nur Passwort und Geheimschlüssel nötig. Mit einem Sicherheitsschlüssel ist auch dieser nötig.",
+"Signing in on websites": "Anmelden auf Websites",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Für die Anmeldung bei {name} auf einem neuen Gerät ist dann neben Passwort und Geheimschlüssel dieser oder ein weiterer hinzugefügter Schlüssel nötig.",
 "Signing in… this takes a few seconds.": "Anmeldung läuft… das dauert ein paar Sekunden.",
 "Since {date}": "Seit {date}",

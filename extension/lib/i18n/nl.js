@@ -691,6 +691,7 @@ export default {
 "Signing in": "Inloggen",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Om op een nieuw apparaat in te loggen is naast het wachtwoord en de geheime sleutel een van deze sleutels nodig.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Om op een nieuw apparaat in te loggen zijn alleen het wachtwoord en de geheime sleutel nodig. Met een toegevoegde beveiligingssleutel is ook die sleutel nodig.",
+"Signing in on websites": "Inloggen op websites",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Om op een nieuw apparaat bij {name} in te loggen is dan naast het wachtwoord en de geheime sleutel deze sleutel nodig, of een andere die je toevoegt.",
 "Signing in… this takes a few seconds.": "Inloggen… dit duurt een paar seconden.",
 "Since {date}": "Sinds {date}",

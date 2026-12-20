@@ -1,33 +1,52 @@
 // A stand-in for the Plaintext app's extension handler (apple/Safari/SafariWebExtensionHandler.swift),
 // as a native-messaging host: it answers the messages safari.js sends, for two logins on
-// localhost:8090, and appends each question's action, page, username and copied text to $FAKE_APP_LOG.
-// With the file $FAKE_APP_OLD present it's an app from before the native copy (and before New login and Words).
-import { appendFileSync, existsSync } from 'node:fs'
+// localhost:8090, a card and an identity, and appends each question's action, page, username and copied text to
+// $FAKE_APP_LOG. With the file $FAKE_APP_OLD present it's an app from before the native copy (and before New login
+// and Words); with $FAKE_APP_LOCKED present it's locked, until an `unlock` (Touch ID, say yes) takes the file away.
+// Its signing-in settings (Safari's, in the Mac app) are the JSON in $FAKE_APP_AUTOFILL, else both on.
+import { appendFileSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { codes, totpSecret } from './totp.mjs'
+const ABSENT = Symbol('no answer')
 
 const ACCOUNT = 'alice-account'
 const ITEMS = [
   { id: 'demo', title: 'Demo shop', username: 'alice@example.com', password: 'hunter2-demo', totp: totpSecret },
   { id: 'second', title: 'Second shop', username: 'second@example.com', password: 'second-demo', totp: '' },
-]
+  // As wasm/tests/extension.rs seeds them for chrome.mjs, a PIN included.
+  { id: 'visa', kind: 'card', title: 'Demo Visa', sections: [{ title: '', fields: [['Cardholder name', 'text', 'Alice Example'], ['Number', 'card_number', '4111 1111 1111 1111'], ['Verification number', 'concealed', '123'], ['Expiry date', 'month_year', '2029-07'], ['PIN', 'concealed', '9876']] }] },
+  { id: 'home', kind: 'identity', title: 'Alice at home', sections: [{ title: '', fields: [['First name', 'text', 'Alice'], ['Last name', 'text', 'Example'], ['Email', 'email', 'alice@example.com'], ['Phone', 'phone', '+1 555 0100'], ['Address', 'address', '1 Main St'], ['City', 'text', 'Springfield'], ['Postal code', 'text', '62701'], ['Country', 'text', 'Germany']] }] },
+].map((i) => ({ kind: 'login', username: '', password: '', totp: '', ...i, sections: (i.sections ?? []).map((s) => ({ title: s.title, fields: s.fields.map(([label, type, value]) => ({ label, type, value })) })) }))
 const here = (page) => /^http:\/\/localhost:8090\//.test(page ?? '')
+const locked = () => existsSync(process.env.FAKE_APP_LOCKED ?? '')
 
 function answer(m) {
   const it = ITEMS.find((i) => i.id === m.id)
+  if (locked() && ['list', 'fill', 'item', 'saveOffer', 'saveLogin', 'vaults', 'addLogin'].includes(m.action)) throw { name: 'locked', message: 'Unlock Plaintext first.' }
   switch (m.action) {
+    case 'unlock':
+      rmSync(process.env.FAKE_APP_LOCKED ?? '', { force: true })
+      return [{ key: ACCOUNT, ok: true }]
+    case 'autofill': {
+      // `fail` in the file: the app can't say; `absent`: a reply with no answer in it.
+      const saved = existsSync(process.env.FAKE_APP_AUTOFILL ?? '') ? readFileSync(process.env.FAKE_APP_AUTOFILL, 'utf8') : null
+      if (saved === 'fail') throw { name: 'refused', message: 'no settings' }
+      if (saved === 'absent') return ABSENT
+      return saved ? JSON.parse(saved) : { auto: true, picker: true, v: 2 }
+    }
     case 'status':
-      return { native: true, unlock: 'Unlock with Touch ID', accounts: [{ key: ACCOUNT, server: 'https://plaintext.example', username: 'alice', unlocked: true }], ...(existsSync(process.env.FAKE_APP_OLD) ? {} : { newLogin: true, words: true }) }
+      return { native: true, unlock: 'Unlock with Touch ID', accounts: [{ key: ACCOUNT, server: 'https://plaintext.example', username: 'alice', unlocked: !locked() }], ...(existsSync(process.env.FAKE_APP_OLD) ? {} : { newLogin: true, words: true }) }
     case 'list':
       return {
         several: false,
-        rows: ITEMS.map((i) => ({ account: ACCOUNT, account_name: 'alice', vault: 'v', id: i.id, vault_name: 'Private', kind: 'login', title: i.title, username: i.username, favorite: false, here: here(m.page), has_password: true, has_totp: Boolean(i.totp), writable: false })),
+        rows: ITEMS.map((i) => ({ account: ACCOUNT, account_name: 'alice', vault: 'v', id: i.id, vault_name: 'Private', kind: i.kind, title: i.title, username: i.username, favorite: false, here: i.kind === 'login' && here(m.page), has_password: Boolean(i.password), has_totp: Boolean(i.totp), writable: false })),
       }
     case 'fill':
-      if (!it) throw { name: 'not_found', message: 'that item' }
+      if (!it || it.kind !== 'login') throw { name: 'not_found', message: 'that item' }
       if (!here(m.page)) throw { name: 'refused', message: `${it.title} isn't saved for this site` }
       return { username: it.username, password: it.password }
     case 'item':
-      return { title: it.title, kind: 'login', username: it.username, password: it.password, totp: it.totp, urls: ['http://localhost:8090'], notes: '', sections: [] }
+      if (!it) throw { name: 'not_found', message: 'that item' }
+      return { title: it.title, kind: it.kind, username: it.username, password: it.password, totp: it.totp, urls: it.kind === 'login' ? ['http://localhost:8090'] : [], notes: '', conceal_notes: false, sections: it.sections }
     case 'totp':
       return [codes()[0], 30 - (Math.floor(Date.now() / 1000) % 30)]
     case 'generate':
@@ -65,10 +84,11 @@ process.stdin.on('data', (chunk) => {
   buf = Buffer.concat([buf, chunk])
   if (buf.length < 4 || buf.length < 4 + buf.readUInt32LE(0)) return
   const m = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)))
-  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, ...(m.action === 'addLogin' && { password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type })}\n`)
+  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, quiet: m.quiet, ...(m.action === 'addLogin' && { password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type })}\n`)
   let r
   try {
-    r = { ok: answer(m) ?? null }
+    const a = answer(m)
+    r = a === ABSENT ? {} : { ok: a ?? null }
   } catch (e) {
     r = { error: { name: e.name ?? 'refused', message: e.message ?? String(e) } }
   }

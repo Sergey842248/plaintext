@@ -731,6 +731,7 @@ export default {
 "Signing in": "جارٍ تسجيل الدخول",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "يتطلب تسجيل الدخول على جهاز جديد أحد هذه المفاتيح، إلى جانب كلمة المرور والمفتاح السري.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "يتطلب تسجيل الدخول على جهاز جديد كلمة المرور والمفتاح السري فقط. وعند إضافة مفتاح أمان، يتطلب مفتاح الأمان أيضًا.",
+"Signing in on websites": "تسجيل الدخول إلى المواقع",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "سيتطلب تسجيل الدخول إلى {name} على جهاز جديد هذا المفتاح أو مفتاحًا آخر تضيفه، إلى جانب كلمة المرور والمفتاح السري.",
 "Signing in… this takes a few seconds.": "جارٍ تسجيل الدخول… يستغرق ذلك بضع ثوانٍ.",
 "Since {date}": "منذ {date}",

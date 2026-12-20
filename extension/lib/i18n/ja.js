@@ -681,6 +681,7 @@ export default {
 "Signing in": "サインイン中",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "新しいデバイスでサインインするには、パスワードとシークレットキーに加えて、これらのセキュリティキーのいずれかが必要です。",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "新しいデバイスでのサインインに必要なのは、パスワードとシークレットキーだけです。セキュリティキーを追加すると、そのキーも必要になります。",
+"Signing in on websites": "Webサイトへのサインイン",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "新しいデバイスで{name}にサインインするには、パスワードとシークレットキーに加えて、このキーか追加したほかのキーが必要になります。",
 "Signing in… this takes a few seconds.": "サインインしています…数秒かかります。",
 "Since {date}": "{date}から",

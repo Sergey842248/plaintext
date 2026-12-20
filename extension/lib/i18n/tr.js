@@ -691,6 +691,7 @@ export default {
 "Signing in": "Oturum açılıyor",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Yeni bir cihazda oturum açmak için parola ve gizli anahtarın yanı sıra bu anahtarlardan biri gerekir.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Yeni bir cihazda oturum açmak için yalnızca parola ve gizli anahtar gerekir. Bir güvenlik anahtarı eklendiğinde o anahtar da gerekir.",
+"Signing in on websites": "Web sitelerinde oturum açma",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Yeni bir cihazda {name} hesabında oturum açmak için parola ve gizli anahtarın yanı sıra bu anahtar ya da eklediğiniz başka bir anahtar gerekecek.",
 "Signing in… this takes a few seconds.": "Oturum açılıyor… bu birkaç saniye sürer.",
 "Since {date}": "{date} tarihinden beri",

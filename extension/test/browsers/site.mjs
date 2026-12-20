@@ -81,7 +81,8 @@ const framedSandbox = page('Demo shop: sandboxed frame', `<h1>Demo shop</h1><ifr
 const cardFields = `<label>Card number<input name=cardnumber inputmode=numeric></label>
 <label>Expiry month<select name=exp_month><option value="">Month</option>${Array.from({ length: 12 }, (_, i) => `<option value=${i + 1}>${String(i + 1).padStart(2, '0')}</option>`).join('')}</select></label>
 <label>Expiry year<select name=exp_year><option value="">Year</option>${[2027, 2028, 2029, 2030].map((y) => `<option>${y}</option>`).join('')}</select></label>
-<label>CVC<input name=cvc maxlength=4></label>`
+<label>CVC<input name=cvc maxlength=4></label>
+<label>Card PIN<input name=cardpin inputmode=numeric maxlength=4></label>`
 const checkout = page('Demo shop: checkout', `<style>html,body{height:100%}body{overflow-x:hidden}.cv input{margin:0 0 2px;padding:2px}</style><h1>Checkout</h1><form method=post action=/welcome>
 <div class=cv><div style="height:0;overflow:hidden"><input name=phone5 autocomplete=tel></div>
 <input name=phone6 autocomplete=tel style="clip-path:inset(50%)">

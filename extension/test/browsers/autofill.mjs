@@ -5,7 +5,7 @@
 // Verification, by itself and from the popup's Fill; two accounts' logins for one site (the picker asks, then the
 // last used signs in); and "Sign in with Google" on another site, remembered and offered next time. With PAIRED=1
 // (Chrome), the same through a stand-in for the desktop app (fake-app.mjs) over native messaging instead of the
-// extension's own accounts.
+// extension's own accounts, and a card from the app's vaults filled from the popup.
 //   node autofill.mjs chrome|firefox <dist dir> <server> <secret key> <password> <shots dir>
 // CHROME_PATH / FIREFOX_PATH: the browser; BOB_SK: bob's Secret Key (run.sh's seed); DARK=1 for dark screenshots.
 import puppeteer from 'puppeteer-core'
@@ -300,6 +300,25 @@ if (PAIRED) {
   await fresh()
   await site.goto(`${SITE}/login`)
   check((await waitUrl(/\/welcome/)) && (await got()) === 'second@example.com', 'then the last used signs in by itself')
+
+  // A card from the app's vaults, filled from the popup on a checkout page (in view: a tall page), never its PIN.
+  await prefs({ auto: false, picker: false })
+  const view = site.viewport()
+  await site.setViewport({ width: 1200, height: 2400 })
+  await site.goto(`${SITE}/checkout`)
+  await site.bringToFront()
+  await ext(async () => {
+    const [t] = await chrome.tabs.query({ url: ['http://localhost/*'] })
+    await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
+  })
+  const p = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
+  await p.waitForSelector('.row button.primary', { timeout: 15000 })
+  await p.evaluate(() => [...document.querySelectorAll('.row')].find((r) => r.querySelector('.title').textContent === 'Demo Visa')?.querySelector('button.primary')?.click())
+  for (let t = 0; t < 50 && (await site.$eval('[name=cardnumber]', (e) => e.value)) === ''; t++) await sleep(100)
+  const form = await site.evaluate(() => Object.fromEntries([...document.querySelectorAll('input, select')].map((e) => [e.name, e.value])))
+  check(form.cardnumber === '4111111111111111' && form.cvc === '123' && form.exp_year === '2029' && form.cardpin === '' && !Object.values(form).includes('9876'), `a card from the app fills, never its PIN (${form.cardnumber})`)
+  await p.close().catch(() => {})
+  await site.setViewport(view)
 } else if (process.env.BOB_SK) {
   const r = await ask({ action: 'add', server, secretKey: process.env.BOB_SK, password: "bob's own password" })
   check(r?.ok?.username === 'bob', 'bob signs in too')

@@ -8,6 +8,10 @@ enum AppGroup {
     static let id = "group.com.borodutch.plaintext"
     /// The app's own defaults in a build without the app group.
     static let defaults = UserDefaults(suiteName: id) ?? .standard
+    /// Safari's signing in on pages (Settings → Signing in), kept in `defaults` for the Safari extension: the
+    /// account picker in login fields, and Sign in automatically. Both on unless turned off.
+    static let offerLogins = "offerLogins"
+    static let signInAutomatically = "signInAutomatically"
 
     /// The shared container when it's available, else this app's own Application Support.
     static func dataDirectory() -> URL {

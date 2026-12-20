@@ -711,6 +711,7 @@ export default {
 "Signing in": "Logowanie",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Logowanie na nowym urządzeniu wymaga jednego z tych kluczy, oprócz hasła i tajnego klucza.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Logowanie na nowym urządzeniu wymaga tylko hasła i tajnego klucza. Po dodaniu klucza bezpieczeństwa będzie wymagać także jego.",
+"Signing in on websites": "Logowanie na stronach internetowych",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Logowanie do konta {name} na nowym urządzeniu będzie wymagać tego klucza lub innego, który dodasz, oprócz hasła i tajnego klucza.",
 "Signing in… this takes a few seconds.": "Logowanie… to potrwa kilka sekund.",
 "Since {date}": "Od {date}",

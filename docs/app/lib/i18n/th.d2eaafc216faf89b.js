@@ -681,6 +681,7 @@ export default {
 "Signing in": "กำลังลงชื่อเข้าใช้",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "การลงชื่อเข้าใช้บนอุปกรณ์ใหม่ต้องใช้คีย์ใดคีย์หนึ่งเหล่านี้ นอกเหนือจากรหัสผ่านและคีย์ลับ",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "การลงชื่อเข้าใช้บนอุปกรณ์ใหม่ต้องใช้เพียงรหัสผ่านและคีย์ลับ หากเพิ่มคีย์ความปลอดภัยไว้ ก็จะต้องใช้คีย์ความปลอดภัยด้วย",
+"Signing in on websites": "การลงชื่อเข้าใช้เว็บไซต์",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "การลงชื่อเข้าใช้ {name} บนอุปกรณ์ใหม่จะต้องใช้คีย์นี้หรือคีย์อื่นที่คุณเพิ่ม นอกเหนือจากรหัสผ่านและคีย์ลับ",
 "Signing in… this takes a few seconds.": "กำลังลงชื่อเข้าใช้… ใช้เวลาสักครู่",
 "Since {date}": "ตั้งแต่ {date}",

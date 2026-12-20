@@ -19,10 +19,9 @@
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
 import init, { Account, PendingSignIn, generate, insecureUrl, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
-import { best, fillAndGo, fromPicker, noteFill, onAccountClick, onGoogleClick, onKey, onMark, onPickerPort, onSignedOut, onStep, onUnlockPrompt } from './lib/auto.js'
+import { AUTO, best, fillAndGo, fromLoginPage, fromPickerFrame, noteFill, onPickerPort, pickerFrame } from './lib/auto.js'
 import { send } from './lib/net.js'
 import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, said, shownPending, stale, tabPage, updates, words } from './lib/tabs.js'
-import './lib/fields.js'
 
 const ready = init({ module_or_path: chrome.runtime.getURL('pkg/plaintext_wasm_bg.wasm') })
 const FIREFOX = chrome.runtime.getURL('').startsWith('moz-extension:')
@@ -514,9 +513,7 @@ async function fromPage(msg) {
       // A card or an identity, picked in the popup: never the shortcut's or the page's doing.
       const [, acct] = (await unlocked()).find(([a]) => a.key === msg.key) ?? []
       if (!acct) throw fail('locked', /* i18n */ 'Unlock Plaintext first.')
-      const p = globalThis.plaintextFields.profile(JSON.parse(acct.item(msg.vault, msg.id)))
-      if (!p) throw fail('refused', /* i18n */ 'Plaintext fills logins, cards and identities.')
-      await fillForm(msg.tabId, p)
+      await fillForm(msg.tabId, JSON.parse(acct.item(msg.vault, msg.id)))
       await touch()
       return true
     }
@@ -1220,49 +1217,12 @@ async function passkey(msg, sender) {
   }
 }
 
-/** The account picker's frame (picker.html) in a tab: an extension page, but one a page could load too, so it gets
- *  only lib/auto.js's picker answers, for the tab it's in, and only with the nonce the tab's content script was
- *  given. Its address may be Chrome's per-session one (`use_dynamic_url`), so it's known by its path. */
-function pickerFrame(sender) {
-  try {
-    const u = new URL(sender.url)
-    return sender.tab?.id != null && /^(chrome|moz)-extension:$/.test(u.protocol) && u.pathname === '/picker.html'
-  } catch {
-    return false
-  }
-}
-
-/** The top frame of a web page, as the browser reports it (never a sandboxed one: content.js doesn't run there). */
-const topPage = (sender) => sender.tab?.id != null && sender.frameId === 0 && /^https?:/.test(sender.url ?? '') && (!sender.origin || sender.origin === new URL(sender.url).origin)
-
-/** The content script's login steps and clicks (lib/auto.js), outside `serial`: `own` takes its turn for each call. */
-const AUTO = new Set(['loginStep', 'pickerOpen', 'pickerKey', 'googleClicked', 'googleAccount', 'signedOut', 'unlockPrompt'])
-
-async function autoFromContent(msg, sender) {
-  if (!topPage(sender)) return null
-  const ops = (await local('app')) ? viaApp.ops : own
-  const tabId = sender.tab.id
-  switch (msg.action) {
-    case 'loginStep':
-      return onStep(ops, tabId, sender.url, msg)
-    case 'pickerOpen':
-      return onMark(tabId, msg)
-    case 'unlockPrompt':
-      return onUnlockPrompt(ops, tabId, sender.url, msg.op)
-    case 'pickerKey':
-      return onKey(tabId, msg.key).then(() => null)
-    case 'signedOut':
-      return onSignedOut(tabId, sender.url).then(() => null)
-    case 'googleClicked':
-      return onGoogleClick(tabId, sender.url).then(() => null)
-    case 'googleAccount':
-      return onAccountClick(tabId, sender.url, msg.email).then(() => null)
-  }
-}
+/** Who signs in from the content script's steps and the picker: the app's vaults once paired, else this browser's. */
+const autoOps = async () => ((await local('app')) ? viaApp.ops : own)
 
 async function answer(msg, sender) {
-  if (pickerFrame(sender)) return msg?.action === 'picker' ? fromPicker((await local('app')) ? viaApp.ops : own, sender.tab.id, msg) : null
-  if (AUTO.has(msg?.action) && /^https?:/.test(sender.url ?? '')) return autoFromContent(msg, sender)
+  if (pickerFrame(sender)) return fromPickerFrame(await autoOps(), msg, sender)
+  if (AUTO.has(msg?.action)) return fromLoginPage(await autoOps(), msg, sender)
   const mine = (sender.url ?? '').startsWith(chrome.runtime.getURL(''))
   if (mine && PAIRING.has(msg?.action)) return pairing(msg)
   // Not one at a time: the app's prompt may wait for the person.
@@ -1274,7 +1234,7 @@ async function answer(msg, sender) {
   return serial(() => (mine ? fromPage(msg) : fromContent(msg, sender)))
 }
 
-chrome.runtime.onConnect.addListener((port) => port.name === 'picker' && port.sender?.id === chrome.runtime.id && pickerFrame(port.sender) && onPickerPort(port))
+chrome.runtime.onConnect.addListener(onPickerPort)
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id || msg?.action === 'wipe-clipboard') return false

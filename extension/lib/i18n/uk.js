@@ -711,6 +711,7 @@ export default {
 "Signing in": "Вхід",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Для входу на новому пристрої, крім пароля і секретного ключа, потрібен один із цих ключів.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Для входу на новому пристрої потрібні лише пароль і секретний ключ. Якщо додати ключ безпеки, знадобиться й він.",
+"Signing in on websites": "Вхід на сайти",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Для входу в {name} на новому пристрої, крім пароля і секретного ключа, знадобиться цей ключ або інший, який ви додасте.",
 "Signing in… this takes a few seconds.": "Вхід… це займе кілька секунд.",
 "Since {date}": "З {date}",

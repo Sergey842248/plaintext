@@ -611,18 +611,17 @@ function refreshList() {
   if (list) render(list)
 }
 
-/** The kinds of item besides logins the page has fields for ('card', 'identity'): those fill from the popup too.
- *  Not in Safari or with the desktop app, whose vaults fill logins only. */
+/** The kinds of item besides logins the page has fields for ('card', 'identity'): those fill from the popup too,
+ *  from this browser's own vaults or the desktop app's (and in Safari, the Mac app's). */
 let pageKinds = new Set()
 let pageKindsAsked = null
-const askPageKinds = () =>
-  (pageKindsAsked ??= native || app || !tabId ? Promise.resolve() : ask('formKinds', { tabId }).then((k) => (pageKinds = new Set(k)), () => {}))
+const askPageKinds = () => (pageKindsAsked ??= !tabId ? Promise.resolve() : ask('formKinds', { tabId }).then((k) => (pageKinds = new Set(k)), () => {}))
 /** A login saved for the page, or a card or identity for the page's fields. */
 const canFill = (r) => (r.here && r.has_password) || pageKinds.has(r.kind)
 /** The page under the popup is a web page (the list's `page`). A card's or identity's own view offers to fill it
  *  there even when the page's fields are in a frame of its own, which `pageKinds` doesn't look into. */
 let webPage = false
-const canFillHere = (r) => canFill(r) || (webPage && !native && !app && (r.kind === 'card' || r.kind === 'identity'))
+const canFillHere = (r) => canFill(r) || (webPage && (r.kind === 'card' || r.kind === 'identity'))
 
 let renderSeq = 0
 async function render(list) {

@@ -1,6 +1,6 @@
 // Cards, identities and addresses: what a page's field is for, what of an item goes into it, and in what format,
 // the colour maths that tells whether its text can be read, and whether a field's new value is the person's edit. A plain script with no state and no DOM: the content script loads it just before content.js (the same isolated
-// world), background.js imports it, and test/fields.test.mjs runs it under Node.
+// world), lib/tabs.js imports it, and test/fields.test.mjs runs it under Node.
 globalThis.plaintextFields = (() => {
   const CARD = ['cc-name', 'cc-given-name', 'cc-family-name', 'cc-number', 'cc-csc', 'cc-exp', 'cc-exp-month', 'cc-exp-year', 'cc-type']
   const IDENTITY = ['name', 'given-name', 'additional-name', 'family-name', 'email', 'tel', 'organization', 'street-address', 'address-line1', 'address-line2', 'address-level2', 'address-level1', 'postal-code', 'country', 'country-name']

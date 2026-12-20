@@ -1,11 +1,12 @@
-// Signing in by itself, and the account picker in login fields (DESIGN "Signing in by itself"), for both of
-// background.js's ways of filling: this browser's own accounts, and the Plaintext app's vaults once paired
-// (lib/app.js). Each hands these functions `ops`:
+// Signing in by itself, and the account picker in login fields (DESIGN "Signing in by itself"), for every way of
+// filling: background.js's own accounts, and the Plaintext app's vaults (lib/app.js), once paired or in Safari
+// (safari.js). Each hands these functions `ops`:
 //   list(tabId)    the tab's rows as `list` gives them ({rows}); throws `locked` while nothing is unlocked
 //   fill(tabId, key, vault, id, {submit, quiet, remember})   fillLogin, which with `submit` also presses the page's
 //                  sign-in button; `quiet` for a page load's doing, which isn't someone using Plaintext (the idle
 //                  lock isn't put off); `remember` goes into the tab's filled:<tabId> with the login
-//   unlock()       the app's own unlock prompt, when paired; null otherwise (the popup unlocks, with the password)
+//   unlock()       the app's own unlock prompt, when paired and in Safari; null otherwise (the popup unlocks, with
+//                  the password)
 //
 // The page only ever learns that something filled and pressed its button, as when the person does. What it
 // reports (the step it's on, the email addresses it shows, whether it has a Google button) only steers the choice;
@@ -14,7 +15,8 @@
 //
 // What's kept:
 //   local    autofill {auto, picker, v}   the two settings: Sign in automatically and the picker (both on; `v`
-//                                      2 once saved since Sign in automatically turned on by default)
+//                                      2 once saved since Sign in automatically turned on by default). Safari has
+//                                      no settings page: there they're the Mac app's (`settingsFrom`).
 //            used {site: {key, vault, id} | {google: true}}   the login last signed in with on each site (ids only)
 //            quiet {site: until}       sites where the person closed the picker with Not now, for a day
 //            google {site: {at, key, vault, id, email}}   sites where the person used the site's "Sign in with
@@ -40,8 +42,13 @@ const IDP_MS = 5 * 60_000
 /** Sites remembered in each of `used`, `quiet` and `google`; the oldest go first. */
 const KEEP = 500
 
+let saved = async () => (await chrome.storage.local.get('autofill').catch(() => ({}))).autofill
+/** Where the settings come from instead of storage.local: in Safari, the Mac app's Settings (safari.js). */
+export const settingsFrom = (f) => {
+  saved = f
+}
 export async function prefs() {
-  return defaults((await chrome.storage.local.get('autofill').catch(() => ({}))).autofill)
+  return defaults(await saved())
 }
 /** The settings as saved, over the defaults. Sign in automatically turned on by default with `v` 2: an older saved
  *  "off" was the old default, so it counts as on, unless both were turned off (the person wanted neither). */
@@ -204,12 +211,60 @@ export async function onStep(ops, tabId, page, msg) {
   return { nonce: await offer(tabId, msg) }
 }
 
+// ---------- What the pages send: the content script's steps and clicks, and the picker's frame ----------
+
+/** The content script's messages these answer (the background's `answer`), outside its one-at-a-time `serial`. */
+export const AUTO = new Set(['loginStep', 'pickerOpen', 'pickerKey', 'googleClicked', 'googleAccount', 'signedOut', 'unlockPrompt'])
+
+/** The top frame of a web page, as the browser reports it (never a sandboxed one: content.js doesn't run there). */
+const topPage = (sender) => sender.tab?.id != null && sender.frameId === 0 && /^https?:/.test(sender.url ?? '') && (!sender.origin || sender.origin === new URL(sender.url).origin)
+
+/** One of AUTO from a tab's content script; anything else, or from anywhere else, gets null. */
+export async function fromLoginPage(ops, msg, sender) {
+  if (!topPage(sender)) return null
+  const tabId = sender.tab.id
+  switch (msg.action) {
+    case 'loginStep':
+      return onStep(ops, tabId, sender.url, msg)
+    case 'pickerOpen':
+      return onMark(tabId, msg)
+    case 'unlockPrompt':
+      return onUnlockPrompt(ops, tabId, sender.url, msg.op)
+    case 'pickerKey':
+      return onKey(tabId, msg.key).then(() => null)
+    case 'signedOut':
+      return onSignedOut(tabId, sender.url).then(() => null)
+    case 'googleClicked':
+      return onGoogleClick(tabId, sender.url).then(() => null)
+    case 'googleAccount':
+      return onAccountClick(tabId, sender.url, msg.email).then(() => null)
+  }
+  return null
+}
+
+/** The account picker's frame (picker.html): an extension page, but one any web page can load, so whatever it asks
+ *  goes to `fromPickerFrame` and nowhere else, before the background looks at whether it's one of its own pages. Its
+ *  address may be Chrome's per-session one (`use_dynamic_url`), so it's known by its path. */
+export function pickerFrame(sender) {
+  try {
+    const u = new URL(sender.url)
+    return /^(chrome|moz|safari-web)-extension:$/.test(u.protocol) && u.pathname === '/picker.html'
+  } catch {
+    return false
+  }
+}
+
+/** The picker frame's questions: only `picker`'s, for the tab it's in, with the nonce the tab's content script was
+ *  given (`fromPicker`). */
+export const fromPickerFrame = (ops, msg, sender) => (msg?.action === 'picker' && sender.tab?.id != null ? fromPicker(ops, sender.tab.id, msg) : null)
+
 // The picker's frame in each tab, over a port (Firefox passes neither the background's messages nor storage.session's
 // changes to an extension frame in a web page): kept once it names the nonce offered there.
 const ports = new Map()
 
-/** A picker frame's port (background.js checks it's picker.html in a tab). */
+/** A port from the picker's frame in a tab (`runtime.onConnect`); any other is left alone. */
 export function onPickerPort(port) {
+  if (port.name !== 'picker' || port.sender?.id !== chrome.runtime.id || !pickerFrame(port.sender) || port.sender.tab?.id == null) return
   const tabId = port.sender.tab.id
   port.onMessage.addListener(async (m) => {
     const rec = (await chrome.storage.session.get(`picker:${tabId}`))[`picker:${tabId}`]

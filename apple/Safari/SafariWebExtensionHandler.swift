@@ -85,6 +85,9 @@ final class Vaults {
             return true
         case "generate": return Answers.generate(msg["recipe"] as? [String: Any] ?? [:])
         case "totp": return Answers.totp(msg["spec"] as? String ?? "")
+        // Signing in on pages (extension/lib/auto.js): the app's two settings, both on unless turned off.
+        case "autofill":
+            return ["auto": AppGroup.defaults.object(forKey: AppGroup.signInAutomatically) as? Bool ?? true, "picker": AppGroup.defaults.object(forKey: AppGroup.offerLogins) as? Bool ?? true, "v": 2]
         case "copied":
             // safari.js sets an alarm for the app's time (this process doesn't live
             // that long) and then asks to clear it, unless something else was copied since.
@@ -111,7 +114,8 @@ final class Vaults {
         }
         // Everything below reads the vaults.
         guard core.isUnlocked() else { throw PlaintextError.Locked(message: "Unlock Plaintext first.") }
-        lastUse = Date()
+        // A page's own doing (a login step as it loads, signing in by itself) isn't the person using Plaintext.
+        if msg["quiet"] as? Bool != true { lastUse = Date() }
         let str = { (k: String) in msg[k] as? String ?? "" }
         switch action {
         case "list": return Answers.list(core, accounts: AppGroup.accounts, page: msg["page"] as? String, query: str("query"))

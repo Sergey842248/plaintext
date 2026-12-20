@@ -3,46 +3,50 @@
 // DESIGN "Unlocking through the desktop app"). Every question goes to the app,
 // which answers it; nothing is kept here, not even while unlocked, except a
 // login waiting to be saved (memory only, as in background.js). Signing in,
-// syncing and editing happen in the app; the popup can add a login.
+// syncing and editing happen in the app; the popup can add a login, and fills
+// logins, cards and identities.
 import { best, fillAndGo, noteFill } from './auto.js'
-import { dropPending, fail, filledFirst, fillLogin, fillTab, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
+import { dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
 
 /** The page messages answered by asking the app with `native(action, args)`;
  *  `copied()` arranges for a copied secret to be cleared. */
 export function appMode(native, copied) {
-  async function list(tabId, query) {
+  /** `quiet`: a page's doing (lib/auto.js), not the person's, which the app doesn't count as use (its idle lock). */
+  async function list(tabId, query, quiet = false) {
     const page = tabId == null ? null : await tabPage(tabId).catch(() => null)
-    const { rows, several } = await native('list', { page, query })
+    const { rows, several } = await native('list', { page, query, ...(quiet && { quiet }) })
     return { page: page && hostOf(page), rows: await filledFirst(tabId, rows), several }
   }
 
-  /** `opts`: lib/auto.js's (`submit`, `remember`); nothing here counts as activity anyway (the app keeps the time). */
+  /** `opts`: lib/auto.js's (`submit`, `quiet`, `remember`); the app keeps the idle time, and `quiet` (a page load's
+   *  sign-in) tells it this isn't the person using it. */
   async function fill(tabId, key, vault, id, opts = {}) {
+    const quiet = opts.quiet ? { quiet: true } : {}
     // The login's own code, by its ids: on a code step on its own (Google's 2-Step Verification), the login chosen
     // on the step before, whose `fill` the app has just checked against this page.
     const code = async () => {
-      const { totp: spec } = await native('item', { key, vault, id })
+      const { totp: spec } = await native('item', { key, vault, id, ...quiet })
       return spec ? ((await native('totp', { spec }))?.[0] ?? null) : null
     }
-    const { page, username } = await fillLogin(tabId, (page) => native('fill', { key, vault, id, page }), code, opts)
+    const { page, username } = await fillLogin(tabId, (page) => native('fill', { key, vault, id, page, ...quiet }), code, opts)
     await rememberFill(tabId, key, vault, id, { username, ...opts.remember })
     await noteFill(tabId, page, key, vault, id, username)
     return true
   }
 
   /** What the app offers for a login on `page`. Locked (or not answering): kept, and asked again once the popup
-   *  shows it, so a sign-up while the app is locked isn't lost. */
-  const offerFor = (page) => async (username, password) => {
+   *  shows it, so a sign-up while the app is locked isn't lost. `quiet`: asked for the page's own submit. */
+  const offerFor = (page, quiet = false) => async (username, password) => {
     try {
-      const o = await native('saveOffer', { page, username, password })
+      const o = await native('saveOffer', { page, username, password, ...(quiet && { quiet }) })
       return o && { key: o.key, offer: o.offer, shown: o.username, vault: o.vault || null }
     } catch {
       return { offer: null }
     }
   }
 
-  /** A login submitted on the tab, or a generated password filled there (`typed`: see tabs.js `offerSave`). */
-  const offerSave = (tabId, page, username, password, typed) => keepOffer(tabId, page, username, password, offerFor(page), typed)
+  /** A login submitted on the tab (`typed`: see tabs.js `offerSave`): the page's doing, not the person using the app. */
+  const offerSave = (tabId, page, username, password, typed) => keepOffer(tabId, page, username, password, offerFor(page, true), typed)
 
   async function fromPage(msg) {
     switch (msg.action) {
@@ -62,6 +66,12 @@ export function appMode(native, copied) {
         return list(msg.tabId, msg.query ?? '')
       case 'fill':
         return fillAndGo(fill, msg.tabId, msg.key, msg.vault, msg.id)
+      // A card or an identity, picked in the popup: the app's item, filled as background.js fills its own.
+      case 'fillForm':
+        await fillForm(msg.tabId, await native('item', { key: msg.key, vault: msg.vault, id: msg.id }))
+        return true
+      case 'formKinds':
+        return formKinds(msg.tabId)
       case 'signupField':
         return chrome.tabs.sendMessage(msg.tabId, { action: 'signupField' }, { frameId: 0 }).then((r) => r === true, () => false)
       case 'fillPassword': {
@@ -70,7 +80,7 @@ export function appMode(native, copied) {
         if (r?.result !== 'filled') throw fail('no_form', /* i18n */ 'This page has no new-password field to fill.')
         // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
         const page = await tabPage(msg.tabId)
-        if (page) await offerSave(msg.tabId, page, r.username, msg.password, true)
+        if (page) await keepOffer(msg.tabId, page, r.username, msg.password, offerFor(page), true)
         return true
       }
       // The popup's New login (Edit stays in the app): the app makes the login's id and takes only these fields, so
@@ -130,7 +140,7 @@ export function appMode(native, copied) {
   }
 
   /** What lib/auto.js signs in with. `unlock` asks the app, which asks the person (a finger, Windows Hello). */
-  const ops = { list: (tabId) => list(tabId, ''), fill, unlock: () => native('unlock') }
+  const ops = { list: (tabId) => list(tabId, '', true), fill, unlock: () => native('unlock') }
 
   return { fromPage, fillBest, offerSave, ops }
 }

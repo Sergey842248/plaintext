@@ -1,10 +1,10 @@
-// The Safari extension's own scripts (safari.js, lib/app.js, content.js, popup.js), as package.py builds them
-// for Safari, run in Chrome for Testing against fake-app.mjs standing in for the Plaintext app. Safari itself
-// can't be driven unattended (its extension lives in the signed Mac app and unlocks with Touch ID).
+// The Safari extension's own scripts (safari.js, lib/app.js, lib/auto.js, content.js, popup.js, picker.js), as
+// package.py builds them for Safari, run in Chrome for Testing against fake-app.mjs standing in for the Plaintext
+// app. Safari itself can't be driven unattended (its extension lives in the signed Mac app and unlocks with Touch ID).
 //   node safari.mjs <package.py safari output dir> <shots dir>
 // CHROME_PATH: a Chrome for Testing binary.
 import puppeteer from 'puppeteer-core'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { codes } from './totp.mjs'
@@ -15,6 +15,11 @@ const SITE = 'http://localhost:8090'
 const tmp = mkdtempSync(join(tmpdir(), 'pt-safari-'))
 const appLog = join(tmp, 'app.log')
 const oldApp = join(tmp, 'old-app')
+const lockedApp = join(tmp, 'locked-app')
+// The Mac app's Signing in settings: both off until the sign-in checks below, so a fill leaves the page as it is.
+const autofill = join(tmp, 'autofill.json')
+const settings = (auto, picker) => writeFileSync(autofill, JSON.stringify({ auto, picker, v: 2 }))
+settings(false, false)
 writeFileSync(appLog, '')
 const asked = () => readFileSync(appLog, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
 // Chrome runs a module service worker where Safari runs the same script as a non-persistent background page.
@@ -40,7 +45,7 @@ const browser = await puppeteer.launch({
   enableExtensions: true,
   pipe: true,
   userDataDir: profile,
-  env: { ...process.env, FAKE_APP_LOG: appLog, FAKE_APP_OLD: oldApp },
+  env: { ...process.env, FAKE_APP_LOG: appLog, FAKE_APP_OLD: oldApp, FAKE_APP_LOCKED: lockedApp, FAKE_APP_AUTOFILL: autofill },
   args: ['--window-size=1200,900'],
 })
 const { id } = await browser.installExtension(dist) // an Extension since puppeteer 26
@@ -67,8 +72,6 @@ async function popup(ready = '.row') {
 async function popupFill(title) {
   const p = await popup()
   const first = await p.$eval('.row .title', (e) => e.textContent)
-  // These checks read the fields after a fill: Sign in automatically off, so Fill doesn't also press Sign in.
-  await p.evaluate(() => chrome.storage.local.set({ autofill: { auto: false, picker: true, v: 2 } }))
   await p.evaluate((title) => [...document.querySelectorAll('.row')].find((r) => r.querySelector('.title').textContent === title)?.querySelector('button.primary')?.click(), title)
   // Done when the popup closes (filled) or says why not; a loaded machine can take a while.
   for (let t = 0; t < 150 && !p.isClosed() && !(await p.$eval('#status', (e) => e.textContent).catch(() => '')); t++) await sleep(100)
@@ -220,6 +223,130 @@ for (const old of [false, true]) {
   else check(wrote.join() === 'hunter2-demo' && copies.map((a) => a.action).join() === 'copy,copied' && said === 'Copied. Clears in 90 s.' && alarms.includes('clear-clipboard:0'), `an older app: the page copies, and the app's time clears it (${said}; ${alarms})`)
 }
 rmSync(oldApp)
+
+// Cards and identities fill through the app as well (#1774): offered on a checkout page, the card never with its PIN.
+// In a page tall enough to show the whole form, since only what's in view fills.
+{
+  const view = site.viewport()
+  await site.setViewport({ width: 1200, height: 2400 })
+  await site.goto(`${SITE}/checkout`)
+  const p = await popup('.row button.primary')
+  const offered = await p.$$eval('.row', (rows) => rows.filter((r) => r.querySelector('button.primary')).map((r) => r.querySelector('.title').textContent))
+  await p.close().catch(() => {})
+  check(offered.includes('Demo Visa') && offered.includes('Alice at home'), `checkout offers the card and the identity through the app (${offered})`)
+  const said = [(await popupFill('Alice at home')).said, (await popupFill('Demo Visa')).said]
+  const form = await site.evaluate(() => Object.fromEntries([...document.querySelectorAll('input, select')].map((e) => [e.name, e.value])))
+  check(form.fn === 'Alice' && form.ln === 'Example' && form.em === 'alice@example.com' && form.street === '1 Main St' && form.town === 'Springfield' && form.zip === '62701' && form.country === 'DE', `identity filled through the app (${said}; ${JSON.stringify(form)})`)
+  check(form.cardnumber === '4111111111111111' && form.exp_month === '7' && form.exp_year === '2029' && form.cvc === '123', 'card filled through the app')
+  check(form.cardpin === '' && !Object.values(form).includes('9876'), "the card's PIN goes nowhere, not even into the page's PIN field")
+  await site.screenshot({ path: `${shots}/03-checkout-filled.png` })
+  await site.setViewport(view)
+}
+
+// Signing in (#1774), with the Mac app's settings: the picker over a login page, a pick that signs in, the last used
+// signing in by itself as the page opens, the popup's Fill going on through a sign-in's later steps, the prompt on a
+// login page while the app is locked, the picker alone with Sign in automatically off, and nothing at all with both
+// settings off or when the app doesn't say.
+{
+  /** The picker's frame in the site's page, once it lists something, or null. */
+  async function picker(timeout = 8000) {
+    for (const end = Date.now() + timeout; Date.now() < end; await sleep(200)) {
+      const f = site.frames().find((f) => f.url().includes('/picker.html'))
+      if (f && (await f.$('.pick, .empty').catch(() => null))) return sleep(300).then(() => f)
+    }
+    return null
+  }
+  const titles = (f) => f.$$eval('.pick .title', (e) => e.map((x) => x.textContent))
+  const waitUrl = (re, timeout = 10000) => site.waitForFunction((re) => new RegExp(re).test(location.href), { timeout }, re.source).then(() => true, () => false)
+  const got = () => site.$eval('#got', (e) => e.textContent).catch(() => '')
+  /** Each tab's sign-in forgotten (else the loop guard takes a new one for the form coming back), and with `all` the
+   *  sites' last-used logins too. */
+  const forget = (all) =>
+    worker.evaluate(async (all) => {
+      if (all) await chrome.storage.local.remove(['used', 'quiet', 'google'])
+      const s = await chrome.storage.session.get(null)
+      await chrome.storage.session.remove(Object.keys(s).filter((k) => /^(filled|picker|idp|out|wait):/.test(k)))
+    }, all)
+  /** The middle of Plaintext's own button `text` in the page (in a closed shadow root, which the DevTools protocol
+   *  sees into), or null. */
+  async function ownButton(text) {
+    const c = await site.createCDPSession()
+    try {
+      const { root } = await c.send('DOM.getDocument', { depth: -1, pierce: true })
+      const walk = (n) => (n.nodeName === 'BUTTON' && n.children?.some((t) => t.nodeValue === text) ? n : [...(n.shadowRoots ?? []), ...(n.children ?? [])].map(walk).find(Boolean))
+      const n = walk(root)
+      const q = n && (await c.send('DOM.getBoxModel', { backendNodeId: n.backendNodeId }).catch(() => null))?.model?.border
+      return q ? { x: (q[0] + q[2]) / 2, y: (q[1] + q[5]) / 2 } : null
+    } finally {
+      await c.detach().catch(() => {})
+    }
+  }
+
+  await forget(true)
+  settings(true, true)
+  const signingIn = asked().length
+  await site.goto(`${SITE}/login`)
+  let f = await picker()
+  check(f && (await titles(f)).join() === 'Demo shop,Second shop', `the picker offers the site's logins (${f && (await titles(f))})`)
+  await site.screenshot({ path: `${shots}/04-picker.png` })
+  if (f) for (const b of await f.$$('.pick')) if ((await b.$eval('.title', (e) => e.textContent)) === 'Demo shop') await b.click()
+  check((await waitUrl(/\/welcome/)) && (await got()) === 'alice@example.com', 'a pick in the picker fills and signs in')
+  await forget(false)
+  await site.goto(`${SITE}/login`)
+  check((await waitUrl(/\/welcome/)) && (await got()) === 'alice@example.com', 'Sign in automatically: the login last used there signs in as the page opens')
+  const fills = asked().filter((a) => a.action === 'fill')
+  const offers = asked().slice(signingIn).filter((a) => a.action === 'saveOffer')
+  check(fills.at(-1)?.quiet === true && !fills.at(-2)?.quiet && !fills[0]?.quiet && offers.length > 0 && offers.every((a) => a.quiet), `the app hears that a sign-in as the page opened, and the page's submits (${offers.length}), aren't the person using it (its idle lock), and that a pick and the popup's Fill are`)
+
+  // A sign-in in steps from the popup's Fill: username, Next, then the password and code steps by themselves.
+  await forget(true)
+  await site.goto(`${SITE}/steps/user`)
+  await picker()
+  const before = asked().filter((a) => a.action === 'fill').length
+  await popupFill('Demo shop')
+  const done = await waitUrl(/\/steps\/done/, 15000)
+  const g = await got()
+  check(done && g.startsWith('alice@example.com') && codes().some((c) => g.includes(c)) && asked().filter((a) => a.action === 'fill').length - before >= 3, `the popup's Fill goes on through the password and code steps (${g})`)
+
+  // Locked: the page asks in its corner; Unlock has the app unlock (Touch ID), and the page then signs in.
+  await forget(false)
+  writeFileSync(lockedApp, '')
+  await site.goto(`${SITE}/login`)
+  let unlock = null
+  for (let t = 0; t < 40 && !unlock; t++) unlock = await sleep(200).then(() => ownButton('Unlock'))
+  check(unlock && !(await picker(1000)) && site.url().endsWith('/login'), 'locked: the page asks to sign in with Plaintext, and nothing opens or signs in by itself')
+  await site.screenshot({ path: `${shots}/05-locked-prompt.png` })
+  if (unlock) await site.mouse.click(unlock.x, unlock.y)
+  check((await waitUrl(/\/welcome/)) && (await got()) === 'alice@example.com' && !existsSync(lockedApp), `Unlock in the prompt: the app unlocks, then the page signs in (${site.url()})`)
+  rmSync(lockedApp, { force: true })
+
+  // The picker on and Sign in automatically off: the picker asks, though a login was used there last.
+  await forget(false)
+  settings(false, true)
+  await site.goto(`${SITE}/login`)
+  check((await picker()) && site.url().endsWith('/login'), 'Sign in automatically off: the picker asks, and nothing signs in by itself')
+  // The app not answering for its settings: both off, rather than on.
+  await forget(false)
+  writeFileSync(autofill, 'fail')
+  await site.goto(`${SITE}/login`)
+  await sleep(2500)
+  check(!(await picker(500)) && site.url().endsWith('/login'), "the app's settings unanswered: no picker and no sign-in")
+  // A reply with no answer in it, or an empty one, counts as none: both off too.
+  for (const reply of ['absent', 'null']) {
+    await forget(false)
+    writeFileSync(autofill, reply)
+    await site.goto(`${SITE}/login`)
+    await sleep(2500)
+    check(!(await picker(500)) && site.url().endsWith('/login'), `the app's settings answered ${reply}: no picker and no sign-in`)
+  }
+
+  // Both settings off in the app: nothing on the page.
+  await forget(false)
+  settings(false, false)
+  await site.goto(`${SITE}/login`)
+  await sleep(2500)
+  check(!(await picker(500)) && site.url().endsWith('/login') && (await field('password')) === '', 'both settings off: no picker and no sign-in')
+}
 
 await browser.close()
 console.log(failures ? `[safari] ${failures} FAILED` : '[safari] all passed')

@@ -1,5 +1,6 @@
 // Filling a tab, for both backgrounds: background.js (Chrome and Firefox, the
 // vaults in WebAssembly) and safari.js (the Plaintext app's vaults).
+import './fields.js'
 
 /** An error for the pages: `message` is English, its {name}s filled from `vars`, and with `vars` the page says it in
  *  its own language from the template (ui.js explain). */
@@ -189,9 +190,13 @@ const secure = (url) => {
   return u.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.hostname.endsWith('.localhost')
 }
 
-/** Fill a card's or an identity's fields (lib/fields.js `profile`): into the page, or else into a frame of the
- *  page's own origin. Never a frame from another origin, a payment provider's included. */
-export async function fillForm(tabId, { kind, values }) {
+/** Fill a card's or an identity's fields, from the item as `item` gives it (lib/fields.js `profile`, never a card's
+ *  PIN): into the page, or else into a frame of the page's own origin. Never a frame from another origin, a payment
+ *  provider's included. */
+export async function fillForm(tabId, item) {
+  const p = globalThis.plaintextFields.profile(item)
+  if (!p) throw fail('refused', /* i18n */ 'Plaintext fills logins, cards and identities.')
+  const { kind, values } = p
   const page = await tabPage(tabId)
   if (!page) throw fail('refused', /* i18n */ 'Plaintext fills only web pages (http and https).')
   if (kind === 'card' && !secure(page)) throw fail('refused', /* i18n */ 'Plaintext fills cards only into secure (https) pages.')

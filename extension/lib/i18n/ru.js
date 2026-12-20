@@ -711,6 +711,7 @@ export default {
 "Signing in": "Выполняется вход",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Для входа на новом устройстве, помимо пароля и секретного ключа, нужен один из этих ключей.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Для входа на новом устройстве нужны только пароль и секретный ключ. Если добавить ключ безопасности, понадобится и он.",
+"Signing in on websites": "Вход на сайты",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Для входа в {name} на новом устройстве, помимо пароля и секретного ключа, понадобится этот ключ или другой добавленный вами.",
 "Signing in… this takes a few seconds.": "Выполняется вход… Это займет несколько секунд.",
 "Since {date}": "С {date}",

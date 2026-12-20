@@ -73,6 +73,7 @@ enum Prefs {
         for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent] {
             UserDefaults.standard.removeObject(forKey: k)
         }
+        for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
     }
 }
 

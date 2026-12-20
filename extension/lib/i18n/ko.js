@@ -681,6 +681,7 @@ export default {
 "Signing in": "로그인 중",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "새 기기에서 로그인하려면 비밀번호와 비밀 키 외에 이 키 중 하나가 필요해요.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "새 기기에서 로그인할 때는 비밀번호와 비밀 키만 있으면 돼요. 보안 키를 추가하면 그 키도 필요해요.",
+"Signing in on websites": "웹사이트 로그인",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "새 기기에서 {name}에 로그인하려면 비밀번호와 비밀 키 외에 이 키나 추가한 다른 키가 필요해요.",
 "Signing in… this takes a few seconds.": "로그인 중… 몇 초 정도 걸려요.",
 "Since {date}": "{date}부터",

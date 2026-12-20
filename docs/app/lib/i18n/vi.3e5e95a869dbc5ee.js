@@ -681,6 +681,7 @@ export default {
 "Signing in": "Đang đăng nhập",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Đăng nhập trên thiết bị mới cần một trong các khóa này, ngoài mật khẩu và khóa bí mật.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Đăng nhập trên thiết bị mới chỉ cần mật khẩu và khóa bí mật. Khi đã thêm khóa bảo mật, sẽ cần cả khóa đó.",
+"Signing in on websites": "Đăng nhập trên trang web",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Đăng nhập {name} trên thiết bị mới sẽ cần khóa này hoặc một khóa khác bạn thêm, ngoài mật khẩu và khóa bí mật.",
 "Signing in… this takes a few seconds.": "Đang đăng nhập… việc này mất vài giây.",
 "Since {date}": "Từ {date}",

@@ -26,7 +26,7 @@ const glyph = (name) => el('span', { class: 'tile glyph', 'aria-hidden': 'true' 
 
 // Where the browser can say whether the list is really seen (Chrome's IntersectionObserver with trackVisibility: not
 // covered, faded, filtered or transformed by anything, the page's own top-layer elements included), a pick counts
-// only while it is, so a page can't lay something see-through over it and trick a click. Firefox can't tell.
+// only while it is, so a page can't lay something see-through over it and trick a click. Firefox and Safari can't tell.
 let seen = true
 if ('isVisible' in (globalThis.IntersectionObserverEntry?.prototype ?? {})) {
   seen = false

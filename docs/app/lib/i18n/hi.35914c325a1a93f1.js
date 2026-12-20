@@ -691,6 +691,7 @@ export default {
 "Signing in": "साइन इन हो रहा है",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "नए डिवाइस पर साइन इन करने के लिए पासवर्ड और सीक्रेट कुंजी के अलावा इनमें से एक कुंजी चाहिए।",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "नए डिवाइस पर साइन इन करने के लिए सिर्फ़ पासवर्ड और सीक्रेट कुंजी चाहिए। सुरक्षा कुंजी जोड़ने पर वह भी चाहिए होगी।",
+"Signing in on websites": "वेबसाइटों पर साइन इन",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "नए डिवाइस पर {name} में साइन इन करने के लिए पासवर्ड और सीक्रेट कुंजी के अलावा यह कुंजी या आपकी जोड़ी हुई कोई दूसरी कुंजी चाहिए होगी।",
 "Signing in… this takes a few seconds.": "साइन इन हो रहा है… इसमें कुछ सेकंड लगते हैं।",
 "Since {date}": "{date} से",

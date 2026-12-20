@@ -691,6 +691,7 @@ export default {
 "Signing in": "Loggar in",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Inloggning på en ny enhet kräver en av de här nycklarna, utöver lösenordet och den hemliga nyckeln.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Inloggning på en ny enhet kräver bara lösenordet och den hemliga nyckeln. Med en säkerhetsnyckel tillagd krävs även den.",
+"Signing in on websites": "Inloggning på webbplatser",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Inloggning på {name} på en ny enhet kommer att kräva den här nyckeln eller en annan som du lägger till, utöver lösenordet och den hemliga nyckeln.",
 "Signing in… this takes a few seconds.": "Loggar in… det tar några sekunder.",
 "Since {date}": "Sedan {date}",

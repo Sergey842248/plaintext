@@ -681,6 +681,7 @@ export default {
 "Signing in": "Sedang masuk",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Masuk di perangkat baru memerlukan salah satu kunci ini, selain kata sandi dan kunci rahasia.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Masuk di perangkat baru hanya memerlukan kata sandi dan kunci rahasia. Jika kunci keamanan ditambahkan, kunci itu juga diperlukan.",
+"Signing in on websites": "Masuk ke situs web",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Masuk ke {name} di perangkat baru akan memerlukan kunci ini atau kunci lain yang Anda tambahkan, selain kata sandi dan kunci rahasia.",
 "Signing in… this takes a few seconds.": "Sedang masuk… ini memerlukan beberapa detik.",
 "Since {date}": "Sejak {date}",

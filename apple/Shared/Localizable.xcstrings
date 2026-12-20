@@ -1442,6 +1442,137 @@
         }
       }
     },
+    "A small list opens under a site’s login field. Pick a login and Plaintext fills it and signs in, through every step of the sign-in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُفتح قائمة صغيرة تحت حقل تسجيل الدخول في الموقع. اختر بيانات تسجيل دخول وسيملؤها Plaintext ويسجّل الدخول، عبر كل خطوات تسجيل الدخول."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dem Anmeldefeld einer Website öffnet sich eine kleine Liste. Wähle ein Login, und Plaintext füllt es aus und meldet dich an, durch alle Schritte der Anmeldung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre una pequeña lista bajo el campo de inicio de sesión de un sitio. Elige una credencial y Plaintext la rellena e inicia sesión, en cada paso del inicio de sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite liste s’ouvre sous le champ de connexion d’un site. Choisissez un identifiant : Plaintext le remplit et vous connecte, à chaque étape de la connexion."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइट की लॉगिन फ़ील्ड के नीचे एक छोटी सूची खुलती है। कोई लॉगिन चुनें और Plaintext उसे भरकर साइन इन करता है, साइन-इन के हर चरण में।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar kecil terbuka di bawah kolom masuk situs. Pilih info masuk, lalu Plaintext mengisinya dan masuk, melalui setiap langkah proses masuk."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sotto il campo di accesso di un sito si apre un piccolo elenco. Scegli un login e Plaintext lo compila ed effettua l’accesso, in ogni passaggio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイトのログインのフィールドの下に小さなリストが開きます。ログインを選ぶと、Plaintextがサインインの全ステップを通して入力し、サインインします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이트의 로그인 필드 아래에 작은 목록이 열려요. 로그인 정보를 고르면 Plaintext가 로그인의 모든 단계에 걸쳐 채우고 로그인해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onder het inlogveld van een site opent een kleine lijst. Kies een login en Plaintext vult hem in en logt in, door alle stappen van het inloggen heen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pod polem logowania strony otwiera się mała lista. Wybierz dane logowania, a Plaintext je wypełni i zaloguje Cię przez wszystkie kroki logowania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pequena lista se abre sob o campo de login de um site. Escolha um login e o Plaintext o preenche e entra, em cada etapa da entrada."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre-se uma pequena lista por baixo do campo de início de sessão de um site. Escolha uma credencial e o Plaintext preenche-a e inicia sessão, em todos os passos do início de sessão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Под полем входа на сайте открывается небольшой список. Выберите логин, и Plaintext заполнит его и войдет, пройдя все шаги входа."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En liten lista öppnas under webbplatsens inloggningsfält. Välj en inloggning så fyller Plaintext i den och loggar in, genom alla steg i inloggningen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการเล็กๆ จะเปิดขึ้นใต้ช่องลงชื่อเข้าใช้ของเว็บไซต์ เลือกข้อมูลเข้าสู่ระบบแล้ว Plaintext จะป้อนและลงชื่อเข้าใช้ให้ในทุกขั้นตอนของการลงชื่อเข้าใช้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir sitenin giriş alanının altında küçük bir liste açılır. Bir giriş bilgisi seçin; Plaintext onu doldurur ve oturum açmanın her adımında ilerleyerek oturum açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Під полем входу на сайті відкривається невеликий список. Виберіть логін, і Plaintext заповнить його та виконає вхід на всіх етапах."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một danh sách nhỏ mở ra dưới trường đăng nhập của trang web. Chọn một thông tin đăng nhập và Plaintext sẽ điền rồi đăng nhập, qua mọi bước đăng nhập."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站的登录字段下方会打开一个小列表。选择一条登录信息，Plaintext 就会填充并完成登录的每个步骤。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網站的登入欄位下方會開啟一個小清單。選擇一筆登入資料，Plaintext 就會填入並完成登入的每個步驟。"
+          }
+        }
+      }
+    },
     "A vault needs a name.": {
       "extractionState": "manual",
       "localizations": {
@@ -30733,6 +30864,137 @@
         }
       }
     },
+    "For Plaintext in Safari. Other browsers have these in the extension’s own settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لـ Plaintext في Safari. أما المتصفحات الأخرى فتجد هذه الخيارات في إعدادات الإضافة نفسها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Plaintext in Safari. Andere Browser haben diese Optionen in den eigenen Einstellungen der Erweiterung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para Plaintext en Safari. Otros navegadores tienen estas opciones en la propia configuración de la extensión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour Plaintext dans Safari. Les autres navigateurs ont ces options dans les paramètres de l’extension elle-même."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari में Plaintext के लिए। दूसरे ब्राउज़र में ये विकल्प एक्सटेंशन की अपनी सेटिंग में होते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk Plaintext di Safari. Browser lain punya opsi ini di pengaturan ekstensinya sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per Plaintext in Safari. Negli altri browser queste opzioni sono nelle impostazioni dell’estensione stessa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SafariのPlaintext用です。ほかのブラウザでは、拡張機能自体の設定にあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari의 Plaintext용이에요. 다른 브라우저에서는 확장 프로그램 자체 설정에 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor Plaintext in Safari. Andere browsers hebben deze opties in de eigen instellingen van de extensie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dla Plaintext w Safari. Inne przeglądarki mają te opcje we własnych ustawieniach rozszerzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para o Plaintext no Safari. Outros navegadores têm essas opções nas configurações da própria extensão."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para o Plaintext no Safari. Os outros navegadores têm estas opções nas definições da própria extensão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Plaintext в Safari. В других браузерах эти параметры находятся в настройках самого расширения."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "För Plaintext i Safari. Andra webbläsare har de här alternativen i tilläggets egna inställningar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สำหรับ Plaintext ใน Safari เบราว์เซอร์อื่นมีตัวเลือกเหล่านี้ในการตั้งค่าของส่วนขยายเอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari’deki Plaintext için. Diğer tarayıcılarda bu seçenekler uzantının kendi ayarlarındadır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для Plaintext у Safari. В інших браузерах ці параметри є у власних налаштуваннях розширення."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dành cho Plaintext trong Safari. Các trình duyệt khác có những tùy chọn này trong cài đặt riêng của tiện ích."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于 Safari 中的 Plaintext。在其他浏览器中，这些选项位于扩展自身的设置里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用於 Safari 中的 Plaintext。在其他瀏覽器中，這些選項位於擴充功能本身的設定中。"
+          }
+        }
+      }
+    },
     "For an AI assistant, add the MCP server: command plaintext, argument mcp, with the first two variables.": {
       "extractionState": "manual",
       "localizations": {
@@ -53287,6 +53549,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "職業"
+          }
+        }
+      }
+    },
+    "Offer your logins in login fields": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض بيانات تسجيل الدخول في حقول تسجيل الدخول"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logins in Anmeldefeldern anbieten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ofrecer tus credenciales en los campos de inicio de sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposer vos identifiants dans les champs de connexion"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉगिन फ़ील्ड में आपके लॉगिन सुझाएं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tawarkan info masuk Anda di kolom masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proponi i tuoi login nei campi di accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログインのフィールドでログインを提案"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 필드에 로그인 정보 제안"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je logins aanbieden in inlogvelden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proponuj dane logowania w polach logowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oferecer seus logins nos campos de login"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sugerir as suas credenciais nos campos de início de sessão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предлагать логины в полях входа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erbjud dina inloggningar i inloggningsfält"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสนอข้อมูลเข้าสู่ระบบในช่องลงชื่อเข้าใช้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş alanlarında giriş bilgilerinizi öner"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропонувати логіни в полях входу"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đề xuất thông tin đăng nhập trong trường đăng nhập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在登录字段中提供你的登录信息"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在登入欄位中提供你的登入資料"
           }
         }
       }
@@ -79281,6 +79674,137 @@
         }
       }
     },
+    "Sign in automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول تلقائيًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch anmelden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter automatiquement"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने आप साइन इन करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk otomatis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi automaticamente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動でサインイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동으로 로그인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch inloggen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loguj automatycznie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrar automaticamente"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sessão automaticamente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Входить автоматически"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in automatiskt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลงชื่อเข้าใช้อัตโนมัติ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik olarak oturum aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Входити автоматично"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động đăng nhập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動登入"
+          }
+        }
+      }
+    },
     "Sign in to your account": {
       "extractionState": "manual",
       "localizations": {
@@ -81006,6 +81530,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "在新裝置上登入只需要你的密碼和秘密金鑰。新增安全金鑰後，也會需要這把安全金鑰。"
+          }
+        }
+      }
+    },
+    "Signing in on websites": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول إلى المواقع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden auf Websites"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio de sesión en sitios web"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion aux sites web"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेबसाइटों पर साइन इन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk ke situs web"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso ai siti web"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webサイトへのサインイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "웹사이트 로그인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inloggen op websites"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logowanie na stronach internetowych"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Login em sites"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início de sessão em sites"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход на сайты"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inloggning på webbplatser"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การลงชื่อเข้าใช้เว็บไซต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web sitelerinde oturum açma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхід на сайти"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đăng nhập trên trang web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網站登入"
           }
         }
       }
@@ -111999,6 +112654,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "團隊付費所購買的席位數。若要少於目前的人數，請先移除成員。"
+          }
+        }
+      }
+    },
+    "When a page has one login saved for it, or one you used there last time, Plaintext fills it and signs in as the page opens. If the page comes back to its login form, it stops and asks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما تكون للصفحة بيانات تسجيل دخول واحدة محفوظة لها، أو بيانات استخدمتها فيها آخر مرة، يملؤها Plaintext ويسجّل الدخول عند فتح الصفحة. وإن عادت الصفحة إلى نموذج تسجيل الدخول، يتوقف ويسأل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn für eine Seite ein Login gespeichert ist oder du dort zuletzt eines verwendet hast, füllt Plaintext es beim Öffnen der Seite aus und meldet dich an. Kehrt die Seite zu ihrem Anmeldeformular zurück, hört es auf und fragt nach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si una página tiene una sola credencial guardada, o una que usaste allí la última vez, Plaintext la rellena e inicia sesión al abrirse la página. Si la página vuelve a su formulario de inicio de sesión, se detiene y te pregunta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand une page a un seul identifiant enregistré, ou celui que vous y avez utilisé la dernière fois, Plaintext le remplit et vous connecte dès l’ouverture de la page. Si la page revient à son formulaire de connexion, il s’arrête et vous demande."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब किसी पेज के लिए एक ही लॉगिन सेव हो, या वह लॉगिन जिसे आपने वहां पिछली बार इस्तेमाल किया था, तो पेज खुलते ही Plaintext उसे भरकर साइन इन करता है। अगर पेज फिर से अपने लॉगिन फ़ॉर्म पर लौटता है, तो वह रुककर पूछता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika suatu halaman memiliki satu info masuk tersimpan, atau info masuk yang terakhir Anda pakai di sana, Plaintext mengisinya dan masuk saat halaman terbuka. Jika halaman kembali ke formulir masuknya, Plaintext berhenti dan bertanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando una pagina ha un solo login salvato, o uno che hai usato lì l’ultima volta, Plaintext lo compila ed effettua l’accesso all’apertura della pagina. Se la pagina torna al suo modulo di accesso, si ferma e chiede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページ用に保存されたログインが1つだけの場合、または前回そこで使ったログインがある場合、ページが開くとPlaintextが入力してサインインします。ページがログインフォームに戻ったときは、止まって確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지에 저장된 로그인 정보가 하나이거나 지난번에 그곳에서 사용한 로그인 정보가 있으면, 페이지가 열릴 때 Plaintext가 채우고 로그인해요. 페이지가 다시 로그인 양식으로 돌아오면 멈추고 물어봐요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als er voor een pagina één login is opgeslagen, of als je daar de vorige keer een login hebt gebruikt, vult Plaintext die in en logt in zodra de pagina opent. Komt de pagina terug bij het inlogformulier, dan stopt het en vraagt het je."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy strona ma zapisane jedne dane logowania albo takie, których użyto na niej ostatnio, Plaintext wypełnia je i loguje przy otwarciu strony. Jeśli strona wróci do formularza logowania, zatrzymuje się i pyta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando uma página tem um só login salvo para ela, ou um que você usou lá da última vez, o Plaintext o preenche e entra assim que a página abre. Se a página voltar ao formulário de login, ele para e pergunta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando uma página tem uma única credencial guardada, ou uma que usou lá da última vez, o Plaintext preenche-a e inicia sessão quando a página abre. Se a página voltar ao formulário de início de sessão, para e pergunta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если для страницы сохранен один логин или вы использовали там логин в прошлый раз, Plaintext заполняет его и входит сразу при открытии страницы. Если страница возвращается к форме входа, Plaintext останавливается и спрашивает."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När en sida har en enda inloggning sparad, eller en som du använde där senast, fyller Plaintext i den och loggar in när sidan öppnas. Om sidan kommer tillbaka till sitt inloggningsformulär stannar Plaintext och frågar."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อหน้าเว็บมีข้อมูลเข้าสู่ระบบที่บันทึกไว้หนึ่งรายการ หรือมีรายการที่คุณใช้ที่นั่นครั้งล่าสุด Plaintext จะป้อนและลงชื่อเข้าใช้ทันทีที่หน้าเปิด หากหน้าเว็บกลับมาที่แบบฟอร์มลงชื่อเข้าใช้อีก Plaintext จะหยุดและถามคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir sayfa için kayıtlı tek bir giriş bilgisi ya da orada son kullandığınız bir giriş bilgisi varsa, Plaintext sayfa açılırken onu doldurur ve oturum açar. Sayfa giriş formuna geri dönerse durur ve size sorar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо для сторінки збережено один логін або є логін, який ви використали там минулого разу, Plaintext заповнює його і виконує вхід, щойно сторінка відкривається. Якщо сторінка знову показує форму входу, він зупиняється і питає."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một trang có một thông tin đăng nhập được lưu, hoặc có thông tin bạn đã dùng ở đó lần trước, Plaintext sẽ điền và đăng nhập ngay khi trang mở. Nếu trang quay lại biểu mẫu đăng nhập, Plaintext sẽ dừng và hỏi bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果页面只保存了一条登录信息，或有你上次在那里用过的登录信息，Plaintext 会在页面打开时填充并登录。如果页面回到了登录表单，它会停下来询问你。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果頁面只儲存了一筆登入資料，或有你上次在那裡用過的登入資料，Plaintext 會在頁面開啟時填入並登入。如果頁面又回到登入表單，它會停下來詢問你。"
           }
         }
       }

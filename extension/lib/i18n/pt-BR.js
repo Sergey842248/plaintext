@@ -691,6 +691,7 @@ export default {
 "Signing in": "Entrando",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Para entrar em um dispositivo novo, é preciso uma dessas chaves, além da senha e da chave secreta.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Para entrar em um dispositivo novo, basta a senha e a chave secreta. Com uma chave de segurança adicionada, ela também será necessária.",
+"Signing in on websites": "Login em sites",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Para entrar em {name} em um dispositivo novo, será preciso esta chave ou outra que você adicionar, além da senha e da chave secreta.",
 "Signing in… this takes a few seconds.": "Entrando… isso leva alguns segundos.",
 "Since {date}": "Desde {date}",

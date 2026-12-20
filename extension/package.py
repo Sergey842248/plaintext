@@ -32,7 +32,7 @@ import zipfile
 here = pathlib.Path(__file__).resolve().parent
 dist = here / "dist"
 build = sys.argv[1] if len(sys.argv) > 1 else None
-SAFARI = ["safari.js", "content.js", "popup.html", "popup.js", "popup.css", "lib", "icons", "_locales"]
+SAFARI = ["safari.js", "content.js", "popup.html", "popup.js", "popup.css", "picker.html", "picker.js", "picker.css", "lib", "icons", "_locales"]
 
 
 def safari(m):
@@ -40,14 +40,18 @@ def safari(m):
     # App Store Connect refuses the Mac app's upload over a longer one (tools/i18n.py checks every language's).
     if any(len(json.loads(f.read_text())["description"]["message"]) > 112 for f in here.glob("_locales/*/messages.json")):
         sys.exit("the Safari extension's description must be 112 characters or fewer")
-    # No account picker in Safari yet: its frame asks a background (background.js) that safari.js doesn't replace.
-    for k in ("minimum_chrome_version", "version_name", "options_ui", "optional_permissions", "web_accessible_resources"):
+    # No settings page: the Mac app's Settings has what Safari's Plaintext needs (signing in on pages, too).
+    for k in ("minimum_chrome_version", "version_name", "options_ui", "optional_permissions"):
         m.pop(k, None)
+    # The account picker's frame (picker.html), which pages load. Safari's address for it is already this Mac's own
+    # random one, and Safari knows no `use_dynamic_url`, as Firefox doesn't.
+    m["web_accessible_resources"] = [{k: v for k, v in w.items() if k != "use_dynamic_url"} for w in m["web_accessible_resources"]]
     m["background"] = {"scripts": ["safari.js"], "type": "module", "persistent": False}
     # activeTab: Safari grants hosts per site, so opening the popup grants this tab.
     m["permissions"] = [p for p in m["permissions"] if p not in ("offscreen", "unlimitedStorage", "contextMenus")] + ["nativeMessaging", "activeTab"]
-    # No network and no WebAssembly: everything goes through the app.
-    m["content_security_policy"]["extension_pages"] = "default-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    # No network and no WebAssembly: everything goes through the app. Web pages may frame the picker (only it is
+    # web-accessible), as in Chrome and Firefox.
+    m["content_security_policy"]["extension_pages"] = "default-src 'self'; script-src 'self'; connect-src 'none'; img-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https: http:"
     return m
 
 

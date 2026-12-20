@@ -681,6 +681,7 @@ export default {
 "Signing in": "正在登录",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "在新设备上登录时，除密码和秘密密钥外，还需要其中一个安全密钥。",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "在新设备上登录只需要密码和秘密密钥。添加安全密钥后，还需要该安全密钥。",
+"Signing in on websites": "网站登录",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "在新设备上登录 {name} 时，除密码和秘密密钥外，还需要此密钥或你添加的其他密钥。",
 "Signing in… this takes a few seconds.": "正在登录…需要几秒钟。",
 "Since {date}": "自 {date} 起",

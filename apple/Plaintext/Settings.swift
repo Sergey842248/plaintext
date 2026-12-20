@@ -56,6 +56,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.hideOnShare) private var hideOnShare = true
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     @AppStorage(Prefs.sortRecent) private var sortRecent = false
+    @AppStorage(AppGroup.offerLogins, store: AppGroup.defaults) private var offerLogins = true
+    @AppStorage(AppGroup.signInAutomatically, store: AppGroup.defaults) private var signInAutomatically = true
     @State private var adding = false
     @State private var autoFillOn: Bool?
     @Environment(\.scenePhase) private var phase
@@ -131,6 +133,21 @@ struct SettingsView: View {
             .task(id: phase) { autoFillOn = await AutoFillStore.isOn() }
             #if os(macOS)
             PairedClientsSection()
+            // Safari has no settings page of its own (extension/lib/auto.js).
+            Section {
+                Toggle(isOn: $offerLogins) {
+                    Text("Offer your logins in login fields")
+                    Text("A small list opens under a site’s login field. Pick a login and Plaintext fills it and signs in, through every step of the sign-in.")
+                }
+                Toggle(isOn: $signInAutomatically) {
+                    Text("Sign in automatically")
+                    Text("When a page has one login saved for it, or one you used there last time, Plaintext fills it and signs in as the page opens. If the page comes back to its login form, it stops and asks.")
+                }
+            } header: {
+                Text("Signing in on websites")
+            } footer: {
+                Text("For Plaintext in Safari. Other browsers have these in the extension’s own settings.")
+            }
             #endif
             Section("Items") {
                 Toggle("Sort by recently changed", isOn: $sortRecent).onChange(of: sortRecent) { _, _ in model.reload() }

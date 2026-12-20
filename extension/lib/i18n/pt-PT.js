@@ -691,6 +691,7 @@ export default {
 "Signing in": "A iniciar sessão",
 "Signing in on a new device needs one of these keys, besides the password and Secret Key.": "Iniciar sessão num novo dispositivo exige uma destas chaves, além da palavra-passe e da chave secreta.",
 "Signing in on a new device needs only the password and Secret Key. With a security key added, it needs the key too.": "Iniciar sessão num novo dispositivo exige apenas a palavra-passe e a chave secreta. Com uma chave de segurança adicionada, exige também essa chave.",
+"Signing in on websites": "Início de sessão em sites",
 "Signing in to {name} on a new device will need this key or another one you add, besides the password and Secret Key.": "Iniciar sessão em {name} num novo dispositivo vai exigir esta chave ou outra que adicionar, além da palavra-passe e da chave secreta.",
 "Signing in… this takes a few seconds.": "A iniciar sessão… demora alguns segundos.",
 "Since {date}": "Desde {date}",

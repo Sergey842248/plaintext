@@ -338,7 +338,7 @@ check(form.fn === 'Alice' && form.ln === 'Example' && form.em === 'alice@example
 check(['phone', 'phone2', 'phone3', 'phone4', 'phone5', 'phone6', 'phone7', 'phone8', 'phone9', 'phone10', 'phone11', 'phone12', 'phone13', 'phone14', 'phone15', 'phone16', 'phone17', 'phone18', 'phone19', 'phone20', 'phone21'].every((n) => !form[n]), `nothing into transparent, off-page, tiny, hidden, clipped, faded, covered, far-off, filtered, masked or see-through fields (${Object.keys(form).filter((n) => /^phone/.test(n) && form[n])})`)
 check([form.tel, form.mobile, form.wphone].every((v) => v === '+1 555 0100'), `the visible phone fields filled, under a see-through or small floating label too (${[form.tel, form.mobile, form.wphone]})`)
 check(form.cardnumber === '4111111111111111' && form.exp_month === '7' && form.exp_year === '2029' && form.cvc === '123', 'card filled')
-check(!Object.values(form).includes('9876'), "the card's PIN goes nowhere")
+check(form.cardpin === '' && !Object.values(form).includes('9876'), "the card's PIN goes nowhere, not even into the page's PIN field")
 await site.screenshot({ path: `${shots}/11c-checkout-filled-${theme}.png` })
 await p.close().catch(() => {})
 // An identity as the Identity template keeps it: one Address field, on several lines.
