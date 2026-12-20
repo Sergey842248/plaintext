@@ -388,12 +388,12 @@ Every feature is in every app, and a release waits until each app has every feat
 | **Account and access** | | | | | | | | | | |
 | Create an account (Cloud or own server, invite / setup code) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Sign in with password and Secret Key | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Emergency Kit at signup (PDF, print, copy as text) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI prints only the Secret Key. |
-| Signup saves the *Plaintext (host)* login with the kit PDF | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI saves it without the PDF; it gets the PDF once it can write the kit. |
+| Emergency Kit at signup (PDF, print, copy as text) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI shows the Secret Key at signup and saves the kit's PDF, to print, with `plaintext kit`. |
+| Signup saves the *Plaintext (host)* login with the kit PDF | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | New device shows a code to scan | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | `plaintext signin --qr`. |
-| Approve a new device by scanning its code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
-| Sign in by the kit's or another device's code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | Each app reads the code one way at least (camera, picture, screen or paste); the CLI doesn't take a pasted device code. |
-| Show this device's sign-in code (Add a device) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
+| Approve a new device by scanning its code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI takes the new device's code pasted (`plaintext device add`). |
+| Sign in by the kit's or another device's code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Each app reads the code one way at least (camera, picture, screen or paste); the CLI takes it pasted (`plaintext signin --code`). |
+| Show this device's sign-in code (Add a device) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI shows it in the terminal (`plaintext device code`). |
 | Security keys as sign-in keys, with recovery codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The iPad adds keys only on Plaintext Cloud: it has no NFC, and Apple's API covers only Plaintext Cloud's domain (DESIGN "What Apple allows"). |
 | Biometric unlock | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | Web and extension: browsers give pages no biometric API, so a passkey or security key unlocks instead. CLI: through the paired desktop app. |
 | Several accounts, unlocked together | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
@@ -410,7 +410,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | #1756 | #1764 | #1763 | #1763 | #1766 | Only the Apple apps show the server's version. |
 | Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | #1764 | ✓ | ✓ | ✓ | Linux invites but has no People list to disable someone. |
-| Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 |  |
+| Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | #1766 | The web app sorts favorites first but has no Favorites list. The CLI can't set or list them (only MCP's `update_item` can, for agents). |
@@ -448,18 +448,18 @@ Every feature is in every app, and a release waits until each app has every feat
 | Verify a person (fingerprints, QR) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: compares fingerprints, no QR. |
 | Send an item; share links | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Links open on the link page (CLI: `plaintext open`). |
 | Inbox: items and access requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `inbox`, then `agent access` / `send`. |
-| Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 |  |
+| Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ | The CLI: `plaintext inbox`, `--allow` and `--turn-down`. |
 | Inbox badge | ✓ | ✓ | ✓ | — | ✓ | #1764 | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals badge once #1743 posts them, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. |
 | Vault activity (audit log) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | **Agents** | | | | | | | | | | |
-| Agents list with off switch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1767 | The CLI has no `agent ls`. |
+| Agents list with off switch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext agent ls`; `plaintext user disable NAME` turns one off, `agent rm` removes it. |
 | New agent: per-vault Can see × Can change | ✓ | ✓ | ✓ | ✓ | #1750 | ✓ | ✓ | ✓ | ✓ | Windows offers one vault with Can view / Can edit. |
 | Agent options: tags, Ask me first, compare values | ✓ | ✓ | ✓ | ✓ | #1750 | ✓ | ✓ | ✓ | ✓ | Windows offers the expiry only. |
 | Agent key once, with how to use it | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Agent page: change access, more vaults | ✓ | ✓ | ✓ | ✓ | #1750 | ✓ | ✓ | ✓ | ✓ | Outside Linux, *Change* and *Give access to more vaults* are on each agent's row; #1735, #1743 and #1757 build the agent's own page. |
-| Agent activity, Load more, Clear | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 |  |
+| Agent activity, Load more, Clear | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ | The CLI: `plaintext agent activity NAME`, `--limit` for more, `--clear`. |
 | Child agents | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ |  |
-| Remove agent | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | #1767 | The others only turn it off. |
+| Remove agent | #1735 | #1735 | #1735 | #1743 | #1750 | ✓ | #1757 | #1757 | ✓ | The others only turn it off. |
 | **Watchtower** | | | | | | | | | | |
 | Weak, reused, unsecured, no 2FA; breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |

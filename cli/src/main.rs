@@ -122,6 +122,10 @@ enum Cmd {
         /// Show a code to scan with a phone that's signed in to the account (Settings → the account → Add a device), instead of typing the Secret Key
         #[arg(long, conflicts_with = "username")]
         qr: bool,
+        /// Paste a sign-in code instead of typing the Secret Key: your Emergency Kit's, or one another device shows under
+        /// Add a device (`plaintext device code`). It's asked for, never an argument, since it holds the Secret Key
+        #[arg(long, conflicts_with_all = ["username", "server", "qr"])]
+        code: bool,
     },
     /// Unlock this terminal: a security key you added here (its PIN and a touch), else the password
     Unlock,
@@ -141,6 +145,16 @@ enum Cmd {
     SigninKey(SigninKeyCmd),
     /// Who you're signed in as, and your fingerprint
     Whoami,
+    /// Save your Emergency Kit as a PDF: your Secret Key, server, username and the code that signs in a new device.
+    /// Asks for your password first
+    Kit {
+        /// Where to save it (a new file)
+        #[arg(short, long, default_value = "Plaintext Emergency Kit.pdf")]
+        output: String,
+    },
+    /// Add a device: sign in a new one from this computer, or show the code a new one scans
+    #[command(subcommand)]
+    Device(DeviceCmd),
     /// List items, optionally matching a search
     Ls {
         query: Option<String>,
@@ -262,8 +276,17 @@ enum Cmd {
         #[arg(long)]
         views: Option<u32>,
     },
-    /// Your inbox: shared items and agents' access requests
+    /// Your inbox: your agents' sessions waiting for you, shared items and agents' access requests
     Inbox {
+        /// Let this waiting session (its code, which the agent shows where it waits) into the vault it asks you first for
+        #[arg(long, conflicts_with_all = ["turn_down", "save", "delete"])]
+        allow: Option<String>,
+        /// Turn this waiting session down (its code)
+        #[arg(long, conflicts_with_all = ["save", "delete"])]
+        turn_down: Option<String>,
+        /// With --allow or --turn-down: only this agent's session, when sessions of two agents show the same code
+        #[arg(long)]
+        agent: Option<String>,
         /// Save this message's item into a vault
         #[arg(long)]
         save: Option<String>,
@@ -379,6 +402,17 @@ struct Fields {
     /// A hidden field: its label (you're asked for the value), or label=value
     #[arg(long)]
     concealed: Vec<String>,
+}
+
+#[derive(Subcommand)]
+enum DeviceCmd {
+    /// Sign in a new device: paste the code it shows as text (`plaintext signin --qr` prints one; the apps show only a QR
+    /// code, which a phone signed in to the account scans instead). It gets your username and Secret Key and still
+    /// needs your password. Asks for your password here first
+    Add,
+    /// Show this account's sign-in code for a new device to scan (Sign in, then Scan your Emergency Kit or another
+    /// device). It holds your Secret Key: scan it only with the Plaintext app. Asks for your password first
+    Code,
 }
 
 #[derive(Subcommand)]
@@ -619,6 +653,21 @@ enum AgentCmd {
         #[arg(long)]
         expires: Option<String>,
     },
+    /// Your agents: each one's access, when it was last used, and whether it's off
+    Ls,
+    /// What an agent did in the vaults you own, newest first
+    Activity {
+        name: String,
+        /// Show this many at most
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u32).range(1..))]
+        limit: u32,
+        /// Delete its activity for good from the vaults you own instead (each vault's own activity notes that you cleared it)
+        #[arg(long)]
+        clear: bool,
+    },
+    /// Remove an agent for good: its key stops working everywhere, it leaves each vault of yours (which gets a new
+    /// key), and its child agents go too
+    Rm { name: String },
     /// Child agents: an agent makes one that can read only a few of its items, from a vault of copies of its own
     #[command(subcommand)]
     Child(ChildCmd),
@@ -920,13 +969,16 @@ fn run(cli: Cli) -> Res<()> {
             say!("Your Secret Key is saved on this computer.\nYour fingerprint: {}", s.me().fingerprint());
             // Best effort: the account is made either way. Not saved on failure, so a
             // copy that didn't reach the server never goes out later.
-            match s.save_account_login(&cfg.server, &pw, &sk.encode(), None) {
-                Ok(_) => {
+            let kit = Zeroizing::new(plaintext_client::kit::pdf(&sk.encode(), &cfg.server, &username, &long_day(now())));
+            match s.save_account_login(&cfg.server, &pw, &sk.encode(), Some(&kit)) {
+                Ok(attached) => {
                     let _ = state::save(&s);
-                    say!("A login for this account, with your Secret Key, is in your Account vault. Keep the Secret Key outside it too: a copy in the vault can't open the vault.");
+                    let with = if attached { "your Secret Key and your Emergency Kit" } else { "your Secret Key" };
+                    say!("A login for this account, with {with}, is in your Account vault. Keep the Secret Key outside it too: a copy in the vault can't open the vault.");
                 }
                 Err(e) => note!("\nCouldn't save a login for this account in your Account vault ({e}). Your account is ready anyway."),
             }
+            say!("Run `plaintext kit` to save your Emergency Kit as a PDF to print.");
             // Checked after the account exists, so a mismatch never costs the Secret Key.
             if let Some(e) = invite.as_deref().filter(|c| c.contains('.')).and_then(|c| s.trust_inviter(c).err()) {
                 note!("\nWarning: couldn't confirm who invited you ({e}).");
@@ -934,7 +986,21 @@ fn run(cli: Cli) -> Res<()> {
                 note!("Don't share anything with them until you've compared fingerprints in person: `plaintext user verify NAME --fingerprint ...`.");
             }
         }
-        Cmd::Signin { server, username: _, qr: true } => {
+        Cmd::Signin { code: true, .. } => {
+            let code = ask_secret("Sign-in code (from your Emergency Kit or another device's Add a device): ")?;
+            let (server, username, sk) = plaintext_client::parse_device_code(&code).ok_or("that isn't a Plaintext sign-in code")?;
+            let cfg = Config { server: server.trim_end_matches('/').into(), username };
+            state::http(&cfg.server)?;
+            let sk = plaintext_client::plaintext_core::crypto::SecretKey::parse(&sk)?;
+            // The code chose the server: say which before the password goes to it (DESIGN "A sign-in code names its server").
+            note!("This code signs you in as {} on {}.", cfg.username, cfg.server);
+            // Saved only once the password proves it's this account's, as for a scanned code.
+            let s = state::sign_in_with(&cfg, &sk)?;
+            state::save_secret_key(&cfg, &sk)?;
+            state::save_config(&cfg)?;
+            say!("Signed in as {} on {} until you run `plaintext lock` (or 12 hours pass).", s.username(), cfg.server);
+        }
+        Cmd::Signin { server, username: _, qr: true, .. } => {
             let server = server.map(|s| s.trim_end_matches('/').to_string()).or(state::load_config().ok().map(|c| c.server)).ok_or("--server is needed the first time")?;
             let (username, sk) = scanned(&server)?;
             let cfg = Config { server, username };
@@ -944,7 +1010,7 @@ fn run(cli: Cli) -> Res<()> {
             state::save_config(&cfg)?;
             say!("Signed in as {} until you run `plaintext lock` (or 12 hours pass).", s.username());
         }
-        Cmd::Signin { server, username, qr: false } => {
+        Cmd::Signin { server, username, qr: false, .. } => {
             let old = state::load_config().ok();
             let cfg = Config {
                 server: server.map(|s| s.trim_end_matches('/').into()).or(old.as_ref().map(|c| c.server.clone())).ok_or("--server is needed the first time")?,
@@ -977,6 +1043,61 @@ fn run(cli: Cli) -> Res<()> {
         Cmd::Whoami => {
             let s = state::open_account()?;
             say!("{}{}  fingerprint {}", s.username(), if s.admin { " (admin)" } else if s.keyring.organizer { " (organizer agent)" } else { "" }, s.me().fingerprint());
+        }
+        Cmd::Kit { output } => {
+            let path = std::path::Path::new(&output);
+            if path.exists() {
+                return Err(format!("{output} is there already: give another file with --output").into());
+            }
+            let (cfg, sk) = secret_key_again()?;
+            let pdf = Zeroizing::new(plaintext_client::kit::pdf(&sk.encode(), &cfg.server, &cfg.username, &long_day(now())));
+            // A new file only, readable only by you: one that turned up while the password was asked for stays as it was.
+            let mut o = std::fs::OpenOptions::new();
+            o.write(true).create_new(true);
+            #[cfg(unix)]
+            std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
+            let mut f = o.open(path).map_err(|e| format!("couldn't make {output}: {e}"))?;
+            if let Err(e) = f.write_all(&pdf).and_then(|_| f.sync_all()) {
+                let _ = std::fs::remove_file(path);
+                return Err(e.into());
+            }
+            say!("Saved your Emergency Kit as {output}. Print it and keep it somewhere safe, then delete the file.");
+            say!("It holds your Secret Key: with your password, it opens your account.");
+        }
+        Cmd::Device(DeviceCmd::Code) => {
+            // It holds the Secret Key: on a screen in front of someone, never into a pipe or a file.
+            if !std::io::IsTerminal::is_terminal(&std::io::stderr()) {
+                return Err("the sign-in code holds your Secret Key, so it's shown only in a terminal".into());
+            }
+            let (cfg, sk) = secret_key_again()?;
+            print_qr(&plaintext_client::device_code(&cfg.server, &cfg.username, &sk.encode()))?;
+            eprintln!("On the new device, choose Sign in, then Scan your Emergency Kit or another device. It asks for your password next.");
+            eprintln!("Scan this only with the Plaintext app. It holds your Secret Key.");
+        }
+        Cmd::Device(DeviceCmd::Add) => {
+            let code = ask_secret("The code the new device shows (plaintext:pair:…): ")?;
+            if plaintext_client::PairingCode::parse(&code).is_none() {
+                return Err("that isn't a code from a new device's sign-in screen".into());
+            }
+            let cfg = state::load_config()?;
+            // The Secret Key goes out only to someone who knows the password, as the apps ask for a fingerprint first.
+            let s = state::sign_in(&cfg)?;
+            let req = s.pairing_request(&code).map_err(|e| match e {
+                plaintext_client::Error::Server(404, _) => "that code expired or was already used: show a new one on the new device".into(),
+                plaintext_client::Error::Core(_) => "the server changed what that code asks for, so it wasn't used".into(),
+                e => e.to_string(),
+            })?;
+            say!("Sign in {} as {}?", req.device, cfg.name());
+            say!("Only do this for a code on a screen in front of you. Someone who shows you a code, on a call say, is trying to get into your account.");
+            say!("That device gets your username and Secret Key, and still needs your password.{}", if req.ip.is_empty() { String::new() } else { format!(" It asked from {}.", req.ip) });
+            if !confirm("Sign it in? [y/N] ")? {
+                return Err("nothing was sent".into());
+            }
+            s.answer_pairing(&req, &state::secret_key(&cfg)?).map_err(|e| match e {
+                plaintext_client::Error::Server(404, _) => "that code expired or was already used: show a new one on the new device".into(),
+                e => e.to_string(),
+            })?;
+            say!("{} is signing in: type your password there.", req.device);
         }
         Cmd::Ls { query, vault, json, deleted } => {
             let s = state::open()?;
@@ -1233,6 +1354,96 @@ fn run(cli: Cli) -> Res<()> {
                 say!("{:<24} {}{}", x.vault_name, x.policy.summary(), x.expires.map(|e| format!(", until {}", local_day(e))).unwrap_or_default());
             }
         }
+        Cmd::Agent(AgentCmd::Ls) => {
+            let s = state::open()?;
+            // One removed (off, with no vault left) is gone for good, as in the apps.
+            let agents: Vec<_> = s.agents()?.into_iter().filter(|a| !(a.disabled && a.access.is_empty())).collect();
+            if agents.is_empty() {
+                say!("No agents yet. `plaintext agent create NAME` makes one.");
+            }
+            for ag in agents {
+                say!("{:<20} {} · {}", ag.name, agent_access(&ag), agent_used(&ag));
+            }
+        }
+        Cmd::Agent(AgentCmd::Activity { name, limit, clear }) => {
+            let s = state::open()?;
+            let limit = limit as usize;
+            if clear {
+                // clear_agent_activity refuses anyone but your own agents.
+                say!("It's deleted for good from the vaults you own. Each vault's own activity notes that you cleared it.");
+                if !confirm(&format!("Clear {name}'s activity? [y/N] "))? {
+                    return Err("nothing was cleared".into());
+                }
+                s.clear_agent_activity(&name)?;
+                say!("Cleared {name}'s activity in the vaults you own.");
+                return Ok(());
+            }
+            if !s.agents()?.iter().any(|a| a.name == name) {
+                return Err(format!("{name} isn't one of your agents").into());
+            }
+            let (mut events, mut more) = s.agent_activity(&name, None, 50)?;
+            while more && events.len() < limit {
+                let (page, m) = s.agent_activity(&name, events.last().map(|e| e.seq), 50)?;
+                (more, events) = (m && !page.is_empty(), events.into_iter().chain(page).collect());
+            }
+            if events.is_empty() {
+                say!("Nothing yet. What {name} opens, uses and changes in your vaults shows here.");
+            }
+            more |= events.len() > limit;
+            for e in events.iter().take(limit) {
+                say!("{}  {:<20} {}", local_day(e.ts), e.vault_name, e.action);
+            }
+            if more {
+                say!("Older activity: --limit {}", limit.saturating_mul(2));
+            }
+        }
+        Cmd::Agent(AgentCmd::Rm { name }) => {
+            let mut s = state::open()?;
+            let ag = s.agents()?.into_iter().find(|a| a.name == name).ok_or_else(|| format!("{name} isn't one of your agents"))?;
+            let me = s.username().to_string();
+            let owned: Vec<(Hex, String)> = ag
+                .access
+                .iter()
+                .filter(|x| s.vaults.get(&x.vault).is_some_and(|v| v.role(&me, now()) == Some(Role::Owner) && !s.is_my_account_vault(v)))
+                .map(|x| (x.vault, x.vault_name.clone()))
+                .collect();
+            // Asked first, as the apps do: it can't be undone.
+            let what = match owned.len() {
+                0 => "Its key stops working everywhere".to_string(),
+                1 => format!("Its key stops working everywhere, and {} gets a new key", owned[0].1),
+                n => format!("Its key stops working everywhere, and the {n} vaults it's in get new keys"),
+            };
+            let kids = match ag.children.len() {
+                0 => String::new(),
+                1 => " Its child agent goes too, with its copies.".into(),
+                n => format!(" Its {n} child agents go too, with their copies."),
+            };
+            say!("{what}.{kids} This can't be undone.");
+            if !confirm(&format!("Remove {name}? [y/N] "))? {
+                return Err("nothing was removed".into());
+            }
+            // Off first: its key stops working at once, whatever happens to the rest. Then out of each vault you own,
+            // every one tried, so running it again finishes what failed.
+            if !ag.disabled {
+                s.disable_agent(&name)?;
+            }
+            let failed: Vec<String> = owned.iter().filter_map(|(v, n)| s.revoke(v, &name).err().map(|e| format!("{n} ({e})"))).collect();
+            let _ = state::save(&s);
+            if !failed.is_empty() {
+                return Err(format!("{name} is off, but taking it out of {} failed: run `plaintext agent rm {name}` again", failed.join(", ")).into());
+            }
+            let vaults = match owned.len() {
+                0 => String::new(),
+                1 => format!(", and {} has a new key", owned[0].1),
+                n => format!(", and the {n} vaults it was in have new keys"),
+            };
+            let kids = match ag.children.len() {
+                0 => String::new(),
+                1 => " Its child agent went too, with its copies.".into(),
+                n => format!(" Its {n} child agents went too, with their copies."),
+            };
+            say!("Removed {name}: its key stopped working everywhere{vaults}.{kids}");
+        }
         Cmd::Agent(AgentCmd::Child(ChildCmd::Create { name, item, level, expires, save_to })) => {
             // Checked before the child exists: one whose key went nowhere is litter.
             let d = child::dest(&save_to, true)?;
@@ -1287,8 +1498,58 @@ fn run(cli: Cli) -> Res<()> {
                 note!("Attachments and passkeys aren't included in share links.");
             }
         }
-        Cmd::Inbox { save, vault, delete } => {
+        Cmd::Inbox { allow, turn_down, agent, save, vault, delete } => {
             let mut s = state::open()?;
+            // Your agents' sessions that wait for you first (UI.md "Inbox"); an agent has none to answer.
+            let answer = allow.as_ref().map(|c| (c, true)).or(turn_down.as_ref().map(|c| (c, false)));
+            let waiting = match s.keyring.owner {
+                Some(_) => vec![],
+                None if answer.is_some() => s.approvals()?,
+                // The rest of the Inbox still shows.
+                None => s.approvals().unwrap_or_else(|e| {
+                    note!("plaintext: warning: couldn't read your agents' waiting sessions ({e})");
+                    vec![]
+                }),
+            };
+            // The code the agent prints where it waits (an older server's sessions have none: the id's first 8 digits).
+            let code = |a: &plaintext_client::plaintext_core::api::SessionApproval| if a.session.is_empty() { a.id.to_string()[..8].to_string() } else { a.session.clone() };
+            if let Some((c, yes)) = answer {
+                // Exactly the session named, in every vault it waits for: never one that only starts the same.
+                let theirs: Vec<_> = waiting.iter().filter(|a| code(a).eq_ignore_ascii_case(c.trim()) && agent.as_ref().is_none_or(|n| *n == a.agent)).collect();
+                if theirs.is_empty() {
+                    return Err(format!("no session {c} waits for you: `plaintext inbox` lists the ones that do").into());
+                }
+                // The code is short, so one agent's key could make a session that shows another's: never answer both.
+                let mut agents: Vec<&str> = theirs.iter().map(|a| a.agent.as_str()).collect();
+                agents.sort_unstable();
+                agents.dedup();
+                if agents.len() > 1 {
+                    return Err(format!("sessions of {} all show {c}: add --agent NAME for the one you mean", agents.join(", ")).into());
+                }
+                for a in theirs {
+                    let vault = s.vault_title(&a.vault).unwrap_or_else(|| "a vault".into());
+                    match s.answer_approval(&a.id, yes) {
+                        // Answered elsewhere already: the rest of its vaults still get this answer.
+                        Err(plaintext_client::Error::Server(404, _)) => {
+                            note!("{}'s session isn't waiting for {vault} any more.", a.agent);
+                            continue;
+                        }
+                        r => r?,
+                    }
+                    if yes {
+                        say!("Let {}'s session into {vault}, for as long as that session lasts (12 hours at most).", a.agent);
+                    } else {
+                        say!("Turned down {}'s session: it doesn't get into {vault}.", a.agent);
+                    }
+                }
+                return Ok(());
+            }
+            for a in &waiting {
+                let code = code(a);
+                let vault = s.vault_title(&a.vault).unwrap_or_else(|| "a vault".into());
+                say!("{code:<8}  session  A new session of {} wants to open {vault} and checks with you first (asked {}).", a.agent, local_day(a.asked));
+                say!("          Allow it only if you just started it, or expected it to run now: --allow {code} or --turn-down {code}");
+            }
             let inbox = s.inbox()?;
             for (from, r) in &inbox {
                 match r {
@@ -1551,12 +1812,7 @@ fn scanned(server: &str) -> Res<(String, plaintext_client::plaintext_core::crypt
         plaintext_client::Error::Server(404 | 405, _) => "this server can't show a sign-in code yet: its operator needs to update it".into(),
         e => e.to_string(),
     })?;
-    let qr = qrcode::QrCode::new(p.code.encode()).map_err(|e| e.to_string())?;
-    // Black on white whatever the terminal's colours, with the quiet zone the scanner needs.
-    let drawn = qr.render::<qrcode::render::unicode::Dense1x2>().dark_color(qrcode::render::unicode::Dense1x2::Dark).light_color(qrcode::render::unicode::Dense1x2::Light).build();
-    for line in drawn.lines() {
-        eprintln!("\x1b[30;107m{line}\x1b[0m");
-    }
+    print_qr(&p.code.encode())?;
     eprintln!("Scan this with a phone or tablet that's signed in to your account: Settings → the account → Add a device → Scan a code on the new device. Where that can't scan, paste this code there instead:\n{}\nWaiting…", p.code.encode());
     loop {
         match p.wait() {
@@ -1567,6 +1823,63 @@ fn scanned(server: &str) -> Res<(String, plaintext_client::plaintext_core::crypt
             Err(e) => return Err(e.into()),
         }
     }
+}
+
+/// A QR code on the terminal (stderr): black on white whatever the terminal's colours, with the quiet zone the scanner needs.
+fn print_qr(text: &str) -> Res<()> {
+    let qr = qrcode::QrCode::new(text).map_err(|e| e.to_string())?;
+    let drawn = qr.render::<qrcode::render::unicode::Dense1x2>().dark_color(qrcode::render::unicode::Dense1x2::Dark).light_color(qrcode::render::unicode::Dense1x2::Light).build();
+    for line in drawn.lines() {
+        eprintln!("\x1b[30;107m{line}\x1b[0m");
+    }
+    Ok(())
+}
+
+/// The current account and its Secret Key, once the password is typed again: the apps ask for a fingerprint before
+/// the Secret Key leaves the device (the kit, Add a device), and a terminal stays unlocked for hours.
+fn secret_key_again() -> Res<(Config, plaintext_client::plaintext_core::crypto::SecretKey)> {
+    let cfg = state::load_config()?;
+    state::sign_in(&cfg)?;
+    let sk = state::secret_key(&cfg)?;
+    Ok((cfg, sk))
+}
+
+/// A yes from the terminal (or a piped line).
+fn confirm(question: &str) -> Res<bool> {
+    eprint!("{question}");
+    let mut a = String::new();
+    std::io::stdin().read_line(&mut a)?;
+    Ok(matches!(a.trim().to_lowercase().as_str(), "y" | "yes"))
+}
+
+/// An agent's access in a line, as the apps' rows say it: one vault's name and level, or how many vaults.
+fn agent_access(ag: &plaintext_client::AgentInfo) -> String {
+    let access = match ag.access.as_slice() {
+        [] => "No vaults".to_string(),
+        [x] => format!("{} · {}", x.vault_name, x.policy.summary()),
+        l => format!("{} vaults", l.len()),
+    };
+    match ag.children.len() {
+        0 => access,
+        1 => format!("{access} · 1 child agent"),
+        k => format!("{access} · {k} child agents"),
+    }
+}
+
+fn agent_used(ag: &plaintext_client::AgentInfo) -> String {
+    match (ag.disabled, ag.last_active) {
+        (true, _) => "Turned off".into(),
+        (false, None) => "Not used yet".into(),
+        (false, Some(t)) => format!("Last used {}", local_day(t)),
+    }
+}
+
+/// `t` as the Emergency Kit dates it, "December 20, 2026", where you are (UTC where the CLI can't tell).
+fn long_day(t: u64) -> String {
+    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let d = local_day(t);
+    let (y, m, day) = (&d[..4], d[5..7].parse::<usize>().unwrap_or(1), d[8..10].parse::<u32>().unwrap_or(1));
+    format!("{} {day}, {y}", MONTHS[m.clamp(1, 12) - 1])
 }
 
 fn key_cmd(k: KeyCmd) -> Res<()> {
@@ -2200,6 +2513,20 @@ mod tests {
     fn local_day() {
         let d = super::local_day(365 * 86400);
         assert!(["1970-12-31", "1971-01-01"].iter().any(|day| d.starts_with(day)), "{d}");
+    }
+
+    #[test]
+    fn kit_dates_read_as_people_write_them() {
+        let d = super::long_day(365 * 86400 + 43200);
+        assert!(["December 31, 1970", "January 1, 1971"].contains(&d.as_str()), "{d}");
+    }
+
+    #[test]
+    fn a_sign_in_code_is_never_an_argument() {
+        use clap::Parser;
+        assert!(super::Cli::try_parse_from(["plaintext", "signin", "--code"]).is_ok());
+        assert!(super::Cli::try_parse_from(["plaintext", "signin", "--code", "plaintext:device:alice:A1-X:https://x"]).is_err());
+        assert!(super::Cli::try_parse_from(["plaintext", "signin", "--code", "--qr"]).is_err());
     }
 
     #[test]

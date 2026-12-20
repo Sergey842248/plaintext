@@ -19,6 +19,7 @@ pub use plaintext_core;
 
 pub mod brands;
 pub mod import;
+pub mod kit;
 pub mod l10n;
 pub mod organize;
 #[cfg(not(target_arch = "wasm32"))]
@@ -4613,6 +4614,11 @@ impl<T: Transport> Session<T> {
     }
     pub fn agents(&self) -> Result<Vec<AgentInfo>> {
         block_on(self.agents_async())
+    }
+
+    /// See `disable_agent_async`.
+    pub fn disable_agent(&self, name: &str) -> Result<()> {
+        block_on(self.disable_agent_async(name))
     }
 
     /// See `pairing_request_async`.

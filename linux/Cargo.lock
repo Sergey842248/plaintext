@@ -2053,6 +2053,7 @@ dependencies = [
  "js-sys",
  "ml-kem",
  "plaintext-core",
+ "qrcode",
  "rustls",
  "serde",
  "serde_json",

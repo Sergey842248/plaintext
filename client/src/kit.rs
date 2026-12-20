@@ -1,5 +1,5 @@
 //! The Emergency Kit as a one-page PDF, the page the apps draw (linux/src/kit.rs): Secret Key,
-//! server, username, a blank line for the password and the sign-in QR code. The web app has no
+//! server, username, a blank line for the password and the sign-in QR code. The web app and the CLI have no
 //! drawing library to make one, so it's written out by hand: PDF's built-in Helvetica and Courier
 //! (nothing embedded), the QR code as filled squares.
 
@@ -133,7 +133,7 @@ pub fn pdf(secret_key: &str, server: &str, username: &str, date: &str) -> Vec<u8
     p.rgb(BLACK, "RG");
     p.0.push_str(&format!("1 w {LEFT} {:.2} m {} {:.2} l S\n", H - y - 50.0, LEFT + WIDTH, H - y - 50.0));
     y = p.para((SANS, 7.5, GRAY), LEFT, y + 56.0, WIDTH, "Write it here, by hand, only if you keep this page locked away.") + 28.0;
-    p.qr(&plaintext_client::device_code(server, username, secret_key), LEFT, y, 130.0);
+    p.qr(&crate::device_code(server, username, secret_key), LEFT, y, 130.0);
     let (tx, tw) = (LEFT + 148.0, WIDTH - 148.0);
     let ty = p.para((BOLD, 10.0, BLACK), tx, y, tw, "Sign in on a new device") + 6.0;
     let ty = p.para((SANS, 9.0, BLACK), tx, ty, tw, "In Plaintext, choose Sign in, then Scan your Emergency Kit or another device. You'll type your password next.") + 6.0;
@@ -168,4 +168,21 @@ fn document(content: &str) -> Vec<u8> {
     }
     out.push_str(&format!("trailer\n<< /Size {} /Root 1 0 R /Info 9 0 R >>\nstartxref\n{xref}\n%%EOF\n", objects.len() + 1));
     out.into_bytes()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_pdf_whose_table_points_at_its_objects() {
+        let pdf = super::pdf("A1-ABCDEF-GHJKLM-NPQRST-VWXYZ2-345678-9ABCDE", "https://vault.example.com", "alex (me)", "December 20, 2026");
+        let text = String::from_utf8(pdf).unwrap();
+        assert!(text.starts_with("%PDF-1.4\n") && text.ends_with("%%EOF\n"));
+        assert!(text.contains("(Created for alex \\(me\\) on December 20, 2026.)"), "parentheses escaped");
+        let xref: usize = text.rsplit("startxref\n").next().unwrap().lines().next().unwrap().parse().unwrap();
+        assert!(text[xref..].starts_with("xref\n0 10\n"));
+        for (i, line) in text[xref..].lines().skip(3).take(9).enumerate() {
+            let at: usize = line[..10].parse().unwrap();
+            assert!(text[at..].starts_with(&format!("{} 0 obj\n", i + 1)), "object {}", i + 1);
+        }
+    }
 }

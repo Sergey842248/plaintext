@@ -2217,6 +2217,6 @@ pub fn js_read_qr(width: u32, height: u32, luma: Vec<u8>) -> Option<String> {
     read_qr(width as usize, height as usize, &luma)
 }
 
-mod kit;
+use plaintext_client::kit;
 #[cfg(test)]
 mod tests;
