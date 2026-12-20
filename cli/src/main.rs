@@ -66,7 +66,7 @@ fn write_private(path: &std::path::Path, data: &[u8]) -> Res<()> {
 /// from arguments: other users of the computer can read those (`ps`).
 fn ask_secret(prompt: &str) -> Res<Zeroizing<String>> {
     if std::io::IsTerminal::is_terminal(&std::io::stdin()) {
-        return Ok(Zeroizing::new(rpassword::prompt_password(prompt)?));
+        return Ok(Zeroizing::new(state::prompt_password(prompt)?));
     }
     read_secret_line(&mut std::io::stdin().lock())
 }
@@ -700,8 +700,8 @@ fn role(s: &str) -> Res<Role> {
 }
 
 fn password_twice() -> Res<Zeroizing<String>> {
-    let a = Zeroizing::new(rpassword::prompt_password("New password: ")?);
-    let b = Zeroizing::new(rpassword::prompt_password("Again: ")?);
+    let a = Zeroizing::new(state::prompt_password("New password: ")?);
+    let b = Zeroizing::new(state::prompt_password("Again: ")?);
     if *a != *b {
         return Err("the passwords don't match".into());
     }
@@ -1464,7 +1464,7 @@ fn run(cli: Cli) -> Res<()> {
             let s = state::open()?;
             let cfg = state::load_config()?;
             let sk = state::secret_key(&cfg)?;
-            let old = Zeroizing::new(rpassword::prompt_password("Current password: ")?);
+            let old = Zeroizing::new(state::prompt_password("Current password: ")?);
             let new = password_twice()?;
             s.change_password(&plaintext_client::plaintext_core::crypto::derive(&old, &sk), &sk, &new)?;
             // Security keys keep working, after the new password once. Ended as its own, so that
@@ -1567,7 +1567,7 @@ fn key_cmd(k: KeyCmd) -> Res<()> {
     let cfg = state::load_config()?;
     match k {
         KeyCmd::Add { name } => {
-            let ask = &mut |m: &str| Ok(Zeroizing::new(rpassword::prompt_password(m)?));
+            let ask = &mut |m: &str| Ok(Zeroizing::new(state::prompt_password(m)?));
             seckey::add(&cfg, &mut seckey::Hid::default(), &name, ask)?;
             say!("Added {name}. In a new terminal, `plaintext unlock` (or any command) now asks for its PIN and a touch instead of your password.");
             say!("Your password still works without it, and a new device still needs your password and Secret Key.");
@@ -1631,7 +1631,7 @@ fn show_codes(codes: &[String]) {
 fn signin_key_cmd(k: SigninKeyCmd) -> Res<()> {
     let cfg = state::load_config()?;
     let s = state::open()?;
-    let ask = &mut |m: &str| Ok(Zeroizing::new(rpassword::prompt_password(m)?));
+    let ask = &mut |m: &str| Ok(Zeroizing::new(state::prompt_password(m)?));
     match k {
         SigninKeyCmd::Add { name } => {
             let codes = seckey::add_for_sign_in(&cfg, &s, &mut seckey::Hid::default(), &name, ask)?;
@@ -1745,7 +1745,7 @@ fn account_cmd(a: AccountCmd) -> Res<()> {
             if acct.limited() {
                 println!("A shared vault that counts against your storage is deleted for everyone if none of the others has room for it, unless you created it, still own it and this computer can open it: then your account can't be deleted until one of them has room or you remove them.");
             }
-            let pw = Zeroizing::new(rpassword::prompt_password("Password: ")?);
+            let pw = Zeroizing::new(state::prompt_password("Password: ")?);
             print!("Type your username ({}) to confirm: ", s.username());
             std::io::stdout().flush()?;
             let mut typed = String::new();

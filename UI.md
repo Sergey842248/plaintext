@@ -2,6 +2,8 @@
 
 Every Plaintext app follows this document, so the iPhone, Mac, Android and browser versions feel like one product. Each app should still feel native: use the platform's own controls, navigation, sheets, haptics and type scale, and carry Plaintext's identity through color, typography, iconography and copy rather than through custom widgets.
 
+**Every feature is in every app.** The iPhone, iPad, Mac, Android, Windows, Linux, web app, browser extension and CLI do the same things, and a feature built in one app is built in the others before it's released. A release waits until each app has every feature it ships. Only something a platform can't do (a phone's keyboard bar has no desktop counterpart) is left out, and PARITY.md says why.
+
 The bar is "calm, fast and obvious". Opening the app, finding a login and copying the password should take under three seconds and no thought.
 
 ## Identity

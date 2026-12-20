@@ -70,6 +70,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended") // R8 strips the unused ones
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.biometric:biometric:1.4.0")
+    implementation("androidx.autofill:autofill:1.3.0") // inline suggestions: logins in the keyboard's bar (Android 11+)
     implementation("androidx.credentials:credentials:1.6.0") // passkeys: the Credential Manager provider (Android 14+)
     // Credential Exchange import: the system's "move from another app" sheet, which runs in Play Services.
     implementation("androidx.credentials.providerevents:providerevents:1.0.0-beta01")

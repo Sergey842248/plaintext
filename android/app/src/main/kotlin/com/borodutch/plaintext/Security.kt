@@ -94,6 +94,10 @@ class Vault(private val context: Context) {
     var sortRecent: Boolean
         get() = prefs.getBoolean("sortRecent", false)
         set(v) = prefs.edit().putBoolean("sortRecent", v).apply()
+    /** Logins as chips in the keyboard (Android 11+), not the dropdown: off for a keyboard that asks for them and hides them. */
+    var inlineAutofill: Boolean
+        get() = prefs.getBoolean("inlineAutofill", true)
+        set(v) = prefs.edit().putBoolean("inlineAutofill", v).apply()
     /** See [Model.unconfirmed]. */
     var unconfirmed: Set<String>
         get() = prefs.getStringSet("unconfirmed", null)?.toSet() ?: emptySet()

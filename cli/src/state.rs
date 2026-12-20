@@ -393,8 +393,19 @@ fn resume(cfg: &Config) -> Option<S> {
 
 /// Ask at the terminal. Without one (a script, an AI tool's command) there's
 /// nobody to ask, so say what to do instead.
+/// A hidden prompt. rpassword writes its prompt to CONOUT$ as raw UTF-8, which Windows PowerShell 5.1's console
+/// shows in its OEM codepage ("…" as "тАж"); std's stderr writes to a console as UTF-16, so print it there.
+// ponytail: with stderr redirected on Windows the prompt goes to the file; WriteConsoleW to CONOUT$ if that matters.
+pub fn prompt_password(msg: &str) -> std::io::Result<String> {
+    if cfg!(windows) {
+        eprint!("{msg}");
+        return rpassword::read_password();
+    }
+    rpassword::prompt_password(msg)
+}
+
 pub fn prompt(msg: &str) -> Res<Zeroizing<String>> {
-    rpassword::prompt_password(msg).map(Zeroizing::new).map_err(|_| {
+    prompt_password(msg).map(Zeroizing::new).map_err(|_| {
         "this needs your password and there's no terminal to ask in. Unlock in a terminal; scripts and AI tools use an agent key (plaintext agent create)".into()
     })
 }

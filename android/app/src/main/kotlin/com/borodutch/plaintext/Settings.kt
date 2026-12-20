@@ -208,6 +208,11 @@ private fun AutofillRow() {
         runCatching { pick.launch(Intent(android.provider.Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${context.packageName}"))) }
             .onFailure { model.external = false; model.say(t("This phone doesn't let apps turn on Autofill. Look for Autofill service in the system settings.")) }
     }
+    // Android 11+: off brings back the dropdown, for a keyboard that asks for chips and then doesn't show them.
+    if (on && Build.VERSION.SDK_INT >= 30) {
+        var inline by remember { mutableStateOf(model.vault.inlineAutofill) }
+        SwitchRow(t("Show logins in the keyboard"), inline) { inline = it; model.vault.inlineAutofill = it }
+    }
 }
 
 /** Plaintext as a passkey provider (Android 14 and later): tapping opens the system's list of providers. */

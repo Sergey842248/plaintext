@@ -341,6 +341,54 @@ fn new_account_login_goes_to_the_account_vault() {
     assert_eq!(alice.vaults[&personal].roster.as_ref().unwrap().epoch, 0);
 }
 
+/// Two devices that each make an Account vault at once end up with one: the empty spare goes at the next sync, and
+/// can be left by hand; the one holding the login never can.
+#[test]
+fn a_spare_account_vault_goes() {
+    let (url, _path) = server();
+    let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let mut laptop2 = login(&url, "alice pw", &sk);
+    laptop2.sync().unwrap();
+    alice.save_account_login(&url, "alice pw", &sk.encode(), None).unwrap();
+    let account = alice.account_vault().unwrap();
+    let spare = block_on(laptop2.account_vault_async(false)).unwrap();
+    assert_ne!(spare, account);
+    alice.sync().unwrap();
+    assert_eq!((alice.account_vault(), alice.vaults.contains_key(&spare)), (Some(account), false));
+    laptop2.sync().unwrap();
+    assert_eq!((laptop2.account_vault(), laptop2.vaults.contains_key(&spare)), (Some(account), false));
+    assert!(laptop2.one("plaintext", Some(&account)).is_ok());
+    assert!(matches!(laptop2.leave_vault(&account), Err(Error::Refused(m)) if m.contains("Account vault")));
+    // One made by hand before a sync: leaving it works.
+    let mut meta = VaultMeta { name: "Account".into(), ..Default::default() };
+    meta.extra.insert(ACCOUNT_MARK.into(), true.into());
+    let spare = block_on(laptop2.create_vault_meta_async(meta)).unwrap();
+    laptop2.leave_vault(&spare).unwrap();
+    alice.sync().unwrap();
+    assert_eq!((alice.account_vault(), alice.vaults.len()), (Some(account), 2));
+}
+
+/// The other way round: the login lands in the vault the other device made, and that one stays whichever id is lower
+/// (vault ids are random, so a few rounds cover both orders).
+#[test]
+fn the_account_vault_with_the_login_stays() {
+    for _ in 0..4 {
+        let (url, _path) = server();
+        let (sk, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+        let mut laptop2 = login(&url, "alice pw", &sk);
+        laptop2.sync().unwrap();
+        let empty = block_on(alice.account_vault_async(true)).unwrap();
+        laptop2.save_account_login(&url, "alice pw", &sk.encode(), None).unwrap();
+        let full = laptop2.account_vault().unwrap();
+        assert_ne!(empty, full);
+        alice.sync().unwrap();
+        assert!(!alice.vaults.contains_key(&empty) && alice.account_vault() == Some(full));
+        laptop2.sync().unwrap();
+        assert!(laptop2.one("plaintext", Some(&full)).is_ok() && !laptop2.vaults.contains_key(&empty));
+        assert!(matches!(alice.leave_vault(&full), Err(Error::Refused(_))));
+    }
+}
+
 /// Moving the login never loses it: a download that fails for now, or a copy the server holds back, keeps the
 /// original, the next sync finishes with one copy, and the files of its earlier versions move too.
 #[test]

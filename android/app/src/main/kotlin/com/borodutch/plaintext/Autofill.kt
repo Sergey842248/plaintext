@@ -7,7 +7,9 @@ import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
+import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
@@ -17,6 +19,7 @@ import android.service.autofill.FillCallback
 import android.service.autofill.FillContext
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
+import android.service.autofill.InlinePresentation
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveInfo
 import android.service.autofill.SaveRequest
@@ -30,6 +33,8 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.autofill.inline.UiVersions
+import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,7 +165,8 @@ class Form(
                 NEWISH.containsMatchIn(if (n.htmlInfo != null) "${a["name"]} ${a["id"]}" else "${n.idEntry} ${n.hint}")
             val password = if (new) Kind.NewPassword else Kind.Password
             if (hints.any { "password" in it }) return password
-            if (hints.any { it == "username" || "email" in it }) return Kind.Username
+            if ("username" in hints) return Kind.MarkedUsername
+            if (hints.any { "email" in it }) return Kind.Username
             n.htmlInfo?.let { h ->
                 if (h.tag != "input") return null
                 return when (a["type"]?.lowercase()) {
@@ -195,7 +201,8 @@ class Form(
     }
 }
 
-internal enum class Kind { Username, Password, NewPassword, Text, Code }
+/** [MarkedUsername]: a field the app or browser itself marks as the username (the Autofill hint). */
+internal enum class Kind { Username, MarkedUsername, Password, NewPassword, Text, Code }
 
 /**
  * The login fields of a screen, from its fields in order. With no field named a username, the text
@@ -217,6 +224,8 @@ internal class Fields<T> {
             Kind.NewPassword -> if (newPass == null) { newPass = f; if (user == null) user = lastText }
             // One after the password is something else, such as a newsletter's email.
             Kind.Username -> if (user == null && !afterPassword) user = f
+            // Wherever it sits: Firefox lists a page's password before its username.
+            Kind.MarkedUsername -> if (user == null || user === lastText && afterPassword) user = f
             Kind.Text -> if (!afterPassword) lastText = f
             Kind.Code -> codes += f
             null -> {}
@@ -345,6 +354,24 @@ class PlaintextAutofill : AutofillService() {
         PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_MUTABLE,
     ).intentSender
 
+    /**
+     * The keyboard's chip for the [i]th row (Android 11+, when the keyboard asks for them), null past its limit or for a
+     * style we can't draw. A row without one isn't shown while the keyboard shows chips (no dropdown then), so the last
+     * chip always goes to unlock or search, which reaches the rest. Long-pressing a chip opens Plaintext.
+     */
+    private fun chip(request: FillRequest, i: Int, title: String, subtitle: String): InlinePresentation? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !model.vault.inlineAutofill) return null
+        val ask = request.inlineSuggestionsRequest ?: return null
+        val specs = ask.inlinePresentationSpecs
+        if (i >= ask.maxSuggestionCount || specs.isEmpty()) return null
+        val spec = specs[minOf(i, specs.size - 1)]
+        if (UiVersions.INLINE_UI_VERSION_1 !in UiVersions.getVersions(spec.style)) return null
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val ui = InlineSuggestionUi.newContentBuilder(open).setTitle(title).setStartIcon(Icon.createWithResource(this, R.drawable.ic_chip))
+        if (subtitle.isNotEmpty()) ui.setSubtitle(subtitle)
+        return InlinePresentation(ui.build().slice, spec, false)
+    }
+
     /** The session's screens, its own last and in order (earlier sessions' kept by [SaveInfo.FLAG_DELAY_SAVE] come first), each with its fill request's id. */
     private fun screens(contexts: List<FillContext>) = contexts.mapNotNull { c -> Form.parse(this, c.structure)?.let { c.requestId to it } }
 
@@ -359,18 +386,25 @@ class PlaintextAutofill : AutofillService() {
         if (f != null && fills) {
             model.lockIfIdle()
             val locked = model.locked || model.outOfSight
-            if (!locked && !f.unverified) model.core.loginsFor(f.target).filter { f.fills(it) }.take(5).forEach { s ->
+            val logins = if (!locked && !f.unverified) model.core.loginsFor(f.target).filter { f.fills(it) }.take(5) else emptyList()
+            // The keyboard's chips: as many logins as it has room for, keeping one for unlock or search.
+            val room = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && model.vault.inlineAutofill) request.inlineSuggestionsRequest?.maxSuggestionCount else null) ?: 0
+            logins.forEachIndexed { i, s ->
                 val username = if (s.hasUsername && s.kind == "login") s.subtitle else ""
                 // Only the fields it fills: no code here, which would be stale by the time a cached row is tapped.
                 r.addDataset(Dataset.Builder(row(this, s.title, username)).apply {
                     f.username?.let { setValue(it, null, prefixes(username)) }
                     if (s.hasPassword) f.password?.let { setValue(it, null) }
                     if (s.hasTotp) f.code?.let { setValue(it, null) }
+                    if (i < room - 1) chip(request, i, s.title, username)?.let { setInlinePresentation(it) }
                 }.setAuthentication(login(request.id, f, s)).build())
             }
             // Both open the picker, which hands back one dataset (a dataset's authentication, not the response's: that one wants a whole response back).
             val open = if (locked) t("Unlock Plaintext") else t("Search Plaintext")
-            r.addDataset(Dataset.Builder(row(this, open)).apply { f.ids.forEach { setValue(it, null) } }.setAuthentication(picker(request.id, f)).build())
+            r.addDataset(Dataset.Builder(row(this, open)).apply {
+                f.ids.forEach { setValue(it, null) }
+                chip(request, minOf(logins.size, room - 1), open, "")?.let { setInlinePresentation(it) }
+            }.setAuthentication(picker(request.id, f)).build())
         }
         val forms = before.map { it.second } + f
         val i = signIn(forms)

@@ -23,6 +23,10 @@ class AutofillTest {
         assertNull(user(Kind.Password, Kind.Username))
         assertNull(user(null, Kind.Password, Kind.Username))
         assertEquals(0, user(Kind.Username))
+        // One the browser marks as the username counts after the password too (Firefox's order), over a guess.
+        assertEquals(1, user(Kind.Password, Kind.MarkedUsername))
+        assertEquals(2, user(Kind.Text, Kind.Password, Kind.MarkedUsername))
+        assertEquals(0, user(Kind.MarkedUsername, Kind.Password, Kind.MarkedUsername))
     }
 
     @Test

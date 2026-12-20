@@ -547,6 +547,7 @@ internal val STRINGS: Map<String, Int> = hashMapOf(
     "Show" to R.string.t_d97d1ee339e4,
     "Show a code to scan" to R.string.t_b2209deb9d92,
     "Show a new code" to R.string.t_e4e9cfccd8d5,
+    "Show logins in the keyboard" to R.string.t_cff6ee0b2729,
     "Show password" to R.string.t_044b852f30b6,
     "Show the code" to R.string.t_ec2cd05235df,
     "Show the sign-in code" to R.string.t_4f7efc7a19e2,

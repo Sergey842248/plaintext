@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="18" android:viewportHeight="18">
+    <!-- The keyhole from docs/favicon.svg, alone and full size: the keyboard's chips draw it small. -->
+    <group android:translateX="-7" android:translateY="-7.5">
+        <path android:fillColor="@color/icon_bg" android:pathData="M16,8.5a4.5,4.5 0,1 1,0 9a4.5,4.5 0,1 1,0 -9z" />
+        <path android:fillColor="@color/icon_bg" android:pathData="M13.6,15.5h4.8l1.4,9h-7.6z" />
+    </group>
+</vector>

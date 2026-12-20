@@ -1328,6 +1328,10 @@ impl<T: AsyncTransport> Session<T> {
         let unsure = failed.iter().any(|id| Some(*id) == self.personal() || !self.vaults.contains_key(id));
         if !self.lapsed && !unsure && !stop() {
             drop(self.move_account_login_async(false).await);
+            // Only when every vault synced: one that failed may look empty here and hold the login.
+            if failed.is_empty() {
+                drop(self.drop_spare_account_vaults_async().await);
+            }
         }
         // Every listed vault was tried, so the rosters here are the account's (one that failed and never opened has
         // nobody to keep pinned).
@@ -2802,7 +2806,13 @@ impl<T: AsyncTransport> Session<T> {
     /// leave the others a vault whose members and key can't change any more.
     pub async fn leave_vault_async(&mut self, id: &Hex) -> Result<()> {
         if self.vaults.get(id).is_some_and(|v| self.is_my_account_vault(v)) {
-            return Err(Error::Refused(ACCOUNT_KEPT.into()));
+            // A spare one two devices made at once may go, judged as the server has it now (another device may have
+            // saved the login in it since); the vault that stays keeps what Personal's key owes.
+            // ponytail: a login another device pushes between this check and the leave goes with the vault; a server-side
+            // "delete only if empty" on leave is the upgrade.
+            self.sync_vault_async(id).await?;
+            let Some(keep) = self.vaults.get(id).and_then(|v| self.spare_account_vault(v)) else { return Err(Error::Refused(ACCOUNT_KEPT.into())) };
+            self.owe_personal_key_async(&keep, self.personal_epoch()).await?;
         }
         // Only a limit holds anyone to a vault, and only the one it counts against
         // (the server's list: a device without our `creators` record can't tell).
@@ -2918,6 +2928,25 @@ impl<T: AsyncTransport> Session<T> {
             && self.private_vault(&v.id)
             && Some(v.id) != self.keyring.default_vault
             && v.meta.extra.get(ACCOUNT_MARK) == Some(&serde_json::Value::Bool(true))
+    }
+
+    /// For an empty Account vault `v` beside another of ours (two devices made one each at once), the one that stays:
+    /// one with items, or else the lower id, so two devices never both go.
+    fn spare_account_vault(&self, v: &Vault) -> Option<Hex> {
+        let empty = |v: &Vault| v.items().next().is_none();
+        if !empty(v) {
+            return None;
+        }
+        self.vaults.values().filter(|o| o.id != v.id && self.is_my_account_vault(o) && (!empty(o) || o.id < v.id)).map(|o| o.id).min()
+    }
+
+    /// Leave (delete) the spare Account vaults (`spare_account_vault`).
+    async fn drop_spare_account_vaults_async(&mut self) -> Result<()> {
+        let spare: Vec<Hex> = self.vaults.values().filter(|v| self.is_my_account_vault(v) && self.spare_account_vault(v).is_some()).map(|v| v.id).collect();
+        for id in spare {
+            self.leave_vault_async(&id).await?;
+        }
+        Ok(())
     }
 
     /// The vault made at signup, or for an account with none recorded, where its new items go (`default_vault`).
