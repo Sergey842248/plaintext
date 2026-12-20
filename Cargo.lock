@@ -2216,7 +2216,7 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "plaintext-cli"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "anyhow",
  "apple-native-keyring-store",
@@ -2261,7 +2261,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-client"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "axum",
  "base64",
@@ -2283,7 +2283,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-core"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "argon2",
  "base64",
@@ -2310,7 +2310,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-ffi"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "base64",
  "ciborium",
@@ -2331,7 +2331,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-host"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "libc",
  "serde_json",
@@ -2340,7 +2340,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-server"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "axum",
  "base64",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-wasm"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "base64",
  "getrandom 0.4.4",
@@ -3435,7 +3435,7 @@ dependencies = [
 
 [[package]]
 name = "uniffi-bindgen-kotlin"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "uniffi",
 ]
