@@ -5519,17 +5519,19 @@ fn files_in_a_bucket() {
     let (s3_url, objects, down) = fake_s3();
     let s3 = plaintext_server::S3 { bucket: "b".into(), region: "auto".into(), endpoint: Some(s3_url), key_id: "k".into(), secret: "s".into() };
     let n = || objects.lock().unwrap().len();
-    // Deleted objects go within a sweep or two.
+    let (url, path) = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
+    // Deleted objects go within a sweep or two. A sweep deletes the object before its
+    // `gone_objects` row, so both are waited for, never one alone.
     let settles = |want: usize| {
-        for _ in 0..100 {
-            if n() == want {
+        let queued = || count(&path, "SELECT COUNT(*) FROM gone_objects");
+        for _ in 0..150 {
+            if n() == want && queued() == 0 {
                 return;
             }
             std::thread::sleep(std::time::Duration::from_millis(200));
         }
-        panic!("{} objects in the bucket, not {want}", n());
+        panic!("{} objects in the bucket, not {want}; {} still to delete", n(), queued());
     };
-    let (url, path) = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
     let (ask, mut alice) = join(Http::new(&url), "alice", "alice pw", None, "t");
     alice.sync().unwrap();
     let personal = alice.default_vault().unwrap();
@@ -5606,7 +5608,6 @@ fn files_in_a_bucket() {
     // And so does a deleted account.
     alice.delete_account(&derive("alice pw", &ask)).unwrap();
     settles(0);
-    assert_eq!(count(&path, "SELECT COUNT(*) FROM gone_objects"), 0);
     let _ = std::fs::remove_file(&path);
 }
 
