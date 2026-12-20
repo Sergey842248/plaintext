@@ -420,6 +420,7 @@ pub fn items<T: AsyncTransport>(s: &Session<T>, query: &str, which: &str, vault:
                 "vault": vid.to_string(), "id": iid.to_string(), "vault_name": v.meta.name, "kind": it.kind, "title": it.title,
                 "subtitle": it.subtitle(), "username": it.username, "url": it.urls.first(), "favorite": it.favorite, "writable": writable,
                 "brand": brand(&it.title, &it.urls), "has_password": !it.password.is_empty(), "has_totp": !it.totp.is_empty(), "trashed": it.trashed, "updated": it.updated,
+                "tags": it.tags,
             });
             out.push((it, row));
         }
@@ -481,6 +482,28 @@ pub async fn put_item<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: Op
     };
     kept(s.put_item_async(&vid, iid, item).await)?;
     Ok(iid.to_string())
+}
+
+/// Tag `from` renamed to `to` (or taken off, `to` None) on every item that has it in `vault`, archived ones too
+/// (`Session::retag_async`): `{changed: [[vault, items]…], not: [vault…]}`, `not` the vaults with the tag where it may
+/// not change items. Offline (or a server that fails), the change waits on this device for the next sync, as an edit's
+/// does (`kept`), and counts as made; the web app changes one vault at a time, so one that fails stops no other.
+pub async fn retag<T: AsyncTransport>(s: &mut Session<T>, vault: Option<&str>, from: &str, to: Option<&str>) -> Result<Value, Error> {
+    let vault = vault.map(vault_id).transpose()?;
+    let here = |s: &Session<T>| s.items(vault.as_ref(), false).filter(|(_, _, i)| i.tags.iter().any(|t| t == from)).count();
+    let before = here(s);
+    // No item there has it any more (a sync since the list was read): nothing left to change.
+    if vault.is_some() && before == 0 {
+        return Ok(json!({ "changed": [], "not": [] }));
+    }
+    let ids = |l: &[Hex]| l.iter().map(|v| v.to_string()).collect::<Vec<_>>();
+    match s.retag_async(vault.as_ref(), from, to).await {
+        Ok((changed, not)) => Ok(json!({ "changed": changed.iter().map(|(v, n)| json!([v.to_string(), n])).collect::<Vec<_>>(), "not": ids(&not) })),
+        Err(Error::Network(_) | Error::Server(500..=506 | 508.., _)) if vault.is_some() && here(s) == 0 => Ok(json!({ "changed": [[vault.map(|v| v.to_string()), before]], "not": [] })),
+        // The server says this account may only view it now (its copy here hadn't heard yet): the change is undone.
+        Err(Error::Core(core::Error::ReadOnly)) if vault.is_some() => Ok(json!({ "changed": [], "not": [vault.map(|v| v.to_string())] })),
+        Err(e) => Err(e),
+    }
 }
 
 /// Favorite or archive without making a new version.
@@ -1596,6 +1619,14 @@ impl Account {
         let r = set_flags(&mut s, &vault, &id, favorite, archived).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
+    }
+
+    /// See `retag`, as JSON.
+    pub async fn retag(&self, vault: Option<String>, from: String, to: Option<String>) -> Result<String, JsValue> {
+        let mut s = self.take()?;
+        let r = retag(&mut s, vault.as_deref(), &from, to.as_deref()).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map(|v| v.to_string()).map_err(js_err)
     }
 
     #[wasm_bindgen(js_name = setTrashed)]

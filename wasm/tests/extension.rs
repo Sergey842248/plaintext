@@ -35,7 +35,7 @@ fn wasm_bridge_under_node() {
     let mut s = s.unwrap();
     s.sync().unwrap();
     let vault = s.default_vault().unwrap();
-    let gh = Item { kind: "login".into(), title: "GitHub".into(), username: "alice".into(), password: "hunter2".into(), urls: vec!["https://github.com".into()], ..Default::default() };
+    let gh = Item { kind: "login".into(), title: "GitHub".into(), username: "alice".into(), password: "hunter2".into(), urls: vec!["https://github.com".into()], tags: vec!["work".into(), "dev".into()], ..Default::default() };
     s.put_item(&vault, plaintext_client::plaintext_core::new_item_id(), gh).unwrap();
 
     let out = std::process::Command::new("node").arg(root.join("test/bridge.mjs")).args([&url, "pw", &sk.encode()]).output().expect("node");
@@ -56,6 +56,10 @@ fn wasm_bridge_under_node() {
     assert_eq!(r["generated"], 24);
     assert_eq!(r["strong"], true);
     assert_eq!(r["restored"], "GitHub");
+    assert_eq!(r["retag"], serde_json::json!([1]));
+    assert_eq!(r["retagged"], serde_json::json!(["job", "dev"]));
+    assert_eq!(r["untagged"], serde_json::json!(["dev"]));
+    assert_eq!(r["noTag"], "refused");
     assert_eq!(r["logout"], 204);
 
     // What the extension saved is a normal item to every other client.

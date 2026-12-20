@@ -32,11 +32,30 @@ export function el(tag, props = {}, ...kids) {
   return e
 }
 
-/** Mark a button (or row) busy while what it started runs: disabled, with a spinner. */
-export function busy(e, on) {
+/** Mark a button (or row) busy while what it started runs (UI.md "Loading"): disabled at once, and after 150 ms, so a
+ *  quick answer shows nothing, three dots after its words at its exact size, with `doing` ("Saving") for its words
+ *  when given. Everything comes back when it's done. */
+export function busy(e, on, doing) {
   e.disabled = on
-  if (on) e.setAttribute('aria-busy', 'true')
-  else e.removeAttribute('aria-busy')
+  clearTimeout(e.busyTimer)
+  if (on) {
+    e.setAttribute('aria-busy', 'true')
+    if (e.localName !== 'button') return
+    e.busyTimer = setTimeout(() => {
+      e.style.setProperty('width', `${e.getBoundingClientRect().width}px`)
+      const words = doing && [...e.childNodes].reverse().find((n) => n.nodeType === 3 || (n.localName === 'span' && !n.classList.contains('icon')))
+      if (words) e.busyWords = [words, words.textContent]
+      if (words) words.textContent = doing
+      e.classList.add('working')
+    }, 150)
+    return
+  }
+  e.removeAttribute('aria-busy')
+  if (!e.classList?.contains('working')) return
+  e.classList.remove('working')
+  e.style.removeProperty('width')
+  if (e.busyWords) e.busyWords[0].textContent = e.busyWords[1]
+  e.busyWords = null
 }
 
 /** An icon button; the label is what screen readers say. */

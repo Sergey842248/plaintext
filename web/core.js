@@ -12,8 +12,9 @@
 //             the passkeys and security keys that unlock it here, each sealing a session of its own
 //             under its PRF output, as the extension keeps them (DESIGN "Security keys"))
 //   local:<key>  this device's vault and keyring copies, sealed with the Account Key
-//   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck}  (breachCheck: the person turned the breach
-//             check on; lockWithScreen: lock when the screen locks, where the browser tells a page, `IdleDetector`)
+//   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck, sortRecent}  (breachCheck: the person turned
+//             the breach check on; lockWithScreen: lock when the screen locks, where the browser tells a page,
+//             `IdleDetector`; sortRecent: the lists put the most recently changed items first)
 // Memory only: each unlocked account's session (token and Account Key, the key only inside the core), so reloading locks.
 //
 // Opened inside the browser extension (its full view, extension/package.py), the same pages keep nothing of
@@ -110,7 +111,7 @@ export const accounts = async () => (await get('accounts')) ?? []
 /** The extension is paired with the desktop app, whose vaults it fills from instead (extension/lib/app.js). */
 export const appPaired = async () => EXTENSION && !!(await get('app'))
 export async function settings() {
-  const s = { lockMinutes: 10, clipboardSeconds: 90, lockWithScreen: false, breachCheck: false, ...(await get('settings')) }
+  const s = { lockMinutes: 10, clipboardSeconds: 90, lockWithScreen: false, breachCheck: false, sortRecent: false, ...(await get('settings')) }
   lockMs = s.lockMinutes * 60_000
   clearS = s.clipboardSeconds
   watchScreen(s.lockWithScreen)
@@ -908,15 +909,64 @@ const handlers = {
     return tile ? JSON.parse(tile) : null
   },
 
-  /** Rows from every unlocked account (or one vault), each with its account's `key`. */
-  items({ query = '', which = 'all', key, vault }) {
+  /** Rows from every unlocked account (or one vault), each with its account's `key`. `which` is also `favorites`,
+   *  `kind` or `tag` (with `kind` or `tag` naming which), all three outside Archive; `recent` sorts by the last change
+   *  instead of the title, favorites first either way. */
+  items({ query = '', which = 'all', key, vault, kind, tag, recent = false }) {
     return serial(() => {
       const rows = []
-      for (const [k, a] of open) if (!key || k === key) rows.push(...JSON.parse(a.items(query, which, vault ?? null)).map((r) => ({ ...r, key: k })))
+      const keep = which === 'favorites' ? (r) => r.favorite : which === 'kind' ? (r) => r.kind === kind : which === 'tag' ? (r) => r.tags.includes(tag) : () => true
+      const core = ['archive', 'deleted'].includes(which) ? which : 'all'
+      for (const [k, a] of open) if (!key || k === key) rows.push(...JSON.parse(a.items(query, core, vault ?? null)).filter(keep).map((r) => ({ ...r, key: k })))
       if (which === 'deleted') rows.sort((a, b) => b.trashed - a.trashed)
-      else rows.sort((a, b) => b.favorite - a.favorite || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }))
+      else rows.sort((a, b) => b.favorite - a.favorite || (recent ? b.updated - a.updated : 0) || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }))
       return rows
     })
+  },
+
+  /** Tag `from` renamed to `to` (or taken off, `to` null) on every item that has it, archived ones too, in every
+   *  unlocked account, one vault at a time (`Session::retag`, as the Linux app's ffi `retag` does): `{items, not,
+   *  failed}`, how many items changed, the names of the vaults with the tag that no account here may change, and of
+   *  those whose change the server refused. A vault two of the accounts share changes once, through one that may edit
+   *  it, and the other's copy catches up at once. Offline, a vault's change waits here for the next sync and counts. */
+  async retag({ from, to = null }) {
+    const vaults = new Map() // vault id -> {name, accounts: [{key, writable}]}
+    for (const key of [...open.keys()]) {
+      const [rows, names] = await serial(() => {
+        const a = acct(key)
+        return [[...JSON.parse(a.items('', 'all', null)), ...JSON.parse(a.items('', 'archive', null))], Object.fromEntries(JSON.parse(a.vaults()).map((v) => [v.id, v.name]))]
+      })
+      for (const r of rows.filter((r) => r.tags.includes(from))) {
+        const v = vaults.get(r.vault) ?? vaults.set(r.vault, { name: names[r.vault], accounts: [] }).get(r.vault)
+        if (!v.accounts.some((x) => x.key === key)) v.accounts.push({ key, writable: r.writable })
+      }
+    }
+    let items = 0
+    const not = []
+    const failed = []
+    const behind = new Set() // other accounts in a vault that changed, to catch up once each
+    for (const [vault, v] of vaults) {
+      let by = null
+      try {
+        // Through the first account that may edit it; one the server says may only view it now tries the next.
+        for (const x of v.accounts.filter((x) => x.writable)) {
+          const r = JSON.parse(await serial(() => change(x.key, (a) => a.retag(vault, from, to))))
+          if (r.not.includes(vault)) continue
+          items += r.changed.reduce((n, [, c]) => n + c, 0)
+          by = x
+          break
+        }
+      } catch (e) {
+        // A lock, a sign-out or another tab ends it; another refusal leaves this vault as it is.
+        if (['signed_out', 'busy'].includes(e.name)) throw e
+        failed.push(v.name)
+        continue
+      }
+      if (!by) not.push(v.name)
+      else for (const o of v.accounts) if (o !== by) behind.add(o.key)
+    }
+    for (const key of behind) await serial(() => syncOne(key, acct(key))).catch(() => {})
+    return { items, not, failed }
   },
 
   /** An item, with its vault's name and whether you may change it: `{item, vault_name, writable}`. */

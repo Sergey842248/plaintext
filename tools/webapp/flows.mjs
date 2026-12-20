@@ -192,9 +192,27 @@ try {
   // ---------- Items ----------
   await page.locator('.row').first().waitFor()
   check(await page.locator('.row', { hasText: `Plaintext (${HOST})` }).isVisible(), 'the account’s own login is in the vault')
-  // N makes a new item, unless you're typing (the search has the focus at first).
+  // One item is always selected beside the list (UI.md "Desktop selection"), and typing outside a field goes to the
+  // search, which Escape clears (UI.md "Keyboard-first").
+  check((await page.locator('.row.on').count()) === 1 && (await page.locator('.item h2').count()) === 1, 'one item is selected and shown beside the list')
   await page.locator('.row').first().focus()
-  await page.keyboard.press('n')
+  await page.keyboard.type('pl')
+  check((await page.getByRole('searchbox').inputValue()) === 'pl' && (await page.getByRole('searchbox').evaluate((s) => s === document.activeElement)), 'typing in the list goes to the search')
+  await page.keyboard.press('Escape')
+  check((await page.getByRole('searchbox').inputValue()) === '', 'Escape clears the search')
+  // Ctrl+? (⌘? on a Mac) lists the window's keys.
+  await page.locator('.row').first().focus()
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+?' : 'Control+?')
+  await page.getByRole('heading', { name: 'Keyboard Shortcuts' }).waitFor()
+  await page.keyboard.press('Escape')
+  // Getting started (UI.md): the import step, whose ✕ moves on to the browser step, whose ✕ dismisses the card.
+  await page.locator('.setup', { hasText: 'Import your passwords' }).waitFor()
+  await page.getByRole('button', { name: 'Dismiss Import your passwords' }).click()
+  await page.locator('.setup', { hasText: 'Connect your browser' }).waitFor()
+  await page.getByRole('button', { name: 'Dismiss Connect your browser' }).click()
+  await page.locator('.setup').waitFor({ state: 'detached' })
+  check(true, 'Getting started shows one step at a time until dismissed')
+  await page.getByRole('button', { name: 'New item', exact: true }).click()
   await page.getByRole('heading', { name: 'New item' }).waitFor()
   const ed = page.locator('form.editor')
   const generatedItemPw = await ed.getByLabel('Password', { exact: true }).inputValue()
@@ -227,6 +245,56 @@ try {
   check(await item.getByText('Bank hotline 0800 555 0199').isVisible(), 'Show reveals hidden notes')
   await item.getByRole('button', { name: 'Hide notes' }).click()
   check(!(await item.getByText('0800 555 0199').count()), 'and Hide hides them again')
+
+  // ---------- The sidebar (UI.md "Desktop sidebar") ----------
+  const nav = (name) => page.locator('.side .nav', { hasText: name })
+  await nav('Credit Cards').waitFor()
+  check((await nav('Logins').count()) === 1, 'the sidebar has a row for each kind the vaults hold')
+  await nav('Favorites').click()
+  await page.getByRole('heading', { name: 'No favorites yet' }).waitFor()
+  check(!(await page.locator('.detail').isVisible()), 'an empty list takes the item’s place too')
+  await nav('Credit Cards').click()
+  await page.waitForFunction(() => document.querySelectorAll('.list .row').length === 1 && document.querySelector('.list .row.on')?.textContent.includes('Visa'))
+  check(true, 'a kind’s row lists that kind, its first item selected')
+  // A tag, renamed and then taken off every item that has it (UI.md "Desktop sidebar").
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await ed.getByLabel('Tags').fill('money')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await nav('money').click()
+  await page.locator('.vault-bar', { hasText: 'money' }).waitFor()
+  await page.getByRole('button', { name: 'Rename tag' }).click()
+  await page.locator('dialog[open]').getByLabel('Name').fill('cards')
+  await page.locator('dialog[open]').getByRole('button', { name: 'Rename' }).click()
+  await page.locator('.vault-bar', { hasText: 'cards' }).waitFor()
+  await page.locator('.item .tag', { hasText: 'cards' }).waitFor()
+  check(!(await nav('money').count()), 'renaming a tag renames it on its items')
+  await page.getByRole('button', { name: 'Remove tag' }).click()
+  await page.locator('.side .group-label', { hasText: 'Tags' }).waitFor({ state: 'detached' })
+  check(await nav('All items').evaluate((n) => n.classList.contains('on')), 'removing the last tag goes back to All items')
+  // Sort by recently changed (Settings): the card, changed last, comes first.
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByLabel('Sort by recently changed').check()
+  await nav('All items').click()
+  await page.waitForFunction(() => document.querySelector('.list .row')?.textContent.includes('Visa'))
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByLabel('Sort by recently changed').uncheck()
+  await nav('All items').click()
+  check(true, 'Sort by recently changed puts the last change first')
+  // The list's edge drags, and the width is remembered (UI.md "List width").
+  const paneWidth = () => page.locator('.pane').evaluate((p) => Math.round(p.getBoundingClientRect().width))
+  const narrow = await paneWidth()
+  const edge = await page.locator('.list-edge').boundingBox()
+  await page.mouse.move(edge.x + 4, edge.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(edge.x + 104, edge.y + 200, { steps: 4 })
+  await page.mouse.up()
+  const dragged = await paneWidth()
+  check(Math.abs(dragged - narrow - 100) <= 2 && (await page.evaluate(() => +localStorage.getItem('home:listWidth'))) === dragged, 'the list’s edge drags, and its width is kept')
+  // Sync now, from the main menu.
+  await page.getByRole('button', { name: 'Main menu' }).click()
+  await page.getByRole('menuitem', { name: 'Sync now' }).click()
+  await page.locator('.sync-line:empty').waitFor({ state: 'attached' })
+  check(!(await page.locator('.banner p').count()), 'Sync now syncs, with nothing to report')
 
   // ---------- Attachments (UI.md "Item detail") ----------
   const files = `${shots}/files`
@@ -303,7 +371,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.row').length === 1)
   check(true, 'search narrows the list')
   await page.locator('.row', { hasText: 'GitHub' }).click()
-  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await ed.getByLabel('Title').fill('GitHub work')
   await page.getByRole('button', { name: 'Save' }).click()
   await page.locator('.item h2', { hasText: 'GitHub work' }).waitFor()
@@ -325,8 +393,13 @@ try {
   await page.getByRole('button', { name: 'Delete for good' }).waitFor()
   check(!(await page.getByRole('button', { name: 'Add attachment' }).count()), 'nothing can be attached to a deleted item')
   await page.getByRole('button', { name: 'Delete for good' }).click()
-  await page.getByText('Nothing matches “git”.').waitFor()
-  check(true, 'Recently Deleted deletes for good')
+  await page.locator('.detail').getByText('Nothing in this list matches “git”.').waitFor()
+  check(!(await page.locator('.detail').getByRole('button', { name: 'New item' }).count()), 'Recently Deleted deletes for good, and its search miss offers no New item')
+  await page.getByRole('button', { name: 'All items' }).click()
+  // In All items a search that finds nothing offers New item, which starts one with the search as its title.
+  await page.locator('.detail').getByRole('button', { name: 'New item' }).click()
+  check((await ed.getByLabel('Title').inputValue()) === 'git', 'New item starts with the search as its title')
+  await page.getByRole('button', { name: 'Cancel' }).click()
   await page.getByRole('button', { name: 'All items' }).click()
   await page.getByRole('searchbox').fill('')
 
@@ -480,7 +553,7 @@ try {
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Unlock' }).click()
   await page.locator('.row', { hasText: 'Visa' }).click()
-  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
   await ed.getByLabel('Title').fill('Visa, changed while taken over')
   let release
   const gate = new Promise((r) => (release = r))
@@ -532,7 +605,7 @@ try {
   check((await fetched(phone, 'receipt.txt')).toString() === 'paid in full', 'another browser downloads the attachment')
   await shot(phone, '07-phone-detail-dark')
   await phone.getByRole('button', { name: 'Back to the list' }).click()
-  await phone.getByRole('button', { name: 'Vaults' }).click()
+  await phone.getByRole('button', { name: 'Vaults', exact: true }).click()
   await phone.getByRole('button', { name: 'Recently Deleted' }).waitFor()
   await phone.waitForTimeout(400)
   await shot(phone, '08-phone-vaults-dark')
@@ -549,7 +622,7 @@ try {
   // Unlocking syncs, so it brings what the server now says about the plan; locking leaves the list showing.
   /** A phone's side menu, if it's shut (a desktop always shows it). */
   const side = async () => {
-    const menu = phone.getByRole('button', { name: 'Vaults' })
+    const menu = phone.getByRole('button', { name: 'Vaults', exact: true })
     if ((await menu.isVisible()) && !(await phone.locator('.shell.side-open').count())) await menu.click()
   }
   const relock = async () => {
@@ -789,8 +862,7 @@ try {
   await cross.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await cross.getByRole('button', { name: 'Sign in' }).click()
   await cross.locator('.row', { hasText: 'Visa' }).waitFor()
-  await cross.locator('.row').first().focus()
-  await cross.keyboard.press('n')
+  await cross.getByRole('button', { name: 'New item', exact: true }).click()
   await cross.locator('form.editor').getByLabel('Title').fill('Saved across origins')
   await cross.locator('form.editor').getByLabel('One-time code').fill('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
   await cross.getByRole('button', { name: 'Save' }).click()
@@ -810,24 +882,24 @@ try {
   await d2.getByRole('button', { name: 'Sign in' }).click()
   await d2.locator('.row', { hasText: 'Saved across origins' }).click()
   await d2.locator('.item h2', { hasText: 'Saved across origins' }).waitFor()
-  await cross.getByRole('button', { name: 'Edit' }).click()
+  await cross.getByRole('button', { name: 'Edit', exact: true }).click()
   await cross.locator('form.editor').getByLabel('Username').fill('changed-elsewhere')
   await cross.getByRole('button', { name: 'Save' }).click()
   await cross.locator('.item', { hasText: 'changed-elsewhere' }).waitFor()
   await d2.clock.fastForward('05:01')
   await d2.locator('.item', { hasText: 'changed-elsewhere' }).waitFor()
   check(true, 'a sync redraws the item that’s open when another device changed it')
-  await d2.getByRole('button', { name: 'Edit' }).click()
+  await d2.getByRole('button', { name: 'Edit', exact: true }).click()
   await d2.locator('form.editor').getByLabel('Title').fill('Saved across origins, renamed')
   await d2.getByRole('button', { name: 'Save' }).click()
   await d2.locator('.item h2', { hasText: 'renamed' }).waitFor()
   check(await d2.locator('.item', { hasText: 'changed-elsewhere' }).isVisible(), 'editing after a sync keeps the other device’s change')
   // Changed on another device while the editor is open: Save asks before writing over that change.
   check(!d2.dialogs.length, 'a save with nothing changed underneath asks nothing')
-  await d2.getByRole('button', { name: 'Edit' }).click()
+  await d2.getByRole('button', { name: 'Edit', exact: true }).click()
   await cross.clock.fastForward('05:01') // its copy catches up with the rename first, so its own change wins
   await cross.locator('.item h2', { hasText: 'renamed' }).waitFor()
-  await cross.getByRole('button', { name: 'Edit' }).click()
+  await cross.getByRole('button', { name: 'Edit', exact: true }).click()
   await cross.locator('form.editor').getByLabel('Title').fill('Changed again')
   await cross.getByRole('button', { name: 'Save' }).click()
   await cross.locator('.item h2', { hasText: 'Changed again' }).waitFor()
@@ -1053,7 +1125,7 @@ try {
   // Earlier versions, and moving an item to the other account's vault.
   await ap.getByRole('button', { name: 'All items' }).click()
   await ap.locator('.row', { hasText: 'Visa' }).first().click()
-  await ap.getByRole('button', { name: 'Edit' }).click()
+  await ap.getByRole('button', { name: 'Edit', exact: true }).click()
   await ap.locator('form.editor').getByLabel('Title').fill('Visa renamed')
   await ap.getByRole('button', { name: 'Save' }).click()
   await ap.locator('.item h2', { hasText: 'Visa renamed' }).waitFor()
@@ -1270,7 +1342,7 @@ try {
   check(true, 'bob signs up with alice’s invite')
   /** Bob's side menu, shut on a phone. */
   const bside = async () => {
-    if (!(await bp.locator('.shell.side-open').count())) await bp.getByRole('button', { name: 'Vaults' }).click()
+    if (!(await bp.locator('.shell.side-open').count())) await bp.getByRole('button', { name: 'Vaults', exact: true }).click()
     await bp.waitForTimeout(300)
   }
   const brelock = async () => {
@@ -1292,6 +1364,7 @@ try {
   await bp.locator('.row').first().waitFor()
 
   // A new vault, shared with bob once he's verified by his scanned code.
+  await al.getByRole('button', { name: 'Vaults and sharing' }).click()
   await al.getByRole('button', { name: 'New vault' }).click()
   await al.locator('dialog[open]').getByLabel('Name').fill('Family')
   await al.locator('dialog[open]').getByRole('button', { name: 'Create' }).click()
@@ -1444,6 +1517,7 @@ try {
   await al.locator('.vault-bar', { hasText: 'Account' }).waitFor()
   check(!(await al.locator('.vault-bar').getByRole('button', { name: 'Share' }).count()) && !/false|null/.test(await al.locator('.vault-bar').textContent()), 'Account can’t be shared, and says nothing stray')
   // Leaving a vault of your own deletes it when nobody else uses it.
+  await al.getByRole('button', { name: 'Vaults and sharing' }).click()
   await al.getByRole('button', { name: 'New vault' }).click()
   await al.locator('dialog[open]').getByLabel('Name').fill('Scratch')
   await al.locator('dialog[open]').getByRole('button', { name: 'Create' }).click()
@@ -1610,7 +1684,7 @@ try {
     await np.getByRole('button', { name: 'Use my security key' }).click()
     await np.locator('.row').first().waitFor()
     check(true, 'a copy on the server’s own address asks the sign-in key itself')
-    await np.getByRole('button', { name: 'Vaults' }).click()
+    await np.getByRole('button', { name: 'Vaults', exact: true }).click()
     await np.getByRole('button', { name: 'Settings' }).click()
     await np.getByRole('button', { name: /^alice on/ }).click()
     await np.locator('.signin-keys li', { hasText: 'Blue key' }).waitFor()

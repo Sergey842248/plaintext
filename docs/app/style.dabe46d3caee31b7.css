@@ -79,8 +79,11 @@ form > button.primary, .card > button.primary { width: 100%; margin-top: 8px; }
   dialog.sheet { position: static; inset: auto; margin: 0; padding: 0; border: 0; width: 100%; max-height: none; overflow: visible; background: none; }
 }
 
-/* Home: vaults, the list and an item side by side on wide screens, one at a time on phones. */
-.shell { display: grid; grid-template-columns: 240px minmax(280px, 380px) 1fr; height: 100vh; height: 100dvh; }
+/* Home: vaults, the list and an item side by side on wide screens, one at a time on phones. The list is as wide as its
+   edge was dragged (--list-w, app.js listEdge), never so wide the item gets under 360px; never dragged, a quarter of
+   the window's panes, 300–420px (UI.md "List width"). */
+.shell { --list: clamp(300px, var(--list-w, clamp(300px, calc((100vw - 240px) / 4), 420px)), max(300px, calc(100vw - 600px)));
+  display: grid; grid-template-columns: 240px var(--list) 1fr; height: 100vh; height: 100dvh; }
 .side { background: var(--surface); border-inline-end: 1px solid var(--line); padding: 16px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .side-mark { font-size: 20px; padding: 4px 10px 14px; }
 .nav { width: 100%; justify-content: flex-start; border: 0; background: none; min-height: 40px; padding: 0 10px; gap: 10px; color: var(--fg); }
@@ -91,7 +94,55 @@ form > button.primary, .card > button.primary { width: 100%; margin-top: 8px; }
 .group { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; }
 .group-label { font-size: 12px; color: var(--muted); margin: 0 10px 4px; overflow-wrap: anywhere; }
 .side-foot { margin-top: auto; padding-top: 14px; }
-.pane { display: flex; flex-direction: column; min-width: 0; border-inline-end: 1px solid var(--line); }
+.group.gap { margin-top: 22px; }
+.pane { position: relative; display: flex; flex-direction: column; min-width: 0; border-inline-end: 1px solid var(--line); }
+/* The list's edge, which drags. */
+.list-edge { position: absolute; inset-block: 0; inset-inline-end: -4px; width: 8px; cursor: col-resize; z-index: 2; touch-action: none; }
+.list-edge:hover, .list-edge:focus-visible, .shell.resizing .list-edge { background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat; outline: none; }
+.shell.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+/* Nothing in the list and no search: its empty state takes the list's and the item's place. */
+.shell.nothing { grid-template-columns: 240px 1fr; }
+.shell.nothing .detail, .shell.nothing .list-edge { display: none; }
+.shell.nothing .pane { border-inline-end: 0; }
+/* The header's main menu. */
+.menu { position: fixed; inset: auto; margin: 0; padding: 6px; width: max-content; min-width: 200px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.menu button { width: 100%; justify-content: flex-start; border: 0; background: none; min-height: 40px; }
+.menu button:hover, .menu button:focus-visible { background: var(--surface); outline: none; }
+/* Work that takes a while: what it's doing over a thin bar (app.js progress). */
+.progress { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.progress .bar { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.progress .bar span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--accent); }
+.sync-line:empty { display: none; }
+.sync-line { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+/* A first load's rows, in the line color and still (UI.md "Loading"). The list's own dots (lib/style.css) aren't
+   wanted here: it's empty only for the first 200 ms. */
+.pane > .list:empty::before { content: none; }
+.skeleton .row { cursor: default; }
+.skeleton .tile, .skeleton .row-text span, .skeleton .bone { background: var(--line); }
+.skeleton .row-text { gap: 8px; }
+.skeleton .row-text span { display: block; height: 12px; border-radius: 6px; width: 60%; }
+.skeleton .row-text span + span { width: 40%; height: 10px; }
+.skeleton .bone { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+/* Getting started (UI.md): one step at a time in a card over the list, drawn like an item. */
+.setup-box { padding: 0 6px; }
+.setup-box:empty { display: none; }
+.setup { position: relative; display: flex; gap: 12px; margin: 6px 0 0; padding: 12px 44px 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: start; }
+[dir=rtl] .setup { padding: 12px 12px 12px 44px; }
+.setup > .tile { background: var(--accent); color: var(--accent-fg); }
+.setup-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.setup-text strong, .setup-text .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.setup-text .note { margin: 2px 0 8px; }
+.setup-text button, .setup-text a.button { min-height: 36px; }
+.setup > .icon-btn { position: absolute; top: 6px; inset-inline-end: 6px; border: 0; background: none; }
+a.button { display: inline-flex; align-items: center; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none; font-weight: 500; }
+a.button:hover { border-color: var(--muted); }
+.empty > .icon { width: 32px; height: 32px; color: var(--muted); }
+.empty h2 { font-size: 18px; }
+.empty p { margin: 0; max-width: 420px; }
+.shell.nothing .setup { max-width: 640px; margin: 12px auto 0; }
+/* A search that finds nothing says so in the item pane; in the list when they're one page at a time. */
+.list > .miss { display: none; }
+@media (max-width: 759px) { .list > .miss { display: flex; } }
 header.bar { display: flex; align-items: center; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line); }
 .search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
 .search:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
@@ -107,13 +158,17 @@ header.bar { display: flex; align-items: center; gap: 6px; padding: 10px; border
 .row:hover, .row:focus-visible { background: var(--surface); }
 .row.on { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.row .title { font-weight: 600; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .title { font-weight: 600; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.row .title .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .title .star { flex: none; }
 .row .sub { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .star .icon { width: 14px; height: 14px; color: var(--warn); fill: currentColor; }
-.quick { display: flex; opacity: 0; }
+/* The copy buttons show only while the pointer is over a row, so titles get the row's width otherwise; the copy
+   shortcuts reach the selected item without them (UI.md "List width"). */
+.quick { display: none; }
 .quick-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.row:hover .quick, .row:focus-within .quick, .row.on .quick { opacity: 1; }
-@media (hover: none) { .quick { opacity: 1; } }
+.row:hover .quick { display: flex; }
+@media (hover: none) { .quick { display: flex; } }
 .empty { padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .detail { overflow-y: auto; min-width: 0; }
 .item { max-width: 720px; padding: 20px 28px 48px; }
@@ -269,6 +324,11 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.4); }
 .vault-bar .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vault-bar .sub { color: var(--muted); font-size: 13px; }
 .vault-bar button { min-height: 40px; flex: none; }
+.vault-bar > .icon { flex: none; color: var(--muted); }
+/* Vaults and sharing: a vault opens its list; Share and Members beside it. */
+.sharing .open-vault { border: 0; background: none; padding: 0; min-height: 44px; justify-content: flex-start; text-align: start; color: var(--fg); }
+.sharing .open-vault strong { font-weight: 600; }
+.sharing .new-vault { margin-top: 12px; }
 .people { list-style: none; padding: 0; margin: 0; }
 .people li, .messages li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .person { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; margin: 0; }
@@ -305,8 +365,8 @@ dialog.sheet .segmented { margin-bottom: 14px; }
 
 /* Tablets: the sidebar slides in. */
 @media (max-width: 1099px) {
-  .shell { grid-template-columns: minmax(280px, 360px) 1fr; }
-  .shell.wide-detail { grid-template-columns: 1fr; } /* the side menu floats over it */
+  .shell { --list: clamp(300px, var(--list-w, clamp(300px, 25vw, 420px)), max(300px, calc(100vw - 360px))); grid-template-columns: var(--list) 1fr; }
+  .shell.wide-detail, .shell.nothing { grid-template-columns: 1fr; } /* the side menu floats over it */
   .side { position: fixed; inset-block: 0; inset-inline-start: 0; width: 270px; z-index: 5; transform: translateX(-100%); visibility: hidden; }
   [dir=rtl] .side { transform: translateX(100%); }
   .shell.side-open .side { transform: none; visibility: visible; }
@@ -318,8 +378,9 @@ dialog.sheet .segmented { margin-bottom: 14px; }
 }
 /* Phones: the list, or one item. */
 @media (max-width: 759px) {
-  .shell, .shell.wide-detail { grid-template-columns: 1fr; }
+  .shell, .shell.wide-detail, .shell.nothing { grid-template-columns: 1fr; }
   .pane { border-inline-end: 0; }
+  .list-edge { display: none; }
   .detail { display: none; }
   .shell.detail-open .pane, .shell.wide-detail .pane { display: none; }
   .shell.detail-open .detail, .shell.wide-detail .detail { display: block; }
@@ -348,6 +409,42 @@ input[type=file]::file-selector-button { font: inherit; color: var(--fg); backgr
 /* Keys that unlock, and sign-in keys: their recovery codes. */
 .unlock-keys .key-add { margin-top: 12px; }
 .codes { list-style: none; padding: 14px; margin: 14px 0; background: var(--code); border-radius: 8px; columns: 2 24ch; column-gap: 16px; white-space: nowrap; font-size: 14px; line-height: 1.8; }
-.key-unlock { width: 100%; margin-top: 8px; }
+/* Unlock (UI.md "Unlock" → "The look"): one calm column about 360 wide, a little above the middle; the wordmark large,
+   whose vaults these are, the passkey or security key as a round target in the accent color with a soft glow and its
+   status line under it (two lines tall, so nothing moves), "or" between hairlines, then the password. *Sign in with
+   your Emergency Kit* is small, at the bottom. A short window gets smaller sizes. */
+.step.unlock { grid-template-rows: 1fr auto; align-content: stretch; padding-bottom: 16px; }
+.step.unlock > .card { max-width: 360px; align-self: center; margin-bottom: 8vh; text-align: center; }
+.wordmark.big { font-size: 44px; }
+.unlock .whose { margin: 6px 0 24px; overflow-wrap: anywhere; }
+.unlock form { text-align: start; }
+.unlock .field > label { text-align: start; }
+.key-unlock { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 0; min-height: 0; color: var(--fg); }
+.key-unlock:hover { border: 0; }
+.key-unlock .target { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 45%, transparent); }
+.key-unlock .target .icon { width: 40px; height: 40px; }
+.key-unlock:focus-visible { outline: none; }
+.key-unlock:focus-visible .target { outline: 2px solid var(--accent); outline-offset: 10px; }
+.key-unlock .status { min-height: 2.6em; font-size: 14px; color: var(--muted); line-height: 1.3; }
+.key-unlock.working { overflow: visible; white-space: normal; }
+.key-unlock.working::after { margin-top: -6px; }
+.or { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.unlock-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 13px; }
+.unlock-foot button.link { font-size: 13px; }
+@media (max-height: 719px) {
+  .wordmark.big { font-size: 30px; }
+  .unlock .whose { margin: 2px 0 10px; font-size: 14px; }
+  .key-unlock { gap: 6px; }
+  .key-unlock .target { width: 52px; height: 52px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .key-unlock .target .icon { width: 24px; height: 24px; }
+  .key-unlock .status { font-size: 13px; }
+  .or { margin: 0 0 8px; }
+  .unlock .field { margin-bottom: 8px; }
+  .unlock form > button.primary { margin-top: 4px; }
+  .step.unlock > .card { margin-bottom: 0; }
+  .step.unlock { padding: 8px 16px; gap: 4px; }
+  .unlock-foot button.link { min-height: 28px; }
+}
 .settings .check { min-height: 44px; margin-top: 8px; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }

@@ -28,6 +28,17 @@ try {
 out.offer = acct.saveOffer('https://example.com/signup', 'new@example.com', 'pw1')
 out.saved = JSON.parse(await acct.saveLogin('https://example.com/signup', 'new@example.com', 'pw1'))
 
+// A tag renamed on every item that has it (the web app's sidebar), then taken off.
+out.retag = JSON.parse(await acct.retag(null, 'work', 'job')).changed.map(([, n]) => n)
+out.retagged = JSON.parse(acct.items('', 'all', null)).find((r) => r.title === 'GitHub').tags
+await acct.retag(rows[0].vault, 'job', null)
+out.untagged = JSON.parse(acct.items('', 'all', null)).find((r) => r.title === 'GitHub').tags
+try {
+  await acct.retag(null, 'job', null)
+} catch (e) {
+  out.noTag = e.name
+}
+
 // Overlapping calls fail cleanly instead of corrupting state.
 const a = acct.sync()
 try {

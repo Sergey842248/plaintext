@@ -62,19 +62,23 @@ label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px
 
 @media (prefers-reduced-motion: no-preference) { button, .row { transition: background 150ms, border-color 150ms; } }
 
-/* Busy (lib/ui.js busy): a spinner in place of the button's icon (or the row's letter),
-   at full color so it's plain to see. A popup, list or settings part with nothing in it yet is loading. */
-@keyframes spin { to { transform: rotate(1turn); } }
-button[aria-busy=true]::before, .row[aria-busy=true] > .tile::before, label[aria-busy=true]::after, :is(#main, .list, #accounts, #signin-step):empty::before {
-  content: ''; width: 14px; height: 14px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
-  animation: spin var(--spin, 0.8s) linear infinite;
+/* Busy (lib/ui.js busy, UI.md "Loading"): no spinners. Three small dots that light up one after another, four steps a
+   second and still when animations are off, after a working button's words (in place of its icon), in place of a
+   row's letter, and in a popup, list or settings part with nothing in it yet. The button keeps its color. */
+@keyframes dots { from { background-position: -6px 0, 0 0; } to { background-position: 18px 0, 0 0; } }
+button.working::after, .row[aria-busy=true] > .tile::before, label[aria-busy=true]::after, :is(#main, .list, #accounts, #signin-step):empty::before {
+  content: ''; flex: none; width: 18px; height: 6px;
+  background-image: radial-gradient(circle closest-side, currentColor 75%, transparent), radial-gradient(circle closest-side, color-mix(in srgb, currentColor 35%, transparent) 75%, transparent);
+  background-size: 6px 6px; background-repeat: no-repeat, repeat-x; background-position: -6px 0, 0 0;
+  animation: dots 1s steps(4) infinite;
 }
-@media (prefers-reduced-motion: reduce) { :root { --spin: 2.4s; } }
+@media (prefers-reduced-motion: reduce) { button.working::after, .row[aria-busy=true] > .tile::before, label[aria-busy=true]::after, :is(#main, .list, #accounts, #signin-step):empty::before { animation: none; } }
 button[aria-busy=true]:disabled { opacity: 1; cursor: progress; }
-button[aria-busy=true] > .icon { display: none; }
+button.working { overflow: hidden; white-space: nowrap; }
+button.working > .icon { display: none; }
 .row[aria-busy=true] > .tile { font-size: 0; }
 .row[aria-busy=true] > .tile > svg { display: none; }
-:is(#main, .list, #accounts, #signin-step):empty::before { display: block; width: 20px; height: 20px; margin: 48px auto; color: var(--muted); }
+:is(#main, .list, #accounts, #signin-step):empty::before { display: block; margin: 48px auto; color: var(--muted); }
 
 /* A sign-in waiting for the account's security key (lib/ui.js keyStep). */
 .key-step { display: flex; flex-direction: column; gap: 4px; }

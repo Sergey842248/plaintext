@@ -86,7 +86,7 @@ try {
     await audit(`the editor for a ${label}`)
     await page.getByRole('button', { name: 'Save' }).click()
     await page.locator('.item h2', { hasText: `New ${label}` }).waitFor()
-    await page.getByRole('button', { name: 'Edit' }).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
     await ed.getByLabel('Title').fill(`Changed ${label}`)
     await page.getByRole('button', { name: 'Save' }).click()
     await page.locator('.item h2', { hasText: `Changed ${label}` }).waitFor()

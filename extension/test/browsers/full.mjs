@@ -253,6 +253,7 @@ try {
   await shot(screens, '16-export')
   await screens.locator('dialog[open]').getByRole('button', { name: 'Cancel' }).click()
   check(true, 'import and export open')
+  await toScreen('Vaults and sharing', 'Vaults and sharing', '16b-vaults-and-sharing')
   await screens.getByRole('button', { name: 'New vault' }).first().click()
   await screens.locator('dialog[open]').getByRole('textbox').first().fill('Family')
   await screens.locator('dialog[open]').getByRole('button', { name: 'Create' }).click()

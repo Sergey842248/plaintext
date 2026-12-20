@@ -28,6 +28,10 @@ export default {
 "one": "Imported {n} item.",
 "other": "Imported {n} items."
 },
+"Inbox, {n} new": {
+"one": "Inbox, {n} new",
+"other": "Inbox, {n} new"
+},
 "Pay for {n} seats at {host}": {
 "one": "Pay for {n} seat at {host}",
 "other": "Pay for {n} seats at {host}"
@@ -35,6 +39,10 @@ export default {
 "Plaintext imported {n} items before it locked.": {
 "one": "Plaintext imported {n} item before it locked.",
 "other": "Plaintext imported {n} items before it locked."
+},
+"Renamed the tag on {n} items": {
+"one": "Renamed the tag on {n} item",
+"other": "Renamed the tag on {n} items"
 },
 "Seen in {n} breaches": {
 "one": "Seen in {n} breach",
@@ -51,6 +59,10 @@ export default {
 "This password is reused in {n} other items. Change it.": {
 "one": "This password is reused in {n} other item. Change it.",
 "other": "This password is reused in {n} other items. Change it."
+},
+"Took the tag off {n} items": {
+"one": "Took the tag off {n} item",
+"other": "Took the tag off {n} items"
 },
 "Used in {n} other items": {
 "one": "Used in {n} other item",

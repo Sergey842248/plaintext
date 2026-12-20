@@ -7,7 +7,6 @@ import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetP
 const app = document.getElementById('app')
 const toastBox = document.getElementById('toast')
 const MAC = /^Mac|iPhone|iPad/.test(navigator.platform)
-const MOD = MAC ? '⌘' : 'Ctrl+'
 const KINDS = new Map()
 /** getplaintext.org's count of how far a visit to its site got (privacy page): the site's count.js starts the visit in
  *  this tab's sessionStorage, and the app adds only its sign-up steps for a Plaintext Cloud account to it, there and
@@ -35,10 +34,31 @@ function campaignFor(server) {
 }
 const SECRET = new Set(['concealed', 'password', 'ssh_key', 'card_number', 'otp', 'pin'])
 
-/** What the home page shows: which list, the search, the selected item, and sync problems. */
-const ui = { accounts: [], which: 'all', key: null, vault: null, query: '', selected: null, rows: [], problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] }
-/** Settings, Watchtower, Agents and the Inbox: pages of their own, with no list beside them. */
-const page = () => ui.which === 'settings' || ui.which === 'watchtower' || ui.which === 'agents' || ui.which === 'inbox'
+/** What the home page shows: which list (`all`, `favorites`, `kind` or `tag` with `kind` or `tag`, `archive`,
+ *  `deleted`; `all` with `key` and `vault` is a vault's), the search, the selected item, and sync problems. */
+const ui = { accounts: [], which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] }
+/** Settings, Watchtower, Agents, Vaults and sharing, and the Inbox: pages of their own, with no list beside them. */
+const page = () => ['settings', 'watchtower', 'agents', 'inbox', 'sharing'].includes(ui.which)
+/** The list and the item side by side (UI.md "Desktop selection"), as the layout in style.css has them. */
+const sideBySide = () => matchMedia('(min-width: 760px)').matches
+// A window that widens to show list and item side by side selects one, as UI.md "Desktop selection" has it.
+matchMedia('(min-width: 760px)').addEventListener('change', (e) => e.matches && listBox && !page() && renderList())
+/** What this browser remembers on its own (UI.md "List width", "Getting started", "Desktop selection"), never from the
+ *  vaults but the ids of the item last selected: `listWidth` (px), `setup` ({imported, browser}), `lastItem`. */
+const local = {
+  get: (k) => {
+    try {
+      return JSON.parse(localStorage.getItem(`home:${k}`))
+    } catch {
+      return null
+    }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem(`home:${k}`, JSON.stringify(v))
+    } catch {}
+  },
+}
 
 /** What stops the camera (`scanCode`), hides a sign-in code on screen (`accountPage`) and stops waiting for a phone
  *  to scan this browser's code (`showCodeStep`), which a lock does too. */
@@ -176,10 +196,10 @@ function forgetPage() {
   toastBox.replaceChildren()
   dropExport()
   show()
-  shell = side = listBox = detail = search = banner = vaultBar = drawn = drawnWatch = null
+  shell = side = listBox = detail = search = banner = vaultBar = syncLine = importBtn = setupBox = drawn = drawnWatch = sharingDrawn = null
   breachRun++ // a breach check still running is dropped
   // The Inbox holds items people sent, secrets and all.
-  Object.assign(ui, { which: 'all', key: null, vault: null, query: '', selected: null, rows: [], vaults: null, problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] })
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: null, rows: [], vaults: null, problems: [], editing: null, account: null, changed: null, breached: null, breachError: null, checking: false, inbox: [] })
   badge()
 }
 
@@ -648,8 +668,12 @@ function signedIn(r) {
 function unlockPage() {
   const pw = passwordField({ autocomplete: 'current-password' })
   const err = el('p', { class: 'error', role: 'alert' })
-  const go = el('button', { class: 'primary', type: 'submit' }, icon('lock'), t('Unlock'))
-  const names = ui.accounts.map((a) => t('{name} on {server}', { name: a.username, server: hostOf(a.server) }))
+  const go = el('button', { class: 'primary', type: 'submit' }, t('Unlock'))
+  // Whose vaults these are (UI.md "Unlock" → "The look"): "alex on vault.example.com", or "alex and sam".
+  // The same username on two servers is said with each one's server.
+  const on = (a) => t('{name} on {server}', { name: a.username, server: hostOf(a.server) })
+  const names = ui.accounts.map((a) => a.username)
+  const whose = ui.accounts.length === 1 ? on(ui.accounts[0]) : new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(new Set(names).size < names.length ? ui.accounts.map(on) : names)
   // The locked accounts' passkeys and security keys (DESIGN "The web app"): one ask opens whichever answered.
   const kinds = [...new Set(ui.accounts.filter((a) => !a.unlocked).flatMap((a) => a.keys.map((k) => k.kind)))]
   const use = useKeys(kinds)
@@ -708,8 +732,10 @@ function unlockPage() {
           }
         },
       },
-      icon('key-round'),
-      el('span', {}, use),
+      // The round target, in the accent color (a browser has no fingerprint reader of its own, so the passkey or
+      // security key takes its place); the words under it are the status line, and stay the button's last child.
+      el('span', { class: 'target' }, icon('key-round')),
+      el('span', { class: 'status' }, use),
     )
   const form = el(
     'form',
@@ -719,7 +745,7 @@ function unlockPage() {
         // The key's session is being renewed: the password is for that.
         if (got) return keyBtn.click()
         err.textContent = ''
-        busy(go, true)
+        busy(go, true, t('Unlocking'))
         try {
           const results = await ask('unlock', { password: pw.input.value })
           const opened = results.filter((r) => r.ok)
@@ -747,15 +773,28 @@ function unlockPage() {
         }
       },
     },
-    el('ul', { class: 'accounts-list' }, names.map((n) => el('li', {}, n))),
+    keyBtn,
+    keyBtn && el('p', { class: 'or', 'aria-hidden': 'true' }, t('or')),
     field(t('Password'), pw.box),
     err,
     go,
-    keyBtn,
     keyBtn && back,
-    el('div', { class: 'actions links' }, el('button', { type: 'button', class: 'link', onclick: () => serverStep('signin', true) }, t('Sign in with your Emergency Kit')), el('button', { type: 'button', class: 'link', onclick: () => serverStep('create', true) }, t('Create a new account'))),
   )
-  show(step(t('Unlock Plaintext'), null, form))
+  // One calm column a little above the middle, the wordmark large; *Sign in with your Emergency Kit* small at the bottom.
+  show(
+    el(
+      'div',
+      { class: 'step unlock' },
+      el('div', { class: 'card' }, el('h1', { class: 'sr-only' }, t('Unlock Plaintext')), wordmark('big'), el('p', { class: 'muted whose' }, whose), form),
+      el(
+        'div',
+        { class: 'unlock-foot' },
+        el('button', { type: 'button', class: 'link', onclick: () => serverStep('signin', true) }, t('Sign in with your Emergency Kit')),
+        el('button', { type: 'button', class: 'link', onclick: () => serverStep('create', true) }, t('Create a new account')),
+        el('button', { type: 'button', class: 'link', onclick: feedback }, t('Send feedback')),
+      ),
+    ),
+  )
   pw.input.focus()
 }
 
@@ -910,16 +949,22 @@ function largeType(text) {
 
 // ---------- Home: vaults, the list, an item ----------
 
-let shell, side, listBox, detail, search, banner, vaultBar
+let shell, side, listBox, detail, search, banner, vaultBar, syncLine, importBtn, setupBox
 let syncTimer
 function home() {
-  search = el('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), autocomplete: 'off', spellcheck: 'false', oninput: () => ((ui.query = search.value), renderList()), onkeydown: listKeys })
+  let edge
+  search = el('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), autocomplete: 'off', spellcheck: 'false', oninput: () => ((ui.query = search.value), renderList(true)), onkeydown: searchKeys })
   search.value = ui.query
   side = el('nav', { class: 'side', 'aria-label': t('Vaults') })
   listBox = el('div', { class: 'list', role: 'listbox', 'aria-label': t('Items'), onkeydown: listKeys })
   detail = el('section', { class: 'detail', 'aria-label': t('Item') })
   banner = el('div', { class: 'banner', role: 'alert' })
   vaultBar = el('div', { class: 'vault-bar', hidden: true })
+  syncLine = el('div', { class: 'sync-line', role: 'status' })
+  setupBox = el('div', { class: 'setup-box' })
+  importBtn = iconButton('import', t('Import…'), () => importSheet())
+  // The list's header bar (UI.md "Keyboard-first"): Import and New item, and the main menu; no Sync button, since sync
+  // runs by itself, and F5 and Ctrl+R reload the page in a browser, so *Sync now* is in the menu.
   shell = el(
     'div',
     { class: 'shell' },
@@ -927,15 +972,23 @@ function home() {
     el(
       'section',
       { class: 'pane' },
-      el('header', { class: 'bar' }, iconButton('menu', t('Vaults'), () => shell.classList.toggle('side-open'), 'icon-btn only-narrow'), el('div', { class: 'search' }, icon('search'), search), iconButton('plus', t('New item ({keys})', { keys: `${MOD}N` }), () => newItem())),
+      el('header', { class: 'bar' }, iconButton('menu', t('Vaults'), () => shell.classList.toggle('side-open'), 'icon-btn only-narrow'), el('div', { class: 'search' }, icon('search'), search), importBtn, iconButton('plus', t('New item'), () => newItem()), ...mainMenu()),
       banner,
+      syncLine,
       vaultBar,
+      setupBox,
       listBox,
+      (edge = listEdge()),
     ),
     detail,
     el('div', { class: 'scrim', onclick: () => shell.classList.remove('side-open') }),
   )
+  const width = local.get('listWidth')
+  if (width > 0) shell.style.setProperty('--list-w', `${width}px`)
   show(shell)
+  const sizes = new ResizeObserver(() => edge.sync())
+  sizes.observe(edge.parentElement)
+  sizes.observe(shell)
   renderSide()
   renderList()
   renderDetail()
@@ -943,7 +996,102 @@ function home() {
   loadInbox()
   clearInterval(syncTimer)
   syncTimer = setInterval(() => document.visibilityState === 'visible' && syncNow(), 5 * 60_000)
-  if (matchMedia('(min-width: 760px)').matches) search.focus()
+  if (sideBySide()) search.focus()
+}
+
+/** The header's main menu: Sync now, Keyboard Shortcuts, Settings and Lock. */
+function mainMenu() {
+  const id = `m${Math.random().toString(36).slice(2, 8)}`
+  const open = iconButton('ellipsis-vertical', t('Main menu'), null)
+  open.setAttribute('popovertarget', id)
+  open.setAttribute('aria-haspopup', 'menu')
+  open.setAttribute('aria-expanded', 'false')
+  const item = (label, run) => el('button', { type: 'button', role: 'menuitem', tabindex: '-1', onclick: () => (menu.hidePopover(), run()) }, label)
+  const menu = el(
+    'div',
+    { id, class: 'menu', popover: '', role: 'menu', 'aria-label': t('Main menu'), onkeydown: menuKeys },
+    item(t('Sync now'), syncByHand),
+    item(t('Keyboard Shortcuts'), shortcutsSheet),
+    item(t('Settings'), () => go({ which: 'settings' })),
+    item(t('Lock'), () => ask('lock')),
+  )
+  menu.addEventListener('toggle', (e) => {
+    open.setAttribute('aria-expanded', String(e.newState === 'open'))
+    if (e.newState !== 'open') return
+    // Under its button, at the window's edge it opened from.
+    const r = open.getBoundingClientRect()
+    menu.style.setProperty('top', `${Math.round(r.bottom + 4)}px`)
+    if (document.dir === 'rtl') menu.style.setProperty('left', `${Math.round(r.left)}px`)
+    else menu.style.setProperty('right', `${Math.round(innerWidth - r.right)}px`)
+    menu.querySelector('button').focus()
+  })
+  function menuKeys(e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    const items = [...menu.querySelectorAll('button')]
+    items[(items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus()
+  }
+  return [open, menu]
+}
+
+/** The keys this window has (UI.md "Keyboard-first"), from the main menu and Ctrl+?. */
+function shortcutsSheet() {
+  const keys = (...k) => (MAC ? k.map((x) => ({ Ctrl: '⌘', Shift: '⇧', Alt: '⌥' })[x] ?? x).join('') : k.join('+'))
+  const groups = [
+    [
+      t('Items'),
+      [
+        [keys('Ctrl', 'F'), t('Search (or just start typing)')],
+        ['↑ ↓', t('Previous or next item')],
+        ['Enter', t('Open the item (in the search, the first match)')],
+        [keys('Ctrl', 'E'), t('Edit the item')],
+        ['Esc', t('Clear the search, or go back')],
+      ],
+    ],
+    [t('Copy from the item'), [[keys('Ctrl', 'C'), t('Password')], [keys('Ctrl', 'Shift', 'C'), t('Username')], [keys('Ctrl', 'Alt', 'C'), t('One-time code')]]],
+    ['Plaintext', [[keys('Ctrl', '?'), t('Keyboard shortcuts')]]],
+  ]
+  const d = sheet(
+    t('Keyboard Shortcuts'),
+    groups.flatMap(([title, list]) => [el('h3', {}, title), el('dl', { class: 'keys' }, list.flatMap(([k, what]) => [el('dt', {}, el('kbd', {}, k)), el('dd', {}, what)]))]),
+    el('div', { class: 'actions' }, el('button', { type: 'button', class: 'primary', onclick: () => d.close() }, t('Done'))),
+  )
+}
+
+/** Go to a list or a page from the sidebar or the menu. */
+function go(sel) {
+  if (ui.editing && !confirmLeave()) return
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, account: null }, sel)
+  ui.selected = ui.editing = null
+  shell.classList.remove('side-open', 'detail-open')
+  renderSide()
+  renderList()
+  renderDetail()
+  if (sel.which === 'inbox') loadInbox()
+}
+
+/** Without a count to show, a thin bar that fills a step a few times a second, slower as it goes, never every frame,
+ *  and not at all when animations are off, under what it says (UI.md "Loading"). `stop()` ends it. */
+function progress(text) {
+  const fill = el('span')
+  let p = 0
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const timer = still ? null : setInterval(() => fill.style.setProperty('--p', (p += (0.9 - p) * 0.08).toFixed(3)), 250)
+  return { node: el('div', { class: 'progress' }, el('span', {}, text), el('span', { class: 'bar' }, fill)), stop: () => clearInterval(timer) }
+}
+
+/** *Sync now* (the main menu): *Syncing…* over a thin bar above the list until it's done; problems show on the banner. */
+let syncing = null
+function syncByHand() {
+  if (syncing || !syncLine) return
+  const bar = progress(t('Syncing…'))
+  const line = syncLine
+  line.replaceChildren(bar.node)
+  syncing = syncNow().finally(() => {
+    bar.stop()
+    line.replaceChildren()
+    syncing = null
+  })
 }
 
 async function syncNow() {
@@ -1030,60 +1178,130 @@ function notice(p) {
   return el('div', { class: 'notice' }, el('p', {}, p.text), el('p', {}, ...[more, ok].filter(Boolean)))
 }
 
+/** A kind's list in the sidebar, in the plural (the Linux app's words). */
+const KIND_LISTS = {
+  login: /* i18n */ 'Logins',
+  password: /* i18n */ 'Passwords',
+  note: /* i18n */ 'Secure Notes',
+  card: /* i18n */ 'Credit Cards',
+  identity: /* i18n */ 'Identities',
+  document: /* i18n */ 'Documents',
+  ssh_key: /* i18n */ 'SSH Keys',
+  api_credential: /* i18n */ 'API Credentials',
+  bank: /* i18n */ 'Bank Accounts',
+  database: /* i18n */ 'Databases',
+  server: /* i18n */ 'Servers',
+  wifi: /* i18n */ 'Wi-Fi Networks',
+  passport: /* i18n */ 'Passports',
+  driver_license: /* i18n */ 'Driver Licenses',
+  membership: /* i18n */ 'Memberships',
+  crypto_wallet: /* i18n */ 'Crypto Wallets',
+  software_license: /* i18n */ 'Software Licenses',
+}
+const KIND_ICONS = { login: 'key-round', password: 'lock', note: 'sticky-note', card: 'credit-card', identity: 'user', document: 'file', ssh_key: 'terminal', api_credential: 'terminal', bank: 'landmark', database: 'database', server: 'server', wifi: 'wifi', passport: 'id-card', driver_license: 'id-card', membership: 'id-card', crypto_wallet: 'wallet', software_license: 'file-text' }
+const kindList = (k) => t(KIND_LISTS[k] ?? KINDS.get(k) ?? k)
+
+/** The sidebar (UI.md "Desktop sidebar"): All items and Favorites, a row per kind the vaults hold, each account's vaults,
+ *  Tags, then Watchtower, Inbox, Vaults and sharing, Agents, Archive and Recently Deleted. Kinds and tags count what's
+ *  outside Archive; when the last item of a kind or with a tag goes, the list goes back to All items. */
 function renderSide() {
-  const accts = ask('vaults')
-  accts.then((list) => {
+  Promise.all([ask('vaults'), ask('items', { which: 'all' })]).then(([list, rows]) => {
     if (!side) return
     ui.vaults = list
+    const kinds = new Map()
+    const tags = new Map()
+    for (const r of rows) {
+      kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1)
+      for (const g of r.tags) tags.set(g, (tags.get(g) ?? 0) + 1)
+    }
+    // (Quietly, under an editor too: it stays open, and the item it was showing stays selected.)
+    if ((ui.which === 'kind' && !kinds.has(ui.kind)) || (ui.which === 'tag' && !tags.has(ui.tag))) {
+      Object.assign(ui, { which: 'all', kind: null, tag: null })
+      renderList()
+    }
+    // Vaults and sharing shows the vaults as they are now (a share, a rename), redrawn only when they changed.
+    if (ui.which === 'sharing' && JSON.stringify(list) !== sharingDrawn) renderDetail()
     const several = list.length > 1
-    const entry = (label, ico, sel, extra, cls = 'count') => {
-      const on = ui.which === sel.which && ui.key === (sel.key ?? null) && ui.vault === (sel.vault ?? null)
+    const entry = (label, ico, sel, extra, cls = 'count', aria = null) => {
+      const on = ['which', 'key', 'vault', 'kind', 'tag'].every((k) => (ui[k] ?? null) === (sel[k] ?? (k === 'which' ? 'all' : null)))
       return el(
         'button',
-        {
-          type: 'button',
-          class: `nav${on ? ' on' : ''}`,
-          'aria-current': on ? 'page' : null,
-          onclick: () => {
-            Object.assign(ui, { which: 'all', key: null, vault: null, account: null }, sel)
-            ui.selected = ui.editing = null
-            shell.classList.remove('side-open')
-            renderSide()
-            renderList()
-            renderDetail()
-            if (sel.which === 'inbox') loadInbox()
-          },
-        },
+        { type: 'button', class: `nav${on ? ' on' : ''}`, 'aria-current': on ? 'page' : null, 'aria-label': aria, title: label, onclick: () => go(sel) },
         icon(ico),
         el('span', {}, label),
         extra != null && el('span', { class: cls }, extra),
       )
     }
-    side.replaceChildren(
+    const order = [...KINDS.keys()]
+    const unread = badge()
+    fill(
+      side,
       wordmark('side-mark'),
       entry(t('All items'), 'layers', { which: 'all' }),
-      entry(t('Inbox'), 'inbox', { which: 'inbox' }, badge() || null, 'count badge'),
-      ...list.map((a) =>
-        el(
-          'div',
-          { class: 'group' },
-          several && el('p', { class: 'group-label' }, t('{name} on {server}', { name: a.username, server: hostOf(a.server) })),
-          a.vaults.map((v) => entry(vaultName(v), 'folder', { which: 'all', key: a.key, vault: v.id }, v.items)),
-          el('button', { type: 'button', class: 'nav add', onclick: () => (shell.classList.remove('side-open'), newVault(a)) }, icon('folder-plus'), el('span', {}, several ? t('New vault for {name}', { name: a.username }) : t('New vault'))),
-        ),
+      entry(t('Favorites'), 'star', { which: 'favorites' }),
+      [...kinds].sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) || a.localeCompare(b)).map(([k, n]) => entry(kindList(k), KIND_ICONS[k] ?? 'layers', { which: 'kind', kind: k }, n)),
+      list.map((a) => el('div', { class: 'group' }, el('p', { class: 'group-label' }, several ? t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) : t('Vaults')), a.vaults.map((v) => entry(vaultName(v), v.writable ? 'folder' : 'eye', { which: 'all', key: a.key, vault: v.id }, v.items)))),
+      tags.size > 0 && el('div', { class: 'group' }, el('p', { class: 'group-label' }, t('Tags')), [...tags].sort(([a], [b]) => a.localeCompare(b, LOCALE)).map(([g, n]) => entry(g, 'tag', { which: 'tag', tag: g }, n))),
+      el(
+        'div',
+        { class: 'group gap' },
+        entry(t('Watchtower'), 'shield-check', { which: 'watchtower' }),
+        entry(t('Inbox'), 'inbox', { which: 'inbox' }, unread || null, 'count badge', unread ? t('Inbox, {n} new', { n: unread }) : null),
+        entry(t('Vaults and sharing'), 'users', { which: 'sharing' }),
+        entry(t('Agents'), 'bot', { which: 'agents' }),
+        entry(t('Archive'), 'archive', { which: 'archive' }),
+        entry(t('Recently Deleted'), 'trash-2', { which: 'deleted' }),
       ),
-      el('div', { class: 'group' }, entry(t('Watchtower'), 'shield-check', { which: 'watchtower' }), entry(t('Archive'), 'archive', { which: 'archive' }), entry(t('Recently Deleted'), 'trash-2', { which: 'deleted' })),
-      el('div', { class: 'side-foot' }, entry(t('Agents'), 'bot', { which: 'agents' }), entry(t('Settings'), 'settings', { which: 'settings' }), el('button', { type: 'button', class: 'nav', onclick: feedback }, icon('message-square'), el('span', {}, t('Feedback'))), el('button', { type: 'button', class: 'nav', onclick: () => ask('lock') }, icon('lock'), el('span', {}, t('Lock')))),
+      el('div', { class: 'side-foot' }, entry(t('Settings'), 'settings', { which: 'settings' }), el('button', { type: 'button', class: 'nav', onclick: feedback }, icon('message-square'), el('span', {}, t('Feedback'))), el('button', { type: 'button', class: 'nav', onclick: () => ask('lock') }, icon('lock'), el('span', {}, t('Lock')))),
     )
     renderVaultBar()
   })
 }
 
-async function renderList() {
+/** Where a new item can go from this list: its vault, if you can write to it, or All items. */
+const canAdd = () => ui.which === 'all' && (!ui.vault || !!vaultOf(ui.key, ui.vault)?.writable)
+
+/** Three rows' shape in the line color, static, shown when a first load takes over about 200 ms (UI.md "Loading"). */
+const skeleton = () => el('div', { class: 'skeleton', 'aria-hidden': 'true' }, [0, 1, 2].map(() => el('div', { class: 'row' }, el('span', { class: 'tile' }), el('span', { class: 'row-text' }, el('span'), el('span')), el('span', { class: 'bone' }))))
+
+/** A search that finds nothing (UI.md "No empty item pane"): in the item pane, or in the list when they're one page at
+ *  a time; in All items or a vault you can add to, *New item* starts one with the search as its title. */
+function searchMiss() {
+  const offer = canAdd()
+  return el(
+    'div',
+    { class: 'empty miss' },
+    icon('search'),
+    el('h2', {}, t('No matches')),
+    el('p', { class: 'muted' }, offer ? t('Nothing in this list matches “{query}”. New item starts one with that title.', { query: ui.query }) : t('Nothing in this list matches “{query}”.', { query: ui.query })),
+    offer && el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', onclick: () => newItem(ui.query) }, icon('plus'), t('New item'))),
+  )
+}
+
+/** One step at a time in a card over the list (UI.md "Getting started"): *Import your passwords* (gone after an import
+ *  or at 20 items), then *Connect your browser* (not in the extension, which is the browser's already). The import
+ *  step's ✕ moves on to the browser step, and the browser step's ✕ dismisses the card; on this browser. */
+function setupCard(empty, total) {
+  const s = local.get('setup') ?? {}
+  const importing = !empty && !s.imported && !s.browser && total < 20
+  if (!importing && (EXTENSION || s.browser)) return null
+  const [ico, title, line, action] = importing
+    ? ['import', t('Import your passwords'), t('From 1Password, Bitwarden or CSV.'), el('button', { type: 'button', onclick: () => importSheet() }, t('Import…'))]
+    : ['globe', t('Connect your browser'), t('Fills in logins and passkeys.'), el('a', { class: 'button', href: 'https://getplaintext.org/#get-extension', target: '_blank', rel: 'noopener noreferrer' }, t('Get the extension'))]
+  const close = iconButton('x', t('Dismiss {title}', { title }), () => (local.set('setup', { ...s, [importing ? 'imported' : 'browser']: true }), renderList()))
+  return el('section', { class: 'setup', 'aria-label': title }, el('span', { class: 'tile' }, icon(ico)), el('div', { class: 'setup-text' }, el('strong', {}, title), el('p', { class: 'note' }, line), action), close)
+}
+
+let listRun = 0
+/** The list. `top`: the search changed, so its top match is the one selected. */
+async function renderList(top = false) {
   if (!listBox) return
   renderVaultBar()
+  const run = ++listRun
   if (page()) {
     listBox.replaceChildren()
+    setupBox.replaceChildren()
+    shell.classList.remove('nothing')
     shell.classList.add('wide-detail')
     // Watchtower is drawn again only if what it shows changed (a sync calls this), keeping your place. Agents is
     // drawn by whoever opened it, never again by a sync: that would ask the server for everything once more.
@@ -1091,13 +1309,33 @@ async function renderList() {
     return ui.which === 'watchtower' ? renderWatch(true) : renderDetail()
   }
   shell.classList.remove('wide-detail')
-  const rows0 = await ask('items', { query: ui.query, which: ui.which, key: ui.key, vault: ui.vault })
-  if (!listBox) return
+  // The first load since the unlock: its rows' shape if it takes a while (a sync can hold it up).
+  const slow = !listBox.dataset.drawn && setTimeout(() => run === listRun && listBox && listBox.replaceChildren(skeleton()), 200)
+  const box = listBox
+  const want = { query: ui.query, which: ui.which, key: ui.key, vault: ui.vault, kind: ui.kind, tag: ui.tag, recent: !!ui.settings?.sortRecent }
+  const card = !ui.query && ['all', 'kind', 'tag'].includes(ui.which)
+  const [rows0, total] = await Promise.all([ask('items', want), card && !(local.get('setup') ?? {}).imported ? ask('items', { which: 'all' }).then((r) => r.length) : 0])
+  clearTimeout(slow)
+  if (!listBox || listBox !== box || run !== listRun) return
+  listBox.dataset.drawn = '1'
   ui.rows = rows0
-  const rows = ui.rows.map((r) => {
-    const on = ui.selected && r.id === ui.selected.id && r.vault === ui.selected.vault
+  renderVaultBar()
+  const has = (s) => s && rows0.find((r) => r.id === s.id && r.vault === s.vault && r.key === s.key)
+  // One item always selected while the list and the item show side by side (UI.md "Desktop selection"): the one
+  // selected before, else the one last selected, else the first; the top match as the search changes. One page at a
+  // time, nothing is, until someone picks one. (One the list doesn't show, just saved or opened from Watchtower,
+  // stays selected.)
+  let picked = false
+  if (sideBySide() && !ui.editing && rows0.length && (top || !ui.selected)) {
+    const r = (top && ui.query ? rows0[0] : has(ui.selected) || has(local.get('lastItem'))) || rows0[0]
+    picked = !has(ui.selected) || ui.selected.id !== r.id || ui.selected.vault !== r.vault || ui.selected.key !== r.key
+    if (picked) ui.selected = { key: r.key, vault: r.vault, id: r.id }
+    local.set('lastItem', ui.selected)
+  }
+  const rows = rows0.map((r) => {
+    const on = ui.selected && r.id === ui.selected.id && r.vault === ui.selected.vault && r.key === ui.selected.key
     // A pointer's shortcuts, not controls: an option can't hold any a screen reader or the Tab key reaches. The
-    // keyboard copies with ⌘C and ⇧⌘C (Ctrl elsewhere), and the item itself has every copy button.
+    // keyboard copies with ⌘C, ⇧⌘C and ⌥⌘C (Ctrl elsewhere), and the item itself has every copy button.
     const tap = (name, label, f) => el('span', { class: 'icon-btn quick-btn', title: label, onclick: (e) => (e.stopPropagation(), f()) }, icon(name))
     const quick = el(
       'span',
@@ -1106,26 +1344,92 @@ async function renderList() {
       r.has_password && tap('copy', t('Copy password'), () => copySecret(r, 'password')),
       r.has_totp && tap('clock', t('Copy one-time code'), () => copySecret(r, 'totp')),
     )
+    const title = r.title || t('Untitled')
     return el(
       'div',
       { class: `row${on ? ' on' : ''}`, role: 'option', 'aria-selected': on ? 'true' : 'false', tabindex: on || (!ui.selected && r === ui.rows[0]) ? '0' : '-1', onclick: () => select(r), onkeydown: (e) => e.key === 'Enter' && select(r) },
       monogram(r.title, r.brand),
-      el('span', { class: 'row-text' }, el('span', { class: 'title' }, r.title || t('Untitled'), r.favorite && el('span', { class: 'star', 'aria-label': t('Favorite') }, icon('star'))), el('span', { class: 'sub' }, r.subtitle || t(KINDS.get(r.kind) || ''))),
+      // The title gets the row's width, and shows whole in a tooltip when it's cut short.
+      el('span', { class: 'row-text' }, el('span', { class: 'title', title }, el('span', { class: 'name' }, title), r.favorite && el('span', { class: 'star', 'aria-label': t('Favorite') }, icon('star'))), el('span', { class: 'sub' }, r.subtitle || t(KINDS.get(r.kind) || ''))),
       quick,
     )
   })
-  if (rows.length) return listBox.replaceChildren(...rows)
-  const empty =
-    ui.query ? t('Nothing matches “{query}”.', { query: ui.query })
-    : ui.which === 'deleted' ? t('Nothing here. Deleted items stay here for 30 days, then they’re gone for good.')
-    : ui.which === 'archive' ? t('Nothing archived. Archived items stay out of your list and autofill.')
-    : t('Add your first login, or import from 1Password or Bitwarden.')
-  const start = !ui.query && ui.which === 'all' && el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', onclick: () => newItem() }, icon('plus'), t('New item')), el('button', { type: 'button', onclick: importSheet }, t('Import…')))
-  listBox.replaceChildren(el('div', { class: 'empty' }, el('p', { class: 'muted' }, empty), start))
+  if (rows.length) {
+    shell.classList.remove('nothing')
+    fill(setupBox, card && setupCard(false, total))
+    listBox.replaceChildren(...rows)
+    if (picked) renderDetail()
+    return
+  }
+  if (ui.query) {
+    shell.classList.remove('nothing')
+    setupBox.replaceChildren()
+    listBox.replaceChildren(searchMiss())
+    // The search changed and found nothing: the item pane says so. (An item just archived or moved out of the
+    // matches by its own page stays on it.)
+    // (Never under an editor that's open: it stays as it is.)
+    if (!ui.editing) {
+      if (sideBySide() && top) ui.selected = null
+      if (!ui.selected) renderDetail()
+    }
+    return
+  }
+  // Nothing in this list and no search: its empty state takes the list's and the item's place.
+  const [head, line] =
+    ui.which === 'deleted' ? [null, t('Nothing here. Deleted items stay here for 30 days, then they’re gone for good.')]
+    : ui.which === 'archive' ? [null, t('Nothing archived. Archived items stay out of your list and autofill.')]
+    : ui.which === 'favorites' ? [t('No favorites yet'), t('Star an item to keep it here.')]
+    : [t('No items yet'), t('Add your first login, or import from 1Password or Bitwarden.')]
+  const start = canAdd() && el('div', { class: 'actions' }, el('button', { class: 'primary', type: 'button', onclick: () => newItem() }, icon('plus'), t('New item')), el('button', { type: 'button', onclick: () => importSheet() }, t('Import…')))
+  // (Not while a new item's editor is open beside it.)
+  shell.classList.toggle('nothing', !ui.editing)
+  if (!ui.editing) (ui.selected = null), shell.classList.remove('detail-open')
+  fill(setupBox, ui.which === 'all' && setupCard(true, 0))
+  listBox.replaceChildren(el('div', { class: 'empty' }, head && el('h2', {}, head), el('p', { class: 'muted' }, line), start))
+}
+
+/** The edge between the list and the item (UI.md "List width"): it drags (or takes ← →) to make the list wider or
+ *  narrower, from 300 px up to what leaves the item 360, and the width is remembered on this browser. Never dragged,
+ *  the list takes a quarter of the window's panes, 300–420 px (style.css). */
+function listEdge() {
+  const h = el('div', { class: 'list-edge', role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('Drag to resize the list'), title: t('Drag to resize the list'), tabindex: '0', 'aria-valuemin': '300', 'aria-valuemax': '300', 'aria-valuenow': '300' })
+  const rtl = () => document.dir === 'rtl'
+  const width = () => h.parentElement.getBoundingClientRect().width
+  const most = () => Math.max(300, shell.getBoundingClientRect().width - (getComputedStyle(side).position === 'fixed' ? 0 : side.getBoundingClientRect().width) - 360)
+  // What a screen reader says it's at: the list's width as it is now (the window or a drag changes it), and how wide it can get.
+  h.sync = () => h.isConnected && (h.setAttribute('aria-valuenow', String(Math.round(width()))), h.setAttribute('aria-valuemax', String(Math.round(most()))))
+  const set = (w) => {
+    const max = most()
+    const px = Math.round(Math.min(max, Math.max(300, w)))
+    shell.style.setProperty('--list-w', `${px}px`)
+    local.set('listWidth', px)
+    h.sync()
+  }
+  let from = null
+  h.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    h.setPointerCapture(e.pointerId)
+    from = { x: e.clientX, w: width() }
+    shell.classList.add('resizing')
+  })
+  h.addEventListener('pointermove', (e) => from && set(from.w + (e.clientX - from.x) * (rtl() ? -1 : 1)))
+  const end = () => ((from = null), shell?.classList.remove('resizing'))
+  h.addEventListener('pointerup', end)
+  h.addEventListener('pointercancel', end)
+  h.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]
+    if (!d) return
+    e.preventDefault()
+    set(width() + d * (rtl() ? -1 : 1))
+  })
+  return h
 }
 
 async function copySecret(r, what) {
   const { item: it } = await ask('item', r)
+  // An item without one (a copy shortcut on a note) copies nothing.
+  if (!(what === 'totp' ? it.totp : it.password)) return
   if (what === 'totp') {
     const code = totp(it.totp, Date.now() / 1000)
     return code ? copy(JSON.parse(code)[0]) : say(t('That one-time code setting isn’t valid.'))
@@ -1136,6 +1440,7 @@ async function copySecret(r, what) {
 function select(r) {
   if (ui.editing && !confirmLeave()) return
   ui.selected = { key: r.key, vault: r.vault, id: r.id }
+  local.set('lastItem', ui.selected)
   ui.editing = null
   shell.classList.add('detail-open')
   renderList().then(() => listBox?.querySelector('.row.on')?.focus({ preventScroll: true }))
@@ -1146,6 +1451,8 @@ function back() {
   ui.selected = ui.editing = null
   shell?.classList.remove('detail-open')
   renderDetail()
+  // Side by side, one item is always selected: the list picks one again.
+  if (sideBySide() && !page()) renderList()
 }
 
 let otpTimer
@@ -1159,12 +1466,14 @@ async function renderDetail() {
     return renderPlans()
   }
   if (ui.which === 'inbox') return detail.replaceChildren(inboxPage())
+  if (ui.which === 'sharing') return detail.replaceChildren(sharingPage())
   if (ui.which === 'watchtower' && !ui.editing) return renderWatch()
   if (ui.editing) return detail.replaceChildren(editor(ui.editing))
   if (!ui.selected) {
-    // Nothing to show: on a narrow window the list comes back, never an empty pane without a way back to it.
+    // Nothing to show: on a narrow window the list comes back, never an empty pane without a way back to it. Side by
+    // side, the list selects one; a search that found nothing says so here.
     shell?.classList.remove('detail-open')
-    return detail.replaceChildren(el('div', { class: 'empty' }, el('p', { class: 'muted' }, ui.rows?.length ? t('Pick an item to see it here.') : '')))
+    return detail.replaceChildren(ui.query && !ui.rows.length && !page() ? searchMiss() : '')
   }
   const s = ui.selected
   let it, inVault, writable, watched
@@ -1173,7 +1482,8 @@ async function renderDetail() {
   } catch {
     if (ui.selected !== s) return
     ui.selected = null
-    return renderDetail()
+    // Gone (deleted for good on another device): side by side, the list selects another.
+    return sideBySide() && !page() ? renderList() : renderDetail()
   }
   // Another item was picked (or an editor opened) while this one loaded: never show, or act on, a stale one.
   if (!detail || ui.selected !== s || ui.editing || page()) return
@@ -1480,13 +1790,15 @@ function writableVaults() {
   return (ui.vaults ?? []).flatMap((a) => a.vaults.filter((v) => v.writable).map((v) => ({ ...v, key: a.key, account: t('{name} on {server}', { name: a.username, server: hostOf(a.server) }) })))
 }
 
-function newItem() {
+/** A new item, with `title` (a search that found nothing) as its title. */
+function newItem(title = '') {
   if (ui.editing && !confirmLeave()) return
   const vs = writableVaults()
   if (!vs.length) return say(t('None of your vaults can take new items here.'))
   const into = vs.find((v) => v.key === ui.key && v.id === ui.vault) ?? vs.find((v) => v.default) ?? vs[0]
   const it = JSON.parse(itemTemplate('login'))
   it.password = quickPassword()
+  it.title = title
   // Its id now, so saving again after a save that was kept here edits it instead of adding another.
   ui.editing = { item: it, key: into.key, vault: into.id, id: newItemId(), fresh: true, dirty: false }
   ui.selected = null
@@ -1754,9 +2066,27 @@ const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter((k) =
 const vaultOf = (key, id) => ui.vaults?.find((a) => a.key === key)?.vaults.find((v) => v.id === id)
 const members = (n) => t('{n} members', { n })
 
-/** What's above the list when one vault is picked: its name, your role and its people. */
+/** What's above the list when one vault is picked: its name, your role and its people; with a tag, *Rename* and
+ *  *Remove*, which change every item that has it. */
 function renderVaultBar() {
   if (!vaultBar) return
+  if (importBtn) {
+    // Import's tooltip names the vault in view when you can write to it (UI.md "Import / Export").
+    const into = ui.which === 'all' && ui.vault && vaultOf(ui.key, ui.vault)
+    const label = into?.writable ? t('Import into {name}…', { name: vaultName(into) }) : t('Import…')
+    importBtn.setAttribute('aria-label', label)
+    importBtn.title = label
+  }
+  if (ui.which === 'tag' && ui.tag) {
+    vaultBar.hidden = false
+    return fill(
+      vaultBar,
+      icon('tag'),
+      el('span', { class: 'row-text' }, el('span', { class: 'title', title: ui.tag }, ui.tag), el('span', { class: 'sub' }, t('{n} items', { n: ui.rows.length }))),
+      iconButton('pen-line', t('Rename tag'), () => renameTag(ui.tag)),
+      iconButton('x', t('Remove tag'), (e) => removeTag(ui.tag, e.currentTarget)),
+    )
+  }
   const v = ui.which === 'all' && ui.vault && vaultOf(ui.key, ui.vault)
   vaultBar.hidden = !v
   if (!v) return vaultBar.replaceChildren()
@@ -1770,6 +2100,48 @@ function renderVaultBar() {
   )
 }
 
+/** What a tag change said (the Linux app's words): how many items changed, and the vaults that kept it. */
+function retagged(r, done) {
+  const names = (l) => new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(l.map((n) => vaultName({ name: n })))
+  const keep = r.not.length ? ` ${t('You can only view {vaults}, so the items there keep the tag.', { vaults: names(r.not) })}` : ''
+  const later = r.failed.length ? ` ${t("The tag changed on this device, but {vaults} didn't take it yet. The next sync tries again.", { vaults: names(r.failed) })}` : ''
+  say(done + keep + later)
+}
+
+/** A tag on one line, as the core takes it. */
+const tagError = (name) => (!name || /[\p{Cc}\u2028\u2029]/u.test(name) ? t('A tag is one line, and can’t be empty.') : null)
+
+/** *Rename* a tag (UI.md "Desktop sidebar"): on every item that has it, archived ones too, in every unlocked account. */
+function renameTag(from) {
+  nameSheet(t('Rename tag'), from, t('Rename'), async (to) => {
+    const bad = tagError(to)
+    if (bad) throw new Error(bad)
+    if (to === from) return
+    // A refusal may still have changed some vaults: the lists show what's there now.
+    const r = await ask('retag', { from, to }).catch((x) => (refresh(), Promise.reject(x)))
+    if (ui.which === 'tag' && ui.tag === from) ui.tag = to
+    refresh()
+    retagged(r, t('Renamed the tag on {n} items', { n: r.items }))
+  })
+}
+
+/** *Remove* a tag from every item that has it; the items stay. */
+async function removeTag(tag, b) {
+  if (!confirm(`${t('Remove the tag “{tag}”?', { tag })} ${t('It comes off every item that has it. Each item keeps its earlier version in its history.')}`)) return
+  busy(b, true)
+  try {
+    const r = await ask('retag', { from: tag, to: null })
+    if (!shell?.isConnected) return
+    go({ which: 'all' })
+    retagged(r, t('Took the tag off {n} items', { n: r.items }))
+  } catch (x) {
+    say(explain(x))
+    if (shell?.isConnected) refresh()
+  } finally {
+    busy(b, false)
+  }
+}
+
 /** A name for a new vault or a vault's new name; `run(name)` saves it, and its error shows in the sheet. */
 function nameSheet(title, value, go, run) {
   const name = input({ value, required: true, maxlength: 100 })
@@ -1780,10 +2152,41 @@ function nameSheet(title, value, go, run) {
   name.select()
 }
 
+/** Vaults and sharing (UI.md "Vaults and sharing"): each account's vaults with your role, their members and items,
+ *  *Share* and *Members* for each, and *New vault*. */
+let sharingDrawn
+function sharingPage() {
+  const list = ui.vaults ?? []
+  sharingDrawn = JSON.stringify(list)
+  const several = list.length > 1
+  return el(
+    'article',
+    { class: 'item settings sharing' },
+    el('header', { class: 'item-head' }, iconButton('arrow-left', t('Back'), () => go({ which: 'all' }), 'icon-btn only-narrow'), el('h2', {}, t('Vaults and sharing'))),
+    list.flatMap((a) => [
+      several && el('h3', {}, t('{name} on {server}', { name: a.username, server: hostOf(a.server) })),
+      el(
+        'ul',
+        { class: 'people' },
+        a.vaults.map((v) =>
+          el(
+            'li',
+            {},
+            el('button', { type: 'button', class: 'person open-vault', onclick: () => go({ which: 'all', key: a.key, vault: v.id }) }, icon(v.writable ? 'folder' : 'eye'), el('span', {}, el('strong', {}, vaultName(v)), el('span', { class: 'note' }, [ROLES[v.role] ?? t('No access'), members(v.members), t('{n} items', { n: v.items })].join(' · ')))),
+            v.role === 'owner' && !v.account && el('button', { type: 'button', onclick: () => shareSheet(a.key, v.id, { done: renderSide }) }, icon('user-plus'), t('Share')),
+            el('button', { type: 'button', onclick: () => vaultSheet(a.key, v.id) }, icon('users'), t('Members')),
+          ),
+        ),
+      ),
+      el('button', { type: 'button', class: 'new-vault', onclick: () => newVault(a) }, icon('folder-plus'), several ? t('New vault for {name}', { name: a.username }) : t('New vault')),
+    ]),
+  )
+}
+
 function newVault(a) {
   nameSheet(ui.vaults?.length > 1 ? t('New vault for {name}', { name: a.username }) : t('New vault'), '', t('Create'), async (name) => {
     const id = await ask('createVault', { key: a.key, name })
-    Object.assign(ui, { which: 'all', key: a.key, vault: id, selected: null, editing: null })
+    Object.assign(ui, { which: 'all', kind: null, tag: null, key: a.key, vault: id, selected: null, editing: null })
     refresh()
     say(t('Made {name}.', { name }))
   })
@@ -2517,7 +2920,7 @@ async function checkBreaches() {
 
 /** An item from Watchtower, in the list of all items. */
 function openFrom(w) {
-  Object.assign(ui, { which: 'all', key: null, vault: null, query: '' })
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '' })
   search.value = ''
   renderSide()
   select(w)
@@ -2567,7 +2970,7 @@ async function changeItemPassword(w, btn) {
   // Locked (or taken over) meanwhile: the password is in the history, and nothing opens.
   if (!shell || shell !== at.shell) return
   if (ui.editing !== at.editing || ui.selected !== at.selected || ui.which !== at.which) return say(r.item.title ? t('A new password for {title} is in its password history.', { title: r.item.title }) : t('A new password for that item is in its password history.'))
-  Object.assign(ui, { which: 'all', key: null, vault: null, query: '', selected: sel })
+  Object.assign(ui, { which: 'all', kind: null, tag: null, key: null, vault: null, query: '', selected: sel })
   search.value = ''
   ui.editing = { item: { ...structuredClone(r.item), password: pw }, was: JSON.stringify(r.item), ...sel, fresh: false, dirty: true, change: true }
   shell.classList.add('detail-open')
@@ -2624,15 +3027,6 @@ function settingsPage() {
     ask('info', { server }).then((i) => (value.textContent = i.version || t('Not reachable')), () => (value.textContent = t('Not reachable')))
     return [el('dt', {}, servers.length > 1 ? t('Server {host}', { host: hostOf(server) }) : t('Server version')), value]
   })
-  const keys = [
-    [`${MOD}F`, t('Search')],
-    ['↑ ↓', t('Move through the list')],
-    [`${MOD}C`, t('Copy the password of the selected item')],
-    [`${MOD}⇧C`, t('Copy its username')],
-    [`${MOD}E`, t('Edit it')],
-    ['N', t('New item')],
-    ['Esc', t('Back')],
-  ]
   return el(
     'article',
     { class: 'item settings' },
@@ -2682,11 +3076,25 @@ function settingsPage() {
         Object.entries(LANGS).map(([code, name]) => el('option', { value: code, selected: code === chosen() }, name)),
       ),
     ),
+    el(
+      'label',
+      { class: 'check' },
+      el('input', {
+        type: 'checkbox',
+        checked: !!ui.settings?.sortRecent,
+        onchange: async (x) => {
+          ui.settings = { ...ui.settings, sortRecent: x.target.checked }
+          await ask('setSettings', { sortRecent: x.target.checked })
+          say(t('Saved.'))
+        },
+      }),
+      t('Sort by recently changed'),
+    ),
     el('h3', {}, t('Import and export')),
     el('p', { class: 'note' }, t('Bring your items over from 1Password, Bitwarden, KeePass or a browser, or save them as a file another password manager can import.')),
     el('div', { class: 'actions' }, el('button', { type: 'button', onclick: importSheet }, t('Import…')), el('button', { type: 'button', onclick: exportSheet }, t('Export…'))),
     el('h3', {}, t('Keyboard')),
-    el('dl', { class: 'keys' }, keys.flatMap(([k, d]) => [el('dt', {}, el('kbd', {}, k)), el('dd', {}, d)])),
+    el('button', { type: 'button', onclick: shortcutsSheet }, icon('keyboard'), t('Keyboard Shortcuts')),
     el('h3', {}, t('About')),
     versions.length > 0 && el('dl', { class: 'keys versions' }, versions.flat()),
     el(
@@ -4412,6 +4820,8 @@ async function importSheet() {
           ` ${r.stopped && !r.items ? t('You can import this file again.') : r.stopped ? t("Importing this file again would add them twice: add what's missing by hand, or delete what was imported and import it again.") : r.warning ? t('Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.') : t('Delete the export file now: it holds your passwords unencrypted.')}`,
       )
     d.hold(false)
+    // Getting started's import step is done.
+    if (r.items) local.set('setup', { ...local.get('setup'), imported: true })
     report(r, fmt, out)
     refresh()
   }
@@ -4498,40 +4908,63 @@ async function exportSheet() {
   }
 }
 
-// ---------- Keyboard (UI.md "Home") ----------
+// ---------- Keyboard (UI.md "Home", "Keyboard-first") ----------
 
+/** ↑ ↓ move the selection through the list, from the row with the focus, or from the selected one. */
 function listKeys(e) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   e.preventDefault()
-  const rows = [...listBox.querySelectorAll('.row')]
+  const rows = [...listBox.querySelectorAll('.row:not(.skeleton .row)')]
   if (!rows.length) return
-  const at = rows.indexOf(document.activeElement)
-  const next = rows[Math.max(0, Math.min(rows.length - 1, at < 0 ? 0 : at + (e.key === 'ArrowDown' ? 1 : -1)))]
+  let at = rows.indexOf(document.activeElement)
+  if (at < 0) at = rows.findIndex((r) => r.classList.contains('on'))
+  const next = rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]
   next.focus()
   next.click()
 }
 
+/** In the search: ↑ ↓ as in the list, Enter opens the first match, Escape clears it. */
+function searchKeys(e) {
+  if (e.key === 'Enter' && ui.rows.length) {
+    e.preventDefault()
+    return select(ui.rows[0])
+  }
+  if (e.key === 'Escape' && search.value) {
+    // Before the browser's own clearing, which not every browser does.
+    e.preventDefault()
+    e.stopPropagation()
+    search.value = ui.query = ''
+    return renderList(true)
+  }
+  listKeys(e)
+}
+
 addEventListener('keydown', (e) => {
-  if (!shell?.isConnected || document.querySelector('dialog[open]')) return
+  if (!shell?.isConnected || document.querySelector('dialog[open], :popover-open')) return
   const mod = MAC ? e.metaKey : e.ctrlKey
-  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable
   const k = e.key.toLowerCase()
   if (mod && k === 'f') {
     e.preventDefault()
     search.focus()
     search.select()
-  } else if (mod && k === 'c' && !typing && !getSelection().toString() && ui.selected) {
-    const r = ui.rows.find((x) => x.id === ui.selected.id && x.vault === ui.selected.vault)
-    if (!r) return
+  } else if (mod && e.code === 'KeyC' && (!typing || (document.activeElement === search && search.selectionStart === search.selectionEnd && !ui.editing)) && !getSelection().toString() && ui.selected && !page()) {
+    // The item's password, username (Shift) or one-time code (Alt), as the item has it now.
     e.preventDefault()
-    if (e.shiftKey) r.username && copy(r.username)
-    else if (r.has_password) copySecret(r, 'password')
-  } else if (mod && k === 'e' && ui.selected && !ui.editing) {
+    const r = { ...ui.selected }
+    if (e.altKey) copySecret(r, 'totp')
+    else if (e.shiftKey) ask('item', r).then(({ item }) => item.username && copy(item.username), () => {})
+    else copySecret(r, 'password')
+  } else if (mod && k === 'e' && ui.selected && !ui.editing && !page()) {
     e.preventDefault()
     editLatest(ui.selected)
-  } else if ((mod && k === 'n') || (k === 'n' && !typing && !mod && !e.altKey)) {
+  } else if (mod && k === 'n') {
+    // Where the browser lets a page have it (an installed app's window): elsewhere it opens a window.
     e.preventDefault()
     newItem()
+  } else if ((e.ctrlKey || e.metaKey) && e.key === '?') {
+    e.preventDefault()
+    shortcutsSheet()
   } else if (k === 'escape' && !typing) {
     if (ui.editing) {
       if (!confirmLeave()) return
@@ -4539,14 +4972,24 @@ addEventListener('keydown', (e) => {
       return ui.selected ? renderDetail() : back()
     }
     if (shell.classList.contains('side-open')) return shell.classList.remove('side-open')
-    // Esc leaves Settings, Watchtower, Agents and the Inbox too, as its keyboard list says.
+    // Esc leaves Settings, Watchtower, Agents, Vaults and sharing and the Inbox too, as the shortcuts say.
     if (page()) {
-      ui.which = 'all'
-      refresh()
+      go({ which: 'all' })
       return search.focus()
     }
-    back()
+    if (ui.query) {
+      search.value = ui.query = ''
+      renderList(true)
+    } else if (!sideBySide()) back()
     search.focus()
+  } else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && e.key.length === 1 && e.key !== ' ' && !page() && !ui.editing) {
+    // Typing in the item lists outside a field goes to the search (from an item opened in a narrow window too).
+    e.preventDefault()
+    if (!sideBySide() && shell.classList.contains('detail-open')) back()
+    search.focus()
+    search.setRangeText(e.key, search.value.length, search.value.length, 'end')
+    ui.query = search.value
+    renderList(true)
   }
 })
 

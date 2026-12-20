@@ -413,11 +413,11 @@ Every feature is in every app, and a release waits until each app has every feat
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | ✓ | The web app sorts favorites first but has no Favorites list. CLI: `edit --favorite`, `ls --favorites`. |
-| Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | #1760 | #1760 | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
-| Filter by kind | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | CLI: `ls --kind K`. |
-| Filter by tag | #1738 | ✓ | ✓ | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
-| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | #1760 | #1760 | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux has it in the sidebar's tag menu, through ffi `retag`, which the other apps call too. |
+| Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --favorite`, `ls --favorites`. |
+| Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
+| Filter by kind | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |
+| Filter by tag | #1738 | ✓ | ✓ | #1746 | #1753 | ✓ | ✓ | ✓ | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
+| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | #1753 | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux has it in the sidebar's tag menu, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
 | Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
@@ -436,7 +436,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | #1756 | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
-| Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | #1760 | ✓ | ✓ | Every CLI command syncs. |
+| Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | #1744 | #1751 | ✓ | #1758 | #1758 | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
 | Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
@@ -483,14 +483,14 @@ Every feature is in every app, and a release waits until each app has every feat
 | Auto-type into other apps | — | — | #1741 | — | ✓ | ✓ | — | — | — | Desktop only. Linux types through the virtual-keyboard protocol (Sway, Hyprland) or the desktop portal's RemoteDesktop (GNOME, KDE Plasma), and copies where the desktop has neither. |
 | Keyboard autofill suggestions | ✓ | ✓ | — | ✓ | — | — | — | — | — | The phones' keyboard bars (iOS QuickType, Android's inline suggestions); desktops have none. |
 | **Desktop layout (#1500, Linux first)** | | | | | | | | | | |
-| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
-| Unlock look (wordmark, round fingerprint target, or) | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Unlock" → "The look". Phones, tablets and the CLI keep their own layouts. |
-| Loading: skeleton rows, busy buttons with dots, no spinners | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. |
-| No empty item pane; search miss offers New item | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| Getting started card | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| One item always selected | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | UI.md "Desktop selection". Phones, tablets and the CLI keep their own layouts. |
-| Keyboard-first: type to search, Escape, shortcuts window | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| List width drag, remembered | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| Header: Import and New item, no Sync button | — | — | #1740 | — | #1753 | ✓ | #1760 | #1760 | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
+| Unlock look (wordmark, round fingerprint target, or) | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | UI.md "Unlock" → "The look". Web and extension: a passkey or security key is the round target, since browsers have no fingerprint reader of their own. Phones, tablets and the CLI keep their own layouts. |
+| Loading: skeleton rows, busy buttons with dots, no spinners | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. The extension's popup keeps its layout, with the same three dots for what's loading. |
+| No empty item pane; search miss offers New item | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Getting started card | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| One item always selected | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | UI.md "Desktop selection". Phones, tablets and the CLI keep their own layouts. |
+| Keyboard-first: type to search, Escape, shortcuts window | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| List width drag, remembered | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Header: Import and New item, no Sync button | — | — | #1740 | — | #1753 | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
 | **Agent tooling** | | | | | | | | | | |
 | MCP server; `run`, `read`, `inject`; child agents; wallets | — | — | — | — | — | — | — | — | ✓ | What an agent runs, in the CLI by nature. The apps show the `run` and MCP snippets. |
