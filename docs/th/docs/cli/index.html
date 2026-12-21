@@ -139,6 +139,10 @@ gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
 REPO
 sudo dnf install plaintext
 sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Fedora Copr ก็มีทั้งสองแพ็กเกจ ซึ่ง build จากไฟล์รีลีสที่ลงนามชุดเดียวกัน สำหรับ Fedora 43 ขึ้นไป และสำหรับ RHEL, AlmaLinux และ Rocky Linux 8 ขึ้นไปจะมีเฉพาะบรรทัดคำสั่ง:</p>
+<pre><code>sudo dnf copr enable borodutch/plaintext
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, Fedora on x86-64 only</span></code></pre>
 <p>บน Ubuntu 24.04 LTS และ 26.04 LTS คุณใช้ PPA ของเราแทนได้ ซึ่ง Launchpad จะ build จากซอร์สโค้ดสำหรับ x86-64 และ ARM แบบ 64 บิต รวมถึงแอปเดสก์ท็อป และลงนามด้วยคีย์ของ Launchpad เอง:</p>
 <pre><code>sudo add-apt-repository ppa:borodutch/plaintext
 sudo apt install plaintext plaintext-desktop</code></pre>

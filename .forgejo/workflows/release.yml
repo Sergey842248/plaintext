@@ -16,6 +16,7 @@
 #             plaintext-desktop-bin, from linux/packaging/aur
 #   apt, dnf  the .deb and .rpm files, in the Debian and RPM registries of backmeupplz on git.borodutch.com (secret
 #             FJ_PUSH_TOKEN, which has write:package)
+#   Copr      borodutch/plaintext on Fedora Copr, built there from packaging/rpm (secret COPR_WEBHOOK_URL)
 #   Browser extension, at the release's version (extension/store/README.md has the listing and the store ids):
 #     Chrome Web Store  through Google workload identity on this workflow's OIDC token, which only release runs of
 #                       release.yml on v* tags get (vars GOOGLE_WIF_PROVIDER, CHROME_GOOGLE_SERVICE_ACCOUNT,
@@ -36,7 +37,7 @@
 #     Chocolatey  plaintext and plaintext-desktop, through moderation (secret CHOCOLATEY_API_KEY)
 #     winget      BorodutchLabs.Plaintext.CLI, a pull request to microsoft/winget-pkgs (secret WINGET_TOKEN)
 #   Set STORE_CHROME_PAUSED, STORE_FIREFOX_PAUSED, STORE_EDGE_PAUSED, STORE_SNAP_PAUSED, STORE_PPA_PAUSED,
-#   STORE_SCOOP_PAUSED, STORE_CHOCOLATEY_PAUSED or STORE_WINGET_PAUSED to true to leave a store out of a release.
+#   STORE_SCOOP_PAUSED, STORE_CHOCOLATEY_PAUSED, STORE_WINGET_PAUSED or STORE_COPR_PAUSED to true to leave a store out of a release.
 #   MCP Registry  org.getplaintext/plaintext, at the release's version, with plaintext-mcp.mcpb: the MCP bundle of the
 #                 command line for every platform (packaging/mcp), one of the release's files. Signed in through the TXT
 #                 record on getplaintext.org, whose Ed25519 key is the secret MCP_PRIVATE_KEY.
@@ -1075,6 +1076,45 @@ jobs:
           fi
           [ "$code" = 200 ] || { echo "the registry answered $code"; exit 1; }
           packaging/forgejo-packages.sh "$GITHUB_SERVER_URL" backmeupplz dist
+
+  # Fedora Copr borodutch/plaintext: its package "plaintext" builds the latest release from main's .copr/Makefile
+  # (packaging/rpm) when its custom webhook is called, the secret COPR_WEBHOOK_URL (project settings, Integrations).
+  # This calls it, waits for every chroot's build, and installs the result on Fedora.
+  copr:
+    needs: release
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease && vars.STORE_COPR_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    timeout-minutes: 180
+    steps:
+      - name: Build it on Copr
+        env:
+          COPR_WEBHOOK_URL: ${{ secrets.COPR_WEBHOOK_URL }}
+        run: |
+          [ -n "$COPR_WEBHOOK_URL" ] || { echo "::warning::No COPR_WEBHOOK_URL, so Copr doesn't have $TAG"; exit 0; }
+          dnf -y -q install jq 'dnf5-command(copr)'
+          build=$(curl -fsS --retry 5 -X POST "$COPR_WEBHOOK_URL")
+          case $build in '' | *[!0-9]*) echo "::error::Copr answered: $build"; exit 1 ;; esac
+          echo "https://copr.fedorainfracloud.org/coprs/build/$build"
+          errors=0
+          while sleep 60; do
+            if ! curl -fsS --retry 5 "https://copr.fedorainfracloud.org/api_3/build/$build" > build.json; then
+              errors=$((errors + 1)); [ "$errors" -lt 10 ] || exit 1; continue
+            fi
+            errors=0
+            state=$(jq -r .state build.json)
+            case $state in
+              succeeded | skipped) break ;; # skipped: a re-run, this version is built already
+              importing | imported | pending | starting | running | waiting) ;;
+              *) echo "::error::Copr build $build: $state"; exit 1 ;;
+            esac
+          done
+          version=$(jq -r .source_package.version build.json)
+          [ "${version%-*}" = "${TAG#v}" ] || { echo "::error::Copr built $version, not ${TAG#v}"; exit 1; }
+          dnf -y -q copr enable borodutch/plaintext
+          dnf -y -q install plaintext plaintext-desktop
+          [ "$(plaintext --version)" = "plaintext ${TAG#v}" ]
+          rpm -q plaintext-desktop
 
   # The Windows package managers, from packaging/{winget,scoop,chocolatey} filled in by packaging/windows-packages.sh:
   # the command line from the signed SHA256SUMS, the app from its zip, which is attached to the release by hand (so the

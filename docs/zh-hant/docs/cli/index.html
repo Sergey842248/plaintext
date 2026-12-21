@@ -139,6 +139,10 @@ gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
 REPO
 sudo dnf install plaintext
 sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Fedora Copr 也提供這兩個套件，由同樣的已簽署發布檔案建置，適用於 Fedora 43 或更新版本；僅命令列版本也適用於 RHEL、AlmaLinux 和 Rocky Linux 8 或更新版本：</p>
+<pre><code>sudo dnf copr enable borodutch/plaintext
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, Fedora on x86-64 only</span></code></pre>
 <p>在 Ubuntu 24.04 LTS 和 26.04 LTS 上，你也可以改用我們的 PPA。Launchpad 會從原始碼為 x86-64 和 64 位元 ARM 建置它（包括桌面應用程式），並用 Launchpad 自己的金鑰簽署：</p>
 <pre><code>sudo add-apt-repository ppa:borodutch/plaintext
 sudo apt install plaintext plaintext-desktop</code></pre>

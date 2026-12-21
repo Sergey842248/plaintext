@@ -139,6 +139,10 @@ gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
 REPO
 sudo dnf install plaintext
 sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Fedora Copr también tiene ambos paquetes, compilados a partir de los mismos archivos firmados de la versión, para Fedora 43 o posterior y, solo con la línea de comandos, para RHEL, AlmaLinux y Rocky Linux 8 o posterior:</p>
+<pre><code>sudo dnf copr enable borodutch/plaintext
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, Fedora on x86-64 only</span></code></pre>
 <p>En Ubuntu 24.04 LTS y 26.04 LTS puedes usar en su lugar nuestro PPA, que Launchpad compila desde el código fuente para x86-64 y ARM de 64 bits, app de escritorio incluida, y firma con su propia clave:</p>
 <pre><code>sudo add-apt-repository ppa:borodutch/plaintext
 sudo apt install plaintext plaintext-desktop</code></pre>

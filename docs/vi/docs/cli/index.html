@@ -139,6 +139,10 @@ gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
 REPO
 sudo dnf install plaintext
 sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Fedora Copr cũng có cả hai gói, được dựng từ chính các tệp phát hành đã ký, cho Fedora 43 trở lên và, chỉ với dòng lệnh, cho RHEL, AlmaLinux và Rocky Linux 8 trở lên:</p>
+<pre><code>sudo dnf copr enable borodutch/plaintext
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, Fedora on x86-64 only</span></code></pre>
 <p>Trên Ubuntu 24.04 LTS và 26.04 LTS, bạn có thể dùng PPA của chúng tôi thay thế. Launchpad dựng PPA này từ mã nguồn cho x86-64 và ARM 64 bit, kể cả ứng dụng máy tính, và ký bằng khóa riêng của Launchpad:</p>
 <pre><code>sudo add-apt-repository ppa:borodutch/plaintext
 sudo apt install plaintext plaintext-desktop</code></pre>

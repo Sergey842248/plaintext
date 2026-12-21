@@ -163,6 +163,11 @@ Claude Desktop (`claude_desktop_config.json`) and Cursor (`~/.cursor/mcp.json`) 
   REPO
   sudo dnf install plaintext-desktop
   ```
+- **Fedora Copr** (the app on Fedora 43 and later for x86-64; the `plaintext` command line also on 64-bit ARM and on RHEL, AlmaLinux and Rocky Linux 8 and later), built by Copr from the release's signed files (`packaging/rpm`):
+  ```sh
+  sudo dnf copr enable borodutch/plaintext
+  sudo dnf install plaintext-desktop   # and plaintext for the command line
+  ```
 - **Ubuntu 24.04 LTS and 26.04 LTS, from Launchpad:** our PPA builds both from source, for amd64 and arm64 (the app too), and `apt` keeps them updated:
   ```sh
   sudo add-apt-repository ppa:borodutch/plaintext

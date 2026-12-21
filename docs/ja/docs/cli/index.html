@@ -139,6 +139,10 @@ gpgkey=https://git.borodutch.com/api/packages/backmeupplz/rpm/repository.key
 REPO
 sudo dnf install plaintext
 sudo dnf install plaintext-desktop   <span class="c"># the desktop app, x86-64 only</span></code></pre>
+<p>Fedora Coprにも両方のパッケージがあり、同じ署名済みリリースファイルからビルドされています。対象はFedora 43以降と、コマンドラインのみであればRHEL、AlmaLinux、Rocky Linux 8以降です。</p>
+<pre><code>sudo dnf copr enable borodutch/plaintext
+sudo dnf install plaintext
+sudo dnf install plaintext-desktop   <span class="c"># the desktop app, Fedora on x86-64 only</span></code></pre>
 <p>Ubuntu 24.04 LTSと26.04 LTSでは、代わりに私たちのPPAを使うこともできます。PPAはLaunchpadがx86-64と64ビットARM向けにデスクトップアプリも含めてソースからビルドし、Launchpad独自の鍵で署名しています。</p>
 <pre><code>sudo add-apt-repository ppa:borodutch/plaintext
 sudo apt install plaintext plaintext-desktop</code></pre>
