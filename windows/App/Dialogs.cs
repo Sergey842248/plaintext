@@ -183,9 +183,12 @@ static class Dialogs
     }
 
     /// <summary>Move to vault: the writable vaults of every account but the item's own. Null when none was chosen.</summary>
-    public static async Task<VaultInfo?> Move(Model model, XamlRoot root, ItemRef r)
+    public static Task<VaultInfo?> Move(Model model, XamlRoot root, ItemRef r) => Move(model, root, new[] { r });
+
+    /// <summary>Move to vault for one item, or several (the list's selection): every vault you can write to, in any account.</summary>
+    public static async Task<VaultInfo?> Move(Model model, XamlRoot root, IReadOnlyList<ItemRef> refs)
     {
-        var targets = model.MoveTargets(r).ToList();
+        var targets = model.MoveTargets(refs).ToList();
         var list = new ListView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxHeight = 360, MinWidth = 320 };
         AutomationProperties.SetName(list, L("Vaults"));
         foreach (var v in targets)
@@ -198,11 +201,67 @@ static class Dialogs
             AutomationProperties.SetName(item, Text.VaultName(v.Name));
             list.Items.Add(item);
         }
-        var d = Make(root, L("Move to vault"), targets.Count == 0 ? Muted(L("There’s no other vault you can move it to.")) : list, "");
+        var one = refs.Count == 1;
+        var d = Make(root, L("Move to vault"), Col(12, one ? null : Muted(Lf("Move {n} items to:", ("n", refs.Count))),
+            targets.Count == 0 ? Muted(one ? L("There’s no other vault you can move it to.") : L("There's no vault you can move them to.")) : list), "");
         VaultInfo? chosen = null;
         list.ItemClick += (_, e) => { if (e.ClickedItem is FrameworkElement { Tag: VaultInfo v }) { chosen = v; d.Hide(); } };
         await d.ShowAsync();
         return chosen;
+    }
+
+    /// <summary>
+    /// Several items moved to <paramref name="to"/> at once (<see cref="Model.MoveMany"/>), with progress by step. Close
+    /// leaves it running, and a toast says how it went; open, it ends with what moved and the ones that couldn't.
+    /// </summary>
+    public static async Task MoveMany(Model model, XamlRoot root, IReadOnlyList<ItemRef> refs, VaultInfo to)
+    {
+        if (model.Running.Contains(Model.MovingMany)) { model.Flash(L("Still moving the last items")); return; }
+        var name = Text.VaultName((model.Vault(to.AccountId, to.Id) ?? to).Name);
+        var status = T("", 14);
+        AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var bar = new ProgressBar { IsIndeterminate = true, Maximum = 1 };
+        var failures = Col(6);
+        var d = new ContentDialog { XamlRoot = root, Title = L("Move to vault"), Content = Col(12, status, bar, failures), CloseButtonText = L("Close") }.Localized();
+        var (closed, ended) = (false, false);
+        d.Closed += (_, _) => closed = true;
+        var queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+        void Show(MoveStep step, int n)
+        {
+            if (ended) return;
+            bar.IsIndeterminate = step is not MoveStep.Files;
+            status.Text = step switch
+            {
+                MoveStep.Files f => Lf("Re-encrypting attachments for {name} ({done} of {total})…", ("name", name), ("done", f.Done + 1), ("total", f.Total)),
+                MoveStep.Copying => Lf("Copying {n} items to {name}…", ("n", n), ("name", name)),
+                MoveStep.Removing => L("Removing them from where they were…"),
+                _ => Lf("Checking {n} items…", ("n", n)),
+            };
+            if (step is MoveStep.Files files) bar.Value = (double)files.Done / Math.Max(1UL, files.Total);
+        }
+        _ = d.ShowAsync();
+        var outcome = await model.MoveMany(refs, to, (s, n) => queue.TryEnqueue(() => Show(s, n)));
+        ended = true;
+        // Locked meanwhile (the lock closed it, and the unlock says how it went), or another batch still running.
+        if (outcome is not { } o) { if (!closed) d.Hide(); return; }
+        var (moved, skipped, failed) = (o.Moved, o.Skipped, o.Failed);
+        if (closed)
+        {
+            // Closed meanwhile: said where it can be seen.
+            if (moved > 0) model.Flash(Lf("Moved {n} items to {name}", ("n", moved), ("name", name)));
+            if (failed.Length > 0) model.Say(Lf("{n} items couldn't be moved to {name}: {failures}", ("n", failed.Length), ("name", name), ("failures", string.Join("; ", failed))));
+            return;
+        }
+        bar.IsIndeterminate = false;
+        bar.Value = 1;
+        // Whole sentences, one after another.
+        var text = moved == 0 && failed.Length == 0 ? Lf("They were all in {name} already.", ("name", name)) : Lf("Moved {n} items to {name}.", ("n", moved), ("name", name));
+        if (skipped > 0 && (moved > 0 || failed.Length > 0)) text += " " + Lf("{n} items were already there.", ("n", skipped));
+        if (failed.Length > 0) text += " " + Lf("{n} items couldn't be moved:", ("n", failed.Length));
+        status.Text = text;
+        foreach (var f in failed) failures.Children.Add(T(f, 13, P.Danger));
+        d.CloseButtonText = L("Done");
+        d.DefaultButton = ContentDialogButton.Close;
     }
 
     static readonly (ImportFormat Format, string Name)[] Formats =

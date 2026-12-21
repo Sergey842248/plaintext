@@ -96,11 +96,18 @@
 "Characters": "Знаки",
 "Check for breached passwords": "Перевіряти скомпрометовані паролі",
 "Check for new (F5)": "Перевірити нові (F5)",
+"Checking {n} items…": {
+"few": "Перевірка {n} записів…",
+"many": "Перевірка {n} записів…",
+"one": "Перевірка {n} запису…",
+"other": "Перевірка {n} запису…"
+},
 "Checking…": "Перевірка…",
 "Choose an image": "Вибрати зображення",
 "Choose file…": "Вибрати файл…",
 "Choose vault": "Вибрати сейф",
 "Clear copied secrets": "Очищати скопійовані секрети",
+"Close": "Закрити",
 "Commas": "Коми",
 "Confirm it's you to add an account": "Підтвердьте, що це ви, щоб додати обліковий запис",
 "Confirm it's you to get your Emergency Kit": "Підтвердьте, що це ви, щоб отримати аварійний набір",
@@ -117,6 +124,12 @@
 "Copy password": "Скопіювати пароль",
 "Copy username": "Скопіювати ім’я користувача",
 "Copy {label}": "Скопіювати: {label}",
+"Copying {n} items to {name}…": {
+"few": "Копіювання {n} записів у {name}…",
+"many": "Копіювання {n} записів у {name}…",
+"one": "Копіювання {n} запису в {name}…",
+"other": "Копіювання {n} запису в {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Не вдалося скопіювати. Буфер обміну використовує інший застосунок, тож спробуйте ще раз.",
 "Couldn't import": "Не вдалося імпортувати",
 "Couldn't import: couldn't find a password or notes column in the header.": "Не вдалося імпортувати: у заголовку не знайдено стовпця з паролем чи нотатками.",
@@ -155,6 +168,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Банківська картка",
 "Crypto Wallet": "Криптогаманець",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+клацання додає або прибирає запис, а Shift+клацання виділяє діапазон. Escape повертає до одного запису.",
 "Current password": "Поточний пароль",
 "Database": "База даних",
 "Date": "Дата",
@@ -365,7 +379,31 @@
 "More actions": "Інші дії",
 "Move to vault": "Перемістити в сейф",
 "Move to vault…": "Перемістити в сейф…",
+"Move {n} items to:": {
+"few": "Перемістити {n} записи в:",
+"many": "Перемістити {n} записів у:",
+"one": "Перемістити {n} запис у:",
+"other": "Перемістити {n} запису в:"
+},
 "Moved to {vault}": "Переміщено в {vault}",
+"Moved {n} items to Recently Deleted": {
+"few": "{n} записи переміщено в «Нещодавно видалені»",
+"many": "{n} записів переміщено в «Нещодавно видалені»",
+"one": "{n} запис переміщено в «Нещодавно видалені»",
+"other": "{n} запису переміщено в «Нещодавно видалені»"
+},
+"Moved {n} items to {name}": {
+"few": "{n} записи переміщено в {name}",
+"many": "{n} записів переміщено в {name}",
+"one": "{n} запис переміщено в {name}",
+"other": "{n} запису переміщено в {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "{n} записи переміщено в {name}.",
+"many": "{n} записів переміщено в {name}.",
+"one": "{n} запис переміщено в {name}.",
+"other": "{n} запису переміщено в {name}."
+},
 "Moved {title} to Recently Deleted": "«{title}» переміщено в «Нещодавно видалені»",
 "My own server": "Власний сервер",
 "Name": "Назва",
@@ -493,6 +531,12 @@
 "Plaintext isn't set up yet": "Plaintext ще не налаштовано",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext заблокувався, перш ніж зміг показати нові коди відновлення, тож старі можуть більше не працювати. Створіть нові ще раз у Налаштування → ваш обліковий запис.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext заблокувався під час імпорту, тож частини даних може бракувати. Перевірте записи, перш ніж імпортувати цей файл знову, і доти не видаляйте файл.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"few": "Plaintext заблокувався під час переміщення {n} записів у {name}, переміщено: {moved}. Ті, що вже були туди скопійовані, зараз завершать переміщення, а решта залишилася на місці.",
+"many": "Plaintext заблокувався під час переміщення {n} записів у {name}, переміщено: {moved}. Ті, що вже були туди скопійовані, зараз завершать переміщення, а решта залишилася на місці.",
+"one": "Plaintext заблокувався під час переміщення {n} запису в {name}, переміщено: {moved}. Ті, що вже були туди скопійовані, зараз завершать переміщення, а решта залишилася на місці.",
+"other": "Plaintext заблокувався під час переміщення {n} запису в {name}, переміщено: {moved}. Ті, що вже були туди скопійовані, зараз завершать переміщення, а решта залишилася на місці."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext заблокувався. Спершу розблокуйте його, а потім додайте обліковий запис.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext сам відкриває лише документи, зображення й медіафайли. Натомість збережіть цей файл і відкривайте його звідти, лише якщо довіряєте йому.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext спершу читає файл і показує, що в ньому є, перш ніж щось імпортувати. З KeePass або KeePassXC експортуйте файл CSV.",
@@ -513,6 +557,7 @@
 "Put everything into": "Помістити все в",
 "Quick Access": "Швидкий доступ",
 "Quit Plaintext": "Завершити роботу Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Повторне шифрування вкладень для {name} ({done} з {total})…",
 "Read more on {host}": "Докладніше на {host}",
 "Reading": "Читання",
 "Recent": "Нещодавні",
@@ -534,6 +579,7 @@
 "Remove {name}?": "Вилучити {name}?",
 "Removed {name}": "{name} вилучено",
 "Removed {name} from {vault}": "{name} вилучено із сейфа {vault}",
+"Removing them from where they were…": "Вилучення їх із попереднього місця…",
 "Rename vault": "Перейменувати сейф",
 "Rename vault…": "Перейменувати сейф…",
 "Replace with a new password": "Замінити новим паролем",
@@ -649,6 +695,7 @@
 "State": "Регіон",
 "Still connecting to {server}…": "Досі триває з’єднання з {server}…",
 "Still importing the last file": "Попередній файл ще імпортується",
+"Still moving the last items": "Попередні записи ще переміщуються",
 "Stop": "Зупинити",
 "Stop importing": "Зупинити імпорт",
 "Stop importing?": "Зупинити імпорт?",
@@ -720,11 +767,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "На екрані немає QR-коду. Відкрийте код на цьому екрані, а потім спробуйте ще раз.",
 "There's no single saved login on this site for that password.": "На цьому сайті немає єдиного збереженого логіна для цього пароля.",
 "There's no vault you can add items to yet.": "Поки немає сейфа, до якого можна додавати записи.",
+"There's no vault you can move them to.": "Немає сейфа, до якого їх можна перемістити.",
 "There’s no other vault you can move it to.": "Немає іншого сейфа, куди можна його перемістити.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Ця людина більше не зможе входити, на її пристроях буде виконано вихід, а її агентів буде вимкнено разом із нею. Це не можна скасувати.",
 "They join from Team in their own Plaintext.": "Людина приєднається з розділу «Команда» у своєму Plaintext.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Оплата команди діятиме для них стільки, скільки вони були в команді, але не довше 30 днів, а потім діятиме їхній власний план. Їхні записи залишаться їхніми.",
 "They manage it from then on.": "Відтоді командою керуватиме ця людина.",
+"They were all in {name} already.": "Усі вони вже були в {name}.",
 "They're in your vaults.": "Вони у ваших сейфах.",
 "This PC": "Цей комп’ютер",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Цьому комп’ютеру не вдалося зберегти, що на ньому виконано вихід з облікового запису {name}, тож після перезапуску він може з’явитися знову. Якщо так станеться, звільніть трохи місця на диску й знову вийдіть із нього.",
@@ -1019,17 +1068,47 @@
 "one": "{n} запис",
 "other": "{n} запису"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "Не вдалося видалити {n} записи: {error}",
+"many": "Не вдалося видалити {n} записів: {error}",
+"one": "Не вдалося видалити {n} запис: {error}",
+"other": "Не вдалося видалити {n} запису: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "Не вдалося перемістити {n} записи в {name}: {failures}",
+"many": "Не вдалося перемістити {n} записів у {name}: {failures}",
+"one": "Не вдалося перемістити {n} запис у {name}: {failures}",
+"other": "Не вдалося перемістити {n} запису в {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "Не вдалося перемістити {n} записи:",
+"many": "Не вдалося перемістити {n} записів:",
+"one": "Не вдалося перемістити {n} запис:",
+"other": "Не вдалося перемістити {n} запису:"
+},
 "{n} items deleted": {
 "few": "Видалено {n} записи",
 "many": "Видалено {n} записів",
 "one": "Видалено {n} запис",
 "other": "Видалено {n} запису"
 },
+"{n} items selected": {
+"few": "Вибрано {n} записи",
+"many": "Вибрано {n} записів",
+"one": "Вибрано {n} запис",
+"other": "Вибрано {n} запису"
+},
 "{n} items to check": {
 "few": "{n} записи для перевірки",
 "many": "{n} записів для перевірки",
 "one": "{n} запис для перевірки",
 "other": "{n} запису для перевірки"
+},
+"{n} items were already there.": {
+"few": "{n} записи вже були там.",
+"many": "{n} записів уже були там.",
+"one": "{n} запис уже був там.",
+"other": "{n} запису вже були там."
 },
 "{n} seats paid for": {
 "few": "Оплачено {n} місця",
@@ -1050,6 +1129,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, оплата закінчилася {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ще не оплачено.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, оплачено до {date}.",
+"{title}: you can only view its vault.": "{title}: сейф цього запису доступний вам лише для перегляду.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "Файл {type}",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, до {date}"

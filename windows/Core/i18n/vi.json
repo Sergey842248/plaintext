@@ -93,11 +93,15 @@
 "Characters": "Ký tự",
 "Check for breached passwords": "Kiểm tra mật khẩu bị lộ",
 "Check for new (F5)": "Kiểm tra mục mới (F5)",
+"Checking {n} items…": {
+"other": "Đang kiểm tra {n} mục…"
+},
 "Checking…": "Đang kiểm tra…",
 "Choose an image": "Chọn hình ảnh",
 "Choose file…": "Chọn tệp…",
 "Choose vault": "Chọn kho",
 "Clear copied secrets": "Xóa dữ liệu bí mật đã sao chép",
+"Close": "Đóng",
 "Commas": "Dấu phẩy",
 "Confirm it's you to add an account": "Xác nhận đó là bạn để thêm tài khoản",
 "Confirm it's you to get your Emergency Kit": "Xác nhận đó là bạn để lấy bộ khẩn cấp",
@@ -114,6 +118,9 @@
 "Copy password": "Sao chép mật khẩu",
 "Copy username": "Sao chép tên người dùng",
 "Copy {label}": "Sao chép {label}",
+"Copying {n} items to {name}…": {
+"other": "Đang sao chép {n} mục sang {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Không sao chép được. Một ứng dụng khác đang dùng bảng nhớ tạm, hãy thử lại.",
 "Couldn't import": "Không nhập được",
 "Couldn't import: couldn't find a password or notes column in the header.": "Không nhập được: không tìm thấy cột mật khẩu hoặc ghi chú trong dòng tiêu đề.",
@@ -149,6 +156,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Thẻ tín dụng",
 "Crypto Wallet": "Ví tiền mã hóa",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+nhấp để thêm hoặc bỏ một mục, và Shift+nhấp để chọn một dải. Escape để quay về một mục.",
 "Current password": "Mật khẩu hiện tại",
 "Database": "Cơ sở dữ liệu",
 "Date": "Ngày",
@@ -350,7 +358,19 @@
 "More actions": "Thao tác khác",
 "Move to vault": "Chuyển đến kho",
 "Move to vault…": "Chuyển đến kho…",
+"Move {n} items to:": {
+"other": "Chuyển {n} mục đến:"
+},
 "Moved to {vault}": "Đã chuyển đến {vault}",
+"Moved {n} items to Recently Deleted": {
+"other": "Đã chuyển {n} mục vào Đã xóa gần đây"
+},
+"Moved {n} items to {name}": {
+"other": "Đã chuyển {n} mục đến {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "Đã chuyển {n} mục đến {name}."
+},
 "Moved {title} to Recently Deleted": "Đã chuyển {title} vào Đã xóa gần đây",
 "My own server": "Máy chủ của riêng tôi",
 "Name": "Tên",
@@ -472,6 +492,9 @@
 "Plaintext isn't set up yet": "Plaintext chưa được thiết lập",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext đã khóa trước khi kịp hiện mã khôi phục mới của bạn, nên các mã cũ có thể không còn hoạt động. Hãy tạo mã mới lần nữa tại Cài đặt → tài khoản của bạn.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext bị khóa trong khi nhập, nên có thể thiếu một phần. Hãy kiểm tra các mục trước khi nhập lại tệp đó, và giữ tệp cho đến lúc ấy.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"other": "Plaintext bị khóa trong khi đang chuyển {n} mục đến {name}, khi đã chuyển được {moved} mục. Những mục đã được sao chép sang đó sẽ hoàn tất việc chuyển ngay bây giờ; các mục còn lại vẫn ở chỗ cũ."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext đã khóa. Hãy mở khóa trước, rồi thêm tài khoản.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext chỉ tự mở tài liệu, hình ảnh và nội dung đa phương tiện. Thay vào đó, hãy lưu tệp này và chỉ mở nó từ đó nếu bạn tin tưởng tệp.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext đọc tệp trước và cho bạn xem nội dung trước khi nhập bất cứ thứ gì. Từ KeePass hoặc KeePassXC, hãy xuất một tệp CSV.",
@@ -492,6 +515,7 @@
 "Put everything into": "Đưa tất cả vào",
 "Quick Access": "Truy cập nhanh",
 "Quit Plaintext": "Thoát Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Đang mã hóa lại tệp đính kèm cho {name} ({done}/{total})…",
 "Read more on {host}": "Đọc thêm trên {host}",
 "Reading": "Đang đọc",
 "Recent": "Gần đây",
@@ -513,6 +537,7 @@
 "Remove {name}?": "Gỡ {name}?",
 "Removed {name}": "Đã gỡ {name}",
 "Removed {name} from {vault}": "Đã gỡ {name} khỏi {vault}",
+"Removing them from where they were…": "Đang gỡ các mục khỏi vị trí cũ…",
 "Rename vault": "Đổi tên kho",
 "Rename vault…": "Đổi tên kho…",
 "Replace with a new password": "Thay bằng mật khẩu mới",
@@ -622,6 +647,7 @@
 "State": "Tỉnh/bang",
 "Still connecting to {server}…": "Vẫn đang kết nối với {server}…",
 "Still importing the last file": "Vẫn đang nhập tệp trước đó",
+"Still moving the last items": "Vẫn đang chuyển các mục lần trước",
 "Stop": "Dừng",
 "Stop importing": "Dừng nhập",
 "Stop importing?": "Dừng nhập?",
@@ -690,11 +716,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Không có mã QR nào trên màn hình. Hãy mở mã trên màn hình này, rồi thử lại.",
 "There's no single saved login on this site for that password.": "Không có đúng một thông tin đăng nhập đã lưu nào trên trang web này cho mật khẩu đó.",
 "There's no vault you can add items to yet.": "Chưa có kho nào bạn có thể thêm mục vào.",
+"There's no vault you can move them to.": "Không có kho nào bạn có thể chuyển các mục này đến.",
 "There’s no other vault you can move it to.": "Không có kho nào khác để bạn chuyển mục đến.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Họ sẽ không đăng nhập được nữa, các thiết bị của họ sẽ bị đăng xuất và các tác nhân của họ cũng bị vô hiệu hóa theo. Không thể hoàn tác việc này.",
 "They join from Team in their own Plaintext.": "Họ tham gia từ mục Nhóm trong Plaintext của họ.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Họ vẫn được nhóm chi trả trong khoảng thời gian bằng thời gian họ ở trong nhóm, tối đa 30 ngày, sau đó gói riêng của họ được áp dụng. Các mục của họ vẫn thuộc về họ.",
 "They manage it from then on.": "Từ đó trở đi họ sẽ quản lý nhóm.",
+"They were all in {name} already.": "Tất cả các mục đã ở trong {name} rồi.",
 "They're in your vaults.": "Các mục đó đã ở trong kho của bạn.",
 "This PC": "Máy tính này",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Máy tính này không lưu được việc đã đăng xuất khỏi {name}, nên tài khoản có thể xuất hiện lại sau khi khởi động lại. Nếu vậy, hãy giải phóng một ít dung lượng ổ đĩa và đăng xuất khỏi tài khoản lần nữa.",
@@ -968,11 +996,26 @@
 "{n} items": {
 "other": "{n} mục"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "Không xóa được {n} mục: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "Không chuyển được {n} mục đến {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "Không chuyển được {n} mục:"
+},
 "{n} items deleted": {
 "other": "Đã xóa {n} mục"
 },
+"{n} items selected": {
+"other": "Đã chọn {n} mục"
+},
 "{n} items to check": {
 "other": "{n} mục cần kiểm tra"
+},
+"{n} items were already there.": {
+"other": "{n} mục đã ở đó rồi."
 },
 "{n} seats paid for": {
 "other": "Đã thanh toán {n} chỗ"
@@ -987,6 +1030,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, khoản thanh toán đã hết hạn vào {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, chưa được thanh toán.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, đã thanh toán đến {date}.",
+"{title}: you can only view its vault.": "{title}: bạn chỉ có thể xem kho của mục này.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "Tệp {type}",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, đến {date}"

@@ -1497,16 +1497,49 @@ impl Acct {
 }
 
 /// Where `move_items` is, for its progress.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(uniffi::Enum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MoveStep {
     /// Pulling the vaults the items are in.
     Checking,
     /// Re-encrypting attachments for the new vault, one file at a time: `done` of `total`.
-    Files { done: usize, total: usize },
+    Files { done: u64, total: u64 },
     /// Pushing the copies to the new vault.
     Copying,
     /// Deleting the originals.
     Removing,
+}
+
+/// Told each step of `move_batch` as it starts, on the move's thread: hand it to the UI thread and return, without
+/// calling back into this `PlaintextApp` (that waits for the move), and don't throw.
+#[uniffi::export(callback_interface)]
+pub trait MoveListener: Send + Sync {
+    fn step(&self, step: MoveStep);
+}
+
+/// One item, for the batch calls (`move_batch`, `trash_batch`).
+#[derive(uniffi::Record, Clone, Debug)]
+pub struct ItemKey {
+    pub account: String,
+    pub vault: String,
+    pub id: String,
+}
+
+/// How one item of a batch call went: its new id (`move_batch`), or why it stayed, as the error's text (what a
+/// `PlaintextError` says), with `locked` for a lock that cut it short.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct BatchResult {
+    pub id: Option<String>,
+    pub error: Option<String>,
+    pub locked: bool,
+}
+
+impl BatchResult {
+    fn of(r: Res<Option<String>>) -> Self {
+        match r {
+            Ok(id) => BatchResult { id, error: None, locked: false },
+            Err(e) => BatchResult { id: None, locked: matches!(e, PlaintextError::Locked), error: Some(e.to_string()) },
+        }
+    }
 }
 
 /// One item of `move_items` on its way.
@@ -3506,7 +3539,7 @@ impl PlaintextApp {
         let (total, mut done) = (moving.iter().map(|m| m.item.files.len()).sum::<usize>(), 0);
         for m in &mut moving {
             for f in std::mem::take(&mut m.item.files) {
-                progress(MoveStep::Files { done, total });
+                progress(MoveStep::Files { done: done as u64, total: total as u64 });
                 done += 1;
                 let r = self.peek(&m.account, |s| Ok(Zeroizing::new(s.download_file(&m.vid, &f)?))).and_then(|data| self.peek(to_account, |s| Ok(s.upload_file(&to, &f.name, &data)?)));
                 match r {
@@ -3991,6 +4024,22 @@ impl PlaintextApp {
             writable(s, vault)?;
             f(s)
         }))
+    }
+}
+
+/// The batch calls for the apps that reach the core through UniFFI (the Windows app).
+#[uniffi::export]
+impl PlaintextApp {
+    /// `move_items`, for UniFFI: each item's new id or why it stayed, in the order given.
+    pub fn move_batch(&self, items: Vec<ItemKey>, to_account: String, to_vault: String, listener: Box<dyn MoveListener>) -> Vec<BatchResult> {
+        let items = items.into_iter().map(|k| (k.account, k.vault, k.id)).collect();
+        self.move_items(items, &to_account, &to_vault, &|s| listener.step(s)).into_iter().map(|r| BatchResult::of(r.map(Some))).collect()
+    }
+
+    /// `trash_items`, for UniFFI: each item's result, in the order given.
+    pub fn trash_batch(&self, items: Vec<ItemKey>, trashed: bool) -> Vec<BatchResult> {
+        let items = items.into_iter().map(|k| (k.account, k.vault, k.id)).collect();
+        self.trash_items(items, trashed).into_iter().map(|r| BatchResult::of(r.map(|()| None))).collect()
     }
 }
 

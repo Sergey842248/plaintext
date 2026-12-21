@@ -383,6 +383,30 @@ Check(moved != null && m.Item(moved)?.Title == "Lease" && m.Toast?.Message == "M
 Check(m.Item(moved!)?.ConcealNotes == true, "with its notes still hidden");
 doc = moved!;
 
+// ----- Selecting many: one batch move, one batch delete with one Undo -----
+var many = new List<ItemRef>();
+foreach (var t in new[] { "Router", "Mail", "Bank" })
+{
+    var r = new ItemRef(acct, vault, Ffi.NewItemId());
+    await m.Save(acct, vault, null, r.Item, Ffi.ItemTemplate("password") with { Title = t });
+    many.Add(r);
+}
+many.Add(doc); // already in Office: skipped
+var moveSteps = new List<MoveStep>();
+var moveCounts = new HashSet<int>();
+var outcome = await m.MoveMany(many, m.Vault(acct, work.Id)!, (s, n) => { lock (moveSteps) moveSteps.Add(s); moveCounts.Add(n); });
+Check(outcome is { Moved: 3, Skipped: 1, Failed.Length: 0, Name: "Office" } && moveCounts.SetEquals(new[] { 3 }), "a batch move moves them all at once and skips the one already there");
+Check(moveSteps.FirstOrDefault() is MoveStep.Checking && moveSteps.Any(s => s is MoveStep.Copying) && moveSteps.LastOrDefault() is MoveStep.Removing, "with its progress by step from the core");
+Check(!m.Running.Contains(Model.MovingMany) && m.InBatch.Count == 0, "and it's done");
+var batched = m.Core.Items(acct, work.Id, "", false).Where(i => i.Title is "Router" or "Mail" or "Bank").Select(i => new ItemRef(acct, work.Id, i.Id)).ToList();
+Check(batched.Count == 3 && many.Take(3).All(r => m.Item(r) == null), "they're in the other vault, not their own");
+var deletedDone = false;
+m.DeleteMany(batched, () => deletedDone = true);
+await Until(() => m.Toast?.Message == "Moved 3 items to Recently Deleted" && m.Toast.Undo != null, "a batch delete offers one Undo");
+Check(deletedDone && batched.All(r => m.Item(r)?.Trashed > 0), "and they're all in Recently Deleted");
+m.Toast!.Undo!();
+await Until(() => batched.All(r => m.Item(r)?.Trashed == 0), "Undo brings them all back");
+
 var plain = Path.Combine(dir, "lease.txt");
 File.WriteAllText(plain, "signed in March");
 m.Attach(doc, plain);

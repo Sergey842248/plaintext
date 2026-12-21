@@ -96,11 +96,18 @@
 "Characters": "Znaki",
 "Check for breached passwords": "Sprawdzaj hasła z wycieków",
 "Check for new (F5)": "Sprawdź, czy są nowe (F5)",
+"Checking {n} items…": {
+"few": "Sprawdzanie {n} elementów…",
+"many": "Sprawdzanie {n} elementów…",
+"one": "Sprawdzanie {n} elementu…",
+"other": "Sprawdzanie {n} elementu…"
+},
 "Checking…": "Sprawdzanie…",
 "Choose an image": "Wybierz obraz",
 "Choose file…": "Wybierz plik…",
 "Choose vault": "Wybierz sejf",
 "Clear copied secrets": "Czyść skopiowane sekrety",
+"Close": "Zamknij",
 "Commas": "Przecinki",
 "Confirm it's you to add an account": "Potwierdź, że to Ty, aby dodać konto",
 "Confirm it's you to get your Emergency Kit": "Potwierdź, że to Ty, aby pobrać zestaw awaryjny",
@@ -117,6 +124,12 @@
 "Copy password": "Kopiuj hasło",
 "Copy username": "Kopiuj nazwę użytkownika",
 "Copy {label}": "Kopiuj: {label}",
+"Copying {n} items to {name}…": {
+"few": "Kopiowanie {n} elementów do sejfu {name}…",
+"many": "Kopiowanie {n} elementów do sejfu {name}…",
+"one": "Kopiowanie {n} elementu do sejfu {name}…",
+"other": "Kopiowanie {n} elementu do sejfu {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Nie udało się skopiować. Inna aplikacja używa schowka, więc spróbuj ponownie.",
 "Couldn't import": "Nie udało się zaimportować",
 "Couldn't import: couldn't find a password or notes column in the header.": "Nie udało się zaimportować: w nagłówku nie ma kolumny z hasłem ani z notatkami.",
@@ -155,6 +168,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Karta kredytowa",
 "Crypto Wallet": "Portfel kryptowalut",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+kliknięcie dodaje lub usuwa element, a Shift+kliknięcie zaznacza zakres. Escape wraca do jednego elementu.",
 "Current password": "Obecne hasło",
 "Database": "Baza danych",
 "Date": "Data",
@@ -365,7 +379,31 @@
 "More actions": "Więcej czynności",
 "Move to vault": "Przenieś do sejfu",
 "Move to vault…": "Przenieś do sejfu…",
+"Move {n} items to:": {
+"few": "Przenieś {n} elementy do:",
+"many": "Przenieś {n} elementów do:",
+"one": "Przenieś {n} element do:",
+"other": "Przenieś {n} elementu do:"
+},
 "Moved to {vault}": "Przeniesiono do sejfu {vault}",
+"Moved {n} items to Recently Deleted": {
+"few": "Przeniesiono {n} elementy do Ostatnio usuniętych",
+"many": "Przeniesiono {n} elementów do Ostatnio usuniętych",
+"one": "Przeniesiono {n} element do Ostatnio usuniętych",
+"other": "Przeniesiono {n} elementu do Ostatnio usuniętych"
+},
+"Moved {n} items to {name}": {
+"few": "Przeniesiono {n} elementy do sejfu {name}",
+"many": "Przeniesiono {n} elementów do sejfu {name}",
+"one": "Przeniesiono {n} element do sejfu {name}",
+"other": "Przeniesiono {n} elementu do sejfu {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "Przeniesiono {n} elementy do sejfu {name}.",
+"many": "Przeniesiono {n} elementów do sejfu {name}.",
+"one": "Przeniesiono {n} element do sejfu {name}.",
+"other": "Przeniesiono {n} elementu do sejfu {name}."
+},
 "Moved {title} to Recently Deleted": "Przeniesiono „{title}” do Ostatnio usuniętych",
 "My own server": "Mój własny serwer",
 "Name": "Nazwa",
@@ -493,6 +531,12 @@
 "Plaintext isn't set up yet": "Plaintext nie jest jeszcze skonfigurowany",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext zablokował się, zanim zdążył pokazać nowe kody odzyskiwania, więc stare mogą już nie działać. Utwórz nowe jeszcze raz w Ustawienia → Twoje konto.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext zablokował się podczas importu, więc części danych może brakować. Sprawdź elementy, zanim ponownie zaimportujesz ten plik, i do tego czasu go zachowaj.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"few": "Plaintext zablokował się podczas przenoszenia {n} elementów do sejfu {name}, po przeniesieniu {moved}. Te, które zdążył tam skopiować, kończą teraz przenoszenie; reszta została na miejscu.",
+"many": "Plaintext zablokował się podczas przenoszenia {n} elementów do sejfu {name}, po przeniesieniu {moved}. Te, które zdążył tam skopiować, kończą teraz przenoszenie; reszta została na miejscu.",
+"one": "Plaintext zablokował się podczas przenoszenia {n} elementu do sejfu {name}, po przeniesieniu {moved}. Te, które zdążył tam skopiować, kończą teraz przenoszenie; reszta została na miejscu.",
+"other": "Plaintext zablokował się podczas przenoszenia {n} elementu do sejfu {name}, po przeniesieniu {moved}. Te, które zdążył tam skopiować, kończą teraz przenoszenie; reszta została na miejscu."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext się zablokował. Najpierw go odblokuj, a potem dodaj konto.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext sam otwiera tylko dokumenty, obrazy i multimedia. Zamiast tego zapisz ten plik i otwórz go z tamtego miejsca tylko wtedy, gdy mu ufasz.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext najpierw odczytuje plik i pokazuje, co w nim jest, zanim cokolwiek zaimportuje. Z KeePass lub KeePassXC wyeksportuj plik CSV.",
@@ -513,6 +557,7 @@
 "Put everything into": "Wszystko do",
 "Quick Access": "Szybki dostęp",
 "Quit Plaintext": "Zakończ Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Ponowne szyfrowanie załączników dla sejfu {name} ({done} z {total})…",
 "Read more on {host}": "Więcej na {host}",
 "Reading": "Odczytywanie",
 "Recent": "Ostatnie",
@@ -534,6 +579,7 @@
 "Remove {name}?": "Usunąć {name}?",
 "Removed {name}": "Usunięto {name}",
 "Removed {name} from {vault}": "Usunięto {name} z sejfu {vault}",
+"Removing them from where they were…": "Usuwanie ich z poprzedniego miejsca…",
 "Rename vault": "Zmień nazwę sejfu",
 "Rename vault…": "Zmień nazwę sejfu…",
 "Replace with a new password": "Zastąp nowym hasłem",
@@ -649,6 +695,7 @@
 "State": "Region",
 "Still connecting to {server}…": "Wciąż trwa łączenie z {server}…",
 "Still importing the last file": "Wciąż trwa importowanie poprzedniego pliku",
+"Still moving the last items": "Wciąż trwa przenoszenie poprzednich elementów",
 "Stop": "Zatrzymaj",
 "Stop importing": "Zatrzymaj importowanie",
 "Stop importing?": "Zatrzymać importowanie?",
@@ -720,11 +767,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Na ekranie nie ma kodu QR. Otwórz kod na tym ekranie i spróbuj ponownie.",
 "There's no single saved login on this site for that password.": "Na tej stronie nie ma dokładnie jednych zapisanych danych logowania z tym hasłem.",
 "There's no vault you can add items to yet.": "Nie ma jeszcze sejfu, do którego możesz dodawać elementy.",
+"There's no vault you can move them to.": "Nie ma sejfu, do którego możesz je przenieść.",
 "There’s no other vault you can move it to.": "Nie ma innego sejfu, do którego można go przenieść.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Ta osoba nie będzie już mogła się logować, jej urządzenia zostaną wylogowane, a jej agenci zostaną wyłączeni razem z nią. Tego nie można cofnąć.",
 "They join from Team in their own Plaintext.": "Ta osoba dołącza w sekcji Zespół w swoim Plaintext.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Zespół opłaca plan tej osoby jeszcze przez tyle czasu, ile w nim była, maksymalnie 30 dni, a potem obowiązuje jej własny plan. Jej elementy pozostają jej.",
 "They manage it from then on.": "Od tej chwili ta osoba nim zarządza.",
+"They were all in {name} already.": "Wszystkie były już w sejfie {name}.",
 "They're in your vaults.": "Są w Twoich sejfach.",
 "This PC": "Ten komputer",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Ten komputer nie mógł zapisać, że wylogował się z konta {name}, więc po ponownym uruchomieniu konto może się znów pojawić. Jeśli tak się stanie, zwolnij trochę miejsca na dysku i wyloguj się z niego ponownie.",
@@ -1019,17 +1068,47 @@
 "one": "{n} element",
 "other": "{n} elementu"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "Nie udało się usunąć {n} elementów: {error}",
+"many": "Nie udało się usunąć {n} elementów: {error}",
+"one": "Nie udało się usunąć {n} elementu: {error}",
+"other": "Nie udało się usunąć {n} elementu: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "Nie udało się przenieść {n} elementów do sejfu {name}: {failures}",
+"many": "Nie udało się przenieść {n} elementów do sejfu {name}: {failures}",
+"one": "Nie udało się przenieść {n} elementu do sejfu {name}: {failures}",
+"other": "Nie udało się przenieść {n} elementu do sejfu {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "Nie udało się przenieść {n} elementów:",
+"many": "Nie udało się przenieść {n} elementów:",
+"one": "Nie udało się przenieść {n} elementu:",
+"other": "Nie udało się przenieść {n} elementu:"
+},
 "{n} items deleted": {
 "few": "Usunięto {n} elementy",
 "many": "Usunięto {n} elementów",
 "one": "Usunięto {n} element",
 "other": "Usunięto {n} elementu"
 },
+"{n} items selected": {
+"few": "Zaznaczono {n} elementy",
+"many": "Zaznaczono {n} elementów",
+"one": "Zaznaczono {n} element",
+"other": "Zaznaczono {n} elementu"
+},
 "{n} items to check": {
 "few": "{n} elementy do sprawdzenia",
 "many": "{n} elementów do sprawdzenia",
 "one": "{n} element do sprawdzenia",
 "other": "{n} elementu do sprawdzenia"
+},
+"{n} items were already there.": {
+"few": "{n} elementy już tam były.",
+"many": "{n} elementów już tam było.",
+"one": "{n} element już tam był.",
+"other": "{n} elementu już tam było."
 },
 "{n} seats paid for": {
 "few": "{n} opłacone miejsca",
@@ -1050,6 +1129,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, opłata wygasła {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, jeszcze nieopłacone.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, opłacone do {date}.",
+"{title}: you can only view its vault.": "„{title}”: możesz tylko przeglądać jego sejf.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "Plik {type}",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, do {date}"

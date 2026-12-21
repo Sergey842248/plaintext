@@ -56,6 +56,9 @@ internal abstract record Filter
 /// <summary><paramref name="Long"/>: a sentence to read and act on (Send feedback's), shown as long as an undo.</summary>
 internal sealed record Toast(string Message, Action? Undo, long Id, bool Long = false);
 
+/// <summary>How a batch move to vault <paramref name="Name"/> went: moved, already there, and the ones that failed ("title: why").</summary>
+internal sealed record MoveOutcome(string Name, int Moved, int Skipped, string[] Failed);
+
 /// <summary>
 /// The app's state, one per process. Rust holds the keys and the vaults; this keeps the lists the window draws, re-read
 /// after every change, and raises <see cref="Changed"/>. Its calls into Rust block, so they run on the thread pool and
@@ -1099,6 +1102,101 @@ internal sealed partial class Model
         Flash(Lf("Moved {title} to Recently Deleted", ("title", Text.Untitled(title))), () => Restore(r));
     });
 
+    static ItemKey[] Keys(IEnumerable<ItemRef> refs) => [.. refs.Select(r => new ItemKey(r.Account, r.Vault, r.Item))];
+
+    /// <summary>The items a batch (<see cref="MoveMany"/>, <see cref="DeleteMany"/>) is working on, by <see cref="ItemRef.Key"/>.</summary>
+    public readonly HashSet<string> InBatch = [];
+
+    /// <summary>
+    /// Delete several items at once (the list's selection), with one Undo for all of them: one pull and one push per vault,
+    /// however many (UI.md "Selecting many"). <paramref name="done"/> runs once they're gone, before the list is read again.
+    /// </summary>
+    public void DeleteMany(IReadOnlyList<ItemRef> refs, Action? done = null) => Act("items-delete", async () =>
+    {
+        var e = epoch;
+        InBatch.UnionWith(refs.Select(r => r.Key));
+        BatchResult[] results;
+        try { results = await Call(c => c.TrashBatch(Keys(refs), true)); }
+        finally { InBatch.ExceptWith(refs.Select(r => r.Key)); }
+        if (epoch != e) return;
+        done?.Invoke();
+        Reload();
+        var gone = refs.Where((_, i) => results[i].Error == null).ToArray();
+        if (results.FirstOrDefault(r => r.Error != null) is { } bad)
+            Say(Lf("{n} items couldn't be deleted: {error}", ("n", refs.Count - gone.Length), ("error", Lookup(bad.Error!))));
+        if (gone.Length > 0)
+            Flash(Lf("Moved {n} items to Recently Deleted", ("n", gone.Length)), () => Act("items-restore", async () =>
+            {
+                // All in one go; the first failure goes on the banner.
+                var back = await Call(c => c.TrashBatch(Keys(gone), false));
+                Reload();
+                if (back.FirstOrDefault(r => r.Error != null) is { } x) Say(Lookup(x.Error!));
+            }));
+    });
+
+    public const string MovingMany = "items-move";
+
+    /// <summary>
+    /// Move several items (the list's selection) to <paramref name="to"/> at once, in a few requests however many, with
+    /// <paramref name="progress"/> told each step and how many items move (UI.md "Selecting many"). Ones already there are
+    /// skipped, ones in a vault you can only view fail, and the ones that fail are listed while the rest stay moved. Null
+    /// when another batch still runs (a toast says so) or a lock cut it short (said after the unlock).
+    /// </summary>
+    public async Task<MoveOutcome?> MoveMany(IReadOnlyList<ItemRef> refs, VaultInfo to, Action<MoveStep, int> progress)
+    {
+        if (!Running.Add(MovingMany)) { Flash(L("Still moving the last items")); return null; }
+        Notify();
+        try
+        {
+            var e = epoch;
+            var titles = Items.ToDictionary(i => new ItemRef(i.AccountId, i.VaultId, i.Id).Key, i => Text.Untitled(i.Title));
+            string Title(ItemRef r) => titles.GetValueOrDefault(r.Key) ?? Text.Untitled("");
+            var name = Text.VaultName((Vault(to.AccountId, to.Id) ?? to).Name);
+            var (skipped, failed, work) = (0, new List<string>(), new List<ItemRef>());
+            foreach (var r in refs)
+            {
+                // The vault itself, through whichever of your accounts it's shared with.
+                if (r.Vault == to.Id) skipped++;
+                else if (!CanWrite(r.Account, r.Vault)) failed.Add(Lf("{title}: you can only view its vault.", ("title", Title(r))));
+                else work.Add(r);
+            }
+            progress(new MoveStep.Checking(), work.Count);
+            BatchResult[] results = [];
+            InBatch.UnionWith(work.Select(r => r.Key));
+            try { if (work.Count > 0) results = await Call(c => c.MoveBatch(Keys(work), to.AccountId, to.Id, new MoveSteps(s => progress(s, work.Count)))); }
+            finally { InBatch.ExceptWith(work.Select(r => r.Key)); }
+            var (moved, cut) = (0, 0);
+            foreach (var (r, res) in work.Zip(results))
+            {
+                if (res.Error == null) { moved++; continue; }
+                if (res.Locked) cut++;
+                failed.Add(Lf("{title}: {error}", ("title", Title(r)), ("error", Lookup(res.Error))));
+            }
+            // Locked meanwhile: said after the unlock. The ones it had already copied finish moving with the unlock's sync.
+            if (epoch != e)
+            {
+                var said = Lf("Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
+                    ("n", refs.Count), ("name", name), ("moved", moved));
+                // Held for when its account unlocks, unless that's now; nothing for an account signed out.
+                if ((moved > 0 || cut > 0) && KnownAccount(to.AccountId) != null)
+                {
+                    if (Locked || Account(to.AccountId) == null) heldWarning = (to.AccountId, said);
+                    else { Reload(); Warn(said); }
+                }
+                return null;
+            }
+            Reload();
+            return new MoveOutcome(name, moved, skipped, [.. failed]);
+        }
+        finally { Running.Remove(MovingMany); Notify(); }
+    }
+
+    /// <summary>The core's move steps, handed on (on the move's thread).</summary>
+    sealed class MoveSteps(Action<MoveStep> step) : MoveListener
+    {
+        public void Step(MoveStep s) { try { step(s); } catch (Exception) { } }
+    }
+
     public void Restore(ItemRef r) => Act("restore/" + r.Key, async () =>
     {
         await Call(c => c.RestoreItem(r.Account, r.Vault, r.Item));
@@ -1235,9 +1333,12 @@ internal sealed partial class Model
     /// Vaults an item in <paramref name="r"/> can move to: writable ones, of any account, but its own. A vault shared
     /// with two of your accounts shows once, through the item's account if it can.
     /// </summary>
-    public IEnumerable<VaultInfo> MoveTargets(ItemRef r) =>
-        Vaults.Where(v => v.Role is Role role && role != Role.Reader && v.Id != r.Vault)
-            .GroupBy(v => v.Id).Select(g => g.FirstOrDefault(v => v.AccountId == r.Account) ?? g.First());
+    public IEnumerable<VaultInfo> MoveTargets(ItemRef r) => MoveTargets(new[] { r });
+
+    /// <summary>Vaults several items can move to: every writable one (each one already there is skipped), or for one item all but its own.</summary>
+    public IEnumerable<VaultInfo> MoveTargets(IReadOnlyList<ItemRef> refs) =>
+        Vaults.Where(v => v.Role is Role role && role != Role.Reader && !(refs.Count == 1 && v.Id == refs[0].Vault))
+            .GroupBy(v => v.Id).Select(g => g.FirstOrDefault(v => v.AccountId == refs[0].Account) ?? g.First());
 
     /// <summary>Move an item to another vault (another account's too); <paramref name="moved"/> gets where it is now.</summary>
     public void Move(ItemRef r, VaultInfo to, Action<ItemRef>? moved = null) => Act("move/" + r.Key, async () =>

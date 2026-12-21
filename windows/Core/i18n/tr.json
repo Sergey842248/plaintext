@@ -94,11 +94,16 @@
 "Characters": "Karakterler",
 "Check for breached passwords": "Sızdırılmış parolaları kontrol et",
 "Check for new (F5)": "Yenileri kontrol et (F5)",
+"Checking {n} items…": {
+"one": "{n} öğe kontrol ediliyor…",
+"other": "{n} öğe kontrol ediliyor…"
+},
 "Checking…": "Kontrol ediliyor…",
 "Choose an image": "Bir resim seçin",
 "Choose file…": "Dosya seç…",
 "Choose vault": "Kasa seç",
 "Clear copied secrets": "Kopyalanan gizli bilgileri temizle",
+"Close": "Kapat",
 "Commas": "Virgüller",
 "Confirm it's you to add an account": "Hesap eklemek için siz olduğunuzu onaylayın",
 "Confirm it's you to get your Emergency Kit": "Acil durum kitinizi almak için siz olduğunuzu onaylayın",
@@ -115,6 +120,10 @@
 "Copy password": "Parolayı kopyala",
 "Copy username": "Kullanıcı adını kopyala",
 "Copy {label}": "{label} alanını kopyala",
+"Copying {n} items to {name}…": {
+"one": "{n} öğe {name} kasasına kopyalanıyor…",
+"other": "{n} öğe {name} kasasına kopyalanıyor…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Kopyalanamadı. Panoyu başka bir uygulama kullanıyor, tekrar deneyin.",
 "Couldn't import": "İçe aktarılamadı",
 "Couldn't import: couldn't find a password or notes column in the header.": "İçe aktarılamadı: başlık satırında parola veya not sütunu bulunamadı.",
@@ -151,6 +160,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Kredi Kartı",
 "Crypto Wallet": "Kripto Cüzdanı",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+tıklama bir öğe ekler veya çıkarır, Shift+tıklama ise bir aralık seçer. Escape tek öğeye geri döner.",
 "Current password": "Mevcut parola",
 "Database": "Veritabanı",
 "Date": "Tarih",
@@ -355,7 +365,23 @@
 "More actions": "Diğer işlemler",
 "Move to vault": "Kasaya taşı",
 "Move to vault…": "Kasaya taşı…",
+"Move {n} items to:": {
+"one": "{n} öğeyi şuraya taşı:",
+"other": "{n} öğeyi şuraya taşı:"
+},
 "Moved to {vault}": "{vault} kasasına taşındı",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} öğe Son Silinenler’e taşındı",
+"other": "{n} öğe Son Silinenler’e taşındı"
+},
+"Moved {n} items to {name}": {
+"one": "{n} öğe {name} kasasına taşındı",
+"other": "{n} öğe {name} kasasına taşındı"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} öğe {name} kasasına taşındı.",
+"other": "{n} öğe {name} kasasına taşındı."
+},
 "Moved {title} to Recently Deleted": "{title}, Son Silinenler’e taşındı",
 "My own server": "Kendi sunucum",
 "Name": "Ad",
@@ -479,6 +505,10 @@
 "Plaintext isn't set up yet": "Plaintext henüz kurulmadı",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext, yeni kurtarma kodlarınızı gösteremeden kilitlendi, bu yüzden eskileri artık çalışmayabilir. Ayarlar → hesabınız altında yeniden yenilerini oluşturun.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext içe aktarma sırasında kilitlendi, bu yüzden bir kısmı eksik olabilir. O dosyayı yeniden içe aktarmadan önce öğelerinizi kontrol edin ve o zamana kadar dosyayı saklayın.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "Plaintext, {n} öğeyi {name} kasasına taşırken kilitlendi; {moved} öğe taşınmıştı. Oraya önceden kopyalananların taşınması şimdi tamamlanır; geri kalanlar oldukları yerde kaldı.",
+"other": "Plaintext, {n} öğeyi {name} kasasına taşırken kilitlendi; {moved} öğe taşınmıştı. Oraya önceden kopyalananların taşınması şimdi tamamlanır; geri kalanlar oldukları yerde kaldı."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext kilitlendi. Önce kilidini açın, ardından hesabı ekleyin.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext yalnızca belgeleri, resimleri ve medyayı kendisi açar. Bunun yerine bu dosyayı kaydedin ve yalnızca güveniyorsanız oradan açın.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext, herhangi bir şeyi içe aktarmadan önce dosyayı okur ve içinde ne olduğunu gösterir. KeePass veya KeePassXC’ten bir CSV dosyası dışa aktarın.",
@@ -499,6 +529,7 @@
 "Put everything into": "Her şeyi şuraya koy",
 "Quick Access": "Hızlı Erişim",
 "Quit Plaintext": "Plaintext’ten çık",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Ekler {name} için yeniden şifreleniyor ({done}/{total})…",
 "Read more on {host}": "{host} üzerinde devamını okuyun",
 "Reading": "Okunuyor",
 "Recent": "Son kullanılanlar",
@@ -520,6 +551,7 @@
 "Remove {name}?": "{name} çıkarılsın mı?",
 "Removed {name}": "{name} kaldırıldı",
 "Removed {name} from {vault}": "{name}, {vault} kasasından çıkarıldı",
+"Removing them from where they were…": "Öğeler eski yerlerinden kaldırılıyor…",
 "Rename vault": "Kasayı yeniden adlandır",
 "Rename vault…": "Kasayı yeniden adlandır…",
 "Replace with a new password": "Yeni bir parolayla değiştir",
@@ -631,6 +663,7 @@
 "State": "Eyalet",
 "Still connecting to {server}…": "{server} sunucusuna hâlâ bağlanılıyor…",
 "Still importing the last file": "Son dosya hâlâ içe aktarılıyor",
+"Still moving the last items": "Son öğeler hâlâ taşınıyor",
 "Stop": "Durdur",
 "Stop importing": "İçe aktarmayı durdur",
 "Stop importing?": "İçe aktarma durdurulsun mu?",
@@ -700,11 +733,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Ekranda QR kodu yok. Kodu bu ekranda açın, ardından tekrar deneyin.",
 "There's no single saved login on this site for that password.": "Bu sitede o parola için tek bir kayıtlı giriş bilgisi yok.",
 "There's no vault you can add items to yet.": "Henüz öğe ekleyebileceğiniz bir kasa yok.",
+"There's no vault you can move them to.": "Onları taşıyabileceğiniz bir kasa yok.",
 "There’s no other vault you can move it to.": "Öğeyi taşıyabileceğiniz başka bir kasa yok.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Bu kişi artık oturum açamaz, cihazlarının oturumu kapatılır ve ajanları da onunla birlikte devre dışı bırakılır. Bu işlem geri alınamaz.",
 "They join from Team in their own Plaintext.": "Kendi Plaintext’lerinde Ekip bölümünden katılırlar.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Ekipte kaldıkları süre kadar, en fazla 30 gün boyunca ekibin kapsamını korurlar; sonra kendi planları geçerli olur. Öğeleri kendilerinde kalır.",
 "They manage it from then on.": "Bundan sonra ekibi o yönetir.",
+"They were all in {name} already.": "Hepsi zaten {name} kasasındaydı.",
 "They're in your vaults.": "Öğeler kasalarınızda.",
 "This PC": "Bu bilgisayar",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Bu bilgisayar, {name} hesabından oturumu kapattığını kaydedemedi, bu yüzden yeniden başlatmadan sonra hesabı tekrar gösterebilir. Böyle olursa diskte biraz yer açın ve hesabın oturumunu yeniden kapatın.",
@@ -985,13 +1020,33 @@
 "one": "{n} öğe",
 "other": "{n} öğe"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} öğe silinemedi: {error}",
+"other": "{n} öğe silinemedi: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} öğe {name} kasasına taşınamadı: {failures}",
+"other": "{n} öğe {name} kasasına taşınamadı: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} öğe taşınamadı:",
+"other": "{n} öğe taşınamadı:"
+},
 "{n} items deleted": {
 "one": "{n} öğe silindi",
 "other": "{n} öğe silindi"
 },
+"{n} items selected": {
+"one": "{n} öğe seçildi",
+"other": "{n} öğe seçildi"
+},
 "{n} items to check": {
 "one": "Kontrol edilecek {n} öğe",
 "other": "Kontrol edilecek {n} öğe"
+},
+"{n} items were already there.": {
+"one": "{n} öğe zaten oradaydı.",
+"other": "{n} öğe zaten oradaydı."
 },
 "{n} seats paid for": {
 "one": "{n} koltuk ödendi",
@@ -1008,6 +1063,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, ödemesi {date} tarihinde sona erdi.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ödemesi henüz yapılmadı.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, ödemesi {date} tarihine kadar yapıldı.",
+"{title}: you can only view its vault.": "{title}: kasasını yalnızca görüntüleyebilirsiniz.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "{type} dosyası",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, {date} tarihine kadar"

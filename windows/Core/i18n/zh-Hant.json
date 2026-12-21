@@ -93,11 +93,15 @@
 "Characters": "字元",
 "Check for breached passwords": "檢查已外洩的密碼",
 "Check for new (F5)": "檢查新內容（F5）",
+"Checking {n} items…": {
+"other": "正在檢查 {n} 個項目…"
+},
 "Checking…": "正在檢查…",
 "Choose an image": "選擇圖片",
 "Choose file…": "選擇檔案…",
 "Choose vault": "選擇保險庫",
 "Clear copied secrets": "清除複製的機密資料",
+"Close": "關閉",
 "Commas": "逗號",
 "Confirm it's you to add an account": "確認是你本人以新增帳號",
 "Confirm it's you to get your Emergency Kit": "確認是你本人以取得緊急工具包",
@@ -114,6 +118,9 @@
 "Copy password": "複製密碼",
 "Copy username": "複製使用者名稱",
 "Copy {label}": "複製{label}",
+"Copying {n} items to {name}…": {
+"other": "正在將 {n} 個項目複製到 {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "無法複製。另一個應用程式正在使用剪貼簿，請再試一次。",
 "Couldn't import": "無法匯入",
 "Couldn't import: couldn't find a password or notes column in the header.": "無法匯入：標頭中找不到密碼欄或備註欄。",
@@ -149,6 +156,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "信用卡",
 "Crypto Wallet": "加密貨幣錢包",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "按住 Ctrl 再按一下可加入或移除項目，按住 Shift 再按一下可選取範圍。按 Escape 回到只選一個。",
 "Current password": "目前的密碼",
 "Database": "資料庫",
 "Date": "日期",
@@ -350,7 +358,19 @@
 "More actions": "更多動作",
 "Move to vault": "移到保險庫",
 "Move to vault…": "移到保險庫…",
+"Move {n} items to:": {
+"other": "將 {n} 個項目移到："
+},
 "Moved to {vault}": "已移到 {vault}",
+"Moved {n} items to Recently Deleted": {
+"other": "已將 {n} 個項目移到「最近刪除」"
+},
+"Moved {n} items to {name}": {
+"other": "已將 {n} 個項目移到 {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "已將 {n} 個項目移到 {name}。"
+},
 "Moved {title} to Recently Deleted": "已將「{title}」移到「最近刪除」",
 "My own server": "我自己的伺服器",
 "Name": "名稱",
@@ -472,6 +492,9 @@
 "Plaintext isn't set up yet": "Plaintext 尚未設定",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext 在顯示你的新復原碼之前就鎖定了，所以舊的復原碼可能已經失效。請在「設定」→ 你的帳號中再產生一次新的復原碼。",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext 在匯入期間鎖定了，所以有些內容可能缺漏。再次匯入這個檔案之前，請先檢查你的項目，在那之前請保留檔案。",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"other": "Plaintext 在將 {n} 個項目移到 {name} 時鎖定了，已移動 {moved} 個。已經複製過去的項目現在會完成移動；其餘的留在原處。"
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext 已鎖定。請先解鎖，再新增帳號。",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext 只會自行開啟文件、圖片和媒體。請改為儲存這個檔案，而且只有在你信任它時才從儲存位置開啟。",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext 會先讀取檔案，在匯入任何內容之前顯示其中有什麼。若是 KeePass 或 KeePassXC，請匯出 CSV 檔案。",
@@ -492,6 +515,7 @@
 "Put everything into": "全部匯入到",
 "Quick Access": "快速存取",
 "Quit Plaintext": "結束 Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "正在為 {name} 重新加密附件（第 {done} 個，共 {total} 個）…",
 "Read more on {host}": "在 {host} 上閱讀更多",
 "Reading": "正在讀取",
 "Recent": "最近使用",
@@ -513,6 +537,7 @@
 "Remove {name}?": "要移除 {name} 嗎？",
 "Removed {name}": "已移除 {name}",
 "Removed {name} from {vault}": "已將 {name} 從 {vault} 移除",
+"Removing them from where they were…": "正在將它們從原本的位置移除…",
 "Rename vault": "重新命名保險庫",
 "Rename vault…": "重新命名保險庫…",
 "Replace with a new password": "換成新密碼",
@@ -622,6 +647,7 @@
 "State": "州/省",
 "Still connecting to {server}…": "仍在連線到 {server}…",
 "Still importing the last file": "仍在匯入上一個檔案",
+"Still moving the last items": "仍在移動最後幾個項目",
 "Stop": "停止",
 "Stop importing": "停止匯入",
 "Stop importing?": "要停止匯入嗎？",
@@ -690,11 +716,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "螢幕上沒有 QR 碼。請在這個螢幕上開啟代碼，然後再試一次。",
 "There's no single saved login on this site for that password.": "這個網站上沒有唯一一筆對應這組密碼的已儲存登入資料。",
 "There's no vault you can add items to yet.": "還沒有可以新增項目的保險庫。",
+"There's no vault you can move them to.": "沒有可以讓你移入的保險庫。",
 "There’s no other vault you can move it to.": "沒有其他可以移入的保險庫。",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "對方將無法再登入，對方的裝置會被登出，對方的代理程式也會一併停用。這個動作無法復原。",
 "They join from Team in their own Plaintext.": "對方會在自己的 Plaintext 中從「團隊」加入。",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "對方在團隊中待了多久，就能繼續享有多久的團隊付費，最多 30 天，之後改用對方自己的方案。對方的項目仍歸對方所有。",
 "They manage it from then on.": "之後由對方管理。",
+"They were all in {name} already.": "它們本來就都在 {name} 中。",
 "They're in your vaults.": "它們已在你的保險庫中。",
 "This PC": "這台電腦",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "這台電腦無法儲存已登出 {name} 的狀態，所以重新啟動後可能會再次顯示這個帳號。如果發生這種情況，請釋出一些磁碟空間，然後再次登出它。",
@@ -968,11 +996,26 @@
 "{n} items": {
 "other": "{n} 個項目"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "有 {n} 個項目無法刪除：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "有 {n} 個項目無法移到 {name}：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "有 {n} 個項目無法移動："
+},
 "{n} items deleted": {
 "other": "已刪除 {n} 個項目"
 },
+"{n} items selected": {
+"other": "已選取 {n} 個項目"
+},
 "{n} items to check": {
 "other": "{n} 個項目待檢查"
+},
+"{n} items were already there.": {
+"other": "有 {n} 個項目本來就在那裡。"
 },
 "{n} seats paid for": {
 "other": "已付費 {n} 個席位"
@@ -987,6 +1030,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付費已於 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付費。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}，已付費至 {date}。",
+"{title}: you can only view its vault.": "{title}：你只能檢視它所在的保險庫。",
+"{title}: {error}": "{title}：{error}",
 "{type} file": "{type} 檔案",
 "{vault}: {role}": "{vault}：{role}",
 "{vault}: {role}, until {date}": "{vault}：{role}，直到 {date}"

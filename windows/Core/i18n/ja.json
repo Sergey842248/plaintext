@@ -93,11 +93,15 @@
 "Characters": "文字",
 "Check for breached passwords": "漏洩したパスワードをチェック",
 "Check for new (F5)": "新着を確認（F5）",
+"Checking {n} items…": {
+"other": "{n}件のアイテムをチェックしています…"
+},
 "Checking…": "チェックしています…",
 "Choose an image": "画像を選択",
 "Choose file…": "ファイルを選択…",
 "Choose vault": "保管庫を選択",
 "Clear copied secrets": "コピーした機密情報を消去",
+"Close": "閉じる",
 "Commas": "カンマ",
 "Confirm it's you to add an account": "アカウントを追加するための本人確認",
 "Confirm it's you to get your Emergency Kit": "緊急キットを入手するための本人確認",
@@ -114,6 +118,9 @@
 "Copy password": "パスワードをコピー",
 "Copy username": "ユーザー名をコピー",
 "Copy {label}": "{label}をコピー",
+"Copying {n} items to {name}…": {
+"other": "{n}件のアイテムを{name}にコピーしています…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "コピーできませんでした。別のアプリがクリップボードを使用しているので、もう一度お試しください。",
 "Couldn't import": "読み込めませんでした",
 "Couldn't import: couldn't find a password or notes column in the header.": "読み込めませんでした：ヘッダーにパスワードまたはメモの列が見つかりません。",
@@ -149,6 +156,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "クレジットカード",
 "Crypto Wallet": "暗号資産ウォレット",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+クリックでアイテムを追加・解除し、Shift+クリックで範囲を選択します。Escapeで1つの選択に戻ります。",
 "Current password": "現在のパスワード",
 "Database": "データベース",
 "Date": "日付",
@@ -350,7 +358,19 @@
 "More actions": "その他の操作",
 "Move to vault": "保管庫に移動",
 "Move to vault…": "保管庫に移動…",
+"Move {n} items to:": {
+"other": "{n}件のアイテムの移動先："
+},
 "Moved to {vault}": "{vault}に移動しました",
+"Moved {n} items to Recently Deleted": {
+"other": "{n}件のアイテムを「最近削除した項目」に移動しました"
+},
+"Moved {n} items to {name}": {
+"other": "{n}件のアイテムを{name}に移動しました"
+},
+"Moved {n} items to {name}.": {
+"other": "{n}件のアイテムを{name}に移動しました。"
+},
 "Moved {title} to Recently Deleted": "{title}を「最近削除した項目」に移動しました",
 "My own server": "自分のサーバー",
 "Name": "名前",
@@ -472,6 +492,9 @@
 "Plaintext isn't set up yet": "Plaintextはまだ設定されていません",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "新しいリカバリーコードを表示する前にPlaintextがロックされたため、以前のコードは使えなくなっている可能性があります。「設定」→ 自分のアカウントで、もう一度新しいコードを作成してください。",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "読み込み中にPlaintextがロックされたため、一部が欠けている可能性があります。そのファイルをもう一度読み込む前にアイテムを確認し、それまではファイルを残しておいてください。",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"other": "{n}件のアイテムを{name}に移動中にPlaintextがロックされました（{moved}件は移動済み）。すでにコピーされていたアイテムは今から移動を完了し、残りは元の場所にあります。"
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintextがロックされました。先にロックを解除してから、アカウントを追加してください。",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintextが自分で開くのは、ドキュメント、画像、メディアだけです。このファイルは保存し、信頼できる場合にだけ保存先から開いてください。",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintextは何かを読み込む前に、まずファイルを読み取って中身を表示します。KeePassやKeePassXCからは、CSVファイルを書き出してください。",
@@ -492,6 +515,7 @@
 "Put everything into": "すべての読み込み先",
 "Quick Access": "クイックアクセス",
 "Quit Plaintext": "Plaintextを終了",
+"Re-encrypting attachments for {name} ({done} of {total})…": "{name}用に添付ファイルを暗号化し直しています（{done}/{total}）…",
 "Read more on {host}": "{host}で詳しく見る",
 "Reading": "読み取っています",
 "Recent": "最近使用",
@@ -513,6 +537,7 @@
 "Remove {name}?": "{name}を外しますか？",
 "Removed {name}": "{name}を削除しました",
 "Removed {name} from {vault}": "{vault}から{name}を外しました",
+"Removing them from where they were…": "元の場所から削除しています…",
 "Rename vault": "保管庫の名前を変更",
 "Rename vault…": "保管庫の名前を変更…",
 "Replace with a new password": "新しいパスワードに置き換える",
@@ -622,6 +647,7 @@
 "State": "州・地域",
 "Still connecting to {server}…": "まだ{server}に接続しています…",
 "Still importing the last file": "前回のファイルをまだ読み込んでいます",
+"Still moving the last items": "前回のアイテムをまだ移動しています",
 "Stop": "中止",
 "Stop importing": "読み込みを中止",
 "Stop importing?": "読み込みを中止しますか？",
@@ -690,11 +716,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "画面にQRコードがありません。この画面にコードを表示してから、もう一度お試しください。",
 "There's no single saved login on this site for that password.": "このサイトに保存されたログインのうち、そのパスワードに対応するものを1つに特定できません。",
 "There's no vault you can add items to yet.": "アイテムを追加できる保管庫はまだありません。",
+"There's no vault you can move them to.": "移動先にできる保管庫がありません。",
 "There’s no other vault you can move it to.": "移動先にできる保管庫がほかにありません。",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "このユーザーは今後サインインできなくなり、そのデバイスはサインアウトされ、そのエージェントも一緒に無効になります。この操作は取り消せません。",
 "They join from Team in their own Plaintext.": "相手は自分のPlaintextの「チーム」から参加します。",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "在籍していた期間と同じ長さ（最大30日）はチームの支払いが続き、その後は本人のプランが適用されます。アイテムは引き続き本人のものです。",
 "They manage it from then on.": "以後はその人がチームを管理します。",
+"They were all in {name} already.": "すべてすでに{name}にありました。",
 "They're in your vaults.": "読み込んだアイテムは保管庫にあります。",
 "This PC": "このPC",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "{name}からサインアウトしたことをこのPCに保存できなかったため、再起動後にそのアカウントがまた表示される場合があります。その場合は、ディスクの空き容量を増やしてから、もう一度サインアウトしてください。",
@@ -968,11 +996,26 @@
 "{n} items": {
 "other": "アイテム{n}件"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "{n}件のアイテムを削除できませんでした：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "{n}件のアイテムを{name}に移動できませんでした：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "{n}件のアイテムを移動できませんでした："
+},
 "{n} items deleted": {
 "other": "削除したアイテム{n}件"
 },
+"{n} items selected": {
+"other": "{n}件のアイテムを選択中"
+},
 "{n} items to check": {
 "other": "確認が必要なアイテム{n}件"
+},
+"{n} items were already there.": {
+"other": "{n}件のアイテムはすでに移動先にありました。"
 },
 "{n} seats paid for": {
 "other": "支払い済み{n}席"
@@ -987,6 +1030,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}、支払いは{date}に期限切れになりました。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}、まだ支払いはされていません。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}、{date}まで支払い済みです。",
+"{title}: you can only view its vault.": "{title}：保管庫は閲覧のみ可能です。",
+"{title}: {error}": "{title}：{error}",
 "{type} file": "{type}ファイル",
 "{vault}: {role}": "{vault}：{role}",
 "{vault}: {role}, until {date}": "{vault}：{role}、{date}まで"

@@ -94,11 +94,16 @@
 "Characters": "Tekens",
 "Check for breached passwords": "Controleren op gelekte wachtwoorden",
 "Check for new (F5)": "Controleren op nieuwe (F5)",
+"Checking {n} items…": {
+"one": "{n} item controleren…",
+"other": "{n} items controleren…"
+},
 "Checking…": "Controleren…",
 "Choose an image": "Afbeelding kiezen",
 "Choose file…": "Kies bestand…",
 "Choose vault": "Kluis kiezen",
 "Clear copied secrets": "Gekopieerde geheimen wissen",
+"Close": "Sluiten",
 "Commas": "Komma’s",
 "Confirm it's you to add an account": "Bevestig dat jij het bent om een account toe te voegen",
 "Confirm it's you to get your Emergency Kit": "Bevestig dat jij het bent om je noodkit op te halen",
@@ -115,6 +120,10 @@
 "Copy password": "Wachtwoord kopiëren",
 "Copy username": "Gebruikersnaam kopiëren",
 "Copy {label}": "{label} kopiëren",
+"Copying {n} items to {name}…": {
+"one": "{n} item kopiëren naar {name}…",
+"other": "{n} items kopiëren naar {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Kopiëren lukte niet. Een andere app gebruikt het klembord, dus probeer het opnieuw.",
 "Couldn't import": "Importeren lukte niet",
 "Couldn't import: couldn't find a password or notes column in the header.": "Importeren lukte niet: geen kolom voor wachtwoord of notities gevonden in de koprij.",
@@ -151,6 +160,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Creditcard",
 "Crypto Wallet": "Cryptowallet",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+klik voegt een item toe of haalt het weg, en Shift+klik selecteert een reeks. Escape gaat terug naar één.",
 "Current password": "Huidig wachtwoord",
 "Database": "Database",
 "Date": "Datum",
@@ -355,7 +365,23 @@
 "More actions": "Meer acties",
 "Move to vault": "Naar kluis verplaatsen",
 "Move to vault…": "Naar kluis verplaatsen…",
+"Move {n} items to:": {
+"one": "{n} item verplaatsen naar:",
+"other": "{n} items verplaatsen naar:"
+},
 "Moved to {vault}": "Verplaatst naar {vault}",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} item verplaatst naar Recent verwijderd",
+"other": "{n} items verplaatst naar Recent verwijderd"
+},
+"Moved {n} items to {name}": {
+"one": "{n} item verplaatst naar {name}",
+"other": "{n} items verplaatst naar {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} item verplaatst naar {name}.",
+"other": "{n} items verplaatst naar {name}."
+},
 "Moved {title} to Recently Deleted": "{title} verplaatst naar Recent verwijderd",
 "My own server": "Mijn eigen server",
 "Name": "Naam",
@@ -479,6 +505,10 @@
 "Plaintext isn't set up yet": "Plaintext is nog niet ingesteld",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext is vergrendeld voordat je nieuwe herstelcodes konden worden getoond, dus de oude werken misschien niet meer. Maak opnieuw nieuwe aan via Instellingen → je account.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext werd tijdens het importeren vergrendeld, dus er kan iets ontbreken. Controleer je items voordat je dat bestand opnieuw importeert, en bewaar het bestand tot dan.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "Plaintext is vergrendeld tijdens het verplaatsen van {n} item naar {name}, met {moved} verplaatst. Wat al daarheen was gekopieerd, wordt nu verder verplaatst; de rest is gebleven waar het stond.",
+"other": "Plaintext is vergrendeld tijdens het verplaatsen van {n} items naar {name}, met {moved} verplaatst. Wat al daarheen was gekopieerd, wordt nu verder verplaatst; de rest is gebleven waar het stond."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext is vergrendeld. Ontgrendel het eerst en voeg dan het account toe.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext opent zelf alleen documenten, afbeeldingen en media. Sla dit bestand in plaats daarvan op, en open het daar alleen als je het vertrouwt.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext leest eerst het bestand en laat zien wat erin staat voordat er iets wordt geïmporteerd. Exporteer vanuit KeePass of KeePassXC een CSV-bestand.",
@@ -499,6 +529,7 @@
 "Put everything into": "Alles plaatsen in",
 "Quick Access": "Snelle toegang",
 "Quit Plaintext": "Plaintext afsluiten",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Bijlagen opnieuw versleutelen voor {name} ({done} van {total})…",
 "Read more on {host}": "Lees meer op {host}",
 "Reading": "Lezen",
 "Recent": "Recent",
@@ -520,6 +551,7 @@
 "Remove {name}?": "{name} verwijderen?",
 "Removed {name}": "{name} verwijderd",
 "Removed {name} from {vault}": "{name} verwijderd uit {vault}",
+"Removing them from where they were…": "Ze weghalen waar ze stonden…",
 "Rename vault": "Kluis hernoemen",
 "Rename vault…": "Kluis hernoemen…",
 "Replace with a new password": "Vervangen door een nieuw wachtwoord",
@@ -631,6 +663,7 @@
 "State": "Staat/provincie",
 "Still connecting to {server}…": "Nog bezig met verbinden met {server}…",
 "Still importing the last file": "Het vorige bestand wordt nog geïmporteerd",
+"Still moving the last items": "De vorige items worden nog verplaatst",
 "Stop": "Stoppen",
 "Stop importing": "Importeren stoppen",
 "Stop importing?": "Importeren stoppen?",
@@ -700,11 +733,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Er staat geen QR-code op het scherm. Open de code op dit scherm en probeer het opnieuw.",
 "There's no single saved login on this site for that password.": "Er is op deze site niet precies één opgeslagen login voor dat wachtwoord.",
 "There's no vault you can add items to yet.": "Er is nog geen kluis waar je items aan kunt toevoegen.",
+"There's no vault you can move them to.": "Er is geen kluis waar je ze naartoe kunt verplaatsen.",
 "There’s no other vault you can move it to.": "Er is geen andere kluis waar je het naartoe kunt verplaatsen.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Diegene kan niet meer inloggen, de apparaten worden uitgelogd en de bijbehorende agents worden ook uitgeschakeld. Dit kan niet ongedaan worden gemaakt.",
 "They join from Team in their own Plaintext.": "Diegene neemt deel via Team in diens eigen Plaintext.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Diegene blijft door het team gedekt zolang die erin zat, tot 30 dagen, daarna geldt diens eigen plan. Diens items blijven van diegene.",
 "They manage it from then on.": "Diegene beheert het vanaf dan.",
+"They were all in {name} already.": "Ze stonden allemaal al in {name}.",
 "They're in your vaults.": "Ze staan in je kluizen.",
 "This PC": "Deze pc",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Deze pc kon niet opslaan dat hij is uitgelogd bij {name}, dus het account kan na een herstart weer verschijnen. Gebeurt dat, maak dan wat schijfruimte vrij en log er opnieuw uit.",
@@ -985,13 +1020,33 @@
 "one": "{n} item",
 "other": "{n} items"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} item kon niet worden verwijderd: {error}",
+"other": "{n} items konden niet worden verwijderd: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} item kon niet worden verplaatst naar {name}: {failures}",
+"other": "{n} items konden niet worden verplaatst naar {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} item kon niet worden verplaatst:",
+"other": "{n} items konden niet worden verplaatst:"
+},
 "{n} items deleted": {
 "one": "{n} item verwijderd",
 "other": "{n} items verwijderd"
 },
+"{n} items selected": {
+"one": "{n} item geselecteerd",
+"other": "{n} items geselecteerd"
+},
 "{n} items to check": {
 "one": "{n} item om te controleren",
 "other": "{n} items om te controleren"
+},
+"{n} items were already there.": {
+"one": "{n} item stond er al.",
+"other": "{n} items stonden er al."
 },
 "{n} seats paid for": {
 "one": "{n} plaats betaald",
@@ -1008,6 +1063,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, de betaling is op {date} verlopen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, nog niet betaald.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, betaald tot {date}.",
+"{title}: you can only view its vault.": "{title}: je kunt de kluis ervan alleen bekijken.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "{type}-bestand",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, tot {date}"

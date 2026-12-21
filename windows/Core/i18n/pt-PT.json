@@ -94,11 +94,16 @@
 "Characters": "Caracteres",
 "Check for breached passwords": "Procurar palavras-passe comprometidas",
 "Check for new (F5)": "Procurar novos (F5)",
+"Checking {n} items…": {
+"one": "A verificar {n} item…",
+"other": "A verificar {n} itens…"
+},
 "Checking…": "A verificar…",
 "Choose an image": "Escolher uma imagem",
 "Choose file…": "Escolher ficheiro…",
 "Choose vault": "Escolher cofre",
 "Clear copied secrets": "Limpar segredos copiados",
+"Close": "Fechar",
 "Commas": "Vírgulas",
 "Confirm it's you to add an account": "Confirme a sua identidade para adicionar uma conta",
 "Confirm it's you to get your Emergency Kit": "Confirme a sua identidade para obter o seu kit de emergência",
@@ -115,6 +120,10 @@
 "Copy password": "Copiar palavra-passe",
 "Copy username": "Copiar nome de utilizador",
 "Copy {label}": "Copiar {label}",
+"Copying {n} items to {name}…": {
+"one": "A copiar {n} item para {name}…",
+"other": "A copiar {n} itens para {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Não foi possível copiar. Outra aplicação está a usar a área de transferência, por isso tente novamente.",
 "Couldn't import": "Não foi possível importar",
 "Couldn't import: couldn't find a password or notes column in the header.": "Não foi possível importar: não foi encontrada uma coluna de palavra-passe ou de notas no cabeçalho.",
@@ -151,6 +160,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Cartão de crédito",
 "Crypto Wallet": "Carteira de criptomoedas",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+clique adiciona ou remove um item, e Shift+clique seleciona um intervalo. Escape volta a um só item.",
 "Current password": "Palavra-passe atual",
 "Database": "Base de dados",
 "Date": "Data",
@@ -355,7 +365,23 @@
 "More actions": "Mais ações",
 "Move to vault": "Mover para cofre",
 "Move to vault…": "Mover para cofre…",
+"Move {n} items to:": {
+"one": "Mover {n} item para:",
+"other": "Mover {n} itens para:"
+},
 "Moved to {vault}": "Movido para {vault}",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} item movido para Apagados recentemente",
+"other": "{n} itens movidos para Apagados recentemente"
+},
+"Moved {n} items to {name}": {
+"one": "{n} item movido para {name}",
+"other": "{n} itens movidos para {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} item movido para {name}.",
+"other": "{n} itens movidos para {name}."
+},
 "Moved {title} to Recently Deleted": "{title} movido para Apagados recentemente",
 "My own server": "O meu próprio servidor",
 "Name": "Nome",
@@ -479,6 +505,10 @@
 "Plaintext isn't set up yet": "O Plaintext ainda não está configurado",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "O Plaintext bloqueou antes de conseguir mostrar os seus novos códigos de recuperação, por isso os antigos podem já não funcionar. Crie novos outra vez em Definições → a sua conta.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "O Plaintext bloqueou durante a importação, por isso pode faltar uma parte. Verifique os seus itens antes de voltar a importar esse ficheiro, e guarde o ficheiro até lá.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "O Plaintext bloqueou enquanto movia {n} item para {name} (movidos: {moved}). Os que já tinha copiado para lá terminam agora de ser movidos; os restantes ficaram onde estavam.",
+"other": "O Plaintext bloqueou enquanto movia {n} itens para {name} (movidos: {moved}). Os que já tinha copiado para lá terminam agora de ser movidos; os restantes ficaram onde estavam."
+},
 "Plaintext locked. Unlock it first, then add the account.": "O Plaintext bloqueou. Desbloqueie-o primeiro e depois adicione a conta.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "O Plaintext só abre por si próprio documentos, imagens e multimédia. Guarde antes este ficheiro, e abra-o a partir daí apenas se confiar nele.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "O Plaintext lê primeiro o ficheiro e mostra o que contém antes de importar seja o que for. No KeePass ou no KeePassXC, exporte um ficheiro CSV.",
@@ -499,6 +529,7 @@
 "Put everything into": "Pôr tudo em",
 "Quick Access": "Acesso rápido",
 "Quit Plaintext": "Sair do Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "A encriptar novamente os anexos para {name} ({done} de {total})…",
 "Read more on {host}": "Saiba mais em {host}",
 "Reading": "A ler",
 "Recent": "Recentes",
@@ -520,6 +551,7 @@
 "Remove {name}?": "Remover {name}?",
 "Removed {name}": "{name} removido",
 "Removed {name} from {vault}": "{name} removido de {vault}",
+"Removing them from where they were…": "A removê-los do sítio onde estavam…",
 "Rename vault": "Mudar o nome do cofre",
 "Rename vault…": "Mudar o nome do cofre…",
 "Replace with a new password": "Substituir por uma nova palavra-passe",
@@ -631,6 +663,7 @@
 "State": "Estado ou região",
 "Still connecting to {server}…": "Ainda a ligar a {server}…",
 "Still importing the last file": "Ainda a importar o último ficheiro",
+"Still moving the last items": "Ainda a mover os últimos itens",
 "Stop": "Parar",
 "Stop importing": "Parar a importação",
 "Stop importing?": "Parar a importação?",
@@ -700,11 +733,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Não há nenhum código QR no ecrã. Abra o código neste ecrã e tente novamente.",
 "There's no single saved login on this site for that password.": "Não há nenhuma credencial única guardada neste site para essa palavra-passe.",
 "There's no vault you can add items to yet.": "Ainda não há nenhum cofre ao qual possa adicionar itens.",
+"There's no vault you can move them to.": "Não há nenhum cofre para onde os possa mover.",
 "There’s no other vault you can move it to.": "Não há outro cofre para onde o possa mover.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Deixa de poder iniciar sessão, a sessão é terminada nos respetivos dispositivos e os respetivos agentes são desativados também. Não é possível anular isto.",
 "They join from Team in their own Plaintext.": "A pessoa adere a partir de Equipa no seu próprio Plaintext.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Mantém a cobertura da equipa durante o mesmo tempo que esteve nela, até 30 dias; depois aplica-se o seu próprio plano. Os itens continuam a ser seus.",
 "They manage it from then on.": "Passa a geri-la a partir daí.",
+"They were all in {name} already.": "Já estavam todos em {name}.",
 "They're in your vaults.": "Estão nos seus cofres.",
 "This PC": "Este PC",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Este PC não conseguiu guardar que terminou a sessão em {name}, por isso a conta pode voltar a aparecer depois de reiniciar. Se isso acontecer, liberte algum espaço em disco e volte a terminar a sessão.",
@@ -985,13 +1020,33 @@
 "one": "{n} item",
 "other": "{n} itens"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "Não foi possível apagar {n} item: {error}",
+"other": "Não foi possível apagar {n} itens: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "Não foi possível mover {n} item para {name}: {failures}",
+"other": "Não foi possível mover {n} itens para {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "Não foi possível mover {n} item:",
+"other": "Não foi possível mover {n} itens:"
+},
 "{n} items deleted": {
 "one": "{n} item apagado",
 "other": "{n} itens apagados"
 },
+"{n} items selected": {
+"one": "{n} item selecionado",
+"other": "{n} itens selecionados"
+},
 "{n} items to check": {
 "one": "{n} item a verificar",
 "other": "{n} itens a verificar"
+},
+"{n} items were already there.": {
+"one": "{n} item já lá estava.",
+"other": "{n} itens já lá estavam."
 },
 "{n} seats paid for": {
 "one": "{n} lugar pago",
@@ -1008,6 +1063,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, o pagamento terminou a {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, ainda não pago.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, pago até {date}.",
+"{title}: you can only view its vault.": "{title}: só pode ver o respetivo cofre.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "Ficheiro {type}",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, até {date}"

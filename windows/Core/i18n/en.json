@@ -3,6 +3,14 @@
 "one": "Added or edited: {items} and {n} more",
 "other": "Added or edited: {items} and {n} more"
 },
+"Checking {n} items…": {
+"one": "Checking {n} item…",
+"other": "Checking {n} items…"
+},
+"Copying {n} items to {name}…": {
+"one": "Copying {n} item to {name}…",
+"other": "Copying {n} items to {name}…"
+},
 "Create {n} vaults and import": {
 "one": "Create {n} vault and import",
 "other": "Create {n} vaults and import"
@@ -19,6 +27,22 @@
 "one": "Inbox, {n}",
 "other": "Inbox, {n}"
 },
+"Move {n} items to:": {
+"one": "Move {n} item to:",
+"other": "Move {n} items to:"
+},
+"Moved {n} items to Recently Deleted": {
+"one": "Moved {n} item to Recently Deleted",
+"other": "Moved {n} items to Recently Deleted"
+},
+"Moved {n} items to {name}": {
+"one": "Moved {n} item to {name}",
+"other": "Moved {n} items to {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "Moved {n} item to {name}.",
+"other": "Moved {n} items to {name}."
+},
 "Pay for {n} seats at {host}": {
 "one": "Pay for {n} seat at {host}",
 "other": "Pay for {n} seats at {host}"
@@ -26,6 +50,10 @@
 "Plaintext imported {n} items before it locked.": {
 "one": "Plaintext imported {n} item before it locked.",
 "other": "Plaintext imported {n} items before it locked."
+},
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "Plaintext locked while moving {n} item to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.",
+"other": "Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were."
 },
 "Seen in {n} breaches": {
 "one": "Seen in {n} breach",
@@ -67,13 +95,33 @@
 "one": "{n} item",
 "other": "{n} items"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} item couldn't be deleted: {error}",
+"other": "{n} items couldn't be deleted: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} item couldn't be moved to {name}: {failures}",
+"other": "{n} items couldn't be moved to {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} item couldn't be moved:",
+"other": "{n} items couldn't be moved:"
+},
 "{n} items deleted": {
 "one": "{n} item deleted",
 "other": "{n} items deleted"
 },
+"{n} items selected": {
+"one": "{n} item selected",
+"other": "{n} items selected"
+},
 "{n} items to check": {
 "one": "{n} item to check",
 "other": "{n} items to check"
+},
+"{n} items were already there.": {
+"one": "{n} item was already there.",
+"other": "{n} items were already there."
 },
 "{n} seats paid for": {
 "one": "{n} seat paid for",

@@ -94,11 +94,16 @@
 "Characters": "Zeichen",
 "Check for breached passwords": "Nach kompromittierten Passwörtern suchen",
 "Check for new (F5)": "Nach Neuem suchen (F5)",
+"Checking {n} items…": {
+"one": "{n} Eintrag wird geprüft…",
+"other": "{n} Einträge werden geprüft…"
+},
 "Checking…": "Wird geprüft…",
 "Choose an image": "Bild auswählen",
 "Choose file…": "Datei auswählen…",
 "Choose vault": "Tresor auswählen",
 "Clear copied secrets": "Kopierte Geheimnisse löschen",
+"Close": "Schließen",
 "Commas": "Kommas",
 "Confirm it's you to add an account": "Bestätige, dass du es bist, um ein Konto hinzuzufügen",
 "Confirm it's you to get your Emergency Kit": "Bestätige, dass du es bist, um dein Notfall-Kit abzurufen",
@@ -115,6 +120,10 @@
 "Copy password": "Passwort kopieren",
 "Copy username": "Benutzernamen kopieren",
 "Copy {label}": "{label} kopieren",
+"Copying {n} items to {name}…": {
+"one": "{n} Eintrag wird nach {name} kopiert…",
+"other": "{n} Einträge werden nach {name} kopiert…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Kopieren nicht möglich. Eine andere App verwendet die Zwischenablage, versuch es also noch einmal.",
 "Couldn't import": "Import nicht möglich",
 "Couldn't import: couldn't find a password or notes column in the header.": "Import nicht möglich: In der Kopfzeile wurde keine Spalte für Passwort oder Notizen gefunden.",
@@ -151,6 +160,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Kreditkarte",
 "Crypto Wallet": "Krypto-Wallet",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Strg+Klick fügt einen Eintrag hinzu oder entfernt ihn, Umschalt+Klick wählt einen Bereich aus. Esc kehrt zu einem zurück.",
 "Current password": "Aktuelles Passwort",
 "Database": "Datenbank",
 "Date": "Datum",
@@ -355,7 +365,23 @@
 "More actions": "Weitere Aktionen",
 "Move to vault": "In Tresor verschieben",
 "Move to vault…": "In Tresor verschieben…",
+"Move {n} items to:": {
+"one": "{n} Eintrag verschieben nach:",
+"other": "{n} Einträge verschieben nach:"
+},
 "Moved to {vault}": "Nach {vault} verschoben",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} Eintrag in „Zuletzt gelöscht“ verschoben",
+"other": "{n} Einträge in „Zuletzt gelöscht“ verschoben"
+},
+"Moved {n} items to {name}": {
+"one": "{n} Eintrag nach {name} verschoben",
+"other": "{n} Einträge nach {name} verschoben"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} Eintrag nach {name} verschoben.",
+"other": "{n} Einträge nach {name} verschoben."
+},
 "Moved {title} to Recently Deleted": "{title} in „Zuletzt gelöscht“ verschoben",
 "My own server": "Mein eigener Server",
 "Name": "Name",
@@ -479,6 +505,10 @@
 "Plaintext isn't set up yet": "Plaintext ist noch nicht eingerichtet",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext wurde gesperrt, bevor es deine neuen Wiederherstellungscodes anzeigen konnte, deshalb funktionieren die alten möglicherweise nicht mehr. Erstelle unter Einstellungen → dein Konto noch einmal neue.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext wurde während des Imports gesperrt, deshalb fehlt möglicherweise etwas. Prüfe deine Einträge, bevor du die Datei erneut importierst, und behalte die Datei bis dahin.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "Plaintext wurde gesperrt, während {n} Eintrag nach {name} verschoben wurde, {moved} davon verschoben. Was bereits dorthin kopiert war, wird jetzt fertig verschoben; der Rest ist geblieben, wo er war.",
+"other": "Plaintext wurde gesperrt, während {n} Einträge nach {name} verschoben wurden, {moved} davon verschoben. Was bereits dorthin kopiert war, wird jetzt fertig verschoben; der Rest ist geblieben, wo er war."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext wurde gesperrt. Entsperre es zuerst und füge dann das Konto hinzu.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext öffnet selbst nur Dokumente, Bilder und Medien. Speichere diese Datei stattdessen und öffne sie von dort nur, wenn du ihr vertraust.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext liest die Datei zuerst und zeigt, was darin ist, bevor etwas importiert wird. Exportiere aus KeePass oder KeePassXC eine CSV-Datei.",
@@ -499,6 +529,7 @@
 "Put everything into": "Alles in",
 "Quick Access": "Schnellzugriff",
 "Quit Plaintext": "Plaintext beenden",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Anhänge werden für {name} neu verschlüsselt ({done} von {total})…",
 "Read more on {host}": "Mehr dazu auf {host}",
 "Reading": "Wird gelesen",
 "Recent": "Zuletzt verwendet",
@@ -520,6 +551,7 @@
 "Remove {name}?": "{name} entfernen?",
 "Removed {name}": "{name} entfernt",
 "Removed {name} from {vault}": "{name} aus {vault} entfernt",
+"Removing them from where they were…": "Sie werden an ihrem bisherigen Ort entfernt…",
 "Rename vault": "Tresor umbenennen",
 "Rename vault…": "Tresor umbenennen…",
 "Replace with a new password": "Durch ein neues Passwort ersetzen",
@@ -631,6 +663,7 @@
 "State": "Bundesland",
 "Still connecting to {server}…": "Verbindung zu {server} wird noch hergestellt…",
 "Still importing the last file": "Die letzte Datei wird noch importiert",
+"Still moving the last items": "Die letzten Einträge werden noch verschoben",
 "Stop": "Stoppen",
 "Stop importing": "Import stoppen",
 "Stop importing?": "Import stoppen?",
@@ -700,11 +733,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Auf dem Bildschirm ist kein QR-Code. Öffne den Code auf diesem Bildschirm und versuch es dann noch einmal.",
 "There's no single saved login on this site for that password.": "Für dieses Passwort gibt es auf dieser Website kein eindeutiges gespeichertes Login.",
 "There's no vault you can add items to yet.": "Es gibt noch keinen Tresor, zu dem du Einträge hinzufügen kannst.",
+"There's no vault you can move them to.": "Es gibt keinen Tresor, in den du sie verschieben kannst.",
 "There’s no other vault you can move it to.": "Es gibt keinen anderen Tresor, in den du ihn verschieben kannst.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Die Person kann sich nicht mehr anmelden, ihre Geräte werden abgemeldet und ihre Agenten mit ihr deaktiviert. Das lässt sich nicht rückgängig machen.",
 "They join from Team in their own Plaintext.": "Die Person tritt im eigenen Plaintext unter Team bei.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Die Person bleibt so lange über das Team abgedeckt, wie sie dabei war, höchstens 30 Tage, danach gilt ihr eigener Tarif. Ihre Einträge bleiben ihre.",
 "They manage it from then on.": "Diese Person verwaltet es von da an.",
+"They were all in {name} already.": "Sie waren alle schon in {name}.",
 "They're in your vaults.": "Sie sind in deinen Tresoren.",
 "This PC": "Dieser PC",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Dieser PC konnte nicht speichern, dass er von {name} abgemeldet wurde, daher wird das Konto nach einem Neustart vielleicht wieder angezeigt. Falls ja, gib etwas Speicherplatz frei und melde dich erneut davon ab.",
@@ -985,13 +1020,33 @@
 "one": "{n} Eintrag",
 "other": "{n} Einträge"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} Eintrag konnte nicht gelöscht werden: {error}",
+"other": "{n} Einträge konnten nicht gelöscht werden: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} Eintrag konnte nicht nach {name} verschoben werden: {failures}",
+"other": "{n} Einträge konnten nicht nach {name} verschoben werden: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} Eintrag konnte nicht verschoben werden:",
+"other": "{n} Einträge konnten nicht verschoben werden:"
+},
 "{n} items deleted": {
 "one": "{n} Eintrag gelöscht",
 "other": "{n} Einträge gelöscht"
 },
+"{n} items selected": {
+"one": "{n} Eintrag ausgewählt",
+"other": "{n} Einträge ausgewählt"
+},
 "{n} items to check": {
 "one": "{n} Eintrag zu prüfen",
 "other": "{n} Einträge zu prüfen"
+},
+"{n} items were already there.": {
+"one": "{n} Eintrag war schon dort.",
+"other": "{n} Einträge waren schon dort."
 },
 "{n} seats paid for": {
 "one": "{n} Platz bezahlt",
@@ -1008,6 +1063,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, die Zahlung ist am {date} ausgelaufen.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, noch nicht bezahlt.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, bezahlt bis {date}.",
+"{title}: you can only view its vault.": "{title}: Du kannst seinen Tresor nur ansehen.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "{type}-Datei",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, bis {date}"

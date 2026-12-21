@@ -94,11 +94,16 @@
 "Characters": "Tecken",
 "Check for breached passwords": "Sök efter läckta lösenord",
 "Check for new (F5)": "Sök efter nya (F5)",
+"Checking {n} items…": {
+"one": "Kontrollerar {n} objekt…",
+"other": "Kontrollerar {n} objekt…"
+},
 "Checking…": "Kontrollerar…",
 "Choose an image": "Välj en bild",
 "Choose file…": "Välj fil…",
 "Choose vault": "Välj valv",
 "Clear copied secrets": "Rensa kopierade hemligheter",
+"Close": "Stäng",
 "Commas": "Kommatecken",
 "Confirm it's you to add an account": "Bekräfta att det är du för att lägga till ett konto",
 "Confirm it's you to get your Emergency Kit": "Bekräfta att det är du för att hämta ditt nödkit",
@@ -115,6 +120,10 @@
 "Copy password": "Kopiera lösenord",
 "Copy username": "Kopiera användarnamn",
 "Copy {label}": "Kopiera {label}",
+"Copying {n} items to {name}…": {
+"one": "Kopierar {n} objekt till {name}…",
+"other": "Kopierar {n} objekt till {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "Det gick inte att kopiera. En annan app använder urklipp, så försök igen.",
 "Couldn't import": "Det gick inte att importera",
 "Couldn't import: couldn't find a password or notes column in the header.": "Det gick inte att importera: hittade ingen kolumn för lösenord eller anteckningar i rubrikraden.",
@@ -151,6 +160,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "Kreditkort",
 "Crypto Wallet": "Kryptoplånbok",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+klick lägger till eller tar bort ett objekt, och Skift+klick markerar ett intervall. Escape går tillbaka till ett.",
 "Current password": "Nuvarande lösenord",
 "Database": "Databas",
 "Date": "Datum",
@@ -355,7 +365,23 @@
 "More actions": "Fler åtgärder",
 "Move to vault": "Flytta till valv",
 "Move to vault…": "Flytta till valv…",
+"Move {n} items to:": {
+"one": "Flytta {n} objekt till:",
+"other": "Flytta {n} objekt till:"
+},
 "Moved to {vault}": "Flyttat till {vault}",
+"Moved {n} items to Recently Deleted": {
+"one": "{n} objekt har flyttats till Nyligen raderade",
+"other": "{n} objekt har flyttats till Nyligen raderade"
+},
+"Moved {n} items to {name}": {
+"one": "{n} objekt har flyttats till {name}",
+"other": "{n} objekt har flyttats till {name}"
+},
+"Moved {n} items to {name}.": {
+"one": "{n} objekt har flyttats till {name}.",
+"other": "{n} objekt har flyttats till {name}."
+},
 "Moved {title} to Recently Deleted": "{title} har flyttats till Nyligen raderade",
 "My own server": "Min egen server",
 "Name": "Namn",
@@ -479,6 +505,10 @@
 "Plaintext isn't set up yet": "Plaintext är inte konfigurerat än",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext låstes innan dina nya återställningskoder kunde visas, så de gamla kanske inte fungerar längre. Skapa nya igen under Inställningar → ditt konto.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext låstes under importen, så en del kan saknas. Kontrollera dina objekt innan du importerar filen igen, och behåll filen tills dess.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"one": "Plaintext låstes medan {n} objekt flyttades till {name}, och {moved} hade flyttats. De som redan hade kopierats dit flyttas klart nu; resten stannade där de var.",
+"other": "Plaintext låstes medan {n} objekt flyttades till {name}, och {moved} hade flyttats. De som redan hade kopierats dit flyttas klart nu; resten stannade där de var."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext låstes. Lås upp det först och lägg sedan till kontot.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext öppnar bara dokument, bilder och media själv. Spara filen i stället och öppna den därifrån bara om du litar på den.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext läser filen först och visar vad den innehåller innan något importeras. Från KeePass eller KeePassXC exporterar du en CSV-fil.",
@@ -499,6 +529,7 @@
 "Put everything into": "Lägg allt i",
 "Quick Access": "Snabbåtkomst",
 "Quit Plaintext": "Avsluta Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "Krypterar om bilagor för {name} ({done} av {total})…",
 "Read more on {host}": "Läs mer på {host}",
 "Reading": "Läser",
 "Recent": "Senaste",
@@ -520,6 +551,7 @@
 "Remove {name}?": "Ta bort {name}?",
 "Removed {name}": "{name} har tagits bort",
 "Removed {name} from {vault}": "{name} har tagits bort från {vault}",
+"Removing them from where they were…": "Tar bort dem där de låg…",
 "Rename vault": "Byt namn på valv",
 "Rename vault…": "Byt namn på valv…",
 "Replace with a new password": "Ersätt med ett nytt lösenord",
@@ -631,6 +663,7 @@
 "State": "Delstat/region",
 "Still connecting to {server}…": "Ansluter fortfarande till {server}…",
 "Still importing the last file": "Importerar fortfarande den senaste filen",
+"Still moving the last items": "Flyttar fortfarande de senaste objekten",
 "Stop": "Stoppa",
 "Stop importing": "Stoppa importen",
 "Stop importing?": "Stoppa importen?",
@@ -700,11 +733,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "Det finns ingen QR-kod på skärmen. Öppna koden på den här skärmen och försök sedan igen.",
 "There's no single saved login on this site for that password.": "Det finns ingen enskild sparad inloggning på den här webbplatsen för det lösenordet.",
 "There's no vault you can add items to yet.": "Det finns inget valv som du kan lägga till objekt i än.",
+"There's no vault you can move them to.": "Det finns inget valv som du kan flytta dem till.",
 "There’s no other vault you can move it to.": "Det finns inget annat valv du kan flytta det till.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "Personen kan inte längre logga in, personens enheter loggas ut och personens agenter inaktiveras också. Det går inte att ångra.",
 "They join from Team in their own Plaintext.": "Personen går med via Team i sin egen Plaintext.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "Teamet fortsätter att betala för personen lika länge som personen var med, upp till 30 dagar, sedan gäller personens eget abonnemang. Personens objekt förblir personens egna.",
 "They manage it from then on.": "Personen hanterar det därefter.",
+"They were all in {name} already.": "Alla fanns redan i {name}.",
 "They're in your vaults.": "De finns i dina valv.",
 "This PC": "Den här datorn",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "Den här datorn kunde inte spara att den loggade ut från {name}, så kontot kan visas igen efter en omstart. Om det händer frigör du lite diskutrymme och loggar ut från det igen.",
@@ -985,13 +1020,33 @@
 "one": "{n} objekt",
 "other": "{n} objekt"
 },
+"{n} items couldn't be deleted: {error}": {
+"one": "{n} objekt kunde inte raderas: {error}",
+"other": "{n} objekt kunde inte raderas: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"one": "{n} objekt kunde inte flyttas till {name}: {failures}",
+"other": "{n} objekt kunde inte flyttas till {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"one": "{n} objekt kunde inte flyttas:",
+"other": "{n} objekt kunde inte flyttas:"
+},
 "{n} items deleted": {
 "one": "{n} objekt raderat",
 "other": "{n} objekt raderade"
 },
+"{n} items selected": {
+"one": "{n} objekt markerat",
+"other": "{n} objekt markerade"
+},
 "{n} items to check": {
 "one": "{n} objekt att kontrollera",
 "other": "{n} objekt att kontrollera"
+},
+"{n} items were already there.": {
+"one": "{n} objekt fanns redan där.",
+"other": "{n} objekt fanns redan där."
 },
 "{n} seats paid for": {
 "one": "{n} plats betald",
@@ -1008,6 +1063,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, betalningen gick ut {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, inte betalt än.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, betalt till {date}.",
+"{title}: you can only view its vault.": "{title}: du kan bara visa dess valv.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "{type}-fil",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, till {date}"

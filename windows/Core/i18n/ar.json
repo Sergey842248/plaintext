@@ -98,11 +98,20 @@
 "Characters": "أحرف",
 "Check for breached passwords": "البحث عن كلمات المرور المسرّبة",
 "Check for new (F5)": "التحقق من وجود جديد (F5)",
+"Checking {n} items…": {
+"few": "جارٍ فحص {n} عناصر…",
+"many": "جارٍ فحص {n} عنصرًا…",
+"one": "جارٍ فحص عنصر واحد…",
+"other": "جارٍ فحص {n} عنصر…",
+"two": "جارٍ فحص عنصرين…",
+"zero": "جارٍ فحص {n} عنصر…"
+},
 "Checking…": "جارٍ الفحص…",
 "Choose an image": "اختيار صورة",
 "Choose file…": "اختيار ملف…",
 "Choose vault": "اختيار الخزنة",
 "Clear copied secrets": "مسح البيانات السرية المنسوخة",
+"Close": "إغلاق",
 "Commas": "فواصل",
 "Confirm it's you to add an account": "تأكيد هويتك لإضافة حساب",
 "Confirm it's you to get your Emergency Kit": "أكّد هويتك للحصول على مجموعة الطوارئ",
@@ -119,6 +128,14 @@
 "Copy password": "نسخ كلمة المرور",
 "Copy username": "نسخ اسم المستخدم",
 "Copy {label}": "نسخ {label}",
+"Copying {n} items to {name}…": {
+"few": "جارٍ نسخ {n} عناصر إلى {name}…",
+"many": "جارٍ نسخ {n} عنصرًا إلى {name}…",
+"one": "جارٍ نسخ عنصر واحد إلى {name}…",
+"other": "جارٍ نسخ {n} عنصر إلى {name}…",
+"two": "جارٍ نسخ عنصرين إلى {name}…",
+"zero": "جارٍ نسخ {n} عنصر إلى {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "تعذّر النسخ. يستخدم تطبيق آخر الحافظة، فحاول مرة أخرى.",
 "Couldn't import": "تعذّر الاستيراد",
 "Couldn't import: couldn't find a password or notes column in the header.": "تعذّر الاستيراد: لم يُعثر على عمود لكلمة المرور أو الملاحظات في سطر العناوين.",
@@ -159,6 +176,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "بطاقة ائتمان",
 "Crypto Wallet": "محفظة عملات مشفّرة",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "تضيف Ctrl+نقرة عنصرًا أو تزيله، وتحدد Shift+نقرة نطاقًا. ويعيد Escape التحديد إلى عنصر واحد.",
 "Current password": "كلمة المرور الحالية",
 "Database": "قاعدة بيانات",
 "Date": "التاريخ",
@@ -375,7 +393,39 @@
 "More actions": "مزيد من الإجراءات",
 "Move to vault": "نقل إلى خزنة",
 "Move to vault…": "نقل إلى خزنة…",
+"Move {n} items to:": {
+"few": "نقل {n} عناصر إلى:",
+"many": "نقل {n} عنصرًا إلى:",
+"one": "نقل عنصر واحد إلى:",
+"other": "نقل {n} عنصر إلى:",
+"two": "نقل عنصرين إلى:",
+"zero": "نقل {n} عنصر إلى:"
+},
 "Moved to {vault}": "نُقل إلى {vault}",
+"Moved {n} items to Recently Deleted": {
+"few": "نُقلت {n} عناصر إلى المحذوفة مؤخرًا",
+"many": "نُقل {n} عنصرًا إلى المحذوفة مؤخرًا",
+"one": "نُقل عنصر واحد إلى المحذوفة مؤخرًا",
+"other": "نُقل {n} عنصر إلى المحذوفة مؤخرًا",
+"two": "نُقل عنصران إلى المحذوفة مؤخرًا",
+"zero": "لم يُنقل أي عنصر إلى المحذوفة مؤخرًا"
+},
+"Moved {n} items to {name}": {
+"few": "نُقلت {n} عناصر إلى {name}",
+"many": "نُقل {n} عنصرًا إلى {name}",
+"one": "نُقل عنصر واحد إلى {name}",
+"other": "نُقل {n} عنصر إلى {name}",
+"two": "نُقل عنصران إلى {name}",
+"zero": "لم يُنقل أي عنصر إلى {name}"
+},
+"Moved {n} items to {name}.": {
+"few": "نُقلت {n} عناصر إلى {name}.",
+"many": "نُقل {n} عنصرًا إلى {name}.",
+"one": "نُقل عنصر واحد إلى {name}.",
+"other": "نُقل {n} عنصر إلى {name}.",
+"two": "نُقل عنصران إلى {name}.",
+"zero": "لم يُنقل أي عنصر إلى {name}."
+},
 "Moved {title} to Recently Deleted": "نُقل {title} إلى المحذوفة مؤخرًا",
 "My own server": "خادمي الخاص",
 "Name": "الاسم",
@@ -507,6 +557,14 @@
 "Plaintext isn't set up yet": "لم يُعدّ Plaintext بعد",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "أُقفل Plaintext قبل أن يتمكن من عرض رموز الاسترداد الجديدة، لذا قد لا تعمل الرموز القديمة بعد الآن. أنشئ رموزًا جديدة مرة أخرى من الإعدادات ← حسابك.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "أُقفل Plaintext أثناء الاستيراد، لذا قد يكون بعضها مفقودًا. تحقّق من عناصرك قبل استيراد ذلك الملف مجددًا، واحتفظ بالملف حتى ذلك الحين.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"few": "أُقفل Plaintext أثناء نقل {n} عناصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.",
+"many": "أُقفل Plaintext أثناء نقل {n} عنصرًا إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.",
+"one": "أُقفل Plaintext أثناء نقل عنصر واحد إلى {name}، وعدد ما نُقل {moved}. إن كان قد نُسخ إلى هناك فسيكتمل نقله الآن؛ وإلا فقد بقي حيث كان.",
+"other": "أُقفل Plaintext أثناء نقل {n} عنصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.",
+"two": "أُقفل Plaintext أثناء نقل عنصرين إلى {name}، وعدد ما نُقل منهما {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.",
+"zero": "أُقفل Plaintext أثناء نقل {n} عنصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان."
+},
 "Plaintext locked. Unlock it first, then add the account.": "أُقفل Plaintext. افتح قفله أولًا، ثم أضف الحساب.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "لا يفتح Plaintext بنفسه إلا المستندات والصور والوسائط. احفظ هذا الملف بدلًا من ذلك، ولا تفتحه من هناك إلا إذا كنت تثق به.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "يقرأ Plaintext الملف أولًا ويعرض محتواه قبل استيراد أي شيء. من KeePass أو KeePassXC، صدّر ملف CSV.",
@@ -527,6 +585,7 @@
 "Put everything into": "وضع كل شيء في",
 "Quick Access": "الوصول السريع",
 "Quit Plaintext": "إنهاء Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "جارٍ إعادة تشفير المرفقات لـ {name} ({done} من {total})…",
 "Read more on {host}": "اقرأ المزيد على {host}",
 "Reading": "جارٍ القراءة",
 "Recent": "المستخدمة مؤخرًا",
@@ -548,6 +607,7 @@
 "Remove {name}?": "هل تريد إزالة {name}؟",
 "Removed {name}": "أُزيل {name}",
 "Removed {name} from {vault}": "تمت إزالة {name} من {vault}",
+"Removing them from where they were…": "جارٍ إزالتها من أماكنها السابقة…",
 "Rename vault": "إعادة تسمية الخزنة",
 "Rename vault…": "إعادة تسمية الخزنة…",
 "Replace with a new password": "الاستبدال بكلمة مرور جديدة",
@@ -667,6 +727,7 @@
 "State": "الولاية",
 "Still connecting to {server}…": "ما زال الاتصال بـ {server} جاريًا…",
 "Still importing the last file": "ما زال استيراد الملف الأخير جاريًا",
+"Still moving the last items": "ما زال نقل العناصر الأخيرة جاريًا",
 "Stop": "إيقاف",
 "Stop importing": "إيقاف الاستيراد",
 "Stop importing?": "هل تريد إيقاف الاستيراد؟",
@@ -740,11 +801,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "لا يوجد رمز QR على الشاشة. افتح الرمز على هذه الشاشة، ثم حاول مرة أخرى.",
 "There's no single saved login on this site for that password.": "لا توجد على هذا الموقع بيانات تسجيل دخول محفوظة واحدة بعينها لكلمة المرور هذه.",
 "There's no vault you can add items to yet.": "لا توجد بعد خزنة يمكنك إضافة عناصر إليها.",
+"There's no vault you can move them to.": "لا توجد خزنة يمكنك نقلها إليها.",
 "There’s no other vault you can move it to.": "لا توجد خزنة أخرى يمكنك نقله إليها.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "لن يتمكن هذا الشخص من تسجيل الدخول بعد الآن، وسيُسجَّل خروج أجهزته، وسيُعطَّل وكلاؤه معه. لا يمكن التراجع عن هذا.",
 "They join from Team in their own Plaintext.": "ينضم من قسم الفريق في Plaintext لديه.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "تبقى تغطية الفريق له مدةً تساوي مدة بقائه فيه، حتى 30 يومًا، ثم تسري خطته الخاصة. وتبقى عناصره ملكًا له.",
 "They manage it from then on.": "سيديره هو من ذلك الحين.",
+"They were all in {name} already.": "كانت كلها في {name} من قبل.",
 "They're in your vaults.": "إنها في خزناتك.",
 "This PC": "هذا الكمبيوتر",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "تعذّر على هذا الكمبيوتر حفظ أنه سجّل الخروج من {name}، لذا قد يعرض الحساب مجددًا بعد إعادة التشغيل. إن حدث ذلك، فحرّر بعض المساحة على القرص وسجّل الخروج منه مجددًا.",
@@ -1053,6 +1116,30 @@
 "two": "عنصران",
 "zero": "لا عناصر"
 },
+"{n} items couldn't be deleted: {error}": {
+"few": "تعذّر حذف {n} عناصر: {error}",
+"many": "تعذّر حذف {n} عنصرًا: {error}",
+"one": "تعذّر حذف عنصر واحد: {error}",
+"other": "تعذّر حذف {n} عنصر: {error}",
+"two": "تعذّر حذف عنصرين: {error}",
+"zero": "تعذّر حذف {n} عنصر: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"few": "تعذّر نقل {n} عناصر إلى {name}: {failures}",
+"many": "تعذّر نقل {n} عنصرًا إلى {name}: {failures}",
+"one": "تعذّر نقل عنصر واحد إلى {name}: {failures}",
+"other": "تعذّر نقل {n} عنصر إلى {name}: {failures}",
+"two": "تعذّر نقل عنصرين إلى {name}: {failures}",
+"zero": "تعذّر نقل {n} عنصر إلى {name}: {failures}"
+},
+"{n} items couldn't be moved:": {
+"few": "تعذّر نقل {n} عناصر:",
+"many": "تعذّر نقل {n} عنصرًا:",
+"one": "تعذّر نقل عنصر واحد:",
+"other": "تعذّر نقل {n} عنصر:",
+"two": "تعذّر نقل عنصرين:",
+"zero": "تعذّر نقل {n} عنصر:"
+},
 "{n} items deleted": {
 "few": "حُذفت {n} عناصر",
 "many": "حُذف {n} عنصرًا",
@@ -1061,6 +1148,14 @@
 "two": "حُذف عنصران",
 "zero": "لم يُحذف أي عنصر"
 },
+"{n} items selected": {
+"few": "{n} عناصر محددة",
+"many": "{n} عنصرًا محددًا",
+"one": "عنصر واحد محدد",
+"other": "{n} عنصر محدد",
+"two": "عنصران محددان",
+"zero": "لم يُحدَّد أي عنصر"
+},
 "{n} items to check": {
 "few": "{n} عناصر للتحقق منها",
 "many": "{n} عنصرًا للتحقق منها",
@@ -1068,6 +1163,14 @@
 "other": "{n} عنصر للتحقق منها",
 "two": "عنصران للتحقق منهما",
 "zero": "لا توجد عناصر للتحقق منها"
+},
+"{n} items were already there.": {
+"few": "كانت {n} عناصر هناك من قبل.",
+"many": "كان {n} عنصرًا هناك من قبل.",
+"one": "كان عنصر واحد هناك من قبل.",
+"other": "كان {n} عنصر هناك من قبل.",
+"two": "كان عنصران هناك من قبل.",
+"zero": "لم يكن أي عنصر هناك من قبل."
 },
 "{n} seats paid for": {
 "few": "{n} مقاعد مدفوعة",
@@ -1092,6 +1195,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}، انتهى الدفع في {date}.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}، لم يُدفع ثمنه بعد.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}، مدفوع حتى {date}.",
+"{title}: you can only view its vault.": "{title}: يمكنك عرض خزنته فقط.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "ملف {type}",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}، حتى {date}"

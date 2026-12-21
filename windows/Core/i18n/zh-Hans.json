@@ -93,11 +93,15 @@
 "Characters": "字符",
 "Check for breached passwords": "检查已泄露的密码",
 "Check for new (F5)": "检查新内容（F5）",
+"Checking {n} items…": {
+"other": "正在检查 {n} 个项目…"
+},
 "Checking…": "正在检查…",
 "Choose an image": "选择图片",
 "Choose file…": "选择文件…",
 "Choose vault": "选择保险库",
 "Clear copied secrets": "清除复制的机密信息",
+"Close": "关闭",
 "Commas": "逗号",
 "Confirm it's you to add an account": "确认是你本人以添加账户",
 "Confirm it's you to get your Emergency Kit": "确认是你本人以获取紧急工具包",
@@ -114,6 +118,9 @@
 "Copy password": "复制密码",
 "Copy username": "复制用户名",
 "Copy {label}": "复制{label}",
+"Copying {n} items to {name}…": {
+"other": "正在将 {n} 个项目复制到 {name}…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "无法复制。另一个应用正在使用剪贴板，请重试。",
 "Couldn't import": "无法导入",
 "Couldn't import: couldn't find a password or notes column in the header.": "无法导入：表头中找不到密码列或备注列。",
@@ -149,6 +156,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "信用卡",
 "Crypto Wallet": "加密货币钱包",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+点击可添加或移除一个项目，Shift+点击可选择一个范围。按 Escape 可回到单选。",
 "Current password": "当前密码",
 "Database": "数据库",
 "Date": "日期",
@@ -350,7 +358,19 @@
 "More actions": "更多操作",
 "Move to vault": "移至保险库",
 "Move to vault…": "移至保险库…",
+"Move {n} items to:": {
+"other": "将 {n} 个项目移至："
+},
 "Moved to {vault}": "已移至 {vault}",
+"Moved {n} items to Recently Deleted": {
+"other": "已将 {n} 个项目移至“最近删除”"
+},
+"Moved {n} items to {name}": {
+"other": "已将 {n} 个项目移至 {name}"
+},
+"Moved {n} items to {name}.": {
+"other": "已将 {n} 个项目移至 {name}。"
+},
 "Moved {title} to Recently Deleted": "已将“{title}”移至“最近删除”",
 "My own server": "我自己的服务器",
 "Name": "名称",
@@ -472,6 +492,9 @@
 "Plaintext isn't set up yet": "Plaintext 尚未设置",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "Plaintext 在显示你的新恢复码之前锁定了，因此旧的恢复码可能已失效。请在“设置”→你的账户中再次生成新的恢复码。",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext 在导入期间锁定了，因此部分内容可能缺失。再次导入该文件前，请先检查你的项目，在此之前请保留该文件。",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"other": "Plaintext 在将 {n} 个项目移至 {name} 时锁定了，当时已移动 {moved} 个。已复制过去的项目现在会完成移动；其余项目留在原处。"
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext 已锁定。请先解锁，然后添加账户。",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext 只会自行打开文档、图片和媒体。请改为保存此文件，并且只有在你信任它时才从保存位置打开。",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext 会先读取文件，在导入任何内容之前向你显示其中的内容。如果来自 KeePass 或 KeePassXC，请导出 CSV 文件。",
@@ -492,6 +515,7 @@
 "Put everything into": "全部导入到",
 "Quick Access": "快速访问",
 "Quit Plaintext": "退出 Plaintext",
+"Re-encrypting attachments for {name} ({done} of {total})…": "正在为 {name} 重新加密附件（第 {done} 个，共 {total} 个）…",
 "Read more on {host}": "在 {host} 上了解更多",
 "Reading": "正在读取",
 "Recent": "最近使用",
@@ -513,6 +537,7 @@
 "Remove {name}?": "移除 {name}？",
 "Removed {name}": "已移除 {name}",
 "Removed {name} from {vault}": "已将 {name} 从 {vault} 中移除",
+"Removing them from where they were…": "正在从原位置移除它们…",
 "Rename vault": "重命名保险库",
 "Rename vault…": "重命名保险库…",
 "Replace with a new password": "替换为新密码",
@@ -622,6 +647,7 @@
 "State": "州/省",
 "Still connecting to {server}…": "仍在连接 {server}…",
 "Still importing the last file": "仍在导入上一个文件",
+"Still moving the last items": "仍在移动上一批项目",
 "Stop": "停止",
 "Stop importing": "停止导入",
 "Stop importing?": "停止导入？",
@@ -690,11 +716,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "屏幕上没有 QR 码。请在这个屏幕上打开该码，然后重试。",
 "There's no single saved login on this site for that password.": "此网站上没有唯一一条与该密码对应的已保存登录信息。",
 "There's no vault you can add items to yet.": "还没有可以添加项目的保险库。",
+"There's no vault you can move them to.": "没有可以将它们移入的保险库。",
 "There’s no other vault you can move it to.": "没有其他可以移入的保险库。",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "对方将无法再登录，其设备会退出登录，其智能体也会一并停用。此操作无法撤销。",
 "They join from Team in their own Plaintext.": "对方在自己的 Plaintext 中通过“团队”加入。",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "对方在团队中待了多久，就继续享有多久的团队付费，最多 30 天，之后改用其自己的方案。其项目仍归其所有。",
 "They manage it from then on.": "此后由对方管理。",
+"They were all in {name} already.": "它们已全部在 {name} 中。",
 "They're in your vaults.": "它们已在你的保险库中。",
 "This PC": "这台电脑",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "这台电脑无法保存已退出 {name} 登录的状态，因此重启后可能会再次显示该账户。如果出现这种情况，请释放一些磁盘空间，然后再次退出该账户。",
@@ -968,11 +996,26 @@
 "{n} items": {
 "other": "{n} 个项目"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "有 {n} 个项目无法删除：{error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "有 {n} 个项目无法移至 {name}：{failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "有 {n} 个项目无法移动："
+},
 "{n} items deleted": {
 "other": "已删除 {n} 个项目"
 },
+"{n} items selected": {
+"other": "已选择 {n} 个项目"
+},
 "{n} items to check": {
 "other": "{n} 个项目待检查"
+},
+"{n} items were already there.": {
+"other": "有 {n} 个项目已在那里。"
 },
 "{n} seats paid for": {
 "other": "已付费 {n} 个席位"
@@ -987,6 +1030,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}：{seats}，付费已于 {date} 到期。",
 "{team}: {seats}, not paid for yet.": "{team}：{seats}，尚未付费。",
 "{team}: {seats}, paid until {date}.": "{team}：{seats}，已付费至 {date}。",
+"{title}: you can only view its vault.": "{title}：你只能查看它所在的保险库。",
+"{title}: {error}": "{title}：{error}",
 "{type} file": "{type} 文件",
 "{vault}: {role}": "{vault}：{role}",
 "{vault}: {role}, until {date}": "{vault}：{role}，至 {date}"

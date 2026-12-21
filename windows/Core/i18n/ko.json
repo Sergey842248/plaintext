@@ -93,11 +93,15 @@
 "Characters": "문자",
 "Check for breached passwords": "유출된 비밀번호 확인",
 "Check for new (F5)": "새 항목 확인(F5)",
+"Checking {n} items…": {
+"other": "항목 {n}개 확인 중…"
+},
 "Checking…": "확인 중…",
 "Choose an image": "이미지 선택",
 "Choose file…": "파일 선택…",
 "Choose vault": "보관함 선택",
 "Clear copied secrets": "복사한 비밀 정보 지우기",
+"Close": "닫기",
 "Commas": "쉼표",
 "Confirm it's you to add an account": "계정을 추가하려면 본인임을 확인하세요",
 "Confirm it's you to get your Emergency Kit": "비상 키트를 받으려면 본인임을 확인하세요",
@@ -114,6 +118,9 @@
 "Copy password": "비밀번호 복사",
 "Copy username": "사용자 이름 복사",
 "Copy {label}": "{label} 복사",
+"Copying {n} items to {name}…": {
+"other": "항목 {n}개를 {name}에 복사하는 중…"
+},
 "Couldn't copy. Another app is using the clipboard, so try again.": "복사하지 못했어요. 다른 앱이 클립보드를 사용 중이니 다시 시도하세요.",
 "Couldn't import": "가져오지 못했어요",
 "Couldn't import: couldn't find a password or notes column in the header.": "가져오지 못했어요: 헤더에서 비밀번호나 메모 열을 찾지 못했어요.",
@@ -149,6 +156,7 @@
 "Credential Exchange (.json)": "Credential Exchange (.json)",
 "Credit Card": "신용카드",
 "Crypto Wallet": "암호화폐 지갑",
+"Ctrl+click adds or removes an item, and Shift+click selects a range. Escape goes back to one.": "Ctrl+클릭으로 항목을 추가하거나 빼고, Shift+클릭으로 범위를 선택해요. Esc를 누르면 하나만 선택된 상태로 돌아가요.",
 "Current password": "현재 비밀번호",
 "Database": "데이터베이스",
 "Date": "날짜",
@@ -350,7 +358,19 @@
 "More actions": "기타 작업",
 "Move to vault": "보관함으로 이동",
 "Move to vault…": "보관함으로 이동…",
+"Move {n} items to:": {
+"other": "항목 {n}개를 이동할 위치:"
+},
 "Moved to {vault}": "{vault}(으)로 이동했어요",
+"Moved {n} items to Recently Deleted": {
+"other": "항목 {n}개를 최근 삭제된 항목으로 이동했어요"
+},
+"Moved {n} items to {name}": {
+"other": "항목 {n}개를 {name}(으)로 옮겼어요"
+},
+"Moved {n} items to {name}.": {
+"other": "항목 {n}개를 {name}(으)로 옮겼어요."
+},
 "Moved {title} to Recently Deleted": "{title}을(를) 최근 삭제된 항목으로 이동했어요",
 "My own server": "내 서버",
 "Name": "이름",
@@ -472,6 +492,9 @@
 "Plaintext isn't set up yet": "Plaintext가 아직 설정되지 않았어요",
 "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.": "새 복구 코드를 표시하기 전에 Plaintext가 잠겨서 이전 코드가 더 이상 작동하지 않을 수 있어요. 설정 → 내 계정에서 새 코드를 다시 만드세요.",
 "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "가져오는 중에 Plaintext가 잠겨서 일부가 빠졌을 수 있어요. 그 파일을 다시 가져오기 전에 항목을 확인하고, 그때까지 파일을 보관하세요.",
+"Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.": {
+"other": "항목 {n}개를 {name}(으)로 옮기는 중에 Plaintext가 잠겼어요. {moved}개는 이동했어요. 이미 복사된 항목은 지금 이동을 마치고, 나머지는 원래 위치에 남아 있어요."
+},
 "Plaintext locked. Unlock it first, then add the account.": "Plaintext가 잠겼어요. 먼저 잠금 해제한 다음 계정을 추가하세요.",
 "Plaintext opens only documents, pictures and media itself. Save this file instead, and open it from there only if you trust it.": "Plaintext가 직접 여는 것은 문서, 사진, 미디어뿐이에요. 이 파일은 대신 저장하고, 신뢰할 수 있을 때만 저장한 곳에서 여세요.",
 "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": "Plaintext는 무엇이든 가져오기 전에 먼저 파일을 읽고 그 내용을 보여 줘요. KeePass나 KeePassXC에서는 CSV 파일로 내보내세요.",
@@ -492,6 +515,7 @@
 "Put everything into": "모두 넣을 보관함",
 "Quick Access": "빠른 접근",
 "Quit Plaintext": "Plaintext 종료",
+"Re-encrypting attachments for {name} ({done} of {total})…": "{name}에 맞게 첨부 파일 다시 암호화하는 중({done}/{total})…",
 "Read more on {host}": "{host}에서 자세히 보기",
 "Reading": "읽는 중",
 "Recent": "최근",
@@ -513,6 +537,7 @@
 "Remove {name}?": "{name}을(를) 제거할까요?",
 "Removed {name}": "{name}을(를) 제거했어요",
 "Removed {name} from {vault}": "{vault}에서 {name}을(를) 제거했어요",
+"Removing them from where they were…": "원래 위치에서 제거하는 중…",
 "Rename vault": "보관함 이름 변경",
 "Rename vault…": "보관함 이름 변경…",
 "Replace with a new password": "새 비밀번호로 바꾸기",
@@ -622,6 +647,7 @@
 "State": "주/지역",
 "Still connecting to {server}…": "아직 {server}에 연결 중…",
 "Still importing the last file": "아직 이전 파일을 가져오는 중이에요",
+"Still moving the last items": "아직 이전 항목을 옮기는 중이에요",
 "Stop": "중지",
 "Stop importing": "가져오기 중지",
 "Stop importing?": "가져오기를 중지할까요?",
@@ -690,11 +716,13 @@
 "There's no QR code on the screen. Open the code on this screen, then try again.": "화면에 QR 코드가 없어요. 이 화면에 코드를 연 다음 다시 시도하세요.",
 "There's no single saved login on this site for that password.": "이 사이트에 저장된 로그인 정보 중 그 비밀번호에 해당하는 것이 딱 하나로 정해지지 않아요.",
 "There's no vault you can add items to yet.": "아직 항목을 추가할 수 있는 보관함이 없어요.",
+"There's no vault you can move them to.": "옮길 수 있는 보관함이 없어요.",
 "There’s no other vault you can move it to.": "옮길 수 있는 다른 보관함이 없어요.",
 "They can't sign in any more, their devices are signed out, and their agents are disabled with them. This can't be undone.": "이 사용자는 더 이상 로그인할 수 없고, 기기에서 로그아웃되며, 이 사용자의 에이전트도 함께 비활성화돼요. 되돌릴 수 없어요.",
 "They join from Team in their own Plaintext.": "초대받은 사람은 자신의 Plaintext에서 팀으로 가서 참여해요.",
 "They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.": "팀에 있었던 기간만큼, 최대 30일 동안 팀의 혜택이 유지되고, 그 후에는 본인의 요금제가 적용돼요. 항목은 그대로 본인 것이에요.",
 "They manage it from then on.": "이후에는 새 소유자가 팀을 관리해요.",
+"They were all in {name} already.": "모두 이미 {name}에 있었어요.",
 "They're in your vaults.": "가져온 항목은 보관함에 있어요.",
 "This PC": "이 PC",
 "This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.": "이 PC에 {name}에서 로그아웃했다는 사실을 저장하지 못해서, 다시 시작한 뒤 그 계정이 다시 표시될 수 있어요. 그렇다면 디스크 공간을 확보한 다음 다시 로그아웃하세요.",
@@ -968,11 +996,26 @@
 "{n} items": {
 "other": "항목 {n}개"
 },
+"{n} items couldn't be deleted: {error}": {
+"other": "항목 {n}개를 삭제하지 못했어요: {error}"
+},
+"{n} items couldn't be moved to {name}: {failures}": {
+"other": "항목 {n}개를 {name}(으)로 옮기지 못했어요: {failures}"
+},
+"{n} items couldn't be moved:": {
+"other": "항목 {n}개를 옮기지 못했어요:"
+},
 "{n} items deleted": {
 "other": "항목 {n}개 삭제됨"
 },
+"{n} items selected": {
+"other": "항목 {n}개 선택됨"
+},
 "{n} items to check": {
 "other": "확인할 항목 {n}개"
+},
+"{n} items were already there.": {
+"other": "항목 {n}개는 이미 거기에 있었어요."
 },
 "{n} seats paid for": {
 "other": "좌석 {n}개 결제됨"
@@ -987,6 +1030,8 @@
 "{team}: {seats}, its payment ran out on {date}.": "{team}: {seats}, {date}에 결제 만료.",
 "{team}: {seats}, not paid for yet.": "{team}: {seats}, 아직 결제되지 않음.",
 "{team}: {seats}, paid until {date}.": "{team}: {seats}, {date}까지 결제됨.",
+"{title}: you can only view its vault.": "{title}: 이 항목의 보관함은 보기만 할 수 있어요.",
+"{title}: {error}": "{title}: {error}",
 "{type} file": "{type} 파일",
 "{vault}: {role}": "{vault}: {role}",
 "{vault}: {role}, until {date}": "{vault}: {role}, {date}까지"
