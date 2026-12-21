@@ -3,6 +3,7 @@
 # for every platform docs/install supports, and attaches them with SHA256SUMS and its signature SHA256SUMS.sig to that
 # release and to the same release on the GitHub mirror, where the installer and Homebrew download from. Then:
 #   Homebrew  Formula/plaintext.rb in backmeupplz/homebrew-tap on git.borodutch.com     (secrets FJ_PUSH_TOKEN, GH_READ_TOKEN)
+#             and Casks/plaintext.rb, the Mac app
 #   Docker    ghcr.io/backmeupplz/plaintext-server:<version> and :latest, amd64 + arm64   (secret GHCR_TOKEN), and the
 #             same image as docker.io/backmeupplz/plaintext-server on Docker Hub (secret DOCKERHUB_TOKEN, an access token
 #             of the Docker Hub account backmeupplz)
@@ -42,7 +43,10 @@
 #                 command line for every platform (packaging/mcp), one of the release's files. Signed in through the TXT
 #                 record on getplaintext.org, whose Ed25519 key is the secret MCP_PRIVATE_KEY.
 # The release also carries the Linux app (linux/packaging/build.sh: a tarball and an AppImage) and the .deb and .rpm
-# packages of the command line and the app (packaging/linux-packages.sh), all in the signed SHA256SUMS; each amd64
+# packages of the command line and the app (packaging/linux-packages.sh), and the Mac app outside the App Store
+# (plaintext-macos.dmg: apple/release.sh --direct, signed with the Developer ID certificate in secrets DEVID_P12 and
+# DEVID_P12_PASSWORD and notarized with the App Store Connect API key in secret ASC_KEY_P8), all in the signed
+# SHA256SUMS; each amd64
 # package installs and runs on clean Debian, Ubuntu and Fedora, and the AppImage on a clean Arch, before anything is
 # published. Pre-releases get the files only.
 #
@@ -64,7 +68,8 @@
 # Pull requests that touch the release tooling run the jobs that check what they change, so a release is never its first
 # build: the changes job picks them (packaging/release-pr-jobs.py has the paths each job covers; an edit to a job in this
 # file runs that job, what it needs and what needs it, and an edit outside the jobs runs them all). Releases and pushes
-# to main run every job. A pull request uploads nothing: the home runners' uplink took minutes for a few MB and failed
+# to main run every job, except mac-app, which only releases and backmeupplz's pull requests that change it run (it
+# puts the Developer ID key on the Mac runner). A pull request uploads nothing: the home runners' uplink took minutes for a few MB and failed
 # on bigger artifacts (#1639, #1648), so the desktop job builds what packages, packages-check, appimage-check, snap
 # and mcpb take from the build job and each other, and checks it in the same images, through `docker://` steps that
 # share its workspace; each ppa-check leg makes its own source package. What a pull request doesn't check: the
@@ -118,6 +123,9 @@
 #   manifest's sum differs. Fix either with a new release.
 # - npm and crates.io trust .github/workflows/release.yml on any ref of the GitHub mirror, not the release key, so whoever
 #   can push there (GH_MIRROR_TOKEN included) can publish plaintext-cli to both, like it can change docs/install.
+# - DEVID_P12 is the team's one Developer ID certificate, which every Mac download of ours is signed with, and it
+#   reaches the shared Mac runner's disk for mac-app's signing step (and a throwaway keychain), so whoever can
+#   push here or run a job there can sign a Mac app as us. ASC_KEY_P8 can also upload builds to App Store Connect.
 # - AMO_JWT_ISSUER/SECRET is the account's one AMO key, shared with Plain Wallet, so whoever can push here can also
 #   publish to Plain Wallet's Firefox listing.
 # - The snap and the PPA don't go through SHA256SUMS.sig either: SNAPCRAFT_STORE_CREDENTIALS can upload a snap (strictly
@@ -129,7 +137,7 @@ on:
   release:
     types: [published]
   pull_request:
-    paths: [.forgejo/workflows/release.yml, packaging/**, linux/packaging/**, docs/install]
+    paths: [.forgejo/workflows/release.yml, packaging/**, linux/packaging/**, docs/install, apple/release.sh, apple/direct/**]
   push:
     branches: [main]
     paths: [Cargo.lock, Cargo.toml, "**/Cargo.toml"]
@@ -164,6 +172,7 @@ jobs:
       mcpb: ${{ steps.jobs.outputs.mcpb }}
       extension: ${{ steps.jobs.outputs.extension }}
       chocolatey: ${{ steps.jobs.outputs.chocolatey }}
+      mac: ${{ steps.jobs.outputs.mac }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -321,6 +330,94 @@ jobs:
           name: plaintext-${{ matrix.target }}
           path: ${{ env.DIST }}/plaintext-*
       - name: Remove the clone, the toolchain and the build, which would otherwise stay on the Mac runners
+        if: always()
+        run: '[ -z "${SRC:-}" ] || rm -rf "$(dirname "$SRC")"'
+
+  # The Mac app for downloading outside the App Store: plaintext-macos.dmg, signed with the Developer ID certificate,
+  # notarized and stapled (apple/release.sh --direct). A fresh clone with its history (the build number is the commit
+  # count) and Rust next to it, built with an empty environment, as in build; Xcode is the runner's. Not on pushes to
+  # main: apple.yml builds the app for every change, and a release's run notarizes the same thing. On pull requests
+  # only backmeupplz's that change it (the changes job's mac): this job puts the Developer ID key on the runner, and
+  # Renovate's changes can't touch the app.
+  mac-app:
+    needs: changes
+    if: ${{ !cancelled() && ((github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')) || (needs.changes.outputs.mac == 'true' && github.event.pull_request.user.login == 'backmeupplz')) }}
+    runs-on: macos-26
+    timeout-minutes: 150 # a cold release build of the Rust library for both Macs, then at most 70 minutes of notary
+    steps:
+      - name: A fresh clone in a new directory, without the runner's git config
+        env:
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: "1"
+          GIT_ATTR_NOSYSTEM: "1"
+          xcrun_nocache: "1"
+        run: |
+          # what a cancelled or timed-out run may have left, key files included (no live run is that old)
+          find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'plaintext-mac-app.*' -mmin +200 -exec rm -rf {} + 2>/dev/null || true
+          # the real path, not /var's symlink: askama (uniffi-bindgen's templates) reads files by a relative path it makes
+          # from both spellings, which then points nowhere
+          src="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/plaintext-mac-app.XXXXXX")" && pwd -P)/src"
+          /usr/bin/git init -q "$src"
+          /usr/bin/git -C "$src" -c core.attributesFile=/dev/null fetch -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          /usr/bin/git -C "$src" -c core.attributesFile=/dev/null -c advice.detachedHead=false checkout -q FETCH_HEAD
+          [ "$(/usr/bin/git -C "$src" rev-parse HEAD)" = "$GITHUB_SHA" ] || { echo "fetched $(/usr/bin/git -C "$src" rev-parse HEAD), expected $GITHUB_SHA"; exit 1; }
+          mkdir "$(dirname "$src")/dist"
+          echo "SRC=$src" >> "$GITHUB_ENV"
+          echo "DIST=$(dirname "$src")/dist" >> "$GITHUB_ENV"
+      - name: The tag matches the version in Cargo.toml
+        if: github.event_name == 'release'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$SRC/Cargo.toml" | head -1)
+          [ "v$version" = "$TAG" ] || { echo "Cargo.toml says $version, the tag is $TAG"; exit 1; }
+      - name: No Cargo or rustup config left behind by earlier jobs
+        run: '"$SRC/packaging/check-build-dir.sh" "$SRC"'
+      - name: Rust, RUST above, for both Macs next to the clone
+        run: |
+          tools=$(dirname "$SRC")
+          env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin sh "$SRC/packaging/rustup-init.sh" "$tools"
+          env -i xcrun_nocache=1 HOME="$tools" PATH=/usr/bin:/bin:/usr/sbin:/sbin CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" \
+            "$tools/rustup-init" -y --no-modify-path --profile minimal --default-toolchain "$RUST" \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+      # first, so no build script, proc macro or uniffi-bindgen (dependencies' code) runs while the keys are on disk (the
+      # archive after it runs only our own build phases and the pinned Swift packages' sandboxed manifests)
+      - name: The Rust library and the browsers' host for both Macs, with an empty environment
+        run: |
+          tools=$(dirname "$SRC")
+          "$SRC/packaging/check-build-dir.sh" "$SRC"
+          cd "$SRC"
+          env -i xcrun_nocache=1 HOME="$tools" PATH="$tools/cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="$tools" \
+            CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" PROFILE=release \
+            TARGETS="aarch64-apple-darwin x86_64-apple-darwin" sh apple/build-rust.sh
+      - name: Archive, sign with Developer ID, notarize and staple, with an empty environment
+        env:
+          DEVID_P12: ${{ secrets.DEVID_P12 }}
+          DEVID_P12_PASSWORD: ${{ secrets.DEVID_P12_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          tools=$(dirname "$SRC")
+          # release.sh deletes the certificate's files once they're in its keychain (DEVID_ONCE), and its keychain before
+          # notarizing; this removes the API key once the DMG is out, before the upload action runs, on failure too
+          trap 'rm -rf "$tools/.config/apple-devid" "$tools/.appstoreconnect"' EXIT
+          # files where release.sh looks under its HOME, not environment variables (the p12's password still passes
+          # through `security import`'s arguments, which only this runner's one user can see, as it can the files)
+          (
+            umask 077
+            mkdir -p "$tools/.config/apple-devid" "$tools/.appstoreconnect/private_keys"
+            printf '%s' "$DEVID_P12" | base64 --decode > "$tools/.config/apple-devid/devid.p12"
+            printf '%s' "$DEVID_P12_PASSWORD" > "$tools/.config/apple-devid/p12.pass"
+            printf '%s\n' "$ASC_KEY_P8" > "$tools/.appstoreconnect/private_keys/AuthKey_3FT23S9NSM.p8"
+          )
+          cd "$SRC"
+          env -i xcrun_nocache=1 HOME="$tools" PATH="$tools/cargo/bin:/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="$tools" \
+            CARGO_HOME="$tools/cargo" RUSTUP_HOME="$tools/rustup" RUST_BUILT=1 DEVID_ONCE=1 sh apple/release.sh --direct
+          mv apple/build/release/plaintext-macos.dmg "$DIST/"
+          /usr/bin/shasum -a 256 "$DIST/plaintext-macos.dmg"
+      - if: github.event_name == 'release' # a pull request uploads nothing
+        uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4
+        with:
+          name: plaintext-macos
+          path: ${{ env.DIST }}/plaintext-macos.dmg
+      - name: Remove the clone, the key, the toolchain and the build, which would otherwise stay on the Mac runner
         if: always()
         run: '[ -z "${SRC:-}" ] || rm -rf "$(dirname "$SRC")"'
 
@@ -767,10 +864,14 @@ jobs:
           name: plaintext-mcpb
           path: dist/plaintext-mcp.mcpb
 
-  # One job publishes every file at once, so releases/latest/download/* never 404s mid-release.
+  # One job publishes every file at once, so releases/latest/download/* never 404s mid-release. It waits on mac-app too
+  # (the cask points at the release's DMG), but doesn't need it to pass: if Apple's notary service or the Mac runner
+  # fails it, the release goes out without plaintext-macos.dmg and the tap keeps its last cask. A DMG made later with
+  # apple/release.sh --direct and added to the release by hand isn't in the signed SHA256SUMS and gets no cask from
+  # here: write Casks/plaintext.rb with cask.sh from a sums file of its own, or wait for the next release.
   release:
-    needs: [build, mcpb, packages-check, appimage-check]
-    if: github.event_name == 'release'
+    needs: [build, mcpb, packages-check, appimage-check, mac-app]
+    if: ${{ !cancelled() && github.event_name == 'release' && needs.build.result == 'success' && needs.mcpb.result == 'success' && needs.packages-check.result == 'success' && needs.appimage-check.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -848,7 +949,7 @@ jobs:
               [ "$i" -lt 3 ] || exit 1
               echo "apt-get failed, try $((i + 1)) of 3 in 20 s"; sleep 20
             done
-      - name: Formula/plaintext.rb in backmeupplz/homebrew-tap, from the signed SHA256SUMS
+      - name: Formula/plaintext.rb and Casks/plaintext.rb in backmeupplz/homebrew-tap, from the signed SHA256SUMS
         env:
           GH_TOKEN: ${{ secrets.GH_READ_TOKEN }} # only reads the public release; the tap is pushed on Forgejo
           FJ_PUSH_TOKEN: ${{ secrets.FJ_PUSH_TOKEN }}
@@ -858,8 +959,13 @@ jobs:
           packaging/homebrew/formula.sh "${TAG#v}" SHA256SUMS > plaintext.rb
           git clone --depth 1 "https://backmeupplz:$FJ_PUSH_TOKEN@git.borodutch.com/backmeupplz/homebrew-tap.git" tap
           mv plaintext.rb tap/Formula/plaintext.rb
+          # no DMG when mac-app failed (the release went on without it): the tap keeps its last cask
+          if awk '$2 ~ /^[*]?plaintext-macos[.]dmg$/ { found = 1 } END { exit !found }' SHA256SUMS; then
+            mkdir -p tap/Casks
+            packaging/homebrew/cask.sh "${TAG#v}" SHA256SUMS > tap/Casks/plaintext.rb
+          fi
           cd tap
-          git add Formula/plaintext.rb
+          git add -A
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "plaintext ${TAG#v}"

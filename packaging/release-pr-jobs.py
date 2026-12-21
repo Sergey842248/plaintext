@@ -34,12 +34,15 @@ GROUPS = {
     "mcpb": ({"mcpb", "desktop"}, set(), LINUX | {"x86_64-pc-windows-gnu"}),  # the desktop job checks it on pull requests
     "extension": ({"extension"}, set(), set()),
     "chocolatey": ({"chocolatey-pack"}, set(), set()),
+    "mac": ({"mac-app"}, set(), set()),  # backmeupplz's pull requests only (it signs and notarizes)
 }
 EVERYTHING = "*"
 # path patterns (re.fullmatch) and what they need: groups, build legs ("build:all"), EVERYTHING, or nothing
 PATHS = [
-    (r"packaging/rustup-init\.sh", {"build:all", "desktop", "ppa", "extension"}),
-    (r"packaging/(check-build-dir|libudev-pkg-config|release-tools|release-build)\.sh", {"build:all"}),
+    (r"packaging/rustup-init\.sh", {"build:all", "desktop", "ppa", "extension", "mac"}),
+    (r"packaging/check-build-dir\.sh", {"build:all", "mac"}),
+    (r"apple/(release\.sh|direct/.*)", {"mac"}),
+    (r"packaging/(libudev-pkg-config|release-tools|release-build)\.sh", {"build:all"}),
     (r"packaging/(linux-packages\.sh|check-packages\.sh|nfpm/.*)", {"packages"}),
     (r"packaging/release-pr-cli\.sh", {"packages", "snap", "mcpb"}),  # the desktop job's builds for these
     (r"linux/packaging/check-appimage\.sh", {"appimage"}),
@@ -247,7 +250,7 @@ def self_test():
     fallback = re.search(r"\|\| '(\[\{\"os\".*?\])'", yml).group(1)
     assert json.loads(fallback) == list(LEGS.values()), fallback
     _, blocks, needs = jobs_of(yml)
-    assert needs["release"] == {"build", "mcpb", "packages-check", "appimage-check"} and needs["packages-check"] == {"packages"}
+    assert needs["release"] == {"build", "mcpb", "packages-check", "appimage-check", "mac-app"} and needs["packages-check"] == {"packages"}
     # the desktop job's if, and each of its checks' steps, go by the outputs of the groups it checks for
     desktop = "\n".join(blocks["desktop"])
     for group in ("desktop", "packages", "appimage", "snap", "mcpb"):
@@ -272,6 +275,10 @@ def self_test():
     assert len(images) == 5 and all(yml.count(i) >= 2 for i in images), images
     _, blocks, needs = jobs_of("jobs:\n  a:  # one\n    run: x\n  b:\n    needs:\n      - a\n      - c\n    run: y\n")
     assert set(blocks) == {"a", "b"} and needs["b"] == {"a", "c"}, (blocks, needs)
+    g, l, c = run(["apple/release.sh"])
+    assert on(g) == ["mac"] and l == [] and c == [], (g, l, c)
+    g, l, c = run(["apple/Plaintext/Settings.swift"])  # apple.yml's
+    assert on(g) == [] and l == [] and c == [], (g, l, c)
     g, l, c = run(["docs/install"])
     assert on(g) == ["chocolatey"] and l == [] and c == [], (g, l, c)
     g, l, c = run(["packaging/something-new.sh"])
