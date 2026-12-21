@@ -201,7 +201,9 @@ struct ItemDetail: View {
     private func header(_ d: ItemData) -> some View {
         Section {
             HStack(spacing: 14) {
-                Monogram(title: d.title, size: 56)
+                // A stranger's vault's item is never asked for its icon.
+                SiteTile(icons: model.icons, title: d.title, brand: itemBrand(title: d.title, urls: d.urls), account: ref.account,
+                         host: vault?.trusted == true ? siteIconHost(urls: d.urls) : "", size: 56, first: true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(itemTitle: d.title).font(.title2.bold()).foregroundStyle(Palette.fg)
                     Label((vault.map { vaultName($0.name) } ?? "") + " · " + kindName(d.kind), systemImage: kindIcon(d.kind))

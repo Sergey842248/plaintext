@@ -32986,6 +32986,137 @@
         }
       }
     },
+    "Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلب أيقونة كل موقع من الموقع نفسه. تستطيع تلك المواقع، وشبكتك، معرفة المواقع التي لديك حسابات فيها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Symbol jeder Website von der Website selbst laden. Diese Websites und dein Netzwerk können sehen, bei welchen du Konten hast."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener el icono de cada sitio desde el propio sitio. Esos sitios, y tu red, pueden ver en cuáles tienes cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupérer l’icône de chaque site depuis le site. Ces sites, et votre réseau, peuvent voir ceux sur lesquels vous avez un compte."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर साइट का आइकन उसी साइट से लें। वे साइटें, और आपका नेटवर्क, देख सकते हैं कि किन साइटों पर आपके खाते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambil ikon setiap situs dari situs itu sendiri. Situs-situs tersebut, dan jaringan Anda, dapat melihat di situs mana saja Anda memiliki akun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica l’icona di ogni sito dal sito stesso. Quei siti, e la tua rete, possono vedere su quali hai un account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各サイトのアイコンをそのサイトから取得します。それらのサイトとお使いのネットワークからは、どのサイトにアカウントがあるかがわかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 사이트의 아이콘을 그 사이트에서 가져와요. 그 사이트들과 내 네트워크에서는 내가 어떤 사이트에 계정이 있는지 알 수 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haal het pictogram van elke site op bij de site zelf. Die sites, en je netwerk, kunnen zien bij welke sites je een account hebt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobieraj ikonę każdej strony z niej samej. Te strony i Twoja sieć mogą zobaczyć, na których masz konta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar o ícone de cada site no próprio site. Esses sites, e sua rede, podem ver em quais deles você tem conta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter o ícone de cada site a partir do próprio site. Esses sites, e a sua rede, podem ver em quais tem contas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загружать значок каждого сайта с самого сайта. Эти сайты и ваша сеть могут видеть, на каких из них у вас есть аккаунты."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämta varje webbplats ikon från webbplatsen. De webbplatserna, och ditt nätverk, kan se vilka du har konton hos."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดึงไอคอนของแต่ละเว็บไซต์จากเว็บไซต์นั้น เว็บไซต์เหล่านั้นและเครือข่ายของคุณจะเห็นได้ว่าคุณมีบัญชีกับเว็บไซต์ใดบ้าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her sitenin simgesi sitenin kendisinden alınır. Bu siteler ve ağınız, hangilerinde hesabınız olduğunu görebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажувати значок кожного сайту із самого сайту. Ці сайти й ваша мережа можуть бачити, на яких із них у вас є облікові записи."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lấy biểu tượng của từng trang web từ chính trang đó. Các trang web đó, và mạng của bạn, có thể thấy bạn có tài khoản ở những trang nào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从每个网站获取其图标。这些网站以及你的网络可以看到你在哪些网站上有账户。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從各個網站取得它的圖示。這些網站和你的網路都能看到你在哪些網站有帳號。"
+          }
+        }
+      }
+    },
     "Give access": {
       "extractionState": "manual",
       "localizations": {
@@ -120330,6 +120461,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "弱密碼"
+          }
+        }
+      }
+    },
+    "Website icons": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيقونات المواقع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website-Symbole"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iconos de sitios web"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes des sites web"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेबसाइट आइकन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikon situs web"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icone dei siti web"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウェブサイトのアイコン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "웹사이트 아이콘"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Websitepictogrammen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ikony stron"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícones de sites"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícones dos sites"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значки сайтов"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbplatsikoner"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไอคอนเว็บไซต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web sitesi simgeleri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Значки вебсайтів"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biểu tượng trang web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網站圖示"
           }
         }
       }

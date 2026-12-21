@@ -84,6 +84,8 @@ final class Vaults {
             core.lock(endSessions: false)
             return true
         case "generate": return Answers.generate(msg["recipe"] as? [String: Any] ?? [:])
+        // A built-in logo (lib/ui.js): nothing secret, so locked too, and not counted as use.
+        case "brandTile": return Answers.brandTile(msg)
         case "totp": return Answers.totp(msg["spec"] as? String ?? "")
         // Signing in on pages (extension/lib/auto.js): the app's two settings, both on unless turned off.
         case "autofill":

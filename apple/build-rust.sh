@@ -20,7 +20,9 @@ target_dir="${CARGO_TARGET_DIR:-target}"
 export IPHONEOS_DEPLOYMENT_TARGET=17.0 MACOSX_DEPLOYMENT_TARGET=14.0
 set --
 for t in $targets; do set -- "$@" --target "$t"; done
-$cargo build --locked -p plaintext-ffi --lib --profile "$profile" "$@" # all targets in one go, built side by side
+# The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (its "Logo
+# credits" build phase), whose credits Font Awesome's CC BY asks for.
+$cargo build --locked -p plaintext-ffi --lib --features plaintext-ffi/brands --profile "$profile" "$@" # all targets in one go, built side by side
 
 out=apple/Generated
 rm -rf apple/PlaintextFFI.xcframework

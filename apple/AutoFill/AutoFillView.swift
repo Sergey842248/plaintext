@@ -125,7 +125,7 @@ struct AutoFillView: View {
                     confirming = s
                 }
             } label: {
-                Row(title: s.title, subtitle: s.subtitle, icon: nil)
+                Row(title: s.title, subtitle: s.subtitle, icon: nil, brand: s.brand)
             }
             .accessibilityLabel(t("Fill {title}", ["title": s.title + (s.subtitle.isEmpty ? "" : ", \(s.subtitle)")]))
         }
@@ -158,13 +158,14 @@ private struct Row: View {
     let title: String
     let subtitle: String
     let icon: String?
+    var brand = ""
 
     var body: some View {
         HStack(spacing: 12) {
             if let icon {
                 Image(systemName: icon).font(.title3).frame(width: 36, height: 36).foregroundStyle(Palette.accent)
             } else {
-                Monogram(title: title, size: 36)
+                ItemTile(title: title, brand: brand, size: 36)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).foregroundStyle(Palette.fg).lineLimit(1)

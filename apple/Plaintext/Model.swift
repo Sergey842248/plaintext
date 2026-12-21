@@ -52,6 +52,8 @@ enum Prefs {
     static let recentServers = "recentServers"
     static let breachCheck = "breachCheck"
     static let sortRecent = "sortRecent"
+    /// Settings' *Website icons*: each site's own icon, asked from that site (DESIGN.md "Website icons").
+    static let siteIcons = "siteIcons"
     /// Mac: Quick Access's shortcut (`HotKey.choices` or "Off"), staying in the menu bar when the window closes,
     /// locking then, and whether the system was asked once to let Quick Access type (QuickAccess.swift).
     static let quickAccessKey = "quickAccessKey"
@@ -64,7 +66,7 @@ enum Prefs {
         // Launch arguments (`-linkPage …`) would override these settings.
         UserDefaults.standard.removeVolatileDomain(forName: UserDefaults.argumentDomain)
         #endif
-        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true, quickAccessKey: "⇧⌘Space", keepRunning: true])
+        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true, quickAccessKey: "⇧⌘Space", keepRunning: true, siteIcons: true])
     }
 
     static var clipboard: Int { UserDefaults.standard.integer(forKey: clipboardSeconds) }
@@ -76,7 +78,7 @@ enum Prefs {
 
     /// The last account left this device: whoever sets it up next starts from the defaults.
     @MainActor static func reset() {
-        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose] {
+        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
             UserDefaults.standard.removeObject(forKey: k)
         }
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
@@ -89,6 +91,8 @@ enum Prefs {
 @MainActor
 final class AppModel: ObservableObject {
     let core: PlaintextApp
+    /// The website icons fetched since the last unlock.
+    let icons: SiteIcons
 
     /// Accounts on this device (signed in, locked or needing their password).
     @Published var known: [KnownAccount] { didSet { saveKnown(oldValue) } }
@@ -202,6 +206,8 @@ final class AppModel: ObservableObject {
         Prefs.register()
         let dir = AppModel.dataDirectory()
         core = PlaintextApp(dir: dir.path, device: Device.name)
+        core.setSiteIcons(on: UserDefaults.standard.bool(forKey: Prefs.siteIcons)) // off in Rust until the app says
+        icons = SiteIcons(core: core)
         known = AppGroup.accounts
         // Kept in the app's own defaults before the extensions needed them.
         if known.isEmpty, let old = UserDefaults.standard.data(forKey: "accounts"), let list = try? JSONDecoder().decode([KnownAccount].self, from: old) {
@@ -210,6 +216,7 @@ final class AppModel: ObservableObject {
             AppGroup.accounts = list
             UserDefaults.standard.removeObject(forKey: "accounts")
         }
+        icons.locked = { [weak self] in self?.locked ?? true }
         Guard.start(self)
         #if os(macOS)
         MacDelegate.model = self
@@ -565,6 +572,7 @@ final class AppModel: ObservableObject {
         EmergencyKit.dismissPrint()
         if !keepClipboard { Clipboard.clear() }
         AppModel.wipeTemporary()
+        icons.clear()
         accounts = []
         items = []
         vaults = []
@@ -614,8 +622,21 @@ final class AppModel: ObservableObject {
     func removeFromDevice(_ id: String) {
         guard let k = known(id) else { return }
         known.removeAll { $0.id == id }
-        if known.isEmpty { Prefs.reset() }
+        if known.isEmpty { resetPrefs() }
         Keychain.forget(k)
+    }
+
+    /// The last account left: the settings go back to their defaults, website icons (on) in Rust too.
+    private func resetPrefs() {
+        Prefs.reset()
+        core.setSiteIcons(on: true)
+        icons.clear()
+    }
+
+    /// Settings' *Website icons*: off deletes every account's icons fetched so far and asks no site again.
+    func useSiteIcons(_ on: Bool) {
+        core.setSiteIcons(on: on)
+        icons.clear()
     }
 
     /// `deleted`: the core deleted the account and its copies already, so the server has nothing left to end.
@@ -623,7 +644,7 @@ final class AppModel: ObservableObject {
         guard let k = known(id) else { return }
         let wasOpen = account(id) != nil
         known.removeAll { $0.id == id }
-        if known.isEmpty { Prefs.reset() }
+        if known.isEmpty { resetPrefs() }
         inbox[id] = nil
         let gen = lockGen
         Task {

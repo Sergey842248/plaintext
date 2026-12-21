@@ -49,8 +49,8 @@ struct Wordmark: View {
     }
 }
 
-/// The first letter of the title on a tint derived from the title. Never a
-/// favicon: fetching those would tell a server which sites you use.
+/// The first letter of the title on a tint derived from the title: an item's tile
+/// when it has neither a built-in logo nor its website's icon (`ItemTile`).
 struct Monogram: View {
     let title: String
     var size: CGFloat = 40
@@ -67,6 +67,106 @@ struct Monogram: View {
             )
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+    }
+}
+
+/// An item's tile (UI.md "Icons"), first match wins: its built-in brand logo (`brand`, an `ItemSummary.brand`) on the
+/// brand's color, its website's own icon (`site`, a PNG the shared Rust made, which the app's `SiteIcons` hands over)
+/// on white, else the monogram.
+struct ItemTile: View {
+    let title: String
+    var brand = ""
+    var site: CGImage?
+    var size: CGFloat = 40
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+        Group {
+            if let tile = Brands.tile(brand, dark: scheme == .dark) {
+                shape.fill(Color(rgb: tile.fill))
+                    .overlay { if let b = tile.border { shape.strokeBorder(Color(rgb: b), lineWidth: 1) } }
+                    .overlay { Canvas { ctx, box in Brands.draw(tile, in: box.width, on: &ctx) } }
+            } else if let site {
+                shape.fill(Color.white)
+                    .overlay { if scheme != .dark { shape.strokeBorder(Color(rgb: 0xe4e3dc), lineWidth: 1) } }
+                    .overlay { Image(decorative: site, scale: 1).resizable().interpolation(.medium).frame(width: size * 0.66, height: size * 0.66) }
+            } else {
+                Monogram(title: title, size: size)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+extension Color {
+    /// `0xRRGGBB`, as the shared Rust gives a logo's colors.
+    init(rgb v: UInt32) {
+        self.init(.sRGB, red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255)
+    }
+}
+
+/// The built-in logos (the ffi's `brand_tile`), drawn alike in every app: the logo at 56% of the tile, in the colors
+/// the shared Rust picked. Tiles and parsed paths are kept by slug, since rows ask on every redraw.
+@MainActor
+enum Brands {
+    private static var tiles: [String: BrandTile?] = [:]
+    private static var paths: [String: Path?] = [:]
+
+    static func tile(_ slug: String, dark: Bool) -> BrandTile? {
+        guard !slug.isEmpty else { return nil }
+        let key = "\(slug) \(dark)"
+        if let t = tiles[key] { return t }
+        let t = brandTile(slug: slug, dark: dark)
+        tiles[key] = .some(t)
+        return t
+    }
+
+    static func draw(_ t: BrandTile, in side: CGFloat, on ctx: inout GraphicsContext) {
+        let (w, h) = (CGFloat(t.w), CGFloat(t.h))
+        let k = side * 0.56 / max(w, h)
+        let fit = CGAffineTransform(translationX: (side - w * k) / 2, y: (side - h * k) / 2).scaledBy(x: k, y: k)
+        let layers = t.layers.isEmpty ? [(t.slug, t.path, t.glyph)] : t.layers.enumerated().map { ("\(t.slug)#\($0.offset)", $0.element.path, $0.element.color) }
+        for (key, d, color) in layers {
+            if paths[key] == nil { paths[key] = .some(path(d)) }
+            guard let p = paths[key] ?? nil else { continue }
+            ctx.fill(p.applying(fit), with: .color(Color(rgb: color)))
+        }
+    }
+
+    /// The ffi's plain path data: absolute M, L, Q, C and Z, each with its own numbers. Nil for anything else.
+    static func path(_ d: String) -> Path? {
+        var p = Path()
+        var cmd: Character?
+        var n: [CGFloat] = []
+        func flush() -> Bool {
+            guard let c = cmd else { return n.isEmpty }
+            let pt = { (i: Int) in CGPoint(x: n[i], y: n[i + 1]) }
+            switch (c, n.count) {
+            case ("M", 2): p.move(to: pt(0))
+            case ("L", 2): p.addLine(to: pt(0))
+            case ("Q", 4): p.addQuadCurve(to: pt(2), control: pt(0))
+            case ("C", 6): p.addCurve(to: pt(4), control1: pt(0), control2: pt(2))
+            case ("Z", 0): p.closeSubpath()
+            default: return false
+            }
+            n = []
+            return true
+        }
+        for token in d.split(whereSeparator: { $0 == " " || $0 == "," }) {
+            var rest = Substring(token)
+            if let c = rest.first, c.isLetter {
+                guard flush() else { return nil }
+                cmd = c
+                rest = rest.dropFirst()
+            }
+            if rest.isEmpty { continue }
+            guard let v = Double(rest) else { return nil }
+            n.append(CGFloat(v))
+        }
+        guard flush(), !p.isEmpty else { return nil }
+        return p
     }
 }
 

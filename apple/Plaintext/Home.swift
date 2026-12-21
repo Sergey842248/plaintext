@@ -394,7 +394,7 @@ struct ItemRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Monogram(title: item.title)
+            SiteTile(icons: model.icons, title: item.title, brand: item.brand, account: item.accountId, host: item.iconHost)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(itemTitle: item.title).font(.body.weight(.medium)).foregroundStyle(Palette.fg).lineLimit(1)

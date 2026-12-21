@@ -34,6 +34,9 @@ settingsFrom(() => native('autofill').then((s) => (s && typeof s === 'object' ? 
  *  submitted login, which the person then saves from the popup (top frames of web pages only, the page being
  *  whatever Safari says). */
 async function answer(msg, sender) {
+  // A built-in logo's tile (lib/ui.js), for the picker too, as background.js answers it: the app draws them, since
+  // Safari's extension has no WebAssembly. Only these fields go on.
+  if (msg?.action === 'brandTile') return native('brandTile', { slug: msg.slug, title: msg.title, urls: msg.urls })
   if (pickerFrame(sender)) return fromPickerFrame(app.ops, msg, sender)
   if (AUTO.has(msg?.action)) return fromLoginPage(app.ops, msg, sender)
   // An extension page framed in a tab (only the picker may be, and it's caught above) is never one of its own.

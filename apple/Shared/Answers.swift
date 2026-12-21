@@ -1,5 +1,8 @@
 import Foundation
 
+/// The ffi's `brandTile`, apart from `Answers.brandTile`'s name.
+private func plaintextBrandTile(_ slug: String, dark: Bool) -> BrandTile? { brandTile(slug: slug, dark: dark) }
+
 /// The extension's questions that read the vaults or need no unlock, answered in the same shapes by Safari's
 /// handler and the Mac app's bridge for Chrome and Firefox (extension/lib/app.js reads both).
 enum Answers {
@@ -9,7 +12,7 @@ enum Answers {
         let here = Set((page.map { core.loginsFor(page: $0) } ?? []).map { "\($0.accountId)/\($0.vaultId)/\($0.id)" })
         let rows: [[String: Any]] = core.items(account: nil, vault: nil, query: query, archived: false).map { s in
             [
-                "account": s.accountId, "account_name": names[s.accountId] ?? "", "vault": s.vaultId, "id": s.id, "vault_name": s.vaultName, "kind": s.kind, "title": s.title,
+                "account": s.accountId, "account_name": names[s.accountId] ?? "", "vault": s.vaultId, "id": s.id, "vault_name": s.vaultName, "kind": s.kind, "title": s.title, "brand": s.brand,
                 "username": s.subtitle, "favorite": s.favorite, "here": here.contains("\(s.accountId)/\(s.vaultId)/\(s.id)"),
                 "has_password": s.hasPassword, "has_totp": s.hasTotp, "writable": false,
             ]
@@ -20,6 +23,19 @@ enum Answers {
             return size < 1024 * 1024
         }
         return ["rows": Array(fits), "several": core.accounts().count > 1]
+    }
+
+    /// A built-in logo's tile for the extension (lib/ui.js), by `slug` or else an item's `title` and `urls`, in the
+    /// shape the WebAssembly's `brandTile` gives (wasm/src/extension.rs `brand_tile`), or nil.
+    static func brandTile(_ msg: [String: Any]) -> Any {
+        let slug = msg["slug"] as? String ?? itemBrand(title: msg["title"] as? String ?? "", urls: msg["urls"] as? [String] ?? [])
+        guard let light = plaintextBrandTile(slug, dark: false), let dark = plaintextBrandTile(slug, dark: true) else { return NSNull() }
+        let hex = { (c: UInt32) in String(format: "#%06x", c) }
+        let mode = { (t: BrandTile) -> [String: Any] in ["fill": hex(t.fill), "glyph": hex(t.glyph), "border": t.border.map(hex) ?? NSNull()] }
+        return [
+            "slug": light.slug, "title": light.title, "w": light.w, "h": light.h, "path": light.path,
+            "layers": light.layers.map { ["color": hex($0.color), "path": $0.path] }, "light": mode(light), "dark": mode(dark),
+        ]
     }
 
     static func item(_ d: ItemData) -> [String: Any] {

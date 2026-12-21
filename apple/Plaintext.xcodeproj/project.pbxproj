@@ -189,6 +189,7 @@
 				B10000000000000000000012 /* Resources */,
 				B20000000000000000000005 /* Embed Foundation Extensions */,
 				B40000000000000000000001 /* Native-messaging host */,
+				B40000000000000000000002 /* Logo credits */,
 			);
 			buildRules = (
 			);
@@ -421,6 +422,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# The browsers' native-messaging host (host/), which apple/build-rust.sh builds, next to the app's executable. A browser starts it, not the app, so it gets a sandbox of its own (Host.entitlements).\n[ \"$PLATFORM_NAME\" = macosx ] || exit 0\nsrc=\"$SRCROOT/build/plaintext-native-host\"\ndst=\"$TARGET_BUILD_DIR/$EXECUTABLE_FOLDER_PATH/plaintext-native-host\"\nif [ ! -f \"$src\" ]; then echo \"warning: $src is missing: run apple/build-rust.sh, or the browsers and the CLI can't reach this build\"; exit 0; fi\ncp -f \"$src\" \"$dst\"\n[ \"$CODE_SIGNING_ALLOWED\" = YES ] || exit 0 # apple/release.sh signs it\n# Sandboxed like the app: an unsandboxed test build (CODE_SIGN_ENTITLEMENTS=, apple/TESTING.md) gets an unsandboxed host.\nset -- --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY:--}\" -o runtime --identifier com.borodutch.plaintext.native-host\n[ -z \"$CODE_SIGN_ENTITLEMENTS\" ] || set -- \"$@\" --entitlements \"$SRCROOT/Host.entitlements\"\nexec codesign \"$@\" \"$dst\"\n";
+		};
+		B40000000000000000000002 /* Logo credits */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../client/brands/LICENSE.md",
+			);
+			name = "Logo credits";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BRANDS.md",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The built-in brand logos' licenses (client/brands/LICENSE.md), with the credits Font Awesome's CC BY asks for: the ffi is built with its `brands` feature (apple/build-rust.sh).\nexec cp -f \"$SRCROOT/../client/brands/LICENSE.md\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/BRANDS.md\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

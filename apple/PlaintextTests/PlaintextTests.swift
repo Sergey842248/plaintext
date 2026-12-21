@@ -18,6 +18,27 @@ final class PlaintextTests: XCTestCase {
         XCTAssertEqual(Set(Bundle.main.localizations).intersection(languages.map(\.code)).count, languages.count)
     }
 
+    /// The built-in logos (items' tiles, the Safari extension's `brandTile`): the ffi is built with `brands`, and the
+    /// plain path data it gives parses (ffi's `brand_paths_plain` checks every logo is in that form), Google's colored
+    /// layers too.
+    @MainActor
+    func testBrandTiles() throws {
+        XCTAssertEqual(itemBrand(title: "Work", urls: ["https://accounts.google.com/"]), "google")
+        let g = try XCTUnwrap(Brands.tile("google", dark: true))
+        XCTAssertFalse(g.layers.isEmpty)
+        for l in g.layers { XCTAssertNotNil(Brands.path(l.path)) }
+        for site in ["https://telegram.org", "https://github.com", "https://netflix.com", "https://figma.com", "https://apple.com"] {
+            let tile = try XCTUnwrap(Brands.tile(itemBrand(title: "", urls: [site]), dark: false), site)
+            XCTAssertNotNil(Brands.path(tile.path), site)
+        }
+        XCTAssertNil(Brands.path("M1,2 A3,4"))
+        XCTAssertNil(Brands.tile("", dark: false))
+        let js = try XCTUnwrap(Answers.brandTile(["title": "Telegram", "urls": [String]()]) as? [String: Any])
+        XCTAssertEqual(js["slug"] as? String, "telegram")
+        XCTAssertNotNil(((js["dark"] as? [String: Any])?["fill"] as? String)?.range(of: "^#[0-9a-f]{6}$", options: .regularExpression))
+        XCTAssertTrue(Answers.brandTile(["slug": "nope"]) is NSNull)
+    }
+
     func testServerAddresses() throws {
         XCTAssertEqual(try serverAddress(address: "vault.example.com").url, "https://vault.example.com")
         XCTAssertTrue(try serverAddress(address: "http://192.168.1.4:7878").insecure)
