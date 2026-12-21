@@ -17,6 +17,7 @@ sealed class UnlockScreen : IScreen
     string password = "", accountId = "";
     string? error;
     bool busy;
+    DateTime busySince;
     /// <summary>An unlock waiting for the account's security key, kept across redraws so the key is asked once.</summary>
     KeyStep? keyStep;
     OnboardingScreen? signingIn;
@@ -34,6 +35,7 @@ sealed class UnlockScreen : IScreen
         accountId = model.LockedAccounts.FirstOrDefault()?.Id ?? "";
         pw = Password(L("Password"), "", v => { password = v; }, () => _ = Unlock());
         Show();
+        view.SizeChanged += (_, e) => { if (e.NewSize.Height < 720 != compact) { compact = !compact; Show(); } };
         pw.Loaded += (_, _) => pw.Focus(FocusState.Programmatic);
         if (!watching)
         {
@@ -79,6 +81,7 @@ sealed class UnlockScreen : IScreen
         password = pw.Password;
         if (k == null || password.Length == 0 || busy) return;
         busy = true;
+        busySince = DateTime.UtcNow;
         error = null;
         Show();
         try
@@ -94,33 +97,61 @@ sealed class UnlockScreen : IScreen
         if (error != null) { pw.Focus(FocusState.Programmatic); pw.SelectAll(); }
     }
 
+    /// <summary>Under about 720 tall: smaller sizes, so all of it fits at 360×400.</summary>
+    bool compact;
+
     void Show()
     {
         if (signingIn != null) { view.Child = signingIn.View; return; }
-        var col = Col(20);
-        col.MaxWidth = 380;
-        col.HorizontalAlignment = HorizontalAlignment.Center;
+        // UI.md "Unlock" → "The look": one calm column a little above the middle, the wordmark large, whose vaults these
+        // are, Windows Hello as a round target in the accent color, "or", then the password.
+        var col = Col(compact ? 12 : 20);
+        col.MaxWidth = 360;
+        col.HorizontalAlignment = HorizontalAlignment.Stretch;
         col.VerticalAlignment = VerticalAlignment.Center;
-        col.Children.Add(Wordmark(36).Also(w => w.HorizontalAlignment = HorizontalAlignment.Center));
+        col.Margin = new Thickness(0, 0, 0, compact ? 16 : 64);
+        col.Children.Add(Wordmark(compact ? 34 : 52).Also(w => w.HorizontalAlignment = HorizontalAlignment.Center));
         var target = Target;
-        // Which account this opens; with several, the picker below names each.
-        if (model.Known.Count == 1 && target != null)
-            col.Children.Add(T(Lf("{name} on {host}", ("name", target.Username), ("host", target.Host)), 16, P.Muted).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center));
+        // Whose vaults these are: the account it opens, or every account's name (the picker below names each).
+        var names = model.Known.Select(k => k.Username).ToList();
+        var whose = model.Known.Count == 1 && target != null ? Lf("{name} on {host}", ("name", target.Username), ("host", target.Host))
+            : names.Count > 1 ? Lf("{names} and {name}", ("names", string.Join(", ", names.SkipLast(1))), ("name", names[^1])) : null;
+        if (whose != null) col.Children.Add(T(whose, compact ? 14 : 16, P.Muted).Also(t => { t.HorizontalAlignment = HorizontalAlignment.Center; t.TextAlignment = TextAlignment.Center; }));
         if (CanHello)
         {
-            var hello = new Button
-            {
-                HorizontalAlignment = HorizontalAlignment.Center,
-                Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
-                BorderThickness = new Thickness(0),
-                IsEnabled = !model.Unlocking,
-                Content = Col(8,
-                    model.Unlocking ? new ProgressRing { IsActive = true, Width = 48, Height = 48 } : Glyph("\uEB68", 52, P.Accent).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
-                    T(L("Unlock with Windows Hello"), 16, P.Accent).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)),
-            };
+            var size = compact ? 64 : 88;
+            var circle = new Grid { Width = size + 24, Height = size + 24, HorizontalAlignment = HorizontalAlignment.Center };
+            // The soft glow, then the target, no box around it.
+            circle.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Fill = P.Accent, Opacity = 0.16 });
+            circle.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Fill = P.Accent, Width = size, Height = size });
+            circle.Children.Add(Glyph("\uEB68", size * 0.5, P.AccentFg).Also(g => { g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center; }));
+            var hello = new Button { Content = circle, HorizontalAlignment = HorizontalAlignment.Center, Padding = new Thickness(0), BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(size) };
+            var clear = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            foreach (var k in new[] { "ButtonBackground", "ButtonBackgroundPointerOver", "ButtonBackgroundPressed", "ButtonBackgroundDisabled", "ButtonBorderBrush", "ButtonBorderBrushPointerOver", "ButtonBorderBrushPressed", "ButtonBorderBrushDisabled" })
+                hello.Resources[k] = clear;
+            hello.PointerEntered += (_, _) => circle.Opacity = 0.9;
+            hello.PointerExited += (_, _) => circle.Opacity = 1;
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(hello, L("Unlock with Windows Hello"));
+            ToolTipService.SetToolTip(hello, L("Unlock with Windows Hello"));
             hello.Click += (_, _) => _ = Hello();
+            if (model.Unlocking) hello.IsHitTestVisible = false;
             col.Children.Add(hello);
+            // The status line keeps two lines' height, so nothing moves as it changes.
+            var status = model.Unlocking ? (FrameworkElement)Working(L("Waiting for Windows Hello…"), 14) : T(L("Unlock with Windows Hello"), 14, P.Accent);
+            status.HorizontalAlignment = HorizontalAlignment.Center;
+            col.Children.Add(new Grid { MinHeight = 40, Children = { status } });
+            var or = new Grid { ColumnSpacing = 12 };
+            or.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            or.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            or.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            or.Children.Add(new Border { Height = 1, Background = P.Line, VerticalAlignment = VerticalAlignment.Center });
+            var orText = Muted(L("or"));
+            Grid.SetColumn(orText, 1);
+            or.Children.Add(orText);
+            var right = new Border { Height = 1, Background = P.Line, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(right, 2);
+            or.Children.Add(right);
+            col.Children.Add(or);
         }
         if (model.Known.Count > 1)
         {
@@ -135,17 +166,21 @@ sealed class UnlockScreen : IScreen
         {
             pw.Header = model.Known.Count > 1 ? Lf("Password for {name}", ("name", target?.Username ?? "")) : L("Password");
             pw.IsEnabled = !busy;
-            var go = busy ? (UIElement)new ProgressRing { IsActive = true, Width = 24, Height = 24, Margin = new Thickness(8, 0, 8, 6) }
-                : Icon(ForwardSymbol, L("Unlock"), () => _ = Unlock(), P.Accent);
-            ((FrameworkElement)go).VerticalAlignment = VerticalAlignment.Bottom;
+            var go = Icon(ForwardSymbol, L("Unlock"), () => _ = Unlock(), P.Accent);
+            if (busy) Busy(go, null, busySince);
+            go.VerticalAlignment = VerticalAlignment.Bottom;
             col.Children.Add(Spread(pw.Detach(), go));
             if (ErrorNote(error) is { } e) col.Children.Add(e);
         }
+        // Small, at the bottom of the window.
+        var foot = Col(0);
+        foot.HorizontalAlignment = HorizontalAlignment.Center;
+        foot.VerticalAlignment = VerticalAlignment.Bottom;
         // Only after Windows Hello confirms the PC's owner: otherwise anyone at the PC could add an account and reach Settings.
         // Not without Windows Hello: signing out of every account there brings back first run.
         if (model.HelloAvailable)
         {
-            col.Children.Add(Link(L("Sign in with your Emergency Kit"), async () =>
+            foot.Children.Add(Link(L("Sign in with your Emergency Kit"), async () =>
             {
                 if (confirming) return;
                 if (model.KeyPage != null) model.CancelKeyStep();
@@ -156,9 +191,15 @@ sealed class UnlockScreen : IScreen
                 if (!ok) return;
                 signingIn = new OnboardingScreen(model, adding: true, signIn: true, onClose: () => { signingIn = null; model.EndOwnerCheck(); Show(); });
                 Show();
-            }).Also(l => l.Margin = new Thickness(0, 24, 0, 0)));
+            }).Also(l => l.FontSize = 13));
         }
-        col.Children.Add(FeedbackLink(model));
-        view.Child = new Grid { Children = { col }, Padding = new Thickness(24) };
+        foot.Children.Add(FeedbackLink(model));
+        var g = new Grid { Padding = new Thickness(24, 24, 24, 12), RowSpacing = 12 };
+        g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        g.Children.Add(new ScrollViewer { Content = col, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Center });
+        Grid.SetRow(foot, 1);
+        g.Children.Add(foot);
+        view.Child = g;
     }
 }

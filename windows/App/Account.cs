@@ -186,7 +186,7 @@ sealed class AccountPage
 
             col.Children.Add(Label(L("Devices")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (sessionsError != null) col.Children.Add(ErrorNote(sessionsError));
-            else if (sessions == null) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
+            else if (sessions == null) col.Children.Add(Skeleton("sessions/" + known.Id));
             else
             {
                 var list = Col(0);
@@ -256,7 +256,7 @@ sealed class AccountPage
     {
         col.Children.Add(Label(L("Everyone on this server")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         if (usersError != null) { col.Children.Add(ErrorNote(usersError)); return; }
-        if (users == null) { col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left }); return; }
+        if (users == null) { col.Children.Add(Skeleton("users/" + info.Id)); return; }
         var others = users.Where(u => u.Username != info.Username).ToArray();
         if (others.Length == 0) { col.Children.Add(Muted(L("Nobody else has an account here yet."))); return; }
         var list = Col(0);

@@ -46,7 +46,7 @@ static class WatchtowerPage
         AutomationProperties.SetName(toggle, L("Check for breached passwords"));
         toggle.Toggled += (_, _) => { if (toggle.IsOn != model.Store.BreachCheck) model.SetBreachCheck(toggle.IsOn); };
         var breachCard = Col(6, Spread(T(L("Check for breached passwords")).Also(t => t.VerticalAlignment = VerticalAlignment.Center), toggle));
-        if (model.BreachChecking) breachCard.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted(L("Checking…"))));
+        if (model.BreachChecking) breachCard.Children.Add(Working(L("Checking…")));
         if (breachOn && !model.BreachChecking && model.BreachError != null)
         {
             breachCard.Children.Add(ErrorNote(model.BreachError));

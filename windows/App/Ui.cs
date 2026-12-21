@@ -192,6 +192,159 @@ static class Ui
         return b;
     }
 
+    // ----- Loading (UI.md "Loading"): no spinners -----
+
+    /// <summary>Windows' "Animation effects": off, the dots and bars stay still.</summary>
+    public static bool Animations => new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+
+    /// <summary>Every dot row and stepped bar, stepped by one timer a few times a second (never every frame) until it's off screen.</summary>
+    sealed class Ticking(FrameworkElement e) { public readonly WeakReference<FrameworkElement> E = new(e); public bool Shown; }
+    static readonly List<Ticking> ticking = [];
+    static DispatcherTimer? ticker;
+
+    public static void Tick(FrameworkElement e)
+    {
+        if (!Animations) return;
+        ticking.Add(new Ticking(e));
+        if (ticker != null) return;
+        ticker = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        ticker.Tick += (_, _) =>
+        {
+            foreach (var t in ticking) if (t.E.TryGetTarget(out var x) && x.XamlRoot != null) { t.Shown = true; Step(x); }
+            // Gone, or taken off screen after it showed (one not shown yet is waiting for its first layout).
+            ticking.RemoveAll(t => !t.E.TryGetTarget(out var x) || (x.XamlRoot == null || x.Visibility == Visibility.Collapsed) && t.Shown);
+            if (ticking.Count == 0) { ticker.Stop(); ticker = null; }
+        };
+        ticker.Start();
+    }
+
+    static void Step(FrameworkElement e)
+    {
+        // Which dot is lit comes from the clock, so a row drawn again carries on where the last one was.
+        if (e is StackPanel dots)
+        {
+            var n = Environment.TickCount64 / 250 % 3;
+            for (var i = 0; i < dots.Children.Count; i++) dots.Children[i].Opacity = i == n ? 1 : 0.35;
+        }
+        // A bar without a count fills a step at a time, slower as it goes.
+        // Nothing for the first 200 ms, so a quick answer shows nothing.
+        else if (e is ProgressBar { Tag: DateTime since } bar)
+        {
+            var t = (DateTime.UtcNow - since).TotalSeconds;
+            bar.Value = 100 * (1 - 1 / (1 + t / 4));
+            bar.Opacity = t < 0.2 ? 0 : 1;
+        }
+    }
+
+    /// <summary>Three small dots that light up one after another, four steps a second.</summary>
+    public static StackPanel Dots(Brush? color = null)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
+        for (var i = 0; i < 3; i++) row.Children.Add(new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 4, Height = 4, Fill = color ?? P.Muted, Opacity = i == 0 ? 1 : 0.35 });
+        AutomationProperties.SetAccessibilityView(row, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+        Step(row);
+        Tick(row);
+        return row;
+    }
+
+    /// <summary>What's being done (Checking…, Signing in…), with the three dots after it.</summary>
+    public static StackPanel Working(string doing, double size = 13) => Row(6, Muted(doing, size), Dots());
+
+    /// <summary>
+    /// <paramref name="b"/> waits on work that began at <paramref name="since"/>: it takes no more clicks at once, looks the
+    /// same for the first 150 ms, then keeps its size and color and says <paramref name="doing"/> (null: only the dots,
+    /// for an icon button) with the dots after it.
+    /// </summary>
+    public static void Busy(Button b, string? doing, DateTime since)
+    {
+        if (busyButtons.TryGetValue(b, out _)) return;
+        var was = new BusyWas(b.Content, b.MinWidth, b.MinHeight, b.IsTabStop);
+        busyButtons.Add(b, was);
+        b.IsHitTestVisible = false;
+        b.IsTabStop = false;
+        if (doing != null) AutomationProperties.SetItemStatus(b, doing);
+        var left = TimeSpan.FromMilliseconds(150) - (DateTime.UtcNow - since);
+        void Show()
+        {
+            // Back already (a quick answer), or busy again since.
+            if (!busyButtons.TryGetValue(b, out var now) || now != was) return;
+            if (b.ActualWidth > 0) { b.MinWidth = b.ActualWidth; b.MinHeight = b.ActualHeight; }
+            var fg = b.Content is SymbolIcon si ? si.Foreground : b.Foreground;
+            b.Content = doing == null ? Dots(fg) : Row(6, new TextBlock { Text = doing, VerticalAlignment = VerticalAlignment.Center }, Dots(fg)).Also(r => r.HorizontalAlignment = HorizontalAlignment.Center);
+        }
+        if (left <= TimeSpan.Zero) { if (b.IsLoaded) Show(); else b.Loaded += (_, _) => Show(); return; }
+        var t = new DispatcherTimer { Interval = left };
+        t.Tick += (_, _) => { t.Stop(); if (b.XamlRoot != null) Show(); };
+        t.Start();
+    }
+
+    sealed record BusyWas(object Content, double MinWidth, double MinHeight, bool TabStop);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Button, BusyWas> busyButtons = new();
+
+    /// <summary>A button <see cref="Busy"/> made wait, as it was: its label, size and clicks.</summary>
+    public static void Unbusy(Button b)
+    {
+        if (!busyButtons.TryGetValue(b, out var was)) return;
+        busyButtons.Remove(b);
+        b.Content = was.Content;
+        b.MinWidth = was.MinWidth;
+        b.MinHeight = was.MinHeight;
+        b.IsTabStop = was.TabStop;
+        b.IsHitTestVisible = true;
+        AutomationProperties.SetItemStatus(b, "");
+    }
+
+    /// <summary><see cref="Busy"/> while <paramref name="key"/>'s work runs.</summary>
+    public static T BusyFor<T>(this T b, Model model, string key, string? doing) where T : Button
+    {
+        if (model.Running.Contains(key)) Busy(b, doing, model.Started(key));
+        return b;
+    }
+
+    /// <summary>
+    /// A thin bar under <paramref name="doing"/> for longer work: <paramref name="progress"/> from 0 to 1 when there's a
+    /// count, else filling a step a few times a second from <paramref name="since"/>, slower as it goes.
+    /// </summary>
+    public static StackPanel Progress(string doing, double? progress = null, DateTime? since = null)
+    {
+        var bar = new ProgressBar { Maximum = 100, Value = (progress ?? 0) * 100, MinHeight = 3 };
+        if (progress == null) { bar.Tag = since ?? DateTime.UtcNow; Step(bar); Tick(bar); if (!Animations) bar.Opacity = 1; }
+        AutomationProperties.SetName(bar, doing);
+        return Col(6, Muted(doing, 12), bar);
+    }
+
+    /// <summary>When each skeleton was first asked for, and last: one asked for again within a second is the same load.</summary>
+    static readonly Dictionary<string, (DateTime First, DateTime Last)> loads = [];
+
+    /// <summary>
+    /// A first load (<paramref name="key"/> names it): nothing for about 200 ms, then three static rows shaped like the
+    /// list's, a block where the icon goes, two for the title and subtitle, one for the row's button.
+    /// </summary>
+    public static UIElement Skeleton(string key)
+    {
+        var now = DateTime.UtcNow;
+        var first = loads.TryGetValue(key, out var l) && now - l.Last < TimeSpan.FromSeconds(1) ? l.First : now;
+        loads[key] = (first, now);
+        Border Block(double w, double h, double r = 4) => new() { Width = w, Height = h, CornerRadius = new CornerRadius(r), Background = P.Line };
+        var col = Col(12);
+        for (var i = 0; i < 3; i++)
+        {
+            var text = Col(6, Block(i == 1 ? 120 : 160, 12), Block(i == 2 ? 70 : 100, 10));
+            text.VerticalAlignment = VerticalAlignment.Center;
+            col.Children.Add(Spread(Row(12, Block(32, 32, 8), text), Block(56, 24, 8).Also(b => b.VerticalAlignment = VerticalAlignment.Center)));
+        }
+        AutomationProperties.SetName(col, L("Loading"));
+        var left = TimeSpan.FromMilliseconds(200) - (now - first);
+        if (left > TimeSpan.Zero)
+        {
+            col.Opacity = 0;
+            var t = new DispatcherTimer { Interval = left };
+            t.Tick += (_, _) => { t.Stop(); col.Opacity = 1; };
+            t.Start();
+        }
+        return col;
+    }
+
     /// <summary>Back and forward arrows, and the chevron that opens a page: they point the other way right to left.</summary>
     public static Symbol BackSymbol => L10n.Rtl ? Symbol.Forward : Symbol.Back;
     public static Symbol ForwardSymbol => L10n.Rtl ? Symbol.Back : Symbol.Forward;

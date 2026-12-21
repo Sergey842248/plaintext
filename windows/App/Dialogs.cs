@@ -120,11 +120,11 @@ static class Dialogs
     }
 
     /// <summary>A name for something new (the editor's Add section); null when cancelled.</summary>
-    public static async Task<string?> AskName(XamlRoot root, string title, string go)
+    public static async Task<string?> AskName(XamlRoot root, string title, string go, string value = "")
     {
         var content = Col(12);
         var d = Make(root, title, content, go);
-        var name = NameBox(d, "");
+        var name = NameBox(d, value);
         content.Children.Add(name);
         return await d.ShowAsync() == ContentDialogResult.Primary && name.Text.Trim().Length > 0 ? name.Text.Trim() : null;
     }
@@ -180,6 +180,25 @@ static class Dialogs
             m.Items.Add(leave);
         }
         return m.Items.Count > 0 ? m : null;
+    }
+
+    /// <summary>A tag's menu in the sidebar (and over its list): rename or remove it on every item that has it (UI.md "Desktop sidebar").</summary>
+    public static MenuFlyout TagActions(Model model, Func<XamlRoot> root, string tag)
+    {
+        var m = new MenuFlyout();
+        var rename = new MenuFlyoutItem { Text = L("Rename tag…"), Icon = new SymbolIcon(Symbol.Rename) };
+        rename.Click += (_, _) => Run(model, async () =>
+        {
+            if (await AskName(root(), L("Rename tag"), L("Rename"), tag) is { } to && to != tag) model.Retag(tag, to);
+        });
+        m.Items.Add(rename);
+        var remove = new MenuFlyoutItem { Text = L("Remove tag…"), Foreground = P.Danger, Icon = new SymbolIcon(Symbol.Delete) };
+        remove.Click += (_, _) => Run(model, async () =>
+        {
+            if (await Confirm(root(), Lf("Remove the tag “{tag}”?", ("tag", tag)), L("It comes off every item that has it. Each item keeps its earlier version in its history."), L("Remove tag"))) model.Retag(tag, null);
+        });
+        m.Items.Add(remove);
+        return m;
     }
 
     /// <summary>Move to vault: the writable vaults of every account but the item's own. Null when none was chosen.</summary>

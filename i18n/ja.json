@@ -1112,7 +1112,6 @@
  "Personal": "パーソナル",
  "Phone": "電話",
  "Pick a picture": "画像を選択",
- "Pick an item to see it here.": "アイテムを選ぶと、ここに表示されます。",
  "Pick at least one item for the child agent.": "子エージェントに少なくとも1つのアイテムを選んでください。",
  "Pick at least one vault for the agent.": "エージェントに少なくとも1つの保管庫を選んでください。",
  "Pick the server that keeps your encrypted vaults. You can add accounts on other servers later.": "暗号化された保管庫を保管するサーバーを選んでください。ほかのサーバーのアカウントはあとから追加できます。",

@@ -31,7 +31,7 @@ sealed class MainWindow : Window
     readonly Grid root = new();
     readonly Border host = new();
     readonly InfoBar banner = new() { Severity = InfoBarSeverity.Error, IsClosable = true, Margin = new Thickness(12), MaxWidth = 720, VerticalAlignment = VerticalAlignment.Top };
-    readonly ProgressBar progress = new() { IsIndeterminate = true, VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    readonly ProgressBar progress = new() { Maximum = 100, MinHeight = 3, VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     readonly Border toast = new() { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(16, 16, 16, 32), CornerRadius = new CornerRadius(12), Visibility = Visibility.Collapsed };
     IScreen? screen;
     long shownToast;
@@ -238,7 +238,18 @@ sealed class MainWindow : Window
         }
         else next.Refresh();
 
-        progress.Visibility = Model.Running.Count > 0 && !Model.Locked ? Visibility.Visible : Visibility.Collapsed;
+        // Work a click started, over a thin bar that fills a step at a time (UI.md "Loading"): nothing for a quick one.
+        var running = Model.Running.Count > 0 && !Model.Locked;
+        if (running && progress.Visibility != Visibility.Visible)
+        {
+            progress.Tag = Model.Running.Min(Model.Started);
+            progress.Value = 0;
+            progress.Opacity = 0;
+            progress.Visibility = Visibility.Visible;
+            Ui.Tick(progress);
+            if (!Ui.Animations) progress.Opacity = 1;
+        }
+        else if (!running) progress.Visibility = Visibility.Collapsed;
         badge.Show(Model.Locked ? 0 : Model.InboxCount);
         banner.Message = Model.Banner ?? "";
         banner.IsOpen = Model.Banner != null;
@@ -342,7 +353,7 @@ sealed class MainWindow : Window
         if (Down(VirtualKey.Control)) mods |= VirtualKeyModifiers.Control;
         if (Down(VirtualKey.Shift)) mods |= VirtualKeyModifiers.Shift;
         if (Down(VirtualKey.Menu)) mods |= VirtualKeyModifiers.Menu;
-        if (mods == VirtualKeyModifiers.None && e.Key is not (VirtualKey.Escape or VirtualKey.F5)) return;
+        if (mods == VirtualKeyModifiers.None && e.Key is not (VirtualKey.Escape or VirtualKey.F5 or VirtualKey.F1)) return;
         if (screen?.Shortcut(e.Key, mods) == true) e.Handled = true;
     }
 }

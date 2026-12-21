@@ -276,7 +276,7 @@ sealed class OnboardingScreen : IScreen
             if (busy || !Ready()) return;
             busy = true;
             errorText.Text = "";
-            Update();
+            Ui.Busy(go!, L("Creating"), DateTime.UtcNow);
             var (srv, user, pass, code) = (server, username.ToLowerInvariant().Trim(), password, first && !setup ? "" : invite.Trim()); // a fresh server has no inviters
             try
             {
@@ -290,7 +290,7 @@ sealed class OnboardingScreen : IScreen
                 Go(Step.Kit);
             }
             catch (Exception e) { errorText.Text = Text.SetupError(e); }
-            finally { busy = false; Update(); }
+            finally { busy = false; Ui.Unbusy(go!); Update(); }
         }
         Update();
         return Page(L("Create your account"), Lf("on {host}", ("host", Text.Host(server))), true, [.. body], go);
@@ -632,7 +632,7 @@ sealed class OnboardingScreen : IScreen
         {
             var status = Muted(pairCode == null ? L("Opening a code…") : L("Waiting for your phone…"), 14);
             AutomationProperties.SetLiveSetting(status, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
-            body.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, status).Also(r => r.HorizontalAlignment = HorizontalAlignment.Center));
+            body.Add(Row(6, status, Dots()).Also(r => r.HorizontalAlignment = HorizontalAlignment.Center));
         }
         else body.Add(ErrorNote(pairError));
         return Page(L("Scan this code with your phone"),
@@ -771,7 +771,7 @@ sealed class OnboardingScreen : IScreen
         {
             if (password.Length == 0 || busy) return;
             busy = true;
-            go.IsEnabled = false;
+            Ui.Busy(go, L("Signing in"), DateTime.UtcNow);
             errorText.Text = "";
             var (srv, sk, pass) = (server, secretKey, password);
             try
@@ -792,7 +792,7 @@ sealed class OnboardingScreen : IScreen
                 Show();
             }
             catch (Exception e) { errorText.Text = Text.SetupError(e); }
-            finally { busy = false; go.IsEnabled = password.Length > 0; }
+            finally { busy = false; Ui.Unbusy(go); go.IsEnabled = password.Length > 0; }
         }
         return Page(L("Enter your password"), Text.AccountLabel(server, username), true,
             [pw, insecure ? Note(L("Without https, anyone on your network can see which server you use.")) : null, errorText], go);

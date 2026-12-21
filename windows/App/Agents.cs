@@ -77,7 +77,7 @@ sealed class AgentsPage
         {
             col.Children.Add(Label(model.Accounts.Length > 1 ? Text.AccountLabel(a.Server, a.Username) : L("Your agents")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
             if (errors.TryGetValue(a.Id, out var err)) col.Children.Add(ErrorNote(err));
-            else if (!agents.TryGetValue(a.Id, out var list)) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
+            else if (!agents.TryGetValue(a.Id, out var list)) col.Children.Add(Skeleton("agents/" + a.Id));
             else foreach (var ag in list) col.Children.Add(Agent(a.Id, ag));
             col.Children.Add(Secondary(L("New agent"), () => _ = NewAgent(a), icon: Symbol.Add).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         }

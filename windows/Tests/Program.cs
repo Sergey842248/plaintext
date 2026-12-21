@@ -128,6 +128,44 @@ Check(m.Items.Any(i => i.Id == id), "back in the list");
 await m.Save(acct, vault, id, id, m.Item(gh)! with { Password = "a new one" });
 Check(m.Item(gh)!.PasswordHistory.Length == 1, "the old password is kept in its history");
 
+// ----- The sidebar's kinds and tags, and the tag menu (UI.md "Desktop sidebar") -----
+await m.Save(acct, vault, id, id, m.Item(gh)! with { Tags = ["work", "Code"] });
+var noteId = Ffi.NewItemId();
+await m.Save(acct, vault, null, noteId, Ffi.ItemTemplate("note") with { Title = "Wi-Fi at work", Tags = ["work"] });
+Check(m.Kinds.Select(k => k.Kind).SequenceEqual(m.Kinds.Select(k => k.Kind).OrderBy(k => Ffi.ItemKinds().ToList().FindIndex(x => x.Id == k))) && m.Kinds.Contains(("note", 1)) && m.Kinds.Any(k => k.Kind == "login" && k.Count >= 2), "kinds in New item's order, each with its count");
+Check(m.Tags.SequenceEqual([("Code", 1), ("work", 2)]), "tags A to Z whatever their case, each with its count");
+m.SetFilter(new Filter.Kind("note"));
+Check(m.Items.Select(i => i.Id).SequenceEqual([noteId]), "a kind's list");
+m.SetQuery("wi-fi");
+Check(m.Items.Length == 1 && m.Tags.Length == 2, "a search narrows it without reading the sidebar again");
+m.SetQuery("");
+m.SetFilter(new Filter.Tag("work"));
+Check(m.Items.Length == 2, "a tag's list");
+m.Retag("work", " job ");
+await Until(() => !m.Running.Contains("retag") && m.Tags.SequenceEqual([("Code", 1), ("job", 2)]), "renaming a tag renames it on every item");
+Check(m.Filter is Filter.Tag { Name: "job" } && m.Items.Length == 2 && m.Toast?.Message == "Renamed the tag on 2 items", "the list follows it to its new name, and a toast says how many changed");
+m.Retag("job", "Code");
+await Until(() => !m.Running.Contains("retag") && m.Tags.SequenceEqual([("Code", 2)]), "renaming onto a tag an item has already makes the two one");
+m.SetFilter(new Filter.Kind("note"));
+m.Retag("Code", null);
+await Until(() => !m.Running.Contains("retag") && m.Tags.Length == 0 && m.Toast?.Message == "Took the tag off 2 items", "removing a tag takes it off every item");
+Check(m.Filter is Filter.Kind, "a list not showing the tag stays");
+m.Delete(new ItemRef(acct, vault, noteId), "Wi-Fi at work");
+await Until(() => m.Filter is Filter.All && !m.Kinds.Any(k => k.Kind == "note"), "the last item of a kind gone, the list goes back to all items");
+Check(Model.ListWidth(0, 1000, 300, 420) == 300 && Model.ListWidth(0, 1400, 300, 420) == 350 && Model.ListWidth(0, 2400, 300, 420) == 420, "a list never dragged takes a quarter of the panes, 300 to 420");
+Check(Model.ListWidth(700, 1400, 300, 420) == 700 && Model.ListWidth(1200, 1400, 300, 420) == 1400 - Model.ItemMin && Model.ListWidth(100, 1400, 300, 420) == 300 && Model.ListWidth(700, 620, 300, 420) == 300, "a dragged width is kept, within the window and the item's 360");
+ItemRef? PickRef(string i) => new(acct, vault, i);
+ItemRef?[] pickRows = [null, PickRef("a"), PickRef("b"), null, PickRef("c")];
+Check(Model.Pick(pickRows, PickRef("c"), "x/y/b", top: false, beside: true) == 4 && Model.Pick(pickRows, PickRef("gone"), $"{acct}/{vault}/b", false, true) == 2
+    && Model.Pick(pickRows, null, "", false, true) == 1 && Model.Pick(pickRows, PickRef("c"), "", top: true, beside: true) == 1, "one item stays selected: the one before, the last one opened, else the first; the top match as the search changes");
+var anyItem = m.Core.Items(null, null, "", false)[0];
+Check(Model.Pick(pickRows, PickRef("c"), "", top: true, beside: false) == null && Model.KindsAndTags([anyItem with { Kind = "zz_new" }, anyItem with { Kind = "login" }], ["login", "note"]).Kinds.Select(k => k.Item1).SequenceEqual(["login", "zz_new"]), "a narrow window's search selects nothing, and a kind this app doesn't know comes last");
+Check(Model.Pick(pickRows, PickRef("c"), "", false, beside: false) == 4 && Model.Pick(pickRows, null, $"{acct}/{vault}/b", false, beside: false) == null && Model.Pick([null], null, "", false, true) == null, "a narrow window selects nothing by itself");
+Check(Model.SetupSteps(m.Store, 3, false, true) == (true, false) && Model.SetupSteps(m.Store, 3, false, false) == (false, true) && Model.SetupSteps(m.Store, 20, false, true) == (false, true) && Model.SetupSteps(m.Store, 3, true, false) == (false, false), "Getting started: import until 20 items, then the browser until one pairs");
+m.Store.BrowserDismissed = true;
+Check(Model.SetupSteps(m.Store, 3, false, false) == (false, false), "the browser step's ✕ ends it");
+m.Store.BrowserDismissed = false;
+
 // ----- Quick Access and Auto-Type -----
 var ranked = AutoType.Rank(m.Core.Items(null, null, "", false), "alex/plaintext: GitHub - Google Chrome");
 Check(ranked[0].Id == id && ranked.Count == m.Items.Length, "Quick Access puts the item named in the window's title first, and keeps the rest");
@@ -474,6 +512,7 @@ var count = m.Core.Items(null, null, "", false).Length;
 m.Import(acct, ImportFormat.Bitwarden, export);
 await Until(() => !m.Running.Contains("import"), "importing it");
 Check(m.Core.Items(null, null, "", false).Length > count && m.Toast?.Message.StartsWith("Imported ") == true && m.Banner == null, "brings the items back in");
+Check(m.Store.Imported && Model.SetupSteps(m.Store, 3, false, true) == (false, true), "an import ends Getting started's import step");
 m.Import(acct, ImportFormat.Bitwarden, export);
 m.Lock();
 await Until(() => !m.Running.Contains("import"), "an import cut short by a lock");

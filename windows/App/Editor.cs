@@ -87,7 +87,7 @@ sealed class Editor
         if (busy) return;
         if (d.Totp.Trim().Length > 0 && Ffi.TotpCode(d.Totp.Trim()) == null) { error.Text = L("That isn't a valid one-time code setup."); return; }
         busy = true;
-        save.IsEnabled = false;
+        Ui.Busy(save, L("Saving"), DateTime.UtcNow);
         error.Text = "";
         try
         {
@@ -98,7 +98,7 @@ sealed class Editor
             model.Flash(L("Saved"));
         }
         catch (Exception e) { error.Text = Text.Error(e); }
-        finally { busy = false; save.IsEnabled = true; }
+        finally { busy = false; Ui.Unbusy(save); }
     }
 
     void Build()

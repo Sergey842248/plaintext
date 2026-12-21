@@ -3,36 +3,47 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using uniffi.plaintext_ffi;
+using Windows.Foundation;
 using Windows.System;
 using static Plaintext.Ui;
 
 namespace Plaintext;
 
 /// <summary>
-/// The vaults, in three panes when the window is wide (sidebar: vaults; list; detail), two when it's medium (the
-/// sidebar becomes a menu over the list) and one when it's narrow (the detail covers the list, with Back).
+/// The vaults, in three panes when the window is wide (sidebar; list; detail), two when it's medium (the sidebar becomes
+/// a menu over the list) and one when it's narrow (the detail covers the list, with Back). UI.md "Home": the desktop
+/// sidebar, one item always selected beside the list, typing goes to the search, and the list's edge drags.
 /// </summary>
 sealed class HomeScreen : IScreen
 {
     readonly Model model;
     readonly Grid view = new();
     readonly Border sidebar = new() { Width = 248, Padding = new Thickness(8, 12, 8, 12) };
-    readonly Grid listPane = new() { Width = 340 };
+    readonly Grid listPane = new();
     readonly Border detailPane = new();
+    readonly ResizeEdge edge = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, -4, 0) };
     readonly ListView sideList = new() { SelectionMode = ListViewSelectionMode.Single };
     readonly ListView list = new() { SelectionMode = ListViewSelectionMode.Extended, CanDragItems = true, Padding = new Thickness(0, 0, 0, 24) };
     readonly AutoSuggestBox search = new() { PlaceholderText = L("Search"), QueryIcon = new SymbolIcon(Symbol.Find), Margin = new Thickness(12, 4, 12, 8) };
     readonly TextBlock listTitle = T(L("All items"), 20, semibold: true, wrap: false);
     readonly DropDownButton vaultMenu = new() { Visibility = Visibility.Collapsed };
     readonly Button vaultMore = Icon(Symbol.More, L("Vault actions"), () => { });
-    readonly ProgressRing syncing = new() { IsActive = true, Width = 16, Height = 16, Visibility = Visibility.Collapsed };
+    readonly Border syncHost = new() { Margin = new Thickness(12, 0, 12, 8) };
+    readonly Border setupHost = new();
     readonly Border listHost = new();
+    readonly Button import;
     /// <summary>With several items selected while list and item are one page at a time: how many, and what to do with them.</summary>
     readonly Border manyBar = new() { Padding = new Thickness(16, 8, 8, 12), Visibility = Visibility.Collapsed };
 
     enum Pane { None, Item, Edit, Settings, Watchtower, Inbox, Sharing, Agents, Many }
     Pane pane;
     ItemRef? selected;
+    /// <summary>The item shown was picked by the list itself, not a person: a window narrowed to one pane drops it.</summary>
+    bool auto;
+    /// <summary>The search changed: the next draw selects its top match.</summary>
+    bool wantTop;
+    /// <summary>Another list was picked: the next draw selects its item, unless the one open is in it too.</summary>
+    bool wantPick;
     /// <summary>Several items selected (UI.md "Selecting many"), in the list's order; empty with one or none.</summary>
     List<ItemRef> picked = [];
     /// <summary>The items being dragged from the list, and what the pointer carries (a title, or how many).</summary>
@@ -53,6 +64,12 @@ sealed class HomeScreen : IScreen
     bool shownDark = P.Dark;
     bool narrow, wide;
     bool updatingList;
+    string? sidebarDrawn, emptyDrawn;
+    /// <summary>The list's width while its edge is dragged, before it's saved.</summary>
+    double? liveWidth;
+    double? dragFrom;
+    double dragWidth;
+    readonly DispatcherTimer saveLast = new() { Interval = TimeSpan.FromSeconds(1) };
 
     public HomeScreen(Model model)
     {
@@ -62,36 +79,41 @@ sealed class HomeScreen : IScreen
         view.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         Grid.SetColumn(listPane, 1);
         Grid.SetColumn(detailPane, 2);
+        Grid.SetColumn(edge, 1);
         view.Children.Add(sidebar);
         view.Children.Add(listPane);
         view.Children.Add(detailPane);
+        view.Children.Add(edge);
         sidebar.Background = P.Surface;
         listPane.Background = P.Bg;
         detailPane.Background = P.Bg;
         listPane.BorderBrush = P.Line;
         listPane.BorderThickness = new Thickness(1, 0, 1, 0);
 
-        // The list: title (or the vault menu), search, items.
+        // The list: title (or the vault menu) with Import and New item, search, Syncing…, Getting started, items.
+        import = Icon(Symbol.Import, L("Import…"), Import);
         var add = Icon(Symbol.Add, Lf("New item ({keys})", ("keys", "Ctrl+N")), () => PickKind(), P.Accent);
-        listPane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        listPane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        listPane.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        listPane.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var header = Spread(Row(8, vaultMenu, listTitle).Also(r => r.VerticalAlignment = VerticalAlignment.Center), syncing, vaultMore, add);
+        foreach (var h in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
+            listPane.RowDefinitions.Add(new RowDefinition { Height = h });
+        var header = Spread(Row(8, vaultMenu, listTitle).Also(r => r.VerticalAlignment = VerticalAlignment.Center), vaultMore, import, add);
         header.Margin = new Thickness(16, 12, 8, 0);
         listPane.Children.Add(header);
         Grid.SetRow(search, 1);
         listPane.Children.Add(search);
-        Grid.SetRow(listHost, 2);
+        Grid.SetRow(syncHost, 2);
+        listPane.Children.Add(syncHost);
+        Grid.SetRow(setupHost, 3);
+        listPane.Children.Add(setupHost);
+        Grid.SetRow(listHost, 4);
         listPane.Children.Add(listHost);
-        Grid.SetRow(manyBar, 3);
+        Grid.SetRow(manyBar, 5);
         manyBar.BorderBrush = P.Line;
         manyBar.BorderThickness = new Thickness(0, 1, 0, 0);
         listPane.Children.Add(manyBar);
         AutomationProperties.SetName(search, L("Search"));
         AutomationProperties.SetName(list, L("Items"));
         AutomationProperties.SetName(sideList, L("Vaults"));
-        search.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) model.SetQuery(search.Text); };
+        search.TextChanged += (_, e) => { if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput) { wantTop = true; model.SetQuery(search.Text); } };
         // Ctrl+A in the search selects the matches (the list's), not the text typed: on its text box, which takes
         // Ctrl+A for itself before the search box hears it.
         search.Loaded += (_, _) =>
@@ -100,6 +122,16 @@ sealed class HomeScreen : IScreen
             box.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler((_, e) =>
             {
                 if (e.Key == VirtualKey.A && Down(VirtualKey.Control) && !Down(VirtualKey.Shift) && !Down(VirtualKey.Menu) && SelectAll()) e.Handled = true;
+                // Escape: back from an earlier version, else to one item when there are several, else the search is cleared.
+                // Before the search box hears it, which would put back the text typed before a clear.
+                if (e.Key == VirtualKey.Escape)
+                {
+                    if (VersionOpen) CloseVersion();
+                    else if (pane == Pane.Many && picked.Count > 1) ToOne();
+                    else if (search.Text.Length > 0) SetSearch("");
+                    else return; // nothing here: the window's Escape (the editor's Cancel) has it
+                    e.Handled = true;
+                }
             }), true);
         };
         search.KeyDown += (_, e) => { if (e.Key == VirtualKey.Down && list.Items.Count > 0) { list.Focus(FocusState.Keyboard); e.Handled = true; } };
@@ -125,6 +157,8 @@ sealed class HomeScreen : IScreen
             else if (refs.Count == 1) Open(refs[0]);
             // The last one Ctrl+clicked off, one page at a time: nothing stays selected for Ctrl+C to copy unseen.
             else if (narrow && pane == Pane.None) selected = null;
+            // Unselecting the only one (Ctrl+click) selects it again while it shows beside the list (UI.md "Desktop selection").
+            else if (!narrow && pane == Pane.Item && selected != null) Reselect();
         };
         // Dragged onto a vault in the sidebar: the item, or the selection when it's part of it. Recently Deleted's don't drag.
         list.DragItemsStarting += (_, e) =>
@@ -140,31 +174,88 @@ sealed class HomeScreen : IScreen
         list.DragItemsCompleted += (_, _) => dragged = null;
         sideList.SelectionChanged += (_, _) =>
         {
-            if (updatingList || sideList.SelectedItem is not ListViewItem { Tag: Filter f }) return;
-            model.SetFilter(f);
+            if (updatingList || sideList.SelectedItem is not ListViewItem item) return;
+            if (item.Tag is Filter f) GoTo(f);
+            else if (item.Tag is Pane p) { if (p == Pane.Watchtower) ShowWatchtower(); else Show(p); }
+        };
+        // Typing in the lists, outside a field, goes to the search.
+        // Also when a list row took the key first (ListView's own type-ahead).
+        view.AddHandler(UIElement.CharacterReceivedEvent, new TypedEventHandler<UIElement, CharacterReceivedRoutedEventArgs>((_, e) =>
+        {
+            if (Environment.TickCount64 - shortcutAt < 250 || char.IsControl(e.Character) || char.IsWhiteSpace(e.Character) || pane is not (Pane.None or Pane.Item or Pane.Many) || InTextField()
+                || view.XamlRoot == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(view.XamlRoot).Count > 0) return;
+            if (narrow && pane == Pane.Item) Close();
+            SetSearch(search.Text + e.Character);
+            e.Handled = true;
+        }), true);
+        // The edge between list and item drags, and the width is remembered on this PC (UI.md "List width").
+        ToolTipService.SetToolTip(edge, L("Drag to resize the list"));
+        AutomationProperties.SetName(edge, L("Drag to resize the list"));
+        edge.PointerPressed += (_, e) =>
+        {
+            if (!edge.CapturePointer(e.Pointer)) return;
+            dragFrom = e.GetCurrentPoint(view).Position.X;
+            dragWidth = listPane.ActualWidth;
+            e.Handled = true;
+        };
+        // Measured in the window's own coordinates, which mirror right to left, so a drag toward the item widens the list either way.
+        edge.PointerMoved += (_, e) =>
+        {
+            if (dragFrom is not double from) return;
+            var dx = e.GetCurrentPoint(view).Position.X - from;
+            if (liveWidth == null && Math.Abs(dx) < 3) return; // a click that slips a pixel isn't a drag
+            liveWidth = Model.ListWidth(Math.Max(dragWidth + dx, ListMin), Panes, ListMin, ListDefault);
+            listPane.Width = liveWidth.Value;
+        };
+        edge.PointerReleased += (_, e) => { edge.ReleasePointerCapture(e.Pointer); EndDrag(); };
+        edge.PointerCaptureLost += (_, _) => EndDrag();
+        saveLast.Tick += (_, _) =>
+        {
+            saveLast.Stop();
+            if (selected != null && model.Store.LastItem != selected.Key) try { model.Store.LastItem = selected.Key; } catch (Exception) { } // only a convenience
         };
         view.SizeChanged += (_, e) => Layout(e.NewSize.Width);
         view.Loaded += (_, _) => search.Focus(FocusState.Programmatic);
+        view.Unloaded += (_, _) => saveLast.Stop();
         Refresh();
     }
 
     public UIElement View => view;
+
+    const double ListMin = 300, ListDefault = 420;
+    /// <summary>The list's and the item's width together.</summary>
+    double Panes => view.ActualWidth - (wide ? sidebar.Width : 0);
+
+    void EndDrag()
+    {
+        dragFrom = null;
+        if (liveWidth is not double w) return; // a click on the edge keeps the width as it was
+        liveWidth = null;
+        try { model.Store.ListWidth = Math.Round(w); } catch (Exception) { } // only a convenience
+    }
+
+    /// <summary>A list with nothing in it, and no search, takes the list's and the item's place (UI.md "No empty item pane").</summary>
+    bool Spans => model.Items.Length == 0 && model.Query.Length == 0 && (pane == Pane.None || (pane == Pane.Item && auto));
 
     void Layout(double width)
     {
         var was = narrow;
         narrow = width < 720;
         wide = width >= 1080;
+        // Folded into one pane: an item the list picked by itself would cover the list, so it goes.
+        if (narrow && !was && auto && pane == Pane.Item) { selected = null; pane = Pane.None; auto = false; SelectRow(null); }
         sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         vaultMenu.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
         listTitle.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         // Several selected while one page shows at a time: the list stays, with the bar under it.
         var detailOpen = pane is not (Pane.None or Pane.Many);
         manyBar.Visibility = narrow && pane == Pane.Many ? Visibility.Visible : Visibility.Collapsed;
-        listPane.Width = narrow ? double.NaN : 340;
-        listPane.Visibility = narrow && detailOpen ? Visibility.Collapsed : Visibility.Visible;
-        detailPane.Visibility = narrow && !detailOpen ? Visibility.Collapsed : Visibility.Visible;
-        Grid.SetColumnSpan(listPane, narrow ? 2 : 1);
+        var span = Spans;
+        listPane.Width = narrow || span ? double.NaN : Model.ListWidth(liveWidth ?? model.Store.ListWidth, Panes, ListMin, ListDefault);
+        listPane.Visibility = narrow && detailOpen && !span ? Visibility.Collapsed : Visibility.Visible;
+        detailPane.Visibility = (narrow && !detailOpen) || span ? Visibility.Collapsed : Visibility.Visible;
+        edge.Visibility = narrow || span ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetColumnSpan(listPane, narrow || span ? 2 : 1);
         if (narrow) Grid.SetColumn(detailPane, 1); else Grid.SetColumn(detailPane, 2);
         Grid.SetColumnSpan(detailPane, narrow ? 2 : 1);
         // Back appears in narrow windows. Not on every resize: that would take a page down and up again (an account page
@@ -172,6 +263,8 @@ sealed class HomeScreen : IScreen
         // Widened with an item picked but not opened (Ctrl+click one page at a time): it shows beside the list.
         if (was && !narrow && pane == Pane.None && selected != null) pane = Pane.Item;
         if (narrow != was || detailPane.Child == null) ShowPane();
+        // Widened to two panes: one item is selected again.
+        if (was && !narrow) BuildList();
     }
 
     /// <summary>Back, in a narrow window, to the list.</summary>
@@ -179,12 +272,26 @@ sealed class HomeScreen : IScreen
 
     public void Refresh()
     {
-        sidebar.Child = Sidebar();
+        Sidebar();
         BuildVaultMenu();
         listTitle.Text = FilterName(model.Filter);
-        vaultMore.Flyout = model.Filter is Filter.Vault fv && model.Vault(fv.Account, fv.Id) is { } shownVault ? Dialogs.VaultActions(model, () => view.XamlRoot, shownVault) : null;
+        vaultMore.Flyout = model.Filter switch
+        {
+            Filter.Vault fv when model.Vault(fv.Account, fv.Id) is { } shownVault => Dialogs.VaultActions(model, () => view.XamlRoot, shownVault),
+            Filter.Tag ft => Dialogs.TagActions(model, () => view.XamlRoot, ft.Name),
+            _ => null,
+        };
         vaultMore.Visibility = vaultMore.Flyout != null ? Visibility.Visible : Visibility.Collapsed;
-        syncing.Visibility = model.Syncing ? Visibility.Visible : Visibility.Collapsed;
+        // Import goes into the vault in view when you can write to it (the dialog starts on it).
+        var into = model.Filter is Filter.Vault iv && model.CanWrite(iv.Account, iv.Id) ? Lf("Import into {name}…", ("name", FilterName(iv))) : L("Import…");
+        ToolTipService.SetToolTip(import, into);
+        AutomationProperties.SetName(import, into);
+        AutomationProperties.SetName(vaultMore, model.Filter is Filter.Tag ? L("More") : L("Vault actions"));
+        ToolTipService.SetToolTip(vaultMore, model.Filter is Filter.Tag ? L("More") : L("Vault actions"));
+        // A sync asked for by hand (F5, Ctrl+R, Sync now) says so over a thin bar; the one that runs by itself doesn't.
+        if (model.SyncingAsked != syncHost.Child is not null) syncHost.Child = model.SyncingAsked ? Progress(L("Syncing…"), since: model.SyncStarted) : null;
+        // The query typed elsewhere (Quick Access's Open, a lock) shows in the box.
+        if (search.Text != model.Query) search.Text = model.Query;
         BuildList();
         // A light/dark switch redraws the open item too (its monogram's colors are made for the theme).
         if (model.Version != shownVersion || shownDark != P.Dark)
@@ -192,10 +299,13 @@ sealed class HomeScreen : IScreen
             shownVersion = model.Version;
             shownDark = P.Dark;
             // An item of a vault that's gone (left, or its account signed out) closes with it.
-            if (pane == Pane.Item && selected != null && model.Vault(selected.Account, selected.Vault) == null) { selected = null; pane = Pane.None; ShowPane(); Layout(view.ActualWidth); }
+            if (pane == Pane.Item && selected != null && model.Vault(selected.Account, selected.Vault) == null) { selected = null; pane = Pane.None; ShowPane(); }
             // An open item is drawn again from Rust; one that's gone closes. The editor keeps what's typed.
             if (pane is Pane.Item or Pane.Watchtower or Pane.Many) ShowPane();
         }
+        // A search that finds nothing says so in the item pane.
+        if (pane == Pane.None && EmptyKey() != emptyDrawn) ShowPane();
+        Layout(view.ActualWidth);
         if (pane == Pane.Settings) settings?.Refresh();
         if (pane == Pane.Inbox) inbox?.Refresh();
         if (pane == Pane.Sharing) sharing?.Refresh();
@@ -208,69 +318,138 @@ sealed class HomeScreen : IScreen
         Filter.Archive => L("Archive"),
         Filter.Trash => L("Recently Deleted"),
         Filter.Vault v => model.Vault(v.Account, v.Id) is { } x ? Text.VaultName(x.Name) : L("Vault"),
+        Filter.Kind k => KindPlural(k.Id),
+        Filter.Tag t => t.Name,
         _ => L("All items"),
     };
 
-    /// <summary>The vault picker: All items, Favorites, each account's vaults, Archive, Recently Deleted.</summary>
-    IEnumerable<(Filter? Filter, string Name, string Glyph, string? Detail)> Filters()
+    /// <summary>The sidebar's name for a kind of item.</summary>
+    public static string KindPlural(string kind) => kind switch
+    {
+        "login" => Lookup(/* i18n */ "Logins"),
+        "password" => Lookup(/* i18n */ "Passwords"),
+        "note" => Lookup(/* i18n */ "Secure Notes"),
+        "card" => Lookup(/* i18n */ "Credit Cards"),
+        "identity" => Lookup(/* i18n */ "Identities"),
+        "document" => Lookup(/* i18n */ "Documents"),
+        "ssh_key" => Lookup(/* i18n */ "SSH Keys"),
+        "api_credential" => Lookup(/* i18n */ "API Credentials"),
+        "bank" => Lookup(/* i18n */ "Bank Accounts"),
+        "database" => Lookup(/* i18n */ "Databases"),
+        "server" => Lookup(/* i18n */ "Servers"),
+        "wifi" => Lookup(/* i18n */ "Wi-Fi Networks"),
+        "passport" => Lookup(/* i18n */ "Passports"),
+        "driver_license" => Lookup(/* i18n */ "Driver Licenses"),
+        "membership" => Lookup(/* i18n */ "Memberships"),
+        "crypto_wallet" => Lookup(/* i18n */ "Crypto Wallets"),
+        "software_license" => Lookup(/* i18n */ "Software Licenses"),
+        // A kind newer than this app: its name.
+        _ => Ffi.ItemKinds().FirstOrDefault(k => k.Id == kind) is { } k ? Lookup(k.Name) : kind,
+    };
+
+    /// <summary>
+    /// The lists, as UI.md's desktop sidebar has them: All items, Favorites, each kind the vaults hold, each account's
+    /// vaults, the tags (a null filter is a heading). Archive and Recently Deleted come after the pages.
+    /// </summary>
+    IEnumerable<(Filter? Filter, string Name, string Glyph, int? Count)> Filters()
     {
         yield return (new Filter.All(), L("All items"), "\uE8D7", null);
         yield return (new Filter.Favorites(), L("Favorites"), "\uE734", null);
+        foreach (var (kind, n) in model.Kinds) yield return (new Filter.Kind(kind), KindPlural(kind), KindGlyph(kind), n);
         foreach (var a in model.Accounts)
         {
-            if (model.Accounts.Length > 1) yield return (null, Text.AccountLabel(a.Server, a.Username), "", null);
+            yield return (null, model.Accounts.Length > 1 ? Text.AccountLabel(a.Server, a.Username) : L("Vaults"), "", null);
             foreach (var v in model.Vaults.Where(v => v.AccountId == a.Id))
-                yield return (new Filter.Vault(v.AccountId, v.Id), Text.VaultName(v.Name), v.Members.Length > 1 ? "\uE716" : "\uE72E", v.ItemCount.ToString());
+                yield return (new Filter.Vault(v.AccountId, v.Id), Text.VaultName(v.Name), v.Members.Length > 1 ? "\uE716" : "\uE72E", (int)v.ItemCount);
         }
-        yield return (new Filter.Archive(), L("Archive"), "\uE7B8", null);
-        yield return (new Filter.Trash(), L("Recently Deleted"), "\uE74D", null);
+        if (model.Tags.Length > 0)
+        {
+            yield return (null, L("Tags"), "", null);
+            foreach (var (tag, n) in model.Tags) yield return (new Filter.Tag(tag), tag, "\uE8EC", n);
+        }
     }
 
-    UIElement Sidebar()
+    void Sidebar()
     {
+        var unread = model.InboxCount;
+        var watch = model.Watch.Length;
+        object current = pane is Pane.Watchtower or Pane.Inbox or Pane.Sharing or Pane.Agents ? pane : pane == Pane.Settings ? "none" : model.Filter;
+        var filters = Filters().ToList();
+        // Drawn again only when the rows change: a selection alone keeps them (and the keyboard's place in them).
+        var sig = string.Join("|", filters.Select(f => $"{f.Filter}{f.Name}{f.Count}")) + $"|{unread}|{watch}|{P.Dark}";
         updatingList = true;
-        sideList.Items.Clear();
-        foreach (var (f, name, glyph, count) in Filters())
+        if (sig != sidebarDrawn)
         {
-            if (f == null)
+            sidebarDrawn = sig;
+            sideList.Items.Clear();
+            void Add(object tag, string name, string glyph, int? count, Microsoft.UI.Xaml.Media.Brush? countColor = null, string? spoken = null)
             {
-                sideList.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(12, 8, 12, 0) });
-                continue;
+                var row = Spread(Row(12, Glyph(glyph, 16, P.Accent), T(name, 14, wrap: false)), count == null ? null : T(count.Value.ToString(), 12, countColor ?? P.Muted, semibold: countColor != null).Also(t => t.VerticalAlignment = VerticalAlignment.Center));
+                var item = new ListViewItem { Content = row, Tag = tag, MinHeight = 40, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+                AutomationProperties.SetName(item, spoken ?? name);
+                if (tag is Filter.Vault fv && model.Vault(fv.Account, fv.Id) is { } v)
+                {
+                    item.ContextFlyout = Dialogs.VaultActions(model, () => view.XamlRoot, v);
+                    DropTarget(item, v);
+                }
+                // A right-click, a long press or the Menu key on a tag's row: rename or remove it everywhere.
+                if (tag is Filter.Tag ft) item.ContextFlyout = Dialogs.TagActions(model, () => view.XamlRoot, ft.Name);
+                sideList.Items.Add(item);
             }
-            var row = Spread(Row(12, Glyph(glyph, 16, P.Accent), T(name, 14, wrap: false)), count == null ? null : Muted(count, 12));
-            var item = new ListViewItem { Content = row, Tag = f, MinHeight = 40, HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            AutomationProperties.SetName(item, name);
-            if (f is Filter.Vault fv && model.Vault(fv.Account, fv.Id) is { } v)
-            {
-                item.ContextFlyout = Dialogs.VaultActions(model, () => view.XamlRoot, v);
-                DropTarget(item, v);
-            }
-            sideList.Items.Add(item);
-            if (f == model.Filter) sideList.SelectedItem = item;
+            void Heading(string name, double top = 8) => sideList.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, IsTabStop = false, MinHeight = 28, Padding = new Thickness(12, top, 12, 0) });
+            foreach (var (f, name, glyph, count) in filters)
+                if (f == null) Heading(name);
+                else Add(f, name, glyph, count);
+            sideList.Items.Add(new ListViewItem { IsEnabled = false, IsTabStop = false, MinHeight = 12, Height = 12 });
+            // Findings in the warning color (the Inbox's count is news, in the accent), named for what they count.
+            Add(Pane.Watchtower, L("Watchtower"), "\uEA18", watch > 0 ? watch : null, P.Warn, watch > 0 ? $"{L("Watchtower")}, {Lf("{n} items to check", ("n", watch))}" : null);
+            Add(Pane.Inbox, L("Inbox"), "\uE715", unread > 0 ? unread : null, P.Accent, unread > 0 ? Lf("Inbox, {n}", ("n", unread)) : null);
+            Add(Pane.Sharing, L("Vaults and sharing"), "\uE716", null);
+            Add(Pane.Agents, L("Agents"), "\uE99A", null);
+            Add(new Filter.Archive(), L("Archive"), "\uE7B8", null);
+            Add(new Filter.Trash(), L("Recently Deleted"), "\uE74D", null);
         }
+        sideList.SelectedItem = sideList.Items.OfType<ListViewItem>().FirstOrDefault(i => Equals(i.Tag, current));
         updatingList = false;
+        if (sidebar.Child != null) return;
         var newVaultRow = NavButton("\uE710", L("New vault"), () => Dialogs.Run(model, () => Dialogs.NewVault(model, view.XamlRoot)));
-        // Findings in the warning color (the Inbox's count is news, in the accent), named for what they count.
-        var watchRow = NavButton("\uEA18", L("Watchtower"), ShowWatchtower, model.Watch.Length > 0 ? model.Watch.Length.ToString() : null, P.Warn, Lf("{n} items to check", ("n", model.Watch.Length)));
-        var inboxCount = model.InboxCount;
-        var inboxRow = NavButton("\uE715", L("Inbox"), () => Show(Pane.Inbox), inboxCount > 0 ? inboxCount.ToString() : null);
-        var sharingRow = NavButton("\uE716", L("Vaults and sharing"), () => Show(Pane.Sharing));
-        var agentsRow = NavButton("\uE99A", L("Agents"), () => Show(Pane.Agents));
         var settingsRow = NavButton("\uE713", L("Settings"), ShowSettings);
         var lockRow = NavButton("\uE72E", Lf("Lock ({keys})", ("keys", "Ctrl+L")), model.Lock);
         var feedbackRow = NavButton("\uED15", L("Feedback"), () => Feedback.Send(model));
+        // The main menu: what has no button of its own.
+        var menu = Icon(Symbol.More, L("Main menu"), () => { });
+        menu.Flyout = MainMenu();
         var g = new Grid();
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        g.Children.Add(Wordmark(22).Also(w => w.Margin = new Thickness(12, 4, 0, 16)));
+        g.Children.Add(Spread(Wordmark(22).Also(w => { w.Margin = new Thickness(12, 4, 0, 16); w.VerticalAlignment = VerticalAlignment.Top; }), menu.Also(m => m.VerticalAlignment = VerticalAlignment.Top)));
         Grid.SetRow(sideList, 1);
-        g.Children.Add(sideList.Detach());
-        var bottom = Col(2, newVaultRow, watchRow, inboxRow, sharingRow, agentsRow, settingsRow, feedbackRow, lockRow);
+        g.Children.Add(sideList);
+        var bottom = Col(2, newVaultRow, settingsRow, feedbackRow, lockRow);
         Grid.SetRow(bottom, 2);
         g.Children.Add(bottom);
-        return g;
+        sidebar.Child = g;
     }
+
+    /// <summary>Sync now and Keyboard Shortcuts, which have keys but no buttons.</summary>
+    MenuFlyout MainMenu()
+    {
+        var m = new MenuFlyout();
+        foreach (var i in MainMenuItems()) m.Items.Add(i);
+        return m;
+    }
+
+    IEnumerable<MenuFlyoutItem> MainMenuItems()
+    {
+        var sync = new MenuFlyoutItem { Text = L("Sync now"), Icon = new SymbolIcon(Symbol.Sync), KeyboardAcceleratorTextOverride = "F5" };
+        sync.Click += (_, _) => model.SyncAll(asked: true);
+        yield return sync;
+        var keys = new MenuFlyoutItem { Text = L("Keyboard Shortcuts"), Icon = new FontIcon { Glyph = "\uE765" }, KeyboardAcceleratorTextOverride = "Ctrl+?" };
+        keys.Click += (_, _) => _ = ShowShortcuts();
+        yield return keys;
+    }
+
 
     /// <summary>
     /// A sidebar vault takes the dragged items when you can write to it and they aren't all in it already; it lights up
@@ -278,7 +457,9 @@ sealed class HomeScreen : IScreen
     /// </summary>
     void DropTarget(ListViewItem item, VaultInfo v)
     {
-        bool Takes(DragEventArgs e) => e.DataView.Properties.ContainsKey(DragMark) && dragged is { } d && v.Role is Role r && r != Role.Reader && !d.All(x => x.Vault == v.Id);
+        // The vault as it is now: the sidebar isn't drawn again when only a role changes.
+        VaultInfo? Now() => model.Vault(v.AccountId, v.Id);
+        bool Takes(DragEventArgs e) => e.DataView.Properties.ContainsKey(DragMark) && dragged is { } d && Now()?.Role is Role r && r != Role.Reader && !d.All(x => x.Vault == v.Id);
         void Light(bool on)
         {
             if (on) item.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(72, P.Accent.Color.R, P.Accent.Color.G, P.Accent.Color.B));
@@ -298,15 +479,16 @@ sealed class HomeScreen : IScreen
             Light(false);
             if (!Takes(e)) return;
             var d = dragged!;
+            var to = Now()!;
             dragged = null;
             // One item as Move to vault… moves one; several go through the batched move with its progress.
             if (d.Count == 1)
             {
                 var r = d[0];
-                void Go() => model.Move(r, v, moved => Gone(r, moved));
+                void Go() => model.Move(r, to, moved => Gone(r, moved));
                 if (!AskFirst(r, Go)) Go();
             }
-            else Dialogs.Run(model, () => Dialogs.MoveMany(model, view.XamlRoot, d, v));
+            else Dialogs.Run(model, () => Dialogs.MoveMany(model, view.XamlRoot, d, to));
         };
     }
 
@@ -325,30 +507,43 @@ sealed class HomeScreen : IScreen
         }
     }
 
-    static Button NavButton(string glyph, string name, Action onClick, string? count = null, Microsoft.UI.Xaml.Media.Brush? countColor = null, string? countName = null)
+    static Button NavButton(string glyph, string name, Action onClick)
     {
         var b = new Button
         {
-            Content = Spread(Row(12, Glyph(glyph, 16, P.Muted), T(name, 14)), count == null ? null : T(count, 12, countColor ?? P.Accent, semibold: true).Also(t => t.VerticalAlignment = VerticalAlignment.Center)),
+            Content = Row(12, Glyph(glyph, 16, P.Muted), T(name, 14)),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(12, 10, 12, 10),
         };
-        AutomationProperties.SetName(b, count == null ? name : $"{name}, {countName ?? count}");
+        AutomationProperties.SetName(b, name);
         b.Click += (_, _) => onClick();
         return b;
+    }
+
+    /// <summary>A list from the sidebar or the vault menu: a page open in the item pane goes, and the list's item shows.</summary>
+    void GoTo(Filter f)
+    {
+        if (pane is Pane.Settings or Pane.Watchtower or Pane.Inbox or Pane.Sharing or Pane.Agents)
+        {
+            pane = Pane.None;
+            (inbox, sharing, agents) = (null, null, null);
+            ShowPane();
+        }
+        wantPick = true;
+        model.SetFilter(f);
     }
 
     void BuildVaultMenu()
     {
         var menu = new MenuFlyout();
-        foreach (var (f, name, glyph, count) in Filters())
+        foreach (var (f, name, glyph, count) in Filters().Append((new Filter.Archive(), L("Archive"), "\uE7B8", null)).Append((new Filter.Trash(), L("Recently Deleted"), "\uE74D", null)))
         {
             if (f == null) { menu.Items.Add(new MenuFlyoutSeparator()); continue; }
             var i = new MenuFlyoutItem { Text = count == null ? name : $"{name} ({count})", Icon = new FontIcon { Glyph = glyph } };
-            i.Click += (_, _) => model.SetFilter(f);
+            i.Click += (_, _) => GoTo(f);
             menu.Items.Add(i);
         }
         menu.Items.Add(new MenuFlyoutSeparator());
@@ -372,6 +567,8 @@ sealed class HomeScreen : IScreen
         var s = new MenuFlyoutItem { Text = L("Settings"), Icon = new FontIcon { Glyph = "\uE713" } };
         s.Click += (_, _) => ShowSettings();
         menu.Items.Add(s);
+        menu.Items.Add(new MenuFlyoutSeparator());
+        foreach (var i in MainMenuItems()) menu.Items.Add(i);
         var fb = new MenuFlyoutItem { Text = L("Send feedback…"), Icon = new FontIcon { Glyph = "\uED15" } };
         fb.Click += (_, _) => Feedback.Send(model);
         menu.Items.Add(fb);
@@ -383,6 +580,38 @@ sealed class HomeScreen : IScreen
         AutomationProperties.SetName(vaultMenu, L("Choose vault"));
     }
 
+    void Import() => Dialogs.Run(model, () => Dialogs.Import(model, view.XamlRoot));
+
+    /// <summary>The search, typed or cleared from outside the box (typing in the list, Escape): its top match is selected.</summary>
+    void SetSearch(string text)
+    {
+        search.Text = text;
+        wantTop = true;
+        model.SetQuery(text);
+        search.Focus(FocusState.Keyboard);
+        // The caret after what's typed, so the next letters follow it.
+        if (FindChild<TextBox>(search) is { } box) box.SelectionStart = box.Text.Length;
+    }
+
+    static T? FindChild<T>(DependencyObject d) where T : DependencyObject
+    {
+        for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(d, i);
+            if (c is T t) return t;
+            if (FindChild<T>(c) is { } x) return x;
+        }
+        return null;
+    }
+
+    /// <summary>Where a new item shows up once saved: every item, or a vault you can add to.</summary>
+    bool OffersNew => model.Filter switch
+    {
+        Filter.All => true,
+        Filter.Vault v => model.CanWrite(v.Account, v.Id),
+        _ => false,
+    };
+
     void BuildList()
     {
         updatingList = true;
@@ -391,6 +620,7 @@ sealed class HomeScreen : IScreen
         list.SelectionMode = model.Filter is Filter.Trash ? ListViewSelectionMode.Single : ListViewSelectionMode.Extended;
         list.CanDragItems = model.Filter is not Filter.Trash;
         var items = model.Items;
+        BuildSetup();
         // Several selected: the ones still in the list stay (a search or a vault keeps its matches; moved or deleted ones go).
         if (picked.Count > 0)
         {
@@ -402,7 +632,8 @@ sealed class HomeScreen : IScreen
                 if (pane == Pane.Many)
                 {
                     // One left opens beside the list; one page at a time, the list stays.
-                    if (picked.Count == 0) (selected, pane) = still.Count == 1 ? (still[0], narrow ? Pane.None : Pane.Item) : (null, Pane.None);
+                    // A person's pick, not the list's; a search that left it doesn't put its top match in its place.
+                    if (picked.Count == 0) (selected, pane, auto, wantTop) = still.Count == 1 ? (still[0], narrow ? Pane.None : Pane.Item, false, false) : (null, Pane.None, false, wantTop);
                     ShowPane();
                     Layout(view.ActualWidth);
                 }
@@ -410,22 +641,69 @@ sealed class HomeScreen : IScreen
         }
         if (items.Length == 0)
         {
-            listHost.Child = EmptyList();
+            // The list's own pick goes with it (beside the list, or under an empty list's place that takes the window), so
+            // nothing hidden stays selected; an item a person opened from elsewhere stays, beside the empty list.
+            if (pane == Pane.Item && (auto || wantTop || wantPick) && (!narrow || model.Query.Length == 0)) { selected = null; pane = Pane.None; auto = false; }
+            wantTop = wantPick = false;
+            // The item pane says a search found nothing when it's free; otherwise (one page at a time, or an item kept
+            // open beside it) the list does.
+            listHost.Child = model.Query.Length == 0 ? EmptyList() : narrow || pane != Pane.None ? NoMatch() : null;
             updatingList = false;
             Reselect();
             return;
         }
         listHost.Child = list;
         var favorites = model.Filter is Filter.Favorites or Filter.Trash || model.Store.SortRecent ? [] : items.Where(i => i.Favorite).ToArray();
-        void Section(string name) => list.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(16, 12, 16, 4) });
+        var rows = new List<ItemRef?>();
+        void Section(string name) { list.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(16, 12, 16, 4) }); rows.Add(null); }
+        void Add(ItemSummary s) { list.Items.Add(ItemRow(s)); rows.Add(new ItemRef(s.AccountId, s.VaultId, s.Id)); }
         if (favorites.Length > 0) Section(L("Favorites"));
         // ponytail: rows are made up front (no virtualization); fine for thousands of items, a data template if more.
-        foreach (var s in favorites) list.Items.Add(ItemRow(s));
+        foreach (var s in favorites) Add(s);
         if (favorites.Length > 0) Section(L("All items"));
-        foreach (var s in items.Where(i => !favorites.Contains(i))) list.Items.Add(ItemRow(s));
+        foreach (var s in items.Where(i => !favorites.Contains(i))) Add(s);
         if (model.Filter is Filter.Trash) list.Items.Add(new ListViewItem { Content = Muted(TrashNote, 12), IsEnabled = false, Padding = new Thickness(16) });
+        // UI.md "Desktop selection": while the item shows beside the list, one is always selected.
+        var top = wantTop;
+        var newList = wantPick;
+        wantTop = wantPick = false;
+        var current = pane is Pane.Item or Pane.Edit ? selected : null;
+        int? Row(ItemRef? r) => r == null ? null : rows.IndexOf(r) is var i and >= 0 ? i : null;
+        // An item a person opened stays open even when it isn't in this list (Quick Access's Open, a move to another
+        // vault): only the list's own pick, a changed search or nothing open picks again.
+        var repick = pane == Pane.None || (pane == Pane.Item && (auto || top || newList || selected == null));
+        int? at = repick ? Model.Pick(rows, current, model.Store.LastItem, top, beside: !narrow) : Row(current);
         updatingList = false;
+        if (at is int n && rows[n] is { } pick && (pick != selected || pane != Pane.Item) && pane is Pane.None or Pane.Item)
+        {
+            auto = true;
+            selected = pick;
+            pane = Pane.Item;
+            detail = null;
+            Remember();
+            ShowPane();
+            // Drawn now for this version: Refresh needn't draw it a second time.
+            shownVersion = model.Version;
+        }
+        // The list selects what's open, or the several picked (or, one page at a time, the one Ctrl+clicked).
         Reselect();
+    }
+
+    /// <summary>The row of <paramref name="r"/> selected without opening anything (null: none).</summary>
+    void SelectRow(ItemRef? r)
+    {
+        updatingList = true;
+        // Several selected before: setting one that's among them leaves the others selected.
+        if (list.SelectedItems.Count > 1) list.SelectedItems.Clear();
+        list.SelectedItem = r == null ? null : list.Items.OfType<ListViewItem>().FirstOrDefault(i => i.Tag is ItemSummary s && Is(s, r));
+        updatingList = false;
+    }
+
+    /// <summary>The item selected is the one selected at the next launch, once the selection settles (not on each arrow key).</summary>
+    void Remember()
+    {
+        saveLast.Stop();
+        saveLast.Start();
     }
 
     static ItemRef Ref(ItemSummary s) => new(s.AccountId, s.VaultId, s.Id);
@@ -445,13 +723,16 @@ sealed class HomeScreen : IScreen
         var rows = list.Items.OfType<ListViewItem>().Where(i => i.Tag is ItemSummary);
         if (picked.Count < 2)
         {
+            if (list.SelectedItems.Count > 1) list.SelectedItems.Clear();
             list.SelectedItem = selected == null ? null : rows.FirstOrDefault(i => Is((ItemSummary)i.Tag, selected));
             // Picked but not opened (one page at a time), and gone from the list: nothing stays picked unseen.
             if (list.SelectedItem == null && narrow && pane == Pane.None) selected = null;
             return;
         }
+        // Through the list's own selection: IsSelected on rows just added doesn't show.
         var set = picked.ToHashSet();
-        foreach (var i in list.Items.OfType<ListViewItem>()) i.IsSelected = i.Tag is ItemSummary s && set.Contains(Ref(s));
+        list.SelectedItems.Clear();
+        foreach (var i in rows) if (set.Contains(Ref((ItemSummary)i.Tag))) list.SelectedItems.Add(i);
     });
 
     /// <summary>Several items selected: the item pane (or, one page at a time, the bar under the list) says how many, with what to do.</summary>
@@ -461,6 +742,7 @@ sealed class HomeScreen : IScreen
         if (AskFirst(() => { PickMany(refs); Reselect(); })) { Reselect(); return; }
         picked = refs;
         selected = null;
+        auto = false;
         editor = null;
         pane = Pane.Many;
         ShowPane();
@@ -510,48 +792,129 @@ sealed class HomeScreen : IScreen
 
     static bool Is(ItemSummary s, ItemRef r) => s.AccountId == r.Account && s.VaultId == r.Vault && s.Id == r.Item;
 
+    /// <summary>An empty list's place, taking the item's too: what it's for, and for every item (or a vault) what to do first.</summary>
     UIElement EmptyList()
     {
-        string glyph, text;
+        string glyph, title, text;
         UIElement? actions = null;
-        if (model.Query.Length == 0 && model.Filter is Filter.All)
+        switch (model.Filter)
         {
-            glyph = "\uE8D7";
-            text = L("Add your first login, or import from 1Password or Bitwarden.");
-            actions = Col(10, Primary(L("Add a login"), () => NewItem("login")), Secondary(L("Import"), () => Dialogs.Run(model, () => Dialogs.Import(model, view.XamlRoot))));
+            case Filter.Favorites: (glyph, title, text) = ("\uE734", L("No favorites yet"), L("Star an item to keep it here.")); break;
+            case Filter.Archive: (glyph, title, text) = ("\uE7B8", L("Nothing archived"), L("Archived items stay out of the way, but they're still here and in search.")); break;
+            case Filter.Trash: (glyph, title, text) = ("\uE74D", L("Nothing deleted"), TrashNote); break;
+            default:
+                (glyph, title, text) = ("\uE8D7", L("No items yet"), L("Add your first login, or import from 1Password or Bitwarden."));
+                if (OffersNew)
+                    actions = Row(10, Primary(L("New item"), () => PickKind(at: listHost)).Also(b => b.MinWidth = 120), Secondary(L("Import…"), Import).Also(b => b.MinWidth = 120)).Also(r => r.HorizontalAlignment = HorizontalAlignment.Center);
+                break;
         }
-        else if (model.Query.Length == 0 && model.Filter is Filter.Trash) (glyph, text) = ("\uE74D", TrashNote);
-        else (glyph, text) = ("\uE721", model.Query.Length == 0 ? L("Nothing here yet.") : Lf("Nothing matches “{query}”.", ("query", model.Query)));
-        var col = Col(16, Glyph(glyph, 40, P.Muted).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
-            T(text, 14, P.Muted).Also(t => t.TextAlignment = TextAlignment.Center), actions);
+        return Status(glyph, title, text, actions);
+    }
+
+    static StackPanel Status(string glyph, string title, string text, UIElement? actions)
+    {
+        var col = Col(12, Glyph(glyph, 40, P.Muted).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
+            T(title, 18, semibold: true).Also(t => { t.TextAlignment = TextAlignment.Center; t.HorizontalAlignment = HorizontalAlignment.Center; }),
+            T(text, 14, P.Muted).Also(t => { t.TextAlignment = TextAlignment.Center; t.HorizontalAlignment = HorizontalAlignment.Center; }), actions);
         col.VerticalAlignment = VerticalAlignment.Center;
         col.Margin = new Thickness(24);
-        col.MaxWidth = 280;
+        col.MaxWidth = 420;
         return col;
     }
 
-    /// <summary>A row: its tile, title, secondary line; right-click for the quick actions, a copy button on hover.</summary>
+    /// <summary>A search that found nothing: says so, and (in every item, or a vault you can add to) offers a new item with the search as its title.</summary>
+    UIElement NoMatch()
+    {
+        var q = model.Query.Trim();
+        var offer = OffersNew;
+        Button? add = null;
+        if (offer)
+        {
+            add = Primary(L("New item"), () => { }).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Center; b.MinWidth = 120; });
+            add.Click += (_, _) => PickKind(q, add);
+        }
+        return Status("\uE721", L("No matches"), offer ? Lf("Nothing in this list matches “{query}”. New item starts one with that title.", ("query", q)) : Lf("Nothing in this list matches “{query}”.", ("query", q)), add);
+    }
+
+    /// <summary>What the item pane shows with nothing open: that the search found nothing, else nothing.</summary>
+    string EmptyKey() => model.Items.Length == 0 && model.Query.Length > 0 ? $"{model.Query}|{OffersNew}" : "";
+
+    /// <summary>
+    /// Getting started (UI.md "Home"): one step at a time in a card over the list, drawn like an item, until each is done
+    /// or dismissed on this PC. Not during a search, nor over Favorites, Archive or Recently Deleted.
+    /// </summary>
+    void BuildSetup()
+    {
+        var shown = model.Query.Length == 0 && model.Filter is Filter.All or Filter.Vault or Filter.Kind or Filter.Tag;
+        var paired = MainWindow.Instance.Pipe?.Clients.Paired.Any(p => !p.Cli) ?? false;
+        var (import, browser) = shown ? Model.SetupSteps(model.Store, model.Total, paired, offerImport: model.Items.Length > 0) : (false, false);
+        var key = import ? "import" : browser ? "browser" : null;
+        if ((setupHost.Tag as string) == key) return;
+        setupHost.Tag = key;
+        setupHost.Child = key == null ? null
+            : import ? SetupCard("\uE8B5", L("Import your passwords"), L("From 1Password, Bitwarden or CSV."), L("Import…"), Import, () => model.Store.Imported = true)
+            : SetupCard("\uE774", L("Connect your browser"), L("Fills in logins and passkeys."), L("Get the extension"), () => _ = Launcher.LaunchUriAsync(new Uri("https://getplaintext.org/#get-extension")), () => model.Store.BrowserDismissed = true);
+    }
+
+    UIElement SetupCard(string glyph, string title, string sub, string button, Action act, Action dismiss)
+    {
+        var tile = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(10), Background = P.Code, VerticalAlignment = VerticalAlignment.Top, Child = Glyph(glyph, 18, P.Accent).Also(g => { g.HorizontalAlignment = HorizontalAlignment.Center; g.VerticalAlignment = VerticalAlignment.Center; }) };
+        var go = new Button { Content = button, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 8, 0, 0) };
+        go.Click += (_, _) => act();
+        // Clear of the ✕, and nothing wraps at the smallest window.
+        var text = Col(2, T(title, 14, semibold: true, wrap: false).Also(t => t.Margin = new Thickness(0, 0, 32, 0)), T(sub, 12, P.Muted, wrap: false), go);
+        var row = new Grid { ColumnSpacing = 12 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.Children.Add(tile);
+        Grid.SetColumn(text, 1);
+        row.Children.Add(text);
+        var close = Icon(Symbol.Cancel, Lf("Dismiss {title}", ("title", title)), () =>
+        {
+            try { dismiss(); } catch (Exception e) { model.Show(e); return; }
+            BuildSetup();
+        });
+        close.HorizontalAlignment = HorizontalAlignment.Right;
+        close.VerticalAlignment = VerticalAlignment.Top;
+        close.Margin = new Thickness(0, -6, -6, 0);
+        var card = new Grid { Children = { row, close } };
+        Grid.SetColumnSpan(close, 1);
+        return new Border
+        {
+            Child = card,
+            Background = P.Surface,
+            BorderBrush = P.Line,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(12),
+            Margin = new Thickness(12, 0, 12, 8),
+            MaxWidth = 640,
+        }.Also(b => AutomationProperties.SetName(b, title));
+    }
+
+    /// <summary>A row: its tile, title (in full in a tooltip when cut short), secondary line; right-click for the quick actions, a copy button on hover.</summary>
     ListViewItem ItemRow(ItemSummary s)
     {
         var r = new ItemRef(s.AccountId, s.VaultId, s.Id);
         var multi = model.Accounts.Length > 1 || model.Vaults.Length > 1;
         var secondary = model.Filter is Filter.Vault || !multi ? s.Subtitle : string.Join(" · ", new[] { s.Subtitle, s.VaultName.Length > 0 ? Text.VaultName(s.VaultName) : "" }.Where(x => x.Length > 0));
-        var title = Row(4, T(Text.Untitled(s.Title), 14, semibold: true, wrap: false),
+        var titleText = T(Text.Untitled(s.Title), 14, semibold: true, wrap: false);
+        titleText.IsTextTrimmedChanged += (t, _) => ToolTipService.SetToolTip(t, t.IsTextTrimmed ? t.Text : null);
+        var title = Row(4, titleText,
             s.Favorite ? Glyph("\uE735", 12, new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE0, 0xA8, 0))).Also(g => AutomationProperties.SetName(g, L("Favorite"))) : null);
         var text = Col(2, title, secondary.Length > 0 ? T(secondary, 13, P.Muted, wrap: false) : null);
         text.VerticalAlignment = VerticalAlignment.Center;
+        // Shown on hover only, so titles get the row's width otherwise (the copy shortcuts reach the selected item).
         var copy = s.HasPassword ? Icon(Symbol.Copy, L("Copy password"), () => model.CopyField(r, "password"), P.Accent) : null;
-        if (copy != null) copy.Opacity = 0;
+        if (copy != null) copy.Visibility = Visibility.Collapsed;
         var row = Spread(Row(12, Icons.Tile(model, s), text), copy);
         row.Margin = new Thickness(16, 6, 8, 6);
         var item = new ListViewItem { Content = Swipes(s, r, row), Tag = s, MinHeight = 60, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0) };
         AutomationProperties.SetName(item, Text.Untitled(s.Title) + (secondary.Length > 0 ? ", " + secondary : ""));
         if (copy != null)
         {
-            item.PointerEntered += (_, _) => copy.Opacity = 1;
-            item.PointerExited += (_, _) => copy.Opacity = 0;
-            item.GotFocus += (_, _) => copy.Opacity = 1;
-            item.LostFocus += (_, _) => copy.Opacity = 0;
+            item.PointerEntered += (_, _) => copy.Visibility = Visibility.Visible;
+            item.PointerExited += (_, _) => copy.Visibility = Visibility.Collapsed;
         }
         item.ContextFlyout = Actions(s, r);
         // One page at a time, a row picked with Ctrl (so not opened) opens with a plain click, which doesn't change the selection.
@@ -674,10 +1037,15 @@ sealed class HomeScreen : IScreen
     public void Open(ItemRef r)
     {
         if (AskFirst(() => Open(r))) return;
+        auto = false;
+        Remember();
+        // Already shown: drawn again it would hide a revealed password.
+        if (selected == r && pane == Pane.Item && detailPane.Child != null && openVersion == null) { SelectRow(r); Layout(view.ActualWidth); return; }
         selected = r;
         pane = Pane.Item;
         detail = null;
         (openVersion, closedVersion) = (null, null);
+        SelectRow(r);
         ShowPane();
         Layout(view.ActualWidth);
     }
@@ -716,7 +1084,8 @@ sealed class HomeScreen : IScreen
         selected = null;
         pane = Pane.None;
         editor = null;
-        list.SelectedItem = null;
+        auto = false;
+        SelectRow(null);
         ShowPane();
         Layout(view.ActualWidth);
     }
@@ -733,15 +1102,18 @@ sealed class HomeScreen : IScreen
         Layout(view.ActualWidth);
     }
 
-    public void NewItem(string kind)
+    /// <summary>A new item of <paramref name="kind"/>; <paramref name="title"/>, a search that found nothing, is its title.</summary>
+    public void NewItem(string kind, string? title = null)
     {
         if (model.NewItemTarget() is not var (a, v)) { model.Say(L("There's no vault you can add items to yet.")); return; }
-        if (AskFirst(() => NewItem(kind))) return;
+        if (AskFirst(() => NewItem(kind, title))) return;
         var data = Ffi.ItemTemplate(kind);
         if (kind is "login" or "password") data = data with { Password = GenOptions.For(model.Store, GenScope.Item, prefill: true) };
+        if (!string.IsNullOrWhiteSpace(title)) data = data with { Title = title.Trim() };
         editor = new Editor(model, this, a, v, null, data);
         pane = Pane.Edit;
-        list.SelectedItem = null;
+        auto = false;
+        SelectRow(null);
         ShowPane();
         Layout(view.ActualWidth);
     }
@@ -770,6 +1142,7 @@ sealed class HomeScreen : IScreen
         if (moved == null) { Close(); return; }
         pane = Pane.Item;
         selected = moved;
+        auto = false;
         ShowPane();
         BuildList();
         Layout(view.ActualWidth);
@@ -779,15 +1152,19 @@ sealed class HomeScreen : IScreen
     public void EditorClosed(ItemRef? saved)
     {
         editor = null;
-        if (saved != null) { selected = saved; pane = Pane.Item; BuildList(); }
+        if (saved != null) { selected = saved; pane = Pane.Item; auto = false; BuildList(); }
         else pane = selected != null ? Pane.Item : Pane.None;
         ShowPane();
+        // A new item not saved: beside the list, one is selected again.
+        if (pane == Pane.None) BuildList();
         Layout(view.ActualWidth);
     }
 
     void ShowPane()
     {
-        if (pane != Pane.Item) openVersion = null;
+        emptyDrawn = null; // EmptyPane says again what it drew
+        // An earlier version belongs to its item: another item shown (the list's own pick, say) drops it.
+        if (pane != Pane.Item || openVersion?.Item != selected) openVersion = null;
         // Leaving Settings → Add account mid sign-in (it isn't kept): the sign-in waiting for a security key ends too.
         if ((pane != Pane.Settings || settings == null) && !model.Locked && model.KeyPage != null) model.CancelKeyStep();
         UIElement content = pane switch
@@ -800,7 +1177,7 @@ sealed class HomeScreen : IScreen
             Pane.Sharing => (sharing ??= new SharingPage(model)).View,
             Pane.Agents => (agents ??= new AgentsPage(model)).View,
             Pane.Many when picked.Count > 1 => ManyView(),
-            _ => NothingOpen(),
+            _ => EmptyPane(),
         };
         // Anything but several selected ends the several, in the list too.
         if (pane != Pane.Many && picked.Count > 0) { picked = []; Reselect(); }
@@ -813,7 +1190,7 @@ sealed class HomeScreen : IScreen
         content.Detach(); // the settings page and the editor are kept across layouts
         // An earlier version has its own back arrow, to the item: no second one to the list.
         var back = VersionOpen ? null : BackButton();
-        if (back == null || pane is Pane.None or Pane.Many) { detailPane.Child = content; return; }
+        if (back == null || pane is Pane.None or Pane.Many) { detailPane.Child = content; NoMatchInList(); return; }
         var g = new Grid();
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -823,17 +1200,37 @@ sealed class HomeScreen : IScreen
         Grid.SetRow((FrameworkElement)content, 1);
         g.Children.Add(content);
         detailPane.Child = g;
+        NoMatchInList();
     }
 
-    UIElement NothingOpen() => new Grid
+    /// <summary>
+    /// A search that found nothing says so in the list when the item pane can't (one page at a time, or something open
+    /// there), and only there: kept up as the pane or the window's width changes between redraws.
+    /// </summary>
+    void NoMatchInList()
     {
-        Children = { Col(12, Glyph("\uE8D7", 48, P.Line).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center), Muted(L("Pick an item to see it here.")).Also(t => t.HorizontalAlignment = HorizontalAlignment.Center)).Also(c => c.VerticalAlignment = VerticalAlignment.Center) },
-    };
+        if (model.Items.Length > 0 || model.Query.Length == 0) return;
+        var want = narrow || pane != Pane.None;
+        // Not built again when it's already right, which would take the keyboard off its New item.
+        if (want != (listHost.Child != null)) listHost.Child = want ? NoMatch() : null;
+    }
+
+    /// <summary>The item pane with no item: a search that found nothing says so (UI.md "No empty item pane"); otherwise it's blank for the moment the list takes to select one.</summary>
+    UIElement EmptyPane()
+    {
+        emptyDrawn = EmptyKey();
+        return emptyDrawn.Length > 0 ? NoMatch() : new Grid();
+    }
 
     public void ShowSettings()
     {
         if (AskFirst(ShowSettings)) return;
+        // No item stays selected behind it, so Ctrl+C copies nothing hidden.
+        selected = null;
+        auto = false;
+        SelectRow(null);
         pane = Pane.Settings;
+        Sidebar();
         settings = null;
         ShowPane();
         Layout(view.ActualWidth);
@@ -841,10 +1238,12 @@ sealed class HomeScreen : IScreen
 
     public void ShowWatchtower()
     {
-        if (AskFirst(ShowWatchtower)) return;
+        if (AskFirst(ShowWatchtower)) { Sidebar(); return; } // the sidebar's highlight back, should the discard be cancelled; Discard comes back here
         selected = null;
-        list.SelectedItem = null;
+        auto = false;
+        SelectRow(null);
         pane = Pane.Watchtower;
+        Sidebar();
         // Turned on earlier (a lock forgets what it found): check again.
         if (model.Store.BreachCheck && !model.BreachChecked) model.CheckBreaches();
         ShowPane();
@@ -854,18 +1253,20 @@ sealed class HomeScreen : IScreen
     /// <summary>The Inbox, Vaults and sharing, or Agents, in the detail pane, opened afresh. No item stays selected, so Ctrl+C copies nothing hidden.</summary>
     void Show(Pane p)
     {
-        if (AskFirst(() => Show(p))) return;
+        if (AskFirst(() => Show(p))) { Sidebar(); return; }
         selected = null;
         editor = null;
-        list.SelectedItem = null;
+        auto = false;
+        SelectRow(null);
         (inbox, sharing, agents) = (null, null, null);
         pane = p;
+        Sidebar();
         ShowPane();
         Layout(view.ActualWidth);
     }
 
-    /// <summary>New item: a grid of kinds, Login first.</summary>
-    void PickKind()
+    /// <summary>New item: a grid of kinds, Login first, over <paramref name="at"/>; <paramref name="title"/> is the new item's.</summary>
+    void PickKind(string? title = null, FrameworkElement? at = null)
     {
         if (model.Accounts.Length == 0) return;
         var grid = new GridView { SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true, MaxWidth = 420 };
@@ -881,8 +1282,8 @@ sealed class HomeScreen : IScreen
             grid.Items.Add(item);
         }
         var flyout = new Flyout { Content = Col(8, T(L("New item"), 18, semibold: true), grid) };
-        grid.ItemClick += (_, e) => { flyout.Hide(); if (e.ClickedItem is FrameworkElement { Tag: string kind }) NewItem(kind); };
-        flyout.ShowAt(listTitle.Visibility == Visibility.Visible ? listTitle : vaultMenu);
+        grid.ItemClick += (_, e) => { flyout.Hide(); if (e.ClickedItem is FrameworkElement { Tag: string kind }) NewItem(kind, title); };
+        flyout.ShowAt(at ?? (listTitle.Visibility == Visibility.Visible ? listTitle : vaultMenu));
         grid.Loaded += (_, _) => (grid.ContainerFromIndex(0) as GridViewItem)?.Focus(FocusState.Programmatic);
     }
 
@@ -914,20 +1315,41 @@ sealed class HomeScreen : IScreen
     public bool Shortcut(VirtualKey key, VirtualKeyModifiers mods)
     {
         if (pane == Pane.Edit && editor != null && editor.Shortcut(key, mods)) return true;
+        if (ShortcutKey(key, mods))
+        {
+            // Only Ctrl+Alt (AltGr) chords also make a character.
+            if (mods.HasFlag(VirtualKeyModifiers.Control) && mods.HasFlag(VirtualKeyModifiers.Menu)) shortcutAt = Environment.TickCount64;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>When a shortcut last ran: the character its keys also make (AltGr+C's ć) isn't typed into the search.</summary>
+    long shortcutAt;
+
+    bool ShortcutKey(VirtualKey key, VirtualKeyModifiers mods)
+    {
         var ctrl = mods.HasFlag(VirtualKeyModifiers.Control);
         var shift = mods.HasFlag(VirtualKeyModifiers.Shift);
         var alt = mods.HasFlag(VirtualKeyModifiers.Menu);
         var current = selected != null ? model.Summary(selected) : null;
         switch (key)
         {
-            case VirtualKey.F when ctrl:
+            case VirtualKey.F when ctrl && !alt: // AltGr is Ctrl+Alt, and types letters on many keyboards
                 search.Focus(FocusState.Keyboard);
                 return true;
-            case VirtualKey.N when ctrl:
+            case VirtualKey.N when ctrl && !alt:
                 PickKind();
                 return true;
             case VirtualKey.I when ctrl && !alt && !shift:
                 Show(Pane.Inbox);
+                return true;
+            case (VirtualKey)188 when ctrl && !alt && !shift: // Ctrl+,
+                ShowSettings();
+                return true;
+            case (VirtualKey)191 when ctrl && !alt: // Ctrl+? (and Ctrl+/) on US-style keyboards
+            case VirtualKey.F1 when !ctrl && !alt && !shift:
+                _ = ShowShortcuts();
                 return true;
             case VirtualKey.L when ctrl && !alt: // AltGr+L types ł on Polish keyboards
                 model.Lock();
@@ -936,7 +1358,7 @@ sealed class HomeScreen : IScreen
             case VirtualKey.R when ctrl && !alt:
                 model.SyncAll(asked: true);
                 return true;
-            case VirtualKey.E when ctrl && current != null:
+            case VirtualKey.E when ctrl && !alt && current != null:
                 Edit(selected!);
                 return true;
             // With an earlier version open, the copy shortcuts copy from it.
@@ -964,8 +1386,37 @@ sealed class HomeScreen : IScreen
             case VirtualKey.Escape when narrow && pane != Pane.None && pane != Pane.Edit:
                 Close();
                 return true;
+            case VirtualKey.Escape when model.Query.Length > 0 && pane is Pane.None or Pane.Item:
+                SetSearch("");
+                return true;
         }
         return false;
+    }
+
+    /// <summary>What the window's keys do (Ctrl+?, F1, and Keyboard Shortcuts in the main menu).</summary>
+    async Task ShowShortcuts()
+    {
+        if (view.XamlRoot == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(view.XamlRoot).Any(p => p.Child is ContentDialog)) return;
+        (string Group, (string Keys, string What)[] Rows)[] groups =
+        [
+            (L("Items"), [("Ctrl+F", L("Search (or just start typing)")), ("↑ ↓", L("Previous or next item")), ("Ctrl+N", L("New item")), ("Ctrl+E", L("Edit the item")),
+                ("Ctrl+S", L("Save, in the editor")), ("Esc", L("Clear the search, or go back"))]),
+            (L("Copy from the item"), [("Ctrl+C", L("Password")), ("Ctrl+Shift+C", L("Username")), ("Ctrl+Alt+C", L("One-time code"))]),
+            ("Plaintext", [("Ctrl+I", L("Inbox")), ("F5, Ctrl+R", L("Sync now")), ("Ctrl+,", L("Settings")), ("Ctrl+?, F1", L("Keyboard shortcuts")), ("Ctrl+L", L("Lock"))]),
+        ];
+        var col = Col(6);
+        foreach (var (group, rows) in groups)
+        {
+            col.Children.Add(Label(group).Also(l => l.Margin = new Thickness(0, col.Children.Count > 0 ? 12 : 0, 0, 2)));
+            foreach (var (keys, what) in rows)
+            {
+                var k = T(keys, 13, P.Muted, mono: true, wrap: false);
+                k.Margin = new Thickness(24, 0, 0, 0);
+                col.Children.Add(Spread(T(what, 14), k).Also(g => AutomationProperties.SetName(g, $"{what}, {keys}")));
+            }
+        }
+        var d = new ContentDialog { XamlRoot = view.XamlRoot, Title = L("Keyboard Shortcuts"), Content = new ScrollViewer { Content = col, MaxHeight = 480 }, CloseButtonText = L("Close") }.Localized();
+        try { await d.ShowAsync(); } catch (Exception) { } // another dialog opened meanwhile
     }
 
     /// <summary>An earlier version of the open item is on screen in its place.</summary>
@@ -987,4 +1438,14 @@ sealed class HomeScreen : IScreen
     }
 
     bool InTextField() => FocusManager.GetFocusedElement(view.XamlRoot) is TextBox or PasswordBox or AutoSuggestBox or RichEditBox;
+}
+
+/// <summary>The edge between the item list and the item, with Windows' resize pointer over it.</summary>
+sealed partial class ResizeEdge : Grid
+{
+    public ResizeEdge()
+    {
+        Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
+    }
 }

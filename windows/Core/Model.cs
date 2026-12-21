@@ -51,6 +51,10 @@ internal abstract record Filter
     public sealed record Archive : Filter;
     public sealed record Trash : Filter;
     public sealed record Vault(string Account, string Id) : Filter;
+    /// <summary>Every item of one kind (the sidebar's Logins, Secure Notes…), outside Archive.</summary>
+    public sealed record Kind(string Id) : Filter;
+    /// <summary>Every item with one tag, outside Archive.</summary>
+    public sealed record Tag(string Name) : Filter;
 }
 
 /// <summary><paramref name="Long"/>: a sentence to read and act on (Send feedback's), shown as long as an undo.</summary>
@@ -116,6 +120,10 @@ internal sealed partial class Model
     public string? Banner { get; private set; }
     public Toast? Toast { get; private set; }
     public bool Syncing { get; private set; }
+    /// <summary>A sync asked for by hand (F5, Sync now) is running: the list says <i>Syncing…</i> over a bar.</summary>
+    public bool SyncingAsked => Syncing && syncAsked;
+    /// <summary>When the running (or last) sync began.</summary>
+    public DateTime SyncStarted => lastSync;
     /// <summary>Bumped on every reload, so views reading Rust directly (item detail) re-read too.</summary>
     public int Version { get; private set; }
     /// <summary>First run, between signup (or sign-in) and the end of onboarding.</summary>
@@ -148,15 +156,20 @@ internal sealed partial class Model
 
     /// <summary>Work a click started, by what it works on: the window shows progress until it ends.</summary>
     public readonly HashSet<string> Running = [];
+    readonly Dictionary<string, DateTime> started = [];
+
+    /// <summary>When <paramref name="key"/>'s work began, so a button drawn again while it runs keeps its 150 ms (UI.md "Loading").</summary>
+    public DateTime Started(string key) => started.TryGetValue(key, out var t) ? t : DateTime.UtcNow;
 
     /// <summary>Run <paramref name="work"/> as <paramref name="key"/>, showing its error; the same key again is ignored until it ends.</summary>
     public async void Act(string key, Func<Task> work)
     {
         if (!Running.Add(key)) return;
+        started[key] = DateTime.UtcNow;
         Notify();
         try { await work(); }
         catch (Exception e) { Show(e); }
-        finally { Running.Remove(key); Notify(); }
+        finally { Running.Remove(key); started.Remove(key); Notify(); }
     }
 
     // ----- The banner and toasts -----
@@ -918,7 +931,13 @@ internal sealed partial class Model
     // ----- Data -----
 
     public void SetFilter(Filter f) { Filter = f; Reload(); }
-    public void SetQuery(string q) { Query = q; Reload(); }
+    public void SetQuery(string q) { Query = q; Requery(); }
+
+    /// <summary>The sidebar's kinds of item (in the order New item lists them) and tags (A to Z), each with how many items outside Archive have it.</summary>
+    public (string Kind, int Count)[] Kinds { get; private set; } = [];
+    public (string Tag, int Count)[] Tags { get; private set; } = [];
+    /// <summary>How many items there are outside Archive and Recently Deleted (Getting started's import step goes at 20).</summary>
+    public int Total { get; private set; }
 
     /// <summary>Re-read lists from Rust's in-memory copies: cheap, no network.</summary>
     public void Reload()
@@ -927,6 +946,95 @@ internal sealed partial class Model
         Vaults = Core.Vaults();
         Watch = Core.Watchtower();
         Dismissed = Core.WatchtowerDismissed();
+        // One pass over every item: the sidebar's kinds and tags.
+        var every = Core.Items(null, null, "", false);
+        (Kinds, Tags) = KindsAndTags(every, KindOrder);
+        Total = every.Length;
+        // The last item of a kind or with a tag gone: back to every item.
+        if ((Filter is Filter.Kind fk && !Kinds.Any(k => k.Kind == fk.Id)) || (Filter is Filter.Tag ft && !Tags.Any(t => t.Tag == ft.Name))) Filter = new Filter.All();
+        Requery();
+    }
+
+    static readonly List<string> KindOrder = [.. Ffi.ItemKinds().Select(k => k.Id)];
+
+    /// <summary>Kinds in <paramref name="order"/> (one it doesn't know last) and tags A to Z, with how many of <paramref name="items"/> have each.</summary>
+    public static ((string, int)[] Kinds, (string, int)[] Tags) KindsAndTags(IEnumerable<ItemSummary> items, IList<string> order)
+    {
+        var kinds = new Dictionary<string, int>();
+        var tags = new Dictionary<string, int>();
+        foreach (var i in items)
+        {
+            kinds[i.Kind] = kinds.GetValueOrDefault(i.Kind) + 1;
+            foreach (var t in i.Tags) tags[t] = tags.GetValueOrDefault(t) + 1;
+        }
+        int At(string k) => order.IndexOf(k) is var n and >= 0 ? n : int.MaxValue;
+        return ([.. kinds.OrderBy(k => At(k.Key)).Select(k => (k.Key, k.Value))],
+            [.. tags.OrderBy(t => t.Key.ToLowerInvariant(), StringComparer.Ordinal).ThenBy(t => t.Key, StringComparer.Ordinal).Select(t => (t.Key, t.Value))]);
+    }
+
+    /// <summary>
+    /// Rename a tag (or take it off, <paramref name="to"/> null) on every item that has it, in every account and vault
+    /// you can edit: the sidebar's tag menu (UI.md "Desktop sidebar"). A list showing the tag follows it to its new name.
+    /// </summary>
+    public void Retag(string from, string? to) => Act("retag", async () =>
+    {
+        var e = epoch;
+        to = to?.Trim();
+        Retagged r;
+        try { r = await Call(c => c.Retag(from, to)); }
+        catch (Exception) { if (epoch == e && !Locked) Reload(); throw; } // what changed before the failure shows
+        if (epoch != e) return;
+        // Before the reload, which would go back to every item with the old name gone. Not a list picked meanwhile.
+        if (to != null && Filter is Filter.Tag t && t.Name == from) Filter = new Filter.Tag(to);
+        Reload();
+        if (r.Items > 0) Flash(to != null ? Lf("Renamed the tag on {n} items", ("n", r.Items)) : Lf("Took the tag off {n} items", ("n", r.Items)));
+        // One banner for both, so neither hides the other.
+        static string Names(string[] l) => string.Join(", ", l.Select(Text.VaultName));
+        var said = new List<string>();
+        if (r.Failed.Length > 0) said.Add(Lf("The tag changed on this device, but {vaults} didn't take it yet. The next sync tries again.", ("vaults", Names(r.Failed))));
+        if (r.Skipped.Length > 0) said.Add(Lf("You can only view {vaults}, so the items there keep the tag.", ("vaults", Names(r.Skipped))));
+        if (said.Count > 0) Say(string.Join(" ", said));
+    });
+
+    /// <summary>The list's width beside the item (px), in panes <paramref name="total"/> wide: as last dragged, else a quarter of them between <paramref name="min"/> and <paramref name="dflt"/>; never under <paramref name="min"/>, nor so wide the item gets under <see cref="ItemMin"/>.</summary>
+    public static double ListWidth(double saved, double total, double min, double dflt)
+    {
+        var want = saved > 0 ? saved : Math.Clamp(total * 0.25, min, dflt);
+        return Math.Max(Math.Min(want, total - ItemMin), min);
+    }
+
+    /// <summary>The narrowest the item beside the list gets while the list is dragged wider (UI.md "List width").</summary>
+    public const double ItemMin = 360;
+
+    /// <summary>
+    /// The row to select as the list is drawn (<paramref name="rows"/> in list order, null for headings), UI.md "Desktop
+    /// selection": the item selected before, else (only while the item shows beside the list) the last one opened, else
+    /// the first. As the search changes (<paramref name="top"/>), the top match.
+    /// </summary>
+    public static int? Pick(IReadOnlyList<ItemRef?> rows, ItemRef? current, string last, bool top, bool beside)
+    {
+        int? At(Func<ItemRef, bool> want) { for (var i = 0; i < rows.Count; i++) if (rows[i] is { } r && want(r)) return i; return null; }
+        if (!top && current != null && At(r => r == current) is { } c) return c;
+        if (!beside) return null;
+        return (top ? null : At(r => r.Key == last)) ?? At(_ => true);
+    }
+
+    /// <summary>
+    /// Getting started's step to show (UI.md "Home"): importing until an import, its ✕ or 20 items (not where the empty
+    /// state offers Import already, <paramref name="offerImport"/> false), then connecting a browser until one pairs or its ✕.
+    /// </summary>
+    public static (bool Import, bool Browser) SetupSteps(Store store, int total, bool browserPaired, bool offerImport)
+    {
+        var import = offerImport && !store.Imported && total < 20;
+        return (import, !import && !store.BrowserDismissed && !browserPaired);
+    }
+
+    /// <summary>
+    /// Re-read the list alone, for the search typed: a search key changes nothing else <see cref="Reload"/> reads (Linux
+    /// measured 15 to 25 ms a key with 1,400 items reading it all).
+    /// </summary>
+    public void Requery()
+    {
         ItemSummary[] All(bool archived) => Core.Items(null, null, Query, archived);
         IEnumerable<ItemSummary> list = Filter switch
         {
@@ -934,6 +1042,8 @@ internal sealed partial class Model
             Filter.Archive => All(true),
             Filter.Trash => Core.TrashedItems(Query),
             Filter.Favorites => All(false).Where(i => i.Favorite),
+            Filter.Kind k => All(false).Where(i => i.Kind == k.Id),
+            Filter.Tag t => All(false).Where(i => i.Tags.Contains(t.Name)),
             _ => All(false),
         };
         if (Store.SortRecent && Filter is not Filter.Trash) list = list.OrderByDescending(i => i.Updated);
@@ -1643,6 +1753,7 @@ internal sealed partial class Model
                 : imported + " " + Lookup(r.Warning));
             return;
         }
+        Saved(() => Store.Imported = true); // Getting started's import step is done
         Reload();
         if (done?.Invoke(r, null) == true) return;
         Flash(Lf("Imported {n} items.", ("n", r.Items)));

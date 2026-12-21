@@ -155,6 +155,14 @@ internal sealed class Store
     public bool BreachCheck { get => Get("breachCheck", false); set => Set("breachCheck", value); }
     /// <summary>Settings → Language: one of L10n.Languages' codes, or "" to follow Windows. Applies at the next start.</summary>
     public string Language { get => Get("language", ""); set => Set("language", value); }
+    /// <summary>The item list's width as last dragged (px), or 0: a quarter of the window (UI.md "List width").</summary>
+    public double ListWidth { get => Get("listWidth", 0.0); set => Set("listWidth", value); }
+    /// <summary>The item last selected (<see cref="ItemRef.Key"/>), selected again at the next launch.</summary>
+    public string LastItem { get => Get("lastItem", ""); set => Set("lastItem", value); }
+    /// <summary>Getting started's import step is done: an import, or its ✕.</summary>
+    public bool Imported { get => Get("imported", false); set => Set("imported", value); }
+    /// <summary>Getting started's browser step was dismissed with its ✕.</summary>
+    public bool BrowserDismissed { get => Get("browserDismissed", false); set => Set("browserDismissed", value); }
 
     /// <summary>The language setting, read straight from plaintext.json before anything else opens it ("" when there is none).</summary>
     public static string ReadLanguage(string dir)

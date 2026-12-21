@@ -59,7 +59,7 @@ sealed class SigninKeysSection(Model model, string account)
         }
         if (keys is not { } k)
         {
-            col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
+            col.Children.Add(Skeleton("signin-keys/" + account));
             return;
         }
         if (k.Keys.Length > 0)

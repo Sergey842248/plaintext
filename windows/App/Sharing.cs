@@ -172,11 +172,11 @@ sealed class SharingPage
         if (owner && !v.IsAccount) col.Children.Add(Primary(L("Share vault"), () => _ = ShareVault(model, host.XamlRoot, account, id, () => { if (open == (account, id)) _ = Load(account, id); })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Left; b.MinWidth = 160; }));
         if (owner && v.IsAccount) col.Children.Add(Muted(L("This vault can’t be shared: it holds the login for your Plaintext account, with its Secret Key.")));
         if (model.Running.Any(r => r.StartsWith($"revoke/{account}/{id}/")))
-            col.Children.Add(Row(8, new ProgressRing { IsActive = true, Width = 16, Height = 16 }, Muted(L("Replacing the vault key…"))));
+            col.Children.Add(Working(L("Replacing the vault key…")));
 
         col.Children.Add(Label(L("Members")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
         if (membersError != null) col.Children.Add(ErrorNote(membersError));
-        else if (members == null) col.Children.Add(new ProgressRing { IsActive = true, Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Left });
+        else if (members == null) col.Children.Add(Skeleton($"members/{account}/{id}"));
         else
         {
             var list = Col(0);
