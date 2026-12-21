@@ -138,3 +138,38 @@ final class RevealedPasswordTests: XCTestCase {
     }
 }
 #endif
+
+#if os(macOS)
+/// Quick Access's keys and what Auto-Type types (QuickAccess.swift).
+final class QuickAccessTests: XCTestCase {
+    private func item(user: Bool = true, password: Bool = true, code: Bool = false) -> ItemSummary {
+        ItemSummary(accountId: "a", vaultId: "v", vaultName: "", id: "i", kind: "login", title: "GitHub", subtitle: "", favorite: false, archived: false, trashed: 0,
+                    hasUsername: user, hasPassword: password, hasTotp: code, tags: [], updated: 0, brand: "", iconHost: "")
+    }
+
+    func testKeys() {
+        let login = item(code: true), codeOnly = item(user: false, password: false, code: true)
+        XCTAssertEqual(QuickAccess.action(for: .return, [], true, login), .type(code: false))
+        XCTAssertEqual(QuickAccess.action(for: .return, [.command], true, login), .type(code: true))
+        XCTAssertEqual(QuickAccess.action(for: .return, [], true, codeOnly), .type(code: true))
+        // Over Plaintext itself there's nothing to type into.
+        XCTAssertEqual(QuickAccess.action(for: .return, [], false, login), .copy("password"))
+        XCTAssertEqual(QuickAccess.action(for: .return, [.command], false, login), nil)
+        XCTAssertEqual(QuickAccess.action(for: .return, [], false, codeOnly), .openItem)
+        XCTAssertEqual(QuickAccess.action(for: .c, [.command], true, login), .copy("password"))
+        XCTAssertEqual(QuickAccess.action(for: .c, [.command, .shift], true, login), .copy("username"))
+        XCTAssertEqual(QuickAccess.action(for: .c, [.command, .option], true, login), .copy("totp"))
+        XCTAssertEqual(QuickAccess.action(for: .c, [.command, .option], true, item()), nil)
+        XCTAssertEqual(QuickAccess.action(for: .o, [.command], true, login), .openItem)
+        XCTAssertEqual(QuickAccess.action(for: .c, [], true, login), nil)
+    }
+
+    func testStrokes() {
+        XCTAssertEqual(AutoType.strokes("al", "p\tä"), [.text("a"), .text("l"), .tab, .text("p"), .tab, .text("ä")])
+        XCTAssertEqual(AutoType.strokes("", "pw"), [.text("p"), .text("w")])
+        XCTAssertEqual(AutoType.strokes("u", ""), [.text("u")])
+        // A Windows line break presses Return once; an emoji goes whole.
+        XCTAssertEqual(AutoType.strokes("a\r\nb", "👍🏽"), [.text("a"), .enter, .text("b"), .tab, .text("👍🏽")])
+    }
+}
+#endif

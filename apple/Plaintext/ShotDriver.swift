@@ -54,6 +54,19 @@ enum ShotDriver {
             NSLog("PT_SIGNIN %@", name)
             try? await Task.sleep(for: .seconds(5))
         }
+        // PT_QUICK="query": Quick Access over the app in front, searching for that (apple/TESTING.md).
+        if let q = ProcessInfo.processInfo.environment["PT_QUICK"], let quick = QuickAccess.shared {
+            quick.show()
+            quick.query = q
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("PT_SIGNIN quick")
+            try? await Task.sleep(for: .seconds(4))
+            model.lock()
+            quick.show()
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("PT_SIGNIN quick-locked")
+            try? await Task.sleep(for: .seconds(4))
+        }
         NSLog("PT_SIGNIN done")
     }
 

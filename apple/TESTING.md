@@ -63,6 +63,13 @@ Unsandboxed, `BridgeTests.testThroughTheHost` also runs the real `plaintext-nati
   - the three-column layout and the menus;
   - the shortcuts: ⌘N new item, ⌘F find, ⌘C copy password, ⇧⌘C copy username, ⌥⌘C copy the one-time code, ⌘E edit, ⌘S save in the editor and ⌃⌘L lock;
   - unlocking with Touch ID.
+- **Mac Quick Access and the menu bar** (Settings → Quick Access):
+  - in another app press ⇧⌘Space (or the menu bar icon → Quick Access): the search opens over that app, which stays in front. Type to search, ↑↓ to pick, ⌘C, ⇧⌘C and ⌥⌘C copy, ⌘O opens the item, Escape or a click elsewhere closes it;
+  - Return in a login form types the username, Tab and password, and ⌘Return the one-time code, without pressing Return there. The first time, macOS asks for Accessibility access and nothing is typed; after allowing Plaintext under System Settings → Privacy & Security → Accessibility, Return types. Opened over Plaintext itself, Return copies the password;
+  - locked, it asks Touch ID or offers the main window; a lock while it's open closes it;
+  - closing the main window leaves Plaintext unlocked in the menu bar (Open Plaintext brings the window back), *Lock when the window closes* locks then, and with *Keep running in the background* off the icon goes and closing the window quits;
+  - pick ⌃⇧Space or None, and a shortcut another app holds says so under the section.
+  - `PT_QUICK=<query>` with the `mac-store-shots.sh` sign-in (`PT_SIGNIN`) opens Quick Access searching for it after the store shots, then over the locked app, and logs `PT_SIGNIN quick` and `quick-locked` for a capture of the panel (window layer 3). While the store's Plaintext runs, build the Debug app with another `PRODUCT_BUNDLE_IDENTIFIER`, or it opens no window.
 - **AutoFill and passkeys:** turn on Face ID or Touch ID unlock, then "Use Plaintext for AutoFill" in Plaintext's Settings → AutoFill. It asks the system to switch Plaintext on (iOS 18 and macOS 15) or opens the system settings (Settings → Passwords → Password Options on iOS 17, and System Settings → Passwords → Password Options on macOS 14). Then:
   - on the iPhone, fill a login in Safari and in another app from the keyboard's Passwords button or the QuickType bar; on the Mac, from the suggestions under a login field;
   - save a passkey on a WebAuthn test site such as webauthn.io and sign in with it;

@@ -8,6 +8,9 @@ import AppKit
 @main
 struct PlaintextMain: App {
     @StateObject private var model = AppModel()
+    #if os(macOS)
+    @AppStorage(Prefs.keepRunning) private var keepRunning = true
+    #endif
     #if os(iOS)
     @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     #else
@@ -25,7 +28,7 @@ struct PlaintextMain: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "main") {
             RootView()
                 .environmentObject(model)
                 .tint(Palette.accent)
@@ -41,6 +44,13 @@ struct PlaintextMain: App {
                 .tint(Palette.accent)
                 .frame(width: 560, height: 640)
         }
+        // While Plaintext keeps running in the background (Settings → Quick Access).
+        // Read only: ⌘-dragging the icon out hides it until the next launch, without turning the setting off.
+        MenuBarExtra(isInserted: Binding(get: { keepRunning }, set: { _ in })) {
+            MenuBarMenu().environmentObject(model)
+        } label: {
+            Image(systemName: model.locked ? "lock.fill" : "lock.open.fill").accessibilityLabel("Plaintext")
+        }
         #endif
     }
 }
@@ -50,6 +60,9 @@ struct RootView: View {
     /// Asked from the banner, which may go away before the person answers.
     @State private var leaving: AppModel.LeaveRequest?
     @Environment(\.scenePhase) private var phase
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     var body: some View {
         ZStack {
@@ -64,6 +77,10 @@ struct RootView: View {
         }
         .overlay(alignment: .bottom) { ToastView() }
         .overlay(alignment: .top) { BannerView(leaving: $leaving) }
+        #if os(macOS)
+        .background(MainWindow.Mark())
+        .onAppear { MainWindow.openNew = openWindow }
+        #endif
         .task { Purchases.listen(model) }
         #if DEBUG && os(macOS)
         .task { await ShotDriver.signIn(model) }
@@ -232,6 +249,10 @@ enum Guard {
         #else
         DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { model.lock() }
+        }
+        // Sleep and switching to another user lock too, as on Windows and Linux.
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { model.lock() } }
         }
         on(NSApplication.didResignActiveNotification) { _ in if autoLock == 0 && !model.external { model.lock() } }
         on(NSApplication.didBecomeActiveNotification) { _ in model.external = false; Activity.check(); model.refreshAutoFill(again: true) }

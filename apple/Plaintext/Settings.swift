@@ -132,6 +132,7 @@ struct SettingsView: View {
             // Turned on in the system's settings meanwhile.
             .task(id: phase) { autoFillOn = await AutoFillStore.isOn() }
             #if os(macOS)
+            QuickAccessSection()
             PairedClientsSection()
             // Safari has no settings page of its own (extension/lib/auto.js).
             Section {
@@ -213,6 +214,51 @@ struct SettingsView: View {
 
     private func host(of server: String) -> String { server.components(separatedBy: "://").last ?? server }
 }
+
+#if os(macOS)
+/// Quick Access's shortcut, and what closing the main window does (QuickAccess.swift).
+struct QuickAccessSection: View {
+    @AppStorage(Prefs.quickAccessKey) private var key = "⇧⌘Space"
+    @AppStorage(Prefs.keepRunning) private var keepRunning = true
+    @AppStorage(Prefs.lockOnClose) private var lockOnClose = false
+    /// `HotKey.taken`, read again after each change.
+    @State private var taken = HotKey.taken
+
+    var body: some View {
+        Section {
+            Picker("Shortcut", selection: $key) {
+                ForEach(HotKey.choices, id: \.name) { Text(verbatim: $0.name).tag($0.name) }
+                Text("None").tag(HotKey.off)
+            }
+            .onChange(of: key) { _, _ in
+                HotKey.apply()
+                taken = HotKey.taken
+            }
+            Toggle(isOn: $keepRunning) {
+                Text("Keep running in the background")
+                Text("When its window closes, Plaintext stays in the menu bar, for Quick Access and the browser extension.")
+            }
+            Toggle(isOn: $lockOnClose) {
+                Text("Lock when the window closes")
+                Text("Off, Plaintext stays unlocked in the menu bar until the idle time or a screen lock, so your browser keeps filling.")
+            }
+            .disabled(!keepRunning)
+        } header: {
+            Text("Quick Access")
+        } footer: {
+            Text(footer)
+        }
+    }
+
+    private var footer: String {
+        let what = t("A small search window over your unlocked vaults. It types a login into the app you were in, or copies its username, password or one-time code.")
+        let how = !HotKey.choices.contains(where: { $0.name == key }) ? (keepRunning ? t("Open Quick Access from Plaintext's icon in the menu bar.") : "")
+            : taken ? t("Another app already uses {keys}, so pick another shortcut or open Quick Access from Plaintext's icon in the menu bar.", ["keys": key])
+            : t("Press {keys} in any app to open Quick Access.", ["keys": key])
+        return how.isEmpty ? what : what + "\n\n" + how
+    }
+}
+#endif
 
 /// An open account whose Secret Key the keychain no longer has.
 private let lostSecretKey = t("This device lost its copy of the Secret Key. Sign in to this account again with Add account in Settings, using your Emergency Kit or a code from another device. You don't need to sign out first.")

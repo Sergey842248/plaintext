@@ -52,13 +52,19 @@ enum Prefs {
     static let recentServers = "recentServers"
     static let breachCheck = "breachCheck"
     static let sortRecent = "sortRecent"
+    /// Mac: Quick Access's shortcut (`HotKey.choices` or "Off"), staying in the menu bar when the window closes,
+    /// locking then, and whether the system was asked once to let Quick Access type (QuickAccess.swift).
+    static let quickAccessKey = "quickAccessKey"
+    static let keepRunning = "keepRunning"
+    static let lockOnClose = "lockOnClose"
+    static let askedToType = "askedToType"
 
     static func register() {
         #if !DEBUG
         // Launch arguments (`-linkPage …`) would override these settings.
         UserDefaults.standard.removeVolatileDomain(forName: UserDefaults.argumentDomain)
         #endif
-        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true])
+        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true, quickAccessKey: "⇧⌘Space", keepRunning: true])
     }
 
     static var clipboard: Int { UserDefaults.standard.integer(forKey: clipboardSeconds) }
@@ -69,11 +75,14 @@ enum Prefs {
     }
 
     /// The last account left this device: whoever sets it up next starts from the defaults.
-    static func reset() {
-        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent] {
+    @MainActor static func reset() {
+        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose] {
             UserDefaults.standard.removeObject(forKey: k)
         }
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
+        #if os(macOS)
+        HotKey.apply() // the default shortcut again
+        #endif
     }
 }
 
@@ -205,6 +214,9 @@ final class AppModel: ObservableObject {
         #if os(macOS)
         MacDelegate.model = self
         Bridge.shared.start(self)
+        MainWindow.start(self)
+        // After the app's scenes are set up: its window is a SwiftUI view of its own.
+        DispatchQueue.main.async { QuickAccess.start(self) }
         #endif
         AppModel.wipeTemporary()
     }
@@ -429,9 +441,10 @@ final class AppModel: ObservableObject {
         return try await work()
     }
 
-    func lockIfLeft() {
+    /// `keepClipboard`: Quick Access copied something for the app in front.
+    func lockIfLeft(keepClipboard: Bool = false) {
         #if os(macOS)
-        if UserDefaults.standard.integer(forKey: Prefs.autoLockMinutes) == 0 && !NSApp.isActive { lock() }
+        if UserDefaults.standard.integer(forKey: Prefs.autoLockMinutes) == 0 && !NSApp.isActive { lock(keepClipboard: keepClipboard) }
         #endif
     }
 
@@ -533,7 +546,7 @@ final class AppModel: ObservableObject {
         Task { await syncAll() }
     }
 
-    func lock() {
+    func lock(keepClipboard: Bool = false) {
         cancelKeyStep()
         purging = nil
         // The lock screen's sign-in sheet closes too: what the owner's check allowed
@@ -550,7 +563,7 @@ final class AppModel: ObservableObject {
         bannerUnsent = nil
         closeCore()
         EmergencyKit.dismissPrint()
-        Clipboard.clear()
+        if !keepClipboard { Clipboard.clear() }
         AppModel.wipeTemporary()
         accounts = []
         items = []

@@ -134,6 +134,8 @@ final class Bridge: ObservableObject {
 
     private var appUnlocked: Bool {
         guard let m = model else { return false }
+        // Overdue (with its window closed, the idle timer may have napped): it locks now instead of filling.
+        Activity.check()
         return !m.locked && !m.onboarding && !m.known.isEmpty
     }
 

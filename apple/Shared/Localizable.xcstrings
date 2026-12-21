@@ -918,6 +918,137 @@
         }
       }
     },
+    "A key was still held, so Plaintext typed nothing. Let go of it and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان أحد مفاتيح لوحة المفاتيح لا يزال مضغوطًا، لذا لم يكتب Plaintext شيئًا. ارفع إصبعك عنه وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Taste war noch gedrückt, deshalb hat Plaintext nichts getippt. Lass sie los und versuch es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Había una tecla pulsada, así que Plaintext no escribió nada. Suéltala y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une touche était encore enfoncée : Plaintext n’a donc rien saisi. Relâchez-la et réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कीबोर्ड का कोई बटन अब भी दबा हुआ था, इसलिए Plaintext ने कुछ टाइप नहीं किया। उसे छोड़ें और फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masih ada tombol yang ditekan, jadi Plaintext tidak mengetik apa pun. Lepaskan tombol itu dan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tasto era ancora premuto, quindi Plaintext non ha digitato nulla. Rilascialo e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーが押されたままだったため、Plaintextは何も入力しませんでした。キーを離して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누르고 있는 키가 있어서 Plaintext가 아무것도 입력하지 않았어요. 키에서 손을 뗀 다음 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er werd nog een toets ingedrukt, dus Plaintext heeft niets getypt. Laat de toets los en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jakiś klawisz był wciąż wciśnięty, więc Plaintext nic nie wpisał. Puść go i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma tecla ainda estava pressionada, então o Plaintext não digitou nada. Solte a tecla e tente de novo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda havia uma tecla premida, por isso o Plaintext não escreveu nada. Solte-a e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какая-то клавиша была еще нажата, поэтому Plaintext ничего не ввел. Отпустите ее и повторите попытку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En tangent hölls fortfarande ned, så Plaintext skrev ingenting. Släpp den och försök igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังมีแป้นที่กดค้างอยู่ Plaintext จึงไม่ได้พิมพ์อะไร ปล่อยแป้นนั้นแล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir tuş hâlâ basılı olduğu için Plaintext hiçbir şey yazmadı. Tuşu bırakıp tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавішу ще було натиснуто, тому Plaintext нічого не ввів. Відпустіть її і спробуйте ще раз."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một phím vẫn đang được giữ, nên Plaintext chưa gõ gì. Hãy nhả phím đó và thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有按键仍处于按下状态，因此 Plaintext 未输入任何内容。请松开该按键，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有按鍵仍被按住，所以 Plaintext 沒有輸入任何內容。請放開該按鍵，然後再試一次。"
+          }
+        }
+      }
+    },
     "A long, memorable password": {
       "extractionState": "manual",
       "localizations": {
@@ -1569,6 +1700,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "網站的登入欄位下方會開啟一個小清單。選擇一筆登入資料，Plaintext 就會填入並完成登入的每個步驟。"
+          }
+        }
+      }
+    },
+    "A small search window over your unlocked vaults. It types a login into the app you were in, or copies its username, password or one-time code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافذة بحث صغيرة في خزناتك المفتوحة. تكتب بيانات تسجيل الدخول في التطبيق الذي كنت فيه، أو تنسخ اسم المستخدم أو كلمة المرور أو الرمز لمرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein kleines Suchfenster über deinen entsperrten Tresoren. Es tippt ein Login in die App, in der du warst, oder kopiert seinen Benutzernamen, sein Passwort oder seinen Einmalcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pequeña ventana de búsqueda en tus bóvedas desbloqueadas. Escribe una credencial en la app en la que estabas, o copia su nombre de usuario, su contraseña o su código de un solo uso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite fenêtre de recherche dans vos coffres déverrouillés. Elle saisit un identifiant dans l’app où vous étiez, ou copie son nom d’utilisateur, son mot de passe ou son code à usage unique."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके अनलॉक किए गए वॉल्ट पर एक छोटी खोज विंडो। यह लॉगिन को उस ऐप में टाइप करती है जिसमें आप थे, या उसका उपयोगकर्ता नाम, पासवर्ड या वन-टाइम कोड कॉपी करती है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jendela pencarian kecil untuk brankas Anda yang tidak terkunci. Jendela ini mengetik info masuk ke aplikasi yang tadi Anda pakai, atau menyalin nama pengguna, kata sandi, atau kode sekali pakainya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una piccola finestra di ricerca nelle tue casseforti sbloccate. Digita un login nell’app in cui eri, oppure ne copia il nome utente, la password o il codice monouso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロックを解除した保管庫を検索できる小さなウィンドウです。ログイン情報を直前のアプリに入力するか、そのユーザー名、パスワード、ワンタイムコードをコピーします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제된 보관함을 검색하는 작은 창이에요. 사용하던 앱에 로그인 정보를 입력하거나, 사용자 이름, 비밀번호, 일회용 코드를 복사해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een klein zoekvenster voor je ontgrendelde kluizen. Het typt een login in de app waarin je was, of kopieert de gebruikersnaam, het wachtwoord of de eenmalige code ervan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Małe okno wyszukiwania w odblokowanych sejfach. Wpisuje dane logowania do poprzedniej aplikacji albo kopiuje ich nazwę użytkownika, hasło lub kod jednorazowy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pequena janela de pesquisa sobre seus cofres desbloqueados. Ela digita um login no app em que você estava, ou copia o nome de usuário, a senha ou o código de uso único dele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma pequena janela de pesquisa sobre os seus cofres desbloqueados. Escreve uma credencial na aplicação em que estava, ou copia o respetivo nome de utilizador, palavra-passe ou código de utilização única."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Небольшое окно поиска по разблокированным сейфам. Оно вводит логин в приложение, в котором вы были, или копирует его имя пользователя, пароль или одноразовый код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ett litet sökfönster över dina upplåsta valv. Det skriver en inloggning i appen du var i, eller kopierar dess användarnamn, lösenord eller engångskod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน้าต่างค้นหาเล็กๆ สำหรับตู้นิรภัยที่ปลดล็อกอยู่ ซึ่งพิมพ์ข้อมูลเข้าสู่ระบบลงในแอปที่คุณใช้อยู่ หรือคัดลอกชื่อผู้ใช้ รหัสผ่าน หรือรหัสใช้ครั้งเดียวของข้อมูลนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi açık kasalarınızda arama yapan küçük bir pencere. Bir giriş bilgisini bulunduğunuz uygulamaya yazar ya da kullanıcı adını, parolasını veya tek kullanımlık kodunu kopyalar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невелике вікно пошуку в розблокованих сейфах. Воно вводить логін у застосунок, у якому ви були, або копіює його ім’я користувача, пароль чи одноразовий код."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một cửa sổ tìm kiếm nhỏ trên các kho đã mở khóa. Nó gõ thông tin đăng nhập vào ứng dụng bạn vừa dùng, hoặc sao chép tên người dùng, mật khẩu hay mã dùng một lần của thông tin đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个搜索已解锁保险库的小窗口。它会将登录信息输入到你刚才使用的应用中，或复制其用户名、密码或一次性验证码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一個搜尋已解鎖保險庫的小視窗。它會將登入資料輸入到你剛才使用的應用程式，或複製其使用者名稱、密碼或一次性驗證碼。"
           }
         }
       }
@@ -7752,6 +8014,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "每個邀請只能使用一次。它帶有你的金鑰指紋，因此你和受邀者會互相驗證。"
+          }
+        }
+      }
+    },
+    "Another app already uses {keys}, so pick another shortcut or open Quick Access from Plaintext's icon in the menu bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يستخدم تطبيق آخر {keys} بالفعل، لذا اختر اختصارًا آخر أو افتح الوصول السريع من أيقونة Plaintext في شريط القائمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine andere App verwendet bereits {keys}. Wähle eine andere Tastenkombination oder öffne den Schnellzugriff über das Plaintext-Symbol in der Menüleiste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra app ya usa {keys}, así que elige otro atajo o abre Acceso rápido desde el icono de Plaintext en la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre app utilise déjà {keys} : choisissez un autre raccourci, ou ouvrez l’Accès rapide depuis l’icône de Plaintext dans la barre des menus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई दूसरा ऐप पहले से {keys} इस्तेमाल कर रहा है, इसलिए कोई दूसरा शॉर्टकट चुनें या मेनू बार में Plaintext के आइकन से Quick Access खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi lain sudah memakai {keys}, jadi pilih pintasan lain atau buka Akses Cepat dari ikon Plaintext di bar menu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un’altra app usa già {keys}, quindi scegli un’altra scorciatoia oppure apri Accesso rapido dall’icona di Plaintext nella barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{keys}はすでに別のアプリで使われています。別のショートカットを選ぶか、メニューバーにあるPlaintextのアイコンからクイックアクセスを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 앱이 이미 {keys}을(를) 사용 중이에요. 다른 단축키를 고르거나, 메뉴 막대의 Plaintext 아이콘에서 빠른 접근을 여세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een andere app gebruikt {keys} al, dus kies een andere sneltoets of open Snelle toegang via het pictogram van Plaintext in de menubalk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inna aplikacja już używa {keys}, więc wybierz inny skrót albo otwieraj Szybki dostęp z ikony Plaintext na pasku menu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outro app já usa {keys}, então escolha outro atalho ou abra o Acesso rápido pelo ícone do Plaintext na barra de menus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra aplicação já usa {keys}, por isso escolha outro atalho ou abra o Acesso rápido a partir do ícone do Plaintext na barra de menus."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сочетание {keys} уже занято другим приложением, поэтому выберите другое или открывайте «Быстрый доступ» через значок Plaintext в строке меню."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En annan app använder redan {keys}, så välj ett annat kortkommando eller öppna Snabbåtkomst från Plaintext-ikonen i menyraden."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีแอปอื่นใช้ {keys} อยู่แล้ว ให้เลือกแป้นพิมพ์ลัดอื่น หรือเปิด “เข้าถึงด่วน” จากไอคอน Plaintext ในแถบเมนู"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{keys} kısayolunu zaten başka bir uygulama kullanıyor, bu yüzden başka bir kısayol seçin ya da Hızlı Erişim’i menü çubuğundaki Plaintext simgesinden açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інший застосунок уже використовує {keys}, тож виберіть інше скорочення або відкривайте «Швидкий доступ» значком Plaintext на смузі меню."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một ứng dụng khác đã dùng {keys}, vì vậy hãy chọn phím tắt khác hoặc mở Truy cập nhanh từ biểu tượng Plaintext trên thanh menu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一个应用已在使用 {keys}，请选择其他快捷键，或从菜单栏中的 Plaintext 图标打开快速访问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一個應用程式已在使用 {keys}，請選擇其他快速鍵，或從選單列中的 Plaintext 圖示開啟快速存取。"
           }
         }
       }
@@ -43230,6 +43623,137 @@
         }
       }
     },
+    "Keep running in the background": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مواصلة العمل في الخلفية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Hintergrund weiterlaufen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir ejecutándose en segundo plano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer en arrière-plan"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बैकग्राउंड में चलता रहे"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap berjalan di latar belakang"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua l’esecuzione in background"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックグラウンドで実行し続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백그라운드에서 계속 실행"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de achtergrond blijven draaien"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działaj w tle"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar rodando em segundo plano"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar em execução em segundo plano"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжать работу в фоне"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt köras i bakgrunden"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทำงานต่อในเบื้องหลัง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arka planda çalışmaya devam et"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Працювати у фоновому режимі"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục chạy trong nền"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台保持运行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在背景持續執行"
+          }
+        }
+      }
+    },
     "Key PIN": {
       "extractionState": "manual",
       "localizations": {
@@ -46632,6 +47156,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即鎖定"
+          }
+        }
+      }
+    },
+    "Lock when the window closes": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القفل عند إغلاق النافذة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Schließen des Fensters sperren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear al cerrar la ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouiller à la fermeture de la fenêtre"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विंडो बंद होने पर लॉक करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci saat jendela ditutup"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca quando la finestra si chiude"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィンドウを閉じたときにロック"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창을 닫을 때 잠그기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergrendelen als het venster sluit"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokuj po zamknięciu okna"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear ao fechar a janela"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear quando a janela fecha"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокировать при закрытии окна"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås när fönstret stängs"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ล็อกเมื่อปิดหน้าต่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pencere kapanınca kilitle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокувати під час закриття вікна"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa khi đóng cửa sổ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口时锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉視窗時鎖定"
           }
         }
       }
@@ -52662,6 +53317,137 @@
         }
       }
     },
+    "No items yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا عناصر بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Einträge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay elementos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun élément pour l’instant"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी कोई आइटम नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada item"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun elemento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイテムはまだありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 항목이 없어요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen items"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma jeszcze elementów"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum item ainda"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há itens"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записей пока нет"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga objekt än"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีรายการ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz öğe yok"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записів поки немає"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có mục nào"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有項目"
+          }
+        }
+      }
+    },
     "No logins yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -53575,6 +54361,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "這台伺服器上還沒有任何帳號，所以你的帳號會成為管理員。"
+          }
+        }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "なし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มี"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yok"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無"
           }
         }
       }
@@ -55544,6 +56461,137 @@
         }
       }
     },
+    "Off, Plaintext stays unlocked in the menu bar until the idle time or a screen lock, so your browser keeps filling.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏عند إيقافه، يبقى قفل Plaintext مفتوحًا في شريط القائمة حتى انقضاء مدة الخمول أو قفل الشاشة، فيواصل متصفحك الملء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn aus, bleibt Plaintext in der Menüleiste entsperrt, bis die Inaktivitätszeit abläuft oder der Bildschirm gesperrt wird, sodass dein Browser weiter ausfüllt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si está desactivado, Plaintext se queda desbloqueado en la barra de menús hasta el tiempo de inactividad o un bloqueo de pantalla, así que tu navegador sigue rellenando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé, Plaintext reste déverrouillé dans la barre des menus jusqu’au délai d’inactivité ou au verrouillage de l’écran : votre navigateur continue donc de remplir."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह सेटिंग बंद हो, तो Plaintext निष्क्रिय समय पूरा होने या स्क्रीन लॉक होने तक मेनू बार में अनलॉक रहता है, ताकि आपका ब्राउज़र भरता रहे।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika nonaktif, Plaintext tetap tidak terkunci di bar menu sampai batas waktu tidak dipakai atau layar dikunci, jadi browser Anda tetap dapat mengisi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se è disattivato, Plaintext resta sbloccato nella barra dei menu fino al tempo di inattività o a un blocco dello schermo, così il browser continua a compilare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフの場合、Plaintextは無操作時間が経過するか画面がロックされるまで、ロック解除されたままメニューバーに残るため、ブラウザで引き続き入力できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끄면 잠금 대기 시간이 지나거나 화면이 잠길 때까지 Plaintext가 메뉴 막대에서 잠금 해제된 상태로 남아, 브라우저가 계속 채울 수 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staat dit uit, dan blijft Plaintext ontgrendeld in de menubalk tot de inactiviteitstijd verstrijkt of het scherm wordt vergrendeld, zodat je browser blijft invullen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy to wyłączone, Plaintext pozostaje odblokowany na pasku menu do upływu czasu bezczynności lub zablokowania ekranu, więc przeglądarka nadal wypełnia dane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com isso desativado, o Plaintext fica desbloqueado na barra de menus até o tempo de inatividade ou um bloqueio de tela, para que seu navegador continue preenchendo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se estiver desativado, o Plaintext fica desbloqueado na barra de menus até ao tempo de inatividade ou a um bloqueio do ecrã, por isso o seu navegador continua a preencher."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если выключено, Plaintext остается разблокированным в строке меню до истечения времени бездействия или блокировки экрана, поэтому браузер продолжает заполнять данные."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Av: Plaintext förblir upplåst i menyraden tills inaktivitetstiden har gått eller skärmen låses, så din webbläsare fortsätter att fylla i."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากปิดไว้ Plaintext จะปลดล็อกอยู่ในแถบเมนูจนกว่าจะถึงเวลาไม่มีการใช้งานหรือล็อกหน้าจอ เบราว์เซอร์ของคุณจึงป้อนข้อมูลต่อได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalıyken Plaintext, boşta kalma süresine veya ekran kilidine kadar menü çubuğunda kilidi açık kalır, böylece tarayıcınız doldurmaya devam eder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо вимкнено, Plaintext залишається розблокованим на смузі меню до завершення часу бездіяльності або блокування екрана, тож браузер і далі заповнює дані."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi tắt, Plaintext vẫn mở khóa trên thanh menu cho đến hết thời gian không hoạt động hoặc khi khóa màn hình, nên trình duyệt của bạn vẫn tiếp tục điền."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此项关闭时，Plaintext 会在菜单栏中保持解锁，直到达到闲置时间或锁屏，因此你的浏览器可以继续填充。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉此選項時，Plaintext 會在選單列中保持解鎖，直到達到閒置時間或螢幕鎖定為止，所以你的瀏覽器能持續填入。"
+          }
+        }
+      }
+    },
     "Offer your logins in login fields": {
       "extractionState": "manual",
       "localizations": {
@@ -57378,6 +58426,137 @@
         }
       }
     },
+    "Open Plaintext": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح Plaintext"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Plaintext"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Plaintext"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Plaintext"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Plaintext"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 열기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext openen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Plaintext"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o Plaintext"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o Plaintext"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Plaintext"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Plaintext"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext’i aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити Plaintext"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Plaintext"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Plaintext"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 Plaintext"
+          }
+        }
+      }
+    },
     "Open Plaintext and sign in again.": {
       "extractionState": "manual",
       "localizations": {
@@ -57640,6 +58819,137 @@
         }
       }
     },
+    "Open Plaintext to unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Plaintext لفتح القفل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Entsperren Plaintext öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Plaintext para desbloquear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Plaintext pour déverrouiller"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनलॉक करने के लिए Plaintext खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Plaintext untuk membuka kunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Plaintext per sbloccare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextを開いてロック解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext를 열어 잠금 해제"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Plaintext om te ontgrendelen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Plaintext, aby odblokować"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Plaintext para desbloquear"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Plaintext para desbloquear"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Plaintext, чтобы разблокировать"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Plaintext för att låsa upp"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Plaintext เพื่อปลดล็อก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi açmak için Plaintext’i açın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте Plaintext, щоб розблокувати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Plaintext để mở khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Plaintext 以解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 Plaintext 以解鎖"
+          }
+        }
+      }
+    },
     "Open Plaintext with {name} instead of typing your Plaintext password each time. This doesn't store your password; the keys stay in this device's keychain.": {
       "extractionState": "manual",
       "localizations": {
@@ -57767,6 +59077,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "用 {name} 開啟 Plaintext，不必每次都輸入 Plaintext 密碼。這不會儲存你的密碼；金鑰會留在這台裝置的鑰匙圈中。"
+          }
+        }
+      }
+    },
+    "Open Quick Access from Plaintext's icon in the menu bar.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏افتح الوصول السريع من أيقونة Plaintext في شريط القائمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne den Schnellzugriff über das Plaintext-Symbol in der Menüleiste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Acceso rápido desde el icono de Plaintext en la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez l’Accès rapide depuis l’icône de Plaintext dans la barre des menus."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेनू बार में Plaintext के आइकन से Quick Access खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Akses Cepat dari ikon Plaintext di bar menu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Accesso rapido dall’icona di Plaintext nella barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーにあるPlaintextのアイコンからクイックアクセスを開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 막대의 Plaintext 아이콘에서 빠른 접근을 여세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Snelle toegang via het pictogram van Plaintext in de menubalk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwieraj Szybki dostęp z ikony Plaintext na pasku menu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Acesso rápido pelo ícone do Plaintext na barra de menus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Acesso rápido a partir do ícone do Plaintext na barra de menus."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывайте «Быстрый доступ» через значок Plaintext в строке меню."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Snabbåtkomst från Plaintext-ikonen i menyraden."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด “เข้าถึงด่วน” จากไอคอน Plaintext ในแถบเมนู"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı Erişim’i menü çubuğundaki Plaintext simgesinden açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкривайте «Швидкий доступ» значком Plaintext на смузі меню."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Truy cập nhanh từ biểu tượng Plaintext trên thanh menu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从菜单栏中的 Plaintext 图标打开快速访问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從選單列中的 Plaintext 圖示開啟快速存取。"
           }
         }
       }
@@ -62382,6 +63823,137 @@
         }
       }
     },
+    "Plaintext Quick Access": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوصول السريع في Plaintext"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext-Schnellzugriff"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso rápido de Plaintext"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès rapide Plaintext"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext Quick Access"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akses Cepat Plaintext"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso rapido di Plaintext"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextクイックアクセス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 빠른 접근"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelle toegang van Plaintext"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybki dostęp Plaintext"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso rápido do Plaintext"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso rápido do Plaintext"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрый доступ Plaintext"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext Snabbåtkomst"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าถึงด่วนของ Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext Hızlı Erişim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкий доступ Plaintext"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truy cập nhanh Plaintext"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 快速访问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 快速存取"
+          }
+        }
+      }
+    },
     "Plaintext also locks when this device locks.": {
       "extractionState": "manual",
       "localizations": {
@@ -64111,6 +65683,137 @@
         }
       }
     },
+    "Plaintext isn't set up yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعدّ Plaintext بعد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ist noch nicht eingerichtet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext aún no está configurado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext n’est pas encore configuré"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext अभी सेट अप नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext belum disiapkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext non è ancora configurato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextはまだ設定されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext가 아직 설정되지 않았어요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext is nog niet ingesteld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext nie jest jeszcze skonfigurowany"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext ainda não foi configurado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext ainda não está configurado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext еще не настроен"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext är inte konfigurerat än"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ตั้งค่า Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext henüz kurulmadı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ще не налаштовано"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext chưa được thiết lập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 尚未设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 尚未設定"
+          }
+        }
+      }
+    },
     "Plaintext locked before the account was ready. Enter its password to open it.": {
       "extractionState": "manual",
       "localizations": {
@@ -64504,6 +66207,137 @@
         }
       }
     },
+    "Plaintext needs Accessibility access to type, and Return asks for it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يحتاج Plaintext إلى إذن تسهيلات الاستخدام ليكتب، ويطلبه Return."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext braucht die Berechtigung „Bedienungshilfen“, um zu tippen, und Return fragt danach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext necesita el permiso de Accesibilidad para escribir, y Return lo solicita."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext a besoin de l’autorisation Accessibilité pour saisir, et Return la demande."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टाइप करने के लिए Plaintext को ऐक्सेसिबिलिटी की अनुमति चाहिए, और Return से यह अनुमति मांगी जाती है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext memerlukan izin Aksesibilitas untuk mengetik, dan Return akan memintanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ha bisogno dell’autorizzazione Accessibilità per digitare, e Return la richiede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力するには、Plaintextにアクセシビリティの許可が必要です。Returnを押すと許可を求めます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext가 입력하려면 손쉬운 사용 권한이 필요해요. Return을 누르면 권한을 요청해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext heeft toestemming voor Toegankelijkheid nodig om te typen, en Return vraagt die aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext potrzebuje uprawnienia Dostępność, aby wpisywać, a Return o nie prosi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext precisa da permissão de Acessibilidade para digitar, e Return pede essa permissão."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext precisa da permissão de Acessibilidade para escrever, e Return pede essa permissão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы вводить текст, Plaintext нужно разрешение «Универсальный доступ», и Return его запрашивает."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext behöver behörighet för Hjälpmedel för att kunna skriva, och Return ber om den."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ต้องได้รับสิทธิ์ “การช่วยการเข้าถึง” จึงจะพิมพ์ได้ และ Return จะขอสิทธิ์นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext’in yazabilmesi için Erişilebilirlik izni gerekir ve Return bu izni ister."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб вводити текст, Plaintext потрібен дозвіл «Доступність», і Return його запитує."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext cần quyền Trợ năng để gõ, và Return sẽ yêu cầu quyền này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 需要“辅助功能”权限才能输入，按 Return 即可请求该权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 需要「輔助使用」權限才能輸入，按 Return 即可要求此權限。"
+          }
+        }
+      }
+    },
     "Plaintext reads the file first and shows what's in it before importing anything. From KeePass or KeePassXC, export a CSV file.": {
       "extractionState": "manual",
       "localizations": {
@@ -64893,6 +66727,268 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plaintext 維持鎖定。"
+          }
+        }
+      }
+    },
+    "Plaintext typed nothing, because the app you were in has closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتب Plaintext شيئًا، لأن التطبيق الذي كنت فيه أُغلق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext hat nichts getippt, weil die App, in der du warst, geschlossen wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext no escribió nada porque la app en la que estabas se cerró."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext n’a rien saisi, car l’app où vous étiez s’est fermée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ने कुछ टाइप नहीं किया, क्योंकि जिस ऐप में आप थे वह बंद हो गया है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext tidak mengetik apa pun, karena aplikasi yang tadi Anda pakai sudah ditutup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext non ha digitato nulla, perché l’app in cui eri è stata chiusa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前のアプリが閉じられたため、Plaintextは何も入力しませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용하던 앱이 닫혀서 Plaintext가 아무것도 입력하지 않았어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext heeft niets getypt, omdat de app waarin je was is gesloten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext nic nie wpisał, bo poprzednia aplikacja została zamknięta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não digitou nada, porque o app em que você estava foi fechado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não escreveu nada, porque a aplicação em que estava foi fechada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ничего не ввел, потому что приложение, в котором вы были, закрыто."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext skrev ingenting, eftersom appen du var i har stängts."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ไม่ได้พิมพ์อะไร เพราะแอปที่คุณใช้อยู่ปิดไปแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulunduğunuz uygulama kapandığı için Plaintext hiçbir şey yazmadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext нічого не ввів, бо застосунок, у якому ви були, закрився."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext chưa gõ gì, vì ứng dụng bạn vừa dùng đã đóng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 未输入任何内容，因为你刚才使用的应用已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 沒有輸入任何內容，因為你剛才使用的應用程式已關閉。"
+          }
+        }
+      }
+    },
+    "Plaintext typed nothing, because {name} has closed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتب Plaintext شيئًا، لأن {name} أُغلق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext hat nichts getippt, weil {name} geschlossen wurde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext no escribió nada porque {name} se cerró."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext n’a rien saisi, car {name} s’est fermé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ने कुछ टाइप नहीं किया, क्योंकि {name} बंद हो गया है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext tidak mengetik apa pun, karena {name} sudah ditutup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext non ha digitato nulla, perché {name} è stato chiuso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}が閉じられたため、Plaintextは何も入力しませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name}이(가) 닫혀서 Plaintext가 아무것도 입력하지 않았어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext heeft niets getypt, omdat {name} is gesloten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext nic nie wpisał, bo okno {name} zostało zamknięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não digitou nada, porque {name} foi fechado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não escreveu nada, porque {name} foi fechado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ничего не ввел, потому что окно {name} закрылось."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext skrev ingenting, eftersom {name} har stängts."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ไม่ได้พิมพ์อะไร เพราะ {name} ปิดไปแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{name} kapandığı için Plaintext hiçbir şey yazmadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext нічого не ввів, бо вікно {name} закрилося."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext chưa gõ gì, vì {name} đã đóng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 未输入任何内容，因为 {name} 已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 沒有輸入任何內容，因為 {name} 已關閉。"
           }
         }
       }
@@ -65945,6 +68041,137 @@
         }
       }
     },
+    "Press {keys} in any app to open Quick Access.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط {keys} في أي تطبيق لفتح الوصول السريع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drücke {keys} in einer beliebigen App, um den Schnellzugriff zu öffnen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsa {keys} en cualquier app para abrir Acceso rápido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur {keys} dans n’importe quelle app pour ouvrir l’Accès rapide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Access खोलने के लिए किसी भी ऐप में {keys} दबाएं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekan {keys} di aplikasi apa pun untuk membuka Akses Cepat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premi {keys} in qualsiasi app per aprire Accesso rapido."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのアプリでも{keys}を押すとクイックアクセスが開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아무 앱에서나 {keys}을(를) 누르면 빠른 접근이 열려요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Druk in een willekeurige app op {keys} om Snelle toegang te openen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naciśnij {keys} w dowolnej aplikacji, aby otworzyć Szybki dostęp."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pressione {keys} em qualquer app para abrir o Acesso rápido."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima {keys} em qualquer aplicação para abrir o Acesso rápido."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите {keys} в любом приложении, чтобы открыть «Быстрый доступ»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryck på {keys} i valfri app för att öppna Snabbåtkomst."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กด {keys} ในแอปใดก็ได้เพื่อเปิด “เข้าถึงด่วน”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı Erişim’i açmak için herhangi bir uygulamada {keys} tuşlarına basın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть {keys} у будь-якому застосунку, щоб відкрити «Швидкий доступ»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn {keys} trong bất kỳ ứng dụng nào để mở Truy cập nhanh."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意应用中按 {keys} 即可打开快速访问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何應用程式中按 {keys} 即可開啟快速存取。"
+          }
+        }
+      }
+    },
     "Print": {
       "extractionState": "manual",
       "localizations": {
@@ -66858,6 +69085,268 @@
           "stringUnit": {
             "state": "translated",
             "value": "QR 碼"
+          }
+        }
+      }
+    },
+    "Quick Access": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوصول السريع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellzugriff"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acceso rápido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès rapide"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Access"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akses Cepat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesso rapido"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クイックアクセス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빠른 접근"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelle toegang"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybki dostęp"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso rápido"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso rápido"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрый доступ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snabbåtkomst"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าถึงด่วน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı Erişim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкий доступ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Truy cập nhanh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速访问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速存取"
+          }
+        }
+      }
+    },
+    "Quit Plaintext": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنهاء Plaintext"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext beenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de Plaintext"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter Plaintext"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext से बाहर निकलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar dari Plaintext"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci da Plaintext"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextを終了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 종료"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext afsluiten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakończ Plaintext"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair do Plaintext"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair do Plaintext"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить Plaintext"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avsluta Plaintext"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ออกจาก Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext’ten çık"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити роботу Plaintext"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát Plaintext"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出 Plaintext"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束 Plaintext"
           }
         }
       }
@@ -70395,6 +72884,399 @@
           "stringUnit": {
             "state": "translated",
             "value": "結果"
+          }
+        }
+      }
+    },
+    "Return or ⌘C copies the password, ⇧⌘C the username and ⌥⌘C the one-time code. ⌘O opens the item in Plaintext.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ينسخ Return أو ⌘C كلمة المرور، و⇧⌘C اسم المستخدم، و⌥⌘C الرمز لمرة واحدة. ويفتح ⌘O العنصر في Plaintext."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return oder ⌘C kopiert das Passwort, ⇧⌘C den Benutzernamen und ⌥⌘C den Einmalcode. ⌘O öffnet den Eintrag in Plaintext."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return o ⌘C copia la contraseña, ⇧⌘C el nombre de usuario y ⌥⌘C el código de un solo uso. ⌘O abre el elemento en Plaintext."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return ou ⌘C copie le mot de passe, ⇧⌘C le nom d’utilisateur et ⌥⌘C le code à usage unique. ⌘O ouvre l’élément dans Plaintext."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return या ⌘C से पासवर्ड, ⇧⌘C से उपयोगकर्ता नाम और ⌥⌘C से वन-टाइम कोड कॉपी होता है। ⌘O से आइटम Plaintext में खुलता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return atau ⌘C menyalin kata sandi, ⇧⌘C menyalin nama pengguna, dan ⌥⌘C menyalin kode sekali pakai. ⌘O membuka item di Plaintext."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return o ⌘C copia la password, ⇧⌘C il nome utente e ⌥⌘C il codice monouso. ⌘O apre l’elemento in Plaintext."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returnまたは⌘Cでパスワード、⇧⌘Cでユーザー名、⌥⌘Cでワンタイムコードをコピーします。⌘OでアイテムをPlaintextで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return 또는 ⌘C는 비밀번호, ⇧⌘C는 사용자 이름, ⌥⌘C는 일회용 코드를 복사해요. ⌘O는 Plaintext에서 항목을 열어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return of ⌘C kopieert het wachtwoord, ⇧⌘C de gebruikersnaam en ⌥⌘C de eenmalige code. ⌘O opent het item in Plaintext."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return lub ⌘C kopiuje hasło, ⇧⌘C nazwę użytkownika, a ⌥⌘C kod jednorazowy. ⌘O otwiera element w Plaintext."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return ou ⌘C copia a senha, ⇧⌘C o nome de usuário e ⌥⌘C o código de uso único. ⌘O abre o item no Plaintext."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return ou ⌘C copia a palavra-passe, ⇧⌘C o nome de utilizador e ⌥⌘C o código de utilização única. ⌘O abre o item no Plaintext."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return или ⌘C копирует пароль, ⇧⌘C — имя пользователя, а ⌥⌘C — одноразовый код. ⌘O открывает запись в Plaintext."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return eller ⌘C kopierar lösenordet, ⇧⌘C användarnamnet och ⌥⌘C engångskoden. ⌘O öppnar objektet i Plaintext."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return หรือ ⌘C จะคัดลอกรหัสผ่าน ⇧⌘C คัดลอกชื่อผู้ใช้ และ ⌥⌘C คัดลอกรหัสใช้ครั้งเดียว ⌘O จะเปิดรายการใน Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return veya ⌘C parolayı, ⇧⌘C kullanıcı adını, ⌥⌘C ise tek kullanımlık kodu kopyalar. ⌘O öğeyi Plaintext’te açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return або ⌘C копіює пароль, ⇧⌘C — ім’я користувача, а ⌥⌘C — одноразовий код. ⌘O відкриває запис у Plaintext."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return hoặc ⌘C sao chép mật khẩu, ⇧⌘C sao chép tên người dùng và ⌥⌘C sao chép mã dùng một lần. ⌘O mở mục trong Plaintext."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 或 ⌘C 复制密码，⇧⌘C 复制用户名，⌥⌘C 复制一次性验证码。⌘O 在 Plaintext 中打开该项目。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 或 ⌘C 複製密碼，⇧⌘C 複製使用者名稱，⌥⌘C 複製一次性驗證碼。⌘O 在 Plaintext 中開啟該項目。"
+          }
+        }
+      }
+    },
+    "Return types the login into the app you were in, and ⌘Return its one-time code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يكتب Return بيانات تسجيل الدخول في التطبيق الذي كنت فيه، ويكتب ⌘Return رمزها لمرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return tippt das Login in die App, in der du warst, ⌘Return seinen Einmalcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return escribe la credencial en la app en la que estabas, y ⌘Return su código de un solo uso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return saisit l’identifiant dans l’app où vous étiez, et ⌘Return son code à usage unique."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return से लॉगिन उस ऐप में टाइप होता है जिसमें आप थे, और ⌘Return से उसका वन-टाइम कोड।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return mengetik info masuk ke aplikasi yang tadi Anda pakai, dan ⌘Return mengetik kode sekali pakainya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return digita il login nell’app in cui eri, e ⌘Return il suo codice monouso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returnでログイン情報を直前のアプリに入力し、⌘Returnでそのワンタイムコードを入力します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return은 사용하던 앱에 로그인 정보를 입력하고, ⌘Return은 일회용 코드를 입력해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return typt de login in de app waarin je was, en ⌘Return de eenmalige code ervan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return wpisuje dane logowania do poprzedniej aplikacji, a ⌘Return ich kod jednorazowy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return digita o login no app em que você estava, e ⌘Return o código de uso único dele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return escreve a credencial na aplicação em que estava, e ⌘Return o respetivo código de utilização única."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return вводит логин в приложение, в котором вы были, а ⌘Return — его одноразовый код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return skriver inloggningen i appen du var i, och ⌘Return dess engångskod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return จะพิมพ์ข้อมูลเข้าสู่ระบบลงในแอปที่คุณใช้อยู่ และ ⌘Return จะพิมพ์รหัสใช้ครั้งเดียวของข้อมูลนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return giriş bilgisini bulunduğunuz uygulamaya yazar, ⌘Return ise tek kullanımlık kodunu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return вводить логін у застосунок, у якому ви були, а ⌘Return — його одноразовий код."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return gõ thông tin đăng nhập vào ứng dụng bạn vừa dùng, và ⌘Return gõ mã dùng một lần của nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 将登录信息输入到你刚才使用的应用中，按 ⌘Return 输入它的一次性验证码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 將登入資料輸入到你剛才使用的應用程式，按 ⌘Return 輸入它的一次性驗證碼。"
+          }
+        }
+      }
+    },
+    "Return types the login into {name}, and ⌘Return its one-time code.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يكتب Return بيانات تسجيل الدخول في {name}، ويكتب ⌘Return رمزها لمرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return tippt das Login in {name}, ⌘Return seinen Einmalcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return escribe la credencial en {name}, y ⌘Return su código de un solo uso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return saisit l’identifiant dans {name}, et ⌘Return son code à usage unique."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return से लॉगिन {name} में टाइप होता है, और ⌘Return से उसका वन-टाइम कोड।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return mengetik info masuk ke {name}, dan ⌘Return mengetik kode sekali pakainya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return digita il login in {name}, e ⌘Return il suo codice monouso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returnでログイン情報を{name}に入力し、⌘Returnでそのワンタイムコードを入力します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return은 {name}에 로그인 정보를 입력하고, ⌘Return은 일회용 코드를 입력해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return typt de login in {name}, en ⌘Return de eenmalige code ervan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return wpisuje dane logowania do okna {name}, a ⌘Return ich kod jednorazowy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return digita o login em {name}, e ⌘Return o código de uso único dele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return escreve a credencial em {name}, e ⌘Return o respetivo código de utilização única."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return вводит логин в окно {name}, а ⌘Return — его одноразовый код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return skriver inloggningen i {name}, och ⌘Return dess engångskod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return จะพิมพ์ข้อมูลเข้าสู่ระบบลงใน {name} และ ⌘Return จะพิมพ์รหัสใช้ครั้งเดียวของข้อมูลนั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return giriş bilgisini {name} penceresine yazar, ⌘Return ise tek kullanımlık kodunu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return вводить логін у вікно {name}, а ⌘Return — його одноразовий код."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return gõ thông tin đăng nhập vào {name}, và ⌘Return gõ mã dùng một lần của nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 将登录信息输入到 {name}，按 ⌘Return 输入它的一次性验证码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 Return 將登入資料輸入到 {name}，按 ⌘Return 輸入它的一次性驗證碼。"
           }
         }
       }
@@ -75766,6 +78648,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜尋"
+          }
+        }
+      }
+    },
+    "Search Plaintext": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث في Plaintext"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext durchsuchen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en Plaintext"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans Plaintext"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext में खोजें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari di Plaintext"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca in Plaintext"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextを検索"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 검색"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken in Plaintext"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukaj w Plaintext"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar no Plaintext"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesquisar no Plaintext"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать в Plaintext"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sök i Plaintext"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาใน Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext’te ara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати в Plaintext"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm trong Plaintext"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索 Plaintext"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋 Plaintext"
           }
         }
       }
@@ -81818,6 +84831,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享…"
+          }
+        }
+      }
+    },
+    "Shortcut": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاختصار"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastenkombination"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourci"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शॉर्टकट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pintasan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショートカット"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단축키"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneltoets"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrót"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atalho"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atalho"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сочетание клавиш"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kortkommando"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แป้นพิมพ์ลัด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısayol"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скорочення"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷键"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速鍵"
           }
         }
       }
@@ -117714,6 +120858,137 @@
         }
       }
     },
+    "When its window closes, Plaintext stays in the menu bar, for Quick Access and the browser extension.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏عند إغلاق نافذته، يبقى Plaintext في شريط القائمة، للوصول السريع ولإضافة المتصفح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn sein Fenster geschlossen wird, bleibt Plaintext in der Menüleiste, für den Schnellzugriff und die Browsererweiterung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al cerrar su ventana, Plaintext se queda en la barra de menús, para Acceso rápido y la extensión del navegador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand sa fenêtre se ferme, Plaintext reste dans la barre des menus, pour l’Accès rapide et l’extension de navigateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विंडो बंद होने पर Plaintext मेनू बार में रहता है, Quick Access और ब्राउज़र एक्सटेंशन के लिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat jendelanya ditutup, Plaintext tetap ada di bar menu, untuk Akses Cepat dan ekstensi browser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando la sua finestra si chiude, Plaintext resta nella barra dei menu, per Accesso rapido e l’estensione del browser."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィンドウを閉じても、クイックアクセスとブラウザ拡張機能のためにPlaintextはメニューバーに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창을 닫아도 빠른 접근과 브라우저 확장 프로그램을 위해 Plaintext가 메뉴 막대에 남아 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als het venster sluit, blijft Plaintext in de menubalk, voor Snelle toegang en de browserextensie."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po zamknięciu okna Plaintext zostaje na pasku menu, gotowy do Szybkiego dostępu i dla rozszerzenia przeglądarki."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando a janela fecha, o Plaintext fica na barra de menus, para o Acesso rápido e a extensão do navegador."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando a janela fecha, o Plaintext fica na barra de menus, para o Acesso rápido e a extensão do navegador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда окно закрывается, Plaintext остается в строке меню для «Быстрого доступа» и расширения для браузера."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När fönstret stängs stannar Plaintext i menyraden, för Snabbåtkomst och webbläsartillägget."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อปิดหน้าต่าง Plaintext จะยังอยู่ในแถบเมนู เพื่อใช้ “เข้าถึงด่วน” และส่วนขยายเบราว์เซอร์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penceresi kapandığında Plaintext, Hızlı Erişim ve tarayıcı uzantısı için menü çubuğunda kalır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли вікно закривається, Plaintext залишається на смузі меню для «Швидкого доступу» й розширення браузера."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi cửa sổ đóng, Plaintext vẫn ở trên thanh menu, để dùng Truy cập nhanh và tiện ích trình duyệt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭窗口后，Plaintext 会留在菜单栏中，以便使用快速访问和浏览器扩展。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗關閉後，Plaintext 會留在選單列中，供快速存取和瀏覽器擴充功能使用。"
+          }
+        }
+      }
+    },
     "Where are your vaults?": {
       "extractionState": "manual",
       "localizations": {
@@ -142468,6 +145743,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "{text}。可以復原。"
+          }
+        }
+      }
+    },
+    "⌘C copies the password, ⇧⌘C the username and ⌥⌘C the one-time code. ⌘O opens the item in Plaintext.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ينسخ ⌘C كلمة المرور، و⇧⌘C اسم المستخدم، و⌥⌘C الرمز لمرة واحدة. ويفتح ⌘O العنصر في Plaintext."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C kopiert das Passwort, ⇧⌘C den Benutzernamen und ⌥⌘C den Einmalcode. ⌘O öffnet den Eintrag in Plaintext."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C copia la contraseña, ⇧⌘C el nombre de usuario y ⌥⌘C el código de un solo uso. ⌘O abre el elemento en Plaintext."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C copie le mot de passe, ⇧⌘C le nom d’utilisateur et ⌥⌘C le code à usage unique. ⌘O ouvre l’élément dans Plaintext."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C से पासवर्ड, ⇧⌘C से उपयोगकर्ता नाम और ⌥⌘C से वन-टाइम कोड कॉपी होता है। ⌘O से आइटम Plaintext में खुलता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C menyalin kata sandi, ⇧⌘C menyalin nama pengguna, dan ⌥⌘C menyalin kode sekali pakai. ⌘O membuka item di Plaintext."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C copia la password, ⇧⌘C il nome utente e ⌥⌘C il codice monouso. ⌘O apre l’elemento in Plaintext."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘Cでパスワード、⇧⌘Cでユーザー名、⌥⌘Cでワンタイムコードをコピーします。⌘OでアイテムをPlaintextで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C는 비밀번호, ⇧⌘C는 사용자 이름, ⌥⌘C는 일회용 코드를 복사해요. ⌘O는 Plaintext에서 항목을 열어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C kopieert het wachtwoord, ⇧⌘C de gebruikersnaam en ⌥⌘C de eenmalige code. ⌘O opent het item in Plaintext."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C kopiuje hasło, ⇧⌘C nazwę użytkownika, a ⌥⌘C kod jednorazowy. ⌘O otwiera element w Plaintext."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C copia a senha, ⇧⌘C o nome de usuário e ⌥⌘C o código de uso único. ⌘O abre o item no Plaintext."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C copia a palavra-passe, ⇧⌘C o nome de utilizador e ⌥⌘C o código de utilização única. ⌘O abre o item no Plaintext."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C копирует пароль, ⇧⌘C — имя пользователя, а ⌥⌘C — одноразовый код. ⌘O открывает запись в Plaintext."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C kopierar lösenordet, ⇧⌘C användarnamnet och ⌥⌘C engångskoden. ⌘O öppnar objektet i Plaintext."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C จะคัดลอกรหัสผ่าน ⇧⌘C คัดลอกชื่อผู้ใช้ และ ⌥⌘C คัดลอกรหัสใช้ครั้งเดียว ⌘O จะเปิดรายการใน Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C parolayı, ⇧⌘C kullanıcı adını, ⌥⌘C ise tek kullanımlık kodu kopyalar. ⌘O öğeyi Plaintext’te açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C копіює пароль, ⇧⌘C — ім’я користувача, а ⌥⌘C — одноразовий код. ⌘O відкриває запис у Plaintext."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C sao chép mật khẩu, ⇧⌘C sao chép tên người dùng và ⌥⌘C sao chép mã dùng một lần. ⌘O mở mục trong Plaintext."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C 复制密码，⇧⌘C 复制用户名，⌥⌘C 复制一次性验证码。⌘O 在 Plaintext 中打开该项目。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘C 複製密碼，⇧⌘C 複製使用者名稱，⌥⌘C 複製一次性驗證碼。⌘O 在 Plaintext 中開啟該項目。"
           }
         }
       }
