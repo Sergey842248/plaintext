@@ -1614,6 +1614,8 @@ pub struct PlaintextApp {
     site_icons: std::sync::atomic::AtomicBool,
     /// Moved by every `set_site_icons`, so a fetch that started before keeps nothing.
     icon_run: std::sync::atomic::AtomicU64,
+    /// New items an extension couldn't save (`save_item`): the answer may have been lost, so trying again pulls first.
+    unsaved: Mutex<BTreeSet<Hex>>,
 }
 
 /// A new device's open pairing mailbox (DESIGN "Signing in by showing a code"):
@@ -1756,7 +1758,7 @@ impl PlaintextApp {
     /// names this device in the session list.
     #[uniffi::constructor]
     pub fn new(dir: String, device: String) -> Self {
-        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default() }
+        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default() }
     }
 
     // ----- Accounts -----
@@ -2395,7 +2397,8 @@ impl PlaintextApp {
     /// Save a new item under `id` (from `new_item_id`, made when its editor
     /// opens) and push it. A save the server refused (a conflict, out of storage)
     /// still leaves the item on this device: saving again with the same id edits
-    /// that copy instead of making a second item.
+    /// that copy instead of making a second item. In an extension, which keeps nothing, saving again finds one whose
+    /// answer got lost on the server and edits that (`save_item`).
     pub fn add_item(&self, account: String, vault: String, id: String, item: ItemData) -> Res<()> {
         self.save_item(&account, &vault, hex_id(&id)?, true, item, false)
     }
@@ -3990,13 +3993,27 @@ impl PlaintextApp {
 
     /// `put_item`/`add_item`: a new item (`new`) is made under `iid`, or edits the copy
     /// an earlier refused save left on this device. With `here`, saved on this device only (`save_here`).
+    ///
+    /// In an extension (`open_local`) a new item that failed to save is pulled for when it's tried again: a try whose
+    /// answer got lost left it on the server, not here (`keeps_nothing`), so the retry edits that copy, and is done if
+    /// it changes nothing.
     fn save_item(&self, account: &str, vault: &str, iid: Hex, new: bool, item: ItemData, here: bool) -> Res<()> {
         let vid = hex_id(vault)?;
-        self.local_first(account, &vid, |s| {
+        let ext = new && !self.acct(account)?.saves;
+        let unsaved = || self.unsaved.lock().unwrap_or_else(|e| e.into_inner());
+        let pull = ext && unsaved().contains(&iid);
+        let r = self.local_first(account, &vid, |s| {
+            if pull {
+                s.pull(&vid)?;
+            }
             let next = match s.vaults.get(&vid).ok_or_else(|| not_found("that vault"))?.get(&iid) {
                 Some(old) => {
+                    let edited = apply(old, item);
+                    if pull && (Item { history: old.history.clone(), ..edited.clone() }) == *old {
+                        return Ok(());
+                    }
                     let mut it = old.clone();
-                    it.edit(apply(old, item), now_ms());
+                    it.edit(edited, now_ms());
                     it
                 }
                 None if new => {
@@ -4008,7 +4025,11 @@ impl PlaintextApp {
             };
             if here { s.put_item_here(&vid, iid, next)? } else { s.put_item(&vid, iid, next)? }
             Ok(())
-        })
+        });
+        if ext {
+            if r.is_err() { unsaved().insert(iid) } else { unsaved().remove(&iid) };
+        }
+        r
     }
 
     /// `watchtower`, or with `dismissed` its dismissed findings instead.

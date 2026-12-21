@@ -319,6 +319,24 @@ if (PAIRED) {
   check(form.cardnumber === '4111111111111111' && form.cvc === '123' && form.exp_year === '2029' && form.cardpin === '' && !Object.values(form).includes('9876'), `a card from the app fills, never its PIN (${form.cardnumber})`)
   await p.close().catch(() => {})
   await site.setViewport(view)
+
+  // New login through the app, which makes its id: one it refused may be kept there all the same (the Windows app
+  // out of storage), so Save turns off rather than add it twice.
+  await ext(async () => {
+    const [t] = await chrome.tabs.query({ url: ['http://localhost/*'] })
+    await chrome.windows.create({ url: `popup.html?tab=${t.id}`, type: 'popup', width: 360, height: 600, focused: false })
+  })
+  const np = await (await browser.waitForTarget((t) => t.type() !== 'tab' && t.url().includes('/popup.html'), { timeout: 10000 })).asPage()
+  await np.waitForSelector('[aria-label="New login"]', { timeout: 15000 })
+  await np.click('[aria-label="New login"]')
+  await np.waitForSelector('#e-title')
+  await np.$eval('#e-title', (e) => (e.value = ''))
+  await np.type('#e-title', 'Kept shop')
+  await np.click('.editor button[type=submit]')
+  await np.waitForFunction(() => document.querySelector('.editor .error')?.textContent, { timeout: 5000 }).catch(() => {})
+  const kept = readFileSync(appLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((a) => a.action === 'addLogin' && a.title === 'Kept shop')
+  check((await np.$eval('.editor .error', (e) => e.textContent)) === 'Your account is out of storage.' && (await np.$eval('.editor button[type=submit]', (b) => b.disabled)) && kept.length === 1 && kept[0].id == null, 'a New login the app refused turns Save off, so a second Save can’t add it twice')
+  await np.close().catch(() => {})
 } else if (process.env.BOB_SK) {
   const r = await ask({ action: 'add', server, secretKey: process.env.BOB_SK, password: "bob's own password" })
   check(r?.ok?.username === 'bob', 'bob signs in too')

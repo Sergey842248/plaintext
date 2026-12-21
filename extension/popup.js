@@ -816,7 +816,8 @@ function urlField(u) {
 async function editor(r = null) {
   let it = null
   let vaults = []
-  /** A new login's id, from the start: a save the server refused but this device kept is then edited by the next. */
+  /** A new login's id, from the start: a save the server refused but this device kept, or (Safari) one whose answer
+   *  got lost, is then edited by the next. */
   let newId = null
   try {
     if (r) it = await ask('item', { key: r.account, vault: r.vault, id: r.id })

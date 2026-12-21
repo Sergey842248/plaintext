@@ -36,6 +36,8 @@ final class Vaults {
     private var lastUse = Date.distantPast
     /// Accounts the server signed out while open here, for the popup to say so.
     private var signedOut = Set<String>()
+    /// The ids `newItemId` gave the popup's New login editors: only these save through `addItem`.
+    private var issued = Set<String>()
 
     private init() {
         // Like the app: locking the Mac locks Safari's Plaintext too.
@@ -87,6 +89,10 @@ final class Vaults {
             core.lock(endSessions: false)
             return true
         case "generate": return Answers.generate(msg["recipe"] as? [String: Any] ?? [:])
+        case "newItemId":
+            let id = newItemId()
+            issued.insert(id)
+            return id
         // A built-in logo (lib/ui.js): nothing secret, so locked too, and not counted as use.
         case "brandTile": return Answers.brandTile(msg)
         case "totp": return Answers.totp(msg["spec"] as? String ?? "")
@@ -138,7 +144,13 @@ final class Vaults {
             return true
         // The popup's New login: where it can go, then the login (Answers.newLogin).
         case "vaults": return Answers.vaults(core, accounts: AppGroup.accounts)
-        case "addLogin": return ["id": try core.putItem(account: str("key"), vault: str("vault"), id: nil, item: Answers.newLogin(msg))]
+        // Under its editor's id: Save again after a lost answer edits the login that landed rather than adding a second
+        // (`add_item`). Any other id (this process ended since) gets a new one, so this never changes another item.
+        case "addLogin":
+            let id = msg["id"] as? String ?? ""
+            guard issued.contains(id) else { return ["id": try core.putItem(account: str("key"), vault: str("vault"), id: nil, item: Answers.newLogin(msg))] }
+            try core.addItem(account: str("key"), vault: str("vault"), id: id, item: Answers.newLogin(msg))
+            return ["id": id]
         default:
             throw Refused("Do this in the Plaintext app.")
         }

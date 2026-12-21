@@ -131,7 +131,7 @@ check(offsite.error?.name === 'refused' && (await field('otp')) === '' && codeAs
   await p.waitForSelector('.item-head')
   check(!(await p.$('[aria-label="Edit"]')), 'no Edit on a login’s view: the app edits')
   await p.close().catch(() => {})
-  // Refused (out of storage), the app may keep the login all the same: Save turns off rather than add it twice.
+  // Refused (out of storage): the app keeps nothing, so Save stays on.
   p = await popup()
   await p.click('[aria-label="New login"]')
   await p.waitForSelector('#e-title')
@@ -140,7 +140,23 @@ check(offsite.error?.name === 'refused' && (await field('otp')) === '' && codeAs
   const adds = asked().filter((a) => a.action === 'addLogin').length
   await p.click('.editor button[type=submit]')
   await p.waitForFunction(() => document.querySelector('.editor .error')?.textContent, { timeout: 5000 }).catch(() => {})
-  check((await p.$eval('.editor .error', (e) => e.textContent)) === 'Your account is out of storage.' && (await p.$eval('.editor button[type=submit]', (b) => b.disabled)) && asked().filter((a) => a.action === 'addLogin').length === adds + 1, 'a refused New login turns Save off, so a second Save can’t add it twice')
+  check((await p.$eval('.editor .error', (e) => e.textContent)) === 'Your account is out of storage.' && !(await p.$eval('.editor button[type=submit]', (b) => b.disabled)) && asked().filter((a) => a.action === 'addLogin').length === adds + 1, 'a New login refused for storage keeps Save on, as the app kept nothing')
+  await p.close().catch(() => {})
+  // Not sent (an answer lost on the way back, say): Save stays on, and Save again goes under the same id, which the
+  // app finds saved rather than adding a second login.
+  p = await popup()
+  await p.click('[aria-label="New login"]')
+  await p.waitForSelector('#e-title')
+  await p.$eval('#e-title', (e) => (e.value = ''))
+  await p.type('#e-title', 'Lost shop')
+  const lost = () => asked().filter((a) => a.action === 'addLogin' && a.title === 'Lost shop')
+  for (const n of [1, 2]) {
+    await p.click('.editor button[type=submit]')
+    for (let t = 0; t < 50 && lost().length < n; t++) await sleep(100)
+    await p.waitForFunction(() => !document.querySelector('.editor button[type=submit]')?.disabled, { timeout: 5000 }).catch(() => {})
+  }
+  const [first, again] = lost()
+  check(first?.id && again?.id === first.id && !(await p.$eval('.editor button[type=submit]', (b) => b.disabled)), 'a New login that wasn’t sent saves again under the same id')
   await p.close().catch(() => {})
   // The generator's Words, kept for New login's password too.
   p = await popup()

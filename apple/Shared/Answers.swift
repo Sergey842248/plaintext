@@ -69,8 +69,8 @@ enum Answers {
         }
     }
 
-    /// The popup's New login, from only these fields. Saved with `putItem(id: nil)`: the app makes the id, so it never
-    /// changes an existing item.
+    /// The popup's New login, from only these fields. Saved under an id the app made (`putItem(id: nil)`, or Safari's
+    /// `newItemId`), so it never changes another item.
     static func newLogin(_ msg: [String: Any]) -> ItemData {
         let str = { (k: String) in msg[k] as? String ?? "" }
         var d = itemTemplate(kind: "login")

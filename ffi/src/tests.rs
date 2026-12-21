@@ -1652,6 +1652,15 @@ fn extension_takes_back_a_failed_save() {
     assert!(lost.logins_for("https://retry.example/".into()).is_empty());
     lost.save_login(a.clone(), "https://retry.example/login".into(), "carol".into(), "pw".into()).unwrap();
     assert_eq!(lost.logins_for("https://retry.example/".into()).len(), 1);
+    // Safari's New login too: the editor keeps its id, so Save again finds the login there and, unchanged, is done
+    // without a push (here every push loses its answer); changed, it edits that login rather than conflict with it.
+    let dave = new_item_id();
+    let try_dave = |pw: &str| lost.add_item(a.clone(), personal.clone(), dave.clone(), login("Dave", "dave", pw, "https://dave.example/login"));
+    assert!(try_dave("pw").is_err());
+    assert!(lost.logins_for("https://dave.example/".into()).is_empty());
+    try_dave("pw").unwrap();
+    assert_eq!(lost.logins_for("https://dave.example/".into()).len(), 1);
+    assert!(try_dave("pw-2").is_err());
 
     // A push that meets another device's save (409) pulls again before it fails: that pull stays too.
     let (oa, pid) = (a.clone(), personal.parse::<Hex>().unwrap());
@@ -1671,10 +1680,12 @@ fn extension_takes_back_a_failed_save() {
     let info = &app.accounts()[0];
     assert!(!info.pending && info.problems.is_empty(), "{:?}", info.problems);
     assert_eq!(app.item(a.clone(), personal.clone(), alice).unwrap().password, "alice-new");
-    assert_eq!(app.item(a, personal, bob).unwrap().password, "bob-old");
+    assert_eq!(app.item(a.clone(), personal.clone(), bob).unwrap().password, "bob-old");
     assert!(app.logins_for("https://new.example/".into()).is_empty());
     assert_eq!(app.logins_for("https://fresh.example/".into()).len(), 1);
     assert_eq!(app.logins_for("https://retry.example/".into()).len(), 1);
+    assert_eq!(app.logins_for("https://dave.example/".into()).len(), 1);
+    assert_eq!(app.item(a, personal, dave).unwrap().password, "pw-2");
     assert_eq!(app.logins_for("https://raced.example/".into()).len(), 1);
     assert!(app.logins_for("https://late.example/".into()).is_empty());
 }

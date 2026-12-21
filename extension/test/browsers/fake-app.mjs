@@ -68,12 +68,21 @@ function answer(m) {
     case 'vaults':
       if (existsSync(process.env.FAKE_APP_OLD)) break
       return [{ key: ACCOUNT, account: 'alice@plaintext.example', id: 'v', name: 'Private', default: true }]
+    // A new id each time, as the app makes them.
+    case 'newItemId':
+      if (existsSync(process.env.FAKE_APP_OLD)) break
+      return `new-${process.hrtime.bigint()}`
     case 'addLogin':
       if (existsSync(process.env.FAKE_APP_OLD)) break
-      if (m.key !== ACCOUNT || m.vault !== 'v' || m.id) throw { name: 'refused', message: 'bad add' }
-      // Out of storage: the app keeps it, but says no.
-      if (m.title === 'Full shop') throw { name: 'refused', message: 'Your account is out of storage.' }
-      return { id: 'added' }
+      // An id only from `newItemId` (Safari); paired, the app makes it.
+      if (m.key !== ACCOUNT || m.vault !== 'v' || (m.id != null && !m.id.startsWith('new-'))) throw { name: 'refused', message: 'bad add' }
+      // The Windows app out of storage: it keeps the login, but says no.
+      if (m.title === 'Kept shop') throw { name: 'refused', message: 'Your account is out of storage.' }
+      // Out of storage (507): Safari's app keeps nothing and says so as a server error.
+      if (m.title === 'Full shop') throw { name: 'server', message: 'Your account is out of storage.' }
+      // The answer got lost: the app took it back, and Save stays on.
+      if (m.title === 'Lost shop') throw { name: 'network', message: 'Can’t reach the server.' }
+      return { id: m.id ?? 'added' }
   }
   throw { name: 'refused', message: 'Do this in the Plaintext app.' }
 }
@@ -84,7 +93,7 @@ process.stdin.on('data', (chunk) => {
   buf = Buffer.concat([buf, chunk])
   if (buf.length < 4 || buf.length < 4 + buf.readUInt32LE(0)) return
   const m = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)))
-  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, quiet: m.quiet, ...(m.action === 'addLogin' && { password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type })}\n`)
+  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, quiet: m.quiet, ...(m.action === 'addLogin' && { id: m.id, password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type })}\n`)
   let r
   try {
     const a = answer(m)

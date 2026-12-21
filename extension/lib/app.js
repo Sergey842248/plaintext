@@ -84,8 +84,9 @@ export function appMode(native, copied) {
         return true
       }
       // The popup's New login (Edit stays in the app): the app makes the login's id and takes only these fields, so
-      // this never changes an existing item. (On a 507 the Windows app keeps the login but answers 'refused', so the
-      // popup turns its Save off; Safari's keeps nothing and answers 'server', and Save stays on.)
+      // this never changes another item. (On a 507 the Windows app keeps the login but answers 'refused', so the
+      // popup turns its Save off; Safari's keeps nothing and answers 'server', and Save stays on. Safari's makes the id
+      // when the editor opens (safari.js), so that Save again edits a login whose answer got lost.)
       case 'vaults':
         return native('vaults')
       case 'newItemId':
@@ -93,7 +94,7 @@ export function appMode(native, copied) {
       case 'putItem': {
         if (!msg.fresh) break
         const it = msg.item ?? {}
-        return native('addLogin', { key: msg.key, vault: msg.vault, title: it.title ?? '', username: it.username ?? '', password: it.password ?? '', url: it.urls?.[0] ?? '', notes: it.notes ?? '', exact: Boolean(it.exact_host) })
+        return native('addLogin', { key: msg.key, vault: msg.vault, ...(msg.id && { id: msg.id }), title: it.title ?? '', username: it.username ?? '', password: it.password ?? '', url: it.urls?.[0] ?? '', notes: it.notes ?? '', exact: Boolean(it.exact_host) })
       }
       // The app syncs and saves logins; nothing waits for a security key here.
       case 'sync':

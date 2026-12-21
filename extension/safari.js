@@ -42,7 +42,10 @@ async function answer(msg, sender) {
   // An extension page framed in a tab (only the picker may be, and it's caught above) is never one of its own.
   const mine = (sender.url ?? '').startsWith(chrome.runtime.getURL('')) && !(sender.tab && sender.frameId > 0)
   if (!mine) return fromContent(msg, sender)
-  return msg?.action === 'copy' ? native('copy', { text: String(msg.text ?? '') }).then(clearLater) : app.fromPage(msg)
+  if (msg?.action === 'copy') return native('copy', { text: String(msg.text ?? '') }).then(clearLater)
+  // New login's id, from the app (the paired desktop apps make it themselves: lib/app.js).
+  if (msg?.action === 'newItemId') return native('newItemId')
+  return app.fromPage(msg)
 }
 
 chrome.runtime.onConnect.addListener(onPickerPort)
