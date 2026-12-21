@@ -101,6 +101,8 @@ internal sealed partial class Model
     public VaultInfo[] Vaults { get; private set; } = [];
     public ItemSummary[] Items { get; private set; } = [];
     public WatchItem[] Watch { get; private set; } = [];
+    /// <summary>Items with a Watchtower finding dismissed, which would show otherwise (their <c>Findings</c> are the dismissed ones).</summary>
+    public WatchItem[] Dismissed { get; private set; } = [];
     /// <summary>Passwords found in breaches, by <see cref="ItemRef.Key"/>, once Watchtower's check ran.</summary>
     public IReadOnlyDictionary<string, ulong> Breached { get; private set; } = new Dictionary<string, ulong>();
     /// <summary><see cref="Breached"/> is a finished check's (none found is a result too), so Watchtower needn't check again.</summary>
@@ -688,7 +690,7 @@ internal sealed partial class Model
     void ClearScreen(bool keepClipboard = false)
     {
         idle?.Cancel();
-        Accounts = []; Items = []; Vaults = []; Watch = [];
+        Accounts = []; Items = []; Vaults = []; Watch = []; Dismissed = [];
         Breached = new Dictionary<string, ulong>();
         BreachChecked = false;
         breachSeen.Clear();
@@ -923,6 +925,7 @@ internal sealed partial class Model
         Accounts = Core.Accounts();
         Vaults = Core.Vaults();
         Watch = Core.Watchtower();
+        Dismissed = Core.WatchtowerDismissed();
         ItemSummary[] All(bool archived) => Core.Items(null, null, Query, archived);
         IEnumerable<ItemSummary> list = Filter switch
         {
@@ -1209,11 +1212,40 @@ internal sealed partial class Model
         Reload();
     });
 
-    public void RestoreVersion(ItemRef r, uint index) => Act("version/" + r.Key, async () =>
+    /// <summary>Bring back the version saved at <paramref name="at"/>, found by its date where it runs: a sync meanwhile may have moved it.</summary>
+    public void RestoreVersion(ItemRef r, ulong at, Action? done = null) => Act("version/" + r.Key, async () =>
     {
-        await Call(c => c.RestoreVersion(r.Account, r.Vault, r.Item, index));
+        var e = epoch;
+        await Call(c =>
+        {
+            var i = Array.FindIndex(c.Item(r.Account, r.Vault, r.Item).History, v => v.Updated == at);
+            if (i < 0) throw new UserError(L("This version can't be read."));
+            c.RestoreVersion(r.Account, r.Vault, r.Item, (uint)i);
+        });
+        if (epoch != e) return;
         Reload();
+        done?.Invoke();
         Flash(L("Version restored"));
+    });
+
+    /// <summary>Delete a passkey from the item, on every device. Passkeys aren't versioned, so it's gone for good.</summary>
+    public void RemovePasskey(ItemRef r, byte[] credentialId) => Act("passkey/" + r.Key, async () =>
+    {
+        var e = epoch;
+        await Call(c => c.RemovePasskey(r.Account, r.Vault, r.Item, credentialId));
+        if (epoch != e) return;
+        Reload();
+        Flash(L("Passkey deleted"));
+    });
+
+    /// <summary>Dismiss Watchtower's two-factor note on an item, on every device, with Undo on the toast; or show it again.</summary>
+    public void DismissTwoFactor(ItemRef r, string title, bool dismissed) => Act("dismiss/" + r.Key, async () =>
+    {
+        var e = epoch;
+        await Call(c => c.SetDismissed(r.Account, r.Vault, r.Item, Finding.NoTwoFactor, dismissed));
+        if (epoch != e) return;
+        Reload();
+        if (dismissed) Flash(Lf("Stopped suggesting two-factor for {title}", ("title", Text.Untitled(title))), () => DismissTwoFactor(r, title, false));
     });
 
     // ----- Vaults -----
@@ -1718,10 +1750,11 @@ internal sealed partial class Model
     });
 
     /// <summary>Copy one field of an item from the list: "username", "password" or "totp". False when the clipboard didn't take it.</summary>
-    public bool CopyField(ItemRef r, string which)
+    public bool CopyField(ItemRef r, string which) => Item(r) is not { } d || CopyField(d, which);
+
+    /// <summary>Copy a field of <paramref name="d"/>: the item, or an earlier version on screen.</summary>
+    public bool CopyField(ItemData d, string which)
     {
-        var d = Item(r);
-        if (d == null) return true;
         return which switch
         {
             "username" => d.Username.Length == 0 || Copy(d.Username, L("Username"), sensitive: false),

@@ -44,6 +44,11 @@ sealed class HomeScreen : IScreen
     SharingPage? sharing;
     AgentsPage? agents;
     ItemDetail? detail;
+    /// <summary>The item's earlier version open in its place, by when it was saved (a sync can move its index).</summary>
+    (ItemRef Item, ulong At)? openVersion;
+    /// <summary>The version just closed, whose History row takes the keyboard back; and whether one was just opened.</summary>
+    (ItemRef Item, ulong At)? closedVersion;
+    bool versionOpened;
     int shownVersion = -1;
     bool shownDark = P.Dark;
     bool narrow, wide;
@@ -672,8 +677,37 @@ sealed class HomeScreen : IScreen
         selected = r;
         pane = Pane.Item;
         detail = null;
+        (openVersion, closedVersion) = (null, null);
         ShowPane();
         Layout(view.ActualWidth);
+    }
+
+    /// <summary>An earlier version of the open item, read-only in its place.</summary>
+    public void OpenVersion(ItemRef r, ulong at)
+    {
+        if (pane != Pane.Item || selected != r) return;
+        (openVersion, closedVersion, versionOpened) = ((r, at), null, true);
+        ShowPane();
+    }
+
+    /// <summary>Back from an earlier version to the item, where its row has the keyboard.</summary>
+    public void CloseVersion()
+    {
+        if (openVersion == null) return;
+        (closedVersion, openVersion) = (openVersion, null);
+        ShowPane();
+    }
+
+    /// <summary>The version is gone (restored, or dropped by a sync): the item shows as it is.</summary>
+    public void VersionGone() => (openVersion, closedVersion) = (null, null);
+
+    public bool TakeVersionOpened() { var o = versionOpened; versionOpened = false; return o; }
+
+    public bool TakeClosedVersion(ItemRef r, ulong at)
+    {
+        if (closedVersion is not { } c || c.Item != r || c.At != at) return false;
+        closedVersion = null;
+        return true;
     }
 
     public void Close()
@@ -753,11 +787,12 @@ sealed class HomeScreen : IScreen
 
     void ShowPane()
     {
+        if (pane != Pane.Item) openVersion = null;
         // Leaving Settings → Add account mid sign-in (it isn't kept): the sign-in waiting for a security key ends too.
         if ((pane != Pane.Settings || settings == null) && !model.Locked && model.KeyPage != null) model.CancelKeyStep();
         UIElement content = pane switch
         {
-            Pane.Item when selected != null => (detail = new ItemDetail(model, this, selected)).View,
+            Pane.Item when selected != null => (detail = new ItemDetail(model, this, selected, openVersion is { } v && v.Item == selected ? v.At : null)).View,
             Pane.Edit when editor != null => editor.View,
             Pane.Settings => (settings ??= new SettingsPage(model, this)).View,
             Pane.Watchtower => WatchtowerPage.Build(model, this),
@@ -776,7 +811,8 @@ sealed class HomeScreen : IScreen
             manyBar.Child = Col(8, T(Lf("{n} items selected", ("n", picked.Count)), 14, semibold: true), Row(8, move, delete));
         }
         content.Detach(); // the settings page and the editor are kept across layouts
-        var back = BackButton();
+        // An earlier version has its own back arrow, to the item: no second one to the list.
+        var back = VersionOpen ? null : BackButton();
         if (back == null || pane is Pane.None or Pane.Many) { detailPane.Child = content; return; }
         var g = new Grid();
         g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -903,16 +939,20 @@ sealed class HomeScreen : IScreen
             case VirtualKey.E when ctrl && current != null:
                 Edit(selected!);
                 return true;
+            // With an earlier version open, the copy shortcuts copy from it.
             case VirtualKey.C when ctrl && shift && !alt && current != null: // AltGr+Shift+C types a letter
-                model.CopyField(selected!, "username");
+                CopyShown("username");
                 return true;
             // Not in a text field: AltGr is Ctrl+Alt, and AltGr+C types a letter on some keyboards (ć in Polish).
-            case VirtualKey.C when ctrl && alt && current is { HasTotp: true } && !InTextField():
-                model.CopyField(selected!, "totp");
+            case VirtualKey.C when ctrl && alt && (VersionOpen ? detail?.Shown is { Totp.Length: > 0 } : current is { HasTotp: true }) && !InTextField():
+                CopyShown("totp");
                 return true;
             // Ctrl+C copies the selected item's password unless text is selected in a field (that copy already ran).
             case VirtualKey.C when ctrl && !shift && !alt && current != null && !InTextField():
-                model.CopyField(selected!, "password");
+                CopyShown("password");
+                return true;
+            case VirtualKey.Escape when VersionOpen && !ctrl && !shift && !alt:
+                CloseVersion();
                 return true;
             // Every item the list shows (after a search, the matches), unless the keys go to a text field.
             case VirtualKey.A when ctrl && !shift && !alt && !InTextField() && SelectAll():
@@ -926,6 +966,16 @@ sealed class HomeScreen : IScreen
                 return true;
         }
         return false;
+    }
+
+    /// <summary>An earlier version of the open item is on screen in its place.</summary>
+    bool VersionOpen => pane == Pane.Item && openVersion is { } o && o.Item == selected;
+
+    /// <summary>Copy a field of what's on screen: the earlier version (nothing when it can't be read), or the item.</summary>
+    void CopyShown(string which)
+    {
+        if (!VersionOpen) model.CopyField(selected!, which);
+        else if (detail?.Shown is { } v) model.CopyField(v, which);
     }
 
     /// <summary>Ctrl+A: every item the list shows, when it shows and takes several.</summary>

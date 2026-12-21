@@ -123,6 +123,10 @@
 "one": "{n} item was already there.",
 "other": "{n} items were already there."
 },
+"{n} passkeys couldn't be imported.": {
+"one": "{n} passkey couldn't be imported.",
+"other": "{n} passkeys couldn't be imported."
+},
 "{n} seats paid for": {
 "one": "{n} seat paid for",
 "other": "{n} seats paid for"
@@ -130,5 +134,13 @@
 "{n} seconds left": {
 "one": "{n} second left",
 "other": "{n} seconds left"
+},
+"{n} websites added": {
+"one": "{n} website added",
+"other": "{n} websites added"
+},
+"{n} websites removed": {
+"one": "{n} website removed",
+"other": "{n} websites removed"
 }
 }

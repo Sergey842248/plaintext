@@ -534,6 +534,37 @@ await Until(() => editing != null, "Change");
 Check(editing!.Password != "password1" && m.Item(weak)!.Password == "password1" && m.Item(weak)!.PasswordHistory.Any(p => p.Password == editing.Password),
     "keeps a new password in the item's history before the editor opens with it");
 
+// Item History: what each save changed, an earlier version, Restore by its date.
+var router = new ItemRef(acct, vault, Ffi.NewItemId());
+await m.Save(acct, vault, null, router.Item, Ffi.ItemTemplate("login") with { Title = "Router", Password = "correct-horse-battery-staple-9", Urls = ["https://192.168.1.1"] });
+await m.Save(acct, vault, router.Item, router.Item, m.Item(router)! with { Title = "Home router", Password = "correct-horse-battery-staple-10" });
+var hist = m.Core.ItemHistory(acct, vault, router.Item);
+Check(hist.Length == 2 && hist[0].Version == null && hist[1].Version == 0 && hist[1].Changes.SequenceEqual(["Created"])
+    && hist[0].Changes.Contains("Renamed from “Router”") && hist[0].Changes.Contains("Password changed"), "History says what each save changed, the oldest as Created");
+Check(Text.Change("Password changed") == "Password changed" && Text.Change("3 websites added") == "3 websites added" && Text.Change("Something new") == "Something new"
+    && Text.ChangeTemplate("+3 websites added") == ("{what} added", "what", "+3 websites") && Text.ChangeTemplate("Tag #x added") == ("Tag #{tag} added", "tag", "x")
+    && Text.ChangeTemplate("Renamed from “Big “Bank””") == ("Renamed from “{title}”", "title", "Big “Bank”") && Text.ChangeTemplate("Something new") == null,
+    "History's lines are read by the core's templates");
+// client/src/changes.rs isn't exported to C#, so Text keeps a copy of its tables: a line added there must come here too.
+string[] RustTable(string name) => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText("client/src/changes.rs").Split($"const {name}:")[1].Split("];")[0], "\"([^\"]*)\"").Select(x => x.Groups[1].Value).ToArray();
+Check(Text.ChangeLines.SequenceEqual(RustTable("FIXED")) && Text.ChangeTemplates.SequenceEqual(RustTable("TEMPLATES")), "History's tables are client/src/changes.rs's");
+Check(m.Core.ItemVersion(acct, vault, router.Item, 0).Title == "Router", "an earlier version reads as it was");
+var restored = false;
+m.RestoreVersion(router, m.Item(router)!.History[0].Updated, () => restored = true);
+await Until(() => restored && m.Item(router)!.Title == "Router" && m.Item(router)!.History.Any(v => v.Title == "Home router"), "Restore brings back the version by its date");
+Check(m.Toast?.Message == "Version restored", "and says so");
+
+// Dismissing the two-factor finding, with Undo, and Show again.
+WatchItem? TwoFactor(WatchItem[] l) => l.FirstOrDefault(x => x.Id == router.Item && x.Findings.Contains(Finding.NoTwoFactor));
+Check(TwoFactor(m.Watch) != null && TwoFactor(m.Dismissed) == null, "a login without a one-time code gets the two-factor finding");
+var routerVersions = m.Item(router)!.History.Length;
+m.DismissTwoFactor(router, "Router", true);
+await Until(() => TwoFactor(m.Watch) == null && TwoFactor(m.Dismissed) != null, "Dismiss moves it to the dismissed ones");
+await Until(() => m.Toast?.Message == "Stopped suggesting two-factor for Router" && m.Toast.Undo != null, "with Undo on the toast");
+Check(m.Item(router)!.History.Length == routerVersions, "dismissing makes no new version");
+m.Toast!.Undo!();
+await Until(() => TwoFactor(m.Watch) != null && TwoFactor(m.Dismissed) == null, "Undo shows it again");
+
 m.SetFilter(new Filter.Vault(acct, work.Id));
 var check = await m.LeaveCheck(acct, work.Id);
 Check(check?.Name == "Office" && Text.LeaveWarning(work.Id, check).Contains("deleted with everything in it"), "leaving asks first, saying what goes");
@@ -588,6 +619,13 @@ gaReply.ReadInt32(); gaReply.ReadStartMap(); gaReply.ReadTextString(); var handl
 gaReply.ReadEndMap();
 Check(replyId.SequenceEqual(made.CredentialId) && type == "public-key" && Encoding.UTF8.GetString(handle) == "uh-1" && name == "alice", "the getAssertion reply names the credential and the user");
 Check(site.VerifyData((byte[])[.. replyAd, .. cdh], sig, HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence), "and its signature verifies with the key the site saved");
+
+// Passkeys on the item: listed, and deleted from every device.
+var itemKeys = m.Core.ItemPasskeys(pk.AccountId, pk.VaultId, pk.ItemId);
+Check(itemKeys.Passkeys.Any(p => p.RpId == "webauthn.io" && p.UserName == "alice" && p.CredentialId.SequenceEqual(pk.CredentialId)) && itemKeys.Unreadable == 0, "the item lists its passkey");
+m.RemovePasskey(new ItemRef(pk.AccountId, pk.VaultId, pk.ItemId), pk.CredentialId);
+await Until(() => m.Core.ItemPasskeys(pk.AccountId, pk.VaultId, pk.ItemId).Passkeys.Length == 0 && m.Toast?.Message == "Passkey deleted", "deleting the passkey takes it off the item");
+Check(!m.Core.PasskeysFor("webauthn.io").Any(p => p.CredentialId.SequenceEqual(pk.CredentialId)), "and the site no longer gets it");
 
 // ----- Settings -----
 m.HelloChanged(false);

@@ -151,4 +151,57 @@ internal static partial class Text
         stem = stem.TrimEnd('.', ' ');
         return (stem.Length == 0 ? "attachment" : stem) + ext;
     }
+
+    /// <summary>
+    /// The lines the core writes for what a save changed (core <c>Item::changes</c>, <c>history_lines</c>), which stay
+    /// English for agents and the CLI: the fixed ones by lookup, the rest by the one value each takes. A line neither
+    /// covers (a newer core's) shows as written. The same tables as client/src/changes.rs, which the Linux app calls
+    /// through the ffi and C# can't (windows/Tests checks they match).
+    /// </summary>
+    public static readonly string[] ChangeLines =
+    [
+        /* i18n */ "Edited", /* i18n */ "Created", /* i18n */ "Oldest version kept", /* i18n */ "Title added",
+        /* i18n */ "Type changed", /* i18n */ "Website changed", /* i18n */ "Websites changed", /* i18n */ "Website added",
+        /* i18n */ "Website removed", /* i18n */ "Fills only on its exact websites", /* i18n */ "Fills anywhere on its websites' sites",
+        /* i18n */ "Notes edited", /* i18n */ "Notes hidden", /* i18n */ "Notes no longer hidden", /* i18n */ "Added to Favorites",
+        /* i18n */ "Removed from Favorites", /* i18n */ "Archived", /* i18n */ "Unarchived",
+    ];
+    /// <summary>Most specific first: "{what} added" would take "3 websites added" and "Tag #x added" too.</summary>
+    public static readonly string[] ChangeTemplates =
+    [
+        /* i18n */ "Renamed from “{title}”", /* i18n */ "{n} websites added", /* i18n */ "{n} websites removed",
+        /* i18n */ "Tag #{tag} added", /* i18n */ "Tag #{tag} removed", /* i18n */ "Attachment “{name}” added",
+        /* i18n */ "Attachment “{name}” removed", /* i18n */ "Passkey for {site} added", /* i18n */ "Passkey for {site} removed",
+        /* i18n */ "{what} added", /* i18n */ "{what} removed", /* i18n */ "{what} changed",
+    ];
+
+    /// <summary>One line of an item's History in the app's language; <c>{what}</c> is a field's label, a built-in one translated.</summary>
+    public static string Change(string line)
+    {
+        if (ChangeLines.Contains(line)) return Lookup(line);
+        // L10n.Lf: the template comes from the table above, whose literals are marked for translation.
+        return ChangeTemplate(line) switch
+        {
+            (var tpl, "n", var v) => L10n.Lf(tpl, ("n", ulong.TryParse(v, CultureInfo.InvariantCulture, out var n) ? n : 0)),
+            (var tpl, "what", var v) => L10n.Lf(tpl, ("what", Lookup(v))),
+            (var tpl, var name, var v) => L10n.Lf(tpl, (name, v)),
+            null => line,
+        };
+    }
+
+    /// <summary>The template <paramref name="line"/> was written from, its placeholder's name and the value in it.</summary>
+    public static (string Template, string Name, string Value)? ChangeTemplate(string line)
+    {
+        foreach (var tpl in ChangeTemplates)
+        {
+            var open = tpl.IndexOf('{');
+            var close = tpl.IndexOf('}');
+            var (before, name, after) = (tpl[..open], tpl[(open + 1)..close], tpl[(close + 1)..]);
+            if (line.Length <= before.Length + after.Length || !line.StartsWith(before, StringComparison.Ordinal) || !line.EndsWith(after, StringComparison.Ordinal)) continue;
+            var v = line[before.Length..^after.Length];
+            if (name == "n" && !v.All(char.IsAsciiDigit)) continue;
+            return (tpl, name, v);
+        }
+        return null;
+    }
 }

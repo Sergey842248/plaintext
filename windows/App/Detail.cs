@@ -9,7 +9,8 @@ namespace Plaintext;
 
 /// <summary>
 /// One item: title with monogram, vault and kind, its fields as rows (label above value; secrets as dots with reveal,
-/// large type and copy), the one-time code with its countdown, Watchtower's notes, password history, earlier versions.
+/// large type and copy), the one-time code with its countdown, Watchtower's notes, passkeys, password history and
+/// History, what each save changed. An earlier version opens read-only in the item's place, with Restore….
 /// </summary>
 sealed class ItemDetail
 {
@@ -18,17 +19,31 @@ sealed class ItemDetail
     readonly HomeScreen home;
     readonly ItemRef r;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    /// <summary>What the copy shortcuts copy from: the item, or the earlier version open in its place.</summary>
+    public ItemData? Shown { get; }
 
-    public ItemDetail(Model model, HomeScreen home, ItemRef r)
+    /// <summary>The item, or with <paramref name="versionAt"/> its version saved then (the item when that's gone).</summary>
+    public ItemDetail(Model model, HomeScreen home, ItemRef r, ulong? versionAt = null)
     {
         this.model = model;
         this.home = home;
         this.r = r;
         var data = model.Item(r);
+        Shown = data;
         if (data == null)
         {
             View = new Grid { Children = { Muted(L("This item is no longer here.")).Also(t => { t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; }) } };
             return;
+        }
+        if (versionAt is ulong at)
+        {
+            var index = Array.FindIndex(data.History, v => v.Updated == at);
+            if (index >= 0)
+            {
+                (View, Shown) = VersionPage(data, index, at);
+                return;
+            }
+            home.VersionGone();
         }
         var vault = model.Vault(r.Account, r.Vault);
         var canWrite = model.CanWrite(r.Account, r.Vault);
@@ -79,8 +94,28 @@ sealed class ItemDetail
         if (trashed) col.Children.Add(Muted(Lf("Deleted {date}. It’s deleted for good 30 days after that.", ("date", Text.Date(data.Trashed)))));
         var watch = model.Watch.FirstOrDefault(w => w.AccountId == r.Account && w.VaultId == r.Vault && w.Id == r.Item);
         ulong? breaches = model.Breached.TryGetValue(r.Key, out var n) ? n : null;
-        if (watch != null || breaches != null) col.Children.Add(WatchNotes(watch, breaches));
+        if (watch != null || breaches != null) col.Children.Add(WatchNotes(watch, breaches, canEdit, data.Title));
 
+        Fields(data, col);
+        if (data.Files.Length > 0 || canEdit) col.Children.Add(Attachments(data, canEdit));
+        PasskeyList(canEdit, col);
+        if (data.PasswordHistory.Length > 0)
+        {
+            col.Children.Add(Label(L("Password history")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            var g = Group();
+            foreach (var p in data.PasswordHistory) g.Children.Add(FieldRow(Text.Date(p.Changed), p.Password, secret: true, mono: true, large: false));
+            col.Children.Add(Card(g, 4));
+        }
+        History(data, col);
+        col.Children.Add(Muted(Lf("Created {created} · Updated {updated}", ("created", Text.Date(data.Created)), ("updated", Text.Date(data.Updated))), 12).Also(t => t.Margin = new Thickness(0, 12, 0, 24)));
+        var page = Ui.Page(col, 760);
+        page.Unloaded += (_, _) => timer.Stop();
+        View = page;
+    }
+
+    /// <summary>An item's fields as its page shows them, from the login's to its tags: the item's own or an earlier version's.</summary>
+    void Fields(ItemData data, StackPanel col)
+    {
         var main = Group();
         if (data.Username.Length > 0) main.Children.Add(FieldRow(L("Username"), data.Username, secret: false, mono: false));
         if (data.Password.Length > 0) main.Children.Add(FieldRow(L("Password"), data.Password, secret: true, mono: true));
@@ -113,30 +148,107 @@ sealed class ItemDetail
             foreach (var t in data.Tags) tags.Children.Add(new Border { Child = Muted("#" + t), Background = P.Surface, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 4, 8, 4) });
             col.Children.Add(tags);
         }
-        if (data.Files.Length > 0 || canEdit) col.Children.Add(Attachments(data, canEdit));
-        if (data.PasswordHistory.Length > 0)
+    }
+
+    /// <summary>
+    /// The History section: one row per save, newest first, saying what it changed. The item as it is now isn't opened;
+    /// each earlier version opens in the item's place.
+    /// </summary>
+    void History(ItemData data, StackPanel col)
+    {
+        if (data.History.Length == 0) return;
+        HistoryEntry[] entries;
+        try { entries = model.Core.ItemHistory(r.Account, r.Vault, r.Item); }
+        catch (PlaintextException) { return; }
+        col.Children.Add(Label(L("History")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        var g = Group();
+        foreach (var e in entries)
         {
-            col.Children.Add(Label(L("Password history")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
-            var g = Group();
-            foreach (var p in data.PasswordHistory) g.Children.Add(FieldRow(Text.Date(p.Changed), p.Password, secret: true, mono: true, large: false));
-            col.Children.Add(Card(g, 4));
-        }
-        if (data.History.Length > 0 && canEdit)
-        {
-            col.Children.Add(Label(L("Earlier versions")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
-            var g = Group();
-            for (var i = 0; i < data.History.Length; i++)
+            // Titles, labels, tags and file names come from whoever saved the item: shown as plain text.
+            var what = string.Join(", ", e.Changes.Select(Text.Change));
+            if (e.Version == null)
             {
-                var v = data.History[i];
-                var index = (uint)i;
-                g.Children.Add(Spread(Col(0, T(Text.Untitled(v.Title)), Muted(Text.Date(v.Updated), 12)), Link(L("Restore"), () => model.RestoreVersion(r, index))).Also(x => x.Padding = new Thickness(12, 6, 4, 6)));
+                g.Children.Add(Col(0, T(what), Muted(Lf("Now · {date}", ("date", Text.Date(e.Updated))), 12)).Also(c => c.Padding = new Thickness(12, 8, 12, 8)));
+                continue;
+            }
+            var at = e.Updated;
+            var row = SharingPage.RowButton(Spread(Col(0, T(what), Muted(Text.Date(e.Updated), 12)), Glyph(Chevron, 12, P.Muted).Also(x => x.VerticalAlignment = VerticalAlignment.Center)),
+                $"{what}, {Text.Date(e.Updated)}", () => home.OpenVersion(r, at));
+            ToolTipService.SetToolTip(row, L("Open this version"));
+            // Back from this version: the keyboard goes to its row.
+            if (home.TakeClosedVersion(r, at)) row.Loaded += (_, _) => { row.Focus(FocusState.Programmatic); row.StartBringIntoView(); };
+            g.Children.Add(row);
+        }
+        col.Children.Add(Card(g, 4));
+        col.Children.Add(Muted(L("Plaintext keeps the last 10 versions."), 12));
+    }
+
+    /// <summary>
+    /// An earlier version (<paramref name="index"/> into the item's history) read-only in the item's place, laid out like
+    /// the item: concealed fields stay hidden until revealed, and copying works. Back (Escape too) and Restore….
+    /// </summary>
+    (UIElement, ItemData?) VersionPage(ItemData data, int index, ulong at)
+    {
+        var back = Icon(BackSymbol, L("Back to the item"), home.CloseVersion);
+        back.HorizontalAlignment = HorizontalAlignment.Left;
+        ItemData? v = null;
+        try { v = model.Core.ItemVersion(r.Account, r.Vault, r.Item, (uint)index); }
+        catch (PlaintextException) { }
+        Button? restore = null;
+        // A version that can't be read isn't offered for restoring.
+        if (v != null && model.CanWrite(r.Account, r.Vault) && data.Trashed == 0)
+        {
+            restore = Primary(L("Restore…"), () => Dialogs.Run(model, async () =>
+            {
+                if (await Confirm(View!.XamlRoot, Lf("Restore the version from {date}", ("date", Text.Date(at))), L("The item goes back to how it was then. What it is now stays in its history."), L("Restore"), danger: false))
+                    model.RestoreVersion(r, at, home.VersionGone);
+            }), enabled: !model.Running.Contains("version/" + r.Key));
+            restore.HorizontalAlignment = HorizontalAlignment.Right;
+        }
+        var top = Spread(back, restore);
+        // Just opened, the keyboard goes to the pane (the row that opened it is gone); not when a sync draws it again.
+        if (home.TakeVersionOpened()) back.Loaded += (_, _) => back.Focus(FocusState.Programmatic);
+        var col = Col(12, top);
+        if (v == null) col.Children.Add(Muted(L("This version can't be read.")));
+        else
+        {
+            col.Children.Add(Row(14, Monogram(v.Title, 56), Col(2, T(Text.Untitled(v.Title), 22, semibold: true), Muted(Lf("Version from {date}", ("date", Text.Date(at)))))
+                .Also(c => c.VerticalAlignment = VerticalAlignment.Center)));
+            Fields(v, col);
+        }
+        col.Children.Add(new Border { Height = 24 });
+        var page = Ui.Page(col, 760);
+        page.Unloaded += (_, _) => timer.Stop();
+        return (page, v);
+    }
+
+    /// <summary>The item's passkeys, each with Delete where the item can be edited, and how many an import couldn't read.</summary>
+    void PasskeyList(bool canEdit, StackPanel col)
+    {
+        ItemPasskeys p;
+        try { p = model.Core.ItemPasskeys(r.Account, r.Vault, r.Item); }
+        catch (PlaintextException) { return; }
+        if (p.Passkeys.Length == 0 && p.Unreadable == 0) return;
+        col.Children.Add(Label(L("Passkeys")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+        if (p.Passkeys.Length > 0)
+        {
+            var g = Group();
+            var removing = model.Running.Contains("passkey/" + r.Key);
+            foreach (var k in p.Passkeys)
+            {
+                var sub = string.Join(" · ", new[] { k.UserName, k.Created > 0 ? Lf("Created {date}", ("date", Text.Date(k.Created))) : "" }.Where(x => x.Length > 0));
+                var rm = canEdit ? Icon(Symbol.Delete, Lf("Delete the passkey for {site}", ("site", k.RpId)), () => Dialogs.Run(model, async () =>
+                {
+                    if (await Confirm(View.XamlRoot, Lf("Delete the passkey for {site}?", ("site", k.RpId)), L("You won't be able to sign in to that site with it on any of your devices. This can't be undone."), L("Delete")))
+                        model.RemovePasskey(r, k.CredentialId);
+                })).Also(b => b.IsEnabled = !removing) : null;
+                var row = Spread(Row(10, Glyph("\uE8D7", 16, P.Muted).Also(x => x.VerticalAlignment = VerticalAlignment.Center), Col(0, T(k.RpId), sub.Length > 0 ? Muted(sub, 12) : null)), rm);
+                row.Padding = new Thickness(12, 6, 4, 6);
+                g.Children.Add(row);
             }
             col.Children.Add(Card(g, 4));
         }
-        col.Children.Add(Muted(Lf("Created {created} · Updated {updated}", ("created", Text.Date(data.Created)), ("updated", Text.Date(data.Updated))), 12).Also(t => t.Margin = new Thickness(0, 12, 0, 24)));
-        var page = Ui.Page(col, 760);
-        page.Unloaded += (_, _) => timer.Stop();
-        View = page;
+        if (p.Unreadable > 0) col.Children.Add(Muted(Lf("{n} passkeys couldn't be imported.", ("n", p.Unreadable))));
     }
 
     static StackPanel Group() => new() { Spacing = 0 };
@@ -250,19 +362,29 @@ sealed class ItemDetail
         return b;
     }
 
-    UIElement WatchNotes(WatchItem? w, ulong? breaches)
+    /// <summary>Watchtower's notes on the item; the two-factor one has Dismiss where the item can be edited.</summary>
+    UIElement WatchNotes(WatchItem? w, ulong? breaches, bool canEdit, string title)
     {
         var col = Col(6);
         if (breaches != null) col.Children.Add(Note(Lf("This password appeared in {n} data breaches. Change it.", ("n", breaches.Value))));
         foreach (var f in w?.Findings ?? [])
         {
-            col.Children.Add(Note(f switch
+            var note = Note(f switch
             {
                 Finding.Weak => L("This password is easy to guess. Change it."),
                 Finding.Reused => Lf("This password is reused in {n} other items. Change it.", ("n", w!.ReusedWith)),
                 Finding.Unsecured => L("This website address doesn't use https."),
                 _ => L("This site offers two-factor authentication. Add a one-time code."),
-            }));
+            });
+            if (f == Finding.NoTwoFactor && canEdit)
+            {
+                var dismiss = Secondary(L("Dismiss"), () => model.DismissTwoFactor(r, title, true), enabled: !model.Running.Contains("dismiss/" + r.Key));
+                dismiss.MinHeight = 32;
+                dismiss.VerticalAlignment = VerticalAlignment.Center;
+                ToolTipService.SetToolTip(dismiss, L("Stop suggesting two-factor for this item, on every device"));
+                note = Spread(note, dismiss);
+            }
+            col.Children.Add(note);
         }
         return Card(col, 12);
     }

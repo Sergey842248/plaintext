@@ -9,6 +9,7 @@ namespace Plaintext;
 /// <summary>
 /// Watchtower: counts of weak, reused, breached, unsecured and missing-2FA items, the opt-in breach check, and a list
 /// per finding. "Change" keeps a new password in the item's history, then opens the editor with it and the site.
+/// Two-factor rows can be dismissed; those wait in a Dismissed group at the end, with Show again.
 /// </summary>
 static class WatchtowerPage
 {
@@ -54,15 +55,16 @@ static class WatchtowerPage
         breachCard.Children.Add(Muted(L("Plaintext asks Have I Been Pwned about each password. Only the first 5 characters of its hash leave this PC, never the password."), 12));
         col.Children.Add(Card(breachCard, 14));
 
-        foreach (var (title, list, fixable) in new (string, List<WatchItem>, bool)[]
+        foreach (var (title, list, act) in new (string, List<WatchItem>, Act)[]
         {
-            (L("Breached"), breached, true), (L("Weak passwords"), With(Finding.Weak), true), (L("Reused passwords"), With(Finding.Reused), true),
-            (L("Unsecured websites"), With(Finding.Unsecured), false), (L("Two-factor available"), With(Finding.NoTwoFactor), false),
+            (L("Breached"), breached, Act.Change), (L("Weak passwords"), With(Finding.Weak), Act.Change), (L("Reused passwords"), With(Finding.Reused), Act.Change),
+            (L("Unsecured websites"), With(Finding.Unsecured), Act.None), (L("Two-factor available"), With(Finding.NoTwoFactor), Act.Dismiss),
+            (L("Dismissed"), [.. model.Dismissed.Where(w => w.Findings.Contains(Finding.NoTwoFactor))], Act.ShowAgain),
         })
         {
             if (list.Count == 0) continue;
             col.Children.Add(Label(title).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
-            foreach (var w in list) col.Children.Add(ItemRow(model, home, w, fixable));
+            foreach (var w in list) col.Children.Add(ItemRow(model, home, w, act));
         }
         if (model.Watch.Length == 0 && breached.Count == 0 && (!breachOn || breachKnown))
             col.Children.Add(Row(8, Glyph("", 18, P.Accent), T(L("Nothing to fix. Nice."), 14, P.Accent)).Also(r => r.Margin = new Thickness(0, 16, 0, 0)));
@@ -71,7 +73,10 @@ static class WatchtowerPage
         return Ui.Page(col, 760);
     }
 
-    static UIElement ItemRow(Model model, HomeScreen home, WatchItem w, bool fixable)
+    /// <summary>A row's button: Change the password, Dismiss the two-factor note or Show it again, or none.</summary>
+    enum Act { None, Change, Dismiss, ShowAgain }
+
+    static UIElement ItemRow(Model model, HomeScreen home, WatchItem w, Act act)
     {
         var r = new ItemRef(w.AccountId, w.VaultId, w.Id);
         var sub = w.ReusedWith > 0 ? Lf("Used in {n} other items", ("n", w.ReusedWith)) : w.Subtitle;
@@ -86,13 +91,26 @@ static class WatchtowerPage
         };
         AutomationProperties.SetName(open, Text.Untitled(w.Title) + (sub.Length > 0 ? ", " + sub : ""));
         open.Click += (_, _) => home.Open(r);
-        var change = fixable && model.CanWrite(w.AccountId, w.VaultId)
+        var title = Text.Untitled(w.Title);
+        var dismiss = act is Act.Dismiss or Act.ShowAgain && model.CanWrite(w.AccountId, w.VaultId)
+            ? Secondary(act == Act.Dismiss ? L("Dismiss") : L("Show again"), () => model.DismissTwoFactor(r, w.Title, act == Act.Dismiss), enabled: !model.Running.Contains("dismiss/" + r.Key))
+                .Also(b =>
+                {
+                    b.HorizontalAlignment = HorizontalAlignment.Right;
+                    b.MinWidth = 88;
+                    b.VerticalAlignment = VerticalAlignment.Center;
+                    var name = act == Act.Dismiss ? Lf("Stop suggesting two-factor for {title}", ("title", title)) : Lf("Suggest two-factor for {title} again", ("title", title));
+                    AutomationProperties.SetName(b, name);
+                    ToolTipService.SetToolTip(b, name);
+                })
+            : null;
+        var change = act == Act.Change && model.CanWrite(w.AccountId, w.VaultId)
             ? Secondary(L("Change"), () => model.ChangePassword(r, data =>
             {
                 home.Edit(r, data);
                 if (data.Urls.FirstOrDefault() is string url) _ = ItemDetail.OpenUrl(url);
             })).Also(b => { b.HorizontalAlignment = HorizontalAlignment.Right; b.MinWidth = 88; b.VerticalAlignment = VerticalAlignment.Center; AutomationProperties.SetName(b, Lf("Change the password of {title}", ("title", Text.Untitled(w.Title)))); })
             : null;
-        return Card(Spread(open, change), 4);
+        return Card(Spread(open, change ?? dismiss), 4);
     }
 }
