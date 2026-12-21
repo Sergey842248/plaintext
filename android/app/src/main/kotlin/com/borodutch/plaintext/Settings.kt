@@ -69,18 +69,8 @@ import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.credentials.providerevents.ProviderEventsManager
-import androidx.credentials.providerevents.exception.ImportCredentialsCancellationException
-import androidx.credentials.providerevents.exception.ImportCredentialsException
-import androidx.credentials.providerevents.exception.ImportCredentialsNoExportOptionException
-import androidx.credentials.providerevents.transfer.CredentialTypes
-import androidx.credentials.providerevents.transfer.ImportCredentialsRequest
-import uniffi.plaintext_ffi.ImportFormat
 import uniffi.plaintext_ffi.PlaintextException
 import uniffi.plaintext_ffi.PairingAsk
 import uniffi.plaintext_ffi.PlanInfo
@@ -150,7 +140,7 @@ fun SettingsScreen() {
                 PasskeysRow()
                 NavRow(t("Vaults and sharing"), icon = Icons.Rounded.Group) { model.open(Route.Vaults) }
                 NavRow(t("Agents"), icon = Icons.Rounded.Memory) { model.open(Route.Agents) }
-                NavRow(t("Import from 1Password, Bitwarden, CSV or Credential Exchange"), icon = Icons.Rounded.Download) { model.open(Route.Import) }
+                NavRow(t("Import from 1Password, Bitwarden, CSV or Credential Exchange"), icon = Icons.Rounded.Download) { model.openImport() }
                 NavRow(t("Export to a Bitwarden file"), icon = Icons.Rounded.Upload) { model.open(Route.Export) }
             }
             Group {
@@ -697,115 +687,6 @@ fun PeopleScreen(account: String) {
                     }
                 }
             }
-        }
-    }
-}
-
-/** 1Password (.1pux), Bitwarden (.json) or CSV, parsed by the Rust importers, or straight from another app through Credential Exchange. */
-@Composable
-fun ImportScreen() {
-    val context = LocalContext.current
-    val model = context.model
-    var format by remember { mutableStateOf(ImportFormat.ONE_PUX) }
-    var account by remember { mutableStateOf(model.accounts.firstOrNull()?.id ?: "") }
-    var busy by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf<String?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        busy = true
-        error = null
-        done = null
-        val (f, a) = format to account
-        model.act {
-            try {
-                val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } ?: throw UserError(t("Couldn't read that file."))
-                val r = model.call { it.importItems(a, f, bytes, null) }
-                bytes.fill(0)
-                done = t("Imported {n} items.", "n" to r.items.toInt()) + when {
-                    f != ImportFormat.ONE_PUX -> ""
-                    BuildConfig.PLAY -> " " + t("1Password's export file doesn't include passkeys. To bring them over, use Import from another app.")
-                    else -> " " + t("1Password's export file doesn't include passkeys.")
-                }
-                error = r.warning?.let { t(it) }
-                model.reload()
-            } catch (e: Exception) { error = errorText(e) } finally { busy = false }
-        }
-    }
-    val lockedMidImport = t("Plaintext locked before the other app's items could be imported. Choose Import from another app again.")
-    // Another password manager on this phone hands its items over through the system's sheet, passkeys included.
-    fun fromApp() {
-        busy = true
-        error = null
-        done = null
-        val a = account
-        model.external = true
-        model.act {
-            try {
-                val request = ImportCredentialsRequest(
-                    credentialTypes = setOf(
-                        CredentialTypes.CREDENTIAL_TYPE_BASIC_AUTH, CredentialTypes.CREDENTIAL_TYPE_PUBLIC_KEY, CredentialTypes.CREDENTIAL_TYPE_TOTP,
-                        CredentialTypes.CREDENTIAL_TYPE_NOTE, CredentialTypes.CREDENTIAL_TYPE_CREDIT_CARD, CredentialTypes.CREDENTIAL_TYPE_ADDRESS,
-                        CredentialTypes.CREDENTIAL_TYPE_PERSON_NAME, CredentialTypes.CREDENTIAL_TYPE_API_KEY, CredentialTypes.CREDENTIAL_TYPE_SSH_KEY,
-                        CredentialTypes.CREDENTIAL_TYPE_WIFI, CredentialTypes.CREDENTIAL_TYPE_CUSTOM_FIELDS, CredentialTypes.CREDENTIAL_TYPE_GENERATED_PASSWORD,
-                        CredentialTypes.CREDENTIAL_TYPE_PASSPORT, CredentialTypes.CREDENTIAL_TYPE_DRIVERS_LICENSE, CredentialTypes.CREDENTIAL_TYPE_IDENTITY_DOCUMENT,
-                    ),
-                    knownExtensions = emptySet(),
-                )
-                // Back from the other app (or never left): resuming clears it too, but a failure that shows no UI doesn't resume.
-                val json = try { ProviderEventsManager.create(context).importCredentials(context, request).response.responseJson } finally { model.external = false }
-                // The other app's steps can outlast auto-lock: import after the unlock rather than drop the transfer.
-                // The result goes to the main toast and banner, since this screen may be gone by then (locked, or left mid-import).
-                // ponytail: the JSON waits in memory while locked (10 minutes at most); a String can't be wiped anyway.
-                if (model.locked && withTimeoutOrNull(10 * 60_000L) { snapshotFlow { model.locked }.first { !it } } == null) {
-                    model.warn(lockedMidImport)
-                    return@act
-                }
-                val bytes = json.toByteArray()
-                val r = try {
-                    model.call { it.importItems(a, ImportFormat.CXF, bytes, null) }
-                } catch (e: Exception) {
-                    // The transfer is spent: the other app has to hand its items over again.
-                    // A lock mid-import: show() says nothing about it then, but the transfer is lost all the same.
-                    if (e is PlaintextException.Locked && model.locked) model.warn(lockedMidImport)
-                    else model.show(e, t("Choose Import from another app again."))
-                    return@act
-                } finally { bytes.fill(0) }
-                model.flash(t("Imported {n} items.", "n" to r.items.toInt()))
-                r.warning?.let { model.say(t(it)) }
-                model.reload()
-            } catch (_: ImportCredentialsCancellationException) {
-            } catch (_: ImportCredentialsNoExportOptionException) {
-                error = t("No app on this phone offers its passwords for import. Update your old password manager, or export a file from it and choose its format above.")
-            } catch (_: ImportCredentialsException) {
-                // On the main screen: the person may have stayed in the other app past auto-lock, which closes this one.
-                model.say(t("Credential Exchange isn't available right now. Try again, or export a file from your old password manager and import it here."))
-            } catch (e: Exception) {
-                model.show(e)
-            } finally { busy = false }
-        }
-    }
-    Screen(t("Import"), onBack = { model.pop() }) { m ->
-        Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(t("From"), color = P.muted, style = MaterialTheme.typography.labelLarge)
-            Group {
-                ChoiceRow(t("Format"), format.ordinal, listOf(0 to t("1Password (.1pux)"), 1 to t("Bitwarden (.json)"), 2 to t("CSV (Chrome, Firefox, Safari, others)"), 3 to t("Credential Exchange (.json)"))) { format = ImportFormat.entries[it] }
-                if (model.accounts.size > 1) {
-                    ChoiceRow(t("Account"), model.accounts.indexOfFirst { it.id == account }, model.accounts.mapIndexed { i, a -> i to accountLabel(a.server, a.username) }) { account = model.accounts[it].id }
-                }
-            }
-            Text(if (format == ImportFormat.CXF) t("Items go into your default vault.") else t("Items go into vaults with the same names as in your old password manager."), color = P.muted, style = MaterialTheme.typography.bodySmall)
-            Note(t("Export unencrypted from your old password manager, import here, then delete the export file."))
-            PrimaryButton(t("Choose file…"), { model.external = true; pick.launch(arrayOf("*/*")) }, busy = busy, enabled = account.isNotEmpty())
-            // Credential Exchange runs in Google Play services: the build without Google's libraries has no way in.
-            if (BuildConfig.PLAY) {
-                Text(t("From another app"), color = P.muted, style = MaterialTheme.typography.labelLarge)
-                Text(t("Password managers that support Credential Exchange, such as 1Password, Bitwarden and Google Password Manager, can move your passwords and passkeys here directly, without an export file. Items go into your default vault."), color = P.muted, style = MaterialTheme.typography.bodySmall)
-                SecondaryButton(t("Import from another app"), { fromApp() }, enabled = !busy && account.isNotEmpty())
-            }
-            done?.let { Text(it, color = P.accent, fontWeight = FontWeight.SemiBold) }
-            ErrorNote(error)
-            Spacer(Modifier.size(8.dp))
         }
     }
 }

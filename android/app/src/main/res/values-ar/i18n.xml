@@ -147,6 +147,7 @@
         <item quantity="two">جارٍ نسخ عنصرين إلى {name}…</item>
         <item quantity="zero">جارٍ نسخ {n} عنصر إلى {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">تعذّر الاستيراد</string>
     <string name="t_f25ad10c21e7">تعذّر الاستيراد: لم يُعثر على عمود لكلمة المرور أو الملاحظات في سطر العناوين.</string>
     <string name="t_e67cb07460d4">تعذّر الاستيراد: حجم export.data أكبر من 256 MB.</string>
     <string name="t_0312897387bb">تعذّر الاستيراد: لا يوجد export.data في ملف ‎.1pux.</string>
@@ -168,12 +169,21 @@
     <string name="t_a11052f25958">تعذّر استخدام مفتاح الأمان هذا ({error}). حاول مرة أخرى.</string>
     <string name="t_125a72c01a6e">تعذّر استخدام مفتاح الأمان هذا: {error}</string>
     <string name="t_7a56d8ef67aa">تعذّر الوصول إلى Have I Been Pwned، فلم يكتمل فحص التسريبات. تحقّق من اتصالك وحاول مرة أخرى.</string>
+    <string name="t_92c1012b556f">تعذّرت قراءة ذلك الملف. تأكّد من أنك تستطيع فتحه، ثم حاول مرة أخرى.</string>
     <string name="t_d523ebbd1014">البلد</string>
     <string name="t_6e157c5da441">إنشاء</string>
     <string name="t_8b1e3ed7772c">إنشاء رابط</string>
     <string name="t_c7765429f4e0">إنشاء حساب جديد بدلًا من ذلك</string>
     <string name="t_aaf374479756">إنشاء حساب</string>
     <string name="t_4046b5818208">أنشئ حسابك</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="few">إنشاء {n} خزنات والاستيراد</item>
+        <item quantity="many">إنشاء {n} خزنةً والاستيراد</item>
+        <item quantity="one">إنشاء خزنة واحدة والاستيراد</item>
+        <item quantity="other">إنشاء {n} خزنة والاستيراد</item>
+        <item quantity="two">إنشاء خزنتين والاستيراد</item>
+        <item quantity="zero">إنشاء {n} خزنة والاستيراد</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">أُنشئ في {created} · حُدّث في {updated}</string>
     <string name="t_8bede3eae88d">بيانات الاعتماد</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -306,6 +316,8 @@
     <string name="t_d6fbc9d2bdd5">استيراد</string>
     <string name="t_f1c5b7962754">الاستيراد من 1Password أو Bitwarden أو CSV أو Credential Exchange</string>
     <string name="t_6a5c9a451744">الاستيراد من تطبيق آخر</string>
+    <string name="t_2f48dcac36fd">استيراد إلى {name}</string>
+    <string name="t_5d91aca40b34">استيراد إلى {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="few">استُوردت {n} عناصر.</item>
         <item quantity="many">استُورد {n} عنصرًا.</item>
@@ -314,12 +326,15 @@
         <item quantity="two">استُورد عنصران.</item>
         <item quantity="zero">لم يُستورد أي عنصر.</item>
     </plurals>
+    <string name="t_207d33685f3d">استيراد هذا الملف مجددًا سيضيفها مرتين: أضف الناقص يدويًا، أو احذف ما استُورد واستورد الملف مجددًا.</string>
+    <string name="t_820599da89a1">جارٍ الاستيراد…</string>
     <string name="t_669b2e12b4d4">بعد 30 يومًا</string>
     <string name="t_06c9925cbc1b">بعد يوم</string>
     <string name="t_1dc93741a97a">بعد أسبوع</string>
     <string name="t_7e237696233b">بعد ساعة</string>
     <string name="t_091bcc1746c0">في {vault}</string>
     <string name="t_44caf74675ce">صندوق الوارد</string>
+    <string name="t_d937d21f8115">إلى</string>
     <string name="t_b136609f0684">دعوة</string>
     <string name="t_21b2044eee61">دعوة الأشخاص وتعطيلهم</string>
     <string name="t_e91cf27d1adf">رمز الدعوة</string>
@@ -337,16 +352,17 @@
     <string name="t_a9934aa7b31f">إنه غير محفوظ لـ {name}. لا تملأه إلا إن كنت تستخدمه هنا.</string>
     <string name="t_3ed594a48ab8">سيستمر الفريق في دفع ثمن خطتك مدةً تساوي مدة بقائك فيه، حتى 30 يومًا، ثم تسري خطتك الخاصة. وتبقى عناصرك ملكًا لك.</string>
     <string name="t_686a244a9aee">يصل إلى صندوق الوارد لديه، مشفّرًا بمفتاحه. وتبقى المرفقات في خزنتك.</string>
+    <string name="t_c20639afb21b">أنشأ الخزنة {name}.</string>
+    <string name="t_45e6d03206c4">أنشأ الخزنات {names}.</string>
     <string name="t_a6fa2a9d7b6e">سيدفع الفريق حينها ثمن خطتك. أما اشتراكك الخاص فيستمر حتى تلغيه حيث اشتريته.</string>
     <string name="t_1ca7b4aa201c">يرى الأسماء فقط، لذا لا تمنح المساعد إلا خادم Plaintext MCP (الأمر plaintext، والوسيط mcp، مع المتغيرين الأولين)، كما في الأعلى.\n\nلا تمنحه وصولًا إلى الطرفية أو الملفات: فمع الطرفية يمكنه استخدام المفتاح لقراءة المحتوى.</string>
+    <string name="t_83b83cbe891b">سيتوقف بعد العنصر الذي يعمل عليه. يبقى ما استورده حتى ذلك الحين في خزناتك، لذا فإن استيراد هذا الملف مجددًا سيضيف تلك العناصر مرتين.</string>
     <string name="t_ba954c3b8032">يعمل مرة واحدة، لمدة 7 أيام، لشخص جديد على Plaintext: التسجيل به يدعوه إلى فريقك، ويجعل كلًّا منكما قد تحقّق من الآخر.</string>
     <string name="t_9c685cd04efe">سيُحذف من كل الأجهزة، مع مرفقاته وسجله. لا يمكن التراجع عن ذلك.</string>
     <string name="t_820e642b5197">تجده في مجموعة الطوارئ ويبدأ بـ A1. لا تهم الشرطات ولا الأحرف الكبيرة.</string>
     <string name="t_984ca5b535a7">ستُزال من هذا العنصر على كل أجهزتك.</string>
     <string name="t_ecdda59aea5e">العنصر</string>
     <string name="t_44d25b5d1b6d">العناصر</string>
-    <string name="t_d81157786082">تُضاف العناصر إلى خزنات بالأسماء نفسها التي في مدير كلمات المرور القديم.</string>
-    <string name="t_582d43c4c6fb">تُضاف العناصر إلى خزنتك الافتراضية.</string>
     <string name="t_48ed1bb3eb9d">تظهر هنا العناصر التي يرسلها إليك الآخرون وطلبات وكلائك.</string>
     <string name="t_c7076d83d820">سيتوقف مفتاحه عن العمل في كل مكان. لا يمكن التراجع عن ذلك؛ أنشئ وكيلًا جديدًا إن احتجت إلى وكيل مرة أخرى.</string>
     <string name="t_5a911edd28e0">تنتهي خطته معه، ويُلغى الاشتراك فورًا. على Plaintext Cloud، يُستردّ ثمن المدة المدفوعة المتبقية إن راسلت support@borodutch.com من عنوان البريد الإلكتروني الذي دفعت به.</string>
@@ -358,8 +374,10 @@
     <string name="t_e1ab429a6c8e">حفظتها</string>
     <string name="t_e0d73143de80">انضمام</string>
     <string name="t_25899314087c">هل تريد الانضمام إلى فريق {team} الخاص بـ {owner}؟</string>
+    <string name="t_ac223791bce0">أبقِ Plaintext مفتوحًا حتى ينتهي.</string>
     <string name="t_d4d9e382a983">متابعة التعديل</string>
     <string name="t_7316dde8553a">أبقِ مفتاح الأمان قريبًا…</string>
+    <string name="t_af3e5291ec27">مواصلة الاستيراد</string>
     <string name="t_bf0336c8effb">رمز PIN لمفتاح الأمان</string>
     <string name="t_ed21aabe68df">تفرض المفاتيح والخادم الخزنات التي هو فيها، وما يمكنه تغييره، والاقتصار على «إضافة عناصر جديدة»، و«اسألني أولًا».</string>
     <string name="t_89b86ab0e66f">اللغة</string>
@@ -394,6 +412,8 @@
     <string name="t_10c0592387a7">أنشئ خزنة أخرى لمشاركتها أولًا.\n\nلا يمكن مشاركة خزنة الحساب: فهي تحتوي على بيانات تسجيل الدخول إلى حسابك في Plaintext.</string>
     <string name="t_321c8b300bc5">إنشاء رموز جديدة</string>
     <string name="t_6851e28fc55b">إنشاء الفريق</string>
+    <string name="t_e534ed179152">يُنشئ {names}</string>
+    <string name="t_9383d0da838e">جارٍ إنشاء الخزنات…</string>
     <string name="t_056b2db8eac7">بيانات مشوّهة.</string>
     <string name="t_5c9a858e1b79">إدارة الاشتراك</string>
     <string name="t_7a88b2371d9a">رقم العضوية</string>
@@ -476,6 +496,7 @@
     <string name="t_e9d890d97357">لا شيء محفوظ لـ {name} بعد. ابحث لملء بيانات تسجيل دخول أخرى.</string>
     <string name="t_bf954793f22a">لا شيء يطابق «{query}».</string>
     <string name="t_ab0ad98c7af0">لا شيء يحتاج إلى إصلاح. رائع.</string>
+    <string name="t_a306424a5f2c">لم يُستورد أي شيء.</string>
     <string name="t_e9da9deeb92d">لم يتبقَّ شيء لتجاهله</string>
     <string name="t_b7baa1d40c4e">الرقم</string>
     <string name="t_9ce3bd4224c8">حسنًا</string>
@@ -546,6 +567,14 @@
     <string name="t_b6fea5edd489">تعذّر على Plaintext حفظ بيانات تسجيل دخول لهذا الحساب في خزنة الحساب. احفظ المجموعة كالمعتاد؛ ويمكنك إضافة بيانات تسجيل الدخول بنفسك لاحقًا.</string>
     <string name="t_6956b5e25ffd">لم يجد Plaintext كلمة مرور لحفظها.</string>
     <string name="t_491e1ed4b81e">يقدّم Plaintext مفاتيح المرور الخاصة بك إلى التطبيقات والمتصفحات. لإيقاف ذلك، ابحث عن «كلمات المرور ومفاتيح المرور والحسابات» في إعدادات النظام.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="few">استورد Plaintext {n} عناصر قبل أن يُقفل.</item>
+        <item quantity="many">استورد Plaintext {n} عنصرًا قبل أن يُقفل.</item>
+        <item quantity="one">استورد Plaintext عنصرًا واحدًا قبل أن يُقفل.</item>
+        <item quantity="other">استورد Plaintext {n} عنصر قبل أن يُقفل.</item>
+        <item quantity="two">استورد Plaintext عنصرين قبل أن يُقفل.</item>
+        <item quantity="zero">لم يستورد Plaintext أي عنصر قبل أن يُقفل.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext مقفل.</string>
     <string name="t_f8123171f04e">Plaintext هو خدمة الملء التلقائي لديك. للتبديل إلى خدمة أخرى، ابحث عن «خدمة الملء التلقائي» في إعدادات النظام.</string>
     <string name="t_64b9f0bd37a1">أُقفل Plaintext قبل أن يتمكن من ملء بيانات تسجيل الدخول. حاول مرة أخرى.</string>
@@ -554,6 +583,7 @@
     <string name="t_60361816896c">أُقفل Plaintext قبل أن يتمكن من عرض رموز الاسترداد الجديدة، لذا قد لا تعمل الرموز القديمة بعد الآن. أنشئ رموزًا جديدة مرة أخرى من الإعدادات ← حسابك.</string>
     <string name="t_89568425af71">أُقفل Plaintext قبل استيراد عناصر التطبيق الآخر. اختر «الاستيراد من تطبيق آخر» مجددًا.</string>
     <string name="t_2f815c9ce325">أُقفل Plaintext قبل اكتمال تسجيل الدخول. حاول مرة أخرى.</string>
+    <string name="t_5dc9096a09a1">أُقفل Plaintext أثناء الاستيراد، لذا قد يكون بعضها مفقودًا. تحقّق من عناصرك قبل استيراد ذلك الملف مجددًا، واحتفظ بالملف حتى ذلك الحين.</string>
     <string name="t_a10022b87797">أُقفل Plaintext في هذه الأثناء. سجّل الدخول مجددًا.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="few">أُقفل Plaintext أثناء نقل {n} عناصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
@@ -565,6 +595,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">أُقفل Plaintext. افتح قفله أولًا، ثم أضف الحساب.</string>
     <string name="t_6ab61e9bcb77">يحتاج Plaintext إلى الكاميرا لمسح الرمز. اسمح بها في إعدادات Android الخاصة بـ Plaintext.</string>
+    <string name="t_b0d09d6ecd22">يقرأ Plaintext الملف أولًا ويعرض محتواه قبل استيراد أي شيء. من KeePass أو KeePassXC، صدّر ملف CSV.</string>
     <string name="t_2e95c542fc31">يستخدم Plaintext تشفير ما بعد الكم: تُحكم مفاتيح الخزنات بـ ML-KEM-768 + X25519، وتستخدم التواقيع ML-DSA-65 + Ed25519، ويوفّر HTTPS تبادل المفاتيح X25519MLKEM768. تُشفَّر خزناتك على أجهزتك، ولا يحتفظ بها Plaintext Cloud أو خادمك الخاص إلا نصًا مشفّرًا، فلا يستطيع أي مخترق قراءتها أو كسر كلمة مرورك دون اتصال. لكن الخادم يرى أسماء المستخدمين وأسماء الأجهزة وعناوين IP ومن يشارك أي خزنة وأعداد العناصر وأحجامها وتوقيتاتها.</string>
     <string name="t_cbcea61077d2">تمت مقاطعة Plaintext، وربما حُفظ مفتاح المرور رغم ذلك. جرّب تسجيل الدخول به قبل أن تنشئ مفتاح مرور آخر.</string>
     <string name="t_2203cf167fc3">تمت مقاطعة Plaintext. حاول مرة أخرى.</string>
@@ -575,6 +606,7 @@
     <string name="t_7b1acb5bb38d">المفتاح الخاص</string>
     <string name="t_affb45c46864">المفتاح العام</string>
     <string name="t_137cd49fdcf5">أرسل تغييراتك المعلّقة أولًا.</string>
+    <string name="t_65b410ce59b4">وضع كل شيء في</string>
     <string name="t_7e1db5c2ae71">جارٍ إعادة تشفير المرفقات لـ {name} ({done} من {total})…</string>
     <string name="t_8d6e3b3596cc">اقرأ المزيد على {host}</string>
     <string name="t_76eec760c9b6">المستخدمة مؤخرًا</string>
@@ -637,6 +669,7 @@
     <string name="t_c0ae8f6ea841">تم الحفظ</string>
     <string name="t_02ca267a10e0">تم حفظ {name}</string>
     <string name="t_9d4af6906a17">تم الحفظ.</string>
+    <string name="t_a96748a98b78">جارٍ حفظ العناصر {done} من {total}</string>
     <string name="t_56a2285c5b11">جارٍ الحفظ…</string>
     <string name="t_e7d8c30678ab">مسح رمز QR</string>
     <string name="t_ca2de0fb8b17">مسح رمز على الجهاز الجديد</string>
@@ -736,6 +769,7 @@
     <string name="t_3da474537ac3">تخطي</string>
     <string name="t_f9e9b17dbcf7">ترخيص برمجيات</string>
     <string name="t_bd0410c8d9c9">تراخيص البرمجيات</string>
+    <string name="t_0ff9e8b1dd12">ربما لم يصل بعضها إلى الخادم. تحقّق من عناصرك قبل استيراد ذلك الملف مجددًا، واحتفظ بالملف حتى ذلك الحين.</string>
     <string name="t_4244e822a06c">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="t_57821e0d59aa">الترتيب حسب آخر تغيير</string>
     <string name="t_22a35fbebff4">الشيفرة المصدرية</string>
@@ -743,8 +777,21 @@
     <string name="t_f70345192d6e">ابدأ بالخادم الذي عليه حسابك. تجد اسمه في مجموعة الطوارئ.</string>
     <string name="t_a72502067518">الولاية</string>
     <string name="t_46edb354afc5">ما زال الاتصال بـ {server} جاريًا…</string>
+    <string name="t_1e7d81963dff">ما زال استيراد الملف الأخير جاريًا</string>
     <string name="t_fb382e1ef4f5">ما زال نقل العناصر الأخيرة جاريًا</string>
+    <string name="t_9e253470c876">إيقاف</string>
+    <string name="t_1237ec71603e">إيقاف الاستيراد</string>
+    <string name="t_1d4ab3bd8cf7">هل تريد إيقاف الاستيراد؟</string>
     <string name="t_2e9e7642a979">إيقاف الانتظار</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="few">توقف بعد {done} من {n} عناصر</item>
+        <item quantity="many">توقف بعد {done} من {n} عنصرًا</item>
+        <item quantity="one">توقف بعد {done} من عنصر واحد</item>
+        <item quantity="other">توقف بعد {done} من {n} عنصر</item>
+        <item quantity="two">توقف بعد {done} من عنصرين</item>
+        <item quantity="zero">توقف بعد {done} من {n} عنصر</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">جارٍ الإيقاف بعد هذا العنصر…</string>
     <string name="t_cf8468705371">قوية</string>
     <string name="t_d6981f74767d">الاشتراك</string>
     <string name="t_25e4996c235a">الاشتراك مقابل {price}</string>
@@ -786,6 +833,8 @@
     </plurals>
     <string name="t_d21476b25a38">تبادل الرموز مع جهاز سجّلت الدخول عليه من قبل، أو امسح الرمز الموجود في مجموعة الطوارئ.\n\nليس معك جهاز آخر؟ اكتب المفتاح السري من مجموعتك. مع كلمة مرورك، هذا كل ما يحتاج إليه الجهاز الجديد.</string>
     <string name="t_22ad664e9eb9">رموز</string>
+    <string name="t_e5d1e07dc16c">جارٍ مزامنة {name}…</string>
+    <string name="t_221ca63005ea">جارٍ المزامنة…</string>
     <string name="t_848eed0fbd54">الوسوم</string>
     <string name="t_ea127dce49e5">سحب</string>
     <string name="t_7061690be26e">سحب {vault} منه</string>
@@ -798,6 +847,7 @@
     <string name="t_0749866c9029">ينتمي هذا المفتاح السري إلى {name}، وهو موجود بالفعل على هذا الهاتف. افتح قفل Plaintext أولًا، ثم أضفه مجددًا من الإعدادات.</string>
     <string name="t_fc908595ab32">هذا المفتاح السري مكتوب بشكل خاطئ. يبدأ بـ A1 وتجده في مجموعة الطوارئ.</string>
     <string name="t_7d06eabcf4bd">يحتوي هذا الرمز على مفتاحك السري، فلا تُظهره إلا لأجهزتك أنت.</string>
+    <string name="t_6b3ed591cc7d">يتجاوز حجم هذا الملف 1 GB، وهو أكبر من أن يكون ملف تصدير. تحقّق من أنك اخترت الملف الصحيح.</string>
     <string name="t_80e5378beebd">رمز الدعوة هذا مكتوب بشكل خاطئ. اطلب رمزًا جديدًا.</string>
     <string name="t_57e155d00616">هذا ليس رمز تسجيل دخول إلى Plaintext.</string>
     <string name="t_a9740f0161cc">هذا ليس رمز تحقق من Plaintext.</string>
@@ -852,6 +902,7 @@
     <string name="t_e92547f65343">تبقى تغطية الفريق له مدةً تساوي مدة بقائه فيه، حتى 30 يومًا، ثم تسري خطته الخاصة. وتبقى عناصره ملكًا له.</string>
     <string name="t_34fd82543ae3">سيديره هو من ذلك الحين.</string>
     <string name="t_7a3f9553dafa">كانت كلها في {name} من قبل.</string>
+    <string name="t_8a1f94af4a29">إنها في خزناتك.</string>
     <string name="t_ea8ff1a98943">لدى حساب Google هذا اشتراك في Plaintext بالفعل. أدِره من الاشتراكات في Google Play، أو اشترِ بحساب Google آخر.</string>
     <string name="t_60a680bf4e99">لدى حساب Google هذا اشتراك في Plaintext بالفعل. افتح الإعدادات ← حسابك مجددًا بعد اكتمال المزامنة، أو أدِره من Google Play.</string>
     <string name="t_d03545c86e1f">يدفع حساب Google هذا بالفعل مقابل حساب Plaintext آخر. ألغِ ذلك الاشتراك أولًا من «إدارة الاشتراك» في ذلك الحساب، أو اشترِ بحساب Google آخر.</string>
@@ -960,6 +1011,7 @@
     <string name="t_5a3981a12baf">حتى {date}</string>
     <string name="t_621521f9a878">بلا عنوان</string>
     <string name="t_ee3bdd54c8fa">هل تريد تحديث كلمة المرور المحفوظة؟</string>
+    <string name="t_6a9c8704c059">جارٍ رفع المرفقات {done} من {total} ({size} من {total_size})</string>
     <string name="t_1d4d43cc6f3a">استخدام</string>
     <string name="t_2c46f1f27ed5">استخدام getplaintext.org</string>
     <string name="t_377f415dafbf">استخدامه</string>
@@ -982,6 +1034,7 @@
     <string name="t_3f5615577edd">الخزنة {id}.</string>
     <string name="t_dcbd796de262">الخزنات</string>
     <string name="t_4d756d86cd96">الخزنات والمشاركة</string>
+    <string name="t_ed4784fd9b2d">خزنات بالأسماء نفسها</string>
     <string name="t_6d5f5f12427f">رمز التحقق</string>
     <string name="t_aed3b8c6a7c0">تم التحقق</string>
     <string name="t_dda6ac27b9d3">تحقّق</string>
@@ -999,6 +1052,7 @@
     <string name="t_70cc44518639">أما ما يمكنه رؤيته، ومقارنة القيم، وحدود الوسوم، فلا تسري إلا في أدوات Plaintext نفسها. يفتح مفتاحه كل خزنة بالكامل، لذا يمكن لشيفرة خاصة به قراءة كل ما فيها.</string>
     <string name="t_01708aeb7ff2">ما يغطيه الدفع عن الفريق. أزل أحدًا أولًا لتنزل إلى أقل من عدد الأشخاص فيه.</string>
     <string name="t_45dda0cb4d44">أين خزناتك؟</string>
+    <string name="t_991367efc145">إلى أين يذهب</string>
     <string name="t_47b45c329e6b">من قرأها، ومن حفظ عناصر أو حذفها، ومن غيّر صلاحيات الوصول</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">شبكات Wi-Fi</string>
@@ -1006,11 +1060,15 @@
     <string name="t_90c2a9ec2462">عبر Google Play</string>
     <string name="t_289611081051">بشيفرة خاصة به، يمكن للوكيل المسموح له بتغيير خزنة أن يجعل عناصر تختفي منها أيضًا، كما يستطيع أي شخص مسموح له بتغييرها.</string>
     <string name="t_69b689754087">مع الأسماء فقط، يرى بصمات القيم بدلًا من القيم نفسها. يمكنه معرفة العناصر التي تشترك في كلمة مرور، لكنه لا يعرف أبدًا ما هي.</string>
+    <string name="t_89f79d7869ed">بلا خزنة</string>
     <string name="t_b973401ca0d1">بدون https، يستطيع أي شخص على شبكتك رؤية الخادم الذي تستخدمه.</string>
     <string name="t_d26d55c7f815">كلمات</string>
+    <string name="t_1173bad8af74">يمكنك استيراد هذا الملف مجددًا.</string>
     <string name="t_06c1371aa49c">يمكنك الآن قراءة {name} فقط، لذا لا يمكن إرسال هذه التغييرات الموجودة على هذا الجهاز.</string>
     <string name="t_6c6cd4313bc8">يمكنك الآن قراءة {name} فقط، لذا لا يمكن إرسال هذه التغييرات الموجودة على هذا الجهاز:</string>
     <string name="t_429958b9e617">يمكنك عرض هذه الخزنة فقط.</string>
+    <string name="t_ea9d37a148b3">يمكنك عرض {name} فقط، لذا يبدأ «إلى» على خزنتك الافتراضية.</string>
+    <string name="t_ff42d8627b0a">يمكنك عرض {name} فقط، لذا يبدأ «إلى» على {vault}.</string>
     <string name="t_2707ff878dd0">يمكنك عرض {vaults} فقط، لذا تحتفظ العناصر الموجودة فيها بالوسم.</string>
     <string name="t_8bc8a7f88b26">يمكنك الكتابة في هذه الخزنة مجددًا، لذا ستُرسل هذه التغييرات مع المزامنة التالية.</string>
     <string name="t_984843f4f19d">أنت تُحسب واحدًا منهم.</string>
@@ -1024,6 +1082,7 @@
     <string name="t_4e7015bf8a8d">وكلاؤك</string>
     <string name="t_11ee03af8a28">يُخصم الفرق من بطاقتك أو يُعاد إليها فورًا. أزل أحدًا أولًا لتنزل إلى أقل من عدد الأشخاص فيه.</string>
     <string name="t_d9238084676a">كلمة مرور Plaintext الحالية، التي تفتح بها القفل. فهي توقّع هذا التغيير، فلا يستطيع أي شخص يحمل هاتفك وهو مفتوح القفل إضافة مفتاح أمان خاص به.</string>
+    <string name="t_088f72e7b07c">خزنتك الافتراضية</string>
     <string name="t_47f2d9f42fef">بصمة مفتاحك</string>
     <string name="t_10e146b92bde">تغيّرت بصمات الأصابع أو الوجه المسجّلة، لذا أدخل كلمة مرورك مرة واحدة لإعادة تفعيل فتح القفل بالقياسات الحيوية.</string>
     <string name="t_11d914ddb00a">قد لا تعمل رموز الاسترداد القديمة بعد الآن، لذا أنشئ رموزًا جديدة مرة أخرى.</string>
@@ -1118,7 +1177,20 @@
     <string name="t_6d42441efbe6">يمكنك عرض هذه الخزنة فقط، لذا لا يمكن تغيير بيانات تسجيل الدخول هذه</string>
     <string name="t_ef114622f5b2">أنت، المالك</string>
     <string name="t_8b1c816e9c41">وكيلك</string>
+    <string name="t_ede5f74b249f">خزنتك</string>
+    <string name="t_44fde3f0ec5e">{counts} في {file}</string>
+    <string name="t_6b229899ad90">{counts} ← خزنة جديدة {name}</string>
+    <string name="t_dbf372143d98">{counts} ← خزنتك الافتراضية</string>
+    <string name="t_069420258722">{counts} ← خزنتك {name}</string>
     <string name="t_a2681c829572">يسجّل {device} الدخول: اكتب كلمة مرورك عليه</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="few">{items}، {n} مرفقات ({size})</item>
+        <item quantity="many">{items}، {n} مرفقًا ({size})</item>
+        <item quantity="one">{items}، مرفق واحد ({size})</item>
+        <item quantity="other">{items}، {n} مرفق ({size})</item>
+        <item quantity="two">{items}، مرفقان ({size})</item>
+        <item quantity="zero">{items}، بلا مرفقات ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">تم نسخ {label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="few">{label} · {n} بت</item>
@@ -1128,6 +1200,7 @@
         <item quantity="two">{label} · {n} بت</item>
         <item quantity="zero">{label} · {n} بت</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} و{last}</string>
     <string name="t_bac05770bc26">{name} (يمكنه العرض)</string>
     <string name="t_3216b4c3b451">لدى {name} وصول بالفعل إلى كل خزنة يمكنك مشاركتها.\n\nلتغيير ما يمكنه فعله، شارك تلك الخزنة معه مجددًا من «الأعضاء» في الخزنة.</string>
     <string name="t_8d99d6021392">يمكن لـ {name} عرضها الآن</string>

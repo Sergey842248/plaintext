@@ -705,8 +705,6 @@
  "It's taken off this item on all your devices.": "它会从你所有设备上的此项目中移除。",
  "Item": "项目",
  "Items": "项目",
- "Items go into vaults with the same names as in your old password manager.": "项目会存入与旧密码管理器中同名的保险库。",
- "Items go into your default vault.": "项目会存入你的默认保险库。",
  "Items people send you and your agents’ requests show up here.": "别人发给你的项目和你的智能体的请求会显示在这里。",
  "Items show up here as Watchtower finds something to fix.": "Watchtower 发现需要修复的问题时，相关项目会显示在这里。",
  "Its child agent goes too, with its copies.": "它的子智能体及其副本也会一并移除。",

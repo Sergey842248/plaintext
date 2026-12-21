@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">正在将 {n} 个项目复制到 {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">无法导入</string>
     <string name="t_f25ad10c21e7">无法导入：表头中找不到密码列或备注列。</string>
     <string name="t_e67cb07460d4">无法导入：export.data 超过 256 MB。</string>
     <string name="t_0312897387bb">无法导入：.1pux 文件中没有 export.data。</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">无法使用此安全密钥（{error}）。请重试。</string>
     <string name="t_125a72c01a6e">无法使用此安全密钥：{error}</string>
     <string name="t_7a56d8ef67aa">无法连接 Have I Been Pwned，因此泄露检查未能完成。请检查网络连接后重试。</string>
+    <string name="t_92c1012b556f">无法读取该文件。请确认你能打开它，然后重试。</string>
     <string name="t_d523ebbd1014">国家/地区</string>
     <string name="t_6e157c5da441">创建</string>
     <string name="t_8b1e3ed7772c">创建链接</string>
     <string name="t_c7765429f4e0">改为创建新账户</string>
     <string name="t_aaf374479756">创建账户</string>
     <string name="t_4046b5818208">创建你的账户</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">创建 {n} 个保险库并导入</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">创建于 {created} · 更新于 {updated}</string>
     <string name="t_8bede3eae88d">凭据</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">导入</string>
     <string name="t_f1c5b7962754">从 1Password、Bitwarden、CSV 或 Credential Exchange 导入</string>
     <string name="t_6a5c9a451744">从其他应用导入</string>
+    <string name="t_2f48dcac36fd">导入到 {name}</string>
+    <string name="t_5d91aca40b34">导入到 {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">已导入 {n} 个项目。</item>
     </plurals>
+    <string name="t_207d33685f3d">再次导入此文件会把它们添加两次：请手动添加缺少的内容，或删除已导入的内容后重新导入。</string>
+    <string name="t_820599da89a1">正在导入…</string>
     <string name="t_669b2e12b4d4">30 天后</string>
     <string name="t_06c9925cbc1b">一天后</string>
     <string name="t_1dc93741a97a">一周后</string>
     <string name="t_7e237696233b">一小时后</string>
     <string name="t_091bcc1746c0">位于 {vault}</string>
     <string name="t_44caf74675ce">收件箱</string>
+    <string name="t_d937d21f8115">导入到</string>
     <string name="t_b136609f0684">邀请</string>
     <string name="t_21b2044eee61">邀请和停用用户</string>
     <string name="t_e91cf27d1adf">邀请码</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">它并未为 {name} 保存。仅当你确实在这里使用它时才填充。</string>
     <string name="t_3ed594a48ab8">你在团队中待了多久，它就继续为你的方案付费多久，最多 30 天，之后改用你自己的方案。你的项目仍归你所有。</string>
     <string name="t_686a244a9aee">它会以对方的密钥加密后送到对方的收件箱。附件会留在你的保险库中。</string>
+    <string name="t_c20639afb21b">它创建了保险库 {name}。</string>
+    <string name="t_45e6d03206c4">它创建了保险库 {names}。</string>
     <string name="t_a6fa2a9d7b6e">之后将由该团队为你的方案付费。你自己的订阅会继续，直到你在购买的地方取消它。</string>
     <string name="t_1ca7b4aa201c">它只能看到名称，所以请像上面那样，只为助手提供 Plaintext MCP 服务器（命令 plaintext，参数 mcp，并带上前两个变量）。\n\n不要给它 shell 或文件访问权限：有了 shell，它就可以用密钥读取内容。</string>
+    <string name="t_83b83cbe891b">它会在处理完当前项目后停止。届时已导入的内容会留在你的保险库中，因此再次导入此文件会把这些项目添加两次。</string>
     <string name="t_ba954c3b8032">它只能使用一次，有效期 7 天，供 Plaintext 新用户使用：用它注册会邀请对方加入你的团队，并让你们互相验证。</string>
     <string name="t_9c685cd04efe">它会连同附件和历史记录从所有设备上消失。此操作无法撤销。</string>
     <string name="t_820e642b5197">它印在你的紧急工具包上，以 A1 开头。短横线和大小写无关紧要。</string>
     <string name="t_984ca5b535a7">它会从你所有设备上的此项目中移除。</string>
     <string name="t_ecdda59aea5e">项目</string>
     <string name="t_44d25b5d1b6d">项目</string>
-    <string name="t_d81157786082">项目会存入与旧密码管理器中同名的保险库。</string>
-    <string name="t_582d43c4c6fb">项目会存入你的默认保险库。</string>
     <string name="t_48ed1bb3eb9d">别人发给你的项目和你的智能体的请求会显示在这里。</string>
     <string name="t_c7076d83d820">它的密钥将在所有地方失效。此操作无法撤销；如果以后还需要，请新建一个智能体。</string>
     <string name="t_5a911edd28e0">它的方案会随之结束，订阅也会立即取消。在 Plaintext Cloud 上，如果你用付款时的邮箱地址写信给 support@borodutch.com，剩余的已付费时长会退款。</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">我已保存</string>
     <string name="t_e0d73143de80">加入</string>
     <string name="t_25899314087c">加入 {owner} 的团队“{team}”？</string>
+    <string name="t_ac223791bce0">请保持 Plaintext 打开，直到完成。</string>
     <string name="t_d4d9e382a983">继续编辑</string>
     <string name="t_7316dde8553a">请保持安全密钥贴近…</string>
+    <string name="t_af3e5291ec27">继续导入</string>
     <string name="t_bf0336c8effb">安全密钥 PIN 码</string>
     <string name="t_ed21aabe68df">它所在的保险库、它可以更改的内容、仅“添加新项目”以及“先询问我”，都由密钥和服务器强制执行。</string>
     <string name="t_89b86ab0e66f">语言</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">请先另建一个用于共享的保险库。\n\n你的账户保险库无法共享：它存有你的 Plaintext 账户的登录信息。</string>
     <string name="t_321c8b300bc5">生成新恢复码</string>
     <string name="t_6851e28fc55b">创建团队</string>
+    <string name="t_e534ed179152">将创建 {names}</string>
+    <string name="t_9383d0da838e">正在创建保险库…</string>
     <string name="t_056b2db8eac7">数据格式有误。</string>
     <string name="t_5c9a858e1b79">管理订阅</string>
     <string name="t_7a88b2371d9a">会员编号</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">还没有为 {name} 保存任何内容。可搜索并填充其他登录信息。</string>
     <string name="t_bf954793f22a">没有与“{query}”匹配的内容。</string>
     <string name="t_ab0ad98c7af0">没有需要修复的问题。很好。</string>
+    <string name="t_a306424a5f2c">没有导入任何内容。</string>
     <string name="t_e9da9deeb92d">没有可丢弃的内容了</string>
     <string name="t_b7baa1d40c4e">号码</string>
     <string name="t_9ce3bd4224c8">好</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">Plaintext 未能在你的账户保险库中保存此账户的登录信息。请照常保存工具包；你可以稍后自行添加这条登录信息。</string>
     <string name="t_6956b5e25ffd">Plaintext 没有找到要保存的密码。</string>
     <string name="t_491e1ed4b81e">Plaintext 会向应用和浏览器提供你的通行密钥。要关闭此功能，请在系统设置中查找“密码、通行密钥和账号”。</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintext 在锁定前已导入 {n} 个项目。</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext 已锁定。</string>
     <string name="t_f8123171f04e">Plaintext 是你的自动填充服务。要切换到其他服务，请在系统设置中查找“自动填充服务”。</string>
     <string name="t_64b9f0bd37a1">Plaintext 在填充登录信息之前锁定了。请重试。</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">Plaintext 在显示你的新恢复码之前锁定了，因此旧的恢复码可能已失效。请在“设置”→你的账户中再次生成新的恢复码。</string>
     <string name="t_89568425af71">Plaintext 在导入另一个应用的项目之前锁定了。请再次选择“从其他应用导入”。</string>
     <string name="t_2f815c9ce325">登录完成前 Plaintext 已锁定。请重试。</string>
+    <string name="t_5dc9096a09a1">Plaintext 在导入期间锁定了，因此部分内容可能缺失。再次导入该文件前，请先检查你的项目，在此之前请保留该文件。</string>
     <string name="t_a10022b87797">Plaintext 在此期间已锁定。请重新登录。</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">Plaintext 在将 {n} 个项目移至 {name} 时锁定了，当时已移动 {moved} 个。已复制过去的项目现在会完成移动；其余项目留在原处。</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext 已锁定。请先解锁，然后添加账户。</string>
     <string name="t_6ab61e9bcb77">Plaintext 需要使用相机来扫描码。请在 Android 设置中允许 Plaintext 使用相机。</string>
+    <string name="t_b0d09d6ecd22">Plaintext 会先读取文件，在导入任何内容之前向你显示其中的内容。如果来自 KeePass 或 KeePassXC，请导出 CSV 文件。</string>
     <string name="t_2e95c542fc31">Plaintext 使用后量子密码学：保险库密钥用 ML-KEM-768 + X25519 封装，签名使用 ML-DSA-65 + Ed25519，HTTPS 提供 X25519MLKEM768。你的保险库在你的设备上加密，Plaintext Cloud 或你自己的服务器只以密文形式保存它们，因此任何入侵者都无法读取它们，也无法离线破解你的密码。服务器确实能看到用户名、设备名称、IP 地址、谁共享了哪个保险库、项目数量、大小和时间。</string>
     <string name="t_cbcea61077d2">Plaintext 被中断了，但通行密钥可能已经保存。请先尝试用它登录，再创建新的通行密钥。</string>
     <string name="t_2203cf167fc3">Plaintext 被中断了。请重试。</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">私钥</string>
     <string name="t_affb45c46864">公钥</string>
     <string name="t_137cd49fdcf5">请先发送你待处理的更改。</string>
+    <string name="t_65b410ce59b4">全部导入到</string>
     <string name="t_7e1db5c2ae71">正在为 {name} 重新加密附件（第 {done} 个，共 {total} 个）…</string>
     <string name="t_8d6e3b3596cc">在 {host} 上了解更多</string>
     <string name="t_76eec760c9b6">最近使用</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">已保存</string>
     <string name="t_02ca267a10e0">已保存 {name}</string>
     <string name="t_9d4af6906a17">已保存。</string>
+    <string name="t_a96748a98b78">正在保存项目：第 {done} 个，共 {total} 个</string>
     <string name="t_56a2285c5b11">正在保存…</string>
     <string name="t_e7d8c30678ab">扫描 QR 码</string>
     <string name="t_ca2de0fb8b17">在新设备上扫描码</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">跳过</string>
     <string name="t_f9e9b17dbcf7">软件许可证</string>
     <string name="t_bd0410c8d9c9">软件许可证</string>
+    <string name="t_0ff9e8b1dd12">其中一部分可能还没有到达服务器。再次导入该文件前，请先检查你的项目，在此之前请保留该文件。</string>
     <string name="t_4244e822a06c">出了点问题。请重试。</string>
     <string name="t_57821e0d59aa">按最近更改排序</string>
     <string name="t_22a35fbebff4">源代码</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">先选择你的账户所在的服务器。你的紧急工具包上写有它。</string>
     <string name="t_a72502067518">州/省</string>
     <string name="t_46edb354afc5">仍在连接 {server}…</string>
+    <string name="t_1e7d81963dff">仍在导入上一个文件</string>
     <string name="t_fb382e1ef4f5">仍在移动上一批项目</string>
+    <string name="t_9e253470c876">停止</string>
+    <string name="t_1237ec71603e">停止导入</string>
+    <string name="t_1d4ab3bd8cf7">停止导入？</string>
     <string name="t_2e9e7642a979">停止等待</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">已在 {n} 个项目中的第 {done} 个之后停止</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">将在此项目之后停止…</string>
     <string name="t_cf8468705371">强</string>
     <string name="t_d6981f74767d">订阅</string>
     <string name="t_25e4996c235a">订阅：{price}</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">与已登录的设备互扫码，或扫描紧急工具包上的码。\n\n身边没有其他设备？请输入工具包上的秘密密钥。加上你的密码，新设备只需要这些。</string>
     <string name="t_22ad664e9eb9">符号</string>
+    <string name="t_e5d1e07dc16c">正在同步 {name}…</string>
+    <string name="t_221ca63005ea">正在同步…</string>
     <string name="t_848eed0fbd54">标签</string>
     <string name="t_ea127dce49e5">收回</string>
     <string name="t_7061690be26e">收回 {vault}</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">该秘密密钥属于 {name}，而该账户已在此手机上。请先解锁 Plaintext，然后从“设置”中重新添加。</string>
     <string name="t_fc908595ab32">该秘密密钥输入有误。它以 A1 开头，印在你的紧急工具包上。</string>
     <string name="t_7d06eabcf4bd">此码包含你的秘密密钥，所以只向你自己的设备出示。</string>
+    <string name="t_6b3ed591cc7d">该文件超过 1 GB，太大了，不可能是导出文件。请检查你选的文件是否正确。</string>
     <string name="t_80e5378beebd">该邀请码输入有误。请索要一个新的。</string>
     <string name="t_57e155d00616">这不是 Plaintext 登录码。</string>
     <string name="t_a9740f0161cc">这不是 Plaintext 验证码。</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">对方在团队中待了多久，就继续享有多久的团队付费，最多 30 天，之后改用其自己的方案。其项目仍归其所有。</string>
     <string name="t_34fd82543ae3">此后由对方管理。</string>
     <string name="t_7a3f9553dafa">它们已全部在 {name} 中。</string>
+    <string name="t_8a1f94af4a29">它们已在你的保险库中。</string>
     <string name="t_ea8ff1a98943">此 Google 账户已有 Plaintext 订阅。请在 Google Play 的订阅中管理它，或使用其他 Google 账户购买。</string>
     <string name="t_60a680bf4e99">此 Google 账户已有 Plaintext 订阅。同步完成后请重新打开“设置”→你的账户，或在 Google Play 中管理它。</string>
     <string name="t_d03545c86e1f">此 Google 账户已在为另一个 Plaintext 账户付费。请先在那个账户的“管理订阅”中取消该订阅，或使用其他 Google 账户购买。</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">至 {date}</string>
     <string name="t_621521f9a878">无标题</string>
     <string name="t_ee3bdd54c8fa">更新已保存的密码？</string>
+    <string name="t_6a9c8704c059">正在上传附件：第 {done} 个，共 {total} 个（{size}/{total_size}）</string>
     <string name="t_1d4d43cc6f3a">使用</string>
     <string name="t_2c46f1f27ed5">使用 getplaintext.org</string>
     <string name="t_377f415dafbf">使用方法</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">保险库 {id}。</string>
     <string name="t_dcbd796de262">保险库</string>
     <string name="t_4d756d86cd96">保险库和共享</string>
+    <string name="t_ed4784fd9b2d">同名保险库</string>
     <string name="t_6d5f5f12427f">安全码</string>
     <string name="t_aed3b8c6a7c0">已验证</string>
     <string name="t_dda6ac27b9d3">验证</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">它可以查看的内容、比较值和标签限制，只在 Plaintext 自己的工具中有效。它的密钥能打开每个完整的保险库，因此它自己的代码可以读取其中的所有内容。</string>
     <string name="t_01708aeb7ff2">团队付费所购买的席位。要减到少于当前成员人数，请先移除成员。</string>
     <string name="t_45dda0cb4d44">你的保险库在哪里？</string>
+    <string name="t_991367efc145">导入位置</string>
     <string name="t_47b45c329e6b">谁读取了它、保存或删除了项目，以及更改了访问权限</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 网络</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">通过 Google Play</string>
     <string name="t_289611081051">借助自己的代码，可以更改保险库的智能体也能让其中的项目消失，就像任何可以更改该保险库的人一样。</string>
     <string name="t_69b689754087">在“仅名称”模式下，它看到的是值的数字指纹，而不是值本身。它能知道哪些项目使用了相同的密码，但永远无法知道密码是什么。</string>
+    <string name="t_89f79d7869ed">无保险库</string>
     <string name="t_b973401ca0d1">如果不使用 https，你网络中的任何人都能看到你使用的是哪个服务器。</string>
     <string name="t_d26d55c7f815">单词</string>
+    <string name="t_1173bad8af74">你可以再次导入此文件。</string>
     <string name="t_06c1371aa49c">你现在只能读取 {name}，因此此设备上的这些更改无法发送。</string>
     <string name="t_6c6cd4313bc8">你现在只能读取 {name}，因此此设备上的以下更改无法发送：</string>
     <string name="t_429958b9e617">你只能查看此保险库。</string>
+    <string name="t_ea9d37a148b3">你只能查看 {name}，因此“导入到”默认为你的默认保险库。</string>
+    <string name="t_ff42d8627b0a">你只能查看 {name}，因此“导入到”默认为 {vault}。</string>
     <string name="t_2707ff878dd0">你只能查看 {vaults}，因此其中的项目会保留该标签。</string>
     <string name="t_8bc8a7f88b26">你又可以写入此保险库了，因此这些更改会在下次同步时发送。</string>
     <string name="t_984843f4f19d">你自己也算一个。</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">你的智能体</string>
     <string name="t_11ee03af8a28">差额会立即从你的卡中扣除或退回。要减到少于当前成员人数，请先移除成员。</string>
     <string name="t_d9238084676a">你当前的 Plaintext 密码，即你用来解锁的密码。它会为此更改签名，因此拿到你已解锁手机的人无法添加他们自己的安全密钥。</string>
+    <string name="t_088f72e7b07c">你的默认保险库</string>
     <string name="t_47f2d9f42fef">你的密钥指纹</string>
     <string name="t_10e146b92bde">你的指纹或人脸已更改，请输入一次密码以重新开启生物识别解锁。</string>
     <string name="t_11d914ddb00a">你的旧恢复码可能已失效，请再次生成新的恢复码。</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">你只能查看此保险库，因此无法更改此登录信息</string>
     <string name="t_ef114622f5b2">你（所有者）</string>
     <string name="t_8b1c816e9c41">你的智能体</string>
+    <string name="t_ede5f74b249f">你的保险库</string>
+    <string name="t_44fde3f0ec5e">{file} 中有 {counts}</string>
+    <string name="t_6b229899ad90">{counts} → 新保险库 {name}</string>
+    <string name="t_dbf372143d98">{counts} → 你的默认保险库</string>
+    <string name="t_069420258722">{counts} → 你的保险库 {name}</string>
     <string name="t_a2681c829572">{device} 正在登录：请在那台设备上输入你的密码</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items}，{n} 个附件（{size}）</item>
+    </plurals>
     <string name="t_ded87707a20a">已复制{label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n} 位</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} 和 {last}</string>
     <string name="t_bac05770bc26">{name}（可查看）</string>
     <string name="t_3216b4c3b451">{name} 已经可以访问你能共享的所有保险库。\n\n要更改它的权限，请在该保险库的“成员”中再次与它共享。</string>
     <string name="t_8d99d6021392">{name} 现在可以查看它了</string>

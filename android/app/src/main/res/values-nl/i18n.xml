@@ -135,6 +135,7 @@
         <item quantity="one">{n} item kopiëren naar {name}…</item>
         <item quantity="other">{n} items kopiëren naar {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Importeren lukte niet</string>
     <string name="t_f25ad10c21e7">Importeren lukte niet: geen kolom voor wachtwoord of notities gevonden in de koprij.</string>
     <string name="t_e67cb07460d4">Importeren lukte niet: export.data is groter dan 256 MB.</string>
     <string name="t_0312897387bb">Importeren lukte niet: geen export.data in het .1pux-bestand.</string>
@@ -156,12 +157,17 @@
     <string name="t_a11052f25958">Kon deze beveiligingssleutel niet gebruiken ({error}). Probeer het opnieuw.</string>
     <string name="t_125a72c01a6e">Kon deze beveiligingssleutel niet gebruiken: {error}</string>
     <string name="t_7a56d8ef67aa">Kon Have I Been Pwned niet bereiken, dus de controle op datalekken is niet afgerond. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="t_92c1012b556f">Kon dat bestand niet lezen. Controleer of je het kunt openen en probeer het opnieuw.</string>
     <string name="t_d523ebbd1014">Land</string>
     <string name="t_6e157c5da441">Aanmaken</string>
     <string name="t_8b1e3ed7772c">Link aanmaken</string>
     <string name="t_c7765429f4e0">Liever een nieuw account aanmaken</string>
     <string name="t_aaf374479756">Account aanmaken</string>
     <string name="t_4046b5818208">Maak je account aan</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="one">{n} kluis aanmaken en importeren</item>
+        <item quantity="other">{n} kluizen aanmaken en importeren</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Aangemaakt op {created} · Bijgewerkt op {updated}</string>
     <string name="t_8bede3eae88d">Toegangsgegevens</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -290,16 +296,21 @@
     <string name="t_d6fbc9d2bdd5">Importeren</string>
     <string name="t_f1c5b7962754">Importeren uit 1Password, Bitwarden, CSV of Credential Exchange</string>
     <string name="t_6a5c9a451744">Importeren uit een andere app</string>
+    <string name="t_2f48dcac36fd">Importeren naar {name}</string>
+    <string name="t_5d91aca40b34">Importeren naar {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="one">{n} item geïmporteerd.</item>
         <item quantity="other">{n} items geïmporteerd.</item>
     </plurals>
+    <string name="t_207d33685f3d">Als je dit bestand opnieuw importeert, worden ze dubbel toegevoegd: voeg wat ontbreekt met de hand toe, of verwijder wat is geïmporteerd en importeer het opnieuw.</string>
+    <string name="t_820599da89a1">Importeren…</string>
     <string name="t_669b2e12b4d4">Over 30 dagen</string>
     <string name="t_06c9925cbc1b">Over een dag</string>
     <string name="t_1dc93741a97a">Over een week</string>
     <string name="t_7e237696233b">Over een uur</string>
     <string name="t_091bcc1746c0">In {vault}</string>
     <string name="t_44caf74675ce">Inbox</string>
+    <string name="t_d937d21f8115">Naar</string>
     <string name="t_b136609f0684">Uitnodigen</string>
     <string name="t_21b2044eee61">Personen uitnodigen en uitschakelen</string>
     <string name="t_e91cf27d1adf">Uitnodigingscode</string>
@@ -317,16 +328,17 @@
     <string name="t_a9934aa7b31f">Het is niet opgeslagen voor {name}. Vul het alleen in als je het hier gebruikt.</string>
     <string name="t_3ed594a48ab8">Het team blijft je plan betalen zolang je erin zat, tot 30 dagen, en daarna geldt je eigen plan. Je items blijven van jou.</string>
     <string name="t_686a244a9aee">Het komt in diens Inbox terecht, versleuteld met diens sleutel. Bijlagen blijven in je kluis.</string>
+    <string name="t_c20639afb21b">De kluis {name} is aangemaakt.</string>
+    <string name="t_45e6d03206c4">De kluizen {names} zijn aangemaakt.</string>
     <string name="t_a6fa2a9d7b6e">Het team betaalt dan voor je plan. Een eigen abonnement loopt door tot je het opzegt waar je het hebt afgesloten.</string>
     <string name="t_1ca7b4aa201c">Hij ziet alleen namen, dus geef de assistent alleen de MCP-server van Plaintext (opdracht plaintext, argument mcp, met de eerste twee variabelen), zoals hierboven.\n\nGeef hem geen shell- of bestandstoegang: met een shell zou hij de sleutel kunnen gebruiken om de inhoud te lezen.</string>
+    <string name="t_83b83cbe891b">Het stopt na het item waar het mee bezig is. Wat tot dan is geïmporteerd, blijft in je kluizen, dus als je dit bestand opnieuw importeert, worden die items dubbel toegevoegd.</string>
     <string name="t_ba954c3b8032">Hij werkt één keer, 7 dagen lang, voor iemand die nieuw is bij Plaintext: wie zich ermee aanmeldt, wordt uitgenodigd voor je team, en jullie hebben elkaar dan meteen geverifieerd.</string>
     <string name="t_9c685cd04efe">Het verdwijnt van alle apparaten, met de bijlagen en geschiedenis. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="t_820e642b5197">Hij staat op je noodkit en begint met A1. Streepjes en hoofdletters maken niet uit.</string>
     <string name="t_984ca5b535a7">Het wordt op al je apparaten uit dit item gehaald.</string>
     <string name="t_ecdda59aea5e">Item</string>
     <string name="t_44d25b5d1b6d">Items</string>
-    <string name="t_d81157786082">Items komen in kluizen met dezelfde namen als in je oude wachtwoordmanager.</string>
-    <string name="t_582d43c4c6fb">Items komen in je standaardkluis.</string>
     <string name="t_48ed1bb3eb9d">Items die anderen je sturen en verzoeken van je agents verschijnen hier.</string>
     <string name="t_c7076d83d820">De sleutel werkt dan nergens meer. Dit kan niet ongedaan worden gemaakt; maak een nieuwe agent als je er weer een nodig hebt.</string>
     <string name="t_5a911edd28e0">Het plan stopt dan ook, en een abonnement wordt meteen opgezegd. Op Plaintext Cloud krijg je de resterende betaalde tijd terug als je mailt naar support@borodutch.com vanaf het e-mailadres waarmee je hebt betaald.</string>
@@ -338,8 +350,10 @@
     <string name="t_e1ab429a6c8e">Ik heb hem bewaard</string>
     <string name="t_e0d73143de80">Deelnemen</string>
     <string name="t_25899314087c">Deelnemen aan het team {team} van {owner}?</string>
+    <string name="t_ac223791bce0">Houd Plaintext open tot het klaar is.</string>
     <string name="t_d4d9e382a983">Verder bewerken</string>
     <string name="t_7316dde8553a">Blijf de beveiligingssleutel ertegen houden…</string>
+    <string name="t_af3e5291ec27">Doorgaan met importeren</string>
     <string name="t_bf0336c8effb">Pincode van de beveiligingssleutel</string>
     <string name="t_ed21aabe68df">Sleutels en de server dwingen af in welke kluizen hij zit, wat hij mag wijzigen, de beperking tot Nieuwe items toevoegen, en Eerst mij vragen.</string>
     <string name="t_89b86ab0e66f">Taal</string>
@@ -374,6 +388,8 @@
     <string name="t_10c0592387a7">Maak eerst een andere kluis om te delen.\n\nJe accountkluis kan niet worden gedeeld: hij bevat de login voor je Plaintext-account.</string>
     <string name="t_321c8b300bc5">Nieuwe codes maken</string>
     <string name="t_6851e28fc55b">Team maken</string>
+    <string name="t_e534ed179152">Maakt {names}</string>
+    <string name="t_9383d0da838e">Kluizen aanmaken…</string>
     <string name="t_056b2db8eac7">Ongeldige gegevens.</string>
     <string name="t_5c9a858e1b79">Abonnement beheren</string>
     <string name="t_7a88b2371d9a">Lidnummer</string>
@@ -444,6 +460,7 @@
     <string name="t_e9d890d97357">Er is nog niets opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
     <string name="t_bf954793f22a">Niets gevonden voor “{query}”.</string>
     <string name="t_ab0ad98c7af0">Niets op te lossen. Mooi zo.</string>
+    <string name="t_a306424a5f2c">Er is niets geïmporteerd.</string>
     <string name="t_e9da9deeb92d">Er was niets meer om weg te gooien</string>
     <string name="t_b7baa1d40c4e">Nummer</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -510,6 +527,10 @@
     <string name="t_b6fea5edd489">Plaintext kon geen login voor dit account opslaan in je accountkluis. Bewaar de kit zoals gewoonlijk; je kunt de login later zelf toevoegen.</string>
     <string name="t_6956b5e25ffd">Plaintext heeft geen wachtwoord gevonden om op te slaan.</string>
     <string name="t_491e1ed4b81e">Plaintext geeft je toegangssleutels aan apps en browsers. Om dit uit te zetten, zoek je naar Wachtwoorden, toegangssleutels en accounts in de systeeminstellingen.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="one">Plaintext heeft {n} item geïmporteerd voordat het werd vergrendeld.</item>
+        <item quantity="other">Plaintext heeft {n} items geïmporteerd voordat het werd vergrendeld.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext is vergrendeld.</string>
     <string name="t_f8123171f04e">Plaintext is je service voor automatisch invullen. Wil je een andere, zoek dan naar Service voor automatisch invullen in de systeeminstellingen.</string>
     <string name="t_64b9f0bd37a1">Plaintext is vergrendeld voordat de login kon worden ingevuld. Probeer het opnieuw.</string>
@@ -518,6 +539,7 @@
     <string name="t_60361816896c">Plaintext is vergrendeld voordat je nieuwe herstelcodes konden worden getoond, dus de oude werken misschien niet meer. Maak opnieuw nieuwe aan via Instellingen → je account.</string>
     <string name="t_89568425af71">Plaintext is vergrendeld voordat de items van de andere app konden worden geïmporteerd. Kies opnieuw Importeren uit een andere app.</string>
     <string name="t_2f815c9ce325">Plaintext is vergrendeld voordat het inloggen klaar was. Probeer het opnieuw.</string>
+    <string name="t_5dc9096a09a1">Plaintext werd tijdens het importeren vergrendeld, dus er kan iets ontbreken. Controleer je items voordat je dat bestand opnieuw importeert, en bewaar het bestand tot dan.</string>
     <string name="t_a10022b87797">Plaintext is intussen vergrendeld. Log opnieuw in.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="one">Plaintext is vergrendeld tijdens het verplaatsen van {n} item naar {name}, met {moved} verplaatst. Wat al daarheen was gekopieerd, wordt nu verder verplaatst; de rest is gebleven waar het stond.</item>
@@ -525,6 +547,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext is vergrendeld. Ontgrendel het eerst en voeg dan het account toe.</string>
     <string name="t_6ab61e9bcb77">Plaintext heeft de camera nodig om de code te scannen. Sta dit toe in de Android-instellingen voor Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext leest eerst het bestand en laat zien wat erin staat voordat er iets wordt geïmporteerd. Exporteer vanuit KeePass of KeePassXC een CSV-bestand.</string>
     <string name="t_2e95c542fc31">Plaintext gebruikt post-kwantumcryptografie: kluissleutels worden verzegeld met ML-KEM-768 + X25519, handtekeningen gebruiken ML-DSA-65 + Ed25519, en HTTPS biedt X25519MLKEM768 aan. Je kluizen worden op je apparaten versleuteld, en Plaintext Cloud of je eigen server bewaart ze alleen als versleutelde tekst, dus niemand die inbreekt kan ze lezen of je wachtwoord offline kraken. De server ziet wel gebruikersnamen, apparaatnamen, IP-adressen, wie welke kluis deelt, aantallen items, groottes en tijdstippen.</string>
     <string name="t_cbcea61077d2">Plaintext is onderbroken, en de toegangssleutel is misschien toch opgeslagen. Probeer ermee in te loggen voordat je een nieuwe maakt.</string>
     <string name="t_2203cf167fc3">Plaintext is onderbroken. Probeer het opnieuw.</string>
@@ -535,6 +558,7 @@
     <string name="t_7b1acb5bb38d">Privésleutel</string>
     <string name="t_affb45c46864">Openbare sleutel</string>
     <string name="t_137cd49fdcf5">Verstuur eerst je openstaande wijzigingen.</string>
+    <string name="t_65b410ce59b4">Alles plaatsen in</string>
     <string name="t_7e1db5c2ae71">Bijlagen opnieuw versleutelen voor {name} ({done} van {total})…</string>
     <string name="t_8d6e3b3596cc">Lees meer op {host}</string>
     <string name="t_76eec760c9b6">Recent</string>
@@ -593,6 +617,7 @@
     <string name="t_c0ae8f6ea841">Opgeslagen</string>
     <string name="t_02ca267a10e0">{name} opgeslagen</string>
     <string name="t_9d4af6906a17">Opgeslagen.</string>
+    <string name="t_a96748a98b78">Items opslaan: {done} van {total}</string>
     <string name="t_56a2285c5b11">Opslaan…</string>
     <string name="t_e7d8c30678ab">QR-code scannen</string>
     <string name="t_ca2de0fb8b17">Code op het nieuwe apparaat scannen</string>
@@ -684,6 +709,7 @@
     <string name="t_3da474537ac3">Overslaan</string>
     <string name="t_f9e9b17dbcf7">Softwarelicentie</string>
     <string name="t_bd0410c8d9c9">Softwarelicenties</string>
+    <string name="t_0ff9e8b1dd12">Misschien heeft niet alles de server bereikt. Controleer je items voordat je dat bestand opnieuw importeert, en bewaar het bestand tot dan.</string>
     <string name="t_4244e822a06c">Er ging iets mis. Probeer het opnieuw.</string>
     <string name="t_57821e0d59aa">Sorteren op laatst gewijzigd</string>
     <string name="t_22a35fbebff4">Broncode</string>
@@ -691,8 +717,17 @@
     <string name="t_f70345192d6e">Begin met de server waarop je account staat. Je noodkit vermeldt hem.</string>
     <string name="t_a72502067518">Staat/provincie</string>
     <string name="t_46edb354afc5">Nog bezig met verbinden met {server}…</string>
+    <string name="t_1e7d81963dff">Het vorige bestand wordt nog geïmporteerd</string>
     <string name="t_fb382e1ef4f5">De vorige items worden nog verplaatst</string>
+    <string name="t_9e253470c876">Stoppen</string>
+    <string name="t_1237ec71603e">Importeren stoppen</string>
+    <string name="t_1d4ab3bd8cf7">Importeren stoppen?</string>
     <string name="t_2e9e7642a979">Stoppen met wachten</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="one">Gestopt na {done} van {n} item</item>
+        <item quantity="other">Gestopt na {done} van {n} items</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Stoppen na dit item…</string>
     <string name="t_cf8468705371">Sterk</string>
     <string name="t_d6981f74767d">Abonneren</string>
     <string name="t_25e4996c235a">Abonneren voor {price}</string>
@@ -718,6 +753,8 @@
     </plurals>
     <string name="t_d21476b25a38">Wissel codes uit met een apparaat dat al is ingelogd, of scan de code op je noodkit.\n\nGeen ander apparaat bij de hand? Typ de geheime sleutel van je kit. Samen met je wachtwoord is dat alles wat een nieuw apparaat nodig heeft.</string>
     <string name="t_22ad664e9eb9">Symbolen</string>
+    <string name="t_e5d1e07dc16c">{name} synchroniseren…</string>
+    <string name="t_221ca63005ea">Synchroniseren…</string>
     <string name="t_848eed0fbd54">Tags</string>
     <string name="t_ea127dce49e5">Afnemen</string>
     <string name="t_7061690be26e">{vault} afnemen</string>
@@ -730,6 +767,7 @@
     <string name="t_0749866c9029">Die geheime sleutel hoort bij {name}, en dat account staat al op deze telefoon. Ontgrendel eerst Plaintext en voeg het daarna opnieuw toe via Instellingen.</string>
     <string name="t_fc908595ab32">Die geheime sleutel is verkeerd getypt. Hij begint met A1 en staat op je noodkit.</string>
     <string name="t_7d06eabcf4bd">In deze code zit je geheime sleutel, dus toon hem alleen aan je eigen apparaten.</string>
+    <string name="t_6b3ed591cc7d">Dat bestand is groter dan 1 GB, te groot voor een export. Controleer of je het juiste bestand hebt gekozen.</string>
     <string name="t_80e5378beebd">Die uitnodigingscode is verkeerd getypt. Vraag om een nieuwe.</string>
     <string name="t_57e155d00616">Dat is geen inlogcode van Plaintext.</string>
     <string name="t_a9740f0161cc">Dat is geen verificatiecode van Plaintext.</string>
@@ -784,6 +822,7 @@
     <string name="t_e92547f65343">Diegene blijft door het team gedekt zolang die erin zat, tot 30 dagen, daarna geldt diens eigen plan. Diens items blijven van diegene.</string>
     <string name="t_34fd82543ae3">Diegene beheert het vanaf dan.</string>
     <string name="t_7a3f9553dafa">Ze stonden allemaal al in {name}.</string>
+    <string name="t_8a1f94af4a29">Ze staan in je kluizen.</string>
     <string name="t_ea8ff1a98943">Dit Google-account heeft al een Plaintext-abonnement. Beheer het bij de abonnementen in Google Play, of koop met een ander Google-account.</string>
     <string name="t_60a680bf4e99">Dit Google-account heeft al een Plaintext-abonnement. Open Instellingen → je account opnieuw zodra het is gesynchroniseerd, of beheer het in Google Play.</string>
     <string name="t_d03545c86e1f">Dit Google-account betaalt al voor een ander Plaintext-account. Zeg dat abonnement eerst op onder Abonnement beheren in dat account, of koop met een ander Google-account.</string>
@@ -880,6 +919,7 @@
     <string name="t_5a3981a12baf">Tot {date}</string>
     <string name="t_621521f9a878">Naamloos</string>
     <string name="t_ee3bdd54c8fa">Het opgeslagen wachtwoord bijwerken?</string>
+    <string name="t_6a9c8704c059">Bijlagen uploaden: {done} van {total} ({size} van {total_size})</string>
     <string name="t_1d4d43cc6f3a">Gebruiken</string>
     <string name="t_2c46f1f27ed5">getplaintext.org gebruiken</string>
     <string name="t_377f415dafbf">Zo gebruik je hem</string>
@@ -898,6 +938,7 @@
     <string name="t_3f5615577edd">Kluis {id}.</string>
     <string name="t_dcbd796de262">Kluizen</string>
     <string name="t_4d756d86cd96">Kluizen en delen</string>
+    <string name="t_ed4784fd9b2d">Kluizen met dezelfde namen</string>
     <string name="t_6d5f5f12427f">Beveiligingscode</string>
     <string name="t_aed3b8c6a7c0">Geverifieerd</string>
     <string name="t_dda6ac27b9d3">Verifiëren</string>
@@ -915,6 +956,7 @@
     <string name="t_70cc44518639">Wat hij mag zien, het vergelijken van waarden en beperkingen op tags gelden alleen in de eigen tools van Plaintext. Zijn sleutel opent elke kluis volledig, dus eigen code van de agent zou alles daarin kunnen lezen.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
+    <string name="t_991367efc145">Waar het naartoe gaat</string>
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>
     <string name="t_780ff71c8f1f">Wifi</string>
     <string name="t_25c835a2db6a">Wifi-netwerken</string>
@@ -922,11 +964,15 @@
     <string name="t_90c2a9ec2462">Via Google Play</string>
     <string name="t_289611081051">Met eigen code kan een agent die een kluis mag wijzigen er ook items uit laten verdwijnen, zoals iedereen die de kluis mag wijzigen dat kan.</string>
     <string name="t_69b689754087">Met alleen namen ziet hij sleutelvingerafdrukken in plaats van waarden. Hij kan zien welke items hetzelfde wachtwoord hebben, nooit wat het is.</string>
+    <string name="t_89f79d7869ed">Zonder kluis</string>
     <string name="t_b973401ca0d1">Zonder https kan iedereen op je netwerk zien welke server je gebruikt.</string>
     <string name="t_d26d55c7f815">Woorden</string>
+    <string name="t_1173bad8af74">Je kunt dit bestand opnieuw importeren.</string>
     <string name="t_06c1371aa49c">Je kunt {name} nu alleen nog lezen, dus deze wijzigingen op dit apparaat kunnen niet worden verstuurd.</string>
     <string name="t_6c6cd4313bc8">Je kunt {name} nu alleen nog lezen, dus deze wijzigingen op dit apparaat kunnen niet worden verstuurd:</string>
     <string name="t_429958b9e617">Je kunt deze kluis alleen bekijken.</string>
+    <string name="t_ea9d37a148b3">Je kunt {name} alleen bekijken, dus Naar begint bij je standaardkluis.</string>
+    <string name="t_ff42d8627b0a">Je kunt {name} alleen bekijken, dus Naar begint bij {vault}.</string>
     <string name="t_2707ff878dd0">Je kunt {vaults} alleen bekijken, dus de items daarin houden de tag.</string>
     <string name="t_8bc8a7f88b26">Je kunt weer naar deze kluis schrijven, dus deze wijzigingen gaan mee met de volgende synchronisatie.</string>
     <string name="t_984843f4f19d">Jij telt als één.</string>
@@ -940,6 +986,7 @@
     <string name="t_4e7015bf8a8d">Je agents</string>
     <string name="t_11ee03af8a28">Het verschil wordt meteen van je kaart afgeschreven of erop teruggestort. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_d9238084676a">Je huidige Plaintext-wachtwoord, waarmee je ontgrendelt. Het ondertekent deze wijziging, zodat niemand die je ontgrendelde telefoon in handen heeft een eigen beveiligingssleutel kan toevoegen.</string>
+    <string name="t_088f72e7b07c">Je standaardkluis</string>
     <string name="t_47f2d9f42fef">Je sleutelvingerafdruk</string>
     <string name="t_10e146b92bde">Je vingerafdrukken of gezicht zijn gewijzigd. Voer daarom één keer je wachtwoord in om biometrisch ontgrendelen weer aan te zetten.</string>
     <string name="t_11d914ddb00a">Je oude herstelcodes werken misschien niet meer, dus maak opnieuw nieuwe aan.</string>
@@ -1034,12 +1081,22 @@
     <string name="t_6d42441efbe6">je kunt deze kluis alleen bekijken, dus deze login kan niet worden gewijzigd</string>
     <string name="t_ef114622f5b2">jij, de eigenaar</string>
     <string name="t_8b1c816e9c41">je agent</string>
+    <string name="t_ede5f74b249f">je kluis</string>
+    <string name="t_44fde3f0ec5e">{counts} in {file}</string>
+    <string name="t_6b229899ad90">{counts} → nieuwe kluis {name}</string>
+    <string name="t_dbf372143d98">{counts} → je standaardkluis</string>
+    <string name="t_069420258722">{counts} → je kluis {name}</string>
     <string name="t_a2681c829572">{device} logt in: typ daar je wachtwoord</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="one">{items}, {n} bijlage ({size})</item>
+        <item quantity="other">{items}, {n} bijlagen ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">{label} gekopieerd</string>
     <plurals name="t_468a161b3117">
         <item quantity="one">{label} · {n} bit</item>
         <item quantity="other">{label} · {n} bits</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} en {last}</string>
     <string name="t_bac05770bc26">{name} (kan bekijken)</string>
     <string name="t_3216b4c3b451">{name} heeft al toegang tot alle kluizen die je kunt delen.\n\nWil je wijzigen wat de agent mag, deel die kluis dan opnieuw met de agent via Leden van de kluis.</string>
     <string name="t_8d99d6021392">{name} kan het nu bekijken</string>

@@ -141,6 +141,7 @@
         <item quantity="one">Kopiowanie {n} elementu do sejfu {name}…</item>
         <item quantity="other">Kopiowanie {n} elementu do sejfu {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Nie udało się zaimportować</string>
     <string name="t_f25ad10c21e7">Nie udało się zaimportować: w nagłówku nie ma kolumny z hasłem ani z notatkami.</string>
     <string name="t_e67cb07460d4">Nie udało się zaimportować: export.data ma ponad 256 MB.</string>
     <string name="t_0312897387bb">Nie udało się zaimportować: w pliku .1pux nie ma export.data.</string>
@@ -162,12 +163,19 @@
     <string name="t_a11052f25958">Nie udało się użyć tego klucza bezpieczeństwa ({error}). Spróbuj ponownie.</string>
     <string name="t_125a72c01a6e">Nie udało się użyć tego klucza bezpieczeństwa: {error}</string>
     <string name="t_7a56d8ef67aa">Nie udało się połączyć z Have I Been Pwned, więc sprawdzanie wycieków nie zostało ukończone. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="t_92c1012b556f">Nie udało się odczytać tego pliku. Sprawdź, czy da się go otworzyć, i spróbuj ponownie.</string>
     <string name="t_d523ebbd1014">Kraj</string>
     <string name="t_6e157c5da441">Utwórz</string>
     <string name="t_8b1e3ed7772c">Utwórz link</string>
     <string name="t_c7765429f4e0">Zamiast tego utwórz nowe konto</string>
     <string name="t_aaf374479756">Utwórz konto</string>
     <string name="t_4046b5818208">Utwórz konto</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="few">Utwórz {n} sejfy i importuj</item>
+        <item quantity="many">Utwórz {n} sejfów i importuj</item>
+        <item quantity="one">Utwórz {n} sejf i importuj</item>
+        <item quantity="other">Utwórz {n} sejfu i importuj</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Utworzono {created} · Zaktualizowano {updated}</string>
     <string name="t_8bede3eae88d">Dane uwierzytelniające</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -298,18 +306,23 @@
     <string name="t_d6fbc9d2bdd5">Importuj</string>
     <string name="t_f1c5b7962754">Importuj z 1Password, Bitwarden, CSV lub Credential Exchange</string>
     <string name="t_6a5c9a451744">Importuj z innej aplikacji</string>
+    <string name="t_2f48dcac36fd">Importuj do sejfu {name}</string>
+    <string name="t_5d91aca40b34">Importuj do sejfu {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="few">Zaimportowano {n} elementy.</item>
         <item quantity="many">Zaimportowano {n} elementów.</item>
         <item quantity="one">Zaimportowano {n} element.</item>
         <item quantity="other">Zaimportowano {n} elementu.</item>
     </plurals>
+    <string name="t_207d33685f3d">Ponowny import tego pliku dodałby je dwa razy: dodaj brakujące elementy ręcznie albo usuń to, co zaimportowano, i zaimportuj plik jeszcze raz.</string>
+    <string name="t_820599da89a1">Importowanie…</string>
     <string name="t_669b2e12b4d4">Za 30 dni</string>
     <string name="t_06c9925cbc1b">Za dzień</string>
     <string name="t_1dc93741a97a">Za tydzień</string>
     <string name="t_7e237696233b">Za godzinę</string>
     <string name="t_091bcc1746c0">Sejf: {vault}</string>
     <string name="t_44caf74675ce">Skrzynka odbiorcza</string>
+    <string name="t_d937d21f8115">Sejf docelowy</string>
     <string name="t_b136609f0684">Zaproś</string>
     <string name="t_21b2044eee61">Zapraszaj i wyłączaj osoby</string>
     <string name="t_e91cf27d1adf">Kod zaproszenia</string>
@@ -327,16 +340,17 @@
     <string name="t_a9934aa7b31f">Te dane logowania nie są zapisane dla {name}. Wypełnij je tylko wtedy, gdy używasz ich właśnie tutaj.</string>
     <string name="t_3ed594a48ab8">Zespół nadal płaci za Twój plan przez tyle czasu, ile trwało Twoje członkostwo, maksymalnie 30 dni, a potem obowiązuje Twój własny plan. Twoje elementy pozostają Twoje.</string>
     <string name="t_686a244a9aee">Trafi do skrzynki odbiorczej tej osoby, zaszyfrowany jej kluczem. Załączniki zostają w Twoim sejfie.</string>
+    <string name="t_c20639afb21b">Utworzono sejf {name}.</string>
+    <string name="t_45e6d03206c4">Utworzono sejfy {names}.</string>
     <string name="t_a6fa2a9d7b6e">Zespół będzie wtedy płacić za Twój plan. Twoja własna subskrypcja trwa, dopóki nie anulujesz jej tam, gdzie została kupiona.</string>
     <string name="t_1ca7b4aa201c">Widzi tylko nazwy, więc daj asystentowi wyłącznie serwer MCP Plaintext (polecenie plaintext, argument mcp, z dwiema pierwszymi zmiennymi), jak powyżej.\n\nNie dawaj mu dostępu do powłoki ani plików: z powłoką mógłby użyć klucza do odczytania zawartości.</string>
+    <string name="t_83b83cbe891b">Import zatrzyma się po bieżącym elemencie. To, co zaimportowano do tego czasu, zostanie w sejfach, więc ponowny import tego pliku dodałby te elementy dwa razy.</string>
     <string name="t_ba954c3b8032">Działa raz, przez 7 dni, dla kogoś nowego w Plaintext: rejestracja przez ten link zaprasza tę osobę do Twojego zespołu i weryfikuje was nawzajem.</string>
     <string name="t_9c685cd04efe">Zniknie ze wszystkich urządzeń razem z załącznikami i historią. Tego nie można cofnąć.</string>
     <string name="t_820e642b5197">Jest w zestawie awaryjnym i zaczyna się od A1. Myślniki i wielkość liter nie mają znaczenia.</string>
     <string name="t_984ca5b535a7">Plik zniknie z tego elementu na wszystkich Twoich urządzeniach.</string>
     <string name="t_ecdda59aea5e">Element</string>
     <string name="t_44d25b5d1b6d">Elementy</string>
-    <string name="t_d81157786082">Elementy trafią do sejfów o takich samych nazwach jak w starym menedżerze haseł.</string>
-    <string name="t_582d43c4c6fb">Elementy trafią do domyślnego sejfu.</string>
     <string name="t_48ed1bb3eb9d">Tutaj pojawiają się elementy, które inni Ci wysyłają, oraz prośby Twoich agentów.</string>
     <string name="t_c7076d83d820">Jego klucz przestanie działać wszędzie. Tego nie można cofnąć; jeśli znów będzie potrzebny, utwórz nowego agenta.</string>
     <string name="t_5a911edd28e0">Plan konta skończy się razem z nim, a subskrypcja zostanie od razu anulowana. W Plaintext Cloud pozostały opłacony czas zostanie zwrócony, jeśli napiszesz na support@borodutch.com z adresu e-mail, którego użyto do płatności.</string>
@@ -348,8 +362,10 @@
     <string name="t_e1ab429a6c8e">Zapisane</string>
     <string name="t_e0d73143de80">Dołącz</string>
     <string name="t_25899314087c">Dołączyć do zespołu {team} użytkownika {owner}?</string>
+    <string name="t_ac223791bce0">Nie zamykaj Plaintext, dopóki to się nie zakończy.</string>
     <string name="t_d4d9e382a983">Kontynuuj edycję</string>
     <string name="t_7316dde8553a">Trzymaj dalej klucz bezpieczeństwa…</string>
+    <string name="t_af3e5291ec27">Importuj dalej</string>
     <string name="t_bf0336c8effb">PIN klucza bezpieczeństwa</string>
     <string name="t_ed21aabe68df">Klucze i serwer egzekwują, do których sejfów ma dostęp, co może zmieniać, ograniczenie do opcji „Dodawaj nowe elementy” i opcję „Najpierw pytaj mnie”.</string>
     <string name="t_89b86ab0e66f">Język</string>
@@ -384,6 +400,8 @@
     <string name="t_10c0592387a7">Najpierw utwórz inny sejf do udostępnienia.\n\nSejfu konta nie można udostępnić: zawiera dane logowania Twojego konta Plaintext.</string>
     <string name="t_321c8b300bc5">Utwórz nowe kody</string>
     <string name="t_6851e28fc55b">Utwórz zespół</string>
+    <string name="t_e534ed179152">Utworzy: {names}</string>
+    <string name="t_9383d0da838e">Tworzenie sejfów…</string>
     <string name="t_056b2db8eac7">Nieprawidłowe dane.</string>
     <string name="t_5c9a858e1b79">Zarządzaj subskrypcją</string>
     <string name="t_7a88b2371d9a">Numer członkowski</string>
@@ -460,6 +478,7 @@
     <string name="t_e9d890d97357">Dla {name} nic jeszcze nie zapisano. Wyszukaj inne dane logowania, aby je wypełnić.</string>
     <string name="t_bf954793f22a">Nic nie pasuje do „{query}”.</string>
     <string name="t_ab0ad98c7af0">Nie ma czego poprawiać. Świetnie.</string>
+    <string name="t_a306424a5f2c">Nic nie zaimportowano.</string>
     <string name="t_e9da9deeb92d">Nie zostało nic do odrzucenia</string>
     <string name="t_b7baa1d40c4e">Numer</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -528,6 +547,12 @@
     <string name="t_b6fea5edd489">Plaintext nie mógł zapisać danych logowania tego konta w sejfie konta. Zapisz zestaw jak zwykle; dane logowania możesz dodać później samodzielnie.</string>
     <string name="t_6956b5e25ffd">Plaintext nie znalazł hasła do zapisania.</string>
     <string name="t_491e1ed4b81e">Plaintext udostępnia Twoje klucze dostępu aplikacjom i przeglądarkom. Aby to wyłączyć, poszukaj opcji Hasła, klucze dostępu i konta w ustawieniach systemu.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="few">Plaintext zaimportował {n} elementy, zanim się zablokował.</item>
+        <item quantity="many">Plaintext zaimportował {n} elementów, zanim się zablokował.</item>
+        <item quantity="one">Plaintext zaimportował {n} element, zanim się zablokował.</item>
+        <item quantity="other">Plaintext zaimportował {n} elementu, zanim się zablokował.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext jest zablokowany.</string>
     <string name="t_f8123171f04e">Plaintext jest Twoją usługą autouzupełniania. Aby przełączyć się na inną, poszukaj opcji Usługa autouzupełniania w ustawieniach systemu.</string>
     <string name="t_64b9f0bd37a1">Plaintext zablokował się, zanim zdążył wypełnić dane logowania. Spróbuj ponownie.</string>
@@ -536,6 +561,7 @@
     <string name="t_60361816896c">Plaintext zablokował się, zanim zdążył pokazać nowe kody odzyskiwania, więc stare mogą już nie działać. Utwórz nowe jeszcze raz w Ustawienia → Twoje konto.</string>
     <string name="t_89568425af71">Plaintext zablokował się, zanim udało się zaimportować elementy z innej aplikacji. Ponownie wybierz Importuj z innej aplikacji.</string>
     <string name="t_2f815c9ce325">Plaintext zablokował się przed zakończeniem logowania. Spróbuj ponownie.</string>
+    <string name="t_5dc9096a09a1">Plaintext zablokował się podczas importu, więc części danych może brakować. Sprawdź elementy, zanim ponownie zaimportujesz ten plik, i do tego czasu go zachowaj.</string>
     <string name="t_a10022b87797">W międzyczasie Plaintext się zablokował. Zaloguj się ponownie.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="few">Plaintext zablokował się podczas przenoszenia {n} elementów do sejfu {name}, po przeniesieniu {moved}. Te, które zdążył tam skopiować, kończą teraz przenoszenie; reszta została na miejscu.</item>
@@ -545,6 +571,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext się zablokował. Najpierw go odblokuj, a potem dodaj konto.</string>
     <string name="t_6ab61e9bcb77">Plaintext potrzebuje kamery, aby zeskanować kod. Zezwól na dostęp do niej w ustawieniach Androida dla aplikacji Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext najpierw odczytuje plik i pokazuje, co w nim jest, zanim cokolwiek zaimportuje. Z KeePass lub KeePassXC wyeksportuj plik CSV.</string>
     <string name="t_2e95c542fc31">Plaintext używa kryptografii postkwantowej: klucze sejfów są zabezpieczane przez ML-KEM-768 + X25519, podpisy używają ML-DSA-65 + Ed25519, a HTTPS oferuje X25519MLKEM768. Sejfy są szyfrowane na Twoich urządzeniach, a Plaintext Cloud lub Twój własny serwer przechowuje je tylko jako szyfrogram, więc nikt, kto się włamie, nie może ich odczytać ani złamać Twojego hasła offline. Serwer widzi jednak nazwy użytkowników, nazwy urządzeń, adresy IP, kto dzieli który sejf, liczbę elementów, rozmiary i czas operacji.</string>
     <string name="t_cbcea61077d2">Plaintext został przerwany, ale klucz dostępu mógł mimo to zostać zapisany. Spróbuj zalogować się nim, zanim utworzysz kolejny.</string>
     <string name="t_2203cf167fc3">Plaintext został przerwany. Spróbuj ponownie.</string>
@@ -555,6 +582,7 @@
     <string name="t_7b1acb5bb38d">Klucz prywatny</string>
     <string name="t_affb45c46864">Klucz publiczny</string>
     <string name="t_137cd49fdcf5">Najpierw wyślij oczekujące zmiany.</string>
+    <string name="t_65b410ce59b4">Wszystko do</string>
     <string name="t_7e1db5c2ae71">Ponowne szyfrowanie załączników dla sejfu {name} ({done} z {total})…</string>
     <string name="t_8d6e3b3596cc">Więcej na {host}</string>
     <string name="t_76eec760c9b6">Ostatnie</string>
@@ -615,6 +643,7 @@
     <string name="t_c0ae8f6ea841">Zapisano</string>
     <string name="t_02ca267a10e0">Zapisano: {name}</string>
     <string name="t_9d4af6906a17">Zapisano.</string>
+    <string name="t_a96748a98b78">Zapisywanie elementów: {done} z {total}</string>
     <string name="t_56a2285c5b11">Zapisywanie…</string>
     <string name="t_e7d8c30678ab">Zeskanuj kod QR</string>
     <string name="t_ca2de0fb8b17">Zeskanuj kod na nowym urządzeniu</string>
@@ -710,6 +739,7 @@
     <string name="t_3da474537ac3">Pomiń</string>
     <string name="t_f9e9b17dbcf7">Licencja oprogramowania</string>
     <string name="t_bd0410c8d9c9">Licencje oprogramowania</string>
+    <string name="t_0ff9e8b1dd12">Część danych mogła nie dotrzeć na serwer. Sprawdź elementy, zanim ponownie zaimportujesz ten plik, i do tego czasu go zachowaj.</string>
     <string name="t_4244e822a06c">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="t_57821e0d59aa">Sortuj według ostatnich zmian</string>
     <string name="t_22a35fbebff4">Kod źródłowy</string>
@@ -717,8 +747,19 @@
     <string name="t_f70345192d6e">Zacznij od serwera, na którym jest Twoje konto. Jest podany w Twoim zestawie awaryjnym.</string>
     <string name="t_a72502067518">Region</string>
     <string name="t_46edb354afc5">Wciąż trwa łączenie z {server}…</string>
+    <string name="t_1e7d81963dff">Wciąż trwa importowanie poprzedniego pliku</string>
     <string name="t_fb382e1ef4f5">Wciąż trwa przenoszenie poprzednich elementów</string>
+    <string name="t_9e253470c876">Zatrzymaj</string>
+    <string name="t_1237ec71603e">Zatrzymaj importowanie</string>
+    <string name="t_1d4ab3bd8cf7">Zatrzymać importowanie?</string>
     <string name="t_2e9e7642a979">Przestań czekać</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="few">Zatrzymano po {done} z {n} elementów</item>
+        <item quantity="many">Zatrzymano po {done} z {n} elementów</item>
+        <item quantity="one">Zatrzymano po {done} z {n} elementu</item>
+        <item quantity="other">Zatrzymano po {done} z {n} elementu</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Zatrzymywanie po tym elemencie…</string>
     <string name="t_cf8468705371">Silne</string>
     <string name="t_d6981f74767d">Subskrybuj</string>
     <string name="t_25e4996c235a">Subskrybuj za {price}</string>
@@ -752,6 +793,8 @@
     </plurals>
     <string name="t_d21476b25a38">Wymień kody z urządzeniem, które jest już zalogowane, albo zeskanuj kod z zestawu awaryjnego.\n\nNie masz przy sobie innego urządzenia? Wpisz tajny klucz z zestawu. Razem z hasłem to wszystko, czego potrzebuje nowe urządzenie.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
+    <string name="t_e5d1e07dc16c">Synchronizowanie sejfu {name}…</string>
+    <string name="t_221ca63005ea">Synchronizowanie…</string>
     <string name="t_848eed0fbd54">Tagi</string>
     <string name="t_ea127dce49e5">Odbierz</string>
     <string name="t_7061690be26e">Odbierz dostęp do sejfu {vault}</string>
@@ -764,6 +807,7 @@
     <string name="t_0749866c9029">Ten tajny klucz należy do konta {name}, które jest już na tym telefonie. Najpierw odblokuj Plaintext, a potem dodaj je ponownie w Ustawieniach.</string>
     <string name="t_fc908595ab32">Ten tajny klucz jest wpisany z błędem. Zaczyna się od A1 i jest w zestawie awaryjnym.</string>
     <string name="t_7d06eabcf4bd">Ten kod zawiera Twój tajny klucz, więc pokazuj go tylko swoim urządzeniom.</string>
+    <string name="t_6b3ed591cc7d">Ten plik ma ponad 1 GB, za dużo jak na eksport. Sprawdź, czy wybrano właściwy plik.</string>
     <string name="t_80e5378beebd">Ten kod zaproszenia jest wpisany z błędem. Poproś o nowy.</string>
     <string name="t_57e155d00616">To nie jest kod logowania Plaintext.</string>
     <string name="t_a9740f0161cc">To nie jest kod weryfikacyjny Plaintext.</string>
@@ -818,6 +862,7 @@
     <string name="t_e92547f65343">Zespół opłaca plan tej osoby jeszcze przez tyle czasu, ile w nim była, maksymalnie 30 dni, a potem obowiązuje jej własny plan. Jej elementy pozostają jej.</string>
     <string name="t_34fd82543ae3">Od tej chwili ta osoba nim zarządza.</string>
     <string name="t_7a3f9553dafa">Wszystkie były już w sejfie {name}.</string>
+    <string name="t_8a1f94af4a29">Są w Twoich sejfach.</string>
     <string name="t_ea8ff1a98943">To konto Google ma już subskrypcję Plaintext. Zarządzaj nią w subskrypcjach Google Play albo kup przy użyciu innego konta Google.</string>
     <string name="t_60a680bf4e99">To konto Google ma już subskrypcję Plaintext. Otwórz ponownie Ustawienia → Twoje konto po synchronizacji albo zarządzaj subskrypcją w Google Play.</string>
     <string name="t_d03545c86e1f">To konto Google już płaci za inne konto Plaintext. Najpierw anuluj tamtą subskrypcję w Zarządzaj subskrypcją na tamtym koncie albo kup przy użyciu innego konta Google.</string>
@@ -920,6 +965,7 @@
     <string name="t_5a3981a12baf">Do {date}</string>
     <string name="t_621521f9a878">Bez tytułu</string>
     <string name="t_ee3bdd54c8fa">Zaktualizować zapisane hasło?</string>
+    <string name="t_6a9c8704c059">Przesyłanie załączników: {done} z {total} ({size} z {total_size})</string>
     <string name="t_1d4d43cc6f3a">Użyj</string>
     <string name="t_2c46f1f27ed5">Użyj getplaintext.org</string>
     <string name="t_377f415dafbf">Jak go użyć</string>
@@ -940,6 +986,7 @@
     <string name="t_3f5615577edd">Sejf {id}.</string>
     <string name="t_dcbd796de262">Sejfy</string>
     <string name="t_4d756d86cd96">Sejfy i udostępnianie</string>
+    <string name="t_ed4784fd9b2d">Sejfy o tych samych nazwach</string>
     <string name="t_6d5f5f12427f">Kod weryfikacyjny</string>
     <string name="t_aed3b8c6a7c0">Zweryfikowano</string>
     <string name="t_dda6ac27b9d3">Zweryfikuj</string>
@@ -957,6 +1004,7 @@
     <string name="t_70cc44518639">To, co może widzieć, porównywanie wartości i ograniczenia tagów obowiązują tylko w narzędziach Plaintext. Jego klucz otwiera każdy sejf w całości, więc jego własny kod mógłby odczytać wszystko, co w nim jest.</string>
     <string name="t_01708aeb7ff2">Za tyle płaci zespół. Aby zejść poniżej liczby osób w zespole, najpierw kogoś usuń.</string>
     <string name="t_45dda0cb4d44">Gdzie są Twoje sejfy?</string>
+    <string name="t_991367efc145">Dokąd trafi</string>
     <string name="t_47b45c329e6b">Kto go czytał, zapisywał lub usuwał elementy i zmieniał dostęp</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Sieci Wi-Fi</string>
@@ -964,11 +1012,15 @@
     <string name="t_90c2a9ec2462">Przez Google Play</string>
     <string name="t_289611081051">Agent, który może zmieniać sejf, mógłby własnym kodem także sprawić, że elementy z niego znikną, tak jak każdy, kto może go zmieniać.</string>
     <string name="t_69b689754087">Przy dostępie tylko do nazw widzi odciski wartości zamiast samych wartości. Rozpozna, które elementy mają to samo hasło, ale nigdy nie pozna samego hasła.</string>
+    <string name="t_89f79d7869ed">Bez sejfu</string>
     <string name="t_b973401ca0d1">Bez https każdy w Twojej sieci może zobaczyć, z którego serwera korzystasz.</string>
     <string name="t_d26d55c7f815">Słowa</string>
+    <string name="t_1173bad8af74">Możesz zaimportować ten plik ponownie.</string>
     <string name="t_06c1371aa49c">Możesz teraz tylko odczytywać sejf {name}, więc tych zmian z tego urządzenia nie można wysłać.</string>
     <string name="t_6c6cd4313bc8">Możesz teraz tylko odczytywać sejf {name}, więc tych zmian z tego urządzenia nie można wysłać:</string>
     <string name="t_429958b9e617">Możesz tylko przeglądać ten sejf.</string>
+    <string name="t_ea9d37a148b3">Sejf {name} możesz tylko przeglądać, więc w polu Sejf docelowy wybrano na start domyślny sejf.</string>
+    <string name="t_ff42d8627b0a">Sejf {name} możesz tylko przeglądać, więc w polu Sejf docelowy wybrano na start sejf {vault}.</string>
     <string name="t_2707ff878dd0">Możesz tylko przeglądać {vaults}, więc tamtejsze elementy zachowują tag.</string>
     <string name="t_8bc8a7f88b26">Znów możesz zapisywać w tym sejfie, więc te zmiany zostaną wysłane przy następnej synchronizacji.</string>
     <string name="t_984843f4f19d">Liczysz się jako jedna osoba.</string>
@@ -982,6 +1034,7 @@
     <string name="t_4e7015bf8a8d">Twoi agenci</string>
     <string name="t_11ee03af8a28">Różnica zostanie od razu pobrana z karty lub na nią zwrócona. Aby zejść poniżej liczby osób w zespole, najpierw kogoś usuń.</string>
     <string name="t_d9238084676a">Twoje obecne hasło Plaintext, którym odblokowujesz aplikację. Podpisuje tę zmianę, więc nikt, kto trzyma Twój odblokowany telefon, nie może dodać własnego klucza bezpieczeństwa.</string>
+    <string name="t_088f72e7b07c">Domyślny sejf</string>
     <string name="t_47f2d9f42fef">Twój odcisk klucza</string>
     <string name="t_10e146b92bde">Odciski palców lub twarz się zmieniły, więc wpisz raz hasło, aby ponownie włączyć odblokowywanie biometryczne.</string>
     <string name="t_11d914ddb00a">Stare kody odzyskiwania mogą już nie działać, więc utwórz nowe jeszcze raz.</string>
@@ -1076,7 +1129,18 @@
     <string name="t_6d42441efbe6">możesz tylko przeglądać ten sejf, więc tych danych logowania nie można zmienić</string>
     <string name="t_ef114622f5b2">Ty, właściciel</string>
     <string name="t_8b1c816e9c41">Twój agent</string>
+    <string name="t_ede5f74b249f">Twój sejf</string>
+    <string name="t_44fde3f0ec5e">{counts} w pliku {file}</string>
+    <string name="t_6b229899ad90">{counts} → nowy sejf {name}</string>
+    <string name="t_dbf372143d98">{counts} → domyślny sejf</string>
+    <string name="t_069420258722">{counts} → Twój sejf {name}</string>
     <string name="t_a2681c829572">{device} się loguje: wpisz tam hasło</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="few">{items}, {n} załączniki ({size})</item>
+        <item quantity="many">{items}, {n} załączników ({size})</item>
+        <item quantity="one">{items}, {n} załącznik ({size})</item>
+        <item quantity="other">{items}, {n} załącznika ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">Skopiowano: {label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="few">{label} · {n} bity</item>
@@ -1084,6 +1148,7 @@
         <item quantity="one">{label} · {n} bit</item>
         <item quantity="other">{label} · {n} bita</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} i {last}</string>
     <string name="t_bac05770bc26">{name} (może przeglądać)</string>
     <string name="t_3216b4c3b451">Agent {name} ma już dostęp do każdego sejfu, który możesz udostępnić.\n\nAby zmienić, co może robić, udostępnij mu ten sejf ponownie w sekcji Członkowie tego sejfu.</string>
     <string name="t_8d99d6021392">{name} może teraz przeglądać ten sejf</string>

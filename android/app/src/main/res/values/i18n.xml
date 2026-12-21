@@ -135,6 +135,7 @@
         <item quantity="one">Copying {n} item to {name}…</item>
         <item quantity="other">Copying {n} items to {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Couldn\'t import</string>
     <string name="t_f25ad10c21e7">Couldn\'t import: couldn\'t find a password or notes column in the header.</string>
     <string name="t_e67cb07460d4">Couldn\'t import: export.data is larger than 256 MB.</string>
     <string name="t_0312897387bb">Couldn\'t import: no export.data in the .1pux file.</string>
@@ -156,12 +157,17 @@
     <string name="t_a11052f25958">Couldn\'t use this key ({error}). Try again.</string>
     <string name="t_125a72c01a6e">Couldn\'t use this key: {error}</string>
     <string name="t_7a56d8ef67aa">Couldn’t reach Have I Been Pwned, so the breach check didn’t finish. Check your connection and try again.</string>
+    <string name="t_92c1012b556f">Couldn’t read that file. Check that you can open it, then try again.</string>
     <string name="t_d523ebbd1014">Country</string>
     <string name="t_6e157c5da441">Create</string>
     <string name="t_8b1e3ed7772c">Create a link</string>
     <string name="t_c7765429f4e0">Create a new account instead</string>
     <string name="t_aaf374479756">Create account</string>
     <string name="t_4046b5818208">Create your account</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="one">Create {n} vault and import</item>
+        <item quantity="other">Create {n} vaults and import</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Created {created} · Updated {updated}</string>
     <string name="t_8bede3eae88d">Credential</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -290,16 +296,21 @@
     <string name="t_d6fbc9d2bdd5">Import</string>
     <string name="t_f1c5b7962754">Import from 1Password, Bitwarden, CSV or Credential Exchange</string>
     <string name="t_6a5c9a451744">Import from another app</string>
+    <string name="t_2f48dcac36fd">Import into {name}</string>
+    <string name="t_5d91aca40b34">Import into {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="one">Imported {n} item.</item>
         <item quantity="other">Imported {n} items.</item>
     </plurals>
+    <string name="t_207d33685f3d">Importing this file again would add them twice: add what\'s missing by hand, or delete what was imported and import it again.</string>
+    <string name="t_820599da89a1">Importing…</string>
     <string name="t_669b2e12b4d4">In 30 days</string>
     <string name="t_06c9925cbc1b">In a day</string>
     <string name="t_1dc93741a97a">In a week</string>
     <string name="t_7e237696233b">In an hour</string>
     <string name="t_091bcc1746c0">In {vault}</string>
     <string name="t_44caf74675ce">Inbox</string>
+    <string name="t_d937d21f8115">Into</string>
     <string name="t_b136609f0684">Invite</string>
     <string name="t_21b2044eee61">Invite and disable people</string>
     <string name="t_e91cf27d1adf">Invite code</string>
@@ -317,16 +328,17 @@
     <string name="t_a9934aa7b31f">It isn\'t saved for {name}. Fill it only if this is where you use it.</string>
     <string name="t_3ed594a48ab8">It keeps paying for your plan for as long as you were in it, up to 30 days, then your own plan applies. Your items stay yours.</string>
     <string name="t_686a244a9aee">It lands in their Inbox, encrypted to their key. Attachments stay in your vault.</string>
+    <string name="t_c20639afb21b">It made the vault {name}.</string>
+    <string name="t_45e6d03206c4">It made the vaults {names}.</string>
     <string name="t_a6fa2a9d7b6e">It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.</string>
     <string name="t_1ca7b4aa201c">It sees names only, so give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables), as above.\n\nGive it no shell or file access: with a shell it could use the key to read contents.</string>
+    <string name="t_83b83cbe891b">It stops after the item it\'s on. What it imported by then stays in your vaults, so importing this file again would add those items twice.</string>
     <string name="t_ba954c3b8032">It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other.</string>
     <string name="t_9c685cd04efe">It\'s gone from every device, with its attachments and history. This can\'t be undone.</string>
     <string name="t_820e642b5197">It\'s on your Emergency Kit and starts with A1. Dashes and capitals don\'t matter.</string>
     <string name="t_984ca5b535a7">It\'s taken off this item on all your devices.</string>
     <string name="t_ecdda59aea5e">Item</string>
     <string name="t_44d25b5d1b6d">Items</string>
-    <string name="t_d81157786082">Items go into vaults with the same names as in your old password manager.</string>
-    <string name="t_582d43c4c6fb">Items go into your default vault.</string>
     <string name="t_48ed1bb3eb9d">Items people send you and your agents’ requests show up here.</string>
     <string name="t_c7076d83d820">Its key stops working everywhere. This can\'t be undone; make a new agent if you need one again.</string>
     <string name="t_5a911edd28e0">Its plan ends with it, and a subscription is cancelled right away. On Plaintext Cloud, the paid time it had left is refunded if you write to support@borodutch.com from the email address you paid with.</string>
@@ -338,8 +350,10 @@
     <string name="t_e1ab429a6c8e">I’ve saved it</string>
     <string name="t_e0d73143de80">Join</string>
     <string name="t_25899314087c">Join {owner}\'s team {team}?</string>
+    <string name="t_ac223791bce0">Keep Plaintext open until it\'s done.</string>
     <string name="t_d4d9e382a983">Keep editing</string>
     <string name="t_7316dde8553a">Keep holding the key…</string>
+    <string name="t_af3e5291ec27">Keep importing</string>
     <string name="t_bf0336c8effb">Key PIN</string>
     <string name="t_ed21aabe68df">Keys and the server enforce which vaults it\'s in, what it may change, Add new items only, and Ask me first.</string>
     <string name="t_89b86ab0e66f">Language</string>
@@ -374,6 +388,8 @@
     <string name="t_10c0592387a7">Make another vault to share first.\n\nYour Account vault can\'t be shared: it holds the login for your Plaintext account.</string>
     <string name="t_321c8b300bc5">Make new codes</string>
     <string name="t_6851e28fc55b">Make team</string>
+    <string name="t_e534ed179152">Makes {names}</string>
+    <string name="t_9383d0da838e">Making vaults…</string>
     <string name="t_056b2db8eac7">Malformed data.</string>
     <string name="t_5c9a858e1b79">Manage subscription</string>
     <string name="t_7a88b2371d9a">Member ID</string>
@@ -444,6 +460,7 @@
     <string name="t_e9d890d97357">Nothing is saved for {name} yet. Search to fill another login.</string>
     <string name="t_bf954793f22a">Nothing matches “{query}”.</string>
     <string name="t_ab0ad98c7af0">Nothing to fix. Nice.</string>
+    <string name="t_a306424a5f2c">Nothing was imported.</string>
     <string name="t_e9da9deeb92d">Nothing was left to drop</string>
     <string name="t_b7baa1d40c4e">Number</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -510,6 +527,10 @@
     <string name="t_b6fea5edd489">Plaintext couldn’t save a login for this account in your Account vault. Save the kit as usual; you can add the login yourself later.</string>
     <string name="t_6956b5e25ffd">Plaintext didn\'t find a password to save.</string>
     <string name="t_491e1ed4b81e">Plaintext gives your passkeys to apps and browsers. To turn it off, look for Passwords, passkeys and accounts in the system settings.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="one">Plaintext imported {n} item before it locked.</item>
+        <item quantity="other">Plaintext imported {n} items before it locked.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext is locked.</string>
     <string name="t_f8123171f04e">Plaintext is your Autofill service. To switch to another one, look for Autofill service in the system settings.</string>
     <string name="t_64b9f0bd37a1">Plaintext locked before it could fill the login. Try again.</string>
@@ -518,6 +539,7 @@
     <string name="t_60361816896c">Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account.</string>
     <string name="t_89568425af71">Plaintext locked before the other app\'s items could be imported. Choose Import from another app again.</string>
     <string name="t_2f815c9ce325">Plaintext locked before the sign-in finished. Try again.</string>
+    <string name="t_5dc9096a09a1">Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.</string>
     <string name="t_a10022b87797">Plaintext locked meanwhile. Sign in again.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="one">Plaintext locked while moving {n} item to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.</item>
@@ -525,6 +547,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext locked. Unlock it first, then add the account.</string>
     <string name="t_6ab61e9bcb77">Plaintext needs the camera to scan the code. Allow it in Android\'s settings for Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext reads the file first and shows what\'s in it before importing anything. From KeePass or KeePassXC, export a CSV file.</string>
     <string name="t_2e95c542fc31">Plaintext uses post-quantum cryptography: vault keys are sealed with ML-KEM-768 + X25519, signatures use ML-DSA-65 + Ed25519, and HTTPS offers X25519MLKEM768. Your vaults are encrypted on your devices, and Plaintext Cloud or your own server keeps them only as ciphertext, so nobody who breaks in can read them or crack your password offline. The server does see usernames, device names, IP addresses, who shares which vault, item counts, sizes and timing.</string>
     <string name="t_cbcea61077d2">Plaintext was interrupted, and the passkey may have been saved anyway. Try signing in with it before you make another.</string>
     <string name="t_2203cf167fc3">Plaintext was interrupted. Try again.</string>
@@ -535,6 +558,7 @@
     <string name="t_7b1acb5bb38d">Private key</string>
     <string name="t_affb45c46864">Public key</string>
     <string name="t_137cd49fdcf5">Push your pending changes first.</string>
+    <string name="t_65b410ce59b4">Put everything into</string>
     <string name="t_7e1db5c2ae71">Re-encrypting attachments for {name} ({done} of {total})…</string>
     <string name="t_8d6e3b3596cc">Read more on {host}</string>
     <string name="t_76eec760c9b6">Recent</string>
@@ -593,6 +617,7 @@
     <string name="t_c0ae8f6ea841">Saved</string>
     <string name="t_02ca267a10e0">Saved {name}</string>
     <string name="t_9d4af6906a17">Saved.</string>
+    <string name="t_a96748a98b78">Saving items {done} of {total}</string>
     <string name="t_56a2285c5b11">Saving…</string>
     <string name="t_e7d8c30678ab">Scan QR code</string>
     <string name="t_ca2de0fb8b17">Scan a code on the new device</string>
@@ -684,6 +709,7 @@
     <string name="t_3da474537ac3">Skip</string>
     <string name="t_f9e9b17dbcf7">Software License</string>
     <string name="t_bd0410c8d9c9">Software Licenses</string>
+    <string name="t_0ff9e8b1dd12">Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.</string>
     <string name="t_4244e822a06c">Something went wrong. Try again.</string>
     <string name="t_57821e0d59aa">Sort by recently changed</string>
     <string name="t_22a35fbebff4">Source code</string>
@@ -691,8 +717,17 @@
     <string name="t_f70345192d6e">Start with the server your account is on. Your Emergency Kit names it.</string>
     <string name="t_a72502067518">State</string>
     <string name="t_46edb354afc5">Still connecting to {server}…</string>
+    <string name="t_1e7d81963dff">Still importing the last file</string>
     <string name="t_fb382e1ef4f5">Still moving the last items</string>
+    <string name="t_9e253470c876">Stop</string>
+    <string name="t_1237ec71603e">Stop importing</string>
+    <string name="t_1d4ab3bd8cf7">Stop importing?</string>
     <string name="t_2e9e7642a979">Stop waiting</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="one">Stopped after {done} of {n} item</item>
+        <item quantity="other">Stopped after {done} of {n} items</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Stopping after this item…</string>
     <string name="t_cf8468705371">Strong</string>
     <string name="t_d6981f74767d">Subscribe</string>
     <string name="t_25e4996c235a">Subscribe for {price}</string>
@@ -718,6 +753,8 @@
     </plurals>
     <string name="t_d21476b25a38">Swap codes with a device that\'s already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that\'s all a new device needs.</string>
     <string name="t_22ad664e9eb9">Symbols</string>
+    <string name="t_e5d1e07dc16c">Syncing {name}…</string>
+    <string name="t_221ca63005ea">Syncing…</string>
     <string name="t_848eed0fbd54">Tags</string>
     <string name="t_ea127dce49e5">Take away</string>
     <string name="t_7061690be26e">Take {vault} away</string>
@@ -730,6 +767,7 @@
     <string name="t_0749866c9029">That Secret Key belongs to {name}, which is already on this phone. Unlock Plaintext first, then add it again from Settings.</string>
     <string name="t_fc908595ab32">That Secret Key is mistyped. It starts with A1 and is on your Emergency Kit.</string>
     <string name="t_7d06eabcf4bd">That code holds your Secret Key, so only show it to your own devices.</string>
+    <string name="t_6b3ed591cc7d">That file is over 1 GB, too big to be an export. Check that you picked the right one.</string>
     <string name="t_80e5378beebd">That invite code is mistyped. Ask for a new one.</string>
     <string name="t_57e155d00616">That isn\'t a Plaintext sign-in code.</string>
     <string name="t_a9740f0161cc">That isn\'t a Plaintext verification code.</string>
@@ -784,6 +822,7 @@
     <string name="t_e92547f65343">They keep the team’s cover for as long as they were in it, up to 30 days, then their own plan applies. Their items stay theirs.</string>
     <string name="t_34fd82543ae3">They manage it from then on.</string>
     <string name="t_7a3f9553dafa">They were all in {name} already.</string>
+    <string name="t_8a1f94af4a29">They\'re in your vaults.</string>
     <string name="t_ea8ff1a98943">This Google account already has a Plaintext subscription. Manage it in Google Play\'s subscriptions, or buy with another Google account.</string>
     <string name="t_60a680bf4e99">This Google account already has a Plaintext subscription. Open Settings → your account again once it has synced, or manage it in Google Play.</string>
     <string name="t_d03545c86e1f">This Google account already pays for another Plaintext account. Cancel that subscription under Manage subscription in that account first, or buy with another Google account.</string>
@@ -880,6 +919,7 @@
     <string name="t_5a3981a12baf">Until {date}</string>
     <string name="t_621521f9a878">Untitled</string>
     <string name="t_ee3bdd54c8fa">Update the saved password?</string>
+    <string name="t_6a9c8704c059">Uploading attachments {done} of {total} ({size} of {total_size})</string>
     <string name="t_1d4d43cc6f3a">Use</string>
     <string name="t_2c46f1f27ed5">Use getplaintext.org</string>
     <string name="t_377f415dafbf">Use it</string>
@@ -898,6 +938,7 @@
     <string name="t_3f5615577edd">Vault {id}.</string>
     <string name="t_dcbd796de262">Vaults</string>
     <string name="t_4d756d86cd96">Vaults and sharing</string>
+    <string name="t_ed4784fd9b2d">Vaults with the same names</string>
     <string name="t_6d5f5f12427f">Verification number</string>
     <string name="t_aed3b8c6a7c0">Verified</string>
     <string name="t_dda6ac27b9d3">Verify</string>
@@ -915,6 +956,7 @@
     <string name="t_70cc44518639">What it may see, comparing values and tag limits hold only in Plaintext\'s own tools. Its key opens each whole vault, so code of its own could read everything there.</string>
     <string name="t_01708aeb7ff2">What paying for the team buys. Remove someone first to go below the people in it.</string>
     <string name="t_45dda0cb4d44">Where are your vaults?</string>
+    <string name="t_991367efc145">Where it goes</string>
     <string name="t_47b45c329e6b">Who read it, saved or deleted items, and changed who has access</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi Networks</string>
@@ -922,11 +964,15 @@
     <string name="t_90c2a9ec2462">With Google Play</string>
     <string name="t_289611081051">With code of its own, an agent that may change a vault could also make items vanish from it, as anyone who may change it can.</string>
     <string name="t_69b689754087">With names only, it sees fingerprints instead of values. It can tell which items share a password, never what it is.</string>
+    <string name="t_89f79d7869ed">Without a vault</string>
     <string name="t_b973401ca0d1">Without https, anyone on your network can see which server you use.</string>
     <string name="t_d26d55c7f815">Words</string>
+    <string name="t_1173bad8af74">You can import this file again.</string>
     <string name="t_06c1371aa49c">You can only read {name} now, so these changes on this device can\'t be sent.</string>
     <string name="t_6c6cd4313bc8">You can only read {name} now, so these changes on this device can\'t be sent:</string>
     <string name="t_429958b9e617">You can only view this vault.</string>
+    <string name="t_ea9d37a148b3">You can only view {name}, so Into starts on your default vault.</string>
+    <string name="t_ff42d8627b0a">You can only view {name}, so Into starts on {vault}.</string>
     <string name="t_2707ff878dd0">You can only view {vaults}, so the items there keep the tag.</string>
     <string name="t_8bc8a7f88b26">You can write to this vault again, so these changes go out with the next sync.</string>
     <string name="t_984843f4f19d">You count as one.</string>
@@ -940,6 +986,7 @@
     <string name="t_4e7015bf8a8d">Your agents</string>
     <string name="t_11ee03af8a28">Your card is charged or credited the difference right away. Remove someone first to go below the people in it.</string>
     <string name="t_d9238084676a">Your current Plaintext password, the one you unlock with. It signs this change, so nobody holding your unlocked phone can add a key of their own.</string>
+    <string name="t_088f72e7b07c">Your default vault</string>
     <string name="t_47f2d9f42fef">Your fingerprint</string>
     <string name="t_10e146b92bde">Your fingerprints or face changed, so enter your password once to turn biometric unlock back on.</string>
     <string name="t_11d914ddb00a">Your old recovery codes may no longer work, so make new ones again.</string>
@@ -1034,12 +1081,22 @@
     <string name="t_6d42441efbe6">you can only view this vault, so this login can\'t be changed</string>
     <string name="t_ef114622f5b2">you, the owner</string>
     <string name="t_8b1c816e9c41">your agent</string>
+    <string name="t_ede5f74b249f">your vault</string>
+    <string name="t_44fde3f0ec5e">{counts} in {file}</string>
+    <string name="t_6b229899ad90">{counts} → new vault {name}</string>
+    <string name="t_dbf372143d98">{counts} → your default vault</string>
+    <string name="t_069420258722">{counts} → your vault {name}</string>
     <string name="t_a2681c829572">{device} is signing in: type your password there</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="one">{items}, {n} attachment ({size})</item>
+        <item quantity="other">{items}, {n} attachments ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">{label} copied</string>
     <plurals name="t_468a161b3117">
         <item quantity="one">{label} · {n} bit</item>
         <item quantity="other">{label} · {n} bits</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} and {last}</string>
     <string name="t_bac05770bc26">{name} (can view)</string>
     <string name="t_3216b4c3b451">{name} already has access to every vault you can share.\n\nTo change what it can do, share that vault with it again from the vault\'s Members.</string>
     <string name="t_8d99d6021392">{name} can view it now</string>

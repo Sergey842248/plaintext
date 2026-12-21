@@ -24,6 +24,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.AccountInfo
+import uniffi.plaintext_ffi.ImportFormat
+import uniffi.plaintext_ffi.ImportResult
 import uniffi.plaintext_ffi.InboxEntry
 import uniffi.plaintext_ffi.ItemData
 import uniffi.plaintext_ffi.ItemKey
@@ -352,6 +354,69 @@ class Model(val context: Context) {
     fun open(r: Route) { stack.clear(); stack.add(r) }
     fun select(t: Tab) { tab = t; stack.clear() }
     fun pop() { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+
+    // ----- Import -----
+
+    /** The Import screen's steps and the import running, if any (UI.md "Import on Linux, Windows and in the web app"). */
+    val imports = ImportFlow()
+
+    /** Import, from Settings or an empty list: afresh, on the account of the vault in view, or the import still running.
+     *  Only the item list shows a vault: from Settings, the one last picked there isn't in view. */
+    fun openImport() {
+        val shown = (filter as? Filter.Vault)?.takeIf { tab == Tab.Items }
+        imports.reset(shown?.account ?: accounts.firstOrNull()?.id ?: "", shown)
+        open(Route.Import)
+    }
+
+    /**
+     * Import the file at [uri] into [account]: into [vault], or with null into its vaults of the same names (Credential
+     * Exchange's into the default vault), telling [run] how it goes. The Import screen shows the outcome while it's up;
+     * otherwise a toast and the banner say it. A lock doesn't stop an import already sent, so it says what happened
+     * rather than dropping the result, since importing again adds the items twice.
+     */
+    fun import(account: String, format: ImportFormat, uri: android.net.Uri, vault: String?, run: ImportRun) {
+        if ("import" in running) return flash(t("Still importing the last file"))
+        imports.run = run
+        // The run takes the summary's place: once it's over, the screen starts afresh rather than offer the file again.
+        imports.preview = null
+        val e = epoch
+        track("import") {
+            var bytes: ByteArray? = null
+            var r: ImportResult? = null
+            var failed: Exception? = null
+            try {
+                // Read again: the file may have changed since the summary read it (deleted, moved, grown).
+                bytes = call { readImport(context, uri) }
+                if (epoch == e) r = call { it.importItemsWithProgress(account, format, bytes, vault, run.watch) }
+            } catch (x: CancellationException) {
+                throw x
+            } catch (x: Exception) {
+                failed = x
+            } finally { bytes?.fill(0) }
+            val lockedSince = epoch != e
+            // Locked meanwhile, the screen is gone; otherwise it shows the outcome if it's still up.
+            val shown = !lockedSince && Route.Import in stack && imports.run === run
+            if (!shown && imports.run === run) imports.run = null
+            if (!locked) reload()
+            when {
+                // Locked before anything was sent.
+                lockedSince && bytes == null || lockedSince && r == null && failed == null -> {}
+                lockedSince && r != null -> {
+                    // Said after the unlock, as the lock screen names nothing from the vaults (the warning may name files).
+                    val imported = t("Plaintext imported {n} items before it locked.", "n" to r.items.toLong())
+                    warn(if (r.warning != null) "$imported ${t("Some of it may not have reached the server. Check your items before importing that file again, and keep the file until then.")}" else imported)
+                }
+                lockedSince -> warn(t("Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then."))
+                r != null && shown -> run.result = r
+                r != null -> {
+                    flash(t("Imported {n} items.", "n" to r.items.toLong()))
+                    r.warning?.let { warn(t(it)) }
+                }
+                shown -> run.failed = failed?.let(::errorText) ?: ""
+                else -> failed?.let { show(it) }
+            }
+        }
+    }
 
     // ----- Accounts -----
 
@@ -855,6 +920,8 @@ class Model(val context: Context) {
         accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); kinds = emptyList(); tags = emptyList()
         inbox = emptyMap(); breached = emptyMap()
         stack.clear()
+        // What a file holds (its vaults' names) goes; an import still running carries on.
+        imports.reset("")
         tab = Tab.Items
         filter = Filter.All
         endSelection()

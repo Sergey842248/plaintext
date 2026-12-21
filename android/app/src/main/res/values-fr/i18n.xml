@@ -135,6 +135,7 @@
         <item quantity="one">Copie de {n} élément dans {name}…</item>
         <item quantity="other">Copie de {n} éléments dans {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Import impossible</string>
     <string name="t_f25ad10c21e7">Import impossible : aucune colonne de mot de passe ou de notes dans l’en-tête.</string>
     <string name="t_e67cb07460d4">Import impossible : export.data dépasse 256 Mo.</string>
     <string name="t_0312897387bb">Import impossible : aucun export.data dans le fichier .1pux.</string>
@@ -156,12 +157,17 @@
     <string name="t_a11052f25958">Impossible d’utiliser cette clé de sécurité ({error}). Réessayez.</string>
     <string name="t_125a72c01a6e">Impossible d’utiliser cette clé de sécurité : {error}</string>
     <string name="t_7a56d8ef67aa">Impossible de joindre Have I Been Pwned : la recherche de fuites n’a pas abouti. Vérifiez votre connexion et réessayez.</string>
+    <string name="t_92c1012b556f">Impossible de lire ce fichier. Vérifiez que vous pouvez l’ouvrir, puis réessayez.</string>
     <string name="t_d523ebbd1014">Pays</string>
     <string name="t_6e157c5da441">Créer</string>
     <string name="t_8b1e3ed7772c">Créer un lien</string>
     <string name="t_c7765429f4e0">Créer plutôt un nouveau compte</string>
     <string name="t_aaf374479756">Créer un compte</string>
     <string name="t_4046b5818208">Créez votre compte</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="one">Créer {n} coffre et importer</item>
+        <item quantity="other">Créer {n} coffres et importer</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Créé le {created} · Modifié le {updated}</string>
     <string name="t_8bede3eae88d">Jeton</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -290,16 +296,21 @@
     <string name="t_d6fbc9d2bdd5">Importer</string>
     <string name="t_f1c5b7962754">Importer depuis 1Password, Bitwarden, CSV ou Credential Exchange</string>
     <string name="t_6a5c9a451744">Importer depuis une autre app</string>
+    <string name="t_2f48dcac36fd">Importer dans {name}</string>
+    <string name="t_5d91aca40b34">Importer dans {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="one">{n} élément importé.</item>
         <item quantity="other">{n} éléments importés.</item>
     </plurals>
+    <string name="t_207d33685f3d">Importer à nouveau ce fichier les ajouterait en double : ajoutez à la main ce qui manque, ou supprimez ce qui a été importé et importez-le à nouveau.</string>
+    <string name="t_820599da89a1">Importation…</string>
     <string name="t_669b2e12b4d4">Dans 30 jours</string>
     <string name="t_06c9925cbc1b">Dans un jour</string>
     <string name="t_1dc93741a97a">Dans une semaine</string>
     <string name="t_7e237696233b">Dans une heure</string>
     <string name="t_091bcc1746c0">Dans {vault}</string>
     <string name="t_44caf74675ce">Boîte de réception</string>
+    <string name="t_d937d21f8115">Vers</string>
     <string name="t_b136609f0684">Inviter</string>
     <string name="t_21b2044eee61">Inviter et désactiver des personnes</string>
     <string name="t_e91cf27d1adf">Code d’invitation</string>
@@ -317,16 +328,17 @@
     <string name="t_a9934aa7b31f">Il n’est pas enregistré pour {name}. Ne le remplissez que si c’est bien ici que vous l’utilisez.</string>
     <string name="t_3ed594a48ab8">Elle continue de payer votre forfait aussi longtemps que vous en avez fait partie, jusqu’à 30 jours, puis votre propre forfait s’applique. Vos éléments restent les vôtres.</string>
     <string name="t_686a244a9aee">Il arrive dans sa boîte de réception, chiffré pour sa clé. Les pièces jointes restent dans votre coffre.</string>
+    <string name="t_c20639afb21b">Il a créé le coffre {name}.</string>
+    <string name="t_45e6d03206c4">Il a créé les coffres {names}.</string>
     <string name="t_a6fa2a9d7b6e">Elle paiera alors votre forfait. Un abonnement personnel continue jusqu’à ce que vous le résiliiez là où vous l’avez souscrit.</string>
     <string name="t_1ca7b4aa201c">Il ne voit que les noms : ne donnez donc à l’assistant que le serveur MCP de Plaintext (commande plaintext, argument mcp, avec les deux premières variables), comme ci-dessus.\n\nNe lui donnez aucun accès au shell ni aux fichiers : avec un shell, il pourrait utiliser la clé pour lire le contenu.</string>
+    <string name="t_83b83cbe891b">Il s’arrête après l’élément en cours. Ce qu’il a importé jusque-là reste dans vos coffres : importer à nouveau ce fichier ajouterait donc ces éléments en double.</string>
     <string name="t_ba954c3b8032">Il ne sert qu’une fois, pendant 7 jours, pour une personne qui découvre Plaintext : en s’inscrivant avec ce lien, elle est invitée dans votre équipe, et vous êtes vérifiés l’un pour l’autre.</string>
     <string name="t_9c685cd04efe">Il disparaît de tous les appareils, avec ses pièces jointes et son historique. Cette action est irréversible.</string>
     <string name="t_820e642b5197">Elle figure sur votre kit d’urgence et commence par A1. Les tirets et les majuscules n’ont pas d’importance.</string>
     <string name="t_984ca5b535a7">Le fichier sera retiré de cet élément sur tous vos appareils.</string>
     <string name="t_ecdda59aea5e">Élément</string>
     <string name="t_44d25b5d1b6d">Éléments</string>
-    <string name="t_d81157786082">Les éléments vont dans des coffres portant les mêmes noms que dans votre ancien gestionnaire de mots de passe.</string>
-    <string name="t_582d43c4c6fb">Les éléments vont dans votre coffre par défaut.</string>
     <string name="t_48ed1bb3eb9d">Les éléments que l’on vous envoie et les demandes de vos agents apparaissent ici.</string>
     <string name="t_c7076d83d820">Sa clé cessera de fonctionner partout. Cette action est irréversible ; créez un nouvel agent si vous en avez de nouveau besoin.</string>
     <string name="t_5a911edd28e0">Son forfait prend fin avec lui, et tout abonnement est résilié immédiatement. Sur Plaintext Cloud, la durée payée restante est remboursée si vous écrivez à support@borodutch.com depuis l’adresse e-mail utilisée pour payer.</string>
@@ -338,8 +350,10 @@
     <string name="t_e1ab429a6c8e">Je l’ai enregistré</string>
     <string name="t_e0d73143de80">Rejoindre</string>
     <string name="t_25899314087c">Rejoindre l’équipe {team} de {owner} ?</string>
+    <string name="t_ac223791bce0">Gardez Plaintext ouvert jusqu’à la fin.</string>
     <string name="t_d4d9e382a983">Continuer la modification</string>
     <string name="t_7316dde8553a">Gardez la clé de sécurité en place…</string>
+    <string name="t_af3e5291ec27">Continuer l’import</string>
     <string name="t_bf0336c8effb">Code PIN de la clé de sécurité</string>
     <string name="t_ed21aabe68df">Les clés et le serveur imposent les coffres dont il fait partie, ce qu’il peut modifier, la limite « Ajouter de nouveaux éléments » et « Me demander d’abord ».</string>
     <string name="t_89b86ab0e66f">Langue</string>
@@ -374,6 +388,8 @@
     <string name="t_10c0592387a7">Créez d’abord un autre coffre à partager.\n\nVotre coffre du compte ne peut pas être partagé : il contient l’identifiant de votre compte Plaintext.</string>
     <string name="t_321c8b300bc5">Créer de nouveaux codes</string>
     <string name="t_6851e28fc55b">Créer l’équipe</string>
+    <string name="t_e534ed179152">Crée {names}</string>
+    <string name="t_9383d0da838e">Création des coffres…</string>
     <string name="t_056b2db8eac7">Données mal formées.</string>
     <string name="t_5c9a858e1b79">Gérer l’abonnement</string>
     <string name="t_7a88b2371d9a">Numéro de membre</string>
@@ -444,6 +460,7 @@
     <string name="t_e9d890d97357">Rien n’est encore enregistré pour {name}. Lancez une recherche pour remplir un autre identifiant.</string>
     <string name="t_bf954793f22a">Aucun résultat pour « {query} ».</string>
     <string name="t_ab0ad98c7af0">Rien à corriger. Parfait.</string>
+    <string name="t_a306424a5f2c">Rien n’a été importé.</string>
     <string name="t_e9da9deeb92d">Il ne restait rien à abandonner</string>
     <string name="t_b7baa1d40c4e">Numéro</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -510,6 +527,10 @@
     <string name="t_b6fea5edd489">Plaintext n’a pas pu enregistrer d’identifiant pour ce compte dans votre coffre du compte. Enregistrez le kit comme d’habitude ; vous pourrez ajouter l’identifiant vous-même plus tard.</string>
     <string name="t_6956b5e25ffd">Plaintext n’a trouvé aucun mot de passe à enregistrer.</string>
     <string name="t_491e1ed4b81e">Plaintext fournit vos clés d’accès aux apps et aux navigateurs. Pour le désactiver, cherchez Mots de passe, clés d’accès et comptes dans les paramètres système.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="one">Plaintext a importé {n} élément avant de se verrouiller.</item>
+        <item quantity="other">Plaintext a importé {n} éléments avant de se verrouiller.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext est verrouillé.</string>
     <string name="t_f8123171f04e">Plaintext est votre service de saisie automatique. Pour en choisir un autre, cherchez Service de saisie automatique dans les paramètres système.</string>
     <string name="t_64b9f0bd37a1">Plaintext s’est verrouillé avant de pouvoir remplir l’identifiant. Réessayez.</string>
@@ -518,6 +539,7 @@
     <string name="t_60361816896c">Plaintext s’est verrouillé avant de pouvoir afficher vos nouveaux codes de récupération : les anciens ne fonctionnent donc peut-être plus. Créez-en de nouveaux une fois de plus dans Paramètres → votre compte.</string>
     <string name="t_89568425af71">Plaintext s’est verrouillé avant que les éléments de l’autre app puissent être importés. Choisissez à nouveau Importer depuis une autre app.</string>
     <string name="t_2f815c9ce325">Plaintext s’est verrouillé avant la fin de la connexion. Réessayez.</string>
+    <string name="t_5dc9096a09a1">Plaintext s’est verrouillé pendant l’import : une partie peut manquer. Vérifiez vos éléments avant d’importer à nouveau ce fichier, et conservez le fichier d’ici là.</string>
     <string name="t_a10022b87797">Plaintext s’est verrouillé entre-temps. Reconnectez-vous.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="one">Plaintext s’est verrouillé pendant le déplacement de {n} élément dans {name}, après en avoir déplacé {moved}. S’il l’avait déjà copié là-bas, son déplacement se termine maintenant ; sinon, il est resté où il était.</item>
@@ -525,6 +547,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext s’est verrouillé. Déverrouillez-le d’abord, puis ajoutez le compte.</string>
     <string name="t_6ab61e9bcb77">Plaintext a besoin de la caméra pour scanner le code. Autorisez-la dans les paramètres Android de Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext lit d’abord le fichier et montre ce qu’il contient avant d’importer quoi que ce soit. Depuis KeePass ou KeePassXC, exportez un fichier CSV.</string>
     <string name="t_2e95c542fc31">Plaintext utilise une cryptographie post-quantique : les clés des coffres sont scellées avec ML-KEM-768 + X25519, les signatures utilisent ML-DSA-65 + Ed25519, et HTTPS propose X25519MLKEM768. Vos coffres sont chiffrés sur vos appareils, et Plaintext Cloud ou votre propre serveur ne les conserve que sous forme de texte chiffré : personne qui s’y introduit ne peut les lire ni casser votre mot de passe hors ligne. Le serveur voit en revanche les noms d’utilisateur, les noms des appareils, les adresses IP, qui partage quel coffre, le nombre d’éléments, les tailles et les horaires.</string>
     <string name="t_cbcea61077d2">Plaintext a été interrompu, et la clé d’accès a peut-être été enregistrée quand même. Essayez de vous connecter avec elle avant d’en créer une autre.</string>
     <string name="t_2203cf167fc3">Plaintext a été interrompu. Réessayez.</string>
@@ -535,6 +558,7 @@
     <string name="t_7b1acb5bb38d">Clé privée</string>
     <string name="t_affb45c46864">Clé publique</string>
     <string name="t_137cd49fdcf5">Envoyez d’abord vos modifications en attente.</string>
+    <string name="t_65b410ce59b4">Tout mettre dans</string>
     <string name="t_7e1db5c2ae71">Rechiffrement des pièces jointes pour {name} ({done} sur {total})…</string>
     <string name="t_8d6e3b3596cc">En savoir plus sur {host}</string>
     <string name="t_76eec760c9b6">Récents</string>
@@ -593,6 +617,7 @@
     <string name="t_c0ae8f6ea841">Enregistré</string>
     <string name="t_02ca267a10e0">Enregistré : {name}</string>
     <string name="t_9d4af6906a17">Enregistré.</string>
+    <string name="t_a96748a98b78">Enregistrement des éléments : {done} sur {total}</string>
     <string name="t_56a2285c5b11">Enregistrement…</string>
     <string name="t_e7d8c30678ab">Scanner le code QR</string>
     <string name="t_ca2de0fb8b17">Scanner un code sur le nouvel appareil</string>
@@ -684,6 +709,7 @@
     <string name="t_3da474537ac3">Passer</string>
     <string name="t_f9e9b17dbcf7">Licence logicielle</string>
     <string name="t_bd0410c8d9c9">Licences logicielles</string>
+    <string name="t_0ff9e8b1dd12">Une partie n’a peut-être pas atteint le serveur. Vérifiez vos éléments avant d’importer à nouveau ce fichier, et conservez le fichier d’ici là.</string>
     <string name="t_4244e822a06c">Une erreur s’est produite. Réessayez.</string>
     <string name="t_57821e0d59aa">Trier par dernière modification</string>
     <string name="t_22a35fbebff4">Code source</string>
@@ -691,8 +717,17 @@
     <string name="t_f70345192d6e">Commencez par le serveur de votre compte. Votre kit d’urgence l’indique.</string>
     <string name="t_a72502067518">État ou région</string>
     <string name="t_46edb354afc5">Connexion à {server} toujours en cours…</string>
+    <string name="t_1e7d81963dff">Import du dernier fichier toujours en cours</string>
     <string name="t_fb382e1ef4f5">Déplacement des derniers éléments toujours en cours</string>
+    <string name="t_9e253470c876">Arrêter</string>
+    <string name="t_1237ec71603e">Arrêter l’import</string>
+    <string name="t_1d4ab3bd8cf7">Arrêter l’import ?</string>
     <string name="t_2e9e7642a979">Arrêter d’attendre</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="one">Arrêté après {done} sur {n} élément</item>
+        <item quantity="other">Arrêté après {done} sur {n} éléments</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Arrêt après cet élément…</string>
     <string name="t_cf8468705371">Robuste</string>
     <string name="t_d6981f74767d">S’abonner</string>
     <string name="t_25e4996c235a">S’abonner pour {price}</string>
@@ -718,6 +753,8 @@
     </plurals>
     <string name="t_d21476b25a38">Échangez des codes avec un appareil déjà connecté, ou scannez le code de votre kit d’urgence.\n\nAucun autre appareil sous la main ? Saisissez la clé secrète de votre kit. Avec votre mot de passe, c’est tout ce dont un nouvel appareil a besoin.</string>
     <string name="t_22ad664e9eb9">Symboles</string>
+    <string name="t_e5d1e07dc16c">Synchronisation de {name}…</string>
+    <string name="t_221ca63005ea">Synchronisation…</string>
     <string name="t_848eed0fbd54">Étiquettes</string>
     <string name="t_ea127dce49e5">Retirer</string>
     <string name="t_7061690be26e">Retirer l’accès à {vault}</string>
@@ -730,6 +767,7 @@
     <string name="t_0749866c9029">Cette clé secrète appartient à {name}, déjà présent sur ce téléphone. Déverrouillez d’abord Plaintext, puis ajoutez-le à nouveau depuis Paramètres.</string>
     <string name="t_fc908595ab32">Cette clé secrète est mal saisie. Elle commence par A1 et figure sur votre kit d’urgence.</string>
     <string name="t_7d06eabcf4bd">Ce code contient votre clé secrète, ne le montrez donc qu’à vos propres appareils.</string>
+    <string name="t_6b3ed591cc7d">Ce fichier dépasse 1 Go, ce qui est trop volumineux pour un export. Vérifiez que vous avez choisi le bon.</string>
     <string name="t_80e5378beebd">Ce code d’invitation est mal saisi. Demandez-en un nouveau.</string>
     <string name="t_57e155d00616">Ce n’est pas un code de connexion Plaintext.</string>
     <string name="t_a9740f0161cc">Ce n’est pas un code de vérification Plaintext.</string>
@@ -784,6 +822,7 @@
     <string name="t_e92547f65343">Ces personnes restent couvertes par l’équipe aussi longtemps qu’elles en ont fait partie, jusqu’à 30 jours, puis leur propre forfait s’applique. Leurs éléments restent les leurs.</string>
     <string name="t_34fd82543ae3">Cette personne la gérera dès lors.</string>
     <string name="t_7a3f9553dafa">Ils étaient déjà tous dans {name}.</string>
+    <string name="t_8a1f94af4a29">Ils sont dans vos coffres.</string>
     <string name="t_ea8ff1a98943">Ce compte Google a déjà un abonnement Plaintext. Gérez-le dans les abonnements de Google Play, ou achetez avec un autre compte Google.</string>
     <string name="t_60a680bf4e99">Ce compte Google a déjà un abonnement Plaintext. Rouvrez Paramètres → votre compte une fois la synchronisation faite, ou gérez-le dans Google Play.</string>
     <string name="t_d03545c86e1f">Ce compte Google paie déjà pour un autre compte Plaintext. Résiliez d’abord cet abonnement sous Gérer l’abonnement dans cet autre compte, ou achetez avec un autre compte Google.</string>
@@ -880,6 +919,7 @@
     <string name="t_5a3981a12baf">Jusqu’au {date}</string>
     <string name="t_621521f9a878">Sans titre</string>
     <string name="t_ee3bdd54c8fa">Mettre à jour le mot de passe enregistré ?</string>
+    <string name="t_6a9c8704c059">Envoi des pièces jointes : {done} sur {total} ({size} sur {total_size})</string>
     <string name="t_1d4d43cc6f3a">Utiliser</string>
     <string name="t_2c46f1f27ed5">Utiliser getplaintext.org</string>
     <string name="t_377f415dafbf">L’utiliser</string>
@@ -898,6 +938,7 @@
     <string name="t_3f5615577edd">Coffre {id}.</string>
     <string name="t_dcbd796de262">Coffres</string>
     <string name="t_4d756d86cd96">Coffres et partage</string>
+    <string name="t_ed4784fd9b2d">Coffres portant les mêmes noms</string>
     <string name="t_6d5f5f12427f">Cryptogramme</string>
     <string name="t_aed3b8c6a7c0">Vérifié</string>
     <string name="t_dda6ac27b9d3">Vérifier</string>
@@ -915,6 +956,7 @@
     <string name="t_70cc44518639">Ce qu’il peut voir, la comparaison des valeurs et les limites d’étiquettes ne s’appliquent que dans les propres outils de Plaintext. Sa clé ouvre chaque coffre en entier : un code qui lui est propre pourrait donc tout y lire.</string>
     <string name="t_01708aeb7ff2">Ce que couvre le paiement de l’équipe. Pour descendre sous le nombre de personnes dans l’équipe, retirez d’abord quelqu’un.</string>
     <string name="t_45dda0cb4d44">Où sont vos coffres ?</string>
+    <string name="t_991367efc145">Destination</string>
     <string name="t_47b45c329e6b">Qui l’a lu, a enregistré ou supprimé des éléments, et a changé qui y a accès</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Réseaux Wi-Fi</string>
@@ -922,11 +964,15 @@
     <string name="t_90c2a9ec2462">Avec Google Play</string>
     <string name="t_289611081051">Avec un code qui lui est propre, un agent qui peut modifier un coffre pourrait aussi en faire disparaître des éléments, comme toute personne qui peut le modifier.</string>
     <string name="t_69b689754087">Avec Noms uniquement, il voit des empreintes au lieu des valeurs. Il peut savoir quels éléments partagent un mot de passe, mais jamais quel est ce mot de passe.</string>
+    <string name="t_89f79d7869ed">Sans coffre</string>
     <string name="t_b973401ca0d1">Sans https, n’importe qui sur votre réseau peut voir quel serveur vous utilisez.</string>
     <string name="t_d26d55c7f815">Mots</string>
+    <string name="t_1173bad8af74">Vous pouvez importer à nouveau ce fichier.</string>
     <string name="t_06c1371aa49c">Vous ne pouvez plus que lire {name}, donc ces modifications sur cet appareil ne peuvent pas être envoyées.</string>
     <string name="t_6c6cd4313bc8">Vous ne pouvez plus que lire {name}, donc ces modifications sur cet appareil ne peuvent pas être envoyées :</string>
     <string name="t_429958b9e617">Vous pouvez seulement consulter ce coffre.</string>
+    <string name="t_ea9d37a148b3">Vous pouvez seulement consulter {name} : Vers est donc d’abord réglé sur votre coffre par défaut.</string>
+    <string name="t_ff42d8627b0a">Vous pouvez seulement consulter {name} : Vers est donc d’abord réglé sur {vault}.</string>
     <string name="t_2707ff878dd0">Vous pouvez seulement consulter {vaults} : les éléments qui s’y trouvent gardent donc l’étiquette.</string>
     <string name="t_8bc8a7f88b26">Vous pouvez de nouveau modifier ce coffre : ces modifications partiront à la prochaine synchronisation.</string>
     <string name="t_984843f4f19d">Vous comptez pour une personne.</string>
@@ -940,6 +986,7 @@
     <string name="t_4e7015bf8a8d">Vos agents</string>
     <string name="t_11ee03af8a28">La différence est immédiatement débitée ou créditée sur votre carte. Pour descendre sous le nombre de personnes dans l’équipe, retirez d’abord quelqu’un.</string>
     <string name="t_d9238084676a">Votre mot de passe Plaintext actuel, celui avec lequel vous déverrouillez. Il signe cette modification, pour que personne ayant en main votre téléphone déverrouillé ne puisse ajouter sa propre clé de sécurité.</string>
+    <string name="t_088f72e7b07c">Votre coffre par défaut</string>
     <string name="t_47f2d9f42fef">Votre empreinte de clé</string>
     <string name="t_10e146b92bde">Vos empreintes digitales ou votre visage ont changé : saisissez une fois votre mot de passe pour réactiver le déverrouillage biométrique.</string>
     <string name="t_11d914ddb00a">Vos anciens codes de récupération ne fonctionnent peut-être plus : créez-en de nouveaux une fois de plus.</string>
@@ -1034,12 +1081,22 @@
     <string name="t_6d42441efbe6">vous pouvez seulement consulter ce coffre : cet identifiant ne peut donc pas être modifié</string>
     <string name="t_ef114622f5b2">vous, le propriétaire</string>
     <string name="t_8b1c816e9c41">votre agent</string>
+    <string name="t_ede5f74b249f">votre coffre</string>
+    <string name="t_44fde3f0ec5e">{counts} dans {file}</string>
+    <string name="t_6b229899ad90">{counts} → nouveau coffre {name}</string>
+    <string name="t_dbf372143d98">{counts} → votre coffre par défaut</string>
+    <string name="t_069420258722">{counts} → votre coffre {name}</string>
     <string name="t_a2681c829572">{device} se connecte : saisissez-y votre mot de passe</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="one">{items}, {n} pièce jointe ({size})</item>
+        <item quantity="other">{items}, {n} pièces jointes ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">Copié : {label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="one">{label} · {n} bit</item>
         <item quantity="other">{label} · {n} bits</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} et {last}</string>
     <string name="t_bac05770bc26">{name} (peut consulter)</string>
     <string name="t_3216b4c3b451">{name} a déjà accès à tous les coffres que vous pouvez partager.\n\nPour modifier ce qu’il peut faire, partagez à nouveau ce coffre avec lui depuis la section Membres du coffre.</string>
     <string name="t_8d99d6021392">{name} peut maintenant le consulter</string>

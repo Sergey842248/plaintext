@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">Đang sao chép {n} mục sang {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Không nhập được</string>
     <string name="t_f25ad10c21e7">Không nhập được: không tìm thấy cột mật khẩu hoặc ghi chú trong dòng tiêu đề.</string>
     <string name="t_e67cb07460d4">Không nhập được: export.data lớn hơn 256 MB.</string>
     <string name="t_0312897387bb">Không nhập được: không có export.data trong tệp .1pux.</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">Không dùng được khóa bảo mật này ({error}). Hãy thử lại.</string>
     <string name="t_125a72c01a6e">Không dùng được khóa bảo mật này: {error}</string>
     <string name="t_7a56d8ef67aa">Không kết nối được Have I Been Pwned, nên việc kiểm tra rò rỉ dữ liệu chưa xong. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="t_92c1012b556f">Không đọc được tệp đó. Hãy kiểm tra xem bạn có mở được tệp không, rồi thử lại.</string>
     <string name="t_d523ebbd1014">Quốc gia</string>
     <string name="t_6e157c5da441">Tạo</string>
     <string name="t_8b1e3ed7772c">Tạo liên kết</string>
     <string name="t_c7765429f4e0">Tạo tài khoản mới</string>
     <string name="t_aaf374479756">Tạo tài khoản</string>
     <string name="t_4046b5818208">Tạo tài khoản của bạn</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">Tạo {n} kho và nhập</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Đã tạo {created} · Đã cập nhật {updated}</string>
     <string name="t_8bede3eae88d">Thông tin xác thực</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">Nhập</string>
     <string name="t_f1c5b7962754">Nhập từ 1Password, Bitwarden, CSV hoặc Credential Exchange</string>
     <string name="t_6a5c9a451744">Nhập từ ứng dụng khác</string>
+    <string name="t_2f48dcac36fd">Nhập vào {name}</string>
+    <string name="t_5d91aca40b34">Nhập vào {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">Đã nhập {n} mục.</item>
     </plurals>
+    <string name="t_207d33685f3d">Nhập lại tệp này sẽ thêm các mục hai lần: hãy tự thêm những gì còn thiếu, hoặc xóa những gì đã nhập rồi nhập lại.</string>
+    <string name="t_820599da89a1">Đang nhập…</string>
     <string name="t_669b2e12b4d4">Sau 30 ngày</string>
     <string name="t_06c9925cbc1b">Sau một ngày</string>
     <string name="t_1dc93741a97a">Sau một tuần</string>
     <string name="t_7e237696233b">Sau một giờ</string>
     <string name="t_091bcc1746c0">Trong {vault}</string>
     <string name="t_44caf74675ce">Hộp thư đến</string>
+    <string name="t_d937d21f8115">Vào</string>
     <string name="t_b136609f0684">Mời</string>
     <string name="t_21b2044eee61">Mời và vô hiệu hóa người dùng</string>
     <string name="t_e91cf27d1adf">Mã mời</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">Mục này không được lưu cho {name}. Chỉ điền nếu đây đúng là nơi bạn dùng nó.</string>
     <string name="t_3ed594a48ab8">Nhóm vẫn chi trả gói của bạn trong khoảng thời gian bằng thời gian bạn ở trong nhóm, tối đa 30 ngày, sau đó gói riêng của bạn được áp dụng. Các mục của bạn vẫn thuộc về bạn.</string>
     <string name="t_686a244a9aee">Mục sẽ đến Hộp thư đến của họ, được mã hóa bằng khóa của họ. Tệp đính kèm vẫn ở trong kho của bạn.</string>
+    <string name="t_c20639afb21b">Đã tạo kho {name}.</string>
+    <string name="t_45e6d03206c4">Đã tạo các kho {names}.</string>
     <string name="t_a6fa2a9d7b6e">Khi đó nhóm sẽ chi trả gói của bạn. Gói đăng ký riêng của bạn vẫn tiếp tục cho đến khi bạn hủy nó ở nơi đã mua.</string>
     <string name="t_1ca7b4aa201c">Tác nhân chỉ xem tên, nên chỉ cấp cho trợ lý máy chủ MCP của Plaintext (lệnh plaintext, đối số mcp, cùng hai biến đầu tiên), như ở trên.\n\nĐừng cấp quyền truy cập shell hay tệp: có shell, trợ lý có thể dùng khóa của tác nhân để đọc nội dung.</string>
+    <string name="t_83b83cbe891b">Việc nhập sẽ dừng sau mục đang xử lý. Những gì đã nhập đến lúc đó vẫn ở trong kho của bạn, nên nhập lại tệp này sẽ thêm các mục đó hai lần.</string>
     <string name="t_ba954c3b8032">Liên kết dùng được một lần, trong 7 ngày, cho người mới dùng Plaintext: đăng ký bằng liên kết này sẽ mời họ vào nhóm của bạn, và xác minh hai người với nhau.</string>
     <string name="t_9c685cd04efe">Mục sẽ biến mất khỏi mọi thiết bị, cùng tệp đính kèm và lịch sử. Không thể hoàn tác thao tác này.</string>
     <string name="t_820e642b5197">Khóa nằm trên bộ khẩn cấp và bắt đầu bằng A1. Dấu gạch ngang và chữ hoa không quan trọng.</string>
     <string name="t_984ca5b535a7">Tệp sẽ bị gỡ khỏi mục này trên mọi thiết bị của bạn.</string>
     <string name="t_ecdda59aea5e">Mục</string>
     <string name="t_44d25b5d1b6d">Mục</string>
-    <string name="t_d81157786082">Các mục sẽ vào những kho có cùng tên như trong trình quản lý mật khẩu cũ của bạn.</string>
-    <string name="t_582d43c4c6fb">Các mục sẽ vào kho mặc định của bạn.</string>
     <string name="t_48ed1bb3eb9d">Các mục người khác gửi cho bạn và yêu cầu từ tác nhân của bạn sẽ hiện ở đây.</string>
     <string name="t_c7076d83d820">Khóa của tác nhân sẽ ngừng hoạt động ở mọi nơi. Không thể hoàn tác việc này; hãy tạo tác nhân mới nếu bạn cần lại.</string>
     <string name="t_5a911edd28e0">Gói của tài khoản kết thúc cùng tài khoản, và gói đăng ký sẽ bị hủy ngay. Trên Plaintext Cloud, thời gian đã trả còn lại sẽ được hoàn tiền nếu bạn viết thư đến support@borodutch.com từ địa chỉ email đã dùng để thanh toán.</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">Tôi đã lưu</string>
     <string name="t_e0d73143de80">Tham gia</string>
     <string name="t_25899314087c">Tham gia nhóm {team} của {owner}?</string>
+    <string name="t_ac223791bce0">Hãy để Plaintext mở cho đến khi xong.</string>
     <string name="t_d4d9e382a983">Tiếp tục sửa</string>
     <string name="t_7316dde8553a">Tiếp tục giữ khóa bảo mật…</string>
+    <string name="t_af3e5291ec27">Tiếp tục nhập</string>
     <string name="t_bf0336c8effb">Mã PIN của khóa bảo mật</string>
     <string name="t_ed21aabe68df">Khóa mã hóa và máy chủ thực thi việc tác nhân ở trong những kho nào, được thay đổi gì, chế độ chỉ Thêm mục mới, và Hỏi tôi trước.</string>
     <string name="t_89b86ab0e66f">Ngôn ngữ</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">Hãy tạo một kho khác để chia sẻ trước.\n\nKho tài khoản không thể chia sẻ: kho này chứa thông tin đăng nhập cho tài khoản Plaintext của bạn.</string>
     <string name="t_321c8b300bc5">Tạo mã mới</string>
     <string name="t_6851e28fc55b">Tạo nhóm</string>
+    <string name="t_e534ed179152">Tạo {names}</string>
+    <string name="t_9383d0da838e">Đang tạo kho…</string>
     <string name="t_056b2db8eac7">Dữ liệu không đúng định dạng.</string>
     <string name="t_5c9a858e1b79">Quản lý gói đăng ký</string>
     <string name="t_7a88b2371d9a">Mã thành viên</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">Chưa có gì được lưu cho {name}. Hãy tìm để điền một thông tin đăng nhập khác.</string>
     <string name="t_bf954793f22a">Không có gì khớp với “{query}”.</string>
     <string name="t_ab0ad98c7af0">Không có gì cần sửa. Tuyệt vời.</string>
+    <string name="t_a306424a5f2c">Chưa có gì được nhập.</string>
     <string name="t_e9da9deeb92d">Không còn gì để bỏ</string>
     <string name="t_b7baa1d40c4e">Số</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">Plaintext không lưu được thông tin đăng nhập của tài khoản này vào kho tài khoản. Hãy lưu bộ khẩn cấp như bình thường; bạn có thể tự thêm thông tin đăng nhập sau.</string>
     <string name="t_6956b5e25ffd">Plaintext không tìm thấy mật khẩu nào để lưu.</string>
     <string name="t_491e1ed4b81e">Plaintext cung cấp khóa truy cập của bạn cho ứng dụng và trình duyệt. Để tắt, hãy tìm Mật khẩu, khóa truy cập và tài khoản trong phần cài đặt hệ thống.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintext đã nhập {n} mục trước khi bị khóa.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext đang khóa.</string>
     <string name="t_f8123171f04e">Plaintext là dịch vụ tự động điền của bạn. Để chuyển sang dịch vụ khác, hãy tìm Dịch vụ tự động điền trong phần cài đặt hệ thống.</string>
     <string name="t_64b9f0bd37a1">Plaintext đã khóa trước khi kịp điền thông tin đăng nhập. Hãy thử lại.</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">Plaintext đã khóa trước khi kịp hiện mã khôi phục mới của bạn, nên các mã cũ có thể không còn hoạt động. Hãy tạo mã mới lần nữa tại Cài đặt → tài khoản của bạn.</string>
     <string name="t_89568425af71">Plaintext đã khóa trước khi các mục của ứng dụng kia kịp được nhập. Hãy chọn lại Nhập từ ứng dụng khác.</string>
     <string name="t_2f815c9ce325">Plaintext đã khóa trước khi đăng nhập hoàn tất. Hãy thử lại.</string>
+    <string name="t_5dc9096a09a1">Plaintext bị khóa trong khi nhập, nên có thể thiếu một phần. Hãy kiểm tra các mục trước khi nhập lại tệp đó, và giữ tệp cho đến lúc ấy.</string>
     <string name="t_a10022b87797">Plaintext đã khóa trong lúc đó. Hãy đăng nhập lại.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">Plaintext bị khóa trong khi đang chuyển {n} mục đến {name}, khi đã chuyển được {moved} mục. Những mục đã được sao chép sang đó sẽ hoàn tất việc chuyển ngay bây giờ; các mục còn lại vẫn ở chỗ cũ.</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext đã khóa. Hãy mở khóa trước, rồi thêm tài khoản.</string>
     <string name="t_6ab61e9bcb77">Plaintext cần máy ảnh để quét mã. Hãy cho phép trong phần cài đặt của Android dành cho Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext đọc tệp trước và cho bạn xem nội dung trước khi nhập bất cứ thứ gì. Từ KeePass hoặc KeePassXC, hãy xuất một tệp CSV.</string>
     <string name="t_2e95c542fc31">Plaintext dùng mật mã hậu lượng tử: khóa kho được niêm phong bằng ML-KEM-768 + X25519, chữ ký dùng ML-DSA-65 + Ed25519, và HTTPS cung cấp X25519MLKEM768. Kho của bạn được mã hóa trên thiết bị của bạn, và Plaintext Cloud hoặc máy chủ của riêng bạn chỉ lưu kho dưới dạng bản mã, nên không kẻ xâm nhập nào đọc được kho hay bẻ khóa ngoại tuyến mật khẩu của bạn. Máy chủ vẫn thấy tên người dùng, tên thiết bị, địa chỉ IP, ai chia sẻ kho nào, số lượng mục, kích thước và thời điểm.</string>
     <string name="t_cbcea61077d2">Plaintext bị gián đoạn, nhưng khóa truy cập có thể vẫn đã được lưu. Hãy thử đăng nhập bằng nó trước khi tạo khóa truy cập khác.</string>
     <string name="t_2203cf167fc3">Plaintext bị gián đoạn. Hãy thử lại.</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">Khóa riêng tư</string>
     <string name="t_affb45c46864">Khóa công khai</string>
     <string name="t_137cd49fdcf5">Hãy gửi các thay đổi đang chờ trước.</string>
+    <string name="t_65b410ce59b4">Đưa tất cả vào</string>
     <string name="t_7e1db5c2ae71">Đang mã hóa lại tệp đính kèm cho {name} ({done}/{total})…</string>
     <string name="t_8d6e3b3596cc">Đọc thêm trên {host}</string>
     <string name="t_76eec760c9b6">Gần đây</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">Đã lưu</string>
     <string name="t_02ca267a10e0">Đã lưu {name}</string>
     <string name="t_9d4af6906a17">Đã lưu.</string>
+    <string name="t_a96748a98b78">Đang lưu mục {done}/{total}</string>
     <string name="t_56a2285c5b11">Đang lưu…</string>
     <string name="t_e7d8c30678ab">Quét mã QR</string>
     <string name="t_ca2de0fb8b17">Quét mã trên thiết bị mới</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">Bỏ qua</string>
     <string name="t_f9e9b17dbcf7">Giấy phép phần mềm</string>
     <string name="t_bd0410c8d9c9">Giấy phép phần mềm</string>
+    <string name="t_0ff9e8b1dd12">Một phần có thể chưa đến máy chủ. Hãy kiểm tra các mục trước khi nhập lại tệp đó, và giữ tệp cho đến lúc ấy.</string>
     <string name="t_4244e822a06c">Đã xảy ra lỗi. Hãy thử lại.</string>
     <string name="t_57821e0d59aa">Sắp xếp theo thay đổi gần đây</string>
     <string name="t_22a35fbebff4">Mã nguồn</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">Bắt đầu với máy chủ chứa tài khoản của bạn. Bộ khẩn cấp có ghi tên máy chủ này.</string>
     <string name="t_a72502067518">Tỉnh/bang</string>
     <string name="t_46edb354afc5">Vẫn đang kết nối với {server}…</string>
+    <string name="t_1e7d81963dff">Vẫn đang nhập tệp trước đó</string>
     <string name="t_fb382e1ef4f5">Vẫn đang chuyển các mục lần trước</string>
+    <string name="t_9e253470c876">Dừng</string>
+    <string name="t_1237ec71603e">Dừng nhập</string>
+    <string name="t_1d4ab3bd8cf7">Dừng nhập?</string>
     <string name="t_2e9e7642a979">Ngừng chờ</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">Đã dừng sau {done}/{n} mục</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Đang dừng sau mục này…</string>
     <string name="t_cf8468705371">Mạnh</string>
     <string name="t_d6981f74767d">Đăng ký</string>
     <string name="t_25e4996c235a">Đăng ký với giá {price}</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">Trao đổi mã với một thiết bị đã đăng nhập, hoặc quét mã trên bộ khẩn cấp.\n\nKhông có thiết bị nào khác bên cạnh? Hãy nhập khóa bí mật từ bộ khẩn cấp. Cùng với mật khẩu, đó là tất cả những gì thiết bị mới cần.</string>
     <string name="t_22ad664e9eb9">Ký hiệu</string>
+    <string name="t_e5d1e07dc16c">Đang đồng bộ {name}…</string>
+    <string name="t_221ca63005ea">Đang đồng bộ…</string>
     <string name="t_848eed0fbd54">Thẻ</string>
     <string name="t_ea127dce49e5">Thu hồi</string>
     <string name="t_7061690be26e">Thu hồi {vault}</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">Khóa bí mật đó thuộc về {name}, tài khoản đã có trên điện thoại này. Hãy mở khóa Plaintext trước, rồi thêm lại từ Cài đặt.</string>
     <string name="t_fc908595ab32">Khóa bí mật đó bị nhập sai. Khóa bí mật bắt đầu bằng A1 và nằm trên bộ khẩn cấp.</string>
     <string name="t_7d06eabcf4bd">Mã này chứa khóa bí mật của bạn, nên chỉ hiện cho thiết bị của chính bạn.</string>
+    <string name="t_6b3ed591cc7d">Tệp đó lớn hơn 1 GB, quá lớn để là một bản xuất. Hãy kiểm tra xem bạn đã chọn đúng tệp chưa.</string>
     <string name="t_80e5378beebd">Mã mời đó bị nhập sai. Hãy xin mã mới.</string>
     <string name="t_57e155d00616">Đó không phải mã đăng nhập Plaintext.</string>
     <string name="t_a9740f0161cc">Đó không phải mã xác minh Plaintext.</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">Họ vẫn được nhóm chi trả trong khoảng thời gian bằng thời gian họ ở trong nhóm, tối đa 30 ngày, sau đó gói riêng của họ được áp dụng. Các mục của họ vẫn thuộc về họ.</string>
     <string name="t_34fd82543ae3">Từ đó trở đi họ sẽ quản lý nhóm.</string>
     <string name="t_7a3f9553dafa">Tất cả các mục đã ở trong {name} rồi.</string>
+    <string name="t_8a1f94af4a29">Các mục đó đã ở trong kho của bạn.</string>
     <string name="t_ea8ff1a98943">Tài khoản Google này đã có gói đăng ký Plaintext. Hãy quản lý gói trong mục gói đăng ký của Google Play, hoặc mua bằng tài khoản Google khác.</string>
     <string name="t_60a680bf4e99">Tài khoản Google này đã có gói đăng ký Plaintext. Hãy mở lại Cài đặt → tài khoản của bạn sau khi đồng bộ xong, hoặc quản lý gói trong Google Play.</string>
     <string name="t_d03545c86e1f">Tài khoản Google này đã thanh toán cho một tài khoản Plaintext khác. Hãy hủy gói đăng ký đó tại Quản lý gói đăng ký trong tài khoản kia trước, hoặc mua bằng tài khoản Google khác.</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">Đến {date}</string>
     <string name="t_621521f9a878">Không có tiêu đề</string>
     <string name="t_ee3bdd54c8fa">Cập nhật mật khẩu đã lưu?</string>
+    <string name="t_6a9c8704c059">Đang tải lên tệp đính kèm {done}/{total} ({size}/{total_size})</string>
     <string name="t_1d4d43cc6f3a">Dùng</string>
     <string name="t_2c46f1f27ed5">Dùng getplaintext.org</string>
     <string name="t_377f415dafbf">Cách dùng</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">Kho {id}.</string>
     <string name="t_dcbd796de262">Kho</string>
     <string name="t_4d756d86cd96">Kho và chia sẻ</string>
+    <string name="t_ed4784fd9b2d">Kho có cùng tên</string>
     <string name="t_6d5f5f12427f">Mã bảo mật</string>
     <string name="t_aed3b8c6a7c0">Đã xác minh</string>
     <string name="t_dda6ac27b9d3">Xác minh</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">Những gì tác nhân được xem, việc so sánh giá trị và giới hạn theo thẻ chỉ có hiệu lực trong công cụ của chính Plaintext. Khóa của tác nhân mở toàn bộ từng kho, nên mã riêng của nó có thể đọc mọi thứ trong đó.</string>
     <string name="t_01708aeb7ff2">Số chỗ mà khoản thanh toán cho nhóm mua được. Để giảm xuống dưới số người trong nhóm, hãy gỡ bớt người trước.</string>
     <string name="t_45dda0cb4d44">Kho của bạn ở đâu?</string>
+    <string name="t_991367efc145">Nơi lưu</string>
     <string name="t_47b45c329e6b">Ai đã đọc kho, lưu hoặc xóa mục, và thay đổi quyền truy cập</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Mạng Wi-Fi</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">Qua Google Play</string>
     <string name="t_289611081051">Với mã riêng, tác nhân được thay đổi kho cũng có thể làm các mục biến mất khỏi kho, như bất kỳ ai được thay đổi kho.</string>
     <string name="t_69b689754087">Khi chỉ xem tên, tác nhân thấy dấu vân tay của giá trị thay vì chính giá trị. Tác nhân biết được những mục nào dùng chung một mật khẩu, nhưng không bao giờ biết được mật khẩu đó là gì.</string>
+    <string name="t_89f79d7869ed">Không thuộc kho nào</string>
     <string name="t_b973401ca0d1">Nếu không có https, bất kỳ ai trên mạng của bạn đều thấy được bạn dùng máy chủ nào.</string>
     <string name="t_d26d55c7f815">Từ ngữ</string>
+    <string name="t_1173bad8af74">Bạn có thể nhập lại tệp này.</string>
     <string name="t_06c1371aa49c">Giờ bạn chỉ có thể đọc {name}, nên không thể gửi các thay đổi này trên thiết bị này.</string>
     <string name="t_6c6cd4313bc8">Giờ bạn chỉ có thể đọc {name}, nên không thể gửi các thay đổi này trên thiết bị này:</string>
     <string name="t_429958b9e617">Bạn chỉ có thể xem kho này.</string>
+    <string name="t_ea9d37a148b3">Bạn chỉ có thể xem {name}, nên Vào sẽ bắt đầu từ kho mặc định của bạn.</string>
+    <string name="t_ff42d8627b0a">Bạn chỉ có thể xem {name}, nên Vào sẽ bắt đầu từ {vault}.</string>
     <string name="t_2707ff878dd0">Bạn chỉ có thể xem {vaults}, nên các mục trong đó vẫn giữ thẻ.</string>
     <string name="t_8bc8a7f88b26">Bạn lại có thể ghi vào kho này, nên các thay đổi này sẽ được gửi đi ở lần đồng bộ tới.</string>
     <string name="t_984843f4f19d">Bạn được tính là một người.</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">Tác nhân của bạn</string>
     <string name="t_11ee03af8a28">Phần chênh lệch sẽ được trừ hoặc hoàn vào thẻ của bạn ngay lập tức. Để giảm xuống dưới số người trong nhóm, hãy gỡ bớt người trước.</string>
     <string name="t_d9238084676a">Mật khẩu Plaintext hiện tại của bạn, mật khẩu bạn dùng để mở khóa. Mật khẩu này ký thay đổi này, nên không ai cầm điện thoại đang mở khóa của bạn có thể thêm khóa bảo mật của riêng họ.</string>
+    <string name="t_088f72e7b07c">Kho mặc định của bạn</string>
     <string name="t_47f2d9f42fef">Dấu vân tay khóa của bạn</string>
     <string name="t_10e146b92bde">Vân tay hoặc khuôn mặt của bạn đã thay đổi, nên hãy nhập mật khẩu một lần để bật lại tính năng mở khóa bằng sinh trắc học.</string>
     <string name="t_11d914ddb00a">Các mã khôi phục cũ có thể không còn hoạt động, nên hãy tạo mã mới lần nữa.</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">bạn chỉ có thể xem kho này, nên không thể thay đổi thông tin đăng nhập này</string>
     <string name="t_ef114622f5b2">bạn, chủ sở hữu</string>
     <string name="t_8b1c816e9c41">tác nhân của bạn</string>
+    <string name="t_ede5f74b249f">kho của bạn</string>
+    <string name="t_44fde3f0ec5e">{counts} trong {file}</string>
+    <string name="t_6b229899ad90">{counts} → kho mới {name}</string>
+    <string name="t_dbf372143d98">{counts} → kho mặc định của bạn</string>
+    <string name="t_069420258722">{counts} → kho {name} của bạn</string>
     <string name="t_a2681c829572">{device} đang đăng nhập: hãy nhập mật khẩu trên thiết bị đó</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items}, {n} tệp đính kèm ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">{label} đã được sao chép</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n} bit</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} và {last}</string>
     <string name="t_bac05770bc26">{name} (có thể xem)</string>
     <string name="t_3216b4c3b451">{name} đã có quyền truy cập mọi kho bạn có thể chia sẻ.\n\nĐể thay đổi những gì tác nhân có thể làm, hãy chia sẻ lại kho đó với nó từ mục Thành viên của kho.</string>
     <string name="t_8d99d6021392">Giờ {name} có thể xem kho đó</string>

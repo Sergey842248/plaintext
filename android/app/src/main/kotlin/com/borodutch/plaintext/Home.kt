@@ -212,18 +212,25 @@ fun ItemsScreen() {
                         EmptyState(Icons.Rounded.Key, t("Add your first login, or import from 1Password or Bitwarden.")) {
                             Column(Modifier.widthIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 PrimaryButton(t("Add a login"), { model.newItem("login") })
-                                SecondaryButton(t("Import"), { model.open(Route.Import) })
+                                SecondaryButton(t("Import"), { model.openImport() })
                             }
                         }
                     } else if (model.query.isEmpty() && model.filter == Filter.Trash) {
                         EmptyState(Icons.Rounded.Delete, TRASH_NOTE)
                     } else {
-                        EmptyState(Icons.Rounded.Search, if (model.query.isEmpty()) t("Nothing here yet.") else t("Nothing matches “{query}”.", "query" to model.query))
+                        EmptyState(Icons.Rounded.Search, if (model.query.isEmpty()) t("Nothing here yet.") else t("Nothing matches “{query}”.", "query" to model.query)) {
+                            // An empty vault you can add to offers Import, which starts on it.
+                            val v = (model.filter as? Filter.Vault)?.let { model.vault(it.account, it.id) }
+                            if (model.query.isEmpty() && v?.role != null && v.role != Role.READER) {
+                                SecondaryButton(t("Import into {name}…", "name" to vaultName(v.name)), { model.openImport() }, Modifier.widthIn(max = 280.dp))
+                            }
+                        }
                     }
                 }
             } else {
                 val favorites = if (model.filter == Filter.Favorites || model.filter == Filter.Trash || model.vault.sortRecent) emptyList() else model.items.filter { it.favorite }
-                val rest = model.items.filter { it !in favorites }
+                // By the flag, not `!in favorites`: that compares every item with every favorite (an ANR at 20,000 favorites).
+                val rest = if (favorites.isEmpty()) model.items else model.items.filter { !it.favorite }
                 // The item open beside the list on a wide window (under the editor, if one is open over it).
                 val open = (model.stack.lastOrNull { it !is Route.Edit } as? Route.Item)?.ref
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {

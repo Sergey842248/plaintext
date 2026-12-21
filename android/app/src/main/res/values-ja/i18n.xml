@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">{n}件のアイテムを{name}にコピーしています…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">読み込めませんでした</string>
     <string name="t_f25ad10c21e7">読み込めませんでした：ヘッダーにパスワードまたはメモの列が見つかりません。</string>
     <string name="t_e67cb07460d4">読み込めませんでした：export.dataが256 MBを超えています。</string>
     <string name="t_0312897387bb">読み込めませんでした：.1puxファイルにexport.dataがありません。</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">このセキュリティキーを使用できませんでした（{error}）。もう一度お試しください。</string>
     <string name="t_125a72c01a6e">このセキュリティキーを使用できませんでした：{error}</string>
     <string name="t_7a56d8ef67aa">Have I Been Pwnedに接続できなかったため、漏洩チェックを完了できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="t_92c1012b556f">そのファイルを読み取れませんでした。ファイルを開けるか確認してから、もう一度お試しください。</string>
     <string name="t_d523ebbd1014">国</string>
     <string name="t_6e157c5da441">作成</string>
     <string name="t_8b1e3ed7772c">リンクを作成</string>
     <string name="t_c7765429f4e0">代わりに新しいアカウントを作成</string>
     <string name="t_aaf374479756">アカウントを作成</string>
     <string name="t_4046b5818208">アカウントを作成</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">保管庫を{n}個作成して読み込む</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">作成：{created} · 更新：{updated}</string>
     <string name="t_8bede3eae88d">認証情報</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">読み込む</string>
     <string name="t_f1c5b7962754">1Password、Bitwarden、CSV、Credential Exchangeから読み込む</string>
     <string name="t_6a5c9a451744">ほかのアプリから読み込む</string>
+    <string name="t_2f48dcac36fd">{name}に読み込む</string>
+    <string name="t_5d91aca40b34">{name}に読み込む…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">{n}件のアイテムを読み込みました。</item>
     </plurals>
+    <string name="t_207d33685f3d">このファイルをもう一度読み込むと、アイテムが二重に追加されます。足りないものを手動で追加するか、読み込んだものを削除してから読み込み直してください。</string>
+    <string name="t_820599da89a1">読み込んでいます…</string>
     <string name="t_669b2e12b4d4">30日後</string>
     <string name="t_06c9925cbc1b">1日後</string>
     <string name="t_1dc93741a97a">1週間後</string>
     <string name="t_7e237696233b">1時間後</string>
     <string name="t_091bcc1746c0">保管庫：{vault}</string>
     <string name="t_44caf74675ce">受信トレイ</string>
+    <string name="t_d937d21f8115">読み込み先</string>
     <string name="t_b136609f0684">招待</string>
     <string name="t_21b2044eee61">ユーザーを招待・無効化</string>
     <string name="t_e91cf27d1adf">招待コード</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">このログインは{name}用に保存されていません。ここで使う場合にのみ入力してください。</string>
     <string name="t_3ed594a48ab8">在籍していた期間と同じ長さ（最大30日）はチームがプランを支払い、その後はご自身のプランが適用されます。アイテムは引き続きご自身のものです。</string>
     <string name="t_686a244a9aee">相手の鍵で暗号化され、相手の受信トレイに届きます。添付ファイルはあなたの保管庫に残ります。</string>
+    <string name="t_c20639afb21b">保管庫「{name}」を作成しました。</string>
+    <string name="t_45e6d03206c4">保管庫{names}を作成しました。</string>
     <string name="t_a6fa2a9d7b6e">参加後はチームがプランを支払います。ご自身のサブスクリプションは、購入した場所で解約するまで続きます。</string>
     <string name="t_1ca7b4aa201c">名前しか見られない設定なので、アシスタントには上記のとおりPlaintextのMCPサーバー（コマンドはplaintext、引数はmcpで、最初の2つの変数を設定）だけを渡してください。\n\nシェルやファイルへのアクセスは渡さないでください。シェルがあると、キーを使って内容を読めてしまいます。</string>
+    <string name="t_83b83cbe891b">処理中のアイテムが終わったところで止まります。それまでに読み込んだものは保管庫に残るため、このファイルをもう一度読み込むと、それらのアイテムが二重に追加されます。</string>
     <string name="t_ba954c3b8032">Plaintextを初めて使う人向けに、7日間・1回だけ使えます。このリンクで登録すると、その人はチームに招待され、2人は互いに確認済みになります。</string>
     <string name="t_9c685cd04efe">添付ファイルや履歴とともに、すべてのデバイスから削除されます。この操作は取り消せません。</string>
     <string name="t_820e642b5197">緊急キットに記載されていて、A1で始まります。ハイフンの有無や大文字・小文字は問いません。</string>
     <string name="t_984ca5b535a7">すべてのデバイスでこのアイテムから削除されます。</string>
     <string name="t_ecdda59aea5e">アイテム</string>
     <string name="t_44d25b5d1b6d">アイテム</string>
-    <string name="t_d81157786082">アイテムは、以前のパスワードマネージャーと同じ名前の保管庫に入ります。</string>
-    <string name="t_582d43c4c6fb">アイテムはデフォルトの保管庫に入ります。</string>
     <string name="t_48ed1bb3eb9d">ほかの人から送られたアイテムや、エージェントからのリクエストがここに表示されます。</string>
     <string name="t_c7076d83d820">そのキーはどこでも使えなくなります。この操作は取り消せません。再び必要になったら、新しいエージェントを作成してください。</string>
     <string name="t_5a911edd28e0">プランはアカウントと一緒に終了し、サブスクリプションもすぐに解約されます。Plaintext Cloudでは、支払いに使ったメールアドレスからsupport@borodutch.comに連絡すると、残りの支払い済み期間分が返金されます。</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">保存しました</string>
     <string name="t_e0d73143de80">参加</string>
     <string name="t_25899314087c">{owner}のチーム「{team}」に参加しますか？</string>
+    <string name="t_ac223791bce0">完了するまでPlaintextを開いたままにしてください。</string>
     <string name="t_d4d9e382a983">編集を続ける</string>
     <string name="t_7316dde8553a">セキュリティキーをかざしたままにしてください…</string>
+    <string name="t_af3e5291ec27">読み込みを続ける</string>
     <string name="t_bf0336c8effb">セキュリティキーのPIN</string>
     <string name="t_ed21aabe68df">アクセスできる保管庫、変更できる範囲、「新しいアイテムを追加」のみの制限、「事前に確認する」は、鍵とサーバーによって強制されます。</string>
     <string name="t_89b86ab0e66f">言語</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">先に共有用の保管庫を作成してください。\n\nアカウント保管庫にはPlaintextアカウントのログインが入っているため、共有できません。</string>
     <string name="t_321c8b300bc5">新しいコードを作成</string>
     <string name="t_6851e28fc55b">チームを作成</string>
+    <string name="t_e534ed179152">{names}を作成</string>
+    <string name="t_9383d0da838e">保管庫を作成しています…</string>
     <string name="t_056b2db8eac7">データの形式が正しくありません。</string>
     <string name="t_5c9a858e1b79">サブスクリプションを管理</string>
     <string name="t_7a88b2371d9a">会員ID</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">{name}用にはまだ何も保存されていません。検索して別のログインを入力してください。</string>
     <string name="t_bf954793f22a">「{query}」に一致するものはありません。</string>
     <string name="t_ab0ad98c7af0">修正すべき点はありません。順調です。</string>
+    <string name="t_a306424a5f2c">何も読み込まれていません。</string>
     <string name="t_e9da9deeb92d">破棄する変更は残っていませんでした</string>
     <string name="t_b7baa1d40c4e">番号</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">このアカウントのログインをアカウント保管庫に保存できませんでした。いつもどおりキットを保存してください。ログインはあとから自分で追加できます。</string>
     <string name="t_6956b5e25ffd">保存するパスワードが見つかりませんでした。</string>
     <string name="t_491e1ed4b81e">Plaintextがアプリやブラウザにパスキーを提供しています。オフにするには、システム設定で「パスワード、パスキー、アカウント」を探してください。</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintextはロックされる前に{n}件のアイテムを読み込みました。</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintextはロックされています。</string>
     <string name="t_f8123171f04e">Plaintextが自動入力サービスに設定されています。別のサービスに切り替えるには、システム設定で「自動入力サービス」を探してください。</string>
     <string name="t_64b9f0bd37a1">ログインを入力する前にPlaintextがロックされました。もう一度お試しください。</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">新しいリカバリーコードを表示する前にPlaintextがロックされたため、以前のコードは使えなくなっている可能性があります。「設定」→ 自分のアカウントで、もう一度新しいコードを作成してください。</string>
     <string name="t_89568425af71">ほかのアプリのアイテムを読み込む前にPlaintextがロックされました。もう一度「ほかのアプリから読み込む」を選んでください。</string>
     <string name="t_2f815c9ce325">サインインが完了する前にPlaintextがロックされました。もう一度お試しください。</string>
+    <string name="t_5dc9096a09a1">読み込み中にPlaintextがロックされたため、一部が欠けている可能性があります。そのファイルをもう一度読み込む前にアイテムを確認し、それまではファイルを残しておいてください。</string>
     <string name="t_a10022b87797">その間にPlaintextがロックされました。もう一度サインインしてください。</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">{n}件のアイテムを{name}に移動中にPlaintextがロックされました（{moved}件は移動済み）。すでにコピーされていたアイテムは今から移動を完了し、残りは元の場所にあります。</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintextがロックされました。先にロックを解除してから、アカウントを追加してください。</string>
     <string name="t_6ab61e9bcb77">コードをスキャンするにはカメラが必要です。AndroidのPlaintextの設定でカメラを許可してください。</string>
+    <string name="t_b0d09d6ecd22">Plaintextは何かを読み込む前に、まずファイルを読み取って中身を表示します。KeePassやKeePassXCからは、CSVファイルを書き出してください。</string>
     <string name="t_2e95c542fc31">Plaintextはポスト量子暗号を使っています。保管庫の鍵はML-KEM-768 + X25519で封印され、署名にはML-DSA-65 + Ed25519を使い、HTTPSではX25519MLKEM768に対応しています。保管庫はお使いのデバイス上で暗号化され、Plaintext Cloudや自分のサーバーは暗号文としてしか保持しないため、侵入した人が保管庫を読んだり、パスワードをオフラインでクラックしたりすることはできません。ただしサーバーには、ユーザー名、デバイス名、IPアドレス、誰がどの保管庫を共有しているか、アイテムの数、サイズ、タイミングは見えます。</string>
     <string name="t_cbcea61077d2">Plaintextが中断されましたが、パスキーは保存されている可能性があります。別のパスキーを作成する前に、そのパスキーでサインインしてみてください。</string>
     <string name="t_2203cf167fc3">Plaintextが中断されました。もう一度お試しください。</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">秘密鍵</string>
     <string name="t_affb45c46864">公開鍵</string>
     <string name="t_137cd49fdcf5">先に保留中の変更を送信してください。</string>
+    <string name="t_65b410ce59b4">すべての読み込み先</string>
     <string name="t_7e1db5c2ae71">{name}用に添付ファイルを暗号化し直しています（{done}/{total}）…</string>
     <string name="t_8d6e3b3596cc">{host}で詳しく見る</string>
     <string name="t_76eec760c9b6">最近使用</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">保存しました</string>
     <string name="t_02ca267a10e0">{name}を保存しました</string>
     <string name="t_9d4af6906a17">保存しました。</string>
+    <string name="t_a96748a98b78">アイテムを保存しています（{done}/{total}）</string>
     <string name="t_56a2285c5b11">保存しています…</string>
     <string name="t_e7d8c30678ab">QRコードをスキャン</string>
     <string name="t_ca2de0fb8b17">新しいデバイスのコードをスキャン</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">スキップ</string>
     <string name="t_f9e9b17dbcf7">ソフトウェアライセンス</string>
     <string name="t_bd0410c8d9c9">ソフトウェアライセンス</string>
+    <string name="t_0ff9e8b1dd12">一部はサーバーに届いていない可能性があります。そのファイルをもう一度読み込む前にアイテムを確認し、それまではファイルを残しておいてください。</string>
     <string name="t_4244e822a06c">問題が発生しました。もう一度お試しください。</string>
     <string name="t_57821e0d59aa">最近変更した順に並べる</string>
     <string name="t_22a35fbebff4">ソースコード</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">まず、アカウントがあるサーバーを選んでください。緊急キットに記載されています。</string>
     <string name="t_a72502067518">州・地域</string>
     <string name="t_46edb354afc5">まだ{server}に接続しています…</string>
+    <string name="t_1e7d81963dff">前回のファイルをまだ読み込んでいます</string>
     <string name="t_fb382e1ef4f5">前回のアイテムをまだ移動しています</string>
+    <string name="t_9e253470c876">中止</string>
+    <string name="t_1237ec71603e">読み込みを中止</string>
+    <string name="t_1d4ab3bd8cf7">読み込みを中止しますか？</string>
     <string name="t_2e9e7642a979">待つのをやめる</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">{n}件中{done}件のアイテムで中止しました</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">このアイテムのあとで中止しています…</string>
     <string name="t_cf8468705371">強力</string>
     <string name="t_d6981f74767d">登録</string>
     <string name="t_25e4996c235a">{price}で登録</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">サインイン済みのデバイスとコードを交換するか、緊急キットのコードをスキャンしてください。\n\nほかのデバイスが手元にない場合は、キットに記載されたシークレットキーを入力してください。パスワードと合わせれば、新しいデバイスに必要なのはそれだけです。</string>
     <string name="t_22ad664e9eb9">記号</string>
+    <string name="t_e5d1e07dc16c">{name}を同期しています…</string>
+    <string name="t_221ca63005ea">同期しています…</string>
     <string name="t_848eed0fbd54">タグ</string>
     <string name="t_ea127dce49e5">取り消す</string>
     <string name="t_7061690be26e">{vault}へのアクセス権を取り消す</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">そのシークレットキーは、このスマートフォンにすでにある{name}のものです。先にPlaintextのロックを解除してから、「設定」からもう一度追加してください。</string>
     <string name="t_fc908595ab32">シークレットキーの入力が間違っています。A1で始まり、緊急キットに記載されています。</string>
     <string name="t_7d06eabcf4bd">このコードにはシークレットキーが含まれているため、自分のデバイスにだけ見せてください。</string>
+    <string name="t_6b3ed591cc7d">そのファイルは1 GBを超えており、書き出しファイルにしては大きすぎます。正しいファイルを選んだか確認してください。</string>
     <string name="t_80e5378beebd">招待コードの入力が間違っています。新しい招待コードを依頼してください。</string>
     <string name="t_57e155d00616">これはPlaintextのサインインコードではありません。</string>
     <string name="t_a9740f0161cc">これはPlaintextの確認コードではありません。</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">在籍していた期間と同じ長さ（最大30日）はチームの支払いが続き、その後は本人のプランが適用されます。アイテムは引き続き本人のものです。</string>
     <string name="t_34fd82543ae3">以後はその人がチームを管理します。</string>
     <string name="t_7a3f9553dafa">すべてすでに{name}にありました。</string>
+    <string name="t_8a1f94af4a29">読み込んだアイテムは保管庫にあります。</string>
     <string name="t_ea8ff1a98943">このGoogleアカウントにはすでにPlaintextのサブスクリプションがあります。Google Playのサブスクリプションで管理するか、別のGoogleアカウントで購入してください。</string>
     <string name="t_60a680bf4e99">このGoogleアカウントにはすでにPlaintextのサブスクリプションがあります。同期が完了したら「設定」→ 自分のアカウントをもう一度開くか、Google Playで管理してください。</string>
     <string name="t_d03545c86e1f">このGoogleアカウントは、すでに別のPlaintextアカウントの料金を支払っています。先にそのアカウントの「サブスクリプションを管理」でサブスクリプションを解約するか、別のGoogleアカウントで購入してください。</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">{date}まで</string>
     <string name="t_621521f9a878">無題</string>
     <string name="t_ee3bdd54c8fa">保存済みのパスワードを更新しますか？</string>
+    <string name="t_6a9c8704c059">添付ファイルをアップロードしています（{done}/{total}、{size}/{total_size}）</string>
     <string name="t_1d4d43cc6f3a">使用</string>
     <string name="t_2c46f1f27ed5">getplaintext.orgを使う</string>
     <string name="t_377f415dafbf">使い方</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">保管庫{id}。</string>
     <string name="t_dcbd796de262">保管庫</string>
     <string name="t_4d756d86cd96">保管庫と共有</string>
+    <string name="t_ed4784fd9b2d">同じ名前の保管庫</string>
     <string name="t_6d5f5f12427f">セキュリティコード</string>
     <string name="t_aed3b8c6a7c0">確認済み</string>
     <string name="t_dda6ac27b9d3">確認</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">見られる範囲、値の比較、タグによる制限が有効なのは、Plaintext自身のツールの中だけです。そのキーでは各保管庫全体を開けるため、エージェント独自のコードなら中身をすべて読めます。</string>
     <string name="t_01708aeb7ff2">チームで支払う席数です。在籍人数より少なくするには、先に誰かを外してください。</string>
     <string name="t_45dda0cb4d44">保管庫はどこにありますか？</string>
+    <string name="t_991367efc145">読み込み先</string>
     <string name="t_47b45c329e6b">誰が閲覧し、アイテムを保存・削除し、アクセス権を変更したか</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">Google Playで購入</string>
     <string name="t_289611081051">独自のコードを使えば、保管庫を変更できるエージェントは、変更権限を持つ人と同じように、保管庫からアイテムを消すこともできます。</string>
     <string name="t_69b689754087">「名前のみ」の場合、値の代わりにフィンガープリントを見ます。どのアイテムが同じパスワードを使っているかはわかりますが、そのパスワード自体がわかることはありません。</string>
+    <string name="t_89f79d7869ed">保管庫なし</string>
     <string name="t_b973401ca0d1">httpsを使わないと、同じネットワーク上の誰でも、どのサーバーを使っているかを見ることができます。</string>
     <string name="t_d26d55c7f815">単語</string>
+    <string name="t_1173bad8af74">このファイルはもう一度読み込めます。</string>
     <string name="t_06c1371aa49c">{name}は閲覧のみになったため、このデバイス上の変更は送信できません。</string>
     <string name="t_6c6cd4313bc8">{name}は閲覧のみになったため、このデバイス上の次の変更は送信できません：</string>
     <string name="t_429958b9e617">この保管庫は閲覧のみ可能です。</string>
+    <string name="t_ea9d37a148b3">{name}は閲覧のみ可能なため、「読み込み先」は最初デフォルトの保管庫になっています。</string>
+    <string name="t_ff42d8627b0a">{name}は閲覧のみ可能なため、「読み込み先」は最初{vault}になっています。</string>
     <string name="t_2707ff878dd0">{vaults}は閲覧のみ可能なため、そこにあるアイテムのタグはそのままです。</string>
     <string name="t_8bc8a7f88b26">この保管庫に再び書き込めるようになったため、これらの変更は次回の同期で送信されます。</string>
     <string name="t_984843f4f19d">自分も1席に数えられます。</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">あなたのエージェント</string>
     <string name="t_11ee03af8a28">差額はすぐにカードに請求または返金されます。在籍人数より少なくするには、先に誰かを外してください。</string>
     <string name="t_d9238084676a">現在のPlaintextのパスワード（ロック解除に使うもの）です。この変更に署名するため、ロック解除されたスマートフォンを手にした人が自分のセキュリティキーを追加することはできません。</string>
+    <string name="t_088f72e7b07c">デフォルトの保管庫</string>
     <string name="t_47f2d9f42fef">あなたの鍵のフィンガープリント</string>
     <string name="t_10e146b92bde">登録されている指紋または顔が変更されたため、生体認証によるロック解除をもう一度オンにするには、パスワードを一度入力してください。</string>
     <string name="t_11d914ddb00a">以前のリカバリーコードは使えなくなっている可能性があるため、もう一度新しいコードを作成してください。</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">この保管庫は閲覧のみ可能なため、このログインは変更できません</string>
     <string name="t_ef114622f5b2">あなた（オーナー）</string>
     <string name="t_8b1c816e9c41">あなたのエージェント</string>
+    <string name="t_ede5f74b249f">保管庫</string>
+    <string name="t_44fde3f0ec5e">{file}：{counts}</string>
+    <string name="t_6b229899ad90">{counts} → 新しい保管庫「{name}」</string>
+    <string name="t_dbf372143d98">{counts} → デフォルトの保管庫</string>
+    <string name="t_069420258722">{counts} → 保管庫「{name}」</string>
     <string name="t_a2681c829572">{device}がサインインしています。そちらでパスワードを入力してください</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items}、添付ファイル{n}件（{size}）</item>
+    </plurals>
     <string name="t_ded87707a20a">{label}をコピーしました</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n}ビット</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names}と{last}</string>
     <string name="t_bac05770bc26">{name}（閲覧可）</string>
     <string name="t_3216b4c3b451">{name}は、共有できるすべての保管庫にすでにアクセスできます。\n\nできることを変更するには、保管庫の「メンバー」からその保管庫をもう一度共有してください。</string>
     <string name="t_8d99d6021392">{name}が閲覧できるようになりました</string>

@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">Menyalin {n} item ke {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Tidak dapat mengimpor</string>
     <string name="t_f25ad10c21e7">Tidak dapat mengimpor: tidak ditemukan kolom kata sandi atau catatan di header.</string>
     <string name="t_e67cb07460d4">Tidak dapat mengimpor: export.data lebih dari 256 MB.</string>
     <string name="t_0312897387bb">Tidak dapat mengimpor: tidak ada export.data di file .1pux.</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">Tidak dapat menggunakan kunci keamanan ini ({error}). Coba lagi.</string>
     <string name="t_125a72c01a6e">Tidak dapat menggunakan kunci keamanan ini: {error}</string>
     <string name="t_7a56d8ef67aa">Tidak dapat menghubungi Have I Been Pwned, jadi pemeriksaan kebocoran data tidak selesai. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="t_92c1012b556f">Tidak dapat membaca file itu. Pastikan Anda dapat membukanya, lalu coba lagi.</string>
     <string name="t_d523ebbd1014">Negara</string>
     <string name="t_6e157c5da441">Buat</string>
     <string name="t_8b1e3ed7772c">Buat tautan</string>
     <string name="t_c7765429f4e0">Buat akun baru saja</string>
     <string name="t_aaf374479756">Buat akun</string>
     <string name="t_4046b5818208">Buat akun Anda</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">Buat {n} brankas dan impor</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Dibuat {created} · Diperbarui {updated}</string>
     <string name="t_8bede3eae88d">Kredensial</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">Impor</string>
     <string name="t_f1c5b7962754">Impor dari 1Password, Bitwarden, CSV, atau Credential Exchange</string>
     <string name="t_6a5c9a451744">Impor dari aplikasi lain</string>
+    <string name="t_2f48dcac36fd">Impor ke {name}</string>
+    <string name="t_5d91aca40b34">Impor ke {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">{n} item diimpor.</item>
     </plurals>
+    <string name="t_207d33685f3d">Mengimpor file ini lagi akan menambahkannya dua kali: tambahkan yang kurang secara manual, atau hapus yang sudah diimpor lalu impor lagi.</string>
+    <string name="t_820599da89a1">Mengimpor…</string>
     <string name="t_669b2e12b4d4">Dalam 30 hari</string>
     <string name="t_06c9925cbc1b">Dalam sehari</string>
     <string name="t_1dc93741a97a">Dalam seminggu</string>
     <string name="t_7e237696233b">Dalam satu jam</string>
     <string name="t_091bcc1746c0">Di {vault}</string>
     <string name="t_44caf74675ce">Kotak Masuk</string>
+    <string name="t_d937d21f8115">Ke</string>
     <string name="t_b136609f0684">Undang</string>
     <string name="t_21b2044eee61">Undang dan nonaktifkan orang</string>
     <string name="t_e91cf27d1adf">Kode undangan</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">Info masuk ini tidak disimpan untuk {name}. Isi hanya jika di sinilah Anda memakainya.</string>
     <string name="t_3ed594a48ab8">Tim ini tetap membayar paket Anda selama Anda dulu berada di dalamnya, hingga 30 hari, lalu paket Anda sendiri berlaku. Item Anda tetap milik Anda.</string>
     <string name="t_686a244a9aee">Item ini masuk ke Kotak Masuk mereka, dienkripsi dengan kunci mereka. Lampiran tetap di brankas Anda.</string>
+    <string name="t_c20639afb21b">Brankas {name} dibuat.</string>
+    <string name="t_45e6d03206c4">Brankas {names} dibuat.</string>
     <string name="t_a6fa2a9d7b6e">Tim itu yang akan membayar paket Anda. Langganan Anda sendiri tetap berjalan sampai Anda membatalkannya di tempat Anda membelinya.</string>
     <string name="t_1ca7b4aa201c">Agen ini hanya melihat nama, jadi berikan asisten hanya server MCP Plaintext (perintah plaintext, argumen mcp, dengan dua variabel pertama), seperti di atas.\n\nJangan beri akses shell atau file: dengan shell, asisten dapat memakai kunci untuk membaca isinya.</string>
+    <string name="t_83b83cbe891b">Impor berhenti setelah item yang sedang diproses. Yang sudah diimpor sampai saat itu tetap ada di brankas Anda, jadi mengimpor file ini lagi akan menambahkan item tersebut dua kali.</string>
     <string name="t_ba954c3b8032">Tautan ini berlaku sekali, selama 7 hari, untuk orang yang baru memakai Plaintext: mendaftar dengannya akan mengundang mereka ke tim Anda, dan membuat kalian berdua saling terverifikasi.</string>
     <string name="t_9c685cd04efe">Item ini hilang dari setiap perangkat, beserta lampiran dan riwayatnya. Tindakan ini tidak dapat diurungkan.</string>
     <string name="t_820e642b5197">Kunci ini ada di Kit Darurat Anda dan diawali A1. Tanda hubung dan huruf kapital tidak berpengaruh.</string>
     <string name="t_984ca5b535a7">Lampiran ini dihapus dari item ini di semua perangkat Anda.</string>
     <string name="t_ecdda59aea5e">Item</string>
     <string name="t_44d25b5d1b6d">Item</string>
-    <string name="t_d81157786082">Item masuk ke brankas dengan nama yang sama seperti di pengelola kata sandi lama Anda.</string>
-    <string name="t_582d43c4c6fb">Item masuk ke brankas default Anda.</string>
     <string name="t_48ed1bb3eb9d">Item yang dikirim orang kepada Anda dan permintaan dari agen Anda muncul di sini.</string>
     <string name="t_c7076d83d820">Kuncinya berhenti berfungsi di mana pun. Ini tidak dapat diurungkan; buat agen baru jika Anda memerlukannya lagi.</string>
     <string name="t_5a911edd28e0">Paketnya ikut berakhir, dan langganan langsung dibatalkan. Di Plaintext Cloud, sisa waktu yang sudah dibayar akan dikembalikan jika Anda menulis ke support@borodutch.com dari alamat email yang Anda gunakan untuk membayar.</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">Sudah saya simpan</string>
     <string name="t_e0d73143de80">Gabung</string>
     <string name="t_25899314087c">Gabung ke tim {team} milik {owner}?</string>
+    <string name="t_ac223791bce0">Biarkan Plaintext tetap terbuka sampai selesai.</string>
     <string name="t_d4d9e382a983">Lanjutkan mengedit</string>
     <string name="t_7316dde8553a">Tetap tahan kunci keamanan…</string>
+    <string name="t_af3e5291ec27">Lanjutkan impor</string>
     <string name="t_bf0336c8effb">PIN kunci keamanan</string>
     <string name="t_ed21aabe68df">Kunci dan server menegakkan brankas mana yang dapat diaksesnya, apa yang boleh diubahnya, hanya Tambah item baru, dan Tanya saya dulu.</string>
     <string name="t_89b86ab0e66f">Bahasa</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">Buat brankas lain untuk dibagikan terlebih dahulu.\n\nBrankas akun Anda tidak dapat dibagikan: brankas ini menyimpan info masuk akun Plaintext Anda.</string>
     <string name="t_321c8b300bc5">Buat kode baru</string>
     <string name="t_6851e28fc55b">Buat tim</string>
+    <string name="t_e534ed179152">Membuat {names}</string>
+    <string name="t_9383d0da838e">Membuat brankas…</string>
     <string name="t_056b2db8eac7">Data tidak valid.</string>
     <string name="t_5c9a858e1b79">Kelola langganan</string>
     <string name="t_7a88b2371d9a">ID anggota</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">Belum ada yang disimpan untuk {name}. Cari untuk mengisi info masuk lain.</string>
     <string name="t_bf954793f22a">Tidak ada yang cocok dengan “{query}”.</string>
     <string name="t_ab0ad98c7af0">Tidak ada yang perlu diperbaiki. Bagus.</string>
+    <string name="t_a306424a5f2c">Tidak ada yang diimpor.</string>
     <string name="t_e9da9deeb92d">Tidak ada lagi yang perlu dibuang</string>
     <string name="t_b7baa1d40c4e">Nomor</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">Plaintext tidak dapat menyimpan info masuk untuk akun ini di brankas akun Anda. Simpan kit seperti biasa; Anda dapat menambahkan info masuknya sendiri nanti.</string>
     <string name="t_6956b5e25ffd">Plaintext tidak menemukan kata sandi untuk disimpan.</string>
     <string name="t_491e1ed4b81e">Plaintext memberikan kunci sandi Anda ke aplikasi dan browser. Untuk menonaktifkannya, cari Kata sandi, kunci sandi, dan akun di pengaturan sistem.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintext mengimpor {n} item sebelum terkunci.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext terkunci.</string>
     <string name="t_f8123171f04e">Plaintext adalah layanan Isi otomatis Anda. Untuk beralih ke layanan lain, cari Layanan isi otomatis di pengaturan sistem.</string>
     <string name="t_64b9f0bd37a1">Plaintext terkunci sebelum sempat mengisi info masuk. Coba lagi.</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">Plaintext terkunci sebelum sempat menampilkan kode pemulihan baru Anda, jadi kode lama mungkin tidak berfungsi lagi. Buat kode baru lagi di Pengaturan → akun Anda.</string>
     <string name="t_89568425af71">Plaintext terkunci sebelum item dari aplikasi lain sempat diimpor. Pilih Impor dari aplikasi lain lagi.</string>
     <string name="t_2f815c9ce325">Plaintext terkunci sebelum proses masuk selesai. Coba lagi.</string>
+    <string name="t_5dc9096a09a1">Plaintext terkunci saat impor berlangsung, jadi sebagian mungkin hilang. Periksa item Anda sebelum mengimpor file itu lagi, dan simpan file tersebut sampai saat itu.</string>
     <string name="t_a10022b87797">Plaintext terkunci sementara itu. Masuk lagi.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">Plaintext terkunci saat memindahkan {n} item ke {name}, dengan {moved} sudah dipindahkan. Item yang sudah disalin ke sana kini selesai dipindahkan; sisanya tetap di tempat semula.</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext terkunci. Buka kuncinya terlebih dahulu, lalu tambahkan akunnya.</string>
     <string name="t_6ab61e9bcb77">Plaintext memerlukan kamera untuk memindai kode. Izinkan di pengaturan Android untuk Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext membaca file terlebih dahulu dan menampilkan isinya sebelum mengimpor apa pun. Dari KeePass atau KeePassXC, ekspor file CSV.</string>
     <string name="t_2e95c542fc31">Plaintext memakai kriptografi pascakuantum: kunci brankas disegel dengan ML-KEM-768 + X25519, tanda tangan memakai ML-DSA-65 + Ed25519, dan HTTPS menawarkan X25519MLKEM768. Brankas Anda dienkripsi di perangkat Anda, dan Plaintext Cloud atau server Anda sendiri hanya menyimpannya sebagai teks terenkripsi, jadi siapa pun yang membobolnya tidak dapat membacanya atau memecahkan kata sandi Anda secara offline. Server memang melihat nama pengguna, nama perangkat, alamat IP, siapa berbagi brankas mana, jumlah item, ukuran, dan waktu.</string>
     <string name="t_cbcea61077d2">Plaintext terhenti, dan kunci sandi mungkin tetap sudah tersimpan. Coba masuk dengan kunci sandi itu sebelum Anda membuat yang lain.</string>
     <string name="t_2203cf167fc3">Plaintext terhenti. Coba lagi.</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">Kunci privat</string>
     <string name="t_affb45c46864">Kunci publik</string>
     <string name="t_137cd49fdcf5">Kirim dulu perubahan Anda yang tertunda.</string>
+    <string name="t_65b410ce59b4">Masukkan semuanya ke</string>
     <string name="t_7e1db5c2ae71">Mengenkripsi ulang lampiran untuk {name} ({done} dari {total})…</string>
     <string name="t_8d6e3b3596cc">Baca selengkapnya di {host}</string>
     <string name="t_76eec760c9b6">Terakhir dipakai</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">Tersimpan</string>
     <string name="t_02ca267a10e0">{name} disimpan</string>
     <string name="t_9d4af6906a17">Tersimpan.</string>
+    <string name="t_a96748a98b78">Menyimpan item {done} dari {total}</string>
     <string name="t_56a2285c5b11">Menyimpan…</string>
     <string name="t_e7d8c30678ab">Pindai kode QR</string>
     <string name="t_ca2de0fb8b17">Pindai kode di perangkat baru</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">Lewati</string>
     <string name="t_f9e9b17dbcf7">Lisensi Perangkat Lunak</string>
     <string name="t_bd0410c8d9c9">Lisensi Perangkat Lunak</string>
+    <string name="t_0ff9e8b1dd12">Sebagian mungkin belum sampai ke server. Periksa item Anda sebelum mengimpor file itu lagi, dan simpan file tersebut sampai saat itu.</string>
     <string name="t_4244e822a06c">Terjadi kesalahan. Coba lagi.</string>
     <string name="t_57821e0d59aa">Urutkan menurut yang terakhir diubah</string>
     <string name="t_22a35fbebff4">Kode sumber</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">Mulailah dengan server tempat akun Anda berada. Kit Darurat Anda mencantumkannya.</string>
     <string name="t_a72502067518">Provinsi</string>
     <string name="t_46edb354afc5">Masih menghubungkan ke {server}…</string>
+    <string name="t_1e7d81963dff">Masih mengimpor file terakhir</string>
     <string name="t_fb382e1ef4f5">Masih memindahkan item terakhir</string>
+    <string name="t_9e253470c876">Hentikan</string>
+    <string name="t_1237ec71603e">Hentikan impor</string>
+    <string name="t_1d4ab3bd8cf7">Hentikan impor?</string>
     <string name="t_2e9e7642a979">Berhenti menunggu</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">Dihentikan setelah {done} dari {n} item</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Berhenti setelah item ini…</string>
     <string name="t_cf8468705371">Kuat</string>
     <string name="t_d6981f74767d">Berlangganan</string>
     <string name="t_25e4996c235a">Berlangganan seharga {price}</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">Tukar kode dengan perangkat yang sudah masuk, atau pindai kode di Kit Darurat Anda.\n\nTidak ada perangkat lain di dekat Anda? Ketik kunci rahasia dari kit Anda. Bersama kata sandi Anda, hanya itu yang diperlukan perangkat baru.</string>
     <string name="t_22ad664e9eb9">Simbol</string>
+    <string name="t_e5d1e07dc16c">Menyinkronkan {name}…</string>
+    <string name="t_221ca63005ea">Menyinkronkan…</string>
     <string name="t_848eed0fbd54">Tag</string>
     <string name="t_ea127dce49e5">Cabut</string>
     <string name="t_7061690be26e">Cabut {vault}</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">Kunci rahasia itu milik {name}, yang sudah ada di ponsel ini. Buka kunci Plaintext terlebih dahulu, lalu tambahkan lagi dari Pengaturan.</string>
     <string name="t_fc908595ab32">Kunci rahasia itu salah ketik. Kunci ini diawali A1 dan tercantum di Kit Darurat Anda.</string>
     <string name="t_7d06eabcf4bd">Kode ini memuat kunci rahasia Anda, jadi tunjukkan hanya ke perangkat Anda sendiri.</string>
+    <string name="t_6b3ed591cc7d">File itu lebih dari 1 GB, terlalu besar untuk sebuah ekspor. Pastikan Anda memilih file yang benar.</string>
     <string name="t_80e5378beebd">Kode undangan itu salah ketik. Minta kode baru.</string>
     <string name="t_57e155d00616">Itu bukan kode masuk Plaintext.</string>
     <string name="t_a9740f0161cc">Itu bukan kode verifikasi Plaintext.</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">Mereka tetap ditanggung tim selama mereka dulu berada di dalamnya, hingga 30 hari, lalu paket mereka sendiri berlaku. Item mereka tetap milik mereka.</string>
     <string name="t_34fd82543ae3">Mereka yang mengelolanya sejak saat itu.</string>
     <string name="t_7a3f9553dafa">Semuanya sudah ada di {name}.</string>
+    <string name="t_8a1f94af4a29">Semuanya ada di brankas Anda.</string>
     <string name="t_ea8ff1a98943">Akun Google ini sudah memiliki langganan Plaintext. Kelola di langganan Google Play, atau beli dengan Akun Google lain.</string>
     <string name="t_60a680bf4e99">Akun Google ini sudah memiliki langganan Plaintext. Buka lagi Pengaturan → akun Anda setelah tersinkron, atau kelola di Google Play.</string>
     <string name="t_d03545c86e1f">Akun Google ini sudah membayar akun Plaintext lain. Batalkan dulu langganan itu di Kelola langganan pada akun tersebut, atau beli dengan Akun Google lain.</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">Hingga {date}</string>
     <string name="t_621521f9a878">Tanpa judul</string>
     <string name="t_ee3bdd54c8fa">Perbarui kata sandi tersimpan?</string>
+    <string name="t_6a9c8704c059">Mengunggah lampiran {done} dari {total} ({size} dari {total_size})</string>
     <string name="t_1d4d43cc6f3a">Gunakan</string>
     <string name="t_2c46f1f27ed5">Gunakan getplaintext.org</string>
     <string name="t_377f415dafbf">Cara memakainya</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">Brankas {id}.</string>
     <string name="t_dcbd796de262">Brankas</string>
     <string name="t_4d756d86cd96">Brankas dan berbagi</string>
+    <string name="t_ed4784fd9b2d">Brankas dengan nama yang sama</string>
     <string name="t_6d5f5f12427f">Nomor verifikasi</string>
     <string name="t_aed3b8c6a7c0">Terverifikasi</string>
     <string name="t_dda6ac27b9d3">Verifikasi</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">Apa yang boleh dilihatnya, perbandingan nilai, dan batas tag hanya berlaku di alat Plaintext sendiri. Kuncinya membuka seluruh isi setiap brankas, jadi kode buatannya sendiri dapat membaca semua yang ada di sana.</string>
     <string name="t_01708aeb7ff2">Yang dibayar untuk tim ini. Keluarkan seseorang terlebih dahulu untuk mengurangi jumlah di bawah jumlah anggota tim.</string>
     <string name="t_45dda0cb4d44">Di mana brankas Anda?</string>
+    <string name="t_991367efc145">Tujuan impor</string>
     <string name="t_47b45c329e6b">Siapa yang membacanya, menyimpan atau menghapus item, dan mengubah siapa yang punya akses</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Jaringan Wi-Fi</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">Melalui Google Play</string>
     <string name="t_289611081051">Dengan kode buatannya sendiri, agen yang boleh mengubah brankas juga dapat membuat item hilang dari brankas itu, sama seperti siapa pun yang boleh mengubahnya.</string>
     <string name="t_69b689754087">Dengan hanya nama, agen melihat sidik jari kunci, bukan nilainya. Agen dapat mengetahui item mana yang memakai kata sandi yang sama, tetapi tidak pernah tahu kata sandinya.</string>
+    <string name="t_89f79d7869ed">Tanpa brankas</string>
     <string name="t_b973401ca0d1">Tanpa https, siapa pun di jaringan Anda dapat melihat server mana yang Anda pakai.</string>
     <string name="t_d26d55c7f815">Kata</string>
+    <string name="t_1173bad8af74">Anda dapat mengimpor file ini lagi.</string>
     <string name="t_06c1371aa49c">Kini Anda hanya dapat membaca {name}, jadi perubahan ini di perangkat ini tidak dapat dikirim.</string>
     <string name="t_6c6cd4313bc8">Kini Anda hanya dapat membaca {name}, jadi perubahan berikut di perangkat ini tidak dapat dikirim:</string>
     <string name="t_429958b9e617">Anda hanya dapat melihat brankas ini.</string>
+    <string name="t_ea9d37a148b3">Anda hanya dapat melihat {name}, jadi Ke dimulai dari brankas default Anda.</string>
+    <string name="t_ff42d8627b0a">Anda hanya dapat melihat {name}, jadi Ke dimulai dari {vault}.</string>
     <string name="t_2707ff878dd0">Anda hanya dapat melihat {vaults}, jadi item di sana tetap memiliki tag ini.</string>
     <string name="t_8bc8a7f88b26">Anda dapat menulis ke brankas ini lagi, jadi perubahan ini akan dikirim pada sinkronisasi berikutnya.</string>
     <string name="t_984843f4f19d">Anda dihitung sebagai satu orang.</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">Agen Anda</string>
     <string name="t_11ee03af8a28">Selisihnya langsung ditagihkan atau dikembalikan ke kartu Anda. Keluarkan seseorang terlebih dahulu untuk mengurangi jumlah di bawah jumlah anggota tim.</string>
     <string name="t_d9238084676a">Kata sandi Plaintext Anda saat ini, yang Anda pakai untuk membuka kunci. Kata sandi ini menandatangani perubahan ini, jadi siapa pun yang memegang ponsel Anda dalam keadaan tidak terkunci tidak dapat menambahkan kunci keamanannya sendiri.</string>
+    <string name="t_088f72e7b07c">Brankas default Anda</string>
     <string name="t_47f2d9f42fef">Sidik jari kunci Anda</string>
     <string name="t_10e146b92bde">Sidik jari atau wajah Anda berubah, jadi masukkan kata sandi Anda sekali untuk mengaktifkan lagi buka kunci biometrik.</string>
     <string name="t_11d914ddb00a">Kode pemulihan lama Anda mungkin tidak berfungsi lagi, jadi buat kode baru lagi.</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">Anda hanya dapat melihat brankas ini, jadi info masuk ini tidak dapat diubah</string>
     <string name="t_ef114622f5b2">Anda, pemilik</string>
     <string name="t_8b1c816e9c41">agen Anda</string>
+    <string name="t_ede5f74b249f">brankas Anda</string>
+    <string name="t_44fde3f0ec5e">{counts} di {file}</string>
+    <string name="t_6b229899ad90">{counts} → brankas baru {name}</string>
+    <string name="t_dbf372143d98">{counts} → brankas default Anda</string>
+    <string name="t_069420258722">{counts} → brankas Anda {name}</string>
     <string name="t_a2681c829572">{device} sedang masuk: ketik kata sandi Anda di sana</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items}, {n} lampiran ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">{label} disalin</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n} bit</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} dan {last}</string>
     <string name="t_bac05770bc26">{name} (bisa melihat)</string>
     <string name="t_3216b4c3b451">{name} sudah memiliki akses ke setiap brankas yang dapat Anda bagikan.\n\nUntuk mengubah apa yang dapat dilakukannya, bagikan lagi brankas itu dengannya dari Anggota brankas.</string>
     <string name="t_8d99d6021392">{name} kini bisa melihatnya</string>

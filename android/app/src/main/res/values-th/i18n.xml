@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">กำลังคัดลอก {n} รายการไปยัง {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">นำเข้าไม่ได้</string>
     <string name="t_f25ad10c21e7">นำเข้าไม่ได้: ไม่พบคอลัมน์รหัสผ่านหรือโน้ตในส่วนหัว</string>
     <string name="t_e67cb07460d4">นำเข้าไม่ได้: export.data ใหญ่กว่า 256 MB</string>
     <string name="t_0312897387bb">นำเข้าไม่ได้: ไม่มี export.data ในไฟล์ .1pux</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">ใช้คีย์ความปลอดภัยนี้ไม่ได้ ({error}) ลองอีกครั้ง</string>
     <string name="t_125a72c01a6e">ใช้คีย์ความปลอดภัยนี้ไม่ได้: {error}</string>
     <string name="t_7a56d8ef67aa">ติดต่อ Have I Been Pwned ไม่ได้ การตรวจข้อมูลรั่วไหลจึงไม่เสร็จสิ้น ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="t_92c1012b556f">อ่านไฟล์นั้นไม่ได้ ตรวจสอบว่าเปิดไฟล์ได้ แล้วลองอีกครั้ง</string>
     <string name="t_d523ebbd1014">ประเทศ</string>
     <string name="t_6e157c5da441">สร้าง</string>
     <string name="t_8b1e3ed7772c">สร้างลิงก์</string>
     <string name="t_c7765429f4e0">สร้างบัญชีใหม่แทน</string>
     <string name="t_aaf374479756">สร้างบัญชี</string>
     <string name="t_4046b5818208">สร้างบัญชีของคุณ</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">สร้างตู้นิรภัย {n} ตู้และนำเข้า</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">สร้างเมื่อ {created} · อัปเดตเมื่อ {updated}</string>
     <string name="t_8bede3eae88d">ข้อมูลรับรอง</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">นำเข้า</string>
     <string name="t_f1c5b7962754">นำเข้าจาก 1Password, Bitwarden, CSV หรือ Credential Exchange</string>
     <string name="t_6a5c9a451744">นำเข้าจากแอปอื่น</string>
+    <string name="t_2f48dcac36fd">นำเข้าไปยัง {name}</string>
+    <string name="t_5d91aca40b34">นำเข้าไปยัง {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">นำเข้า {n} รายการแล้ว</item>
     </plurals>
+    <string name="t_207d33685f3d">การนำเข้าไฟล์นี้อีกครั้งจะเพิ่มรายการซ้ำ ให้เพิ่มสิ่งที่ขาดเอง หรือลบสิ่งที่นำเข้าไปแล้วและนำเข้าใหม่</string>
+    <string name="t_820599da89a1">กำลังนำเข้า…</string>
     <string name="t_669b2e12b4d4">ใน 30 วัน</string>
     <string name="t_06c9925cbc1b">ใน 1 วัน</string>
     <string name="t_1dc93741a97a">ใน 1 สัปดาห์</string>
     <string name="t_7e237696233b">ใน 1 ชั่วโมง</string>
     <string name="t_091bcc1746c0">ใน {vault}</string>
     <string name="t_44caf74675ce">กล่องขาเข้า</string>
+    <string name="t_d937d21f8115">ไปยัง</string>
     <string name="t_b136609f0684">เชิญ</string>
     <string name="t_21b2044eee61">เชิญและปิดใช้งานบุคคล</string>
     <string name="t_e91cf27d1adf">รหัสเชิญ</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">รายการนี้ไม่ได้บันทึกไว้สำหรับ {name} ป้อนเฉพาะเมื่อคุณใช้รายการนี้ที่นี่จริงๆ</string>
     <string name="t_3ed594a48ab8">ทีมจะยังจ่ายค่าแผนของคุณเป็นระยะเวลาเท่ากับที่คุณอยู่ในทีม สูงสุด 30 วัน จากนั้นจะใช้แผนของคุณเอง รายการของคุณยังเป็นของคุณ</string>
     <string name="t_686a244a9aee">รายการจะไปถึงกล่องขาเข้าของผู้นั้น โดยเข้ารหัสด้วยคีย์ของเขา ไฟล์แนบจะยังอยู่ในตู้นิรภัยของคุณ</string>
+    <string name="t_c20639afb21b">สร้างตู้นิรภัย {name} แล้ว</string>
+    <string name="t_45e6d03206c4">สร้างตู้นิรภัย {names} แล้ว</string>
     <string name="t_a6fa2a9d7b6e">ทีมจะจ่ายค่าแผนของคุณนับจากนั้น การสมัครสมาชิกของคุณเองจะยังดำเนินต่อไปจนกว่าคุณจะยกเลิกในที่ที่ซื้อไว้</string>
     <string name="t_1ca7b4aa201c">เอเจนต์นี้เห็นเฉพาะชื่อ จึงให้ผู้ช่วยใช้ได้เฉพาะเซิร์ฟเวอร์ MCP ของ Plaintext (คำสั่ง plaintext อาร์กิวเมนต์ mcp พร้อมตัวแปรสองตัวแรก) ตามด้านบน\n\nอย่าให้ผู้ช่วยเข้าถึงเชลล์หรือไฟล์ เพราะหากมีเชลล์ ผู้ช่วยอาจใช้คีย์อ่านเนื้อหาได้</string>
+    <string name="t_83b83cbe891b">การนำเข้าจะหยุดหลังรายการที่กำลังทำอยู่ สิ่งที่นำเข้าแล้วจะยังอยู่ในตู้นิรภัยของคุณ การนำเข้าไฟล์นี้อีกครั้งจึงจะเพิ่มรายการเหล่านั้นซ้ำ</string>
     <string name="t_ba954c3b8032">ใช้ได้ครั้งเดียวภายใน 7 วัน สำหรับผู้ที่ยังไม่เคยใช้ Plaintext การสมัครด้วยลิงก์นี้จะเชิญผู้นั้นเข้าทีมของคุณ และยืนยันคุณทั้งสองต่อกันและกัน</string>
     <string name="t_9c685cd04efe">รายการจะหายไปจากทุกอุปกรณ์ พร้อมไฟล์แนบและประวัติ การดำเนินการนี้ย้อนกลับไม่ได้</string>
     <string name="t_820e642b5197">คีย์ลับอยู่ในชุดฉุกเฉินของคุณและขึ้นต้นด้วย A1 จะมีขีดกลางหรือใช้ตัวพิมพ์ใหญ่ก็ได้</string>
     <string name="t_984ca5b535a7">ไฟล์จะถูกนำออกจากรายการนี้บนทุกอุปกรณ์ของคุณ</string>
     <string name="t_ecdda59aea5e">รายการ</string>
     <string name="t_44d25b5d1b6d">รายการ</string>
-    <string name="t_d81157786082">รายการจะเข้าไปอยู่ในตู้นิรภัยที่มีชื่อเดียวกับในโปรแกรมจัดการรหัสผ่านเดิม</string>
-    <string name="t_582d43c4c6fb">รายการจะเข้าไปอยู่ในตู้นิรภัยเริ่มต้นของคุณ</string>
     <string name="t_48ed1bb3eb9d">รายการที่ผู้อื่นส่งให้คุณและคำขอจากเอเจนต์ของคุณจะแสดงที่นี่</string>
     <string name="t_c7076d83d820">คีย์ของเอเจนต์จะใช้ไม่ได้ทุกที่ การดำเนินการนี้ย้อนกลับไม่ได้ หากต้องการอีกครั้ง ให้สร้างเอเจนต์ใหม่</string>
     <string name="t_5a911edd28e0">แผนจะสิ้นสุดไปพร้อมบัญชี และการสมัครสมาชิกจะถูกยกเลิกทันที บน Plaintext Cloud เวลาที่ชำระไว้แล้วซึ่งยังเหลืออยู่จะได้รับเงินคืน หากคุณเขียนถึง support@borodutch.com จากอีเมลที่ใช้ชำระเงิน</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">บันทึกแล้ว</string>
     <string name="t_e0d73143de80">เข้าร่วม</string>
     <string name="t_25899314087c">เข้าร่วมทีม {team} ของ {owner} ใช่ไหม</string>
+    <string name="t_ac223791bce0">เปิด Plaintext ไว้จนกว่าจะเสร็จ</string>
     <string name="t_d4d9e382a983">แก้ไขต่อ</string>
     <string name="t_7316dde8553a">ถือคีย์ความปลอดภัยไว้ต่อ…</string>
+    <string name="t_af3e5291ec27">นำเข้าต่อ</string>
     <string name="t_bf0336c8effb">PIN ของคีย์ความปลอดภัย</string>
     <string name="t_ed21aabe68df">คีย์และเซิร์ฟเวอร์เป็นผู้บังคับใช้ว่าเอเจนต์อยู่ในตู้นิรภัยใด เปลี่ยนอะไรได้บ้าง การจำกัดให้ “เพิ่มรายการใหม่” เท่านั้น และ “ถามฉันก่อน”</string>
     <string name="t_89b86ab0e66f">ภาษา</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">สร้างตู้นิรภัยอื่นเพื่อแชร์ก่อน\n\nแชร์ตู้นิรภัยบัญชีไม่ได้ เพราะเก็บข้อมูลเข้าสู่ระบบของบัญชี Plaintext ของคุณ</string>
     <string name="t_321c8b300bc5">สร้างรหัสใหม่</string>
     <string name="t_6851e28fc55b">สร้างทีม</string>
+    <string name="t_e534ed179152">สร้าง {names}</string>
+    <string name="t_9383d0da838e">กำลังสร้างตู้นิรภัย…</string>
     <string name="t_056b2db8eac7">ข้อมูลมีรูปแบบไม่ถูกต้อง</string>
     <string name="t_5c9a858e1b79">จัดการการสมัครสมาชิก</string>
     <string name="t_7a88b2371d9a">รหัสสมาชิก</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">ยังไม่มีอะไรบันทึกไว้สำหรับ {name} ค้นหาเพื่อป้อนข้อมูลเข้าสู่ระบบอื่น</string>
     <string name="t_bf954793f22a">ไม่พบรายการที่ตรงกับ “{query}”</string>
     <string name="t_ab0ad98c7af0">ไม่มีอะไรต้องแก้ เยี่ยมเลย</string>
+    <string name="t_a306424a5f2c">ไม่ได้นำเข้าสิ่งใด</string>
     <string name="t_e9da9deeb92d">ไม่มีอะไรเหลือให้ทิ้ง</string>
     <string name="t_b7baa1d40c4e">หมายเลข</string>
     <string name="t_9ce3bd4224c8">ตกลง</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">Plaintext บันทึกข้อมูลเข้าสู่ระบบของบัญชีนี้ในตู้นิรภัยบัญชีไม่ได้ บันทึกชุดฉุกเฉินตามปกติ แล้วค่อยเพิ่มข้อมูลเข้าสู่ระบบเองภายหลัง</string>
     <string name="t_6956b5e25ffd">Plaintext ไม่พบรหัสผ่านที่จะบันทึก</string>
     <string name="t_491e1ed4b81e">Plaintext ให้พาสคีย์ของคุณแก่แอปและเบราว์เซอร์ หากต้องการปิด ให้ค้นหา “รหัสผ่าน พาสคีย์ และบัญชี” ในการตั้งค่าระบบ</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintext นำเข้า {n} รายการก่อนที่จะล็อก</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext ล็อกอยู่</string>
     <string name="t_f8123171f04e">Plaintext เป็นบริการป้อนอัตโนมัติของคุณ หากต้องการเปลี่ยนไปใช้บริการอื่น ให้ค้นหา “บริการป้อนข้อความอัตโนมัติ” ในการตั้งค่าระบบ</string>
     <string name="t_64b9f0bd37a1">Plaintext ล็อกก่อนที่จะป้อนข้อมูลเข้าสู่ระบบได้ ลองอีกครั้ง</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">Plaintext ล็อกก่อนที่จะแสดงรหัสกู้คืนใหม่ของคุณได้ รหัสเดิมจึงอาจใช้ไม่ได้แล้ว สร้างรหัสใหม่อีกครั้งใน “การตั้งค่า” → บัญชีของคุณ</string>
     <string name="t_89568425af71">Plaintext ล็อกก่อนที่จะนำเข้ารายการจากแอปอื่นได้ เลือก “นำเข้าจากแอปอื่น” อีกครั้ง</string>
     <string name="t_2f815c9ce325">Plaintext ล็อกก่อนที่การลงชื่อเข้าใช้จะเสร็จสิ้น ลองอีกครั้ง</string>
+    <string name="t_5dc9096a09a1">Plaintext ล็อกระหว่างการนำเข้า บางส่วนจึงอาจหายไป ตรวจสอบรายการของคุณก่อนนำเข้าไฟล์นั้นอีกครั้ง และเก็บไฟล์ไว้จนกว่าจะถึงตอนนั้น</string>
     <string name="t_a10022b87797">Plaintext ล็อกไปในระหว่างนั้น ลงชื่อเข้าใช้อีกครั้ง</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">Plaintext ล็อกระหว่างย้าย {n} รายการไปยัง {name} โดยย้ายไปแล้ว {moved} รายการ รายการที่คัดลอกไปแล้วจะย้ายเสร็จตอนนี้ ส่วนที่เหลือยังอยู่ที่เดิม</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext ล็อกแล้ว ปลดล็อกก่อน แล้วจึงเพิ่มบัญชี</string>
     <string name="t_6ab61e9bcb77">Plaintext ต้องใช้กล้องเพื่อสแกนรหัส อนุญาตในการตั้งค่า Android สำหรับ Plaintext</string>
+    <string name="t_b0d09d6ecd22">Plaintext จะอ่านไฟล์และแสดงสิ่งที่อยู่ในไฟล์ก่อนนำเข้าสิ่งใด สำหรับ KeePass หรือ KeePassXC ให้ส่งออกเป็นไฟล์ CSV</string>
     <string name="t_2e95c542fc31">Plaintext ใช้วิทยาการเข้ารหัสหลังควอนตัม คีย์ตู้นิรภัยถูกปิดผนึกด้วย ML-KEM-768 + X25519 ลายเซ็นใช้ ML-DSA-65 + Ed25519 และ HTTPS รองรับ X25519MLKEM768 ตู้นิรภัยของคุณถูกเข้ารหัสบนอุปกรณ์ของคุณ และ Plaintext Cloud หรือเซิร์ฟเวอร์ของคุณเองเก็บไว้เป็นข้อความที่เข้ารหัสเท่านั้น ผู้ที่เจาะเข้ามาจึงอ่านตู้นิรภัยหรือแคร็กรหัสผ่านของคุณแบบออฟไลน์ไม่ได้ แต่เซิร์ฟเวอร์เห็นชื่อผู้ใช้ ชื่ออุปกรณ์ ที่อยู่ IP ใครแชร์ตู้นิรภัยใด จำนวนรายการ ขนาด และช่วงเวลา</string>
     <string name="t_cbcea61077d2">Plaintext ถูกขัดจังหวะ แต่พาสคีย์อาจบันทึกไว้แล้ว ลองลงชื่อเข้าใช้ด้วยพาสคีย์นั้นก่อนสร้างใหม่</string>
     <string name="t_2203cf167fc3">Plaintext ถูกขัดจังหวะ ลองอีกครั้ง</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">คีย์ส่วนตัว</string>
     <string name="t_affb45c46864">คีย์สาธารณะ</string>
     <string name="t_137cd49fdcf5">ส่งการเปลี่ยนแปลงที่รออยู่ก่อน</string>
+    <string name="t_65b410ce59b4">ใส่ทั้งหมดลงใน</string>
     <string name="t_7e1db5c2ae71">กำลังเข้ารหัสไฟล์แนบใหม่สำหรับ {name} ({done} จาก {total})…</string>
     <string name="t_8d6e3b3596cc">อ่านเพิ่มเติมที่ {host}</string>
     <string name="t_76eec760c9b6">ล่าสุด</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">บันทึกแล้ว</string>
     <string name="t_02ca267a10e0">บันทึก {name} แล้ว</string>
     <string name="t_9d4af6906a17">บันทึกแล้ว</string>
+    <string name="t_a96748a98b78">กำลังบันทึกรายการ {done} จาก {total}</string>
     <string name="t_56a2285c5b11">กำลังบันทึก…</string>
     <string name="t_e7d8c30678ab">สแกนรหัส QR</string>
     <string name="t_ca2de0fb8b17">สแกนรหัสบนอุปกรณ์ใหม่</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">ข้าม</string>
     <string name="t_f9e9b17dbcf7">ใบอนุญาตซอฟต์แวร์</string>
     <string name="t_bd0410c8d9c9">ใบอนุญาตซอฟต์แวร์</string>
+    <string name="t_0ff9e8b1dd12">บางส่วนอาจยังไม่ถึงเซิร์ฟเวอร์ ตรวจสอบรายการของคุณก่อนนำเข้าไฟล์นั้นอีกครั้ง และเก็บไฟล์ไว้จนกว่าจะถึงตอนนั้น</string>
     <string name="t_4244e822a06c">เกิดข้อผิดพลาด ลองอีกครั้ง</string>
     <string name="t_57821e0d59aa">เรียงตามที่เปลี่ยนแปลงล่าสุด</string>
     <string name="t_22a35fbebff4">ซอร์สโค้ด</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">เริ่มจากเซิร์ฟเวอร์ที่บัญชีของคุณอยู่ ชุดฉุกเฉินของคุณระบุชื่อเซิร์ฟเวอร์ไว้</string>
     <string name="t_a72502067518">รัฐ/จังหวัด</string>
     <string name="t_46edb354afc5">ยังคงเชื่อมต่อกับ {server}…</string>
+    <string name="t_1e7d81963dff">ยังนำเข้าไฟล์ก่อนหน้าอยู่</string>
     <string name="t_fb382e1ef4f5">ยังย้ายรายการชุดก่อนหน้าอยู่</string>
+    <string name="t_9e253470c876">หยุด</string>
+    <string name="t_1237ec71603e">หยุดนำเข้า</string>
+    <string name="t_1d4ab3bd8cf7">หยุดนำเข้าใช่ไหม</string>
     <string name="t_2e9e7642a979">หยุดรอ</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">หยุดหลังนำเข้า {done} จาก {n} รายการ</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">กำลังหยุดหลังรายการนี้…</string>
     <string name="t_cf8468705371">รัดกุม</string>
     <string name="t_d6981f74767d">สมัครสมาชิก</string>
     <string name="t_25e4996c235a">สมัครสมาชิกในราคา {price}</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">แลกรหัสกับอุปกรณ์ที่ลงชื่อเข้าใช้อยู่แล้ว หรือสแกนรหัสในชุดฉุกเฉินของคุณ\n\nไม่มีอุปกรณ์อื่นอยู่ใกล้ตัวใช่ไหม พิมพ์คีย์ลับจากชุดฉุกเฉิน เมื่อรวมกับรหัสผ่านของคุณ ก็เพียงพอสำหรับอุปกรณ์ใหม่แล้ว</string>
     <string name="t_22ad664e9eb9">สัญลักษณ์</string>
+    <string name="t_e5d1e07dc16c">กำลังซิงค์ {name}…</string>
+    <string name="t_221ca63005ea">กำลังซิงค์…</string>
     <string name="t_848eed0fbd54">แท็ก</string>
     <string name="t_ea127dce49e5">เพิกถอน</string>
     <string name="t_7061690be26e">เพิกถอน {vault}</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">คีย์ลับนั้นเป็นของ {name} ซึ่งอยู่ในโทรศัพท์เครื่องนี้แล้ว ปลดล็อก Plaintext ก่อน แล้วเพิ่มอีกครั้งจาก “การตั้งค่า”</string>
     <string name="t_fc908595ab32">คีย์ลับนั้นพิมพ์ผิด คีย์ลับขึ้นต้นด้วย A1 และอยู่ในชุดฉุกเฉินของคุณ</string>
     <string name="t_7d06eabcf4bd">รหัสนี้มีคีย์ลับของคุณอยู่ จึงควรแสดงให้อุปกรณ์ของคุณเองเท่านั้น</string>
+    <string name="t_6b3ed591cc7d">ไฟล์นั้นใหญ่เกิน 1 GB ใหญ่เกินกว่าจะเป็นไฟล์ส่งออก ตรวจสอบว่าคุณเลือกไฟล์ถูกต้อง</string>
     <string name="t_80e5378beebd">รหัสเชิญนั้นพิมพ์ผิด ขอรหัสใหม่</string>
     <string name="t_57e155d00616">นั่นไม่ใช่รหัสลงชื่อเข้าใช้ของ Plaintext</string>
     <string name="t_a9740f0161cc">นั่นไม่ใช่รหัสยืนยันของ Plaintext</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">ผู้นั้นจะยังได้รับความคุ้มครองจากทีมเป็นระยะเวลาเท่ากับที่อยู่ในทีม สูงสุด 30 วัน จากนั้นจะใช้แผนของตัวเอง รายการของผู้นั้นยังเป็นของผู้นั้น</string>
     <string name="t_34fd82543ae3">ผู้นั้นจะจัดการทีมนับจากนั้น</string>
     <string name="t_7a3f9553dafa">รายการทั้งหมดอยู่ใน {name} อยู่แล้ว</string>
+    <string name="t_8a1f94af4a29">รายการเหล่านั้นอยู่ในตู้นิรภัยของคุณแล้ว</string>
     <string name="t_ea8ff1a98943">บัญชี Google นี้มีการสมัครสมาชิก Plaintext อยู่แล้ว จัดการได้ในการสมัครสมาชิกของ Google Play หรือซื้อด้วยบัญชี Google อื่น</string>
     <string name="t_60a680bf4e99">บัญชี Google นี้มีการสมัครสมาชิก Plaintext อยู่แล้ว เปิด “การตั้งค่า” → บัญชีของคุณ อีกครั้งเมื่อซิงค์เสร็จแล้ว หรือจัดการใน Google Play</string>
     <string name="t_d03545c86e1f">บัญชี Google นี้ชำระเงินให้บัญชี Plaintext อื่นอยู่แล้ว ยกเลิกการสมัครสมาชิกนั้นใน “จัดการการสมัครสมาชิก” ของบัญชีนั้นก่อน หรือซื้อด้วยบัญชี Google อื่น</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">ถึง {date}</string>
     <string name="t_621521f9a878">ไม่มีชื่อ</string>
     <string name="t_ee3bdd54c8fa">อัปเดตรหัสผ่านที่บันทึกไว้ใช่ไหม</string>
+    <string name="t_6a9c8704c059">กำลังอัปโหลดไฟล์แนบ {done} จาก {total} ({size} จาก {total_size})</string>
     <string name="t_1d4d43cc6f3a">ใช้</string>
     <string name="t_2c46f1f27ed5">ใช้ getplaintext.org</string>
     <string name="t_377f415dafbf">วิธีใช้</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">ตู้นิรภัย {id}</string>
     <string name="t_dcbd796de262">ตู้นิรภัย</string>
     <string name="t_4d756d86cd96">ตู้นิรภัยและการแชร์</string>
+    <string name="t_ed4784fd9b2d">ตู้นิรภัยที่มีชื่อเดียวกัน</string>
     <string name="t_6d5f5f12427f">รหัสความปลอดภัยบัตร</string>
     <string name="t_aed3b8c6a7c0">ยืนยันแล้ว</string>
     <string name="t_dda6ac27b9d3">ยืนยัน</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">สิ่งที่เอเจนต์เห็นได้ การเทียบค่า และการจำกัดด้วยแท็ก มีผลเฉพาะในเครื่องมือของ Plaintext เอง คีย์ของเอเจนต์เปิดตู้นิรภัยแต่ละตู้ได้ทั้งตู้ โค้ดของเอเจนต์เองจึงอาจอ่านทุกอย่างในนั้นได้</string>
     <string name="t_01708aeb7ff2">จำนวนที่การชำระเงินของทีมครอบคลุม หากต้องการให้น้อยกว่าจำนวนคนในทีม ให้นำใครสักคนออกก่อน</string>
     <string name="t_45dda0cb4d44">ตู้นิรภัยของคุณอยู่ที่ไหน</string>
+    <string name="t_991367efc145">ปลายทาง</string>
     <string name="t_47b45c329e6b">ใครอ่าน บันทึกหรือลบรายการ และเปลี่ยนผู้มีสิทธิ์เข้าถึง</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">ผ่าน Google Play</string>
     <string name="t_289611081051">หากใช้โค้ดของตัวเอง เอเจนต์ที่เปลี่ยนตู้นิรภัยได้ก็อาจทำให้รายการหายไปจากตู้นั้นได้ เช่นเดียวกับทุกคนที่เปลี่ยนตู้นั้นได้</string>
     <string name="t_69b689754087">เมื่อเห็นเฉพาะชื่อ เอเจนต์จะเห็นลายนิ้วมือคีย์แทนค่าจริง จึงบอกได้ว่ารายการใดใช้รหัสผ่านเดียวกัน แต่ไม่มีทางรู้ว่ารหัสผ่านนั้นคืออะไร</string>
+    <string name="t_89f79d7869ed">ไม่มีตู้นิรภัย</string>
     <string name="t_b973401ca0d1">หากไม่มี https ทุกคนในเครือข่ายของคุณจะเห็นได้ว่าคุณใช้เซิร์ฟเวอร์ใด</string>
     <string name="t_d26d55c7f815">คำ</string>
+    <string name="t_1173bad8af74">คุณนำเข้าไฟล์นี้อีกครั้งได้</string>
     <string name="t_06c1371aa49c">ตอนนี้คุณอ่าน {name} ได้อย่างเดียว การเปลี่ยนแปลงเหล่านี้ในอุปกรณ์นี้จึงส่งไม่ได้</string>
     <string name="t_6c6cd4313bc8">ตอนนี้คุณอ่าน {name} ได้อย่างเดียว การเปลี่ยนแปลงเหล่านี้ในอุปกรณ์นี้จึงส่งไม่ได้:</string>
     <string name="t_429958b9e617">คุณดูตู้นิรภัยนี้ได้อย่างเดียว</string>
+    <string name="t_ea9d37a148b3">คุณดู {name} ได้อย่างเดียว “ไปยัง” จึงเริ่มที่ตู้นิรภัยเริ่มต้นของคุณ</string>
+    <string name="t_ff42d8627b0a">คุณดู {name} ได้อย่างเดียว “ไปยัง” จึงเริ่มที่ {vault}</string>
     <string name="t_2707ff878dd0">คุณดู {vaults} ได้อย่างเดียว รายการในนั้นจึงยังมีแท็กนี้อยู่</string>
     <string name="t_8bc8a7f88b26">คุณเขียนลงตู้นิรภัยนี้ได้อีกครั้งแล้ว การเปลี่ยนแปลงเหล่านี้จึงจะส่งออกไปในการซิงค์ครั้งถัดไป</string>
     <string name="t_984843f4f19d">คุณนับเป็นหนึ่งที่นั่ง</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">เอเจนต์ของคุณ</string>
     <string name="t_11ee03af8a28">ส่วนต่างจะถูกเรียกเก็บหรือคืนเข้าบัตรของคุณทันที หากต้องการให้น้อยกว่าจำนวนคนในทีม ให้นำใครสักคนออกก่อน</string>
     <string name="t_d9238084676a">รหัสผ่าน Plaintext ปัจจุบันของคุณที่ใช้ปลดล็อก รหัสผ่านนี้ใช้ลงนามการเปลี่ยนแปลงนี้ ผู้ที่ถือโทรศัพท์ที่ปลดล็อกอยู่ของคุณจึงเพิ่มคีย์ความปลอดภัยของตัวเองไม่ได้</string>
+    <string name="t_088f72e7b07c">ตู้นิรภัยเริ่มต้นของคุณ</string>
     <string name="t_47f2d9f42fef">ลายนิ้วมือคีย์ของคุณ</string>
     <string name="t_10e146b92bde">ลายนิ้วมือหรือใบหน้าของคุณมีการเปลี่ยนแปลง ป้อนรหัสผ่านหนึ่งครั้งเพื่อเปิดการปลดล็อกด้วยไบโอเมตริกอีกครั้ง</string>
     <string name="t_11d914ddb00a">รหัสกู้คืนเดิมของคุณอาจใช้ไม่ได้แล้ว จึงต้องสร้างรหัสใหม่อีกครั้ง</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">คุณดูตู้นิรภัยนี้ได้อย่างเดียว จึงเปลี่ยนข้อมูลเข้าสู่ระบบนี้ไม่ได้</string>
     <string name="t_ef114622f5b2">คุณ (เจ้าของ)</string>
     <string name="t_8b1c816e9c41">เอเจนต์ของคุณ</string>
+    <string name="t_ede5f74b249f">ตู้นิรภัยของคุณ</string>
+    <string name="t_44fde3f0ec5e">{counts} ใน {file}</string>
+    <string name="t_6b229899ad90">{counts} → ตู้นิรภัยใหม่ {name}</string>
+    <string name="t_dbf372143d98">{counts} → ตู้นิรภัยเริ่มต้นของคุณ</string>
+    <string name="t_069420258722">{counts} → ตู้นิรภัยของคุณ {name}</string>
     <string name="t_a2681c829572">{device} กำลังลงชื่อเข้าใช้ พิมพ์รหัสผ่านบนอุปกรณ์นั้น</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items} ไฟล์แนบ {n} ไฟล์ ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">คัดลอก {label} แล้ว</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n} บิต</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} และ {last}</string>
     <string name="t_bac05770bc26">{name} (ดูได้)</string>
     <string name="t_3216b4c3b451">{name} มีสิทธิ์เข้าถึงทุกตู้นิรภัยที่คุณแชร์ได้อยู่แล้ว\n\nหากต้องการเปลี่ยนสิ่งที่เอเจนต์ทำได้ ให้แชร์ตู้นิรภัยนั้นกับเอเจนต์อีกครั้งจาก “สมาชิก” ของตู้นิรภัย</string>
     <string name="t_8d99d6021392">ตอนนี้ {name} ดูรายการนี้ได้แล้ว</string>

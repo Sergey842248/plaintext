@@ -135,6 +135,7 @@
         <item quantity="one">Copiando {n} elemento a {name}…</item>
         <item quantity="other">Copiando {n} elementos a {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">No se pudo importar</string>
     <string name="t_f25ad10c21e7">No se pudo importar: no se encontró una columna de contraseña ni de notas en el encabezado.</string>
     <string name="t_e67cb07460d4">No se pudo importar: export.data supera los 256 MB.</string>
     <string name="t_0312897387bb">No se pudo importar: no hay export.data en el archivo .1pux.</string>
@@ -156,12 +157,17 @@
     <string name="t_a11052f25958">No se pudo usar esta llave de seguridad ({error}). Vuelve a intentarlo.</string>
     <string name="t_125a72c01a6e">No se pudo usar esta llave de seguridad: {error}</string>
     <string name="t_7a56d8ef67aa">No se pudo conectar con Have I Been Pwned, así que la búsqueda de filtraciones no terminó. Revisa tu conexión y vuelve a intentarlo.</string>
+    <string name="t_92c1012b556f">No se pudo leer ese archivo. Comprueba que puedes abrirlo y vuelve a intentarlo.</string>
     <string name="t_d523ebbd1014">País</string>
     <string name="t_6e157c5da441">Crear</string>
     <string name="t_8b1e3ed7772c">Crear un enlace</string>
     <string name="t_c7765429f4e0">Crear una cuenta nueva</string>
     <string name="t_aaf374479756">Crear cuenta</string>
     <string name="t_4046b5818208">Crea tu cuenta</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="one">Crear {n} bóveda e importar</item>
+        <item quantity="other">Crear {n} bóvedas e importar</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Creado el {created} · Actualizado el {updated}</string>
     <string name="t_8bede3eae88d">Credencial</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -290,16 +296,21 @@
     <string name="t_d6fbc9d2bdd5">Importar</string>
     <string name="t_f1c5b7962754">Importar desde 1Password, Bitwarden, CSV o Credential Exchange</string>
     <string name="t_6a5c9a451744">Importar desde otra app</string>
+    <string name="t_2f48dcac36fd">Importar en {name}</string>
+    <string name="t_5d91aca40b34">Importar en {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="one">Se importó {n} elemento.</item>
         <item quantity="other">Se importaron {n} elementos.</item>
     </plurals>
+    <string name="t_207d33685f3d">Volver a importar este archivo los añadiría dos veces: añade a mano lo que falta, o elimina lo importado y vuelve a importarlo.</string>
+    <string name="t_820599da89a1">Importando…</string>
     <string name="t_669b2e12b4d4">En 30 días</string>
     <string name="t_06c9925cbc1b">En un día</string>
     <string name="t_1dc93741a97a">En una semana</string>
     <string name="t_7e237696233b">En una hora</string>
     <string name="t_091bcc1746c0">En {vault}</string>
     <string name="t_44caf74675ce">Bandeja de entrada</string>
+    <string name="t_d937d21f8115">Destino</string>
     <string name="t_b136609f0684">Invitar</string>
     <string name="t_21b2044eee61">Invitar y desactivar a personas</string>
     <string name="t_e91cf27d1adf">Código de invitación</string>
@@ -317,16 +328,17 @@
     <string name="t_a9934aa7b31f">No está guardada para {name}. Rellénala solo si es aquí donde la usas.</string>
     <string name="t_3ed594a48ab8">Seguirá pagando tu plan durante el tiempo que estuviste en él, hasta 30 días, y después se aplica tu propio plan. Tus elementos siguen siendo tuyos.</string>
     <string name="t_686a244a9aee">Llega a su Bandeja de entrada, cifrado con su clave. Los archivos adjuntos se quedan en tu bóveda.</string>
+    <string name="t_c20639afb21b">Creó la bóveda {name}.</string>
+    <string name="t_45e6d03206c4">Creó las bóvedas {names}.</string>
     <string name="t_a6fa2a9d7b6e">A partir de entonces, el equipo paga tu plan. Una suscripción propia sigue activa hasta que la canceles donde la compraste.</string>
     <string name="t_1ca7b4aa201c">Solo ve nombres, así que dale al asistente únicamente el servidor MCP de Plaintext (comando plaintext, argumento mcp, con las dos primeras variables), como arriba.\n\nNo le des acceso a una shell ni a archivos: con una shell podría usar la clave para leer el contenido.</string>
+    <string name="t_83b83cbe891b">Se detiene después del elemento en el que está. Lo que haya importado hasta entonces se queda en tus bóvedas, así que volver a importar este archivo añadiría esos elementos dos veces.</string>
     <string name="t_ba954c3b8032">Funciona una sola vez, durante 7 días, para alguien nuevo en Plaintext: al registrarse con él, queda invitado a tu equipo, y los dos quedan verificados entre sí.</string>
     <string name="t_9c685cd04efe">Desaparece de todos los dispositivos, con sus archivos adjuntos y su historial. No se puede deshacer.</string>
     <string name="t_820e642b5197">Está en tu kit de emergencia y empieza por A1. Los guiones y las mayúsculas no importan.</string>
     <string name="t_984ca5b535a7">Se quitará de este elemento en todos tus dispositivos.</string>
     <string name="t_ecdda59aea5e">Elemento</string>
     <string name="t_44d25b5d1b6d">Elementos</string>
-    <string name="t_d81157786082">Los elementos van a bóvedas con los mismos nombres que en tu antiguo gestor de contraseñas.</string>
-    <string name="t_582d43c4c6fb">Los elementos van a tu bóveda predeterminada.</string>
     <string name="t_48ed1bb3eb9d">Aquí aparecen los elementos que te envían otras personas y las solicitudes de tus agentes.</string>
     <string name="t_c7076d83d820">Su clave deja de funcionar en todas partes. No se puede deshacer; crea un agente nuevo si vuelves a necesitarlo.</string>
     <string name="t_5a911edd28e0">Su plan termina con ella y la suscripción se cancela de inmediato. En Plaintext Cloud, se reembolsa el tiempo pagado que le quedaba si escribes a support@borodutch.com desde la dirección de correo con la que pagaste.</string>
@@ -338,8 +350,10 @@
     <string name="t_e1ab429a6c8e">Ya lo guardé</string>
     <string name="t_e0d73143de80">Unirme</string>
     <string name="t_25899314087c">¿Unirte al equipo {team} de {owner}?</string>
+    <string name="t_ac223791bce0">Mantén Plaintext abierto hasta que termine.</string>
     <string name="t_d4d9e382a983">Seguir editando</string>
     <string name="t_7316dde8553a">Mantén la llave de seguridad junto al teléfono…</string>
+    <string name="t_af3e5291ec27">Seguir importando</string>
     <string name="t_bf0336c8effb">PIN de la llave de seguridad</string>
     <string name="t_ed21aabe68df">Las claves y el servidor imponen en qué bóvedas está, lo que puede cambiar, Añadir elementos nuevos solamente y Preguntarme antes.</string>
     <string name="t_89b86ab0e66f">Idioma</string>
@@ -374,6 +388,8 @@
     <string name="t_10c0592387a7">Primero crea otra bóveda para compartir.\n\nTu bóveda de la cuenta no se puede compartir: contiene la credencial de tu cuenta de Plaintext.</string>
     <string name="t_321c8b300bc5">Crear códigos nuevos</string>
     <string name="t_6851e28fc55b">Crear equipo</string>
+    <string name="t_e534ed179152">Crea {names}</string>
+    <string name="t_9383d0da838e">Creando bóvedas…</string>
     <string name="t_056b2db8eac7">Los datos no tienen el formato correcto.</string>
     <string name="t_5c9a858e1b79">Gestionar suscripción</string>
     <string name="t_7a88b2371d9a">ID de miembro</string>
@@ -444,6 +460,7 @@
     <string name="t_e9d890d97357">Todavía no hay nada guardado para {name}. Busca para rellenar otra credencial.</string>
     <string name="t_bf954793f22a">Nada coincide con “{query}”.</string>
     <string name="t_ab0ad98c7af0">Nada que corregir. ¡Bien!</string>
+    <string name="t_a306424a5f2c">No se importó nada.</string>
     <string name="t_e9da9deeb92d">No quedaba nada que descartar</string>
     <string name="t_b7baa1d40c4e">Número</string>
     <string name="t_9ce3bd4224c8">Aceptar</string>
@@ -510,6 +527,10 @@
     <string name="t_b6fea5edd489">Plaintext no pudo guardar una credencial de esta cuenta en tu bóveda de la cuenta. Guarda el kit como siempre; puedes añadir la credencial tú más adelante.</string>
     <string name="t_6956b5e25ffd">Plaintext no encontró ninguna contraseña que guardar.</string>
     <string name="t_491e1ed4b81e">Plaintext proporciona tus llaves de acceso a apps y navegadores. Para desactivarlo, busca Contraseñas, llaves de acceso y cuentas en la configuración del sistema.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="one">Plaintext importó {n} elemento antes de bloquearse.</item>
+        <item quantity="other">Plaintext importó {n} elementos antes de bloquearse.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext está bloqueado.</string>
     <string name="t_f8123171f04e">Plaintext es tu servicio de autocompletar. Para cambiar a otro, busca Servicio de autocompletado en la configuración del sistema.</string>
     <string name="t_64b9f0bd37a1">Plaintext se bloqueó antes de poder rellenar la credencial. Vuelve a intentarlo.</string>
@@ -518,6 +539,7 @@
     <string name="t_60361816896c">Plaintext se bloqueó antes de poder mostrar tus nuevos códigos de recuperación, así que puede que los antiguos ya no funcionen. Vuelve a crear otros nuevos en Configuración → tu cuenta.</string>
     <string name="t_89568425af71">Plaintext se bloqueó antes de que se pudieran importar los elementos de la otra app. Vuelve a elegir Importar desde otra app.</string>
     <string name="t_2f815c9ce325">Plaintext se bloqueó antes de que terminara el inicio de sesión. Vuelve a intentarlo.</string>
+    <string name="t_5dc9096a09a1">Plaintext se bloqueó durante la importación, así que puede faltar una parte. Revisa tus elementos antes de volver a importar ese archivo y consérvalo hasta entonces.</string>
     <string name="t_a10022b87797">Plaintext se bloqueó mientras tanto. Vuelve a iniciar sesión.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="one">Plaintext se bloqueó mientras movía {n} elemento a {name}, con {moved} movidos. Si ya lo había copiado allí, termina de moverse ahora; si no, se quedó donde estaba.</item>
@@ -525,6 +547,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext se bloqueó. Primero desbloquéalo y luego añade la cuenta.</string>
     <string name="t_6ab61e9bcb77">Plaintext necesita la cámara para escanear el código. Permítelo en la configuración de Android para Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext lee primero el archivo y muestra lo que contiene antes de importar nada. Desde KeePass o KeePassXC, exporta un archivo CSV.</string>
     <string name="t_2e95c542fc31">Plaintext usa criptografía poscuántica: las claves de las bóvedas se sellan con ML-KEM-768 + X25519, las firmas usan ML-DSA-65 + Ed25519, y HTTPS ofrece X25519MLKEM768. Tus bóvedas se cifran en tus dispositivos, y Plaintext Cloud o tu propio servidor solo las guardan como texto cifrado, así que nadie que entre sin permiso puede leerlas ni averiguar tu contraseña sin conexión. El servidor sí ve nombres de usuario, nombres de dispositivos, direcciones IP, quién comparte cada bóveda, el número de elementos, los tamaños y los tiempos.</string>
     <string name="t_cbcea61077d2">Plaintext se interrumpió, y puede que la llave de acceso se haya guardado de todos modos. Prueba a iniciar sesión con ella antes de crear otra.</string>
     <string name="t_2203cf167fc3">Plaintext se interrumpió. Vuelve a intentarlo.</string>
@@ -535,6 +558,7 @@
     <string name="t_7b1acb5bb38d">Clave privada</string>
     <string name="t_affb45c46864">Clave pública</string>
     <string name="t_137cd49fdcf5">Primero envía tus cambios pendientes.</string>
+    <string name="t_65b410ce59b4">Ponerlo todo en</string>
     <string name="t_7e1db5c2ae71">Volviendo a cifrar los archivos adjuntos para {name} ({done} de {total})…</string>
     <string name="t_8d6e3b3596cc">Más información en {host}</string>
     <string name="t_76eec760c9b6">Recientes</string>
@@ -593,6 +617,7 @@
     <string name="t_c0ae8f6ea841">Guardado</string>
     <string name="t_02ca267a10e0">Guardado: {name}</string>
     <string name="t_9d4af6906a17">Guardado.</string>
+    <string name="t_a96748a98b78">Guardando elementos: {done} de {total}</string>
     <string name="t_56a2285c5b11">Guardando…</string>
     <string name="t_e7d8c30678ab">Escanear código QR</string>
     <string name="t_ca2de0fb8b17">Escanear un código en el dispositivo nuevo</string>
@@ -684,6 +709,7 @@
     <string name="t_3da474537ac3">Omitir</string>
     <string name="t_f9e9b17dbcf7">Licencia de software</string>
     <string name="t_bd0410c8d9c9">Licencias de software</string>
+    <string name="t_0ff9e8b1dd12">Puede que una parte no haya llegado al servidor. Revisa tus elementos antes de volver a importar ese archivo y consérvalo hasta entonces.</string>
     <string name="t_4244e822a06c">Algo salió mal. Vuelve a intentarlo.</string>
     <string name="t_57821e0d59aa">Ordenar por cambios recientes</string>
     <string name="t_22a35fbebff4">Código fuente</string>
@@ -691,8 +717,17 @@
     <string name="t_f70345192d6e">Empieza por el servidor donde está tu cuenta. Aparece en tu kit de emergencia.</string>
     <string name="t_a72502067518">Estado o provincia</string>
     <string name="t_46edb354afc5">Todavía se está conectando con {server}…</string>
+    <string name="t_1e7d81963dff">Todavía se está importando el último archivo</string>
     <string name="t_fb382e1ef4f5">Todavía se están moviendo los últimos elementos</string>
+    <string name="t_9e253470c876">Detener</string>
+    <string name="t_1237ec71603e">Detener la importación</string>
+    <string name="t_1d4ab3bd8cf7">¿Detener la importación?</string>
     <string name="t_2e9e7642a979">Dejar de esperar</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="one">Se detuvo después de {done} de {n} elemento</item>
+        <item quantity="other">Se detuvo después de {done} de {n} elementos</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Deteniendo después de este elemento…</string>
     <string name="t_cf8468705371">Fuerte</string>
     <string name="t_d6981f74767d">Suscribirse</string>
     <string name="t_25e4996c235a">Suscribirse por {price}</string>
@@ -718,6 +753,8 @@
     </plurals>
     <string name="t_d21476b25a38">Intercambia códigos con un dispositivo que ya tenga la sesión iniciada, o escanea el código de tu kit de emergencia.\n\n¿No tienes otro dispositivo contigo? Escribe la clave secreta de tu kit. Junto con tu contraseña, es todo lo que necesita un dispositivo nuevo.</string>
     <string name="t_22ad664e9eb9">Símbolos</string>
+    <string name="t_e5d1e07dc16c">Sincronizando {name}…</string>
+    <string name="t_221ca63005ea">Sincronizando…</string>
     <string name="t_848eed0fbd54">Etiquetas</string>
     <string name="t_ea127dce49e5">Quitar</string>
     <string name="t_7061690be26e">Quitarle {vault}</string>
@@ -730,6 +767,7 @@
     <string name="t_0749866c9029">Esa clave secreta pertenece a {name}, que ya está en este teléfono. Primero desbloquea Plaintext y luego vuelve a añadirla desde Configuración.</string>
     <string name="t_fc908595ab32">Esa clave secreta está mal escrita. Empieza por A1 y está en tu kit de emergencia.</string>
     <string name="t_7d06eabcf4bd">Este código contiene tu clave secreta, así que muéstralo solo a tus propios dispositivos.</string>
+    <string name="t_6b3ed591cc7d">Ese archivo supera 1 GB, demasiado grande para ser una exportación. Comprueba que elegiste el correcto.</string>
     <string name="t_80e5378beebd">Ese código de invitación está mal escrito. Pide uno nuevo.</string>
     <string name="t_57e155d00616">Ese no es un código de inicio de sesión de Plaintext.</string>
     <string name="t_a9740f0161cc">Ese no es un código de verificación de Plaintext.</string>
@@ -784,6 +822,7 @@
     <string name="t_e92547f65343">Conservan la cobertura del equipo durante el tiempo que estuvieron en él, hasta 30 días, y después se aplica su propio plan. Sus elementos siguen siendo suyos.</string>
     <string name="t_34fd82543ae3">A partir de entonces, lo administra esa persona.</string>
     <string name="t_7a3f9553dafa">Ya estaban todos en {name}.</string>
+    <string name="t_8a1f94af4a29">Están en tus bóvedas.</string>
     <string name="t_ea8ff1a98943">Esta cuenta de Google ya tiene una suscripción a Plaintext. Gestiónala en las suscripciones de Google Play o compra con otra cuenta de Google.</string>
     <string name="t_60a680bf4e99">Esta cuenta de Google ya tiene una suscripción a Plaintext. Vuelve a abrir Configuración → tu cuenta cuando se haya sincronizado, o gestiónala en Google Play.</string>
     <string name="t_d03545c86e1f">Esta cuenta de Google ya paga otra cuenta de Plaintext. Primero cancela esa suscripción en Gestionar suscripción, dentro de esa cuenta, o compra con otra cuenta de Google.</string>
@@ -880,6 +919,7 @@
     <string name="t_5a3981a12baf">Hasta el {date}</string>
     <string name="t_621521f9a878">Sin título</string>
     <string name="t_ee3bdd54c8fa">¿Actualizar la contraseña guardada?</string>
+    <string name="t_6a9c8704c059">Subiendo archivos adjuntos: {done} de {total} ({size} de {total_size})</string>
     <string name="t_1d4d43cc6f3a">Usar</string>
     <string name="t_2c46f1f27ed5">Usar getplaintext.org</string>
     <string name="t_377f415dafbf">Cómo usarla</string>
@@ -898,6 +938,7 @@
     <string name="t_3f5615577edd">Bóveda {id}.</string>
     <string name="t_dcbd796de262">Bóvedas</string>
     <string name="t_4d756d86cd96">Bóvedas y uso compartido</string>
+    <string name="t_ed4784fd9b2d">Bóvedas con los mismos nombres</string>
     <string name="t_6d5f5f12427f">Número de verificación</string>
     <string name="t_aed3b8c6a7c0">Verificado</string>
     <string name="t_dda6ac27b9d3">Verificar</string>
@@ -915,6 +956,7 @@
     <string name="t_70cc44518639">Lo que puede ver, la comparación de valores y los límites por etiqueta solo se cumplen en las propias herramientas de Plaintext. Su clave abre cada bóveda entera, así que un código propio del agente podría leer todo lo que hay en ella.</string>
     <string name="t_01708aeb7ff2">Lo que cubre el pago del equipo. Para bajar del número de personas que hay, quita primero a alguien.</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>
+    <string name="t_991367efc145">Adónde va</string>
     <string name="t_47b45c329e6b">Quién la leyó, guardó o eliminó elementos y cambió quién tiene acceso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
@@ -922,11 +964,15 @@
     <string name="t_90c2a9ec2462">Con Google Play</string>
     <string name="t_289611081051">Con un código propio, un agente que puede cambiar una bóveda también podría hacer desaparecer elementos de ella, como puede hacerlo cualquiera que pueda cambiarla.</string>
     <string name="t_69b689754087">Si solo ve nombres, ve huellas en lugar de valores. Puede saber qué elementos comparten una contraseña, pero nunca cuál es.</string>
+    <string name="t_89f79d7869ed">Sin bóveda</string>
     <string name="t_b973401ca0d1">Sin https, cualquiera en tu red puede ver qué servidor usas.</string>
     <string name="t_d26d55c7f815">Palabras</string>
+    <string name="t_1173bad8af74">Puedes volver a importar este archivo.</string>
     <string name="t_06c1371aa49c">Ahora solo puedes leer {name}, así que estos cambios de este dispositivo no se pueden enviar.</string>
     <string name="t_6c6cd4313bc8">Ahora solo puedes leer {name}, así que estos cambios de este dispositivo no se pueden enviar:</string>
     <string name="t_429958b9e617">Solo puedes ver esta bóveda.</string>
+    <string name="t_ea9d37a148b3">Solo puedes ver {name}, así que Destino empieza en tu bóveda predeterminada.</string>
+    <string name="t_ff42d8627b0a">Solo puedes ver {name}, así que Destino empieza en {vault}.</string>
     <string name="t_2707ff878dd0">Solo puedes ver {vaults}, así que los elementos que hay allí conservan la etiqueta.</string>
     <string name="t_8bc8a7f88b26">Puedes volver a escribir en esta bóveda, así que estos cambios se enviarán en la próxima sincronización.</string>
     <string name="t_984843f4f19d">Tú cuentas como uno.</string>
@@ -940,6 +986,7 @@
     <string name="t_4e7015bf8a8d">Tus agentes</string>
     <string name="t_11ee03af8a28">Se carga o se abona la diferencia en tu tarjeta de inmediato. Para bajar del número de personas que hay, quita primero a alguien.</string>
     <string name="t_d9238084676a">Tu contraseña actual de Plaintext, con la que desbloqueas. Firma este cambio, para que nadie que tenga tu teléfono desbloqueado pueda añadir una llave de seguridad propia.</string>
+    <string name="t_088f72e7b07c">Tu bóveda predeterminada</string>
     <string name="t_47f2d9f42fef">La huella de tu clave</string>
     <string name="t_10e146b92bde">Tus huellas digitales o tu rostro cambiaron, así que escribe tu contraseña una vez para volver a activar el desbloqueo biométrico.</string>
     <string name="t_11d914ddb00a">Puede que tus códigos de recuperación antiguos ya no funcionen, así que vuelve a crear otros nuevos.</string>
@@ -1034,12 +1081,22 @@
     <string name="t_6d42441efbe6">solo puedes ver esta bóveda, así que esta credencial no se puede cambiar</string>
     <string name="t_ef114622f5b2">tú, el propietario</string>
     <string name="t_8b1c816e9c41">tu agente</string>
+    <string name="t_ede5f74b249f">tu bóveda</string>
+    <string name="t_44fde3f0ec5e">{counts} en {file}</string>
+    <string name="t_6b229899ad90">{counts} → nueva bóveda {name}</string>
+    <string name="t_dbf372143d98">{counts} → tu bóveda predeterminada</string>
+    <string name="t_069420258722">{counts} → tu bóveda {name}</string>
     <string name="t_a2681c829572">{device} está iniciando sesión: escribe allí tu contraseña</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="one">{items}, {n} archivo adjunto ({size})</item>
+        <item quantity="other">{items}, {n} archivos adjuntos ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">Copiado: {label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="one">{label} · {n} bit</item>
         <item quantity="other">{label} · {n} bits</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} y {last}</string>
     <string name="t_bac05770bc26">{name} (puede ver)</string>
     <string name="t_3216b4c3b451">{name} ya tiene acceso a todas las bóvedas que puedes compartir.\n\nPara cambiar lo que puede hacer, vuelve a compartirle esa bóveda desde Miembros de la bóveda.</string>
     <string name="t_8d99d6021392">{name} ya puede verlo</string>

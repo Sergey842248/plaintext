@@ -132,6 +132,7 @@
     <plurals name="t_370913d483c3">
         <item quantity="other">正在將 {n} 個項目複製到 {name}…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">無法匯入</string>
     <string name="t_f25ad10c21e7">無法匯入：標頭中找不到密碼欄或備註欄。</string>
     <string name="t_e67cb07460d4">無法匯入：export.data 超過 256 MB。</string>
     <string name="t_0312897387bb">無法匯入：.1pux 檔案中沒有 export.data。</string>
@@ -153,12 +154,16 @@
     <string name="t_a11052f25958">無法使用這把安全金鑰（{error}）。請再試一次。</string>
     <string name="t_125a72c01a6e">無法使用這把安全金鑰：{error}</string>
     <string name="t_7a56d8ef67aa">無法連線到 Have I Been Pwned，所以外洩檢查沒有完成。請檢查網路連線後再試一次。</string>
+    <string name="t_92c1012b556f">無法讀取這個檔案。請確認你能開啟它，然後再試一次。</string>
     <string name="t_d523ebbd1014">國家/地區</string>
     <string name="t_6e157c5da441">建立</string>
     <string name="t_8b1e3ed7772c">建立連結</string>
     <string name="t_c7765429f4e0">改為建立新帳號</string>
     <string name="t_aaf374479756">建立帳號</string>
     <string name="t_4046b5818208">建立你的帳號</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="other">建立 {n} 個保險庫並匯入</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">建立於 {created} · 更新於 {updated}</string>
     <string name="t_8bede3eae88d">憑證</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -286,15 +291,20 @@
     <string name="t_d6fbc9d2bdd5">匯入</string>
     <string name="t_f1c5b7962754">從 1Password、Bitwarden、CSV 或 Credential Exchange 匯入</string>
     <string name="t_6a5c9a451744">從其他應用程式匯入</string>
+    <string name="t_2f48dcac36fd">匯入到 {name}</string>
+    <string name="t_5d91aca40b34">匯入到 {name}…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="other">已匯入 {n} 個項目。</item>
     </plurals>
+    <string name="t_207d33685f3d">再次匯入這個檔案會讓它們重複新增：請手動新增缺少的項目，或刪除已匯入的內容後再重新匯入。</string>
+    <string name="t_820599da89a1">正在匯入…</string>
     <string name="t_669b2e12b4d4">30 天後</string>
     <string name="t_06c9925cbc1b">一天後</string>
     <string name="t_1dc93741a97a">一週後</string>
     <string name="t_7e237696233b">一小時後</string>
     <string name="t_091bcc1746c0">位於 {vault}</string>
     <string name="t_44caf74675ce">收件匣</string>
+    <string name="t_d937d21f8115">匯入到</string>
     <string name="t_b136609f0684">邀請</string>
     <string name="t_21b2044eee61">邀請和停用使用者</string>
     <string name="t_e91cf27d1adf">邀請碼</string>
@@ -312,16 +322,17 @@
     <string name="t_a9934aa7b31f">它沒有為 {name} 儲存。只有在你確實是在這裡使用它時才填入。</string>
     <string name="t_3ed594a48ab8">你在團隊中待了多久，它就會繼續支付你的方案多久，最多 30 天，之後改用你自己的方案。你的項目仍歸你所有。</string>
     <string name="t_686a244a9aee">它會以對方的金鑰加密後送到對方的收件匣。附件會留在你的保險庫中。</string>
+    <string name="t_c20639afb21b">它建立了保險庫 {name}。</string>
+    <string name="t_45e6d03206c4">它建立了保險庫 {names}。</string>
     <string name="t_a6fa2a9d7b6e">之後會由該團隊支付你的方案費用。你自己的訂閱會持續，直到你在購買的地方取消為止。</string>
     <string name="t_1ca7b4aa201c">它只能看到名稱，所以只給助理 Plaintext MCP 伺服器（指令 plaintext，引數 mcp，加上前兩個變數），如上所示。\n\n不要給它 shell 或檔案存取權：有了 shell，它就能用金鑰讀取內容。</string>
+    <string name="t_83b83cbe891b">它會在處理完目前的項目後停止。到那時已匯入的內容會留在你的保險庫中，所以再次匯入這個檔案會讓那些項目重複新增。</string>
     <string name="t_ba954c3b8032">它只能使用一次，有效期 7 天，供第一次使用 Plaintext 的人使用：用它註冊會邀請對方加入你的團隊，並讓你們互相驗證。</string>
     <string name="t_9c685cd04efe">它會連同附件和記錄從所有裝置上消失。這個動作無法復原。</string>
     <string name="t_820e642b5197">它印在你的緊急工具包上，以 A1 開頭。連字號和大小寫都沒關係。</string>
     <string name="t_984ca5b535a7">它會從你所有裝置上的這個項目中移除。</string>
     <string name="t_ecdda59aea5e">項目</string>
     <string name="t_44d25b5d1b6d">項目</string>
-    <string name="t_d81157786082">項目會存進與舊密碼管理工具中同名的保險庫。</string>
-    <string name="t_582d43c4c6fb">項目會存進你的預設保險庫。</string>
     <string name="t_48ed1bb3eb9d">別人傳給你的項目，以及你的代理程式提出的請求，都會顯示在這裡。</string>
     <string name="t_c7076d83d820">它的金鑰會在所有地方失效。這個動作無法復原；如果之後還需要，請建立新的代理程式。</string>
     <string name="t_5a911edd28e0">它的方案會一起結束，訂閱也會立即取消。在 Plaintext Cloud 上，只要你用付款時的電子郵件地址寫信到 support@borodutch.com，剩餘的已付費時間就會退款。</string>
@@ -333,8 +344,10 @@
     <string name="t_e1ab429a6c8e">我已經儲存了</string>
     <string name="t_e0d73143de80">加入</string>
     <string name="t_25899314087c">要加入 {owner} 的團隊「{team}」嗎？</string>
+    <string name="t_ac223791bce0">請讓 Plaintext 保持開啟，直到完成為止。</string>
     <string name="t_d4d9e382a983">繼續編輯</string>
     <string name="t_7316dde8553a">請讓安全金鑰保持靠近…</string>
+    <string name="t_af3e5291ec27">繼續匯入</string>
     <string name="t_bf0336c8effb">安全金鑰 PIN 碼</string>
     <string name="t_ed21aabe68df">它在哪些保險庫中、可以變更什麼、只能「新增項目」，以及「先詢問我」，都由金鑰和伺服器強制執行。</string>
     <string name="t_89b86ab0e66f">語言</string>
@@ -369,6 +382,8 @@
     <string name="t_10c0592387a7">請先另外建立一個要分享的保險庫。\n\n你的帳號保險庫無法分享：裡面存有你 Plaintext 帳號的登入資料。</string>
     <string name="t_321c8b300bc5">產生新的復原碼</string>
     <string name="t_6851e28fc55b">建立團隊</string>
+    <string name="t_e534ed179152">會建立 {names}</string>
+    <string name="t_9383d0da838e">正在建立保險庫…</string>
     <string name="t_056b2db8eac7">資料格式有誤。</string>
     <string name="t_5c9a858e1b79">管理訂閱</string>
     <string name="t_7a88b2371d9a">會員編號</string>
@@ -436,6 +451,7 @@
     <string name="t_e9d890d97357">還沒有為 {name} 儲存任何內容。可以搜尋並填入其他登入資料。</string>
     <string name="t_bf954793f22a">沒有符合「{query}」的項目。</string>
     <string name="t_ab0ad98c7af0">沒有需要修正的地方，很好。</string>
+    <string name="t_a306424a5f2c">沒有匯入任何內容。</string>
     <string name="t_e9da9deeb92d">沒有可以捨棄的內容了</string>
     <string name="t_b7baa1d40c4e">號碼</string>
     <string name="t_9ce3bd4224c8">好</string>
@@ -501,6 +517,9 @@
     <string name="t_b6fea5edd489">Plaintext 無法在你的帳號保險庫中儲存這個帳號的登入資料。請照常儲存工具包；你之後可以自行新增這筆登入資料。</string>
     <string name="t_6956b5e25ffd">Plaintext 沒有找到要儲存的密碼。</string>
     <string name="t_491e1ed4b81e">Plaintext 會向應用程式和瀏覽器提供你的密碼金鑰。若要關閉這項功能，請在系統設定中尋找「密碼、密碼金鑰和帳戶」。</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="other">Plaintext 在鎖定前已匯入 {n} 個項目。</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext 已鎖定。</string>
     <string name="t_f8123171f04e">Plaintext 是你的自動填入服務。若要改用其他服務，請在系統設定中尋找「自動填入服務」。</string>
     <string name="t_64b9f0bd37a1">Plaintext 在填入登入資料之前就鎖定了。請再試一次。</string>
@@ -509,12 +528,14 @@
     <string name="t_60361816896c">Plaintext 在顯示你的新復原碼之前就鎖定了，所以舊的復原碼可能已經失效。請在「設定」→ 你的帳號中再產生一次新的復原碼。</string>
     <string name="t_89568425af71">Plaintext 在匯入另一個應用程式的項目之前就鎖定了。請再次選擇「從其他應用程式匯入」。</string>
     <string name="t_2f815c9ce325">登入完成前 Plaintext 就鎖定了。請再試一次。</string>
+    <string name="t_5dc9096a09a1">Plaintext 在匯入期間鎖定了，所以有些內容可能缺漏。再次匯入這個檔案之前，請先檢查你的項目，在那之前請保留檔案。</string>
     <string name="t_a10022b87797">Plaintext 在這段期間已鎖定。請重新登入。</string>
     <plurals name="t_47d370c961ca">
         <item quantity="other">Plaintext 在將 {n} 個項目移到 {name} 時鎖定了，已移動 {moved} 個。已經複製過去的項目現在會完成移動；其餘的留在原處。</item>
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext 已鎖定。請先解鎖，再新增帳號。</string>
     <string name="t_6ab61e9bcb77">Plaintext 需要使用相機來掃描代碼。請在 Android 設定中允許 Plaintext 使用相機。</string>
+    <string name="t_b0d09d6ecd22">Plaintext 會先讀取檔案，在匯入任何內容之前顯示其中有什麼。若是 KeePass 或 KeePassXC，請匯出 CSV 檔案。</string>
     <string name="t_2e95c542fc31">Plaintext 使用後量子密碼學：保險庫金鑰以 ML-KEM-768 + X25519 封裝，簽章使用 ML-DSA-65 + Ed25519，HTTPS 提供 X25519MLKEM768。你的保險庫在你的裝置上加密，Plaintext Cloud 或你自己的伺服器只以密文形式保存它們，因此任何入侵者都無法讀取它們，也無法離線破解你的密碼。伺服器確實看得到使用者名稱、裝置名稱、IP 位址、誰分享了哪個保險庫、項目數量、大小和時間。</string>
     <string name="t_cbcea61077d2">Plaintext 被中斷了，但密碼金鑰可能已經儲存。請先試著用它登入，再建立新的密碼金鑰。</string>
     <string name="t_2203cf167fc3">Plaintext 被中斷了。請再試一次。</string>
@@ -525,6 +546,7 @@
     <string name="t_7b1acb5bb38d">私密金鑰</string>
     <string name="t_affb45c46864">公開金鑰</string>
     <string name="t_137cd49fdcf5">請先送出你待處理的變更。</string>
+    <string name="t_65b410ce59b4">全部匯入到</string>
     <string name="t_7e1db5c2ae71">正在為 {name} 重新加密附件（第 {done} 個，共 {total} 個）…</string>
     <string name="t_8d6e3b3596cc">在 {host} 上閱讀更多</string>
     <string name="t_76eec760c9b6">最近使用</string>
@@ -582,6 +604,7 @@
     <string name="t_c0ae8f6ea841">已儲存</string>
     <string name="t_02ca267a10e0">已儲存 {name}</string>
     <string name="t_9d4af6906a17">已儲存。</string>
+    <string name="t_a96748a98b78">正在儲存項目：第 {done} 個，共 {total} 個</string>
     <string name="t_56a2285c5b11">正在儲存…</string>
     <string name="t_e7d8c30678ab">掃描 QR 碼</string>
     <string name="t_ca2de0fb8b17">在新裝置上掃描代碼</string>
@@ -671,6 +694,7 @@
     <string name="t_3da474537ac3">略過</string>
     <string name="t_f9e9b17dbcf7">軟體授權</string>
     <string name="t_bd0410c8d9c9">軟體授權</string>
+    <string name="t_0ff9e8b1dd12">其中有些可能還沒傳到伺服器。再次匯入這個檔案之前，請先檢查你的項目，在那之前請保留檔案。</string>
     <string name="t_4244e822a06c">發生了一些問題。請再試一次。</string>
     <string name="t_57821e0d59aa">依最近變更排序</string>
     <string name="t_22a35fbebff4">原始碼</string>
@@ -678,8 +702,16 @@
     <string name="t_f70345192d6e">先從你帳號所在的伺服器開始。你的緊急工具包上寫著它的名稱。</string>
     <string name="t_a72502067518">州/省</string>
     <string name="t_46edb354afc5">仍在連線到 {server}…</string>
+    <string name="t_1e7d81963dff">仍在匯入上一個檔案</string>
     <string name="t_fb382e1ef4f5">仍在移動最後幾個項目</string>
+    <string name="t_9e253470c876">停止</string>
+    <string name="t_1237ec71603e">停止匯入</string>
+    <string name="t_1d4ab3bd8cf7">要停止匯入嗎？</string>
     <string name="t_2e9e7642a979">停止等待</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="other">已停止：已完成 {done} 個項目，共 {n} 個</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">這個項目完成後就會停止…</string>
     <string name="t_cf8468705371">強</string>
     <string name="t_d6981f74767d">訂閱</string>
     <string name="t_25e4996c235a">訂閱：{price}</string>
@@ -701,6 +733,8 @@
     </plurals>
     <string name="t_d21476b25a38">和已登入的裝置互相掃描代碼，或掃描緊急工具包上的代碼。\n\n身邊沒有其他裝置？請輸入工具包上的秘密金鑰。加上你的密碼，新裝置只需要這些。</string>
     <string name="t_22ad664e9eb9">符號</string>
+    <string name="t_e5d1e07dc16c">正在同步 {name}…</string>
+    <string name="t_221ca63005ea">正在同步…</string>
     <string name="t_848eed0fbd54">標籤</string>
     <string name="t_ea127dce49e5">收回</string>
     <string name="t_7061690be26e">收回 {vault}</string>
@@ -713,6 +747,7 @@
     <string name="t_0749866c9029">這個秘密金鑰屬於 {name}，而這個帳號已經在這支手機上。請先解鎖 Plaintext，再從「設定」重新新增。</string>
     <string name="t_fc908595ab32">這個秘密金鑰輸入有誤。它以 A1 開頭，印在你的緊急工具包上。</string>
     <string name="t_7d06eabcf4bd">這個代碼含有你的秘密金鑰，所以只能給你自己的裝置看。</string>
+    <string name="t_6b3ed591cc7d">這個檔案超過 1 GB，太大了，不可能是匯出檔案。請確認你選對了檔案。</string>
     <string name="t_80e5378beebd">這個邀請碼輸入有誤。請索取新的邀請碼。</string>
     <string name="t_57e155d00616">這不是 Plaintext 登入碼。</string>
     <string name="t_a9740f0161cc">這不是 Plaintext 驗證碼。</string>
@@ -767,6 +802,7 @@
     <string name="t_e92547f65343">對方在團隊中待了多久，就能繼續享有多久的團隊付費，最多 30 天，之後改用對方自己的方案。對方的項目仍歸對方所有。</string>
     <string name="t_34fd82543ae3">之後由對方管理。</string>
     <string name="t_7a3f9553dafa">它們本來就都在 {name} 中。</string>
+    <string name="t_8a1f94af4a29">它們已在你的保險庫中。</string>
     <string name="t_ea8ff1a98943">這個 Google 帳號已經有 Plaintext 訂閱。請在 Google Play 的訂閱中管理它，或使用其他 Google 帳號購買。</string>
     <string name="t_60a680bf4e99">這個 Google 帳號已經有 Plaintext 訂閱。同步完成後，請重新開啟「設定」→ 你的帳號，或在 Google Play 中管理它。</string>
     <string name="t_d03545c86e1f">這個 Google 帳號已經在為另一個 Plaintext 帳號付費。請先在那個帳號的「管理訂閱」中取消該訂閱，或使用其他 Google 帳號購買。</string>
@@ -860,6 +896,7 @@
     <string name="t_5a3981a12baf">到 {date} 為止</string>
     <string name="t_621521f9a878">未命名</string>
     <string name="t_ee3bdd54c8fa">要更新已儲存的密碼嗎？</string>
+    <string name="t_6a9c8704c059">正在上傳附件：第 {done} 個，共 {total} 個（{size}，共 {total_size}）</string>
     <string name="t_1d4d43cc6f3a">使用</string>
     <string name="t_2c46f1f27ed5">使用 getplaintext.org</string>
     <string name="t_377f415dafbf">使用方式</string>
@@ -877,6 +914,7 @@
     <string name="t_3f5615577edd">保險庫 {id}。</string>
     <string name="t_dcbd796de262">保險庫</string>
     <string name="t_4d756d86cd96">保險庫和分享</string>
+    <string name="t_ed4784fd9b2d">同名的保險庫</string>
     <string name="t_6d5f5f12427f">安全碼</string>
     <string name="t_aed3b8c6a7c0">已驗證</string>
     <string name="t_dda6ac27b9d3">驗證</string>
@@ -894,6 +932,7 @@
     <string name="t_70cc44518639">它可以看到什麼、比較值和標籤限制，只在 Plaintext 自己的工具中有效。它的金鑰能開啟整個保險庫，所以它自己的程式碼可以讀取其中的所有內容。</string>
     <string name="t_01708aeb7ff2">團隊付費所購買的席位數。若要少於目前的人數，請先移除成員。</string>
     <string name="t_45dda0cb4d44">你的保險庫在哪裡？</string>
+    <string name="t_991367efc145">匯入位置</string>
     <string name="t_47b45c329e6b">誰讀取了它、儲存或刪除了項目，以及變更了存取權限</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 網路</string>
@@ -901,11 +940,15 @@
     <string name="t_90c2a9ec2462">透過 Google Play</string>
     <string name="t_289611081051">如果使用自己的程式碼，可以變更保險庫的代理程式也能讓項目從中消失，就像任何可以變更它的人一樣。</string>
     <string name="t_69b689754087">只看名稱時，它看到的是值的數位指紋，而不是值本身。它能看出哪些項目共用同一個密碼，但永遠無法知道密碼是什麼。</string>
+    <string name="t_89f79d7869ed">不屬於任何保險庫</string>
     <string name="t_b973401ca0d1">不使用 https 的話，你網路上的任何人都能看到你使用哪台伺服器。</string>
     <string name="t_d26d55c7f815">單字</string>
+    <string name="t_1173bad8af74">你可以再次匯入這個檔案。</string>
     <string name="t_06c1371aa49c">你現在只能讀取 {name}，所以這台裝置上的這些變更無法送出。</string>
     <string name="t_6c6cd4313bc8">你現在只能讀取 {name}，所以這台裝置上的以下變更無法送出：</string>
     <string name="t_429958b9e617">你只能檢視這個保險庫。</string>
+    <string name="t_ea9d37a148b3">你只能檢視 {name}，所以「匯入到」會先選擇你的預設保險庫。</string>
+    <string name="t_ff42d8627b0a">你只能檢視 {name}，所以「匯入到」會先選擇 {vault}。</string>
     <string name="t_2707ff878dd0">你只能檢視 {vaults}，因此其中的項目會保留這個標籤。</string>
     <string name="t_8bc8a7f88b26">你又可以寫入這個保險庫了，所以這些變更會在下次同步時送出。</string>
     <string name="t_984843f4f19d">你自己也算一位。</string>
@@ -919,6 +962,7 @@
     <string name="t_4e7015bf8a8d">你的代理程式</string>
     <string name="t_11ee03af8a28">差額會立即從你的卡片扣款或退還。若要少於目前的人數，請先移除成員。</string>
     <string name="t_d9238084676a">你目前的 Plaintext 密碼，也就是你用來解鎖的密碼。它會為這項變更簽署，所以拿著你已解鎖手機的人無法新增他們自己的安全金鑰。</string>
+    <string name="t_088f72e7b07c">你的預設保險庫</string>
     <string name="t_47f2d9f42fef">你的金鑰指紋</string>
     <string name="t_10e146b92bde">你的指紋或人臉已變更，請輸入一次密碼，以重新開啟生物辨識解鎖。</string>
     <string name="t_11d914ddb00a">你的舊復原碼可能已經失效，請再產生一次新的復原碼。</string>
@@ -1013,11 +1057,20 @@
     <string name="t_6d42441efbe6">你只能檢視這個保險庫，所以無法變更這筆登入資料</string>
     <string name="t_ef114622f5b2">你（擁有者）</string>
     <string name="t_8b1c816e9c41">你的代理程式</string>
+    <string name="t_ede5f74b249f">你的保險庫</string>
+    <string name="t_44fde3f0ec5e">{file} 中有 {counts}</string>
+    <string name="t_6b229899ad90">{counts} → 新保險庫 {name}</string>
+    <string name="t_dbf372143d98">{counts} → 你的預設保險庫</string>
+    <string name="t_069420258722">{counts} → 你的保險庫 {name}</string>
     <string name="t_a2681c829572">{device} 正在登入：請在那台裝置上輸入你的密碼</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="other">{items}，{n} 個附件（{size}）</item>
+    </plurals>
     <string name="t_ded87707a20a">已複製{label}</string>
     <plurals name="t_468a161b3117">
         <item quantity="other">{label} · {n} 位元</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} 和 {last}</string>
     <string name="t_bac05770bc26">{name}（可檢視）</string>
     <string name="t_3216b4c3b451">{name} 已經可以存取你能分享的每個保險庫。\n\n若要變更它能做的事，請從該保險庫的「成員」再次與它分享。</string>
     <string name="t_8d99d6021392">{name} 現在可以檢視它了</string>

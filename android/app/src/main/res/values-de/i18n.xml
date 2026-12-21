@@ -135,6 +135,7 @@
         <item quantity="one">{n} Eintrag wird nach {name} kopiert…</item>
         <item quantity="other">{n} Einträge werden nach {name} kopiert…</item>
     </plurals>
+    <string name="t_d9491ccd0d17">Import nicht möglich</string>
     <string name="t_f25ad10c21e7">Import nicht möglich: In der Kopfzeile wurde keine Spalte für Passwort oder Notizen gefunden.</string>
     <string name="t_e67cb07460d4">Import nicht möglich: export.data ist größer als 256 MB.</string>
     <string name="t_0312897387bb">Import nicht möglich: Die .1pux-Datei enthält kein export.data.</string>
@@ -156,12 +157,17 @@
     <string name="t_a11052f25958">Dieser Sicherheitsschlüssel konnte nicht verwendet werden ({error}). Versuch es noch einmal.</string>
     <string name="t_125a72c01a6e">Dieser Sicherheitsschlüssel konnte nicht verwendet werden: {error}</string>
     <string name="t_7a56d8ef67aa">Have I Been Pwned war nicht erreichbar, deshalb wurde die Prüfung auf Datenlecks nicht abgeschlossen. Prüfe deine Verbindung und versuch es noch einmal.</string>
+    <string name="t_92c1012b556f">Diese Datei konnte nicht gelesen werden. Prüfe, ob du sie öffnen kannst, und versuch es dann noch einmal.</string>
     <string name="t_d523ebbd1014">Land</string>
     <string name="t_6e157c5da441">Erstellen</string>
     <string name="t_8b1e3ed7772c">Link erstellen</string>
     <string name="t_c7765429f4e0">Stattdessen ein neues Konto erstellen</string>
     <string name="t_aaf374479756">Konto erstellen</string>
     <string name="t_4046b5818208">Erstelle dein Konto</string>
+    <plurals name="t_41bd4d1b0345">
+        <item quantity="one">{n} Tresor erstellen und importieren</item>
+        <item quantity="other">{n} Tresore erstellen und importieren</item>
+    </plurals>
     <string name="t_c5c0a2aa16bb">Erstellt am {created} · Aktualisiert am {updated}</string>
     <string name="t_8bede3eae88d">Zugangsdaten</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
@@ -290,16 +296,21 @@
     <string name="t_d6fbc9d2bdd5">Importieren</string>
     <string name="t_f1c5b7962754">Aus 1Password, Bitwarden, CSV oder Credential Exchange importieren</string>
     <string name="t_6a5c9a451744">Aus anderer App importieren</string>
+    <string name="t_2f48dcac36fd">In {name} importieren</string>
+    <string name="t_5d91aca40b34">In {name} importieren…</string>
     <plurals name="t_3a9928df1622">
         <item quantity="one">{n} Eintrag importiert.</item>
         <item quantity="other">{n} Einträge importiert.</item>
     </plurals>
+    <string name="t_207d33685f3d">Ein erneuter Import dieser Datei würde sie doppelt hinzufügen: Füge Fehlendes von Hand hinzu oder lösche, was importiert wurde, und importiere sie erneut.</string>
+    <string name="t_820599da89a1">Wird importiert…</string>
     <string name="t_669b2e12b4d4">In 30 Tagen</string>
     <string name="t_06c9925cbc1b">In einem Tag</string>
     <string name="t_1dc93741a97a">In einer Woche</string>
     <string name="t_7e237696233b">In einer Stunde</string>
     <string name="t_091bcc1746c0">In {vault}</string>
     <string name="t_44caf74675ce">Posteingang</string>
+    <string name="t_d937d21f8115">In</string>
     <string name="t_b136609f0684">Einladen</string>
     <string name="t_21b2044eee61">Personen einladen und deaktivieren</string>
     <string name="t_e91cf27d1adf">Einladungscode</string>
@@ -317,16 +328,17 @@
     <string name="t_a9934aa7b31f">Es ist nicht für {name} gespeichert. Fülle es nur aus, wenn du es hier verwendest.</string>
     <string name="t_3ed594a48ab8">Es bezahlt deinen Tarif noch so lange weiter, wie du dabei warst, höchstens 30 Tage, danach gilt dein eigener Tarif. Deine Einträge bleiben deine.</string>
     <string name="t_686a244a9aee">Er landet in deren Posteingang, verschlüsselt mit deren Schlüssel. Anhänge bleiben in deinem Tresor.</string>
+    <string name="t_c20639afb21b">Dabei wurde der Tresor {name} erstellt.</string>
+    <string name="t_45e6d03206c4">Dabei wurden die Tresore {names} erstellt.</string>
     <string name="t_a6fa2a9d7b6e">Es bezahlt dann deinen Tarif. Ein eigenes Abo läuft weiter, bis du es dort kündigst, wo du es abgeschlossen hast.</string>
     <string name="t_1ca7b4aa201c">Er sieht nur Namen, gib dem Assistenten also nur den MCP-Server von Plaintext (Befehl plaintext, Argument mcp, mit den ersten beiden Variablen), wie oben.\n\nGib ihm keinen Shell- oder Dateizugriff: Mit einer Shell könnte er den Schlüssel nutzen, um Inhalte zu lesen.</string>
+    <string name="t_83b83cbe891b">Er stoppt nach dem aktuellen Eintrag. Was bis dahin importiert wurde, bleibt in deinen Tresoren, deshalb würde ein erneuter Import dieser Datei diese Einträge doppelt hinzufügen.</string>
     <string name="t_ba954c3b8032">Er funktioniert einmal, 7 Tage lang, für jemanden, der neu bei Plaintext ist: Wer sich damit registriert, wird in dein Team eingeladen, und ihr seid gegenseitig verifiziert.</string>
     <string name="t_9c685cd04efe">Er verschwindet von allen Geräten, samt Anhängen und Verlauf. Das lässt sich nicht rückgängig machen.</string>
     <string name="t_820e642b5197">Er steht auf deinem Notfall-Kit und beginnt mit A1. Bindestriche und Großschreibung spielen keine Rolle.</string>
     <string name="t_984ca5b535a7">Der Anhang wird auf allen deinen Geräten von diesem Eintrag entfernt.</string>
     <string name="t_ecdda59aea5e">Eintrag</string>
     <string name="t_44d25b5d1b6d">Einträge</string>
-    <string name="t_d81157786082">Einträge kommen in Tresore mit denselben Namen wie in deinem alten Passwortmanager.</string>
-    <string name="t_582d43c4c6fb">Einträge kommen in deinen Standardtresor.</string>
     <string name="t_48ed1bb3eb9d">Einträge, die andere dir senden, und Anfragen deiner Agenten erscheinen hier.</string>
     <string name="t_c7076d83d820">Sein Schlüssel funktioniert dann nirgends mehr. Das lässt sich nicht rückgängig machen; erstelle einen neuen Agenten, wenn du wieder einen brauchst.</string>
     <string name="t_5a911edd28e0">Sein Tarif endet damit, und ein Abo wird sofort gekündigt. Auf Plaintext Cloud wird die verbleibende bezahlte Zeit erstattet, wenn du von der E-Mail-Adresse, mit der du bezahlt hast, an support@borodutch.com schreibst.</string>
@@ -338,8 +350,10 @@
     <string name="t_e1ab429a6c8e">Ich habe es gesichert</string>
     <string name="t_e0d73143de80">Beitreten</string>
     <string name="t_25899314087c">Dem Team {team} von {owner} beitreten?</string>
+    <string name="t_ac223791bce0">Lass Plaintext geöffnet, bis es fertig ist.</string>
     <string name="t_d4d9e382a983">Weiter bearbeiten</string>
     <string name="t_7316dde8553a">Halte den Sicherheitsschlüssel weiter dran…</string>
+    <string name="t_af3e5291ec27">Weiter importieren</string>
     <string name="t_bf0336c8effb">Sicherheitsschlüssel-PIN</string>
     <string name="t_ed21aabe68df">Schlüssel und Server setzen durch, in welchen Tresoren er ist, was er ändern darf, die Beschränkung auf „Neue Einträge hinzufügen“ und „Mich zuerst fragen“.</string>
     <string name="t_89b86ab0e66f">Sprache</string>
@@ -374,6 +388,8 @@
     <string name="t_10c0592387a7">Erstelle zuerst einen weiteren Tresor zum Teilen.\n\nDein Konto-Tresor kann nicht geteilt werden: Er enthält das Login für dein Plaintext-Konto.</string>
     <string name="t_321c8b300bc5">Neue Codes erstellen</string>
     <string name="t_6851e28fc55b">Team erstellen</string>
+    <string name="t_e534ed179152">Erstellt {names}</string>
+    <string name="t_9383d0da838e">Tresore werden erstellt…</string>
     <string name="t_056b2db8eac7">Fehlerhafte Daten.</string>
     <string name="t_5c9a858e1b79">Abo verwalten</string>
     <string name="t_7a88b2371d9a">Mitgliedsnummer</string>
@@ -444,6 +460,7 @@
     <string name="t_e9d890d97357">Für {name} ist noch nichts gespeichert. Suche, um ein anderes Login auszufüllen.</string>
     <string name="t_bf954793f22a">Keine Treffer für „{query}“.</string>
     <string name="t_ab0ad98c7af0">Nichts zu tun. Sehr gut.</string>
+    <string name="t_a306424a5f2c">Es wurde nichts importiert.</string>
     <string name="t_e9da9deeb92d">Es war nichts mehr zu verwerfen</string>
     <string name="t_b7baa1d40c4e">Nummer</string>
     <string name="t_9ce3bd4224c8">OK</string>
@@ -510,6 +527,10 @@
     <string name="t_b6fea5edd489">Plaintext konnte für dieses Konto kein Login in deinem Konto-Tresor speichern. Sichere das Kit wie gewohnt; das Login kannst du später selbst hinzufügen.</string>
     <string name="t_6956b5e25ffd">Plaintext hat kein Passwort zum Speichern gefunden.</string>
     <string name="t_491e1ed4b81e">Plaintext stellt deine Passkeys Apps und Browsern bereit. Um das auszuschalten, suche in den Systemeinstellungen nach „Passwörter, Passkeys und Konten“.</string>
+    <plurals name="t_46ead25805dc">
+        <item quantity="one">Plaintext hat {n} Eintrag importiert, bevor es gesperrt wurde.</item>
+        <item quantity="other">Plaintext hat {n} Einträge importiert, bevor es gesperrt wurde.</item>
+    </plurals>
     <string name="t_ba1a02c18ce6">Plaintext ist gesperrt.</string>
     <string name="t_f8123171f04e">Plaintext ist dein Autofill-Dienst. Um zu einem anderen zu wechseln, suche in den Systemeinstellungen nach „Autofill-Service“.</string>
     <string name="t_64b9f0bd37a1">Plaintext wurde gesperrt, bevor es das Login ausfüllen konnte. Versuch es noch einmal.</string>
@@ -518,6 +539,7 @@
     <string name="t_60361816896c">Plaintext wurde gesperrt, bevor es deine neuen Wiederherstellungscodes anzeigen konnte, deshalb funktionieren die alten möglicherweise nicht mehr. Erstelle unter Einstellungen → dein Konto noch einmal neue.</string>
     <string name="t_89568425af71">Plaintext wurde gesperrt, bevor die Einträge der anderen App importiert werden konnten. Wähle erneut „Aus anderer App importieren“.</string>
     <string name="t_2f815c9ce325">Plaintext wurde gesperrt, bevor die Anmeldung abgeschlossen war. Versuch es noch einmal.</string>
+    <string name="t_5dc9096a09a1">Plaintext wurde während des Imports gesperrt, deshalb fehlt möglicherweise etwas. Prüfe deine Einträge, bevor du die Datei erneut importierst, und behalte die Datei bis dahin.</string>
     <string name="t_a10022b87797">Plaintext wurde inzwischen gesperrt. Melde dich erneut an.</string>
     <plurals name="t_47d370c961ca">
         <item quantity="one">Plaintext wurde gesperrt, während {n} Eintrag nach {name} verschoben wurde, {moved} davon verschoben. Was bereits dorthin kopiert war, wird jetzt fertig verschoben; der Rest ist geblieben, wo er war.</item>
@@ -525,6 +547,7 @@
     </plurals>
     <string name="t_2b2a319ffe98">Plaintext wurde gesperrt. Entsperre es zuerst und füge dann das Konto hinzu.</string>
     <string name="t_6ab61e9bcb77">Plaintext braucht die Kamera, um den Code zu scannen. Erlaube sie in den Android-Einstellungen für Plaintext.</string>
+    <string name="t_b0d09d6ecd22">Plaintext liest die Datei zuerst und zeigt, was darin ist, bevor etwas importiert wird. Exportiere aus KeePass oder KeePassXC eine CSV-Datei.</string>
     <string name="t_2e95c542fc31">Plaintext verwendet Post-Quanten-Kryptografie: Tresorschlüssel werden mit ML-KEM-768 + X25519 versiegelt, Signaturen verwenden ML-DSA-65 + Ed25519, und HTTPS bietet X25519MLKEM768 an. Deine Tresore werden auf deinen Geräten verschlüsselt, und Plaintext Cloud oder dein eigener Server speichert sie nur als Geheimtext, sodass niemand, der einbricht, sie lesen oder dein Passwort offline knacken kann. Der Server sieht aber Benutzernamen, Gerätenamen, IP-Adressen, wer welchen Tresor teilt, die Anzahl der Einträge, Größen und Zeitpunkte.</string>
     <string name="t_cbcea61077d2">Plaintext wurde unterbrochen, und der Passkey wurde möglicherweise trotzdem gespeichert. Versuch, dich damit anzumelden, bevor du einen neuen erstellst.</string>
     <string name="t_2203cf167fc3">Plaintext wurde unterbrochen. Versuch es noch einmal.</string>
@@ -535,6 +558,7 @@
     <string name="t_7b1acb5bb38d">Privater Schlüssel</string>
     <string name="t_affb45c46864">Öffentlicher Schlüssel</string>
     <string name="t_137cd49fdcf5">Sende zuerst deine ausstehenden Änderungen.</string>
+    <string name="t_65b410ce59b4">Alles in</string>
     <string name="t_7e1db5c2ae71">Anhänge werden für {name} neu verschlüsselt ({done} von {total})…</string>
     <string name="t_8d6e3b3596cc">Mehr dazu auf {host}</string>
     <string name="t_76eec760c9b6">Zuletzt verwendet</string>
@@ -593,6 +617,7 @@
     <string name="t_c0ae8f6ea841">Gespeichert</string>
     <string name="t_02ca267a10e0">{name} gespeichert</string>
     <string name="t_9d4af6906a17">Gespeichert.</string>
+    <string name="t_a96748a98b78">Einträge werden gespeichert: {done} von {total}</string>
     <string name="t_56a2285c5b11">Wird gespeichert…</string>
     <string name="t_e7d8c30678ab">QR-Code scannen</string>
     <string name="t_ca2de0fb8b17">Code auf dem neuen Gerät scannen</string>
@@ -684,6 +709,7 @@
     <string name="t_3da474537ac3">Überspringen</string>
     <string name="t_f9e9b17dbcf7">Softwarelizenz</string>
     <string name="t_bd0410c8d9c9">Softwarelizenzen</string>
+    <string name="t_0ff9e8b1dd12">Möglicherweise hat nicht alles den Server erreicht. Prüfe deine Einträge, bevor du die Datei erneut importierst, und behalte die Datei bis dahin.</string>
     <string name="t_4244e822a06c">Etwas ist schiefgelaufen. Versuch es noch einmal.</string>
     <string name="t_57821e0d59aa">Nach letzter Änderung sortieren</string>
     <string name="t_22a35fbebff4">Quellcode</string>
@@ -691,8 +717,17 @@
     <string name="t_f70345192d6e">Beginne mit dem Server, auf dem dein Konto liegt. Er steht auf deinem Notfall-Kit.</string>
     <string name="t_a72502067518">Bundesland</string>
     <string name="t_46edb354afc5">Verbindung zu {server} wird noch hergestellt…</string>
+    <string name="t_1e7d81963dff">Die letzte Datei wird noch importiert</string>
     <string name="t_fb382e1ef4f5">Die letzten Einträge werden noch verschoben</string>
+    <string name="t_9e253470c876">Stoppen</string>
+    <string name="t_1237ec71603e">Import stoppen</string>
+    <string name="t_1d4ab3bd8cf7">Import stoppen?</string>
     <string name="t_2e9e7642a979">Nicht mehr warten</string>
+    <plurals name="t_1371180c4633">
+        <item quantity="one">Nach {done} von {n} Eintrag gestoppt</item>
+        <item quantity="other">Nach {done} von {n} Einträgen gestoppt</item>
+    </plurals>
+    <string name="t_1ad8de09cbe6">Stoppt nach diesem Eintrag…</string>
     <string name="t_cf8468705371">Stark</string>
     <string name="t_d6981f74767d">Abonnieren</string>
     <string name="t_25e4996c235a">Für {price} abonnieren</string>
@@ -718,6 +753,8 @@
     </plurals>
     <string name="t_d21476b25a38">Tausche Codes mit einem Gerät aus, das bereits angemeldet ist, oder scanne den Code auf deinem Notfall-Kit.\n\nKein anderes Gerät dabei? Gib den Geheimschlüssel aus deinem Kit ein. Zusammen mit deinem Passwort ist das alles, was ein neues Gerät braucht.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
+    <string name="t_e5d1e07dc16c">{name} wird synchronisiert…</string>
+    <string name="t_221ca63005ea">Wird synchronisiert…</string>
     <string name="t_848eed0fbd54">Tags</string>
     <string name="t_ea127dce49e5">Entziehen</string>
     <string name="t_7061690be26e">{vault} entziehen</string>
@@ -730,6 +767,7 @@
     <string name="t_0749866c9029">Dieser Geheimschlüssel gehört zu {name}, und dieses Konto ist bereits auf diesem Handy. Entsperre zuerst Plaintext und füge es dann über die Einstellungen erneut hinzu.</string>
     <string name="t_fc908595ab32">Dieser Geheimschlüssel ist falsch eingegeben. Er beginnt mit A1 und steht auf deinem Notfall-Kit.</string>
     <string name="t_7d06eabcf4bd">Dieser Code enthält deinen Geheimschlüssel, zeig ihn also nur deinen eigenen Geräten.</string>
+    <string name="t_6b3ed591cc7d">Diese Datei ist größer als 1 GB und damit zu groß für einen Export. Prüfe, ob du die richtige ausgewählt hast.</string>
     <string name="t_80e5378beebd">Dieser Einladungscode ist falsch eingegeben. Bitte um einen neuen.</string>
     <string name="t_57e155d00616">Das ist kein Plaintext-Anmeldecode.</string>
     <string name="t_a9740f0161cc">Das ist kein Plaintext-Verifizierungscode.</string>
@@ -784,6 +822,7 @@
     <string name="t_e92547f65343">Die Person bleibt so lange über das Team abgedeckt, wie sie dabei war, höchstens 30 Tage, danach gilt ihr eigener Tarif. Ihre Einträge bleiben ihre.</string>
     <string name="t_34fd82543ae3">Diese Person verwaltet es von da an.</string>
     <string name="t_7a3f9553dafa">Sie waren alle schon in {name}.</string>
+    <string name="t_8a1f94af4a29">Sie sind in deinen Tresoren.</string>
     <string name="t_ea8ff1a98943">Dieses Google-Konto hat bereits ein Plaintext-Abo. Verwalte es in den Abos von Google Play oder kaufe mit einem anderen Google-Konto.</string>
     <string name="t_60a680bf4e99">Dieses Google-Konto hat bereits ein Plaintext-Abo. Öffne Einstellungen → dein Konto erneut, sobald es synchronisiert ist, oder verwalte es in Google Play.</string>
     <string name="t_d03545c86e1f">Dieses Google-Konto bezahlt bereits für ein anderes Plaintext-Konto. Kündige zuerst dieses Abo unter „Abo verwalten“ in jenem Konto oder kaufe mit einem anderen Google-Konto.</string>
@@ -880,6 +919,7 @@
     <string name="t_5a3981a12baf">Bis {date}</string>
     <string name="t_621521f9a878">Ohne Titel</string>
     <string name="t_ee3bdd54c8fa">Gespeichertes Passwort aktualisieren?</string>
+    <string name="t_6a9c8704c059">Anhänge werden hochgeladen: {done} von {total} ({size} von {total_size})</string>
     <string name="t_1d4d43cc6f3a">Verwenden</string>
     <string name="t_2c46f1f27ed5">getplaintext.org verwenden</string>
     <string name="t_377f415dafbf">So verwendest du ihn</string>
@@ -898,6 +938,7 @@
     <string name="t_3f5615577edd">Tresor {id}.</string>
     <string name="t_dcbd796de262">Tresore</string>
     <string name="t_4d756d86cd96">Tresore und Teilen</string>
+    <string name="t_ed4784fd9b2d">Tresore mit denselben Namen</string>
     <string name="t_6d5f5f12427f">Prüfnummer</string>
     <string name="t_aed3b8c6a7c0">Verifiziert</string>
     <string name="t_dda6ac27b9d3">Verifizieren</string>
@@ -915,6 +956,7 @@
     <string name="t_70cc44518639">Was er sehen darf, das Vergleichen von Werten und Tag-Beschränkungen gelten nur in den eigenen Werkzeugen von Plaintext. Sein Schlüssel öffnet jeden Tresor ganz, deshalb könnte eigener Code dort alles lesen.</string>
     <string name="t_01708aeb7ff2">Wofür die Zahlung für das Team reicht. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>
+    <string name="t_991367efc145">Ziel</string>
     <string name="t_47b45c329e6b">Wer ihn gelesen, Einträge gespeichert oder gelöscht und den Zugriff geändert hat</string>
     <string name="t_780ff71c8f1f">WLAN</string>
     <string name="t_25c835a2db6a">WLAN-Netzwerke</string>
@@ -922,11 +964,15 @@
     <string name="t_90c2a9ec2462">Über Google Play</string>
     <string name="t_289611081051">Mit eigenem Code könnte ein Agent, der einen Tresor ändern darf, auch Einträge daraus verschwinden lassen, wie jeder, der ihn ändern darf.</string>
     <string name="t_69b689754087">Mit „Nur Namen“ sieht er statt der Werte deren digitale Fingerabdrücke. Er erkennt, welche Einträge dasselbe Passwort haben, aber nie, wie es lautet.</string>
+    <string name="t_89f79d7869ed">Ohne Tresor</string>
     <string name="t_b973401ca0d1">Ohne https kann jeder in deinem Netzwerk sehen, welchen Server du verwendest.</string>
     <string name="t_d26d55c7f815">Wörter</string>
+    <string name="t_1173bad8af74">Du kannst diese Datei erneut importieren.</string>
     <string name="t_06c1371aa49c">Du kannst {name} jetzt nur noch lesen, deshalb können diese Änderungen auf diesem Gerät nicht gesendet werden.</string>
     <string name="t_6c6cd4313bc8">Du kannst {name} jetzt nur noch lesen, deshalb können diese Änderungen auf diesem Gerät nicht gesendet werden:</string>
     <string name="t_429958b9e617">Du kannst diesen Tresor nur ansehen.</string>
+    <string name="t_ea9d37a148b3">Du kannst {name} nur ansehen, deshalb steht „In“ zuerst auf deinem Standardtresor.</string>
+    <string name="t_ff42d8627b0a">Du kannst {name} nur ansehen, deshalb steht „In“ zuerst auf {vault}.</string>
     <string name="t_2707ff878dd0">Du kannst {vaults} nur ansehen, deshalb behalten die Einträge dort das Tag.</string>
     <string name="t_8bc8a7f88b26">Du kannst wieder in diesen Tresor schreiben, deshalb werden diese Änderungen bei der nächsten Synchronisierung gesendet.</string>
     <string name="t_984843f4f19d">Du zählst als eine Person.</string>
@@ -940,6 +986,7 @@
     <string name="t_4e7015bf8a8d">Deine Agenten</string>
     <string name="t_11ee03af8a28">Die Differenz wird deiner Karte sofort belastet oder gutgeschrieben. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
     <string name="t_d9238084676a">Dein aktuelles Plaintext-Passwort, mit dem du entsperrst. Es signiert diese Änderung, sodass niemand, der dein entsperrtes Handy in der Hand hat, einen eigenen Sicherheitsschlüssel hinzufügen kann.</string>
+    <string name="t_088f72e7b07c">Dein Standardtresor</string>
     <string name="t_47f2d9f42fef">Dein Schlüssel-Fingerabdruck</string>
     <string name="t_10e146b92bde">Deine Fingerabdrücke oder dein Gesicht haben sich geändert. Gib deshalb einmal dein Passwort ein, um das biometrische Entsperren wieder einzuschalten.</string>
     <string name="t_11d914ddb00a">Deine alten Wiederherstellungscodes funktionieren möglicherweise nicht mehr, erstelle also noch einmal neue.</string>
@@ -1034,12 +1081,22 @@
     <string name="t_6d42441efbe6">du kannst diesen Tresor nur ansehen, deshalb lässt sich dieses Login nicht ändern</string>
     <string name="t_ef114622f5b2">du, Eigentümer</string>
     <string name="t_8b1c816e9c41">dein Agent</string>
+    <string name="t_ede5f74b249f">Dein Tresor</string>
+    <string name="t_44fde3f0ec5e">{counts} in {file}</string>
+    <string name="t_6b229899ad90">{counts} → neuer Tresor {name}</string>
+    <string name="t_dbf372143d98">{counts} → dein Standardtresor</string>
+    <string name="t_069420258722">{counts} → dein Tresor {name}</string>
     <string name="t_a2681c829572">{device} wird angemeldet: Gib dort dein Passwort ein</string>
+    <plurals name="t_0f59199cee5b">
+        <item quantity="one">{items}, {n} Anhang ({size})</item>
+        <item quantity="other">{items}, {n} Anhänge ({size})</item>
+    </plurals>
     <string name="t_ded87707a20a">{label} kopiert</string>
     <plurals name="t_468a161b3117">
         <item quantity="one">{label} · {n} Bit</item>
         <item quantity="other">{label} · {n} Bit</item>
     </plurals>
+    <string name="t_00d3a3d77672">{names} und {last}</string>
     <string name="t_bac05770bc26">{name} (kann ansehen)</string>
     <string name="t_3216b4c3b451">{name} hat bereits Zugriff auf alle Tresore, die du teilen kannst.\n\nUm zu ändern, was der Agent darf, teile den Tresor über dessen Mitglieder erneut mit ihm.</string>
     <string name="t_8d99d6021392">{name} kann ihn jetzt ansehen</string>

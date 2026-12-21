@@ -705,8 +705,6 @@
  "It's taken off this item on all your devices.": "すべてのデバイスでこのアイテムから削除されます。",
  "Item": "アイテム",
  "Items": "アイテム",
- "Items go into vaults with the same names as in your old password manager.": "アイテムは、以前のパスワードマネージャーと同じ名前の保管庫に入ります。",
- "Items go into your default vault.": "アイテムはデフォルトの保管庫に入ります。",
  "Items people send you and your agents’ requests show up here.": "ほかの人から送られたアイテムや、エージェントからのリクエストがここに表示されます。",
  "Items show up here as Watchtower finds something to fix.": "Watchtowerが修正すべき点を見つけると、アイテムがここに表示されます。",
  "Its child agent goes too, with its copies.": "子エージェントも、そのコピーとともに削除されます。",
