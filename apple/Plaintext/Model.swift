@@ -135,6 +135,8 @@ final class AppModel: ObservableObject {
     /// Another app chose Plaintext in the system's Credential Exchange sheet: its
     /// token, kept until the import sheet is done with it (through a lock too).
     @Published var exchangeToken: UUID?
+    /// The file import running, or showing its end in an Import sheet (Import.swift).
+    @Published var importRun: ImportRun?
     /// The vault the banner's problem offers to leave, while that banner shows.
     @Published var bannerLeave: (text: String, account: String, vault: String)?
     /// A vault to leave, once the person confirms (`leaveDialog`).
@@ -201,6 +203,7 @@ final class AppModel: ObservableObject {
         }
         Guard.start(self)
         #if os(macOS)
+        MacDelegate.model = self
         Bridge.shared.start(self)
         #endif
         AppModel.wipeTemporary()
@@ -541,6 +544,8 @@ final class AppModel: ObservableObject {
         }
         lockGen += 1
         reviewing = nil
+        // A finished import's report goes with its sheet; one still running says how it went after the unlock.
+        if importRun?.finished == true { importRun = nil }
         if banner == bannerUnsent?.text { banner = nil }
         bannerUnsent = nil
         closeCore()

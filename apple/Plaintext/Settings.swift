@@ -189,7 +189,8 @@ struct SettingsView: View {
                 .frame(width: 520, height: 640)
                 #endif
         }
-        .sheet(isPresented: $importing) { ImportView() }
+        // Into starts on the vault in view, as from the list.
+        .sheet(isPresented: $importing) { ImportView(shown: model.vaultInView) }
         .sheet(isPresented: $exporting) { ExportView() }
         .task(id: servers) {
             // A retry says "Checking…" again while it runs.
@@ -809,126 +810,5 @@ struct ExportView: View {
         #if os(macOS)
         .frame(width: 480, height: 360)
         #endif
-    }
-}
-
-struct ImportView: View {
-    /// Set when another app hands its items over (Credential Exchange) instead of a file.
-    var exchange: UUID?
-    @EnvironmentObject var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var format = ImportFormat.onePux
-    @State private var account = ""
-    @State private var into = ""
-    @State private var picking = false
-    @State private var busy = false
-    @State private var done: String?
-    @State private var error: String?
-    /// Other apps can hand their items over here (Passwords → Export Data to Another App).
-    private var receivesExchange: Bool { if #available(iOS 26, macOS 26, *) { true } else { false } }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    if exchange == nil {
-                        Picker("From", selection: $format) {
-                            Text("1Password (.1pux)").tag(ImportFormat.onePux)
-                            Text("Bitwarden (.json)").tag(ImportFormat.bitwarden)
-                            Text("CSV (Chrome, Firefox, Safari, others)").tag(ImportFormat.csv)
-                            Text("Credential Exchange (.json)").tag(ImportFormat.cxf)
-                        }
-                    }
-                    if model.accounts.count > 1 {
-                        Picker("Account", selection: $account) {
-                            ForEach(model.accounts, id: \.id) { Text(accountLabel($0)).tag($0.id) }
-                        }
-                        .onChange(of: account) { _, _ in into = "" }
-                    }
-                    Picker("Into", selection: $into) {
-                        Text(exchange == nil && format != .cxf ? t("Vaults with the same names") : t("Your default vault")).tag("")
-                        ForEach(model.vaults.filter { $0.accountId == account && $0.role != nil && $0.role != .reader }, id: \.id) { Text(vaultName($0.name)).tag($0.id) }
-                    }
-                } footer: {
-                    if exchange == nil {
-                        Text(t("Export unencrypted from your old password manager, import here, then delete the export file.") + (receivesExchange ? " " + t("Apple's Passwords and some other password managers, such as 1Password and Bitwarden, can also move your passwords and passkeys here directly: look for Export to another app.") : ""))
-                    } else {
-                        Text("Another app is ready to move its passwords, passkeys and other items to Plaintext.")
-                    }
-                }
-                if busy { HStack { ProgressView().controlSize(.small); Text("Importing…") } }
-                if let done { Label(done, systemImage: "checkmark.circle.fill").foregroundStyle(Palette.accent) }
-                if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
-            }
-            .formStyle(.grouped)
-            .navigationTitle("Import")
-            .inlineTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(done == nil ? t("Cancel") : t("Done")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    if let exchange {
-                        Button("Import") { receive(exchange) }.disabled(busy || account.isEmpty)
-                    } else {
-                        Button("Choose file…") { picking = true }
-                        .disabled(busy || account.isEmpty)
-                    }
-                }
-            }
-            .onAppear { if account.isEmpty { account = model.accounts.first?.id ?? "" } }
-            // A file import gives way to another app handing its items over, unless it's
-            // running or showing its result: then that sheet shows after Done.
-            .onChange(of: model.exchangeToken) { _, t in if t != nil && exchange == nil && !busy && done == nil && error == nil { dismiss() } }
-            .fileImporter(isPresented: $picking, allowedContentTypes: [.data, .json, .commaSeparatedText, .zip]) { r in
-                guard case .success(let url) = r else { return }
-                load(url)
-            }
-        }
-        #if os(macOS)
-        .frame(width: 480, height: 360)
-        #endif
-    }
-
-    private func load(_ url: URL) {
-        let ok = url.startAccessingSecurityScopedResource()
-        defer { if ok { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { error = t("Couldn't read that file."); return }
-        let (a, f, v) = (account, format, into.isEmpty ? nil : into)
-        busy = true
-        error = nil
-        Task {
-            defer { busy = false }
-            do {
-                let r = try await model.call { try $0.importItems(account: a, format: f, data: data, vault: v) }
-                done = t("Imported {n} items.", n: Int(r.items)) + (f != .onePux ? "" : " " + (receivesExchange ? t("1Password's export file doesn't include passkeys. To bring them over, choose Export to another app in 1Password on an iPhone or iPad and pick Plaintext.") : t("1Password's export file doesn't include passkeys, so create new ones on the sites where you used them.")))
-                error = r.warning.map { t($0) }
-                model.reload()
-            } catch { self.error = errorText(error) }
-        }
-    }
-
-    /// Fetches what the other app hands over and imports it as Credential Exchange JSON.
-    private func receive(_ token: UUID) {
-        guard #available(iOS 26, macOS 26, *) else { return }
-        let (a, v) = (account, into.isEmpty ? nil : into)
-        busy = true
-        error = nil
-        Task {
-            defer { busy = false }
-            do {
-                let enc = JSONEncoder()
-                // CXF's dates are Unix seconds; the encoder's default counts from 2001.
-                enc.dateEncodingStrategy = .secondsSince1970
-                let data = try enc.encode(try await ASCredentialImportManager().importCredentials(token: token))
-                // Spent: this closes the sheet, so a lock and unlock can't offer the same transfer again.
-                // What happens next shows on the main window.
-                model.exchangeToken = nil
-                do {
-                    let r = try await model.call { try $0.importItems(account: a, format: .cxf, data: data, vault: v) }
-                    model.flash(t("Imported {n} items.", n: Int(r.items)))
-                    if let w = r.warning { model.banner = t(w) }
-                    model.reload()
-                } catch { model.banner = errorText(error) + " " + t("Export from the other app again to try once more.") }
-            } catch { self.error = errorText(error) }
-        }
     }
 }

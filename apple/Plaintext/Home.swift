@@ -292,7 +292,8 @@ struct ItemList: View {
             if f { searchFocused = true; model.focusSearch = false }
         }
         .onChange(of: searchFocused) { _, f in model.searching = f }
-        .sheet(isPresented: $importing) { ImportView() }
+        // Into starts on the vault in view.
+        .sheet(isPresented: $importing) { ImportView(shown: model.vaultInView) }
     }
 
     private var searchField: some View {

@@ -467,8 +467,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | **Import and export** | | | | | | | | | | |
 | Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app exports Credential Exchange yet. |
 | Import from another app through the system's Credential Exchange | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | Only iOS, macOS (26) and Android have a system Credential Exchange. |
-| Import Into: same names or one vault, from the vault in view | #1739 | #1739 | #1739 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Import preview, progress with counts, Stop | #1739 | #1739 | #1739 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `import --dry-run`, progress on stderr, Ctrl+C stops. |
+| Import Into: same names or one vault, from the vault in view | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Import preview, progress with counts, Stop | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `import --dry-run`, progress on stderr, Ctrl+C stops. |
 | Export Bitwarden JSON | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | **Autofill and the system** | | | | | | | | | | |
 | Fill logins and one-time codes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ | — | Linux and Windows fill browsers through the extension; Windows and Linux also type through Quick Access. A web page can't fill other sites, and the CLI fills nothing. |

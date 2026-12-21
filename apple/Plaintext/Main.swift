@@ -10,6 +10,8 @@ struct PlaintextMain: App {
     @StateObject private var model = AppModel()
     #if os(iOS)
     @UIApplicationDelegateAdaptor private var delegate: AppDelegate
+    #else
+    @NSApplicationDelegateAdaptor private var delegate: MacDelegate
     #endif
 
     init() {
@@ -77,7 +79,7 @@ struct RootView: View {
             // A lock closes it too: keep the token for after the unlock.
             set: { if !$0 && !model.locked { model.exchangeToken = nil } }
         )) {
-            if let token = model.exchangeToken { ImportView(exchange: token).environmentObject(model) }
+            if let token = model.exchangeToken { ExchangeImportView(exchange: token).environmentObject(model) }
         }
         .unsentDialog(Binding(get: { model.reviewInSettings ? nil : model.reviewing }, set: { model.reviewing = $0 }))
         // A notice from an account's server (a change to its terms, say), once: said to be from the server.
