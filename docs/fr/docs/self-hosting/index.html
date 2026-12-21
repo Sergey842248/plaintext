@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/fr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Auto-hébergement", "item": "https://getplaintext.org/fr/docs/self-hosting/"}], "inLanguage": "fr"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Auto-héberger Plaintext : installation, temps mesurés et mémoire", "description": "Auto-hébergez le gestionnaire de mots de passe gratuit Plaintext sous licence MIT avec une commande Docker ou un binaire Linux statique, testé le 2026-12-21 avec Plaintext v0.1.12.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/fr/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "fr"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; auto-hébergement</p>
     <h1 data-calm>Hébergez votre propre serveur Plaintext</h1>
-    <p data-calm>Le serveur est un unique binaire Rust statique sur SQLite, qui stocke des blocs scellés et vérifie qui a le droit de les récupérer. Il n’a besoin d’aucun autre service : un petit VPS ou un ordinateur chez vous suffit.</p>
+    <p data-calm>Plaintext est un gestionnaire de mots de passe auto-hébergé, gratuit et sous licence MIT, livré en un seul binaire Rust statique sur SQLite, sans base de données externe ni service annexe. Testé le 2026-12-21 avec Plaintext v0.1.12, l'image Docker s'est déployée derrière HTTPS en 6.8 secondes et est restée au repos à 4.3 MiB de mémoire.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>L’image tourne sur amd64 et arm64 et ne contient que le binaire statique du serveur. Docker Hub propose la même image sous le nom <code>backmeupplz/plaintext-server</code>, et <code>docker build -t plaintext .</code> dans le dépôt construit une image depuis les sources. Si vous préférez vous passer de Docker, chaque <a href="https://github.com/backmeupplz/plaintext/releases/latest">version</a> inclut aussi des binaires <code>plaintext-server</code> pour Linux (statique) et macOS, qui lisent les mêmes paramètres et placent leur base de données là où pointe <code>PLAINTEXT_DB</code>.</p>
-<p>L’image tourne sur amd64 et arm64 et ne contient que le binaire statique du serveur, et <code>docker build -t plaintext .</code> dans le dépôt construit une image depuis les sources. Si vous préférez vous passer de Docker, chaque <a href="https://github.com/backmeupplz/plaintext/releases/latest">version</a> inclut aussi des binaires <code>plaintext-server</code> pour Linux (statique) et macOS, qui lisent les mêmes paramètres et placent leur base de données là où pointe <code>PLAINTEXT_DB</code>.</p>
 <p>Sur Umbrel, ouvrez le menu de l’App Store, choisissez <em>Community App Stores</em> et ajoutez <code>https://github.com/backmeupplz/plaintext-apps</code>, puis installez Plaintext depuis cette boutique. L’app connaît déjà le nom de votre Umbrel sur votre réseau domestique, et sous umbrelOS 2.0 ou plus récent, toute autre adresse par laquelle vous vous connectez, comme son adresse IP, se règle dans les paramètres de l’app, à côté de ce nom.</p>
 <p>Sur TrueNAS, trouvez Plaintext parmi les apps de la communauté dans le catalogue Apps, installez-le et indiquez-lui l’adresse qu’utilisent vos appareils, par exemple <code>http://truenas.local:30727</code> avec le nom de votre serveur.</p>
 <p>L’image ne contient ni shell, ni curl, ni wget : le contrôle de santé d’un conteneur exécute donc le binaire du serveur lui-même (version 0.1.11 et suivantes). <code>/plaintext-server health</code> interroge <code>/health</code> à l’adresse <code>PLAINTEXT_ADDR</code> (en loopback quand celle-ci est générique, comme <code>0.0.0.0</code>) et se termine avec le code 0 s’il reçoit une réponse 200 en quelques secondes, 1 sinon. Dans Docker Compose :</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">Créer le premier compte</h2>
 <p>Le premier compte inscrit devient l’administrateur, sans code à saisir : créez donc le vôtre dès que le serveur est en ligne, dans une app ou avec <code>plaintext signup</code>. Toutes les personnes suivantes ont besoin d’une invitation à usage unique d’un administrateur, que crée <code>plaintext user invite</code> et qui reste valable sept jours. Une invitation vérifie aussi les deux personnes l’une auprès de l’autre, si bien qu’aucune n’a à faire confiance au serveur au sujet des clés de l’autre. Le serveur ne stocke aucune adresse e-mail.</p>
+
+<h2 id="tested">Installation testée et mesures réelles</h2>
+<p>Testé le 2026-12-21 avec Plaintext v0.1.12 sur Linux x86_64 : l'image Docker (<code>ghcr.io/backmeupplz/plaintext-server</code>) déployée derrière HTTPS sur un serveur Hetzner, et les binaires statiques musl (<code>plaintext-server</code> et <code>plaintext</code>) mesurés en local.</p>
+<table>
+<thead><tr><th scope="col">mesure</th><th scope="col">relevé (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Déploiement Docker en HTTPS</th><td>6.8 s à froid, 2.6 s en cache</td></tr>
+<tr><th scope="row">Mémoire du conteneur Docker</th><td>4.3 MiB au repos, 9.5 MiB actif</td></tr>
+<tr><th scope="row">Démarrage à froid du binaire statique</th><td>103 ms médiane (90 à 107 ms)</td></tr>
+<tr><th scope="row">Mémoire du binaire statique</th><td>8.3 MB au repos, 11.7 MB actif</td></tr>
+<tr><th scope="row">Vérification de santé intégrée</th><td>1.9 ms (code 0)</td></tr>
+<tr><th scope="row">Binaire serveur décompressé</th><td>13.7 MB (archive 5.7 MB)</td></tr>
+<tr><th scope="row">Espace disque (DB, WAL, sauvegarde)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">Première inscription admin en HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>En HTTPS, <code>GET /health</code> a renvoyé <code>200 ok</code> avec <code>Strict-Transport-Security: max-age=31536000</code>. Lancer <code>plaintext signup</code> a créé le compte administrateur automatiquement, et une seconde inscription sans invitation a reçu HTTP 403. Sur un Linux sans interface ni trousseau, <code>PLAINTEXT_KEYCHAIN=file</code> enregistre la Secret Key de la CLI dans un fichier <code>0600</code> sous <code>PLAINTEXT_HOME</code>.</p>
+<p>Nous avons aussi vérifié de bout en bout la restauration documentée : arrêter le serveur, supprimer <code>-wal</code> et <code>-shm</code>, copier <code>backup/plaintext.db</code> (492 KB) sur <code>plaintext.db</code>, redémarrer et relire l'identifiant enregistré. Pour les essais complets de panne sur les copies WAL à chaud et la détection de retour en arrière côté client, consultez le <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">guide de sauvegarde et restauration SQLite sur le blog</a>.</p>
+<p>Non exécuté dans ce test : les paquets communautaires Umbrel et TrueNAS, la facturation en inscription ouverte (<code>PLAINTEXT_SIGNUP=open</code>) et le stockage des pièces jointes sur S3 (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">Paramètres</h2>
 <p>Tout est facultatif, sauf <code>PLAINTEXT_URL</code> ailleurs que sur votre propre machine.</p>

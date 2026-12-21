@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/th/"}, {"@type": "ListItem", "position": 2, "name": "เอกสาร", "item": "https://getplaintext.org/th/docs/"}, {"@type": "ListItem", "position": 3, "name": "การโฮสต์เซิร์ฟเวอร์เอง", "item": "https://getplaintext.org/th/docs/self-hosting/"}], "inLanguage": "th"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "โฮสต์ Plaintext เอง: การติดตั้ง เวลาที่ทดสอบจริง และการใช้หน่วยความจำ", "description": "โฮสต์ตัวจัดการรหัสผ่าน Plaintext ฟรีภายใต้สัญญาอนุญาต MIT ด้วยคำสั่ง Docker เดียวหรือไบนารี Linux แบบสแตติก ทดสอบเมื่อ 2026-12-21 ด้วย Plaintext v0.1.12", "dateModified": "2026-12-21", "url": "https://getplaintext.org/th/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "th"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>เอกสาร</b> &middot; การโฮสต์เอง</p>
     <h1 data-calm>รันเซิร์ฟเวอร์ Plaintext ของคุณเอง</h1>
-    <p data-calm>เซิร์ฟเวอร์เป็นไบนารี Rust แบบ static ไฟล์เดียวที่ใช้ SQLite ทำหน้าที่จัดเก็บก้อนข้อมูลที่ผนึกไว้และตรวจสอบว่าใครมีสิทธิ์ดึงข้อมูล ไม่ต้องใช้บริการอื่นใด VPS ขนาดเล็กหรือคอมพิวเตอร์ที่บ้านจึงเพียงพอ</p>
+    <p data-calm>Plaintext คือตัวจัดการรหัสผ่านแบบโฮสต์เองที่ใช้งานฟรีภายใต้สัญญาอนุญาต MIT สร้างเป็นไบนารี Rust แบบสแตติกไฟล์เดียวบน SQLite โดยไม่ต้องรันฐานข้อมูลภายนอกหรือโปรเซสเสริม ทดสอบเมื่อ 2026-12-21 ด้วย Plaintext v0.1.12 พบว่าอิมเมจ Docker ดีพลอยหลัง HTTPS เสร็จใน 6.8 วินาที และใช้หน่วยความจำตอนว่าง 4.3 MiB</p>
   </div>
   <nav class="toc" aria-label="เอกสาร">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>อิมเมจทำงานบน amd64 และ arm64 และมีเพียงไบนารีเซิร์ฟเวอร์แบบ static เท่านั้น Docker Hub มีอิมเมจเดียวกันในชื่อ <code>backmeupplz/plaintext-server</code> และ <code>docker build -t plaintext .</code> ในรีโพสิทอรีจะ build อิมเมจจากซอร์สโค้ด หากไม่อยากใช้ Docker ทุก<a href="https://github.com/backmeupplz/plaintext/releases/latest">รีลีส</a>ยังมีไบนารี <code>plaintext-server</code> สำหรับ Linux (static) และ macOS ซึ่งอ่านการตั้งค่าแบบเดียวกันและเก็บฐานข้อมูลไว้ที่ใดก็ได้ที่ <code>PLAINTEXT_DB</code> ชี้ไป</p>
-<p>อิมเมจทำงานบน amd64 และ arm64 และมีเพียงไบนารีเซิร์ฟเวอร์แบบ static เท่านั้น และ <code>docker build -t plaintext .</code> ในรีโพสิทอรีจะ build อิมเมจจากซอร์สโค้ด หากไม่อยากใช้ Docker ทุก<a href="https://github.com/backmeupplz/plaintext/releases/latest">รีลีส</a>ยังมีไบนารี <code>plaintext-server</code> สำหรับ Linux (static) และ macOS ซึ่งอ่านการตั้งค่าแบบเดียวกันและเก็บฐานข้อมูลไว้ที่ใดก็ได้ที่ <code>PLAINTEXT_DB</code> ชี้ไป</p>
 <p>บน Umbrel ให้เปิดเมนูของ App Store เลือก <em>Community App Stores</em> แล้วเพิ่ม <code>https://github.com/backmeupplz/plaintext-apps</code> จากนั้นติดตั้ง Plaintext จากสโตร์นั้น แอปรู้จักชื่อของ Umbrel ในเครือข่ายที่บ้านของคุณอยู่แล้ว และบน umbrelOS 2.0 ขึ้นไป ที่อยู่อื่นที่คุณใช้เชื่อมต่อ เช่น ที่อยู่ IP ให้ใส่ไว้ในการตั้งค่าของแอป ถัดจากชื่อนั้น</p>
 <p>บน TrueNAS ให้ค้นหา Plaintext ในแอปจากชุมชนในแค็ตตาล็อก Apps ติดตั้ง แล้วกำหนดที่อยู่ที่อุปกรณ์ของคุณใช้ เช่น <code>http://truenas.local:30727</code> โดยใช้ชื่อเซิร์ฟเวอร์ของคุณ</p>
 <p>อิมเมจไม่มีเชลล์ curl หรือ wget ดังนั้น healthcheck ของคอนเทนเนอร์จะรันไบนารีเซิร์ฟเวอร์เอง (เวอร์ชัน 0.1.11 ขึ้นไป): <code>/plaintext-server health</code> จะเรียก <code>/health</code> ที่ <code>PLAINTEXT_ADDR</code> (ผ่าน loopback เมื่อค่านั้นเป็น wildcard เช่น <code>0.0.0.0</code>) และออกด้วยรหัส 0 หากได้รับคำตอบ 200 ภายในไม่กี่วินาที ไม่เช่นนั้นจะออกด้วยรหัส 1 ใน Docker Compose:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">สร้างบัญชีแรก</h2>
 <p>บัญชีแรกที่สมัครจะเป็นผู้ดูแลระบบโดยไม่ต้องพิมพ์รหัสใดๆ ดังนั้นให้สร้างบัญชีของคุณทันทีที่เซิร์ฟเวอร์ทำงาน ในแอปหรือด้วย <code>plaintext signup</code> ทุกคนหลังจากนั้นต้องมีคำเชิญแบบใช้ครั้งเดียวจากผู้ดูแลระบบ ซึ่ง <code>plaintext user invite</code> เป็นผู้สร้าง และมีอายุเจ็ดวัน คำเชิญยังยืนยันทั้งสองฝ่ายให้แก่กันด้วย จึงไม่มีฝ่ายใดต้องไว้ใจเซิร์ฟเวอร์เรื่องคีย์ของอีกฝ่าย เซิร์ฟเวอร์ไม่จัดเก็บที่อยู่อีเมล</p>
+
+<h2 id="tested">การติดตั้งที่ทดสอบจริงและตัวเลขที่วัดได้</h2>
+<p>ทดสอบเมื่อ 2026-12-21 ด้วย Plaintext v0.1.12 บน Linux x86_64: ดีพลอยอิมเมจ Docker (<code>ghcr.io/backmeupplz/plaintext-server</code>) หลัง HTTPS บนเซิร์ฟเวอร์ Hetzner และวัดค่าไบนารี musl แบบสแตติก (<code>plaintext-server</code> และ <code>plaintext</code>) บนเครื่องโลคอล</p>
+<table>
+<thead><tr><th scope="col">รายการวัด</th><th scope="col">ผลที่วัดได้ (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">ดีพลอย Docker จนถึง HTTPS</th><td>6.8 s ดึงครั้งแรก, 2.6 s จากแคช</td></tr>
+<tr><th scope="row">หน่วยความจำคอนเทนเนอร์ Docker</th><td>ว่าง 4.3 MiB, ใช้งาน 9.5 MiB</td></tr>
+<tr><th scope="row">เวลาเริ่มแบบเย็นของไบนารีสแตติก</th><td>มัธยฐาน 103 ms (90 ถึง 107 ms)</td></tr>
+<tr><th scope="row">หน่วยความจำไบนารีสแตติก</th><td>ว่าง 8.3 MB, ใช้งาน 11.7 MB</td></tr>
+<tr><th scope="row">การตรวจสุขภาพในตัว</th><td>1.9 ms (exit 0)</td></tr>
+<tr><th scope="row">ไบนารีเซิร์ฟเวอร์หลังแตกไฟล์</th><td>13.7 MB (ไฟล์บีบอัด 5.7 MB)</td></tr>
+<tr><th scope="row">พื้นที่ดิสก์ (DB, WAL, แบ็กอัป)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">สมัครแอดมินคนแรกผ่าน HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>ผ่าน HTTPS คำขอ <code>GET /health</code> ตอบกลับ <code>200 ok</code> พร้อมส่วนหัว <code>Strict-Transport-Security: max-age=31536000</code> การรัน <code>plaintext signup</code> สร้างบัญชีผู้ดูแลให้อัตโนมัติ และการสมัครครั้งที่สองโดยไม่มีรหัสเชิญได้รับ HTTP 403 บนเครื่อง Linux แบบไม่มีหน้าจอเดสก์ท็อปและพวงกุญแจ การตั้ง <code>PLAINTEXT_KEYCHAIN=file</code> จะเก็บ Secret Key ของ CLI ไว้ในไฟล์สิทธิ์ <code>0600</code> ภายใต้ <code>PLAINTEXT_HOME</code></p>
+<p>เรายังทดสอบขั้นตอนการกู้คืนตามเอกสารตั้งแต่ต้นจนจบ: หยุดเซิร์ฟเวอร์ ลบ <code>-wal</code> และ <code>-shm</code> คัดลอก <code>backup/plaintext.db</code> (492 KB) ทับ <code>plaintext.db</code> เริ่มเซิร์ฟเวอร์ใหม่ และอ่านข้อมูลล็อกอินที่บันทึกไว้กลับมาได้ครบถ้วน ดูผลการทดสอบความล้มเหลวทั้งหมดเรื่องการคัดลอก WAL ระหว่างทำงานและการตรวจจับการย้อนกลับฝั่งไคลเอนต์ได้ที่ <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">บทความเจาะลึกการสำรองและกู้คืน SQLite บนบล็อก</a></p>
+<p>สิ่งที่ไม่ได้รันในการทดสอบนี้: แพ็กเกจชุมชนของ Umbrel และ TrueNAS ระบบเรียกเก็บเงินแบบเปิดรับสมัคร (<code>PLAINTEXT_SIGNUP=open</code>) และการจัดเก็บไฟล์แนบบน S3 (<code>PLAINTEXT_S3_*</code>)</p>
 
 <h2 id="settings">การตั้งค่า</h2>
 <p>ทุกอย่างเป็นตัวเลือก ยกเว้น <code>PLAINTEXT_URL</code> เมื่อไม่ได้รันบนเครื่องของคุณเอง</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "サーバーのセルフホスト", "item": "https://getplaintext.org/ja/docs/self-hosting/"}], "inLanguage": "ja"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintextのセルフホスト：セットアップ、実測時間とメモリ使用量", "description": "1つのDockerコマンドまたは静的Linuxバイナリで無料・MITライセンスのPlaintextパスワードマネージャーをセルフホスト。2026-12-21にPlaintext v0.1.12で検証済み。", "dateModified": "2026-12-21", "url": "https://getplaintext.org/ja/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "ja"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">コンテンツへスキップ</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>ドキュメント</b> &middot; セルフホスト</p>
     <h1 data-calm>自分のPlaintextサーバーを運用する</h1>
-    <p data-calm>サーバーはSQLiteを使う単一の静的Rustバイナリで、封印されたデータを保存し、誰が取得できるかを確認します。ほかのサービスは必要ないため、小さなVPSや自宅のコンピューターで十分です。</p>
+    <p data-calm>Plaintextは、外部データベースや別ワーカーを必要としない、SQLite上で動く単一の静的Rustバイナリの無料・MITライセンス自己ホスト型パスワードマネージャーです。2026-12-21にPlaintext v0.1.12で検証したところ、Dockerイメージは6.8秒でHTTPS配下にデプロイされ、待機時メモリは4.3 MiBでした。</p>
   </div>
   <nav class="toc" aria-label="ドキュメント">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>イメージはamd64とarm64で動作し、静的なサーバーバイナリだけを含みます。Docker Hubにも<code>backmeupplz/plaintext-server</code>として同じイメージがあり、リポジトリで<code>docker build -t plaintext .</code>を実行すればソースからイメージをビルドできます。Dockerを使わない場合は、各<a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a>にLinux（静的）とmacOS向けの<code>plaintext-server</code>バイナリもあります。これらは同じ設定を読み込み、データベースを<code>PLAINTEXT_DB</code>が指す場所に保存します。</p>
-<p>イメージはamd64とarm64で動作し、静的なサーバーバイナリだけを含みます。リポジトリで<code>docker build -t plaintext .</code>を実行すれば、ソースからイメージをビルドできます。Dockerを使わない場合は、各<a href="https://github.com/backmeupplz/plaintext/releases/latest">リリース</a>にLinux（静的）とmacOS向けの<code>plaintext-server</code>バイナリもあります。これらは同じ設定を読み込み、データベースを<code>PLAINTEXT_DB</code>が指す場所に保存します。</p>
 <p>Umbrelでは、App Storeのメニューを開いて<em>Community App Stores</em>を選び、<code>https://github.com/backmeupplz/plaintext-apps</code>を追加してから、そこからPlaintextをインストールします。アプリはホームネットワーク上のUmbrelの名前をすでに知っています。umbrelOS 2.0以降では、IPアドレスなど接続に使うほかのアドレスを、アプリの設定でその名前の隣に追加します。</p>
 <p>TrueNASでは、Appsカタログのコミュニティアプリの中からPlaintextを見つけてインストールし、デバイスが使うアドレス（サーバーの名前を使った<code>http://truenas.local:30727</code>など）を設定します。</p>
 <p>イメージにはシェルもcurlもwgetもないため、コンテナのヘルスチェックではサーバーバイナリ自体を実行します（バージョン0.1.11以降）。<code>/plaintext-server health</code>は<code>PLAINTEXT_ADDR</code>（<code>0.0.0.0</code>のようなワイルドカードの場合はループバック）の<code>/health</code>にリクエストを送り、数秒以内に200が返れば0で、そうでなければ1で終了します。Docker Composeでは次のとおりです。</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">最初のアカウントを作成する</h2>
 <p>最初に登録したアカウントは、コードを入力しなくても管理者になります。そのため、サーバーが起動したらすぐに、アプリか<code>plaintext signup</code>で自分のアカウントを作成してください。それ以降の人は、管理者が<code>plaintext user invite</code>で作る1回限りの招待が必要で、招待は7日間有効です。招待によって双方が互いに確認されるため、どちらも相手の鍵についてサーバーを信頼する必要はありません。サーバーはメールアドレスを保存しません。</p>
+
+<h2 id="tested">検証済みセットアップと実測値</h2>
+<p>2026-12-21にLinux x86_64でPlaintext v0.1.12を検証しました。Dockerイメージ（<code>ghcr.io/backmeupplz/plaintext-server</code>）をHetznerサーバー上のHTTPS配下にデプロイし、静的muslバイナリ（<code>plaintext-server</code>と<code>plaintext</code>）をローカルで計測しています。</p>
+<table>
+<thead><tr><th scope="col">項目</th><th scope="col">実測値 (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">DockerのHTTPSデプロイ</th><td>初回プル 6.8 s、キャッシュ時 2.6 s</td></tr>
+<tr><th scope="row">Dockerコンテナのメモリ</th><td>待機時 4.3 MiB、稼働時 9.5 MiB</td></tr>
+<tr><th scope="row">静的バイナリのコールドスタート</th><td>中央値 103 ms（90〜107 ms）</td></tr>
+<tr><th scope="row">静的バイナリのメモリ</th><td>待機時 8.3 MB、稼働時 11.7 MB</td></tr>
+<tr><th scope="row">組み込みヘルスチェック</th><td>1.9 ms（終了コード 0）</td></tr>
+<tr><th scope="row">展開後のサーバーバイナリ</th><td>13.7 MB（アーカイブ 5.7 MB）</td></tr>
+<tr><th scope="row">ディスク使用量（DB・WAL・バックアップ）</th><td>2.1 MB</td></tr>
+<tr><th scope="row">HTTPS経由の初回管理者登録</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>HTTPS経由の<code>GET /health</code>は<code>Strict-Transport-Security: max-age=31536000</code>付きで<code>200 ok</code>を返しました。<code>plaintext signup</code>で管理者アカウントが自動作成され、招待なしの2件目の登録はHTTP 403を返します。デスクトップのキーリングがないヘッドレスLinuxでは、<code>PLAINTEXT_KEYCHAIN=file</code>を指定するとCLIのSecret Keyが<code>PLAINTEXT_HOME</code>配下の<code>0600</code>ファイルに保存されます。</p>
+<p>ドキュメント記載の復元手順も最初から最後まで検証しました。サーバーを停止し、<code>-wal</code>と<code>-shm</code>を削除して<code>backup/plaintext.db</code>（492 KB）を<code>plaintext.db</code>へ上書きし、再起動後に保存済みログインを読み出せました。ライブWALコピーやクライアントのロールバック検出に関する障害テストの詳細は、ブログの<a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">SQLiteバックアップと復元ガイド</a>をご覧ください。</p>
+<p>今回の検証では未実施：UmbrelとTrueNASのコミュニティパッケージ、公開サインアップ課金（<code>PLAINTEXT_SIGNUP=open</code>）、S3添付ファイル保存（<code>PLAINTEXT_S3_*</code>）。</p>
 
 <h2 id="settings">設定</h2>
 <p>自分のマシン以外で動かす場合の<code>PLAINTEXT_URL</code>を除き、すべて任意です。</p>

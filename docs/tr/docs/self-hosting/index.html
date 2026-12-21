@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Kendi sunucunuzda barındırma", "item": "https://getplaintext.org/tr/docs/self-hosting/"}], "inLanguage": "tr"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintext kendi sunucunda: kurulum, test edilen süreler ve bellek kullanımı", "description": "Ücretsiz, MIT lisanslı Plaintext parola yöneticisini tek bir Docker komutuyla veya statik bir Linux ikilisiyle kendi sunucunuzda çalıştırın; 2026-12-21 tarihinde Plaintext v0.1.12 ile test edildi.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/tr/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "tr"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>belgeler</b> &middot; kendi sunucunuzda barındırma</p>
     <h1 data-calm>Kendi Plaintext sunucunuzu çalıştırın</h1>
-    <p data-calm>Sunucu, SQLite kullanan, mühürlü veri bloklarını saklayan ve onları kimin alabileceğini denetleyen tek bir statik Rust ikili dosyasıdır. Başka hiçbir hizmete ihtiyaç duymaz; bu yüzden küçük bir VPS ya da evdeki bir bilgisayar yeterlidir.</p>
+    <p data-calm>Plaintext, harici bir veritabanı veya ayrı bir worker süreci gerektirmeden SQLite üzerinde tek bir statik Rust ikilisi olarak çalışan, ücretsiz ve MIT lisanslı kendi kendine barındırılan bir parola yöneticisidir. 2026-12-21 tarihinde Plaintext v0.1.12 ile test edildiğinde Docker imajı 6.8 saniyede HTTPS arkasında ayağa kalktı ve boşta 4.3 MiB bellek kullandı.</p>
   </div>
   <nav class="toc" aria-label="Belgeler">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>İmaj amd64 ve arm64 üzerinde çalışır ve yalnızca statik sunucu ikili dosyasını içerir. Docker Hub’da aynı imaj <code>backmeupplz/plaintext-server</code> adıyla bulunur; depoda <code>docker build -t plaintext .</code> komutu kaynak koddan bir imaj derler. Docker kullanmak istemezseniz her <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümde</a> Linux (statik) ve macOS için <code>plaintext-server</code> ikili dosyaları da bulunur; bunlar aynı ayarları okur ve veritabanlarını <code>PLAINTEXT_DB</code> nereyi gösteriyorsa orada tutar.</p>
-<p>İmaj amd64 ve arm64 üzerinde çalışır ve yalnızca statik sunucu ikili dosyasını içerir; depoda <code>docker build -t plaintext .</code> komutu kaynak koddan bir imaj derler. Docker kullanmak istemezseniz her <a href="https://github.com/backmeupplz/plaintext/releases/latest">sürümde</a> Linux (statik) ve macOS için <code>plaintext-server</code> ikili dosyaları da bulunur; bunlar aynı ayarları okur ve veritabanlarını <code>PLAINTEXT_DB</code> nereyi gösteriyorsa orada tutar.</p>
 <p>Umbrel’de App Store menüsünü açın, <em>Community App Stores</em> seçeneğini belirleyip <code>https://github.com/backmeupplz/plaintext-apps</code> adresini ekleyin, ardından Plaintext’i oradan kurun. Uygulama Umbrel’inizin ev ağınızdaki adını zaten bilir; umbrelOS 2.0 ya da sonrasında, IP adresi gibi bağlandığınız diğer adresler uygulamanın ayarlarında bu adın yanına eklenir.</p>
 <p>TrueNAS’ta Plaintext’i Apps kataloğundaki topluluk uygulamaları arasında bulun, kurun ve ona cihazlarınızın kullandığı adresi verin; örneğin sunucunuzun adıyla <code>http://truenas.local:30727</code>.</p>
 <p>İmajda kabuk, curl ya da wget yoktur; bu yüzden kapsayıcının sağlık denetimi sunucu ikili dosyasının kendisini çalıştırır (0.1.11 ve sonraki sürümler): <code>/plaintext-server health</code>, <code>PLAINTEXT_ADDR</code> adresinde <code>/health</code> isteğinde bulunur (bu adres <code>0.0.0.0</code> gibi bir joker adresse loopback üzerinden) ve birkaç saniye içinde 200 yanıtı alırsa 0, aksi halde 1 ile çıkar. Docker Compose’da:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">İlk hesabı oluşturun</h2>
 <p>İlk kaydolan hesap, yazılacak bir kod gerekmeden yönetici olur; bu yüzden sunucu çalışır çalışmaz kendi hesabınızı bir uygulamada ya da <code>plaintext signup</code> ile oluşturun. Sonraki herkes bir yöneticiden tek kullanımlık bir davete ihtiyaç duyar; daveti <code>plaintext user invite</code> oluşturur ve yedi gün geçerlidir. Davet ayrıca iki kişiyi birbirine karşı doğrular; böylece hiçbiri diğerinin anahtarları konusunda sunucuya güvenmek zorunda kalmaz. Sunucu hiçbir e-posta adresi saklamaz.</p>
+
+<h2 id="tested">Test edilen kurulum ve ölçülen değerler</h2>
+<p>2026-12-21 tarihinde Linux x86_64 üzerinde Plaintext v0.1.12 ile test edildi: Docker imajı (<code>ghcr.io/backmeupplz/plaintext-server</code>) bir Hetzner sunucusunda HTTPS arkasında dağıtıldı, statik musl ikilileri (<code>plaintext-server</code> ve <code>plaintext</code>) ise yerelde ölçüldü.</p>
+<table>
+<thead><tr><th scope="col">ölçüm</th><th scope="col">ölçülen (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">HTTPS için Docker dağıtımı</th><td>6.8 s soğuk çekim, 2.6 s önbellekli</td></tr>
+<tr><th scope="row">Docker konteyner belleği</th><td>4.3 MiB boşta, 9.5 MiB etkin</td></tr>
+<tr><th scope="row">Statik ikili soğuk başlangıç</th><td>103 ms medyan (90 ile 107 ms)</td></tr>
+<tr><th scope="row">Statik ikili belleği</th><td>8.3 MB boşta, 11.7 MB etkin</td></tr>
+<tr><th scope="row">Yerleşik sağlık kontrolü</th><td>1.9 ms (çıkış 0)</td></tr>
+<tr><th scope="row">Açılmış sunucu ikilisi</th><td>13.7 MB (5.7 MB arşiv)</td></tr>
+<tr><th scope="row">Disk kullanımı (DB, WAL, yedek)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">HTTPS üzerinden ilk yönetici kaydı</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>HTTPS üzerinden <code>GET /health</code>, <code>Strict-Transport-Security: max-age=31536000</code> başlığıyla <code>200 ok</code> döndürdü. <code>plaintext signup</code> çalıştırıldığında yönetici hesabı otomatik olarak oluşturuldu ve davetsiz ikinci kayıt denemesi HTTP 403 aldı. Masaüstü anahtarlığı olmayan başsız bir Linux makinesinde <code>PLAINTEXT_KEYCHAIN=file</code> ayarı, CLI Secret Key değerini <code>PLAINTEXT_HOME</code> altında <code>0600</code> izinli bir dosyada saklar.</p>
+<p>Belgelenen geri yükleme akışını da uçtan uca doğruladık: sunucuyu durdurup <code>-wal</code> ile <code>-shm</code> dosyalarını sildik, <code>backup/plaintext.db</code> (492 KB) dosyasını <code>plaintext.db</code> üzerine kopyaladık, yeniden başlattık ve kayıtlı giriş bilgisini geri okuduk. Canlı WAL kopyaları ve istemci geri alma kontrolleriyle ilgili tüm hata testleri için blogdaki <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">SQLite yedekleme ve geri yükleme incelemesine</a> bakın.</p>
+<p>Bu testte çalıştırılmayanlar: Umbrel ve TrueNAS topluluk paketleri, açık kayıt faturalandırması (<code>PLAINTEXT_SIGNUP=open</code>) ve S3 ek depolaması (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">Ayarlar</h2>
 <p>Kendi makineniz dışındaki her yerde gereken <code>PLAINTEXT_URL</code> hariç her şey isteğe bağlıdır.</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tự vận hành", "item": "https://getplaintext.org/vi/docs/self-hosting/"}], "inLanguage": "vi"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tự lưu trữ Plaintext: cài đặt, thời gian đo thực tế và mức bộ nhớ", "description": "Tự lưu trữ trình quản lý mật khẩu Plaintext miễn phí theo giấy phép MIT bằng một lệnh Docker hoặc tệp nhị phân Linux tĩnh, kiểm thử ngày 2026-12-21 với Plaintext v0.1.12.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/vi/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "vi"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>tài liệu</b> &middot; tự vận hành</p>
     <h1 data-calm>Chạy máy chủ Plaintext của riêng bạn</h1>
-    <p data-calm>Máy chủ là một tệp nhị phân Rust tĩnh duy nhất chạy trên SQLite, lưu các khối đã niêm phong và kiểm tra ai được phép lấy chúng. Nó không cần dịch vụ nào khác, nên một VPS nhỏ hay một máy tính ở nhà là đủ.</p>
+    <p data-calm>Plaintext là trình quản lý mật khẩu tự lưu trữ miễn phí theo giấy phép MIT, đóng gói trong một tệp nhị phân Rust tĩnh duy nhất chạy trên SQLite, không cần cơ sở dữ liệu ngoài hay tiến trình phụ. Khi kiểm thử ngày 2026-12-21 với Plaintext v0.1.12, image Docker triển khai sau HTTPS trong 6.8 giây và ở trạng thái nghỉ chỉ dùng 4.3 MiB bộ nhớ.</p>
   </div>
   <nav class="toc" aria-label="Tài liệu">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>Ảnh chạy được trên amd64 và arm64 và chỉ chứa tệp nhị phân máy chủ tĩnh. Docker Hub có cùng ảnh này với tên <code>backmeupplz/plaintext-server</code>, và <code>docker build -t plaintext .</code> trong kho mã nguồn sẽ dựng ảnh từ mã nguồn. Nếu không muốn dùng Docker, mỗi <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> cũng có tệp nhị phân <code>plaintext-server</code> cho Linux (tĩnh) và macOS, đọc cùng các thiết lập và lưu cơ sở dữ liệu ở bất cứ đâu <code>PLAINTEXT_DB</code> trỏ tới.</p>
-<p>Ảnh chạy được trên amd64 và arm64 và chỉ chứa tệp nhị phân máy chủ tĩnh, và <code>docker build -t plaintext .</code> trong kho mã nguồn sẽ dựng ảnh từ mã nguồn. Nếu không muốn dùng Docker, mỗi <a href="https://github.com/backmeupplz/plaintext/releases/latest">bản phát hành</a> cũng có tệp nhị phân <code>plaintext-server</code> cho Linux (tĩnh) và macOS, đọc cùng các thiết lập và lưu cơ sở dữ liệu ở bất cứ đâu <code>PLAINTEXT_DB</code> trỏ tới.</p>
 <p>Trên Umbrel, mở menu của App Store, chọn <em>Community App Stores</em> và thêm <code>https://github.com/backmeupplz/plaintext-apps</code>, rồi cài Plaintext từ đó. Ứng dụng đã biết tên của Umbrel trong mạng gia đình bạn, và trên umbrelOS 2.0 trở lên, mọi địa chỉ khác mà bạn dùng để kết nối, chẳng hạn địa chỉ IP, được thêm trong phần cài đặt của ứng dụng, cạnh tên đó.</p>
 <p>Trên TrueNAS, tìm Plaintext trong các ứng dụng cộng đồng ở danh mục Apps, cài đặt và cung cấp cho nó địa chỉ mà các thiết bị của bạn dùng, chẳng hạn <code>http://truenas.local:30727</code> với tên máy chủ của bạn.</p>
 <p>Ảnh không có shell, curl hay wget, nên bước kiểm tra sức khỏe của container chạy chính tệp nhị phân máy chủ (phiên bản 0.1.11 trở lên): <code>/plaintext-server health</code> gửi yêu cầu đến <code>/health</code> tại <code>PLAINTEXT_ADDR</code> (qua loopback khi đó là địa chỉ đại diện như <code>0.0.0.0</code>) và thoát với mã 0 nếu nhận được phản hồi 200 trong vài giây, còn không thì thoát với mã 1. Trong Docker Compose:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">Tạo tài khoản đầu tiên</h2>
 <p>Tài khoản đầu tiên đăng ký sẽ trở thành quản trị viên mà không cần nhập mã nào, vì vậy hãy tạo tài khoản của bạn ngay khi máy chủ khởi động, trong một ứng dụng hoặc bằng <code>plaintext signup</code>. Mọi người sau đó cần một lời mời dùng một lần từ quản trị viên, do <code>plaintext user invite</code> tạo ra và có hiệu lực bảy ngày. Lời mời cũng xác minh hai người với nhau, nên không ai phải tin máy chủ về khóa của người kia. Máy chủ không lưu địa chỉ email nào.</p>
+
+<h2 id="tested">Cấu hình đã kiểm thử và số liệu đo được</h2>
+<p>Kiểm thử ngày 2026-12-21 với Plaintext v0.1.12 trên Linux x86_64: image Docker (<code>ghcr.io/backmeupplz/plaintext-server</code>) triển khai sau HTTPS trên máy chủ Hetzner, còn các tệp nhị phân musl tĩnh (<code>plaintext-server</code> và <code>plaintext</code>) được đo cục bộ.</p>
+<table>
+<thead><tr><th scope="col">chỉ số</th><th scope="col">đo được (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Triển khai Docker tới HTTPS</th><td>6.8 s tải mới, 2.6 s có cache</td></tr>
+<tr><th scope="row">Bộ nhớ container Docker</th><td>4.3 MiB nghỉ, 9.5 MiB hoạt động</td></tr>
+<tr><th scope="row">Khởi động lạnh nhị phân tĩnh</th><td>trung vị 103 ms (90 đến 107 ms)</td></tr>
+<tr><th scope="row">Bộ nhớ nhị phân tĩnh</th><td>8.3 MB nghỉ, 11.7 MB hoạt động</td></tr>
+<tr><th scope="row">Kiểm tra sức khỏe tích hợp</th><td>1.9 ms (mã thoát 0)</td></tr>
+<tr><th scope="row">Nhị phân máy chủ sau giải nén</th><td>13.7 MB (gói nén 5.7 MB)</td></tr>
+<tr><th scope="row">Dung lượng đĩa (DB, WAL, sao lưu)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">Đăng ký admin đầu tiên qua HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>Qua HTTPS, <code>GET /health</code> trả về <code>200 ok</code> kèm <code>Strict-Transport-Security: max-age=31536000</code>. Chạy <code>plaintext signup</code> tự động tạo tài khoản quản trị, còn lượt đăng ký thứ hai không có mã mời trả về HTTP 403. Trên máy Linux không giao diện đồ họa và không có keyring, đặt <code>PLAINTEXT_KEYCHAIN=file</code> sẽ lưu Secret Key của CLI vào tệp quyền <code>0600</code> trong <code>PLAINTEXT_HOME</code>.</p>
+<p>Chúng tôi cũng kiểm chứng trọn vẹn quy trình khôi phục trong tài liệu: dừng máy chủ, xóa <code>-wal</code> và <code>-shm</code>, chép <code>backup/plaintext.db</code> (492 KB) đè lên <code>plaintext.db</code>, khởi động lại và đọc lại mục đăng nhập đã lưu. Để xem đầy đủ các thử nghiệm lỗi với bản sao WAL đang chạy và cơ chế chống quay ngược trên ứng dụng, hãy đọc <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">bài hướng dẫn sao lưu và khôi phục SQLite trên blog</a>.</p>
+<p>Không chạy trong lần kiểm thử này: gói cộng đồng Umbrel và TrueNAS, thanh toán đăng ký mở (<code>PLAINTEXT_SIGNUP=open</code>) và lưu tệp đính kèm trên S3 (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">Thiết lập</h2>
 <p>Mọi thứ đều là tùy chọn, trừ <code>PLAINTEXT_URL</code> khi chạy ở bất cứ đâu ngoài máy của chính bạn.</p>

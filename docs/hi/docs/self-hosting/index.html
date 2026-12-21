@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "सेल्फ़-होस्टिंग", "item": "https://getplaintext.org/hi/docs/self-hosting/"}], "inLanguage": "hi"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintext सेल्फ-होस्ट करें: सेटअप, परीक्षित समय और मेमोरी उपयोग", "description": "एक Docker कमांड या स्टैटिक Linux बाइनरी से मुफ्त, MIT-लाइसेंस वाला Plaintext पासवर्ड मैनेजर सेल्फ-होस्ट करें, 2026-12-21 को Plaintext v0.1.12 के साथ परीक्षित।", "dateModified": "2026-12-21", "url": "https://getplaintext.org/hi/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "hi"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; सेल्फ़-होस्टिंग</p>
     <h1 data-calm>अपना खुद का Plaintext सर्वर चलाएं</h1>
-    <p data-calm>सर्वर SQLite पर चलने वाली एक स्टैटिक Rust बाइनरी है, जो सील किए गए ब्लॉब स्टोर करती है और जांचती है कि उन्हें कौन ले सकता है। इसे किसी दूसरी सर्विस की ज़रूरत नहीं, इसलिए एक छोटा VPS या घर पर रखा कोई कंप्यूटर काफ़ी है।</p>
+    <p data-calm>Plaintext एक मुफ्त, MIT-लाइसेंस वाला सेल्फ-होस्टेड पासवर्ड मैनेजर है जो SQLite पर एक स्टैटिक Rust बाइनरी के रूप में चलता है, बिना किसी बाहरी डेटाबेस या अलग वर्कर प्रोसेस के। 2026-12-21 को Plaintext v0.1.12 के साथ परीक्षण में, Docker इमेज 6.8 सेकंड में HTTPS के पीछे डिप्लॉय हुई और निष्क्रिय अवस्था में 4.3 MiB मेमोरी पर रही।</p>
   </div>
   <nav class="toc" aria-label="दस्तावेज़">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>इमेज amd64 और arm64 पर चलती है और इसमें सिर्फ़ स्टैटिक सर्वर बाइनरी होती है। Docker Hub पर यही इमेज <code>backmeupplz/plaintext-server</code> के रूप में है, और रिपॉज़िटरी में <code>docker build -t plaintext .</code> सोर्स से इमेज बनाता है। अगर आप Docker के बिना चलाना चाहें, तो हर <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> में Linux (स्टैटिक) और macOS के लिए <code>plaintext-server</code> बाइनरी भी होती हैं, जो यही सेटिंग पढ़ती हैं और अपना डेटाबेस वहां रखती हैं जहां <code>PLAINTEXT_DB</code> बताता है।</p>
-<p>इमेज amd64 और arm64 पर चलती है और इसमें सिर्फ़ स्टैटिक सर्वर बाइनरी होती है, और रिपॉज़िटरी में <code>docker build -t plaintext .</code> सोर्स से इमेज बनाता है। अगर आप Docker के बिना चलाना चाहें, तो हर <a href="https://github.com/backmeupplz/plaintext/releases/latest">रिलीज़</a> में Linux (स्टैटिक) और macOS के लिए <code>plaintext-server</code> बाइनरी भी होती हैं, जो यही सेटिंग पढ़ती हैं और अपना डेटाबेस वहां रखती हैं जहां <code>PLAINTEXT_DB</code> बताता है।</p>
 <p>Umbrel पर App Store का मेन्यू खोलें, <em>Community App Stores</em> चुनें और <code>https://github.com/backmeupplz/plaintext-apps</code> जोड़ें, फिर वहां से Plaintext इंस्टॉल करें। यह आपके होम नेटवर्क पर आपके Umbrel का नाम पहले से जानता है, और umbrelOS 2.0 या उसके बाद के वर्शन पर कोई भी दूसरा पता जिससे आप कनेक्ट करते हैं, जैसे उसका IP पता, ऐप की सेटिंग में उसी नाम के बगल में जाता है।</p>
 <p>TrueNAS पर Apps कैटलॉग के कम्युनिटी ऐप में Plaintext ढूंढें, उसे इंस्टॉल करें और उसे वह पता दें जो आपके डिवाइस इस्तेमाल करते हैं, जैसे आपके सर्वर के नाम के साथ <code>http://truenas.local:30727</code>।</p>
 <p>इमेज में कोई शेल, curl या wget नहीं है, इसलिए कंटेनर का हेल्थचेक खुद सर्वर बाइनरी चलाता है (वर्शन 0.1.11 और उसके बाद): <code>/plaintext-server health</code> <code>PLAINTEXT_ADDR</code> पर <code>/health</code> का अनुरोध करता है (अगर वह <code>0.0.0.0</code> जैसा वाइल्डकार्ड है, तो लूपबैक पर), और अगर कुछ सेकंड के अंदर 200 जवाब मिलता है तो 0 के साथ, वरना 1 के साथ बाहर निकलता है। Docker Compose में:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">पहला खाता बनाएं</h2>
 <p>साइन अप करने वाला पहला खाता बिना कोई कोड लिखे एडमिन बन जाता है, इसलिए सर्वर चालू होते ही अपना खाता किसी ऐप में या <code>plaintext signup</code> से बना लें। उसके बाद हर किसी को किसी एडमिन से एक बार इस्तेमाल होने वाला आमंत्रण चाहिए, जिसे <code>plaintext user invite</code> बनाता है और जो सात दिन तक चलता है। आमंत्रण दोनों लोगों को एक-दूसरे के लिए सत्यापित भी करता है, इसलिए किसी को भी दूसरे की कुंजियों के बारे में सर्वर पर भरोसा नहीं करना पड़ता। सर्वर कोई ईमेल पता स्टोर नहीं करता।</p>
+
+<h2 id="tested">परीक्षित सेटअप और मापे गए आँकड़े</h2>
+<p>2026-12-21 को Linux x86_64 पर Plaintext v0.1.12 के साथ परीक्षित: Docker इमेज (<code>ghcr.io/backmeupplz/plaintext-server</code>) को Hetzner सर्वर पर HTTPS के पीछे डिप्लॉय किया गया, और स्टैटिक musl बाइनरी (<code>plaintext-server</code> तथा <code>plaintext</code>) को लोकल मशीन पर मापा गया।</p>
+<table>
+<thead><tr><th scope="col">मापदंड</th><th scope="col">मापा गया (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">HTTPS तक Docker डिप्लॉय</th><td>6.8 s कोल्ड पुल, 2.6 s कैश्ड</td></tr>
+<tr><th scope="row">Docker कंटेनर मेमोरी</th><td>4.3 MiB निष्क्रिय, 9.5 MiB सक्रिय</td></tr>
+<tr><th scope="row">स्टैटिक बाइनरी कोल्ड स्टार्ट</th><td>103 ms माध्यिका (90 से 107 ms)</td></tr>
+<tr><th scope="row">स्टैटिक बाइनरी मेमोरी</th><td>8.3 MB निष्क्रिय, 11.7 MB सक्रिय</td></tr>
+<tr><th scope="row">अंतर्निहित हेल्थ चेक</th><td>1.9 ms (एग्जिट 0)</td></tr>
+<tr><th scope="row">अनपैक सर्वर बाइनरी</th><td>13.7 MB (5.7 MB आर्काइव)</td></tr>
+<tr><th scope="row">डिस्क उपयोग (DB, WAL, बैकअप)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">HTTPS पर पहला एडमिन साइनअप</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>HTTPS पर <code>GET /health</code> ने <code>Strict-Transport-Security: max-age=31536000</code> के साथ <code>200 ok</code> लौटाया। <code>plaintext signup</code> चलाने से एडमिन खाता अपने आप बना, और बिना आमंत्रण के दूसरे साइनअप पर HTTP 403 मिला। डेस्कटॉप कीरिंग के बिना हेडलेस Linux मशीन पर <code>PLAINTEXT_KEYCHAIN=file</code> सेट करने से CLI की Secret Key <code>PLAINTEXT_HOME</code> के भीतर <code>0600</code> फ़ाइल में सहेजी जाती है।</p>
+<p>हमने दस्तावेज़ीकृत रिस्टोर प्रक्रिया को भी शुरू से अंत तक सत्यापित किया: सर्वर बंद करना, <code>-wal</code> और <code>-shm</code> हटाना, <code>backup/plaintext.db</code> (492 KB) को <code>plaintext.db</code> पर कॉपी करना, पुनः चालू करना और सहेजे गए लॉगिन को वापस पढ़ना। लाइव WAL कॉपी और क्लाइंट रोलबैक जाँच के पूरे विफलता परीक्षणों के लिए ब्लॉग पर <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">SQLite बैकअप और रिस्टोर वॉकथ्रू</a> देखें।</p>
+<p>इस परीक्षण में नहीं चलाया गया: Umbrel और TrueNAS सामुदायिक पैकेज, ओपन-साइनअप बिलिंग (<code>PLAINTEXT_SIGNUP=open</code>) और S3 अटैचमेंट स्टोरेज (<code>PLAINTEXT_S3_*</code>)।</p>
 
 <h2 id="settings">सेटिंग</h2>
 <p>सब कुछ वैकल्पिक है, सिवाय <code>PLAINTEXT_URL</code> के, जो आपकी अपनी मशीन के अलावा हर जगह ज़रूरी है।</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Hosting mandiri", "item": "https://getplaintext.org/id/docs/self-hosting/"}], "inLanguage": "id"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Self-host Plaintext: pengaturan, waktu teruji, dan pemakaian memori", "description": "Self-host pengelola kata sandi Plaintext gratis berlisensi MIT dengan satu perintah Docker atau biner Linux statis, diuji pada 2026-12-21 dengan Plaintext v0.1.12.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/id/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "id"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Langsung ke konten</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentasi</b> &middot; hosting mandiri</p>
     <h1 data-calm>Jalankan server Plaintext Anda sendiri</h1>
-    <p data-calm>Servernya berupa satu biner Rust statis di atas SQLite yang menyimpan blob tersegel dan memeriksa siapa yang boleh mengambilnya. Server ini tidak memerlukan layanan lain, jadi VPS kecil atau komputer di rumah sudah cukup.</p>
+    <p data-calm>Plaintext adalah pengelola kata sandi self-hosted gratis berlisensi MIT yang dibuat sebagai satu biner Rust statis di atas SQLite, tanpa basis data eksternal atau proses worker terpisah. Diuji pada 2026-12-21 dengan Plaintext v0.1.12, image Docker terpasang di balik HTTPS dalam 6.8 detik dan diam di 4.3 MiB memori.</p>
   </div>
   <nav class="toc" aria-label="Dokumentasi">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>Image ini berjalan di amd64 dan arm64 dan hanya berisi biner server statis. Docker Hub memiliki image yang sama sebagai <code>backmeupplz/plaintext-server</code>, dan <code>docker build -t plaintext .</code> di repositori membangun image dari kode sumber. Jika Anda lebih suka tanpa Docker, setiap <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> juga menyertakan biner <code>plaintext-server</code> untuk Linux (statis) dan macOS, yang membaca pengaturan yang sama dan menyimpan database-nya di mana pun <code>PLAINTEXT_DB</code> menunjuk.</p>
-<p>Image ini berjalan di amd64 dan arm64 dan hanya berisi biner server statis, dan <code>docker build -t plaintext .</code> di repositori membangun image dari kode sumber. Jika Anda lebih suka tanpa Docker, setiap <a href="https://github.com/backmeupplz/plaintext/releases/latest">rilis</a> juga menyertakan biner <code>plaintext-server</code> untuk Linux (statis) dan macOS, yang membaca pengaturan yang sama dan menyimpan database-nya di mana pun <code>PLAINTEXT_DB</code> menunjuk.</p>
 <p>Di Umbrel, buka menu App Store, pilih <em>Community App Stores</em>, dan tambahkan <code>https://github.com/backmeupplz/plaintext-apps</code>, lalu instal Plaintext dari sana. Aplikasi ini sudah mengenali nama Umbrel Anda di jaringan rumah, dan di umbrelOS 2.0 atau yang lebih baru, alamat lain yang Anda pakai untuk terhubung, seperti alamat IP-nya, dimasukkan di pengaturan aplikasi, di samping nama tersebut.</p>
 <p>Di TrueNAS, temukan Plaintext di antara aplikasi komunitas dalam katalog Apps, instal, lalu beri alamat yang dipakai perangkat Anda, misalnya <code>http://truenas.local:30727</code> dengan nama server Anda.</p>
 <p>Image ini tidak memiliki shell, curl, atau wget, jadi healthcheck kontainer menjalankan biner server itu sendiri (versi 0.1.11 dan yang lebih baru): <code>/plaintext-server health</code> meminta <code>/health</code> di <code>PLAINTEXT_ADDR</code> (di loopback jika alamat itu berupa wildcard seperti <code>0.0.0.0</code>) dan keluar dengan 0 jika server menjawab 200 dalam beberapa detik, atau 1 jika tidak. Di Docker Compose:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">Buat akun pertama</h2>
 <p>Akun pertama yang mendaftar menjadi admin, tanpa kode yang perlu diketik, jadi buat akun Anda segera setelah server menyala, di aplikasi atau dengan <code>plaintext signup</code>. Semua orang setelahnya memerlukan undangan sekali pakai dari admin, yang dibuat dengan <code>plaintext user invite</code> dan berlaku selama tujuh hari. Undangan juga memverifikasi kedua orang satu sama lain, sehingga tidak ada yang perlu memercayai server soal kunci pihak lainnya. Server tidak menyimpan alamat email.</p>
+
+<h2 id="tested">Pengaturan teruji dan angka terukur</h2>
+<p>Diuji pada 2026-12-21 dengan Plaintext v0.1.12 di Linux x86_64: image Docker (<code>ghcr.io/backmeupplz/plaintext-server</code>) dipasang di balik HTTPS pada server Hetzner, dan biner musl statis (<code>plaintext-server</code> serta <code>plaintext</code>) diukur secara lokal.</p>
+<table>
+<thead><tr><th scope="col">metrik</th><th scope="col">terukur (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Deploy Docker ke HTTPS</th><td>6.8 s pull dingin, 2.6 s cache</td></tr>
+<tr><th scope="row">Memori kontainer Docker</th><td>4.3 MiB diam, 9.5 MiB aktif</td></tr>
+<tr><th scope="row">Cold start biner statis</th><td>median 103 ms (90 hingga 107 ms)</td></tr>
+<tr><th scope="row">Memori biner statis</th><td>8.3 MB diam, 11.7 MB aktif</td></tr>
+<tr><th scope="row">Pemeriksaan kesehatan bawaan</th><td>1.9 ms (exit 0)</td></tr>
+<tr><th scope="row">Biner server terekstrak</th><td>13.7 MB (arsip 5.7 MB)</td></tr>
+<tr><th scope="row">Pemakaian disk (DB, WAL, cadangan)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">Pendaftaran admin pertama via HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>Lewat HTTPS, <code>GET /health</code> mengembalikan <code>200 ok</code> dengan <code>Strict-Transport-Security: max-age=31536000</code>. Menjalankan <code>plaintext signup</code> otomatis membuat akun admin, dan pendaftaran kedua tanpa undangan mengembalikan HTTP 403. Di mesin Linux headless tanpa keyring desktop, mengatur <code>PLAINTEXT_KEYCHAIN=file</code> menyimpan Secret Key CLI dalam berkas <code>0600</code> di bawah <code>PLAINTEXT_HOME</code>.</p>
+<p>Kami juga memverifikasi alur pemulihan yang didokumentasikan dari awal sampai akhir: menghentikan server, menghapus <code>-wal</code> dan <code>-shm</code>, menyalin <code>backup/plaintext.db</code> (492 KB) menimpa <code>plaintext.db</code>, menyalakan ulang, lalu membaca kembali login yang tersimpan. Untuk pengujian kegagalan lengkap terkait salinan WAL langsung dan pemeriksaan rollback klien, lihat <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">panduan cadangan dan pemulihan SQLite di blog</a>.</p>
+<p>Tidak dijalankan dalam pengujian ini: paket komunitas Umbrel dan TrueNAS, penagihan pendaftaran terbuka (<code>PLAINTEXT_SIGNUP=open</code>), dan penyimpanan lampiran S3 (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">Pengaturan</h2>
 <p>Semuanya opsional kecuali <code>PLAINTEXT_URL</code> di mesin mana pun selain mesin Anda sendiri.</p>

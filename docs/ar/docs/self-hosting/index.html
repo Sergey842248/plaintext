@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "الاستضافة الذاتية للخادم", "item": "https://getplaintext.org/ar/docs/self-hosting/"}], "inLanguage": "ar"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "الاستضافة الذاتية لـ Plaintext: الإعداد والأزمنة المقيسة واستهلاك الذاكرة", "description": "استضف مدير كلمات المرور المجاني Plaintext بترخيص MIT بأمر Docker واحد أو بملف Linux ثنائي ثابت، مُختبَر في 2026-12-21 مع Plaintext v0.1.12.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/ar/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "ar"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">الانتقال إلى المحتوى</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>المستندات</b> &middot; الاستضافة الذاتية</p>
     <h1 data-calm>شغّل خادم Plaintext الخاص بك</h1>
-    <p data-calm>الخادم ملف Rust ثنائي ثابت واحد يعمل على SQLite، يخزّن كتلًا مُحكمة ويتحقق ممن يحق له جلبها. ولا يحتاج إلى أي خدمات أخرى، فيكفيه خادم VPS صغير أو حاسوب في المنزل.</p>
+    <p data-calm>Plaintext مدير كلمات مرور مجاني بترخيص MIT للاستضافة الذاتية، مبني في ملف ثنائي ثابت واحد بلغة Rust فوق SQLite، بلا قاعدة بيانات خارجية ولا خدمة مساعدة لتشغيلها. في اختبار يوم 2026-12-21 مع Plaintext v0.1.12، نُشرت صورة Docker خلف HTTPS خلال 6.8 ثانية واستقرت في وضع الخمول عند 4.3 MiB من الذاكرة.</p>
   </div>
   <nav class="toc" aria-label="المستندات">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>تعمل الصورة على amd64 وarm64، ولا تحتوي إلا على ملف الخادم الثنائي الثابت. والصورة نفسها متاحة على Docker Hub باسم <code>backmeupplz/plaintext-server</code>، ويبني الأمر <code>docker build -t plaintext .</code> داخل المستودع صورة من المصدر. وإن كنت تفضّل الاستغناء عن Docker، فكل <a href="https://github.com/backmeupplz/plaintext/releases/latest">إصدار</a> يتضمن أيضًا ملفات <code>plaintext-server</code> الثنائية لـ Linux (ثابتة) وmacOS، التي تقرأ الإعدادات نفسها وتحفظ قاعدة بياناتها حيثما يشير <code>PLAINTEXT_DB</code>.</p>
-<p>تعمل الصورة على amd64 وarm64، ولا تحتوي إلا على ملف الخادم الثنائي الثابت، ويبني الأمر <code>docker build -t plaintext .</code> داخل المستودع صورة من المصدر. وإن كنت تفضّل الاستغناء عن Docker، فكل <a href="https://github.com/backmeupplz/plaintext/releases/latest">إصدار</a> يتضمن أيضًا ملفات <code>plaintext-server</code> الثنائية لـ Linux (ثابتة) وmacOS، التي تقرأ الإعدادات نفسها وتحفظ قاعدة بياناتها حيثما يشير <code>PLAINTEXT_DB</code>.</p>
 <p>على Umbrel، افتح قائمة App Store، واختر <em>Community App Stores</em> وأضِف <code>https://github.com/backmeupplz/plaintext-apps</code>، ثم ثبّت Plaintext منه. يعرف التطبيق مسبقًا اسم جهاز Umbrel على شبكتك المنزلية، وعلى umbrelOS 2.0 أو أحدث يوضع أي عنوان آخر تتصل عبره، مثل عنوان IP الخاص به، في إعدادات التطبيق بجوار ذلك الاسم.</p>
 <p>على TrueNAS، ابحث عن Plaintext ضمن تطبيقات المجتمع في كتالوج Apps، وثبّته وأعطه العنوان الذي تستخدمه أجهزتك، مثل <code>http://truenas.local:30727</code> مع اسم خادمك.</p>
 <p>لا تحتوي الصورة على صدفة أو curl أو wget، لذا يشغّل فحص سلامة الحاوية ملف الخادم الثنائي نفسه (الإصدار 0.1.11 وما بعده): يطلب <code>/plaintext-server health</code> المسار <code>/health</code> على <code>PLAINTEXT_ADDR</code> (على واجهة loopback حين يكون عنوانًا شاملًا مثل <code>0.0.0.0</code>) ويخرج بالرمز 0 إن أجاب بـ 200 خلال بضع ثوانٍ، وبالرمز 1 خلاف ذلك. في Docker Compose:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">إنشاء الحساب الأول</h2>
 <p>يصبح أول حساب يُنشأ هو المسؤول، دون أي رمز يجب كتابته، لذا أنشئ حسابك فور تشغيل الخادم، في أحد التطبيقات أو بالأمر <code>plaintext signup</code>. وكل من يأتي بعد ذلك يحتاج إلى دعوة صالحة لمرة واحدة من مسؤول، ينشئها <code>plaintext user invite</code> وتدوم سبعة أيام. وتتحقق الدعوة أيضًا من كلا الشخصين لبعضهما، فلا يضطر أيٌّ منهما إلى الوثوق بالخادم بشأن مفاتيح الآخر. ولا يخزّن الخادم أي عناوين بريد إلكتروني.</p>
+
+<h2 id="tested">إعداد مُختبَر وأرقام مقيسة</h2>
+<p>اختُبر في 2026-12-21 مع Plaintext v0.1.12 على Linux x86_64: نُشرت صورة Docker (<code>ghcr.io/backmeupplz/plaintext-server</code>) خلف HTTPS على خادم Hetzner، وقِيست الملفات الثنائية الثابتة المبنية بـ musl (<code>plaintext-server</code> و<code>plaintext</code>) محلياً.</p>
+<table>
+<thead><tr><th scope="col">المقياس</th><th scope="col">المُقاس (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">نشر Docker خلف HTTPS</th><td>6.8 ث سحب بارد، 2.6 ث من الذاكرة المؤقتة</td></tr>
+<tr><th scope="row">ذاكرة حاوية Docker</th><td>4.3 MiB خمولاً، 9.5 MiB نشطاً</td></tr>
+<tr><th scope="row">الإقلاع البارد للملف الثنائي الثابت</th><td>الوسيط 103 ms (من 90 إلى 107 ms)</td></tr>
+<tr><th scope="row">ذاكرة الملف الثنائي الثابت</th><td>8.3 MB خمولاً، 11.7 MB نشطاً</td></tr>
+<tr><th scope="row">فحص الصحة المدمج</th><td>1.9 ms (رمز الخروج 0)</td></tr>
+<tr><th scope="row">ملف الخادم الثنائي بعد فك الضغط</th><td>13.7 MB (أرشيف 5.7 MB)</td></tr>
+<tr><th scope="row">استخدام القرص (DB وWAL والنسخة الاحتياطية)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">تسجيل أول حساب مدير عبر HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>عبر HTTPS، أعاد <code>GET /health</code> الاستجابة <code>200 ok</code> مع الترويسة <code>Strict-Transport-Security: max-age=31536000</code>. وأنشأ تشغيل <code>plaintext signup</code> حساب المدير تلقائياً، بينما أعاد التسجيل الثاني من دون دعوة الرمز HTTP 403. على جهاز Linux من دون واجهة رسومية أو سلسلة مفاتيح سطح مكتب، يحفظ ضبط <code>PLAINTEXT_KEYCHAIN=file</code> المفتاح السري لأداة سطر الأوامر في ملف بصلاحيات <code>0600</code> داخل <code>PLAINTEXT_HOME</code>.</p>
+<p>تحققنا أيضاً من خطوات الاستعادة الموثّقة من البداية إلى النهاية: إيقاف الخادم، حذف <code>-wal</code> و<code>-shm</code>، نسخ <code>backup/plaintext.db</code> (492 KB) فوق <code>plaintext.db</code>، إعادة التشغيل وقراءة بيانات الدخول المحفوظة مجدداً. لاختبارات الأعطال الكاملة حول نسخ WAL الحية وفحوص التراجع على العميل، راجع <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">دليل النسخ الاحتياطي والاستعادة لـ SQLite على المدونة</a>.</p>
+<p>لم يُشغَّل في هذا الاختبار: حزم مجتمع Umbrel وTrueNAS، وفوترة التسجيل المفتوح (<code>PLAINTEXT_SIGNUP=open</code>)، وتخزين المرفقات على S3 (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">الإعدادات</h2>
 <p>كل شيء اختياري باستثناء <code>PLAINTEXT_URL</code> على أي جهاز غير جهازك.</p>

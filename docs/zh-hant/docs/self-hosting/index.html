@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hant/"}, {"@type": "ListItem", "position": 2, "name": "文件", "item": "https://getplaintext.org/zh-hant/docs/"}, {"@type": "ListItem", "position": 3, "name": "自架伺服器", "item": "https://getplaintext.org/zh-hant/docs/self-hosting/"}], "inLanguage": "zh-Hant"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "自託管 Plaintext：設定流程、實測耗時與記憶體用量", "description": "用一行 Docker 指令或靜態 Linux 二進位檔自託管免費、MIT 授權的 Plaintext 密碼管理工具，於 2026-12-21 以 Plaintext v0.1.12 實測。", "dateModified": "2026-12-21", "url": "https://getplaintext.org/zh-hant/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "zh-Hant"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>文件</b> &middot; 自架</p>
     <h1 data-calm>執行你自己的 Plaintext 伺服器</h1>
-    <p data-calm>伺服器是一個使用 SQLite 的靜態 Rust 執行檔，負責儲存密封的資料區塊，並檢查誰可以取得它們。它不需要其他服務，所以一台小型 VPS 或家裡的電腦就夠了。</p>
+    <p data-calm>Plaintext 是一款免費、採用 MIT 授權的自託管密碼管理工具，以單一建構於 SQLite 之上的靜態 Rust 二進位檔運行，不需要外部資料庫或額外背景行程。於 2026-12-21 使用 Plaintext v0.1.12 實測，Docker 映像檔在 6.8 秒內完成 HTTPS 部署，閒置記憶體僅佔 4.3 MiB。</p>
   </div>
   <nav class="toc" aria-label="文件">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>這個映像檔支援 amd64 和 arm64，裡面只有靜態的伺服器執行檔。Docker Hub 上也有相同的映像檔 <code>backmeupplz/plaintext-server</code>，在儲存庫中執行 <code>docker build -t plaintext .</code> 則可以從原始碼建置映像檔。如果你不想用 Docker，每個<a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a>也都附有 Linux（靜態）和 macOS 的 <code>plaintext-server</code> 執行檔，它們會讀取相同的設定，並把資料庫存放在 <code>PLAINTEXT_DB</code> 指定的位置。</p>
-<p>這個映像檔支援 amd64 和 arm64，裡面只有靜態的伺服器執行檔，在儲存庫中執行 <code>docker build -t plaintext .</code> 則可以從原始碼建置映像檔。如果你不想用 Docker，每個<a href="https://github.com/backmeupplz/plaintext/releases/latest">發行版本</a>也都附有 Linux（靜態）和 macOS 的 <code>plaintext-server</code> 執行檔，它們會讀取相同的設定，並把資料庫存放在 <code>PLAINTEXT_DB</code> 指定的位置。</p>
 <p>在 Umbrel 上，開啟 App Store 的選單，選擇 <em>Community App Stores</em>，加入 <code>https://github.com/backmeupplz/plaintext-apps</code>，再從中安裝 Plaintext。它已經知道你的 Umbrel 在家用網路上的名稱；在 umbrelOS 2.0 以上版本中，你用來連線的任何其他位址（例如它的 IP 位址），都可以填在應用程式設定中該名稱的旁邊。</p>
 <p>在 TrueNAS 上，到 Apps 目錄的社群應用程式中找到 Plaintext，安裝後再填入你的裝置所使用的位址，例如把 <code>http://truenas.local:30727</code> 換成你的伺服器名稱。</p>
 <p>這個映像檔沒有 shell、curl 或 wget，所以容器的健康檢查會直接執行伺服器執行檔本身（0.1.11 以上版本）：<code>/plaintext-server health</code> 會向 <code>PLAINTEXT_ADDR</code> 請求 <code>/health</code>（若該位址是 <code>0.0.0.0</code> 之類的萬用位址，則改用 loopback），如果在幾秒內回應 200 就以 0 結束，否則以 1 結束。在 Docker Compose 中：</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">建立第一個帳號</h2>
 <p>第一個註冊的帳號會成為管理員，不需要輸入任何代碼，所以伺服器一啟動，就請立即在應用程式中或用 <code>plaintext signup</code> 建立你的帳號。之後的每個人都需要管理員提供的一次性邀請，這個邀請由 <code>plaintext user invite</code> 產生，有效期為七天。邀請也會讓雙方互相驗證，所以任何一方都不必在對方的金鑰上信任伺服器。伺服器不會儲存任何電子郵件地址。</p>
+
+<h2 id="tested">實測部署與量測數據</h2>
+<p>於 2026-12-21 在 Linux x86_64 上使用 Plaintext v0.1.12 測試：在 Hetzner 伺服器的 HTTPS 後方部署 Docker 映像檔（<code>ghcr.io/backmeupplz/plaintext-server</code>），並於本機量測靜態 musl 二進位檔（<code>plaintext-server</code> 與 <code>plaintext</code>）。</p>
+<table>
+<thead><tr><th scope="col">指標</th><th scope="col">實測值 (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Docker 部署至 HTTPS 就緒</th><td>冷拉取 6.8 s，快取 2.6 s</td></tr>
+<tr><th scope="row">Docker 容器記憶體</th><td>閒置 4.3 MiB，活躍 9.5 MiB</td></tr>
+<tr><th scope="row">靜態二進位冷啟動</th><td>中位數 103 ms（90 至 107 ms）</td></tr>
+<tr><th scope="row">靜態二進位記憶體</th><td>閒置 8.3 MB，活躍 11.7 MB</td></tr>
+<tr><th scope="row">內建健康檢查</th><td>1.9 ms（結束碼 0）</td></tr>
+<tr><th scope="row">解壓後的伺服器二進位檔</th><td>13.7 MB（壓縮檔 5.7 MB）</td></tr>
+<tr><th scope="row">磁碟佔用（DB、WAL、備份）</th><td>2.1 MB</td></tr>
+<tr><th scope="row">透過 HTTPS 建立首位管理員</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>透過 HTTPS 存取 <code>GET /health</code> 回傳 <code>200 ok</code> 與 <code>Strict-Transport-Security: max-age=31536000</code>。執行 <code>plaintext signup</code> 會自動建立管理員帳號，而未持邀請碼的第二次註冊會回傳 HTTP 403。在沒有桌面鑰匙圈的無頭 Linux 機器上，設定 <code>PLAINTEXT_KEYCHAIN=file</code> 會把 CLI 的 Secret Key 存放在 <code>PLAINTEXT_HOME</code> 內的 <code>0600</code> 權限檔案中。</p>
+<p>我們也端對端驗證了文件中的還原流程：停止伺服器、刪除 <code>-wal</code> 與 <code>-shm</code>、將 <code>backup/plaintext.db</code>（492 KB）覆蓋到 <code>plaintext.db</code>、重新啟動並再次讀出已儲存的登入資料。關於即時 WAL 複製與用戶端回溯偵測的完整故障測試，請參閱部落格上的<a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">SQLite 備份與還原實測指南</a>。</p>
+<p>本次測試未執行項目：Umbrel 與 TrueNAS 社群套件、開放註冊計費（<code>PLAINTEXT_SIGNUP=open</code>）以及 S3 附件儲存（<code>PLAINTEXT_S3_*</code>）。</p>
 
 <h2 id="settings">設定</h2>
 <p>所有設定都是選用的，只有在你自己的機器以外的地方，才必須設定 <code>PLAINTEXT_URL</code>。</p>

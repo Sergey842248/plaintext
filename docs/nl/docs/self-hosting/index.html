@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/nl/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/nl/docs/"}, {"@type": "ListItem", "position": 3, "name": "De server zelf hosten", "item": "https://getplaintext.org/nl/docs/self-hosting/"}], "inLanguage": "nl"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintext zelf hosten: installatie, geteste tijden en geheugengebruik", "description": "Host de gratis, MIT-gelicentieerde Plaintext-wachtwoordmanager zelf met één Docker-opdracht of een statische Linux-binary, getest op 2026-12-21 met Plaintext v0.1.12.", "dateModified": "2026-12-21", "url": "https://getplaintext.org/nl/docs/self-hosting/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "nl"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Naar de inhoud</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; zelf hosten</p>
     <h1 data-calm>Draai je eigen Plaintext-server</h1>
-    <p data-calm>De server is één statische Rust-binary op SQLite die verzegelde blobs bewaart en controleert wie ze mag ophalen. Hij heeft geen andere diensten nodig, dus een kleine VPS of een computer thuis is genoeg.</p>
+    <p data-calm>Plaintext is een gratis, MIT-gelicentieerde zelf-gehoste wachtwoordmanager als één statisch Rust-binaire bestand op SQLite, zonder externe database of apart workerproces. Getest op 2026-12-21 met Plaintext v0.1.12, stond het Docker-image in 6.8 seconden achter HTTPS en gebruikte het in rust 4.3 MiB geheugen.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -114,7 +117,6 @@
 <pre><code>docker run -d --name plaintext -v plaintext:/data -p 127.0.0.1:8080:8080 \
   -e PLAINTEXT_URL=https://vault.example.com ghcr.io/backmeupplz/plaintext-server</code></pre>
 <p>De image draait op amd64 en arm64 en bevat alleen de statische serverbinary. Docker Hub heeft dezelfde image als <code>backmeupplz/plaintext-server</code>, en <code>docker build -t plaintext .</code> in de repository bouwt een image vanuit de broncode. Wil je Docker liever overslaan, dan heeft elke <a href="https://github.com/backmeupplz/plaintext/releases/latest">release</a> ook <code>plaintext-server</code>-binaries voor Linux (statisch) en macOS, die dezelfde instellingen lezen en hun database bewaren waar <code>PLAINTEXT_DB</code> naar verwijst.</p>
-<p>De image draait op amd64 en arm64 en bevat alleen de statische serverbinary, en <code>docker build -t plaintext .</code> in de repository bouwt een image vanuit de broncode. Wil je Docker liever overslaan, dan heeft elke <a href="https://github.com/backmeupplz/plaintext/releases/latest">release</a> ook <code>plaintext-server</code>-binaries voor Linux (statisch) en macOS, die dezelfde instellingen lezen en hun database bewaren waar <code>PLAINTEXT_DB</code> naar verwijst.</p>
 <p>Open op Umbrel het menu van de App Store, kies <em>Community App Stores</em> en voeg <code>https://github.com/backmeupplz/plaintext-apps</code> toe. Installeer Plaintext daarna vanuit die store. De app kent de naam van je Umbrel op je thuisnetwerk al, en op umbrelOS 2.0 of later zet je elk ander adres waarmee je verbinding maakt, zoals het IP-adres, in de instellingen van de app, naast die naam.</p>
 <p>Zoek op TrueNAS Plaintext op tussen de community-apps in de Apps-catalogus, installeer hem en geef hem het adres dat je apparaten gebruiken, zoals <code>http://truenas.local:30727</code> met de naam van je server.</p>
 <p>De image heeft geen shell, curl of wget, dus een healthcheck van de container draait de serverbinary zelf (versie 0.1.11 en later): <code>/plaintext-server health</code> vraagt <code>/health</code> op bij <code>PLAINTEXT_ADDR</code> (via loopback als dat een wildcard is, zoals <code>0.0.0.0</code>) en sluit af met 0 als binnen een paar seconden het antwoord 200 komt, en anders met 1. In Docker Compose:</p>
@@ -129,6 +131,25 @@
 
 <h2 id="first-account">Het eerste account aanmaken</h2>
 <p>Het eerste account dat wordt aangemaakt, wordt de beheerder, zonder code om in te typen, dus maak het jouwe aan zodra de server draait, in een app of met <code>plaintext signup</code>. Iedereen daarna heeft een uitnodiging voor eenmalig gebruik van een beheerder nodig, die <code>plaintext user invite</code> aanmaakt en die zeven dagen geldig is. Een uitnodiging verifieert de twee personen ook bij elkaar, zodat geen van beiden de server hoeft te vertrouwen over de sleutels van de ander. De server bewaart geen e-mailadressen.</p>
+
+<h2 id="tested">Geteste opstelling en gemeten cijfers</h2>
+<p>Getest op 2026-12-21 met Plaintext v0.1.12 op Linux x86_64: het Docker-image (<code>ghcr.io/backmeupplz/plaintext-server</code>) achter HTTPS op een Hetzner-server, en de statische musl-binaries (<code>plaintext-server</code> en <code>plaintext</code>) lokaal gemeten.</p>
+<table>
+<thead><tr><th scope="col">meting</th><th scope="col">gemeten (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Docker-deploy tot HTTPS</th><td>6.8 s koude pull, 2.6 s uit cache</td></tr>
+<tr><th scope="row">Docker-containergeheugen</th><td>4.3 MiB in rust, 9.5 MiB actief</td></tr>
+<tr><th scope="row">Koude start statische binary</th><td>103 ms mediaan (90 tot 107 ms)</td></tr>
+<tr><th scope="row">Geheugen statische binary</th><td>8.3 MB in rust, 11.7 MB actief</td></tr>
+<tr><th scope="row">Ingebouwde healthcheck</th><td>1.9 ms (exit 0)</td></tr>
+<tr><th scope="row">Uitgepakte serverbinary</th><td>13.7 MB (5.7 MB archief)</td></tr>
+<tr><th scope="row">Schijfgebruik (DB, WAL, back-up)</th><td>2.1 MB</td></tr>
+<tr><th scope="row">Eerste admin-registratie via HTTPS</th><td>1.14 s</td></tr>
+</tbody>
+</table>
+<p>Via HTTPS gaf <code>GET /health</code> <code>200 ok</code> terug met <code>Strict-Transport-Security: max-age=31536000</code>. Met <code>plaintext signup</code> werd het beheerdersaccount automatisch aangemaakt, en een tweede registratie zonder uitnodiging kreeg HTTP 403. Op een headless Linux-machine zonder desktop-sleutelbos bewaart <code>PLAINTEXT_KEYCHAIN=file</code> de CLI Secret Key in een <code>0600</code>-bestand onder <code>PLAINTEXT_HOME</code>.</p>
+<p>We hebben ook de gedocumenteerde herstelstappen van begin tot eind getest: server stoppen, <code>-wal</code> en <code>-shm</code> verwijderen, <code>backup/plaintext.db</code> (492 KB) over <code>plaintext.db</code> kopiëren, herstarten en de opgeslagen inloggegevens weer uitlezen. Voor alle fouttests rond live WAL-kopieën en rollback-controles op de client, zie het <a href="https://blog.getplaintext.org/self-hosting-plaintext-ram-sqlite-wal-backup-restore/">SQLite-back-up- en herstelverslag op de blog</a>.</p>
+<p>Niet uitgevoerd in deze test: de communitypakketten voor Umbrel en TrueNAS, facturatie bij open registratie (<code>PLAINTEXT_SIGNUP=open</code>) en S3-opslag voor bijlagen (<code>PLAINTEXT_S3_*</code>).</p>
 
 <h2 id="settings">Instellingen</h2>
 <p>Alles is optioneel, behalve <code>PLAINTEXT_URL</code> op alles wat niet je eigen machine is.</p>
