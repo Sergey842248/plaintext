@@ -18,6 +18,8 @@
 # simulator with HINGE=<duo-hinge> (github.com/tosbaha/duo-fold-control, tools/duo-hinge.m: clang -fobjc-arc
 # -framework Foundation -o duo-hinge duo-hinge.m), else by turning any iPhone simulator sideways.
 # STORE=1 with HINGE on a Duo simulator also keeps its inner display: inner-1 (Watchtower) and inner-2 (an item).
+# With SELECT=1 it selects two items and deletes them with one Undo, filters by a kind and a tag from the vault menu
+# (the iPad's sidebar) and renames the tag (UI.md "Selecting many on a touch screen").
 # With LANG_PICK=1 it picks Deutsch in Settings → Language and checks the app speaks German when it opens again.
 # With SHOT_LANG=<code> (and STORE=1 for its demo items) it takes screenshots in that language: first run, the items,
 # an item, Watchtower, Settings and the account.
@@ -136,6 +138,11 @@ else
   sk=$(pt signup --server $url --username alice | grep -o 'A1-[A-Z0-9-]*' | sed -n 1p)
   pt add "Local site" --username alice@example.com --password --url http://localhost:7985 >/dev/null
   pt add "Visa" --kind card --field "Number=4242 4242 4242 4242" --field "Verification number=123" --field "PIN=9999" >/dev/null
+  if [ "${SELECT:-}" = 1 ]; then
+    pt add GitHub --username octo --url https://github.com --generate --tag work >/dev/null
+    pt add Figma --username alice --url https://figma.com --generate --tag work >/dev/null
+    pt add "Home Wi-Fi" --kind wifi --notes "hall" >/dev/null
+  fi
 fi
 
 # Enrolled Face ID (or Touch ID) that matches whenever something asks.
@@ -159,6 +166,7 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${DELETE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testDeleteAccount
 [ "${STORE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testStoreScreens
 [ "${FOLD:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFoldKeepsThePlace
+[ "${SELECT:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testSelectMany
 [ "${FEEDBACK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFeedback
 [ "${LANG_PICK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguagePicker
 if [ -n "${STORE_LANGS:-}" ]; then

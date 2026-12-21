@@ -454,12 +454,21 @@ struct LargeType: View {
     }
 }
 
+/// *Move to vault…*: one item moves here, with a toast; for several, the vault picked goes to `onPick`, whose move
+/// shows its own progress once this sheet has closed (`moveMany`).
 struct MoveSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    let ref: ItemRef
+    let refs: [ItemRef]
+    var onPick: ((VaultInfo) -> Void)?
     @State private var busy = false
     @State private var error: String?
+
+    init(ref: ItemRef) { refs = [ref] }
+    init(refs: [ItemRef], onPick: @escaping (VaultInfo) -> Void) {
+        self.refs = refs
+        self.onPick = onPick
+    }
 
     var body: some View {
         NavigationStack {
@@ -468,8 +477,8 @@ struct MoveSheet: View {
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
                 ForEach(model.accounts, id: \.id) { a in
                     Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : "") {
-                        ForEach(model.vaults.filter { $0.accountId == a.id && $0.role != nil && $0.role != .reader && !($0.accountId == ref.account && $0.id == ref.vault) }, id: \.key) { v in
-                            Button { move(to: v) } label: { Label(vaultName(v.name), systemImage: "folder").foregroundStyle(Palette.fg) }
+                        ForEach(model.vaults.filter { $0.accountId == a.id && model.canTake($0, refs) }, id: \.key) { v in
+                            Button { pick(v) } label: { Label(vaultName(v.name), systemImage: "folder").foregroundStyle(Palette.fg) }
                         }
                     }
                 }
@@ -487,18 +496,79 @@ struct MoveSheet: View {
         #endif
     }
 
-    private func move(to v: VaultInfo) {
+    private func pick(_ v: VaultInfo) {
+        if let onPick {
+            onPick(v)
+            dismiss()
+            return
+        }
+        guard let ref = refs.first else { return }
         busy = true
         error = nil
         Task {
             defer { busy = false }
             do {
-                let id = try await model.call { try $0.moveItem(account: ref.account, vault: ref.vault, id: ref.item, toAccount: v.accountId, toVault: v.id) }
-                model.reload()
-                model.open(ItemRef(account: v.accountId, vault: v.id, item: id).id)
-                model.flash(t("Moved to {vault}", ["vault": vaultName(v.name)]))
+                try await model.moveOne(ref, to: v)
                 dismiss()
             } catch { self.error = errorText(error) }
+        }
+    }
+}
+
+/// *Move to vault…* for several items: once the vault is picked and the sheet is gone, the move starts and its own
+/// sheet shows its progress (one sheet at a time).
+struct MoveMany: ViewModifier {
+    @EnvironmentObject var model: AppModel
+    @Binding var isPresented: Bool
+    let refs: [ItemRef]
+    @State private var picked: (refs: [ItemRef], vault: VaultInfo)?
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: {
+            if let p = picked { picked = nil; model.moveMany(p.refs, to: p.vault) }
+        }) {
+            MoveSheet(refs: refs) { picked = (refs, $0) }
+        }
+    }
+}
+
+/// A move of many items on its way (UI.md "Selecting many"): its step, then how it went. *Close* leaves it running.
+struct MovingSheet: View {
+    @EnvironmentObject var model: AppModel
+    @ObservedObject var m: Moving
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(m.result ?? step).foregroundStyle(Palette.fg).frame(maxWidth: .infinity, alignment: .leading)
+                    if m.result != nil {
+                        ProgressView(value: 1)
+                    } else if case .files(let done, let total) = m.step {
+                        ProgressView(value: Double(done), total: Double(max(total, 1)))
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
+                    ForEach(m.failures, id: \.self) { Text($0).font(.callout).foregroundStyle(Palette.muted) }
+                }
+                .padding(20)
+            }
+            .background(Palette.bg)
+            .navigationTitle("Move to vault")
+            .inlineTitle()
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(t("Close")) { model.closeMoving() } } }
+        }
+        #if os(macOS)
+        .frame(width: 420, height: 260)
+        #endif
+    }
+
+    private var step: String {
+        switch m.step {
+        case .checking: return t("Checking {n} items…", n: m.count)
+        case .files(let done, let total): return t("Re-encrypting attachments for {name} ({done} of {total})…", ["name": m.name, "done": Int(done) + 1, "total": Int(total)])
+        case .copying: return t("Copying {n} items to {name}…", n: m.count, ["name": m.name])
+        case .removing: return t("Removing them from where they were…")
         }
     }
 }

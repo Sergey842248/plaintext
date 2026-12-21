@@ -415,9 +415,9 @@ Every feature is in every app, and a release waits until each app has every feat
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --favorite`, `ls --favorites`. |
 | Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
-| Filter by kind | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |
-| Filter by tag | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
-| Rename or remove a tag on every item | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux and Windows have it in the sidebar's tag menu and Android in a tag's list, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
+| Filter by kind | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |
+| Filter by tag | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --tag T`. |
+| Rename or remove a tag on every item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux and Windows have it in the sidebar's tag menu, the Apple apps in the sidebar's tag menu and a tag's list, and Android in a tag's list, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
 | Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
@@ -427,8 +427,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Move to vault (any account) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `mv ITEM VAULT [--to-account A]`. MCP's `move_item` moves within the agent's one account. |
-| Select many: batch move and delete | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: scripts. |
-| Drag items onto a sidebar vault | — | #1738 | #1738 | — | ✓ | ✓ | ✓ | ✓ | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
+| Select many: batch move and delete | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: scripts. |
+| Drag items onto a sidebar vault | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
 | Attachments: add, save, remove | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `attach`, `download`, `rm ITEM --attachment NAME`. |
 | Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Item History: what changed, open a version, Restore | #1736 | #1736 | #1736 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The others list versions with Restore only. CLI: `history ITEM`, `restore ITEM --version N` (a version opens as `get --json`'s `history`). |
@@ -483,7 +483,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Auto-type into other apps | — | — | ✓ | — | ✓ | ✓ | — | — | — | Desktop only. Linux types through the virtual-keyboard protocol (Sway, Hyprland) or the desktop portal's RemoteDesktop (GNOME, KDE Plasma), and copies where the desktop has neither. The Mac types with the system's keyboard events, which the App Store sandbox allows once the Accessibility permission does: Quick Access asks for it the first time Return would type. |
 | Keyboard autofill suggestions | ✓ | ✓ | — | ✓ | — | — | — | — | — | The phones' keyboard bars (iOS QuickType, Android's inline suggestions); desktops have none. |
 | **Desktop layout (#1500, Linux first)** | | | | | | | | | | |
-| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1738 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
+| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop sidebar". The iPad's columns share the Mac's sidebar; phones, Android tablets and the CLI keep their own layouts. |
 | Unlock look (wordmark, round fingerprint target, or) | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Unlock" → "The look". Web and extension: a passkey or security key is the round target, since browsers have no fingerprint reader of their own. Phones, tablets and the CLI keep their own layouts. |
 | Loading: skeleton rows, busy buttons with dots, no spinners | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. The extension's popup keeps its layout, with the same three dots for what's loading. |
 | No empty item pane; search miss offers New item | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |

@@ -194,6 +194,31 @@ func kindIcon(_ kind: String) -> String {
     }
 }
 
+/// The sidebar's name for a kind of item, as the Linux app's says it.
+func kindPlural(_ kind: String) -> String {
+    switch kind {
+    case "login": return t("Logins")
+    case "password": return t("Passwords")
+    case "note": return t("Secure Notes")
+    case "card": return t("Credit Cards")
+    case "identity": return t("Identities")
+    case "document": return t("Documents")
+    case "ssh_key": return t("SSH Keys")
+    case "api_credential": return t("API Credentials")
+    case "bank": return t("Bank Accounts")
+    case "database": return t("Databases")
+    case "server": return t("Servers")
+    case "wifi": return t("Wi-Fi Networks")
+    case "passport": return t("Passports")
+    case "driver_license": return t("Driver Licenses")
+    case "membership": return t("Memberships")
+    case "crypto_wallet": return t("Crypto Wallets")
+    case "software_license": return t("Software Licenses")
+    // A kind newer than this app: its name.
+    default: return kindName(kind)
+    }
+}
+
 func kindName(_ kind: String) -> String {
     itemKinds().first { $0.id == kind }.map { t($0.name) } ?? kind.replacingOccurrences(of: "_", with: " ").capitalized
 }

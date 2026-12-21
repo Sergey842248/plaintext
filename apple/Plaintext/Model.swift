@@ -30,7 +30,47 @@ extension VaultInfo {
 enum Nav: Hashable {
     case all, favorites, archive, trash, watchtower, inbox, agents, vaults
     case vault(account: String, id: String)
+    /// One kind of item (`login`), or the items with one tag.
+    case kind(String)
     case tag(String)
+}
+
+/// A kind or a tag the vaults hold outside Archive, with how many: a sidebar row (the phone's vault menu).
+struct Count: Hashable {
+    var name: String
+    var n: Int
+}
+
+/// A move of many items (UI.md "Selecting many"), as its sheet shows it: the step it's at, then how it went.
+@MainActor
+final class Moving: ObservableObject, Identifiable {
+    let name: String
+    let count: Int
+    @Published var step = MoveStep.checking
+    /// What it did, once done, and the items it couldn't move.
+    @Published var result: String?
+    @Published var failures: [String] = []
+    /// Its sheet is up: *Close* leaves the move running, and a toast says how it went.
+    @Published var shown = true
+
+    init(name: String, count: Int) {
+        self.name = name
+        self.count = count
+    }
+}
+
+/// Told each step of a move on the move's thread: handed to the main one, never calling back into the core.
+private final class MoveProgress: MoveListener, @unchecked Sendable {
+    let moving: Moving
+    init(_ m: Moving) { moving = m }
+    func step(step: MoveStep) { Task { @MainActor [moving] in moving.step = step } }
+}
+
+/// Renaming or removing a tag, once the person confirms (UI.md "Desktop sidebar").
+enum TagAsk: Identifiable {
+    case rename(String), remove(String)
+    var id: String { switch self { case .rename(let t): return "r\(t)"; case .remove(let t): return "d\(t)" } }
+    var tag: String { switch self { case .rename(let t), .remove(let t): return t } }
 }
 
 /// An item open in the editor.
@@ -117,6 +157,31 @@ final class AppModel: ObservableObject {
     @Published var vaults: [VaultInfo] = []
     @Published var items: [ItemSummary] = []
     @Published var tags: [String] = []
+    /// The kinds and tags the vaults hold outside Archive, each with how many: the sidebar's rows.
+    @Published var kinds: [Count] = []
+    @Published var tagCounts: [Count] = []
+    /// Several items selected (UI.md "Selecting many"), by `ItemRef.id`; `selection` is then nil. `selecting`: the
+    /// touch screen's *Select*, where a tap adds or removes one.
+    @Published var picked = Set<String>()
+    @Published var selecting = false
+    /// A move of many on its way or just done, for its sheet.
+    @Published var moving: Moving?
+    /// A tag to rename or remove, once the person confirms.
+    @Published var tagAsk: TagAsk?
+    /// The draft of *Rename tag…*: the tag's name when it opens.
+    @Published var tagDraft = ""
+    /// A batch delete on its way: a second tap waits for it.
+    @Published var deleting = false
+    /// Item lists on screen (the phone's Items tab with no item open, the columns' list): ⌘A selects only there.
+    @Published var listsShown = 0
+    /// The phone's search watcher that last appeared (`SearchWatch`).
+    var searchWatch: UUID?
+    /// The items a drag onto a sidebar vault carries, and the drag's own token (`dragType`), which a drop must carry.
+    var dragging: (token: String, refs: [ItemRef])?
+    /// What a row's drag carries for this app alone; other apps get its title as text.
+    nonisolated static let dragType = "com.borodutch.plaintext.drag"
+    /// A warning for after the unlock, and the account it's about: a lock cut a move of many short.
+    private var heldWarning: (account: String, text: String)?
     @Published var watch: [WatchItem] = []
     @Published var inbox: [String: [InboxEntry]] = [:]
     /// Your agents' sessions waiting to be let into a vault set to Ask me first, by account (`pollApprovals`).
@@ -128,9 +193,10 @@ final class AppModel: ObservableObject {
     /// Passwords found in breaches (by item key), once the check ran.
     @Published var breached: [String: UInt64] = [:]
 
-    @Published var nav: Nav? = .all { didSet { searchHeld = false; reload() } }
-    @Published var query = "" { didSet { reload() } }
-    @Published var selection: String?
+    @Published var nav: Nav? = .all { didSet { searchHeld = false; if nav != oldValue { endSelection(keepOne: false); dragging = nil }; reload() } }
+    @Published var query = "" { didSet { requery() } }
+    /// The open item. Opening one (a click, ↑↓, a save, Quick Access) ends a selection of several.
+    @Published var selection: String? { didSet { if selection != nil, !selecting, !picked.isEmpty { picked = [] } } }
     @Published var focusSearch = false
     /// The search field has focus, so ⌘C copies its text, not a password.
     @Published var searching = false
@@ -588,12 +654,20 @@ final class AppModel: ObservableObject {
         items = []
         vaults = []
         watch = []
+        kinds = []
+        tagCounts = []
         inbox = [:]
         approvals = [:]
         agents = [:]
         verifiedAgents = []
         Approvals.clear()
         selection = nil
+        endSelection(keepOne: false)
+        // Whatever search field had the keyboard is gone.
+        searching = false
+        moving = nil
+        tagAsk = nil
+        dragging = nil
         searchHeld = false
         editor = nil
         toast = nil
@@ -662,6 +736,7 @@ final class AppModel: ObservableObject {
         known.removeAll { $0.id == id }
         if known.isEmpty { resetPrefs() }
         inbox[id] = nil
+        if heldWarning?.account == id { heldWarning = nil }
         setApprovals(id, [])
         approvals[id] = nil
         agents[id] = nil
@@ -695,19 +770,44 @@ final class AppModel: ObservableObject {
         vaults = core.vaults()
         tags = core.tags()
         watch = core.watchtower()
+        let every = core.items(account: nil, vault: nil, query: "", archived: false)
+        (kinds, tagCounts) = AppModel.kindsAndTags(every, order: itemKinds().map(\.id))
+        // The last item of a kind or with a tag gone: back to every item (which reloads).
+        switch nav {
+        case .kind(let k)? where !kinds.contains(where: { $0.name == k }): nav = .all; return
+        case .tag(let t)? where !tagCounts.contains(where: { $0.name == t }): nav = .all; return
+        default: break
+        }
+        requery(every)
+        // Kept until its account opens.
+        if let h = heldWarning, account(h.account) != nil { heldWarning = nil; banner = h.text }
+        refreshAutoFill()
+        if !accounts.isEmpty { Prefs.shareWithExtensions() }
+    }
+
+    /// Re-read the list alone, for the search typed: nothing else `reload` reads changes with it. `every`: every item
+    /// outside Archive, when `reload` has just read it.
+    func requery(_ every: [ItemSummary]? = nil) {
+        let live = { [self] in every.flatMap { query.isEmpty ? $0 : nil } ?? core.items(account: nil, vault: nil, query: query, archived: false) }
         var list: [ItemSummary]
         switch nav ?? .all {
         case .vault(let a, let v): list = core.items(account: a, vault: v, query: query, archived: false)
         case .archive: list = core.items(account: nil, vault: nil, query: query, archived: true)
         case .trash: list = core.trashedItems(query: query)
-        case .favorites: list = core.items(account: nil, vault: nil, query: query, archived: false).filter(\.favorite)
-        case .tag(let t): list = core.items(account: nil, vault: nil, query: query, archived: false).filter { $0.tags.contains(t) }
-        default: list = core.items(account: nil, vault: nil, query: query, archived: false)
+        case .favorites: list = live().filter(\.favorite)
+        case .kind(let k): list = live().filter { $0.kind == k }
+        case .tag(let t): list = live().filter { $0.tags.contains(t) }
+        default: list = live()
         }
         if UserDefaults.standard.bool(forKey: Prefs.sortRecent), nav != .trash { list.sort { $0.updated > $1.updated } }
         items = list
-        refreshAutoFill()
-        if !accounts.isEmpty { Prefs.shareWithExtensions() }
+        // Picked items the list no longer shows (deleted, moved, not matching the search) aren't acted on.
+        if !picked.isEmpty {
+            let shown = Set(list.map(\.key))
+            let left = picked.intersection(shown)
+            if left != picked { picked = left }
+            if !selecting && picked.count < 2 { (selection, picked) = (picked.first, []) }
+        }
     }
 
     /// The system's AutoFill suggestions, once AutoFill is turned on (in the
@@ -908,6 +1008,7 @@ final class AppModel: ObservableObject {
         case .archive: return t("Archive")
         case .trash: return t("Recently Deleted")
         case .vault(let a, let v): return vault(account: a, id: v).map { vaultName($0.name) } ?? t("Vault")
+        case .kind(let k): return kindPlural(k)
         case .tag(let t): return "#\(t)"
         default: return t("Items")
         }
@@ -1110,6 +1211,255 @@ final class AppModel: ObservableObject {
                 reload()
             } catch { show(error) }
         }
+    }
+
+    // MARK: Many items
+
+    /// The selection bound to a list: several picked, or the one item open. A click picks one, ⌘-click and ⇧-click (or
+    /// *Select*'s taps) several; Recently Deleted's list picks one at a time.
+    var listSelection: Binding<Set<String>> {
+        Binding(get: { [unowned self] in selecting || picked.count > 1 ? picked : Set([selection].compactMap { $0 }) }, set: { [unowned self] s in
+            (selection, picked) = AppModel.pick(s, selecting: selecting, oneAtATime: nav == .trash, open: selection)
+        })
+    }
+
+    /// What a list's new selection `s` opens and picks: while selecting, every one; else one opens, and several are
+    /// picked with none open, except in a list that picks one at a time (the one just added opens).
+    nonisolated static func pick(_ s: Set<String>, selecting: Bool, oneAtATime: Bool, open: String?) -> (String?, Set<String>) {
+        if selecting { return (open, s) }
+        if s.count < 2 { return (s.first, []) }
+        // (A range or Select All: the open one stays.)
+        if oneAtATime { let added = s.subtracting([open].compactMap { $0 }); return (added.count == 1 ? added.first : open ?? s.first, []) }
+        return (nil, s)
+    }
+
+    /// Back to one item (`keepOne`: the first picked in the list's order), or to none.
+    func endSelection(keepOne: Bool = true) {
+        // (In the order the list shows them: in All items, Favorites first.)
+        if keepOne, !picked.isEmpty, selection == nil, !selecting { selection = shownKeys.first { picked.contains($0) } }
+        selecting = false
+        if !picked.isEmpty { picked = [] }
+    }
+
+    /// The picked items, in the list's order.
+    var pickedRefs: [ItemRef] { items.filter { picked.contains($0.key) }.map(\.ref) }
+
+    /// The items a row's drag carries: the whole selection when the row is part of it.
+    func dragRefs(_ s: ItemSummary) -> [ItemRef] { picked.contains(s.key) ? pickedRefs : [s.ref] }
+
+    /// The sidebar shows an item list that selects many (not Recently Deleted, Watchtower or a page).
+    var navIsList: Bool {
+        switch nav ?? .all {
+        case .trash, .watchtower, .inbox, .agents, .vaults: return false
+        default: return true
+        }
+    }
+
+    /// Every item the list shows (after a search, the matches): ⌘A, *Select All*. On a touch screen it's *Select*'s.
+    func selectAll(touch: Bool) {
+        guard navIsList, !items.isEmpty else { return }
+        if touch { selecting = true }
+        picked = Set(items.map(\.key))
+        if !selecting { selection = nil }
+    }
+
+    /// A row's drag starts: the items it carries (the row, or the selection it's part of) are kept here, and the drag
+    /// carries a token for them in `dragType` (other apps get the title, or how many, as text).
+    func startDrag(_ s: ItemSummary) -> NSItemProvider {
+        let refs = dragRefs(s)
+        let token = UUID().uuidString
+        dragging = (token, refs)
+        let p = NSItemProvider(object: (refs.count == 1 ? (s.title.isEmpty ? t("Untitled") : s.title) : t("{n} items", n: refs.count)) as NSString)
+        p.registerDataRepresentation(forTypeIdentifier: AppModel.dragType, visibility: .ownProcess) { done in
+            done(Data(token.utf8), nil)
+            return nil
+        }
+        return p
+    }
+
+    /// A drag dropped onto a sidebar vault: one item moves as *Move to vault…* moves it (a toast), several through
+    /// the batched move with its progress. Only this app's drag that started last, by its token.
+    func drop(_ providers: [NSItemProvider], on v: VaultInfo) -> Bool {
+        guard let d = dragging, canTake(v, d.refs), let p = providers.first(where: { $0.hasItemConformingToTypeIdentifier(AppModel.dragType) }) else { return false }
+        _ = p.loadDataRepresentation(forTypeIdentifier: AppModel.dragType) { data, _ in
+            let token = data.map { String(decoding: $0, as: UTF8.self) }
+            Task { @MainActor [weak self] in
+                guard let self, token == d.token, self.dragging?.token == d.token else { return }
+                self.dragging = nil
+                if d.refs.count == 1 {
+                    do { try await self.moveOne(d.refs[0], to: v) } catch { self.show(error) }
+                } else {
+                    self.moveMany(d.refs, to: v)
+                }
+            }
+        }
+        return true
+    }
+
+    /// Vaults several items can go to: ones you can write to, but not one they're all in already.
+    func canTake(_ v: VaultInfo, _ refs: [ItemRef]) -> Bool {
+        v.role.map { $0 != .reader } == true && !refs.isEmpty && !refs.allSatisfy { $0.vault == v.id }
+    }
+
+    /// Delete the selection at once (`trash_batch`: one pull and one push per vault), with one Undo for all of them.
+    func deleteMany(_ refs: [ItemRef]) {
+        guard !refs.isEmpty, !deleting else { return }
+        deleting = true
+        let gen = lockGen
+        Task {
+            saving += 1
+            defer { saving -= 1; deleting = false }
+            let results = (try? await call { $0.trashBatch(items: refs.map(AppModel.key), trashed: true) }) ?? []
+            // Locked meanwhile: nothing to show.
+            guard gen == lockGen else { return }
+            endSelection()
+            let done = zip(refs, results).filter { $0.1.error == nil }.map(\.0)
+            if let s = selection, done.contains(where: { $0.id == s }) { selection = nil }
+            reload()
+            if let e = results.lazy.compactMap(\.error).first {
+                banner = t("{n} items couldn't be deleted: {error}", n: refs.count - done.count, ["error": t(e)])
+            }
+            if !done.isEmpty {
+                flash(t("Moved {n} items to Recently Deleted", n: done.count), icon: "trash", undo: { [weak self] in
+                    guard let self else { return }
+                    let gen = self.lockGen
+                    Task {
+                        self.saving += 1
+                        defer { self.saving -= 1 }
+                        // All in one go; the first failure goes on the banner. Locked meanwhile: nothing to show.
+                        let back = (try? await self.call { $0.trashBatch(items: done.map(AppModel.key), trashed: false) }) ?? []
+                        guard gen == self.lockGen else { return }
+                        self.reload()
+                        if let e = back.lazy.compactMap(\.error).first { self.banner = t(e) }
+                    }
+                })
+            }
+        }
+    }
+
+    /// Move one item to another vault (Move to vault…, a drag onto the sidebar): it stays selected there.
+    func moveOne(_ ref: ItemRef, to v: VaultInfo) async throws {
+        let id = try await call { try $0.moveItem(account: ref.account, vault: ref.vault, id: ref.item, toAccount: v.accountId, toVault: v.id) }
+        reload()
+        if selection == ref.id { open(ItemRef(account: v.accountId, vault: v.id, item: id).id) }
+        flash(t("Moved to {vault}", ["vault": vaultName(v.name)]))
+    }
+
+    /// Move several items to `to` at once (`move_batch`: a few requests however many, each one's attachments
+    /// re-encrypted for the new vault), with its progress in `moving`. Ones already there are skipped, ones in a vault
+    /// you can only view fail, and the ones that fail are listed while the rest stay moved. One batch at a time.
+    func moveMany(_ refs: [ItemRef], to: VaultInfo) {
+        guard !refs.isEmpty else { return }
+        if let m = moving, m.result == nil { flash(t("Still moving the last items")); return }
+        let name = vaultName(to.name)
+        let titles = Dictionary(items.map { ($0.ref, $0.title) }, uniquingKeysWith: { a, _ in a })
+        func title(_ r: ItemRef) -> String { titles[r].flatMap { $0.isEmpty ? nil : $0 } ?? t("Untitled") }
+        var skipped = 0
+        var failed: [String] = []
+        var work: [ItemRef] = []
+        for r in refs {
+            // The vault itself, through whichever of your accounts it's shared with.
+            if r.vault == to.id { skipped += 1 }
+            else if !canEdit(r) { failed.append(t("{title}: you can only view its vault.", ["title": title(r)])) }
+            else { work.append(r) }
+        }
+        let m = Moving(name: name, count: work.count)
+        moving = m
+        let gen = lockGen
+        Task {
+            // Whatever happens, a sheet left showing progress goes.
+            defer { if moving === m && m.result == nil { moving = nil } }
+            let listener = MoveProgress(m)
+            let results = work.isEmpty ? [] : ((try? await call { $0.moveBatch(items: work.map(AppModel.key), toAccount: to.accountId, toVault: to.id, listener: listener) }) ?? [])
+            var moved = 0, cut = 0
+            for (r, res) in zip(work, results) {
+                guard let e = res.error else { moved += 1; continue }
+                if res.locked { cut += 1 }
+                failed.append(t("{title}: {error}", ["title": title(r), "error": t(e)]))
+            }
+            // Locked meanwhile: said after the unlock. The ones it had already copied finish moving with the unlock's sync.
+            guard gen == lockGen else {
+                if moved > 0 || cut > 0, known(to.accountId) != nil {
+                    let said = t("Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.", n: refs.count, ["name": name, "moved": moved])
+                    if locked || account(to.accountId) == nil { heldWarning = (to.accountId, said) } else { reload(); banner = said }
+                }
+                return
+            }
+            // Not a selection started meanwhile (Close leaves the move running).
+            if picked.isEmpty || !picked.isDisjoint(with: refs.map(\.id)) { endSelection() }
+            // The open item moved: it isn't where it was any more.
+            if let s = selection, zip(work, results).contains(where: { $0.0.id == s && $0.1.error == nil }) { selection = nil }
+            reload()
+            if !m.shown {
+                // Closed meanwhile: said where it can be seen.
+                if moved > 0 { flash(t("Moved {n} items to {name}", n: moved, ["name": name])) }
+                if !failed.isEmpty { banner = t("{n} items couldn't be moved to {name}: {failures}", n: failed.count, ["name": name, "failures": failed.joined(separator: "; ")]) }
+                moving = nil
+                return
+            }
+            // Whole sentences, one after another.
+            m.result = [
+                moved == 0 && failed.isEmpty ? t("They were all in {name} already.", ["name": name]) : t("Moved {n} items to {name}.", n: moved, ["name": name]),
+                skipped > 0 && (moved > 0 || !failed.isEmpty) ? t("{n} items were already there.", n: skipped) : nil,
+                failed.isEmpty ? nil : t("{n} items couldn't be moved:", n: failed.count),
+            ].compactMap { $0 }.joined(separator: " ")
+            m.failures = failed
+        }
+    }
+
+    /// The move's sheet closes: a finished move goes, one on its way keeps running and says how it went in a toast.
+    func closeMoving() {
+        guard let m = moving else { return }
+        // The sheet goes either way: its binding reads `shown` through this model.
+        objectWillChange.send()
+        if m.result != nil { moving = nil } else { m.shown = false }
+    }
+
+    /// Rename a tag (or take it off, `to` nil) on every item that has it, archived ones too, in every account and vault
+    /// you can edit (`retag`). The list showing the tag follows it to its new name.
+    func retag(_ from: String, to: String?) {
+        let gen = lockGen
+        let target = to?.trimmingCharacters(in: .whitespaces)
+        Task {
+            saving += 1
+            defer { saving -= 1 }
+            do {
+                let r = try await call { try $0.retag(from: from, to: target) }
+                guard gen == lockGen else { return }
+                let n = Int(r.items)
+                // (Not when nothing changed: the old name is still there.)
+                // (Setting it reloads.)
+                if let target, n > 0, nav == .tag(from) { nav = .tag(target) } else { reload() }
+                if n > 0 { flash(target != nil ? t("Renamed the tag on {n} items", n: n) : t("Took the tag off {n} items", n: n)) }
+                func names(_ l: [String]) -> String { l.map(vaultName).joined(separator: ", ") }
+                // One banner for both, so neither hides the other.
+                let said = [
+                    r.failed.isEmpty ? nil : t("The tag changed on this device, but {vaults} didn't take it yet. The next sync tries again.", ["vaults": names(r.failed)]),
+                    r.skipped.isEmpty ? nil : t("You can only view {vaults}, so the items there keep the tag.", ["vaults": names(r.skipped)]),
+                ].compactMap { $0 }
+                if !said.isEmpty { banner = said.joined(separator: " ") }
+            } catch {
+                // Locked meanwhile: nothing shows over the lock screen. Otherwise some vaults may have changed before the error.
+                guard gen == lockGen else { return }
+                reload()
+                show(error)
+            }
+        }
+    }
+
+    nonisolated static func key(_ r: ItemRef) -> ItemKey { ItemKey(account: r.account, vault: r.vault, id: r.item) }
+
+    /// The sidebar's kinds and tags, from the items outside Archive, each with how many: kinds in `order` (the core's
+    /// `item_kinds`, a newer one last), tags by name whatever their case.
+    nonisolated static func kindsAndTags(_ items: [ItemSummary], order: [String]) -> ([Count], [Count]) {
+        var kinds: [String: Int] = [:], tags: [String: Int] = [:]
+        for i in items {
+            kinds[i.kind, default: 0] += 1
+            for t in i.tags { tags[t, default: 0] += 1 }
+        }
+        let at = { (k: String) in order.firstIndex(of: k) ?? Int.max }
+        return (kinds.map { Count(name: $0.key, n: $0.value) }.sorted { (at($0.name), $0.name) < (at($1.name), $1.name) },
+                tags.map { Count(name: $0.key, n: $0.value) }.sorted { ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) })
     }
 
     /// Copy one field of an item from a list row or a shortcut.

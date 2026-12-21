@@ -465,7 +465,17 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("c")
             Button("Paste") { NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil) }.keyboardShortcut("v")
-            Button("Select All") { NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil) }.keyboardShortcut("a")
+            Button("Select All") {
+                // In the item search, ⌘A picks the items the list shows (after a search, the matches), as the list's own
+                // does; any other field selects its text (UI.md "Selecting many").
+                // (One match or none: the search's text, to type it again.)
+                if model.searching, model.editor == nil, model.tagAsk == nil, model.listsShown > 0, model.navIsList, model.items.count > 1 {
+                    model.selectAll(touch: false)
+                } else {
+                    NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
+                }
+            }
+            .keyboardShortcut("a")
         }
         #endif
         CommandGroup(after: .help) {
@@ -482,6 +492,10 @@ struct AppCommands: Commands {
                 .disabled(model.locked)
             Divider()
             #if os(iOS)
+            // An iPad's keyboard: every item the list shows, as *Select*'s *Select All* (the Mac's list takes ⌘A itself).
+            Button(t("Select All")) { model.selectAll(touch: true) }
+                .keyboardShortcut("a")
+                .disabled(model.locked || model.editor != nil || model.tagAsk != nil || model.searching || model.listsShown == 0 || !model.navIsList || model.items.isEmpty)
             Button("Copy Password") { model.summary(model.selection).map { model.copyField($0.ref, "password") } }
                 .keyboardShortcut("c")
                 .disabled(model.selection == nil || model.editor != nil || model.searching)

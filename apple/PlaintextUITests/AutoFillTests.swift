@@ -215,6 +215,51 @@ final class AutoFillTests: XCTestCase {
         shot("item-editor-generator")
     }
 
+    /// Selecting many, kinds and tags (SELECT=1), on iPhone and iPad: *Select* two items, delete them with one Undo,
+    /// show the Wi-Fi kind and the tag work from the vault menu (the iPad's sidebar), and rename the tag.
+    func testSelectMany() throws {
+        try signIn(autoFill: false)
+        let menu = app.buttons["Vault: All items"]
+        let phone = menu.waitForExistence(timeout: 5)
+        func show(_ row: String) {
+            if phone {
+                wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Vault: '")).firstMatch).tap()
+                wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch).tap()
+            } else {
+                wait(app.staticTexts[row]).tap()
+            }
+        }
+        if phone { menu.tap(); shot("vault-menu"); menu.tap() }
+        wait(app.buttons["Select"]).tap()
+        wait(app.staticTexts["GitHub"]).tap()
+        wait(app.staticTexts["Figma"]).tap()
+        _ = wait(app.staticTexts["2 items selected"])
+        shot("two-selected")
+        wait(app.buttons["Delete"].firstMatch).tap()
+        _ = wait(app.staticTexts["Moved 2 items to Recently Deleted"])
+        app.buttons["Undo"].tap()
+        _ = wait(app.staticTexts["GitHub"])
+        _ = wait(app.staticTexts["Figma"])
+        show("Wi-Fi Networks")
+        _ = wait(app.staticTexts["Home Wi-Fi"])
+        XCTAssertTrue(app.staticTexts["GitHub"].waitForNonExistence(timeout: 10))
+        show("work")
+        _ = wait(app.staticTexts["Figma"])
+        shot("tag")
+        wait(app.buttons["More actions"]).tap()
+        wait(app.buttons["Rename tag…"]).tap()
+        let name = wait(app.alerts.textFields.firstMatch)
+        XCTAssertEqual(name.value as? String, "work")
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "job")
+        wait(app.buttons["Rename"]).tap()
+        _ = wait(app.staticTexts["Renamed the tag on 2 items"])
+        _ = wait(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '#job'")).firstMatch) // the title
+        shot("renamed")
+        // A tap still opens an item.
+        wait(app.staticTexts["Figma"]).tap()
+        _ = wait(app.buttons["Edit"])
+    }
+
     /// Send feedback (FEEDBACK=1), on iPhone and iPad: from first run and the item list's toolbar (and the iPad's sidebar).
     /// The simulator has no Mail, so each ends in the toast saying the address and details were copied.
     func testFeedback() throws {

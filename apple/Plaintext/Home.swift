@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct HomeView: View {
     @EnvironmentObject var model: AppModel
@@ -26,6 +27,8 @@ struct HomeView: View {
         // stays open (the phone's Items stack follows model.selection; one opened from Watchtower is selected under All
         // items, as the columns' Watchtower does), and the editor's sheet hangs above the switch.
         .onChange(of: split) { _, split in
+            // Several picked with ⌘-click, then narrowed into one page: they stay picked, in *Select*.
+            if !split, model.picked.count > 1 { model.selecting = true }
             if split {
                 switch tab {
                 case .watchtower:
@@ -55,6 +58,46 @@ struct HomeView: View {
                 .frame(minWidth: 560, minHeight: 640)
                 #endif
         }
+        .sheet(item: Binding(get: { model.moving.flatMap { $0.shown ? $0 : nil } }, set: { if $0 == nil { model.closeMoving() } })) { MovingSheet(m: $0) }
+        .modifier(TagDialogs())
+    }
+}
+
+/// *Rename tag…* and *Remove tag…* (UI.md "Desktop sidebar"): every item with the tag, in every vault you can edit.
+private struct TagDialogs: ViewModifier {
+    @EnvironmentObject var model: AppModel
+
+    private func asked(_ rename: Bool) -> Binding<Bool> {
+        Binding(get: {
+            switch model.tagAsk { case .rename?: return rename; case .remove?: return !rename; case nil: return false }
+        }, set: { if !$0 { model.tagAsk = nil } })
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .alert(t("Rename tag"), isPresented: asked(true), presenting: model.tagAsk) { ask in
+                TextField(t("Name"), text: $model.tagDraft).plainInput()
+                Button(t("Cancel"), role: .cancel) {}
+                Button(t("Rename")) { model.retag(ask.tag, to: model.tagDraft) }
+                    .disabled(model.tagDraft.trimmingCharacters(in: .whitespaces).isEmpty || model.tagDraft.trimmingCharacters(in: .whitespaces) == ask.tag)
+            }
+            .alert(t("Remove the tag “{tag}”?", ["tag": model.tagAsk?.tag ?? ""]), isPresented: asked(false), presenting: model.tagAsk) { ask in
+                Button(t("Cancel"), role: .cancel) {}
+                Button(t("Remove tag"), role: .destructive) { model.retag(ask.tag, to: nil) }
+            } message: { _ in
+                Text(t("It comes off every item that has it. Each item keeps its earlier version in its history."))
+            }
+    }
+}
+
+/// A tag's *Rename tag…* and *Remove tag…*: the sidebar row's menu, and the menu over a tag's list.
+struct TagMenuItems: View {
+    @EnvironmentObject var model: AppModel
+    let tag: String
+
+    var body: some View {
+        Button { model.tagDraft = tag; model.tagAsk = .rename(tag) } label: { Label(t("Rename tag…"), systemImage: "pencil") }
+        Button(role: .destructive) { model.tagAsk = .remove(tag) } label: { Label(t("Remove tag…"), systemImage: "tag.slash") }
     }
 }
 
@@ -76,6 +119,10 @@ struct PhoneHome: View {
             }
             .tabItem { Label("Items", systemImage: "key.horizontal") }
             .tag(PhoneTab.items)
+            #if os(iOS)
+            // Selecting: the bar under the list takes its place.
+            .toolbar(model.selecting ? .hidden : .automatic, for: .tabBar)
+            #endif
             NavigationStack(path: $watchPath) {
                 WatchtowerView()
                     .navigationDestination(for: ItemRef.self) { ItemDetail(ref: $0) }
@@ -103,12 +150,24 @@ struct VaultMenu: View {
             Picker("Show", selection: $model.nav) {
                 Label("All items", systemImage: "square.stack").tag(Nav?.some(.all))
                 Label("Favorites", systemImage: "star").tag(Nav?.some(.favorites))
+                ForEach(model.kinds, id: \.name) { k in
+                    Label { Text(kindPlural(k.name)); Text(verbatim: "\(k.n)") } icon: { Image(systemName: kindIcon(k.name)) }.tag(Nav?.some(.kind(k.name)))
+                }
             }
             ForEach(model.accounts, id: \.id) { a in
                 Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : t("Vaults")) {
                     Picker("Vaults", selection: $model.nav) {
                         ForEach(model.vaults.filter { $0.accountId == a.id }, id: \.key) { v in
                             Label(vaultName(v.name), systemImage: v.members.count > 1 ? "person.2" : "lock").tag(Nav?.some(.vault(account: v.accountId, id: v.id)))
+                        }
+                    }
+                }
+            }
+            if !model.tagCounts.isEmpty {
+                Section(t("Tags")) {
+                    Picker("Tags", selection: $model.nav) {
+                        ForEach(model.tagCounts, id: \.name) { tag in
+                            Label { Text(verbatim: tag.name); Text(verbatim: "\(tag.n)") } icon: { Image(systemName: "tag") }.tag(Nav?.some(.tag(tag.name)))
                         }
                     }
                 }
@@ -149,6 +208,8 @@ struct SplitHome: View {
             // One item always selected while list and item show side by side (UI.md "Desktop selection").
             .onAppear { select(searched: false) }
             .onChange(of: model.items.map(\.key)) { _, _ in select(searched: false) }
+            // Several picked no more (another list, Escape, a batch done): one item again.
+            .onChange(of: model.picked.isEmpty) { _, e in if e { select(searched: false) } }
             .onChange(of: model.query) { _, q in select(searched: !q.isEmpty) }
             .onChange(of: model.selection) { _, s in
                 if let s { UserDefaults.standard.set(s, forKey: DesktopPrefs.lastSelection) }
@@ -177,7 +238,9 @@ struct SplitHome: View {
                 .navigationSplitViewColumnWidth(min: 280, ideal: 340)
         } detail: {
             NavigationStack {
-                if let s = model.summary(model.selection) {
+                if model.picked.count > 1 || model.selecting {
+                    ManySelected()
+                } else if let s = model.summary(model.selection) {
                     ItemDetail(ref: s.ref).id(s.key)
                 } else {
                     VStack(spacing: 12) {
@@ -219,7 +282,8 @@ struct SplitHome: View {
     private var spans: Bool { listsItems && model.items.isEmpty && model.query.isEmpty && !model.searchHeld }
 
     private func select(searched: Bool) {
-        guard listsItems, !model.locked else { return }
+        // Not while several are picked: none is open then (UI.md "Selecting many").
+        guard listsItems, !model.locked, model.picked.count < 2 else { return }
         let keys = model.shownKeys
         let pick = Desktop.pick(current: model.selection, last: UserDefaults.standard.string(forKey: DesktopPrefs.lastSelection), keys: keys, searched: searched)
         // Nothing selected only while the list shows nothing (a search that found nothing, an empty list).
@@ -254,8 +318,10 @@ struct SplitHome: View {
     /// The item pane is never empty: the selected item, else what the list's emptiness means.
     @ViewBuilder
     private var detail: some View {
+        if listsItems && model.picked.count > 1 {
+            ManySelected()
         // In an item list, only an item it shows; Watchtower, Inbox and the rest keep the one opened from them.
-        if let s = listsItems ? model.items.first(where: { $0.key == model.selection }) : model.summary(model.selection) {
+        } else if let s = listsItems ? model.items.first(where: { $0.key == model.selection }) : model.summary(model.selection) {
             ItemDetail(ref: s.ref).id(s.key)
         } else if listsItems && model.items.isEmpty && !model.query.isEmpty {
             NoMatch()
@@ -331,8 +397,20 @@ struct ListToolbar: ViewModifier {
     func body(content: Content) -> some View {
         content.toolbar {
             #if os(iOS)
-            if !split { ToolbarItem(placement: .principal) { VaultMenu() } }
-            ToolbarItem(placement: .topBarLeading) { FeedbackButton() }
+            if model.selecting {
+                // Selecting on a touch screen (UI.md "Selecting many on a touch screen").
+                ToolbarItem(placement: .principal) { Text(t("{n} items selected", n: model.picked.count)).font(.headline) }
+                ToolbarItem(placement: .topBarLeading) { Button(t("Select All")) { model.selectAll(touch: true) } }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { model.endSelection(keepOne: false) } label: { Image(systemName: "xmark") }.accessibilityLabel(t("Cancel"))
+                }
+            } else {
+                if !split { ToolbarItem(placement: .principal) { VaultMenu() } }
+                ToolbarItem(placement: .topBarLeading) { FeedbackButton() }
+                if model.navIsList && !model.items.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) { Button(t("Select")) { model.selecting = true; model.picked = [] } }
+                }
+            }
             #else
             ToolbarItem(placement: .automatic) { FeedbackButton() }
             ToolbarItem(placement: .primaryAction) {
@@ -342,13 +420,20 @@ struct ListToolbar: ViewModifier {
                     .disabled(model.accounts.isEmpty)
             }
             #endif
-            ToolbarItem(placement: .primaryAction) {
-                Button { model.newItem() } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("New item")
-                    #if os(macOS)
-                    .help(t("New item"))
-                    #endif
-                    .disabled(model.accounts.isEmpty)
+            if case .tag(let tag)? = model.nav, !model.selecting {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu { TagMenuItems(tag: tag) } label: { Image(systemName: "ellipsis.circle") }.accessibilityLabel(t("More actions"))
+                }
+            }
+            if !model.selecting {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { model.newItem() } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("New item")
+                        #if os(macOS)
+                        .help(t("New item"))
+                        #endif
+                        .disabled(model.accounts.isEmpty)
+                }
             }
             #if os(iOS)
             if model.syncing || model.saving > 0 {
@@ -369,32 +454,51 @@ struct ListToolbar: ViewModifier {
 
 struct Sidebar: View {
     @EnvironmentObject var model: AppModel
+    /// The vault a drag is over, which takes the items.
+    @State private var target: String?
+
+    private func counted(_ name: String, icon: String, _ n: Int) -> some View {
+        Label {
+            HStack {
+                Text(verbatim: name)
+                Spacer()
+                Text(verbatim: "\(n)").foregroundStyle(Palette.muted).font(.caption)
+            }
+        } icon: {
+            Image(systemName: icon)
+        }
+    }
 
     var body: some View {
         List(selection: $model.nav) {
             Section {
                 Label("All items", systemImage: "square.stack").tag(Nav.all)
                 Label("Favorites", systemImage: "star").tag(Nav.favorites)
+                // A row per kind the vaults hold, counting what's outside Archive.
+                ForEach(model.kinds, id: \.name) { k in
+                    counted(kindPlural(k.name), icon: kindIcon(k.name), k.n).tag(Nav.kind(k.name))
+                }
             }
             ForEach(model.accounts, id: \.id) { a in
                 Section(model.accounts.count > 1 ? "\(a.username)@\(a.server.components(separatedBy: "://").last ?? "")" : t("Vaults")) {
                     ForEach(model.vaults.filter { $0.accountId == a.id }, id: \.key) { v in
-                        Label {
-                            HStack {
-                                Text(vaultName(v.name))
-                                Spacer()
-                                Text(verbatim: "\(v.itemCount)").foregroundStyle(Palette.muted).font(.caption)
-                            }
-                        } icon: {
-                            Image(systemName: v.members.count > 1 ? "person.2" : "lock")
-                        }
-                        .tag(Nav.vault(account: v.accountId, id: v.id))
+                        counted(vaultName(v.name), icon: v.members.count > 1 ? "person.2" : "lock", Int(v.itemCount))
+                            .tag(Nav.vault(account: v.accountId, id: v.id))
+                            // Items dragged from the list move here (UI.md "Selecting many"): the vault under the pointer lights up.
+                            .onDrop(of: [UTType(exportedAs: AppModel.dragType)], isTargeted: Binding(get: { target == v.key }, set: { over in
+                                if over, model.dragging.map({ model.canTake(v, $0.refs) }) == true { target = v.key } else if target == v.key { target = nil }
+                            })) { model.drop($0, on: v) }
+                            .listRowBackground(target == v.key ? RoundedRectangle(cornerRadius: 6).fill(Palette.accent.opacity(0.3)) : nil)
                     }
                 }
             }
-            if !model.tags.isEmpty {
+            if !model.tagCounts.isEmpty {
                 Section("Tags") {
-                    ForEach(model.tags, id: \.self) { t in Label(t, systemImage: "tag").tag(Nav.tag(t)) }
+                    ForEach(model.tagCounts, id: \.name) { tag in
+                        counted(tag.name, icon: "tag", tag.n)
+                            .tag(Nav.tag(tag.name))
+                            .contextMenu { TagMenuItems(tag: tag.name) }
+                    }
                 }
             }
             Section {
@@ -446,9 +550,13 @@ struct ItemList: View {
     @EnvironmentObject var model: AppModel
     @FocusState private var searchFocused: Bool
     @State private var importing = false
+    @State private var choosing = false
     /// A letter typed in the list moved the keyboard to the search: its caret goes after the text once it's there.
     @State private var caretPending = false
     @Environment(\.split) private var split
+    #if os(macOS)
+    @Environment(\.controlActiveState) private var active
+    #endif
 
     var body: some View {
         let favorites = model.nav == .all && model.query.isEmpty ? model.items.filter(\.favorite) : []
@@ -457,7 +565,8 @@ struct ItemList: View {
             if emptyHere {
                 EmptyItems(importing: $importing)
             } else {
-                List(selection: split ? $model.selection : .constant(nil)) {
+                // Beside the item, a click opens one and ⌘-click or ⇧-click picks several; on a phone, *Select*'s taps.
+                List(selection: split || model.selecting ? model.listSelection : .constant(Set<String>())) {
                     if !favorites.isEmpty {
                         Section("Favorites") { ForEach(favorites, id: \.key) { row($0) } }
                     }
@@ -473,6 +582,7 @@ struct ItemList: View {
                 }
                 #if os(iOS)
                 .listStyle(.insetGrouped)
+                .environment(\.editMode, model.selecting ? .constant(.active) : nil)
                 #else
                 // Typing in the list goes to the search; Escape clears it (UI.md "Keyboard-first").
                 .onKeyPress(phases: .down) { press in typed(press) }
@@ -482,6 +592,14 @@ struct ItemList: View {
                 .background(Palette.bg)
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // A phone's selection: what the item pane offers beside the list.
+            if model.selecting && !split { selectionBar }
+        }
+        .modifier(MoveMany(isPresented: $choosing, refs: model.pickedRefs))
+        // ⌘A selects only while a list is on screen.
+        .onAppear { model.listsShown += 1 }
+        .onDisappear { model.listsShown -= 1 }
         .safeAreaInset(edge: .top, spacing: 0) {
             if split {
                 VStack(spacing: 0) {
@@ -504,13 +622,34 @@ struct ItemList: View {
             if f { searchFocused = true; model.focusSearch = false }
         }
         .onChange(of: searchFocused) { _, f in
-            model.searching = f
             #if os(macOS)
+            // Only while this window has the keyboard: ⌘A in Settings or a sheet is that field's.
+            model.searching = f && active == .key
             if f && caretPending { caretPending = false; Desktop.caretToEnd() }
+            #else
+            model.searching = f
             #endif
         }
+        #if os(macOS)
+        .onChange(of: active) { _, a in model.searching = searchFocused && a == .key }
+        #endif
         // Into starts on the vault in view.
         .sheet(isPresented: $importing) { ImportView(shown: model.vaultInView) }
+    }
+
+    /// Under the list while selecting on a phone: *Move to vault…* and *Delete*, for every item picked.
+    private var selectionBar: some View {
+        let refs = model.pickedRefs
+        // Read-only vaults' items can be neither; one move at a time.
+        let off = !refs.contains { model.canEdit($0) }
+        return HStack {
+            Button(t("Move to vault…")) { choosing = true }.disabled(off || model.moving != nil)
+            Spacer()
+            Button(t("Delete"), role: .destructive) { model.deleteMany(refs) }.disabled(off || model.deleting)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.bar)
     }
 
     /// The empty state in the list's place. On the Mac it shows in the item pane instead (`SplitHome.detail`), or in
@@ -533,6 +672,8 @@ struct ItemList: View {
 
     #if os(macOS)
     private func clearSearch() {
+        // Several picked: Escape goes back to one first (UI.md "Selecting many").
+        if model.picked.count > 1 { model.endSelection(); return }
         model.query = ""
         model.searchHeld = false
     }
@@ -580,7 +721,8 @@ struct ItemList: View {
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
             let keys = model.shownKeys
             guard !keys.isEmpty else { return .ignored }
-            let i = model.selection.flatMap { keys.firstIndex(of: $0) } ?? -1
+            // (Several picked: from the first of them.)
+            let i = (model.selection ?? keys.first { model.picked.contains($0) }).flatMap { keys.firstIndex(of: $0) } ?? -1
             model.selection = keys[min(max(i + (press.key == .upArrow ? -1 : 1), 0), keys.count - 1)]
             return .handled
         }
@@ -590,14 +732,19 @@ struct ItemList: View {
     @ViewBuilder
     private func row(_ s: ItemSummary) -> some View {
         Group {
-            if split {
+            if split && model.nav != .trash {
+                // Onto a vault in the sidebar: the item, or the selection it's part of.
+                // (`draggable` starts no drag in a Mac list.)
+                ItemRow(item: s).onDrag { model.startDrag(s) } preview: { DragLabel(item: s, count: model.dragRefs(s).count) }
+            } else if split || model.selecting {
                 ItemRow(item: s)
             } else {
                 NavigationLink(value: s.ref) { ItemRow(item: s) }
             }
         }
         .tag(s.key)
-        .listRowBackground(Palette.surface)
+        // The row's own background hides the list's highlight: the selected ones are tinted here.
+        .listRowBackground(split && model.listSelection.wrappedValue.contains(s.key) ? Palette.accent.opacity(0.22) : Palette.surface)
         .contextMenu { QuickActions(item: s) }
         .swipeActions(edge: .leading) {
             if s.hasPassword {
@@ -621,11 +768,73 @@ struct ItemList: View {
     }
 }
 
+/// What the pointer carries in a drag onto a vault: the item's title, or how many.
+private struct DragLabel: View {
+    let item: ItemSummary
+    let count: Int
+
+    var body: some View {
+        let n = count
+        Label(n == 1 ? (item.title.isEmpty ? t("Untitled") : item.title) : t("{n} items", n: n), systemImage: n == 1 ? kindIcon(item.kind) : "square.stack")
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Palette.surface, in: Capsule())
+    }
+}
+
+/// The item pane with several items selected: how many, and what can be done to all of them.
+struct ManySelected: View {
+    @EnvironmentObject var model: AppModel
+    @State private var choosing = false
+
+    var body: some View {
+        let refs = model.pickedRefs
+        // Read-only vaults' items can be neither; one move at a time.
+        let off = !refs.contains { model.canEdit($0) }
+        VStack(spacing: 16) {
+            Image(systemName: "checkmark.circle").font(.system(size: 40, weight: .light)).foregroundStyle(Palette.accent)
+            Text(t("{n} items selected", n: refs.count)).font(.title3.weight(.semibold)).foregroundStyle(Palette.fg)
+            #if os(macOS)
+            Text(t("⌘+click adds or removes an item, and Shift+click selects a range. Escape goes back to one."))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Palette.muted)
+                .frame(maxWidth: 320)
+            #endif
+            HStack(spacing: 12) {
+                Button(t("Move to vault…")) { choosing = true }.disabled(off || model.moving != nil)
+                Button(t("Delete"), role: .destructive) { model.deleteMany(refs) }.disabled(off || model.deleting)
+            }
+            .buttonStyle(.bordered)
+        }
+        // Escape anywhere in the window goes back to one item.
+        .background { Button("") { model.endSelection() }.keyboardShortcut(.cancelAction).opacity(0).accessibilityHidden(true) }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.bg)
+        .modifier(MoveMany(isPresented: $choosing, refs: refs))
+    }
+}
+
 private struct PhoneSearch: ViewModifier {
     let enabled: Bool
     @Binding var query: String
     func body(content: Content) -> some View {
-        if enabled { content.searchable(text: $query, prompt: t("Search")) } else { content }
+        if enabled { content.background(SearchWatch()).searchable(text: $query, prompt: t("Search")) } else { content }
+    }
+}
+
+/// The phone's search field has the keyboard: its ⌘A selects text, not items.
+private struct SearchWatch: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.isSearching) private var searching
+    /// The list swaps with its empty state as results come and go: only the newest watcher speaks.
+    @State private var id = UUID()
+    var body: some View {
+        Color.clear
+            .onChange(of: searching) { _, s in model.searching = s }
+            .onAppear { model.searchWatch = id; model.searching = searching }
+            // Gone (an item opened over it, a fold): nothing here has the keyboard.
+            .onDisappear { if model.searchWatch == id { model.searching = false } }
     }
 }
 

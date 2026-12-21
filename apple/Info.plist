@@ -18,6 +18,20 @@
 	<array>
 		<string>A0000006472F0001</string>
 	</array>
+	<!-- An item dragged onto a vault in the sidebar (Home.swift): only this app reads it. -->
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.borodutch.plaintext.drag</string>
+			<key>UTTypeDescription</key>
+			<string>Plaintext items</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Plaintext connects to the server you or your family run on your network.</string>
 </dict>

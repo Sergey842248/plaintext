@@ -138,6 +138,30 @@ final class PlaintextTests: XCTestCase {
         XCTAssertTrue(offersSeats(team(paid: true, bought: false), linkOut: false))
     }
 
+    /// The sidebar's kinds (in the core's order) and tags (by name, whatever the case), each with how many.
+    func testKindsAndTags() {
+        func item(_ kind: String, _ tags: [String]) -> ItemSummary {
+            ItemSummary(accountId: "a", vaultId: "v", vaultName: "", id: UUID().uuidString, kind: kind, title: "", subtitle: "", favorite: false, archived: false, trashed: 0, hasUsername: false, hasPassword: false, hasTotp: false, tags: tags, updated: 0, brand: "", iconHost: "")
+        }
+        let (kinds, tags) = AppModel.kindsAndTags([item("note", ["work"]), item("login", ["Home", "work"]), item("login", []), item("newer", ["b"])], order: itemKinds().map(\.id))
+        XCTAssertEqual(kinds, [Count(name: "login", n: 2), Count(name: "note", n: 1), Count(name: "newer", n: 1)])
+        XCTAssertEqual(tags, [Count(name: "b", n: 1), Count(name: "Home", n: 1), Count(name: "work", n: 2)])
+    }
+
+    /// A click picks one item, ⌘-click several, and Recently Deleted one at a time (UI.md "Selecting many").
+    func testListSelection() {
+        func pick(_ s: Set<String>, selecting: Bool = false, trash: Bool = false, open: String? = nil) -> String {
+            let (o, p) = AppModel.pick(s, selecting: selecting, oneAtATime: trash, open: open)
+            return "\(o ?? "-") \(p.sorted())"
+        }
+        XCTAssertEqual(pick(["a"]), "a []")
+        XCTAssertEqual(pick([]), "- []")
+        XCTAssertEqual(pick(["a", "b"], open: "a"), "- [\"a\", \"b\"]")
+        XCTAssertEqual(pick(["c"], selecting: true, open: "a"), "a [\"c\"]")
+        XCTAssertEqual(pick(["a", "b"], trash: true, open: "a"), "b []")
+        XCTAssertEqual(pick(["a", "b", "c"], trash: true, open: "a"), "a []")
+    }
+
     @MainActor
     func testLockedAppHasNothing() {
         let app = PlaintextApp(dir: NSTemporaryDirectory() + UUID().uuidString, device: "test")
