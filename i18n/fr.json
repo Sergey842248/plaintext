@@ -2661,8 +2661,6 @@
  "{title}: you can only view its vault.": "{title} : vous pouvez seulement consulter son coffre.",
  "{title}: {error}": "{title} : {error}",
  "{type} file": "Fichier {type}",
- "{vault}: {role}": "{vault} : {role}",
- "{vault}: {role}, until {date}": "{vault} : {role}, jusqu’au {date}",
  "{what} added": "Champ « {what} » ajouté",
  "{what} changed": "Champ « {what} » modifié",
  "{what} removed": "Champ « {what} » supprimé",

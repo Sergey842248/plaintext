@@ -2929,8 +2929,6 @@
  "{title}: you can only view its vault.": "{title}: يمكنك عرض خزنته فقط.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "ملف {type}",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}، حتى {date}",
  "{what} added": "تمت إضافة {what}",
  "{what} changed": "تم تغيير {what}",
  "{what} removed": "تمت إزالة {what}",

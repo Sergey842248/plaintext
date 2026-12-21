@@ -1250,6 +1250,9 @@ sealed class HomeScreen : IScreen
         Layout(view.ActualWidth);
     }
 
+    /// <summary>The Inbox, from a Windows notification.</summary>
+    public void ShowInbox() => Show(Pane.Inbox);
+
     /// <summary>The Inbox, Vaults and sharing, or Agents, in the detail pane, opened afresh. No item stays selected, so Ctrl+C copies nothing hidden.</summary>
     void Show(Pane p)
     {

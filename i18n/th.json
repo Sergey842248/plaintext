@@ -2594,8 +2594,6 @@
  "{title}: you can only view its vault.": "{title}: คุณดูตู้นิรภัยของรายการนี้ได้อย่างเดียว",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "ไฟล์ {type}",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role} ถึง {date}",
  "{what} added": "เพิ่ม {what} แล้ว",
  "{what} changed": "เปลี่ยน {what} แล้ว",
  "{what} removed": "นำ {what} ออกแล้ว",

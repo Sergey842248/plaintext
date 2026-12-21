@@ -289,7 +289,7 @@ internal sealed partial class Model
         Known = (KnownAccount[])[.. Known.Where(x => x.Id != k.Id && x.Name != k.Name), k];
         // The account exists on the server now: a failed write (a full disk) still leaves the kit step to show.
         var saved = Saved(() => Store.Known = Known);
-        foreach (var o in old) { inbox.Remove(o.Id); saved &= Saved(() => Store.Forget(o.Id)); }
+        foreach (var o in old) { inbox.Remove(o.Id); approvals.Remove(o.Id); saved &= Saved(() => Store.Forget(o.Id)); }
         saved &= Saved(() => Store.SaveSecretKey(info.Id, secretKey));
         if (unlock != null) saved &= Saved(() => RecordSession(info.Id, Ffi.SessionId(unlock.Token)));
         if (!saved) Warn(Lf("This PC couldn't store the Secret Key of {name}. Keep its Emergency Kit: you'll need it to sign in here again.", ("name", k.Name)));
@@ -651,6 +651,7 @@ internal sealed partial class Model
                 try { await Task.Delay(15_000, cts.Token); } catch (OperationCanceledException) { return; }
                 var minutes = Store.AutoLockMinutes;
                 if (minutes > 0 && DateTime.UtcNow - lastTouch > TimeSpan.FromMinutes(minutes)) Lock();
+                else PollApprovals();
             }
         }
     }
@@ -715,6 +716,7 @@ internal sealed partial class Model
         // and then a little later.
         if (keepClipboard) _ = WipeLater(++wipeAt); else WipeOpened();
         inbox.Clear();
+        approvals.Clear();
         Filter = new Filter.All();
         Query = "";
         Wipe(ref helloKey);
@@ -764,6 +766,7 @@ internal sealed partial class Model
             unseenCodes.Remove(id);
             Known = (KnownAccount[])[.. Known.Where(k => k.Id != id)];
             inbox.Remove(id);
+            approvals.Remove(id);
             saved &= Saved(() => Store.Known = Known);
             if (!saved) Warn(Lf("This PC couldn't save that it signed out of {name}, so it may show the account again after a restart. If it does, free some disk space and sign out of it again.", ("name", account.Name)));
             if (Known.Count == 0)
@@ -1083,20 +1086,23 @@ internal sealed partial class Model
             {
                 Core.Sync(id);
                 InboxEntry[]? box = null;
-                try { box = Core.Inbox(id); } catch (Exception) { } // the Inbox keeps what it had
-                return (id, (Exception?)null, box);
+                AgentApproval[]? asks = null;
+                try { box = Core.Inbox(id); asks = Core.Approvals(id); } catch (Exception) { } // the Inbox keeps what it had
+                return (id, (Exception?)null, box, asks);
             }
             catch (Exception x)
             {
-                return (id, x, (InboxEntry[]?)null);
+                return (id, x, (InboxEntry[]?)null, (AgentApproval[]?)null);
             }
         })));
         Exception? first = null;
         var wasAsked = syncAsked;
         syncAsked = false;
-        foreach (var (id, err, box) in results)
+        if (epoch == e) approvalsRead = DateTime.UtcNow;
+        foreach (var (id, err, box, asks) in results)
         {
             if (box != null && epoch == e && Known.Any(k => k.Id == id)) inbox[id] = [.. box.Where(x => !droppedInbox.Contains(x.Id))];
+            if (asks != null && epoch == e && Known.Any(k => k.Id == id)) SetApprovals(id, [.. asks.Where(x => !droppedInbox.Contains(x.Id))]);
             switch (err)
             {
                 case null or PlaintextException.Locked: break;
@@ -1111,6 +1117,7 @@ internal sealed partial class Model
                         Saved(() => Store.ForgetSession(id));
                     }
                     inbox.Remove(id);
+                    approvals.Remove(id);
                     // Named: a Windows Hello unlock opens every account before this sync finds which one was signed out.
                     first ??= KnownAccount(id) is { } k ? new UserError(Lf("{name} was signed out. Enter its password to sign in again.", ("name", k.Name))) : err;
                     break;

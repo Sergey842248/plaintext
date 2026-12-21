@@ -163,6 +163,11 @@ sealed class MainWindow : Window
             queued = true;
             DispatcherQueue.TryEnqueue(() => { queued = false; Render(); });
         };
+        // An agent's session waiting at a vault set to Ask me first: a Windows notification that opens the Inbox (the
+        // Inbox's badge and count show it anyway).
+        Model.NewApproval += x => DispatcherQueue.TryEnqueue(() => tray?.Notify(L("Allow or turn down this session in Plaintext's Inbox."),
+            x.VaultName.Length > 0 ? Lf("{name} asks to open {vault}", ("name", x.Agent), ("vault", Text.VaultName(x.VaultName))) : Lf("{name} asks to open a vault", ("name", x.Agent)),
+            () => { Raise(); if (screen is HomeScreen h) h.ShowInbox(); }, x.Id));
         Render();
         _ = Init();
         Screenshots.Watch(root, "shot.txt");
@@ -200,8 +205,7 @@ sealed class MainWindow : Window
     /// <summary>Something to tell the person while no Plaintext window may be showing: a Windows notification from the icon.</summary>
     public void Notify(string text)
     {
-        if (tray != null) tray.Notify(text);
-        else Model.Say(text);
+        if (tray?.Notify(text) != true) Model.Say(text);
     }
 
     async Task Init()
@@ -251,6 +255,7 @@ sealed class MainWindow : Window
         }
         else if (!running) progress.Visibility = Visibility.Collapsed;
         badge.Show(Model.Locked ? 0 : Model.InboxCount);
+        if (tray?.Approval is { } asked && (Model.Locked || !Model.Accounts.Any(a => Model.Approvals(a.Id).Any(x => x.Id == asked)))) tray.Withdraw();
         banner.Message = Model.Banner ?? "";
         banner.IsOpen = Model.Banner != null;
         // A sync problem about one vault offers to leave it (one this account can't open, say), or to review the changes

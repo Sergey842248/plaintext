@@ -2594,8 +2594,6 @@
  "{title}: you can only view its vault.": "{title}: Anda hanya dapat melihat brankasnya.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "File {type}",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}, hingga {date}",
  "{what} added": "{what} ditambahkan",
  "{what} changed": "{what} diubah",
  "{what} removed": "{what} dihapus",

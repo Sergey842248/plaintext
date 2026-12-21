@@ -73,9 +73,12 @@ The sidebar's **Vaults and sharing** lists each account's vaults. A vault you ma
 can view, edit or manage it, for good or until a date, and its members show who is verified. **Verify** compares
 fingerprints, shows your code for them to scan, and reads theirs from the webcam, the screen, an image or a paste.
 Admins (and everyone on an open server) also get **Invite someone** there. An item's **Share** sends it to a person's
-Inbox or makes a link. The **Inbox** (Ctrl+I) shows what people sent you and your agents' requests for access, and
-its count also shows on Plaintext's taskbar button while it's unlocked. **Agents** makes agents, gives and takes their
-vaults, and turns them off.
+Inbox or makes a link. The **Inbox** (Ctrl+I) shows what people sent you, your agents' requests for access and their sessions waiting at a
+vault set to **Ask me first** (with **Allow** and **Turn down**, checked every 30 seconds while unlocked, each new one
+also a Windows notification from the notification-area icon that opens the Inbox), and its count also shows on
+Plaintext's taskbar button while it's unlocked. **Agents** makes agents, with what each may see and change in every
+vault it gets, its tags, Ask me first, comparing values and an expiry; each agent's page changes or takes away its
+vaults, gives it more, shows its activity and its child agents, and turns it off or removes it.
 
 ## Build
 

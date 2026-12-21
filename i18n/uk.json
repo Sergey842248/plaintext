@@ -2795,8 +2795,6 @@
  "{title}: you can only view its vault.": "{title}: сейф цього запису доступний вам лише для перегляду.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "Файл {type}",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}, до {date}",
  "{what} added": "{what} додано",
  "{what} changed": "{what} змінено",
  "{what} removed": "{what} вилучено",

@@ -789,13 +789,55 @@ Check(mb.BannerVault() == null && mb.Account(bob)!.ProblemUnsent.All(x => x == n
 Check(await mb.UnsentChanges(bob, family) == null, "with nothing left to review");
 await m.Call(c => c.Revoke(acct, family, "bob"));
 Check((await m.Call(c => c.Members(acct, family))).All(x => x.Username != "bob"), "removing bob takes him off the vault");
-var newAgent = await m.Call(c => c.CreateAgent(acct, "deploy-bot", family, Role.Reader, Model.ExpiresAt(604_800)));
+var ci = await m.Call(c => c.CreateVault(acct, "CI"));
+m.Reload();
+var useAdd = new AgentPolicy(AgentContents.Use, AgentChanges.Add, ["deploy"], true, false);
+var newAgent = await m.Call(c => c.CreateAgentWith(acct, "deploy-bot", [new VaultGrant(family, Model.StartPolicy), new VaultGrant(ci, useAdd)], Model.ExpiresAt(604_800)));
 Check(newAgent.Key.StartsWith("ptk_") && newAgent.Warning == null, "a new agent's key, shown once");
 var agents = await m.Call(c => c.Agents(acct));
-Check(agents.Length == 1 && agents[0].Name == "deploy-bot" && !agents[0].Disabled && agents[0].Access[0].VaultId == family && agents[0].Access[0].Role == Role.Reader,
-    "the agent can view the vault it was given");
-await m.Call(c => c.DisableUser(acct, "deploy-bot"));
-Check((await m.Call(c => c.Agents(acct)))[0].Disabled, "turned off, its key stops working");
+var famAccess = agents[0].Access.Single(x => x.VaultId == family);
+var ciAccess = agents[0].Access.Single(x => x.VaultId == ci);
+Check(agents.Length == 1 && agents[0].Name == "deploy-bot" && !agents[0].Disabled && agents[0].Access.Length == 2 && famAccess.Expires > 0
+    && Model.Same(famAccess.Policy, Model.StartPolicy) && Model.Same(ciAccess.Policy, useAdd) && !Model.Same(ciAccess.Policy, useAdd with { Tags = ["prod"] }),
+    "New agent gives each ticked vault its own access, with the expiry");
+Check(Text.Policy(ciAccess.Policy, null, false) == "Uses without seeing · adds items · tagged deploy · asks you first"
+    && Text.Policy(ciAccess.Policy, null, true).Contains("\nOnly items tagged deploy")
+    && Text.PolicyRest(new AgentPolicy(AgentContents.See, AgentChanges.Delete, [], false, true), null, false) == " · edits and deletes",
+    "an access in words, as agent_policy_summary says it (comparing only with names only)");
+Check(Text.Policy(ciAccess.Policy, null, false) == "U" + Ffi.AgentPolicySummary(ciAccess.Policy)[1..], "the same words as the core's");
+Check(Model.TypedTags(" ci, ,prod ").SequenceEqual(["ci", "prod"]), "tags as typed");
+var names = new AgentPolicy(AgentContents.Names, AgentChanges.None, [], false, true);
+await m.Call(c => c.SetAgentAccess(acct, ci, "deploy-bot", names, null));
+ciAccess = (await m.Call(c => c.Agents(acct)))[0].Access.Single(x => x.VaultId == ci);
+Check(Model.Same(ciAccess.Policy, names) && ciAccess.Expires == null && Text.Policy(names, null, false) == "Names only · no changes · compares values", "Change sets what it may do in one vault");
+Check(Model.Activity(agents[0] with { Activity = [new AgentEvent(9, 1, "CI", "", "a"), new AgentEvent(7, 1, "CI", "", "b")], MoreActivity = true },
+        [new AgentEvent(7, 1, "CI", "", "b"), new AgentEvent(5, 1, "CI", "", "c")], false) is var (evs, more) && evs.Select(e => e.Seq).SequenceEqual((ulong[])[9, 7, 5]) && !more,
+    "Load more adds older events without repeats, and says when none are left");
+Check(Model.Activity(agents[0] with { Activity = [], MoreActivity = false }, [], false).Events.Length == 0, "no activity yet");
+Check(!(await m.Call(c => c.AgentActivity(acct, "deploy-bot", 1_000_000))).More, "Load more reads a page");
+await m.Call(c => c.ClearAgentActivity(acct, "deploy-bot"));
+
+// Ask me first: a session waiting is counted in the Inbox, notified once, and gone when answered.
+Check((await m.Call(c => c.Approvals(acct))).Length == 0, "no session waits yet");
+var notified = new List<string>();
+m.NewApproval += x => notified.Add(x.Id);
+var inboxBefore = m.InboxCount;
+var ask = new AgentApproval("00ff", "deploy-bot", ci, "CI", 1, "4821");
+m.SetApprovals(acct, [ask]);
+m.SetApprovals(acct, [ask]);
+Check(m.InboxCount == inboxBefore + 1 && notified.SequenceEqual(["00ff"]), "a waiting session counts in the Inbox's badge, and notifies once");
+Check(!await m.AnswerApproval(acct, "00ff", true) && m.Approvals(acct).Length == 0 && m.InboxCount == inboxBefore, "one not waiting any more leaves the Inbox, and says so");
+m.SetApprovals(acct, [ask]);
+m.DropApproval(acct, "00ff", answered: true);
+Check(m.Approvals(acct).Length == 0, "answered, it's gone at once");
+m.SetApprovals(acct, [ask]);
+Check(notified.Count == 3, "and one back again notifies again");
+m.SetApprovals(acct, []);
+
+// Remove agent: off, then out of each vault this account manages.
+Check(await m.RemoveAgent(acct, "deploy-bot", false, [(family, "Family"), (ci, "CI"), ("00", "Gone")]) is ["Gone"], "Remove turns it off and takes it out of each vault, naming the one that failed");
+var removed = (await m.Call(c => c.Agents(acct)))[0];
+Check(removed.Disabled && removed.Access.Length == 0 && Model.Listed([removed]).Length == 0, "removed, it's gone from the list");
 Check(Text.RoleName(Role.Owner) == "Can manage" && Text.RoleName(null) == "Access ended", "roles as the apps word them");
 
 // ----- Teams: Remove against the server, then its steps against stand-ins -----

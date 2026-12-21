@@ -2661,8 +2661,6 @@
  "{title}: you can only view its vault.": "{title}: du kan bara visa dess valv.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "{type}-fil",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}, till {date}",
  "{what} added": "{what} har lagts till",
  "{what} changed": "{what} har ändrats",
  "{what} removed": "{what} har tagits bort",

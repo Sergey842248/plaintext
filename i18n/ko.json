@@ -2594,8 +2594,6 @@
  "{title}: you can only view its vault.": "{title}: 이 항목의 보관함은 보기만 할 수 있어요.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "{type} 파일",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}, {date}까지",
  "{what} added": "{what} 추가됨",
  "{what} changed": "{what} 변경됨",
  "{what} removed": "{what} 제거됨",

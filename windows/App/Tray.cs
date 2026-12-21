@@ -12,7 +12,7 @@ sealed class Tray : IDisposable
 {
     const uint Callback = 0x8000 + 1; // WM_APP + 1
     const int HotkeyId = 1;
-    const uint WM_HOTKEY = 0x312, WM_CONTEXTMENU = 0x7B, NIN_SELECT = 0x400, NIN_KEYSELECT = 0x401;
+    const uint WM_HOTKEY = 0x312, WM_CONTEXTMENU = 0x7B, NIN_SELECT = 0x400, NIN_KEYSELECT = 0x401, NIN_BALLOONUSERCLICK = 0x405;
     static readonly uint TaskbarCreated = RegisterWindowMessage("TaskbarCreated");
 
     readonly IntPtr hwnd;
@@ -93,15 +93,38 @@ sealed class Tray : IDisposable
         szInfoTitle = "",
     };
 
-    /// <summary>A Windows notification from the icon, for what Quick Access couldn't do once it had closed.</summary>
-    public void Notify(string text)
+    /// <summary>What a click on the last notification does (an agent's session waiting: open the Inbox).</summary>
+    Action? clicked;
+
+    /// <summary>The waiting session the last notification is about, until it's withdrawn.</summary>
+    public string? Approval { get; private set; }
+
+    /// <summary>
+    /// A Windows notification from the icon: for what Quick Access couldn't do once it had closed (a warning), or with
+    /// <paramref name="title"/> news that <paramref name="click"/> opens. False when there's no icon to show it from.
+    /// </summary>
+    public bool Notify(string text, string? title = null, Action? click = null, string? approval = null)
     {
-        if (!Shown) { window.Model.Say(text); return; }
+        if (!Shown) return false;
         var d = Data();
         d.uFlags = 0x10; // NIF_INFO
-        d.szInfoTitle = "Plaintext";
+        d.szInfoTitle = title ?? "Plaintext";
         d.szInfo = text;
-        d.dwInfoFlags = 0x2; // NIIF_WARNING
+        d.dwInfoFlags = title == null ? 0x2u /* NIIF_WARNING */ : 0x4u /* NIIF_USER: the app's icon */;
+        d.hBalloonIcon = icon;
+        clicked = click;
+        Approval = approval;
+        return Shell_NotifyIcon(1 /* NIM_MODIFY */, ref d);
+    }
+
+    /// <summary>Take back the notification about a waiting session once it's answered, gone or locked away (Linux withdraws its too).</summary>
+    public void Withdraw()
+    {
+        Approval = null;
+        clicked = null;
+        if (!Shown) return;
+        var d = Data();
+        d.uFlags = 0x10; // NIF_INFO with no text: the balloon goes
         Shell_NotifyIcon(1 /* NIM_MODIFY */, ref d);
     }
 
@@ -123,6 +146,7 @@ sealed class Tray : IDisposable
         switch ((uint)(l.ToInt64() & 0xFFFF))
         {
             case NIN_SELECT or NIN_KEYSELECT: window.DispatcherQueue.TryEnqueue(window.Raise); break;
+            case NIN_BALLOONUSERCLICK: if (clicked is { } c) window.DispatcherQueue.TryEnqueue(() => c()); else window.DispatcherQueue.TryEnqueue(window.Raise); break;
             case WM_CONTEXTMENU: Menu(); break;
         }
         return true;

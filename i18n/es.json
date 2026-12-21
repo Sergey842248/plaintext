@@ -2661,8 +2661,6 @@
  "{title}: you can only view its vault.": "{title}: solo puedes ver su bóveda.",
  "{title}: {error}": "{title}: {error}",
  "{type} file": "Archivo {type}",
- "{vault}: {role}": "{vault}: {role}",
- "{vault}: {role}, until {date}": "{vault}: {role}, hasta el {date}",
  "{what} added": "Campo “{what}” añadido",
  "{what} changed": "Campo “{what}” modificado",
  "{what} removed": "Campo “{what}” eliminado",

@@ -12,8 +12,8 @@ internal sealed partial class Model
     /// <summary>An unlocked account's Inbox, newest first, as the last sync found it.</summary>
     public InboxEntry[] Inbox(string account) => inbox.GetValueOrDefault(account) ?? [];
 
-    /// <summary>The Inbox's badge: what can be acted on (an unreadable entry has no id), over the unlocked accounts.</summary>
-    public int InboxCount => Accounts.Sum(a => Inbox(a.Id).Count(x => x.Id.Length > 0));
+    /// <summary>The Inbox's badge: what can be acted on (an unreadable entry has no id) and the agents' sessions waiting, over the unlocked accounts.</summary>
+    public int InboxCount => Accounts.Sum(a => Inbox(a.Id).Count(x => x.Id.Length > 0) + Approvals(a.Id).Length);
 
     /// <summary>Saved or dismissed: off the Inbox now, not after the next sync.</summary>
     public void DropInbox(string account, string id)

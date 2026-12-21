@@ -2594,8 +2594,6 @@
  "{title}: you can only view its vault.": "{title}：保管庫は閲覧のみ可能です。",
  "{title}: {error}": "{title}：{error}",
  "{type} file": "{type}ファイル",
- "{vault}: {role}": "{vault}：{role}",
- "{vault}: {role}, until {date}": "{vault}：{role}、{date}まで",
  "{what} added": "{what}を追加",
  "{what} changed": "{what}を変更",
  "{what} removed": "{what}を削除",

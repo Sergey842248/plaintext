@@ -2594,8 +2594,6 @@
  "{title}: you can only view its vault.": "{title}：你只能檢視它所在的保險庫。",
  "{title}: {error}": "{title}：{error}",
  "{type} file": "{type} 檔案",
- "{vault}: {role}": "{vault}：{role}",
- "{vault}: {role}, until {date}": "{vault}：{role}，直到 {date}",
  "{what} added": "已新增 {what}",
  "{what} changed": "已變更 {what}",
  "{what} removed": "已移除 {what}",

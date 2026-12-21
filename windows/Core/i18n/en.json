@@ -27,6 +27,14 @@
 "one": "Inbox, {n}",
 "other": "Inbox, {n}"
 },
+"Its key stops working everywhere, and the {n} vaults it's in get new keys.": {
+"one": "Its key stops working everywhere, and the {n} vault it's in gets a new key.",
+"other": "Its key stops working everywhere, and the {n} vaults it's in get new keys."
+},
+"Its {n} child agents go too, with their copies.": {
+"one": "Its {n} child agent goes too, with its copies.",
+"other": "Its {n} child agents go too, with their copies."
+},
 "Move {n} items to:": {
 "one": "Move {n} item to:",
 "other": "Move {n} items to:"
@@ -99,6 +107,10 @@
 "one": "{label} · {n} bit",
 "other": "{label} · {n} bits"
 },
+"{n} child agents": {
+"one": "{n} child agent",
+"other": "{n} child agents"
+},
 "{n} items": {
 "one": "{n} item",
 "other": "{n} items"
@@ -142,6 +154,10 @@
 "{n} seconds left": {
 "one": "{n} second left",
 "other": "{n} seconds left"
+},
+"{n} vaults": {
+"one": "{n} vault",
+"other": "{n} vaults"
 },
 "{n} websites added": {
 "one": "{n} website added",

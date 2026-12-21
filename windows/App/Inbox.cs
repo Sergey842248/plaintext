@@ -7,8 +7,9 @@ using static Plaintext.Ui;
 namespace Plaintext;
 
 /// <summary>
-/// The Inbox: items people sent (Save to vault, Dismiss) and your agents' access requests (Give access to a vault…,
-/// Send an item…, Dismiss), newest first, read with every sync.
+/// The Inbox: your agents' sessions waiting at a vault set to Ask me first (Allow, Turn down), then items people sent
+/// (Save to vault, Dismiss) and your agents' access requests (Give access to a vault…, Send an item…, Dismiss), newest
+/// first, read with every sync (the sessions also every 30 seconds).
 /// </summary>
 sealed class InboxPage
 {
@@ -30,14 +31,14 @@ sealed class InboxPage
     /// <summary>Drawn again only when what it shows changed, so a sync doesn't close an open menu.</summary>
     public void Refresh()
     {
-        var now = string.Join("|", model.Accounts.Select(a => a.Id + ":" + string.Join(",", model.Inbox(a.Id).Select(e => e.Id + e.Verified))))
+        var now = string.Join("|", model.Accounts.Select(a => a.Id + ":" + string.Join(",", model.Inbox(a.Id).Select(e => e.Id + e.Verified)) + "/" + string.Join(",", model.Approvals(a.Id).Select(x => x.Id + x.VaultName))))
             + string.Join(",", model.Vaults.Select(v => v.Id + v.Name + v.Role + string.Join("/", v.WithAccess))) + string.Join(",", model.Running.Where(r => r.StartsWith("inbox/")));
         if (refresh != null) refresh.IsEnabled = !model.Syncing; // in place: redrawing would close an open menu
         if (now == shown) return;
         shown = now;
         refresh = Icon(Symbol.Refresh, L("Check for new (F5)"), () => model.SyncAll(asked: true)).Also(b => b.IsEnabled = !model.Syncing);
         var col = Col(12, Spread(Title(L("Inbox"), 26), refresh));
-        if (model.Accounts.All(a => model.Inbox(a.Id).Length == 0))
+        if (model.Accounts.All(a => model.Inbox(a.Id).Length == 0 && model.Approvals(a.Id).Length == 0))
         {
             col.Children.Add(Col(16, Glyph("", 40, P.Muted).Also(g => g.HorizontalAlignment = HorizontalAlignment.Center),
                 T(L("Items people send you and your agents’ requests show up here."), 14, P.Muted).Also(t => t.TextAlignment = TextAlignment.Center))
@@ -46,13 +47,49 @@ sealed class InboxPage
         foreach (var a in model.Accounts)
         {
             var entries = model.Inbox(a.Id);
-            if (entries.Length == 0) continue;
+            var asks = model.Approvals(a.Id);
+            if (entries.Length == 0 && asks.Length == 0) continue;
             if (model.Accounts.Length > 1) col.Children.Add(Label(Text.AccountLabel(a.Server, a.Username)).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            foreach (var x in asks) col.Children.Add(Approval(a.Id, x));
             foreach (var e in entries) col.Children.Add(Entry(a.Id, e));
         }
         col.Children.Add(new Border { Height = 24 });
         AutomationProperties.SetName(col, L("Inbox"));
         host.Child = Page(col, 680);
+    }
+
+    /// <summary>
+    /// One of your agents' sessions waiting to be let into a vault that asks you first: Allow (for up to 12 hours, while
+    /// that session lasts) or Turn down (for that session).
+    /// </summary>
+    UIElement Approval(string account, AgentApproval x)
+    {
+        var key = $"inbox/{account}/{x.Id}";
+        var busy = model.Running.Contains(key);
+        // None: this PC hasn't opened the vault, so it can't name it.
+        var vault = x.VaultName.Length > 0 ? Text.VaultName(x.VaultName) : null;
+        var col = Col(10, Spread(Row(6, Glyph("\uE99A", 16, P.Muted).Also(g => g.VerticalAlignment = VerticalAlignment.Center),
+                    T(x.Agent, 15, semibold: true),
+                    Muted(L("your agent"), 12).Also(t => t.VerticalAlignment = VerticalAlignment.Center)),
+                Muted(Text.When(x.Asked), 12).Also(t => t.VerticalAlignment = VerticalAlignment.Center)),
+            T(vault != null
+                ? Lf("A new session of {name} wants to open {vault} and checks with you first. Allow it only if you just started it, or expected it to run now.", ("name", x.Agent), ("vault", vault))
+                : Lf("A new session of {name} wants to open a vault and checks with you first. Allow it only if you just started it, or expected it to run now.", ("name", x.Agent))));
+        if (x.Session.Length > 0) col.Children.Add(Muted(Lf("Session {code}: the agent shows the same code where it waits.", ("code", x.Session)), 12).Also(t => t.IsTextSelectionEnabled = true));
+        void Answer(bool allow) => model.Act(key, async () =>
+        {
+            var answered = await model.AnswerApproval(account, x.Id, allow);
+            model.Flash((answered, allow, vault) switch
+            {
+                (false, _, _) => Lf("{name}'s session isn't waiting any more", ("name", x.Agent)),
+                (true, true, string v) => Lf("{name} can open {vault} in this session", ("name", x.Agent), ("vault", v)),
+                (true, true, null) => Lf("{name} can open a vault in this session", ("name", x.Agent)),
+                (true, false, _) => Lf("Turned down {name}'s session", ("name", x.Agent)),
+            });
+        });
+        col.Children.Add(Wrap(8, Primary(L("Allow"), () => Answer(true), !busy),
+            Secondary(L("Turn down"), () => Answer(false), !busy).Also(b => b.Foreground = P.Danger)));
+        return Card(col, 14);
     }
 
     UIElement Entry(string account, InboxEntry e)
