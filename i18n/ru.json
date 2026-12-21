@@ -1498,6 +1498,7 @@
   "other": "Найден в {n} утечках данных"
  },
  "Sees contents": "Видит содержимое",
+ "Select": "Выбрать",
  "Select All": "Выбрать все",
  "Select a range (also Shift+click; Ctrl+click adds one)": "Выделить диапазон (также Shift+щелчок; Ctrl+щелчок добавляет одну запись)",
  "Select an item": "Выберите запись",

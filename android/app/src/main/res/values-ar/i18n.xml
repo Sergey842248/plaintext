@@ -16,6 +16,7 @@
     <string name="t_780ac747cad2">فشل التحقق من أحد التوقيعات، لذا ربما عدّل الخادم شيئًا ما.</string>
     <string name="t_37ce845ade0b">تحتاج الخزنة إلى اسم.</string>
     <string name="t_a5be70857729">بيانات اعتماد API</string>
+    <string name="t_c8e29244e792">بيانات اعتماد API</string>
     <string name="t_6b21fb791ac0">حول</string>
     <string name="t_42533893eaba">انتهى الوصول</string>
     <string name="t_85dfa32c97d8">الحساب</string>
@@ -84,6 +85,7 @@
     <string name="t_0e425f6cb8f2">الملء التلقائي</string>
     <string name="t_b52b36b7269f">رجوع</string>
     <string name="t_6d391e1333d9">حساب بنكي</string>
+    <string name="t_fc040e0aa92c">الحسابات البنكية</string>
     <string name="t_6d83c93a905b">اسم البنك</string>
     <string name="t_8e2f412438af">تاريخ الميلاد</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
@@ -106,6 +108,14 @@
     <string name="t_a21cac4fdd03">تغييرات في انتظار المزامنة</string>
     <string name="t_b6f59f08fd6d">أحرف</string>
     <string name="t_a96490413913">البحث عن كلمات المرور المسرّبة</string>
+    <plurals name="t_b507d55673ac">
+        <item quantity="few">جارٍ فحص {n} عناصر…</item>
+        <item quantity="many">جارٍ فحص {n} عنصرًا…</item>
+        <item quantity="one">جارٍ فحص عنصر واحد…</item>
+        <item quantity="other">جارٍ فحص {n} عنصر…</item>
+        <item quantity="two">جارٍ فحص عنصرين…</item>
+        <item quantity="zero">جارٍ فحص {n} عنصر…</item>
+    </plurals>
     <string name="t_820d6004b037">جارٍ الفحص…</string>
     <string name="t_3886b658ce31">اختر «الاستيراد من تطبيق آخر» مجددًا.</string>
     <string name="t_c86b6742e78c">اختر إعدادًا لفتحه هنا.</string>
@@ -129,6 +139,14 @@
     <string name="t_bdda17e9a897">نسخ مجموعة الطوارئ كنص</string>
     <string name="t_872e643e047a">نسخ اسم المستخدم</string>
     <string name="t_371625fcd003">نسخ {label}</string>
+    <plurals name="t_370913d483c3">
+        <item quantity="few">جارٍ نسخ {n} عناصر إلى {name}…</item>
+        <item quantity="many">جارٍ نسخ {n} عنصرًا إلى {name}…</item>
+        <item quantity="one">جارٍ نسخ عنصر واحد إلى {name}…</item>
+        <item quantity="other">جارٍ نسخ {n} عنصر إلى {name}…</item>
+        <item quantity="two">جارٍ نسخ عنصرين إلى {name}…</item>
+        <item quantity="zero">جارٍ نسخ {n} عنصر إلى {name}…</item>
+    </plurals>
     <string name="t_f25ad10c21e7">تعذّر الاستيراد: لم يُعثر على عمود لكلمة المرور أو الملاحظات في سطر العناوين.</string>
     <string name="t_e67cb07460d4">تعذّر الاستيراد: حجم export.data أكبر من 256 MB.</string>
     <string name="t_0312897387bb">تعذّر الاستيراد: لا يوجد export.data في ملف ‎.1pux.</string>
@@ -161,9 +179,12 @@
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange غير متاح الآن. حاول مرة أخرى، أو صدّر ملفًا من مدير كلمات المرور القديم واستورده هنا.</string>
     <string name="t_69ed5aaf1686">بطاقة ائتمان</string>
+    <string name="t_bcbcda5f1479">بطاقات الائتمان</string>
     <string name="t_7d2eea74918a">محفظة عملات مشفّرة</string>
+    <string name="t_7e580f143686">محافظ العملات المشفّرة</string>
     <string name="t_19dff4dad0a7">كلمة المرور الحالية</string>
     <string name="t_61074f1c958d">قاعدة بيانات</string>
+    <string name="t_d9df769b266c">قواعد البيانات</string>
     <string name="t_eb9a4bc1c0c1">التاريخ</string>
     <string name="t_9518425f4174">تاريخ الميلاد</string>
     <string name="t_b59cf9ed55bb">رفض</string>
@@ -186,10 +207,12 @@
     <string name="t_4cd0172b9fca">هل تريد تجاهل تغييراتك؟</string>
     <string name="t_70afe9eff3f2">تجاهل</string>
     <string name="t_e214b8a29923">مستند</string>
+    <string name="t_687c82861c95">المستندات</string>
     <string name="t_5fd18784d69b">لا تستورد من ذلك التطبيق مجددًا: فسيضيف العناصر مرتين.</string>
     <string name="t_928db2c6df8d">لا تستورد هذا الملف مجددًا: فسيضيف العناصر مرتين.</string>
     <string name="t_e9b450d14bc2">تم</string>
     <string name="t_a86dcee9e106">رخصة قيادة</string>
+    <string name="t_6927fac1ceb3">رخص القيادة</string>
     <string name="t_bb5bbc21fdd4">تجاهل التغييرات</string>
     <string name="t_c27cccd53cfd">هل تريد تجاهل التغييرات على {name}؟</string>
     <plurals name="t_5032549bbd88">
@@ -273,6 +296,7 @@
     <string name="t_6c1d83e2a5a4">شرطات</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">بيانات التعريف</string>
+    <string name="t_42c248d3ebfc">الهويات</string>
     <string name="t_7e5a975b6add">الهوية</string>
     <string name="t_aace866f00ad">إن ظهر مفتاح الأمان في القائمة، فأنشئ رموز استرداد جديدة له.</string>
     <string name="t_6ed97f3c85d9">إن كانت في خزنة الحساب بيانات تسجيل دخول لحساب Plaintext هذا، فحدّث كلمة مرورها هناك أيضًا.</string>
@@ -305,6 +329,7 @@
     <string name="t_25f40d65c0b7">بلد الإصدار</string>
     <string name="t_55d2681b6857">جاء الطلب من {ip}.</string>
     <string name="t_519e165fd817">لا يستطيع تغيير الخزنة</string>
+    <string name="t_dd3293eeaaee">سيُزال من كل عنصر يحمله. ويحتفظ كل عنصر بنسخته السابقة في سجله.</string>
     <string name="t_5dbd6e5b5023">إنها محسوبة من مساحة تخزينك: إن لم تتسع لها مساحة أي من الآخرين، فستُحذف للجميع.</string>
     <string name="t_916921553d9f">سيختفي تلقائيًا بعد دقيقة.</string>
     <string name="t_a9934aa7b31f">إنه غير محفوظ لـ {name}. لا تملأه إلا إن كنت تستخدمه هنا.</string>
@@ -359,6 +384,7 @@
     <string name="t_a798882f1c31">مقفل</string>
     <string name="t_c535f170dc84">الحسابات المقفلة غير مضمّنة فيه: {names}. افتح قفلها أولًا لتضمينها.</string>
     <string name="t_4e5a2893bdcc">بيانات تسجيل دخول</string>
+    <string name="t_9a11f6c8d302">بيانات تسجيل الدخول</string>
     <string name="t_c83d0c201562">ابحث عن «كلمات المرور ومفاتيح المرور والحسابات» في إعدادات النظام، وفعّل Plaintext هناك.</string>
     <string name="t_595d824f5a07">أحرف لاتينية صغيرة وأرقام ونقاط وشرطات وشرطات سفلية. يشاركك الآخرون الخزنات بهذا الاسم.</string>
     <string name="t_5835f188d452">إنشاء فريق</string>
@@ -373,12 +399,37 @@
     <string name="t_f425b08f6c1b">عضو منذ</string>
     <string name="t_1cb449c11266">الأعضاء</string>
     <string name="t_53bc9670e723">عضوية</string>
+    <string name="t_e351fc50739c">العضويات</string>
     <string name="t_176f9c52f29f">الشهر والسنة</string>
     <string name="t_a1e34f91579d">مزيد من الإجراءات</string>
     <string name="t_f86e8b756073">خزنات أخرى لـ {name}</string>
     <string name="t_ea2c08e48ddd">نقل إلى خزنة</string>
     <string name="t_85efc795dc09">نقل إلى خزنة…</string>
     <string name="t_d3523c652ce4">نُقل إلى {vault}</string>
+    <plurals name="t_c287636d8135">
+        <item quantity="few">نُقلت {n} عناصر إلى المحذوفة مؤخرًا</item>
+        <item quantity="many">نُقل {n} عنصرًا إلى المحذوفة مؤخرًا</item>
+        <item quantity="one">نُقل عنصر واحد إلى المحذوفة مؤخرًا</item>
+        <item quantity="other">نُقل {n} عنصر إلى المحذوفة مؤخرًا</item>
+        <item quantity="two">نُقل عنصران إلى المحذوفة مؤخرًا</item>
+        <item quantity="zero">لم يُنقل أي عنصر إلى المحذوفة مؤخرًا</item>
+    </plurals>
+    <plurals name="t_b974068f6b4b">
+        <item quantity="few">نُقلت {n} عناصر إلى {name}</item>
+        <item quantity="many">نُقل {n} عنصرًا إلى {name}</item>
+        <item quantity="one">نُقل عنصر واحد إلى {name}</item>
+        <item quantity="other">نُقل {n} عنصر إلى {name}</item>
+        <item quantity="two">نُقل عنصران إلى {name}</item>
+        <item quantity="zero">لم يُنقل أي عنصر إلى {name}</item>
+    </plurals>
+    <plurals name="t_fd3676ed6413">
+        <item quantity="few">نُقلت {n} عناصر إلى {name}.</item>
+        <item quantity="many">نُقل {n} عنصرًا إلى {name}.</item>
+        <item quantity="one">نُقل عنصر واحد إلى {name}.</item>
+        <item quantity="other">نُقل {n} عنصر إلى {name}.</item>
+        <item quantity="two">نُقل عنصران إلى {name}.</item>
+        <item quantity="zero">لم يُنقل أي عنصر إلى {name}.</item>
+    </plurals>
     <string name="t_b04682a6f189">نُقل {title} إلى المحذوفة مؤخرًا</string>
     <string name="t_666118662328">خادمي الخاص</string>
     <string name="t_709a23220f2c">الاسم</string>
@@ -452,11 +503,13 @@
     <string name="t_3adadd31e712">رمز PIN</string>
     <string name="t_caab7827ab32">مفاتيح المرور</string>
     <string name="t_d5ed1ca0e308">جواز سفر</string>
+    <string name="t_0104e8a18033">جوازات السفر</string>
     <string name="t_8be3c943b160">كلمة المرور</string>
     <string name="t_092a16e7af1a">تم تغيير كلمة المرور</string>
     <string name="t_9da4ea48d82f">كلمة مرور {name}</string>
     <string name="t_127718a58911">سجل كلمات المرور</string>
     <string name="t_eb3a31025134">يستطيع مديرو كلمات المرور الذين يدعمون Credential Exchange، مثل 1Password وBitwarden وGoogle Password Manager، نقل كلمات مرورك ومفاتيح المرور إلى هنا مباشرة، دون ملف تصدير. تُضاف العناصر إلى خزنتك الافتراضية.</string>
+    <string name="t_02c830410461">كلمات المرور</string>
     <string name="t_1566773e27c7">ألصق رابط otpauth:// أو مفتاح الإعداد</string>
     <string name="t_a390184f4f10">ألصق رمز الدعوة</string>
     <string name="t_96facb0637ff">الدفع على {host}</string>
@@ -498,6 +551,14 @@
     <string name="t_89568425af71">أُقفل Plaintext قبل استيراد عناصر التطبيق الآخر. اختر «الاستيراد من تطبيق آخر» مجددًا.</string>
     <string name="t_2f815c9ce325">أُقفل Plaintext قبل اكتمال تسجيل الدخول. حاول مرة أخرى.</string>
     <string name="t_a10022b87797">أُقفل Plaintext في هذه الأثناء. سجّل الدخول مجددًا.</string>
+    <plurals name="t_47d370c961ca">
+        <item quantity="few">أُقفل Plaintext أثناء نقل {n} عناصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
+        <item quantity="many">أُقفل Plaintext أثناء نقل {n} عنصرًا إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
+        <item quantity="one">أُقفل Plaintext أثناء نقل عنصر واحد إلى {name}، وعدد ما نُقل {moved}. إن كان قد نُسخ إلى هناك فسيكتمل نقله الآن؛ وإلا فقد بقي حيث كان.</item>
+        <item quantity="other">أُقفل Plaintext أثناء نقل {n} عنصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
+        <item quantity="two">أُقفل Plaintext أثناء نقل عنصرين إلى {name}، وعدد ما نُقل منهما {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
+        <item quantity="zero">أُقفل Plaintext أثناء نقل {n} عنصر إلى {name}، وعدد ما نُقل منها {moved}. ما كان قد نُسخ إلى هناك يكتمل نقله الآن؛ وبقي الباقي حيث كان.</item>
+    </plurals>
     <string name="t_2b2a319ffe98">أُقفل Plaintext. افتح قفله أولًا، ثم أضف الحساب.</string>
     <string name="t_6ab61e9bcb77">يحتاج Plaintext إلى الكاميرا لمسح الرمز. اسمح بها في إعدادات Android الخاصة بـ Plaintext.</string>
     <string name="t_2e95c542fc31">يستخدم Plaintext تشفير ما بعد الكم: تُحكم مفاتيح الخزنات بـ ML-KEM-768 + X25519، وتستخدم التواقيع ML-DSA-65 + Ed25519، ويوفّر HTTPS تبادل المفاتيح X25519MLKEM768. تُشفَّر خزناتك على أجهزتك، ولا يحتفظ بها Plaintext Cloud أو خادمك الخاص إلا نصًا مشفّرًا، فلا يستطيع أي مخترق قراءتها أو كسر كلمة مرورك دون اتصال. لكن الخادم يرى أسماء المستخدمين وأسماء الأجهزة وعناوين IP ومن يشارك أي خزنة وأعداد العناصر وأحجامها وتوقيتاتها.</string>
@@ -510,6 +571,7 @@
     <string name="t_7b1acb5bb38d">المفتاح الخاص</string>
     <string name="t_affb45c46864">المفتاح العام</string>
     <string name="t_137cd49fdcf5">أرسل تغييراتك المعلّقة أولًا.</string>
+    <string name="t_7e1db5c2ae71">جارٍ إعادة تشفير المرفقات لـ {name} ({done} من {total})…</string>
     <string name="t_8d6e3b3596cc">اقرأ المزيد على {host}</string>
     <string name="t_76eec760c9b6">المستخدمة مؤخرًا</string>
     <string name="t_c6074e24ee0e">المحذوفة مؤخرًا</string>
@@ -525,12 +587,26 @@
     <string name="t_a0831985eb91">إزالة من المفضلة</string>
     <string name="t_5b3c8d80461c">إزالة من الخزنة</string>
     <string name="t_917b0e6f64fb">أزل أحدًا أولًا لتنزل إلى أقل من عدد الأشخاص فيه.</string>
+    <string name="t_bc7b89e404fd">إزالة الوسم</string>
+    <string name="t_b20b8688b049">إزالة الوسم…</string>
+    <string name="t_023b28c09513">هل تريد إزالة الوسم «{tag}»؟</string>
     <string name="t_585740a39783">إزالة الموقع</string>
     <string name="t_df7193a589dc">إزالة {name}</string>
     <string name="t_b085591b6ff2">هل تريد إزالة {name}؟</string>
     <string name="t_122ea8638f1b">أُزيل {name}</string>
+    <string name="t_2748ed8341d5">جارٍ إزالتها من أماكنها السابقة…</string>
     <string name="t_d3f4cb898fbe">إعادة تسمية</string>
+    <string name="t_d80d065a0f20">إعادة تسمية الوسم</string>
+    <string name="t_1daf33401661">إعادة تسمية الوسم…</string>
     <string name="t_1dad293c66a9">إعادة تسمية الخزنة</string>
+    <plurals name="t_308beb410db4">
+        <item quantity="few">أُعيدت تسمية الوسم على {n} عناصر</item>
+        <item quantity="many">أُعيدت تسمية الوسم على {n} عنصرًا</item>
+        <item quantity="one">أُعيدت تسمية الوسم على عنصر واحد</item>
+        <item quantity="other">أُعيدت تسمية الوسم على {n} عنصر</item>
+        <item quantity="two">أُعيدت تسمية الوسم على عنصرين</item>
+        <item quantity="zero">لم تُعَد تسمية الوسم على أي عنصر</item>
+    </plurals>
     <string name="t_55dcb1c9b53e">الاستبدال بكلمة مرور جديدة</string>
     <string name="t_37cd843309f4">جارٍ استبدال مفتاح الخزنة…</string>
     <string name="t_3cbe6d6b9a8d">استعادة</string>
@@ -541,6 +617,7 @@
     <string name="t_c3f104d13657">الدور</string>
     <string name="t_5121976f4568">رقم التوجيه</string>
     <string name="t_d30372e755e4">مفتاح SSH</string>
+    <string name="t_ef935b31ecef">مفاتيح SSH</string>
     <string name="t_aab2dc756143">مفتاح SSH</string>
     <string name="t_19e6802b518d">SWIFT</string>
     <string name="t_6d7f06441ea4">مثل هذا الجهاز</string>
@@ -575,6 +652,7 @@
     <string name="t_682637254328">المفتاح السري {key}</string>
     <string name="t_04383143da60">تدخل الأسرار في الأوامر، ولا تُعرض عليه أبدًا</string>
     <string name="t_eb0f7e17baa7">ملاحظة آمنة</string>
+    <string name="t_5806498fae8f">الملاحظات الآمنة</string>
     <string name="t_f25ce1b8a399">الأمان</string>
     <string name="t_1ee813270cdb">أُضيف مفتاح الأمان</string>
     <string name="t_7eb2e8a93e6b">مفاتيح الأمان لتسجيل الدخول</string>
@@ -588,6 +666,8 @@
         <item quantity="zero">لم تظهر في أي تسريب بيانات</item>
     </plurals>
     <string name="t_33b661109bc1">يرى المحتوى</string>
+    <string name="t_8598222918d3">تحديد</string>
+    <string name="t_86a599ef4df2">تحديد الكل</string>
     <string name="t_9bc2575c3930">إرسال</string>
     <string name="t_d51f0a5ccd5f">إرسال عنصر…</string>
     <string name="t_c431a2625852">إرسال تعليقات</string>
@@ -603,6 +683,7 @@
     <string name="t_d957c3aa8cbc">إدارة الخادم</string>
     <string name="t_2546318d7620">إصدار الخادم</string>
     <string name="t_fa70d3f9ff6c">الخادم {host}</string>
+    <string name="t_acca64b83535">الخوادم</string>
     <string name="t_7b4b84d3a2d5">أعدّ بصمة إصبع أو وجهًا في إعدادات Android لفتح القفل بها.</string>
     <string name="t_c7f73bb54d92">الإعدادات</string>
     <string name="t_b45818b1270a">رمز الإعداد</string>
@@ -650,6 +731,7 @@
     <string name="t_86770b7cb661">منذ {date}</string>
     <string name="t_3da474537ac3">تخطي</string>
     <string name="t_f9e9b17dbcf7">ترخيص برمجيات</string>
+    <string name="t_bd0410c8d9c9">تراخيص البرمجيات</string>
     <string name="t_4244e822a06c">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="t_57821e0d59aa">الترتيب حسب آخر تغيير</string>
     <string name="t_22a35fbebff4">الشيفرة المصدرية</string>
@@ -657,6 +739,7 @@
     <string name="t_f70345192d6e">ابدأ بالخادم الذي عليه حسابك. تجد اسمه في مجموعة الطوارئ.</string>
     <string name="t_a72502067518">الولاية</string>
     <string name="t_46edb354afc5">ما زال الاتصال بـ {server} جاريًا…</string>
+    <string name="t_fb382e1ef4f5">ما زال نقل العناصر الأخيرة جاريًا</string>
     <string name="t_2e9e7642a979">إيقاف الانتظار</string>
     <string name="t_cf8468705371">قوية</string>
     <string name="t_d6981f74767d">الاشتراك</string>
@@ -751,6 +834,7 @@
     <string name="t_37f3873a0a04">ذكر الخادم مالكًا للفريق ليس اسم مستخدم.</string>
     <string name="t_dd8dcb33bfa5">لا يقبل الخادم تغييرات هذه الخزنة في طلب واحد، لذا تبقى هنا حتى يقبلها.</string>
     <string name="t_71dd91e0b726">انتهت جلسة الحساب الذي نقلته إليه. افتح قفل Plaintext مجددًا.</string>
+    <string name="t_e0b8e088f895">تغيّر الوسم على هذا الجهاز، لكن {vaults} لم تأخذه بعد. ستحاول المزامنة التالية مرة أخرى.</string>
     <string name="t_bd8d0b0fe173">ستحصل الخزنة على مفتاح جديد، فلا يستطيع مفتاحه فتح أي شيء يُضاف من الآن فصاعدًا.</string>
     <string name="t_69ade085c307">ستحصل الخزنة على مفتاح جديد، فلا يستطيع فتح أي شيء يُضاف من الآن فصاعدًا. أما ما رآه من قبل فقد يبقى على أجهزته.</string>
     <string name="t_737972491c2e">تغيّر اسم الخزنة أو وصفها</string>
@@ -763,6 +847,7 @@
     <string name="t_c10730e6be09">ينضم من قسم الفريق في Plaintext لديه.</string>
     <string name="t_e92547f65343">تبقى تغطية الفريق له مدةً تساوي مدة بقائه فيه، حتى 30 يومًا، ثم تسري خطته الخاصة. وتبقى عناصره ملكًا له.</string>
     <string name="t_34fd82543ae3">سيديره هو من ذلك الحين.</string>
+    <string name="t_7a3f9553dafa">كانت كلها في {name} من قبل.</string>
     <string name="t_ea8ff1a98943">لدى حساب Google هذا اشتراك في Plaintext بالفعل. أدِره من الاشتراكات في Google Play، أو اشترِ بحساب Google آخر.</string>
     <string name="t_60a680bf4e99">لدى حساب Google هذا اشتراك في Plaintext بالفعل. افتح الإعدادات ← حسابك مجددًا بعد اكتمال المزامنة، أو أدِره من Google Play.</string>
     <string name="t_d03545c86e1f">يدفع حساب Google هذا بالفعل مقابل حساب Plaintext آخر. ألغِ ذلك الاشتراك أولًا من «إدارة الاشتراك» في ذلك الحساب، أو اشترِ بحساب Google آخر.</string>
@@ -833,6 +918,14 @@
     <string name="t_a7295b1d19fe">العناوين وأسماء المستخدمين والمواقع والوسوم وأسماء الحقول</string>
     <string name="t_11c3766ce901">أُدخل رمز PIN خاطئ مرات كثيرة متتالية. أبعِد مفتاح الأمان أو افصله، ثم حاول مرة أخرى.</string>
     <string name="t_153bc11b75f6">ضعيفة جدًا لتكون كلمة مرور حسابك. اجعلها أطول أو أضف أرقامًا أو رموزًا.</string>
+    <plurals name="t_bb1f84d6cea5">
+        <item quantity="few">أُزيل الوسم من {n} عناصر</item>
+        <item quantity="many">أُزيل الوسم من {n} عنصرًا</item>
+        <item quantity="one">أُزيل الوسم من عنصر واحد</item>
+        <item quantity="other">أُزيل الوسم من {n} عنصر</item>
+        <item quantity="two">أُزيل الوسم من عنصرين</item>
+        <item quantity="zero">لم يُزَل الوسم من أي عنصر</item>
+    </plurals>
     <string name="t_7cc57f4547de">سُحبت {vault} من {name}</string>
     <string name="t_ff959beee0a9">المس مفتاح الأمان الآن (1 من 2).</string>
     <string name="t_eba25d0c4b8a">المس مفتاح الأمان مرة أخرى (2 من 2).</string>
@@ -904,6 +997,7 @@
     <string name="t_45dda0cb4d44">أين خزناتك؟</string>
     <string name="t_47b45c329e6b">من قرأها، ومن حفظ عناصر أو حذفها، ومن غيّر صلاحيات الوصول</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
+    <string name="t_25c835a2db6a">شبكات Wi-Fi</string>
     <string name="t_5c83612a439e">كلمة مرور الشبكة اللاسلكية</string>
     <string name="t_90c2a9ec2462">عبر Google Play</string>
     <string name="t_289611081051">بشيفرة خاصة به، يمكن للوكيل المسموح له بتغيير خزنة أن يجعل عناصر تختفي منها أيضًا، كما يستطيع أي شخص مسموح له بتغييرها.</string>
@@ -913,6 +1007,7 @@
     <string name="t_06c1371aa49c">يمكنك الآن قراءة {name} فقط، لذا لا يمكن إرسال هذه التغييرات الموجودة على هذا الجهاز.</string>
     <string name="t_6c6cd4313bc8">يمكنك الآن قراءة {name} فقط، لذا لا يمكن إرسال هذه التغييرات الموجودة على هذا الجهاز:</string>
     <string name="t_429958b9e617">يمكنك عرض هذه الخزنة فقط.</string>
+    <string name="t_2707ff878dd0">يمكنك عرض {vaults} فقط، لذا تحتفظ العناصر الموجودة فيها بالوسم.</string>
     <string name="t_8bc8a7f88b26">يمكنك الكتابة في هذه الخزنة مجددًا، لذا ستُرسل هذه التغييرات مع المزامنة التالية.</string>
     <string name="t_984843f4f19d">أنت تُحسب واحدًا منهم.</string>
     <string name="t_bf5c5caac787">أنت تُحسب واحدًا منهم. على Plaintext Cloud يكلّف كل مقعد $0.99 شهريًا أو $3.49 سنويًا.</string>
@@ -1054,6 +1149,30 @@
         <item quantity="two">عنصران</item>
         <item quantity="zero">لا عناصر</item>
     </plurals>
+    <plurals name="t_c5d7c3eb16dd">
+        <item quantity="few">تعذّر حذف {n} عناصر: {error}</item>
+        <item quantity="many">تعذّر حذف {n} عنصرًا: {error}</item>
+        <item quantity="one">تعذّر حذف عنصر واحد: {error}</item>
+        <item quantity="other">تعذّر حذف {n} عنصر: {error}</item>
+        <item quantity="two">تعذّر حذف عنصرين: {error}</item>
+        <item quantity="zero">تعذّر حذف {n} عنصر: {error}</item>
+    </plurals>
+    <plurals name="t_89020d1e1b78">
+        <item quantity="few">تعذّر نقل {n} عناصر إلى {name}: {failures}</item>
+        <item quantity="many">تعذّر نقل {n} عنصرًا إلى {name}: {failures}</item>
+        <item quantity="one">تعذّر نقل عنصر واحد إلى {name}: {failures}</item>
+        <item quantity="other">تعذّر نقل {n} عنصر إلى {name}: {failures}</item>
+        <item quantity="two">تعذّر نقل عنصرين إلى {name}: {failures}</item>
+        <item quantity="zero">تعذّر نقل {n} عنصر إلى {name}: {failures}</item>
+    </plurals>
+    <plurals name="t_531e505b88b7">
+        <item quantity="few">تعذّر نقل {n} عناصر:</item>
+        <item quantity="many">تعذّر نقل {n} عنصرًا:</item>
+        <item quantity="one">تعذّر نقل عنصر واحد:</item>
+        <item quantity="other">تعذّر نقل {n} عنصر:</item>
+        <item quantity="two">تعذّر نقل عنصرين:</item>
+        <item quantity="zero">تعذّر نقل {n} عنصر:</item>
+    </plurals>
     <plurals name="t_5f67faebb5a6">
         <item quantity="few">حُذفت {n} عناصر</item>
         <item quantity="many">حُذف {n} عنصرًا</item>
@@ -1061,6 +1180,22 @@
         <item quantity="other">حُذف {n} عنصر</item>
         <item quantity="two">حُذف عنصران</item>
         <item quantity="zero">لم يُحذف أي عنصر</item>
+    </plurals>
+    <plurals name="t_aef759e3e318">
+        <item quantity="few">{n} عناصر محددة</item>
+        <item quantity="many">{n} عنصرًا محددًا</item>
+        <item quantity="one">عنصر واحد محدد</item>
+        <item quantity="other">{n} عنصر محدد</item>
+        <item quantity="two">عنصران محددان</item>
+        <item quantity="zero">لم يُحدَّد أي عنصر</item>
+    </plurals>
+    <plurals name="t_326c4781ebe0">
+        <item quantity="few">كانت {n} عناصر هناك من قبل.</item>
+        <item quantity="many">كان {n} عنصرًا هناك من قبل.</item>
+        <item quantity="one">كان عنصر واحد هناك من قبل.</item>
+        <item quantity="other">كان {n} عنصر هناك من قبل.</item>
+        <item quantity="two">كان عنصران هناك من قبل.</item>
+        <item quantity="zero">لم يكن أي عنصر هناك من قبل.</item>
     </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="few">{n} مقاعد مدفوعة</item>
@@ -1088,4 +1223,6 @@
     <string name="t_5fc8f51e47e7">حُذف {team}.</string>
     <string name="t_2c4868fe865b">لا يحتوي {title} على رمز لمرة واحدة لملئه.</string>
     <string name="t_9fa9d6dae7bd">لا يحتوي {title} على ما يمكن ملؤه هنا.</string>
+    <string name="t_71fc7c2f1ae9">{title}: يمكنك عرض خزنته فقط.</string>
+    <string name="t_816bdf6d26c8">{title}: {error}</string>
 </resources>

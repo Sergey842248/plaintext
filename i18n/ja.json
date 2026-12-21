@@ -1420,6 +1420,7 @@
   "other": "{n}件の情報漏洩で検出"
  },
  "Sees contents": "内容を閲覧",
+ "Select": "選択",
  "Select All": "すべてを選択",
  "Select a range (also Shift+click; Ctrl+click adds one)": "範囲を選択（Shift+クリックでも可。Ctrl+クリックで1つ追加）",
  "Select an item": "アイテムを選択",

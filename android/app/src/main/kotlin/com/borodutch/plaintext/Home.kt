@@ -1,5 +1,6 @@
 package com.borodutch.plaintext
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +42,8 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.Password
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Person
@@ -54,12 +57,15 @@ import androidx.compose.material.icons.rounded.Api
 import androidx.compose.material.icons.rounded.CardMembership
 import androidx.compose.material.icons.rounded.FlightTakeoff
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -67,6 +73,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -85,7 +92,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -121,27 +133,74 @@ fun kindIcon(kind: String): ImageVector = when (kind) {
 /** A kind's name in the app's language (the core's names are in the translations). */
 fun kindName(kind: String) = itemKinds().firstOrNull { it.id == kind }?.name?.let { t(it) } ?: kind.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
+/** The vault menu's name for a kind of item, as the Linux app's sidebar says it. */
+fun kindPlural(kind: String) = when (kind) {
+    "login" -> t("Logins")
+    "password" -> t("Passwords")
+    "note" -> t("Secure Notes")
+    "card" -> t("Credit Cards")
+    "identity" -> t("Identities")
+    "document" -> t("Documents")
+    "ssh_key" -> t("SSH Keys")
+    "api_credential" -> t("API Credentials")
+    "bank" -> t("Bank Accounts")
+    "database" -> t("Databases")
+    "server" -> t("Servers")
+    "wifi" -> t("Wi-Fi Networks")
+    "passport" -> t("Passports")
+    "driver_license" -> t("Driver Licenses")
+    "membership" -> t("Memberships")
+    "crypto_wallet" -> t("Crypto Wallets")
+    "software_license" -> t("Software Licenses")
+    // A kind newer than this app: its name.
+    else -> kindName(kind)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItemsScreen() {
     val model = LocalContext.current.model
     var picking by remember { mutableStateOf(false) }
+    // Where Move to vault… is choosing a vault for the selection.
+    var targeting by remember { mutableStateOf(false) }
+    // Selecting many (UI.md "Selecting many"): Back goes back to one item first.
+    BackHandler(enabled = model.selecting) { model.endSelection() }
     Scaffold(
         containerColor = P.bg,
         topBar = {
             Column(Modifier.background(P.bg).statusBarsPadding()) {
-                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    VaultMenu()
-                    Spacer(Modifier.weight(1f))
-                    if (model.syncing) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), strokeWidth = 2.dp)
-                    // *Send feedback* (UI.md "Feedback"); a wide window's rail has it at its foot too.
-                    IconButton(onClick = { model.sendFeedback() }) { Icon(Icons.Rounded.Feedback, t("Send feedback"), tint = P.muted) }
+                Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (model.selecting) {
+                        IconButton(onClick = { model.endSelection() }) { Icon(Icons.Rounded.Close, t("Cancel"), tint = P.fg) }
+                        Text(t("{n} items selected", "n" to model.picked.size), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+                        TextButton(onClick = { model.picked = model.items.mapTo(HashSet()) { it.ref } }, enabled = model.picked.size < model.items.size) { Text(t("Select All")) }
+                        IconButton(onClick = { model.sendFeedback() }) { Icon(Icons.Rounded.Feedback, t("Send feedback"), tint = P.muted) }
+                    } else {
+                        VaultMenu(Modifier.weight(1f))
+                        if (model.syncing) androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), strokeWidth = 2.dp)
+                        // Recently Deleted's list acts on one item at a time.
+                        if (model.items.isNotEmpty() && model.filter != Filter.Trash) TextButton(onClick = { model.selecting = true }) { Text(t("Select")) }
+                        (model.filter as? Filter.Tag)?.let { TagMenu(it.name) }
+                        // *Send feedback* (UI.md "Feedback"); a wide window's rail has it at its foot too.
+                        IconButton(onClick = { model.sendFeedback() }) { Icon(Icons.Rounded.Feedback, t("Send feedback"), tint = P.muted) }
+                    }
                 }
                 SearchField()
             }
         },
+        bottomBar = {
+            if (model.selecting) {
+                val refs = model.picked.toList()
+                // Only with something you can change picked, and not while a batch of them is on its way.
+                val can = refs.any { model.vault(it.account, it.vault)?.role.let { r -> r != null && r != Role.READER } } && "items-delete" !in model.running && Model.MOVING !in model.running
+                Row(Modifier.fillMaxWidth().background(P.surface).padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = { targeting = true }, enabled = can && moveTargets(model, refs).isNotEmpty()) { Text(t("Move to vault…")) }
+                    TextButton(onClick = { model.deleteMany(refs) }, enabled = can) { Text(t("Delete"), color = if (can) P.danger else P.muted) }
+                }
+            }
+        },
         floatingActionButton = {
-            if (model.accounts.isNotEmpty()) FloatingActionButton(onClick = { picking = true }, containerColor = P.accent, contentColor = P.accentFg) {
+            if (model.accounts.isNotEmpty() && !model.selecting) FloatingActionButton(onClick = { picking = true }, containerColor = P.accent, contentColor = P.accentFg) {
                 Icon(Icons.Rounded.Add, t("New item"))
             }
         },
@@ -170,23 +229,76 @@ fun ItemsScreen() {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)) {
                     if (favorites.isNotEmpty()) {
                         item { SectionTitle(t("Favorites")) }
-                        items(favorites, key = { "f/" + it.ref.key }) { ItemRow(it, selected = it.ref == open) }
+                        items(favorites, key = { "f/" + it.ref.key }) { ListRow(it, open) }
                         item { SectionTitle(t("All items")) }
                     }
-                    items(rest, key = { it.ref.key }) { ItemRow(it, selected = it.ref == open) }
+                    items(rest, key = { it.ref.key }) { ListRow(it, open) }
                     if (model.filter == Filter.Trash) item { Text(TRASH_NOTE, color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp)) }
                 }
             }
         }
     }
     if (picking) KindPicker(onDismiss = { picking = false }) { kind -> picking = false; model.newItem(kind) }
+    if (targeting) {
+        val refs = model.picked.toList()
+        MoveDialog(moveTargets(model, refs), onDismiss = { targeting = false }) { v -> targeting = false; model.moveMany(refs, v) }
+    }
+}
+
+/** The vaults a selection can move to: ones you can write to, in any account, but not one they're all in already. */
+private fun moveTargets(model: Model, refs: List<ItemRef>) =
+    model.vaults.filter { v -> v.role != null && v.role != Role.READER && !refs.all { it.vault == v.id } }
+
+/** A row of the list: while selecting many, a tap adds or removes it. */
+@Composable
+private fun ListRow(s: ItemSummary, open: ItemRef?) {
+    val model = LocalContext.current.model
+    if (!model.selecting) return ItemRow(s, selected = s.ref == open)
+    val on = s.ref in model.picked
+    ItemRow(s, selected = on, checked = on) { model.picked = if (on) model.picked - s.ref else model.picked + s.ref }
+}
+
+/** A tag's list offers *Rename tag…* and *Remove tag…* (UI.md "Home"): on every item with it, in the vaults you can edit. */
+@Composable
+private fun TagMenu(tag: String) {
+    val model = LocalContext.current.model
+    var open by remember { mutableStateOf(false) }
+    // The name typed for Rename tag, or null; whether Remove tag is asking.
+    var name by remember { mutableStateOf<String?>(null) }
+    var removing by remember { mutableStateOf(false) }
+    val busy = "retag" in model.running
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Rounded.MoreVert, t("More actions"), tint = P.muted) }
+        DropdownMenu(open, { open = false }) {
+            DropdownMenuItem({ Text(t("Rename tag…")) }, { open = false; name = tag }, enabled = !busy)
+            DropdownMenuItem({ Text(t("Remove tag…"), color = P.danger) }, { open = false; removing = true }, enabled = !busy)
+        }
+    }
+    name?.let { n ->
+        val to = n.trim()
+        AlertDialog(
+            onDismissRequest = { name = null },
+            title = { Text(t("Rename tag")) },
+            text = { Field(t("Name"), n, { name = it }) },
+            confirmButton = { TextButton(onClick = { name = null; model.retag(tag, to) }, enabled = to.isNotEmpty() && to != tag) { Text(t("Rename")) } },
+            dismissButton = { TextButton(onClick = { name = null }) { Text(t("Cancel")) } },
+        )
+    }
+    if (removing) AlertDialog(
+        onDismissRequest = { removing = false },
+        title = { Text(t("Remove the tag “{tag}”?", "tag" to tag)) },
+        text = { Text(t("It comes off every item that has it. Each item keeps its earlier version in its history.")) },
+        confirmButton = { TextButton(onClick = { removing = false; model.retag(tag, null) }) { Text(t("Remove tag"), color = P.danger) } },
+        dismissButton = { TextButton(onClick = { removing = false }) { Text(t("Cancel")) } },
+    )
 }
 
 private val TRASH_NOTE get() = t("Deleted items stay here for 30 days, then they're deleted for good.")
 
-/** The vault picker: All items, Favorites, each account's vaults, Archive, Recently Deleted. */
+/** The vault picker: All items, Favorites, each kind, each account's vaults, the tags, Archive, Recently Deleted. Kinds
+ *  and tags count what's outside Archive. */
 @Composable
-private fun VaultMenu() {
+private fun VaultMenu(modifier: Modifier = Modifier) {
     val model = LocalContext.current.model
     var open by remember { mutableStateOf(false) }
     val title = when (val f = model.filter) {
@@ -195,19 +307,24 @@ private fun VaultMenu() {
         Filter.Archive -> t("Archive")
         Filter.Trash -> t("Recently Deleted")
         is Filter.Vault -> model.vault(f.account, f.id)?.name?.let(::vaultName) ?: t("Vault")
+        is Filter.Kind -> kindPlural(f.id)
+        is Filter.Tag -> f.name
     }
-    Box {
+    Box(modifier) {
         Row(
             Modifier.clip(RoundedCornerShape(8.dp)).clickable { open = true }.padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = P.fg)
+            Text(title, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content), fontWeight = FontWeight.SemiBold, color = P.fg, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Icon(Icons.Rounded.ExpandMore, t("Choose vault"), tint = P.muted)
         }
         DropdownMenu(open, { open = false }) {
-            fun pick(f: Filter) { model.filter = f; model.reload(); open = false }
+            fun pick(f: Filter) { model.choose(f); open = false }
             DropdownMenuItem({ Text(t("All items")) }, { pick(Filter.All) }, leadingIcon = { Icon(Icons.Rounded.Key, null) })
             DropdownMenuItem({ Text(t("Favorites")) }, { pick(Filter.Favorites) }, leadingIcon = { Icon(Icons.Rounded.Star, null) })
+            model.kinds.forEach { (k, n) ->
+                DropdownMenuItem({ Text(kindPlural(k)) }, { pick(Filter.Kind(k)) }, leadingIcon = { Icon(kindIcon(k), null) }, trailingIcon = { Text("$n", color = P.muted) })
+            }
             model.accounts.forEach { a ->
                 HorizontalDivider()
                 if (model.accounts.size > 1) Text(accountLabel(a.server, a.username), color = P.muted, style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.ContentOrLtr), modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
@@ -216,6 +333,16 @@ private fun VaultMenu() {
                         { Text(vaultName(v.name)) }, { pick(Filter.Vault(v.accountId, v.id)) },
                         leadingIcon = { Icon(if (v.members.size > 1) Icons.Rounded.Group else Icons.Rounded.Lock, null) },
                         trailingIcon = { Text("${v.itemCount}", color = P.muted) },
+                    )
+                }
+            }
+            if (model.tags.isNotEmpty()) {
+                HorizontalDivider()
+                Text(t("Tags"), color = P.muted, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                model.tags.forEach { (tag, n) ->
+                    DropdownMenuItem(
+                        { Text(tag, style = LocalTextStyle.current.copy(textDirection = TextDirection.Content)) }, { pick(Filter.Tag(tag)) },
+                        leadingIcon = { Icon(Icons.Rounded.Sell, null) }, trailingIcon = { Text("$n", color = P.muted) },
                     )
                 }
             }
@@ -230,10 +357,10 @@ private fun VaultMenu() {
 private fun SearchField() {
     val model = LocalContext.current.model
     TextField(
-        value = model.query, onValueChange = { model.query = it; model.reload() },
+        value = model.query, onValueChange = { model.query = it; model.requery() },
         placeholder = { Text(t("Search")) }, singleLine = true,
         leadingIcon = { Icon(Icons.Rounded.Search, null, tint = P.muted) },
-        trailingIcon = { if (model.query.isNotEmpty()) IconButton(onClick = { model.query = ""; model.reload() }) { Icon(Icons.Rounded.Close, t("Clear search"), tint = P.muted) } },
+        trailingIcon = { if (model.query.isNotEmpty()) IconButton(onClick = { model.query = ""; model.requery() }) { Icon(Icons.Rounded.Close, t("Clear search"), tint = P.muted) } },
         shape = RoundedCornerShape(10.dp),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = P.surface, unfocusedContainerColor = P.surface,
@@ -245,11 +372,12 @@ private fun SearchField() {
 
 /**
  * A row: monogram, title, secondary line. Tap opens it; long-press shows the quick actions; swiping right copies
- * the password, swiping left adds to or removes from Favorites.
+ * the password, swiping left adds to or removes from Favorites. With [onClick], a tap does that instead, with no
+ * swipes or quick actions; [checked] shows a check box (selecting many).
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = null) {
+fun ItemRow(s: ItemSummary, selected: Boolean = false, checked: Boolean? = null, onClick: (() -> Unit)? = null) {
     val model = LocalContext.current.model
     var menu by remember { mutableStateOf(false) }
     val multi = model.accounts.size > 1 || model.vaults.size > 1
@@ -292,10 +420,16 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
             Row(
                 Modifier.fillMaxWidth().background(if (selected) P.code else P.bg)
                     .combinedClickable(onClick = { onClick?.invoke() ?: model.open(Route.Item(s.ref)) }, onLongClick = { if (onClick == null) menu = true })
-                    .semantics { customActions = actions; if (selected) this.selected = true }
+                    .semantics {
+                        customActions = actions
+                        // Selecting many: a check box, which a tap toggles.
+                        if (checked != null) { role = androidx.compose.ui.semantics.Role.Checkbox; toggleableState = ToggleableState(checked) } else if (selected) this.selected = true
+                    }
                     .heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Its state is the row's (selected), which a tap toggles.
+                if (checked != null) Checkbox(checked, onCheckedChange = null)
                 ItemTile(s.title, s.brand, s.accountId, s.iconHost)
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

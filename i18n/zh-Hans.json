@@ -1420,6 +1420,7 @@
   "other": "出现在 {n} 次数据泄露中"
  },
  "Sees contents": "查看内容",
+ "Select": "选择",
  "Select All": "全选",
  "Select a range (also Shift+click; Ctrl+click adds one)": "选择一个范围（也可用 Shift+点击；Ctrl+点击可添加一个）",
  "Select an item": "选择一个项目",

@@ -1420,6 +1420,7 @@
   "other": "พบในข้อมูลรั่วไหล {n} ครั้ง"
  },
  "Sees contents": "เห็นเนื้อหา",
+ "Select": "เลือก",
  "Select All": "เลือกทั้งหมด",
  "Select a range (also Shift+click; Ctrl+click adds one)": "เลือกเป็นช่วง (หรือ Shift+คลิก ส่วน Ctrl+คลิกจะเพิ่มทีละรายการ)",
  "Select an item": "เลือกรายการ",

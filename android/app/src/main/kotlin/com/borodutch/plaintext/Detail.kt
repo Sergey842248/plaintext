@@ -74,6 +74,7 @@ import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.FileData
 import uniffi.plaintext_ffi.ItemData
 import uniffi.plaintext_ffi.Role
+import uniffi.plaintext_ffi.VaultInfo
 import uniffi.plaintext_ffi.TotpCode
 import uniffi.plaintext_ffi.itemBrand
 import uniffi.plaintext_ffi.maxAttachment
@@ -456,23 +457,30 @@ private suspend fun shareFile(context: Context, ref: ItemRef, f: FileData, actio
 private fun MoveSheet(ref: ItemRef, onDismiss: () -> Unit) {
     val model = LocalContext.current.model
     val targets = model.vaults.filter { it.role != null && it.role != Role.READER && !(it.accountId == ref.account && it.id == ref.vault) }
+    MoveDialog(targets, onDismiss) { v ->
+        onDismiss()
+        model.act("move/${ref.key}") {
+            val nid = model.call { it.moveItem(ref.account, ref.vault, ref.item, v.accountId, v.id) }
+            model.stack.removeAll { it is Route.Item && it.ref == ref }
+            model.reload()
+            model.push(Route.Item(ItemRef(v.accountId, v.id, nid)))
+            model.flash(t("Moved to {vault}", "vault" to vaultName(v.name)))
+        }
+    }
+}
+
+/** *Move to vault*: the vaults to choose from, each with its account when there are several. */
+@Composable
+fun MoveDialog(targets: List<VaultInfo>, onDismiss: () -> Unit, onPick: (VaultInfo) -> Unit) {
+    val model = LocalContext.current.model
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(t("Move to vault")) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (targets.isEmpty()) Text(t("There’s no other vault you can move it to."), color = P.muted)
                 targets.forEach { v ->
-                    Row(Modifier.fillMaxWidth().clickable {
-                        onDismiss()
-                        model.act("move/${ref.key}") {
-                            val nid = model.call { it.moveItem(ref.account, ref.vault, ref.item, v.accountId, v.id) }
-                            model.stack.removeAll { it is Route.Item && it.ref == ref }
-                            model.reload()
-                            model.push(Route.Item(ItemRef(v.accountId, v.id, nid)))
-                            model.flash(t("Moved to {vault}", "vault" to vaultName(v.name)))
-                        }
-                    }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clickable { onPick(v) }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column {
                             Text(vaultName(v.name), color = P.fg)
                             if (model.accounts.size > 1) model.account(v.accountId)?.let { Text(accountLabel(it.server, it.username), color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr)) }

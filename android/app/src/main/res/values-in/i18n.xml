@@ -16,6 +16,7 @@
     <string name="t_780ac747cad2">Sebuah tanda tangan gagal diverifikasi, jadi server mungkin telah mengubah sesuatu.</string>
     <string name="t_37ce845ade0b">Brankas memerlukan nama.</string>
     <string name="t_a5be70857729">Kredensial API</string>
+    <string name="t_c8e29244e792">Kredensial API</string>
     <string name="t_6b21fb791ac0">Tentang</string>
     <string name="t_42533893eaba">Akses berakhir</string>
     <string name="t_85dfa32c97d8">Akun</string>
@@ -79,6 +80,7 @@
     <string name="t_0e425f6cb8f2">Isi otomatis</string>
     <string name="t_b52b36b7269f">Kembali</string>
     <string name="t_6d391e1333d9">Rekening Bank</string>
+    <string name="t_fc040e0aa92c">Rekening Bank</string>
     <string name="t_6d83c93a905b">Nama bank</string>
     <string name="t_8e2f412438af">Tanggal lahir</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
@@ -101,6 +103,9 @@
     <string name="t_a21cac4fdd03">Perubahan yang menunggu disinkronkan</string>
     <string name="t_b6f59f08fd6d">Karakter</string>
     <string name="t_a96490413913">Periksa kata sandi bocor</string>
+    <plurals name="t_b507d55673ac">
+        <item quantity="other">Memeriksa {n} item…</item>
+    </plurals>
     <string name="t_820d6004b037">Memeriksa…</string>
     <string name="t_3886b658ce31">Pilih Impor dari aplikasi lain lagi.</string>
     <string name="t_c86b6742e78c">Pilih pengaturan untuk membukanya di sini.</string>
@@ -124,6 +129,9 @@
     <string name="t_bdda17e9a897">Salin Kit Darurat sebagai teks</string>
     <string name="t_872e643e047a">Salin nama pengguna</string>
     <string name="t_371625fcd003">Salin {label}</string>
+    <plurals name="t_370913d483c3">
+        <item quantity="other">Menyalin {n} item ke {name}…</item>
+    </plurals>
     <string name="t_f25ad10c21e7">Tidak dapat mengimpor: tidak ditemukan kolom kata sandi atau catatan di header.</string>
     <string name="t_e67cb07460d4">Tidak dapat mengimpor: export.data lebih dari 256 MB.</string>
     <string name="t_0312897387bb">Tidak dapat mengimpor: tidak ada export.data di file .1pux.</string>
@@ -156,9 +164,12 @@
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange tidak tersedia saat ini. Coba lagi, atau ekspor file dari pengelola kata sandi lama Anda dan impor di sini.</string>
     <string name="t_69ed5aaf1686">Kartu Kredit</string>
+    <string name="t_bcbcda5f1479">Kartu Kredit</string>
     <string name="t_7d2eea74918a">Dompet Kripto</string>
+    <string name="t_7e580f143686">Dompet Kripto</string>
     <string name="t_19dff4dad0a7">Kata sandi saat ini</string>
     <string name="t_61074f1c958d">Basis Data</string>
+    <string name="t_d9df769b266c">Basis Data</string>
     <string name="t_eb9a4bc1c0c1">Tanggal</string>
     <string name="t_9518425f4174">Tanggal lahir</string>
     <string name="t_b59cf9ed55bb">Tolak</string>
@@ -181,10 +192,12 @@
     <string name="t_4cd0172b9fca">Buang perubahan Anda?</string>
     <string name="t_70afe9eff3f2">Tutup</string>
     <string name="t_e214b8a29923">Dokumen</string>
+    <string name="t_687c82861c95">Dokumen</string>
     <string name="t_5fd18784d69b">Jangan impor lagi dari aplikasi itu: item akan ditambahkan dua kali.</string>
     <string name="t_928db2c6df8d">Jangan impor file ini lagi: item akan ditambahkan dua kali.</string>
     <string name="t_e9b450d14bc2">Selesai</string>
     <string name="t_a86dcee9e106">SIM</string>
+    <string name="t_6927fac1ceb3">SIM</string>
     <string name="t_bb5bbc21fdd4">Buang perubahan</string>
     <string name="t_c27cccd53cfd">Buang perubahan pada {name}?</string>
     <plurals name="t_5032549bbd88">
@@ -263,6 +276,7 @@
     <string name="t_6c1d83e2a5a4">Tanda hubung</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Identifikasi</string>
+    <string name="t_42c248d3ebfc">Identitas</string>
     <string name="t_7e5a975b6add">Identitas</string>
     <string name="t_aace866f00ad">Jika kunci keamanan muncul di daftar, buat kode pemulihan baru untuknya.</string>
     <string name="t_6ed97f3c85d9">Jika brankas akun Anda memiliki info masuk untuk akun Plaintext ini, perbarui juga kata sandinya di sana.</string>
@@ -290,6 +304,7 @@
     <string name="t_25f40d65c0b7">Negara penerbit</string>
     <string name="t_55d2681b6857">Permintaan berasal dari {ip}.</string>
     <string name="t_519e165fd817">Agen tidak dapat mengubah brankas</string>
+    <string name="t_dd3293eeaaee">Tag ini dilepas dari setiap item yang memilikinya. Setiap item menyimpan versi sebelumnya di riwayatnya.</string>
     <string name="t_5dbd6e5b5023">Brankas ini memakai kuota penyimpanan Anda: jika tidak ada anggota lain yang memiliki ruang untuknya, brankas ini dihapus untuk semua orang.</string>
     <string name="t_916921553d9f">Kode ini tersembunyi sendiri dalam semenit.</string>
     <string name="t_a9934aa7b31f">Info masuk ini tidak disimpan untuk {name}. Isi hanya jika di sinilah Anda memakainya.</string>
@@ -344,6 +359,7 @@
     <string name="t_a798882f1c31">Terkunci</string>
     <string name="t_c535f170dc84">Akun yang terkunci tidak disertakan: {names}. Buka kuncinya terlebih dahulu untuk menyertakannya.</string>
     <string name="t_4e5a2893bdcc">Info masuk</string>
+    <string name="t_9a11f6c8d302">Info Masuk</string>
     <string name="t_c83d0c201562">Cari Kata sandi, kunci sandi, dan akun di pengaturan sistem, lalu aktifkan Plaintext di sana.</string>
     <string name="t_595d824f5a07">Huruf kecil, angka, titik, tanda hubung, atau garis bawah. Orang lain membagikan brankas kepada Anda dengan nama ini.</string>
     <string name="t_5835f188d452">Buat tim</string>
@@ -358,12 +374,22 @@
     <string name="t_f425b08f6c1b">Anggota sejak</string>
     <string name="t_1cb449c11266">Anggota</string>
     <string name="t_53bc9670e723">Keanggotaan</string>
+    <string name="t_e351fc50739c">Keanggotaan</string>
     <string name="t_176f9c52f29f">Bulan dan tahun</string>
     <string name="t_a1e34f91579d">Tindakan lainnya</string>
     <string name="t_f86e8b756073">Brankas lain untuk {name}</string>
     <string name="t_ea2c08e48ddd">Pindahkan ke brankas</string>
     <string name="t_85efc795dc09">Pindahkan ke brankas…</string>
     <string name="t_d3523c652ce4">Dipindahkan ke {vault}</string>
+    <plurals name="t_c287636d8135">
+        <item quantity="other">{n} item dipindahkan ke Baru Dihapus</item>
+    </plurals>
+    <plurals name="t_b974068f6b4b">
+        <item quantity="other">{n} item dipindahkan ke {name}</item>
+    </plurals>
+    <plurals name="t_fd3676ed6413">
+        <item quantity="other">{n} item dipindahkan ke {name}.</item>
+    </plurals>
     <string name="t_b04682a6f189">{title} dipindahkan ke Baru Dihapus</string>
     <string name="t_666118662328">Server saya sendiri</string>
     <string name="t_709a23220f2c">Nama</string>
@@ -437,11 +463,13 @@
     <string name="t_3adadd31e712">PIN</string>
     <string name="t_caab7827ab32">Kunci sandi</string>
     <string name="t_d5ed1ca0e308">Paspor</string>
+    <string name="t_0104e8a18033">Paspor</string>
     <string name="t_8be3c943b160">Kata sandi</string>
     <string name="t_092a16e7af1a">Kata sandi diubah</string>
     <string name="t_9da4ea48d82f">Kata sandi untuk {name}</string>
     <string name="t_127718a58911">Riwayat kata sandi</string>
     <string name="t_eb3a31025134">Pengelola kata sandi yang mendukung Credential Exchange, seperti 1Password, Bitwarden, dan Pengelola Sandi Google, dapat memindahkan kata sandi dan kunci sandi Anda langsung ke sini, tanpa file ekspor. Item masuk ke brankas default Anda.</string>
+    <string name="t_02c830410461">Kata Sandi</string>
     <string name="t_1566773e27c7">Tempel tautan otpauth:// atau kunci pengaturan</string>
     <string name="t_a390184f4f10">Tempel kode undangan</string>
     <string name="t_96facb0637ff">Bayar di {host}</string>
@@ -478,6 +506,9 @@
     <string name="t_89568425af71">Plaintext terkunci sebelum item dari aplikasi lain sempat diimpor. Pilih Impor dari aplikasi lain lagi.</string>
     <string name="t_2f815c9ce325">Plaintext terkunci sebelum proses masuk selesai. Coba lagi.</string>
     <string name="t_a10022b87797">Plaintext terkunci sementara itu. Masuk lagi.</string>
+    <plurals name="t_47d370c961ca">
+        <item quantity="other">Plaintext terkunci saat memindahkan {n} item ke {name}, dengan {moved} sudah dipindahkan. Item yang sudah disalin ke sana kini selesai dipindahkan; sisanya tetap di tempat semula.</item>
+    </plurals>
     <string name="t_2b2a319ffe98">Plaintext terkunci. Buka kuncinya terlebih dahulu, lalu tambahkan akunnya.</string>
     <string name="t_6ab61e9bcb77">Plaintext memerlukan kamera untuk memindai kode. Izinkan di pengaturan Android untuk Plaintext.</string>
     <string name="t_2e95c542fc31">Plaintext memakai kriptografi pascakuantum: kunci brankas disegel dengan ML-KEM-768 + X25519, tanda tangan memakai ML-DSA-65 + Ed25519, dan HTTPS menawarkan X25519MLKEM768. Brankas Anda dienkripsi di perangkat Anda, dan Plaintext Cloud atau server Anda sendiri hanya menyimpannya sebagai teks terenkripsi, jadi siapa pun yang membobolnya tidak dapat membacanya atau memecahkan kata sandi Anda secara offline. Server memang melihat nama pengguna, nama perangkat, alamat IP, siapa berbagi brankas mana, jumlah item, ukuran, dan waktu.</string>
@@ -490,6 +521,7 @@
     <string name="t_7b1acb5bb38d">Kunci privat</string>
     <string name="t_affb45c46864">Kunci publik</string>
     <string name="t_137cd49fdcf5">Kirim dulu perubahan Anda yang tertunda.</string>
+    <string name="t_7e1db5c2ae71">Mengenkripsi ulang lampiran untuk {name} ({done} dari {total})…</string>
     <string name="t_8d6e3b3596cc">Baca selengkapnya di {host}</string>
     <string name="t_76eec760c9b6">Terakhir dipakai</string>
     <string name="t_c6074e24ee0e">Baru Dihapus</string>
@@ -505,12 +537,21 @@
     <string name="t_a0831985eb91">Hapus dari Favorit</string>
     <string name="t_5b3c8d80461c">Keluarkan dari brankas</string>
     <string name="t_917b0e6f64fb">Keluarkan seseorang terlebih dahulu untuk mengurangi jumlah di bawah jumlah anggota tim.</string>
+    <string name="t_bc7b89e404fd">Hapus tag</string>
+    <string name="t_b20b8688b049">Hapus tag…</string>
+    <string name="t_023b28c09513">Hapus tag “{tag}”?</string>
     <string name="t_585740a39783">Hapus situs web</string>
     <string name="t_df7193a589dc">Hapus {name}</string>
     <string name="t_b085591b6ff2">Keluarkan {name}?</string>
     <string name="t_122ea8638f1b">{name} dihapus</string>
+    <string name="t_2748ed8341d5">Menghapusnya dari tempat asalnya…</string>
     <string name="t_d3f4cb898fbe">Ganti nama</string>
+    <string name="t_d80d065a0f20">Ganti nama tag</string>
+    <string name="t_1daf33401661">Ganti nama tag…</string>
     <string name="t_1dad293c66a9">Ganti nama brankas</string>
+    <plurals name="t_308beb410db4">
+        <item quantity="other">Nama tag diganti di {n} item</item>
+    </plurals>
     <string name="t_55dcb1c9b53e">Ganti dengan kata sandi baru</string>
     <string name="t_37cd843309f4">Mengganti kunci brankas…</string>
     <string name="t_3cbe6d6b9a8d">Pulihkan</string>
@@ -521,6 +562,7 @@
     <string name="t_c3f104d13657">Peran</string>
     <string name="t_5121976f4568">Nomor routing</string>
     <string name="t_d30372e755e4">Kunci SSH</string>
+    <string name="t_ef935b31ecef">Kunci SSH</string>
     <string name="t_aab2dc756143">Kunci SSH</string>
     <string name="t_19e6802b518d">SWIFT</string>
     <string name="t_6d7f06441ea4">Sama dengan perangkat ini</string>
@@ -555,6 +597,7 @@
     <string name="t_682637254328">Kunci rahasia {key}</string>
     <string name="t_04383143da60">Rahasia masuk ke perintah, tidak pernah ditampilkan kepadanya</string>
     <string name="t_eb0f7e17baa7">Catatan Aman</string>
+    <string name="t_5806498fae8f">Catatan Aman</string>
     <string name="t_f25ce1b8a399">Keamanan</string>
     <string name="t_1ee813270cdb">Kunci keamanan ditambahkan</string>
     <string name="t_7eb2e8a93e6b">Kunci keamanan untuk masuk</string>
@@ -563,6 +606,8 @@
         <item quantity="other">Ditemukan di {n} kebocoran data</item>
     </plurals>
     <string name="t_33b661109bc1">Melihat isi</string>
+    <string name="t_8598222918d3">Pilih</string>
+    <string name="t_86a599ef4df2">Pilih Semua</string>
     <string name="t_9bc2575c3930">Kirim</string>
     <string name="t_d51f0a5ccd5f">Kirim item…</string>
     <string name="t_c431a2625852">Kirim masukan</string>
@@ -578,6 +623,7 @@
     <string name="t_d957c3aa8cbc">Admin server</string>
     <string name="t_2546318d7620">Versi server</string>
     <string name="t_fa70d3f9ff6c">Server {host}</string>
+    <string name="t_acca64b83535">Server</string>
     <string name="t_7b4b84d3a2d5">Siapkan sidik jari atau wajah di pengaturan Android untuk membuka kunci dengannya.</string>
     <string name="t_c7f73bb54d92">Pengaturan</string>
     <string name="t_b45818b1270a">Kode penyiapan</string>
@@ -620,6 +666,7 @@
     <string name="t_86770b7cb661">Sejak {date}</string>
     <string name="t_3da474537ac3">Lewati</string>
     <string name="t_f9e9b17dbcf7">Lisensi Perangkat Lunak</string>
+    <string name="t_bd0410c8d9c9">Lisensi Perangkat Lunak</string>
     <string name="t_4244e822a06c">Terjadi kesalahan. Coba lagi.</string>
     <string name="t_57821e0d59aa">Urutkan menurut yang terakhir diubah</string>
     <string name="t_22a35fbebff4">Kode sumber</string>
@@ -627,6 +674,7 @@
     <string name="t_f70345192d6e">Mulailah dengan server tempat akun Anda berada. Kit Darurat Anda mencantumkannya.</string>
     <string name="t_a72502067518">Provinsi</string>
     <string name="t_46edb354afc5">Masih menghubungkan ke {server}…</string>
+    <string name="t_fb382e1ef4f5">Masih memindahkan item terakhir</string>
     <string name="t_2e9e7642a979">Berhenti menunggu</string>
     <string name="t_cf8468705371">Kuat</string>
     <string name="t_d6981f74767d">Berlangganan</string>
@@ -701,6 +749,7 @@
     <string name="t_37f3873a0a04">Server menyebut pemilik tim yang bukan nama pengguna.</string>
     <string name="t_dd8dcb33bfa5">Server tidak mau menerima perubahan brankas ini dalam satu permintaan, jadi perubahan tetap di sini sampai server menerimanya.</string>
     <string name="t_71dd91e0b726">Sesi akun tujuan pemindahan telah berakhir. Buka kunci Plaintext lagi.</string>
+    <string name="t_e0b8e088f895">Tag sudah berubah di perangkat ini, tetapi {vaults} belum menerimanya. Sinkronisasi berikutnya akan mencoba lagi.</string>
     <string name="t_bd8d0b0fe173">Brankas mendapat kunci baru, jadi kunci agen tidak dapat membuka apa pun yang ditambahkan mulai sekarang.</string>
     <string name="t_69ade085c307">Brankas akan mendapat kunci baru, jadi mereka tidak dapat membuka apa pun yang ditambahkan mulai sekarang. Apa pun yang sudah mereka lihat mungkin masih ada di perangkat mereka.</string>
     <string name="t_737972491c2e">Nama atau deskripsi brankas berubah</string>
@@ -713,6 +762,7 @@
     <string name="t_c10730e6be09">Mereka bergabung dari Tim di Plaintext mereka sendiri.</string>
     <string name="t_e92547f65343">Mereka tetap ditanggung tim selama mereka dulu berada di dalamnya, hingga 30 hari, lalu paket mereka sendiri berlaku. Item mereka tetap milik mereka.</string>
     <string name="t_34fd82543ae3">Mereka yang mengelolanya sejak saat itu.</string>
+    <string name="t_7a3f9553dafa">Semuanya sudah ada di {name}.</string>
     <string name="t_ea8ff1a98943">Akun Google ini sudah memiliki langganan Plaintext. Kelola di langganan Google Play, atau beli dengan Akun Google lain.</string>
     <string name="t_60a680bf4e99">Akun Google ini sudah memiliki langganan Plaintext. Buka lagi Pengaturan → akun Anda setelah tersinkron, atau kelola di Google Play.</string>
     <string name="t_d03545c86e1f">Akun Google ini sudah membayar akun Plaintext lain. Batalkan dulu langganan itu di Kelola langganan pada akun tersebut, atau beli dengan Akun Google lain.</string>
@@ -773,6 +823,9 @@
     <string name="t_a7295b1d19fe">Judul, nama pengguna, situs web, tag, dan nama kolom</string>
     <string name="t_11c3766ce901">Terlalu banyak PIN salah berturut-turut. Jauhkan kunci keamanan atau cabut, lalu coba lagi.</string>
     <string name="t_153bc11b75f6">Terlalu lemah untuk kata sandi akun Anda. Buat lebih panjang atau tambahkan angka atau simbol.</string>
+    <plurals name="t_bb1f84d6cea5">
+        <item quantity="other">Tag dihapus dari {n} item</item>
+    </plurals>
     <string name="t_7cc57f4547de">{vault} dicabut dari {name}</string>
     <string name="t_ff959beee0a9">Sentuh kunci keamanan sekarang (1 dari 2).</string>
     <string name="t_eba25d0c4b8a">Sentuh kunci keamanan sekali lagi (2 dari 2).</string>
@@ -839,6 +892,7 @@
     <string name="t_45dda0cb4d44">Di mana brankas Anda?</string>
     <string name="t_47b45c329e6b">Siapa yang membacanya, menyimpan atau menghapus item, dan mengubah siapa yang punya akses</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
+    <string name="t_25c835a2db6a">Jaringan Wi-Fi</string>
     <string name="t_5c83612a439e">Kata sandi nirkabel</string>
     <string name="t_90c2a9ec2462">Melalui Google Play</string>
     <string name="t_289611081051">Dengan kode buatannya sendiri, agen yang boleh mengubah brankas juga dapat membuat item hilang dari brankas itu, sama seperti siapa pun yang boleh mengubahnya.</string>
@@ -848,6 +902,7 @@
     <string name="t_06c1371aa49c">Kini Anda hanya dapat membaca {name}, jadi perubahan ini di perangkat ini tidak dapat dikirim.</string>
     <string name="t_6c6cd4313bc8">Kini Anda hanya dapat membaca {name}, jadi perubahan berikut di perangkat ini tidak dapat dikirim:</string>
     <string name="t_429958b9e617">Anda hanya dapat melihat brankas ini.</string>
+    <string name="t_2707ff878dd0">Anda hanya dapat melihat {vaults}, jadi item di sana tetap memiliki tag ini.</string>
     <string name="t_8bc8a7f88b26">Anda dapat menulis ke brankas ini lagi, jadi perubahan ini akan dikirim pada sinkronisasi berikutnya.</string>
     <string name="t_984843f4f19d">Anda dihitung sebagai satu orang.</string>
     <string name="t_bf5c5caac787">Anda dihitung sebagai satu. Di Plaintext Cloud, masing-masing seharga $0,99 per bulan atau $3,49 per tahun.</string>
@@ -979,8 +1034,23 @@
     <plurals name="t_881b831dd1c0">
         <item quantity="other">{n} item</item>
     </plurals>
+    <plurals name="t_c5d7c3eb16dd">
+        <item quantity="other">{n} item tidak dapat dihapus: {error}</item>
+    </plurals>
+    <plurals name="t_89020d1e1b78">
+        <item quantity="other">{n} item tidak dapat dipindahkan ke {name}: {failures}</item>
+    </plurals>
+    <plurals name="t_531e505b88b7">
+        <item quantity="other">{n} item tidak dapat dipindahkan:</item>
+    </plurals>
     <plurals name="t_5f67faebb5a6">
         <item quantity="other">{n} item dihapus</item>
+    </plurals>
+    <plurals name="t_aef759e3e318">
+        <item quantity="other">{n} item dipilih</item>
+    </plurals>
+    <plurals name="t_326c4781ebe0">
+        <item quantity="other">{n} item sudah ada di sana.</item>
     </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="other">{n} kursi dibayar</item>
@@ -998,4 +1068,6 @@
     <string name="t_5fc8f51e47e7">{team} telah dihapus.</string>
     <string name="t_2c4868fe865b">{title} tidak memiliki kode sekali pakai untuk diisi.</string>
     <string name="t_9fa9d6dae7bd">{title} tidak memiliki apa pun untuk diisi di sini.</string>
+    <string name="t_71fc7c2f1ae9">{title}: Anda hanya dapat melihat brankasnya.</string>
+    <string name="t_816bdf6d26c8">{title}: {error}</string>
 </resources>

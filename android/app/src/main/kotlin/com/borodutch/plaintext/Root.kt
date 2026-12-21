@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import uniffi.plaintext_ffi.MoveStep
 import uniffi.plaintext_ffi.UnsentChanges
 
 @Composable
@@ -97,6 +98,7 @@ fun Root() {
         Banner()
         LeaveDialog()
         PurgeDialog()
+        if (!model.locked) MovingDialog()
         if (!model.locked && !model.onboarding) NoticeDialog()
         ToastBar()
     }
@@ -317,6 +319,37 @@ private fun PurgeDialog() {
         text = { Text(t("It's gone from every device, with its attachments and history. This can't be undone.")) },
         confirmButton = { TextButton(onClick = { model.purging = null; model.deleteForGood(s.ref) }) { Text(t("Delete for good"), color = P.danger) } },
         dismissButton = { TextButton(onClick = { model.purging = null }) { Text(t("Cancel")) } },
+    )
+}
+
+/** A move of many items on its way (UI.md "Selecting many"): its step, then how it went. *Close* leaves it running. */
+@Composable
+private fun MovingDialog() {
+    val model = LocalContext.current.model
+    val m = model.moving?.takeIf { it.shown } ?: return
+    val done = m.result != null
+    fun close() { if (done) model.moving = null else m.shown = false }
+    AlertDialog(
+        onDismissRequest = ::close,
+        title = { Text(t("Move to vault")) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val s = m.step
+                Text(m.result ?: when (s) {
+                    MoveStep.Checking -> t("Checking {n} items…", "n" to m.count)
+                    is MoveStep.Files -> t("Re-encrypting attachments for {name} ({done} of {total})…", "name" to m.name, "done" to (s.done + 1u).toLong(), "total" to s.total.toLong())
+                    MoveStep.Copying -> t("Copying {n} items to {name}…", "n" to m.count, "name" to m.name)
+                    MoveStep.Removing -> t("Removing them from where they were…")
+                }, color = P.fg)
+                when {
+                    done -> LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth(), color = P.accent)
+                    s is MoveStep.Files -> LinearProgressIndicator(progress = { s.done.toFloat() / s.total.coerceAtLeast(1u).toFloat() }, modifier = Modifier.fillMaxWidth(), color = P.accent)
+                    else -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = P.accent)
+                }
+                m.failures.forEach { Text(it, color = P.danger, style = MaterialTheme.typography.bodyMedium) }
+            }
+        },
+        confirmButton = { TextButton(onClick = ::close) { Text(if (done) t("Done") else t("Close")) } },
     )
 }
 

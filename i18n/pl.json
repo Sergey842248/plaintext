@@ -1498,6 +1498,7 @@
   "other": "Wykryto w {n} wycieku"
  },
  "Sees contents": "Widzi zawartość",
+ "Select": "Zaznacz",
  "Select All": "Zaznacz wszystko",
  "Select a range (also Shift+click; Ctrl+click adds one)": "Zaznaczanie zakresu (także Shift+kliknięcie; Ctrl+kliknięcie dodaje jeden element)",
  "Select an item": "Wybierz element",

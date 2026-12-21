@@ -415,9 +415,9 @@ Every feature is in every app, and a release waits until each app has every feat
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --favorite`, `ls --favorites`. |
 | Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
-| Filter by kind | #1738 | #1738 | #1738 | #1746 | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |
-| Filter by tag | #1738 | ✓ | ✓ | #1746 | ✓ | ✓ | ✓ | ✓ | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
-| Rename or remove a tag on every item | #1738 | #1738 | #1738 | #1746 | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux and Windows have it in the sidebar's tag menu, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
+| Filter by kind | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |
+| Filter by tag | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The iPhone's vault menu has no tags. CLI: `ls --tag T`. |
+| Rename or remove a tag on every item | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI has `plaintext tag rename` and `tag rm`; Linux and Windows have it in the sidebar's tag menu and Android in a tag's list, through ffi `retag`, which the other apps call too; the web app and the extension's full view over a tag's list, through wasm `retag`. |
 | Item detail: reveal, copy, Large type | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI shows a value with `get ITEM FIELD` (pipe it to copy) but never copies it itself, like the clipboard row says, and a terminal has no Large type. |
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
 | Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
@@ -427,7 +427,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Move to vault (any account) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `mv ITEM VAULT [--to-account A]`. MCP's `move_item` moves within the agent's one account. |
-| Select many: batch move and delete | #1738 | #1738 | #1738 | #1746 | ✓ | ✓ | ✓ | ✓ | — | CLI: scripts. |
+| Select many: batch move and delete | #1738 | #1738 | #1738 | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: scripts. |
 | Drag items onto a sidebar vault | — | #1738 | #1738 | — | ✓ | ✓ | ✓ | ✓ | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
 | Attachments: add, save, remove | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `attach`, `download`, `rm ITEM --attachment NAME`. |
 | Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |

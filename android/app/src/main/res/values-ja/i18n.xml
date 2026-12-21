@@ -16,6 +16,7 @@
     <string name="t_780ac747cad2">署名の検証に失敗したため、サーバーが何かを改ざんした可能性があります。</string>
     <string name="t_37ce845ade0b">保管庫には名前が必要です。</string>
     <string name="t_a5be70857729">API認証情報</string>
+    <string name="t_c8e29244e792">API認証情報</string>
     <string name="t_6b21fb791ac0">Plaintextについて</string>
     <string name="t_42533893eaba">アクセス終了</string>
     <string name="t_85dfa32c97d8">アカウント</string>
@@ -79,6 +80,7 @@
     <string name="t_0e425f6cb8f2">自動入力</string>
     <string name="t_b52b36b7269f">戻る</string>
     <string name="t_6d391e1333d9">銀行口座</string>
+    <string name="t_fc040e0aa92c">銀行口座</string>
     <string name="t_6d83c93a905b">銀行名</string>
     <string name="t_8e2f412438af">生年月日</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
@@ -101,6 +103,9 @@
     <string name="t_a21cac4fdd03">同期待ちの変更</string>
     <string name="t_b6f59f08fd6d">文字</string>
     <string name="t_a96490413913">漏洩したパスワードをチェック</string>
+    <plurals name="t_b507d55673ac">
+        <item quantity="other">{n}件のアイテムをチェックしています…</item>
+    </plurals>
     <string name="t_820d6004b037">チェックしています…</string>
     <string name="t_3886b658ce31">もう一度「ほかのアプリから読み込む」を選んでください。</string>
     <string name="t_c86b6742e78c">設定を選ぶと、ここに開きます。</string>
@@ -124,6 +129,9 @@
     <string name="t_bdda17e9a897">緊急キットをテキストとしてコピー</string>
     <string name="t_872e643e047a">ユーザー名をコピー</string>
     <string name="t_371625fcd003">{label}をコピー</string>
+    <plurals name="t_370913d483c3">
+        <item quantity="other">{n}件のアイテムを{name}にコピーしています…</item>
+    </plurals>
     <string name="t_f25ad10c21e7">読み込めませんでした：ヘッダーにパスワードまたはメモの列が見つかりません。</string>
     <string name="t_e67cb07460d4">読み込めませんでした：export.dataが256 MBを超えています。</string>
     <string name="t_0312897387bb">読み込めませんでした：.1puxファイルにexport.dataがありません。</string>
@@ -156,9 +164,12 @@
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">現在Credential Exchangeを利用できません。もう一度試すか、以前のパスワードマネージャーからファイルを書き出して、ここで読み込んでください。</string>
     <string name="t_69ed5aaf1686">クレジットカード</string>
+    <string name="t_bcbcda5f1479">クレジットカード</string>
     <string name="t_7d2eea74918a">暗号資産ウォレット</string>
+    <string name="t_7e580f143686">暗号資産ウォレット</string>
     <string name="t_19dff4dad0a7">現在のパスワード</string>
     <string name="t_61074f1c958d">データベース</string>
+    <string name="t_d9df769b266c">データベース</string>
     <string name="t_eb9a4bc1c0c1">日付</string>
     <string name="t_9518425f4174">生年月日</string>
     <string name="t_b59cf9ed55bb">辞退</string>
@@ -181,10 +192,12 @@
     <string name="t_4cd0172b9fca">変更を破棄しますか？</string>
     <string name="t_70afe9eff3f2">閉じる</string>
     <string name="t_e214b8a29923">ドキュメント</string>
+    <string name="t_687c82861c95">ドキュメント</string>
     <string name="t_5fd18784d69b">そのアプリから再度読み込まないでください。アイテムが重複して追加されます。</string>
     <string name="t_928db2c6df8d">このファイルを再度読み込まないでください。アイテムが重複して追加されます。</string>
     <string name="t_e9b450d14bc2">完了</string>
     <string name="t_a86dcee9e106">運転免許証</string>
+    <string name="t_6927fac1ceb3">運転免許証</string>
     <string name="t_bb5bbc21fdd4">変更を破棄</string>
     <string name="t_c27cccd53cfd">{name}への変更を破棄しますか？</string>
     <plurals name="t_5032549bbd88">
@@ -263,6 +276,7 @@
     <string name="t_6c1d83e2a5a4">ハイフン</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">基本情報</string>
+    <string name="t_42c248d3ebfc">個人情報</string>
     <string name="t_7e5a975b6add">個人情報</string>
     <string name="t_aace866f00ad">セキュリティキーが一覧に表示されている場合は、そのキー用に新しいリカバリーコードを作成してください。</string>
     <string name="t_6ed97f3c85d9">アカウント保管庫にこのPlaintextアカウントのログインがある場合は、そこでもパスワードを更新してください。</string>
@@ -290,6 +304,7 @@
     <string name="t_25f40d65c0b7">発行国</string>
     <string name="t_55d2681b6857">{ip}からのリクエストです。</string>
     <string name="t_519e165fd817">保管庫を変更できません</string>
+    <string name="t_dd3293eeaaee">このタグが付いているすべてのアイテムから外れます。各アイテムの以前のバージョンは履歴に残ります。</string>
     <string name="t_5dbd6e5b5023">この保管庫はあなたの容量を使っています。ほかのメンバーに空き容量がなければ、全員から削除されます。</string>
     <string name="t_916921553d9f">1分後に自動で隠れます。</string>
     <string name="t_a9934aa7b31f">このログインは{name}用に保存されていません。ここで使う場合にのみ入力してください。</string>
@@ -344,6 +359,7 @@
     <string name="t_a798882f1c31">ロック中</string>
     <string name="t_c535f170dc84">ロックされているアカウントは含まれていません：{names}。含めるには、先にロックを解除してください。</string>
     <string name="t_4e5a2893bdcc">ログイン</string>
+    <string name="t_9a11f6c8d302">ログイン</string>
     <string name="t_c83d0c201562">システム設定で「パスワード、パスキー、アカウント」を探し、そこでPlaintextをオンにしてください。</string>
     <string name="t_595d824f5a07">小文字の英字、数字、ドット、ハイフン、アンダースコアが使えます。ほかの人はこの名前であなたと保管庫を共有します。</string>
     <string name="t_5835f188d452">チームを作成</string>
@@ -358,12 +374,22 @@
     <string name="t_f425b08f6c1b">入会日</string>
     <string name="t_1cb449c11266">メンバー</string>
     <string name="t_53bc9670e723">会員証</string>
+    <string name="t_e351fc50739c">会員証</string>
     <string name="t_176f9c52f29f">年月</string>
     <string name="t_a1e34f91579d">その他の操作</string>
     <string name="t_f86e8b756073">{name}にほかの保管庫を許可</string>
     <string name="t_ea2c08e48ddd">保管庫に移動</string>
     <string name="t_85efc795dc09">保管庫に移動…</string>
     <string name="t_d3523c652ce4">{vault}に移動しました</string>
+    <plurals name="t_c287636d8135">
+        <item quantity="other">{n}件のアイテムを「最近削除した項目」に移動しました</item>
+    </plurals>
+    <plurals name="t_b974068f6b4b">
+        <item quantity="other">{n}件のアイテムを{name}に移動しました</item>
+    </plurals>
+    <plurals name="t_fd3676ed6413">
+        <item quantity="other">{n}件のアイテムを{name}に移動しました。</item>
+    </plurals>
     <string name="t_b04682a6f189">{title}を「最近削除した項目」に移動しました</string>
     <string name="t_666118662328">自分のサーバー</string>
     <string name="t_709a23220f2c">名前</string>
@@ -437,11 +463,13 @@
     <string name="t_3adadd31e712">PIN</string>
     <string name="t_caab7827ab32">パスキー</string>
     <string name="t_d5ed1ca0e308">パスポート</string>
+    <string name="t_0104e8a18033">パスポート</string>
     <string name="t_8be3c943b160">パスワード</string>
     <string name="t_092a16e7af1a">パスワードを変更しました</string>
     <string name="t_9da4ea48d82f">{name}のパスワード</string>
     <string name="t_127718a58911">パスワードの履歴</string>
     <string name="t_eb3a31025134">1Password、Bitwarden、Googleパスワードマネージャーなど、Credential Exchangeに対応したパスワードマネージャーからは、書き出しファイルなしでパスワードとパスキーを直接ここに移せます。アイテムはデフォルトの保管庫に入ります。</string>
+    <string name="t_02c830410461">パスワード</string>
     <string name="t_1566773e27c7">otpauth://リンクまたはセットアップキーを貼り付け</string>
     <string name="t_a390184f4f10">招待コードを貼り付け</string>
     <string name="t_96facb0637ff">{host}で支払う</string>
@@ -478,6 +506,9 @@
     <string name="t_89568425af71">ほかのアプリのアイテムを読み込む前にPlaintextがロックされました。もう一度「ほかのアプリから読み込む」を選んでください。</string>
     <string name="t_2f815c9ce325">サインインが完了する前にPlaintextがロックされました。もう一度お試しください。</string>
     <string name="t_a10022b87797">その間にPlaintextがロックされました。もう一度サインインしてください。</string>
+    <plurals name="t_47d370c961ca">
+        <item quantity="other">{n}件のアイテムを{name}に移動中にPlaintextがロックされました（{moved}件は移動済み）。すでにコピーされていたアイテムは今から移動を完了し、残りは元の場所にあります。</item>
+    </plurals>
     <string name="t_2b2a319ffe98">Plaintextがロックされました。先にロックを解除してから、アカウントを追加してください。</string>
     <string name="t_6ab61e9bcb77">コードをスキャンするにはカメラが必要です。AndroidのPlaintextの設定でカメラを許可してください。</string>
     <string name="t_2e95c542fc31">Plaintextはポスト量子暗号を使っています。保管庫の鍵はML-KEM-768 + X25519で封印され、署名にはML-DSA-65 + Ed25519を使い、HTTPSではX25519MLKEM768に対応しています。保管庫はお使いのデバイス上で暗号化され、Plaintext Cloudや自分のサーバーは暗号文としてしか保持しないため、侵入した人が保管庫を読んだり、パスワードをオフラインでクラックしたりすることはできません。ただしサーバーには、ユーザー名、デバイス名、IPアドレス、誰がどの保管庫を共有しているか、アイテムの数、サイズ、タイミングは見えます。</string>
@@ -490,6 +521,7 @@
     <string name="t_7b1acb5bb38d">秘密鍵</string>
     <string name="t_affb45c46864">公開鍵</string>
     <string name="t_137cd49fdcf5">先に保留中の変更を送信してください。</string>
+    <string name="t_7e1db5c2ae71">{name}用に添付ファイルを暗号化し直しています（{done}/{total}）…</string>
     <string name="t_8d6e3b3596cc">{host}で詳しく見る</string>
     <string name="t_76eec760c9b6">最近使用</string>
     <string name="t_c6074e24ee0e">最近削除した項目</string>
@@ -505,12 +537,21 @@
     <string name="t_a0831985eb91">お気に入りから削除</string>
     <string name="t_5b3c8d80461c">保管庫から外す</string>
     <string name="t_917b0e6f64fb">在籍人数より少なくするには、先に誰かを外してください。</string>
+    <string name="t_bc7b89e404fd">タグを削除</string>
+    <string name="t_b20b8688b049">タグを削除…</string>
+    <string name="t_023b28c09513">タグ「{tag}」を削除しますか？</string>
     <string name="t_585740a39783">ウェブサイトを削除</string>
     <string name="t_df7193a589dc">{name}を削除</string>
     <string name="t_b085591b6ff2">{name}を外しますか？</string>
     <string name="t_122ea8638f1b">{name}を削除しました</string>
+    <string name="t_2748ed8341d5">元の場所から削除しています…</string>
     <string name="t_d3f4cb898fbe">名前を変更</string>
+    <string name="t_d80d065a0f20">タグ名を変更</string>
+    <string name="t_1daf33401661">タグ名を変更…</string>
     <string name="t_1dad293c66a9">保管庫の名前を変更</string>
+    <plurals name="t_308beb410db4">
+        <item quantity="other">{n}件のアイテムのタグ名を変更しました</item>
+    </plurals>
     <string name="t_55dcb1c9b53e">新しいパスワードに置き換える</string>
     <string name="t_37cd843309f4">保管庫の鍵を置き換えています…</string>
     <string name="t_3cbe6d6b9a8d">復元</string>
@@ -521,6 +562,7 @@
     <string name="t_c3f104d13657">役割</string>
     <string name="t_5121976f4568">ルーティング番号</string>
     <string name="t_d30372e755e4">SSHキー</string>
+    <string name="t_ef935b31ecef">SSHキー</string>
     <string name="t_aab2dc756143">SSHキー</string>
     <string name="t_19e6802b518d">SWIFT</string>
     <string name="t_6d7f06441ea4">このデバイスと同じ</string>
@@ -555,6 +597,7 @@
     <string name="t_682637254328">シークレットキー：{key}</string>
     <string name="t_04383143da60">機密情報はコマンドに渡され、エージェントには一切表示されません</string>
     <string name="t_eb0f7e17baa7">セキュアメモ</string>
+    <string name="t_5806498fae8f">セキュアメモ</string>
     <string name="t_f25ce1b8a399">セキュリティ</string>
     <string name="t_1ee813270cdb">セキュリティキーを追加しました</string>
     <string name="t_7eb2e8a93e6b">サインイン用のセキュリティキー</string>
@@ -563,6 +606,8 @@
         <item quantity="other">{n}件の情報漏洩で検出</item>
     </plurals>
     <string name="t_33b661109bc1">内容を閲覧</string>
+    <string name="t_8598222918d3">選択</string>
+    <string name="t_86a599ef4df2">すべてを選択</string>
     <string name="t_9bc2575c3930">送信</string>
     <string name="t_d51f0a5ccd5f">アイテムを送る…</string>
     <string name="t_c431a2625852">フィードバックを送信</string>
@@ -578,6 +623,7 @@
     <string name="t_d957c3aa8cbc">サーバー管理</string>
     <string name="t_2546318d7620">サーバーのバージョン</string>
     <string name="t_fa70d3f9ff6c">サーバー（{host}）</string>
+    <string name="t_acca64b83535">サーバー</string>
     <string name="t_7b4b84d3a2d5">指紋や顔でロックを解除するには、Androidの設定で指紋か顔を登録してください。</string>
     <string name="t_c7f73bb54d92">設定</string>
     <string name="t_b45818b1270a">セットアップコード</string>
@@ -620,6 +666,7 @@
     <string name="t_86770b7cb661">{date}から</string>
     <string name="t_3da474537ac3">スキップ</string>
     <string name="t_f9e9b17dbcf7">ソフトウェアライセンス</string>
+    <string name="t_bd0410c8d9c9">ソフトウェアライセンス</string>
     <string name="t_4244e822a06c">問題が発生しました。もう一度お試しください。</string>
     <string name="t_57821e0d59aa">最近変更した順に並べる</string>
     <string name="t_22a35fbebff4">ソースコード</string>
@@ -627,6 +674,7 @@
     <string name="t_f70345192d6e">まず、アカウントがあるサーバーを選んでください。緊急キットに記載されています。</string>
     <string name="t_a72502067518">州・地域</string>
     <string name="t_46edb354afc5">まだ{server}に接続しています…</string>
+    <string name="t_fb382e1ef4f5">前回のアイテムをまだ移動しています</string>
     <string name="t_2e9e7642a979">待つのをやめる</string>
     <string name="t_cf8468705371">強力</string>
     <string name="t_d6981f74767d">登録</string>
@@ -701,6 +749,7 @@
     <string name="t_37f3873a0a04">サーバーが示したチームのオーナーは、ユーザー名ではありません。</string>
     <string name="t_dd8dcb33bfa5">サーバーがこの保管庫の変更を1回のリクエストで受け付けないため、受け付けられるまでここに残ります。</string>
     <string name="t_71dd91e0b726">移動先のアカウントのセッションが終了しました。Plaintextのロックをもう一度解除してください。</string>
+    <string name="t_e0b8e088f895">タグはこのデバイスで変更されましたが、{vaults} にはまだ反映されていません。次の同期で再試行します。</string>
     <string name="t_bd8d0b0fe173">保管庫に新しい鍵が設定されるため、今後追加されるものはそのキーでは開けません。</string>
     <string name="t_69ade085c307">保管庫に新しい鍵が設定されるため、今後追加されるものはその人には開けません。すでに見たものは、その人のデバイスに残っている可能性があります。</string>
     <string name="t_737972491c2e">保管庫の名前または説明の変更</string>
@@ -713,6 +762,7 @@
     <string name="t_c10730e6be09">相手は自分のPlaintextの「チーム」から参加します。</string>
     <string name="t_e92547f65343">在籍していた期間と同じ長さ（最大30日）はチームの支払いが続き、その後は本人のプランが適用されます。アイテムは引き続き本人のものです。</string>
     <string name="t_34fd82543ae3">以後はその人がチームを管理します。</string>
+    <string name="t_7a3f9553dafa">すべてすでに{name}にありました。</string>
     <string name="t_ea8ff1a98943">このGoogleアカウントにはすでにPlaintextのサブスクリプションがあります。Google Playのサブスクリプションで管理するか、別のGoogleアカウントで購入してください。</string>
     <string name="t_60a680bf4e99">このGoogleアカウントにはすでにPlaintextのサブスクリプションがあります。同期が完了したら「設定」→ 自分のアカウントをもう一度開くか、Google Playで管理してください。</string>
     <string name="t_d03545c86e1f">このGoogleアカウントは、すでに別のPlaintextアカウントの料金を支払っています。先にそのアカウントの「サブスクリプションを管理」でサブスクリプションを解約するか、別のGoogleアカウントで購入してください。</string>
@@ -773,6 +823,9 @@
     <string name="t_a7295b1d19fe">タイトル、ユーザー名、ウェブサイト、タグ、フィールド名</string>
     <string name="t_11c3766ce901">PINを続けて何度も間違えました。セキュリティキーを一度離すか抜いてから、もう一度お試しください。</string>
     <string name="t_153bc11b75f6">アカウントのパスワードとしては弱すぎます。長くするか、数字や記号を加えてください。</string>
+    <plurals name="t_bb1f84d6cea5">
+        <item quantity="other">{n}件のアイテムからタグを削除しました</item>
+    </plurals>
     <string name="t_7cc57f4547de">{name}から{vault}へのアクセス権を取り消しました</string>
     <string name="t_ff959beee0a9">セキュリティキーに触れてください（1/2）。</string>
     <string name="t_eba25d0c4b8a">もう一度セキュリティキーに触れてください（2/2）。</string>
@@ -839,6 +892,7 @@
     <string name="t_45dda0cb4d44">保管庫はどこにありますか？</string>
     <string name="t_47b45c329e6b">誰が閲覧し、アイテムを保存・削除し、アクセス権を変更したか</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
+    <string name="t_25c835a2db6a">Wi-Fi</string>
     <string name="t_5c83612a439e">Wi-Fiパスワード</string>
     <string name="t_90c2a9ec2462">Google Playで購入</string>
     <string name="t_289611081051">独自のコードを使えば、保管庫を変更できるエージェントは、変更権限を持つ人と同じように、保管庫からアイテムを消すこともできます。</string>
@@ -848,6 +902,7 @@
     <string name="t_06c1371aa49c">{name}は閲覧のみになったため、このデバイス上の変更は送信できません。</string>
     <string name="t_6c6cd4313bc8">{name}は閲覧のみになったため、このデバイス上の次の変更は送信できません：</string>
     <string name="t_429958b9e617">この保管庫は閲覧のみ可能です。</string>
+    <string name="t_2707ff878dd0">{vaults}は閲覧のみ可能なため、そこにあるアイテムのタグはそのままです。</string>
     <string name="t_8bc8a7f88b26">この保管庫に再び書き込めるようになったため、これらの変更は次回の同期で送信されます。</string>
     <string name="t_984843f4f19d">自分も1席に数えられます。</string>
     <string name="t_bf5c5caac787">あなたも1席に数えられます。Plaintext Cloudでは1席あたり月額$0.99または年額$3.49です。</string>
@@ -979,8 +1034,23 @@
     <plurals name="t_881b831dd1c0">
         <item quantity="other">アイテム{n}件</item>
     </plurals>
+    <plurals name="t_c5d7c3eb16dd">
+        <item quantity="other">{n}件のアイテムを削除できませんでした：{error}</item>
+    </plurals>
+    <plurals name="t_89020d1e1b78">
+        <item quantity="other">{n}件のアイテムを{name}に移動できませんでした：{failures}</item>
+    </plurals>
+    <plurals name="t_531e505b88b7">
+        <item quantity="other">{n}件のアイテムを移動できませんでした：</item>
+    </plurals>
     <plurals name="t_5f67faebb5a6">
         <item quantity="other">削除したアイテム{n}件</item>
+    </plurals>
+    <plurals name="t_aef759e3e318">
+        <item quantity="other">{n}件のアイテムを選択中</item>
+    </plurals>
+    <plurals name="t_326c4781ebe0">
+        <item quantity="other">{n}件のアイテムはすでに移動先にありました。</item>
     </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="other">支払い済み{n}席</item>
@@ -998,4 +1068,6 @@
     <string name="t_5fc8f51e47e7">{team}を削除しました。</string>
     <string name="t_2c4868fe865b">{title}には入力できるワンタイムコードがありません。</string>
     <string name="t_9fa9d6dae7bd">{title}には、ここに入力できるものがありません。</string>
+    <string name="t_71fc7c2f1ae9">{title}：保管庫は閲覧のみ可能です。</string>
+    <string name="t_816bdf6d26c8">{title}：{error}</string>
 </resources>

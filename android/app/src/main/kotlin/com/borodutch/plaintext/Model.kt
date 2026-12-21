@@ -26,9 +26,12 @@ import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.AccountInfo
 import uniffi.plaintext_ffi.InboxEntry
 import uniffi.plaintext_ffi.ItemData
+import uniffi.plaintext_ffi.ItemKey
 import uniffi.plaintext_ffi.ItemSummary
 import uniffi.plaintext_ffi.LeaveCheck
 import uniffi.plaintext_ffi.LoginResult
+import uniffi.plaintext_ffi.MoveListener
+import uniffi.plaintext_ffi.MoveStep
 import uniffi.plaintext_ffi.NoticeInfo
 import uniffi.plaintext_ffi.PlaintextApp
 import uniffi.plaintext_ffi.PlaintextException
@@ -39,6 +42,7 @@ import uniffi.plaintext_ffi.VaultInfo
 import uniffi.plaintext_ffi.WatchItem
 import uniffi.plaintext_ffi.breachCount
 import uniffi.plaintext_ffi.feedback
+import uniffi.plaintext_ffi.itemKinds
 import uniffi.plaintext_ffi.itemTemplate
 import uniffi.plaintext_ffi.newItemId
 import uniffi.plaintext_ffi.sessionId
@@ -72,6 +76,19 @@ sealed interface Filter {
     data object Archive : Filter
     data object Trash : Filter
     data class Vault(val account: String, val id: String) : Filter
+    /** One kind of item (`login`), or the items with one tag. */
+    data class Kind(val id: String) : Filter
+    data class Tag(val name: String) : Filter
+}
+
+/** A move of many items (UI.md "Selecting many"), as its dialog shows it: the step it's at, then how it went. */
+class Moving(val name: String, val count: Int) {
+    var step by mutableStateOf<MoveStep>(MoveStep.Checking)
+    /** What it did, once done, and the items it couldn't move. */
+    var result by mutableStateOf<String?>(null)
+    var failures by mutableStateOf(listOf<String>())
+    /** Its dialog is up: *Close* leaves the move running, and a toast says how it went. */
+    var shown by mutableStateOf(true)
 }
 
 enum class Tab { Items, Watchtower, Inbox, Settings }
@@ -173,6 +190,16 @@ class Model(val context: Context) {
     var breached by mutableStateOf(mapOf<String, ULong>())
 
     var filter: Filter by mutableStateOf(Filter.All)
+    /** The kinds and tags the vaults hold outside Archive, each with how many: the vault menu's rows. */
+    var kinds by mutableStateOf(listOf<Pair<String, Int>>())
+    var tags by mutableStateOf(listOf<Pair<String, Int>>())
+    /** Selecting many (UI.md "Selecting many"), and the items picked. */
+    var selecting by mutableStateOf(false)
+    var picked by mutableStateOf(setOf<ItemRef>())
+    /** A move of many on its way or just done, for its dialog. */
+    var moving by mutableStateOf<Moving?>(null)
+    /** A warning for after the unlock, and the account it's about: a lock cut a move of many short. */
+    private var heldWarning: Pair<String, String>? = null
     var query by mutableStateOf("")
     var tab by mutableStateOf(Tab.Items)
     val stack = mutableStateListOf<Route>()
@@ -665,6 +692,8 @@ class Model(val context: Context) {
         locked = false
         touch()
         reload()
+        // Kept until its account opens.
+        heldWarning?.let { (account, text) -> if (account(account) != null) { heldWarning = null; warn(text) } }
         confirmOpen()
         watchIdle()
         syncAll()
@@ -822,11 +851,13 @@ class Model(val context: Context) {
         bannerUnsent = null
         bannerLeave = null
         idleJob?.cancel()
-        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList()
+        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); kinds = emptyList(); tags = emptyList()
         inbox = emptyMap(); breached = emptyMap()
         stack.clear()
         tab = Tab.Items
         filter = Filter.All
+        endSelection()
+        moving = null
         query = ""
         Clipboard.clear(context)
         wipeCache()
@@ -869,6 +900,7 @@ class Model(val context: Context) {
             stored?.accountKey?.fill(0)
         }
         inbox = inbox - id
+        if (heldWarning?.first == id) heldWarning = null
         wipeCache()
         // Locked (the lock screen, or the last account gone): the lists stay empty.
         if (locked) return@launch
@@ -895,17 +927,49 @@ class Model(val context: Context) {
         reviewing?.let { r -> if (warning(r.account, r.vault) != r.warning) reviewing = null }
         vaults = core.vaults()
         watch = core.watchtower()
-        val all = { archived: Boolean -> core.items(null, null, query, archived) }
+        val every = core.items(null, null, "", false)
+        val (k, tg) = kindsAndTags(every.map { it.kind to it.tags }, itemKinds().map { it.id })
+        kinds = k
+        tags = tg
+        // The last item of a kind or with a tag gone: back to every item.
+        when (val f = filter) {
+            is Filter.Kind -> if (k.none { it.first == f.id }) filter = Filter.All
+            is Filter.Tag -> if (tg.none { it.first == f.name }) filter = Filter.All
+            else -> {}
+        }
+        requery(every)
+    }
+
+    /** Re-read the list alone, for the search typed: nothing else [reload] reads changes with it. [every]: every item
+     *  outside Archive, when [reload] has just read it. */
+    fun requery(every: List<ItemSummary>? = null) {
+        val all = { archived: Boolean -> if (!archived && every != null && query.isEmpty()) every else core.items(null, null, query, archived) }
         var list = when (val f = filter) {
             is Filter.Vault -> core.items(f.account, f.id, query, false)
             Filter.Archive -> all(true)
             Filter.Trash -> core.trashedItems(query)
             Filter.Favorites -> all(false).filter { it.favorite }
             Filter.All -> all(false)
+            is Filter.Kind -> all(false).filter { it.kind == f.id }
+            is Filter.Tag -> all(false).filter { f.name in it.tags }
         }
         if (vault.sortRecent && filter != Filter.Trash) list = list.sortedByDescending { it.updated }
         items = list
+        // Picked items the list no longer shows (deleted, moved, not matching the search) aren't acted on.
+        if (picked.isNotEmpty()) list.mapTo(HashSet()) { it.ref }.let { shown -> picked = picked.filterTo(HashSet()) { it in shown } }
         version++
+    }
+
+    /** Show [f] in the list, out of a selection of many. */
+    fun choose(f: Filter) {
+        filter = f
+        endSelection()
+        reload()
+    }
+
+    fun endSelection() {
+        selecting = false
+        picked = emptySet()
     }
 
     /** A sync was asked for while one ran (an unlock, say): run it again once that one ends. */
@@ -1170,6 +1234,128 @@ class Model(val context: Context) {
         flash(t("Moved {title} to Recently Deleted", "title" to title.ifEmpty { t("Untitled") })) { restore(ref) }
     }
 
+    /** Delete the selection at once (`trash_batch`: one pull and one push per vault), with one Undo for all of them. */
+    fun deleteMany(refs: List<ItemRef>) = act("items-delete") {
+        val e = epoch
+        val results = call { it.trashBatch(refs.map(::key), true) }
+        // Locked meanwhile: nothing to show.
+        if (epoch != e) return@act
+        endSelection()
+        val done = refs.zip(results).filter { it.second.error == null }.map { it.first }
+        stack.removeAll { it is Route.Item && it.ref in done }
+        reload()
+        results.firstNotNullOfOrNull { it.error }?.let { say(t("{n} items couldn't be deleted: {error}", "n" to refs.size - done.size, "error" to t(it))) }
+        if (done.isNotEmpty()) flash(t("Moved {n} items to Recently Deleted", "n" to done.size)) {
+            act("items-restore") {
+                // All in one go; the first failure goes on the banner.
+                val back = call { it.trashBatch(done.map(::key), false) }
+                reload()
+                back.firstNotNullOfOrNull { it.error }?.let { say(t(it)) }
+            }
+        }
+    }
+
+    /**
+     * Move the selection to [to] at once (`move_batch`: a few requests however many, each one's attachments re-encrypted
+     * for the new vault), with its progress in [moving]. Ones already there are skipped, ones in a vault you can only view
+     * fail, and the ones that fail are listed while the rest stay moved. One batch at a time.
+     */
+    fun moveMany(refs: List<ItemRef>, to: VaultInfo) {
+        // (The picks gone meanwhile: a sync removed them.)
+        if (refs.isEmpty()) return
+        if (MOVING in running) return flash(t("Still moving the last items"))
+        val name = vaultName(to.name)
+        val titles = items.associate { it.ref to it.title.ifEmpty { t("Untitled") } }
+        fun title(r: ItemRef) = titles[r] ?: t("Untitled")
+        var skipped = 0
+        val failed = mutableListOf<String>()
+        val work = mutableListOf<ItemRef>()
+        for (r in refs) when {
+            // The vault itself, through whichever of your accounts it's shared with.
+            r.vault == to.id -> skipped++
+            vault(r.account, r.vault)?.role.let { it == null || it == Role.READER } -> failed += t("{title}: you can only view its vault.", "title" to title(r))
+            else -> work += r
+        }
+        val m = Moving(name, work.size)
+        moving = m
+        val e = epoch
+        act(MOVING) {
+            // Whatever happens, a dialog left showing progress goes.
+            try {
+                // Told on the move's thread: handed to the main one, never throwing.
+                val listener = object : MoveListener { override fun step(step: MoveStep) { scope.launch { m.step = step } } }
+                val results = try {
+                    if (work.isEmpty()) emptyList() else call { it.moveBatch(work.map(::key), to.accountId, to.id, listener) }
+                } catch (x: Exception) {
+                    if (epoch != e) return@act
+                    throw x
+                }
+                var (moved, cut) = 0 to 0
+                val gone = mutableSetOf<ItemRef>()
+                for ((r, res) in work.zip(results)) {
+                    val error = res.error
+                    if (error == null) { moved++; gone += r; continue }
+                    if (res.locked) cut++
+                    failed += t("{title}: {error}", "title" to title(r), "error" to t(error))
+                }
+                // Locked meanwhile: said after the unlock. The ones it had already copied finish moving with the unlock's sync.
+                if (epoch != e) {
+                    if ((moved > 0 || cut > 0) && known(to.accountId) != null) {
+                        val said = t("Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.", "n" to refs.size, "name" to name, "moved" to moved)
+                        if (locked || account(to.accountId) == null) heldWarning = to.accountId to said else { reload(); warn(said) }
+                    }
+                    return@act
+                }
+                // Not a selection started meanwhile (Close leaves the move running).
+                if (picked.isEmpty() || picked.any { it in refs }) endSelection()
+                stack.removeAll { it is Route.Item && it.ref in gone }
+                reload()
+                if (!m.shown) {
+                    // Closed meanwhile: said where it can be seen.
+                    if (moved > 0) flash(t("Moved {n} items to {name}", "n" to moved, "name" to name))
+                    if (failed.isNotEmpty()) say(t("{n} items couldn't be moved to {name}: {failures}", "n" to failed.size, "name" to name, "failures" to failed.joinToString("; ")))
+                    return@act
+                }
+                // Whole sentences, one after another.
+                m.result = listOfNotNull(
+                    if (moved == 0 && failed.isEmpty()) t("They were all in {name} already.", "name" to name) else t("Moved {n} items to {name}.", "n" to moved, "name" to name),
+                    if (skipped > 0 && (moved > 0 || failed.isNotEmpty())) t("{n} items were already there.", "n" to skipped) else null,
+                    if (failed.isNotEmpty()) t("{n} items couldn't be moved:", "n" to failed.size) else null,
+                ).joinToString(" ")
+                m.failures = failed
+            } finally {
+                if (moving == m && m.result == null) moving = null
+            }
+        }
+    }
+
+    /**
+     * Rename a tag (or take it off, [to] null) on every item that has it, archived ones too, in every account and vault
+     * you can edit (`retag`). The list showing the tag follows it to its new name.
+     */
+    fun retag(from: String, to: String?) = act("retag") {
+        val e = epoch
+        val target = to?.trim()
+        val r = try { call { it.retag(from, target) } } catch (x: Exception) {
+            // Locked meanwhile: nothing shows over the lock screen. Otherwise some vaults may have changed before the error.
+            if (epoch != e) return@act
+            reload()
+            throw x
+        }
+        if (epoch != e) return@act
+        // (Not when nothing changed: the old name is still there.)
+        if (target != null && r.items > 0u && filter == Filter.Tag(from)) filter = Filter.Tag(target)
+        reload()
+        if (r.items > 0u) flash(if (target != null) t("Renamed the tag on {n} items", "n" to r.items.toInt()) else t("Took the tag off {n} items", "n" to r.items.toInt()))
+        fun names(l: List<String>) = l.joinToString(", ") { vaultName(it) }
+        // One banner for both, so neither hides the other.
+        val said = listOfNotNull(
+            if (r.failed.isNotEmpty()) t("The tag changed on this device, but {vaults} didn't take it yet. The next sync tries again.", "vaults" to names(r.failed)) else null,
+            if (r.skipped.isNotEmpty()) t("You can only view {vaults}, so the items there keep the tag.", "vaults" to names(r.skipped)) else null,
+        )
+        if (said.isNotEmpty()) say(said.joinToString(" "))
+    }
+
     /** Bring an item back from Recently Deleted. */
     fun restore(ref: ItemRef) = act("restore/${ref.key}") {
         call { it.restoreItem(ref.account, ref.vault, ref.item) }
@@ -1224,6 +1410,25 @@ class Model(val context: Context) {
 
         /** The [running] key of a biometrics setting change. */
         const val BIOMETRICS = "biometrics"
+        /** The [running] key of a move of many. */
+        const val MOVING = "items-move"
+
+        private fun key(r: ItemRef) = ItemKey(r.account, r.vault, r.item)
+
+        /**
+         * The vault menu's kinds and tags, from each item's kind and tags (those outside Archive), each with how many:
+         * kinds in [order] (the core's `item_kinds`, a newer one last), tags by name whatever their case.
+         */
+        fun kindsAndTags(items: List<Pair<String, List<String>>>, order: List<String>): Pair<List<Pair<String, Int>>, List<Pair<String, Int>>> {
+            val kinds = linkedMapOf<String, Int>()
+            val tags = mutableMapOf<String, Int>()
+            for ((kind, its) in items) {
+                kinds[kind] = (kinds[kind] ?: 0) + 1
+                for (t in its) tags[t] = (tags[t] ?: 0) + 1
+            }
+            val at = { k: String -> order.indexOf(k).let { if (it < 0) Int.MAX_VALUE else it } }
+            return kinds.toList().sortedBy { at(it.first) } to tags.toList().sortedWith(compareBy({ it.first.lowercase() }, { it.first }))
+        }
 
         fun deviceName(c: Context): String =
             Settings.Global.getString(c.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: Build.MODEL

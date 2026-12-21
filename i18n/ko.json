@@ -1420,6 +1420,7 @@
   "other": "데이터 유출 {n}건에서 발견됨"
  },
  "Sees contents": "내용 보기",
+ "Select": "선택",
  "Select All": "모두 선택",
  "Select a range (also Shift+click; Ctrl+click adds one)": "범위 선택(Shift+클릭도 가능, Ctrl+클릭은 하나씩 추가)",
  "Select an item": "항목을 선택하세요",
