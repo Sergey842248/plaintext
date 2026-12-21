@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Nome completo</string>
     <string name="t_50df436e74d9">Hai dato altre casseforti a {name}</string>
     <string name="t_3515f158b978">Genera una password</string>
+    <string name="t_b33dbbe0b6fd">Scarica l’icona di ogni sito dal sito stesso. Quei siti, e la tua rete, possono vedere su quali hai un account.</string>
     <string name="t_c846258109b1">Dai accesso</string>
     <string name="t_3c5ed9b97837">Dai accesso a una cassaforte…</string>
     <string name="t_bd3c1fb7b933">Dai accesso ad altre casseforti</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Debole</string>
     <string name="t_a1a61d9615fc">Password deboli</string>
     <string name="t_2e8a57cc5c47">Sito web</string>
+    <string name="t_6461fc58e3ac">Icone dei siti web</string>
     <string name="t_70cc44518639">Ciò che può vedere, il confronto dei valori e i limiti per tag valgono solo negli strumenti di Plaintext. La sua chiave apre ogni cassaforte per intero, quindi un codice suo potrebbe leggerne tutto il contenuto.</string>
     <string name="t_01708aeb7ff2">Ciò che il pagamento del team copre. Per scendere sotto il numero di persone nel team, rimuovi prima qualcuno.</string>
     <string name="t_45dda0cb4d44">Dove sono le tue casseforti?</string>

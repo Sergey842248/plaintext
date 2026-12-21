@@ -243,6 +243,7 @@
     <string name="t_eeb692087d62">Imię i nazwisko</string>
     <string name="t_50df436e74d9">Przyznano agentowi {name} dostęp do kolejnych sejfów</string>
     <string name="t_3515f158b978">Wygeneruj hasło</string>
+    <string name="t_b33dbbe0b6fd">Pobieraj ikonę każdej strony z niej samej. Te strony i Twoja sieć mogą zobaczyć, na których masz konta.</string>
     <string name="t_c846258109b1">Daj dostęp</string>
     <string name="t_3c5ed9b97837">Daj dostęp do sejfu…</string>
     <string name="t_bd3c1fb7b933">Daj dostęp do kolejnych sejfów</string>
@@ -871,6 +872,7 @@
     <string name="t_8bfada821419">Słabe</string>
     <string name="t_a1a61d9615fc">Słabe hasła</string>
     <string name="t_2e8a57cc5c47">Strona internetowa</string>
+    <string name="t_6461fc58e3ac">Ikony stron</string>
     <string name="t_70cc44518639">To, co może widzieć, porównywanie wartości i ograniczenia tagów obowiązują tylko w narzędziach Plaintext. Jego klucz otwiera każdy sejf w całości, więc jego własny kod mógłby odczytać wszystko, co w nim jest.</string>
     <string name="t_01708aeb7ff2">Za tyle płaci zespół. Aby zejść poniżej liczby osób w zespole, najpierw kogoś usuń.</string>
     <string name="t_45dda0cb4d44">Gdzie są Twoje sejfy?</string>

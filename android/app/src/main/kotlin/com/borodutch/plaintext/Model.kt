@@ -123,6 +123,12 @@ class Model(val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val vault = Vault(context)
     val core = PlaintextApp(File(context.noBackupFilesDir, "plaintext").apply { mkdirs() }.path, deviceName(context))
+        .apply { setSiteIcons(vault.siteIcons) } // off in Rust until the app says
+    /** Settings' "Website icons" ([useSiteIcons]). */
+    var siteIcons by mutableStateOf(vault.siteIcons)
+        private set
+    /** The website icons fetched since the last unlock. */
+    val icons = SiteIcons(this)
     /** Google Play's billing, in an app Google Play installed (anywhere else the app links out to pay). */
     val play: Play? by lazy { if (linksOut(context)) null else Play(this) }
 
@@ -824,6 +830,7 @@ class Model(val context: Context) {
         query = ""
         Clipboard.clear(context)
         wipeCache()
+        icons.clear()
         locked = true
     }
 
@@ -867,6 +874,15 @@ class Model(val context: Context) {
         if (locked) return@launch
         reload()
         if (known.isNotEmpty() && accounts.isEmpty()) lock()
+    }
+
+    /** Settings' "Website icons": off deletes every account's icons fetched so far and asks no site again. */
+    fun useSiteIcons(on: Boolean) {
+        // Rust first: off deletes the icons kept even if saving the setting fails.
+        core.setSiteIcons(on)
+        vault.siteIcons = on
+        siteIcons = on
+        icons.clear()
     }
 
     // ----- Data -----

@@ -237,6 +237,7 @@
     <string name="t_eeb692087d62">Nama lengkap</string>
     <string name="t_50df436e74d9">{name} diberi brankas lain</string>
     <string name="t_3515f158b978">Buat kata sandi</string>
+    <string name="t_b33dbbe0b6fd">Ambil ikon setiap situs dari situs itu sendiri. Situs-situs tersebut, dan jaringan Anda, dapat melihat di situs mana saja Anda memiliki akun.</string>
     <string name="t_c846258109b1">Beri akses</string>
     <string name="t_3c5ed9b97837">Beri akses ke brankas…</string>
     <string name="t_bd3c1fb7b933">Beri akses ke brankas lain</string>
@@ -832,6 +833,7 @@
     <string name="t_8bfada821419">Lemah</string>
     <string name="t_a1a61d9615fc">Kata sandi lemah</string>
     <string name="t_2e8a57cc5c47">Situs web</string>
+    <string name="t_6461fc58e3ac">Ikon situs web</string>
     <string name="t_70cc44518639">Apa yang boleh dilihatnya, perbandingan nilai, dan batas tag hanya berlaku di alat Plaintext sendiri. Kuncinya membuka seluruh isi setiap brankas, jadi kode buatannya sendiri dapat membaca semua yang ada di sana.</string>
     <string name="t_01708aeb7ff2">Yang dibayar untuk tim ini. Keluarkan seseorang terlebih dahulu untuk mengurangi jumlah di bawah jumlah anggota tim.</string>
     <string name="t_45dda0cb4d44">Di mana brankas Anda?</string>

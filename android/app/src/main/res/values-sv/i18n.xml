@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Fullständigt namn</string>
     <string name="t_50df436e74d9">Gav {name} fler valv</string>
     <string name="t_3515f158b978">Generera ett lösenord</string>
+    <string name="t_b33dbbe0b6fd">Hämta varje webbplats ikon från webbplatsen. De webbplatserna, och ditt nätverk, kan se vilka du har konton hos.</string>
     <string name="t_c846258109b1">Ge åtkomst</string>
     <string name="t_3c5ed9b97837">Ge åtkomst till ett valv…</string>
     <string name="t_bd3c1fb7b933">Ge åtkomst till fler valv</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Svagt</string>
     <string name="t_a1a61d9615fc">Svaga lösenord</string>
     <string name="t_2e8a57cc5c47">Webbplats</string>
+    <string name="t_6461fc58e3ac">Webbplatsikoner</string>
     <string name="t_70cc44518639">Vad den får se, jämförelse av värden och taggbegränsningar gäller bara i Plaintexts egna verktyg. Dess nyckel öppnar hela varje valv, så dess egen kod kan läsa allt där.</string>
     <string name="t_01708aeb7ff2">Vad betalningen för teamet ger. Ta bort någon först för att gå under antalet personer i teamet.</string>
     <string name="t_45dda0cb4d44">Var finns dina valv?</string>

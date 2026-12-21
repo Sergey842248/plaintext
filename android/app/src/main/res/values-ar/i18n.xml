@@ -247,6 +247,7 @@
     <string name="t_eeb692087d62">الاسم الكامل</string>
     <string name="t_50df436e74d9">مُنح {name} خزنات أخرى</string>
     <string name="t_3515f158b978">توليد كلمة مرور</string>
+    <string name="t_b33dbbe0b6fd">جلب أيقونة كل موقع من الموقع نفسه. تستطيع تلك المواقع، وشبكتك، معرفة المواقع التي لديك حسابات فيها.</string>
     <string name="t_c846258109b1">منح الوصول</string>
     <string name="t_3c5ed9b97837">منح الوصول إلى خزنة…</string>
     <string name="t_bd3c1fb7b933">منح الوصول إلى خزنات أخرى</string>
@@ -897,6 +898,7 @@
     <string name="t_8bfada821419">ضعيفة</string>
     <string name="t_a1a61d9615fc">كلمات المرور الضعيفة</string>
     <string name="t_2e8a57cc5c47">الموقع</string>
+    <string name="t_6461fc58e3ac">أيقونات المواقع</string>
     <string name="t_70cc44518639">أما ما يمكنه رؤيته، ومقارنة القيم، وحدود الوسوم، فلا تسري إلا في أدوات Plaintext نفسها. يفتح مفتاحه كل خزنة بالكامل، لذا يمكن لشيفرة خاصة به قراءة كل ما فيها.</string>
     <string name="t_01708aeb7ff2">ما يغطيه الدفع عن الفريق. أزل أحدًا أولًا لتنزل إلى أقل من عدد الأشخاص فيه.</string>
     <string name="t_45dda0cb4d44">أين خزناتك؟</string>

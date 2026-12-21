@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Nombre completo</string>
     <string name="t_50df436e74d9">Se dieron más bóvedas a {name}</string>
     <string name="t_3515f158b978">Generar una contraseña</string>
+    <string name="t_b33dbbe0b6fd">Obtener el icono de cada sitio desde el propio sitio. Esos sitios, y tu red, pueden ver en cuáles tienes cuenta.</string>
     <string name="t_c846258109b1">Dar acceso</string>
     <string name="t_3c5ed9b97837">Dar acceso a una bóveda…</string>
     <string name="t_bd3c1fb7b933">Dar acceso a más bóvedas</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Débil</string>
     <string name="t_a1a61d9615fc">Contraseñas débiles</string>
     <string name="t_2e8a57cc5c47">Sitio web</string>
+    <string name="t_6461fc58e3ac">Iconos de sitios web</string>
     <string name="t_70cc44518639">Lo que puede ver, la comparación de valores y los límites por etiqueta solo se cumplen en las propias herramientas de Plaintext. Su clave abre cada bóveda entera, así que un código propio del agente podría leer todo lo que hay en ella.</string>
     <string name="t_01708aeb7ff2">Lo que cubre el pago del equipo. Para bajar del número de personas que hay, quita primero a alguien.</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>

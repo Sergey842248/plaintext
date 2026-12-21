@@ -296,7 +296,7 @@ fun ItemRow(s: ItemSummary, selected: Boolean = false, onClick: (() -> Unit)? = 
                     .heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Monogram(s.title)
+                ItemTile(s.title, s.brand, s.accountId, s.iconHost)
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Its direction from its own letters: "Disney+", not "+Disney", in a right-to-left list.

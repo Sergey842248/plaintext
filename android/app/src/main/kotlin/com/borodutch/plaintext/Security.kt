@@ -94,6 +94,10 @@ class Vault(private val context: Context) {
     var sortRecent: Boolean
         get() = prefs.getBoolean("sortRecent", false)
         set(v) = prefs.edit().putBoolean("sortRecent", v).apply()
+    /** Settings' "Website icons": each site's own icon, asked from that site (DESIGN.md "Website icons"). */
+    var siteIcons: Boolean
+        get() = prefs.getBoolean("siteIcons", true)
+        set(v) = prefs.edit().putBoolean("siteIcons", v).apply()
     /** Logins as chips in the keyboard (Android 11+), not the dropdown: off for a keyboard that asks for them and hides them. */
     var inlineAutofill: Boolean
         get() = prefs.getBoolean("inlineAutofill", true)

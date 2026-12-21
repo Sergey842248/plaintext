@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Nom complet</string>
     <string name="t_50df436e74d9">Accès à d’autres coffres donné à {name}</string>
     <string name="t_3515f158b978">Générer un mot de passe</string>
+    <string name="t_b33dbbe0b6fd">Récupérer l’icône de chaque site depuis le site. Ces sites, et votre réseau, peuvent voir ceux sur lesquels vous avez un compte.</string>
     <string name="t_c846258109b1">Donner accès</string>
     <string name="t_3c5ed9b97837">Donner accès à un coffre…</string>
     <string name="t_bd3c1fb7b933">Donner accès à d’autres coffres</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Faible</string>
     <string name="t_a1a61d9615fc">Mots de passe faibles</string>
     <string name="t_2e8a57cc5c47">Site web</string>
+    <string name="t_6461fc58e3ac">Icônes des sites web</string>
     <string name="t_70cc44518639">Ce qu’il peut voir, la comparaison des valeurs et les limites d’étiquettes ne s’appliquent que dans les propres outils de Plaintext. Sa clé ouvre chaque coffre en entier : un code qui lui est propre pourrait donc tout y lire.</string>
     <string name="t_01708aeb7ff2">Ce que couvre le paiement de l’équipe. Pour descendre sous le nombre de personnes dans l’équipe, retirez d’abord quelqu’un.</string>
     <string name="t_45dda0cb4d44">Où sont vos coffres ?</string>

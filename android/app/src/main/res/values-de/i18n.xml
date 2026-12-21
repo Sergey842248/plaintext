@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Vollständiger Name</string>
     <string name="t_50df436e74d9">{name} hat weitere Tresore bekommen</string>
     <string name="t_3515f158b978">Passwort generieren</string>
+    <string name="t_b33dbbe0b6fd">Das Symbol jeder Website von der Website selbst laden. Diese Websites und dein Netzwerk können sehen, bei welchen du Konten hast.</string>
     <string name="t_c846258109b1">Zugriff geben</string>
     <string name="t_3c5ed9b97837">Zugriff auf einen Tresor geben…</string>
     <string name="t_bd3c1fb7b933">Zugriff auf weitere Tresore geben</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Schwach</string>
     <string name="t_a1a61d9615fc">Schwache Passwörter</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_6461fc58e3ac">Website-Symbole</string>
     <string name="t_70cc44518639">Was er sehen darf, das Vergleichen von Werten und Tag-Beschränkungen gelten nur in den eigenen Werkzeugen von Plaintext. Sein Schlüssel öffnet jeden Tresor ganz, deshalb könnte eigener Code dort alles lesen.</string>
     <string name="t_01708aeb7ff2">Wofür die Zahlung für das Team reicht. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>

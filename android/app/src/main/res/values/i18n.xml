@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Full name</string>
     <string name="t_50df436e74d9">Gave {name} more vaults</string>
     <string name="t_3515f158b978">Generate a password</string>
+    <string name="t_b33dbbe0b6fd">Get each site\'s icon from the site. Those sites, and your network, can see which ones you have accounts with.</string>
     <string name="t_c846258109b1">Give access</string>
     <string name="t_3c5ed9b97837">Give access to a vault…</string>
     <string name="t_bd3c1fb7b933">Give access to more vaults</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Weak</string>
     <string name="t_a1a61d9615fc">Weak passwords</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_6461fc58e3ac">Website icons</string>
     <string name="t_70cc44518639">What it may see, comparing values and tag limits hold only in Plaintext\'s own tools. Its key opens each whole vault, so code of its own could read everything there.</string>
     <string name="t_01708aeb7ff2">What paying for the team buys. Remove someone first to go below the people in it.</string>
     <string name="t_45dda0cb4d44">Where are your vaults?</string>

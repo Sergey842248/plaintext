@@ -237,6 +237,7 @@
     <string name="t_eeb692087d62">全名</string>
     <string name="t_50df436e74d9">已为 {name} 授予更多保险库</string>
     <string name="t_3515f158b978">生成密码</string>
+    <string name="t_b33dbbe0b6fd">从每个网站获取其图标。这些网站以及你的网络可以看到你在哪些网站上有账户。</string>
     <string name="t_c846258109b1">授予访问权限</string>
     <string name="t_3c5ed9b97837">授予保险库访问权限…</string>
     <string name="t_bd3c1fb7b933">授予更多保险库的访问权限</string>
@@ -832,6 +833,7 @@
     <string name="t_8bfada821419">弱</string>
     <string name="t_a1a61d9615fc">弱密码</string>
     <string name="t_2e8a57cc5c47">网站</string>
+    <string name="t_6461fc58e3ac">网站图标</string>
     <string name="t_70cc44518639">它可以查看的内容、比较值和标签限制，只在 Plaintext 自己的工具中有效。它的密钥能打开每个完整的保险库，因此它自己的代码可以读取其中的所有内容。</string>
     <string name="t_01708aeb7ff2">团队付费所购买的席位。要减到少于当前成员人数，请先移除成员。</string>
     <string name="t_45dda0cb4d44">你的保险库在哪里？</string>

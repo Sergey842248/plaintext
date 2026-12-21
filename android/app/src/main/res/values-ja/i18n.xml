@@ -237,6 +237,7 @@
     <string name="t_eeb692087d62">氏名</string>
     <string name="t_50df436e74d9">{name}にほかの保管庫へのアクセス権を付与しました</string>
     <string name="t_3515f158b978">パスワードを生成</string>
+    <string name="t_b33dbbe0b6fd">各サイトのアイコンをそのサイトから取得します。それらのサイトとお使いのネットワークからは、どのサイトにアカウントがあるかがわかります。</string>
     <string name="t_c846258109b1">アクセス権を付与</string>
     <string name="t_3c5ed9b97837">保管庫へのアクセス権を付与…</string>
     <string name="t_bd3c1fb7b933">ほかの保管庫へのアクセス権を付与</string>
@@ -832,6 +833,7 @@
     <string name="t_8bfada821419">弱い</string>
     <string name="t_a1a61d9615fc">弱いパスワード</string>
     <string name="t_2e8a57cc5c47">ウェブサイト</string>
+    <string name="t_6461fc58e3ac">ウェブサイトのアイコン</string>
     <string name="t_70cc44518639">見られる範囲、値の比較、タグによる制限が有効なのは、Plaintext自身のツールの中だけです。そのキーでは各保管庫全体を開けるため、エージェント独自のコードなら中身をすべて読めます。</string>
     <string name="t_01708aeb7ff2">チームで支払う席数です。在籍人数より少なくするには、先に誰かを外してください。</string>
     <string name="t_45dda0cb4d44">保管庫はどこにありますか？</string>

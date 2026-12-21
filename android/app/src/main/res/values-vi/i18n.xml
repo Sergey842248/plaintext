@@ -237,6 +237,7 @@
     <string name="t_eeb692087d62">Họ và tên</string>
     <string name="t_50df436e74d9">Đã cấp thêm kho cho {name}</string>
     <string name="t_3515f158b978">Tạo mật khẩu</string>
+    <string name="t_b33dbbe0b6fd">Lấy biểu tượng của từng trang web từ chính trang đó. Các trang web đó, và mạng của bạn, có thể thấy bạn có tài khoản ở những trang nào.</string>
     <string name="t_c846258109b1">Cấp quyền truy cập</string>
     <string name="t_3c5ed9b97837">Cấp quyền truy cập kho…</string>
     <string name="t_bd3c1fb7b933">Cấp quyền truy cập thêm kho</string>
@@ -832,6 +833,7 @@
     <string name="t_8bfada821419">Yếu</string>
     <string name="t_a1a61d9615fc">Mật khẩu yếu</string>
     <string name="t_2e8a57cc5c47">Trang web</string>
+    <string name="t_6461fc58e3ac">Biểu tượng trang web</string>
     <string name="t_70cc44518639">Những gì tác nhân được xem, việc so sánh giá trị và giới hạn theo thẻ chỉ có hiệu lực trong công cụ của chính Plaintext. Khóa của tác nhân mở toàn bộ từng kho, nên mã riêng của nó có thể đọc mọi thứ trong đó.</string>
     <string name="t_01708aeb7ff2">Số chỗ mà khoản thanh toán cho nhóm mua được. Để giảm xuống dưới số người trong nhóm, hãy gỡ bớt người trước.</string>
     <string name="t_45dda0cb4d44">Kho của bạn ở đâu?</string>

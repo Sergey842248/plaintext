@@ -156,6 +156,10 @@ fun SettingsScreen() {
             Group {
                 var recent by remember { mutableStateOf(model.vault.sortRecent) }
                 SwitchRow(t("Sort by recently changed"), recent) { recent = it; model.vault.sortRecent = it; model.reload() }
+                // Off deletes every account's icons, so not while only accounts added on the lock screen are open.
+                SwitchRow(t("Website icons"), model.siteIcons, enabled = !model.restricted) { model.useSiteIcons(it) }
+                Text(t("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with."),
+                    color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
                 LanguageRow()
             }
             Text(t("Share links"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))

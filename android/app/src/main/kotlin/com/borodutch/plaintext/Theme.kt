@@ -125,7 +125,7 @@ fun Wordmark(size: TextUnit = 28.sp) {
     )
 }
 
-/** The first letter of a title on a tint derived from it: never a fetched favicon. */
+/** The first letter of a title on a tint derived from it: an item's tile without a logo or a website icon ([ItemTile]). */
 @Composable
 fun Monogram(title: String, size: Int = 40) {
     val p = P

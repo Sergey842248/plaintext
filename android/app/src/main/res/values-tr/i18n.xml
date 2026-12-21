@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Tam ad</string>
     <string name="t_50df436e74d9">{name} ajanına daha fazla kasa verildi</string>
     <string name="t_3515f158b978">Parola oluştur</string>
+    <string name="t_b33dbbe0b6fd">Her sitenin simgesi sitenin kendisinden alınır. Bu siteler ve ağınız, hangilerinde hesabınız olduğunu görebilir.</string>
     <string name="t_c846258109b1">Erişim ver</string>
     <string name="t_3c5ed9b97837">Bir kasaya erişim ver…</string>
     <string name="t_bd3c1fb7b933">Daha fazla kasaya erişim ver</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Zayıf</string>
     <string name="t_a1a61d9615fc">Zayıf parolalar</string>
     <string name="t_2e8a57cc5c47">Web sitesi</string>
+    <string name="t_6461fc58e3ac">Web sitesi simgeleri</string>
     <string name="t_70cc44518639">Neleri görebileceği, değer karşılaştırma ve etiket sınırları yalnızca Plaintext’in kendi araçlarında geçerlidir. Anahtarı her kasanın tamamını açar, bu yüzden ajanın kendi kodu oradaki her şeyi okuyabilir.</string>
     <string name="t_01708aeb7ff2">Ekip için yapılan ödemenin karşıladığı sayı. Ekipteki kişi sayısının altına inmek için önce birini çıkarın.</string>
     <string name="t_45dda0cb4d44">Kasalarınız nerede?</string>

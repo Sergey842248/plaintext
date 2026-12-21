@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">पूरा नाम</string>
     <string name="t_50df436e74d9">{name} को और वॉल्ट दिए गए</string>
     <string name="t_3515f158b978">पासवर्ड जनरेट करें</string>
+    <string name="t_b33dbbe0b6fd">हर साइट का आइकन उसी साइट से लें। वे साइटें, और आपका नेटवर्क, देख सकते हैं कि किन साइटों पर आपके खाते हैं।</string>
     <string name="t_c846258109b1">एक्सेस दें</string>
     <string name="t_3c5ed9b97837">किसी वॉल्ट का एक्सेस दें…</string>
     <string name="t_bd3c1fb7b933">और वॉल्ट का एक्सेस दें</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">कमज़ोर</string>
     <string name="t_a1a61d9615fc">कमज़ोर पासवर्ड</string>
     <string name="t_2e8a57cc5c47">वेबसाइट</string>
+    <string name="t_6461fc58e3ac">वेबसाइट आइकन</string>
     <string name="t_70cc44518639">यह क्या देख सकता है, मान मिलाना और टैग की सीमाएं सिर्फ़ Plaintext के अपने टूल में लागू होती हैं। इसकी कुंजी हर पूरा वॉल्ट खोलती है, इसलिए इसका अपना कोड वहां सब कुछ पढ़ सकता है।</string>
     <string name="t_01708aeb7ff2">टीम के भुगतान से क्या मिलता है। इसमें मौजूद लोगों से कम सीटों पर जाने के लिए पहले किसी को हटाएं।</string>
     <string name="t_45dda0cb4d44">आपके वॉल्ट कहां हैं?</string>

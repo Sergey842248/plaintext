@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Nome completo</string>
     <string name="t_50df436e74d9">{name} recebeu mais cofres</string>
     <string name="t_3515f158b978">Gerar uma senha</string>
+    <string name="t_b33dbbe0b6fd">Buscar o ícone de cada site no próprio site. Esses sites, e sua rede, podem ver em quais deles você tem conta.</string>
     <string name="t_c846258109b1">Dar acesso</string>
     <string name="t_3c5ed9b97837">Dar acesso a um cofre…</string>
     <string name="t_bd3c1fb7b933">Dar acesso a mais cofres</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Fraca</string>
     <string name="t_a1a61d9615fc">Senhas fracas</string>
     <string name="t_2e8a57cc5c47">Site</string>
+    <string name="t_6461fc58e3ac">Ícones de sites</string>
     <string name="t_70cc44518639">O que ele pode ver, a comparação de valores e os limites por tag valem só nas próprias ferramentas do Plaintext. A chave dele abre cada cofre inteiro, então um código próprio dele poderia ler tudo o que há lá.</string>
     <string name="t_01708aeb7ff2">O que o pagamento da equipe cobre. Para ficar abaixo do número de pessoas na equipe, remova alguém primeiro.</string>
     <string name="t_45dda0cb4d44">Onde estão seus cofres?</string>

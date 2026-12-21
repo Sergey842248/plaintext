@@ -75,7 +75,9 @@ import uniffi.plaintext_ffi.FileData
 import uniffi.plaintext_ffi.ItemData
 import uniffi.plaintext_ffi.Role
 import uniffi.plaintext_ffi.TotpCode
+import uniffi.plaintext_ffi.itemBrand
 import uniffi.plaintext_ffi.maxAttachment
+import uniffi.plaintext_ffi.siteIconHost
 import uniffi.plaintext_ffi.totpCode
 import java.io.File
 import java.util.UUID
@@ -133,7 +135,8 @@ fun ItemDetail(ref: ItemRef) {
     ) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                Monogram(data.title, 56)
+                // A stranger's vault's item is never asked for its icon: it could name a host of theirs (DESIGN "A stranger's vault").
+                ItemTile(data.title, itemBrand(data.title, data.urls), ref.account, if (vault?.trusted == true) siteIconHost(data.urls) else "", 56, first = true)
                 Column {
                     Text(data.title.ifEmpty { t("Untitled") }, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content), fontWeight = FontWeight.SemiBold, color = P.fg)
                     Text(listOfNotNull(vault?.name?.let(::vaultName), kindName(data.kind)).joinToString(" · "), color = P.muted)

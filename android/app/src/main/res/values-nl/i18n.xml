@@ -239,6 +239,7 @@
     <string name="t_eeb692087d62">Volledige naam</string>
     <string name="t_50df436e74d9">{name} heeft meer kluizen gekregen</string>
     <string name="t_3515f158b978">Wachtwoord genereren</string>
+    <string name="t_b33dbbe0b6fd">Haal het pictogram van elke site op bij de site zelf. Die sites, en je netwerk, kunnen zien bij welke sites je een account hebt.</string>
     <string name="t_c846258109b1">Toegang geven</string>
     <string name="t_3c5ed9b97837">Toegang tot een kluis geven…</string>
     <string name="t_bd3c1fb7b933">Toegang tot meer kluizen geven</string>
@@ -845,6 +846,7 @@
     <string name="t_8bfada821419">Zwak</string>
     <string name="t_a1a61d9615fc">Zwakke wachtwoorden</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_6461fc58e3ac">Websitepictogrammen</string>
     <string name="t_70cc44518639">Wat hij mag zien, het vergelijken van waarden en beperkingen op tags gelden alleen in de eigen tools van Plaintext. Zijn sleutel opent elke kluis volledig, dus eigen code van de agent zou alles daarin kunnen lezen.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>

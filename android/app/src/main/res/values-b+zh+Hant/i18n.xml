@@ -237,6 +237,7 @@
     <string name="t_eeb692087d62">全名</string>
     <string name="t_50df436e74d9">已給 {name} 更多保險庫</string>
     <string name="t_3515f158b978">產生密碼</string>
+    <string name="t_b33dbbe0b6fd">從各個網站取得它的圖示。這些網站和你的網路都能看到你在哪些網站有帳號。</string>
     <string name="t_c846258109b1">授予存取權</string>
     <string name="t_3c5ed9b97837">授予保險庫存取權…</string>
     <string name="t_bd3c1fb7b933">授予更多保險庫的存取權</string>
@@ -832,6 +833,7 @@
     <string name="t_8bfada821419">弱</string>
     <string name="t_a1a61d9615fc">弱密碼</string>
     <string name="t_2e8a57cc5c47">網站</string>
+    <string name="t_6461fc58e3ac">網站圖示</string>
     <string name="t_70cc44518639">它可以看到什麼、比較值和標籤限制，只在 Plaintext 自己的工具中有效。它的金鑰能開啟整個保險庫，所以它自己的程式碼可以讀取其中的所有內容。</string>
     <string name="t_01708aeb7ff2">團隊付費所購買的席位數。若要少於目前的人數，請先移除成員。</string>
     <string name="t_45dda0cb4d44">你的保險庫在哪裡？</string>

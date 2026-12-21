@@ -52,6 +52,7 @@ android {
     // build.sh puts the Rust libraries and their Kotlin bindings here.
     sourceSets["main"].kotlin.srcDir("build/generated/uniffi")
     sourceSets["main"].jniLibs.srcDir("build/generated/jniLibs")
+    sourceSets["main"].assets.srcDir("build/generated/assets") // BRANDS.md, the built-in logos' licenses
     buildTypes {
         release {
             isMinifyEnabled = true

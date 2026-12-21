@@ -40,8 +40,8 @@ ctap-hid-fido2 = "3.6"
 [features]
 usb-key = ["dep:ctap-hid-fido2"]
 # The built-in brand logos (`brand_tile`, `ItemSummary::brand`): an app that turns this on ships
-# client/brands/LICENSE.md with it, whose credits Font Awesome's CC BY asks for. The Linux and Windows apps do; elsewhere
-# the logos aren't in the build, and items have no brand. (The wasm calls `plaintext_client::brands` itself.)
+# client/brands/LICENSE.md with it, whose credits Font Awesome's CC BY asks for. The Linux, Windows and Android apps do;
+# elsewhere the logos aren't in the build, and items have no brand. (The wasm calls `plaintext_client::brands` itself.)
 brands = ["dep:kurbo"]
 
 [dev-dependencies]

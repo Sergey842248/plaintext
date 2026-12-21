@@ -48,11 +48,15 @@ cargo_home=$(cd "${CARGO_HOME:-$HOME/.cargo}" && pwd -P)
 case "$root$target$cargo_home" in *[[:space:]]*) echo "RUSTFLAGS can't hold a path with spaces: $root, $target, $cargo_home" >&2; exit 1 ;; esac
 remap="--remap-path-prefix=$root=/plaintext --remap-path-prefix=$target=/target --remap-path-prefix=$cargo_home=/cargo"
 
-rm -rf "$gen/jniLibs" "$gen/uniffi"
+rm -rf "$gen/jniLibs" "$gen/uniffi" "$gen/assets"
 set --
 for a in $abis; do set -- "$@" -t "$a"; done
+# The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (Font Awesome's
+# CC BY asks for its credits), in its assets.
 RUSTFLAGS="${RUSTFLAGS:-} $remap" CFLAGS="${CFLAGS:-} $(echo "$remap" | sed 's/--remap-path-prefix=/-ffile-prefix-map=/g')" \
-  cargo ndk "$@" -P 29 -o "$gen/jniLibs" build --locked -p plaintext-ffi --lib --profile "$profile"
+  cargo ndk "$@" -P 29 -o "$gen/jniLibs" build --locked -p plaintext-ffi --lib --features plaintext-ffi/brands --profile "$profile"
+mkdir -p "$gen/assets"
+cp client/brands/LICENSE.md "$gen/assets/BRANDS.md"
 
 
 cargo run --locked -q -p uniffi-bindgen-kotlin -- generate --language kotlin --no-format --out-dir "$gen/uniffi" src:plaintext_ffi

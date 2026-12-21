@@ -75,6 +75,7 @@ import uniffi.plaintext_ffi.VaultGrant
 import uniffi.plaintext_ffi.VaultInfo
 import uniffi.plaintext_ffi.WatchItem
 import uniffi.plaintext_ffi.generatePassword
+import uniffi.plaintext_ffi.itemBrand
 import uniffi.plaintext_ffi.validUsername
 
 /** A tab's title bar. */
@@ -140,7 +141,7 @@ private fun InboxRow(account: String, e: InboxEntry) {
             when (val c = e.content) {
                 is InboxContent.Item -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Monogram(c.item.title, 36)
+                        ItemTile(c.item.title, itemBrand(c.item.title, c.item.urls), account, "", 36)
                         Column { Text(c.item.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)); Text(kindName(c.item.kind), color = P.muted, style = MaterialTheme.typography.bodySmall) }
                     }
                     Row {
