@@ -51,11 +51,9 @@ struct ItemEditor: View {
                     Button("Cancel") { if dirty && !pickingKind { confirmDiscard = true } else { dismiss() } }.disabled(busy)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Save", action: save).disabled(pickingKind || d.title.trimmingCharacters(in: .whitespaces).isEmpty).keyboardShortcut("s")
-                    }
+                    Button(action: save) { Busy(busy, t("Saving"), small: true) { Text("Save") } }
+                        .disabled(busy || pickingKind || d.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .keyboardShortcut("s")
                 }
             }
             .confirmationDialog("Discard your changes?", isPresented: $confirmDiscard, titleVisibility: .visible) {
@@ -177,7 +175,7 @@ struct ItemEditor: View {
                     try await model.call { try $0.addItem(account: a, vault: v, id: newId, item: data) }
                 }
                 model.reload()
-                model.selection = ItemRef(account: a, vault: v, item: id ?? newId).id
+                model.open(ItemRef(account: a, vault: v, item: id ?? newId).id)
                 model.flash(t("Saved"))
                 dismiss()
             } catch {

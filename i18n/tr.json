@@ -1651,6 +1651,7 @@
  "Summary": "Özet",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "Oturum açmış bir cihazla kod alışverişi yapın ya da acil durum kitinizdeki kodu tarayın.\n\nYanınızda başka cihaz yok mu? Kitinizdeki gizli anahtarı girin. Parolanızla birlikte yeni bir cihazın ihtiyacı olan tek şey bu.",
  "Symbols": "Simgeler",
+ "Sync Now": "Şimdi eşzamanla",
  "Sync now": "Şimdi eşzamanla",
  "Syncing {name}…": "{name} eşzamanlanıyor…",
  "Syncing…": "Eşzamanlanıyor…",

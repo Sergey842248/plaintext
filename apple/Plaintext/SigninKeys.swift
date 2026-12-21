@@ -32,7 +32,7 @@ struct SigninKeysSection: View {
             } else if let failed {
                 Text(failed).foregroundStyle(Palette.muted)
             } else {
-                ProgressView()
+                Loading(rows: 1)
             }
         } header: {
             Text("Security keys for signing in")
@@ -104,7 +104,7 @@ private struct RemoveSigninKey: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .destructiveAction) {
-                    Button(role: .destructive, action: remove) { if busy { ProgressView().controlSize(.small) } else { Text("Remove") } }
+                    Button(role: .destructive, action: remove) { Busy(busy, t("Removing"), small: true) { Text("Remove") } }
                         .disabled(busy || password.isEmpty)
                 }
             }
@@ -209,7 +209,7 @@ private struct AddSigninKey: View {
                 } else {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(step != nil) }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(action: add) { if step != nil { ProgressView().controlSize(.small) } else { Text("Continue") } }
+                        Button(action: add) { Busy(step != nil, small: true) { Text("Continue") } }
                             .disabled(step != nil || password.isEmpty || name.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }

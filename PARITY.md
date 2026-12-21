@@ -436,7 +436,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
-| Sync by hand | ✓ | ✓ | #1740 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every CLI command syncs. |
+| Sync by hand | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
 | Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
 | Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
@@ -483,14 +483,14 @@ Every feature is in every app, and a release waits until each app has every feat
 | Auto-type into other apps | — | — | ✓ | — | ✓ | ✓ | — | — | — | Desktop only. Linux types through the virtual-keyboard protocol (Sway, Hyprland) or the desktop portal's RemoteDesktop (GNOME, KDE Plasma), and copies where the desktop has neither. The Mac types with the system's keyboard events, which the App Store sandbox allows once the Accessibility permission does: Quick Access asks for it the first time Return would type. |
 | Keyboard autofill suggestions | ✓ | ✓ | — | ✓ | — | — | — | — | — | The phones' keyboard bars (iOS QuickType, Android's inline suggestions); desktops have none. |
 | **Desktop layout (#1500, Linux first)** | | | | | | | | | | |
-| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
-| Unlock look (wordmark, round fingerprint target, or) | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Unlock" → "The look". Web and extension: a passkey or security key is the round target, since browsers have no fingerprint reader of their own. Phones, tablets and the CLI keep their own layouts. |
-| Loading: skeleton rows, busy buttons with dots, no spinners | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. The extension's popup keeps its layout, with the same three dots for what's loading. |
-| No empty item pane; search miss offers New item | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| Getting started card | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| One item always selected | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop selection". Phones, tablets and the CLI keep their own layouts. |
-| Keyboard-first: type to search, Escape, shortcuts window | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| List width drag, remembered | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
-| Header: Import and New item, no Sync button | — | — | #1740 | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Sidebar: Favorites, kinds, vaults, Tags, then the rest | — | — | #1738 | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop sidebar". Phones, tablets and the CLI keep their own layouts. |
+| Unlock look (wordmark, round fingerprint target, or) | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Unlock" → "The look". Web and extension: a passkey or security key is the round target, since browsers have no fingerprint reader of their own. Phones, tablets and the CLI keep their own layouts. |
+| Loading: skeleton rows, busy buttons with dots, no spinners | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Loading" covers the desktop apps and the web app; phones, tablets and the CLI keep their own loading. The extension's popup keeps its layout, with the same three dots for what's loading. |
+| No empty item pane; search miss offers New item | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Getting started card | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| One item always selected | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | UI.md "Desktop selection". Phones, tablets and the CLI keep their own layouts. |
+| Keyboard-first: type to search, Escape, shortcuts window | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| List width drag, remembered | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
+| Header: Import and New item, no Sync button | — | — | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Desktop layouts; phones, tablets and the CLI keep their own. |
 | **Agent tooling** | | | | | | | | | | |
 | MCP server; `run`, `read`, `inject`; child agents; wallets | — | — | — | — | — | — | — | — | ✓ | What an agent runs, in the CLI by nature. The apps show the `run` and MCP snippets. |

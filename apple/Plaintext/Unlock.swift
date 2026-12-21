@@ -21,6 +21,81 @@ struct UnlockView: View {
     private var canBiometric: Bool { model.known.contains(where: Keychain.hasSession) }
 
     var body: some View {
+        Group {
+            #if os(macOS)
+            desktop
+            #else
+            phone
+            #endif
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.bg.ignoresSafeArea())
+        .task {
+            accountId = model.lockedAccounts.first?.id ?? ""
+            #if DEBUG && os(macOS)
+            // The Mac screenshots (ShotDriver) photograph this screen before asking.
+            if ProcessInfo.processInfo.environment["PT_SHOTS"] != nil { return }
+            #endif
+            if canBiometric { await model.unlockWithBiometrics() } else { focused = true }
+        }
+        .onChange(of: model.addAborted) { _, _ in signingIn = false }
+        .onChange(of: accountId) { _, _ in keyLost = false; error = nil }
+        .sheet(isPresented: $signingIn, onDismiss: model.endOwnerCheck) {
+            Onboarding(adding: true, signIn: true) { signingIn = false }
+                #if os(macOS)
+                .frame(width: 520, height: 640)
+                #endif
+        }
+    }
+
+    #if os(macOS)
+    /// One calm column a little above the middle: the wordmark and whose vaults these are, Touch ID as a round target,
+    /// "or", the password; the Emergency Kit small at the bottom (UI.md "Unlock" → "The look"). Smaller in a short window.
+    private var desktop: some View {
+        GeometryReader { g in
+            let short = g.size.height < 720
+            VStack(spacing: 0) {
+                Spacer(minLength: 16)
+                VStack(spacing: short ? 12 : 18) {
+                    Wordmark(size: short ? 40 : 56)
+                    Text(who)
+                        .font(short ? .body : .title3)
+                        .foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.center)
+                    if canBiometric {
+                        RoundTarget(short: short)
+                        HStack(spacing: 12) {
+                            Rectangle().fill(Palette.line).frame(height: 1)
+                            Text("or").foregroundStyle(Palette.muted)
+                            Rectangle().fill(Palette.line).frame(height: 1)
+                        }
+                        .padding(.vertical, short ? 0 : 4)
+                    }
+                    form
+                }
+                .frame(width: 360)
+                Spacer(minLength: 16)
+                // A little above the window's middle.
+                Color.clear.frame(height: g.size.height * 0.12)
+                kit
+                FeedbackLink().padding(.top, 6)
+            }
+            .padding(short ? 16 : 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// Whose vaults these are: one account by name and server, several by name (and server when two share a name).
+    private var who: String {
+        let unique = Set(model.known.map(\.username)).count == model.known.count
+        let names = model.known.map { unique ? $0.username : $0.name }
+        guard let last = names.last else { return "" }
+        if names.count == 1, let k = model.known.first { return t("{name} on {host}", ["name": k.username, "host": k.host]) }
+        return t("{names} and {name}", ["names": names.dropLast().joined(separator: ", "), "name": last])
+    }
+    #endif
+
+    private var phone: some View {
         VStack(spacing: 24) {
             Spacer()
             Wordmark(size: 36)
@@ -46,93 +121,84 @@ struct UnlockView: View {
                 .buttonStyle(.plain)
                 .disabled(model.unlocking)
             }
-            VStack(alignment: .leading, spacing: 10) {
-                if model.known.count > 1 {
-                    Picker("Account", selection: $accountId) {
-                        ForEach(model.lockedAccounts) { k in Text(k.name).tag(k.id) }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                }
-                if let k = keyFor, model.keyPage != nil, model.keyPage == keyOwn {
-                    KeyStepView { r in model.unlocked(k, r, since: keyGen) }
-                } else {
-                HStack {
-                    SecureField(model.known.count > 1 ? t("Password for {name}", ["name": target?.username ?? ""]) : t("Password"), text: $password)
-                        .textContentType(.password)
-                        .focused($focused)
-                        .onSubmit(unlock)
-                    Button(action: unlock) {
-                        if busy { ProgressView() } else { Image(systemName: "arrow.right.circle.fill").font(.title2) }
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Palette.accent)
-                    .disabled(password.isEmpty || busy)
-                    .accessibilityLabel("Unlock")
-                }
-                .textFieldStyle(.plain)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 48)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.line))
-                }
-                if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
-                // No passcode, so no lock-screen sign-in: an account this device can't
-                // open any more (its Secret Key is gone) can at least be removed.
-                if keyLost, let k = target {
-                    Button(t("Remove {name} from this device", ["name": k.name]), role: .destructive) { confirmRemove = true }
-                        .font(.footnote)
-                        .buttonStyle(.plain)
-                        .confirmationDialog(t("Remove {name} from this device?", ["name": k.name]), isPresented: $confirmRemove, titleVisibility: .visible) {
-                            Button("Remove", role: .destructive) {
-                                error = nil
-                                keyLost = false
-                                model.removeFromDevice(k.id)
-                                accountId = model.lockedAccounts.first?.id ?? ""
-                            }
-                        } message: {
-                            Text("To use it here again, sign in with your Emergency Kit. Changes that didn't sync yet are kept for that.")
-                        }
-                }
-            }
-            .frame(maxWidth: 360)
+            form.frame(maxWidth: 360)
             Spacer()
-            // Needs the device owner's check, so not on a device without a passcode:
-            // signing out of every account there brings back first run.
-            if Biometrics.available {
-                Button("Sign in with your Emergency Kit") {
-                    Task {
-                        if await model.confirmOwnerToAdd() {
-                            model.cancelKeyStep()
-                            keyFor = nil
-                            signingIn = true
-                        }
-                    }
-                }
-                .font(.footnote)
-                .foregroundStyle(Palette.muted)
-                .buttonStyle(.plain)
-            }
+            kit
             FeedbackLink()
         }
         .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.bg.ignoresSafeArea())
-        .task {
-            accountId = model.lockedAccounts.first?.id ?? ""
-            #if DEBUG && os(macOS)
-            // The Mac screenshots (ShotDriver) photograph this screen before asking.
-            if ProcessInfo.processInfo.environment["PT_SHOTS"] != nil { return }
-            #endif
-            if canBiometric { await model.unlockWithBiometrics() } else { focused = true }
+    }
+
+    /// The account picker (several accounts), the password or the security key's step, and its error.
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if model.known.count > 1 {
+                Picker("Account", selection: $accountId) {
+                    ForEach(model.lockedAccounts) { k in Text(k.name).tag(k.id) }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+            if let k = keyFor, model.keyPage != nil, model.keyPage == keyOwn {
+                KeyStepView { r in model.unlocked(k, r, since: keyGen) }
+            } else {
+            HStack {
+                SecureField(model.known.count > 1 ? t("Password for {name}", ["name": target?.username ?? ""]) : t("Password"), text: $password)
+                    .textContentType(.password)
+                    .focused($focused)
+                    .onSubmit(unlock)
+                Button(action: unlock) {
+                    Busy(busy) { Image(systemName: "arrow.right.circle.fill").font(.title2) }
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Palette.accent)
+                .disabled(password.isEmpty || busy)
+                .accessibilityLabel("Unlock")
+            }
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 48)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.line))
+            }
+            if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
+            // No passcode, so no lock-screen sign-in: an account this device can't
+            // open any more (its Secret Key is gone) can at least be removed.
+            if keyLost, let k = target {
+                Button(t("Remove {name} from this device", ["name": k.name]), role: .destructive) { confirmRemove = true }
+                    .font(.footnote)
+                    .buttonStyle(.plain)
+                    .confirmationDialog(t("Remove {name} from this device?", ["name": k.name]), isPresented: $confirmRemove, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            error = nil
+                            keyLost = false
+                            model.removeFromDevice(k.id)
+                            accountId = model.lockedAccounts.first?.id ?? ""
+                        }
+                    } message: {
+                        Text("To use it here again, sign in with your Emergency Kit. Changes that didn't sync yet are kept for that.")
+                    }
+            }
         }
-        .onChange(of: model.addAborted) { _, _ in signingIn = false }
-        .onChange(of: accountId) { _, _ in keyLost = false; error = nil }
-        .sheet(isPresented: $signingIn, onDismiss: model.endOwnerCheck) {
-            Onboarding(adding: true, signIn: true) { signingIn = false }
-                #if os(macOS)
-                .frame(width: 520, height: 640)
-                #endif
+    }
+
+    /// Needs the device owner's check, so not on a device without a passcode: signing out of every account there brings
+    /// back first run.
+    @ViewBuilder
+    private var kit: some View {
+        if Biometrics.available {
+            Button("Sign in with your Emergency Kit") {
+                Task {
+                    if await model.confirmOwnerToAdd() {
+                        model.cancelKeyStep()
+                        keyFor = nil
+                        signingIn = true
+                    }
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Palette.muted)
+            .buttonStyle(.plain)
         }
     }
 
@@ -158,6 +224,50 @@ struct UnlockView: View {
         }
     }
 }
+
+#if os(macOS)
+/// Touch ID as a round target in the accent color with a soft glow, no box around it; it pulses while macOS asks and the vaults open,
+/// and the line under it keeps two lines' height so nothing moves as it changes.
+private struct RoundTarget: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var still
+    let short: Bool
+
+    var body: some View {
+        let size: CGFloat = short ? 64 : 84
+        VStack(spacing: short ? 8 : 12) {
+            Button {
+                Task { await model.unlockWithBiometrics() }
+            } label: {
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: !model.unlocking || still)) { c in
+                    let pulse = model.unlocking && !still ? 1 + 0.05 * sin(c.date.timeIntervalSinceReferenceDate * 3) : 1
+                    Image(systemName: Biometrics.icon)
+                        .font(.system(size: size * 0.46, weight: .regular))
+                        .foregroundStyle(Palette.accentFg)
+                        .frame(width: size, height: size)
+                        .background(Circle().fill(Palette.accent))
+                        .shadow(color: Palette.accent.opacity(0.45), radius: short ? 12 : 18)
+                        .scaleEffect(pulse)
+                }
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(model.unlocking)
+            .accessibilityLabel(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback]))
+            .accessibilityValue(model.unlocking ? t("Unlocking") : "")
+            // The dots while macOS asks and then the vaults open.
+            HStack(spacing: 5) {
+                Text(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback]))
+                if model.unlocking { Dots() }
+            }
+            .font(.subheadline)
+            .foregroundStyle(Palette.muted)
+            .frame(height: 36, alignment: .top)
+            .accessibilityHidden(true)
+        }
+    }
+}
+#endif
 
 /// A sign-in waiting for the account's security key (DESIGN "Signing in with a security key"), as the other apps do:
 /// the device asks the key itself right away, through Apple's API on Plaintext Cloud, else over NFC on an iPhone or USB
@@ -195,7 +305,7 @@ struct KeyStepView: View {
                     Text("The key's own FIDO2 PIN, not your password.").font(.footnote).foregroundStyle(Palette.muted)
                 }
                 Button(action: ask) {
-                    if asking { ProgressView().controlSize(.small) } else { Label("Use my security key", systemImage: "key") }
+                    Busy(asking, t("Waiting for your key"), small: true) { Label("Use my security key", systemImage: "key") }
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(asking || busy)
@@ -236,7 +346,7 @@ struct KeyStepView: View {
                 Button("Cancel") { model.cancelKeyStep() }.disabled(busy)
                 Spacer()
                 Button(action: finish) {
-                    if busy { ProgressView() } else { Text("Continue") }
+                    Busy(busy) { Text("Continue") }
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(busy || (asking && route != .usb) || (direct && code.trimmingCharacters(in: .whitespaces).isEmpty))

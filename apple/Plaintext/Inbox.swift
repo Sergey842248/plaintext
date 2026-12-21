@@ -56,7 +56,7 @@ struct InboxRow: View {
                 if entry.verified { Image(systemName: "checkmark.seal.fill").font(.caption).foregroundStyle(Palette.accent).accessibilityLabel("Verified") }
                 if entry.fromAgentOfMine { Text("your agent").font(.caption).foregroundStyle(Palette.muted) }
                 Spacer()
-                if busy { ProgressView().controlSize(.small) } else if let e = entry.expires { Text(t("until {date}", ["date": date(seconds: e)])).font(.caption).foregroundStyle(Palette.muted) }
+                if busy { Waiting() } else if let e = entry.expires { Text(t("until {date}", ["date": date(seconds: e)])).font(.caption).foregroundStyle(Palette.muted) }
             }
             switch entry.content {
             case .item(let item):
@@ -174,7 +174,7 @@ struct PickItemSheet: View {
                 .buttonStyle(.plain)
             }
             .disabled(busy)
-            .overlay { if busy { ProgressView() } }
+            .overlay { if busy { Pending() } }
             // Here, not on the banner, which this sheet covers.
             .safeAreaInset(edge: .bottom) {
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger).padding().frame(maxWidth: .infinity, alignment: .leading).background(Palette.bg) }

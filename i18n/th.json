@@ -1617,6 +1617,7 @@
  "Summary": "สรุป",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "แลกรหัสกับอุปกรณ์ที่ลงชื่อเข้าใช้อยู่แล้ว หรือสแกนรหัสในชุดฉุกเฉินของคุณ\n\nไม่มีอุปกรณ์อื่นอยู่ใกล้ตัวใช่ไหม พิมพ์คีย์ลับจากชุดฉุกเฉิน เมื่อรวมกับรหัสผ่านของคุณ ก็เพียงพอสำหรับอุปกรณ์ใหม่แล้ว",
  "Symbols": "สัญลักษณ์",
+ "Sync Now": "ซิงค์ตอนนี้",
  "Sync now": "ซิงค์ตอนนี้",
  "Syncing {name}…": "กำลังซิงค์ {name}…",
  "Syncing…": "กำลังซิงค์…",

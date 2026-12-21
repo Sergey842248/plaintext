@@ -1617,6 +1617,7 @@
  "Summary": "摘要",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "和已登入的裝置互相掃描代碼，或掃描緊急工具包上的代碼。\n\n身邊沒有其他裝置？請輸入工具包上的秘密金鑰。加上你的密碼，新裝置只需要這些。",
  "Symbols": "符號",
+ "Sync Now": "立即同步",
  "Sync now": "立即同步",
  "Syncing {name}…": "正在同步 {name}…",
  "Syncing…": "正在同步…",

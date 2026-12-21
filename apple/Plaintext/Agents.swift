@@ -64,7 +64,7 @@ struct AgentsView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Agents")
-        .overlay { if !loaded || busy { ProgressView() } }
+        .overlay { if !loaded { Loading() } else if busy { Pending() } }
         .task {
             await load()
             loaded = true
@@ -356,7 +356,7 @@ struct NewAgent: View {
                 ToolbarItem(placement: .cancellationAction) { Button(key == nil ? t("Cancel") : t("Done")) { dismiss() }.disabled(busy) }
                 if key == nil {
                     ToolbarItem(placement: .confirmationAction) {
-                        if busy { ProgressView().controlSize(.small) } else { Button("Create", action: create).disabled(!validUsername(username: name.lowercased()) || granted(shareable, grants).isEmpty) }
+                        Button(action: create) { Busy(busy, t("Creating"), small: true) { Text("Create") } }.disabled(busy || !validUsername(username: name.lowercased()) || granted(shareable, grants).isEmpty)
                     }
                 }
             }
@@ -441,15 +441,13 @@ struct ChangeAccess: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Save") {
-                            let (p, exp) = (d.policy, expiresAt(expiry, current: c.access.expires))
-                            run { [c] in try $0.setAgentAccess(account: c.account, vault: c.access.vaultId, name: c.agent, policy: p, expires: exp) }
-                        }
-                        .disabled(!changed)
+                    Button {
+                        let (p, exp) = (d.policy, expiresAt(expiry, current: c.access.expires))
+                        run { [c] in try $0.setAgentAccess(account: c.account, vault: c.access.vaultId, name: c.agent, policy: p, expires: exp) }
+                    } label: {
+                        Busy(busy, t("Saving"), small: true) { Text("Save") }
                     }
+                    .disabled(busy || !changed)
                 }
             }
         }
@@ -505,7 +503,7 @@ struct GiveAccess: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy { ProgressView().controlSize(.small) } else { Button("Give access", action: give).disabled(granted(g.vaults, grants).isEmpty) }
+                    Button(action: give) { Busy(busy, t("Giving access"), small: true) { Text("Give access") } }.disabled(busy || granted(g.vaults, grants).isEmpty)
                 }
             }
         }

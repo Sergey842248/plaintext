@@ -38,6 +38,9 @@ struct PlaintextMain: App {
         }
         .commands { AppCommands(model: model) }
         #if os(macOS)
+        Window(t("Keyboard Shortcuts"), id: "shortcuts") { ShortcutsView() }
+            .windowResizability(.contentSize)
+            .defaultPosition(.center)
         Settings {
             SettingsRoot()
                 .environmentObject(model)
@@ -428,12 +431,21 @@ struct BannerView: View {
 
 struct AppCommands: Commands {
     @ObservedObject var model: AppModel
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #endif
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button("New Item") { model.newItem() }
                 .keyboardShortcut("n")
                 .disabled(model.locked)
+            #if os(macOS)
+            // Sync runs by itself; this asks now, and says so over the list (UI.md "Keyboard-first").
+            Button("Sync Now") { Task { await model.syncAll(quiet: false) } }
+                .keyboardShortcut("r")
+                .disabled(model.locked)
+            #endif
         }
         #if os(macOS)
         // ⌘C copies the selected item's password unless text is being edited.
@@ -455,6 +467,11 @@ struct AppCommands: Commands {
         #endif
         CommandGroup(after: .help) {
             Button("Send Feedback…") { Feedback.send(model) }
+            #if os(macOS)
+            // ⌘? is the system's Help search.
+            Button("Keyboard Shortcuts") { openWindow(id: "shortcuts") }
+                .keyboardShortcut("/")
+            #endif
         }
         CommandMenu("Item") {
             Button("Find") { model.focusSearch = true }

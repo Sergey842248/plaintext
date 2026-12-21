@@ -79,7 +79,7 @@ struct CodeScanner: View {
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
                 Spacer()
                 Button { submit(pasted) } label: {
-                    if checking { ProgressView().tint(Palette.accentFg) } else { Text("Use this code") }
+                    Busy(checking, t("Checking")) { Text("Use this code") }.tint(Palette.accentFg)
                 }
                 .buttonStyle(PrimaryButtonStyle(busy: checking))
                 .disabled(checking || pasted.trimmingCharacters(in: .whitespaces).isEmpty)

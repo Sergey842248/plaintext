@@ -18,6 +18,38 @@ final class PlaintextTests: XCTestCase {
         XCTAssertEqual(Set(Bundle.main.localizations).intersection(languages.map(\.code)).count, languages.count)
     }
 
+    /// The Mac's desktop layout (Desktop.swift): the list's width, the item always selected, Getting started's step.
+    func testDesktopLayout() {
+        // Never dragged: a quarter of the panes, 300–420.
+        XCTAssertEqual(Desktop.listWidth(saved: 0, total: 1000), 300)
+        XCTAssertEqual(Desktop.listWidth(saved: 0, total: 1400), 350)
+        XCTAssertEqual(Desktop.listWidth(saved: 0, total: 2400), 420)
+        // Dragged: kept, but the item keeps 360 and the list 300.
+        XCTAssertEqual(Desktop.listWidth(saved: 700, total: 1400), 700)
+        XCTAssertEqual(Desktop.listWidth(saved: 1200, total: 1400), 1040)
+        XCTAssertEqual(Desktop.listWidth(saved: 100, total: 1400), 300)
+        XCTAssertEqual(Desktop.listWidth(saved: 700, total: 620), 300)
+
+        let keys = ["a", "b", "c"]
+        XCTAssertEqual(Desktop.pick(current: "b", last: "c", keys: keys, searched: false), "b")
+        XCTAssertEqual(Desktop.pick(current: "x", last: "c", keys: keys, searched: false), "c")
+        XCTAssertEqual(Desktop.pick(current: nil, last: nil, keys: keys, searched: false), "a")
+        XCTAssertEqual(Desktop.pick(current: "b", last: "c", keys: keys, searched: true), "a")
+        XCTAssertNil(Desktop.pick(current: "b", last: "c", keys: [], searched: true))
+
+        XCTAssertEqual(Desktop.step(withImport: true, imported: false, items: 3, browserDismissed: false, paired: false), .importing)
+        XCTAssertEqual(Desktop.step(withImport: true, imported: false, items: 20, browserDismissed: false, paired: false), .browser)
+        XCTAssertEqual(Desktop.step(withImport: false, imported: false, items: 0, browserDismissed: false, paired: false), .browser)
+        XCTAssertEqual(Desktop.step(withImport: true, imported: true, items: 0, browserDismissed: false, paired: true), nil)
+        XCTAssertEqual(Desktop.step(withImport: true, imported: true, items: 0, browserDismissed: true, paired: false), nil)
+        #if os(macOS)
+        XCTAssertEqual(Desktop.searchText("g"), "g")
+        XCTAssertNil(Desktop.searchText("\u{F700}")) // ↑
+        XCTAssertNil(Desktop.searchText("\u{1B}")) // Escape
+        XCTAssertNil(Desktop.searchText("\r"))
+        #endif
+    }
+
     /// The built-in logos (items' tiles, the Safari extension's `brandTile`): the ffi is built with `brands`, and the
     /// plain path data it gives parses (ffi's `brand_paths_plain` checks every logo is in that form), Google's colored
     /// layers too.

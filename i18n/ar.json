@@ -1787,6 +1787,7 @@
  "Summary": "الملخص",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "تبادل الرموز مع جهاز سجّلت الدخول عليه من قبل، أو امسح الرمز الموجود في مجموعة الطوارئ.\n\nليس معك جهاز آخر؟ اكتب المفتاح السري من مجموعتك. مع كلمة مرورك، هذا كل ما يحتاج إليه الجهاز الجديد.",
  "Symbols": "رموز",
+ "Sync Now": "المزامنة الآن",
  "Sync now": "المزامنة الآن",
  "Syncing {name}…": "جارٍ مزامنة {name}…",
  "Syncing…": "جارٍ المزامنة…",

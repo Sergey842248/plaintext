@@ -229,7 +229,7 @@ struct ServerStep: View {
             Button {
                 next()
             } label: {
-                if busy { ProgressView().tint(Palette.accentFg) } else { Text("Continue") }
+                Busy(busy) { Text("Continue") }.tint(Palette.accentFg)
             }
             .buttonStyle(PrimaryButtonStyle(busy: busy))
             .disabled(busy || !ready)
@@ -388,7 +388,7 @@ struct CreateStep: View {
             if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
         } actions: {
             Button(action: create) {
-                if busy { ProgressView().tint(Palette.accentFg) } else { Text("Create account") }
+                Busy(busy, t("Creating your account")) { Text("Create account") }.tint(Palette.accentFg)
             }
             .buttonStyle(PrimaryButtonStyle(busy: busy))
             .disabled(!ready || busy)
@@ -622,11 +622,11 @@ struct ShowCodeStep: View {
                 if let code {
                     QRImage(text: code).frame(maxWidth: 260)
                     HStack(spacing: 8) {
-                        ProgressView().controlSize(.small)
+                        Waiting()
                         Text("Waiting for your phone…").foregroundStyle(Palette.muted)
                     }
                 } else if error == nil {
-                    ProgressView()
+                    CodeOnItsWay()
                 }
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
             }
@@ -715,7 +715,7 @@ struct PasswordStep: View {
             if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
         } actions: {
             Button(action: signIn) {
-                if busy { ProgressView().tint(Palette.accentFg) } else { Text("Sign in") }
+                Busy(busy, t("Signing in")) { Text("Sign in") }.tint(Palette.accentFg)
             }
             .buttonStyle(PrimaryButtonStyle(busy: busy))
             .disabled(flow.password.isEmpty || busy)

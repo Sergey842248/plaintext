@@ -1651,6 +1651,7 @@
  "Summary": "Resumo",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "Troque códigos com um dispositivo que já entrou na conta ou escaneie o código do seu kit de emergência.\n\nNão tem outro dispositivo com você? Digite a chave secreta do seu kit. Com sua senha, é tudo o que um dispositivo novo precisa.",
  "Symbols": "Símbolos",
+ "Sync Now": "Sincronizar agora",
  "Sync now": "Sincronizar agora",
  "Syncing {name}…": "Sincronizando {name}…",
  "Syncing…": "Sincronizando…",

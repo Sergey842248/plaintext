@@ -81,7 +81,7 @@ struct VaultsView: View {
         .background(Palette.bg)
         .navigationTitle("Vaults")
         // Making a vault.
-        .overlay { if busy { ProgressView() } }
+        .overlay { if busy { Pending() } }
         .leaveDialog($leaving)
         .alert("New vault", isPresented: Binding(get: { creating != nil }, set: { if !$0 { creating = nil } })) {
             TextField("Name", text: $name)
@@ -164,7 +164,7 @@ struct VaultDetail: View {
             } header: {
                 Text("Members")
             } footer: {
-                if let working { HStack { ProgressView().controlSize(.small); Text(working) } }
+                if let working { Working(text: working) }
             }
             if owner {
                 Section {
@@ -184,7 +184,7 @@ struct VaultDetail: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle(info.map { vaultName($0.name) } ?? t("Vault"))
-        .overlay { if !loaded { ProgressView() } }
+        .overlay { if !loaded { Loading() } }
         .task {
             await load()
             loaded = true
@@ -311,7 +311,7 @@ struct ShareVaultSheet: View {
                 // Its answer, or error, shows here: not closed while it works.
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy { ProgressView().controlSize(.small) } else { Button("Share", action: share).disabled(found == nil) }
+                    Button(action: share) { Busy(busy, t("Sharing"), small: true) { Text("Share") } }.disabled(busy || found == nil)
                 }
             }
             .interactiveDismissDisabled(busy)
@@ -403,7 +403,7 @@ struct VerifyView: View {
                 } else {
                     Button { scanning = true } label: { Label("Scan their code", systemImage: "qrcode.viewfinder") }.buttonStyle(PrimaryButtonStyle())
                     Button { mark() } label: {
-                        if marking { ProgressView() } else { Text("The numbers match") }
+                        Busy(marking, t("Verifying")) { Text("The numbers match") }
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .disabled(theirs.isEmpty || marking)
@@ -466,7 +466,7 @@ struct AuditView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Activity")
-        .overlay { if !loaded { ProgressView() } }
+        .overlay { if !loaded { Loading() } }
         .task {
             do { entries = try await model.call { try $0.audit(account: account, vault: vault) } } catch { model.show(error) }
             loaded = true
@@ -553,7 +553,7 @@ struct ShareItemSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(link == nil ? t("Cancel") : t("Done")) { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
                     if busy {
-                        ProgressView().controlSize(.small)
+                        Waiting()
                     } else if mode == 0 {
                         Button("Send", action: send).disabled(found == nil)
                     } else if link == nil {

@@ -29,7 +29,11 @@ struct WatchtowerView: View {
                 Toggle("Check for breached passwords", isOn: $breachCheck)
                     .onChange(of: breachCheck) { _, on in if on { check() } else { model.breached = [:] } }
                 if checking {
+                    #if os(macOS)
+                    Working(text: t("Checking…"))
+                    #else
                     HStack { ProgressView().controlSize(.small); Text("Checking…").foregroundStyle(Palette.muted) }
+                    #endif
                 } else if breachCheck, let breachError {
                     Note(text: breachError, icon: "exclamationmark.circle", color: Palette.danger)
                     Button("Try again", action: check)
@@ -88,7 +92,7 @@ struct WatchtowerView: View {
                             if !split {
                                 NavigationLink(value: ref) { row(w) }
                             } else {
-                                Button { model.nav = .all; model.selection = ref.id } label: { row(w) }.buttonStyle(.plain)
+                                Button { model.nav = .all; model.open(ref.id) } label: { row(w) }.buttonStyle(.plain)
                             }
                         }
                         if fixable && model.canEdit(ref) {

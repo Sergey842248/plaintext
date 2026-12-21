@@ -1651,6 +1651,7 @@
  "Summary": "Overzicht",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "Wissel codes uit met een apparaat dat al is ingelogd, of scan de code op je noodkit.\n\nGeen ander apparaat bij de hand? Typ de geheime sleutel van je kit. Samen met je wachtwoord is dat alles wat een nieuw apparaat nodig heeft.",
  "Symbols": "Symbolen",
+ "Sync Now": "Nu synchroniseren",
  "Sync now": "Nu synchroniseren",
  "Syncing {name}…": "{name} synchroniseren…",
  "Syncing…": "Synchroniseren…",

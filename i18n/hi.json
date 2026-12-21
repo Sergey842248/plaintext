@@ -1651,6 +1651,7 @@
  "Summary": "सारांश",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "किसी ऐसे डिवाइस के साथ कोड का आदान-प्रदान करें जिस पर पहले से साइन इन है, या अपनी इमरजेंसी किट पर दिया कोड स्कैन करें।\n\nआपके पास कोई दूसरा डिवाइस नहीं है? अपनी किट से सीक्रेट कुंजी लिखें। आपके पासवर्ड के साथ, नए डिवाइस को बस इतना ही चाहिए।",
  "Symbols": "चिह्न",
+ "Sync Now": "अभी सिंक करें",
  "Sync now": "अभी सिंक करें",
  "Syncing {name}…": "{name} सिंक हो रहा है…",
  "Syncing…": "सिंक हो रहा है…",

@@ -78,7 +78,7 @@ struct ItemDetail: View {
                                         Label(f.name, systemImage: "paperclip").foregroundStyle(Palette.fg)
                                         Spacer()
                                         if working == f.id {
-                                            ProgressView().controlSize(.small)
+                                            Waiting()
                                         } else {
                                             Text(ByteCountFormatter.string(fromByteCount: Int64(f.size), countStyle: .file)).foregroundStyle(Palette.muted).font(.caption)
                                         }
@@ -95,7 +95,7 @@ struct ItemDetail: View {
                             }
                             if canEdit {
                                 Button { attaching = true } label: {
-                                    if busy { ProgressView() } else { Label("Add attachment", systemImage: "plus") }
+                                    Busy(busy, t("Attaching")) { Label("Add attachment", systemImage: "plus") }
                                 }
                                 .disabled(busy)
                                 .fileImporter(isPresented: $attaching, allowedContentTypes: [.item]) { r in
@@ -121,7 +121,7 @@ struct ItemDetail: View {
                                     }
                                     Spacer()
                                     if working == "version \(i)" {
-                                        ProgressView().controlSize(.small)
+                                        Waiting()
                                     } else if canEdit {
                                         Button("Restore") { restore(i) }.buttonStyle(.borderless).disabled(working != nil)
                                     }
@@ -143,7 +143,12 @@ struct ItemDetail: View {
                 Text("This item is no longer here.").foregroundStyle(Palette.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        #if os(macOS)
+        // The item's title is in the pane: its header bar has none (UI.md "Keyboard-first").
+        .navigationTitle(Text(verbatim: ""))
+        #else
         .navigationTitle(data.map { Text(itemTitle: $0.title) } ?? Text(verbatim: ""))
+        #endif
         .inlineTitle()
         .toolbar { toolbar }
         .onAppear(perform: load)
@@ -470,7 +475,7 @@ struct MoveSheet: View {
                 }
             }
             .disabled(busy)
-            .overlay { if busy { ProgressView() } }
+            .overlay { if busy { Pending() } }
             .navigationTitle("Move to vault")
             .inlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) } }
@@ -490,7 +495,7 @@ struct MoveSheet: View {
             do {
                 let id = try await model.call { try $0.moveItem(account: ref.account, vault: ref.vault, id: ref.item, toAccount: v.accountId, toVault: v.id) }
                 model.reload()
-                model.selection = ItemRef(account: v.accountId, vault: v.id, item: id).id
+                model.open(ItemRef(account: v.accountId, vault: v.id, item: id).id)
                 model.flash(t("Moved to {vault}", ["vault": vaultName(v.name)]))
                 dismiss()
             } catch { self.error = errorText(error) }

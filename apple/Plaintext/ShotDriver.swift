@@ -36,6 +36,9 @@ enum ShotDriver {
         } catch {
             return NSLog("PT_SIGNIN failed: %@", errorText(error))
         }
+        // The store's shots show no Getting started card.
+        UserDefaults.standard.set(true, forKey: DesktopPrefs.setupImported)
+        UserDefaults.standard.set(true, forKey: DesktopPrefs.setupBrowserDismissed)
         await model.syncAll()
         if let window = NSApp.windows.first(where: { $0.isVisible }) {
             window.setFrame(NSRect(x: 120, y: 120, width: 1440, height: 900), display: true)

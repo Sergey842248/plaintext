@@ -1617,6 +1617,7 @@
  "Summary": "요약",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "이미 로그인된 기기와 코드를 교환하거나, 비상 키트의 코드를 스캔하세요.\n\n다른 기기가 없나요? 비상 키트에 있는 비밀 키를 입력하세요. 비밀번호와 함께라면 새 기기에는 그것만 있으면 돼요.",
  "Symbols": "기호",
+ "Sync Now": "지금 동기화",
  "Sync now": "지금 동기화",
  "Syncing {name}…": "{name} 동기화 중…",
  "Syncing…": "동기화 중…",

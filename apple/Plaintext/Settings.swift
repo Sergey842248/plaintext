@@ -351,7 +351,7 @@ struct AccountSettings: View {
                     } else {
                         SecureField("Password", text: $password).onSubmit(unlock)
                         Button(action: unlock) {
-                            if busy { ProgressView().controlSize(.small) } else { Text("Unlock") }
+                            Busy(busy, t("Unlocking"), small: true) { Text("Unlock") }
                         }
                         .disabled(password.isEmpty || busy)
                     }
@@ -434,7 +434,7 @@ struct AccountSettings: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         // Loading, ending a session, inviting or disabling someone (the password unlock has its own).
-        .overlay { if (busy || loading) && info != nil { ProgressView() } }
+        .overlay { if (busy || loading) && info != nil { Pending() } }
         .navigationTitle(known.name)
         .inlineTitle()
         // The devices and people come from the server.
@@ -574,7 +574,7 @@ struct AddDeviceSheet: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { scanned = nil; error = nil; scanning = true } label: {
-                    if answering { ProgressView().tint(Palette.accentFg) } else { Label("Scan a code on the new device", systemImage: "qrcode.viewfinder") }
+                    Busy(answering) { Label("Scan a code on the new device", systemImage: "qrcode.viewfinder") }.tint(Palette.accentFg)
                 }
                 .buttonStyle(PrimaryButtonStyle(busy: answering))
                 .frame(maxWidth: 260)
@@ -697,11 +697,8 @@ struct ChangePassword: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Change", action: change).disabled(old.isEmpty || passwordStrength(password: new).level < 1)
-                    }
+                    Button(action: change) { Busy(busy, t("Changing"), small: true) { Text("Change") } }
+                        .disabled(busy || old.isEmpty || passwordStrength(password: new).level < 1)
                 }
             }
         }
@@ -771,11 +768,8 @@ struct DeleteAccount: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Button("Delete", role: .destructive, action: delete).disabled(password.isEmpty)
-                    }
+                    Button(role: .destructive, action: delete) { Busy(busy, t("Deleting"), small: true) { Text("Delete") } }
+                        .disabled(busy || password.isEmpty)
                 }
             }
             .task { limited = (try? await model.call { [known] in try $0.storageLimited(account: known.id) }) ?? false }

@@ -122,12 +122,15 @@ final class AppModel: ObservableObject {
     /// Passwords found in breaches (by item key), once the check ran.
     @Published var breached: [String: UInt64] = [:]
 
-    @Published var nav: Nav? = .all { didSet { reload() } }
+    @Published var nav: Nav? = .all { didSet { searchHeld = false; reload() } }
     @Published var query = "" { didSet { reload() } }
     @Published var selection: String?
     @Published var focusSearch = false
     /// The search field has focus, so ⌘C copies its text, not a password.
     @Published var searching = false
+    /// The Mac's search was asked for over an empty list (⌘F, or typing there): the list and its search stay until
+    /// Escape or another list, rather than the empty state taking their place.
+    @Published var searchHeld = false
 
     @Published var editor: EditorRequest?
     @Published var toast: Toast?
@@ -180,6 +183,8 @@ final class AppModel: ObservableObject {
     @Published var saving = 0
     /// A pull to refresh asked while a sync was running: that one reports being offline.
     private var loud = false
+    /// A sync asked for by hand (*Sync Now*, a pull to refresh) is running: the Mac says *Syncing…* over the list.
+    @Published private(set) var syncByHand = false
     /// An item in Recently Deleted to delete for good, once the person confirms.
     @Published var purging: ItemSummary?
     /// The item last deleted for good (`ItemRef.id`): the phone's item screen goes back to the list.
@@ -579,6 +584,7 @@ final class AppModel: ObservableObject {
         watch = []
         inbox = [:]
         selection = nil
+        searchHeld = false
         editor = nil
         toast = nil
         locked = true
@@ -719,12 +725,12 @@ final class AppModel: ObservableObject {
     /// all the time; a pull to refresh says so.
     func syncAll(quiet: Bool = true) async {
         guard !locked else { return }
-        if !quiet { loud = true }
+        if !quiet { loud = true; syncByHand = true }
         guard !syncing else { return }
         syncing = true
         // Only a sync that began before a drop can bring its entry back; this one asks the server afresh.
         droppedInbox.removeAll()
-        defer { (syncing, loud) = (false, false) }
+        defer { (syncing, loud, syncByHand) = (false, false, false) }
         let ids = accounts.map(\.id)
         let gen = lockGen
         var firstError: Error?
@@ -908,12 +914,20 @@ final class AppModel: ObservableObject {
         return (acct, d.id)
     }
 
-    func newItem(kind: String = "login") {
+    /// The vault the list shows, when you can add to it: Import goes there (*Import into Work…*).
+    var importTarget: (String, String)? {
+        if case .vault(let a, let v)? = nav, let vi = vault(account: a, id: v), let r = vi.role, r != .reader { return (a, v) }
+        return nil
+    }
+
+    /// `title`: a search that found nothing starts one with the search as its title.
+    func newItem(kind: String = "login", title: String = "") {
         guard let (a, v) = newItemTarget() else {
             banner = t("There's no vault you can add items to yet.")
             return
         }
         var data = itemTemplate(kind: kind)
+        if !title.isEmpty { data.title = title }
         if kind == "login" || kind == "password" {
             data.password = generateFor(.item, prefill: true)
         }
@@ -923,6 +937,22 @@ final class AppModel: ObservableObject {
     func edit(_ ref: ItemRef) {
         guard let data = try? core.item(account: ref.account, vault: ref.vault, id: ref.item) else { return }
         editor = EditorRequest(account: ref.account, vault: ref.vault, item: ref.item, data: data)
+    }
+
+    /// Selects an item that was just saved, moved or picked. On the Mac it's brought into the list first (the search
+    /// cleared, else All items), so the item pane beside it shows it (UI.md "Desktop selection").
+    func open(_ id: String) {
+        #if os(macOS)
+        if !items.contains(where: { $0.key == id }) { query = "" }
+        if !items.contains(where: { $0.key == id }) { nav = .all }
+        #endif
+        selection = id
+    }
+
+    /// The list's items in the order it shows them: Favorites first in All items without a search.
+    var shownKeys: [String] {
+        guard nav == .all && query.isEmpty else { return items.map(\.key) }
+        return items.filter(\.favorite).map(\.key) + items.filter { !$0.favorite }.map(\.key)
     }
 
     func summary(_ key: String?) -> ItemSummary? {

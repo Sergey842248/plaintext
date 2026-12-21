@@ -82,7 +82,7 @@ struct TeamView: View {
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .overlay { if busy || (state == nil && failed == nil) { ProgressView() } }
+        .overlay { if state == nil && failed == nil { Loading() } else if busy { Pending() } }
         .navigationTitle("Team")
         .inlineTitle()
         .task { await load() }
@@ -319,7 +319,7 @@ private struct FormSheet<Content: View>: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(busy) }
                 ToolbarItem(placement: .confirmationAction) {
-                    if busy { ProgressView().controlSize(.small) } else { Button(go, action: submit).disabled(!ready) }
+                    Button(action: submit) { Busy(busy, small: true) { Text(go) } }.disabled(busy || !ready)
                 }
             }
         }
@@ -398,7 +398,7 @@ private struct InviteSheet: View {
             }
             Section {
                 Button(action: makeLink) {
-                    if making { ProgressView().controlSize(.small) } else { Label("Make an invite link instead", systemImage: "link") }
+                    Busy(making, t("Making a link"), small: true) { Label("Make an invite link instead", systemImage: "link") }
                 }
                 .disabled(making)
                 if let linkError { Note(text: linkError, icon: "exclamationmark.circle", color: Palette.danger) }

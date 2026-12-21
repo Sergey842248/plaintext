@@ -1719,6 +1719,7 @@
  "Summary": "Підсумок",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "Обміняйтеся кодами з пристроєм, на якому вже виконано вхід, або відскануйте код з аварійного набору.\n\nПоруч немає іншого пристрою? Введіть секретний ключ із набору. Разом із паролем це все, що потрібно новому пристрою.",
  "Symbols": "Символи",
+ "Sync Now": "Синхронізувати зараз",
  "Sync now": "Синхронізувати зараз",
  "Syncing {name}…": "Синхронізація {name}…",
  "Syncing…": "Синхронізація…",

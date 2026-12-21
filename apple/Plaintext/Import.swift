@@ -234,6 +234,8 @@ extension AppModel {
                 read = true
                 if gen == lockGen {
                     r = try await call { try $0.importItemsWithProgress(account: account, format: format, data: bytes.data, vault: vault, listener: run.watch) }
+                    // Getting started's import step is done (UI.md "Getting started").
+                    UserDefaults.standard.set(true, forKey: DesktopPrefs.setupImported)
                 }
             } catch { failed = error }
             bytes.wipe()
@@ -645,6 +647,7 @@ struct ExchangeImportView: View {
                 model.exchangeToken = nil
                 do {
                     let r = try await model.call { try $0.importItems(account: a, format: .cxf, data: bytes.data, vault: v) }
+                    UserDefaults.standard.set(true, forKey: DesktopPrefs.setupImported)
                     model.flash(t("Imported {n} items.", n: Int(r.items)))
                     if let w = r.warning { model.banner = t(w) }
                     model.reload()

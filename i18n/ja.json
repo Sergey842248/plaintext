@@ -1617,6 +1617,7 @@
  "Summary": "概要",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "サインイン済みのデバイスとコードを交換するか、緊急キットのコードをスキャンしてください。\n\nほかのデバイスが手元にない場合は、キットに記載されたシークレットキーを入力してください。パスワードと合わせれば、新しいデバイスに必要なのはそれだけです。",
  "Symbols": "記号",
+ "Sync Now": "今すぐ同期",
  "Sync now": "今すぐ同期",
  "Syncing {name}…": "{name}を同期しています…",
  "Syncing…": "同期しています…",

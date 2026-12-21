@@ -1651,6 +1651,7 @@
  "Summary": "Sammanfattning",
  "Swap codes with a device that's already signed in, or scan the code on your Emergency Kit.\n\nNo other device with you? Type the Secret Key from your kit. With your password, that's all a new device needs.": "Byt koder med en enhet som redan är inloggad, eller skanna koden på ditt nödkit.\n\nIngen annan enhet till hands? Ange den hemliga nyckeln från ditt kit. Tillsammans med ditt lösenord är det allt en ny enhet behöver.",
  "Symbols": "Symboler",
+ "Sync Now": "Synkronisera nu",
  "Sync now": "Synkronisera nu",
  "Syncing {name}…": "Synkroniserar {name}…",
  "Syncing…": "Synkroniserar…",
