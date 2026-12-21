@@ -44,6 +44,7 @@
         <item quantity="one">Dodane lub zmienione: {items} i jeszcze {n}</item>
         <item quantity="other">Dodane lub zmienione: {items} i jeszcze {n}</item>
     </plurals>
+    <string name="t_b585c872b101">Dodano do ulubionych</string>
     <string name="t_ee418dc2aa84">Dodano {date}</string>
     <string name="t_d70f93df5e8f">Adres</string>
     <string name="t_5318640882f2">Po 1 godzinie</string>
@@ -72,10 +73,13 @@
     <string name="t_ac6f56a4ad5a">Każdy, kto ma ten link, może zobaczyć ten element, dopóki link nie wygaśnie. Klucz jest w samym linku, więc serwer nie może odczytać elementu.</string>
     <string name="t_97a628ce7f6e">Zatwierdź zamiast tego na stronie mojego serwera</string>
     <string name="t_2621c6fd51a5">Archiwum</string>
+    <string name="t_eddc813f35b1">Zarchiwizowano</string>
     <string name="t_518a3257fa7e">Najpierw pytaj mnie</string>
     <string name="t_d5424ef7ede9">Poproś użytkownika {name} o otwarcie ekranu weryfikacji na jego urządzeniu.</string>
     <string name="t_dee23d692629">Na {host}</string>
     <string name="t_88efa0d5119a">Załączono plik {name}</string>
+    <string name="t_30d333dd6520">Dodano załącznik „{name}”</string>
+    <string name="t_c4187adc66ee">Usunięto załącznik „{name}”</string>
     <string name="t_6771ade6e896">Załączniki</string>
     <string name="t_acb68a86a803">Załączniki mogą mieć do 64 MB.</string>
     <string name="t_b5eb447bf7e3">Automatyczna blokada</string>
@@ -176,7 +180,9 @@
         <item quantity="one">Utwórz {n} sejf i importuj</item>
         <item quantity="other">Utwórz {n} sejfu i importuj</item>
     </plurals>
+    <string name="t_accf40c89baa">Utworzono</string>
     <string name="t_c5c0a2aa16bb">Utworzono {created} · Zaktualizowano {updated}</string>
+    <string name="t_5be0d11b94b1">Utworzono {date}</string>
     <string name="t_8bede3eae88d">Dane uwierzytelniające</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange jest teraz niedostępny. Spróbuj ponownie albo wyeksportuj plik ze starego menedżera haseł i zaimportuj go tutaj.</string>
@@ -195,6 +201,8 @@
     <string name="t_1753c2061c67">Usuń konto</string>
     <string name="t_9c02b4c6ff2f">Usuń na zawsze</string>
     <string name="t_a9661e7d084d">Usuń zespół</string>
+    <string name="t_aa6962386145">Usuń klucz dostępu do {site}</string>
+    <string name="t_cd01127c8e8c">Usunąć klucz dostępu do {site}?</string>
     <string name="t_7e48e97344a6">Usunąć zespół {team}?</string>
     <string name="t_1828a843f74a">Usunąć „{title}” na zawsze?</string>
     <string name="t_6ac1743ec1b5">Usunięte elementy trafiają do Ostatnio usuniętych</string>
@@ -208,6 +216,7 @@
     <string name="t_fa8fc0432141">Odrzuć zmiany</string>
     <string name="t_4cd0172b9fca">Odrzucić zmiany?</string>
     <string name="t_70afe9eff3f2">Odrzuć</string>
+    <string name="t_e8db5f4582e5">Odrzucone</string>
     <string name="t_e214b8a29923">Dokument</string>
     <string name="t_687c82861c95">Dokumenty</string>
     <string name="t_5fd18784d69b">Nie importuj ponownie z tej aplikacji: elementy zostałyby dodane dwa razy.</string>
@@ -226,9 +235,9 @@
     <string name="t_9afe24a7846e">Odrzucenie ich ponownie pobierze sejf z serwera. Najpierw skopiuj wszystko, co chcesz zachować.</string>
     <string name="t_212a304f67fc">Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy bezpieczeństwa: nie zostaną pokazane ponownie.</string>
     <string name="t_d68f88450b31">Przy każdym uruchomieniu czeka, aż zezwolisz mu w skrzynce odbiorczej</string>
-    <string name="t_94876667cbe5">Wcześniejsze wersje</string>
     <string name="t_5301648dcf6b">Edytuj</string>
     <string name="t_18466dfaa7f0">Edytuj i usuwaj</string>
+    <string name="t_978e8c33224d">Edytowano</string>
     <string name="t_84add5b29527">E-mail</string>
     <string name="t_edd7b6fb8191">Zestaw awaryjny</string>
     <string name="t_1ba3db159344">Zapisano zestaw awaryjny</string>
@@ -258,6 +267,8 @@
     <string name="t_f5407c9a3e18">Wypełniaj hasła w aplikacjach i przeglądarkach</string>
     <string name="t_f4e10322b80d">Wypełnić te dane logowania?</string>
     <string name="t_b1c9737f638b">Wypełnić „{title}”?</string>
+    <string name="t_37cc1a81e54d">Wypełnia wszędzie w witrynach tych stron</string>
+    <string name="t_97f5edb1f4db">Wypełnia tylko na dokładnie tych stronach</string>
     <string name="t_df251b06eefd">Znajdź</string>
     <string name="t_fed4c9053d8c">Odcisk klucza</string>
     <string name="t_bd76e4f3a38c">Najpierw dokończ logowanie do Plaintext.</string>
@@ -292,6 +303,7 @@
     <string name="t_b3bbd8383ef3">Ukrywaj notatki do czasu odsłonięcia</string>
     <string name="t_e40123b4e787">Ukryj hasło</string>
     <string name="t_723d93df3d2d">Ukryj: {label}</string>
+    <string name="t_90ccd6497400">Historia</string>
     <string name="t_9dfa561d1653">Przyłóż klucz bezpieczeństwa do tyłu telefonu albo podłącz go i dotknij, gdy zamiga.</string>
     <string name="t_765da6aa6646">Przyłóż klucz bezpieczeństwa do tyłu telefonu albo podłącz go i dotknij, gdy zamiga.</string>
     <string name="t_c983a1551dcb">Nazwa hosta</string>
@@ -472,6 +484,9 @@
     <string name="t_fbc0fa8650f1">Nie zweryfikowano</string>
     <string name="t_ae8be8340a0c">Jeszcze nie zweryfikowano</string>
     <string name="t_70440046a3dc">Notatki</string>
+    <string name="t_2d1d59358f8d">Edytowano notatki</string>
+    <string name="t_754f76cc3889">Ukryto notatki</string>
+    <string name="t_d264997cd837">Notatki nie są już ukryte</string>
     <string name="t_4481948392a8">Nic</string>
     <string name="t_978fd3f76cbc">W tym sejfie jeszcze nic się nie wydarzyło.</string>
     <string name="t_ede1ba2f3e54">Nic tu jeszcze nie ma.</string>
@@ -480,9 +495,11 @@
     <string name="t_ab0ad98c7af0">Nie ma czego poprawiać. Świetnie.</string>
     <string name="t_a306424a5f2c">Nic nie zaimportowano.</string>
     <string name="t_e9da9deeb92d">Nie zostało nic do odrzucenia</string>
+    <string name="t_896a1f8b5134">Teraz · {date}</string>
     <string name="t_b7baa1d40c4e">Numer</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">Zawód</string>
+    <string name="t_dd2f5bcae1a7">Najstarsza zachowana wersja</string>
     <string name="t_e33508097a0c">Na telefonie, tablecie lub komputerze zalogowanym na to konto otwórz Ustawienia, wybierz konto, a potem Dodaj urządzenie → Zeskanuj kod na nowym urządzeniu. Hasło zostaje tutaj: wpiszesz je w następnym kroku.</string>
     <string name="t_32e4d00efb70">Na nowym urządzeniu wybierz Zaloguj się, a potem Pokaż kod do zeskanowania, i zeskanuj go tutaj.</string>
     <string name="t_06e8db73020b">Na nowym urządzeniu wybierz Zaloguj się, a potem Pokaż kod do zeskanowania.</string>
@@ -503,11 +520,15 @@
     <string name="t_f7efa82ae57c">Otwórz Plaintext i zaloguj się ponownie.</string>
     <string name="t_adc40633dcb5">Najpierw otwórz Plaintext i się zaloguj.</string>
     <string name="t_ef1fb3944d85">Otwieraj Plaintext przez {name} zamiast za każdym razem wpisywać hasło. Nie zapisuje to Twojego hasła; klucze zostają w bezpiecznym module sprzętowym tego telefonu.</string>
+    <string name="t_dc6c9d5d4976">Otwórz tę wersję</string>
     <string name="t_26db1e94e3de">Albo kod odzyskiwania</string>
     <string name="t_9f45bca90edf">Albo pokaż kod tego urządzenia. Na nowym wybierz Zeskanuj zestaw awaryjny lub inne urządzenie.</string>
     <string name="t_8834f28507a4">Inne dane logowania</string>
     <string name="t_51e174d34b4b">Właściciele nie mogą mieć daty wygaśnięcia; zamiast tego daj im prawo edycji z datą wygaśnięcia.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">Usunięto klucz dostępu</string>
+    <string name="t_8bd4eac13adf">Dodano klucz dostępu dla {site}</string>
+    <string name="t_135d13c07aec">Usunięto klucz dostępu dla {site}</string>
     <string name="t_caab7827ab32">Klucze dostępu</string>
     <string name="t_d5ed1ca0e308">Paszport</string>
     <string name="t_0104e8a18033">Paszporty</string>
@@ -555,6 +576,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext jest zablokowany.</string>
     <string name="t_f8123171f04e">Plaintext jest Twoją usługą autouzupełniania. Aby przełączyć się na inną, poszukaj opcji Usługa autouzupełniania w ustawieniach systemu.</string>
+    <string name="t_d3332f5bd84b">Plaintext przechowuje 10 ostatnich wersji.</string>
     <string name="t_64b9f0bd37a1">Plaintext zablokował się, zanim zdążył wypełnić dane logowania. Spróbuj ponownie.</string>
     <string name="t_01cc21d52c83">Plaintext zablokował się, zanim zdążył wyświetlić Twoje dane logowania. Spróbuj ponownie.</string>
     <string name="t_d0ccb4d6cbce">Plaintext zablokował się, zanim zdążył pokazać kody odzyskiwania dla nowego klucza bezpieczeństwa. Utwórz nowe w Ustawienia → Twoje konto.</string>
@@ -605,12 +627,14 @@
     <string name="t_585740a39783">Usuń stronę</string>
     <string name="t_df7193a589dc">Usuń {name}</string>
     <string name="t_b085591b6ff2">Usunąć {name}?</string>
+    <string name="t_5d16db35e0b0">Usunięto z ulubionych</string>
     <string name="t_122ea8638f1b">Usunięto {name}</string>
     <string name="t_2748ed8341d5">Usuwanie ich z poprzedniego miejsca…</string>
     <string name="t_d3f4cb898fbe">Zmień nazwę</string>
     <string name="t_d80d065a0f20">Zmień nazwę tagu</string>
     <string name="t_1daf33401661">Zmień nazwę tagu…</string>
     <string name="t_1dad293c66a9">Zmień nazwę sejfu</string>
+    <string name="t_456718484248">Zmieniono nazwę z „{title}”</string>
     <plurals name="t_308beb410db4">
         <item quantity="few">Zmieniono nazwę tagu w {n} elementach</item>
         <item quantity="many">Zmieniono nazwę tagu w {n} elementach</item>
@@ -620,6 +644,8 @@
     <string name="t_55dcb1c9b53e">Zastąp nowym hasłem</string>
     <string name="t_37cd843309f4">Wymiana klucza sejfu…</string>
     <string name="t_3cbe6d6b9a8d">Przywróć</string>
+    <string name="t_fe05647532ab">Przywróć wersję z {date}</string>
+    <string name="t_54a694543dfe">Przywróć…</string>
     <string name="t_103b12dc9446">Powtórzone</string>
     <string name="t_e6fde54b2329">Powtórzone hasła</string>
     <string name="t_277b4877e557">Odsłoń: {label}</string>
@@ -706,6 +732,7 @@
     <string name="t_d97d1ee339e4">Pokaż</string>
     <string name="t_b2209deb9d92">Pokaż kod do zeskanowania</string>
     <string name="t_e4e9cfccd8d5">Pokaż nowy kod</string>
+    <string name="t_60174b8740a1">Pokaż ponownie</string>
     <string name="t_cff6ee0b2729">Pokazuj dane logowania na klawiaturze</string>
     <string name="t_044b852f30b6">Pokaż hasło</string>
     <string name="t_ec2cd05235df">Pokaż kod</string>
@@ -752,6 +779,7 @@
     <string name="t_9e253470c876">Zatrzymaj</string>
     <string name="t_1237ec71603e">Zatrzymaj importowanie</string>
     <string name="t_1d4ab3bd8cf7">Zatrzymać importowanie?</string>
+    <string name="t_5026a560d812">Nie proponuj logowania dwuskładnikowego dla „{title}”</string>
     <string name="t_2e9e7642a979">Przestań czekać</string>
     <plurals name="t_1371180c4633">
         <item quantity="few">Zatrzymano po {done} z {n} elementów</item>
@@ -759,6 +787,7 @@
         <item quantity="one">Zatrzymano po {done} z {n} elementu</item>
         <item quantity="other">Zatrzymano po {done} z {n} elementu</item>
     </plurals>
+    <string name="t_c541f1c79fbf">Wyłączono proponowanie logowania dwuskładnikowego dla „{title}”</string>
     <string name="t_1ad8de09cbe6">Zatrzymywanie po tym elemencie…</string>
     <string name="t_cf8468705371">Silne</string>
     <string name="t_d6981f74767d">Subskrybuj</string>
@@ -791,10 +820,13 @@
         <item quantity="one">Subskrybuj za {price} co {n} rok</item>
         <item quantity="other">Subskrybuj za {price} co {n} roku</item>
     </plurals>
+    <string name="t_c845143288d9">Znów proponuj logowanie dwuskładnikowe dla „{title}”</string>
     <string name="t_d21476b25a38">Wymień kody z urządzeniem, które jest już zalogowane, albo zeskanuj kod z zestawu awaryjnego.\n\nNie masz przy sobie innego urządzenia? Wpisz tajny klucz z zestawu. Razem z hasłem to wszystko, czego potrzebuje nowe urządzenie.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
     <string name="t_e5d1e07dc16c">Synchronizowanie sejfu {name}…</string>
     <string name="t_221ca63005ea">Synchronizowanie…</string>
+    <string name="t_766134411e68">Dodano tag #{tag}</string>
+    <string name="t_c2090ade3360">Usunięto tag #{tag}</string>
     <string name="t_848eed0fbd54">Tagi</string>
     <string name="t_ea127dce49e5">Odbierz</string>
     <string name="t_7061690be26e">Odbierz dostęp do sejfu {vault}</string>
@@ -831,6 +863,7 @@
     <string name="t_b23803cbd935">Strona zatwierdzania znów działa</string>
     <string name="t_b667139400c0">Kod ustawiony przez osobę, która utrzymuje ten serwer, aby nikt inny nie mógł go przejąć jako pierwszy.</string>
     <string name="t_1c4fd9febc4c">Plik nie jest zaszyfrowany: każdy, kto go otworzy, może odczytać każde zawarte w nim hasło. Zaimportuj go tam, gdzie potrzebujesz, a potem usuń.</string>
+    <string name="t_a22e8698306b">Element wróci do tamtego stanu. Obecna wersja zostanie w jego historii.</string>
     <string name="t_a634e2aa8ae6">Klucz bezpieczeństwa odrzucił żądanie. Spróbuj ponownie.</string>
     <string name="t_672016694b64">Klucz bezpieczeństwa nie podał, które z jego poświadczeń odpowiedziało. Spróbuj ponownie.</string>
     <string name="t_69f445d2637d">Klucz bezpieczeństwa odmówił ({error}). Spróbuj ponownie.</string>
@@ -923,9 +956,11 @@
     <string name="t_bd0299a63ac9">W międzyczasie ten sejf się zmienił. Spróbuj ponownie.</string>
     <string name="t_da8cd8beacda">Ten sejf jest Ci znów udostępniony. Zsynchronizuj, aby sprawdzić, czy te zmiany można wysłać.</string>
     <string name="t_3f0c26659f3f">Ten sejf nie został udostępniony przez właściciela tego agenta, więc agent mu nie ufa.</string>
+    <string name="t_22dbc634c4d1">Tej wersji nie da się odczytać.</string>
     <string name="t_7021bbcd1b20">Ten adres strony nie używa https.</string>
     <string name="t_6446b48a7c84">Zaznacz sejfy, z których może korzystać, a potem wybierz, co może robić w każdym z nich.</string>
     <string name="t_768e0c1c6957">Tytuł</string>
+    <string name="t_c39a969ac23a">Dodano tytuł</string>
     <string name="t_a7295b1d19fe">Tytuły, nazwy użytkowników, strony, tagi i nazwy pól</string>
     <string name="t_11c3766ce901">Zbyt wiele błędnych PIN-ów z rzędu. Odsuń klucz bezpieczeństwa lub go odłącz, a potem spróbuj ponownie.</string>
     <string name="t_153bc11b75f6">Za słabe na hasło do konta. Wydłuż je albo dodaj cyfry lub symbole.</string>
@@ -945,8 +980,10 @@
     <string name="t_9ebde3ece742">Włącz odblokowywanie biometryczne</string>
     <string name="t_953820d79f12">Dostępne uwierzytelnianie dwuskładnikowe</string>
     <string name="t_3deb74565196">Typ</string>
+    <string name="t_3578742a9510">Zmieniono typ</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Przywróć z archiwum</string>
+    <string name="t_0cfdd086f84f">Przywrócono z archiwum</string>
     <string name="t_b35f3b2dda1b">Podkreślenia</string>
     <string name="t_39fc72124884">Cofnij</string>
     <string name="t_de9bba0f47a0">Usuń z ulubionych</string>
@@ -992,6 +1029,7 @@
     <string name="t_dda6ac27b9d3">Zweryfikuj</string>
     <string name="t_7efd55919dba">Zweryfikuj: {name}</string>
     <string name="t_2da600bf9404">Wersja</string>
+    <string name="t_b126169f50f9">Wersja z {date}</string>
     <string name="t_df871c57612a">Przywrócono wersję</string>
     <string name="t_f29a407c9a25">Czekam na drugie urządzenie…</string>
     <string name="t_d6607aae7f9b">Adres portfela</string>
@@ -1000,7 +1038,11 @@
     <string name="t_8bfada821419">Słabe</string>
     <string name="t_a1a61d9615fc">Słabe hasła</string>
     <string name="t_2e8a57cc5c47">Strona internetowa</string>
+    <string name="t_f2cb51bcf873">Dodano stronę</string>
+    <string name="t_14b9cd180259">Zmieniono stronę</string>
     <string name="t_6461fc58e3ac">Ikony stron</string>
+    <string name="t_eda00cda67d8">Usunięto stronę</string>
+    <string name="t_0590efd96a12">Zmieniono strony</string>
     <string name="t_70cc44518639">To, co może widzieć, porównywanie wartości i ograniczenia tagów obowiązują tylko w narzędziach Plaintext. Jego klucz otwiera każdy sejf w całości, więc jego własny kod mógłby odczytać wszystko, co w nim jest.</string>
     <string name="t_01708aeb7ff2">Za tyle płaci zespół. Aby zejść poniżej liczby osób w zespole, najpierw kogoś usuń.</string>
     <string name="t_45dda0cb4d44">Gdzie są Twoje sejfy?</string>
@@ -1025,6 +1067,7 @@
     <string name="t_8bc8a7f88b26">Znów możesz zapisywać w tym sejfie, więc te zmiany zostaną wysłane przy następnej synchronizacji.</string>
     <string name="t_984843f4f19d">Liczysz się jako jedna osoba.</string>
     <string name="t_bf5c5caac787">Ty też się liczysz. W Plaintext Cloud każde miejsce kosztuje 0,99 USD miesięcznie lub 3,49 USD rocznie.</string>
+    <string name="t_361d712463a5">Nie zalogujesz się nim na tę stronę na żadnym ze swoich urządzeń. Tego nie można cofnąć.</string>
     <string name="t_68eb769c1b62">Jesteś jego jedynym właścicielem: pozostali go zachowają, ale nikt nie będzie już mógł dodawać do niego osób ani wymieniać jego klucza.</string>
     <string name="t_0338b953c66d">Nie jesteś członkiem tego sejfu.</string>
     <string name="t_d55379d872fb">Sejfu konta nie można opuścić: zawiera dane logowania Twojego konta Plaintext wraz z tajnym kluczem.</string>
@@ -1208,6 +1251,12 @@
         <item quantity="one">{n} element już tam był.</item>
         <item quantity="other">{n} elementu już tam było.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="few">Nie udało się zaimportować {n} kluczy dostępu.</item>
+        <item quantity="many">Nie udało się zaimportować {n} kluczy dostępu.</item>
+        <item quantity="one">Nie udało się zaimportować {n} klucza dostępu.</item>
+        <item quantity="other">Nie udało się zaimportować {n} klucza dostępu.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="few">{n} opłacone miejsca</item>
         <item quantity="many">{n} opłaconych miejsc</item>
@@ -1219,6 +1268,18 @@
         <item quantity="many">Zostało {n} sekund</item>
         <item quantity="one">Została {n} sekunda</item>
         <item quantity="other">Zostało {n} sekundy</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="few">Dodano {n} strony</item>
+        <item quantity="many">Dodano {n} stron</item>
+        <item quantity="one">Dodano {n} stronę</item>
+        <item quantity="other">Dodano {n} strony</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="few">Usunięto {n} strony</item>
+        <item quantity="many">Usunięto {n} stron</item>
+        <item quantity="one">Usunięto {n} stronę</item>
+        <item quantity="other">Usunięto {n} strony</item>
     </plurals>
     <string name="t_9f879980b34a">Zespół {team} użytkownika {owner} zaprasza Cię.</string>
     <string name="t_bd85122037e3">{plan}, zakończony {date}</string>
@@ -1232,4 +1293,7 @@
     <string name="t_9fa9d6dae7bd">„{title}” nie ma tu nic do wypełnienia.</string>
     <string name="t_71fc7c2f1ae9">„{title}”: możesz tylko przeglądać jego sejf.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">Dodano pole „{what}”</string>
+    <string name="t_48ab17465534">Zmieniono pole „{what}”</string>
+    <string name="t_c95fd75cf0e3">Usunięto pole „{what}”</string>
 </resources>

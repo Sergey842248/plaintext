@@ -44,6 +44,7 @@
         <item quantity="one">Добавлено или изменено: {items} и еще {n}</item>
         <item quantity="other">Добавлено или изменено: {items} и еще {n}</item>
     </plurals>
+    <string name="t_b585c872b101">Добавлено в избранное</string>
     <string name="t_ee418dc2aa84">Добавлен {date}</string>
     <string name="t_d70f93df5e8f">Адрес</string>
     <string name="t_5318640882f2">Через 1 час</string>
@@ -72,10 +73,13 @@
     <string name="t_ac6f56a4ad5a">Любой, у кого есть эта ссылка, может видеть эту запись, пока не истечет срок действия ссылки. Ключ содержится в самой ссылке, поэтому сервер не может прочитать запись.</string>
     <string name="t_97a628ce7f6e">Подтвердить на странице моего сервера</string>
     <string name="t_2621c6fd51a5">Архив</string>
+    <string name="t_eddc813f35b1">Перемещено в архив</string>
     <string name="t_518a3257fa7e">Сначала спрашивать меня</string>
     <string name="t_d5424ef7ede9">Попросите {name} открыть «Проверить» на своем устройстве.</string>
     <string name="t_dee23d692629">На {host}</string>
     <string name="t_88efa0d5119a">Файл {name} прикреплен</string>
+    <string name="t_30d333dd6520">Вложение «{name}» добавлено</string>
+    <string name="t_c4187adc66ee">Вложение «{name}» удалено</string>
     <string name="t_6771ade6e896">Вложения</string>
     <string name="t_acb68a86a803">Размер вложения — не более 64 МБ.</string>
     <string name="t_b5eb447bf7e3">Автоблокировка</string>
@@ -176,7 +180,9 @@
         <item quantity="one">Создать {n} сейф и импортировать</item>
         <item quantity="other">Создать {n} сейфа и импортировать</item>
     </plurals>
+    <string name="t_accf40c89baa">Создано</string>
     <string name="t_c5c0a2aa16bb">Создано {created} · Изменено {updated}</string>
+    <string name="t_5be0d11b94b1">Создано {date}</string>
     <string name="t_8bede3eae88d">Учетные данные</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange сейчас недоступен. Повторите попытку или экспортируйте файл из старого менеджера паролей и импортируйте его сюда.</string>
@@ -195,6 +201,8 @@
     <string name="t_1753c2061c67">Удалить аккаунт</string>
     <string name="t_9c02b4c6ff2f">Удалить навсегда</string>
     <string name="t_a9661e7d084d">Удалить команду</string>
+    <string name="t_aa6962386145">Удалить ключ доступа для {site}</string>
+    <string name="t_cd01127c8e8c">Удалить ключ доступа для {site}?</string>
     <string name="t_7e48e97344a6">Удалить {team}?</string>
     <string name="t_1828a843f74a">Удалить «{title}» навсегда?</string>
     <string name="t_6ac1743ec1b5">Удаленные записи попадают в «Недавно удаленные»</string>
@@ -208,6 +216,7 @@
     <string name="t_fa8fc0432141">Отменить изменения</string>
     <string name="t_4cd0172b9fca">Отменить изменения?</string>
     <string name="t_70afe9eff3f2">Скрыть</string>
+    <string name="t_e8db5f4582e5">Скрытые</string>
     <string name="t_e214b8a29923">Документ</string>
     <string name="t_687c82861c95">Документы</string>
     <string name="t_5fd18784d69b">Не импортируйте из этого приложения повторно: записи добавятся дважды.</string>
@@ -226,9 +235,9 @@
     <string name="t_9afe24a7846e">После этого сейф будет заново загружен с сервера. Сначала скопируйте все, что хотите сохранить.</string>
     <string name="t_212a304f67fc">Каждый код позволяет один раз войти вместо ключа безопасности. Запишите их сейчас и храните отдельно от ключей безопасности: они больше не будут показаны.</string>
     <string name="t_d68f88450b31">При каждом запуске агент ждет, пока вы разрешите его во «Входящих»</string>
-    <string name="t_94876667cbe5">Предыдущие версии</string>
     <string name="t_5301648dcf6b">Изменить</string>
     <string name="t_18466dfaa7f0">Изменять и удалять</string>
+    <string name="t_978e8c33224d">Изменено</string>
     <string name="t_84add5b29527">Эл. почта</string>
     <string name="t_edd7b6fb8191">Аварийный набор</string>
     <string name="t_1ba3db159344">Аварийный набор сохранен</string>
@@ -258,6 +267,8 @@
     <string name="t_f5407c9a3e18">Заполнять пароли в приложениях и браузерах</string>
     <string name="t_f4e10322b80d">Заполнить этот логин?</string>
     <string name="t_b1c9737f638b">Заполнить «{title}»?</string>
+    <string name="t_37cc1a81e54d">Заполняется везде на этих сайтах</string>
+    <string name="t_97f5edb1f4db">Заполняется только на этих сайтах</string>
     <string name="t_df251b06eefd">Найти</string>
     <string name="t_fed4c9053d8c">Отпечаток ключа</string>
     <string name="t_bd76e4f3a38c">Сначала завершите вход в Plaintext.</string>
@@ -292,6 +303,7 @@
     <string name="t_b3bbd8383ef3">Скрывать заметки, пока их не откроют</string>
     <string name="t_e40123b4e787">Скрыть пароль</string>
     <string name="t_723d93df3d2d">Скрыть: {label}</string>
+    <string name="t_90ccd6497400">История</string>
     <string name="t_9dfa561d1653">Поднесите ключ безопасности к задней панели телефона или вставьте его и коснитесь, когда он замигает.</string>
     <string name="t_765da6aa6646">Поднесите ключ безопасности к задней панели телефона или вставьте его и коснитесь, когда он замигает.</string>
     <string name="t_c983a1551dcb">Имя хоста</string>
@@ -472,6 +484,9 @@
     <string name="t_fbc0fa8650f1">Не проверен</string>
     <string name="t_ae8be8340a0c">Еще не проверен</string>
     <string name="t_70440046a3dc">Заметки</string>
+    <string name="t_2d1d59358f8d">Заметки изменены</string>
+    <string name="t_754f76cc3889">Заметки скрыты</string>
+    <string name="t_d264997cd837">Заметки больше не скрыты</string>
     <string name="t_4481948392a8">Ничего</string>
     <string name="t_978fd3f76cbc">В этом сейфе пока ничего не происходило.</string>
     <string name="t_ede1ba2f3e54">Здесь пока ничего нет.</string>
@@ -480,9 +495,11 @@
     <string name="t_ab0ad98c7af0">Исправлять нечего. Отлично.</string>
     <string name="t_a306424a5f2c">Ничего не импортировано.</string>
     <string name="t_e9da9deeb92d">Отбрасывать было нечего</string>
+    <string name="t_896a1f8b5134">Сейчас · {date}</string>
     <string name="t_b7baa1d40c4e">Номер</string>
     <string name="t_9ce3bd4224c8">ОК</string>
     <string name="t_5ea1f83d38b9">Род занятий</string>
+    <string name="t_dd2f5bcae1a7">Самая ранняя сохраненная версия</string>
     <string name="t_e33508097a0c">На телефоне, планшете или компьютере, где выполнен вход в этот аккаунт, откройте «Настройки», выберите аккаунт, затем «Добавить устройство» → «Отсканировать код на новом устройстве». Пароль остается здесь: вы введете его следующим шагом.</string>
     <string name="t_32e4d00efb70">На новом устройстве выберите «Войти», затем «Показать код для сканирования» и отсканируйте его здесь.</string>
     <string name="t_06e8db73020b">На новом устройстве выберите «Войти», затем «Показать код для сканирования».</string>
@@ -503,11 +520,15 @@
     <string name="t_f7efa82ae57c">Откройте Plaintext и войдите снова.</string>
     <string name="t_adc40633dcb5">Сначала откройте Plaintext и войдите.</string>
     <string name="t_ef1fb3944d85">Открывайте Plaintext через {name}, не вводя каждый раз пароль. Пароль при этом не сохраняется: ключи остаются в защищенном аппаратном модуле этого телефона.</string>
+    <string name="t_dc6c9d5d4976">Открыть эту версию</string>
     <string name="t_26db1e94e3de">Или код восстановления</string>
     <string name="t_9f45bca90edf">Или покажите код этого устройства. На новом выберите «Отсканировать аварийный набор или другое устройство».</string>
     <string name="t_8834f28507a4">Другие логины</string>
     <string name="t_51e174d34b4b">Владельцам нельзя задать срок действия; вместо этого дайте им право редактирования со сроком действия.</string>
     <string name="t_3adadd31e712">PIN-код</string>
+    <string name="t_20fc1dc97060">Ключ доступа удален</string>
+    <string name="t_8bd4eac13adf">Ключ доступа для {site} добавлен</string>
+    <string name="t_135d13c07aec">Ключ доступа для {site} удален</string>
     <string name="t_caab7827ab32">Ключи доступа</string>
     <string name="t_d5ed1ca0e308">Паспорт</string>
     <string name="t_0104e8a18033">Паспорта</string>
@@ -555,6 +576,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext заблокирован.</string>
     <string name="t_f8123171f04e">Plaintext — ваша служба автозаполнения. Чтобы выбрать другую, найдите «Автозаполнение» в системных настройках.</string>
+    <string name="t_d3332f5bd84b">Plaintext хранит последние 10 версий.</string>
     <string name="t_64b9f0bd37a1">Plaintext заблокировался, прежде чем успел заполнить логин. Повторите попытку.</string>
     <string name="t_01cc21d52c83">Plaintext заблокировался, прежде чем успел показать ваши данные для входа. Повторите попытку.</string>
     <string name="t_d0ccb4d6cbce">Plaintext заблокировался, прежде чем успел показать коды восстановления для нового ключа безопасности. Создайте новые в разделе «Настройки» → ваш аккаунт.</string>
@@ -605,12 +627,14 @@
     <string name="t_585740a39783">Удалить сайт</string>
     <string name="t_df7193a589dc">Удалить {name}</string>
     <string name="t_b085591b6ff2">Удалить {name}?</string>
+    <string name="t_5d16db35e0b0">Убрано из избранного</string>
     <string name="t_122ea8638f1b">Удалено: {name}</string>
     <string name="t_2748ed8341d5">Удаляем их из прежнего места…</string>
     <string name="t_d3f4cb898fbe">Переименовать</string>
     <string name="t_d80d065a0f20">Переименовать тег</string>
     <string name="t_1daf33401661">Переименовать тег…</string>
     <string name="t_1dad293c66a9">Переименовать сейф</string>
+    <string name="t_456718484248">Переименовано, было «{title}»</string>
     <plurals name="t_308beb410db4">
         <item quantity="few">Тег переименован в {n} записях</item>
         <item quantity="many">Тег переименован в {n} записях</item>
@@ -620,6 +644,8 @@
     <string name="t_55dcb1c9b53e">Заменить новым паролем</string>
     <string name="t_37cd843309f4">Заменяем ключ сейфа…</string>
     <string name="t_3cbe6d6b9a8d">Восстановить</string>
+    <string name="t_fe05647532ab">Восстановить версию от {date}</string>
+    <string name="t_54a694543dfe">Восстановить…</string>
     <string name="t_103b12dc9446">Повторяющиеся</string>
     <string name="t_e6fde54b2329">Повторяющиеся пароли</string>
     <string name="t_277b4877e557">Показать: {label}</string>
@@ -706,6 +732,7 @@
     <string name="t_d97d1ee339e4">Показать</string>
     <string name="t_b2209deb9d92">Показать код для сканирования</string>
     <string name="t_e4e9cfccd8d5">Показать новый код</string>
+    <string name="t_60174b8740a1">Показать снова</string>
     <string name="t_cff6ee0b2729">Показывать логины на клавиатуре</string>
     <string name="t_044b852f30b6">Показать пароль</string>
     <string name="t_ec2cd05235df">Показать код</string>
@@ -752,6 +779,7 @@
     <string name="t_9e253470c876">Остановить</string>
     <string name="t_1237ec71603e">Остановить импорт</string>
     <string name="t_1d4ab3bd8cf7">Остановить импорт?</string>
+    <string name="t_5026a560d812">Больше не предлагать двухфакторную аутентификацию для «{title}»</string>
     <string name="t_2e9e7642a979">Прекратить ожидание</string>
     <plurals name="t_1371180c4633">
         <item quantity="few">Остановлено после {done} из {n} записей</item>
@@ -759,6 +787,7 @@
         <item quantity="one">Остановлено после {done} из {n} записи</item>
         <item quantity="other">Остановлено после {done} из {n} записи</item>
     </plurals>
+    <string name="t_c541f1c79fbf">Двухфакторная аутентификация для «{title}» больше не предлагается</string>
     <string name="t_1ad8de09cbe6">Остановка после этой записи…</string>
     <string name="t_cf8468705371">Надежный</string>
     <string name="t_d6981f74767d">Оформить подписку</string>
@@ -791,10 +820,13 @@
         <item quantity="one">Оформить подписку за {price} каждый {n} год</item>
         <item quantity="other">Оформить подписку за {price} каждые {n} года</item>
     </plurals>
+    <string name="t_c845143288d9">Снова предлагать двухфакторную аутентификацию для «{title}»</string>
     <string name="t_d21476b25a38">Обменяйтесь кодами с устройством, на котором уже выполнен вход, или отсканируйте код из аварийного набора.\n\nРядом нет другого устройства? Введите секретный ключ из набора. Вместе с паролем это все, что нужно новому устройству.</string>
     <string name="t_22ad664e9eb9">Символы</string>
     <string name="t_e5d1e07dc16c">Синхронизация {name}…</string>
     <string name="t_221ca63005ea">Синхронизация…</string>
+    <string name="t_766134411e68">Тег #{tag} добавлен</string>
+    <string name="t_c2090ade3360">Тег #{tag} удален</string>
     <string name="t_848eed0fbd54">Теги</string>
     <string name="t_ea127dce49e5">Забрать</string>
     <string name="t_7061690be26e">Забрать сейф {vault}</string>
@@ -831,6 +863,7 @@
     <string name="t_b23803cbd935">Страница подтверждения снова работает</string>
     <string name="t_b667139400c0">Код, который задал тот, кто обслуживает этот сервер, чтобы никто другой не занял сервер первым.</string>
     <string name="t_1c4fd9febc4c">Файл не зашифрован: любой, кто его откроет, может прочитать все пароли в нем. Импортируйте его туда, куда нужно, а затем удалите.</string>
+    <string name="t_a22e8698306b">Запись вернется к тому виду, который у нее был тогда. Текущая версия останется в ее истории.</string>
     <string name="t_a634e2aa8ae6">Ключ безопасности отклонил запрос. Повторите попытку.</string>
     <string name="t_672016694b64">Ключ безопасности не сообщил, какие учетные данные на нем ответили. Повторите попытку.</string>
     <string name="t_69f445d2637d">Ключ безопасности отказал ({error}). Повторите попытку.</string>
@@ -923,9 +956,11 @@
     <string name="t_bd0299a63ac9">Тем временем этот сейф изменился. Повторите попытку.</string>
     <string name="t_da8cd8beacda">У вас снова есть доступ к этому сейфу. Синхронизируйте, чтобы узнать, можно ли отправить эти изменения.</string>
     <string name="t_3f0c26659f3f">Доступ к этому сейфу открыл не владелец этого агента, поэтому агент не доверяет этому сейфу.</string>
+    <string name="t_22dbc634c4d1">Эту версию невозможно прочитать.</string>
     <string name="t_7021bbcd1b20">Адрес этого сайта не использует https.</string>
     <string name="t_6446b48a7c84">Отметьте сейфы, которыми агент может пользоваться, а затем выберите, что ему разрешено в каждом.</string>
     <string name="t_768e0c1c6957">Название</string>
+    <string name="t_c39a969ac23a">Название добавлено</string>
     <string name="t_a7295b1d19fe">Названия, имена пользователей, сайты, теги и названия полей</string>
     <string name="t_11c3766ce901">Слишком много неверных PIN-кодов подряд. Уберите ключ безопасности или отключите его, затем повторите попытку.</string>
     <string name="t_153bc11b75f6">Недостаточно надежный для пароля аккаунта. Сделайте его длиннее или добавьте цифры или символы.</string>
@@ -945,8 +980,10 @@
     <string name="t_9ebde3ece742">Включить биометрическую разблокировку</string>
     <string name="t_953820d79f12">Доступна двухфакторная аутентификация</string>
     <string name="t_3deb74565196">Тип</string>
+    <string name="t_3578742a9510">Тип изменен</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Вернуть из архива</string>
+    <string name="t_0cfdd086f84f">Возвращено из архива</string>
     <string name="t_b35f3b2dda1b">Подчеркивания</string>
     <string name="t_39fc72124884">Отменить</string>
     <string name="t_de9bba0f47a0">Убрать из избранного</string>
@@ -992,6 +1029,7 @@
     <string name="t_dda6ac27b9d3">Проверить</string>
     <string name="t_7efd55919dba">Проверить {name}</string>
     <string name="t_2da600bf9404">Версия</string>
+    <string name="t_b126169f50f9">Версия от {date}</string>
     <string name="t_df871c57612a">Версия восстановлена</string>
     <string name="t_f29a407c9a25">Ждем другое устройство…</string>
     <string name="t_d6607aae7f9b">Адрес кошелька</string>
@@ -1000,7 +1038,11 @@
     <string name="t_8bfada821419">Ненадежный</string>
     <string name="t_a1a61d9615fc">Ненадежные пароли</string>
     <string name="t_2e8a57cc5c47">Сайт</string>
+    <string name="t_f2cb51bcf873">Сайт добавлен</string>
+    <string name="t_14b9cd180259">Сайт изменен</string>
     <string name="t_6461fc58e3ac">Значки сайтов</string>
+    <string name="t_eda00cda67d8">Сайт удален</string>
+    <string name="t_0590efd96a12">Сайты изменены</string>
     <string name="t_70cc44518639">Что агент может видеть, сравнение значений и ограничения по тегам соблюдаются только в собственных инструментах Plaintext. Его ключ открывает каждый сейф целиком, поэтому собственный код агента мог бы прочитать там все.</string>
     <string name="t_01708aeb7ff2">То, что покрывает оплата команды. Чтобы мест стало меньше, чем людей в команде, сначала удалите кого-нибудь.</string>
     <string name="t_45dda0cb4d44">Где ваши сейфы?</string>
@@ -1025,6 +1067,7 @@
     <string name="t_8bc8a7f88b26">Вы снова можете изменять этот сейф, поэтому эти изменения отправятся при следующей синхронизации.</string>
     <string name="t_984843f4f19d">Вы тоже входите в это число.</string>
     <string name="t_bf5c5caac787">Вы тоже занимаете место. В Plaintext Cloud каждое место стоит 0,99 $ в месяц или 3,49 $ в год.</string>
+    <string name="t_361d712463a5">Вы не сможете входить с ним на этот сайт ни на одном из своих устройств. Это нельзя отменить.</string>
     <string name="t_68eb769c1b62">Вы его единственный владелец: у остальных он останется, но никто больше не сможет добавлять в него людей или заменять его ключ.</string>
     <string name="t_0338b953c66d">Вы не участник этого сейфа.</string>
     <string name="t_d55379d872fb">Сейф аккаунта нельзя покинуть: в нем хранится логин вашего аккаунта Plaintext вместе с секретным ключом.</string>
@@ -1208,6 +1251,12 @@
         <item quantity="one">{n} запись уже была там.</item>
         <item quantity="other">{n} записи уже были там.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="few">Не удалось импортировать {n} ключа доступа.</item>
+        <item quantity="many">Не удалось импортировать {n} ключей доступа.</item>
+        <item quantity="one">Не удалось импортировать {n} ключ доступа.</item>
+        <item quantity="other">Не удалось импортировать {n} ключа доступа.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="few">{n} оплаченных места</item>
         <item quantity="many">{n} оплаченных мест</item>
@@ -1219,6 +1268,18 @@
         <item quantity="many">Осталось {n} секунд</item>
         <item quantity="one">Осталась {n} секунда</item>
         <item quantity="other">Осталось {n} секунды</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="few">Добавлено {n} сайта</item>
+        <item quantity="many">Добавлено {n} сайтов</item>
+        <item quantity="one">Добавлен {n} сайт</item>
+        <item quantity="other">Добавлено {n} сайта</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="few">Удалено {n} сайта</item>
+        <item quantity="many">Удалено {n} сайтов</item>
+        <item quantity="one">Удален {n} сайт</item>
+        <item quantity="other">Удалено {n} сайта</item>
     </plurals>
     <string name="t_9f879980b34a">Команда {team} пользователя {owner} приглашает вас.</string>
     <string name="t_bd85122037e3">{plan}, закончился {date}</string>
@@ -1232,4 +1293,7 @@
     <string name="t_9fa9d6dae7bd">В «{title}» нет данных для заполнения здесь.</string>
     <string name="t_71fc7c2f1ae9">{title}: сейф этой записи доступен вам только для просмотра.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">Поле «{what}» добавлено</string>
+    <string name="t_48ab17465534">Поле «{what}» изменено</string>
+    <string name="t_c95fd75cf0e3">Поле «{what}» удалено</string>
 </resources>

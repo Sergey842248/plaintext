@@ -42,6 +42,7 @@
         <item quantity="one">Hinzugefügt oder bearbeitet: {items} und {n} weiterer</item>
         <item quantity="other">Hinzugefügt oder bearbeitet: {items} und {n} weitere</item>
     </plurals>
+    <string name="t_b585c872b101">Zu Favoriten hinzugefügt</string>
     <string name="t_ee418dc2aa84">Hinzugefügt am {date}</string>
     <string name="t_d70f93df5e8f">Adresse</string>
     <string name="t_5318640882f2">Nach 1 Stunde</string>
@@ -70,10 +71,13 @@
     <string name="t_ac6f56a4ad5a">Alle mit diesem Link können diesen Eintrag sehen, bis er abläuft. Der Schlüssel steckt im Link selbst, deshalb kann der Server den Eintrag nicht lesen.</string>
     <string name="t_97a628ce7f6e">Stattdessen auf der Seite meines Servers freigeben</string>
     <string name="t_2621c6fd51a5">Archiv</string>
+    <string name="t_eddc813f35b1">Archiviert</string>
     <string name="t_518a3257fa7e">Mich zuerst fragen</string>
     <string name="t_d5424ef7ede9">Bitte {name}, auf dem eigenen Gerät „Verifizieren“ zu öffnen.</string>
     <string name="t_dee23d692629">Auf {host}</string>
     <string name="t_88efa0d5119a">{name} angehängt</string>
+    <string name="t_30d333dd6520">Anhang „{name}“ hinzugefügt</string>
+    <string name="t_c4187adc66ee">Anhang „{name}“ entfernt</string>
     <string name="t_6771ade6e896">Anhänge</string>
     <string name="t_acb68a86a803">Anhänge dürfen höchstens 64 MB groß sein.</string>
     <string name="t_b5eb447bf7e3">Automatisch sperren</string>
@@ -168,7 +172,9 @@
         <item quantity="one">{n} Tresor erstellen und importieren</item>
         <item quantity="other">{n} Tresore erstellen und importieren</item>
     </plurals>
+    <string name="t_accf40c89baa">Erstellt</string>
     <string name="t_c5c0a2aa16bb">Erstellt am {created} · Aktualisiert am {updated}</string>
+    <string name="t_5be0d11b94b1">Erstellt am {date}</string>
     <string name="t_8bede3eae88d">Zugangsdaten</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange ist gerade nicht verfügbar. Versuch es noch einmal oder exportiere eine Datei aus deinem alten Passwortmanager und importiere sie hier.</string>
@@ -187,6 +193,8 @@
     <string name="t_1753c2061c67">Konto löschen</string>
     <string name="t_9c02b4c6ff2f">Endgültig löschen</string>
     <string name="t_a9661e7d084d">Team löschen</string>
+    <string name="t_aa6962386145">Passkey für {site} löschen</string>
+    <string name="t_cd01127c8e8c">Passkey für {site} löschen?</string>
     <string name="t_7e48e97344a6">{team} löschen?</string>
     <string name="t_1828a843f74a">{title} endgültig löschen?</string>
     <string name="t_6ac1743ec1b5">Gelöschte Einträge kommen in „Zuletzt gelöscht“</string>
@@ -200,6 +208,7 @@
     <string name="t_fa8fc0432141">Änderungen verwerfen</string>
     <string name="t_4cd0172b9fca">Änderungen verwerfen?</string>
     <string name="t_70afe9eff3f2">Verwerfen</string>
+    <string name="t_e8db5f4582e5">Verworfen</string>
     <string name="t_e214b8a29923">Dokument</string>
     <string name="t_687c82861c95">Dokumente</string>
     <string name="t_5fd18784d69b">Importiere nicht noch einmal aus dieser App: Die Einträge würden doppelt hinzugefügt.</string>
@@ -216,9 +225,9 @@
     <string name="t_9afe24a7846e">Beim Verwerfen wird der Tresor erneut vom Server geladen. Kopiere vorher alles heraus, was du behalten willst.</string>
     <string name="t_212a304f67fc">Jeder ersetzt deinen Sicherheitsschlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Sicherheitsschlüsseln auf: Sie werden nicht noch einmal angezeigt.</string>
     <string name="t_d68f88450b31">Bei jedem Start wartet er, bis du ihn in deinem Posteingang erlaubst</string>
-    <string name="t_94876667cbe5">Frühere Versionen</string>
     <string name="t_5301648dcf6b">Bearbeiten</string>
     <string name="t_18466dfaa7f0">Bearbeiten und löschen</string>
+    <string name="t_978e8c33224d">Bearbeitet</string>
     <string name="t_84add5b29527">E-Mail</string>
     <string name="t_edd7b6fb8191">Notfall-Kit</string>
     <string name="t_1ba3db159344">Notfall-Kit gespeichert</string>
@@ -248,6 +257,8 @@
     <string name="t_f5407c9a3e18">Passwörter in Apps und Browsern ausfüllen</string>
     <string name="t_f4e10322b80d">Dieses Login ausfüllen?</string>
     <string name="t_b1c9737f638b">{title} ausfüllen?</string>
+    <string name="t_37cc1a81e54d">Füllt überall auf den Domains seiner Websites aus</string>
+    <string name="t_97f5edb1f4db">Füllt nur auf genau seinen Websites aus</string>
     <string name="t_df251b06eefd">Suchen</string>
     <string name="t_fed4c9053d8c">Schlüssel-Fingerabdruck</string>
     <string name="t_bd76e4f3a38c">Schließ zuerst die Anmeldung bei Plaintext ab.</string>
@@ -282,6 +293,7 @@
     <string name="t_b3bbd8383ef3">Notizen bis zum Aufdecken verbergen</string>
     <string name="t_e40123b4e787">Passwort ausblenden</string>
     <string name="t_723d93df3d2d">{label} ausblenden</string>
+    <string name="t_90ccd6497400">Verlauf</string>
     <string name="t_9dfa561d1653">Halte den Sicherheitsschlüssel an die Rückseite des Handys, oder steck ihn ein und berühre ihn, wenn er blinkt.</string>
     <string name="t_765da6aa6646">Halte deinen Sicherheitsschlüssel an die Rückseite des Handys, oder steck ihn ein und berühre ihn, wenn er blinkt.</string>
     <string name="t_c983a1551dcb">Hostname</string>
@@ -454,6 +466,9 @@
     <string name="t_fbc0fa8650f1">Nicht verifiziert</string>
     <string name="t_ae8be8340a0c">Noch nicht verifiziert</string>
     <string name="t_70440046a3dc">Notizen</string>
+    <string name="t_2d1d59358f8d">Notizen bearbeitet</string>
+    <string name="t_754f76cc3889">Notizen verborgen</string>
+    <string name="t_d264997cd837">Notizen nicht mehr verborgen</string>
     <string name="t_4481948392a8">Nichts</string>
     <string name="t_978fd3f76cbc">In diesem Tresor ist noch nichts passiert.</string>
     <string name="t_ede1ba2f3e54">Hier ist noch nichts.</string>
@@ -462,9 +477,11 @@
     <string name="t_ab0ad98c7af0">Nichts zu tun. Sehr gut.</string>
     <string name="t_a306424a5f2c">Es wurde nichts importiert.</string>
     <string name="t_e9da9deeb92d">Es war nichts mehr zu verwerfen</string>
+    <string name="t_896a1f8b5134">Aktuell · {date}</string>
     <string name="t_b7baa1d40c4e">Nummer</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">Beruf</string>
+    <string name="t_dd2f5bcae1a7">Älteste aufbewahrte Version</string>
     <string name="t_e33508097a0c">Öffne auf einem Handy, Tablet oder Computer, auf dem du bei diesem Konto angemeldet bist, die Einstellungen, wähle das Konto und dann Gerät hinzufügen → Code auf dem neuen Gerät scannen. Dein Passwort bleibt hier: Du gibst es als Nächstes ein.</string>
     <string name="t_32e4d00efb70">Wähle auf dem neuen Gerät Anmelden, dann Code zum Scannen anzeigen, und scanne ihn hier.</string>
     <string name="t_06e8db73020b">Wähle auf dem neuen Gerät Anmelden und dann Code zum Scannen anzeigen.</string>
@@ -485,11 +502,15 @@
     <string name="t_f7efa82ae57c">Öffne Plaintext und melde dich erneut an.</string>
     <string name="t_adc40633dcb5">Öffne Plaintext und melde dich zuerst an.</string>
     <string name="t_ef1fb3944d85">Öffne Plaintext mit deinem {name}, statt jedes Mal dein Passwort einzugeben. Dabei wird dein Passwort nicht gespeichert; die Schlüssel bleiben in der sicheren Hardware dieses Handys.</string>
+    <string name="t_dc6c9d5d4976">Diese Version öffnen</string>
     <string name="t_26db1e94e3de">Oder ein Wiederherstellungscode</string>
     <string name="t_9f45bca90edf">Oder zeig den Code dieses Geräts. Wähle auf dem neuen Gerät Notfall-Kit oder anderes Gerät scannen.</string>
     <string name="t_8834f28507a4">Andere Logins</string>
     <string name="t_51e174d34b4b">Eigentümer können kein Ablaufdatum haben; gib ihnen stattdessen Bearbeitungszugriff mit Ablaufdatum.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">Passkey gelöscht</string>
+    <string name="t_8bd4eac13adf">Passkey für {site} hinzugefügt</string>
+    <string name="t_135d13c07aec">Passkey für {site} entfernt</string>
     <string name="t_caab7827ab32">Passkeys</string>
     <string name="t_d5ed1ca0e308">Reisepass</string>
     <string name="t_0104e8a18033">Reisepässe</string>
@@ -533,6 +554,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext ist gesperrt.</string>
     <string name="t_f8123171f04e">Plaintext ist dein Autofill-Dienst. Um zu einem anderen zu wechseln, suche in den Systemeinstellungen nach „Autofill-Service“.</string>
+    <string name="t_d3332f5bd84b">Plaintext behält die letzten 10 Versionen.</string>
     <string name="t_64b9f0bd37a1">Plaintext wurde gesperrt, bevor es das Login ausfüllen konnte. Versuch es noch einmal.</string>
     <string name="t_01cc21d52c83">Plaintext wurde gesperrt, bevor es deine Anmeldedaten auflisten konnte. Versuch es noch einmal.</string>
     <string name="t_d0ccb4d6cbce">Plaintext wurde gesperrt, bevor es die Wiederherstellungscodes für deinen neuen Sicherheitsschlüssel anzeigen konnte. Erstelle neue unter Einstellungen → dein Konto.</string>
@@ -581,12 +603,14 @@
     <string name="t_585740a39783">Website entfernen</string>
     <string name="t_df7193a589dc">{name} entfernen</string>
     <string name="t_b085591b6ff2">{name} entfernen?</string>
+    <string name="t_5d16db35e0b0">Aus Favoriten entfernt</string>
     <string name="t_122ea8638f1b">{name} entfernt</string>
     <string name="t_2748ed8341d5">Sie werden an ihrem bisherigen Ort entfernt…</string>
     <string name="t_d3f4cb898fbe">Umbenennen</string>
     <string name="t_d80d065a0f20">Tag umbenennen</string>
     <string name="t_1daf33401661">Tag umbenennen…</string>
     <string name="t_1dad293c66a9">Tresor umbenennen</string>
+    <string name="t_456718484248">Umbenannt (vorher „{title}“)</string>
     <plurals name="t_308beb410db4">
         <item quantity="one">Tag bei {n} Eintrag umbenannt</item>
         <item quantity="other">Tag bei {n} Einträgen umbenannt</item>
@@ -594,6 +618,8 @@
     <string name="t_55dcb1c9b53e">Durch ein neues Passwort ersetzen</string>
     <string name="t_37cd843309f4">Tresorschlüssel wird ersetzt…</string>
     <string name="t_3cbe6d6b9a8d">Wiederherstellen</string>
+    <string name="t_fe05647532ab">Version vom {date} wiederherstellen</string>
+    <string name="t_54a694543dfe">Wiederherstellen…</string>
     <string name="t_103b12dc9446">Mehrfach verwendet</string>
     <string name="t_e6fde54b2329">Mehrfach verwendete Passwörter</string>
     <string name="t_277b4877e557">{label} anzeigen</string>
@@ -678,6 +704,7 @@
     <string name="t_d97d1ee339e4">Anzeigen</string>
     <string name="t_b2209deb9d92">Code zum Scannen anzeigen</string>
     <string name="t_e4e9cfccd8d5">Neuen Code anzeigen</string>
+    <string name="t_60174b8740a1">Wieder anzeigen</string>
     <string name="t_cff6ee0b2729">Logins in der Tastatur anzeigen</string>
     <string name="t_044b852f30b6">Passwort anzeigen</string>
     <string name="t_ec2cd05235df">Code anzeigen</string>
@@ -722,11 +749,13 @@
     <string name="t_9e253470c876">Stoppen</string>
     <string name="t_1237ec71603e">Import stoppen</string>
     <string name="t_1d4ab3bd8cf7">Import stoppen?</string>
+    <string name="t_5026a560d812">Zwei-Faktor-Anmeldung für {title} nicht mehr vorschlagen</string>
     <string name="t_2e9e7642a979">Nicht mehr warten</string>
     <plurals name="t_1371180c4633">
         <item quantity="one">Nach {done} von {n} Eintrag gestoppt</item>
         <item quantity="other">Nach {done} von {n} Einträgen gestoppt</item>
     </plurals>
+    <string name="t_c541f1c79fbf">Zwei-Faktor-Anmeldung für {title} wird nicht mehr vorgeschlagen</string>
     <string name="t_1ad8de09cbe6">Stoppt nach diesem Eintrag…</string>
     <string name="t_cf8468705371">Stark</string>
     <string name="t_d6981f74767d">Abonnieren</string>
@@ -751,10 +780,13 @@
         <item quantity="one">Für {price} je {n} Jahr abonnieren</item>
         <item quantity="other">Für {price} alle {n} Jahre abonnieren</item>
     </plurals>
+    <string name="t_c845143288d9">Zwei-Faktor-Anmeldung für {title} wieder vorschlagen</string>
     <string name="t_d21476b25a38">Tausche Codes mit einem Gerät aus, das bereits angemeldet ist, oder scanne den Code auf deinem Notfall-Kit.\n\nKein anderes Gerät dabei? Gib den Geheimschlüssel aus deinem Kit ein. Zusammen mit deinem Passwort ist das alles, was ein neues Gerät braucht.</string>
     <string name="t_22ad664e9eb9">Symbole</string>
     <string name="t_e5d1e07dc16c">{name} wird synchronisiert…</string>
     <string name="t_221ca63005ea">Wird synchronisiert…</string>
+    <string name="t_766134411e68">Tag #{tag} hinzugefügt</string>
+    <string name="t_c2090ade3360">Tag #{tag} entfernt</string>
     <string name="t_848eed0fbd54">Tags</string>
     <string name="t_ea127dce49e5">Entziehen</string>
     <string name="t_7061690be26e">{vault} entziehen</string>
@@ -791,6 +823,7 @@
     <string name="t_b23803cbd935">Die Freigabeseite funktioniert wieder</string>
     <string name="t_b667139400c0">Der Code, den die Person festgelegt hat, die diesen Server betreibt, damit niemand anderes ihn zuerst beanspruchen kann.</string>
     <string name="t_1c4fd9febc4c">Die Datei ist nicht verschlüsselt: Wer sie öffnet, kann jedes Passwort darin lesen. Importiere sie dort, wo du sie brauchst, und lösche sie dann.</string>
+    <string name="t_a22e8698306b">Der Eintrag wird so, wie er damals war. Sein jetziger Stand bleibt in seinem Verlauf.</string>
     <string name="t_a634e2aa8ae6">Der Sicherheitsschlüssel hat abgelehnt. Versuch es noch einmal.</string>
     <string name="t_672016694b64">Der Sicherheitsschlüssel hat nicht angegeben, welche seiner Anmeldedaten geantwortet hat. Versuch es noch einmal.</string>
     <string name="t_69f445d2637d">Der Sicherheitsschlüssel hat abgelehnt ({error}). Versuch es noch einmal.</string>
@@ -879,9 +912,11 @@
     <string name="t_bd0299a63ac9">Dieser Tresor wurde inzwischen geändert. Versuch es noch einmal.</string>
     <string name="t_da8cd8beacda">Dieser Tresor ist wieder mit dir geteilt. Synchronisiere, um zu sehen, ob diese Änderungen gesendet werden können.</string>
     <string name="t_3f0c26659f3f">Dieser Tresor wurde nicht vom Eigentümer dieses Agenten geteilt, deshalb vertraut der Agent ihm nicht.</string>
+    <string name="t_22dbc634c4d1">Diese Version kann nicht gelesen werden.</string>
     <string name="t_7021bbcd1b20">Diese Website-Adresse verwendet kein https.</string>
     <string name="t_6446b48a7c84">Hake die Tresore an, die er nutzen darf, und lege dann für jeden fest, was er dort darf.</string>
     <string name="t_768e0c1c6957">Titel</string>
+    <string name="t_c39a969ac23a">Titel hinzugefügt</string>
     <string name="t_a7295b1d19fe">Titel, Benutzernamen, Websites, Tags und Feldnamen</string>
     <string name="t_11c3766ce901">Zu oft hintereinander eine falsche PIN. Nimm den Sicherheitsschlüssel weg oder zieh ihn ab und versuch es dann noch einmal.</string>
     <string name="t_153bc11b75f6">Zu schwach für dein Kontopasswort. Mach es länger oder füge Ziffern oder Symbole hinzu.</string>
@@ -899,8 +934,10 @@
     <string name="t_9ebde3ece742">Biometrisches Entsperren einschalten</string>
     <string name="t_953820d79f12">Zwei-Faktor verfügbar</string>
     <string name="t_3deb74565196">Typ</string>
+    <string name="t_3578742a9510">Typ geändert</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Aus Archiv holen</string>
+    <string name="t_0cfdd086f84f">Aus Archiv geholt</string>
     <string name="t_b35f3b2dda1b">Unterstriche</string>
     <string name="t_39fc72124884">Rückgängig</string>
     <string name="t_de9bba0f47a0">Aus Favoriten entfernen</string>
@@ -944,6 +981,7 @@
     <string name="t_dda6ac27b9d3">Verifizieren</string>
     <string name="t_7efd55919dba">{name} verifizieren</string>
     <string name="t_2da600bf9404">Version</string>
+    <string name="t_b126169f50f9">Version vom {date}</string>
     <string name="t_df871c57612a">Version wiederhergestellt</string>
     <string name="t_f29a407c9a25">Warte auf dein anderes Gerät…</string>
     <string name="t_d6607aae7f9b">Wallet-Adresse</string>
@@ -952,7 +990,11 @@
     <string name="t_8bfada821419">Schwach</string>
     <string name="t_a1a61d9615fc">Schwache Passwörter</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_f2cb51bcf873">Website hinzugefügt</string>
+    <string name="t_14b9cd180259">Website geändert</string>
     <string name="t_6461fc58e3ac">Website-Symbole</string>
+    <string name="t_eda00cda67d8">Website entfernt</string>
+    <string name="t_0590efd96a12">Websites geändert</string>
     <string name="t_70cc44518639">Was er sehen darf, das Vergleichen von Werten und Tag-Beschränkungen gelten nur in den eigenen Werkzeugen von Plaintext. Sein Schlüssel öffnet jeden Tresor ganz, deshalb könnte eigener Code dort alles lesen.</string>
     <string name="t_01708aeb7ff2">Wofür die Zahlung für das Team reicht. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>
@@ -977,6 +1019,7 @@
     <string name="t_8bc8a7f88b26">Du kannst wieder in diesen Tresor schreiben, deshalb werden diese Änderungen bei der nächsten Synchronisierung gesendet.</string>
     <string name="t_984843f4f19d">Du zählst als eine Person.</string>
     <string name="t_bf5c5caac787">Du zählst mit. Auf Plaintext Cloud kostet jeder Platz 0,99 $ pro Monat oder 3,49 $ pro Jahr.</string>
+    <string name="t_361d712463a5">Du kannst dich damit auf keinem deiner Geräte mehr bei dieser Website anmelden. Das lässt sich nicht rückgängig machen.</string>
     <string name="t_68eb769c1b62">Du bist der einzige Eigentümer: Die anderen behalten ihn, aber niemand kann mehr Personen hinzufügen oder seinen Schlüssel ersetzen.</string>
     <string name="t_0338b953c66d">Du bist kein Mitglied dieses Tresors.</string>
     <string name="t_d55379d872fb">Deinen Konto-Tresor kannst du nicht verlassen: Er enthält das Login für dein Plaintext-Konto samt Geheimschlüssel.</string>
@@ -1142,6 +1185,10 @@
         <item quantity="one">{n} Eintrag war schon dort.</item>
         <item quantity="other">{n} Einträge waren schon dort.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="one">{n} Passkey konnte nicht importiert werden.</item>
+        <item quantity="other">{n} Passkeys konnten nicht importiert werden.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="one">{n} Platz bezahlt</item>
         <item quantity="other">{n} Plätze bezahlt</item>
@@ -1149,6 +1196,14 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">Noch {n} Sekunde</item>
         <item quantity="other">Noch {n} Sekunden</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="one">{n} Website hinzugefügt</item>
+        <item quantity="other">{n} Websites hinzugefügt</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="one">{n} Website entfernt</item>
+        <item quantity="other">{n} Websites entfernt</item>
     </plurals>
     <string name="t_9f879980b34a">Das Team {team} von {owner} lädt dich ein.</string>
     <string name="t_bd85122037e3">{plan}, beendet am {date}</string>
@@ -1162,4 +1217,7 @@
     <string name="t_9fa9d6dae7bd">{title} hat hier nichts zum Ausfüllen.</string>
     <string name="t_71fc7c2f1ae9">{title}: Du kannst seinen Tresor nur ansehen.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">{what} hinzugefügt</string>
+    <string name="t_48ab17465534">{what} geändert</string>
+    <string name="t_c95fd75cf0e3">{what} entfernt</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -22,12 +25,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
@@ -73,9 +79,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.FileData
 import uniffi.plaintext_ffi.ItemData
+import uniffi.plaintext_ffi.PasskeyData
 import uniffi.plaintext_ffi.Role
 import uniffi.plaintext_ffi.VaultInfo
 import uniffi.plaintext_ffi.TotpCode
+import uniffi.plaintext_ffi.historyChange
 import uniffi.plaintext_ffi.itemBrand
 import uniffi.plaintext_ffi.maxAttachment
 import uniffi.plaintext_ffi.siteIconHost
@@ -108,6 +116,15 @@ fun ItemDetail(ref: ItemRef) {
     val watch = model.watch.firstOrNull { it.accountId == ref.account && it.vaultId == ref.vault && it.id == ref.item }
     // Each flag change sends both flags as they are now: one waits for the other, or it would undo it.
     val flagging = "flags/${ref.key}" in model.running
+    // An earlier version open in the item's place, by when it was saved (a sync meanwhile may move its index). Here,
+    // not on the stack, so going back finds the item where it was scrolled to.
+    var opened by remember(ref) { mutableStateOf<ULong?>(null) }
+    val scroll = rememberScrollState()
+    opened?.let { at ->
+        // Only this version: a Restore finishing after another one was opened leaves that one open.
+        VersionPage(ref, at, canEdit) { if (opened == at) opened = null }
+        return
+    }
 
     Screen(
         data.title.ifEmpty { t("Untitled") }, onBack = { model.pop() },
@@ -134,7 +151,7 @@ fun ItemDetail(ref: ItemRef) {
             }
         },
     ) { m ->
-        Column(m.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(m.verticalScroll(scroll).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 8.dp)) {
                 // A stranger's vault's item is never asked for its icon: it could name a host of theirs (DESIGN "A stranger's vault").
                 ItemTile(data.title, itemBrand(data.title, data.urls), ref.account, if (vault?.trusted == true) siteIconHost(data.urls) else "", 56, first = true)
@@ -144,71 +161,60 @@ fun ItemDetail(ref: ItemRef) {
                 }
             }
             if (trashed) Text(t("Deleted {date}. It’s deleted for good 30 days after that.", "date" to dateText(data.trashed.toLong())), color = P.muted)
-            if (watch != null || model.breached[ref.key] != null) WatchNotes(watch, model.breached[ref.key])
+            if (watch != null || model.breached[ref.key] != null) WatchNotes(watch, model.breached[ref.key], if (canEdit) ({ model.dismissTwoFactor(ref, data.title, true) }) else null)
 
-            if (data.username.isNotEmpty() || data.password.isNotEmpty() || data.totp.isNotEmpty() || data.urls.isNotEmpty()) Group {
-                if (data.username.isNotEmpty()) FieldRow(t("Username"), data.username, secret = false, onLarge = null)
-                if (data.password.isNotEmpty()) FieldRow(t("Password"), data.password, secret = true, onLarge = { large = data.password })
-                if (data.totp.isNotEmpty()) TotpRow(data.totp)
-                data.urls.forEach { u -> UrlRow(u) }
-            }
-            data.sections.forEach { s ->
-                val fields = s.fields.filter { it.value.isNotEmpty() }
-                if (fields.isEmpty()) return@forEach
-                // Built-in section titles are translated; a custom one stays as typed.
-                if (s.title.isNotEmpty()) Text(t(s.title), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                Group {
-                    fields.forEach { f ->
-                        when {
-                            f.kind == "otp" -> TotpRow(f.value, t(f.label))
-                            f.kind == "url" -> UrlRow(f.value, t(f.label))
-                            else -> FieldRow(if (f.label.isEmpty()) t("Field") else t(f.label), f.value, secret = concealed(f.kind), mono = concealed(f.kind) || f.kind == "card_number", onLarge = if (concealed(f.kind)) ({ large = f.value }) else null)
-                        }
-                    }
-                }
-            }
-            if (data.notes.isNotEmpty() && data.concealNotes) {
-                Group { FieldRow(t("Notes"), data.notes, secret = true, mono = false, onLarge = null) }
-            } else if (data.notes.isNotEmpty()) {
-                // Plain text only: links in notes are never tappable (audit finding 2).
-                Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); androidx.compose.foundation.text.selection.SelectionContainer { Text(data.notes, color = P.fg) } } }
-            }
-            if (data.tags.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    data.tags.forEach { Text("#$it", color = P.muted, modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(P.surface).padding(horizontal = 8.dp, vertical = 4.dp)) }
-                }
-            }
+            ItemFields(data) { large = it }
             Attachments(ref, data, canEdit)
+            Passkeys(ref, canEdit)
             if (data.passwordHistory.isNotEmpty()) {
                 Text(t("Password history"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Group { data.passwordHistory.forEach { FieldRow(dateText(it.changed.toLong()), it.password, secret = true, onLarge = null) } }
             }
-            if (data.history.isNotEmpty() && canEdit) {
-                Text(t("Earlier versions"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-                Group {
-                    data.history.forEachIndexed { i, v ->
-                        Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(v.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
-                                Text(dateText(v.updated.toLong()), color = P.muted, style = MaterialTheme.typography.bodySmall)
-                            }
-                            TextButton(onClick = {
-                                model.act("version/${ref.key}") {
-                                    model.call { it.restoreVersion(ref.account, ref.vault, ref.item, i.toUInt()) }
-                                    model.reload()
-                                    model.flash(t("Version restored"))
-                                }
-                            }) { Text(t("Restore")) }
-                        }
-                    }
-                }
-            }
+            if (data.history.isNotEmpty()) History(ref) { opened = it }
             Text(t("Created {created} · Updated {updated}", "created" to dateText(data.created.toLong()), "updated" to dateText(data.updated.toLong())), color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 16.dp))
         }
     }
     large?.let { LargeType(it) { large = null } }
     if (sharing) ShareItemSheet(ref, data.title) { sharing = false }
     if (moving) MoveSheet(ref) { moving = false }
+}
+
+/** An item's fields, notes and tags as the item's page shows them, an earlier version's too. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemFields(data: ItemData, onLarge: (String) -> Unit) {
+    if (data.username.isNotEmpty() || data.password.isNotEmpty() || data.totp.isNotEmpty() || data.urls.isNotEmpty()) Group {
+        if (data.username.isNotEmpty()) FieldRow(t("Username"), data.username, secret = false, onLarge = null)
+        if (data.password.isNotEmpty()) FieldRow(t("Password"), data.password, secret = true, onLarge = { onLarge(data.password) })
+        if (data.totp.isNotEmpty()) TotpRow(data.totp)
+        data.urls.forEach { u -> UrlRow(u) }
+    }
+    data.sections.forEach { s ->
+        val fields = s.fields.filter { it.value.isNotEmpty() }
+        if (fields.isEmpty()) return@forEach
+        // Built-in section titles are translated; a custom one stays as typed.
+        if (s.title.isNotEmpty()) Text(t(s.title), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+        Group {
+            fields.forEach { f ->
+                when {
+                    f.kind == "otp" -> TotpRow(f.value, t(f.label))
+                    f.kind == "url" -> UrlRow(f.value, t(f.label))
+                    else -> FieldRow(if (f.label.isEmpty()) t("Field") else t(f.label), f.value, secret = concealed(f.kind), mono = concealed(f.kind) || f.kind == "card_number", onLarge = if (concealed(f.kind)) ({ onLarge(f.value) }) else null)
+                }
+            }
+        }
+    }
+    if (data.notes.isNotEmpty() && data.concealNotes) {
+        Group { FieldRow(t("Notes"), data.notes, secret = true, mono = false, onLarge = null) }
+    } else if (data.notes.isNotEmpty()) {
+        // Plain text only: links in notes are never tappable (audit finding 2).
+        Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); androidx.compose.foundation.text.selection.SelectionContainer { Text(data.notes, color = P.fg) } } }
+    }
+    if (data.tags.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            data.tags.forEach { Text("#$it", color = P.muted, modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(P.surface).padding(horizontal = 8.dp, vertical = 4.dp)) }
+        }
+    }
 }
 
 /** Rows grouped on a surface card, as in a settings list. */
@@ -287,8 +293,9 @@ fun TotpRow(spec: String, label: String = t("One-time code")) {
     }
 }
 
+/** [onDismiss]: *Dismiss* on the two-factor note, where the item can be edited (UI.md "Watchtower" → Dismissing). */
 @Composable
-private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?) {
+private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?, onDismiss: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (breached != null) Note(t("This password appeared in {n} data breaches. Change it.", "n" to breached.toLong()))
         w?.findings?.forEach { f ->
@@ -296,9 +303,157 @@ private fun WatchNotes(w: uniffi.plaintext_ffi.WatchItem?, breached: ULong?) {
                 uniffi.plaintext_ffi.Finding.WEAK -> Note(t("This password is easy to guess. Change it."))
                 uniffi.plaintext_ffi.Finding.REUSED -> Note(t("This password is reused in {n} other items. Change it.", "n" to w.reusedWith.toLong()))
                 uniffi.plaintext_ffi.Finding.UNSECURED -> Note(t("This website address doesn't use https."))
-                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> Note(t("This site offers two-factor authentication. Add a one-time code."))
+                uniffi.plaintext_ffi.Finding.NO_TWO_FACTOR -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { Note(t("This site offers two-factor authentication. Add a one-time code.")) }
+                    if (onDismiss != null) TextButton(onClick = onDismiss) { Text(t("Dismiss")) }
+                }
             }
         }
+    }
+}
+
+/** The History section (UI.md "Item detail" → History): one row per save, newest first, saying what it changed; the
+ *  item as it is now on top, each earlier version opening read-only through [onOpen] (by when it was saved). */
+@Composable
+private fun History(ref: ItemRef, onOpen: (ULong) -> Unit) {
+    val model = LocalContext.current.model
+    val entries = remember(ref, model.version) { runCatching { model.core.itemHistory(ref.account, ref.vault, ref.item) }.getOrNull() } ?: return
+    Text(t("History"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    Group {
+        entries.forEach { e ->
+            val earlier = e.version != null
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = earlier, onClickLabel = t("Open this version")) { onOpen(e.updated) }.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    // Titles, labels, tags and file names come from whoever saved the item: their own direction.
+                    Text(e.changes.joinToString(", ", transform = ::changeText), color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
+                    Text(if (earlier) dateText(e.updated.toLong()) else t("Now · {date}", "date" to dateText(e.updated.toLong())), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                }
+                if (earlier) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.muted)
+            }
+        }
+    }
+    Text(t("Plaintext keeps the last 10 versions."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+}
+
+/** One line of an item's History in the app's language (ffi `historyChange`, so every app words it the same);
+ *  `{what}` is a field's label, a built-in one translated. A line it doesn't know (a newer core's) shows as written. */
+fun changeText(line: String): String {
+    val c = historyChange(line) ?: return line
+    val name = c.name ?: return t(c.template)
+    return when (name) {
+        "n" -> t(c.template, "n" to (c.value?.toLongOrNull() ?: 0L))
+        "what" -> t(c.template, "what" to t(c.value.orEmpty()))
+        else -> t(c.template, name to c.value)
+    }
+}
+
+/** An earlier version, saved [at], read-only in the item's place and laid out like it, with *Restore…*, which asks first. */
+@Composable
+private fun VersionPage(ref: ItemRef, at: ULong, canRestore: Boolean, onBack: () -> Unit) {
+    val model = LocalContext.current.model
+    BackHandler(onBack = onBack)
+    // Found by when it was saved each time: a sync meanwhile may have moved it.
+    val v = remember(ref, at, model.version) {
+        runCatching {
+            val i = model.core.item(ref.account, ref.vault, ref.item).history.indexOfFirst { it.updated == at }
+            if (i < 0) null else model.core.itemVersion(ref.account, ref.vault, ref.item, i.toUInt())
+        }.getOrNull()
+    }
+    var asking by remember { mutableStateOf(false) }
+    var large by remember { mutableStateOf<String?>(null) }
+    val date = dateText(at.toLong())
+    Screen(
+        v?.title?.ifEmpty { t("Untitled") } ?: t("History"), onBack = onBack,
+        actions = { if (canRestore && v != null) TextButton(onClick = { asking = true }, enabled = "version/${ref.key}" !in model.running) { Text(t("Restore…")) } },
+    ) { m ->
+        if (v == null) { Box(m) { EmptyState(Icons.Rounded.History, t("This version can't be read.")) }; return@Screen }
+        Column(m.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                // As on the item: a stranger's vault's item is never asked for its icon.
+                val trusted = model.vault(ref.account, ref.vault)?.trusted == true
+                ItemTile(v.title, itemBrand(v.title, v.urls), ref.account, if (trusted) siteIconHost(v.urls) else "", 56, first = true)
+                Column {
+                    Text(v.title.ifEmpty { t("Untitled") }, style = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Content), fontWeight = FontWeight.SemiBold, color = P.fg)
+                    Text(t("Version from {date}", "date" to date), color = P.muted)
+                }
+            }
+            ItemFields(v) { large = it }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+    large?.let { LargeType(it) { large = null } }
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(t("Restore the version from {date}", "date" to date)) },
+        text = { Text(t("The item goes back to how it was then. What it is now stays in its history.")) },
+        confirmButton = {
+            TextButton(onClick = {
+                asking = false
+                model.act("version/${ref.key}") {
+                    val e = model.epoch
+                    model.call { c ->
+                        val i = c.item(ref.account, ref.vault, ref.item).history.indexOfFirst { it.updated == at }
+                        if (i < 0) throw UserError(t("This version can't be read."))
+                        c.restoreVersion(ref.account, ref.vault, ref.item, i.toUInt())
+                    }
+                    // Locked meanwhile (offline, the call can wait out a timeout): nothing to show.
+                    if (model.epoch != e) return@act
+                    model.reload()
+                    onBack()
+                    model.flash(t("Version restored"))
+                }
+            }) { Text(t("Restore")) }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(t("Cancel")) } },
+    )
+}
+
+/** The item's passkeys (site, user name, when made), each with Delete, which asks first, where the item can be edited. */
+@Composable
+private fun Passkeys(ref: ItemRef, canEdit: Boolean) {
+    val model = LocalContext.current.model
+    val p = remember(ref, model.version) { runCatching { model.core.itemPasskeys(ref.account, ref.vault, ref.item) }.getOrNull() } ?: return
+    var removing by remember { mutableStateOf<PasskeyData?>(null) }
+    if (p.passkeys.isEmpty() && p.unreadable == 0u) return
+    Text(t("Passkeys"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+    if (p.passkeys.isNotEmpty()) Group {
+        p.passkeys.forEach { k ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Rounded.Key, null, tint = P.muted)
+                Column(Modifier.weight(1f)) {
+                    Text(k.rpId, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.ContentOrLtr))
+                    val sub = listOf(k.userName, if (k.created > 0uL) t("Created {date}", "date" to dateText(k.created.toLong())) else "").filter { it.isNotEmpty() }
+                    if (sub.isNotEmpty()) Text(sub.joinToString(" · "), color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content))
+                }
+                if (canEdit) IconButton(onClick = { removing = k }, enabled = "passkey/${ref.key}" !in model.running) {
+                    Icon(Icons.Rounded.Delete, t("Delete the passkey for {site}", "site" to k.rpId), tint = P.danger)
+                }
+            }
+        }
+    }
+    if (p.unreadable > 0u) Text(t("{n} passkeys couldn't be imported.", "n" to p.unreadable.toLong()), color = P.muted, style = MaterialTheme.typography.bodySmall)
+    removing?.let { k ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(t("Delete the passkey for {site}?", "site" to k.rpId)) },
+            text = { Text(t("You won't be able to sign in to that site with it on any of your devices. This can't be undone.")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    removing = null
+                    model.act("passkey/${ref.key}") {
+                        val e = model.epoch
+                        model.call { it.removePasskey(ref.account, ref.vault, ref.item, k.credentialId) }
+                        if (model.epoch != e) return@act
+                        model.reload()
+                        model.flash(t("Passkey deleted"))
+                    }
+                }) { Text(t("Delete"), color = P.danger) }
+            },
+            dismissButton = { TextButton(onClick = { removing = null }) { Text(t("Cancel")) } },
+        )
     }
 }
 

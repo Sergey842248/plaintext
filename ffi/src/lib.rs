@@ -4053,6 +4053,21 @@ pub use site_icons::{BrandLayer, BrandTile, brand_tile, item_brand, site_icon_ho
 /// How the apps say an item's History lines in their languages.
 pub use plaintext_client::changes::change_line;
 
+/// One History line as `change_line` reads it, for the apps on uniffi: the English template to translate, and the
+/// placeholder it takes with its value (`n` a count, `what` a field's label, anything else said as it is).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct HistoryChange {
+    pub template: String,
+    pub name: Option<String>,
+    pub value: Option<String>,
+}
+
+/// `change_line` for the apps on uniffi; None for a line it doesn't know (a newer core's): show it as written.
+#[uniffi::export]
+pub fn history_change(line: String) -> Option<HistoryChange> {
+    change_line(&line).map(|(template, v)| HistoryChange { template: template.into(), name: v.map(|v| v.0.into()), value: v.map(|v| v.1.into()) })
+}
+
 #[cfg(any(target_os = "macos", feature = "usb-key"))]
 pub mod usb_key;
 /// Elsewhere (iOS, Android, Windows) the apps reach keys their own way; the Linux app turns on `usb-key`.

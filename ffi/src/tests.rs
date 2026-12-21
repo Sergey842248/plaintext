@@ -2834,3 +2834,12 @@ fn big_vault_costs() {
     time("sync", &mut || alice.sync(a.clone()).unwrap());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn history_change_reads_the_template() {
+    let c = |l: &str| history_change(l.into()).map(|c| (c.template, c.name, c.value));
+    assert_eq!(c("Archived"), Some(("Archived".into(), None, None)));
+    assert_eq!(c("3 websites added"), Some(("{n} websites added".into(), Some("n".into()), Some("3".into()))));
+    assert_eq!(c("Password changed"), Some(("{what} changed".into(), Some("what".into()), Some("Password".into()))));
+    assert_eq!(c("Something new"), None);
+}

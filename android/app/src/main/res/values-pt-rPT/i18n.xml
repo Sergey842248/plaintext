@@ -42,6 +42,7 @@
         <item quantity="one">Adicionados ou editados: {items} e mais {n}</item>
         <item quantity="other">Adicionados ou editados: {items} e mais {n}</item>
     </plurals>
+    <string name="t_b585c872b101">Adicionado aos favoritos</string>
     <string name="t_ee418dc2aa84">Adicionada a {date}</string>
     <string name="t_d70f93df5e8f">Morada</string>
     <string name="t_5318640882f2">Após 1 hora</string>
@@ -70,10 +71,13 @@
     <string name="t_ac6f56a4ad5a">Qualquer pessoa com esta ligação pode ver este item até a ligação expirar. A chave está na própria ligação, por isso o servidor não o consegue ler.</string>
     <string name="t_97a628ce7f6e">Aprovar antes na página do meu servidor</string>
     <string name="t_2621c6fd51a5">Arquivo</string>
+    <string name="t_eddc813f35b1">Arquivado</string>
     <string name="t_518a3257fa7e">Perguntar-me primeiro</string>
     <string name="t_d5424ef7ede9">Peça a {name} que abra Verificar no respetivo dispositivo.</string>
     <string name="t_dee23d692629">Em {host}</string>
     <string name="t_88efa0d5119a">{name} anexado</string>
+    <string name="t_30d333dd6520">Anexo «{name}» adicionado</string>
+    <string name="t_c4187adc66ee">Anexo «{name}» removido</string>
     <string name="t_6771ade6e896">Anexos</string>
     <string name="t_acb68a86a803">Os anexos podem ter até 64 MB.</string>
     <string name="t_b5eb447bf7e3">Bloqueio automático</string>
@@ -168,7 +172,9 @@
         <item quantity="one">Criar {n} cofre e importar</item>
         <item quantity="other">Criar {n} cofres e importar</item>
     </plurals>
+    <string name="t_accf40c89baa">Criado</string>
     <string name="t_c5c0a2aa16bb">Criado a {created} · Atualizado a {updated}</string>
+    <string name="t_5be0d11b94b1">Criado a {date}</string>
     <string name="t_8bede3eae88d">Token</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">O Credential Exchange não está disponível de momento. Tente novamente, ou exporte um ficheiro do seu gestor de palavras-passe antigo e importe-o aqui.</string>
@@ -187,6 +193,8 @@
     <string name="t_1753c2061c67">Apagar conta</string>
     <string name="t_9c02b4c6ff2f">Apagar de vez</string>
     <string name="t_a9661e7d084d">Apagar equipa</string>
+    <string name="t_aa6962386145">Apagar a chave de acesso de {site}</string>
+    <string name="t_cd01127c8e8c">Apagar a chave de acesso de {site}?</string>
     <string name="t_7e48e97344a6">Apagar {team}?</string>
     <string name="t_1828a843f74a">Apagar «{title}» de vez?</string>
     <string name="t_6ac1743ec1b5">Os itens apagados vão para Apagados recentemente</string>
@@ -200,6 +208,7 @@
     <string name="t_fa8fc0432141">Descartar alterações</string>
     <string name="t_4cd0172b9fca">Descartar as alterações?</string>
     <string name="t_70afe9eff3f2">Ignorar</string>
+    <string name="t_e8db5f4582e5">Ignorados</string>
     <string name="t_e214b8a29923">Documento</string>
     <string name="t_687c82861c95">Documentos</string>
     <string name="t_5fd18784d69b">Não importe dessa aplicação novamente: os itens seriam adicionados em duplicado.</string>
@@ -216,9 +225,9 @@
     <string name="t_9afe24a7846e">Descartá-las volta a transferir o cofre do servidor. Copie primeiro tudo o que quiser manter.</string>
     <string name="t_212a304f67fc">Cada um inicia sessão uma vez em vez da sua chave de segurança. Anote-os agora e guarde-os separados das suas chaves de segurança: não vão ser mostrados novamente.</string>
     <string name="t_d68f88450b31">Sempre que arranca, espera que o permita na sua caixa de entrada</string>
-    <string name="t_94876667cbe5">Versões anteriores</string>
     <string name="t_5301648dcf6b">Editar</string>
     <string name="t_18466dfaa7f0">Editar e apagar</string>
+    <string name="t_978e8c33224d">Editado</string>
     <string name="t_84add5b29527">Email</string>
     <string name="t_edd7b6fb8191">Kit de emergência</string>
     <string name="t_1ba3db159344">Kit de emergência guardado</string>
@@ -248,6 +257,8 @@
     <string name="t_f5407c9a3e18">Preencher palavras-passe em aplicações e navegadores</string>
     <string name="t_f4e10322b80d">Preencher esta credencial?</string>
     <string name="t_b1c9737f638b">Preencher {title}?</string>
+    <string name="t_37cc1a81e54d">Preenche em qualquer parte dos sites destes endereços</string>
+    <string name="t_97f5edb1f4db">Preenche só nestes sites exatos</string>
     <string name="t_df251b06eefd">Procurar</string>
     <string name="t_fed4c9053d8c">Impressão digital da chave</string>
     <string name="t_bd76e4f3a38c">Termine primeiro o início de sessão no Plaintext.</string>
@@ -282,6 +293,7 @@
     <string name="t_b3bbd8383ef3">Ocultar as notas até serem reveladas</string>
     <string name="t_e40123b4e787">Ocultar palavra-passe</string>
     <string name="t_723d93df3d2d">Ocultar {label}</string>
+    <string name="t_90ccd6497400">Histórico</string>
     <string name="t_9dfa561d1653">Aproxime a chave de segurança da parte de trás do telemóvel, ou ligue-a e toque-lhe quando piscar.</string>
     <string name="t_765da6aa6646">Aproxime a sua chave de segurança da parte de trás do telemóvel, ou ligue-a e toque-lhe quando piscar.</string>
     <string name="t_c983a1551dcb">Nome do anfitrião</string>
@@ -454,6 +466,9 @@
     <string name="t_fbc0fa8650f1">Não verificado</string>
     <string name="t_ae8be8340a0c">Ainda não verificado</string>
     <string name="t_70440046a3dc">Notas</string>
+    <string name="t_2d1d59358f8d">Notas editadas</string>
+    <string name="t_754f76cc3889">Notas ocultadas</string>
+    <string name="t_d264997cd837">Notas deixaram de estar ocultas</string>
     <string name="t_4481948392a8">Nada</string>
     <string name="t_978fd3f76cbc">Ainda não aconteceu nada neste cofre.</string>
     <string name="t_ede1ba2f3e54">Ainda não há nada aqui.</string>
@@ -462,9 +477,11 @@
     <string name="t_ab0ad98c7af0">Nada para corrigir. Muito bem.</string>
     <string name="t_a306424a5f2c">Nada foi importado.</string>
     <string name="t_e9da9deeb92d">Já não havia nada para descartar</string>
+    <string name="t_896a1f8b5134">Agora · {date}</string>
     <string name="t_b7baa1d40c4e">Número</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">Profissão</string>
+    <string name="t_dd2f5bcae1a7">Versão mais antiga conservada</string>
     <string name="t_e33508097a0c">Num telemóvel, tablet ou computador com sessão iniciada nesta conta, abra as Definições, escolha a conta e depois Adicionar um dispositivo → Digitalizar um código no novo dispositivo. A sua palavra-passe fica aqui: vai escrevê-la a seguir.</string>
     <string name="t_32e4d00efb70">No novo dispositivo, escolha Iniciar sessão e depois Mostrar um código para digitalizar, e digitalize-o aqui.</string>
     <string name="t_06e8db73020b">No novo dispositivo, escolha Iniciar sessão e depois Mostrar um código para digitalizar.</string>
@@ -485,11 +502,15 @@
     <string name="t_f7efa82ae57c">Abra o Plaintext e inicie sessão novamente.</string>
     <string name="t_adc40633dcb5">Abra o Plaintext e inicie sessão primeiro.</string>
     <string name="t_ef1fb3944d85">Abra o Plaintext com {name} em vez de escrever a sua palavra-passe de cada vez. Isto não guarda a sua palavra-passe; as chaves ficam no hardware seguro deste telemóvel.</string>
+    <string name="t_dc6c9d5d4976">Abrir esta versão</string>
     <string name="t_26db1e94e3de">Ou um código de recuperação</string>
     <string name="t_9f45bca90edf">Ou mostre o código deste dispositivo. No novo, escolha Digitalizar o seu kit de emergência ou outro dispositivo.</string>
     <string name="t_8834f28507a4">Outras credenciais</string>
     <string name="t_51e174d34b4b">Os proprietários não podem ter data de expiração; em vez disso, dê-lhes acesso de edição com data de expiração.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">Chave de acesso apagada</string>
+    <string name="t_8bd4eac13adf">Chave de acesso de {site} adicionada</string>
+    <string name="t_135d13c07aec">Chave de acesso de {site} removida</string>
     <string name="t_caab7827ab32">Chaves de acesso</string>
     <string name="t_d5ed1ca0e308">Passaporte</string>
     <string name="t_0104e8a18033">Passaportes</string>
@@ -533,6 +554,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">O Plaintext está bloqueado.</string>
     <string name="t_f8123171f04e">O Plaintext é o seu serviço de preenchimento automático. Para mudar para outro, procure Preenchimento automático nas definições do sistema.</string>
+    <string name="t_d3332f5bd84b">O Plaintext guarda as últimas 10 versões.</string>
     <string name="t_64b9f0bd37a1">O Plaintext bloqueou antes de conseguir preencher a credencial. Tente novamente.</string>
     <string name="t_01cc21d52c83">O Plaintext bloqueou antes de conseguir listar as suas opções de início de sessão. Tente novamente.</string>
     <string name="t_d0ccb4d6cbce">O Plaintext bloqueou antes de conseguir mostrar os códigos de recuperação da sua nova chave de segurança. Crie novos em Definições → a sua conta.</string>
@@ -581,12 +603,14 @@
     <string name="t_585740a39783">Remover site</string>
     <string name="t_df7193a589dc">Remover {name}</string>
     <string name="t_b085591b6ff2">Remover {name}?</string>
+    <string name="t_5d16db35e0b0">Removido dos favoritos</string>
     <string name="t_122ea8638f1b">{name} removido</string>
     <string name="t_2748ed8341d5">A removê-los do sítio onde estavam…</string>
     <string name="t_d3f4cb898fbe">Mudar o nome</string>
     <string name="t_d80d065a0f20">Mudar o nome da etiqueta</string>
     <string name="t_1daf33401661">Mudar o nome da etiqueta…</string>
     <string name="t_1dad293c66a9">Mudar o nome do cofre</string>
+    <string name="t_456718484248">Nome alterado de «{title}»</string>
     <plurals name="t_308beb410db4">
         <item quantity="one">Nome da etiqueta mudado em {n} item</item>
         <item quantity="other">Nome da etiqueta mudado em {n} itens</item>
@@ -594,6 +618,8 @@
     <string name="t_55dcb1c9b53e">Substituir por uma nova palavra-passe</string>
     <string name="t_37cd843309f4">A substituir a chave do cofre…</string>
     <string name="t_3cbe6d6b9a8d">Restaurar</string>
+    <string name="t_fe05647532ab">Restaurar a versão de {date}</string>
+    <string name="t_54a694543dfe">Restaurar…</string>
     <string name="t_103b12dc9446">Reutilizadas</string>
     <string name="t_e6fde54b2329">Palavras-passe reutilizadas</string>
     <string name="t_277b4877e557">Revelar {label}</string>
@@ -678,6 +704,7 @@
     <string name="t_d97d1ee339e4">Mostrar</string>
     <string name="t_b2209deb9d92">Mostrar um código para digitalizar</string>
     <string name="t_e4e9cfccd8d5">Mostrar um novo código</string>
+    <string name="t_60174b8740a1">Mostrar novamente</string>
     <string name="t_cff6ee0b2729">Mostrar credenciais no teclado</string>
     <string name="t_044b852f30b6">Mostrar palavra-passe</string>
     <string name="t_ec2cd05235df">Mostrar o código</string>
@@ -722,11 +749,13 @@
     <string name="t_9e253470c876">Parar</string>
     <string name="t_1237ec71603e">Parar a importação</string>
     <string name="t_1d4ab3bd8cf7">Parar a importação?</string>
+    <string name="t_5026a560d812">Deixar de sugerir a autenticação de dois fatores para {title}</string>
     <string name="t_2e9e7642a979">Deixar de esperar</string>
     <plurals name="t_1371180c4633">
         <item quantity="one">Importação interrompida após {done} de {n} item</item>
         <item quantity="other">Importação interrompida após {done} de {n} itens</item>
     </plurals>
+    <string name="t_c541f1c79fbf">A autenticação de dois fatores já não é sugerida para {title}</string>
     <string name="t_1ad8de09cbe6">A parar depois deste item…</string>
     <string name="t_cf8468705371">Forte</string>
     <string name="t_d6981f74767d">Subscrever</string>
@@ -751,10 +780,13 @@
         <item quantity="one">Subscrever por {price} a cada {n} ano</item>
         <item quantity="other">Subscrever por {price} a cada {n} anos</item>
     </plurals>
+    <string name="t_c845143288d9">Voltar a sugerir a autenticação de dois fatores para {title}</string>
     <string name="t_d21476b25a38">Troque códigos com um dispositivo que já tenha sessão iniciada, ou digitalize o código do seu kit de emergência.\n\nNão tem outro dispositivo consigo? Escreva a chave secreta do seu kit. Com a sua palavra-passe, é tudo de que um novo dispositivo precisa.</string>
     <string name="t_22ad664e9eb9">Símbolos</string>
     <string name="t_e5d1e07dc16c">A sincronizar {name}…</string>
     <string name="t_221ca63005ea">A sincronizar…</string>
+    <string name="t_766134411e68">Etiqueta #{tag} adicionada</string>
+    <string name="t_c2090ade3360">Etiqueta #{tag} removida</string>
     <string name="t_848eed0fbd54">Etiquetas</string>
     <string name="t_ea127dce49e5">Retirar</string>
     <string name="t_7061690be26e">Retirar {vault}</string>
@@ -791,6 +823,7 @@
     <string name="t_b23803cbd935">A página de aprovação voltou a funcionar</string>
     <string name="t_b667139400c0">O código definido por quem gere este servidor, para que mais ninguém o possa reclamar primeiro.</string>
     <string name="t_1c4fd9febc4c">O ficheiro não está encriptado: qualquer pessoa que o abra pode ler todas as palavras-passe que contém. Importe-o onde precisar e depois apague-o.</string>
+    <string name="t_a22e8698306b">O item volta a ficar como estava nessa altura. A versão atual fica no respetivo histórico.</string>
     <string name="t_a634e2aa8ae6">A chave de segurança recusou. Tente novamente.</string>
     <string name="t_672016694b64">A chave de segurança não indicou qual das respetivas credenciais respondeu. Tente novamente.</string>
     <string name="t_69f445d2637d">A chave de segurança recusou ({error}). Tente novamente.</string>
@@ -879,9 +912,11 @@
     <string name="t_bd0299a63ac9">Entretanto, este cofre mudou. Tente novamente.</string>
     <string name="t_da8cd8beacda">Este cofre voltou a ser partilhado consigo. Sincronize para ver se estas alterações podem ser enviadas.</string>
     <string name="t_3f0c26659f3f">Este cofre não foi partilhado pelo proprietário deste agente, por isso o agente não confia nele.</string>
+    <string name="t_22dbc634c4d1">Esta versão não pode ser lida.</string>
     <string name="t_7021bbcd1b20">Este endereço de site não usa https.</string>
     <string name="t_6446b48a7c84">Marque os cofres que pode usar e depois escolha o que pode fazer em cada um.</string>
     <string name="t_768e0c1c6957">Título</string>
+    <string name="t_c39a969ac23a">Título adicionado</string>
     <string name="t_a7295b1d19fe">Títulos, nomes de utilizador, sites, etiquetas e nomes de campos</string>
     <string name="t_11c3766ce901">Demasiados PIN errados seguidos. Afaste a chave de segurança ou desligue-a e tente novamente.</string>
     <string name="t_153bc11b75f6">Demasiado fraca para a palavra-passe da sua conta. Torne-a mais longa ou adicione algarismos ou símbolos.</string>
@@ -899,8 +934,10 @@
     <string name="t_9ebde3ece742">Ativar o desbloqueio biométrico</string>
     <string name="t_953820d79f12">Dois fatores disponíveis</string>
     <string name="t_3deb74565196">Tipo</string>
+    <string name="t_3578742a9510">Tipo alterado</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Desarquivar</string>
+    <string name="t_0cfdd086f84f">Desarquivado</string>
     <string name="t_b35f3b2dda1b">Traços de sublinhado</string>
     <string name="t_39fc72124884">Anular</string>
     <string name="t_de9bba0f47a0">Remover dos favoritos</string>
@@ -944,6 +981,7 @@
     <string name="t_dda6ac27b9d3">Verificar</string>
     <string name="t_7efd55919dba">Verificar {name}</string>
     <string name="t_2da600bf9404">Versão</string>
+    <string name="t_b126169f50f9">Versão de {date}</string>
     <string name="t_df871c57612a">Versão restaurada</string>
     <string name="t_f29a407c9a25">À espera do seu outro dispositivo…</string>
     <string name="t_d6607aae7f9b">Endereço da carteira</string>
@@ -952,7 +990,11 @@
     <string name="t_8bfada821419">Fraca</string>
     <string name="t_a1a61d9615fc">Palavras-passe fracas</string>
     <string name="t_2e8a57cc5c47">Site</string>
+    <string name="t_f2cb51bcf873">Site adicionado</string>
+    <string name="t_14b9cd180259">Site alterado</string>
     <string name="t_6461fc58e3ac">Ícones dos sites</string>
+    <string name="t_eda00cda67d8">Site removido</string>
+    <string name="t_0590efd96a12">Sites alterados</string>
     <string name="t_70cc44518639">O que pode ver, a comparação de valores e os limites por etiqueta só se aplicam nas próprias ferramentas do Plaintext. A chave abre cada cofre inteiro, por isso código próprio do agente poderia ler tudo o que lá está.</string>
     <string name="t_01708aeb7ff2">O que o pagamento da equipa cobre. Para ficar abaixo do número de pessoas na equipa, remova primeiro alguém.</string>
     <string name="t_45dda0cb4d44">Onde estão os seus cofres?</string>
@@ -977,6 +1019,7 @@
     <string name="t_8bc8a7f88b26">Pode voltar a escrever neste cofre, por isso estas alterações seguem na próxima sincronização.</string>
     <string name="t_984843f4f19d">Conta como uma das pessoas.</string>
     <string name="t_bf5c5caac787">Conta como um. No Plaintext Cloud, cada um custa 0,99 $ por mês ou 3,49 $ por ano.</string>
+    <string name="t_361d712463a5">Deixará de poder iniciar sessão nesse site com ela em qualquer um dos seus dispositivos. Isto não pode ser anulado.</string>
     <string name="t_68eb769c1b62">É o único proprietário: os outros mantêm-no, mas ninguém poderá voltar a adicionar pessoas nem substituir a chave do cofre.</string>
     <string name="t_0338b953c66d">Não é membro deste cofre.</string>
     <string name="t_d55379d872fb">Não pode sair do cofre da conta: contém a credencial da sua conta Plaintext, com a chave secreta.</string>
@@ -1142,6 +1185,10 @@
         <item quantity="one">{n} item já lá estava.</item>
         <item quantity="other">{n} itens já lá estavam.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="one">Não foi possível importar {n} chave de acesso.</item>
+        <item quantity="other">Não foi possível importar {n} chaves de acesso.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="one">{n} lugar pago</item>
         <item quantity="other">{n} lugares pagos</item>
@@ -1149,6 +1196,14 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">Falta {n} segundo</item>
         <item quantity="other">Faltam {n} segundos</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="one">{n} site adicionado</item>
+        <item quantity="other">{n} sites adicionados</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="one">{n} site removido</item>
+        <item quantity="other">{n} sites removidos</item>
     </plurals>
     <string name="t_9f879980b34a">A equipa {team} de {owner} convida-o.</string>
     <string name="t_bd85122037e3">{plan}, terminou a {date}</string>
@@ -1162,4 +1217,7 @@
     <string name="t_9fa9d6dae7bd">{title} não tem nada para preencher aqui.</string>
     <string name="t_71fc7c2f1ae9">{title}: só pode ver o respetivo cofre.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">Campo «{what}» adicionado</string>
+    <string name="t_48ab17465534">Campo «{what}» alterado</string>
+    <string name="t_c95fd75cf0e3">Campo «{what}» removido</string>
 </resources>

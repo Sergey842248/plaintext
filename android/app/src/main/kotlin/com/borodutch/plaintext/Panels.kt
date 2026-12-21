@@ -58,6 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -672,15 +674,21 @@ fun WatchtowerScreen() {
                     }
                 }
             }
-            // Title, items, whether a new password fixes them.
+            if (model.watch.isEmpty() && breached.isEmpty() && (!breachCheck || breachKnown)) item {
+                Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.Shield, null, tint = P.accent); Text(t("Nothing to fix. Nice."), color = P.accent)
+                }
+            }
+            // Title, items, and each one's button.
             val groups = listOf(
-                Triple(t("Breached"), breached.map { s -> WatchItem(s.accountId, s.vaultId, s.id, s.title, t("Seen in {n} breaches", "n" to (model.breached[s.ref.key] ?: 0uL).toLong()), emptyList(), 0u) }, true),
-                Triple(t("Weak passwords"), items(Finding.WEAK), true),
-                Triple(t("Reused passwords"), items(Finding.REUSED), true),
-                Triple(t("Unsecured websites"), items(Finding.UNSECURED), false),
-                Triple(t("Two-factor available"), items(Finding.NO_TWO_FACTOR), false),
+                Triple(t("Breached"), breached.map { s -> WatchItem(s.accountId, s.vaultId, s.id, s.title, t("Seen in {n} breaches", "n" to (model.breached[s.ref.key] ?: 0uL).toLong()), emptyList(), 0u) }, WatchAct.Change),
+                Triple(t("Weak passwords"), items(Finding.WEAK), WatchAct.Change),
+                Triple(t("Reused passwords"), items(Finding.REUSED), WatchAct.Change),
+                Triple(t("Unsecured websites"), items(Finding.UNSECURED), WatchAct.None),
+                Triple(t("Two-factor available"), items(Finding.NO_TWO_FACTOR), WatchAct.Dismiss),
+                Triple(t("Dismissed"), model.dismissed, WatchAct.ShowAgain),
             )
-            groups.forEach { (title, list, fixable) ->
+            groups.forEach { (title, list, act) ->
                 if (list.isEmpty()) return@forEach
                 item { SectionTitle(title) }
                 items(list, key = { title + it.accountId + it.vaultId + it.id }) { w ->
@@ -692,20 +700,32 @@ fun WatchtowerScreen() {
                         Monogram(w.title, 34)
                         Column(Modifier.weight(1f)) {
                             Text(w.title.ifEmpty { t("Untitled") }, color = P.fg, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content))
-                            Text(if (w.reusedWith > 0u) t("Used in {n} other items", "n" to w.reusedWith.toLong()) else w.subtitle, color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
+                            Text(if (w.reusedWith > 0u && act == WatchAct.Change) t("Used in {n} other items", "n" to w.reusedWith.toLong()) else w.subtitle, color = P.muted, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
                         }
-                        if (fixable && canEdit(w)) TextButton(onClick = { fix(w) }) { Text(t("Change")) }
+                        if (canEdit(w)) when (act) {
+                            WatchAct.Change -> TextButton(onClick = { fix(w) }) { Text(t("Change")) }
+                            WatchAct.Dismiss, WatchAct.ShowAgain -> {
+                                val off = act == WatchAct.Dismiss
+                                val name = w.title.ifEmpty { t("Untitled") }
+                                // The visible text stays the button's name; the action says which item it's for.
+                                val label = if (off) t("Stop suggesting two-factor for {title}", "title" to name) else t("Suggest two-factor for {title} again", "title" to name)
+                                TextButton(
+                                    onClick = { model.dismissTwoFactor(ItemRef(w.accountId, w.vaultId, w.id), w.title, off) },
+                                    enabled = "dismiss/${w.accountId}/${w.vaultId}/${w.id}" !in model.running,
+                                    modifier = Modifier.semantics { onClick(label = label, action = null) },
+                                ) { Text(if (off) t("Dismiss") else t("Show again")) }
+                            }
+                            WatchAct.None -> {}
+                        }
                     }
-                }
-            }
-            if (model.watch.isEmpty() && breached.isEmpty() && (!breachCheck || breachKnown)) item {
-                Row(Modifier.padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Rounded.Shield, null, tint = P.accent); Text(t("Nothing to fix. Nice."), color = P.accent)
                 }
             }
         }
     }
 }
+
+/** What a Watchtower row's button does: a new password, or two-factor no longer (or again) suggested. */
+private enum class WatchAct { None, Change, Dismiss, ShowAgain }
 
 @Composable
 private fun Stat(label: String, n: Int?, modifier: Modifier) {

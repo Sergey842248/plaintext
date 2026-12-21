@@ -24,6 +24,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.AccountInfo
+import uniffi.plaintext_ffi.Finding
 import uniffi.plaintext_ffi.ImportFormat
 import uniffi.plaintext_ffi.ImportResult
 import uniffi.plaintext_ffi.InboxEntry
@@ -187,6 +188,8 @@ class Model(val context: Context) {
     var vaults by mutableStateOf(listOf<VaultInfo>())
     var items by mutableStateOf(listOf<ItemSummary>())
     var watch by mutableStateOf(listOf<WatchItem>())
+    /** The two-factor notes dismissed, for Watchtower's Dismissed group with Show again. */
+    var dismissed by mutableStateOf(listOf<WatchItem>())
     var inbox by mutableStateOf(mapOf<String, List<InboxEntry>>())
     /** Passwords found in breaches, by item key, once the check ran. */
     var breached by mutableStateOf(mapOf<String, ULong>())
@@ -917,7 +920,7 @@ class Model(val context: Context) {
         bannerUnsent = null
         bannerLeave = null
         idleJob?.cancel()
-        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); kinds = emptyList(); tags = emptyList()
+        accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); dismissed = emptyList(); kinds = emptyList(); tags = emptyList()
         inbox = emptyMap(); breached = emptyMap()
         stack.clear()
         // What a file holds (its vaults' names) goes; an import still running carries on.
@@ -1006,6 +1009,7 @@ class Model(val context: Context) {
         reviewing?.let { r -> if (warning(r.account, r.vault) != r.warning) reviewing = null }
         vaults = core.vaults()
         watch = core.watchtower()
+        dismissed = core.watchtowerDismissed().filter { Finding.NO_TWO_FACTOR in it.findings }
         val every = core.items(null, null, "", false)
         val (k, tg) = kindsAndTags(every.map { it.kind to it.tags }, itemKinds().map { it.id })
         kinds = k
@@ -1311,6 +1315,17 @@ class Model(val context: Context) {
         stack.removeAll { it is Route.Item && it.ref == ref }
         reload()
         flash(t("Moved {title} to Recently Deleted", "title" to title.ifEmpty { t("Untitled") })) { restore(ref) }
+    }
+
+    /** Stop suggesting two-factor for an item, on every device, with Undo on the toast; or suggest it again
+     *  (UI.md "Watchtower" → Dismissing). Saved with the item, without a new version. */
+    fun dismissTwoFactor(ref: ItemRef, title: String, dismissed: Boolean): Unit = act("dismiss/${ref.key}") {
+        val e = epoch
+        call { it.setDismissed(ref.account, ref.vault, ref.item, Finding.NO_TWO_FACTOR, dismissed) }
+        // Locked meanwhile: nothing to show.
+        if (epoch != e) return@act
+        reload()
+        if (dismissed) flash(t("Stopped suggesting two-factor for {title}", "title" to title.ifEmpty { t("Untitled") })) { dismissTwoFactor(ref, title, false) }
     }
 
     /** Delete the selection at once (`trash_batch`: one pull and one push per vault), with one Undo for all of them. */

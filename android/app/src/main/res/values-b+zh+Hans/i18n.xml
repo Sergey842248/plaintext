@@ -41,6 +41,7 @@
     <plurals name="t_d1460b00280d">
         <item quantity="other">已添加或编辑：{items} 及另外 {n} 项</item>
     </plurals>
+    <string name="t_b585c872b101">已添加到收藏</string>
     <string name="t_ee418dc2aa84">添加于 {date}</string>
     <string name="t_d70f93df5e8f">地址</string>
     <string name="t_5318640882f2">1 小时后</string>
@@ -69,10 +70,13 @@
     <string name="t_ac6f56a4ad5a">在链接到期之前，任何拥有此链接的人都能看到此项目。密钥就在链接本身中，因此服务器无法读取此项目。</string>
     <string name="t_97a628ce7f6e">改为在我的服务器页面上批准</string>
     <string name="t_2621c6fd51a5">归档</string>
+    <string name="t_eddc813f35b1">已归档</string>
     <string name="t_518a3257fa7e">先询问我</string>
     <string name="t_d5424ef7ede9">请让 {name} 在其设备上打开“验证”。</string>
     <string name="t_dee23d692629">在 {host}</string>
     <string name="t_88efa0d5119a">已附加 {name}</string>
+    <string name="t_30d333dd6520">已添加附件“{name}”</string>
+    <string name="t_c4187adc66ee">已移除附件“{name}”</string>
     <string name="t_6771ade6e896">附件</string>
     <string name="t_acb68a86a803">附件最大可为 64 MB。</string>
     <string name="t_b5eb447bf7e3">自动锁定</string>
@@ -164,7 +168,9 @@
     <plurals name="t_41bd4d1b0345">
         <item quantity="other">创建 {n} 个保险库并导入</item>
     </plurals>
+    <string name="t_accf40c89baa">已创建</string>
     <string name="t_c5c0a2aa16bb">创建于 {created} · 更新于 {updated}</string>
+    <string name="t_5be0d11b94b1">创建于 {date}</string>
     <string name="t_8bede3eae88d">凭据</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange 目前不可用。请重试，或从旧密码管理器导出文件并在这里导入。</string>
@@ -183,6 +189,8 @@
     <string name="t_1753c2061c67">删除账户</string>
     <string name="t_9c02b4c6ff2f">永久删除</string>
     <string name="t_a9661e7d084d">删除团队</string>
+    <string name="t_aa6962386145">删除 {site} 的通行密钥</string>
+    <string name="t_cd01127c8e8c">删除 {site} 的通行密钥？</string>
     <string name="t_7e48e97344a6">删除“{team}”？</string>
     <string name="t_1828a843f74a">永久删除“{title}”？</string>
     <string name="t_6ac1743ec1b5">删除的项目会进入“最近删除”</string>
@@ -196,6 +204,7 @@
     <string name="t_fa8fc0432141">放弃更改</string>
     <string name="t_4cd0172b9fca">放弃你的更改？</string>
     <string name="t_70afe9eff3f2">忽略</string>
+    <string name="t_e8db5f4582e5">已忽略</string>
     <string name="t_e214b8a29923">文档</string>
     <string name="t_687c82861c95">文档</string>
     <string name="t_5fd18784d69b">不要再次从该应用导入：否则项目会被重复添加。</string>
@@ -211,9 +220,9 @@
     <string name="t_9afe24a7846e">丢弃后会重新从服务器下载该保险库。请先把想保留的内容复制出来。</string>
     <string name="t_212a304f67fc">每个恢复码可代替安全密钥登录一次。请现在就把它们写下来，并与安全密钥分开存放：它们不会再次显示。</string>
     <string name="t_d68f88450b31">每次启动时，它都会等你在收件箱中允许</string>
-    <string name="t_94876667cbe5">早期版本</string>
     <string name="t_5301648dcf6b">编辑</string>
     <string name="t_18466dfaa7f0">编辑和删除</string>
+    <string name="t_978e8c33224d">已编辑</string>
     <string name="t_84add5b29527">电子邮件</string>
     <string name="t_edd7b6fb8191">紧急工具包</string>
     <string name="t_1ba3db159344">紧急工具包已保存</string>
@@ -243,6 +252,8 @@
     <string name="t_f5407c9a3e18">在应用和浏览器中填充密码</string>
     <string name="t_f4e10322b80d">填充此登录信息？</string>
     <string name="t_b1c9737f638b">填充“{title}”？</string>
+    <string name="t_37cc1a81e54d">在其网址所在网站的任意子域名上填充</string>
+    <string name="t_97f5edb1f4db">仅在其网址上填充</string>
     <string name="t_df251b06eefd">查找</string>
     <string name="t_fed4c9053d8c">密钥指纹</string>
     <string name="t_bd76e4f3a38c">请先完成 Plaintext 的登录。</string>
@@ -277,6 +288,7 @@
     <string name="t_b3bbd8383ef3">隐藏备注，直到手动显示</string>
     <string name="t_e40123b4e787">隐藏密码</string>
     <string name="t_723d93df3d2d">隐藏{label}</string>
+    <string name="t_90ccd6497400">历史记录</string>
     <string name="t_9dfa561d1653">将安全密钥贴近手机背面，或将它插入并在它闪烁时触摸它。</string>
     <string name="t_765da6aa6646">将安全密钥贴近手机背面，或将它插入并在它闪烁时触摸它。</string>
     <string name="t_c983a1551dcb">主机名</string>
@@ -445,6 +457,9 @@
     <string name="t_fbc0fa8650f1">未验证</string>
     <string name="t_ae8be8340a0c">尚未验证</string>
     <string name="t_70440046a3dc">备注</string>
+    <string name="t_2d1d59358f8d">已编辑备注</string>
+    <string name="t_754f76cc3889">已隐藏备注</string>
+    <string name="t_d264997cd837">已取消隐藏备注</string>
     <string name="t_4481948392a8">无</string>
     <string name="t_978fd3f76cbc">此保险库中还没有任何活动。</string>
     <string name="t_ede1ba2f3e54">这里还没有内容。</string>
@@ -453,9 +468,11 @@
     <string name="t_ab0ad98c7af0">没有需要修复的问题。很好。</string>
     <string name="t_a306424a5f2c">没有导入任何内容。</string>
     <string name="t_e9da9deeb92d">没有可丢弃的内容了</string>
+    <string name="t_896a1f8b5134">当前 · {date}</string>
     <string name="t_b7baa1d40c4e">号码</string>
     <string name="t_9ce3bd4224c8">好</string>
     <string name="t_5ea1f83d38b9">职业</string>
+    <string name="t_dd2f5bcae1a7">保留的最早版本</string>
     <string name="t_e33508097a0c">在已登录此账户的手机、平板电脑或电脑上，打开“设置”，选择该账户，然后选择“添加设备”→“在新设备上扫描码”。你的密码留在这里：接下来你会在这里输入它。</string>
     <string name="t_32e4d00efb70">在新设备上选择“登录”，然后选择“显示一个码供扫描”，再在这里扫描它。</string>
     <string name="t_06e8db73020b">在新设备上选择“登录”，然后选择“显示一个码供扫描”。</string>
@@ -476,11 +493,15 @@
     <string name="t_f7efa82ae57c">请打开 Plaintext 并重新登录。</string>
     <string name="t_adc40633dcb5">请先打开 Plaintext 并登录。</string>
     <string name="t_ef1fb3944d85">用{name}打开 Plaintext，无需每次输入密码。这不会存储你的密码；密钥保存在此手机的安全硬件中。</string>
+    <string name="t_dc6c9d5d4976">打开此版本</string>
     <string name="t_26db1e94e3de">或使用恢复码</string>
     <string name="t_9f45bca90edf">或者显示此设备的码。在新设备上选择“扫描紧急工具包或其他设备”。</string>
     <string name="t_8834f28507a4">其他登录信息</string>
     <string name="t_51e174d34b4b">所有者不能设置到期时间；请改为授予其带到期时间的编辑权限。</string>
     <string name="t_3adadd31e712">PIN 码</string>
+    <string name="t_20fc1dc97060">通行密钥已删除</string>
+    <string name="t_8bd4eac13adf">已添加 {site} 的通行密钥</string>
+    <string name="t_135d13c07aec">已移除 {site} 的通行密钥</string>
     <string name="t_caab7827ab32">通行密钥</string>
     <string name="t_d5ed1ca0e308">护照</string>
     <string name="t_0104e8a18033">护照</string>
@@ -522,6 +543,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext 已锁定。</string>
     <string name="t_f8123171f04e">Plaintext 是你的自动填充服务。要切换到其他服务，请在系统设置中查找“自动填充服务”。</string>
+    <string name="t_d3332f5bd84b">Plaintext 会保留最近的 10 个版本。</string>
     <string name="t_64b9f0bd37a1">Plaintext 在填充登录信息之前锁定了。请重试。</string>
     <string name="t_01cc21d52c83">Plaintext 在列出你的登录选项之前锁定了。请重试。</string>
     <string name="t_d0ccb4d6cbce">Plaintext 在显示新安全密钥的恢复码之前锁定了。请在“设置”→你的账户中生成新的恢复码。</string>
@@ -569,18 +591,22 @@
     <string name="t_585740a39783">移除网站</string>
     <string name="t_df7193a589dc">移除 {name}</string>
     <string name="t_b085591b6ff2">移除 {name}？</string>
+    <string name="t_5d16db35e0b0">已从收藏中移除</string>
     <string name="t_122ea8638f1b">已移除 {name}</string>
     <string name="t_2748ed8341d5">正在从原位置移除它们…</string>
     <string name="t_d3f4cb898fbe">重命名</string>
     <string name="t_d80d065a0f20">重命名标签</string>
     <string name="t_1daf33401661">重命名标签…</string>
     <string name="t_1dad293c66a9">重命名保险库</string>
+    <string name="t_456718484248">已重命名（原名“{title}”）</string>
     <plurals name="t_308beb410db4">
         <item quantity="other">已在 {n} 个项目上重命名标签</item>
     </plurals>
     <string name="t_55dcb1c9b53e">替换为新密码</string>
     <string name="t_37cd843309f4">正在更换保险库密钥…</string>
     <string name="t_3cbe6d6b9a8d">恢复</string>
+    <string name="t_fe05647532ab">恢复 {date} 的版本</string>
+    <string name="t_54a694543dfe">恢复…</string>
     <string name="t_103b12dc9446">重复使用</string>
     <string name="t_e6fde54b2329">重复使用的密码</string>
     <string name="t_277b4877e557">显示{label}</string>
@@ -664,6 +690,7 @@
     <string name="t_d97d1ee339e4">显示</string>
     <string name="t_b2209deb9d92">显示一个码供扫描</string>
     <string name="t_e4e9cfccd8d5">显示新码</string>
+    <string name="t_60174b8740a1">再次显示</string>
     <string name="t_cff6ee0b2729">在键盘上显示登录信息</string>
     <string name="t_044b852f30b6">显示密码</string>
     <string name="t_ec2cd05235df">显示此码</string>
@@ -707,10 +734,12 @@
     <string name="t_9e253470c876">停止</string>
     <string name="t_1237ec71603e">停止导入</string>
     <string name="t_1d4ab3bd8cf7">停止导入？</string>
+    <string name="t_5026a560d812">停止为“{title}”建议双重验证</string>
     <string name="t_2e9e7642a979">停止等待</string>
     <plurals name="t_1371180c4633">
         <item quantity="other">已在 {n} 个项目中的第 {done} 个之后停止</item>
     </plurals>
+    <string name="t_c541f1c79fbf">已停止为“{title}”建议双重验证</string>
     <string name="t_1ad8de09cbe6">将在此项目之后停止…</string>
     <string name="t_cf8468705371">强</string>
     <string name="t_d6981f74767d">订阅</string>
@@ -731,10 +760,13 @@
     <plurals name="t_9d533a73a220">
         <item quantity="other">订阅：每 {n} 年 {price}</item>
     </plurals>
+    <string name="t_c845143288d9">再次为“{title}”建议双重验证</string>
     <string name="t_d21476b25a38">与已登录的设备互扫码，或扫描紧急工具包上的码。\n\n身边没有其他设备？请输入工具包上的秘密密钥。加上你的密码，新设备只需要这些。</string>
     <string name="t_22ad664e9eb9">符号</string>
     <string name="t_e5d1e07dc16c">正在同步 {name}…</string>
     <string name="t_221ca63005ea">正在同步…</string>
+    <string name="t_766134411e68">已添加标签 #{tag}</string>
+    <string name="t_c2090ade3360">已移除标签 #{tag}</string>
     <string name="t_848eed0fbd54">标签</string>
     <string name="t_ea127dce49e5">收回</string>
     <string name="t_7061690be26e">收回 {vault}</string>
@@ -771,6 +803,7 @@
     <string name="t_b23803cbd935">批准页面已恢复可用</string>
     <string name="t_b667139400c0">由运行此服务器的人设定的代码，以免他人抢先占用。</string>
     <string name="t_1c4fd9febc4c">该文件未加密：任何打开它的人都能读取其中的每个密码。请在需要的地方导入后将其删除。</string>
+    <string name="t_a22e8698306b">项目会恢复到当时的状态。它现在的内容会保留在历史记录中。</string>
     <string name="t_a634e2aa8ae6">安全密钥拒绝了请求。请重试。</string>
     <string name="t_672016694b64">该安全密钥没有说明是其中哪个登录凭据作出了响应。请重试。</string>
     <string name="t_69f445d2637d">安全密钥拒绝了请求（{error}）。请重试。</string>
@@ -857,9 +890,11 @@
     <string name="t_bd0299a63ac9">此保险库在此期间发生了更改。请重试。</string>
     <string name="t_da8cd8beacda">此保险库又与你共享了。请同步，看看这些更改能否发送。</string>
     <string name="t_3f0c26659f3f">此保险库不是由该智能体的所有者共享的，因此该智能体不信任它。</string>
+    <string name="t_22dbc634c4d1">无法读取此版本。</string>
     <string name="t_7021bbcd1b20">此网址未使用 https。</string>
     <string name="t_6446b48a7c84">勾选它可以使用的保险库，然后选择它在每个保险库中可以做什么。</string>
     <string name="t_768e0c1c6957">标题</string>
+    <string name="t_c39a969ac23a">已添加标题</string>
     <string name="t_a7295b1d19fe">标题、用户名、网站、标签和字段名称</string>
     <string name="t_11c3766ce901">连续输错 PIN 码的次数过多。请将安全密钥移开或拔出，然后重试。</string>
     <string name="t_153bc11b75f6">作为账户密码太弱了。请加长它，或添加数字或符号。</string>
@@ -876,8 +911,10 @@
     <string name="t_9ebde3ece742">开启生物识别解锁</string>
     <string name="t_953820d79f12">可启用双重验证</string>
     <string name="t_3deb74565196">类型</string>
+    <string name="t_3578742a9510">已更改类型</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">取消归档</string>
+    <string name="t_0cfdd086f84f">已取消归档</string>
     <string name="t_b35f3b2dda1b">下划线</string>
     <string name="t_39fc72124884">撤销</string>
     <string name="t_de9bba0f47a0">取消收藏</string>
@@ -920,6 +957,7 @@
     <string name="t_dda6ac27b9d3">验证</string>
     <string name="t_7efd55919dba">验证 {name}</string>
     <string name="t_2da600bf9404">版本</string>
+    <string name="t_b126169f50f9">{date} 的版本</string>
     <string name="t_df871c57612a">已恢复该版本</string>
     <string name="t_f29a407c9a25">正在等待你的另一台设备…</string>
     <string name="t_d6607aae7f9b">钱包地址</string>
@@ -928,7 +966,11 @@
     <string name="t_8bfada821419">弱</string>
     <string name="t_a1a61d9615fc">弱密码</string>
     <string name="t_2e8a57cc5c47">网站</string>
+    <string name="t_f2cb51bcf873">已添加网站</string>
+    <string name="t_14b9cd180259">已更改网站</string>
     <string name="t_6461fc58e3ac">网站图标</string>
+    <string name="t_eda00cda67d8">已移除网站</string>
+    <string name="t_0590efd96a12">已更改多个网站</string>
     <string name="t_70cc44518639">它可以查看的内容、比较值和标签限制，只在 Plaintext 自己的工具中有效。它的密钥能打开每个完整的保险库，因此它自己的代码可以读取其中的所有内容。</string>
     <string name="t_01708aeb7ff2">团队付费所购买的席位。要减到少于当前成员人数，请先移除成员。</string>
     <string name="t_45dda0cb4d44">你的保险库在哪里？</string>
@@ -953,6 +995,7 @@
     <string name="t_8bc8a7f88b26">你又可以写入此保险库了，因此这些更改会在下次同步时发送。</string>
     <string name="t_984843f4f19d">你自己也算一个。</string>
     <string name="t_bf5c5caac787">你自己也算一个。在 Plaintext Cloud 上，每个席位每月 $0.99 或每年 $3.49。</string>
+    <string name="t_361d712463a5">你将无法在任何设备上用它登录该网站。此操作无法撤销。</string>
     <string name="t_68eb769c1b62">你是它唯一的所有者：其他人仍会保留它，但再也没有人能向其中添加共享对象或更换其密钥。</string>
     <string name="t_0338b953c66d">你不是此保险库的成员。</string>
     <string name="t_d55379d872fb">你无法退出账户保险库：其中存有你的 Plaintext 账户登录信息及其秘密密钥。</string>
@@ -1109,11 +1152,20 @@
     <plurals name="t_326c4781ebe0">
         <item quantity="other">有 {n} 个项目已在那里。</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="other">有 {n} 个通行密钥无法导入。</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="other">已付费 {n} 个席位</item>
     </plurals>
     <plurals name="t_7b957b09b0f9">
         <item quantity="other">剩余 {n} 秒</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="other">已添加 {n} 个网站</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="other">已移除 {n} 个网站</item>
     </plurals>
     <string name="t_9f879980b34a">{owner} 的团队“{team}”邀请你加入。</string>
     <string name="t_bd85122037e3">{plan}，已于 {date} 结束</string>
@@ -1127,4 +1179,7 @@
     <string name="t_9fa9d6dae7bd">“{title}”在这里没有可填充的内容。</string>
     <string name="t_71fc7c2f1ae9">{title}：你只能查看它所在的保险库。</string>
     <string name="t_816bdf6d26c8">{title}：{error}</string>
+    <string name="t_b36a15ad77bf">已添加 {what}</string>
+    <string name="t_48ab17465534">已更改 {what}</string>
+    <string name="t_c95fd75cf0e3">已移除 {what}</string>
 </resources>

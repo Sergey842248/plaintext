@@ -42,6 +42,7 @@
         <item quantity="one">जोड़े या बदले गए: {items} और {n} अन्य</item>
         <item quantity="other">जोड़े या बदले गए: {items} और {n} अन्य</item>
     </plurals>
+    <string name="t_b585c872b101">पसंदीदा में जोड़ा गया</string>
     <string name="t_ee418dc2aa84">{date} को जोड़ी गई</string>
     <string name="t_d70f93df5e8f">पता</string>
     <string name="t_5318640882f2">1 घंटे के बाद</string>
@@ -70,10 +71,13 @@
     <string name="t_ac6f56a4ad5a">जिसके पास भी यह लिंक है, वह इसकी समय-सीमा खत्म होने तक यह आइटम देख सकता है। कुंजी लिंक में ही है, इसलिए सर्वर आइटम को पढ़ नहीं सकता।</string>
     <string name="t_97a628ce7f6e">इसके बजाय मेरे सर्वर के पेज पर मंज़ूर करें</string>
     <string name="t_2621c6fd51a5">आर्काइव</string>
+    <string name="t_eddc813f35b1">आर्काइव किया गया</string>
     <string name="t_518a3257fa7e">पहले मुझसे पूछें</string>
     <string name="t_d5424ef7ede9">{name} से कहें कि वे अपने डिवाइस पर सत्यापित करें खोलें।</string>
     <string name="t_dee23d692629">{host} पर</string>
     <string name="t_88efa0d5119a">{name} अटैच किया गया</string>
+    <string name="t_30d333dd6520">अटैचमेंट “{name}” जोड़ा गया</string>
+    <string name="t_c4187adc66ee">अटैचमेंट “{name}” हटाया गया</string>
     <string name="t_6771ade6e896">अटैचमेंट</string>
     <string name="t_acb68a86a803">अटैचमेंट ज़्यादा से ज़्यादा 64 MB के हो सकते हैं।</string>
     <string name="t_b5eb447bf7e3">ऑटो-लॉक</string>
@@ -168,7 +172,9 @@
         <item quantity="one">{n} वॉल्ट बनाएं और इंपोर्ट करें</item>
         <item quantity="other">{n} वॉल्ट बनाएं और इंपोर्ट करें</item>
     </plurals>
+    <string name="t_accf40c89baa">बनाया गया</string>
     <string name="t_c5c0a2aa16bb">{created} को बनाया गया · {updated} को अपडेट किया गया</string>
+    <string name="t_5be0d11b94b1">{date} को बनाया गया</string>
     <string name="t_8bede3eae88d">क्रेडेंशियल</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange अभी उपलब्ध नहीं है। फिर से कोशिश करें, या अपने पुराने पासवर्ड मैनेजर से कोई फ़ाइल एक्सपोर्ट करके यहां इंपोर्ट करें।</string>
@@ -187,6 +193,8 @@
     <string name="t_1753c2061c67">खाता मिटाएं</string>
     <string name="t_9c02b4c6ff2f">हमेशा के लिए मिटाएं</string>
     <string name="t_a9661e7d084d">टीम मिटाएं</string>
+    <string name="t_aa6962386145">{site} की पासकी मिटाएं</string>
+    <string name="t_cd01127c8e8c">{site} की पासकी मिटाएं?</string>
     <string name="t_7e48e97344a6">{team} मिटाएं?</string>
     <string name="t_1828a843f74a">{title} को हमेशा के लिए मिटाएं?</string>
     <string name="t_6ac1743ec1b5">मिटाए गए आइटम हाल ही में मिटाए गए में जाते हैं</string>
@@ -200,6 +208,7 @@
     <string name="t_fa8fc0432141">बदलाव छोड़ें</string>
     <string name="t_4cd0172b9fca">अपने बदलाव छोड़ दें?</string>
     <string name="t_70afe9eff3f2">खारिज करें</string>
+    <string name="t_e8db5f4582e5">खारिज किए गए</string>
     <string name="t_e214b8a29923">दस्तावेज़</string>
     <string name="t_687c82861c95">दस्तावेज़</string>
     <string name="t_5fd18784d69b">उस ऐप से फिर से इंपोर्ट न करें: इससे आइटम दो बार जुड़ जाएंगे।</string>
@@ -216,9 +225,9 @@
     <string name="t_9afe24a7846e">इन्हें छोड़ने पर वॉल्ट सर्वर से फिर से डाउनलोड होगा। जो कुछ रखना चाहते हैं, उसे पहले कॉपी कर लें।</string>
     <string name="t_212a304f67fc">हर कोड आपकी सुरक्षा कुंजी की जगह एक बार साइन इन करता है। इन्हें अभी लिख लें और अपनी सुरक्षा कुंजियों से अलग रखें: ये फिर नहीं दिखाए जाएंगे।</string>
     <string name="t_d68f88450b31">हर बार शुरू होने पर, यह इंतज़ार करता है कि आप इनबॉक्स में इसे अनुमति दें</string>
-    <string name="t_94876667cbe5">पिछले वर्शन</string>
     <string name="t_5301648dcf6b">बदलें</string>
     <string name="t_18466dfaa7f0">बदलें और मिटाएं</string>
+    <string name="t_978e8c33224d">बदला गया</string>
     <string name="t_84add5b29527">ईमेल</string>
     <string name="t_edd7b6fb8191">इमरजेंसी किट</string>
     <string name="t_1ba3db159344">इमरजेंसी किट सेव हो गई</string>
@@ -248,6 +257,8 @@
     <string name="t_f5407c9a3e18">ऐप और ब्राउज़र में पासवर्ड भरें</string>
     <string name="t_f4e10322b80d">यह लॉगिन भरें?</string>
     <string name="t_b1c9737f638b">{title} भरें?</string>
+    <string name="t_37cc1a81e54d">अपनी वेबसाइट की साइटों पर कहीं भी भरता है</string>
+    <string name="t_97f5edb1f4db">सिर्फ़ अपनी सटीक वेबसाइट पर भरता है</string>
     <string name="t_df251b06eefd">ढूंढें</string>
     <string name="t_fed4c9053d8c">कुंजी फ़िंगरप्रिंट</string>
     <string name="t_bd76e4f3a38c">पहले Plaintext में साइन इन पूरा करें।</string>
@@ -282,6 +293,7 @@
     <string name="t_b3bbd8383ef3">दिखाने तक नोट छिपाकर रखें</string>
     <string name="t_e40123b4e787">पासवर्ड छिपाएं</string>
     <string name="t_723d93df3d2d">{label} छिपाएं</string>
+    <string name="t_90ccd6497400">इतिहास</string>
     <string name="t_9dfa561d1653">सुरक्षा कुंजी को फ़ोन के पीछे लगाएं, या उसे प्लग इन करें और ब्लिंक करने पर छुएं।</string>
     <string name="t_765da6aa6646">अपनी सुरक्षा कुंजी को फ़ोन के पीछे लगाएं, या उसे प्लग इन करें और ब्लिंक करने पर छुएं।</string>
     <string name="t_c983a1551dcb">होस्टनेम</string>
@@ -454,6 +466,9 @@
     <string name="t_fbc0fa8650f1">सत्यापित नहीं</string>
     <string name="t_ae8be8340a0c">अभी सत्यापित नहीं</string>
     <string name="t_70440046a3dc">नोट</string>
+    <string name="t_2d1d59358f8d">नोट बदले गए</string>
+    <string name="t_754f76cc3889">नोट छिपाए गए</string>
+    <string name="t_d264997cd837">नोट अब छिपे नहीं</string>
     <string name="t_4481948392a8">कुछ नहीं</string>
     <string name="t_978fd3f76cbc">इस वॉल्ट में अभी तक कुछ नहीं हुआ है।</string>
     <string name="t_ede1ba2f3e54">यहां अभी कुछ नहीं है।</string>
@@ -462,9 +477,11 @@
     <string name="t_ab0ad98c7af0">ठीक करने को कुछ नहीं है। बढ़िया।</string>
     <string name="t_a306424a5f2c">कुछ भी इंपोर्ट नहीं हुआ।</string>
     <string name="t_e9da9deeb92d">छोड़ने को कुछ नहीं बचा था</string>
+    <string name="t_896a1f8b5134">अभी · {date}</string>
     <string name="t_b7baa1d40c4e">नंबर</string>
     <string name="t_9ce3bd4224c8">ठीक है</string>
     <string name="t_5ea1f83d38b9">पेशा</string>
+    <string name="t_dd2f5bcae1a7">रखा गया सबसे पुराना वर्शन</string>
     <string name="t_e33508097a0c">जिस फ़ोन, टैबलेट या कंप्यूटर पर इस खाते से साइन इन है, उस पर सेटिंग खोलें, खाता चुनें, फिर डिवाइस जोड़ें → नए डिवाइस पर कोड स्कैन करें। आपका पासवर्ड यहीं रहता है: आप उसे आगे लिखेंगे।</string>
     <string name="t_32e4d00efb70">नए डिवाइस पर साइन इन करें चुनें, फिर स्कैन करने के लिए कोड दिखाएं, और उसे यहां स्कैन करें।</string>
     <string name="t_06e8db73020b">नए डिवाइस पर साइन इन करें चुनें, फिर स्कैन करने के लिए कोड दिखाएं।</string>
@@ -485,11 +502,15 @@
     <string name="t_f7efa82ae57c">Plaintext खोलें और फिर से साइन इन करें।</string>
     <string name="t_adc40633dcb5">पहले Plaintext खोलें और साइन इन करें।</string>
     <string name="t_ef1fb3944d85">हर बार अपना पासवर्ड लिखने के बजाय {name} इस्तेमाल करके Plaintext खोलें। इससे आपका पासवर्ड स्टोर नहीं होता; कुंजियां इस फ़ोन के सुरक्षित हार्डवेयर में रहती हैं।</string>
+    <string name="t_dc6c9d5d4976">यह वर्शन खोलें</string>
     <string name="t_26db1e94e3de">या रिकवरी कोड</string>
     <string name="t_9f45bca90edf">या इस डिवाइस का कोड दिखाएं। नए डिवाइस पर अपनी इमरजेंसी किट या दूसरा डिवाइस स्कैन करें चुनें।</string>
     <string name="t_8834f28507a4">दूसरे लॉगिन</string>
     <string name="t_51e174d34b4b">मालिकों के लिए समय-सीमा तय नहीं की जा सकती; इसके बजाय उन्हें समय-सीमा के साथ बदलाव करने का एक्सेस दें।</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">पासकी मिटा दी गई</string>
+    <string name="t_8bd4eac13adf">{site} के लिए पासकी जोड़ी गई</string>
+    <string name="t_135d13c07aec">{site} के लिए पासकी हटाई गई</string>
     <string name="t_caab7827ab32">पासकी</string>
     <string name="t_d5ed1ca0e308">पासपोर्ट</string>
     <string name="t_0104e8a18033">पासपोर्ट</string>
@@ -533,6 +554,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext लॉक है।</string>
     <string name="t_f8123171f04e">Plaintext आपकी ऑटोफ़िल सेवा है। किसी दूसरी सेवा पर जाने के लिए, सिस्टम सेटिंग में “ऑटोमैटिक भरने की सेवा” ढूंढें।</string>
+    <string name="t_d3332f5bd84b">Plaintext पिछले 10 वर्शन रखता है।</string>
     <string name="t_64b9f0bd37a1">लॉगिन भरने से पहले Plaintext लॉक हो गया। फिर से कोशिश करें।</string>
     <string name="t_01cc21d52c83">आपके साइन-इन विकल्प दिखाने से पहले Plaintext लॉक हो गया। फिर से कोशिश करें।</string>
     <string name="t_d0ccb4d6cbce">आपकी नई सुरक्षा कुंजी के रिकवरी कोड दिखाने से पहले Plaintext लॉक हो गया। सेटिंग → आपका खाता में नए कोड बनाएं।</string>
@@ -581,12 +603,14 @@
     <string name="t_585740a39783">वेबसाइट हटाएं</string>
     <string name="t_df7193a589dc">{name} हटाएं</string>
     <string name="t_b085591b6ff2">{name} को हटाएं?</string>
+    <string name="t_5d16db35e0b0">पसंदीदा से हटाया गया</string>
     <string name="t_122ea8638f1b">{name} हटा दिया गया</string>
     <string name="t_2748ed8341d5">उन्हें पिछली जगह से हटाया जा रहा है…</string>
     <string name="t_d3f4cb898fbe">नाम बदलें</string>
     <string name="t_d80d065a0f20">टैग का नाम बदलें</string>
     <string name="t_1daf33401661">टैग का नाम बदलें…</string>
     <string name="t_1dad293c66a9">वॉल्ट का नाम बदलें</string>
+    <string name="t_456718484248">“{title}” से नाम बदला गया</string>
     <plurals name="t_308beb410db4">
         <item quantity="one">{n} आइटम पर टैग का नाम बदला गया</item>
         <item quantity="other">{n} आइटम पर टैग का नाम बदला गया</item>
@@ -594,6 +618,8 @@
     <string name="t_55dcb1c9b53e">नए पासवर्ड से बदलें</string>
     <string name="t_37cd843309f4">वॉल्ट की कुंजी बदली जा रही है…</string>
     <string name="t_3cbe6d6b9a8d">वापस लाएं</string>
+    <string name="t_fe05647532ab">{date} का वर्शन वापस लाएं</string>
+    <string name="t_54a694543dfe">वापस लाएं…</string>
     <string name="t_103b12dc9446">दोबारा इस्तेमाल</string>
     <string name="t_e6fde54b2329">दोबारा इस्तेमाल किए गए पासवर्ड</string>
     <string name="t_277b4877e557">{label} दिखाएं</string>
@@ -678,6 +704,7 @@
     <string name="t_d97d1ee339e4">दिखाएं</string>
     <string name="t_b2209deb9d92">स्कैन करने के लिए कोड दिखाएं</string>
     <string name="t_e4e9cfccd8d5">नया कोड दिखाएं</string>
+    <string name="t_60174b8740a1">फिर से दिखाएं</string>
     <string name="t_cff6ee0b2729">कीबोर्ड में लॉगिन दिखाएँ</string>
     <string name="t_044b852f30b6">पासवर्ड दिखाएं</string>
     <string name="t_ec2cd05235df">कोड दिखाएं</string>
@@ -722,11 +749,13 @@
     <string name="t_9e253470c876">रोकें</string>
     <string name="t_1237ec71603e">इंपोर्ट करना रोकें</string>
     <string name="t_1d4ab3bd8cf7">इंपोर्ट करना रोकें?</string>
+    <string name="t_5026a560d812">{title} के लिए टू-फ़ैक्टर का सुझाव देना बंद करें</string>
     <string name="t_2e9e7642a979">इंतज़ार बंद करें</string>
     <plurals name="t_1371180c4633">
         <item quantity="one">{n} में से {done} आइटम के बाद रोका गया</item>
         <item quantity="other">{n} में से {done} आइटम के बाद रोका गया</item>
     </plurals>
+    <string name="t_c541f1c79fbf">{title} के लिए टू-फ़ैक्टर का सुझाव देना बंद कर दिया गया</string>
     <string name="t_1ad8de09cbe6">इस आइटम के बाद रोका जा रहा है…</string>
     <string name="t_cf8468705371">मज़बूत</string>
     <string name="t_d6981f74767d">सब्सक्राइब करें</string>
@@ -751,10 +780,13 @@
         <item quantity="one">हर {n} वर्ष के लिए {price} में सब्सक्राइब करें</item>
         <item quantity="other">हर {n} वर्ष के लिए {price} में सब्सक्राइब करें</item>
     </plurals>
+    <string name="t_c845143288d9">{title} के लिए फिर से टू-फ़ैक्टर का सुझाव दें</string>
     <string name="t_d21476b25a38">किसी ऐसे डिवाइस के साथ कोड का आदान-प्रदान करें जिस पर पहले से साइन इन है, या अपनी इमरजेंसी किट पर दिया कोड स्कैन करें।\n\nआपके पास कोई दूसरा डिवाइस नहीं है? अपनी किट से सीक्रेट कुंजी लिखें। आपके पासवर्ड के साथ, नए डिवाइस को बस इतना ही चाहिए।</string>
     <string name="t_22ad664e9eb9">चिह्न</string>
     <string name="t_e5d1e07dc16c">{name} सिंक हो रहा है…</string>
     <string name="t_221ca63005ea">सिंक हो रहा है…</string>
+    <string name="t_766134411e68">टैग #{tag} जोड़ा गया</string>
+    <string name="t_c2090ade3360">टैग #{tag} हटाया गया</string>
     <string name="t_848eed0fbd54">टैग</string>
     <string name="t_ea127dce49e5">वापस लें</string>
     <string name="t_7061690be26e">{vault} वापस लें</string>
@@ -791,6 +823,7 @@
     <string name="t_b23803cbd935">मंज़ूरी पेज फिर से काम करता है</string>
     <string name="t_b667139400c0">वह कोड जो इस सर्वर को चलाने वाले व्यक्ति ने सेट किया है, ताकि कोई और इसे पहले अपने नाम न कर सके।</string>
     <string name="t_1c4fd9febc4c">यह फ़ाइल एन्क्रिप्ट नहीं है: जो भी इसे खोलेगा, वह इसका हर पासवर्ड पढ़ सकता है। इसे जहां ज़रूरत हो वहां इंपोर्ट करें, फिर मिटा दें।</string>
+    <string name="t_a22e8698306b">आइटम वैसा हो जाता है जैसा तब था। अभी जो है, वह उसके इतिहास में रहता है।</string>
     <string name="t_a634e2aa8ae6">सुरक्षा कुंजी ने मना कर दिया। फिर से कोशिश करें।</string>
     <string name="t_672016694b64">सुरक्षा कुंजी ने नहीं बताया कि उसके किस लॉगिन ने जवाब दिया। फिर से कोशिश करें।</string>
     <string name="t_69f445d2637d">सुरक्षा कुंजी ने इनकार कर दिया ({error})। फिर से कोशिश करें।</string>
@@ -879,9 +912,11 @@
     <string name="t_bd0299a63ac9">इस बीच यह वॉल्ट बदल गया। फिर से कोशिश करें।</string>
     <string name="t_da8cd8beacda">यह वॉल्ट फिर से आपके साथ शेयर किया गया है। ये बदलाव भेजे जा सकते हैं या नहीं, यह देखने के लिए सिंक करें।</string>
     <string name="t_3f0c26659f3f">यह वॉल्ट इस एजेंट के मालिक ने शेयर नहीं किया था, इसलिए एजेंट इस पर भरोसा नहीं करता।</string>
+    <string name="t_22dbc634c4d1">यह वर्शन पढ़ा नहीं जा सकता।</string>
     <string name="t_7021bbcd1b20">इस वेबसाइट का पता https इस्तेमाल नहीं करता।</string>
     <string name="t_6446b48a7c84">वे वॉल्ट चुनें जिन्हें यह इस्तेमाल कर सकता है, फिर हर एक के लिए चुनें कि यह उसमें क्या कर सकता है।</string>
     <string name="t_768e0c1c6957">शीर्षक</string>
+    <string name="t_c39a969ac23a">शीर्षक जोड़ा गया</string>
     <string name="t_a7295b1d19fe">शीर्षक, उपयोगकर्ता नाम, वेबसाइट, टैग और फ़ील्ड के नाम</string>
     <string name="t_11c3766ce901">लगातार बहुत ज़्यादा गलत PIN डाले गए। सुरक्षा कुंजी हटाएं या अनप्लग करें, फिर से कोशिश करें।</string>
     <string name="t_153bc11b75f6">आपके खाते के पासवर्ड के लिए यह बहुत कमज़ोर है। इसे लंबा करें या अंक या चिह्न जोड़ें।</string>
@@ -899,8 +934,10 @@
     <string name="t_9ebde3ece742">बायोमेट्रिक अनलॉक चालू करें</string>
     <string name="t_953820d79f12">टू-फ़ैक्टर उपलब्ध है</string>
     <string name="t_3deb74565196">प्रकार</string>
+    <string name="t_3578742a9510">प्रकार बदला गया</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">आर्काइव से निकालें</string>
+    <string name="t_0cfdd086f84f">आर्काइव से निकाला गया</string>
     <string name="t_b35f3b2dda1b">अंडरस्कोर</string>
     <string name="t_39fc72124884">पहले जैसा करें</string>
     <string name="t_de9bba0f47a0">पसंदीदा से हटाएं</string>
@@ -944,6 +981,7 @@
     <string name="t_dda6ac27b9d3">सत्यापित करें</string>
     <string name="t_7efd55919dba">{name} को सत्यापित करें</string>
     <string name="t_2da600bf9404">वर्शन</string>
+    <string name="t_b126169f50f9">{date} का वर्शन</string>
     <string name="t_df871c57612a">वर्शन वापस आ गया</string>
     <string name="t_f29a407c9a25">आपके दूसरे डिवाइस का इंतज़ार है…</string>
     <string name="t_d6607aae7f9b">वॉलेट का पता</string>
@@ -952,7 +990,11 @@
     <string name="t_8bfada821419">कमज़ोर</string>
     <string name="t_a1a61d9615fc">कमज़ोर पासवर्ड</string>
     <string name="t_2e8a57cc5c47">वेबसाइट</string>
+    <string name="t_f2cb51bcf873">वेबसाइट जोड़ी गई</string>
+    <string name="t_14b9cd180259">वेबसाइट बदली गई</string>
     <string name="t_6461fc58e3ac">वेबसाइट आइकन</string>
+    <string name="t_eda00cda67d8">वेबसाइट हटाई गई</string>
+    <string name="t_0590efd96a12">वेबसाइटें बदली गईं</string>
     <string name="t_70cc44518639">यह क्या देख सकता है, मान मिलाना और टैग की सीमाएं सिर्फ़ Plaintext के अपने टूल में लागू होती हैं। इसकी कुंजी हर पूरा वॉल्ट खोलती है, इसलिए इसका अपना कोड वहां सब कुछ पढ़ सकता है।</string>
     <string name="t_01708aeb7ff2">टीम के भुगतान से क्या मिलता है। इसमें मौजूद लोगों से कम सीटों पर जाने के लिए पहले किसी को हटाएं।</string>
     <string name="t_45dda0cb4d44">आपके वॉल्ट कहां हैं?</string>
@@ -977,6 +1019,7 @@
     <string name="t_8bc8a7f88b26">आप इस वॉल्ट में फिर से लिख सकते हैं, इसलिए ये बदलाव अगले सिंक के साथ भेजे जाएंगे।</string>
     <string name="t_984843f4f19d">आप भी एक गिने जाते हैं।</string>
     <string name="t_bf5c5caac787">आप भी एक गिने जाते हैं। Plaintext Cloud पर हर सीट $0.99 प्रति माह या $3.49 प्रति वर्ष की है।</string>
+    <string name="t_361d712463a5">आप अपने किसी भी डिवाइस पर इससे उस साइट में साइन इन नहीं कर पाएंगे। इसे पहले जैसा नहीं किया जा सकता।</string>
     <string name="t_68eb769c1b62">आप इसके अकेले मालिक हैं: बाकी लोगों के पास यह रहेगा, लेकिन फिर कोई भी इसमें लोगों को नहीं जोड़ सकेगा या इसकी कुंजी नहीं बदल सकेगा।</string>
     <string name="t_0338b953c66d">आप इस वॉल्ट के सदस्य नहीं हैं।</string>
     <string name="t_d55379d872fb">आपका खाता वॉल्ट छोड़ा नहीं जा सकता: इसमें आपके Plaintext खाते का लॉगिन है, उसकी सीक्रेट कुंजी के साथ।</string>
@@ -1142,6 +1185,10 @@
         <item quantity="one">{n} आइटम पहले से वहां था।</item>
         <item quantity="other">{n} आइटम पहले से वहां थे।</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="one">{n} पासकी इंपोर्ट नहीं हो सकी।</item>
+        <item quantity="other">{n} पासकी इंपोर्ट नहीं हो सकीं।</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="one">{n} सीट का भुगतान हुआ</item>
         <item quantity="other">{n} सीटों का भुगतान हुआ</item>
@@ -1149,6 +1196,14 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">{n} सेकंड बचा है</item>
         <item quantity="other">{n} सेकंड बचे हैं</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="one">{n} वेबसाइट जोड़ी गई</item>
+        <item quantity="other">{n} वेबसाइट जोड़ी गईं</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="one">{n} वेबसाइट हटाई गई</item>
+        <item quantity="other">{n} वेबसाइट हटाई गईं</item>
     </plurals>
     <string name="t_9f879980b34a">{owner} की टीम {team} आपको आमंत्रित करती है।</string>
     <string name="t_bd85122037e3">{plan}, {date} को खत्म हुआ</string>
@@ -1162,4 +1217,7 @@
     <string name="t_9fa9d6dae7bd">{title} में यहां भरने के लिए कुछ नहीं है।</string>
     <string name="t_71fc7c2f1ae9">{title}: आप इसका वॉल्ट सिर्फ़ देख सकते हैं।</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">{what} फ़ील्ड जोड़ी गई</string>
+    <string name="t_48ab17465534">{what} फ़ील्ड बदली गई</string>
+    <string name="t_c95fd75cf0e3">{what} फ़ील्ड हटाई गई</string>
 </resources>

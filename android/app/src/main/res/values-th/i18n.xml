@@ -41,6 +41,7 @@
     <plurals name="t_d1460b00280d">
         <item quantity="other">เพิ่มหรือแก้ไข: {items} และอีก {n} รายการ</item>
     </plurals>
+    <string name="t_b585c872b101">เพิ่มในรายการโปรดแล้ว</string>
     <string name="t_ee418dc2aa84">เพิ่มเมื่อ {date}</string>
     <string name="t_d70f93df5e8f">ที่อยู่</string>
     <string name="t_5318640882f2">หลังจาก 1 ชั่วโมง</string>
@@ -69,10 +70,13 @@
     <string name="t_ac6f56a4ad5a">ทุกคนที่มีลิงก์นี้จะเห็นรายการนี้ได้จนกว่าลิงก์จะหมดอายุ คีย์อยู่ในตัวลิงก์เอง เซิร์ฟเวอร์จึงอ่านรายการไม่ได้</string>
     <string name="t_97a628ce7f6e">อนุมัติบนหน้าของเซิร์ฟเวอร์ของฉันแทน</string>
     <string name="t_2621c6fd51a5">ที่เก็บถาวร</string>
+    <string name="t_eddc813f35b1">เก็บถาวรแล้ว</string>
     <string name="t_518a3257fa7e">ถามฉันก่อน</string>
     <string name="t_d5424ef7ede9">ขอให้ {name} เปิด “ยืนยัน” บนอุปกรณ์ของผู้นั้น</string>
     <string name="t_dee23d692629">ที่ {host}</string>
     <string name="t_88efa0d5119a">แนบ {name} แล้ว</string>
+    <string name="t_30d333dd6520">เพิ่มไฟล์แนบ “{name}” แล้ว</string>
+    <string name="t_c4187adc66ee">นำไฟล์แนบ “{name}” ออกแล้ว</string>
     <string name="t_6771ade6e896">ไฟล์แนบ</string>
     <string name="t_acb68a86a803">ไฟล์แนบมีขนาดได้ไม่เกิน 64 MB</string>
     <string name="t_b5eb447bf7e3">ล็อกอัตโนมัติ</string>
@@ -164,7 +168,9 @@
     <plurals name="t_41bd4d1b0345">
         <item quantity="other">สร้างตู้นิรภัย {n} ตู้และนำเข้า</item>
     </plurals>
+    <string name="t_accf40c89baa">สร้างแล้ว</string>
     <string name="t_c5c0a2aa16bb">สร้างเมื่อ {created} · อัปเดตเมื่อ {updated}</string>
+    <string name="t_5be0d11b94b1">สร้างเมื่อ {date}</string>
     <string name="t_8bede3eae88d">ข้อมูลรับรอง</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange ใช้งานไม่ได้ในขณะนี้ ลองอีกครั้ง หรือส่งออกไฟล์จากโปรแกรมจัดการรหัสผ่านเดิมแล้วนำเข้าที่นี่</string>
@@ -183,6 +189,8 @@
     <string name="t_1753c2061c67">ลบบัญชี</string>
     <string name="t_9c02b4c6ff2f">ลบถาวร</string>
     <string name="t_a9661e7d084d">ลบทีม</string>
+    <string name="t_aa6962386145">ลบพาสคีย์สำหรับ {site}</string>
+    <string name="t_cd01127c8e8c">ลบพาสคีย์สำหรับ {site} ใช่ไหม</string>
     <string name="t_7e48e97344a6">ลบ {team} ใช่ไหม</string>
     <string name="t_1828a843f74a">ลบ {title} ถาวรใช่ไหม</string>
     <string name="t_6ac1743ec1b5">รายการที่ลบจะไปที่ “ที่ลบล่าสุด”</string>
@@ -196,6 +204,7 @@
     <string name="t_fa8fc0432141">ทิ้งการเปลี่ยนแปลง</string>
     <string name="t_4cd0172b9fca">ทิ้งการเปลี่ยนแปลงใช่ไหม</string>
     <string name="t_70afe9eff3f2">ปิด</string>
+    <string name="t_e8db5f4582e5">ที่ปิดไว้</string>
     <string name="t_e214b8a29923">เอกสาร</string>
     <string name="t_687c82861c95">เอกสาร</string>
     <string name="t_5fd18784d69b">อย่านำเข้าจากแอปนั้นอีก เพราะจะเพิ่มรายการซ้ำสองครั้ง</string>
@@ -211,9 +220,9 @@
     <string name="t_9afe24a7846e">การทิ้งจะดาวน์โหลดตู้นิรภัยจากเซิร์ฟเวอร์ใหม่ คัดลอกสิ่งที่ต้องการเก็บไว้ออกมาก่อน</string>
     <string name="t_212a304f67fc">แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ความปลอดภัยได้หนึ่งครั้ง จดไว้ตอนนี้และเก็บแยกจากคีย์ความปลอดภัยของคุณ รหัสเหล่านี้จะไม่แสดงอีก</string>
     <string name="t_d68f88450b31">ทุกครั้งที่เริ่มทำงาน เอเจนต์จะรอให้คุณอนุญาตในกล่องขาเข้า</string>
-    <string name="t_94876667cbe5">เวอร์ชันก่อนหน้า</string>
     <string name="t_5301648dcf6b">แก้ไข</string>
     <string name="t_18466dfaa7f0">แก้ไขและลบ</string>
+    <string name="t_978e8c33224d">แก้ไขแล้ว</string>
     <string name="t_84add5b29527">อีเมล</string>
     <string name="t_edd7b6fb8191">ชุดฉุกเฉิน</string>
     <string name="t_1ba3db159344">บันทึกชุดฉุกเฉินแล้ว</string>
@@ -243,6 +252,8 @@
     <string name="t_f5407c9a3e18">ป้อนรหัสผ่านในแอปและเบราว์เซอร์</string>
     <string name="t_f4e10322b80d">ป้อนข้อมูลเข้าสู่ระบบนี้ใช่ไหม</string>
     <string name="t_b1c9737f638b">ป้อน {title} ใช่ไหม</string>
+    <string name="t_37cc1a81e54d">ป้อนได้ทุกที่ในเว็บไซต์ของรายการ รวมโดเมนย่อย</string>
+    <string name="t_97f5edb1f4db">ป้อนเฉพาะบนเว็บไซต์ของรายการตรงตัวเท่านั้น</string>
     <string name="t_df251b06eefd">ค้นหา</string>
     <string name="t_fed4c9053d8c">ลายนิ้วมือคีย์</string>
     <string name="t_bd76e4f3a38c">ลงชื่อเข้าใช้ Plaintext ให้เสร็จก่อน</string>
@@ -277,6 +288,7 @@
     <string name="t_b3bbd8383ef3">ซ่อนโน้ตจนกว่าจะกดแสดง</string>
     <string name="t_e40123b4e787">ซ่อนรหัสผ่าน</string>
     <string name="t_723d93df3d2d">ซ่อน {label}</string>
+    <string name="t_90ccd6497400">ประวัติ</string>
     <string name="t_9dfa561d1653">ถือคีย์ความปลอดภัยไว้ที่ด้านหลังโทรศัพท์ หรือเสียบคีย์แล้วแตะเมื่อไฟกะพริบ</string>
     <string name="t_765da6aa6646">ถือคีย์ความปลอดภัยไว้ที่ด้านหลังโทรศัพท์ หรือเสียบคีย์แล้วแตะเมื่อไฟกะพริบ</string>
     <string name="t_c983a1551dcb">ชื่อโฮสต์</string>
@@ -445,6 +457,9 @@
     <string name="t_fbc0fa8650f1">ยังไม่ได้ยืนยัน</string>
     <string name="t_ae8be8340a0c">ยังไม่ได้ยืนยัน</string>
     <string name="t_70440046a3dc">โน้ต</string>
+    <string name="t_2d1d59358f8d">แก้ไขโน้ตแล้ว</string>
+    <string name="t_754f76cc3889">ซ่อนโน้ตแล้ว</string>
+    <string name="t_d264997cd837">เลิกซ่อนโน้ตแล้ว</string>
     <string name="t_4481948392a8">ไม่มี</string>
     <string name="t_978fd3f76cbc">ยังไม่มีอะไรเกิดขึ้นในตู้นิรภัยนี้</string>
     <string name="t_ede1ba2f3e54">ยังไม่มีอะไรที่นี่</string>
@@ -453,9 +468,11 @@
     <string name="t_ab0ad98c7af0">ไม่มีอะไรต้องแก้ เยี่ยมเลย</string>
     <string name="t_a306424a5f2c">ไม่ได้นำเข้าสิ่งใด</string>
     <string name="t_e9da9deeb92d">ไม่มีอะไรเหลือให้ทิ้ง</string>
+    <string name="t_896a1f8b5134">ปัจจุบัน · {date}</string>
     <string name="t_b7baa1d40c4e">หมายเลข</string>
     <string name="t_9ce3bd4224c8">ตกลง</string>
     <string name="t_5ea1f83d38b9">อาชีพ</string>
+    <string name="t_dd2f5bcae1a7">เวอร์ชันเก่าสุดที่เก็บไว้</string>
     <string name="t_e33508097a0c">บนโทรศัพท์ แท็บเล็ต หรือคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีนี้อยู่ ให้เปิด “การตั้งค่า” เลือกบัญชี แล้วเลือก “เพิ่มอุปกรณ์” → “สแกนรหัสบนอุปกรณ์ใหม่” รหัสผ่านของคุณจะอยู่ที่นี่ คุณจะพิมพ์รหัสผ่านในขั้นต่อไป</string>
     <string name="t_32e4d00efb70">บนอุปกรณ์ใหม่ ให้เลือก “ลงชื่อเข้าใช้” แล้วเลือก “แสดงรหัสให้สแกน” จากนั้นสแกนรหัสที่นี่</string>
     <string name="t_06e8db73020b">บนอุปกรณ์ใหม่ ให้เลือก “ลงชื่อเข้าใช้” แล้วเลือก “แสดงรหัสให้สแกน”</string>
@@ -476,11 +493,15 @@
     <string name="t_f7efa82ae57c">เปิด Plaintext แล้วลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="t_adc40633dcb5">เปิด Plaintext แล้วลงชื่อเข้าใช้ก่อน</string>
     <string name="t_ef1fb3944d85">เปิด Plaintext ด้วย{name}แทนการพิมพ์รหัสผ่านทุกครั้ง วิธีนี้ไม่ได้จัดเก็บรหัสผ่านของคุณ คีย์จะอยู่ในฮาร์ดแวร์ที่ปลอดภัยของโทรศัพท์เครื่องนี้</string>
+    <string name="t_dc6c9d5d4976">เปิดเวอร์ชันนี้</string>
     <string name="t_26db1e94e3de">หรือรหัสกู้คืน</string>
     <string name="t_9f45bca90edf">หรือแสดงรหัสของอุปกรณ์นี้ แล้วเลือก “สแกนชุดฉุกเฉินหรืออุปกรณ์อื่น” บนอุปกรณ์ใหม่</string>
     <string name="t_8834f28507a4">ข้อมูลเข้าสู่ระบบอื่น</string>
     <string name="t_51e174d34b4b">กำหนดวันหมดอายุให้เจ้าของไม่ได้ ให้สิทธิ์แก้ไขพร้อมวันหมดอายุแทน</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">ลบพาสคีย์แล้ว</string>
+    <string name="t_8bd4eac13adf">เพิ่มพาสคีย์สำหรับ {site} แล้ว</string>
+    <string name="t_135d13c07aec">นำพาสคีย์สำหรับ {site} ออกแล้ว</string>
     <string name="t_caab7827ab32">พาสคีย์</string>
     <string name="t_d5ed1ca0e308">หนังสือเดินทาง</string>
     <string name="t_0104e8a18033">หนังสือเดินทาง</string>
@@ -522,6 +543,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext ล็อกอยู่</string>
     <string name="t_f8123171f04e">Plaintext เป็นบริการป้อนอัตโนมัติของคุณ หากต้องการเปลี่ยนไปใช้บริการอื่น ให้ค้นหา “บริการป้อนข้อความอัตโนมัติ” ในการตั้งค่าระบบ</string>
+    <string name="t_d3332f5bd84b">Plaintext เก็บ 10 เวอร์ชันล่าสุดไว้</string>
     <string name="t_64b9f0bd37a1">Plaintext ล็อกก่อนที่จะป้อนข้อมูลเข้าสู่ระบบได้ ลองอีกครั้ง</string>
     <string name="t_01cc21d52c83">Plaintext ล็อกก่อนที่จะแสดงรายการสำหรับลงชื่อเข้าใช้ของคุณ ลองอีกครั้ง</string>
     <string name="t_d0ccb4d6cbce">Plaintext ล็อกก่อนที่จะแสดงรหัสกู้คืนสำหรับคีย์ความปลอดภัยใหม่ของคุณได้ สร้างรหัสใหม่ใน “การตั้งค่า” → บัญชีของคุณ</string>
@@ -569,18 +591,22 @@
     <string name="t_585740a39783">นำเว็บไซต์ออก</string>
     <string name="t_df7193a589dc">นำ {name} ออก</string>
     <string name="t_b085591b6ff2">นำ {name} ออกใช่ไหม</string>
+    <string name="t_5d16db35e0b0">นำออกจากรายการโปรดแล้ว</string>
     <string name="t_122ea8638f1b">นำ {name} ออกแล้ว</string>
     <string name="t_2748ed8341d5">กำลังนำรายการออกจากที่เดิม…</string>
     <string name="t_d3f4cb898fbe">เปลี่ยนชื่อ</string>
     <string name="t_d80d065a0f20">เปลี่ยนชื่อแท็ก</string>
     <string name="t_1daf33401661">เปลี่ยนชื่อแท็ก…</string>
     <string name="t_1dad293c66a9">เปลี่ยนชื่อตู้นิรภัย</string>
+    <string name="t_456718484248">เปลี่ยนชื่อจาก “{title}” แล้ว</string>
     <plurals name="t_308beb410db4">
         <item quantity="other">เปลี่ยนชื่อแท็กใน {n} รายการแล้ว</item>
     </plurals>
     <string name="t_55dcb1c9b53e">แทนที่ด้วยรหัสผ่านใหม่</string>
     <string name="t_37cd843309f4">กำลังเปลี่ยนคีย์ตู้นิรภัย…</string>
     <string name="t_3cbe6d6b9a8d">กู้คืน</string>
+    <string name="t_fe05647532ab">กู้คืนเวอร์ชันจาก {date}</string>
+    <string name="t_54a694543dfe">กู้คืน…</string>
     <string name="t_103b12dc9446">ใช้ซ้ำ</string>
     <string name="t_e6fde54b2329">รหัสผ่านที่ใช้ซ้ำ</string>
     <string name="t_277b4877e557">แสดง {label}</string>
@@ -664,6 +690,7 @@
     <string name="t_d97d1ee339e4">แสดง</string>
     <string name="t_b2209deb9d92">แสดงรหัสให้สแกน</string>
     <string name="t_e4e9cfccd8d5">แสดงรหัสใหม่</string>
+    <string name="t_60174b8740a1">แสดงอีกครั้ง</string>
     <string name="t_cff6ee0b2729">แสดงข้อมูลเข้าสู่ระบบบนแป้นพิมพ์</string>
     <string name="t_044b852f30b6">แสดงรหัสผ่าน</string>
     <string name="t_ec2cd05235df">แสดงรหัส</string>
@@ -707,10 +734,12 @@
     <string name="t_9e253470c876">หยุด</string>
     <string name="t_1237ec71603e">หยุดนำเข้า</string>
     <string name="t_1d4ab3bd8cf7">หยุดนำเข้าใช่ไหม</string>
+    <string name="t_5026a560d812">หยุดแนะนำการยืนยันสองปัจจัยสำหรับ {title}</string>
     <string name="t_2e9e7642a979">หยุดรอ</string>
     <plurals name="t_1371180c4633">
         <item quantity="other">หยุดหลังนำเข้า {done} จาก {n} รายการ</item>
     </plurals>
+    <string name="t_c541f1c79fbf">หยุดแนะนำการยืนยันสองปัจจัยสำหรับ {title} แล้ว</string>
     <string name="t_1ad8de09cbe6">กำลังหยุดหลังรายการนี้…</string>
     <string name="t_cf8468705371">รัดกุม</string>
     <string name="t_d6981f74767d">สมัครสมาชิก</string>
@@ -731,10 +760,13 @@
     <plurals name="t_9d533a73a220">
         <item quantity="other">สมัครสมาชิกในราคา {price} ทุก {n} ปี</item>
     </plurals>
+    <string name="t_c845143288d9">แนะนำการยืนยันสองปัจจัยสำหรับ {title} อีกครั้ง</string>
     <string name="t_d21476b25a38">แลกรหัสกับอุปกรณ์ที่ลงชื่อเข้าใช้อยู่แล้ว หรือสแกนรหัสในชุดฉุกเฉินของคุณ\n\nไม่มีอุปกรณ์อื่นอยู่ใกล้ตัวใช่ไหม พิมพ์คีย์ลับจากชุดฉุกเฉิน เมื่อรวมกับรหัสผ่านของคุณ ก็เพียงพอสำหรับอุปกรณ์ใหม่แล้ว</string>
     <string name="t_22ad664e9eb9">สัญลักษณ์</string>
     <string name="t_e5d1e07dc16c">กำลังซิงค์ {name}…</string>
     <string name="t_221ca63005ea">กำลังซิงค์…</string>
+    <string name="t_766134411e68">เพิ่มแท็ก #{tag} แล้ว</string>
+    <string name="t_c2090ade3360">นำแท็ก #{tag} ออกแล้ว</string>
     <string name="t_848eed0fbd54">แท็ก</string>
     <string name="t_ea127dce49e5">เพิกถอน</string>
     <string name="t_7061690be26e">เพิกถอน {vault}</string>
@@ -771,6 +803,7 @@
     <string name="t_b23803cbd935">หน้าอนุมัติใช้งานได้อีกครั้ง</string>
     <string name="t_b667139400c0">รหัสที่ผู้ดูแลเซิร์ฟเวอร์นี้ตั้งไว้ เพื่อไม่ให้ใครอื่นยึดเซิร์ฟเวอร์ไปก่อน</string>
     <string name="t_1c4fd9febc4c">ไฟล์นี้ไม่ได้เข้ารหัส ทุกคนที่เปิดไฟล์จะอ่านรหัสผ่านทุกรายการในไฟล์ได้ นำเข้าในที่ที่คุณต้องการ แล้วลบไฟล์</string>
+    <string name="t_a22e8698306b">รายการจะกลับไปเป็นเหมือนตอนนั้น ส่วนสถานะปัจจุบันจะยังอยู่ในประวัติของรายการ</string>
     <string name="t_a634e2aa8ae6">คีย์ความปลอดภัยปฏิเสธ ลองอีกครั้ง</string>
     <string name="t_672016694b64">คีย์ความปลอดภัยไม่ได้ระบุว่าข้อมูลรับรองใดของคีย์ที่ตอบกลับ ลองอีกครั้ง</string>
     <string name="t_69f445d2637d">คีย์ความปลอดภัยไม่ยอมรับ ({error}) ลองอีกครั้ง</string>
@@ -857,9 +890,11 @@
     <string name="t_bd0299a63ac9">ตู้นิรภัยนี้เปลี่ยนไปในระหว่างนั้น ลองอีกครั้ง</string>
     <string name="t_da8cd8beacda">ตู้นิรภัยนี้แชร์กับคุณอีกครั้งแล้ว ซิงค์เพื่อดูว่าส่งการเปลี่ยนแปลงเหล่านี้ได้หรือไม่</string>
     <string name="t_3f0c26659f3f">เจ้าของเอเจนต์นี้ไม่ได้แชร์ตู้นิรภัยนี้ เอเจนต์จึงไม่เชื่อถือตู้นิรภัยนี้</string>
+    <string name="t_22dbc634c4d1">อ่านเวอร์ชันนี้ไม่ได้</string>
     <string name="t_7021bbcd1b20">ที่อยู่เว็บไซต์นี้ไม่ได้ใช้ https</string>
     <string name="t_6446b48a7c84">ติ๊กเลือกตู้นิรภัยที่เอเจนต์ใช้ได้ แล้วเลือกสิ่งที่เอเจนต์ทำได้ในแต่ละตู้</string>
     <string name="t_768e0c1c6957">ชื่อ</string>
+    <string name="t_c39a969ac23a">เพิ่มชื่อแล้ว</string>
     <string name="t_a7295b1d19fe">ชื่อรายการ ชื่อผู้ใช้ เว็บไซต์ แท็ก และชื่อช่อง</string>
     <string name="t_11c3766ce901">ใส่ PIN ผิดติดต่อกันหลายครั้งเกินไป นำคีย์ความปลอดภัยออกห่างหรือถอดคีย์ออก แล้วลองอีกครั้ง</string>
     <string name="t_153bc11b75f6">ไม่รัดกุมพอสำหรับรหัสผ่านบัญชีของคุณ ทำให้ยาวขึ้น หรือเพิ่มตัวเลขหรือสัญลักษณ์</string>
@@ -876,8 +911,10 @@
     <string name="t_9ebde3ece742">เปิดการปลดล็อกด้วยไบโอเมตริก</string>
     <string name="t_953820d79f12">รองรับการยืนยันสองปัจจัย</string>
     <string name="t_3deb74565196">ประเภท</string>
+    <string name="t_3578742a9510">เปลี่ยนประเภทแล้ว</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">เลิกเก็บถาวร</string>
+    <string name="t_0cfdd086f84f">เลิกเก็บถาวรแล้ว</string>
     <string name="t_b35f3b2dda1b">ขีดล่าง</string>
     <string name="t_39fc72124884">เลิกทำ</string>
     <string name="t_de9bba0f47a0">นำออกจากรายการโปรด</string>
@@ -920,6 +957,7 @@
     <string name="t_dda6ac27b9d3">ยืนยัน</string>
     <string name="t_7efd55919dba">ยืนยัน {name}</string>
     <string name="t_2da600bf9404">เวอร์ชัน</string>
+    <string name="t_b126169f50f9">เวอร์ชันจาก {date}</string>
     <string name="t_df871c57612a">กู้คืนเวอร์ชันแล้ว</string>
     <string name="t_f29a407c9a25">กำลังรออุปกรณ์อีกเครื่องของคุณ…</string>
     <string name="t_d6607aae7f9b">ที่อยู่กระเป๋าเงิน</string>
@@ -928,7 +966,11 @@
     <string name="t_8bfada821419">ไม่รัดกุม</string>
     <string name="t_a1a61d9615fc">รหัสผ่านที่ไม่รัดกุม</string>
     <string name="t_2e8a57cc5c47">เว็บไซต์</string>
+    <string name="t_f2cb51bcf873">เพิ่มเว็บไซต์แล้ว</string>
+    <string name="t_14b9cd180259">เปลี่ยนเว็บไซต์แล้ว</string>
     <string name="t_6461fc58e3ac">ไอคอนเว็บไซต์</string>
+    <string name="t_eda00cda67d8">นำเว็บไซต์ออกแล้ว</string>
+    <string name="t_0590efd96a12">เปลี่ยนเว็บไซต์หลายรายการแล้ว</string>
     <string name="t_70cc44518639">สิ่งที่เอเจนต์เห็นได้ การเทียบค่า และการจำกัดด้วยแท็ก มีผลเฉพาะในเครื่องมือของ Plaintext เอง คีย์ของเอเจนต์เปิดตู้นิรภัยแต่ละตู้ได้ทั้งตู้ โค้ดของเอเจนต์เองจึงอาจอ่านทุกอย่างในนั้นได้</string>
     <string name="t_01708aeb7ff2">จำนวนที่การชำระเงินของทีมครอบคลุม หากต้องการให้น้อยกว่าจำนวนคนในทีม ให้นำใครสักคนออกก่อน</string>
     <string name="t_45dda0cb4d44">ตู้นิรภัยของคุณอยู่ที่ไหน</string>
@@ -953,6 +995,7 @@
     <string name="t_8bc8a7f88b26">คุณเขียนลงตู้นิรภัยนี้ได้อีกครั้งแล้ว การเปลี่ยนแปลงเหล่านี้จึงจะส่งออกไปในการซิงค์ครั้งถัดไป</string>
     <string name="t_984843f4f19d">คุณนับเป็นหนึ่งที่นั่ง</string>
     <string name="t_bf5c5caac787">คุณนับเป็นหนึ่งที่นั่ง บน Plaintext Cloud แต่ละที่นั่งราคา $0.99 ต่อเดือน หรือ $3.49 ต่อปี</string>
+    <string name="t_361d712463a5">คุณจะใช้พาสคีย์นี้ลงชื่อเข้าใช้เว็บไซต์นั้นไม่ได้อีกบนอุปกรณ์ใดๆ ของคุณ การดำเนินการนี้ย้อนกลับไม่ได้</string>
     <string name="t_68eb769c1b62">คุณเป็นเจ้าของเพียงคนเดียว คนอื่นจะยังใช้ตู้นี้ได้ แต่จะไม่มีใครเพิ่มบุคคลหรือเปลี่ยนคีย์ของตู้ได้อีก</string>
     <string name="t_0338b953c66d">คุณไม่ได้เป็นสมาชิกของตู้นิรภัยนี้</string>
     <string name="t_d55379d872fb">ออกจากตู้นิรภัยบัญชีไม่ได้ เพราะเก็บข้อมูลเข้าสู่ระบบของบัญชี Plaintext ของคุณพร้อมคีย์ลับ</string>
@@ -1109,11 +1152,20 @@
     <plurals name="t_326c4781ebe0">
         <item quantity="other">มี {n} รายการอยู่ที่นั่นแล้ว</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="other">นำเข้าพาสคีย์ {n} รายการไม่ได้</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="other">ชำระแล้ว {n} ที่นั่ง</item>
     </plurals>
     <plurals name="t_7b957b09b0f9">
         <item quantity="other">เหลืออีก {n} วินาที</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="other">เพิ่มเว็บไซต์ {n} รายการแล้ว</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="other">นำเว็บไซต์ {n} รายการออกแล้ว</item>
     </plurals>
     <string name="t_9f879980b34a">ทีม {team} ของ {owner} เชิญคุณ</string>
     <string name="t_bd85122037e3">{plan} สิ้นสุดเมื่อ {date}</string>
@@ -1127,4 +1179,7 @@
     <string name="t_9fa9d6dae7bd">{title} ไม่มีอะไรให้ป้อนที่นี่</string>
     <string name="t_71fc7c2f1ae9">{title}: คุณดูตู้นิรภัยของรายการนี้ได้อย่างเดียว</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">เพิ่ม {what} แล้ว</string>
+    <string name="t_48ab17465534">เปลี่ยน {what} แล้ว</string>
+    <string name="t_c95fd75cf0e3">นำ {what} ออกแล้ว</string>
 </resources>

@@ -42,6 +42,7 @@
         <item quantity="one">Aggiunti o modificati: {items} e {n} altro</item>
         <item quantity="other">Aggiunti o modificati: {items} e altri {n}</item>
     </plurals>
+    <string name="t_b585c872b101">Aggiunto ai preferiti</string>
     <string name="t_ee418dc2aa84">Aggiunta il {date}</string>
     <string name="t_d70f93df5e8f">Indirizzo</string>
     <string name="t_5318640882f2">Dopo 1 ora</string>
@@ -70,10 +71,13 @@
     <string name="t_ac6f56a4ad5a">Chiunque abbia questo link può vedere questo elemento finché non scade. La chiave è nel link stesso, quindi il server non può leggere l’elemento.</string>
     <string name="t_97a628ce7f6e">Approva invece sulla pagina del mio server</string>
     <string name="t_2621c6fd51a5">Archivio</string>
+    <string name="t_eddc813f35b1">Archiviato</string>
     <string name="t_518a3257fa7e">Chiedi prima a me</string>
     <string name="t_d5424ef7ede9">Chiedi a {name} di aprire Verifica sul suo dispositivo.</string>
     <string name="t_dee23d692629">Su {host}</string>
     <string name="t_88efa0d5119a">{name} allegato</string>
+    <string name="t_30d333dd6520">Allegato “{name}” aggiunto</string>
+    <string name="t_c4187adc66ee">Allegato “{name}” rimosso</string>
     <string name="t_6771ade6e896">Allegati</string>
     <string name="t_acb68a86a803">Gli allegati possono arrivare a 64 MB.</string>
     <string name="t_b5eb447bf7e3">Blocco automatico</string>
@@ -168,7 +172,9 @@
         <item quantity="one">Crea {n} cassaforte e importa</item>
         <item quantity="other">Crea {n} casseforti e importa</item>
     </plurals>
+    <string name="t_accf40c89baa">Creato</string>
     <string name="t_c5c0a2aa16bb">Creato il {created} · Aggiornato il {updated}</string>
+    <string name="t_5be0d11b94b1">Creato il {date}</string>
     <string name="t_8bede3eae88d">Credenziale</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange non è disponibile al momento. Riprova, oppure esporta un file dal tuo vecchio gestore di password e importalo qui.</string>
@@ -187,6 +193,8 @@
     <string name="t_1753c2061c67">Elimina account</string>
     <string name="t_9c02b4c6ff2f">Elimina per sempre</string>
     <string name="t_a9661e7d084d">Elimina team</string>
+    <string name="t_aa6962386145">Elimina la passkey per {site}</string>
+    <string name="t_cd01127c8e8c">Eliminare la passkey per {site}?</string>
     <string name="t_7e48e97344a6">Eliminare {team}?</string>
     <string name="t_1828a843f74a">Eliminare {title} per sempre?</string>
     <string name="t_6ac1743ec1b5">Gli elementi eliminati vanno in Eliminati di recente</string>
@@ -200,6 +208,7 @@
     <string name="t_fa8fc0432141">Scarta modifiche</string>
     <string name="t_4cd0172b9fca">Scartare le modifiche?</string>
     <string name="t_70afe9eff3f2">Ignora</string>
+    <string name="t_e8db5f4582e5">Ignorati</string>
     <string name="t_e214b8a29923">Documento</string>
     <string name="t_687c82861c95">Documenti</string>
     <string name="t_5fd18784d69b">Non importare di nuovo da quell’app: gli elementi verrebbero aggiunti due volte.</string>
@@ -216,9 +225,9 @@
     <string name="t_9afe24a7846e">Scartarle scarica di nuovo la cassaforte dal server. Prima copia altrove tutto ciò che vuoi conservare.</string>
     <string name="t_212a304f67fc">Ognuno consente un accesso al posto della tua chiave di sicurezza. Annotali subito e conservali lontano dalle tue chiavi di sicurezza: non verranno mostrati di nuovo.</string>
     <string name="t_d68f88450b31">Ogni volta che si avvia, attende che tu lo consenta in In arrivo</string>
-    <string name="t_94876667cbe5">Versioni precedenti</string>
     <string name="t_5301648dcf6b">Modifica</string>
     <string name="t_18466dfaa7f0">Modifica ed elimina</string>
+    <string name="t_978e8c33224d">Modificato</string>
     <string name="t_84add5b29527">Email</string>
     <string name="t_edd7b6fb8191">Kit di emergenza</string>
     <string name="t_1ba3db159344">Kit di emergenza salvato</string>
@@ -248,6 +257,8 @@
     <string name="t_f5407c9a3e18">Compila le password in app e browser</string>
     <string name="t_f4e10322b80d">Compilare questo login?</string>
     <string name="t_b1c9737f638b">Compilare {title}?</string>
+    <string name="t_37cc1a81e54d">Compila ovunque nei siti dei suoi siti web</string>
+    <string name="t_97f5edb1f4db">Compila solo sui suoi siti web esatti</string>
     <string name="t_df251b06eefd">Trova</string>
     <string name="t_fed4c9053d8c">Impronta della chiave</string>
     <string name="t_bd76e4f3a38c">Prima completa l’accesso a Plaintext.</string>
@@ -282,6 +293,7 @@
     <string name="t_b3bbd8383ef3">Nascondi le note finché non vengono mostrate</string>
     <string name="t_e40123b4e787">Nascondi password</string>
     <string name="t_723d93df3d2d">Nascondi {label}</string>
+    <string name="t_90ccd6497400">Cronologia</string>
     <string name="t_9dfa561d1653">Avvicina la chiave di sicurezza al retro del telefono, oppure collegala e toccala quando lampeggia.</string>
     <string name="t_765da6aa6646">Avvicina la tua chiave di sicurezza al retro del telefono, oppure collegala e toccala quando lampeggia.</string>
     <string name="t_c983a1551dcb">Nome host</string>
@@ -454,6 +466,9 @@
     <string name="t_fbc0fa8650f1">Non verificato</string>
     <string name="t_ae8be8340a0c">Non ancora verificato</string>
     <string name="t_70440046a3dc">Note</string>
+    <string name="t_2d1d59358f8d">Note modificate</string>
+    <string name="t_754f76cc3889">Note nascoste</string>
+    <string name="t_d264997cd837">Note non più nascoste</string>
     <string name="t_4481948392a8">Niente</string>
     <string name="t_978fd3f76cbc">In questa cassaforte non è ancora successo niente.</string>
     <string name="t_ede1ba2f3e54">Non c’è ancora niente qui.</string>
@@ -462,9 +477,11 @@
     <string name="t_ab0ad98c7af0">Niente da sistemare. Ottimo.</string>
     <string name="t_a306424a5f2c">Non è stato importato niente.</string>
     <string name="t_e9da9deeb92d">Non c’era niente da scartare</string>
+    <string name="t_896a1f8b5134">Ora · {date}</string>
     <string name="t_b7baa1d40c4e">Numero</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">Professione</string>
+    <string name="t_dd2f5bcae1a7">Versione più vecchia conservata</string>
     <string name="t_e33508097a0c">Su un telefono, tablet o computer su cui hai già effettuato l’accesso a questo account, apri Impostazioni, scegli l’account, poi Aggiungi un dispositivo → Scansiona un codice sul nuovo dispositivo. La tua password resta qui: la inserirai subito dopo.</string>
     <string name="t_32e4d00efb70">Sul nuovo dispositivo scegli Accedi, poi Mostra un codice da scansionare, e scansionalo qui.</string>
     <string name="t_06e8db73020b">Sul nuovo dispositivo scegli Accedi, poi Mostra un codice da scansionare.</string>
@@ -485,11 +502,15 @@
     <string name="t_f7efa82ae57c">Apri Plaintext e accedi di nuovo.</string>
     <string name="t_adc40633dcb5">Prima apri Plaintext ed effettua l’accesso.</string>
     <string name="t_ef1fb3944d85">Apri Plaintext con {name} invece di inserire ogni volta la password. In questo modo la tua password non viene memorizzata; le chiavi restano nell’hardware sicuro di questo telefono.</string>
+    <string name="t_dc6c9d5d4976">Apri questa versione</string>
     <string name="t_26db1e94e3de">Oppure un codice di recupero</string>
     <string name="t_9f45bca90edf">Oppure mostra il codice di questo dispositivo. Su quello nuovo, scegli Scansiona il tuo kit di emergenza o un altro dispositivo.</string>
     <string name="t_8834f28507a4">Altri login</string>
     <string name="t_51e174d34b4b">I proprietari non possono avere una scadenza; dai loro invece l’accesso in modifica con una scadenza.</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">Passkey eliminata</string>
+    <string name="t_8bd4eac13adf">Passkey per {site} aggiunta</string>
+    <string name="t_135d13c07aec">Passkey per {site} rimossa</string>
     <string name="t_caab7827ab32">Passkey</string>
     <string name="t_d5ed1ca0e308">Passaporto</string>
     <string name="t_0104e8a18033">Passaporti</string>
@@ -533,6 +554,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext è bloccato.</string>
     <string name="t_f8123171f04e">Plaintext è il tuo servizio di compilazione automatica. Per passare a un altro, cerca Servizio di compilazione automatica nelle impostazioni di sistema.</string>
+    <string name="t_d3332f5bd84b">Plaintext conserva le ultime 10 versioni.</string>
     <string name="t_64b9f0bd37a1">Plaintext si è bloccato prima di poter compilare il login. Riprova.</string>
     <string name="t_01cc21d52c83">Plaintext si è bloccato prima di poter elencare i tuoi dati di accesso. Riprova.</string>
     <string name="t_d0ccb4d6cbce">Plaintext si è bloccato prima di poter mostrare i codici di recupero della tua nuova chiave di sicurezza. Creane di nuovi in Impostazioni → il tuo account.</string>
@@ -581,12 +603,14 @@
     <string name="t_585740a39783">Rimuovi sito web</string>
     <string name="t_df7193a589dc">Rimuovi {name}</string>
     <string name="t_b085591b6ff2">Rimuovere {name}?</string>
+    <string name="t_5d16db35e0b0">Rimosso dai preferiti</string>
     <string name="t_122ea8638f1b">{name} rimosso</string>
     <string name="t_2748ed8341d5">Rimozione dalla posizione precedente…</string>
     <string name="t_d3f4cb898fbe">Rinomina</string>
     <string name="t_d80d065a0f20">Rinomina tag</string>
     <string name="t_1daf33401661">Rinomina tag…</string>
     <string name="t_1dad293c66a9">Rinomina cassaforte</string>
+    <string name="t_456718484248">Rinominato (prima “{title}”)</string>
     <plurals name="t_308beb410db4">
         <item quantity="one">Tag rinominato su {n} elemento</item>
         <item quantity="other">Tag rinominato su {n} elementi</item>
@@ -594,6 +618,8 @@
     <string name="t_55dcb1c9b53e">Sostituisci con una nuova password</string>
     <string name="t_37cd843309f4">Sostituzione della chiave della cassaforte…</string>
     <string name="t_3cbe6d6b9a8d">Ripristina</string>
+    <string name="t_fe05647532ab">Ripristina la versione del {date}</string>
+    <string name="t_54a694543dfe">Ripristina…</string>
     <string name="t_103b12dc9446">Riutilizzate</string>
     <string name="t_e6fde54b2329">Password riutilizzate</string>
     <string name="t_277b4877e557">Mostra {label}</string>
@@ -678,6 +704,7 @@
     <string name="t_d97d1ee339e4">Mostra</string>
     <string name="t_b2209deb9d92">Mostra un codice da scansionare</string>
     <string name="t_e4e9cfccd8d5">Mostra un nuovo codice</string>
+    <string name="t_60174b8740a1">Mostra di nuovo</string>
     <string name="t_cff6ee0b2729">Mostra i login nella tastiera</string>
     <string name="t_044b852f30b6">Mostra password</string>
     <string name="t_ec2cd05235df">Mostra il codice</string>
@@ -722,11 +749,13 @@
     <string name="t_9e253470c876">Interrompi</string>
     <string name="t_1237ec71603e">Interrompi l’importazione</string>
     <string name="t_1d4ab3bd8cf7">Interrompere l’importazione?</string>
+    <string name="t_5026a560d812">Smetti di suggerire l’accesso a due fattori per {title}</string>
     <string name="t_2e9e7642a979">Smetti di attendere</string>
     <plurals name="t_1371180c4633">
         <item quantity="one">Interrotta dopo {done} di {n} elemento</item>
         <item quantity="other">Interrotta dopo {done} di {n} elementi</item>
     </plurals>
+    <string name="t_c541f1c79fbf">Non verrà più suggerito l’accesso a due fattori per {title}</string>
     <string name="t_1ad8de09cbe6">Interruzione dopo questo elemento…</string>
     <string name="t_cf8468705371">Robusta</string>
     <string name="t_d6981f74767d">Abbonati</string>
@@ -751,10 +780,13 @@
         <item quantity="one">Abbonati per {price} ogni {n} anno</item>
         <item quantity="other">Abbonati per {price} ogni {n} anni</item>
     </plurals>
+    <string name="t_c845143288d9">Suggerisci di nuovo l’accesso a due fattori per {title}</string>
     <string name="t_d21476b25a38">Scambia i codici con un dispositivo su cui hai già effettuato l’accesso, oppure scansiona il codice sul tuo kit di emergenza.\n\nNon hai un altro dispositivo con te? Inserisci la chiave segreta dal tuo kit. Insieme alla tua password, è tutto ciò che serve a un nuovo dispositivo.</string>
     <string name="t_22ad664e9eb9">Simboli</string>
     <string name="t_e5d1e07dc16c">Sincronizzazione di {name}…</string>
     <string name="t_221ca63005ea">Sincronizzazione…</string>
+    <string name="t_766134411e68">Tag #{tag} aggiunto</string>
+    <string name="t_c2090ade3360">Tag #{tag} rimosso</string>
     <string name="t_848eed0fbd54">Tag</string>
     <string name="t_ea127dce49e5">Togli</string>
     <string name="t_7061690be26e">Togli {vault}</string>
@@ -791,6 +823,7 @@
     <string name="t_b23803cbd935">La pagina di approvazione funziona di nuovo</string>
     <string name="t_b667139400c0">Il codice impostato da chi gestisce questo server, così nessun altro può rivendicarlo per primo.</string>
     <string name="t_1c4fd9febc4c">Il file non è crittografato: chiunque lo apra può leggere tutte le password che contiene. Importalo dove ti serve, poi eliminalo.</string>
+    <string name="t_a22e8698306b">L’elemento torna com’era allora. La versione attuale resta nella sua cronologia.</string>
     <string name="t_a634e2aa8ae6">La chiave di sicurezza non ha acconsentito. Riprova.</string>
     <string name="t_672016694b64">La chiave di sicurezza non ha indicato quale dei suoi login ha risposto. Riprova.</string>
     <string name="t_69f445d2637d">La chiave di sicurezza ha rifiutato ({error}). Riprova.</string>
@@ -879,9 +912,11 @@
     <string name="t_bd0299a63ac9">Nel frattempo questa cassaforte è cambiata. Riprova.</string>
     <string name="t_da8cd8beacda">Questa cassaforte è di nuovo condivisa con te. Sincronizza per vedere se queste modifiche possono essere inviate.</string>
     <string name="t_3f0c26659f3f">Questa cassaforte non è stata condivisa dal proprietario di questo agente, quindi l’agente non si fida.</string>
+    <string name="t_22dbc634c4d1">Questa versione non può essere letta.</string>
     <string name="t_7021bbcd1b20">L’indirizzo di questo sito web non usa https.</string>
     <string name="t_6446b48a7c84">Seleziona le casseforti che può usare, poi scegli cosa può fare in ciascuna.</string>
     <string name="t_768e0c1c6957">Titolo</string>
+    <string name="t_c39a969ac23a">Titolo aggiunto</string>
     <string name="t_a7295b1d19fe">Titoli, nomi utente, siti web, tag e nomi dei campi</string>
     <string name="t_11c3766ce901">Troppi PIN errati di seguito. Allontana o scollega la chiave di sicurezza, poi riprova.</string>
     <string name="t_153bc11b75f6">Troppo debole per la password del tuo account. Allungala o aggiungi cifre o simboli.</string>
@@ -899,8 +934,10 @@
     <string name="t_9ebde3ece742">Attiva lo sblocco biometrico</string>
     <string name="t_953820d79f12">Accesso a due fattori disponibile</string>
     <string name="t_3deb74565196">Tipo</string>
+    <string name="t_3578742a9510">Tipo modificato</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Rimuovi dall’archivio</string>
+    <string name="t_0cfdd086f84f">Rimosso dall’archivio</string>
     <string name="t_b35f3b2dda1b">Trattini bassi</string>
     <string name="t_39fc72124884">Annulla</string>
     <string name="t_de9bba0f47a0">Rimuovi dai preferiti</string>
@@ -944,6 +981,7 @@
     <string name="t_dda6ac27b9d3">Verifica</string>
     <string name="t_7efd55919dba">Verifica {name}</string>
     <string name="t_2da600bf9404">Versione</string>
+    <string name="t_b126169f50f9">Versione del {date}</string>
     <string name="t_df871c57612a">Versione ripristinata</string>
     <string name="t_f29a407c9a25">In attesa dell’altro dispositivo…</string>
     <string name="t_d6607aae7f9b">Indirizzo del portafoglio</string>
@@ -952,7 +990,11 @@
     <string name="t_8bfada821419">Debole</string>
     <string name="t_a1a61d9615fc">Password deboli</string>
     <string name="t_2e8a57cc5c47">Sito web</string>
+    <string name="t_f2cb51bcf873">Sito web aggiunto</string>
+    <string name="t_14b9cd180259">Sito web modificato</string>
     <string name="t_6461fc58e3ac">Icone dei siti web</string>
+    <string name="t_eda00cda67d8">Sito web rimosso</string>
+    <string name="t_0590efd96a12">Siti web modificati</string>
     <string name="t_70cc44518639">Ciò che può vedere, il confronto dei valori e i limiti per tag valgono solo negli strumenti di Plaintext. La sua chiave apre ogni cassaforte per intero, quindi un codice suo potrebbe leggerne tutto il contenuto.</string>
     <string name="t_01708aeb7ff2">Ciò che il pagamento del team copre. Per scendere sotto il numero di persone nel team, rimuovi prima qualcuno.</string>
     <string name="t_45dda0cb4d44">Dove sono le tue casseforti?</string>
@@ -977,6 +1019,7 @@
     <string name="t_8bc8a7f88b26">Puoi di nuovo scrivere in questa cassaforte, quindi queste modifiche verranno inviate con la prossima sincronizzazione.</string>
     <string name="t_984843f4f19d">Anche tu conti come una persona.</string>
     <string name="t_bf5c5caac787">Anche tu conti come uno. Su Plaintext Cloud ognuno costa 0,99 $ al mese o 3,49 $ all’anno.</string>
+    <string name="t_361d712463a5">Non potrai più accedere a quel sito con questa passkey su nessuno dei tuoi dispositivi. Non si può annullare.</string>
     <string name="t_68eb769c1b62">Ne sei l’unico proprietario: gli altri la conservano, ma nessuno potrà più aggiungervi persone o sostituirne la chiave.</string>
     <string name="t_0338b953c66d">Non sei un membro di questa cassaforte.</string>
     <string name="t_d55379d872fb">Non puoi lasciare la tua cassaforte dell’account: contiene il login del tuo account Plaintext, con la sua chiave segreta.</string>
@@ -1142,6 +1185,10 @@
         <item quantity="one">{n} elemento era già lì.</item>
         <item quantity="other">{n} elementi erano già lì.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="one">Non è stato possibile importare {n} passkey.</item>
+        <item quantity="other">Non è stato possibile importare {n} passkey.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="one">{n} posto pagato</item>
         <item quantity="other">{n} posti pagati</item>
@@ -1149,6 +1196,14 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">Manca {n} secondo</item>
         <item quantity="other">Mancano {n} secondi</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="one">{n} sito web aggiunto</item>
+        <item quantity="other">{n} siti web aggiunti</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="one">{n} sito web rimosso</item>
+        <item quantity="other">{n} siti web rimossi</item>
     </plurals>
     <string name="t_9f879980b34a">Il team {team} di {owner} ti invita.</string>
     <string name="t_bd85122037e3">{plan}, scaduto il {date}</string>
@@ -1162,4 +1217,7 @@
     <string name="t_9fa9d6dae7bd">{title} non ha nulla da compilare qui.</string>
     <string name="t_71fc7c2f1ae9">{title}: puoi solo visualizzare la sua cassaforte.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">Campo “{what}” aggiunto</string>
+    <string name="t_48ab17465534">Campo “{what}” modificato</string>
+    <string name="t_c95fd75cf0e3">Campo “{what}” rimosso</string>
 </resources>

@@ -41,6 +41,7 @@
     <plurals name="t_d1460b00280d">
         <item quantity="other">追加・編集：{items}、ほか{n}件</item>
     </plurals>
+    <string name="t_b585c872b101">お気に入りに追加</string>
     <string name="t_ee418dc2aa84">{date}に追加</string>
     <string name="t_d70f93df5e8f">住所</string>
     <string name="t_5318640882f2">1時間後</string>
@@ -69,10 +70,13 @@
     <string name="t_ac6f56a4ad5a">このリンクを知っている人は誰でも、リンクの有効期限までこのアイテムを見られます。鍵はリンク自体に含まれているため、サーバーは読めません。</string>
     <string name="t_97a628ce7f6e">代わりにサーバーのページで承認</string>
     <string name="t_2621c6fd51a5">アーカイブ</string>
+    <string name="t_eddc813f35b1">アーカイブ</string>
     <string name="t_518a3257fa7e">事前に確認する</string>
     <string name="t_d5424ef7ede9">{name}に、自分のデバイスで「確認」を開いてもらってください。</string>
     <string name="t_dee23d692629">{host}で</string>
     <string name="t_88efa0d5119a">{name}を添付しました</string>
+    <string name="t_30d333dd6520">添付ファイル「{name}」を追加</string>
+    <string name="t_c4187adc66ee">添付ファイル「{name}」を削除</string>
     <string name="t_6771ade6e896">添付ファイル</string>
     <string name="t_acb68a86a803">添付ファイルは64 MBまでです。</string>
     <string name="t_b5eb447bf7e3">自動ロック</string>
@@ -164,7 +168,9 @@
     <plurals name="t_41bd4d1b0345">
         <item quantity="other">保管庫を{n}個作成して読み込む</item>
     </plurals>
+    <string name="t_accf40c89baa">作成</string>
     <string name="t_c5c0a2aa16bb">作成：{created} · 更新：{updated}</string>
+    <string name="t_5be0d11b94b1">作成：{date}</string>
     <string name="t_8bede3eae88d">認証情報</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">現在Credential Exchangeを利用できません。もう一度試すか、以前のパスワードマネージャーからファイルを書き出して、ここで読み込んでください。</string>
@@ -183,6 +189,8 @@
     <string name="t_1753c2061c67">アカウントを削除</string>
     <string name="t_9c02b4c6ff2f">完全に削除</string>
     <string name="t_a9661e7d084d">チームを削除</string>
+    <string name="t_aa6962386145">{site}のパスキーを削除</string>
+    <string name="t_cd01127c8e8c">{site}のパスキーを削除しますか？</string>
     <string name="t_7e48e97344a6">{team}を削除しますか？</string>
     <string name="t_1828a843f74a">「{title}」を完全に削除しますか？</string>
     <string name="t_6ac1743ec1b5">削除したアイテムは「最近削除した項目」に移動します</string>
@@ -196,6 +204,7 @@
     <string name="t_fa8fc0432141">変更を破棄</string>
     <string name="t_4cd0172b9fca">変更を破棄しますか？</string>
     <string name="t_70afe9eff3f2">閉じる</string>
+    <string name="t_e8db5f4582e5">非表示にした項目</string>
     <string name="t_e214b8a29923">ドキュメント</string>
     <string name="t_687c82861c95">ドキュメント</string>
     <string name="t_5fd18784d69b">そのアプリから再度読み込まないでください。アイテムが重複して追加されます。</string>
@@ -211,9 +220,9 @@
     <string name="t_9afe24a7846e">破棄すると、保管庫をサーバーからもう一度ダウンロードします。残したいものは先にコピーしておいてください。</string>
     <string name="t_212a304f67fc">各コードは、セキュリティキーの代わりに1回だけサインインに使えます。今すぐ書き留めて、セキュリティキーとは別の場所に保管してください。再表示はされません。</string>
     <string name="t_d68f88450b31">起動するたびに、受信トレイで許可されるまで待機します</string>
-    <string name="t_94876667cbe5">以前のバージョン</string>
     <string name="t_5301648dcf6b">編集</string>
     <string name="t_18466dfaa7f0">編集と削除</string>
+    <string name="t_978e8c33224d">編集</string>
     <string name="t_84add5b29527">メール</string>
     <string name="t_edd7b6fb8191">緊急キット</string>
     <string name="t_1ba3db159344">緊急キットを保存しました</string>
@@ -243,6 +252,8 @@
     <string name="t_f5407c9a3e18">アプリやブラウザでパスワードを入力</string>
     <string name="t_f4e10322b80d">このログインを入力しますか？</string>
     <string name="t_b1c9737f638b">{title}を入力しますか？</string>
+    <string name="t_37cc1a81e54d">ウェブサイトと同じサイト内のどこでも入力</string>
+    <string name="t_97f5edb1f4db">ウェブサイトと完全に一致する場合だけ入力</string>
     <string name="t_df251b06eefd">検索</string>
     <string name="t_fed4c9053d8c">フィンガープリント</string>
     <string name="t_bd76e4f3a38c">先にPlaintextへのサインインを完了してください。</string>
@@ -277,6 +288,7 @@
     <string name="t_b3bbd8383ef3">表示するまでメモを隠す</string>
     <string name="t_e40123b4e787">パスワードを隠す</string>
     <string name="t_723d93df3d2d">{label}を隠す</string>
+    <string name="t_90ccd6497400">履歴</string>
     <string name="t_9dfa561d1653">セキュリティキーをスマートフォンの背面にかざすか、差し込んで点滅したら触れてください。</string>
     <string name="t_765da6aa6646">セキュリティキーをスマートフォンの背面にかざすか、差し込んで点滅したら触れてください。</string>
     <string name="t_c983a1551dcb">ホスト名</string>
@@ -445,6 +457,9 @@
     <string name="t_fbc0fa8650f1">未確認</string>
     <string name="t_ae8be8340a0c">まだ確認されていません</string>
     <string name="t_70440046a3dc">メモ</string>
+    <string name="t_2d1d59358f8d">メモを編集</string>
+    <string name="t_754f76cc3889">メモを非表示</string>
+    <string name="t_d264997cd837">メモの非表示を解除</string>
     <string name="t_4481948392a8">なし</string>
     <string name="t_978fd3f76cbc">この保管庫ではまだ何も起きていません。</string>
     <string name="t_ede1ba2f3e54">まだ何もありません。</string>
@@ -453,9 +468,11 @@
     <string name="t_ab0ad98c7af0">修正すべき点はありません。順調です。</string>
     <string name="t_a306424a5f2c">何も読み込まれていません。</string>
     <string name="t_e9da9deeb92d">破棄する変更は残っていませんでした</string>
+    <string name="t_896a1f8b5134">現在 · {date}</string>
     <string name="t_b7baa1d40c4e">番号</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">職業</string>
+    <string name="t_dd2f5bcae1a7">残っている最も古いバージョン</string>
     <string name="t_e33508097a0c">このアカウントにサインイン済みのスマートフォン、タブレット、またはコンピューターで「設定」を開き、アカウントを選んで「デバイスを追加」→「新しいデバイスのコードをスキャン」を選んでください。パスワードはこのデバイスで、このあと入力します。</string>
     <string name="t_32e4d00efb70">新しいデバイスで「サインイン」→「スキャン用のコードを表示」を選び、ここでスキャンしてください。</string>
     <string name="t_06e8db73020b">新しいデバイスで「サインイン」を選び、「スキャン用のコードを表示」を選んでください。</string>
@@ -476,11 +493,15 @@
     <string name="t_f7efa82ae57c">Plaintextを開いて、もう一度サインインしてください。</string>
     <string name="t_adc40633dcb5">先にPlaintextを開いてサインインしてください。</string>
     <string name="t_ef1fb3944d85">パスワードを毎回入力する代わりに、{name}認証でPlaintextを開けます。パスワードは保存されません。鍵はこのスマートフォンのセキュアハードウェアに残ります。</string>
+    <string name="t_dc6c9d5d4976">このバージョンを開く</string>
     <string name="t_26db1e94e3de">またはリカバリーコード</string>
     <string name="t_9f45bca90edf">または、このデバイスのコードを表示します。新しいデバイスで「緊急キットまたは別のデバイスをスキャン」を選んでください。</string>
     <string name="t_8834f28507a4">ほかのログイン</string>
     <string name="t_51e174d34b4b">オーナーには有効期限を設定できません。代わりに、有効期限付きの編集権限を付与してください。</string>
     <string name="t_3adadd31e712">PIN</string>
+    <string name="t_20fc1dc97060">パスキーを削除しました</string>
+    <string name="t_8bd4eac13adf">{site}のパスキーを追加</string>
+    <string name="t_135d13c07aec">{site}のパスキーを削除</string>
     <string name="t_caab7827ab32">パスキー</string>
     <string name="t_d5ed1ca0e308">パスポート</string>
     <string name="t_0104e8a18033">パスポート</string>
@@ -522,6 +543,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintextはロックされています。</string>
     <string name="t_f8123171f04e">Plaintextが自動入力サービスに設定されています。別のサービスに切り替えるには、システム設定で「自動入力サービス」を探してください。</string>
+    <string name="t_d3332f5bd84b">Plaintextは直近10個のバージョンを保持します。</string>
     <string name="t_64b9f0bd37a1">ログインを入力する前にPlaintextがロックされました。もう一度お試しください。</string>
     <string name="t_01cc21d52c83">サインインの候補を表示する前にPlaintextがロックされました。もう一度お試しください。</string>
     <string name="t_d0ccb4d6cbce">新しいセキュリティキーのリカバリーコードを表示する前にPlaintextがロックされました。「設定」→ 自分のアカウントで新しいコードを作成してください。</string>
@@ -569,18 +591,22 @@
     <string name="t_585740a39783">ウェブサイトを削除</string>
     <string name="t_df7193a589dc">{name}を削除</string>
     <string name="t_b085591b6ff2">{name}を外しますか？</string>
+    <string name="t_5d16db35e0b0">お気に入りから削除</string>
     <string name="t_122ea8638f1b">{name}を削除しました</string>
     <string name="t_2748ed8341d5">元の場所から削除しています…</string>
     <string name="t_d3f4cb898fbe">名前を変更</string>
     <string name="t_d80d065a0f20">タグ名を変更</string>
     <string name="t_1daf33401661">タグ名を変更…</string>
     <string name="t_1dad293c66a9">保管庫の名前を変更</string>
+    <string name="t_456718484248">「{title}」から名前を変更</string>
     <plurals name="t_308beb410db4">
         <item quantity="other">{n}件のアイテムのタグ名を変更しました</item>
     </plurals>
     <string name="t_55dcb1c9b53e">新しいパスワードに置き換える</string>
     <string name="t_37cd843309f4">保管庫の鍵を置き換えています…</string>
     <string name="t_3cbe6d6b9a8d">復元</string>
+    <string name="t_fe05647532ab">{date}のバージョンを復元</string>
+    <string name="t_54a694543dfe">復元…</string>
     <string name="t_103b12dc9446">使い回し</string>
     <string name="t_e6fde54b2329">使い回しのパスワード</string>
     <string name="t_277b4877e557">{label}を表示</string>
@@ -664,6 +690,7 @@
     <string name="t_d97d1ee339e4">表示</string>
     <string name="t_b2209deb9d92">スキャン用のコードを表示</string>
     <string name="t_e4e9cfccd8d5">新しいコードを表示</string>
+    <string name="t_60174b8740a1">再表示</string>
     <string name="t_cff6ee0b2729">キーボードにログインを表示</string>
     <string name="t_044b852f30b6">パスワードを表示</string>
     <string name="t_ec2cd05235df">コードを表示</string>
@@ -707,10 +734,12 @@
     <string name="t_9e253470c876">中止</string>
     <string name="t_1237ec71603e">読み込みを中止</string>
     <string name="t_1d4ab3bd8cf7">読み込みを中止しますか？</string>
+    <string name="t_5026a560d812">{title}に2要素認証を提案しないようにする</string>
     <string name="t_2e9e7642a979">待つのをやめる</string>
     <plurals name="t_1371180c4633">
         <item quantity="other">{n}件中{done}件のアイテムで中止しました</item>
     </plurals>
+    <string name="t_c541f1c79fbf">{title}に2要素認証を提案しないようにしました</string>
     <string name="t_1ad8de09cbe6">このアイテムのあとで中止しています…</string>
     <string name="t_cf8468705371">強力</string>
     <string name="t_d6981f74767d">登録</string>
@@ -731,10 +760,13 @@
     <plurals name="t_9d533a73a220">
         <item quantity="other">{n}年ごとに{price}で登録</item>
     </plurals>
+    <string name="t_c845143288d9">{title}に2要素認証を再び提案する</string>
     <string name="t_d21476b25a38">サインイン済みのデバイスとコードを交換するか、緊急キットのコードをスキャンしてください。\n\nほかのデバイスが手元にない場合は、キットに記載されたシークレットキーを入力してください。パスワードと合わせれば、新しいデバイスに必要なのはそれだけです。</string>
     <string name="t_22ad664e9eb9">記号</string>
     <string name="t_e5d1e07dc16c">{name}を同期しています…</string>
     <string name="t_221ca63005ea">同期しています…</string>
+    <string name="t_766134411e68">タグ#{tag}を追加</string>
+    <string name="t_c2090ade3360">タグ#{tag}を削除</string>
     <string name="t_848eed0fbd54">タグ</string>
     <string name="t_ea127dce49e5">取り消す</string>
     <string name="t_7061690be26e">{vault}へのアクセス権を取り消す</string>
@@ -771,6 +803,7 @@
     <string name="t_b23803cbd935">承認ページがもう一度使えるようになりました</string>
     <string name="t_b667139400c0">このサーバーの運営者が設定したコードです。ほかの人に先に使われないためのものです。</string>
     <string name="t_1c4fd9febc4c">このファイルは暗号化されていません。開いた人は誰でも中のパスワードをすべて読めます。必要な場所で読み込んだら、削除してください。</string>
+    <string name="t_a22e8698306b">アイテムはその時点の状態に戻ります。現在の状態は履歴に残ります。</string>
     <string name="t_a634e2aa8ae6">セキュリティキーで拒否されました。もう一度お試しください。</string>
     <string name="t_672016694b64">セキュリティキーから、どのログインで応答したかが返されませんでした。もう一度お試しください。</string>
     <string name="t_69f445d2637d">セキュリティキーが拒否しました（{error}）。もう一度お試しください。</string>
@@ -857,9 +890,11 @@
     <string name="t_bd0299a63ac9">その間にこの保管庫が変更されました。もう一度お試しください。</string>
     <string name="t_da8cd8beacda">この保管庫は再びあなたと共有されています。これらの変更を送信できるか、同期して確認してください。</string>
     <string name="t_3f0c26659f3f">この保管庫はこのエージェントのオーナーが共有したものではないため、エージェントは信頼しません。</string>
+    <string name="t_22dbc634c4d1">このバージョンは読み取れません。</string>
     <string name="t_7021bbcd1b20">このウェブサイトのアドレスはhttpsを使っていません。</string>
     <string name="t_6446b48a7c84">使用を許可する保管庫にチェックを入れ、それぞれでできることを選んでください。</string>
     <string name="t_768e0c1c6957">タイトル</string>
+    <string name="t_c39a969ac23a">タイトルを追加</string>
     <string name="t_a7295b1d19fe">タイトル、ユーザー名、ウェブサイト、タグ、フィールド名</string>
     <string name="t_11c3766ce901">PINを続けて何度も間違えました。セキュリティキーを一度離すか抜いてから、もう一度お試しください。</string>
     <string name="t_153bc11b75f6">アカウントのパスワードとしては弱すぎます。長くするか、数字や記号を加えてください。</string>
@@ -876,8 +911,10 @@
     <string name="t_9ebde3ece742">生体認証によるロック解除をオンにする</string>
     <string name="t_953820d79f12">2要素認証に対応</string>
     <string name="t_3deb74565196">種類</string>
+    <string name="t_3578742a9510">種類を変更</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">アーカイブを解除</string>
+    <string name="t_0cfdd086f84f">アーカイブを解除</string>
     <string name="t_b35f3b2dda1b">アンダースコア</string>
     <string name="t_39fc72124884">元に戻す</string>
     <string name="t_de9bba0f47a0">お気に入りから外す</string>
@@ -920,6 +957,7 @@
     <string name="t_dda6ac27b9d3">確認</string>
     <string name="t_7efd55919dba">{name}を確認</string>
     <string name="t_2da600bf9404">バージョン</string>
+    <string name="t_b126169f50f9">{date}のバージョン</string>
     <string name="t_df871c57612a">バージョンを復元しました</string>
     <string name="t_f29a407c9a25">もう一方のデバイスを待っています…</string>
     <string name="t_d6607aae7f9b">ウォレットアドレス</string>
@@ -928,7 +966,11 @@
     <string name="t_8bfada821419">弱い</string>
     <string name="t_a1a61d9615fc">弱いパスワード</string>
     <string name="t_2e8a57cc5c47">ウェブサイト</string>
+    <string name="t_f2cb51bcf873">ウェブサイトを追加</string>
+    <string name="t_14b9cd180259">ウェブサイトを変更</string>
     <string name="t_6461fc58e3ac">ウェブサイトのアイコン</string>
+    <string name="t_eda00cda67d8">ウェブサイトを削除</string>
+    <string name="t_0590efd96a12">複数のウェブサイトを変更</string>
     <string name="t_70cc44518639">見られる範囲、値の比較、タグによる制限が有効なのは、Plaintext自身のツールの中だけです。そのキーでは各保管庫全体を開けるため、エージェント独自のコードなら中身をすべて読めます。</string>
     <string name="t_01708aeb7ff2">チームで支払う席数です。在籍人数より少なくするには、先に誰かを外してください。</string>
     <string name="t_45dda0cb4d44">保管庫はどこにありますか？</string>
@@ -953,6 +995,7 @@
     <string name="t_8bc8a7f88b26">この保管庫に再び書き込めるようになったため、これらの変更は次回の同期で送信されます。</string>
     <string name="t_984843f4f19d">自分も1席に数えられます。</string>
     <string name="t_bf5c5caac787">あなたも1席に数えられます。Plaintext Cloudでは1席あたり月額$0.99または年額$3.49です。</string>
+    <string name="t_361d712463a5">どのデバイスでも、このパスキーではそのサイトにサインインできなくなります。この操作は取り消せません。</string>
     <string name="t_68eb769c1b62">あなたが唯一の所有者です。ほかのメンバーは引き続き使えますが、今後は誰も人を追加したり鍵を置き換えたりできなくなります。</string>
     <string name="t_0338b953c66d">この保管庫のメンバーではありません。</string>
     <string name="t_d55379d872fb">アカウント保管庫からは退出できません。Plaintextアカウントのログインとシークレットキーが入っています。</string>
@@ -1109,11 +1152,20 @@
     <plurals name="t_326c4781ebe0">
         <item quantity="other">{n}件のアイテムはすでに移動先にありました。</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="other">{n}件のパスキーを読み込めませんでした。</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="other">支払い済み{n}席</item>
     </plurals>
     <plurals name="t_7b957b09b0f9">
         <item quantity="other">残り{n}秒</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="other">ウェブサイトを{n}件追加</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="other">ウェブサイトを{n}件削除</item>
     </plurals>
     <string name="t_9f879980b34a">{owner}のチーム「{team}」から招待されています。</string>
     <string name="t_bd85122037e3">{plan}、{date}に終了</string>
@@ -1127,4 +1179,7 @@
     <string name="t_9fa9d6dae7bd">{title}には、ここに入力できるものがありません。</string>
     <string name="t_71fc7c2f1ae9">{title}：保管庫は閲覧のみ可能です。</string>
     <string name="t_816bdf6d26c8">{title}：{error}</string>
+    <string name="t_b36a15ad77bf">{what}を追加</string>
+    <string name="t_48ab17465534">{what}を変更</string>
+    <string name="t_c95fd75cf0e3">{what}を削除</string>
 </resources>

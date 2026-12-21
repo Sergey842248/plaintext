@@ -42,6 +42,7 @@
         <item quantity="one">Toegevoegd of bewerkt: {items} en nog {n}</item>
         <item quantity="other">Toegevoegd of bewerkt: {items} en nog {n}</item>
     </plurals>
+    <string name="t_b585c872b101">Toegevoegd aan favorieten</string>
     <string name="t_ee418dc2aa84">Toegevoegd op {date}</string>
     <string name="t_d70f93df5e8f">Adres</string>
     <string name="t_5318640882f2">Na 1 uur</string>
@@ -70,10 +71,13 @@
     <string name="t_ac6f56a4ad5a">Iedereen met deze link kan dit item zien tot de link verloopt. De sleutel zit in de link zelf, dus de server kan het niet lezen.</string>
     <string name="t_97a628ce7f6e">Liever goedkeuren op de pagina van mijn server</string>
     <string name="t_2621c6fd51a5">Archief</string>
+    <string name="t_eddc813f35b1">Gearchiveerd</string>
     <string name="t_518a3257fa7e">Eerst mij vragen</string>
     <string name="t_d5424ef7ede9">Vraag {name} om Verifiëren te openen op diens apparaat.</string>
     <string name="t_dee23d692629">Op {host}</string>
     <string name="t_88efa0d5119a">{name} toegevoegd</string>
+    <string name="t_30d333dd6520">Bijlage “{name}” toegevoegd</string>
+    <string name="t_c4187adc66ee">Bijlage “{name}” verwijderd</string>
     <string name="t_6771ade6e896">Bijlagen</string>
     <string name="t_acb68a86a803">Bijlagen mogen maximaal 64 MB zijn.</string>
     <string name="t_b5eb447bf7e3">Automatisch vergrendelen</string>
@@ -168,7 +172,9 @@
         <item quantity="one">{n} kluis aanmaken en importeren</item>
         <item quantity="other">{n} kluizen aanmaken en importeren</item>
     </plurals>
+    <string name="t_accf40c89baa">Aangemaakt</string>
     <string name="t_c5c0a2aa16bb">Aangemaakt op {created} · Bijgewerkt op {updated}</string>
+    <string name="t_5be0d11b94b1">Aangemaakt op {date}</string>
     <string name="t_8bede3eae88d">Toegangsgegevens</string>
     <string name="t_21522edbc412">Credential Exchange (.json)</string>
     <string name="t_08054be9d01c">Credential Exchange is nu niet beschikbaar. Probeer het opnieuw, of exporteer een bestand uit je oude wachtwoordmanager en importeer het hier.</string>
@@ -187,6 +193,8 @@
     <string name="t_1753c2061c67">Account verwijderen</string>
     <string name="t_9c02b4c6ff2f">Definitief verwijderen</string>
     <string name="t_a9661e7d084d">Team verwijderen</string>
+    <string name="t_aa6962386145">De toegangssleutel voor {site} verwijderen</string>
+    <string name="t_cd01127c8e8c">De toegangssleutel voor {site} verwijderen?</string>
     <string name="t_7e48e97344a6">{team} verwijderen?</string>
     <string name="t_1828a843f74a">{title} definitief verwijderen?</string>
     <string name="t_6ac1743ec1b5">Verwijderde items gaan naar Recent verwijderd</string>
@@ -200,6 +208,7 @@
     <string name="t_fa8fc0432141">Wijzigingen weggooien</string>
     <string name="t_4cd0172b9fca">Je wijzigingen weggooien?</string>
     <string name="t_70afe9eff3f2">Negeren</string>
+    <string name="t_e8db5f4582e5">Genegeerd</string>
     <string name="t_e214b8a29923">Document</string>
     <string name="t_687c82861c95">Documenten</string>
     <string name="t_5fd18784d69b">Importeer niet nog een keer uit die app: dan worden de items dubbel toegevoegd.</string>
@@ -216,9 +225,9 @@
     <string name="t_9afe24a7846e">Als je ze weggooit, wordt de kluis opnieuw van de server gedownload. Kopieer eerst alles wat je wilt bewaren.</string>
     <string name="t_212a304f67fc">Met elke code log je één keer in zonder je beveiligingssleutel. Schrijf ze nu op en bewaar ze apart van je beveiligingssleutels: ze worden niet meer getoond.</string>
     <string name="t_d68f88450b31">Elke keer dat hij start, wacht hij tot je hem toestaat in je Inbox</string>
-    <string name="t_94876667cbe5">Eerdere versies</string>
     <string name="t_5301648dcf6b">Bewerken</string>
     <string name="t_18466dfaa7f0">Bewerken en verwijderen</string>
+    <string name="t_978e8c33224d">Bewerkt</string>
     <string name="t_84add5b29527">E-mail</string>
     <string name="t_edd7b6fb8191">Noodkit</string>
     <string name="t_1ba3db159344">Noodkit opgeslagen</string>
@@ -248,6 +257,8 @@
     <string name="t_f5407c9a3e18">Wachtwoorden invullen in apps en browsers</string>
     <string name="t_f4e10322b80d">Deze login invullen?</string>
     <string name="t_b1c9737f638b">{title} invullen?</string>
+    <string name="t_37cc1a81e54d">Vult overal in op de sites van deze websites</string>
+    <string name="t_97f5edb1f4db">Vult alleen in op precies deze websites</string>
     <string name="t_df251b06eefd">Zoeken</string>
     <string name="t_fed4c9053d8c">Sleutelvingerafdruk</string>
     <string name="t_bd76e4f3a38c">Rond eerst het inloggen bij Plaintext af.</string>
@@ -282,6 +293,7 @@
     <string name="t_b3bbd8383ef3">Notities verbergen tot ze getoond worden</string>
     <string name="t_e40123b4e787">Wachtwoord verbergen</string>
     <string name="t_723d93df3d2d">{label} verbergen</string>
+    <string name="t_90ccd6497400">Geschiedenis</string>
     <string name="t_9dfa561d1653">Houd de beveiligingssleutel tegen de achterkant van de telefoon, of steek hem erin en raak hem aan als hij knippert.</string>
     <string name="t_765da6aa6646">Houd je beveiligingssleutel tegen de achterkant van de telefoon, of steek hem erin en raak hem aan als hij knippert.</string>
     <string name="t_c983a1551dcb">Hostnaam</string>
@@ -454,6 +466,9 @@
     <string name="t_fbc0fa8650f1">Niet geverifieerd</string>
     <string name="t_ae8be8340a0c">Nog niet geverifieerd</string>
     <string name="t_70440046a3dc">Notities</string>
+    <string name="t_2d1d59358f8d">Notities bewerkt</string>
+    <string name="t_754f76cc3889">Notities verborgen</string>
+    <string name="t_d264997cd837">Notities niet meer verborgen</string>
     <string name="t_4481948392a8">Niets</string>
     <string name="t_978fd3f76cbc">Er is nog niets gebeurd in deze kluis.</string>
     <string name="t_ede1ba2f3e54">Hier staat nog niets.</string>
@@ -462,9 +477,11 @@
     <string name="t_ab0ad98c7af0">Niets op te lossen. Mooi zo.</string>
     <string name="t_a306424a5f2c">Er is niets geïmporteerd.</string>
     <string name="t_e9da9deeb92d">Er was niets meer om weg te gooien</string>
+    <string name="t_896a1f8b5134">Nu · {date}</string>
     <string name="t_b7baa1d40c4e">Nummer</string>
     <string name="t_9ce3bd4224c8">OK</string>
     <string name="t_5ea1f83d38b9">Beroep</string>
+    <string name="t_dd2f5bcae1a7">Oudste bewaarde versie</string>
     <string name="t_e33508097a0c">Open op een telefoon, tablet of computer die bij dit account is ingelogd Instellingen, kies het account en daarna Apparaat toevoegen → Code op het nieuwe apparaat scannen. Je wachtwoord blijft hier: dat typ je hierna.</string>
     <string name="t_32e4d00efb70">Kies op het nieuwe apparaat Inloggen en dan Code tonen om te scannen, en scan die hier.</string>
     <string name="t_06e8db73020b">Kies op het nieuwe apparaat Inloggen en dan Code tonen om te scannen.</string>
@@ -485,11 +502,15 @@
     <string name="t_f7efa82ae57c">Open Plaintext en log opnieuw in.</string>
     <string name="t_adc40633dcb5">Open Plaintext en log eerst in.</string>
     <string name="t_ef1fb3944d85">Open Plaintext met je {name} in plaats van elke keer je wachtwoord te typen. Je wachtwoord wordt hierbij niet bewaard; de sleutels blijven in de beveiligde hardware van deze telefoon.</string>
+    <string name="t_dc6c9d5d4976">Deze versie openen</string>
     <string name="t_26db1e94e3de">Of een herstelcode</string>
     <string name="t_9f45bca90edf">Of toon de code van dit apparaat. Kies op het nieuwe apparaat Je noodkit of een ander apparaat scannen.</string>
     <string name="t_8834f28507a4">Andere logins</string>
     <string name="t_51e174d34b4b">Eigenaars kunnen geen vervaldatum hebben; geef ze in plaats daarvan bewerkrechten met een vervaldatum.</string>
     <string name="t_3adadd31e712">Pincode</string>
+    <string name="t_20fc1dc97060">Toegangssleutel verwijderd</string>
+    <string name="t_8bd4eac13adf">Toegangssleutel voor {site} toegevoegd</string>
+    <string name="t_135d13c07aec">Toegangssleutel voor {site} verwijderd</string>
     <string name="t_caab7827ab32">Toegangssleutels</string>
     <string name="t_d5ed1ca0e308">Paspoort</string>
     <string name="t_0104e8a18033">Paspoorten</string>
@@ -533,6 +554,7 @@
     </plurals>
     <string name="t_ba1a02c18ce6">Plaintext is vergrendeld.</string>
     <string name="t_f8123171f04e">Plaintext is je service voor automatisch invullen. Wil je een andere, zoek dan naar Service voor automatisch invullen in de systeeminstellingen.</string>
+    <string name="t_d3332f5bd84b">Plaintext bewaart de laatste 10 versies.</string>
     <string name="t_64b9f0bd37a1">Plaintext is vergrendeld voordat de login kon worden ingevuld. Probeer het opnieuw.</string>
     <string name="t_01cc21d52c83">Plaintext is vergrendeld voordat je inloggegevens konden worden getoond. Probeer het opnieuw.</string>
     <string name="t_d0ccb4d6cbce">Plaintext is vergrendeld voordat de herstelcodes voor je nieuwe beveiligingssleutel konden worden getoond. Maak nieuwe aan via Instellingen → je account.</string>
@@ -581,12 +603,14 @@
     <string name="t_585740a39783">Website verwijderen</string>
     <string name="t_df7193a589dc">{name} verwijderen</string>
     <string name="t_b085591b6ff2">{name} verwijderen?</string>
+    <string name="t_5d16db35e0b0">Verwijderd uit favorieten</string>
     <string name="t_122ea8638f1b">{name} verwijderd</string>
     <string name="t_2748ed8341d5">Ze weghalen waar ze stonden…</string>
     <string name="t_d3f4cb898fbe">Hernoemen</string>
     <string name="t_d80d065a0f20">Tag hernoemen</string>
     <string name="t_1daf33401661">Tag hernoemen…</string>
     <string name="t_1dad293c66a9">Kluis hernoemen</string>
+    <string name="t_456718484248">Hernoemd, was “{title}”</string>
     <plurals name="t_308beb410db4">
         <item quantity="one">Tag hernoemd bij {n} item</item>
         <item quantity="other">Tag hernoemd bij {n} items</item>
@@ -594,6 +618,8 @@
     <string name="t_55dcb1c9b53e">Vervangen door een nieuw wachtwoord</string>
     <string name="t_37cd843309f4">Kluissleutel vervangen…</string>
     <string name="t_3cbe6d6b9a8d">Terugzetten</string>
+    <string name="t_fe05647532ab">De versie van {date} terugzetten</string>
+    <string name="t_54a694543dfe">Terugzetten…</string>
     <string name="t_103b12dc9446">Hergebruikt</string>
     <string name="t_e6fde54b2329">Hergebruikte wachtwoorden</string>
     <string name="t_277b4877e557">{label} tonen</string>
@@ -678,6 +704,7 @@
     <string name="t_d97d1ee339e4">Weergeven</string>
     <string name="t_b2209deb9d92">Code tonen om te scannen</string>
     <string name="t_e4e9cfccd8d5">Nieuwe code tonen</string>
+    <string name="t_60174b8740a1">Weer tonen</string>
     <string name="t_cff6ee0b2729">Logins in het toetsenbord tonen</string>
     <string name="t_044b852f30b6">Wachtwoord tonen</string>
     <string name="t_ec2cd05235df">Code tonen</string>
@@ -722,11 +749,13 @@
     <string name="t_9e253470c876">Stoppen</string>
     <string name="t_1237ec71603e">Importeren stoppen</string>
     <string name="t_1d4ab3bd8cf7">Importeren stoppen?</string>
+    <string name="t_5026a560d812">Geen tweestapsverificatie meer voorstellen voor {title}</string>
     <string name="t_2e9e7642a979">Stoppen met wachten</string>
     <plurals name="t_1371180c4633">
         <item quantity="one">Gestopt na {done} van {n} item</item>
         <item quantity="other">Gestopt na {done} van {n} items</item>
     </plurals>
+    <string name="t_c541f1c79fbf">Tweestapsverificatie wordt niet meer voorgesteld voor {title}</string>
     <string name="t_1ad8de09cbe6">Stoppen na dit item…</string>
     <string name="t_cf8468705371">Sterk</string>
     <string name="t_d6981f74767d">Abonneren</string>
@@ -751,10 +780,13 @@
         <item quantity="one">Abonneren voor {price} per {n} jaar</item>
         <item quantity="other">Abonneren voor {price} per {n} jaar</item>
     </plurals>
+    <string name="t_c845143288d9">Weer tweestapsverificatie voorstellen voor {title}</string>
     <string name="t_d21476b25a38">Wissel codes uit met een apparaat dat al is ingelogd, of scan de code op je noodkit.\n\nGeen ander apparaat bij de hand? Typ de geheime sleutel van je kit. Samen met je wachtwoord is dat alles wat een nieuw apparaat nodig heeft.</string>
     <string name="t_22ad664e9eb9">Symbolen</string>
     <string name="t_e5d1e07dc16c">{name} synchroniseren…</string>
     <string name="t_221ca63005ea">Synchroniseren…</string>
+    <string name="t_766134411e68">Tag #{tag} toegevoegd</string>
+    <string name="t_c2090ade3360">Tag #{tag} verwijderd</string>
     <string name="t_848eed0fbd54">Tags</string>
     <string name="t_ea127dce49e5">Afnemen</string>
     <string name="t_7061690be26e">{vault} afnemen</string>
@@ -791,6 +823,7 @@
     <string name="t_b23803cbd935">De goedkeuringspagina werkt weer</string>
     <string name="t_b667139400c0">De code die de beheerder van deze server heeft ingesteld, zodat niemand anders hem eerder kan claimen.</string>
     <string name="t_1c4fd9febc4c">Het bestand is niet versleuteld: iedereen die het opent, kan elk wachtwoord erin lezen. Importeer het waar je het nodig hebt en verwijder het daarna.</string>
+    <string name="t_a22e8698306b">Het item wordt teruggezet naar hoe het toen was. Hoe het nu is, blijft in de geschiedenis ervan.</string>
     <string name="t_a634e2aa8ae6">De beveiligingssleutel weigerde. Probeer het opnieuw.</string>
     <string name="t_672016694b64">De beveiligingssleutel gaf niet aan welke van zijn logins antwoordde. Probeer het opnieuw.</string>
     <string name="t_69f445d2637d">De beveiligingssleutel weigerde ({error}). Probeer het opnieuw.</string>
@@ -879,9 +912,11 @@
     <string name="t_bd0299a63ac9">Deze kluis is intussen gewijzigd. Probeer het opnieuw.</string>
     <string name="t_da8cd8beacda">Deze kluis wordt weer met je gedeeld. Synchroniseer om te zien of deze wijzigingen kunnen worden verstuurd.</string>
     <string name="t_3f0c26659f3f">Deze kluis is niet gedeeld door de eigenaar van deze agent, dus de agent vertrouwt hem niet.</string>
+    <string name="t_22dbc634c4d1">Deze versie kan niet worden gelezen.</string>
     <string name="t_7021bbcd1b20">Dit websiteadres gebruikt geen https.</string>
     <string name="t_6446b48a7c84">Vink de kluizen aan die hij mag gebruiken en kies dan per kluis wat hij daar mag doen.</string>
     <string name="t_768e0c1c6957">Titel</string>
+    <string name="t_c39a969ac23a">Titel toegevoegd</string>
     <string name="t_a7295b1d19fe">Titels, gebruikersnamen, websites, tags en veldnamen</string>
     <string name="t_11c3766ce901">Te vaak achter elkaar een onjuiste pincode. Haal de beveiligingssleutel weg of trek hem eruit en probeer het opnieuw.</string>
     <string name="t_153bc11b75f6">Te zwak voor je accountwachtwoord. Maak het langer of voeg cijfers of symbolen toe.</string>
@@ -899,8 +934,10 @@
     <string name="t_9ebde3ece742">Biometrisch ontgrendelen aanzetten</string>
     <string name="t_953820d79f12">Tweestapsverificatie beschikbaar</string>
     <string name="t_3deb74565196">Type</string>
+    <string name="t_3578742a9510">Type gewijzigd</string>
     <string name="t_0e2d9b0777a4">URL</string>
     <string name="t_35e71c29f118">Uit archief halen</string>
+    <string name="t_0cfdd086f84f">Uit archief gehaald</string>
     <string name="t_b35f3b2dda1b">Underscores</string>
     <string name="t_39fc72124884">Ongedaan maken</string>
     <string name="t_de9bba0f47a0">Uit favorieten</string>
@@ -944,6 +981,7 @@
     <string name="t_dda6ac27b9d3">Verifiëren</string>
     <string name="t_7efd55919dba">{name} verifiëren</string>
     <string name="t_2da600bf9404">Versie</string>
+    <string name="t_b126169f50f9">Versie van {date}</string>
     <string name="t_df871c57612a">Versie teruggezet</string>
     <string name="t_f29a407c9a25">Wachten op je andere apparaat…</string>
     <string name="t_d6607aae7f9b">Walletadres</string>
@@ -952,7 +990,11 @@
     <string name="t_8bfada821419">Zwak</string>
     <string name="t_a1a61d9615fc">Zwakke wachtwoorden</string>
     <string name="t_2e8a57cc5c47">Website</string>
+    <string name="t_f2cb51bcf873">Website toegevoegd</string>
+    <string name="t_14b9cd180259">Website gewijzigd</string>
     <string name="t_6461fc58e3ac">Websitepictogrammen</string>
+    <string name="t_eda00cda67d8">Website verwijderd</string>
+    <string name="t_0590efd96a12">Websites gewijzigd</string>
     <string name="t_70cc44518639">Wat hij mag zien, het vergelijken van waarden en beperkingen op tags gelden alleen in de eigen tools van Plaintext. Zijn sleutel opent elke kluis volledig, dus eigen code van de agent zou alles daarin kunnen lezen.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
@@ -977,6 +1019,7 @@
     <string name="t_8bc8a7f88b26">Je kunt weer naar deze kluis schrijven, dus deze wijzigingen gaan mee met de volgende synchronisatie.</string>
     <string name="t_984843f4f19d">Jij telt als één.</string>
     <string name="t_bf5c5caac787">Jij telt ook mee. Op Plaintext Cloud kost elke plaats $ 0,99 per maand of $ 3,49 per jaar.</string>
+    <string name="t_361d712463a5">Je kunt er op geen van je apparaten meer mee inloggen op die site. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="t_68eb769c1b62">Je bent de enige eigenaar: de anderen houden hem, maar niemand kan er nog personen aan toevoegen of de sleutel vervangen.</string>
     <string name="t_0338b953c66d">Je bent geen lid van deze kluis.</string>
     <string name="t_d55379d872fb">Je accountkluis kun je niet verlaten: hij bevat de login voor je Plaintext-account, met de geheime sleutel.</string>
@@ -1142,6 +1185,10 @@
         <item quantity="one">{n} item stond er al.</item>
         <item quantity="other">{n} items stonden er al.</item>
     </plurals>
+    <plurals name="t_68c477a850d2">
+        <item quantity="one">{n} toegangssleutel kon niet worden geïmporteerd.</item>
+        <item quantity="other">{n} toegangssleutels konden niet worden geïmporteerd.</item>
+    </plurals>
     <plurals name="t_71769c7561bc">
         <item quantity="one">{n} plaats betaald</item>
         <item quantity="other">{n} plaatsen betaald</item>
@@ -1149,6 +1196,14 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">Nog {n} seconde</item>
         <item quantity="other">Nog {n} seconden</item>
+    </plurals>
+    <plurals name="t_88f2c65faa74">
+        <item quantity="one">{n} website toegevoegd</item>
+        <item quantity="other">{n} websites toegevoegd</item>
+    </plurals>
+    <plurals name="t_849b6168c83a">
+        <item quantity="one">{n} website verwijderd</item>
+        <item quantity="other">{n} websites verwijderd</item>
     </plurals>
     <string name="t_9f879980b34a">Het team {team} van {owner} nodigt je uit.</string>
     <string name="t_bd85122037e3">{plan}, beëindigd op {date}</string>
@@ -1162,4 +1217,7 @@
     <string name="t_9fa9d6dae7bd">{title} heeft hier niets om in te vullen.</string>
     <string name="t_71fc7c2f1ae9">{title}: je kunt de kluis ervan alleen bekijken.</string>
     <string name="t_816bdf6d26c8">{title}: {error}</string>
+    <string name="t_b36a15ad77bf">{what} toegevoegd</string>
+    <string name="t_48ab17465534">{what} gewijzigd</string>
+    <string name="t_c95fd75cf0e3">{what} verwijderd</string>
 </resources>

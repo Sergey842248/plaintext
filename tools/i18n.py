@@ -21,8 +21,8 @@ The Apple apps' strings are t("…") calls in their Swift, and the literals Swif
 Button("…"), .navigationTitle("…")…, see SWIFTUI), plus the errors the core sends them, which errorText() translates
 by lookup: the ffi's own sentences, and its refusals as it capitalizes them.
 
-The Android app's strings are t("…") calls in its Kotlin (android/app/src/*/kotlin), plus the core's errors as the
-Apple apps get them, which errorText() and problemText() translate by lookup the same way.
+The Android app's strings are t("…") calls in its Kotlin (android/app/src/*/kotlin) and the History lines (CHANGES),
+plus the core's errors as the Apple apps get them, which errorText() and problemText() translate by lookup the same way.
 
 The Linux app's strings are t("…") and tf("…", …) calls in its Rust (linux/src), and literals marked /* i18n */ (kept
 in tables, shown through t()), plus the core's errors as the Apple apps get them, which error_text() and the sync
@@ -370,7 +370,7 @@ def keys():
         for k, s in plist_strings(target).items():
             apple.setdefault(s, f"apple {target} Info.plist {k}")
     android = {}
-    for where, s in kotlin_keys()[0]:
+    for where, s in [*kotlin_keys()[0], *changes_keys()]:
         android.setdefault(s, where)
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         android.setdefault(s, f)
