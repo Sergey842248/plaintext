@@ -18,6 +18,22 @@ final class PlaintextTests: XCTestCase {
         XCTAssertEqual(Set(Bundle.main.localizations).intersection(languages.map(\.code)).count, languages.count)
     }
 
+    /// An agent's row (UI.md "Agents"): its access in a line, its children counted, and a removed one gone.
+    func testAgentRows() throws {
+        try XCTSkipUnless(appLanguage == "en", "the English strings, on a Mac set to English")
+        let p = AgentPolicy(contents: .use, changes: .none, tags: ["Prod"], ask: false, compare: false)
+        let x = AgentAccess(vaultId: "v1", vaultName: "CI", role: .reader, expires: nil, policy: p)
+        let kid = ChildAgent(name: "ci.deploy", items: ["GitHub"], level: .use, expires: nil, lastActive: nil, ask: false)
+        func agent(_ access: [AgentAccess], disabled: Bool = false, children: [ChildAgent] = []) -> AgentInfo {
+            AgentInfo(name: "ci", disabled: disabled, access: access, lastActive: nil, organizer: false, activity: [], moreActivity: false, children: children)
+        }
+        XCTAssertEqual(agentSummary(agent([x])), "CI · uses without seeing · no changes · tagged Prod")
+        XCTAssertEqual(agentSummary(agent([x, x], children: [kid, kid])), "2 vaults · 2 child agents")
+        XCTAssertEqual(agentSummary(agent([])), "No vaults")
+        // Removed: turned off and out of every vault. Only turned off, it still shows.
+        XCTAssertEqual(listed([agent([], disabled: true), agent([x], disabled: true)]).count, 1)
+    }
+
     /// The Mac's desktop layout (Desktop.swift): the list's width, the item always selected, Getting started's step.
     func testDesktopLayout() {
         // Never dragged: a quarter of the panes, 300–420.

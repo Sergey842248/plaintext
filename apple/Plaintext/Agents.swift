@@ -2,14 +2,9 @@ import SwiftUI
 
 struct AgentsView: View {
     @EnvironmentObject var model: AppModel
-    @State private var agents: [String: [AgentInfo]] = [:]
     @State private var creating: String?
-    @State private var disabling: (String, String)?
-    @State private var changing: Changing?
-    @State private var giving: Giving?
+    @State private var disabling: AgentRef?
     @State private var loaded = false
-    /// Turning an agent off.
-    @State private var busy = false
 
     var body: some View {
         List {
@@ -20,41 +15,20 @@ struct AgentsView: View {
             .listRowBackground(Color.clear)
             ForEach(model.accounts, id: \.id) { a in
                 Section(model.accounts.count > 1 ? accountLabel(a) : t("Your agents")) {
-                    ForEach(agents[a.id] ?? [], id: \.name) { ag in
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Label(ag.name, systemImage: "cpu").font(.body.weight(.medium)).foregroundStyle(Palette.fg)
-                                Spacer()
-                                Toggle("On", isOn: Binding(get: { !ag.disabled }, set: { if !$0 { disabling = (a.id, ag.name) } }))
-                                    .labelsHidden()
-                                    .disabled(ag.disabled || busy)
-                                    .accessibilityLabel(ag.disabled ? t("{name} is off", ["name": ag.name]) : t("Turn off {name}", ["name": ag.name]))
-                            }
-                            ForEach(ag.access, id: \.vaultId) { x in
-                                let line = Text(accessLine(x)).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
-                                // One this account owns opens Change.
-                                if !ag.disabled && model.shareable(a.id).contains(where: { $0.id == x.vaultId }) {
-                                    Button { changing = Changing(account: a.id, agent: ag.name, organizer: ag.organizer, access: x) } label: {
-                                        HStack(spacing: 4) { line; Image(systemName: "chevron.right").font(.caption2).foregroundStyle(Palette.muted) }
-                                    }
-                                    // Not the whole row: it also holds the switch.
-                                    .buttonStyle(.borderless)
-                                    .disabled(busy)
-                                } else {
-                                    line
+                    ForEach(listed(model.agents[a.id] ?? []), id: \.name) { ag in
+                        NavigationLink { AgentPage(account: a.id, name: ag.name).id("\(a.id)/\(ag.name)") } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Label(ag.name, systemImage: "cpu").font(.body.weight(.medium)).foregroundStyle(Palette.fg)
+                                    Spacer()
+                                    AgentSwitch(ag: ag) { disabling = AgentRef(account: a.id, name: ag.name) }
                                 }
+                                Text(agentSummary(ag)).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                                Text(ag.disabled ? t("Turned off") : !model.verifiedAgents.contains("\(a.id)/\(ag.name)") ? t("Not verified") : lastActive(ag.lastActive))
+                                    .font(.caption).foregroundStyle(Palette.muted)
                             }
-                            let more = model.shareable(a.id).filter { v in !ag.access.contains { $0.vaultId == v.id } }
-                            if !ag.disabled && !more.isEmpty {
-                                Button { giving = Giving(account: a.id, agent: ag.name, organizer: ag.organizer, vaults: more) } label: {
-                                    Label("Give access to more vaults", systemImage: "plus.circle").font(.subheadline)
-                                }
-                                .buttonStyle(.borderless)
-                                .disabled(busy)
-                            }
-                            Text(ag.lastActive.map { t("Last active {date}", ["date": date(seconds: $0)]) } ?? t("Not used yet")).font(.caption).foregroundStyle(Palette.muted)
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                         .listRowBackground(Palette.surface)
                     }
                     Button { creating = a.id } label: { Label("New agent", systemImage: "plus") }.listRowBackground(Palette.surface)
@@ -64,32 +38,342 @@ struct AgentsView: View {
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("Agents")
-        .overlay { if !loaded { Loading() } else if busy { Pending() } }
+        .overlay { if !loaded { Loading() } }
         .task {
-            await load()
+            await model.loadAgents()
             loaded = true
         }
-        .refreshable { await load() }
-        .sheet(item: Binding(get: { creating.map { IdBox(id: $0) } }, set: { creating = $0?.id }), onDismiss: { Task { await load() } }) { NewAgent(account: $0.id) }
-        .sheet(item: $changing, onDismiss: { Task { await load() } }) { ChangeAccess(c: $0) }
-        .sheet(item: $giving, onDismiss: { Task { await load() } }) { GiveAccess(g: $0) }
-        .confirmationDialog(t("Turn off {name}?", ["name": disabling?.1 ?? ""]), isPresented: Binding(get: { disabling != nil }, set: { if !$0 { disabling = nil } }), titleVisibility: .visible) {
-            Button("Turn off", role: .destructive) {
-                guard let (a, name) = disabling, !busy else { return }
-                busy = true
-                Task {
-                    defer { busy = false }
-                    do { try await model.call { try $0.disableUser(account: a, username: name) }; await load() } catch { model.show(error) }
+        .refreshable { await model.loadAgents() }
+        .modifier(TurnOff(target: $disabling))
+        .sheet(item: Binding(get: { creating.map { IdBox(id: $0) } }, set: { creating = $0?.id }), onDismiss: { Task { await model.loadAgents() } }) { NewAgent(account: $0.id) }
+    }
+}
+
+/// Agents worth a row: one removed (turned off, with no vault left) is gone for good.
+func listed(_ l: [AgentInfo]) -> [AgentInfo] { l.filter { !($0.disabled && $0.access.isEmpty) } }
+
+/// "AI agents · uses without seeing", "3 vaults", then "· 2 child agents".
+func agentSummary(_ ag: AgentInfo) -> String {
+    var s = ag.access.count == 1 ? accessLine(ag.access[0]) : ag.access.isEmpty ? t("No vaults") : t("{n} vaults", n: ag.access.count)
+    if !ag.children.isEmpty { s += " · " + t("{n} child agents", n: ag.children.count) }
+    return s
+}
+
+func lastActive(_ when: UInt64?) -> String { when.map { t("Last active {date}", ["date": date(seconds: $0)]) } ?? t("Not used yet") }
+
+/// An agent's off switch. Turning it off asks first (`TurnOff`, where the list or page is: not from inside a row).
+struct AgentSwitch: View {
+    let ag: AgentInfo
+    let ask: () -> Void
+
+    var body: some View {
+        Toggle("On", isOn: Binding(get: { !ag.disabled }, set: { if !$0 { ask() } }))
+            .labelsHidden()
+            .toggleStyle(.switch)
+            .disabled(ag.disabled)
+            .accessibilityLabel(ag.disabled ? t("{name} is off", ["name": ag.name]) : t("Turn off {name}", ["name": ag.name]))
+    }
+}
+
+struct AgentRef: Identifiable, Equatable {
+    let account: String
+    let name: String
+    var id: String { "\(account)/\(name)" }
+}
+
+/// Turning an agent off, asked first: off is for good.
+struct TurnOff: ViewModifier {
+    @EnvironmentObject var model: AppModel
+    @Binding var target: AgentRef?
+    /// Turning off, one agent or more at once.
+    @State private var running = 0
+
+    func body(content: Content) -> some View {
+        content
+            .overlay { if running > 0 { Pending() } }
+            .confirmationDialog(t("Turn off {name}?", ["name": target?.name ?? ""]), isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } }), titleVisibility: .visible, presenting: target) { r in
+                Button("Turn off", role: .destructive) {
+                    running += 1
+                    Task {
+                        defer { running -= 1 }
+                        do { try await model.call { try $0.disableUser(account: r.account, username: r.name) }; await model.loadAgents() } catch { model.show(error) }
+                    }
+                }
+            } message: { _ in
+                Text("Its key stops working everywhere. This can't be undone; make a new agent if you need one again.")
+            }
+    }
+}
+
+/// An agent's own page (UI.md "Agents"): on or off, its access per vault, more vaults, the child agents it made, what
+/// it did lately, and Remove agent.
+struct AgentPage: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    let account: String
+    let name: String
+    @State private var changing: Changing?
+    @State private var giving: Giving?
+    /// Older activity from Load more, and whether still more waits (`agentActivity`).
+    @State private var older: [AgentEvent] = []
+    @State private var more: Bool?
+    @State private var clearing = false
+    @State private var removing = false
+    @State private var removingChild: String?
+    @State private var disabling: AgentRef?
+    /// What's running: "more", "clear", "remove" or a child's name. In the model, so leaving the page and coming back
+    /// can't start it twice.
+    private var busy: String? { model.working["agent/\(account)/\(name)"] }
+    @State private var loaded = false
+
+    private var ag: AgentInfo? { listed(model.agents[account] ?? []).first { $0.name == name } }
+    private var managed: [VaultInfo] { model.shareable(account) }
+
+    var body: some View {
+        Group {
+            if let ag {
+                page(ag)
+            } else if loaded {
+                Text(t("Removed {name}", ["name": name])).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.bg)
+            } else {
+                Loading().frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.bg)
+            }
+        }
+        .navigationTitle(name)
+        .task {
+            await model.loadAgents()
+            loaded = true
+        }
+        .modifier(TurnOff(target: $disabling))
+        .sheet(item: $changing, onDismiss: { Task { await model.loadAgents(quiet: true) } }) { ChangeAccess(c: $0) }
+        .sheet(item: $giving, onDismiss: { Task { await model.loadAgents(quiet: true) } }) { GiveAccess(g: $0) }
+    }
+
+    private func page(_ ag: AgentInfo) -> some View {
+        // Load more's pages go after the first (which a reload reads again): older than its last event, without repeats.
+        let firstEnd = ag.activity.last?.seq ?? .max
+        let events = ag.activity + older.filter { $0.seq < firstEnd }
+        let hasMore = more ?? ag.moreActivity
+        let extra = managed.filter { v in !ag.access.contains { $0.vaultId == v.id } }
+        let verified = model.verifiedAgents.contains("\(account)/\(name)")
+        return List {
+            Section {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ag.disabled ? t("Turned off") : t("On")).foregroundStyle(Palette.fg)
+                        Text(lastActive(ag.lastActive)).font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    Spacer()
+                    AgentSwitch(ag: ag) { disabling = AgentRef(account: account, name: name) }
+                }
+                // The server alone could list a stranger as yours: only one verified here is given a vault.
+                if !ag.disabled && !verified {
+                    Text("This agent isn't verified, so it can't be given a vault.").foregroundStyle(Palette.warn)
+                    NavigationLink("Verify") { VerifyView(account: account, username: name) }
                 }
             }
-        } message: {
-            Text("Its key stops working everywhere. This can't be undone; make a new agent if you need one again.")
+            .listRowBackground(Palette.surface)
+
+            // Its access, a row per vault; one this account manages opens Change.
+            Section {
+                if ag.access.isEmpty { Text("It has no vaults of yours.").foregroundStyle(Palette.muted) }
+                ForEach(ag.access, id: \.vaultId) { x in
+                    let row = VStack(alignment: .leading, spacing: 2) {
+                        Text(vaultName(x.vaultName)).foregroundStyle(Palette.fg)
+                        Text(policyLine(x)).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                    }
+                    if !ag.disabled && managed.contains(where: { $0.id == x.vaultId }) {
+                        Button { changing = Changing(account: account, agent: name, organizer: ag.organizer, access: x) } label: {
+                            HStack { row; Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(Palette.muted) }.contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy != nil)
+                    } else {
+                        row
+                    }
+                }
+                if !ag.disabled && verified && !extra.isEmpty {
+                    Button { giving = Giving(account: account, agent: name, organizer: ag.organizer, vaults: extra) } label: {
+                        Label("Give access to more vaults", systemImage: "plus.circle")
+                    }
+                    .disabled(busy != nil)
+                }
+                // Rows, not a footer: the Mac's cuts a footer to a line.
+                Enforced().font(.caption).foregroundStyle(Palette.muted)
+            } header: {
+                Text("Access")
+            }
+            .listRowBackground(Palette.surface)
+
+            // The child agents it made, each reading only copies of a few of its items (DESIGN "Agents").
+            if !ag.children.isEmpty {
+                Section {
+                    ForEach(ag.children, id: \.name) { c in child(c) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(t("{name} made these for its scripts. Each reads only up-to-date copies of the items listed.", ["name": name]))
+                        Text(t("They never get more than {name} may, and stop when {name}'s own access ends.", ["name": name]))
+                    }
+                    .font(.caption).foregroundStyle(Palette.muted)
+                } header: {
+                    Text("Child agents")
+                }
+                .listRowBackground(Palette.surface)
+            }
+
+            // What it did, from the logs of the vaults you own, newest first, a page at a time.
+            Section {
+                if events.isEmpty {
+                    Text("Nothing yet. What it opens, uses and changes in your vaults shows here.").foregroundStyle(Palette.muted)
+                } else {
+                    ForEach(events, id: \.seq) { e in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.text).foregroundStyle(Palette.fg).lineLimit(3)
+                            Text(vaultName(e.vaultName) + " · " + date(seconds: e.ts)).font(.caption).foregroundStyle(Palette.muted)
+                        }
+                    }
+                    if hasMore {
+                        Button { loadMore(before: events.last?.seq ?? 0) } label: {
+                            HStack { Text("Load more"); if busy == "more" { Waiting() } }
+                        }
+                        .disabled(busy != nil)
+                    }
+                    Button("Clear activity", role: .destructive) { clearing = true }
+                        .foregroundStyle(Palette.danger)
+                        .disabled(busy != nil)
+                        .confirmationDialog(t("Clear {name}'s activity?", ["name": name]), isPresented: $clearing, titleVisibility: .visible) {
+                            Button("Clear", role: .destructive, action: clear)
+                        } message: {
+                            Text("It's deleted for good from the vaults you own.\n\nEach vault's own activity notes that you cleared it.")
+                        }
+                }
+                Text("What it used comes from Plaintext's own tools. Code of its own could leave that out.").font(.caption).foregroundStyle(Palette.muted)
+            } header: {
+                Text("Activity")
+            }
+            .listRowBackground(Palette.surface)
+
+            // Remove, at the bottom, asked first: its key stops working and it leaves every vault this account manages.
+            Section {
+                Button(role: .destructive) { removing = true } label: {
+                    HStack { Spacer(); Text("Remove agent"); if busy == "remove" { Waiting() }; Spacer() }
+                }
+                .foregroundStyle(Palette.danger)
+                .disabled(busy != nil)
+                .confirmationDialog(t("Remove {name}?", ["name": name]), isPresented: $removing, titleVisibility: .visible) {
+                    Button("Remove", role: .destructive) { remove(ag) }
+                } message: {
+                    Text(removeText(ag))
+                }
+            }
+            .listRowBackground(Palette.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .refreshable { await model.loadAgents() }
+    }
+
+    /// A child agent's row: its name, items, level, expiry and last use, and Remove. There's no off switch apart from
+    /// that: a child turned off can't come back, so the server deletes its copies with it (DESIGN "Agents").
+    private func child(_ c: ChildAgent) -> some View {
+        var line = levelText(c.level)
+        if c.ask { line += " · " + t("asks you first") }
+        if let e = c.expires { line += " · " + t("until {date}", ["date": date(seconds: e)]) }
+        line += " · " + lastActive(c.lastActive)
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(c.name).foregroundStyle(Palette.fg)
+                Text(c.items.isEmpty ? t("No items") : c.items.joined(separator: ", ")).font(.subheadline).foregroundStyle(Palette.muted)
+                Text(line).font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            if busy == c.name {
+                Waiting()
+            } else {
+                Button { removingChild = c.name } label: { Image(systemName: "trash") }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Palette.danger)
+                    .disabled(busy != nil)
+                    .accessibilityLabel(t("Remove {name}", ["name": c.name]))
+                    .confirmationDialog(t("Remove {name}?", ["name": c.name]), isPresented: Binding(get: { removingChild == c.name }, set: { if !$0 { removingChild = nil } }), titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) { removeChild(c.name) }
+                    } message: {
+                        Text("Its key stops working everywhere and its copies are deleted. This can't be undone.")
+                    }
+            }
         }
     }
 
-    private func load() async {
-        for a in model.accounts {
-            do { agents[a.id] = try await model.call { try $0.agents(account: a.id) } } catch { model.show(error) }
+    /// The vaults Remove takes it out of: those this account manages.
+    private func removed(_ ag: AgentInfo) -> [AgentAccess] { ag.access.filter { x in managed.contains { $0.id == x.vaultId } } }
+
+    /// Whole sentences, one after another.
+    private func removeText(_ ag: AgentInfo) -> String {
+        let vaults = removed(ag)
+        var s = vaults.isEmpty ? t("Its key stops working everywhere.")
+            : vaults.count == 1 ? t("Its key stops working everywhere, and {vault} gets a new key.", ["vault": vaultName(vaults[0].vaultName)])
+            : t("Its key stops working everywhere, and the {n} vaults it's in get new keys.", n: vaults.count)
+        if ag.children.count == 1 { s += " " + t("Its child agent goes too, with its copies.") }
+        if ag.children.count > 1 { s += " " + t("Its {n} child agents go too, with their copies.", n: ag.children.count) }
+        return s + " " + t("This can't be undone.")
+    }
+
+    private func run(_ what: String, _ work: @escaping @MainActor () async throws -> Void) {
+        let key = "agent/\(account)/\(name)"
+        guard model.working[key] == nil else { return }
+        model.working[key] = what
+        Task {
+            defer { model.working[key] = nil }
+            do { try await work() } catch { model.show(error) }
+        }
+    }
+
+    /// Locked meanwhile: no names over the lock screen.
+    private func say(_ text: String, long: Bool = false) { if !model.locked { model.flash(text, long: long) } }
+
+    private func loadMore(before: UInt64) {
+        let (a, n) = (account, name)
+        run("more") {
+            let page = try await model.call { try $0.agentActivity(account: a, name: n, before: before) }
+            older += page.events
+            more = page.more
+        }
+    }
+
+    private func clear() {
+        let (a, n) = (account, name)
+        run("clear") {
+            try await model.call { try $0.clearAgentActivity(account: a, name: n) }
+            older = []
+            more = nil
+            say(t("Activity cleared"))
+            await model.loadAgents(quiet: true)
+        }
+    }
+
+    private func remove(_ ag: AgentInfo) {
+        let (a, n, off) = (account, name, ag.disabled)
+        let vaults = removed(ag).map { ($0.vaultId, vaultName($0.vaultName)) }
+        run("remove") {
+            // Off first: its key stops working at once, whatever happens to the rest. Each vault is tried even if one
+            // fails, and the page is read again either way, so Remove can simply be tried again.
+            let failed = try await model.call { app -> [String] in
+                if !off { try app.disableUser(account: a, username: n) }
+                return vaults.compactMap { v in (try? app.revoke(account: a, vault: v.0, username: n)) == nil ? v.1 : nil }
+            }
+            say(failed.isEmpty ? t("Removed {name}", ["name": n]) : t("{name} is off, but taking it out of {vaults} failed: try Remove again", ["name": n, "vaults": failed.joined(separator: ", ")]), long: !failed.isEmpty)
+            model.reload()
+            await model.loadAgents(quiet: true)
+            if failed.isEmpty { dismiss() }
+        }
+    }
+
+    /// Remove child agent `name`: its key stops working and its copies go.
+    private func removeChild(_ child: String) {
+        let a = account
+        run(child) {
+            try await model.call { try $0.removeChild(account: a, name: child) }
+            say(t("Removed {name}", ["name": child]))
+            await model.loadAgents(quiet: true)
         }
     }
 }
@@ -115,9 +399,12 @@ func levelText(_ c: AgentContents) -> String {
 }
 
 /// "Vault · names only · adds items · tagged x · until …", as the Linux app's agent row says it.
-func accessLine(_ x: AgentAccess) -> String {
+func accessLine(_ x: AgentAccess) -> String { vaultName(x.vaultName) + " · " + policyLine(x, lowered: true) }
+
+/// "Names only · adds items · tagged x · until …": what it may do in a vault (`lowered`: inside a line).
+func policyLine(_ x: AgentAccess, lowered: Bool = false) -> String {
     let p = x.policy
-    var s = vaultName(x.vaultName) + " · " + lower(levelText(p.contents)) + " · "
+    var s = (lowered ? lower(levelText(p.contents)) : levelText(p.contents)) + " · "
     switch p.changes {
     case .none: s += t("no changes")
     case .add: s += t("adds items")

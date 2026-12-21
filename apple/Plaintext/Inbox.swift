@@ -4,7 +4,7 @@ struct InboxView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
-        let empty = model.accounts.allSatisfy { (model.inbox[$0.id] ?? []).isEmpty }
+        let empty = model.accounts.allSatisfy { (model.inbox[$0.id] ?? []).isEmpty && (model.approvals[$0.id] ?? []).isEmpty }
         Group {
             if empty {
                 VStack(spacing: 12) {
@@ -17,8 +17,10 @@ struct InboxView: View {
                 List {
                     ForEach(model.accounts, id: \.id) { a in
                         let entries = model.inbox[a.id] ?? []
-                        if !entries.isEmpty {
+                        let waiting = model.approvals[a.id] ?? []
+                        if !entries.isEmpty || !waiting.isEmpty {
                             Section(model.accounts.count > 1 ? accountLabel(a) : "") {
+                                ForEach(waiting, id: \.id) { ApprovalCard(account: a.id, x: $0).listRowBackground(Palette.surface) }
                                 // By message id, so a row's busy state stays with its message when a sync reshapes the list
                                 // (unreadable ones have none, and no actions either).
                                 ForEach(entries.enumerated().map { ($0.element.id.isEmpty ? "#\($0.offset)" : $0.element.id, $0.element) }, id: \.0) { _, e in
@@ -37,6 +39,77 @@ struct InboxView: View {
         #if os(iOS)
         .task(id: model.inboxCount) { if await AppBadge.ask(model.inboxCount) { model.updateBadge() } }
         #endif
+    }
+}
+
+/// One of your agents' sessions waiting to be let into a vault that asks you first: Allow (for up to 12 hours, while
+/// that session lasts) or Turn down (for that session).
+struct ApprovalCard: View {
+    @EnvironmentObject var model: AppModel
+    let account: String
+    let x: AgentApproval
+    /// Answering, in the model: a card rebuilt meanwhile (the Inbox left and opened again) can't answer twice.
+    private var busy: Bool { model.working["approval/\(account)/\(x.id)"] != nil }
+
+    /// Nil: it didn't say which vault.
+    private var vault: String? { x.vaultName.isEmpty ? nil : vaultName(x.vaultName) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "cpu").foregroundStyle(Palette.muted)
+                Text(x.agent).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.fg).lineLimit(1)
+                Text("your agent").font(.caption).foregroundStyle(Palette.muted)
+                Spacer()
+                if busy { Waiting() } else { Text(date(seconds: x.asked)).font(.caption).foregroundStyle(Palette.muted) }
+            }
+            Text(vault.map { t("A new session of {name} wants to open {vault} and checks with you first. Allow it only if you just started it, or expected it to run now.", ["name": x.agent, "vault": $0]) }
+                ?? t("A new session of {name} wants to open a vault and checks with you first. Allow it only if you just started it, or expected it to run now.", ["name": x.agent]))
+                .foregroundStyle(Palette.fg).fixedSize(horizontal: false, vertical: true)
+            if !x.session.isEmpty {
+                Text(t("Session {code}: the agent shows the same code where it waits.", ["code": x.session]))
+                    .font(.caption).foregroundStyle(Palette.muted).textSelection(.enabled)
+            }
+            HStack(spacing: 16) {
+                Button("Allow") { answer(true) }.buttonStyle(.borderedProminent)
+                Button("Turn down", role: .destructive) { answer(false) }.buttonStyle(.borderless).foregroundStyle(Palette.danger)
+                Spacer()
+            }
+            // Each button on its own: a tap elsewhere on the card mustn't allow the session.
+            .buttonStyle(.borderless)
+            .font(.subheadline)
+        }
+        .padding(.vertical, 6)
+        .disabled(busy)
+    }
+
+    private func answer(_ allow: Bool) {
+        let key = "approval/\(account)/\(x.id)"
+        guard model.working[key] == nil else { return }
+        model.working[key] = ""
+        let (account, id, agent, vault) = (account, x.id, x.agent, vault)
+        Task {
+            defer { model.working[key] = nil }
+            do {
+                var answered = true
+                do {
+                    try await model.call { try $0.answerApproval(account: account, id: id, allow: allow) }
+                } catch {
+                    // Refused because it's gone meanwhile (the session ended, or it asked again): read again, it isn't
+                    // there, so it's off the Inbox all the same. Any other failure shows.
+                    if case PlaintextError.Network = error { throw error }
+                    if case PlaintextError.Locked = error { throw error }
+                    guard let now = try? await model.call({ try $0.approvals(account: account) }), !now.contains(where: { $0.id == id }) else { throw error }
+                    answered = false
+                }
+                model.dropApproval(account, id, answered: answered)
+                // Locked meanwhile: no names over the lock screen.
+                if model.locked { return }
+                model.flash(!answered ? t("{name}'s session isn't waiting any more", ["name": agent])
+                    : !allow ? t("Turned down {name}'s session", ["name": agent])
+                    : vault.map { t("{name} can open {vault} in this session", ["name": agent, "vault": $0]) } ?? t("{name} can open a vault in this session", ["name": agent]))
+            } catch { model.show(error) }
+        }
     }
 }
 

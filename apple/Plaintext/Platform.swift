@@ -340,9 +340,86 @@ enum AppBadge {
     /// Whether the icon may show a badge (asked only with something to count).
     static func ask(_ n: Int) async -> Bool {
         guard n > 0 else { return false }
-        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: .badge)) == true
+        // With alerts too: iOS asks only once, and the Inbox's Ask-me-first sessions post notifications (`Approvals`).
+        return (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) == true
     }
     #endif
+}
+
+/// Your agents' sessions waiting in the Inbox (UI.md "Inbox"), one notification each, which opens the Inbox. They go
+/// when answered, gone, or the app locks. Permission is asked when the first one shows.
+@MainActor
+final class Approvals: NSObject, UNUserNotificationCenterDelegate {
+    private static let shared = Approvals()
+    /// Asking for permission, once: every notification waits for the answer.
+    private static var permission: Task<Void, Never>?
+    /// Sessions already shown since launch: an unlock reads them again, and the person is in the app then.
+    private static var shown = Set<String>()
+    private weak var model: AppModel?
+
+    static func start(_ model: AppModel) {
+        shared.model = model
+        UNUserNotificationCenter.current().delegate = shared
+        // Left over from a run that ended unlocked (killed, crashed): this one starts locked, with nothing waiting yet.
+        clear()
+    }
+
+    static func post(_ a: AgentApproval) {
+        guard !shown.contains(a.id) else { return }
+        let c = UNUserNotificationCenter.current()
+        let n = UNMutableNotificationContent()
+        #if os(iOS)
+        // No names: suspended in the background, the app may not get to take it away before the device locks.
+        n.title = t("Ask me first")
+        #else
+        n.title = a.vaultName.isEmpty ? t("{name} asks to open a vault", ["name": a.agent]) : t("{name} asks to open {vault}", ["name": a.agent, "vault": vaultName(a.vaultName)])
+        #endif
+        n.body = t("Allow or turn down this session in Plaintext's Inbox.")
+        n.sound = .default
+        let r = UNNotificationRequest(identifier: "approval-\(a.id)", content: n, trigger: nil)
+        let ask = permission ?? Task { _ = try? await c.requestAuthorization(options: [.alert, .sound, .badge]) }
+        permission = ask
+        Task {
+            await ask.value
+            // Answered, gone or locked while the person was deciding.
+            guard let m = shared.model, !m.locked, m.waiting(a.id), shown.insert(a.id).inserted else { return }
+            try? await c.add(r)
+            // Locked or answered while it was being added: lock clears only what was there by then.
+            if let m = shared.model, m.locked || !m.waiting(a.id) { withdraw([a.id]) }
+        }
+    }
+
+    static func withdraw(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let c = UNUserNotificationCenter.current()
+        c.removePendingNotificationRequests(withIdentifiers: ids.map { "approval-\($0)" })
+        c.removeDeliveredNotifications(withIdentifiers: ids.map { "approval-\($0)" })
+    }
+
+    /// Plaintext posts nothing else.
+    static func clear() {
+        let c = UNUserNotificationCenter.current()
+        c.removeAllPendingNotificationRequests()
+        c.removeAllDeliveredNotifications()
+    }
+
+    /// Also while Plaintext is in front: on iOS that's the only time it asks.
+    // The completion-handler forms, answered on the main thread: the async ones may finish off it, which UIKit traps.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                Approvals.shared.model?.showInbox = true
+                #if os(macOS)
+                MainWindow.show()
+                #endif
+            }
+            completionHandler()
+        }
+    }
 }
 
 /// A revealed password. A double tap or double-click selects all of it, not

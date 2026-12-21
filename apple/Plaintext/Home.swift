@@ -43,6 +43,12 @@ struct HomeView: View {
                 }
             }
         }
+        // An approval's notification was tapped (perhaps before the unlock that shows this).
+        .onChange(of: model.showInbox, initial: true) { _, go in
+            guard go else { return }
+            model.showInbox = false
+            if split { model.nav = .inbox } else { tab = .inbox }
+        }
         .sheet(item: $model.editor) { req in
             ItemEditor(request: req)
                 #if os(macOS)

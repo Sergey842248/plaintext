@@ -211,6 +211,9 @@ enum Guard {
         }
         Activity.watch()
         RunLoop.main.add(Timer(timeInterval: 15, repeats: true) { _ in MainActor.assumeIsolated { _ = Activity.check() } }, forMode: .common)
+        // Agents' sessions waiting for you (UI.md "Inbox"): also with the Mac's window closed, while unlocked.
+        RunLoop.main.add(Timer(timeInterval: 30, repeats: true) { _ in MainActor.assumeIsolated { model.pollApprovals() } }, forMode: .common)
+        Approvals.start(model)
         #if os(iOS)
         // Not while the browser shows the approval page for a security key (`external`, once).
         on(UIApplication.didEnterBackgroundNotification) { _ in if autoLock == 0 && !model.external { model.lock() } }

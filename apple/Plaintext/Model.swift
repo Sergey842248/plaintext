@@ -119,6 +119,12 @@ final class AppModel: ObservableObject {
     @Published var tags: [String] = []
     @Published var watch: [WatchItem] = []
     @Published var inbox: [String: [InboxEntry]] = [:]
+    /// Your agents' sessions waiting to be let into a vault set to Ask me first, by account (`pollApprovals`).
+    @Published var approvals: [String: [AgentApproval]] = [:]
+    /// Each account's agents as last read (`loadAgents`): what Agents and an agent's page show.
+    @Published var agents: [String: [AgentInfo]] = [:]
+    /// An approval's notification was tapped: Home opens the Inbox (after the unlock, when locked).
+    @Published var showInbox = false
     /// Passwords found in breaches (by item key), once the check ran.
     @Published var breached: [String: UInt64] = [:]
 
@@ -583,6 +589,10 @@ final class AppModel: ObservableObject {
         vaults = []
         watch = []
         inbox = [:]
+        approvals = [:]
+        agents = [:]
+        verifiedAgents = []
+        Approvals.clear()
         selection = nil
         searchHeld = false
         editor = nil
@@ -652,6 +662,10 @@ final class AppModel: ObservableObject {
         known.removeAll { $0.id == id }
         if known.isEmpty { resetPrefs() }
         inbox[id] = nil
+        setApprovals(id, [])
+        approvals[id] = nil
+        agents[id] = nil
+        verifiedAgents = verifiedAgents.filter { !$0.hasPrefix("\(id)/") }
         let gen = lockGen
         Task {
             // A locked account's session ends with the token the keychain kept,
@@ -732,25 +746,27 @@ final class AppModel: ObservableObject {
         droppedInbox.removeAll()
         defer { (syncing, loud, syncByHand) = (false, false, false) }
         let ids = accounts.map(\.id)
-        let gen = lockGen
+        let (gen, n) = (lockGen, answers)
         var firstError: Error?
-        await withTaskGroup(of: (String, Error?, [InboxEntry]?).self) { g in
+        await withTaskGroup(of: (String, Error?, [InboxEntry]?, [AgentApproval]?).self) { g in
             for id in ids {
                 g.addTask { [core] in
                     await Task.detached {
                         do {
                             try core.sync(account: id)
-                            return (id, nil, try? core.inbox(account: id))
+                            return (id, nil, try? core.inbox(account: id), try? core.approvals(account: id))
                         } catch {
-                            return (id, error, nil)
+                            return (id, error, nil, nil)
                         }
                     }.value
                 }
             }
-            for await (id, err, box) in g {
+            for await (id, err, box, waiting) in g {
                 // Locked meanwhile: keep nothing decrypted.
                 if gen != lockGen { continue }
                 if let box { inbox[id] = box.filter { !droppedInbox.contains($0.id) } }
+                // Not when one was answered meanwhile: read before the answer, it could bring the session back.
+                if let waiting, answers == n, account(id) != nil { setApprovals(id, waiting.filter { !droppedInbox.contains($0.id) }) }
                 if let err, !(err is CancellationError) {
                     if case PlaintextError.Network = err, !loud { continue }
                     if case PlaintextError.Locked = err { continue }
@@ -759,6 +775,10 @@ final class AppModel: ObservableObject {
                         Keychain.forget(k, sessionOnly: true)
                         core.forget(account: id)
                         inbox[id] = nil
+                        setApprovals(id, [])
+                        approvals[id] = nil
+                        agents[id] = nil
+                        verifiedAgents = verifiedAgents.filter { !$0.hasPrefix("\(id)/") }
                         // Named: a biometric unlock opens every account before this sync finds which one was signed out.
                         firstError = firstError ?? PlaintextError.SignedOut(message: t("{name} was signed out. Enter its password to sign in again.", ["name": k.name]))
                     }
@@ -893,7 +913,78 @@ final class AppModel: ObservableObject {
         }
     }
 
-    var inboxCount: Int { inbox.values.reduce(0) { $0 + $1.filter { !$0.id.isEmpty }.count } }
+    /// What the Inbox's badge counts: entries that can be acted on (an unreadable one has no id) and waiting sessions.
+    var inboxCount: Int { inbox.values.reduce(0) { $0 + $1.filter { !$0.id.isEmpty }.count } + approvals.values.reduce(0) { $0 + $1.count } }
+
+    /// Sessions answered or found gone here, counted: a read of the waiting sessions from before one is dropped.
+    private var answers = 0
+
+    /// An agent's session waits for its owner, who may be in another app (a terminal running it, say): `Guard` reads
+    /// the waiting sessions about every 30 seconds while unlocked, one small request per account.
+    func pollApprovals() {
+        // Not while one still waits for an answer (offline, say): they'd pile up.
+        guard !locked, !polling else { return }
+        polling = true
+        let (gen, ids, n) = (lockGen, accounts.map(\.id), answers)
+        Task {
+            defer { polling = false }
+            let read = await Task.detached { [core] in ids.map { id in (id, try? core.approvals(account: id)) } }.value
+            guard gen == lockGen, !locked, answers == n else { return }
+            for (id, l) in read { if let l, account(id) != nil { setApprovals(id, l.filter { !droppedInbox.contains($0.id) }) } }
+        }
+    }
+
+    private var polling = false
+
+    /// An account's waiting sessions as just read: a new one is also a notification, one gone is taken away.
+    private func setApprovals(_ account: String, _ now: [AgentApproval]) {
+        let was = approvals[account] ?? []
+        if was == now { return }
+        approvals[account] = now
+        for a in now where !was.contains(where: { $0.id == a.id }) { Approvals.post(a) }
+        Approvals.withdraw(was.filter { w in !now.contains { $0.id == w.id } }.map(\.id))
+        // Also with the Mac's window closed, where nothing else is watching the count.
+        updateBadge()
+    }
+
+    /// Whether session `id` still waits in some account's Inbox.
+    func waiting(_ id: String) -> Bool { approvals.values.contains { $0.contains { $0.id == id } } }
+
+    /// A session answered here (`answered`) or found gone: off the Inbox now, not after the next read. One gone may
+    /// come back, as the same request, while the agent still asks.
+    func dropApproval(_ account: String, _ id: String, answered: Bool) {
+        answers += 1
+        if answered { droppedInbox.insert(id) }
+        setApprovals(account, (approvals[account] ?? []).filter { $0.id != id })
+    }
+
+    /// Your agents this device has verified, as "account/name" (`loadAgents`): only those can be given a vault, since
+    /// the server alone could list a stranger as yours.
+    @Published var verifiedAgents = Set<String>()
+    /// Agent and Inbox work still running, by what it's on ("agent/account/name", "approval/account/id").
+    @Published var working = [String: String]()
+    private var agentReads = 0
+
+    /// Read every account's agents again; one that fails keeps what it showed, and says why unless `quiet`. A read that
+    /// a newer one overtook keeps nothing, so it can't bring back what that one no longer has.
+    func loadAgents(quiet: Bool = false) async {
+        let gen = lockGen
+        agentReads += 1
+        let r = agentReads
+        for a in accounts {
+            do {
+                let id = a.id
+                let (l, ok) = try await call { app in
+                    let l = try app.agents(account: id)
+                    return (l, Set(l.filter { app.isVerified(account: id, username: $0.name) }.map { "\(id)/\($0.name)" }))
+                }
+                guard gen == lockGen, r == agentReads else { return }
+                guard account(id) != nil else { continue }
+                agents[id] = l
+                verifiedAgents = verifiedAgents.filter { !$0.hasPrefix("\(id)/") }.union(ok)
+            } catch { if !quiet { show(error) } }
+        }
+    }
 
     /// The inbox count on the app icon, once every open account's inbox came in since
     /// unlocking (it starts empty): until then, or locked, the last count stays.
