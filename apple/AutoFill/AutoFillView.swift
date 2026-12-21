@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The sheet: unlock, then the site's passkeys and logins (or one-time codes)
-/// first, every one under search, and the generator one tap away (UI.md "Autofill").
+/// first, every one under search, and the generator one tap away (UI.md "Autofill"); or the cards and identities
+/// to insert a field of, or a login to save.
 struct AutoFillView: View {
     @ObservedObject var model: AutoFillModel
     @State private var generating = false
@@ -11,6 +12,10 @@ struct AutoFillView: View {
     var body: some View {
         NavigationStack {
             content
+                // By value: a card's number is read only once it's opened, not for every row as the list draws.
+                .navigationDestination(for: String.self) { key in
+                    if let s = model.profiles.first(where: { "\($0.accountId)/\($0.vaultId)/\($0.id)" == key }) { fields(s) }
+                }
                 .navigationTitle("Plaintext")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -18,6 +23,8 @@ struct AutoFillView: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { model.cancel() }
+                            // Not while a login is being saved: it may already be on the server.
+                            .disabled(model.finished || (model.busy && { if case .save = model.request { true } else { false } }()))
                     }
                     if model.unlocked, case .list = model.request {
                         ToolbarItem(placement: .primaryAction) {
@@ -57,7 +64,7 @@ struct AutoFillView: View {
                 }
             }
         } else if !model.unlocked {
-            Message(icon: Biometrics.icon, text: t("Unlock Plaintext to fill")) {
+            Message(icon: Biometrics.icon, text: { if case .save = model.request { t("Unlock Plaintext") } else { t("Unlock Plaintext to fill") } }()) {
                 Button { Task { await model.unlock() } } label: {
                     if model.unlocking { ProgressView().tint(Palette.accentFg) } else { Text(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])) }
                 }
@@ -68,6 +75,9 @@ struct AutoFillView: View {
             switch model.request {
             case .list, .codes: list
             case .register(let rp, let user, _, _): register(rp: rp, user: user)
+            case .text: profiles
+            case let .save(page, _, password, _):
+                if let o = model.saveOffer { save(o, host: host(page), password: password) } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
             case .login, .code, .passkey: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
@@ -143,6 +153,70 @@ struct AutoFillView: View {
             }
             .buttonStyle(PrimaryButtonStyle(busy: model.busy))
             .disabled(model.busy)
+        }
+        .padding(24)
+        .frame(maxWidth: 420, maxHeight: .infinity)
+    }
+
+    /// Cards, then identities; one opens its fields, and the one tapped goes into the field.
+    private var profiles: some View {
+        let all = model.profiles
+        return List {
+            ForEach([("card", t("Cards"), "creditcard", t("No cards are saved in Plaintext yet.")), ("identity", t("Identities"), "person.text.rectangle", t("No identities are saved in Plaintext yet."))], id: \.0) { kind, name, icon, empty in
+                Section(name) {
+                    let items = all.filter { $0.kind == kind }
+                    if items.isEmpty { Text(empty).foregroundStyle(Palette.muted) }
+                    ForEach(items.map { ("\($0.accountId)/\($0.vaultId)/\($0.id)", $0) }, id: \.0) { key, s in
+                        NavigationLink(value: key) { Row(title: s.title, subtitle: s.subtitle, icon: icon) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func fields(_ s: ItemSummary) -> some View {
+        let fields = model.fields(of: s)
+        return List {
+            if fields.isEmpty { Text(t("{title} has nothing to fill here.", ["title": s.title])).foregroundStyle(Palette.muted) }
+            ForEach(fields.indices, id: \.self) { i in
+                Button { model.insert(fields[i].text) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(fields[i].label).font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(fields[i].shown).foregroundStyle(Palette.fg)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+            }
+        }
+        .navigationTitle(s.title)
+    }
+
+    /// The extension's save offer (popup.js `offerSave`): a shared vault is named, since everyone in it gets the
+    /// password, and only enough of the password shows to tell it's the one just typed.
+    private func save(_ o: SaveOffer, host: String, password: String) -> some View {
+        let update = o.offer == "update"
+        let question = !update ? t("Save the login you just used on {host}?", ["host": host])
+            : o.username.isEmpty
+            ? (o.vault.isEmpty ? t("Update the saved password for this login on {host}?", ["host": host]) : t("Update the saved password for this login on {host}, in the shared vault {vault}?", ["host": host, "vault": o.vault]))
+            : (o.vault.isEmpty ? t("Update the saved password for {name} on {host}?", ["name": o.username, "host": host]) : t("Update the saved password for {name} on {host}, in the shared vault {vault}?", ["name": o.username, "host": host, "vault": o.vault]))
+        let chars = Array(password)
+        let hint = chars.count >= 8 ? t("{shown}, {n} characters", n: chars.count, ["shown": "\u{2068}\(chars[0])••••••\(chars[chars.count - 1])\u{2069}"]) : t("{n} characters", n: chars.count)
+        return VStack(spacing: 16) {
+            Image(systemName: "key").font(.system(size: 44)).foregroundStyle(Palette.accent)
+            Text(question).font(.title3.bold()).multilineTextAlignment(.center)
+            VStack(spacing: 4) {
+                Text(o.username.isEmpty ? t("No username") : t("Username: {name}", ["name": o.username]))
+                Text(update ? t("New password: {hint}", ["hint": hint]) : t("Password: {hint}", ["hint": hint]))
+            }
+            .font(.callout).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+            Button { Task { await model.save() } } label: {
+                if model.busy { ProgressView().tint(Palette.accentFg) } else { Text(update ? t("Update") : t("Save")) }
+            }
+            .buttonStyle(PrimaryButtonStyle(busy: model.busy))
+            .disabled(model.busy || model.finished)
+            Button(t("Not now")) { model.cancel() }
+                .disabled(model.busy || model.finished)
         }
         .padding(24)
         .frame(maxWidth: 420, maxHeight: .infinity)

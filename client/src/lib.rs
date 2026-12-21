@@ -818,6 +818,10 @@ pub struct Session<T: AsyncTransport> {
     /// The account as opening the session fetched it, for `sync_opened`; any
     /// other sync drops it.
     fetched: Option<Box<AccountResponse>>,
+    /// Nothing of this session is kept on the device (an app extension's): a change that fails is taken back
+    /// (`change_kept_async`), or it would wait in memory and go out with a later push after the person was told it
+    /// wasn't saved (or twice, once they try again).
+    pub keeps_nothing: bool,
 }
 
 /// Something the last sync couldn't do, in words (which may end with a CLI hint).
@@ -953,6 +957,7 @@ impl<T: AsyncTransport> Session<T> {
             limited: acct.limited(),
             files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty,
             fetched: Some(Box::new(acct.clone())),
+            keeps_nothing: false,
         }
     }
 
@@ -961,7 +966,7 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
         let (keyring, keyring_dirty) = server_keyring(&t, &token, &account, &acct).await?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty, fetched: Some(Box::new(acct)) })
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty, fetched: Some(Box::new(acct)), keeps_nothing: false })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -970,7 +975,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -1596,37 +1601,78 @@ impl<T: AsyncTransport> Session<T> {
             Ok(b) => b,
             Err(e) => return (Err(e), vec![]),
         };
+        // The keyring as it was before the pulls, for an extension's undo to replay them from: one a 409's pull moved
+        // past the first pull's roster would read that replay as a rollback.
+        let ring = self.keeps_nothing.then(|| self.keyring.clone());
         let (pulled, resp) = match self.pull_kept_async(id).await {
             Ok(resp) => (Ok(()), Some(resp)),
             Err(e) => (Err(e), None),
         };
         let mut steps = vec![];
+        // An extension's undo replays what the push did too (its 409 pulls, parts that landed).
+        let logged = log || self.keeps_nothing;
+        // Only the refusal is undone (and, with `keeps_nothing`, any error): after any
+        // other error the change waits for the next sync, as it did before this check.
+        let mut undone = false;
         let r = match self.checked(id, pulled) {
-            Ok(Ok(())) => self.push_logged_async(id, log.then_some(&mut steps)).await,
+            Ok(Ok(())) => self.push_logged_async(id, logged.then_some(&mut steps)).await,
             Ok(Err(e)) => Err(e),
-            // Only the refusal is undone: after any other error the change waits
-            // for the next sync, as it did before this check.
             Err(e @ Error::Core(plaintext_core::Error::ReadOnly)) => {
-                // Only the change goes: the pull is merged again, without the network,
-                // into the vault as it was before it, so what the pull verified (the
-                // roster that refused us, and the rollback guard) stays. Should that
-                // fail, the change stays too (each sync says it can't be sent) rather
-                // than the guard going back. With no response nothing was merged (a
-                // pull fails before `apply`, or after it with its error, never ReadOnly),
-                // so the snapshot is still the vault's verified state.
-                match Vault::restore(&self.account, *id, &before) {
-                    Ok(mut v) => {
-                        if resp.as_ref().is_none_or(|r| v.apply(r, &mut self.keyring, now()).is_ok()) {
-                            self.vaults.insert(*id, v);
-                        }
-                        Err(e)
-                    }
-                    Err(r) => Err(r.into()),
-                }
+                undone = true;
+                Err(self.undo_change(id, &before, resp.as_ref(), &[], None, e))
             }
             Err(e) => Err(e),
         };
+        let r = match r {
+            Err(e) if self.keeps_nothing && !undone => Err(self.undo_change(id, &before, resp.as_ref(), &steps, ring, e)),
+            r => r,
+        };
         (r, resp.map(Step::Pulled).into_iter().chain(steps).collect())
+    }
+
+    /// Take back a change `change_here` made (`before`), returning `e`. Only the change goes: the pull (`resp`), and
+    /// what the push did (`steps`: its pulls, and a push of only the deletes queued here that landed) are done again,
+    /// without the network, to the vault as it was before it, so what they verified (the roster, and the rollback
+    /// guard) stays; checked against `ring`, a copy of the keyring from before them, when given. In an extension,
+    /// conflict copies made again take the ids the live copy gave them, as a push of those may have landed
+    /// unanswered. Should that fail, the change stays too (each sync says it can't be sent) rather than the guard
+    /// going back; with `keeps_nothing` the vault goes instead, so the change never goes out (the next sync downloads
+    /// it in full, and the next session reads it again from the device). With no response the pull failed, before
+    /// `apply` or (rarely, `exact_base_from`) after it: the snapshot is then the vault's verified state, or, past
+    /// that, re-applying a roster the keyring has seen reads as a rollback and that rule takes over.
+    fn undo_change(&mut self, id: &Hex, before: &[u8], resp: Option<&VaultResponse>, steps: &[Step], mut ring: Option<Keyring>, e: Error) -> Error {
+        let (undone, e) = match Vault::restore(&self.account, *id, before) {
+            Ok(mut v) => {
+                let kr = ring.as_mut().unwrap_or(&mut self.keyring);
+                let replayed = resp.is_none_or(|r| v.apply(r, kr, now()).is_ok())
+                    && steps.iter().all(|step| match step {
+                        Step::Pulled(r) => v.apply(r, kr, now()).is_ok(),
+                        // Not verified, as a pull is: only a push of what's queued here, made at this head.
+                        Step::Pushed(put) => {
+                            let ok = put.upserts.is_empty() && put.deletes.len() == v.deleted() && put.expected_counter == v.counter;
+                            if ok {
+                                v.pushed(put);
+                            }
+                            ok
+                        }
+                    });
+                (replayed.then_some(v), e)
+            }
+            // The extension's change can't go out either way: say what failed.
+            Err(_) if self.keeps_nothing => (None, e),
+            Err(r) => (None, r.into()),
+        };
+        match undone {
+            Some(mut v) => {
+                if let Some(live) = self.vaults.get(id).filter(|_| self.keeps_nothing) {
+                    v.adopt_ids(live);
+                }
+                self.vaults.insert(*id, v);
+            }
+            None if self.keeps_nothing => _ = self.vaults.remove(id),
+            None => {}
+        }
+        e
     }
 
     /// Drop this device's changes to a vault that haven't reached the server
@@ -4411,7 +4457,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false };
         s.load_vaults(dir);
         Ok(s)
     }

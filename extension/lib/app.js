@@ -84,8 +84,8 @@ export function appMode(native, copied) {
         return true
       }
       // The popup's New login (Edit stays in the app): the app makes the login's id and takes only these fields, so
-      // this never changes an existing item. (On a 507 the app keeps the login but answers with an error, so the popup
-      // turns its Save off after a refusal.)
+      // this never changes an existing item. (On a 507 the Windows app keeps the login but answers 'refused', so the
+      // popup turns its Save off; Safari's keeps nothing and answers 'server', and Save stays on.)
       case 'vaults':
         return native('vaults')
       case 'newItemId':

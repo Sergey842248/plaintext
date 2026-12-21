@@ -57,6 +57,9 @@ final class Vaults {
         case .Network: return "network"
         case .SignedOut: return "signed_out"
         case .NotFound: return "not_found"
+        // Not "refused": the popup reads that as the app having kept the login (the Windows app on a 507), and this
+        // extension keeps nothing, so Save stays on to try again.
+        case .Server: return "server"
         default: return "refused"
         }
     }

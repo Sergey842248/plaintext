@@ -14,6 +14,10 @@
 				<true/>
 				<key>ProvidesOneTimeCodes</key>
 				<true/>
+				<key>ProvidesTextToInsert</key>
+				<true/>
+				<key>SupportsSavePasswordCredentials</key>
+				<true/>
 				<key>SupportsCredentialExchange</key>
 				<true/>
 				<key>SupportedCredentialExchangeVersions</key>

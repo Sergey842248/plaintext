@@ -3195,7 +3195,8 @@ impl PlaintextApp {
         let server = normalize_server(&server)?;
         let account = account_of(&unlock)?;
         let dir = self.dir_for(&account);
-        let s = Session::offline(Http::new(&server), unlock.token, account, &dir)?;
+        let mut s = Session::offline(Http::new(&server), unlock.token, account, &dir)?;
+        s.keeps_nothing = true;
         self.start_with(s, server, false)
     }
 
@@ -3272,10 +3273,25 @@ impl PlaintextApp {
         pick
     }
 
-    /// Save a login a paired browser offered (`save_offer`): a new password for the login it updates, or a new
-    /// login in the account's default vault. Offline, it's kept on this device and sent at the next sync.
+    /// Save a login a paired browser or the system's AutoFill offered (`save_offer`): a new password for the login it
+    /// updates, or a new login in the account's default vault. Offline, it's kept on this device and sent at the next
+    /// sync; in an extension (`open_local`) it fails instead.
+    ///
+    /// There a save whose answer got lost (it reached the server, then the connection dropped) is taken back here and
+    /// reported as failed: the vault it goes to is pulled first, so trying again finds it saved instead of adding a
+    /// second login.
     pub fn save_login(&self, account: String, page: String, username: String, password: String) -> Res<()> {
         let password = Zeroizing::new(password);
+        if !self.acct(&account)?.saves {
+            let known = self.with(&account, |s| {
+                let (vid, ..) = s.login_to_save(&page, &username, &password)?;
+                s.pull(&vid)?;
+                Ok(s.save_offer(&page, &username, &password) == "known")
+            })?;
+            if known {
+                return Ok(());
+            }
+        }
         let found = self.acct(&account)?.lock().login_to_save(&page, &username, &password);
         let (vid, iid, item, _) = found?;
         self.local_first(&account, &vid, |s| Ok(s.put_item(&vid, iid, item)?))
@@ -3418,8 +3434,8 @@ impl PlaintextApp {
                         // again doesn't add a second passkey the site never got, and what the
                         // put's pull verified stays (the rollback guard included). A push that
                         // arrived unanswered comes back with the next pull: that passkey in the
-                        // item, and any conflict copy it carried. Not after a refusal, which
-                        // already undid it.
+                        // item, and any conflict copy it carried. Not after a refusal, or in an
+                        // extension (`keeps_nothing`), where the client already undid it.
                         if let (Some(mut b), Some(v)) = (before, s.vaults.get_mut(&vid))
                             && v.changed().any(|(i, x)| *i == iid && x.passkeys.iter().any(|q| q.credential_id == p.credential_id))
                             && !v.take_back(iid, &b)
@@ -4017,13 +4033,17 @@ impl PlaintextApp {
     }
 
     /// Like `with`, but a network failure isn't one: the change is saved on this
-    /// device and goes out with the next sync.
+    /// device and goes out with the next sync. Not in an extension (`open_local`),
+    /// which keeps nothing on the device: there it failed.
     /// Edits to a vault you can only view are refused: they'd never reach the server.
     fn local_first(&self, account: &str, vault: &Hex, f: impl FnOnce(&mut S) -> Res<()>) -> Res<()> {
-        kept_here(self.with(account, |s| {
+        // An extension's session takes the change back itself (`keeps_nothing`).
+        let saves = self.acct(account)?.saves;
+        let r = self.with(account, |s| {
             writable(s, vault)?;
             f(s)
-        }))
+        });
+        if saves { kept_here(r) } else { r }
     }
 }
 

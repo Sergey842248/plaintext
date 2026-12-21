@@ -2,8 +2,10 @@ import AuthenticationServices
 import SwiftUI
 
 /// Plaintext in the system's AutoFill sheet (iPhone, iPad and Mac): logins,
-/// passkeys, one-time codes (iOS 18, macOS 15) and the generator. Nothing is handed out before Face ID / Touch ID
-/// in this sheet, and the extension never writes the app's copies of the vaults.
+/// passkeys, one-time codes (iOS 18, macOS 15) and the generator; on iPhone and iPad also a card's or an identity's
+/// fields to insert (iOS 18) and saving a login after a sign-in (iOS 26.2). Nothing is handed out before Face ID /
+/// Touch ID in this sheet, and the extension never writes the app's copies of the vaults: what it saves goes
+/// to the server, where the app picks it up.
 final class CredentialProviderViewController: ASCredentialProviderViewController {
     private lazy var model = AutoFillModel(context: extensionContext)
 
@@ -53,6 +55,49 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         }
     }
 
+    #if os(iOS)
+    /// AutoFill → Passwords in any text field's menu: a card's or an identity's field.
+    @available(iOS 18, *)
+    override func prepareInterfaceForUserChoosingTextToInsert() {
+        show(.text)
+    }
+
+    /// The page a save is for: a URL as it is, a domain as its https page. None for an app with no website (an
+    /// App ID): a login's websites can't name one, and read as a domain it could pass for some site's.
+    @available(iOS 26.2, *)
+    private static func page(_ s: ASCredentialServiceIdentifier) -> String? {
+        switch s.type {
+        case .URL: return s.identifier
+        case .domain: return "https://\(s.identifier)"
+        default: return nil
+        }
+    }
+
+    /// Saving needs Face ID first, as filling does.
+    @available(iOS 26.2, *)
+    override func performWithoutUserInteractionIfPossible(savePasswordRequest: ASSavePasswordRequest) {
+        let code = switch savePasswordRequest.event {
+        // A password the system's generator just put in a form that isn't sent yet: the save that follows the
+        // sign-up (or the form going away) asks then, not in the middle of filling it in.
+        case .generatedPasswordFilled: ASExtensionError.userCanceled
+        case _ where Self.page(savePasswordRequest.serviceIdentifier) == nil || savePasswordRequest.credential.password.isEmpty: ASExtensionError.failed
+        default: ASExtensionError.userInteractionRequired
+        }
+        extensionContext.cancelRequest(withError: NSError(domain: ASExtensionErrorDomain, code: code.rawValue))
+    }
+
+    /// A sign-in the system offers to save: Plaintext asks, as the extension and Android do.
+    @available(iOS 26.2, *)
+    override func prepareInterface(for savePasswordRequest: ASSavePasswordRequest) {
+        // No password: there's nothing to save.
+        guard let page = Self.page(savePasswordRequest.serviceIdentifier), !savePasswordRequest.credential.password.isEmpty else {
+            return extensionContext.cancelRequest(withError: NSError(domain: ASExtensionErrorDomain, code: ASExtensionError.failed.rawValue))
+        }
+        let c = savePasswordRequest.credential
+        show(.save(page: page, username: c.user, password: c.password, asked: savePasswordRequest.event == .userInitiated))
+    }
+    #endif
+
     override func prepareInterface(forPasskeyRegistration registrationRequest: ASCredentialRequest) {
         guard let r = registrationRequest as? ASPasskeyCredentialRequest, let id = r.credentialIdentity as? ASPasskeyCredentialIdentity,
               r.supportedAlgorithms.contains(.ES256)
@@ -91,6 +136,11 @@ final class AutoFillModel: ObservableObject {
         /// A passkey picked from the system's sheet.
         case passkey(record: String, rp: String, credentialID: Data, clientDataHash: Data)
         case register(rp: String, user: String, userHandle: Data, clientDataHash: Data)
+        /// Pick a card's or an identity's field to insert into any text field.
+        case text
+        /// Save a login the system caught after a sign-in; `asked`: the person chose to save it (not only a form
+        /// that went away).
+        case save(page: String, username: String, password: String, asked: Bool)
     }
 
     let core = PlaintextApp(dir: AppGroup.dataDirectory().path, device: "AutoFill")
@@ -100,11 +150,15 @@ final class AutoFillModel: ObservableObject {
     @Published var unlocking = false
     /// Signing in or saving a passkey: one at a time.
     @Published var busy = false
+    /// The system has the sheet's answer: nothing more goes to it.
+    @Published var finished = false
     /// Why the sheet can't go on (locked, nothing found, a failed save).
     @Published var problem: String?
     /// The server ended the only open sessions: unlocking again can't help.
     @Published var signedOut = false
     @Published var query = ""
+    /// What saving does (`save_offer`), once caught up.
+    @Published var saveOffer: SaveOffer?
 
     init(context: ASCredentialProviderExtensionContext) {
         self.context = context
@@ -117,6 +171,7 @@ final class AutoFillModel: ObservableObject {
         let reason: String
         switch request {
         case .register(let rp, _, _, _): reason = t("Save a passkey for {site}", ["site": rp])
+        case .save: reason = t("Save login")
         default: reason = t("Fill from Plaintext")
         }
         problem = await AppGroup.unlock(core, reason: reason)
@@ -146,6 +201,11 @@ final class AutoFillModel: ObservableObject {
             if find() == nil { await caughtUp.value }
             guard let p = find() else { return missing(passkey: true) }
             await signIn(p, hash: hash)
+        case let .save(page, username, password, asked):
+            // From the server's latest: a stale copy would offer a new login for one saved since.
+            await caughtUp.value
+            guard !signedOut else { return }
+            offerSave(page: page, username: username, password: password, asked: asked)
         default: break
         }
     }
@@ -159,10 +219,12 @@ final class AutoFillModel: ObservableObject {
         problem = problem ?? (passkey ? t("That passkey isn't in Plaintext any more.") : wantsCode ? t("That one-time code isn't in Plaintext any more.") : t("That login isn't in Plaintext any more."))
     }
 
-    /// The lists or the save screen; the others hand their answer over unseen.
+    /// The lists or the save screens; the others hand their answer over unseen.
     var hasScreen: Bool {
         switch request {
-        case .list, .codes, .register: return true
+        case .list, .codes, .register, .text: return true
+        // Not when there was nothing to offer: back would be an empty sheet.
+        case .save: return saveOffer != nil
         case .login, .code, .passkey: return false
         }
     }
@@ -270,7 +332,102 @@ final class AutoFillModel: ObservableObject {
         }
     }
 
+    // MARK: Cards and identities
+
+    /// Every card, then every identity.
+    var profiles: [ItemSummary] { core.autofillProfiles(kind: "card") + core.autofillProfiles(kind: "identity") }
+
+    /// What of `s` can go into a field, through the core's rules (`fill_profile`, as Android's Autofill and the
+    /// extension fill it): never a card's PIN. `shown` hides a card's number but its last four, and its code.
+    func fields(of s: ItemSummary) -> [(label: String, text: String, shown: String)] {
+        let card: [(String, String)] = [("cc-name", t("Cardholder name")), ("cc-number", t("Number")), ("cc-exp", t("Expiry date")), ("cc-csc", t("Verification number"))]
+        let identity: [(String, String)] = [
+            ("name", t("Full name")), ("given-name", t("First name")), ("family-name", t("Last name")), ("email", t("Email")), ("tel", t("Phone")),
+            ("organization", t("Company")), ("street-address", t("Address")), ("address-level2", t("City")), ("address-level1", t("State")),
+            ("postal-code", t("Postal code")), ("country-name", t("Country")),
+        ]
+        let wanted = s.kind == "card" ? card : identity
+        // The whole address in one line: a box for the street takes it all, and the parts follow on their own.
+        let asked = wanted.map { ProfileField(token: $0.0, tag: $0.0 == "street-address" ? "textarea" : "input", inputType: "", placeholder: "", maxLength: 0, options: []) }
+        guard let fills = try? core.fillProfile(account: s.accountId, vault: s.vaultId, id: s.id, fields: asked) else { return [] }
+        return zip(wanted, fills).compactMap { w, f in
+            let text = f.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: ", ")
+            guard !text.isEmpty else { return nil }
+            let shown = w.0 == "cc-number" ? "•••• " + text.suffix(4) : w.0 == "cc-csc" ? "•••" : text
+            return (w.1, text, shown)
+        }
+    }
+
+    func insert(_ text: String) {
+        #if os(iOS)
+        guard #available(iOS 18, *), !finished else { return }
+        finished = true
+        context.completeRequest(withTextToInsert: text, completionHandler: nil)
+        #endif
+    }
+
+    // MARK: Saving a login
+
+    /// What to ask, or why there's nothing to: saved already, or no username and no single login it could be for
+    /// (said only when the person asked to save it, as the extension offers nothing then).
+    private func offerSave(page: String, username: String, password: String, asked: Bool) {
+        if let o = core.saveOffer(page: page, username: username, password: password) {
+            saveOffer = o
+            return
+        }
+        // With a username, no offer means it's saved already (`save_offer`).
+        let known = !username.isEmpty || core.loginsFor(page: page).contains { (try? core.item(account: $0.accountId, vault: $0.vaultId, id: $0.id))?.password == password }
+        guard known else {
+            guard asked else { return cancel() }
+            problem = t("There's no single saved login on this site for that password.")
+            return
+        }
+        completeSave()
+    }
+
+    func save() async {
+        guard case let .save(page, username, password, _) = request, let o = saveOffer, !busy, !finished else { return }
+        busy = true
+        defer { busy = false }
+        let core = core
+        do {
+            // Off the main thread: it waits for the server.
+            try await Task.detached { try core.saveLogin(account: o.account, page: page, username: username, password: password) }.value
+        } catch PlaintextError.Network {
+            // Nothing is kept here for later (`local_first`).
+            return problem = t("Couldn't reach your server, so the login wasn't saved. Try again when you're online.")
+        } catch {
+            return problem = Self.sheetError(error, saving: false)
+        }
+        // The system's suggestions are the provider's to keep (the app replaces them all when it next opens): after
+        // the sheet is gone, since the store may not answer an extension at all (the simulator's never does).
+        let mine = Set(core.loginsFor(page: page).map { "\($0.accountId)/\($0.vaultId)/\($0.id)" })
+        let ids = core.autofillIdentities().filter { $0.credentialId.isEmpty && !$0.oneTimeCode && mine.contains("\($0.accountId)/\($0.vaultId)/\($0.itemId)") }.map {
+            ASPasswordCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: $0.host, type: .domain), user: $0.user, recordIdentifier: "\($0.accountId)/\($0.vaultId)/\($0.itemId)")
+        }
+        completeSave {
+            guard !ids.isEmpty else { return }
+            Task {
+                // A store that can't add to its list would replace all of it with these until the app opens.
+                let state = await ASCredentialIdentityStore.shared.state()
+                guard state.isEnabled, state.supportsIncrementalUpdates else { return }
+                try? await ASCredentialIdentityStore.shared.saveCredentialIdentities(ids)
+            }
+        }
+    }
+
+    /// `then`: work to do once the system has the answer.
+    private func completeSave(then: @escaping @Sendable () -> Void = {}) {
+        #if os(iOS)
+        guard #available(iOS 26.2, *), !finished else { return }
+        finished = true
+        context.completeSavePasswordRequest { _ in then() }
+        #endif
+    }
+
     func cancel() {
+        guard !finished else { return }
+        finished = true
         context.cancelRequest(withError: NSError(domain: ASExtensionErrorDomain, code: ASExtensionError.userCanceled.rawValue))
     }
 }

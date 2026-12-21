@@ -1565,9 +1565,18 @@ fn extensions_share_the_apps_folder() {
     // Nor into a login it has: the login stays as it was, so trying again adds one passkey, not two.
     assert!(matches!(down.passkey_register(None, "example.com".into(), "Example".into(), "alice".into(), b"uh-1".to_vec()), Err(PlaintextError::Network { .. })));
     assert_eq!(down.passkeys_for("example.com".into()).len(), 2);
+    // A login AutoFill or Safari saves fails too, instead of being lost with the extension's copies.
+    assert!(matches!(down.save_login(a.clone(), "https://down.example/login".into(), "x".into(), "pw".into()), Err(PlaintextError::Network { .. })));
+    // Nor kept in its memory, to go out with a later push or twice once it's tried again.
+    assert!(down.logins_for("https://down.example/".into()).is_empty());
     app.sync(a.clone()).unwrap();
     assert!(app.passkeys_for("down.example".into()).is_empty());
+    assert!(app.logins_for("https://down.example/".into()).is_empty());
     assert_eq!(app.passkeys_for("example.com".into()).len(), 2);
+    // Online, it reaches the server, where the app picks it up.
+    ext.save_login(a.clone(), "https://saved.example/login".into(), "x".into(), "pw".into()).unwrap();
+    app.sync(a.clone()).unwrap();
+    assert_eq!(app.logins_for("https://saved.example/".into()).len(), 1);
 
     // An edit the app couldn't send yet: an extension's sync sends it, the app
     // sends it again, and the item stays one item, as edited.
@@ -1590,6 +1599,153 @@ fn extensions_share_the_apps_folder() {
     assert!(!info.pending && info.problems.is_empty(), "{:?}", info.problems);
     assert_eq!(app.items(None, None, "".into(), false).len(), count, "no conflict copy");
     assert_eq!(app.item(a, personal, id).unwrap().password, "pw-456");
+}
+
+/// An extension keeps nothing: a save that fails is taken back, and only it. What its pull brought stays, the app's
+/// unsent edit in the same vault still goes out, and trying again after an answer got lost doesn't add a second login.
+#[test]
+fn extension_takes_back_a_failed_save() {
+    let url = server();
+    let (app, dir) = app();
+    let a = app.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let personal = app.vaults().into_iter().find(|v| v.is_default).unwrap().id;
+    let login = |title: &str, user: &str, pw: &str, url: &str| {
+        let mut it = item_template("login".into());
+        (it.title, it.username, it.password, it.urls) = (title.into(), user.into(), pw.into(), vec![url.into()]);
+        it
+    };
+    let bob = app.put_item(a.clone(), personal.clone(), None, login("Bob", "bob", "bob-old", "https://bob.example/login")).unwrap();
+    let alice = app.put_item(a.clone(), personal.clone(), None, login("Alice", "alice", "alice-old", "https://alice.example/login")).unwrap();
+    let unlock = app.unlock_data(a.clone()).unwrap();
+    // The app's edit it couldn't send yet.
+    app.lock(false);
+    app.resume("http://127.0.0.1:9".into(), unlock.clone()).unwrap();
+    let mut edited = app.item(a.clone(), personal.clone(), alice.clone()).unwrap();
+    edited.password = "alice-new".into();
+    app.put_item(a.clone(), personal.clone(), Some(alice.clone()), edited).unwrap();
+    // A login another extension saved, which isn't in the app's copies.
+    let other = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    other.open_local(url.clone(), unlock.clone()).unwrap();
+    other.save_login(a.clone(), "https://fresh.example/login".into(), "x".into(), "pw".into()).unwrap();
+
+    // The pull goes through, the push doesn't.
+    let ext = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    ext.open_local(failing(&url, "PUT "), unlock.clone()).unwrap();
+    assert!(ext.accounts()[0].pending);
+    // Safari's New login: only the new login goes, what the pull brought stays.
+    let new = ext.put_item(a.clone(), personal.clone(), None, login("New", "n", "pw", "https://new.example/login"));
+    assert!(matches!(new, Err(PlaintextError::Server { code: 503, .. })), "{new:?}");
+    assert!(ext.logins_for("https://new.example/".into()).is_empty());
+    assert_eq!(ext.logins_for("https://fresh.example/".into()).len(), 1);
+    // An update goes back to the old password.
+    let upd = ext.save_login(a.clone(), "https://bob.example/login".into(), "bob".into(), "bob-new".into());
+    assert!(matches!(upd, Err(PlaintextError::Server { code: 503, .. })), "{upd:?}");
+    assert_eq!(ext.item(a.clone(), personal.clone(), bob.clone()).unwrap().password, "bob-old");
+    // The app's edit is still there, still to send.
+    assert!(ext.accounts()[0].pending);
+    assert_eq!(ext.item(a.clone(), personal.clone(), alice.clone()).unwrap().password, "alice-new");
+
+    // The push reaches the server but its answer is lost: taken back here, and trying again finds it saved.
+    let lost = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    lost.open_local(unanswered(&url, "PUT "), unlock.clone()).unwrap();
+    assert!(lost.save_login(a.clone(), "https://retry.example/login".into(), "carol".into(), "pw".into()).is_err());
+    assert!(lost.logins_for("https://retry.example/".into()).is_empty());
+    lost.save_login(a.clone(), "https://retry.example/login".into(), "carol".into(), "pw".into()).unwrap();
+    assert_eq!(lost.logins_for("https://retry.example/".into()).len(), 1);
+
+    // A push that meets another device's save (409) pulls again before it fails: that pull stays too.
+    let (oa, pid) = (a.clone(), personal.parse::<Hex>().unwrap());
+    let cut = conflicting(&url, move || other.save_login(oa, "https://raced.example/login".into(), "y".into(), "pw".into()).unwrap());
+    let race = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    race.open_local(cut, unlock.clone()).unwrap();
+    let late = race.save_login(a.clone(), "https://late.example/login".into(), "z".into(), "pw".into());
+    assert!(matches!(late, Err(PlaintextError::Server { code: 503, .. })), "{late:?}");
+    assert!(race.logins_for("https://late.example/".into()).is_empty());
+    assert_eq!(race.logins_for("https://raced.example/".into()).len(), 1);
+    assert_eq!(race.peek(&a, |s| Ok(s.vaults[&pid].changes())).unwrap(), 1, "only the app's edit is queued");
+
+    // The app sends its edit; nothing that failed reached the server, and the lost answer's login is there once.
+    app.lock(false);
+    app.resume(url, unlock).unwrap();
+    app.sync(a.clone()).unwrap();
+    let info = &app.accounts()[0];
+    assert!(!info.pending && info.problems.is_empty(), "{:?}", info.problems);
+    assert_eq!(app.item(a.clone(), personal.clone(), alice).unwrap().password, "alice-new");
+    assert_eq!(app.item(a, personal, bob).unwrap().password, "bob-old");
+    assert!(app.logins_for("https://new.example/".into()).is_empty());
+    assert_eq!(app.logins_for("https://fresh.example/".into()).len(), 1);
+    assert_eq!(app.logins_for("https://retry.example/".into()).len(), 1);
+    assert_eq!(app.logins_for("https://raced.example/".into()).len(), 1);
+    assert!(app.logins_for("https://late.example/".into()).is_empty());
+}
+
+/// An extension's save the server refuses because we were made a reader just before it (403): taken back, and the
+/// next pull shows the vault as one we may only view.
+#[test]
+fn extension_demoted_mid_save() {
+    let url = server();
+    let (alice, _) = app();
+    let a = alice.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let (bob, dir) = app();
+    let b = bob.signup(url.clone(), "bob".into(), "bob pw".into(), Some(alice.invite(a.clone()).unwrap())).unwrap().account.id;
+    alice.sync(a.clone()).unwrap();
+    let work = alice.create_vault(a.clone(), "Work".into()).unwrap();
+    alice.share_vault(a.clone(), work.clone(), "bob".into(), Role::Writer, None).unwrap();
+    bob.sync(b.clone()).unwrap();
+    let unlock = bob.unlock_data(b.clone()).unwrap();
+    let (aa, w) = (a.clone(), work.clone());
+    let cut = conflicting(&url, move || alice.share_vault(aa, w, "bob".into(), Role::Reader, None).unwrap());
+    let ext = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    ext.open_local(cut, unlock).unwrap();
+    let mut it = item_template("login".into());
+    (it.title, it.urls) = ("Late".into(), vec!["https://late.example".into()]);
+    let r = ext.put_item(b.clone(), work.clone(), None, it);
+    assert!(matches!(r, Err(PlaintextError::Server { code: 403, .. })), "{r:?}");
+    let wid: Hex = work.parse().unwrap();
+    let state = |ext: &PlaintextApp| ext.peek(&b, |s| Ok((s.vaults[&wid].changes(), s.vaults[&wid].role("bob", now()) == Some(CoreRole::Reader)))).unwrap();
+    assert_eq!(state(&ext), (0, false));
+    assert!(ext.items(None, Some(work.clone()), "".into(), false).is_empty());
+    // Nothing waits to go out: the next pull just shows the vault as one we may only view.
+    ext.acct(&b).unwrap().session.lock().unwrap().pull(&wid).unwrap();
+    assert_eq!(state(&ext), (0, true));
+    assert!(ext.items(None, Some(work), "".into(), false).is_empty());
+}
+
+/// An extension's save whose 409 pull brings a newer roster (someone was added) and then fails: the undo replays both
+/// pulls against the keyring from before them, so the vault stays open with the new roster and nothing queued.
+#[test]
+fn extension_undo_keeps_a_roster_the_409_pull_brought() {
+    let url = server();
+    let (alice, _) = app();
+    let a = alice.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap().account.id;
+    let (bob, dir) = app();
+    let b = bob.signup(url.clone(), "bob".into(), "bob pw".into(), Some(alice.invite(a.clone()).unwrap())).unwrap().account.id;
+    let (carol, _cdir) = app();
+    carol.signup(url.clone(), "carol".into(), "carol pw".into(), Some(alice.invite(a.clone()).unwrap())).unwrap();
+    alice.sync(a.clone()).unwrap();
+    let work = alice.create_vault(a.clone(), "Work".into()).unwrap();
+    alice.share_vault(a.clone(), work.clone(), "bob".into(), Role::Writer, None).unwrap();
+    bob.sync(b.clone()).unwrap();
+    let unlock = bob.unlock_data(b.clone()).unwrap();
+    let (aa, w) = (a.clone(), work.clone());
+    let cut = conflicting(&url, move || {
+        alice.share_vault(aa.clone(), w.clone(), "carol".into(), Role::Writer, None).unwrap();
+        // And a save under it, so bob's push meets a 409.
+        let mut it = item_template("login".into());
+        (it.title, it.urls) = ("Raced".into(), vec!["https://raced.example".into()]);
+        alice.put_item(aa, w, None, it).unwrap();
+    });
+    let ext = PlaintextApp::new(dir.to_str().unwrap().into(), "test".into());
+    ext.open_local(cut, unlock).unwrap();
+    let mut it = item_template("login".into());
+    (it.title, it.urls) = ("Late".into(), vec!["https://late.example".into()]);
+    let r = ext.put_item(b.clone(), work.clone(), None, it);
+    assert!(matches!(r, Err(PlaintextError::Server { code: 503, .. })), "{r:?}");
+    let wid: Hex = work.parse().unwrap();
+    let state = ext.peek(&b, |s| Ok(s.vaults.get(&wid).map(|v| (v.changes(), v.role("carol", now()))))).unwrap();
+    assert_eq!(state, Some((0, Some(CoreRole::Writer))), "the vault stays, with the roster the 409 pull brought");
+    assert_eq!(ext.logins_for("https://raced.example/".into()).len(), 1);
+    assert!(ext.logins_for("https://late.example/".into()).is_empty());
 }
 
 /// A one-time code is suggested for each of its item's sites, with or without a

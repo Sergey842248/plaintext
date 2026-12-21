@@ -55,7 +55,10 @@ final class AutoFillTests: XCTestCase {
         // Face ID, Touch ID (an iPhone Duo, an iPad with a top button) or the passcode (a simulator without either).
         wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Turn on '")).firstMatch, 60).tap()
         guard autoFill else { _ = wait(app.buttons["New item"], 30); return } // on iPhone and iPad alike (iPad has no tab bar)
-        wait(app.tabBars.buttons["Settings"], 30).tap()
+        // The tab bar's, or on an iPad (no tab bar) the sidebar's gear.
+        let settingsTab = app.tabBars.buttons["Settings"]
+        _ = app.buttons["Settings"].waitForExistence(timeout: 30)
+        (settingsTab.exists ? settingsTab : app.buttons["settings"]).tap()
         let use = app.buttons["Use Plaintext for AutoFill"]
         for _ in 0..<4 where !use.isHittable { app.swipeUp() }
         // No button when AutoFill is already on from an earlier run on this simulator.
@@ -99,8 +102,11 @@ final class AutoFillTests: XCTestCase {
             }
             shot("settings-plaintext-on")
             app.activate()
-            app.tabBars.buttons["Items"].tap()
-            app.tabBars.buttons["Settings"].tap()
+            // Settings again, to show the new state (an iPad's stays open beside the list).
+            if settingsTab.exists {
+                app.tabBars.buttons["Items"].tap()
+                settingsTab.tap()
+            }
         }
         _ = app.staticTexts["On"].waitForExistence(timeout: 10)
         shot("autofill-on")
@@ -545,6 +551,67 @@ final class AutoFillTests: XCTestCase {
         safari.webViews.buttons["Sign in"].tap()
         XCTAssertTrue(safari.webViews.staticTexts["Signed in as alice@example.com with the right password"].waitForExistence(timeout: 15))
         shot("signed-in")
+    }
+
+    /// AutoFill → Passwords in a text field's menu (iOS 18): a card's number, picked in Plaintext's sheet, never its PIN.
+    func testInsertsACardField() throws {
+        try signIn()
+        openInSafari(try XCTUnwrap(env["PT_SITE"]) + "card.html")
+        let field = wait(safari.webViews.textFields.firstMatch, 30)
+        field.tap()
+        sleep(1)
+        field.tap()
+        shot("field-menu")
+        dump()
+        let got = safari.webViews.staticTexts["Got 4242424242424242"]
+        // The field's menu (menu items), the provider, then the card and its field in Plaintext's sheet (labels start with them).
+        let end = Date().addingTimeInterval(90)
+        while Date() < end, !got.exists {
+            for l in ["AutoFill", "Passwords", "Plaintext", "Visa", "Number"] {
+                if let b = find("label BEGINSWITH %@ AND elementType IN %@", l, [XCUIElement.ElementType.button, .menuItem, .cell].map(\.rawValue), timeout: 0.5), b.isHittable, b.frame.minY > 100 {
+                    if l == "Number" {
+                        // The card's fields: its number and code hidden, and never its PIN.
+                        XCTAssertNotNil(find("label CONTAINS %@", "•••• 4242", timeout: 1))
+                        XCTAssertNil(find("label BEGINSWITH 'PIN' OR label CONTAINS '9999' OR label CONTAINS '42424242'", timeout: 1))
+                    }
+                    b.tap()
+                    shot("tap-\(l)")
+                    dump()
+                }
+            }
+        }
+        XCTAssertTrue(got.exists)
+        shot("inserted")
+    }
+
+    /// A sign-up's new login, saved to Plaintext when iOS offers to (iOS 26.2); apple/autofill.sh then finds it on the server.
+    func testSavesANewLogin() throws {
+        try signIn()
+        openInSafari(try XCTUnwrap(env["PT_SITE"]) + "signup.html")
+        wait(safari.webViews.textFields.firstMatch, 30).tap()
+        safari.typeText("new@example.com")
+        safari.webViews.secureTextFields.firstMatch.tap()
+        safari.typeText("fresh-pass-77-x")
+        safari.webViews.buttons["Sign up"].tap()
+        sleep(3)
+        shot("offer")
+        dump()
+        // The system's offer, then Plaintext's own question.
+        let end = Date().addingTimeInterval(60)
+        while Date() < end, find("label == %@", "Save the login you just used on localhost?", timeout: 1) == nil {
+            // Not a bare "Save": that's Plaintext's own button, for after the question.
+            for l in ["Save Password", "Plaintext", "Continue"] {
+                if let b = find("label == %@ AND elementType == %d", l, XCUIElement.ElementType.button.rawValue, timeout: 0.5), b.isHittable { b.tap(); shot("tap-\(l)"); dump() }
+            }
+        }
+        shot("question")
+        try XCTUnwrap(find("label == %@ AND elementType == %d", "Save", XCUIElement.ElementType.button.rawValue)).tap()
+        // Saved: the sheet closes on the page.
+        let gone = Date().addingTimeInterval(30)
+        while Date() < gone, find("label == %@", "Save the login you just used on localhost?", timeout: 0.5) != nil { sleep(1) }
+        shot("saved")
+        dump()
+        XCTAssertNil(find("label == %@", "Save the login you just used on localhost?", timeout: 0.5))
     }
 
     /// Tap whatever the system's passkey sheets ask, until `done` shows.

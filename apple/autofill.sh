@@ -6,6 +6,8 @@
 # exports a login from Apple's Passwords app to Plaintext (Credential Exchange, iOS 26+).
 # With BIO=1 it checks that Face ID unlocks after sign-in and after a relaunch.
 # With COPY=1 it checks that Copy in a revealed password takes all of it.
+# With INSERT=1 it inserts a card's number into a page's text field (AutoFill → Passwords in the field's menu, iOS 18).
+# With SAVE=1 it signs up on a page with a new login and saves it to Plaintext when iOS offers to (iOS 26.2).
 # With SHOTS=1 it takes screenshots of the password generator's button and sheet.
 # With DELETE=1 it deletes alice from Settings → her account → Delete account.
 # With PAIR=1 the CLI signs in as a new device by showing a code (`plaintext signin --qr`), which alice scans
@@ -43,6 +45,18 @@ cat >"$tmp/index.html" <<'HTML'
 <p><label>Email <input id=u name=username autocomplete=username></label></p>
 <p><label>Password <input id=p name=password type=password autocomplete=current-password></label></p>
 <p><button>Sign in</button></p></form><p id=out></p>
+HTML
+# A sign-up that really sends its form (iOS offers to save only then), and a field to insert a card's number into.
+cat >"$tmp/signup.html" <<'HTML'
+<!doctype html><meta name="viewport" content="width=device-width"><title>Sign up</title>
+<form action=welcome.html><p><label>Email <input name=username autocomplete=username></label></p>
+<p><label>Password <input name=password type=password autocomplete=new-password></label></p>
+<p><button>Sign up</button></p></form>
+HTML
+echo '<!doctype html><meta name="viewport" content="width=device-width"><title>Welcome</title><p>Welcome</p>' >"$tmp/welcome.html"
+cat >"$tmp/card.html" <<'HTML'
+<!doctype html><meta name="viewport" content="width=device-width"><title>Pay</title>
+<p><label>Card number <input id=c inputmode=numeric oninput="out.textContent = 'Got ' + c.value"></label></p><p id=out></p>
 HTML
 # And a WebAuthn page: registers a passkey for this host, then signs in with it and
 # checks the signature itself (WebCrypto), against the key from registration.
@@ -121,6 +135,7 @@ if [ "${STORE:-}" = 1 ]; then
 else
   sk=$(pt signup --server $url --username alice | grep -o 'A1-[A-Z0-9-]*' | sed -n 1p)
   pt add "Local site" --username alice@example.com --password --url http://localhost:7985 >/dev/null
+  pt add "Visa" --kind card --field "Number=4242 4242 4242 4242" --field "Verification number=123" --field "PIN=9999" >/dev/null
 fi
 
 # Enrolled Face ID (or Touch ID) that matches whenever something asks.
@@ -137,6 +152,8 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${PASSKEY:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testPasskeyInSafari
 [ "${BIO:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFaceIDAfterRelaunch
 [ "${COPY:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testCopyTakesTheWholeRevealedPassword
+[ "${INSERT:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testInsertsACardField
+[ "${SAVE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testSavesANewLogin
 [ "${SHOTS:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testGeneratorScreens
 [ "${CX:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testCredentialExchangeFromPasswords
 [ "${DELETE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testDeleteAccount
@@ -204,4 +221,9 @@ if [ "${PAIR:-}" = 1 ]; then
   for _ in $(seq 60); do grep -q 'Signed in as alice' "$tmp/pair.log" && break; sleep 1; done
   grep -q 'Signed in as alice' "$tmp/pair.log" || { echo "the CLI didn't sign in from the scanned code:" >&2; grep -v '▀\|▄\|█' "$tmp/pair.log" >&2; exit 1; }
   echo "The CLI signed in as alice from the code the app scanned."
+fi
+if [ "${SAVE:-}" = 1 ]; then
+  # On the server, where the app and every other device pick it up: the CLI sees it as alice's other device.
+  pt get localhost --reveal | grep -q 'fresh-pass-77-x' || { echo "the saved login isn't on the server" >&2; pt ls >&2; exit 1; }
+  echo "The new login reached the server."
 fi
