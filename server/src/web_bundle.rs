@@ -34,6 +34,6 @@ bundle![
     "lib/style.c879f2be7d8de398.css",
     "lib/ui.631949454d92997a.js",
     "pkg/plaintext_wasm.dcfddd0452dfd292.js",
-    "pkg/plaintext_wasm_bg.0e2f6b1c56793432.wasm",
+    "pkg/plaintext_wasm_bg.c986f7183c4311e3.wasm",
     "style.1456b1006be0e10a.css",
 ]

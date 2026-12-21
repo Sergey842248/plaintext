@@ -1,0 +1,8 @@
+Plaintext's apps catch up with each other.
+
+• Select many items, and filter by kind or tag.
+• See an item's history and its passkeys, and import straight into the vault you're viewing.
+• Website icons on every item.
+• Give agents access per vault, see their activity, and approve their requests first. Agents can now make vaults that are yours too.
+• Autofill fills cards and identities, and logins show up in the keyboard.
+• Duplicate Account vaults are gone.
