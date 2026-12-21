@@ -17,6 +17,13 @@ struct ItemRef: Hashable, Identifiable {
     var id: String { "\(account)/\(vault)/\(item)" }
 }
 
+/// An item's earlier version open in its place (UI.md "Item detail" → History), by when it was saved: a sync can
+/// shift the versions' indexes.
+struct OpenVersion: Hashable {
+    var ref: ItemRef
+    var at: UInt64
+}
+
 extension ItemSummary {
     var ref: ItemRef { ItemRef(account: accountId, vault: vaultId, item: id) }
     var key: String { ref.id }
@@ -156,6 +163,9 @@ final class AppModel: ObservableObject {
 
     @Published var vaults: [VaultInfo] = []
     @Published var items: [ItemSummary] = []
+    /// Bumped by every reload: an open item re-reads itself on it, as a sync can change what the list doesn't show
+    /// (a passkey removed elsewhere, an item outside the list's filter).
+    @Published private(set) var reloads = 0
     @Published var tags: [String] = []
     /// The kinds and tags the vaults hold outside Archive, each with how many: the sidebar's rows.
     @Published var kinds: [Count] = []
@@ -163,7 +173,8 @@ final class AppModel: ObservableObject {
     /// Several items selected (UI.md "Selecting many"), by `ItemRef.id`; `selection` is then nil. `selecting`: the
     /// touch screen's *Select*, where a tap adds or removes one.
     @Published var picked = Set<String>()
-    @Published var selecting = false
+    /// Entering it closes an open earlier version: the detail shows the selection, and ⌘C mustn't copy the hidden version.
+    @Published var selecting = false { didSet { if selecting { openVersion = nil } } }
     /// A move of many on its way or just done, for its sheet.
     @Published var moving: Moving?
     /// A tag to rename or remove, once the person confirms.
@@ -183,6 +194,8 @@ final class AppModel: ObservableObject {
     /// A warning for after the unlock, and the account it's about: a lock cut a move of many short.
     private var heldWarning: (account: String, text: String)?
     @Published var watch: [WatchItem] = []
+    /// Items with a two-factor finding dismissed (`setDismissed`), for Watchtower's Dismissed group.
+    @Published var dismissed: [WatchItem] = []
     @Published var inbox: [String: [InboxEntry]] = [:]
     /// Your agents' sessions waiting to be let into a vault set to Ask me first, by account (`pollApprovals`).
     @Published var approvals: [String: [AgentApproval]] = [:]
@@ -196,7 +209,14 @@ final class AppModel: ObservableObject {
     @Published var nav: Nav? = .all { didSet { searchHeld = false; if nav != oldValue { endSelection(keepOne: false); dragging = nil }; reload() } }
     @Published var query = "" { didSet { requery() } }
     /// The open item. Opening one (a click, ↑↓, a save, Quick Access) ends a selection of several.
-    @Published var selection: String? { didSet { if selection != nil, !selecting, !picked.isEmpty { picked = [] } } }
+    @Published var selection: String? {
+        didSet {
+            if openVersion.map({ $0.ref.id != selection }) == true { openVersion = nil }
+            if selection != nil, !selecting, !picked.isEmpty { picked = [] }
+        }
+    }
+    /// Here, not in the item's view, so it stays open across a fold, and the copy shortcuts copy from it.
+    @Published var openVersion: OpenVersion?
     @Published var focusSearch = false
     /// The search field has focus, so ⌘C copies its text, not a password.
     @Published var searching = false
@@ -654,6 +674,7 @@ final class AppModel: ObservableObject {
         items = []
         vaults = []
         watch = []
+        dismissed = []
         kinds = []
         tagCounts = []
         inbox = [:]
@@ -662,6 +683,7 @@ final class AppModel: ObservableObject {
         verifiedAgents = []
         Approvals.clear()
         selection = nil
+        openVersion = nil
         endSelection(keepOne: false)
         // Whatever search field had the keyboard is gone.
         searching = false
@@ -770,6 +792,7 @@ final class AppModel: ObservableObject {
         vaults = core.vaults()
         tags = core.tags()
         watch = core.watchtower()
+        dismissed = core.watchtowerDismissed()
         let every = core.items(account: nil, vault: nil, query: "", archived: false)
         (kinds, tagCounts) = AppModel.kindsAndTags(every, order: itemKinds().map(\.id))
         // The last item of a kind or with a tag gone: back to every item (which reloads).
@@ -779,6 +802,7 @@ final class AppModel: ObservableObject {
         default: break
         }
         requery(every)
+        reloads &+= 1
         // Kept until its account opens.
         if let h = heldWarning, account(h.account) != nil { heldWarning = nil; banner = h.text }
         refreshAutoFill()
@@ -1187,6 +1211,30 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// An earlier version's fields, found by when it was saved; nil once it's gone (dropped by the cap) or unreadable.
+    func version(_ v: OpenVersion) -> ItemData? {
+        try? core.itemVersionAt(account: v.ref.account, vault: v.ref.vault, id: v.ref.item, updated: v.at)
+    }
+
+    /// Items whose earlier version is being restored: once at a time, also after going back and opening it again.
+    @Published var restoring = Set<String>()
+
+    /// Stop suggesting two-factor for an item on every device, with Undo on the toast, or suggest it again
+    /// (UI.md "Watchtower" → Dismissing). It makes no new version.
+    func dismissTwoFactor(_ ref: ItemRef, title: String, _ on: Bool) {
+        let gen = lockGen
+        Task {
+            saving += 1
+            defer { saving -= 1 }
+            do {
+                try await call { try $0.setDismissed(account: ref.account, vault: ref.vault, id: ref.item, finding: .noTwoFactor, dismissed: on) }
+                guard gen == lockGen else { return }
+                reload()
+                if on { flash(t("Stopped suggesting two-factor for {title}", ["title": title.isEmpty ? t("Untitled") : title]), undo: { [weak self] in self?.dismissTwoFactor(ref, title: title, false) }) }
+            } catch { show(error) }
+        }
+    }
+
     /// Bring an item back from Recently Deleted.
     func restore(_ ref: ItemRef) {
         Task {
@@ -1465,6 +1513,20 @@ final class AppModel: ObservableObject {
     /// Copy one field of an item from a list row or a shortcut.
     func copyField(_ ref: ItemRef, _ which: String) {
         guard let d = try? core.item(account: ref.account, vault: ref.vault, id: ref.item) else { return }
+        copyFrom(d, which)
+    }
+
+    /// The copy shortcuts: from what's shown, the selected item or an earlier version of it open in its place.
+    func copyShown(_ which: String) {
+        guard let s = summary(selection) else { return }
+        if let v = openVersion, v.ref == s.ref {
+            if let d = version(v) { copyFrom(d, which) }
+        } else {
+            copyField(s.ref, which)
+        }
+    }
+
+    private func copyFrom(_ d: ItemData, _ which: String) {
         switch which {
         case "username": if !d.username.isEmpty { copy(d.username, what: t("Username")) }
         case "totp": if let c = totpCode(spec: d.totp) { copy(c.code, what: t("One-time code")) }

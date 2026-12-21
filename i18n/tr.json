@@ -485,7 +485,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Güvenlik anahtarınızı kaybederseniz, her kod onun yerine bir kez oturum açmanızı sağlar. Kodları bu bilgisayardan uzakta, güvenli bir yerde saklayın: yalnızca şimdi gösteriliyorlar.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Her biri, güvenlik anahtarınız yerine bir kez oturum açar. Onları şimdi not edin ve güvenlik anahtarlarınızdan ayrı saklayın: bir daha gösterilmeyecekler.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Her başladığında, Gelen Kutunuzda izin vermenizi bekler",
- "Earlier versions": "Önceki sürümler",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome ve diğer uygulamalar yeni geçiş anahtarlarını kasalarınıza kaydeder ve onlarla oturum açar.",
  "Edit": "Düzenle",
  "Edit ({keys})": "Düzenle ({keys})",

@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "如果你丢失了安全密钥，每个恢复码都可以代替它登录一次。请把它们存放在安全的地方，远离这台电脑：它们只在此时显示。",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "每个恢复码可代替安全密钥登录一次。请现在就把它们写下来，并与安全密钥分开存放：它们不会再次显示。",
  "Each time it starts, it waits for you to allow it in your Inbox": "每次启动时，它都会等你在收件箱中允许",
- "Earlier versions": "早期版本",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge、Chrome 和其他应用会将新的通行密钥保存到你的保险库中，并用它们登录。",
  "Edit": "编辑",
  "Edit ({keys})": "编辑（{keys}）",

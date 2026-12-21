@@ -507,7 +507,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Кожен код дає змогу один раз увійти замість ключа безпеки, якщо ви його втратите. Зберігайте їх у надійному місці, окремо від цього комп’ютера: їх показано лише зараз.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Кожен код дає один вхід замість ключа безпеки. Запишіть їх зараз і зберігайте окремо від ключів безпеки: їх більше не буде показано.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Під час кожного запуску агент чекає, доки ви дозволите його у «Вхідних»",
- "Earlier versions": "Попередні версії",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome та інші застосунки зберігають нові ключі доступу у ваших сейфах і входять за їхньою допомогою.",
  "Edit": "Редагувати",
  "Edit ({keys})": "Редагувати ({keys})",

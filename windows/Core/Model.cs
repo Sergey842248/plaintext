@@ -1336,9 +1336,8 @@ internal sealed partial class Model
         var e = epoch;
         await Call(c =>
         {
-            var i = Array.FindIndex(c.Item(r.Account, r.Vault, r.Item).History, v => v.Updated == at);
-            if (i < 0) throw new UserError(L("This version can't be read."));
-            c.RestoreVersion(r.Account, r.Vault, r.Item, (uint)i);
+            try { c.RestoreVersionAt(r.Account, r.Vault, r.Item, at); }
+            catch (PlaintextException.NotFound) { throw new UserError(L("This version can't be read.")); } // dropped by the cap meanwhile
         });
         if (epoch != e) return;
         Reload();

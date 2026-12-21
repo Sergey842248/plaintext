@@ -485,7 +485,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "अगर आपकी सुरक्षा कुंजी खो जाए, तो हर कोड उसकी जगह एक बार साइन इन करता है। इन्हें इस कंप्यूटर से दूर किसी सुरक्षित जगह रखें: ये सिर्फ़ अभी दिखाए जा रहे हैं।",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "हर कोड आपकी सुरक्षा कुंजी की जगह एक बार साइन इन करता है। इन्हें अभी लिख लें और अपनी सुरक्षा कुंजियों से अलग रखें: ये फिर नहीं दिखाए जाएंगे।",
  "Each time it starts, it waits for you to allow it in your Inbox": "हर बार शुरू होने पर, यह इंतज़ार करता है कि आप इनबॉक्स में इसे अनुमति दें",
- "Earlier versions": "पिछले वर्शन",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome और दूसरे ऐप नई पासकी आपके वॉल्ट में सेव करते हैं और उनसे साइन इन करते हैं।",
  "Edit": "बदलें",
  "Edit ({keys})": "बदलें ({keys})",

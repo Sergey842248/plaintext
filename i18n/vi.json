@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Mỗi mã giúp bạn đăng nhập một lần thay cho khóa bảo mật, nếu bạn làm mất khóa bảo mật. Hãy cất các mã ở nơi an toàn, tách biệt với máy tính này: mã chỉ hiện lúc này.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Mỗi mã dùng để đăng nhập một lần thay cho khóa bảo mật. Hãy ghi lại ngay và cất riêng, tách khỏi các khóa bảo mật: các mã này sẽ không được hiển thị lại.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Mỗi lần khởi động, tác nhân sẽ chờ bạn cho phép trong Hộp thư đến",
- "Earlier versions": "Phiên bản trước",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome và các ứng dụng khác sẽ lưu khóa truy cập mới vào kho của bạn và đăng nhập bằng chúng.",
  "Edit": "Sửa",
  "Edit ({keys})": "Sửa ({keys})",

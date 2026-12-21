@@ -394,10 +394,13 @@ private fun VersionPage(ref: ItemRef, at: ULong, canRestore: Boolean, onBack: ()
                 asking = false
                 model.act("version/${ref.key}") {
                     val e = model.epoch
+                    // Found by when it was saved under the lock that restores it: a sync meanwhile may have moved it.
                     model.call { c ->
-                        val i = c.item(ref.account, ref.vault, ref.item).history.indexOfFirst { it.updated == at }
-                        if (i < 0) throw UserError(t("This version can't be read."))
-                        c.restoreVersion(ref.account, ref.vault, ref.item, i.toUInt())
+                        try {
+                            c.restoreVersionAt(ref.account, ref.vault, ref.item, at)
+                        } catch (_: uniffi.plaintext_ffi.PlaintextException.NotFound) {
+                            throw UserError(t("This version can't be read.")) // dropped by the cap meanwhile
+                        }
                     }
                     // Locked meanwhile (offline, the call can wait out a timeout): nothing to show.
                     if (model.epoch != e) return@act

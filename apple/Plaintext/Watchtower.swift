@@ -51,8 +51,8 @@ struct WatchtowerView: View {
             group(t("Breached"), breachedItems.map { s in WatchItem(accountId: s.accountId, vaultId: s.vaultId, id: s.id, title: s.title, subtitle: t("Seen in {n} breaches", n: Int(model.breached[s.key] ?? 0)), findings: [], reusedWith: 0) })
             group(t("Weak passwords"), items(.weak))
             group(t("Reused passwords"), items(.reused))
-            group(t("Unsecured websites"), items(.unsecured), fixable: false)
-            group(t("Two-factor available"), items(.noTwoFactor), fixable: false)
+            group(t("Unsecured websites"), items(.unsecured), act: nil)
+            group(t("Two-factor available"), items(.noTwoFactor), act: .dismiss)
             // Not while the breach check runs or after it failed: it hasn't said so yet.
             if model.watch.isEmpty && breachedItems.isEmpty && !(breachCheck && (checking || breachError != nil)) {
                 Section {
@@ -60,6 +60,8 @@ struct WatchtowerView: View {
                 }
                 .listRowBackground(Palette.surface)
             }
+            // Last, quietly: each with Show again (UI.md "Watchtower" → Dismissing).
+            group(t("Dismissed"), model.dismissed, act: .showAgain)
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -81,8 +83,11 @@ struct WatchtowerView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// A row's button: Change the password, or stop or start suggesting two-factor.
+    private enum Act { case change, dismiss, showAgain }
+
     @ViewBuilder
-    private func group(_ title: String, _ list: [WatchItem], fixable: Bool = true) -> some View {
+    private func group(_ title: String, _ list: [WatchItem], act: Act? = .change) -> some View {
         if !list.isEmpty {
             Section(title) {
                 ForEach(list, id: \.id) { w in
@@ -95,8 +100,17 @@ struct WatchtowerView: View {
                                 Button { model.nav = .all; model.open(ref.id) } label: { row(w) }.buttonStyle(.plain)
                             }
                         }
-                        if fixable && model.canEdit(ref) {
-                            Button("Change") { fix(ref) }.buttonStyle(.borderless).font(.subheadline)
+                        if let act, model.canEdit(ref) {
+                            let title = w.title.isEmpty ? t("Untitled") : w.title
+                            switch act {
+                            case .change: Button("Change") { fix(ref) }.buttonStyle(.borderless).font(.subheadline)
+                            case .dismiss:
+                                Button("Dismiss") { model.dismissTwoFactor(ref, title: w.title, true) }.buttonStyle(.borderless).font(.subheadline)
+                                    .help(t("Stop suggesting two-factor for {title}", ["title": title]))
+                            case .showAgain:
+                                Button("Show again") { model.dismissTwoFactor(ref, title: w.title, false) }.buttonStyle(.borderless).font(.subheadline)
+                                    .help(t("Suggest two-factor for {title} again", ["title": title]))
+                            }
                         }
                     }
                     .listRowBackground(Palette.surface)
@@ -110,7 +124,7 @@ struct WatchtowerView: View {
             Monogram(title: w.title, size: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(itemTitle: w.title).foregroundStyle(Palette.fg)
-                Text(w.reusedWith > 0 ? t("Used in {n} other items", n: Int(w.reusedWith)) : w.subtitle).font(.caption).foregroundStyle(Palette.muted)
+                Text(w.findings.contains(.reused) && w.reusedWith > 0 ? t("Used in {n} other items", n: Int(w.reusedWith)) : w.subtitle).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
         }
@@ -169,20 +183,30 @@ struct WatchtowerView: View {
     }
 }
 
-/// The inline Watchtower note on an item.
+/// The inline Watchtower note on an item. `onDismiss`: *Dismiss* on the two-factor note, where the item can be edited.
 struct WatchBanner: View {
-    let item: WatchItem
+    let item: WatchItem?
     var breached: UInt64?
+    var onDismiss: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let b = breached { Note(text: t("This password appeared in {n} data breaches. Change it.", n: Int(b))) }
-            ForEach(item.findings, id: \.self) { f in
+            ForEach(item?.findings ?? [], id: \.self) { f in
                 switch f {
                 case .weak: Note(text: t("This password is easy to guess. Change it."))
-                case .reused: Note(text: t("This password is reused in {n} other items. Change it.", n: Int(item.reusedWith)))
+                case .reused: Note(text: t("This password is reused in {n} other items. Change it.", n: Int(item?.reusedWith ?? 0)))
                 case .unsecured: Note(text: t("This website address doesn't use https."))
-                case .noTwoFactor: Note(text: t("This site offers two-factor authentication. Add a one-time code."), icon: "lock.badge.clock")
+                case .noTwoFactor:
+                    HStack {
+                        Note(text: t("This site offers two-factor authentication. Add a one-time code."), icon: "lock.badge.clock")
+                        if let onDismiss {
+                            Spacer(minLength: 0)
+                            Button("Dismiss", action: onDismiss)
+                                .buttonStyle(.borderless)
+                                .help(t("Stop suggesting two-factor for this item, on every device"))
+                        }
+                    }
                 }
             }
         }

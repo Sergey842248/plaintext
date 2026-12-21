@@ -507,7 +507,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Jeśli zgubisz klucz bezpieczeństwa, każdy kod pozwoli zalogować się raz zamiast niego. Przechowuj je w bezpiecznym miejscu, z dala od tego komputera: są pokazywane tylko teraz.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Każdy kod loguje raz zamiast klucza bezpieczeństwa. Zapisz je teraz i przechowuj z dala od kluczy bezpieczeństwa: nie zostaną pokazane ponownie.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Przy każdym uruchomieniu czeka, aż zezwolisz mu w skrzynce odbiorczej",
- "Earlier versions": "Wcześniejsze wersje",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome i inne aplikacje zapisują nowe klucze dostępu w Twoich sejfach i logują się nimi.",
  "Edit": "Edytuj",
  "Edit ({keys})": "Edytuj ({keys})",

@@ -152,12 +152,8 @@ fn confirm_restore(w: &gtk::Button, model: &Rc<Model>, r: &ItemRef, at: u64) {
             m.act_key(
                 &rr.busy_key(),
                 "version",
-                // Found by its date where it runs: a sync meanwhile may have moved it.
-                move |c| {
-                    let d = c.item(rr.account.clone(), rr.vault.clone(), rr.item.clone())?;
-                    let i = d.history.iter().position(|v| v.updated == at).ok_or(plaintext_ffi::PlaintextError::NotFound { message: "that version".into() })?;
-                    c.restore_version(rr.account, rr.vault, rr.item, i as u32)
-                },
+                // Found by its date under the lock that restores it: a sync meanwhile may have moved it.
+                move |c| c.restore_version_at(rr.account, rr.vault, rr.item, at),
                 |m, _| {
                     *m.open_version.borrow_mut() = None;
                     m.redraw();

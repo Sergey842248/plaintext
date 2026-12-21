@@ -316,7 +316,10 @@ fn app_end_to_end() {
     let v = alice.item_version(a.clone(), personal.clone(), id.clone(), 0).unwrap();
     assert_eq!((v.password.as_str(), v.sections[0].fields[0].value.as_str()), ("first-password-123", "r-code"));
     assert!(alice.item_version(a.clone(), personal.clone(), id.clone(), 1).is_err());
-    alice.restore_version(a.clone(), personal.clone(), id.clone(), 0).unwrap();
+    assert_eq!(alice.item_version_at(a.clone(), personal.clone(), id.clone(), got.history[0].updated).unwrap(), v);
+    assert!(alice.item_version_at(a.clone(), personal.clone(), id.clone(), 1).is_err(), "no version saved then");
+    assert!(alice.restore_version_at(a.clone(), personal.clone(), id.clone(), 1).is_err(), "no version saved then");
+    alice.restore_version_at(a.clone(), personal.clone(), id.clone(), got.history[0].updated).unwrap();
     assert_eq!(alice.item(a.clone(), personal.clone(), id.clone()).unwrap().password, "first-password-123");
     assert_eq!(alice.items(None, None, "git".into(), false).len(), 1);
     // Recently Deleted: out of the lists, tags and export; edits and old versions

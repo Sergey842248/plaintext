@@ -2440,11 +2440,32 @@ impl PlaintextApp {
         self.with_item(&account, &vault, &id, |it| it.version(index as usize).map(|v| item_data(&v)))?.ok_or_else(|| not_found("that version"))
     }
 
+    /// `item_version` for the version saved at `updated` (Unix ms, `VersionData.updated`), found in the same read:
+    /// a sync between finding an index and reading it would show another version.
+    pub fn item_version_at(&self, account: String, vault: String, id: String, updated: u64) -> Res<ItemData> {
+        self.with_item(&account, &vault, &id, |it| {
+            let i = it.history.iter().position(|v| v.get("updated").and_then(|u| u.as_u64()) == Some(updated))?;
+            it.version(i).map(|v| item_data(&v))
+        })?
+        .ok_or_else(|| not_found("that version"))
+    }
+
     /// Bring back an earlier version (index into `ItemData.history`); the
     /// current one goes into history in turn.
     pub fn restore_version(&self, account: String, vault: String, id: String, index: u32) -> Res<()> {
         let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
         self.local_first(&account, &vid, |s| Ok(s.restore_version(&vid, iid, index as usize)?))
+    }
+
+    /// `restore_version` for the version saved at `updated` (Unix ms, `VersionData.updated`), found under the same
+    /// lock that restores it: a sync between finding an index and restoring it would bring back the wrong one.
+    pub fn restore_version_at(&self, account: String, vault: String, id: String, updated: u64) -> Res<()> {
+        let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
+        self.local_first(&account, &vid, |s| {
+            let it = get_item(s, &vid, &iid)?;
+            let i = it.history.iter().position(|v| v.get("updated").and_then(|u| u.as_u64()) == Some(updated)).ok_or_else(|| not_found("that version"))?;
+            Ok(s.restore_version(&vid, iid, i)?)
+        })
     }
 
     /// Move to Recently Deleted, where it's kept for 30 days. Offline, it

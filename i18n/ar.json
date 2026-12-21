@@ -529,7 +529,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "كل رمز يسجّل دخولك مرة واحدة بدلًا من مفتاح الأمان، إن فقدته. احتفظ بها في مكان آمن، بعيدًا عن هذا الكمبيوتر: فهي لا تظهر إلا الآن.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "كل رمز يسجّل الدخول مرة واحدة بدلًا من مفتاح الأمان. دوّنها الآن واحفظها بعيدًا عن مفاتيح الأمان: لن تُعرض مرة أخرى.",
  "Each time it starts, it waits for you to allow it in your Inbox": "في كل مرة يبدأ فيها، ينتظر أن تسمح له في صندوق الوارد",
- "Earlier versions": "النسخ السابقة",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "يحفظ Edge وChrome والتطبيقات الأخرى مفاتيح المرور الجديدة في خزناتك وتسجّل الدخول بها.",
  "Edit": "تعديل",
  "Edit ({keys})": "تعديل ({keys})",

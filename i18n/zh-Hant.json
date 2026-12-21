@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "遺失安全金鑰時，每個復原碼都可以代替它登入一次。請把它們存放在安全的地方，遠離這台電腦：它們只會在現在顯示。",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "每個復原碼可代替你的安全金鑰登入一次。請現在就把它們寫下來，並和安全金鑰分開存放：它們不會再顯示。",
  "Each time it starts, it waits for you to allow it in your Inbox": "每次啟動時，它都會等你在收件匣中允許",
- "Earlier versions": "較早的版本",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge、Chrome 和其他應用程式會將新的密碼金鑰儲存到你的保險庫，並用它們登入。",
  "Edit": "編輯",
  "Edit ({keys})": "編輯（{keys}）",

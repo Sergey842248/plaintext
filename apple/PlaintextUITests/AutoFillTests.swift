@@ -492,6 +492,81 @@ final class AutoFillTests: XCTestCase {
         fold(false)
     }
 
+    /// An item's History (what each save changed, an earlier version read-only, Restore… asking first), deleting its
+    /// passkey, and dismissing the two-factor finding from Watchtower (Undo on the toast, Show again) and from the item.
+    func testHistoryPasskeysAndDismiss() throws {
+        // Turned sideways, the phone unfolds into the columns (the iPad's and Mac's layout).
+        app.launchArguments += ["-foldOnTurn"]
+        XCUIDevice.shared.orientation = .portrait
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        try signIn(autoFill: false)
+        wait(app.staticTexts["webauthn.io"], 30).tap()
+        let history = app.staticTexts["History"]
+        for _ in 0..<6 where !history.isHittable { app.swipeUp() }
+        _ = wait(app.staticTexts["Notes edited"].firstMatch)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Now · '")).firstMatch.exists, "the item as it is now")
+        XCTAssertTrue(app.staticTexts["Plaintext keeps the last 10 versions."].exists)
+        shot("history")
+        wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Created'")).firstMatch).tap()
+        _ = wait(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version from '")).firstMatch)
+        XCTAssertFalse(app.staticTexts["second notes"].exists, "the oldest version has no notes")
+        shot("version")
+        let version = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version from '")).firstMatch
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(wait(version, 5).exists, "unfolding closed the version")
+        shot("unfolded-version")
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(wait(version, 5).exists, "folding closed the version")
+        wait(app.buttons["Restore…"]).tap()
+        _ = wait(app.staticTexts["The item goes back to how it was then. What it is now stays in its history."])
+        shot("restore-asks")
+        wait(app.alerts.buttons["Restore"]).tap()
+        _ = wait(app.staticTexts["Version restored"])
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Version from '")).firstMatch.exists, "back on the item")
+        for _ in 0..<6 where !history.isHittable { app.swipeUp() }
+        XCTAssertTrue(wait(app.staticTexts["Notes removed"]).exists, "restored without the notes, as History says")
+
+        let passkey = app.buttons["Delete the passkey for webauthn.io"]
+        for _ in 0..<6 where !passkey.isHittable { app.swipeUp() }
+        XCTAssertTrue(app.staticTexts["Passkeys"].exists)
+        shot("passkeys")
+        wait(passkey).tap()
+        _ = wait(app.staticTexts["You won't be able to sign in to that site with it on any of your devices. This can't be undone."])
+        wait(app.alerts.buttons["Delete"]).tap()
+        _ = wait(app.staticTexts["Passkey deleted"])
+        XCTAssertFalse(passkey.waitForExistence(timeout: 2), "the passkey is gone")
+
+        // Watchtower: Dismiss and Undo, then Dismiss and Show again.
+        wait(app.tabBars.buttons["Watchtower"]).tap()
+        let available = app.staticTexts["Two-factor available"]
+        for _ in 0..<6 where !available.isHittable { app.swipeUp() }
+        let dismiss = app.buttons["Dismiss"].firstMatch, showAgain = app.buttons["Show again"]
+        wait(dismiss).tap()
+        _ = wait(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Stopped suggesting two-factor for '")).firstMatch)
+        wait(app.buttons["Undo"], 3).tap()
+        for _ in 0..<4 { app.swipeUp() }
+        XCTAssertFalse(showAgain.waitForExistence(timeout: 2), "Undo showed it again")
+        wait(dismiss).tap()
+        for _ in 0..<6 where !showAgain.firstMatch.isHittable { app.swipeUp() }
+        shot("dismissed")
+        wait(showAgain.firstMatch).tap()
+        for _ in 0..<10 where showAgain.exists { usleep(300_000) }
+        XCTAssertFalse(showAgain.exists, "shown again")
+        // From the item's note.
+        wait(app.tabBars.buttons["Items"]).tap()
+        wait(app.navigationBars.buttons.firstMatch).tap() // back from webauthn.io
+        wait(app.staticTexts["Local site"]).tap()
+        wait(app.buttons["Dismiss"].firstMatch).tap()
+        _ = wait(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Stopped suggesting two-factor for '")).firstMatch)
+        XCTAssertFalse(app.staticTexts["This site offers two-factor authentication. Add a one-time code."].waitForExistence(timeout: 2), "the note went")
+        shot("item-dismissed")
+        wait(app.tabBars.buttons["Watchtower"]).tap()
+        for _ in 0..<6 where !showAgain.exists { app.swipeUp() }
+        wait(showAgain.firstMatch).tap()
+        for _ in 0..<10 where showAgain.exists { usleep(300_000) }
+        XCTAssertFalse(showAgain.exists, "shown again")
+    }
+
     /// Face ID right after sign-in, and again once the app starts afresh: the lock
     /// screen asks by itself, and the matcher's answer opens the vaults with no password.
     func testFaceIDAfterRelaunch() throws {

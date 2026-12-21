@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "หากคุณทำคีย์ความปลอดภัยหาย แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ได้หนึ่งครั้ง เก็บรหัสเหล่านี้ไว้ในที่ปลอดภัยห่างจากคอมพิวเตอร์เครื่องนี้ เพราะจะแสดงเฉพาะตอนนี้เท่านั้น",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "แต่ละรหัสใช้ลงชื่อเข้าใช้แทนคีย์ความปลอดภัยได้หนึ่งครั้ง จดไว้ตอนนี้และเก็บแยกจากคีย์ความปลอดภัยของคุณ รหัสเหล่านี้จะไม่แสดงอีก",
  "Each time it starts, it waits for you to allow it in your Inbox": "ทุกครั้งที่เริ่มทำงาน เอเจนต์จะรอให้คุณอนุญาตในกล่องขาเข้า",
- "Earlier versions": "เวอร์ชันก่อนหน้า",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome และแอปอื่นๆ จะบันทึกพาสคีย์ใหม่ลงในตู้นิรภัยของคุณและใช้พาสคีย์นั้นลงชื่อเข้าใช้",
  "Edit": "แก้ไข",
  "Edit ({keys})": "แก้ไข ({keys})",

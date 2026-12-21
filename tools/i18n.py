@@ -18,7 +18,7 @@ own messages (MESSAGES, for the manifest and the content script, through chrome.
 the item kinds and built-in field names and its complete static messages (the pages translate them by lookup).
 
 The Apple apps' strings are t("…") calls in their Swift, and the literals SwiftUI looks up itself (Text("…"),
-Button("…"), .navigationTitle("…")…, see SWIFTUI), plus the errors the core sends them, which errorText() translates
+Button("…"), .navigationTitle("…")…, see SWIFTUI), and the History lines (CHANGES), plus the errors the core sends them, which errorText() translates
 by lookup: the ffi's own sentences, and its refusals as it capitalizes them.
 
 The Android app's strings are t("…") calls in its Kotlin (android/app/src/*/kotlin) and the History lines (CHANGES),
@@ -362,7 +362,7 @@ def keys():
     viewer.setdefault("Shared item · Plaintext", "viewer/index.html")
     ext = {s: f"tools/i18n.py MESSAGES[{n}]" for n, s in MESSAGES.items()}
     apple = {}
-    for where, s in swift_keys()[0]:
+    for where, s in [*swift_keys()[0], *changes_keys()]:
         apple.setdefault(s, where)
     for f, s in [*rust_keys(), *apple_rust_keys()]:
         apple.setdefault(s, f)

@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Setiap kode dapat dipakai masuk sekali sebagai pengganti kunci keamanan Anda, jika kunci itu hilang. Simpan kode-kode ini di tempat aman, jauh dari komputer ini: kode hanya ditampilkan sekarang.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Setiap kode dapat dipakai masuk sekali sebagai pengganti kunci keamanan Anda. Catat sekarang dan simpan terpisah dari kunci keamanan Anda: kode ini tidak akan ditampilkan lagi.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Setiap kali dimulai, agen menunggu Anda mengizinkannya di Kotak Masuk",
- "Earlier versions": "Versi sebelumnya",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome, dan aplikasi lain menyimpan kunci sandi baru ke brankas Anda dan masuk dengannya.",
  "Edit": "Edit",
  "Edit ({keys})": "Edit ({keys})",

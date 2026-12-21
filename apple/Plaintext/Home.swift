@@ -14,6 +14,18 @@ struct HomeView: View {
     /// A phone turned sideways (regular width on the big ones, compact height) keeps its tabs.
     private var split: Bool { width != .compact && height != .compact }
 
+    /// An earlier version stays open only while the phone's tab in view shows its item (the Items tab follows the
+    /// selection, Watchtower its own stack): otherwise it would come back in the other stack, or after a fold.
+    private func keepVersion() {
+        guard !split, let v = model.openVersion else { return }
+        let shown = switch tab {
+        case .items: v.ref.id == model.selection
+        case .watchtower: watchPath.last == v.ref
+        default: false
+        }
+        if !shown { model.openVersion = nil }
+    }
+
     var body: some View {
         Group {
             if split {
@@ -46,6 +58,8 @@ struct HomeView: View {
                 }
             }
         }
+        .onChange(of: tab) { _, _ in keepVersion() }
+        .onChange(of: watchPath) { _, _ in keepVersion() }
         // An approval's notification was tapped (perhaps before the unlock that shows this).
         .onChange(of: model.showInbox, initial: true) { _, go in
             guard go else { return }
@@ -672,6 +686,8 @@ struct ItemList: View {
 
     #if os(macOS)
     private func clearSearch() {
+        // An earlier version open in the item's place: Escape goes back to the item first (UI.md "Item detail" → History).
+        if model.openVersion != nil { model.openVersion = nil; return }
         // Several picked: Escape goes back to one first (UI.md "Selecting many").
         if model.picked.count > 1 { model.endSelection(); return }
         model.query = ""

@@ -485,7 +485,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Varje kod loggar in dig en gång i stället för din säkerhetsnyckel, om du tappar bort den. Förvara dem på ett säkert ställe, skilt från den här datorn: de visas bara nu.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Varje kod loggar in en gång i stället för din säkerhetsnyckel. Skriv ned dem nu och förvara dem åtskilda från dina säkerhetsnycklar: de visas inte igen.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Varje gång den startar väntar den på att du tillåter den i din inkorg",
- "Earlier versions": "Tidigare versioner",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome och andra appar sparar nya lösennycklar i dina valv och loggar in med dem.",
  "Edit": "Redigera",
  "Edit ({keys})": "Redigera ({keys})",

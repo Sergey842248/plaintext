@@ -431,14 +431,14 @@ Every feature is in every app, and a release waits until each app has every feat
 | Drag items onto a sidebar vault | — | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | No vault sidebar on the iPhone or Android; the CLI has `mv`. |
 | Attachments: add, save, remove | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `attach`, `download`, `rm ITEM --attachment NAME`. |
 | Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Item History: what changed, open a version, Restore | #1736 | #1736 | #1736 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The others list versions with Restore only. CLI: `history ITEM`, `restore ITEM --version N` (a version opens as `get --json`'s `history`). |
+| Item History: what changed, open a version, Restore | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `history ITEM`, `restore ITEM --version N` (a version opens as `get --json`'s `history`). |
 | Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |
 | Sync by hand | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every CLI command syncs. |
 | Quick copy from the list | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | The CLI never copies; `get ITEM password` prints it. |
-| Passkeys on the item (see, remove) | #1736 | #1736 | #1736 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
+| Passkeys on the item (see, remove) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `get` lists them, `rm ITEM --passkey SITE` deletes one. |
 | Watchtower notes on the item | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | CLI: `plaintext watchtower`. |
 | Swipe actions on rows | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | Windows, Linux and the web app run on touch screens too (and the web app in phone browsers), so their lists get the swipes. The CLI has no list to swipe. |
 | **Vaults and sharing** | | | | | | | | | | |
@@ -463,7 +463,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | **Watchtower** | | | | | | | | | | |
 | Weak, reused, unsecured, no 2FA; breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |
-| Dismiss a two-factor finding | #1736 | #1736 | #1736 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `watchtower --dismiss ITEM`, `--show-again`, `--dismissed`. |
+| Dismiss a two-factor finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `watchtower --dismiss ITEM`, `--show-again`, `--dismissed`. |
 | **Import and export** | | | | | | | | | | |
 | Import 1PUX, Bitwarden, CSV, Credential Exchange files | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app exports Credential Exchange yet. |
 | Import from another app through the system's Credential Exchange | ✓ | ✓ | ✓ | ✓ | — | — | — | — | — | Only iOS, macOS (26) and Android have a system Credential Exchange. |

@@ -14,8 +14,11 @@ struct ItemDetail: View {
     @State private var exportFile: ExportFile?
     @State private var attaching = false
     @State private var busy = false
-    /// The attachment being downloaded or removed, or the earlier version being restored: one at a time.
+    /// The attachment being downloaded or removed, or the passkey being deleted: one at a time.
     @State private var working: String?
+    @State private var passkeys: ItemPasskeys?
+    @State private var history: [HistoryEntry] = []
+    @State private var removingPasskey: PasskeyData?
 
     private var summary: ItemSummary? { model.summary(ref.id) }
     private var vault: VaultInfo? { model.vault(ref) }
@@ -35,41 +38,13 @@ struct ItemDetail: View {
                             Label(t("Deleted {date}. It’s deleted for good 30 days after that.", ["date": date(d.trashed)]), systemImage: "trash").foregroundStyle(Palette.muted)
                         }
                     }
-                    if let f = findings { Section { WatchBanner(item: f, breached: model.breached[ref.id]) } }
-                    Section {
-                        if !d.username.isEmpty { FieldRow(label: t("username"), value: d.username, kind: "text", largeType: $largeType) }
-                        if !d.password.isEmpty { FieldRow(label: t("password"), value: d.password, kind: "concealed", largeType: $largeType) }
-                        if !d.totp.isEmpty { TotpRow(spec: d.totp) }
-                        ForEach(Array(d.urls.enumerated()), id: \.offset) { i, u in
-                            FieldRow(label: i == 0 ? t("website") : t("website {number}", ["number": i + 1]), value: u, kind: "url", largeType: $largeType)
+                    if findings != nil || model.breached[ref.id] != nil {
+                        Section {
+                            // Dismiss: only the two-factor note, where the item can be edited (UI.md "Watchtower" → Dismissing).
+                            WatchBanner(item: findings, breached: model.breached[ref.id], onDismiss: canEdit ? { model.dismissTwoFactor(ref, title: d.title, true) } : nil)
                         }
                     }
-                    ForEach(Array(d.sections.enumerated()), id: \.offset) { _, s in
-                        let fields = s.fields.filter { !$0.value.isEmpty }
-                        if !fields.isEmpty {
-                            Section(t(s.title)) {
-                                ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
-                                    FieldRow(label: t(f.label), value: f.value, kind: f.kind, largeType: $largeType)
-                                }
-                            }
-                        }
-                    }
-                    if !d.notes.isEmpty && d.concealNotes {
-                        Section { FieldRow(label: t("notes"), value: d.notes, kind: "concealed", largeType: $largeType, prose: true) }
-                    } else if !d.notes.isEmpty {
-                        Section("Notes") {
-                            // Plain text: a link in a shared note never acts on its own.
-                            Text(verbatim: d.notes)
-                                .foregroundStyle(Palette.fg)
-                                .textSelection(.enabled)
-                                .contextMenu { Button { model.copy(d.notes, what: t("Notes")) } label: { Label("Copy", systemImage: "doc.on.doc") } }
-                        }
-                    }
-                    if !d.tags.isEmpty {
-                        Section("Tags") {
-                            Text(d.tags.map { "#\($0)" }.joined(separator: "  ")).foregroundStyle(Palette.accent)
-                        }
-                    }
+                    ItemFields(d: d, largeType: $largeType)
                     if !d.files.isEmpty || canEdit {
                         Section("Attachments") {
                             ForEach(d.files, id: \.id) { f in
@@ -104,6 +79,36 @@ struct ItemDetail: View {
                             }
                         }
                     }
+                    if let p = passkeys, !p.passkeys.isEmpty || p.unreadable > 0 {
+                        Section {
+                            ForEach(p.passkeys, id: \.credentialId) { k in
+                                HStack(spacing: 12) {
+                                    Image(systemName: "person.badge.key").foregroundStyle(Palette.muted)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: k.rpId).foregroundStyle(Palette.fg)
+                                        let sub = [k.userName, k.created > 0 ? t("Created {date}", ["date": date(k.created)]) : ""].filter { !$0.isEmpty }
+                                        if !sub.isEmpty { Text(verbatim: sub.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted) }
+                                    }
+                                    Spacer(minLength: 0)
+                                    if working == "passkey " + k.credentialId.base64EncodedString() {
+                                        Waiting()
+                                    } else if canEdit {
+                                        Button(role: .destructive) { removingPasskey = k } label: { Image(systemName: "trash") }
+                                            .buttonStyle(.borderless)
+                                            .foregroundStyle(Palette.danger)
+                                            .disabled(working != nil)
+                                            .accessibilityLabel(t("Delete the passkey for {site}", ["site": k.rpId]))
+                                            .help(t("Delete the passkey for {site}", ["site": k.rpId]))
+                                    }
+                                }
+                            }
+                            if p.unreadable > 0 {
+                                Text(t("{n} passkeys couldn't be imported.", n: Int(p.unreadable))).font(.footnote).foregroundStyle(Palette.muted)
+                            }
+                        } header: {
+                            Text("Passkeys")
+                        }
+                    }
                     if !d.passwordHistory.isEmpty {
                         Section("Password history") {
                             ForEach(Array(d.passwordHistory.enumerated()), id: \.offset) { _, p in
@@ -111,22 +116,37 @@ struct ItemDetail: View {
                             }
                         }
                     }
-                    if !d.history.isEmpty {
-                        Section("Earlier versions") {
-                            ForEach(Array(d.history.enumerated()), id: \.offset) { i, v in
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(itemTitle: v.title).foregroundStyle(Palette.fg)
-                                        Text(date(v.updated)).font(.caption).foregroundStyle(Palette.muted)
+                    if !d.history.isEmpty, !history.isEmpty {
+                        Section {
+                            ForEach(history, id: \.version) { e in
+                                let changes = Text(verbatim: e.changes.map(changeText).joined(separator: ", ")).foregroundStyle(Palette.fg)
+                                if e.version == nil {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        changes
+                                        Text(t("Now · {date}", ["date": date(e.updated)])).font(.caption).foregroundStyle(Palette.muted)
                                     }
-                                    Spacer()
-                                    if working == "version \(i)" {
-                                        Waiting()
-                                    } else if canEdit {
-                                        Button("Restore") { restore(i) }.buttonStyle(.borderless).disabled(working != nil)
+                                    .accessibilityElement(children: .combine)
+                                } else {
+                                    Button { model.openVersion = OpenVersion(ref: ref, at: e.updated) } label: {
+                                        HStack {
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                changes
+                                                Text(date(e.updated)).font(.caption).foregroundStyle(Palette.muted)
+                                            }
+                                            Spacer(minLength: 0)
+                                            Image(systemName: "chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                                        }
+                                        .contentShape(Rectangle())
                                     }
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint(t("Open this version"))
+                                    .help(t("Open this version"))
                                 }
                             }
+                        } header: {
+                            Text("History")
+                        } footer: {
+                            Text("Plaintext keeps the last 10 versions.")
                         }
                     }
                     Section {
@@ -152,13 +172,23 @@ struct ItemDetail: View {
         .inlineTitle()
         .toolbar { toolbar }
         .onAppear(perform: load)
-        .onChange(of: model.items.map(\.updated)) { _, _ in load() }
+        .onChange(of: model.reloads) { _, _ in load() }
         .onChange(of: model.editor == nil) { _, _ in load() }
         // Deleted for good from here: the phone pushed this screen, so back to the list.
         .onChange(of: model.purged) { _, id in if id == ref.id, !split { dismiss() } }
         .sheet(item: Binding(get: { largeType.map { LargeTypeText(text: $0) } }, set: { largeType = $0?.text })) { LargeType(text: $0.text) }
         .sheet(isPresented: $sharing) { ShareItemSheet(ref: ref, title: data?.title ?? "") }
         .sheet(isPresented: $moving) { MoveSheet(ref: ref) }
+        // In the item's place, with the back arrow to it.
+        .navigationDestination(isPresented: Binding(get: { model.openVersion?.ref == ref }, set: { if !$0 && model.openVersion?.ref == ref { model.openVersion = nil } })) {
+            if let v = model.openVersion, v.ref == ref { VersionView(open: v, canRestore: canEdit) }
+        }
+        .alert(removingPasskey.map { t("Delete the passkey for {site}?", ["site": $0.rpId]) } ?? "", isPresented: Binding(get: { removingPasskey != nil }, set: { if !$0 { removingPasskey = nil } }), presenting: removingPasskey) { k in
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) { removePasskey(k) }
+        } message: { _ in
+            Text("You won't be able to sign in to that site with it on any of your devices. This can't be undone.")
+        }
         .fileExporter(isPresented: Binding(get: { exportFile != nil }, set: { if !$0 { exportFile = nil } }), document: exportFile, contentType: .data, defaultFilename: exportFile?.name) { r in
             exportFile = nil
             if case .failure(let e) = r, (e as? CocoaError)?.code != .userCancelled { model.show(e) }
@@ -223,18 +253,24 @@ struct ItemDetail: View {
 
     private func load() {
         data = try? model.core.item(account: ref.account, vault: ref.vault, id: ref.item)
+        passkeys = try? model.core.itemPasskeys(account: ref.account, vault: ref.vault, id: ref.item)
+        history = (try? model.core.itemHistory(account: ref.account, vault: ref.vault, id: ref.item)) ?? []
     }
 
-    private func restore(_ i: Int) {
+    /// Passkeys aren't versioned: once confirmed, it's gone for good on every device.
+    private func removePasskey(_ k: PasskeyData) {
         guard working == nil else { return }
-        working = "version \(i)"
+        working = "passkey " + k.credentialId.base64EncodedString()
+        let gen = model.lockGen
         Task {
             defer { working = nil }
             do {
-                try await model.call { [ref] in try $0.restoreVersion(account: ref.account, vault: ref.vault, id: ref.item, index: UInt32(i)) }
+                try await model.call { [ref] in try $0.removePasskey(account: ref.account, vault: ref.vault, id: ref.item, credentialId: k.credentialId) }
+                guard gen == model.lockGen else { return } // locked meanwhile
+                // Also takes it out of the system's AutoFill suggestions.
                 model.reload()
                 load()
-                model.flash(t("Version restored"))
+                model.flash(t("Passkey deleted"), icon: "trash")
             } catch { model.show(error) }
         }
     }
@@ -287,6 +323,149 @@ struct ItemDetail: View {
                 exportFile = ExportFile(name: f.name, data: bytes)
             } catch { model.show(error) }
         }
+    }
+}
+
+/// An item's fields as its page shows them, from the login's to its tags: the item's own or an earlier version's.
+struct ItemFields: View {
+    @EnvironmentObject var model: AppModel
+    let d: ItemData
+    @Binding var largeType: String?
+
+    var body: some View {
+        Section {
+            if !d.username.isEmpty { FieldRow(label: t("username"), value: d.username, kind: "text", largeType: $largeType) }
+            if !d.password.isEmpty { FieldRow(label: t("password"), value: d.password, kind: "concealed", largeType: $largeType) }
+            if !d.totp.isEmpty { TotpRow(spec: d.totp) }
+            ForEach(Array(d.urls.enumerated()), id: \.offset) { i, u in
+                FieldRow(label: i == 0 ? t("website") : t("website {number}", ["number": i + 1]), value: u, kind: "url", largeType: $largeType)
+            }
+        }
+        ForEach(Array(d.sections.enumerated()), id: \.offset) { _, s in
+            let fields = s.fields.filter { !$0.value.isEmpty }
+            if !fields.isEmpty {
+                Section(t(s.title)) {
+                    ForEach(Array(fields.enumerated()), id: \.offset) { _, f in
+                        FieldRow(label: t(f.label), value: f.value, kind: f.kind, largeType: $largeType)
+                    }
+                }
+            }
+        }
+        if !d.notes.isEmpty && d.concealNotes {
+            Section { FieldRow(label: t("notes"), value: d.notes, kind: "concealed", largeType: $largeType, prose: true) }
+        } else if !d.notes.isEmpty {
+            Section("Notes") {
+                // Plain text: a link in a shared note never acts on its own.
+                Text(verbatim: d.notes)
+                    .foregroundStyle(Palette.fg)
+                    .textSelection(.enabled)
+                    .contextMenu { Button { model.copy(d.notes, what: t("Notes")) } label: { Label("Copy", systemImage: "doc.on.doc") } }
+            }
+        }
+        if !d.tags.isEmpty {
+            Section("Tags") {
+                Text(d.tags.map { "#\($0)" }.joined(separator: "  ")).foregroundStyle(Palette.accent)
+            }
+        }
+    }
+}
+
+/// An earlier version, read-only in the item's place and laid out like it, with *Restore…*, which asks first
+/// (UI.md "Item detail" → History). Copying, the shortcuts too, copies from it.
+struct VersionView: View {
+    @EnvironmentObject var model: AppModel
+    let open: OpenVersion
+    let canRestore: Bool
+    @State private var data: ItemData?
+    @State private var largeType: String?
+    @State private var asking = false
+    private var busy: Bool { model.restoring.contains(open.ref.id) }
+
+    var body: some View {
+        Group {
+            if let v = data {
+                List {
+                    Section {
+                        HStack(spacing: 14) {
+                            Monogram(title: v.title, size: 56)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(itemTitle: v.title).font(.title2.bold()).foregroundStyle(Palette.fg)
+                                Text(t("Version from {date}", ["date": date(open.at)])).font(.subheadline).foregroundStyle(Palette.muted)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    .listRowBackground(Color.clear)
+                    ItemFields(d: v, largeType: $largeType)
+                }
+                #if os(iOS)
+                .listStyle(.insetGrouped)
+                #endif
+                .scrollContentBackground(.hidden)
+                .background(Palette.bg)
+            } else {
+                Text("This version can't be read.").foregroundStyle(Palette.muted).frame(maxWidth: .infinity, maxHeight: .infinity).background(Palette.bg)
+            }
+        }
+        .navigationTitle(data.map { Text(itemTitle: $0.title) } ?? Text("History"))
+        .inlineTitle()
+        .toolbar {
+            if canRestore && data != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    if busy { Waiting() } else { Button("Restore…") { asking = true } }
+                }
+            }
+        }
+        #if os(macOS)
+        // Escape goes back to the item.
+        .onExitCommand { if model.openVersion == open { model.openVersion = nil } }
+        #endif
+        .onAppear(perform: load)
+        // A sync meanwhile: found again by when it was saved.
+        .onChange(of: model.reloads) { _, _ in load() }
+        .sheet(item: Binding(get: { largeType.map { LargeTypeText(text: $0) } }, set: { largeType = $0?.text })) { LargeType(text: $0.text) }
+        .alert(t("Restore the version from {date}", ["date": date(open.at)]), isPresented: $asking) {
+            Button("Cancel", role: .cancel) {}
+            Button("Restore", action: restore)
+        } message: {
+            Text("The item goes back to how it was then. What it is now stays in its history.")
+        }
+    }
+
+    private func load() {
+        data = model.version(open)
+    }
+
+    private func restore() {
+        guard model.restoring.insert(open.ref.id).inserted else { return }
+        let gen = model.lockGen
+        Task { [model, open] in
+            defer { model.restoring.remove(open.ref.id) }
+            do {
+                // Found by when it was saved under the lock that restores it: a sync meanwhile may have moved it.
+                try await model.call { try $0.restoreVersionAt(account: open.ref.account, vault: open.ref.vault, id: open.ref.item, updated: open.at) }
+                guard gen == model.lockGen else { return }
+                model.reload()
+                if model.openVersion == open { model.openVersion = nil }
+                model.flash(t("Version restored"))
+            } catch PlaintextError.NotFound {
+                // Dropped by the cap meanwhile.
+                guard gen == model.lockGen else { return }
+                model.banner = t("This version can't be read.")
+            } catch { model.show(error) }
+        }
+    }
+}
+
+/// One line of an item's History in the app's language (ffi `historyChange`, so every app words it the same);
+/// `{what}` is a field's label, a built-in one translated. A line it doesn't know (a newer core's) shows as written.
+func changeText(_ line: String) -> String {
+    guard let c = historyChange(line: line) else { return line }
+    guard let name = c.name else { return t(c.template) }
+    switch name {
+    case "n": return t(c.template, n: Int(c.value ?? "") ?? 0)
+    case "what": return t(c.template, ["what": t(c.value ?? "")])
+    default: return t(c.template, [name: c.value ?? ""])
     }
 }
 

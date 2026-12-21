@@ -485,7 +485,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "Jeder Code meldet dich einmal anstelle deines Sicherheitsschlüssels an, falls du ihn verlierst. Bewahre sie an einem sicheren Ort auf, nicht bei diesem Computer: Sie werden nur jetzt angezeigt.",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "Jeder ersetzt deinen Sicherheitsschlüssel bei einer Anmeldung. Schreib sie jetzt auf und bewahre sie getrennt von deinen Sicherheitsschlüsseln auf: Sie werden nicht noch einmal angezeigt.",
  "Each time it starts, it waits for you to allow it in your Inbox": "Bei jedem Start wartet er, bis du ihn in deinem Posteingang erlaubst",
- "Earlier versions": "Frühere Versionen",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge, Chrome und andere Apps speichern neue Passkeys in deinen Tresoren und melden dich damit an.",
  "Edit": "Bearbeiten",
  "Edit ({keys})": "Bearbeiten ({keys})",

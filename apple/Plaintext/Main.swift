@@ -457,8 +457,8 @@ struct AppCommands: Commands {
             Button("Copy") {
                 if NSApp.keyWindow?.firstResponder is NSText || model.editor != nil {
                     NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil)
-                } else if let s = model.summary(model.selection) {
-                    model.copyField(s.ref, "password")
+                } else if model.summary(model.selection) != nil {
+                    model.copyShown("password")
                 } else {
                     NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: nil)
                 }
@@ -496,14 +496,14 @@ struct AppCommands: Commands {
             Button(t("Select All")) { model.selectAll(touch: true) }
                 .keyboardShortcut("a")
                 .disabled(model.locked || model.editor != nil || model.tagAsk != nil || model.searching || model.listsShown == 0 || !model.navIsList || model.items.isEmpty)
-            Button("Copy Password") { model.summary(model.selection).map { model.copyField($0.ref, "password") } }
+            Button("Copy Password") { model.copyShown("password") }
                 .keyboardShortcut("c")
                 .disabled(model.selection == nil || model.editor != nil || model.searching)
             #endif
-            Button("Copy Username") { model.summary(model.selection).map { model.copyField($0.ref, "username") } }
+            Button("Copy Username") { model.copyShown("username") }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
                 .disabled(model.selection == nil)
-            Button("Copy One-Time Code") { model.summary(model.selection).map { model.copyField($0.ref, "totp") } }
+            Button("Copy One-Time Code") { model.copyShown("totp") }
                 .keyboardShortcut("c", modifiers: [.command, .option])
                 .disabled(model.summary(model.selection)?.hasTotp != true)
             Divider()

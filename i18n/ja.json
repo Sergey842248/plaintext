@@ -474,7 +474,6 @@
  "Each code signs you in once instead of your security key, if you lose it. Keep them somewhere safe, away from this computer: they're shown only now.": "セキュリティキーをなくした場合、各コードでキーの代わりに1回サインインできます。このコンピューターとは別の安全な場所に保管してください。コードが表示されるのは今だけです。",
  "Each one signs in once in place of your key. Write them down now and keep them apart from your keys: they won't be shown again.": "各コードは、セキュリティキーの代わりに1回だけサインインに使えます。今すぐ書き留めて、セキュリティキーとは別の場所に保管してください。再表示はされません。",
  "Each time it starts, it waits for you to allow it in your Inbox": "起動するたびに、受信トレイで許可されるまで待機します",
- "Earlier versions": "以前のバージョン",
  "Edge, Chrome and other apps save new passkeys to your vaults and sign in with them.": "Edge、Chromeなどのアプリが、新しいパスキーを保管庫に保存し、そのパスキーでサインインします。",
  "Edit": "編集",
  "Edit ({keys})": "編集（{keys}）",
