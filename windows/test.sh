@@ -4,6 +4,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 HOST=1 windows/build-rust.sh >/dev/null
+# The ffi's brand logos as the app builds it (`brands`, which root CI doesn't turn on): every path plain enough for
+# XAML's parser, and items matched to their logos.
+out=$(cargo test --locked -q -p plaintext-ffi --features brands --lib -- brand_paths_plain site_icons_sealed_and_off 2>&1) || :
+case "$out" in *"test result: ok. 2 passed; 0 failed"*) ;; *) printf '%s\n' "$out" >&2; exit 1 ;; esac
 cargo build --locked -q -p plaintext-server
 dir=$(mktemp -d)
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')

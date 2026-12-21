@@ -80,7 +80,7 @@ sealed class InboxPage
         switch (e.Content)
         {
             case InboxContent.Item { ItemValue: var item }:
-                col.Children.Add(Row(12, Monogram(item.Title, 36), Col(0, T(Text.Untitled(item.Title), 15), Muted(Text.KindName(item.Kind), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center)));
+                col.Children.Add(Row(12, Icons.Tile(model, item.Title, Ffi.ItemBrand(item.Title, item.Urls), account, "", 36), Col(0, T(Text.Untitled(item.Title), 15), Muted(Text.KindName(item.Kind), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center)));
                 var save = new MenuFlyout();
                 foreach (var v in model.Writable(account))
                 {
@@ -149,7 +149,7 @@ sealed class InboxPage
             list.Items.Clear();
             foreach (var s in model.Core.Items(account, null, search.Text, false))
             {
-                var row = Row(10, Monogram(s.Title, 32), Col(0, T(Text.Untitled(s.Title), 14, wrap: false), Muted(Text.VaultName(s.VaultName), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center));
+                var row = Row(10, Icons.Tile(model, s, 32), Col(0, T(Text.Untitled(s.Title), 14, wrap: false), Muted(Text.VaultName(s.VaultName), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center));
                 var item = new ListViewItem { Content = row, Tag = s };
                 AutomationProperties.SetName(item, Text.Untitled(s.Title));
                 list.Items.Add(item);

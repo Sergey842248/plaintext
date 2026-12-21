@@ -514,6 +514,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                 ["account"] = s.AccountId, ["account_name"] = names.GetValueOrDefault(s.AccountId, ""), ["vault"] = s.VaultId, ["id"] = s.Id,
                 ["vault_name"] = s.VaultName, ["kind"] = s.Kind, ["title"] = s.Title, ["username"] = s.Subtitle, ["favorite"] = s.Favorite,
                 ["here"] = isHere, ["has_password"] = s.HasPassword, ["has_totp"] = s.HasTotp, ["writable"] = false,
+                ["brand"] = s.Brand,
             };
             size += Encoding.UTF8.GetByteCount(row.ToJsonString()) + 1;
             if (size >= MaxReply) break;

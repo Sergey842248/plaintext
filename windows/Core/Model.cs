@@ -77,6 +77,7 @@ internal sealed partial class Model
         OpenDir = Path.Combine(Path.GetFullPath(dir), "open");
         WipeOpened(); // left over if Plaintext was killed while unlocked (one an app still holds is tried again)
         Core = new PlaintextApp(Directory.CreateDirectory(Path.Combine(dir, "data")).FullName, device);
+        Core.SetSiteIcons(Store.SiteIcons); // off in Rust until the app says
         this.hello = hello;
         this.clipboard = clipboard;
         Known = Store.Known;
@@ -1673,6 +1674,20 @@ internal sealed partial class Model
     int breachRun;
     /// <summary>Counts already looked up since the last lock, by the password's SHA-256, so checking again after an edit asks only about the new password.</summary>
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, ulong> breachSeen = new();
+
+    /// <summary>Moved by every change of <see cref="SetSiteIcons"/>, so the icons on screen go and a fetch still running keeps nothing.</summary>
+    public int IconRun { get; private set; }
+
+    /// <summary>Settings' "Website icons": off deletes the icons fetched so far and asks no site again.</summary>
+    public void SetSiteIcons(bool on)
+    {
+        // Rust first: off deletes the icons kept even if saving the setting fails.
+        Core.SetSiteIcons(on);
+        IconRun++;
+        Store.SiteIcons = on;
+        Version++;
+        Notify();
+    }
 
     public void SetBreachCheck(bool on)
     {

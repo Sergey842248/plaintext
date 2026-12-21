@@ -178,6 +178,8 @@ sealed class SettingsPage
 
         col.Children.Add(Label(L("Items")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         col.Children.Add(Switch(L("Sort by recently changed"), s.SortRecent, on => { s.SortRecent = on; model.Reload(); }));
+        col.Children.Add(Switch(L("Website icons"), s.SiteIcons, model.SetSiteIcons));
+        col.Children.Add(Muted(L("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with."), 12));
 
         col.Children.Add(Label(L("Import and export")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         col.Children.Add(Muted(L("Bring your items over from 1Password, Bitwarden, a browser or a Credential Exchange file, or save them as a file another password manager can import."), 12));

@@ -199,7 +199,7 @@ sealed class QuickAccessWindow : Window
             var secondary = multi ? string.Join(" · ", new[] { s.Subtitle, s.VaultName }.Where(x => x.Length > 0)) : s.Subtitle;
             var text = Col(2, T(Text.Untitled(s.Title), 14, semibold: true, wrap: false), secondary.Length > 0 ? T(secondary, 13, P.Muted, wrap: false) : null);
             text.VerticalAlignment = VerticalAlignment.Center;
-            var item = new ListViewItem { Content = Row(12, Monogram(s.Title, 32), text), Tag = s, MinHeight = 48, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+            var item = new ListViewItem { Content = Row(12, Icons.Tile(model, s, 32), text), Tag = s, MinHeight = 48, HorizontalContentAlignment = HorizontalAlignment.Stretch };
             AutomationProperties.SetName(item, Text.Untitled(s.Title) + (secondary.Length > 0 ? ", " + secondary : ""));
             list.Items.Add(item);
         }

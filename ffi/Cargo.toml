@@ -26,6 +26,10 @@ zeroize = "1"
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] } # pqtls.rs's provider, as the client
 image = { version = "0.25", default-features = false, features = ["png", "ico", "jpeg", "webp"] }
 
+# The logos' paths, made plain (absolute M/L/Q/C/Z, arcs as curves) for path parsers that take less than SVG's
+# (XAML's on Windows), with the `brands` feature.
+kurbo = { version = "0.13", optional = true }
+
 # A USB security key asked by the Mac app itself (`usb_key`), as the CLI does; the Linux app turns it on with `usb-key`
 # (it links libudev, which the other builds of the ffi on Linux, such as the Windows bindings', don't have).
 ctap-hid-fido2 = { version = "3.6", optional = true }
@@ -36,9 +40,9 @@ ctap-hid-fido2 = "3.6"
 [features]
 usb-key = ["dep:ctap-hid-fido2"]
 # The built-in brand logos (`brand_tile`, `ItemSummary::brand`): an app that turns this on ships
-# client/brands/LICENSE.md with it, whose credits Font Awesome's CC BY asks for. The Linux app does; elsewhere the
-# logos aren't in the build, and items have no brand. (The wasm calls `plaintext_client::brands` itself.)
-brands = []
+# client/brands/LICENSE.md with it, whose credits Font Awesome's CC BY asks for. The Linux and Windows apps do; elsewhere
+# the logos aren't in the build, and items have no brand. (The wasm calls `plaintext_client::brands` itself.)
+brands = ["dep:kurbo"]
 
 [dev-dependencies]
 plaintext-server = { path = "../server" }

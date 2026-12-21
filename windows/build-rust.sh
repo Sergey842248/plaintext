@@ -21,8 +21,10 @@ bindgen="$root/bin/uniffi-bindgen-cs"
 
 out=windows/Generated
 mkdir -p "$out"
+# The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (Plaintext.csproj).
+features=plaintext-ffi/brands
 # Bindings come from this machine's unstripped dev build: release builds are stripped of the metadata they read.
-cargo build --locked -q -p plaintext-ffi --lib
+cargo build --locked -q -p plaintext-ffi --lib --features "$features"
 case "$(uname)" in Darwin) host="$target_dir/debug/libplaintext_ffi.dylib" ;; *) host="$target_dir/debug/libplaintext_ffi.so" ;; esac
 "$bindgen" --no-format --out-dir "$out" "$host" >/dev/null
 if [ "${HOST:-}" = 1 ]; then
@@ -31,6 +33,6 @@ if [ "${HOST:-}" = 1 ]; then
   exit
 fi
 rustup target add x86_64-pc-windows-gnu >/dev/null
-cargo zigbuild --locked -q --release -p plaintext-ffi --lib -p plaintext-host --bin plaintext-native-host --target x86_64-pc-windows-gnu
+cargo zigbuild --locked -q --release -p plaintext-ffi --lib -p plaintext-host --bin plaintext-native-host --features "$features" --target x86_64-pc-windows-gnu
 cp "$target_dir/x86_64-pc-windows-gnu/release/plaintext_ffi.dll" "$target_dir/x86_64-pc-windows-gnu/release/plaintext-native-host.exe" "$out/"
 echo "Built $out/plaintext_ffi.dll, $out/plaintext-native-host.exe and $out/plaintext_ffi.cs"

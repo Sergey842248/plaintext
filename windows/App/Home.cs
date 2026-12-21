@@ -530,7 +530,7 @@ sealed class HomeScreen : IScreen
         return col;
     }
 
-    /// <summary>A row: monogram, title, secondary line; right-click for the quick actions, a copy button on hover.</summary>
+    /// <summary>A row: its tile, title, secondary line; right-click for the quick actions, a copy button on hover.</summary>
     ListViewItem ItemRow(ItemSummary s)
     {
         var r = new ItemRef(s.AccountId, s.VaultId, s.Id);
@@ -542,7 +542,7 @@ sealed class HomeScreen : IScreen
         text.VerticalAlignment = VerticalAlignment.Center;
         var copy = s.HasPassword ? Icon(Symbol.Copy, L("Copy password"), () => model.CopyField(r, "password"), P.Accent) : null;
         if (copy != null) copy.Opacity = 0;
-        var row = Spread(Row(12, Monogram(s.Title), text), copy);
+        var row = Spread(Row(12, Icons.Tile(model, s), text), copy);
         row.Margin = new Thickness(16, 6, 8, 6);
         var item = new ListViewItem { Content = Swipes(s, r, row), Tag = s, MinHeight = 60, HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(0) };
         AutomationProperties.SetName(item, Text.Untitled(s.Title) + (secondary.Length > 0 ? ", " + secondary : ""));

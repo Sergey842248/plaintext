@@ -2659,6 +2659,24 @@ fn move_many_cut_short() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// Every logo's paths come out plain (absolute M, L, Q, C and Z with plain numbers), which XAML's path parser on
+/// Windows takes, and none came out empty.
+#[cfg(feature = "brands")]
+#[test]
+fn brand_paths_plain() {
+    let all: Vec<serde_json::Value> = serde_json::from_str(include_str!("../../client/brands/brands.json")).unwrap();
+    assert!(all.len() > 200);
+    let mut total = 0;
+    for b in all {
+        let t = brand_tile(b["slug"].as_str().unwrap().into(), false).unwrap();
+        for p in std::iter::once(&t.path).chain(t.layers.iter().map(|l| &l.path)) {
+            assert!(p.starts_with('M') && p.chars().all(|c| "MLQCZ0123456789.,- ".contains(c)), "{}: {p}", t.slug);
+            total += p.len();
+        }
+    }
+    assert!(total < 500_000, "{total} bytes");
+}
+
 /// Website icons: nothing is asked while the setting is off, an icon kept is sealed with the Account Key (no site
 /// name or image in the file), read back after a lock, and turning the setting off deletes it.
 #[test]

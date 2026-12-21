@@ -240,7 +240,7 @@ fn public(ip: std::net::IpAddr) -> bool {
     }
 }
 
-/// A built-in logo, ready to draw: `path` (SVG path data, nonzero fill) in a `w` × `h` box, in `glyph` on a rounded
+/// A built-in logo, ready to draw: `path` (SVG path data, nonzero fill, plain: absolute M, L, Q, C and Z only) in a `w` × `h` box, in `glyph` on a rounded
 /// tile of `fill`, with a 1 px `border` when the tile would vanish into the background. Colors are `0xRRGGBB`.
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct BrandTile {
@@ -263,21 +263,56 @@ pub struct BrandLayer {
 }
 
 /// The tile for `slug` (an `ItemSummary::brand`), in dark mode or light. None in a build without the `brands`
-/// feature, which carries no logos.
+/// feature, which carries no logos, and for a logo whose paths don't parse (the item shows its next tile instead).
 #[uniffi::export]
 pub fn brand_tile(slug: String, dark: bool) -> Option<BrandTile> {
     #[cfg(feature = "brands")]
     {
         let b = plaintext_client::brands::brand(&slug)?;
         let t = b.tile(dark);
-        let layers = b.layers.iter().map(|l| BrandLayer { color: u32::from_str_radix(&l.color, 16).unwrap_or(0), path: l.path.clone() }).collect();
-        Some(BrandTile { slug, title: b.title.clone(), w: b.w, h: b.h, path: b.path.clone(), fill: t.fill, glyph: t.glyph, border: t.border, layers })
+        let (path, layers) = plain(b)?;
+        let layers = b.layers.iter().zip(layers).map(|(l, path)| BrandLayer { color: u32::from_str_radix(&l.color, 16).unwrap_or(0), path }).collect();
+        Some(BrandTile { slug, title: b.title.clone(), w: b.w, h: b.h, path, fill: t.fill, glyph: t.glyph, border: t.border, layers })
     }
     #[cfg(not(feature = "brands"))]
     {
         let _ = (slug, dark);
         None
     }
+}
+
+/// A logo's path and its layers' as absolute M, L, Q, C and Z with plain numbers (3 decimals at most): minified paths
+/// (relative commands, arcs, `.5.5`, arc flags run together) are more than some apps' parsers take (XAML's, on
+/// Windows). Made once per logo, since apps ask on every redraw; None when one doesn't parse.
+#[cfg(feature = "brands")]
+#[allow(clippy::type_complexity)]
+fn plain(b: &plaintext_client::brands::Brand) -> Option<(String, Vec<String>)> {
+    use kurbo::PathEl::*;
+    use std::fmt::Write;
+    static MADE: std::sync::OnceLock<std::sync::Mutex<std::collections::HashMap<String, Option<(String, Vec<String>)>>>> = std::sync::OnceLock::new();
+    let one = |svg: &str| -> Option<String> {
+        let mut out = String::new();
+        let n = |out: &mut String, p: kurbo::Point| {
+            let f = |v: f64| {
+                let s = format!("{v:.3}");
+                let s = s.trim_end_matches('0').trim_end_matches('.');
+                if s == "-0" { "0".to_string() } else { s.to_string() }
+            };
+            let _ = write!(out, "{},{} ", f(p.x), f(p.y));
+        };
+        for el in kurbo::BezPath::from_svg(svg).ok()?.elements() {
+            match *el {
+                MoveTo(p) => { out.push('M'); n(&mut out, p) }
+                LineTo(p) => { out.push('L'); n(&mut out, p) }
+                QuadTo(a, p) => { out.push('Q'); n(&mut out, a); n(&mut out, p) }
+                CurveTo(a, c, p) => { out.push('C'); n(&mut out, a); n(&mut out, c); n(&mut out, p) }
+                ClosePath => out.push_str("Z "),
+            }
+        }
+        (!out.is_empty()).then(|| out.trim_end().to_string())
+    };
+    let mut made = MADE.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    made.entry(b.slug.clone()).or_insert_with(|| Some((one(&b.path)?, b.layers.iter().map(|l| one(&l.path)).collect::<Option<_>>()?))).clone()
 }
 
 /// The built-in logo for an item with this title and these websites, or "" (`ItemSummary::brand`).

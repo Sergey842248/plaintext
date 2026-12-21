@@ -221,6 +221,7 @@ sealed class MainWindow : Window
 
     void Render()
     {
+        Icons.Sync(Model); // a lock or the setting changing forgets the website icons at once
         IScreen next = Model.Known.Count == 0 || Model.Onboarding
             ? screen as OnboardingScreen ?? new OnboardingScreen(Model, adding: false, signIn: false, onClose: null)
             : Model.Locked

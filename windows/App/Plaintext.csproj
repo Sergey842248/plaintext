@@ -30,6 +30,8 @@
     <None Include="../Generated/plaintext_ffi.dll" CopyToOutputDirectory="PreserveNewest" Link="plaintext_ffi.dll" />
     <None Include="../Generated/plaintext-native-host.exe" CopyToOutputDirectory="PreserveNewest" Link="plaintext-native-host.exe" />
     <Content Include="plaintext.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The built-in brand logos' licenses (Font Awesome's CC BY asks for its credits), shipped since the ffi has them. -->
+    <Content Include="../../client/brands/LICENSE.md" Link="BRANDS.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="AppxManifest.xml;Assets/*" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />

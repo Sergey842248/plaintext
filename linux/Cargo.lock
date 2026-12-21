@@ -2127,6 +2127,7 @@ dependencies = [
  "ctap-hid-fido2",
  "hex",
  "image",
+ "kurbo",
  "plaintext-client",
  "plaintext-core",
  "serde",

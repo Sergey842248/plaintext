@@ -50,6 +50,8 @@ $env:DOTNET_NOLOGO = 1
 & $dotnet publish "$root\App\Plaintext.csproj" -c Release -o $out --nologo -v quiet -p:RestoreLockedMode=true "-p:Screenshots=$($Screenshots.IsPresent.ToString().ToLower())"
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 Remove-Item "$out\*.pdb"
+# The brand logos in plaintext_ffi.dll ship only with their licenses.
+if (-not (Test-Path "$out\BRANDS.md")) { throw "BRANDS.md (client/brands/LICENSE.md) is missing from $out" }
 # The zip's manifest gets the MSIX's version too, so a folder registered in developer mode matches the package.
 if ($Msix -or $StoreName) {
     $base = [version]"$(([xml](Get-Content -Raw "$root\App\Plaintext.csproj")).Project.PropertyGroup.Version)"
