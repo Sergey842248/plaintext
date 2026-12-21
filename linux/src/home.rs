@@ -2000,7 +2000,7 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
     }
     if !d.notes.is_empty() {
         let g = boxed_list();
-        g.append(&ui::field_row(model, t("Notes"), &d.notes, d.conceal_notes, false, false));
+        g.append(&ui::notes_row(model, t("Notes"), &d.notes, d.conceal_notes));
         body.append(&g);
     }
     if !d.tags.is_empty() {

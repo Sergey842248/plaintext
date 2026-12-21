@@ -769,6 +769,16 @@ fn on_activate(row: &gtk::ListBoxRow, f: impl Fn() + 'static) {
 /// large-type buttons.
 /// `large`: a secret also gets the Large type button (not notes, which can be long and span lines).
 pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool, mono: bool, large: bool) -> gtk::ListBoxRow {
+    value_row(model, label_text, value, secret, mono, large, false)
+}
+
+/// Notes: selectable text, so part of them can be copied; the button copies them all. Concealed notes never
+/// are, even revealed: a selection skips the clipboard's auto-clear (`Model::copy`).
+pub fn notes_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool) -> gtk::ListBoxRow {
+    value_row(model, label_text, value, secret, false, false, true)
+}
+
+fn value_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool, mono: bool, large: bool, select: bool) -> gtk::ListBoxRow {
     let row = gtk::ListBoxRow::new();
     row.add_css_class("field-row");
     let h = hbox(6);
@@ -784,6 +794,7 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     if mono {
         val.add_css_class("monospace");
     }
+    val.set_selectable(select && !secret);
     v.append(&l);
     v.append(&val);
     h.append(&v);
@@ -813,6 +824,10 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     copy.connect_clicked(move |_| m.copy(&value2, &lt, secret));
     h.append(&copy);
     row.set_child(Some(&h));
+    if select {
+        row.set_activatable(false);
+        return row;
+    }
     let (m, value2, lt) = (model.clone(), value.to_string(), label_text.to_string());
     on_activate(&row, move || m.copy(&value2, &lt, secret));
     row

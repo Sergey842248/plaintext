@@ -61,6 +61,7 @@ struct ItemDetail: View {
                             // Plain text: a link in a shared note never acts on its own.
                             Text(verbatim: d.notes)
                                 .foregroundStyle(Palette.fg)
+                                .textSelection(.enabled)
                                 .contextMenu { Button { model.copy(d.notes, what: t("Notes")) } label: { Label("Copy", systemImage: "doc.on.doc") } }
                         }
                     }

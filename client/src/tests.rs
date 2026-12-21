@@ -7339,3 +7339,25 @@ fn agent_vaults_never_widen() {
     }
     block_on(bot.post_roster_async(&crypto, same)).unwrap();
 }
+
+/// A vault an agent made counts against its owner, who sees it as their own: their sync never names it as someone
+/// else's, before or after the agent leaves it (DESIGN "Agents").
+#[test]
+fn agent_vault_is_its_owners() {
+    let (url, _) = server_with(plaintext_server::Config { open_signup: true, quota: Some(4 << 20), ..Default::default() });
+    let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", None, "laptop");
+    let docs = alice.create_vault("Docs").unwrap();
+    let names = Policy { contents: Contents::Names, changes: Changes::Delete, tags: vec![], ask: false, compare: false };
+    let (key, _) = alice.new_agent_with("bot", &[(docs, names.clone())], false, None, |e| e.to_string()).unwrap();
+    let mut bot = Session::login(Http::new(&url), &derive_agent(&AgentKey::parse(&key).unwrap()), "agent").unwrap();
+    bot.sync().unwrap();
+    let crypto = bot.create_agent_vault("Crypto", Some(names)).unwrap();
+    for leave in [false, true] {
+        if leave {
+            bot.leave_vault(&crypto).unwrap();
+        }
+        alice.sync().unwrap();
+        assert!(alice.vaults.contains_key(&crypto));
+        assert!(!alice.problems.iter().any(|p| p.vault == Some(crypto) || p.leave == Some(crypto)), "{:?}", alice.problems);
+    }
+}

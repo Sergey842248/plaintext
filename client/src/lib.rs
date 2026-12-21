@@ -1247,9 +1247,31 @@ impl<T: AsyncTransport> Session<T> {
         // but didn't create, or aren't an owner of any more, only while storage is limited
         // (or a vault you took over on purpose would be named on every sync for nothing).
         // One that failed is named above.
+        // A vault an agent of ours made is ours too (DESIGN "Agents"), so it isn't named while we own it, even
+        // after the agent left. Roster v0's signer is checked against the agent's pinned key (`Vault::apply`), so
+        // the name is enough. Without an answer from the directory, it's named.
+        // Only the creators that could be ours are looked up, one by one (not the whole directory on every sync).
+        let mut creators: Vec<String> = Vec::new();
+        if acct.limited() {
+            for id in acct.paid.iter().filter(|id| !failed.contains(id) && !self.is_own(id)) {
+                if let Some(v) = self.vaults.get(id).filter(|v| v.roster.is_some() && v.creator != self.username() && v.role(self.username(), now()) == Some(Role::Owner))
+                    && self.keyring.contacts.get(&v.creator).is_some_and(|c| c.verified)
+                    && !creators.contains(&v.creator)
+                {
+                    creators.push(v.creator.clone());
+                }
+            }
+        }
+        let mut agents: Vec<String> = Vec::new();
+        for c in creators {
+            if self.lookup_async(&c).await.ok().is_some_and(|u| self.my_agent(&u).is_some()) {
+                agents.push(c);
+            }
+        }
+        let agent_made = |s: &Self, v: &Vault| agents.contains(&v.creator) && v.role(s.username(), now()) == Some(Role::Owner);
         for id in acct.paid.iter().filter(|id| !failed.contains(id)) {
             let text = match self.vaults.get(id).filter(|v| v.roster.is_some()) {
-                Some(_) if self.is_own(id) || !acct.limited() => continue,
+                Some(v) if self.is_own(id) || !acct.limited() || agent_made(self, v) => continue,
                 // You made it but were signed down from owner: it still counts against you.
                 Some(v) if v.creator == self.username() => format!("vault {} counts against your storage, though you're no longer an owner of it (plaintext vault leave {id} to stop that)", v.meta.name),
                 Some(v) => format!("vault {} counts against your storage, though {} created it (plaintext vault leave {id} to stop that)", v.meta.name, v.creator),
@@ -3856,17 +3878,17 @@ impl<T: AsyncTransport> Session<T> {
 
     /// This account's agents, as the directory lists them: `(name, disabled)`.
     async fn my_agents_async(&self) -> Result<Vec<(String, bool)>> {
-        let me = self.username();
-        Ok(self
-            .users_async()
-            .await?
-            .into_iter()
-            // Signed by its own key and the keys pinned and verified when it was made, so a server can't list anyone else as ours.
-            .filter_map(|u| Some((plaintext_core::identity::check_identity(&u.identity).ok()?, u.disabled)))
-            .filter(|(i, _)| i.kind == Kind::Agent && i.owner.as_deref() == Some(me))
-            .filter(|(i, _)| self.keyring.contacts.get(&i.username).is_some_and(|c| c.verified && c.sign_pk == i.sign_pk && c.enc_pk == i.enc_pk && c.kem_pk == i.kem_pk))
-            .map(|(i, d)| (i.username, d))
-            .collect())
+        Ok(self.users_async().await?.iter().filter_map(|u| self.my_agent(u)).collect())
+    }
+
+    /// `(name, disabled)` when this directory entry is one of this account's agents: signed by its own key and the
+    /// keys pinned and verified when it was made, so a server can't pass anyone else off as ours.
+    fn my_agent(&self, u: &UserInfo) -> Option<(String, bool)> {
+        let i = plaintext_core::identity::check_identity(&u.identity).ok()?;
+        let ok = i.kind == Kind::Agent
+            && i.owner.as_deref() == Some(self.username())
+            && self.keyring.contacts.get(&i.username).is_some_and(|c| c.verified && c.sign_pk == i.sign_pk && c.enc_pk == i.enc_pk && c.kem_pk == i.kem_pk);
+        ok.then_some((i.username, u.disabled))
     }
 
     /// Turn off one of this account's own agents for good: its key stops working

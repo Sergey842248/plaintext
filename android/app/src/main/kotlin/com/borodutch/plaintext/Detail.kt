@@ -167,7 +167,7 @@ fun ItemDetail(ref: ItemRef) {
                 Group { FieldRow(t("Notes"), data.notes, secret = true, mono = false, onLarge = null) }
             } else if (data.notes.isNotEmpty()) {
                 // Plain text only: links in notes are never tappable (audit finding 2).
-                Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); Text(data.notes, color = P.fg) } }
+                Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); androidx.compose.foundation.text.selection.SelectionContainer { Text(data.notes, color = P.fg) } } }
             }
             if (data.tags.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
