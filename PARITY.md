@@ -448,18 +448,18 @@ Every feature is in every app, and a release waits until each app has every feat
 | Verify a person (fingerprints, QR) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: compares fingerprints, no QR. |
 | Send an item; share links | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Links open on the link page (CLI: `plaintext open`). |
 | Inbox: items and access requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `inbox`, then `agent access` / `send`. |
-| Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | #1743 | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext inbox`, `--allow` and `--turn-down`. The web app counts them in the tab's title instead of a desktop notification. Windows notifies from its notification-area icon. |
-| Inbox badge | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals badge once #1743 posts them, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. Linux sets it through the Unity LauncherEntry API, which KDE and the Ubuntu and Dash-to-Dock docks show. |
+| Inbox: Ask-me-first approvals | #1735 | #1735 | #1735 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext inbox`, `--allow` and `--turn-down`. The web app counts them in the tab's title instead of a desktop notification. Windows notifies from its notification-area icon, and Android once it may post notifications. |
+| Inbox badge | ✓ | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — | Android launchers count only an app's notifications (UI.md "Inbox"): the Ask-me-first approvals' notifications badge the icon, and the rest is counted in the app. A terminal has no badge; `plaintext inbox` lists it. Linux sets it through the Unity LauncherEntry API, which KDE and the Ubuntu and Dash-to-Dock docks show. |
 | Vault activity (audit log) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | **Agents** | | | | | | | | | | |
 | Agents list with off switch | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext agent ls`; `plaintext user disable NAME` turns one off, `agent rm` removes it. |
 | New agent: per-vault Can see × Can change | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Agent options: tags, Ask me first, compare values | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Agent key once, with how to use it | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Agent page: change access, more vaults | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | In the iPhone, iPad, Mac and Android apps, *Change* and *Give access to more vaults* are on each agent's row; #1735 and #1743 build the agent's own page there. |
-| Agent activity, Load more, Clear | #1735 | #1735 | #1735 | #1743 | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext agent activity NAME`, `--limit` for more, `--clear`. |
-| Child agents | #1735 | #1735 | #1735 | #1743 | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| Remove agent | #1735 | #1735 | #1735 | #1743 | ✓ | ✓ | ✓ | ✓ | ✓ | The others only turn it off. |
+| Agent page: change access, more vaults | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | In the iPhone, iPad and Mac apps, *Change* and *Give access to more vaults* are on each agent's row; #1735 builds the agent's own page there. |
+| Agent activity, Load more, Clear | #1735 | #1735 | #1735 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext agent activity NAME`, `--limit` for more, `--clear`. |
+| Child agents | #1735 | #1735 | #1735 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Remove agent | #1735 | #1735 | #1735 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The others only turn it off. |
 | **Watchtower** | | | | | | | | | | |
 | Weak, reused, unsecured, no 2FA; breach check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Change password from a finding | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --generate` keeps the old one in history. |

@@ -11,6 +11,8 @@
     <string name="t_834eadb2daef">Una YubiKey u otra llave FIDO2, por NFC o USB</string>
     <string name="t_4e4f900a1f7f">Un dominio, una dirección IP o un nombre de Tailscale, con un puerto si lo necesita.</string>
     <string name="t_3692452127d8">Una contraseña larga y fácil de recordar</string>
+    <string name="t_5a49c65e52fc">Una nueva sesión de {name} quiere abrir una bóveda y te lo pregunta antes. Permítelo solo si acabas de iniciarla o esperabas que se ejecutara ahora.</string>
+    <string name="t_df9c585996ea">Una nueva sesión de {name} quiere abrir {vault} y te lo pregunta antes. Permítelo solo si acabas de iniciarla o esperabas que se ejecutara ahora.</string>
     <string name="t_c79e3e723924">Un aviso de {server}</string>
     <string name="t_f10f7761d746">Una bóveda compartida que cuenta para tu almacenamiento se elimina para todos si ninguno de los demás tiene espacio para ella, a menos que la hayas creado tú, sigas siendo su propietario y este dispositivo pueda abrirla: en ese caso, no se puede eliminar tu cuenta hasta que alguno de ellos tenga espacio o los quites.</string>
     <string name="t_780ac747cad2">Una firma no superó la verificación, así que puede que el servidor haya alterado algo.</string>
@@ -18,11 +20,13 @@
     <string name="t_a5be70857729">Credencial de API</string>
     <string name="t_c8e29244e792">Credenciales de API</string>
     <string name="t_6b21fb791ac0">Acerca de</string>
+    <string name="t_2f81a22de0af">Acceso</string>
     <string name="t_42533893eaba">El acceso terminó</string>
     <string name="t_85dfa32c97d8">Cuenta</string>
     <string name="t_25d74dd58e6d">Número de cuenta</string>
     <string name="t_36bae31694f8">Cuentas</string>
     <string name="t_81c0d915fa6d">Actividad</string>
+    <string name="t_520ea5397560">Actividad borrada</string>
     <string name="t_61cc55aa0453">Añadir</string>
     <string name="t_f90866b8ce0e">Añadir un dispositivo</string>
     <string name="t_99d47266ec24">Añadir una credencial</string>
@@ -56,6 +60,7 @@
     <string name="t_64acf7e2a759">Agentes</string>
     <string name="t_6da0aec4d8a4">Todos los elementos</string>
     <string name="t_3ad0e3698278">Permitir</string>
+    <string name="t_dbe5516e2e54">Permite o rechaza esta sesión en la Bandeja de entrada de Plaintext.</string>
     <string name="t_4ad663e047b0">¿Volver a permitir la página de aprobación?</string>
     <string name="t_4b2f6996f61f">Ya está guardado en Plaintext</string>
     <string name="t_25bdec56a4b8">También cierra la sesión de este dispositivo en el servidor</string>
@@ -113,13 +118,17 @@
         <item quantity="other">Comprobando {n} elementos…</item>
     </plurals>
     <string name="t_820d6004b037">Comprobando…</string>
+    <string name="t_d705f4b42e28">Agentes hijos</string>
     <string name="t_3886b658ce31">Vuelve a elegir Importar desde otra app.</string>
     <string name="t_c86b6742e78c">Elige una configuración para abrirla aquí.</string>
     <string name="t_186e563ae46d">Elige un elemento para verlo aquí.</string>
     <string name="t_3fd5588a2f04">Elegir archivo…</string>
     <string name="t_c34c3c2bc3e5">Elegir bóveda</string>
+    <string name="t_719ea396ad92">Borrar</string>
+    <string name="t_60af929f471f">Borrar actividad</string>
     <string name="t_5ac07ba73598">Borrar los secretos copiados</string>
     <string name="t_67300d0fed7c">Borrar búsqueda</string>
+    <string name="t_382b0e9ec08a">¿Borrar la actividad de {name}?</string>
     <string name="t_bbfa773e5a63">Cerrar</string>
     <string name="t_aee97edd2a89">Comas</string>
     <string name="t_8a75be69cfaf">Confirma que eres tú para añadir una cuenta</string>
@@ -336,6 +345,7 @@
     <string name="t_519e165fd817">No puede cambiar la bóveda</string>
     <string name="t_dd3293eeaaee">Se quitará de todos los elementos que la tengan. Cada elemento conserva su versión anterior en su historial.</string>
     <string name="t_5dbd6e5b5023">Cuenta para tu almacenamiento: si ninguno de los demás tiene espacio para ella, se elimina para todos.</string>
+    <string name="t_1188159ad8b1">No tiene ninguna de tus bóvedas.</string>
     <string name="t_916921553d9f">Se oculta solo en un minuto.</string>
     <string name="t_a9934aa7b31f">No está guardada para {name}. Rellénala solo si es aquí donde la usas.</string>
     <string name="t_3ed594a48ab8">Seguirá pagando tu plan durante el tiempo que estuviste en él, hasta 30 días, y después se aplica tu propio plan. Tus elementos siguen siendo tuyos.</string>
@@ -346,18 +356,33 @@
     <string name="t_1ca7b4aa201c">Solo ve nombres, así que dale al asistente únicamente el servidor MCP de Plaintext (comando plaintext, argumento mcp, con las dos primeras variables), como arriba.\n\nNo le des acceso a una shell ni a archivos: con una shell podría usar la clave para leer el contenido.</string>
     <string name="t_83b83cbe891b">Se detiene después del elemento en el que está. Lo que haya importado hasta entonces se queda en tus bóvedas, así que volver a importar este archivo añadiría esos elementos dos veces.</string>
     <string name="t_ba954c3b8032">Funciona una sola vez, durante 7 días, para alguien nuevo en Plaintext: al registrarse con él, queda invitado a tu equipo, y los dos quedan verificados entre sí.</string>
+    <string name="t_754caa6b8157">Se elimina definitivamente de las bóvedas de tu propiedad.\n\nLa actividad de cada bóveda registra que la borraste.</string>
     <string name="t_9c685cd04efe">Desaparece de todos los dispositivos, con sus archivos adjuntos y su historial. No se puede deshacer.</string>
     <string name="t_820e642b5197">Está en tu kit de emergencia y empieza por A1. Los guiones y las mayúsculas no importan.</string>
     <string name="t_984ca5b535a7">Se quitará de este elemento en todos tus dispositivos.</string>
     <string name="t_ecdda59aea5e">Elemento</string>
     <string name="t_44d25b5d1b6d">Elementos</string>
     <string name="t_48ed1bb3eb9d">Aquí aparecen los elementos que te envían otras personas y las solicitudes de tus agentes.</string>
+    <string name="t_2b9bbc858fe5">Su agente hijo también desaparece, con sus copias.</string>
+    <string name="t_b08f6a6847b7">Su clave deja de funcionar en todas partes y sus copias se eliminan. No se puede deshacer.</string>
+    <string name="t_a7ed42eedd76">Su clave deja de funcionar en todas partes, y su agente hijo también desaparece, con sus copias. No se puede deshacer; crea un agente nuevo si vuelves a necesitarlo.</string>
+    <string name="t_1ffebd74c57d">Su clave deja de funcionar en todas partes, y sus agentes hijos también desaparecen, con sus copias. No se puede deshacer; crea un agente nuevo si vuelves a necesitarlo.</string>
+    <plurals name="t_e982caf105c1">
+        <item quantity="one">Su clave deja de funcionar en todas partes, y la {n} bóveda en la que está recibe una clave nueva.</item>
+        <item quantity="other">Su clave deja de funcionar en todas partes, y las {n} bóvedas en las que está reciben claves nuevas.</item>
+    </plurals>
+    <string name="t_5c6bfcbc8a28">Su clave deja de funcionar en todas partes, y {vault} recibe una clave nueva.</string>
+    <string name="t_2750c2e438b7">Su clave deja de funcionar en todas partes.</string>
     <string name="t_c7076d83d820">Su clave deja de funcionar en todas partes. No se puede deshacer; crea un agente nuevo si vuelves a necesitarlo.</string>
     <string name="t_5a911edd28e0">Su plan termina con ella y la suscripción se cancela de inmediato. En Plaintext Cloud, se reembolsa el tiempo pagado que le quedaba si escribes a support@borodutch.com desde la dirección de correo con la que pagaste.</string>
     <string name="t_4b4e2fe9b38b">Su plan termina con ella, pero no su suscripción del App Store: cancélala primero en Gestionar suscripción o se seguirá renovando.</string>
     <string name="t_46ca6d7e3cef">Su plan termina con ella, pero no su suscripción de Google Play: cancélala primero en Gestionar suscripción o se seguirá renovando.</string>
     <string name="t_b5742565d7fc">Su suscripción se cancela y todos sus miembros conservan la cobertura durante el tiempo que estuvieron en él, hasta 30 días. No cambian los elementos ni las bóvedas de nadie.</string>
     <string name="t_929ea45e58c8">Su suscripción se sigue cobrando en tu tarjeta hasta que esa persona se suscriba, y entonces se cancela.</string>
+    <plurals name="t_246d5aab4a7d">
+        <item quantity="one">Su {n} agente hijo también desaparece, con sus copias.</item>
+        <item quantity="other">Sus {n} agentes hijos también desaparecen, con sus copias.</item>
+    </plurals>
     <string name="t_0ef410418be8">Es la última, así que para iniciar sesión ya no hará falta una llave de seguridad y los códigos de recuperación dejarán de funcionar.</string>
     <string name="t_e1ab429a6c8e">Ya lo guardé</string>
     <string name="t_e0d73143de80">Unirme</string>
@@ -387,6 +412,7 @@
     <string name="t_2c1b95986d39">Con licencia para</string>
     <string name="t_d0517071aa37">Enlace</string>
     <string name="t_d42e5e86a5fe">Página de enlaces</string>
+    <string name="t_dfe60ca92e8c">Cargar más</string>
     <string name="t_33ce417454bf">Cargando…</string>
     <string name="t_9217b30d55ad">Bloquear ahora</string>
     <string name="t_a798882f1c31">Bloqueada</string>
@@ -454,9 +480,11 @@
     <string name="t_6659efcd33cb">Ninguna app de este teléfono ofrece sus contraseñas para importarlas. Actualiza tu antiguo gestor de contraseñas, o exporta un archivo desde él y elige su formato arriba.</string>
     <string name="t_18bc5502b637">Todavía no hay tarjetas guardadas en Plaintext.</string>
     <string name="t_cd1cce0f260a">Todavía no hay identidades guardadas en Plaintext.</string>
+    <string name="t_f4e12416c6b8">Sin elementos</string>
     <string name="t_4eeecae294d4">Todavía no hay ninguna credencial con código de un solo uso guardada para {name}. Busca para rellenar otra credencial.</string>
     <string name="t_982419b33724">No se abrió ninguna app de correo, así que se copiaron la dirección y los detalles: pégalos en un correo.</string>
     <string name="t_50224ddd712e">Sin puesto</string>
+    <string name="t_7199f93c9cd9">Sin bóvedas</string>
     <string name="t_26b6d7858054">Nadie tiene todavía una cuenta en este servidor, así que la tuya será la de administrador.</string>
     <string name="t_7f5db066a3e9">Ninguna de las cuentas que ya estaban en este teléfono estaba desbloqueada cuando añadiste esta, así que se abre con su contraseña hasta que una de ellas se desbloquee junto con ella. Después, se abre como las demás.</string>
     <string name="t_e45714907316">Ahora no</string>
@@ -477,11 +505,13 @@
     <string name="t_ab0ad98c7af0">Nada que corregir. ¡Bien!</string>
     <string name="t_a306424a5f2c">No se importó nada.</string>
     <string name="t_e9da9deeb92d">No quedaba nada que descartar</string>
+    <string name="t_596b88fe64bd">Todavía nada. Aquí aparece lo que abre, usa y cambia en tus bóvedas.</string>
     <string name="t_896a1f8b5134">Ahora · {date}</string>
     <string name="t_b7baa1d40c4e">Número</string>
     <string name="t_9ce3bd4224c8">Aceptar</string>
     <string name="t_5ea1f83d38b9">Ocupación</string>
     <string name="t_dd2f5bcae1a7">Versión más antigua conservada</string>
+    <string name="t_e0049a66519c">Activado</string>
     <string name="t_e33508097a0c">En un teléfono, tableta o equipo con sesión iniciada en esta cuenta, abre Configuración, elige la cuenta y luego Añadir un dispositivo → Escanear un código en el dispositivo nuevo. Tu contraseña se queda aquí: la escribirás a continuación.</string>
     <string name="t_32e4d00efb70">En el dispositivo nuevo, elige Iniciar sesión y luego Mostrar un código para escanear, y escanéalo aquí.</string>
     <string name="t_06e8db73020b">En el dispositivo nuevo, elige Iniciar sesión y luego Mostrar un código para escanear.</string>
@@ -593,6 +623,7 @@
     <string name="t_f0051e5c8796">¿Rechazar la página de aprobación?</string>
     <string name="t_1f898da48282">Correo electrónico registrado</string>
     <string name="t_e963907dac5c">Quitar</string>
+    <string name="t_7ba5ac8c7dd5">Quitar agente</string>
     <string name="t_f4e036059f93">Quitar campo</string>
     <string name="t_a0831985eb91">Quitar de Favoritos</string>
     <string name="t_5b3c8d80461c">Quitar de la bóveda</string>
@@ -691,6 +722,7 @@
     <string name="t_2546318d7620">Versión del servidor</string>
     <string name="t_fa70d3f9ff6c">Servidor {host}</string>
     <string name="t_acca64b83535">Servidores</string>
+    <string name="t_173d6f3ec33a">Sesión {code}: el agente muestra el mismo código donde espera.</string>
     <string name="t_7b4b84d3a2d5">Configura una huella digital o tu rostro en la configuración de Android para desbloquear con ellos.</string>
     <string name="t_c7f73bb54d92">Configuración</string>
     <string name="t_b45818b1270a">Código de configuración</string>
@@ -854,6 +886,7 @@
     <string name="t_c10730e6be09">Se unen desde Equipo en su propio Plaintext.</string>
     <string name="t_e92547f65343">Conservan la cobertura del equipo durante el tiempo que estuvieron en él, hasta 30 días, y después se aplica su propio plan. Sus elementos siguen siendo suyos.</string>
     <string name="t_34fd82543ae3">A partir de entonces, lo administra esa persona.</string>
+    <string name="t_cea5466cc6c7">Nunca reciben más de lo que {name} puede hacer, y se detienen cuando termina el acceso del propio {name}.</string>
     <string name="t_7a3f9553dafa">Ya estaban todos en {name}.</string>
     <string name="t_8a1f94af4a29">Están en tus bóvedas.</string>
     <string name="t_ea8ff1a98943">Esta cuenta de Google ya tiene una suscripción a Plaintext. Gestiónala en las suscripciones de Google Play o compra con otra cuenta de Google.</string>
@@ -863,8 +896,10 @@
     <string name="t_fbb677cc1e39">Esta cuenta es de solo lectura hasta que se renueve su plan. Aún puedes leer y exportar elementos y eliminarlos definitivamente, y los cambios nuevos esperan en este dispositivo hasta entonces. Si sigue en solo lectura durante 12 meses sin ningún inicio de sesión, puede eliminarse, junto con las bóvedas que nadie más usa.</string>
     <string name="t_cbbc671779cd">Esta cuenta necesita tu llave de seguridad para iniciar sesión en este dispositivo.</string>
     <string name="t_6e8bff3be1c8">Esta cuenta rechaza los inicios de sesión aprobados en la página de tu servidor, así que aquí solo sirven para iniciar sesión tu llave de seguridad o uno de tus códigos de recuperación.</string>
+    <string name="t_fd3aea962b92">Este agente no está verificado, así que no se le puede dar una bóveda.</string>
     <string name="t_ec13a0e8d2c0">Esta app no puede crear llaves de acceso para {site}.</string>
     <string name="t_2a6c2f86623d">Esta app no puede usar llaves de acceso para {site}.</string>
+    <string name="t_fe63a1238d2a">No se puede deshacer.</string>
     <string name="t_062fa6fc6d2b">Este código caducó: muestra uno nuevo.</string>
     <string name="t_daa904b03baa">Estos datos no superaron la verificación: se dañaron o se modificaron por el camino.</string>
     <string name="t_67f3697e2d46">Esto elimina {account} definitivamente, con sus agentes, su bandeja de entrada y sus enlaces para compartir, y todas las bóvedas que nadie más usa. Las bóvedas que compartes se quedan con los demás miembros. Nadie puede deshacerlo ni recuperar los datos.</string>
@@ -929,9 +964,12 @@
     <string name="t_eba25d0c4b8a">Vuelve a tocar la llave de seguridad (2 de 2).</string>
     <string name="t_5f7537cf06ca">Prueba</string>
     <string name="t_042c862e4467">Reintentar</string>
+    <string name="t_3f415714333e">Rechazar</string>
     <string name="t_8807c2b3fd0f">Desactivar</string>
     <string name="t_218856e73b78">¿Desactivar {name}?</string>
     <string name="t_9ebde3ece742">Activar el desbloqueo biométrico</string>
+    <string name="t_a0c0d5238f41">Se rechazó la sesión de {name}</string>
+    <string name="t_545b00b892ba">Desactivado</string>
     <string name="t_953820d79f12">Verificación en dos pasos disponible</string>
     <string name="t_3deb74565196">Tipo</string>
     <string name="t_3578742a9510">Tipo modificado</string>
@@ -996,6 +1034,7 @@
     <string name="t_eda00cda67d8">Sitio web eliminado</string>
     <string name="t_0590efd96a12">Sitios web modificados</string>
     <string name="t_70cc44518639">Lo que puede ver, la comparación de valores y los límites por etiqueta solo se cumplen en las propias herramientas de Plaintext. Su clave abre cada bóveda entera, así que un código propio del agente podría leer todo lo que hay en ella.</string>
+    <string name="t_4551762d1d6a">Lo que usó proviene de las propias herramientas de Plaintext. Un código propio del agente podría omitirlo.</string>
     <string name="t_01708aeb7ff2">Lo que cubre el pago del equipo. Para bajar del número de personas que hay, quita primero a alguien.</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>
     <string name="t_991367efc145">Adónde va</string>
@@ -1142,8 +1181,13 @@
     <string name="t_00d3a3d77672">{names} y {last}</string>
     <string name="t_bac05770bc26">{name} (puede ver)</string>
     <string name="t_3216b4c3b451">{name} ya tiene acceso a todas las bóvedas que puedes compartir.\n\nPara cambiar lo que puede hacer, vuelve a compartirle esa bóveda desde Miembros de la bóveda.</string>
+    <string name="t_1b34dc020ee2">{name} pide abrir una bóveda</string>
+    <string name="t_e74eacd91bd9">{name} pide abrir {vault}</string>
+    <string name="t_3a57ca252e95">{name} puede abrir una bóveda en esta sesión</string>
+    <string name="t_1d268f68286a">{name} puede abrir {vault} en esta sesión</string>
     <string name="t_8d99d6021392">{name} ya puede verlo</string>
     <string name="t_38174d212485">{name} en {vault}</string>
+    <string name="t_eaf5dad16c3b">{name} está desactivado, pero no se pudo sacar de {vaults}: vuelve a intentar Quitar</string>
     <string name="t_45ea5aa37d53">{name} ya no está en tu equipo ni en sus bóvedas.</string>
     <string name="t_019a8dbb83f8">{name} ya no está en tu equipo, pero sigue en {vaults}: {error}</string>
     <string name="t_b8e79f68660b">{name} ya no está en tu equipo.</string>
@@ -1151,12 +1195,18 @@
     <string name="t_bfd69ad13878">{name} ya no se comparte contigo, así que estos cambios de este dispositivo no se pueden enviar.</string>
     <string name="t_f8a724091eec">{name} ya no se comparte contigo, así que estos cambios de este dispositivo no se pueden enviar:</string>
     <string name="t_483d48303803">{name} ya no está invitado.</string>
+    <string name="t_aa0278951fdd">{name} los creó para sus scripts. Cada uno solo lee copias actualizadas de los elementos de la lista.</string>
     <string name="t_f4fffdbda2f1">{name} en {server}</string>
     <string name="t_d9120cdb4b3d">{name} ya es el propietario del equipo.</string>
     <string name="t_cc1c814d4519">Se añadió {name}. Guarda ahora su kit de emergencia desde Configuración → {username}.</string>
     <string name="t_3c0f3c234ce1">Se añadió {name}. Guarda su kit de emergencia desde Configuración → {username}.</string>
     <string name="t_2ede0742dba7">Se cerró la sesión de {name}. Escribe su contraseña para volver a iniciar sesión.</string>
+    <string name="t_debfcb0aa1fb">La sesión de {name} ya no está esperando</string>
     <string name="t_32bbc8357e53">Huella de la clave de {name}</string>
+    <plurals name="t_c5805e2000a9">
+        <item quantity="one">{n} agente hijo</item>
+        <item quantity="other">{n} agentes hijos</item>
+    </plurals>
     <plurals name="t_881b831dd1c0">
         <item quantity="one">{n} elemento</item>
         <item quantity="other">{n} elementos</item>
@@ -1196,6 +1246,10 @@
     <plurals name="t_7b957b09b0f9">
         <item quantity="one">Queda {n} segundo</item>
         <item quantity="other">Quedan {n} segundos</item>
+    </plurals>
+    <plurals name="t_6fb6ce98560e">
+        <item quantity="one">{n} bóveda</item>
+        <item quantity="other">{n} bóvedas</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} sitio web añadido</item>

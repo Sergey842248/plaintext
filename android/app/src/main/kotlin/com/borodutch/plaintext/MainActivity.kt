@@ -2,6 +2,7 @@ package com.borodutch.plaintext
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +35,22 @@ class MainActivity : FragmentActivity() {
         secureWindow()
         enableEdgeToEdge()
         setContent { PlaintextTheme { Root() } }
+        openInbox(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openInbox(intent)
+    }
+
+    /** An approval's notification ([Approvals]) opens the Inbox; once, so a recreated activity doesn't again. */
+    private fun openInbox(i: Intent) {
+        if (!i.getBooleanExtra(Approvals.OPEN_INBOX, false)) return
+        i.removeExtra(Approvals.OPEN_INBOX)
+        // Not over an open editor or Add account: switching tabs would throw away what's typed there. The Inbox's
+        // badge still counts it.
+        if (model.locked) model.inboxNext = true
+        else if (model.stack.none { it is Route.Edit || it == Route.AddAccount }) model.select(Tab.Inbox)
     }
 
     // The language changed (Settings → Language or the system's): the activity handles locale changes itself, so

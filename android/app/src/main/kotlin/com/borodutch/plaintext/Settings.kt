@@ -139,7 +139,7 @@ fun SettingsScreen() {
                 AutofillRow()
                 PasskeysRow()
                 NavRow(t("Vaults and sharing"), icon = Icons.Rounded.Group) { model.open(Route.Vaults) }
-                NavRow(t("Agents"), icon = Icons.Rounded.Memory) { model.open(Route.Agents) }
+                NavRow(t("Agents"), icon = Icons.Rounded.Memory) { model.open(Route.Agents); model.syncAll() }
                 NavRow(t("Import from 1Password, Bitwarden, CSV or Credential Exchange"), icon = Icons.Rounded.Download) { model.openImport() }
                 NavRow(t("Export to a Bitwarden file"), icon = Icons.Rounded.Upload) { model.open(Route.Export) }
             }

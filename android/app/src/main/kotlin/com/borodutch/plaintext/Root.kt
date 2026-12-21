@@ -180,6 +180,7 @@ private fun Page(top: Route) {
         is Route.Activity -> ActivityScreen(top.account, top.vault)
         is Route.Verify -> VerifyScreen(top.account, top.username)
         Route.Agents -> AgentsScreen()
+        is Route.Agent -> AgentScreen(top)
         Route.Import -> ImportScreen()
         Route.Export -> ExportScreen()
         is Route.AddDevice -> AddDeviceScreen(top.account)

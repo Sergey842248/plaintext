@@ -24,6 +24,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.plaintext_ffi.AccountInfo
+import uniffi.plaintext_ffi.AgentApproval
+import uniffi.plaintext_ffi.AgentEvent
+import uniffi.plaintext_ffi.AgentInfo
 import uniffi.plaintext_ffi.Finding
 import uniffi.plaintext_ffi.ImportFormat
 import uniffi.plaintext_ffi.ImportResult
@@ -113,6 +116,12 @@ sealed interface Route {
     data class Activity(val account: String, val vault: String) : Route
     data class Verify(val account: String, val username: String) : Route
     data object Agents : Route
+    /** An agent's page. The activity pages Load more brought ([older], [more]) live here, so a fold or a rotation
+     *  that moves the page between panes keeps them. */
+    data class Agent(val account: String, val name: String) : Route {
+        var older by mutableStateOf(listOf<AgentEvent>())
+        var more by mutableStateOf<Boolean?>(null)
+    }
     data object Import : Route
     data object Export : Route
     data class AddDevice(val account: String) : Route
@@ -191,6 +200,10 @@ class Model(val context: Context) {
     /** The two-factor notes dismissed, for Watchtower's Dismissed group with Show again. */
     var dismissed by mutableStateOf(listOf<WatchItem>())
     var inbox by mutableStateOf(mapOf<String, List<InboxEntry>>())
+    /** Your agents' sessions waiting to be let into a vault set to Ask me first, by account ([pollApprovals]). */
+    var approvals by mutableStateOf(mapOf<String, List<AgentApproval>>())
+    /** Each account's agents as last read ([loadAgents]): what Agents and an agent's page show. */
+    var agents by mutableStateOf(mapOf<String, List<AgentInfo>>())
     /** Passwords found in breaches, by item key, once the check ran. */
     var breached by mutableStateOf(mapOf<String, ULong>())
 
@@ -758,6 +771,7 @@ class Model(val context: Context) {
 
     private fun unlocked() {
         locked = false
+        if (inboxNext) { inboxNext = false; tab = Tab.Inbox }
         touch()
         reload()
         // Kept until its account opens.
@@ -781,6 +795,7 @@ class Model(val context: Context) {
         idleJob = scope.launch {
             while (isActive) {
                 delay(15_000)
+                pollApprovals()
                 val minutes = vault.autoLockMinutes
                 if (screenOff()) lock()
                 else if (minutes > 0 && (!locked || ownerChecked || onboarding) && System.currentTimeMillis() - lastTouch > minutes * 60_000L) lock()
@@ -921,7 +936,10 @@ class Model(val context: Context) {
         bannerLeave = null
         idleJob?.cancel()
         accounts = emptyList(); items = emptyList(); vaults = emptyList(); watch = emptyList(); dismissed = emptyList(); kinds = emptyList(); tags = emptyList()
-        inbox = emptyMap(); breached = emptyMap()
+        inbox = emptyMap(); breached = emptyMap(); agents = emptyMap(); verifiedAgents = emptySet()
+        approvals = emptyMap()
+        Approvals.clear(context)
+        inboxNext = false
         stack.clear()
         // What a file holds (its vaults' names) goes; an import still running carries on.
         imports.reset("")
@@ -971,6 +989,9 @@ class Model(val context: Context) {
             stored?.accountKey?.fill(0)
         }
         inbox = inbox - id
+        agents = agents - id
+        setApprovals(id, emptyList())
+        approvals = approvals - id
         if (heldWarning?.first == id) heldWarning = null
         wipeCache()
         // Locked (the lock screen, or the last account gone): the lists stay empty.
@@ -1075,7 +1096,7 @@ class Model(val context: Context) {
                 async(Dispatchers.IO) {
                     try {
                         core.sync(id)
-                        Triple(id, null, runCatching { core.inbox(id) }.getOrNull())
+                        Triple(id, null, runCatching { core.inbox(id) to runCatching { core.approvals(id) }.getOrNull() }.getOrNull())
                     } catch (e: Exception) {
                         // The server ended this session: drop it here too (the password signs in again).
                         // Keep this device's copies: they hold the rollback guard and pins. Its stored session goes now,
@@ -1090,8 +1111,21 @@ class Model(val context: Context) {
             val asked = syncAsked
             syncAsked = false
             val box = inbox.toMutableMap()
-            for ((id, err, entries) in results) {
-                if (entries != null) box[id] = entries.filter { it.id !in droppedInbox }
+            for ((id, err, read) in results) {
+                val (entries, waiting) = read ?: (null to null)
+                // Not one signed out here meanwhile: that needs no word. One the server signed out is still known.
+                if (known(id) == null) continue
+                if (accounts.any { it.id == id }) {
+                    if (entries != null) box[id] = entries.filter { it.id !in droppedInbox }
+                    if (waiting != null && !locked && epoch == e) setApprovals(id, waiting.filter { it.id !in droppedInbox })
+                }
+                // The server signed it out: its waiting sessions go, with their notifications, as signOut does.
+                if (err is PlaintextException.SignedOut && epoch == e) {
+                    setApprovals(id, emptyList())
+                    approvals = approvals - id
+                    box.remove(id)
+                    agents = agents - id
+                }
                 when (err) {
                     null, is PlaintextException.Locked -> {}
                     is PlaintextException.Network -> if (asked) first = first ?: err
@@ -1237,7 +1271,72 @@ class Model(val context: Context) {
         }
     }
 
-    val inboxCount get() = inbox.values.sumOf { l -> l.count { it.id.isNotEmpty() } }
+    /** What the Inbox's badge counts: entries that can be acted on (an unreadable one has no id) and waiting sessions. */
+    val inboxCount get() = inbox.values.sumOf { l -> l.count { it.id.isNotEmpty() } } + approvals.values.sumOf { it.size }
+
+    /** The Inbox asked to post notifications in this run (Android 13 and later): not again until the next. */
+    var askedToNotify = false
+
+    /** Sessions answered or found gone here, counted: a [pollApprovals] read from before one is dropped. */
+    private var answers = 0
+
+    /** An approval's notification was tapped while locked: the Inbox opens with the next unlock. */
+    var inboxNext = false
+
+    /** When [pollApprovals] last asked ([android.os.SystemClock.elapsedRealtime]). */
+    private var approvalsRead = 0L
+
+    /**
+     * An agent's session waits for its owner, who may be in another app (a terminal running it, say): read the
+     * waiting sessions about every 30 seconds while unlocked, one small request per account. The app locks when the
+     * screen goes off, so that's all the time there is to ask.
+     */
+    fun pollApprovals() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (locked || now - approvalsRead < 30_000) return
+        approvalsRead = now
+        val (e, ids, n) = Triple(epoch, accounts.map { it.id }, answers)
+        scope.launch {
+            val read = ids.map { id -> id to withContext(Dispatchers.IO) { runCatching { core.approvals(id) }.getOrNull() } }
+            // Answered meanwhile: read before the answer, it could bring the session back (a sync may have
+            // forgotten [droppedInbox] since).
+            if (epoch != e || locked || answers != n) return@launch
+            for ((id, l) in read) if (l != null && accounts.any { it.id == id }) setApprovals(id, l.filter { it.id !in droppedInbox })
+        }
+    }
+
+    /** An account's waiting sessions as just read: a new one is also a notification, one gone is taken away. */
+    private fun setApprovals(account: String, now: List<AgentApproval>) {
+        val was = approvals[account].orEmpty()
+        if (was == now) return
+        approvals = approvals + (account to now)
+        now.filter { a -> was.none { it.id == a.id } }.forEach { Approvals.post(context, it) }
+        was.filter { w -> now.none { it.id == w.id } }.forEach { Approvals.withdraw(context, it.id) }
+    }
+
+    /** A session answered here ([answered]) or found gone: off the Inbox now, not after the next read. One gone may
+     *  come back, as the same request, while the agent still asks. */
+    fun dropApproval(account: String, id: String, answered: Boolean) {
+        answers++
+        if (answered) droppedInbox += id
+        setApprovals(account, approvals[account].orEmpty().filter { it.id != id })
+    }
+
+    /** Your agents this device has verified, as "account/name" ([loadAgents]): only those can be given a vault. */
+    var verifiedAgents by mutableStateOf(setOf<String>())
+
+    /** Read every account's agents again; one that fails keeps what it showed, and says why unless [quiet]. */
+    suspend fun loadAgents(quiet: Boolean = false) {
+        val e = epoch
+        // Off the main thread: these wait for the account, which a sync or another read may hold for a while.
+        val read = accounts.associate { a -> a.id to runCatching { call { it.agents(a.id) } } }
+        if (epoch != e) return
+        agents = read.mapValues { (id, r) -> r.getOrElse { agents[id].orEmpty() } }
+        // Also when the read failed: verifying is local, so offline it shows at once all the same.
+        val all = agents
+        verifiedAgents = call { c -> all.flatMap { (id, l) -> l.filter { c.isVerified(id, it.name) }.map { "$id/${it.name}" } }.toSet() }
+        if (!quiet) read.values.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { show(it) }
+    }
 
     /** Inbox entries saved or dismissed here: gone from the server, so a sync that started before can't bring them back. */
     private val droppedInbox = mutableSetOf<String>()

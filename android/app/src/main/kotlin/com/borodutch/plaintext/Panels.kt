@@ -1,6 +1,10 @@
 package com.borodutch.plaintext
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Person
@@ -35,6 +40,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -62,15 +68,19 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import uniffi.plaintext_ffi.AgentAccess
+import uniffi.plaintext_ffi.AgentApproval
 import uniffi.plaintext_ffi.AgentChanges
 import uniffi.plaintext_ffi.AgentContents
+import uniffi.plaintext_ffi.AgentEvent
 import uniffi.plaintext_ffi.AgentInfo
 import uniffi.plaintext_ffi.AgentPolicy
 import uniffi.plaintext_ffi.Finding
 import uniffi.plaintext_ffi.InboxContent
 import uniffi.plaintext_ffi.InboxEntry
+import uniffi.plaintext_ffi.PlaintextException
 import uniffi.plaintext_ffi.Recipe
 import uniffi.plaintext_ffi.Role
 import uniffi.plaintext_ffi.VaultGrant
@@ -96,7 +106,8 @@ fun InboxScreen() {
     Column(Modifier.fillMaxSize()) {
         TabTitle(t("Inbox"))
         PullToRefreshBox(isRefreshing = model.syncing, onRefresh = { model.syncAll(asked = true) }, modifier = Modifier.fillMaxSize()) {
-            val empty = model.accounts.all { model.inbox[it.id].isNullOrEmpty() }
+            val empty = model.accounts.all { model.inbox[it.id].isNullOrEmpty() && model.approvals[it.id].isNullOrEmpty() }
+            AskToNotify(!empty && model.approvals.values.any { it.isNotEmpty() })
             if (empty) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
                     EmptyState(Icons.Rounded.Inbox, t("Items people send you and your agents’ requests show up here."))
@@ -105,11 +116,79 @@ fun InboxScreen() {
                 LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     model.accounts.forEach { a ->
                         val entries = model.inbox[a.id].orEmpty()
-                        if (entries.isEmpty()) return@forEach
+                        val waiting = model.approvals[a.id].orEmpty()
+                        if (entries.isEmpty() && waiting.isEmpty()) return@forEach
                         if (model.accounts.size > 1) item { SectionTitle(accountLabel(a.server, a.username)) }
+                        items(waiting, key = { "approval/" + a.id + it.id }) { x -> ApprovalCard(a.id, x) }
                         items(entries) { e -> InboxRow(a.id, e) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Once a session waits ([waiting]), ask to notify about the next ones (Android 13 and later), once per run. */
+@Composable
+private fun AskToNotify(waiting: Boolean) {
+    val context = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(waiting) {
+        if (!waiting || Approvals.allowed(context) || context.model.askedToNotify) return@LaunchedEffect
+        context.model.askedToNotify = true
+        // The permission dialog mustn't lock the app ("Lock immediately").
+        context.model.external = true
+        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
+/** One of your agents' sessions waiting to be let into a vault that asks you first: Allow (while that session
+ *  lasts, up to 12 hours) or Turn down (that session). As linux/src/inbox.rs's card. */
+@Composable
+private fun ApprovalCard(account: String, x: AgentApproval) {
+    val model = LocalContext.current.model
+    val key = "inbox/$account/${x.id}"
+    val busy = key in model.running
+    // Empty: it didn't say which vault.
+    val vault = x.vaultName.takeIf { it.isNotEmpty() }?.let { vaultName(it) }
+    fun answer(allow: Boolean) = model.act(key) {
+        // Refused because it's gone meanwhile (the session ended, or it asked again): read again, it isn't there, so
+        // it's off the Inbox all the same. Any other failure shows.
+        val answered = try { model.call { it.answerApproval(account, x.id, allow) }; true } catch (e: PlaintextException) {
+            if (e is PlaintextException.Network || e is PlaintextException.Locked) throw e
+            val now = runCatching { model.call { it.approvals(account) } }.getOrNull()
+            if (now == null || now.any { it.id == x.id }) throw e
+            false
+        }
+        model.dropApproval(account, x.id, answered)
+        // Locked meanwhile: no names over the lock screen.
+        if (!model.locked) model.flash(when {
+            !answered -> t("{name}'s session isn't waiting any more", "name" to x.agent)
+            !allow -> t("Turned down {name}'s session", "name" to x.agent)
+            vault != null -> t("{name} can open {vault} in this session", "name" to x.agent, "vault" to vault)
+            else -> t("{name} can open a vault in this session", "name" to x.agent)
+        })
+    }
+    Card {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Memory, null, tint = P.muted, modifier = Modifier.size(18.dp))
+                Text(x.agent, color = P.fg, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(t("your agent"), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.weight(1f))
+                Text(dateText(x.asked.toLong() * 1000), color = P.muted, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                if (vault != null) t("A new session of {name} wants to open {vault} and checks with you first. Allow it only if you just started it, or expected it to run now.", "name" to x.agent, "vault" to vault)
+                else t("A new session of {name} wants to open a vault and checks with you first. Allow it only if you just started it, or expected it to run now.", "name" to x.agent),
+                color = P.fg,
+            )
+            if (x.session.isNotEmpty()) SelectionContainer {
+                Text(t("Session {code}: the agent shows the same code where it waits.", "code" to x.session), color = P.muted, style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PrimaryButton(t("Allow"), { answer(true) }, Modifier.weight(1f), enabled = !busy, busy = busy)
+                TextButton(onClick = { answer(false) }, Modifier.unobscured(), enabled = !busy) { Text(t("Turn down"), color = P.danger) }
             }
         }
     }
@@ -247,83 +326,282 @@ private fun PickItemSheet(account: String, to: String, onDismiss: () -> Unit) {
 
 // ---------- Agents ----------
 
+/** Agents worth a row: one removed (turned off, with no vault left) is gone for good. */
+internal fun listed(l: List<AgentInfo>) = l.filter { !(it.disabled && it.access.isEmpty()) }
+
+/** An agent's activity with Load more's pages after the first (which a reload reads again): older than its last
+ *  event, without repeats. */
+internal fun activity(first: List<AgentEvent>, older: List<AgentEvent>): List<AgentEvent> {
+    val end = first.lastOrNull()?.seq ?: ULong.MAX_VALUE
+    return first + older.filter { it.seq < end }
+}
+
+/** "Last active …", or "Not used yet". */
+private fun lastUsed(s: ULong?) = s?.let { t("Last active {date}", "date" to dateText(it.toLong() * 1000)) } ?: t("Not used yet")
+
 @Composable
 fun AgentsScreen() {
     val model = LocalContext.current.model
-    var agents by remember { mutableStateOf(mapOf<String, List<AgentInfo>>()) }
     var creating by remember { mutableStateOf<String?>(null) }
-    var disabling by remember { mutableStateOf<Pair<String, String>?>(null) }
-    // (account, agent, vault) being changed, and (account, agent) getting more vaults: looked up in [agents] each time,
-    // so a reload shows what's current (and a vault already given drops out of More vaults).
-    var changing by remember { mutableStateOf<Triple<String, String, String>?>(null) }
-    var giving by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var loaded by remember { mutableStateOf(false) }
-    suspend fun load() {
-        // One that fails keeps what it showed: an open Change or More vaults sheet looks its agent up here.
-        agents = model.accounts.associate { a -> a.id to runCatching { model.call { it.agents(a.id) } }.getOrElse { model.show(it); agents[a.id].orEmpty() } }
-        loaded = true
-    }
-    // Vaults and agents both change when access is given or taken.
-    val reload: suspend () -> Unit = { model.reload(); load() }
-    LaunchedEffect(Unit) { load() }
+    // Back from an agent's page: what it showed is there already.
+    val loaded = model.agents.isNotEmpty()
+    var said by remember { mutableStateOf(false) }
+    // Read again after each sync or change, which bumps the version (Settings syncs on the way in, so child agents
+    // show: only once their vaults are on this device). An error is said once a visit, not after every sync.
+    LaunchedEffect(model.version) { model.loadAgents(quiet = said); said = true }
     Screen(t("Agents"), onBack = { model.pop() }) { m ->
         LazyColumn(m.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Text(t("An agent is an account for a script or an AI assistant.\n\nIt reaches only the vaults you give it, and asks you here when it needs more."), color = P.muted) }
             if (!loaded) item { Loading() }
             model.accounts.forEach { a ->
-                val owned = shareable(model, a.id)
                 item { SectionTitle(if (model.accounts.size > 1) accountLabel(a.server, a.username) else t("Your agents")) }
-                items(agents[a.id].orEmpty(), key = { a.id + it.name }) { ag ->
-                    Card {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Memory, null, tint = P.accent, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.size(8.dp))
-                                Text(ag.name, color = P.fg, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                                Switch(!ag.disabled, { if (!it) disabling = a.id to ag.name }, enabled = !ag.disabled)
-                            }
-                            // Its access per vault; one this account owns opens Change.
-                            ag.access.forEach { x ->
-                                val mine = !ag.disabled && owned.any { it.id == x.vaultId }
-                                Row(
-                                    (if (mine) Modifier.clickable { changing = Triple(a.id, ag.name, x.vaultId) }.heightIn(min = 48.dp) else Modifier).fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(vaultName(x.vaultName) + " · " + lower(levelText(x.policy.contents)) + rest(x.policy, x.expires), color = P.muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                                    if (mine) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.muted)
-                                }
-                            }
-                            Text(ag.lastActive?.let { t("Last active {date}", "date" to dateText(it.toLong() * 1000)) } ?: t("Not used yet"), color = P.muted, style = MaterialTheme.typography.bodySmall)
-                            if (!ag.disabled && owned.any { v -> ag.access.none { it.vaultId == v.id } }) {
-                                TextButton(onClick = { giving = a.id to ag.name }) { Text(t("Give access to more vaults")) }
-                            }
-                        }
-                    }
-                }
+                items(listed(model.agents[a.id].orEmpty()), key = { a.id + it.name }) { ag -> AgentRow(a.id, ag) }
                 item { TextButton(onClick = { creating = a.id }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text(t("New agent")) } }
             }
         }
     }
-    creating?.let { acct -> NewAgentSheet(acct) { creating = null; model.act { load() } } }
-    changing?.let { (acct, name, vault) ->
-        val ag = agents[acct]?.firstOrNull { it.name == name }
-        val x = ag?.access?.firstOrNull { it.vaultId == vault }
-        if (ag == null || x == null) changing = null
-        else ChangeAccessSheet(acct, ag, x, reload) { changing = null }
+    creating?.let { acct -> NewAgentSheet(acct) { creating = null; model.act { model.loadAgents() } } }
+}
+
+/** An agent's row: its name, its access in a line, when it was last used, its switch; it opens its page. */
+@Composable
+private fun AgentRow(account: String, ag: AgentInfo) {
+    val model = LocalContext.current.model
+    var access = when (ag.access.size) {
+        0 -> t("No vaults")
+        1 -> ag.access[0].let { x -> vaultName(x.vaultName) + " · " + lower(levelText(x.policy.contents)) + rest(x.policy, null) }
+        else -> t("{n} vaults", "n" to ag.access.size)
     }
-    giving?.let { (acct, name) ->
-        val ag = agents[acct]?.firstOrNull { it.name == name }
-        val more = shareable(model, acct).filter { v -> ag?.access?.none { it.vaultId == v.id } == true }
-        if (ag == null || more.isEmpty()) giving = null
-        else MoreVaultsSheet(acct, ag, more, reload) { giving = null }
+    if (ag.children.isNotEmpty()) access += " · " + t("{n} child agents", "n" to ag.children.size)
+    val verified = "$account/${ag.name}" in model.verifiedAgents
+    Card(Modifier.clip(RoundedCornerShape(12.dp)).clickable { model.push(Route.Agent(account, ag.name)) }) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.Memory, null, tint = if (ag.disabled) P.muted else P.accent, modifier = Modifier.size(20.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(ag.name, color = P.fg, fontWeight = FontWeight.Medium)
+                Text(access, color = P.muted, style = MaterialTheme.typography.bodyMedium)
+                Text(if (ag.disabled) t("Turned off") else if (!verified) t("Not verified") else lastUsed(ag.lastActive), color = P.muted, style = MaterialTheme.typography.bodySmall)
+            }
+            AgentSwitch(account, ag)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.muted)
+        }
     }
-    disabling?.let { (acct, name) ->
+}
+
+/** Its on/off switch: off is for good, so it asks first. */
+@Composable
+private fun AgentSwitch(account: String, ag: AgentInfo) {
+    val model = LocalContext.current.model
+    val key = "agent/$account/${ag.name}"
+    var asking by remember { mutableStateOf(false) }
+    Switch(!ag.disabled, { if (!it) asking = true }, enabled = !ag.disabled && key !in model.running)
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(t("Turn off {name}?", "name" to ag.name)) },
+        text = {
+            Text(when (ag.children.size) {
+                0 -> t("Its key stops working everywhere. This can't be undone; make a new agent if you need one again.")
+                1 -> t("Its key stops working everywhere, and its child agent goes too, with its copies. This can't be undone; make a new agent if you need one again.")
+                else -> t("Its key stops working everywhere, and its child agents go too, with their copies. This can't be undone; make a new agent if you need one again.")
+            })
+        },
+        confirmButton = { TextButton(modifier = Modifier.unobscured(), onClick = { asking = false; model.act(key) { model.call { it.disableUser(account, ag.name) }; model.loadAgents() } }) { Text(t("Turn off"), color = P.danger) } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(t("Cancel")) } },
+    )
+}
+
+/** A line of the agent's page on the surface: [title], [subtitle] under it, and [end] after them. */
+@Composable
+private fun PageRow(title: String, subtitle: String, modifier: Modifier = Modifier, end: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(P.surface).then(modifier).heightIn(min = 60.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = P.fg, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, color = P.muted, style = MaterialTheme.typography.bodySmall)
+        }
+        end()
+    }
+}
+
+@Composable
+private fun Small(text: String) = Text(text, color = P.muted, style = MaterialTheme.typography.bodySmall)
+
+/** The agent's page (UI.md "Agents", as linux/src/agents.rs): whether it's on, its access per vault, more vaults,
+ *  its child agents, what it did lately, and Remove agent. */
+@Composable
+fun AgentScreen(r: Route.Agent) {
+    val model = LocalContext.current.model
+    val (account, name) = r.account to r.name
+    val ag = model.agents[account]?.let(::listed)?.firstOrNull { it.name == name }
+    LaunchedEffect(model.version) { model.loadAgents(quiet = true) }
+    // Removed, here or elsewhere, or signed out.
+    LaunchedEffect(ag == null) { if (ag == null) model.stack.remove(r) }
+    if (ag == null) return
+    val key = "agent/$account/$name"
+    val actKey = "$key/activity"
+    val busy = key in model.running
+    val managed = shareable(model, account)
+    // Only a verified agent can be given a vault (its keys are checked against the ones you compared).
+    val verified = "$account/$name" in model.verifiedAgents
+    var changing by remember { mutableStateOf<String?>(null) }
+    var giving by remember { mutableStateOf(false) }
+    var clearing by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
+    var removingChild by remember { mutableStateOf<String?>(null) }
+    // Vaults and agents both change when access is given or taken: the version it bumps reads the agents again.
+    val reload: suspend () -> Unit = { model.reload() }
+    val events = activity(ag.activity, r.older)
+    val more = r.more ?: ag.moreActivity
+    Screen(name, onBack = { model.pop() }) { m ->
+        LazyColumn(m.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { PageRow(if (ag.disabled) t("Turned off") else t("On"), lastUsed(ag.lastActive)) { AgentSwitch(account, ag) } }
+            if (!ag.disabled && !verified) item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Note(t("This agent isn't verified, so it can't be given a vault."))
+                    TextButton(onClick = { model.push(Route.Verify(account, name)) }) { Text(t("Verify")) }
+                }
+            }
+
+            // Its access, a row per vault; one this account owns opens Change.
+            item { SectionTitle(t("Access")) }
+            if (ag.access.isEmpty()) item { Text(t("It has no vaults of yours."), color = P.muted) }
+            items(ag.access, key = { "vault/" + it.vaultId }) { x ->
+                val mine = !ag.disabled && managed.any { it.id == x.vaultId }
+                PageRow(vaultName(x.vaultName), levelText(x.policy.contents) + rest(x.policy, x.expires), if (mine && !busy) Modifier.clickable { changing = x.vaultId } else Modifier) {
+                    if (mine) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = P.muted)
+                }
+            }
+            if (!ag.disabled && verified && managed.any { v -> ag.access.none { it.vaultId == v.id } }) item {
+                TextButton(onClick = { giving = true }, enabled = !busy) { Text(t("Give access to more vaults")) }
+            }
+            item { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Enforced() } }
+
+            // The child agents it made, each reading only copies of a few of its items (DESIGN "Agents").
+            if (ag.children.isNotEmpty()) {
+                item { SectionTitle(t("Child agents")) }
+                items(ag.children, key = { "child/" + it.name }) { c ->
+                    val until = c.expires?.let { " · " + t("until {date}", "date" to dayText(it.toLong())) }.orEmpty()
+                    val ask = if (c.ask) " · " + t("asks you first") else ""
+                    val items = if (c.items.isEmpty()) t("No items") else c.items.joinToString(", ")
+                    PageRow(c.name, items + "\n" + levelText(c.level) + ask + until + " · " + lastUsed(c.lastActive)) {
+                        IconButton(onClick = { removingChild = c.name }, enabled = "agent/$account/${c.name}" !in model.running) {
+                            Icon(Icons.Rounded.Delete, t("Remove {name}", "name" to c.name), tint = P.muted)
+                        }
+                    }
+                }
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Small(t("{name} made these for its scripts. Each reads only up-to-date copies of the items listed.", "name" to name))
+                        Small(t("They never get more than {name} may, and stop when {name}'s own access ends.", "name" to name))
+                    }
+                }
+            }
+
+            // What it did, from the logs of the vaults you own, newest first, a page at a time.
+            item { SectionTitle(t("Activity")) }
+            if (events.isEmpty()) item { Text(t("Nothing yet. What it opens, uses and changes in your vaults shows here."), color = P.muted) }
+            else {
+                items(events) { e -> PageRow(e.text, vaultName(e.vaultName) + " · " + dateText(e.ts.toLong() * 1000)) }
+                item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (more) TextButton(onClick = {
+                            val before = events.last().seq
+                            model.act(actKey) {
+                                val page = model.call { it.agentActivity(account, name, before) }
+                                r.older += page.events
+                                r.more = page.more
+                            }
+                        }, enabled = actKey !in model.running) { Text(t("Load more")) }
+                        TextButton(onClick = { clearing = true }, enabled = actKey !in model.running) { Text(t("Clear activity"), color = P.danger) }
+                    }
+                }
+            }
+            item { Small(t("What it used comes from Plaintext's own tools. Code of its own could leave that out.")) }
+
+            item { TextButton(onClick = { removing = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(t("Remove agent"), color = P.danger) } }
+        }
+    }
+    changing?.let { vault ->
+        val x = ag.access.firstOrNull { it.vaultId == vault }
+        if (x == null) changing = null
+        else ChangeAccessSheet(account, ag, x, reload) { changing = null }
+    }
+    if (giving) {
+        val more = managed.filter { v -> ag.access.none { it.vaultId == v.id } }
+        if (more.isEmpty()) giving = false
+        else MoreVaultsSheet(account, ag, more, reload) { giving = false }
+    }
+    if (clearing) AlertDialog(
+        onDismissRequest = { clearing = false },
+        title = { Text(t("Clear {name}'s activity?", "name" to name)) },
+        text = { Text(t("It's deleted for good from the vaults you own.\n\nEach vault's own activity notes that you cleared it.")) },
+        confirmButton = {
+            TextButton(modifier = Modifier.unobscured(), onClick = {
+                clearing = false
+                model.act(actKey) {
+                    model.call { it.clearAgentActivity(account, name) }
+                    r.older = emptyList()
+                    r.more = null
+                    model.flash(t("Activity cleared"))
+                    model.loadAgents()
+                }
+            }) { Text(t("Clear"), color = P.danger) }
+        },
+        dismissButton = { TextButton(onClick = { clearing = false }) { Text(t("Cancel")) } },
+    )
+    removingChild?.let { child ->
         AlertDialog(
-            onDismissRequest = { disabling = null },
-            title = { Text(t("Turn off {name}?", "name" to name)) },
-            text = { Text(t("Its key stops working everywhere. This can't be undone; make a new agent if you need one again.")) },
-            confirmButton = { TextButton(onClick = { disabling = null; model.act("agent/$acct/$name") { model.call { it.disableUser(acct, name) }; load() } }) { Text(t("Turn off"), color = P.danger) } },
-            dismissButton = { TextButton(onClick = { disabling = null }) { Text(t("Cancel")) } },
+            onDismissRequest = { removingChild = null },
+            title = { Text(t("Remove {name}?", "name" to child)) },
+            text = { Text(t("Its key stops working everywhere and its copies are deleted. This can't be undone.")) },
+            confirmButton = {
+                TextButton(modifier = Modifier.unobscured(), onClick = {
+                    removingChild = null
+                    model.act("agent/$account/$child") {
+                        model.call { it.removeChild(account, child) }
+                        model.flash(t("Removed {name}", "name" to child))
+                        model.loadAgents()
+                    }
+                }) { Text(t("Remove"), color = P.danger) }
+            },
+            dismissButton = { TextButton(onClick = { removingChild = null }) { Text(t("Cancel")) } },
+        )
+    }
+    if (removing) {
+        // Its key stops working and it leaves every vault this account owns; whole sentences, one after another.
+        val vaults = ag.access.filter { x -> managed.any { it.id == x.vaultId } }.map { it.vaultId to vaultName(it.vaultName) }
+        var text = when (vaults.size) {
+            0 -> t("Its key stops working everywhere.")
+            1 -> t("Its key stops working everywhere, and {vault} gets a new key.", "vault" to vaults[0].second)
+            else -> t("Its key stops working everywhere, and the {n} vaults it's in get new keys.", "n" to vaults.size)
+        }
+        when (ag.children.size) {
+            0 -> {}
+            1 -> text += " " + t("Its child agent goes too, with its copies.")
+            else -> text += " " + t("Its {n} child agents go too, with their copies.", "n" to ag.children.size)
+        }
+        text += " " + t("This can't be undone.")
+        AlertDialog(
+            onDismissRequest = { removing = false },
+            title = { Text(t("Remove {name}?", "name" to name)) },
+            text = { Text(text) },
+            confirmButton = {
+                TextButton(modifier = Modifier.unobscured(), onClick = {
+                    removing = false
+                    val off = ag.disabled
+                    model.act(key) {
+                        // Off first: its key stops working at once, whatever happens to the rest. Each vault is tried
+                        // even if one fails, and the page is read again either way, so Remove can simply be tried again.
+                        if (!off) model.call { it.disableUser(account, name) }
+                        val failed = vaults.filter { (v, _) -> runCatching { model.call { it.revoke(account, v, name) } }.isFailure }.map { it.second }
+                        model.flash(if (failed.isEmpty()) t("Removed {name}", "name" to name) else t("{name} is off, but taking it out of {vaults} failed: try Remove again", "name" to name, "vaults" to failed.joinToString(", ")))
+                        reload()
+                    }
+                }) { Text(t("Remove"), color = P.danger) }
+            },
+            dismissButton = { TextButton(onClick = { removing = false }) { Text(t("Cancel")) } },
         )
     }
 }
