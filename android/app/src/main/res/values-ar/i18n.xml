@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">رقم الحساب</string>
     <string name="t_36bae31694f8">الحسابات</string>
     <string name="t_81c0d915fa6d">النشاط</string>
+    <string name="t_61cc55aa0453">إضافة</string>
     <string name="t_f90866b8ce0e">إضافة جهاز</string>
     <string name="t_99d47266ec24">إضافة بيانات تسجيل دخول</string>
     <string name="t_0545db8a5834">إضافة رقم</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">إضافة مرفق</string>
     <string name="t_039c63152c67">إضافة حقل</string>
     <string name="t_ef0b752c71bf">إضافة عناصر جديدة</string>
+    <string name="t_f2cd7c777e16">إضافة قسم</string>
     <string name="t_5dfbd9ba8ed9">إضافة إلى المفضلة</string>
     <string name="t_cb9082a114f4">إضافة موقع</string>
     <string name="t_15dc550a5f8e">أضف أول بيانات تسجيل دخول، أو استورد من 1Password أو Bitwarden.</string>
@@ -406,6 +408,7 @@
     <string name="t_26b6d7858054">لا يملك أحد حسابًا على هذا الخادم بعد، لذا يصبح حسابك مسؤوله.</string>
     <string name="t_7f5db066a3e9">لم يكن أي من الحسابات الموجودة على هذا الهاتف مفتوح القفل عند إضافة هذا الحساب، لذا يُفتح بكلمة مروره حتى يُفتح قفل أحدها معه. بعد ذلك، يُفتح مثل الحسابات الأخرى.</string>
     <string name="t_e45714907316">ليس الآن</string>
+    <string name="t_4e2ee04cd59f">يتعذّر الوصول إليه</string>
     <string name="t_81d65407824d">لست متأكدًا؟ العصا السحرية بجانب العين تقترح كلمة مرور سهلة التذكر.</string>
     <string name="t_962b7bbdde4f">لم يُستخدم بعد</string>
     <string name="t_fbc0fa8650f1">لم يتم التحقق</string>
@@ -597,6 +600,8 @@
     <string name="t_cb0cb170d106">الخادم</string>
     <string name="t_b06792894d44">عنوان الخادم</string>
     <string name="t_d957c3aa8cbc">إدارة الخادم</string>
+    <string name="t_2546318d7620">إصدار الخادم</string>
+    <string name="t_fa70d3f9ff6c">الخادم {host}</string>
     <string name="t_7b4b84d3a2d5">أعدّ بصمة إصبع أو وجهًا في إعدادات Android لفتح القفل بها.</string>
     <string name="t_c7f73bb54d92">الإعدادات</string>
     <string name="t_b45818b1270a">رمز الإعداد</string>

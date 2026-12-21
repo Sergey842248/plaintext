@@ -61,6 +61,8 @@ fun ItemEditor(r: Route.Edit) {
     // must edit it rather than add another.
     val newId = r.newId
     var scanning by remember { mutableStateOf(false) }
+    // The name Add section is asking for; null when it isn't asking.
+    var sectionName by remember { mutableStateOf<String?>(null) }
     val loginish = d.kind == "login" || d.kind == "password"
     val vault = model.vault(r.account, r.vault)
     val wide = LocalWide.current
@@ -146,11 +148,29 @@ fun ItemEditor(r: Route.Edit) {
                 if (sections.isEmpty()) sections += SectionData("", listOf(f)) else sections[sections.lastIndex] = sections.last().copy(fields = sections.last().fields + f)
                 d = d.copy(sections = sections)
             }
+            // Add section: a new section with a name, under the others, where Add field then puts new fields.
+            TextButton(onClick = { sectionName = "" }) { Icon(Icons.Rounded.Add, null); Spacer(Modifier.size(6.dp)); Text(t("Add section")) }
             Field(t("Notes"), d.notes, { d = d.copy(notes = it) }, singleLine = false)
             SwitchRow(t("Hide notes until revealed"), d.concealNotes) { d = d.copy(concealNotes = it) }
             Field(t("Tags"), d.tags.joinToString(", "), { d = d.copy(tags = it.split(",").map { tag -> tag.trimStart() }) }, note = t("Separate tags with commas."))
             Spacer(Modifier.size(48.dp))
         }
+    }
+    sectionName?.let { name ->
+        AlertDialog(
+            onDismissRequest = { sectionName = null },
+            title = { Text(t("Add section")) },
+            text = { Field(t("Name"), name, { sectionName = it }) },
+            confirmButton = {
+                TextButton(enabled = name.isNotBlank(), onClick = {
+                    // With a field to fill, as Add field makes one, so it's never an empty heading.
+                    val (kind, label) = fieldKinds[0]
+                    d = d.copy(sections = d.sections + SectionData(name.trim(), listOf(FieldData(label, kind, "", ""))))
+                    sectionName = null
+                }) { Text(t("Add")) }
+            },
+            dismissButton = { TextButton(onClick = { sectionName = null }) { Text(t("Cancel")) } },
+        )
     }
     if (confirmDiscard) AlertDialog(
         onDismissRequest = { confirmDiscard = false },

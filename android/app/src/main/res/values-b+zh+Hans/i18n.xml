@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">账号</string>
     <string name="t_36bae31694f8">账户</string>
     <string name="t_81c0d915fa6d">活动</string>
+    <string name="t_61cc55aa0453">添加</string>
     <string name="t_f90866b8ce0e">添加设备</string>
     <string name="t_99d47266ec24">添加登录信息</string>
     <string name="t_0545db8a5834">添加数字</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">添加附件</string>
     <string name="t_039c63152c67">添加字段</string>
     <string name="t_ef0b752c71bf">添加新项目</string>
+    <string name="t_f2cd7c777e16">添加部分</string>
     <string name="t_5dfbd9ba8ed9">添加到收藏</string>
     <string name="t_cb9082a114f4">添加网站</string>
     <string name="t_15dc550a5f8e">添加你的第一条登录信息，或从 1Password 或 Bitwarden 导入。</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">此服务器上还没有任何账户，所以你的账户将成为管理员。</string>
     <string name="t_7f5db066a3e9">添加此账户时，此手机上原有的账户都没有解锁，所以在其中一个账户与它一同解锁之前，它需要用自己的密码打开。之后，它的打开方式就和其他账户一样了。</string>
     <string name="t_e45714907316">以后再说</string>
+    <string name="t_4e2ee04cd59f">无法连接</string>
     <string name="t_81d65407824d">没想好？眼睛图标旁的魔杖会推荐一个容易记住的密码。</string>
     <string name="t_962b7bbdde4f">尚未使用</string>
     <string name="t_fbc0fa8650f1">未验证</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">服务器</string>
     <string name="t_b06792894d44">服务器地址</string>
     <string name="t_d957c3aa8cbc">服务器管理</string>
+    <string name="t_2546318d7620">服务器版本</string>
+    <string name="t_fa70d3f9ff6c">服务器 {host}</string>
     <string name="t_7b4b84d3a2d5">请在 Android 设置中设置指纹或人脸，以便用它解锁。</string>
     <string name="t_c7f73bb54d92">设置</string>
     <string name="t_b45818b1270a">设置码</string>

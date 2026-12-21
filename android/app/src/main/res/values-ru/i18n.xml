@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Номер счета</string>
     <string name="t_36bae31694f8">Аккаунты</string>
     <string name="t_81c0d915fa6d">Активность</string>
+    <string name="t_61cc55aa0453">Добавить</string>
     <string name="t_f90866b8ce0e">Добавить устройство</string>
     <string name="t_99d47266ec24">Добавить логин</string>
     <string name="t_0545db8a5834">Добавить число</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Добавить вложение</string>
     <string name="t_039c63152c67">Добавить поле</string>
     <string name="t_ef0b752c71bf">Добавлять новые записи</string>
+    <string name="t_f2cd7c777e16">Добавить раздел</string>
     <string name="t_5dfbd9ba8ed9">Добавить в избранное</string>
     <string name="t_cb9082a114f4">Добавить сайт</string>
     <string name="t_15dc550a5f8e">Добавьте первый логин или импортируйте данные из 1Password или Bitwarden.</string>
@@ -400,6 +402,7 @@
     <string name="t_26b6d7858054">На этом сервере еще нет аккаунтов, поэтому ваш станет его администратором.</string>
     <string name="t_7f5db066a3e9">Когда вы добавили этот аккаунт, ни один из аккаунтов, уже бывших на этом телефоне, не был разблокирован, поэтому он открывается своим паролем, пока один из них не будет разблокирован вместе с ним. После этого он будет открываться как остальные.</string>
     <string name="t_e45714907316">Не сейчас</string>
+    <string name="t_4e2ee04cd59f">Недоступен</string>
     <string name="t_81d65407824d">Не знаете, какой выбрать? Палочка рядом с глазом предложит пароль, который легко запомнить.</string>
     <string name="t_962b7bbdde4f">Еще не использовался</string>
     <string name="t_fbc0fa8650f1">Не проверен</string>
@@ -587,6 +590,8 @@
     <string name="t_cb0cb170d106">Сервер</string>
     <string name="t_b06792894d44">Адрес сервера</string>
     <string name="t_d957c3aa8cbc">Администрирование сервера</string>
+    <string name="t_2546318d7620">Версия сервера</string>
+    <string name="t_fa70d3f9ff6c">Сервер {host}</string>
     <string name="t_7b4b84d3a2d5">Настройте отпечаток пальца или лицо в настройках Android, чтобы разблокировать с их помощью.</string>
     <string name="t_c7f73bb54d92">Настройки</string>
     <string name="t_b45818b1270a">Код настройки</string>

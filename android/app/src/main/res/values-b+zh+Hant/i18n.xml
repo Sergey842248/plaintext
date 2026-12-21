@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">帳戶號碼</string>
     <string name="t_36bae31694f8">帳號</string>
     <string name="t_81c0d915fa6d">活動</string>
+    <string name="t_61cc55aa0453">新增</string>
     <string name="t_f90866b8ce0e">新增裝置</string>
     <string name="t_99d47266ec24">新增登入資料</string>
     <string name="t_0545db8a5834">加上數字</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">新增附件</string>
     <string name="t_039c63152c67">新增欄位</string>
     <string name="t_ef0b752c71bf">新增項目</string>
+    <string name="t_f2cd7c777e16">新增區段</string>
     <string name="t_5dfbd9ba8ed9">加入我的最愛</string>
     <string name="t_cb9082a114f4">新增網站</string>
     <string name="t_15dc550a5f8e">新增你的第一筆登入資料，或從 1Password 或 Bitwarden 匯入。</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">這台伺服器上還沒有任何帳號，所以你的帳號會成為管理員。</string>
     <string name="t_7f5db066a3e9">新增這個帳號時，這支手機上原有的帳號都沒有解鎖，所以在其中一個帳號與它一起解鎖之前，它需要用自己的密碼開啟。之後，它的開啟方式就和其他帳號一樣了。</string>
     <string name="t_e45714907316">稍後再說</string>
+    <string name="t_4e2ee04cd59f">無法連線</string>
     <string name="t_81d65407824d">沒有頭緒？眼睛旁邊的魔杖會建議一組好記的密碼。</string>
     <string name="t_962b7bbdde4f">尚未使用</string>
     <string name="t_fbc0fa8650f1">未驗證</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">伺服器</string>
     <string name="t_b06792894d44">伺服器位址</string>
     <string name="t_d957c3aa8cbc">伺服器管理</string>
+    <string name="t_2546318d7620">伺服器版本</string>
+    <string name="t_fa70d3f9ff6c">伺服器 {host}</string>
     <string name="t_7b4b84d3a2d5">請在 Android 設定中設定指紋或人臉，以便用它解鎖。</string>
     <string name="t_c7f73bb54d92">設定</string>
     <string name="t_b45818b1270a">設定碼</string>

@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Número da conta</string>
     <string name="t_36bae31694f8">Contas</string>
     <string name="t_81c0d915fa6d">Atividade</string>
+    <string name="t_61cc55aa0453">Adicionar</string>
     <string name="t_f90866b8ce0e">Adicionar um dispositivo</string>
     <string name="t_99d47266ec24">Adicionar um login</string>
     <string name="t_0545db8a5834">Adicionar um número</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Adicionar anexo</string>
     <string name="t_039c63152c67">Adicionar campo</string>
     <string name="t_ef0b752c71bf">Adicionar itens novos</string>
+    <string name="t_f2cd7c777e16">Adicionar seção</string>
     <string name="t_5dfbd9ba8ed9">Adicionar aos Favoritos</string>
     <string name="t_cb9082a114f4">Adicionar site</string>
     <string name="t_15dc550a5f8e">Adicione seu primeiro login ou importe do 1Password ou do Bitwarden.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Ninguém tem conta neste servidor ainda, então a sua será a de administrador.</string>
     <string name="t_7f5db066a3e9">Nenhuma das contas que já estavam neste celular estava desbloqueada quando você adicionou esta, então ela abre com a própria senha até que uma delas seja desbloqueada junto com ela. Depois disso, ela abre como as outras.</string>
     <string name="t_e45714907316">Agora não</string>
+    <string name="t_4e2ee04cd59f">Inacessível</string>
     <string name="t_81d65407824d">Sem ideias? A varinha ao lado do olho sugere uma fácil de lembrar.</string>
     <string name="t_962b7bbdde4f">Ainda não usado</string>
     <string name="t_fbc0fa8650f1">Não verificado</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Servidor</string>
     <string name="t_b06792894d44">Endereço do servidor</string>
     <string name="t_d957c3aa8cbc">Administração do servidor</string>
+    <string name="t_2546318d7620">Versão do servidor</string>
+    <string name="t_fa70d3f9ff6c">Servidor {host}</string>
     <string name="t_7b4b84d3a2d5">Configure uma impressão digital ou o reconhecimento facial nas configurações do Android para desbloquear com eles.</string>
     <string name="t_c7f73bb54d92">Configurações</string>
     <string name="t_b45818b1270a">Código de configuração</string>

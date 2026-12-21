@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">खाता संख्या</string>
     <string name="t_36bae31694f8">खाते</string>
     <string name="t_81c0d915fa6d">गतिविधि</string>
+    <string name="t_61cc55aa0453">जोड़ें</string>
     <string name="t_f90866b8ce0e">डिवाइस जोड़ें</string>
     <string name="t_99d47266ec24">लॉगिन जोड़ें</string>
     <string name="t_0545db8a5834">एक संख्या जोड़ें</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">अटैचमेंट जोड़ें</string>
     <string name="t_039c63152c67">फ़ील्ड जोड़ें</string>
     <string name="t_ef0b752c71bf">नए आइटम जोड़ें</string>
+    <string name="t_f2cd7c777e16">सेक्शन जोड़ें</string>
     <string name="t_5dfbd9ba8ed9">पसंदीदा में जोड़ें</string>
     <string name="t_cb9082a114f4">वेबसाइट जोड़ें</string>
     <string name="t_15dc550a5f8e">अपना पहला लॉगिन जोड़ें, या 1Password या Bitwarden से इंपोर्ट करें।</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">इस सर्वर पर अभी किसी का खाता नहीं है, इसलिए आपका खाता इसका एडमिन बनेगा।</string>
     <string name="t_7f5db066a3e9">जब आपने यह खाता जोड़ा, तब इस फ़ोन पर पहले से मौजूद कोई भी खाता अनलॉक नहीं था, इसलिए यह अपने पासवर्ड से तब तक खुलेगा जब तक उनमें से कोई एक इसके साथ अनलॉक न हो। उसके बाद, यह बाकी खातों की तरह खुलेगा।</string>
     <string name="t_e45714907316">अभी नहीं</string>
+    <string name="t_4e2ee04cd59f">पहुंच से बाहर</string>
     <string name="t_81d65407824d">पक्का नहीं पता? आंख के पास वाली जादू की छड़ी ऐसा पासवर्ड सुझाती है जो आसानी से याद रहे।</string>
     <string name="t_962b7bbdde4f">अभी इस्तेमाल नहीं हुआ</string>
     <string name="t_fbc0fa8650f1">सत्यापित नहीं</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">सर्वर</string>
     <string name="t_b06792894d44">सर्वर का पता</string>
     <string name="t_d957c3aa8cbc">सर्वर एडमिन</string>
+    <string name="t_2546318d7620">सर्वर वर्शन</string>
+    <string name="t_fa70d3f9ff6c">सर्वर {host}</string>
     <string name="t_7b4b84d3a2d5">उससे अनलॉक करने के लिए Android की सेटिंग में फ़िंगरप्रिंट या चेहरा सेट अप करें।</string>
     <string name="t_c7f73bb54d92">सेटिंग</string>
     <string name="t_b45818b1270a">सेटअप कोड</string>

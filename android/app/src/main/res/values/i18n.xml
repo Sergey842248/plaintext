@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Account number</string>
     <string name="t_36bae31694f8">Accounts</string>
     <string name="t_81c0d915fa6d">Activity</string>
+    <string name="t_61cc55aa0453">Add</string>
     <string name="t_f90866b8ce0e">Add a device</string>
     <string name="t_99d47266ec24">Add a login</string>
     <string name="t_0545db8a5834">Add a number</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Add attachment</string>
     <string name="t_039c63152c67">Add field</string>
     <string name="t_ef0b752c71bf">Add new items</string>
+    <string name="t_f2cd7c777e16">Add section</string>
     <string name="t_5dfbd9ba8ed9">Add to Favorites</string>
     <string name="t_cb9082a114f4">Add website</string>
     <string name="t_15dc550a5f8e">Add your first login, or import from 1Password or Bitwarden.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Nobody has an account on this server yet, so yours becomes its admin.</string>
     <string name="t_7f5db066a3e9">None of the accounts already on this phone was unlocked when you added this one, so it opens with its password until one of them is unlocked alongside it. After that, it opens like the others.</string>
     <string name="t_e45714907316">Not now</string>
+    <string name="t_4e2ee04cd59f">Not reachable</string>
     <string name="t_81d65407824d">Not sure? The wand next to the eye suggests one that’s easy to remember.</string>
     <string name="t_962b7bbdde4f">Not used yet</string>
     <string name="t_fbc0fa8650f1">Not verified</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Server</string>
     <string name="t_b06792894d44">Server address</string>
     <string name="t_d957c3aa8cbc">Server admin</string>
+    <string name="t_2546318d7620">Server version</string>
+    <string name="t_fa70d3f9ff6c">Server {host}</string>
     <string name="t_7b4b84d3a2d5">Set up a fingerprint or face in Android\'s settings to unlock with it.</string>
     <string name="t_c7f73bb54d92">Settings</string>
     <string name="t_b45818b1270a">Setup code</string>

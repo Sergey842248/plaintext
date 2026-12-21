@@ -408,7 +408,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Share-link page address setting | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | — | ✓ | The web app (and the extension's full view) links to its own server's page. CLI: `PLAINTEXT_LINK_PAGE`. |
 | Website icons (brand logos, site icons, the setting) | #1737 | #1737 | #1737 | #1745 | ✓ | ✓ | ✓ | ✓ | — | The web app and the extension have the built-in logos only, and so no setting: a browser can't check where a site's name resolves or keep its cookies out before asking it for an icon, as DESIGN.md "Website icons" requires. Paired with Linux or Windows the extension gets each row's logo from the app. Paired with the Mac it shows monograms until that app sends each row's logo (#1737), and Safari's until the Mac app also answers `brandTile`, passed on to it by lib/app.js (Safari's extension has no WebAssembly). No icons in a terminal. |
 | Send feedback | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
-| About: server version and post-quantum note | ✓ | ✓ | ✓ | #1749 | ✓ | ✓ | ✓ | ✓ | ✓ | The Apple apps, Windows, Linux, the web app, the extension's full view and the CLI (`whoami`) show each server's version. |
+| About: server version and post-quantum note | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every app (the extension in its full view) and the CLI (`whoami`) show each server's version. |
 | Admin: People (invite, disable) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
@@ -422,7 +422,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | One-time code with countdown and next code | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Paired with a desktop app, the popup previews the next code only when the app sends it (its releases after 0.1.12). |
 | Add a one-time code by scanning its QR | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: takes the pasted `otpauth://` link. |
 | Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `add --kind K` starts from the kind's template, and `--field` fills its fields by label. |
-| Add fields and sections in the editor | ✓ | ✓ | ✓ | #1749 | ✓ | ✓ | ✓ | ✓ | ✓ | The Apple apps, Windows, Linux, the web app, the extension's full view and the CLI (`--field 'Section/label=value'`) add a new section; the others put new fields in the last one. |
+| Add fields and sections in the editor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every app (the extension in its full view) and the CLI (`--field 'Section/label=value'`) add a new section. |
 | Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |

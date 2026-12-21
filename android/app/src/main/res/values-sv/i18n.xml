@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Kontonummer</string>
     <string name="t_36bae31694f8">Konton</string>
     <string name="t_81c0d915fa6d">Aktivitet</string>
+    <string name="t_61cc55aa0453">Lägg till</string>
     <string name="t_f90866b8ce0e">Lägg till en enhet</string>
     <string name="t_99d47266ec24">Lägg till en inloggning</string>
     <string name="t_0545db8a5834">Lägg till en siffra</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Lägg till bilaga</string>
     <string name="t_039c63152c67">Lägg till fält</string>
     <string name="t_ef0b752c71bf">Lägg till nya objekt</string>
+    <string name="t_f2cd7c777e16">Lägg till avsnitt</string>
     <string name="t_5dfbd9ba8ed9">Lägg till i favoriter</string>
     <string name="t_cb9082a114f4">Lägg till webbplats</string>
     <string name="t_15dc550a5f8e">Lägg till din första inloggning eller importera från 1Password eller Bitwarden.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Ingen har ett konto på den här servern än, så ditt blir dess administratör.</string>
     <string name="t_7f5db066a3e9">Inget av kontona som redan finns på telefonen var upplåst när du lade till det här, så det öppnas med sitt lösenord tills något av dem låses upp samtidigt. Efter det öppnas det som de andra.</string>
     <string name="t_e45714907316">Inte nu</string>
+    <string name="t_4e2ee04cd59f">Går inte att nå</string>
     <string name="t_81d65407824d">Osäker? Trollstaven bredvid ögat föreslår ett som är lätt att minnas.</string>
     <string name="t_962b7bbdde4f">Inte använd än</string>
     <string name="t_fbc0fa8650f1">Inte verifierad</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Server</string>
     <string name="t_b06792894d44">Serveradress</string>
     <string name="t_d957c3aa8cbc">Serveradministration</string>
+    <string name="t_2546318d7620">Serverversion</string>
+    <string name="t_fa70d3f9ff6c">Server {host}</string>
     <string name="t_7b4b84d3a2d5">Konfigurera ett fingeravtryck eller ansikte i Androids inställningar för att låsa upp med det.</string>
     <string name="t_c7f73bb54d92">Inställningar</string>
     <string name="t_b45818b1270a">Konfigurationskod</string>

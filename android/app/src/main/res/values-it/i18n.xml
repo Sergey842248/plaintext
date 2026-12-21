@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Numero di conto</string>
     <string name="t_36bae31694f8">Account</string>
     <string name="t_81c0d915fa6d">Attività</string>
+    <string name="t_61cc55aa0453">Aggiungi</string>
     <string name="t_f90866b8ce0e">Aggiungi un dispositivo</string>
     <string name="t_99d47266ec24">Aggiungi un login</string>
     <string name="t_0545db8a5834">Aggiungi un numero</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Aggiungi allegato</string>
     <string name="t_039c63152c67">Aggiungi campo</string>
     <string name="t_ef0b752c71bf">Aggiungi nuovi elementi</string>
+    <string name="t_f2cd7c777e16">Aggiungi sezione</string>
     <string name="t_5dfbd9ba8ed9">Aggiungi ai preferiti</string>
     <string name="t_cb9082a114f4">Aggiungi sito web</string>
     <string name="t_15dc550a5f8e">Aggiungi il tuo primo login, oppure importa da 1Password o Bitwarden.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Nessuno ha ancora un account su questo server, quindi il tuo ne diventa l’amministratore.</string>
     <string name="t_7f5db066a3e9">Nessuno degli account già presenti su questo telefono era sbloccato quando hai aggiunto questo, quindi si apre con la sua password finché uno di loro non viene sbloccato insieme a lui. Dopodiché si apre come gli altri.</string>
     <string name="t_e45714907316">Non ora</string>
+    <string name="t_4e2ee04cd59f">Non raggiungibile</string>
     <string name="t_81d65407824d">Non sai quale scegliere? La bacchetta accanto all’occhio ne suggerisce una facile da ricordare.</string>
     <string name="t_962b7bbdde4f">Non ancora usato</string>
     <string name="t_fbc0fa8650f1">Non verificato</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Server</string>
     <string name="t_b06792894d44">Indirizzo del server</string>
     <string name="t_d957c3aa8cbc">Amministrazione del server</string>
+    <string name="t_2546318d7620">Versione del server</string>
+    <string name="t_fa70d3f9ff6c">Server {host}</string>
     <string name="t_7b4b84d3a2d5">Configura un’impronta digitale o il riconoscimento del volto nelle impostazioni di Android per usarli per lo sblocco.</string>
     <string name="t_c7f73bb54d92">Impostazioni</string>
     <string name="t_b45818b1270a">Codice di configurazione</string>

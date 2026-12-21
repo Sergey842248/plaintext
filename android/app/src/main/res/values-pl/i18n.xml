@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Numer konta</string>
     <string name="t_36bae31694f8">Konta</string>
     <string name="t_81c0d915fa6d">Aktywność</string>
+    <string name="t_61cc55aa0453">Dodaj</string>
     <string name="t_f90866b8ce0e">Dodaj urządzenie</string>
     <string name="t_99d47266ec24">Dodaj dane logowania</string>
     <string name="t_0545db8a5834">Dodaj liczbę</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Dodaj załącznik</string>
     <string name="t_039c63152c67">Dodaj pole</string>
     <string name="t_ef0b752c71bf">Dodawaj nowe elementy</string>
+    <string name="t_f2cd7c777e16">Dodaj sekcję</string>
     <string name="t_5dfbd9ba8ed9">Dodaj do ulubionych</string>
     <string name="t_cb9082a114f4">Dodaj stronę</string>
     <string name="t_15dc550a5f8e">Dodaj pierwsze dane logowania albo zaimportuj je z 1Password lub Bitwarden.</string>
@@ -400,6 +402,7 @@
     <string name="t_26b6d7858054">Nikt nie ma jeszcze konta na tym serwerze, więc Twoje zostanie kontem administratora.</string>
     <string name="t_7f5db066a3e9">Gdy dodano to konto, żadne z kont, które były już na tym telefonie, nie było odblokowane, więc otwiera się ono własnym hasłem, dopóki jedno z nich nie zostanie odblokowane razem z nim. Potem będzie się otwierać jak pozostałe.</string>
     <string name="t_e45714907316">Nie teraz</string>
+    <string name="t_4e2ee04cd59f">Niedostępny</string>
     <string name="t_81d65407824d">Nie wiesz jakie? Różdżka obok oka zaproponuje hasło łatwe do zapamiętania.</string>
     <string name="t_962b7bbdde4f">Jeszcze nieużywany</string>
     <string name="t_fbc0fa8650f1">Nie zweryfikowano</string>
@@ -587,6 +590,8 @@
     <string name="t_cb0cb170d106">Serwer</string>
     <string name="t_b06792894d44">Adres serwera</string>
     <string name="t_d957c3aa8cbc">Administracja serwerem</string>
+    <string name="t_2546318d7620">Wersja serwera</string>
+    <string name="t_fa70d3f9ff6c">Serwer {host}</string>
     <string name="t_7b4b84d3a2d5">Skonfiguruj odcisk palca lub twarz w ustawieniach Androida, aby odblokowywać w ten sposób.</string>
     <string name="t_c7f73bb54d92">Ustawienia</string>
     <string name="t_b45818b1270a">Kod konfiguracji</string>

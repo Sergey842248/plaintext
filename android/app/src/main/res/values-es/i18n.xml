@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Número de cuenta</string>
     <string name="t_36bae31694f8">Cuentas</string>
     <string name="t_81c0d915fa6d">Actividad</string>
+    <string name="t_61cc55aa0453">Añadir</string>
     <string name="t_f90866b8ce0e">Añadir un dispositivo</string>
     <string name="t_99d47266ec24">Añadir una credencial</string>
     <string name="t_0545db8a5834">Añadir un número</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Añadir archivo adjunto</string>
     <string name="t_039c63152c67">Añadir campo</string>
     <string name="t_ef0b752c71bf">Añadir elementos nuevos</string>
+    <string name="t_f2cd7c777e16">Añadir sección</string>
     <string name="t_5dfbd9ba8ed9">Añadir a Favoritos</string>
     <string name="t_cb9082a114f4">Añadir sitio web</string>
     <string name="t_15dc550a5f8e">Añade tu primera credencial o importa desde 1Password o Bitwarden.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Nadie tiene todavía una cuenta en este servidor, así que la tuya será la de administrador.</string>
     <string name="t_7f5db066a3e9">Ninguna de las cuentas que ya estaban en este teléfono estaba desbloqueada cuando añadiste esta, así que se abre con su contraseña hasta que una de ellas se desbloquee junto con ella. Después, se abre como las demás.</string>
     <string name="t_e45714907316">Ahora no</string>
+    <string name="t_4e2ee04cd59f">Sin conexión</string>
     <string name="t_81d65407824d">¿No se te ocurre ninguna? La varita junto al ojo te sugiere una fácil de recordar.</string>
     <string name="t_962b7bbdde4f">Sin usar todavía</string>
     <string name="t_fbc0fa8650f1">Sin verificar</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Servidor</string>
     <string name="t_b06792894d44">Dirección del servidor</string>
     <string name="t_d957c3aa8cbc">Administración del servidor</string>
+    <string name="t_2546318d7620">Versión del servidor</string>
+    <string name="t_fa70d3f9ff6c">Servidor {host}</string>
     <string name="t_7b4b84d3a2d5">Configura una huella digital o tu rostro en la configuración de Android para desbloquear con ellos.</string>
     <string name="t_c7f73bb54d92">Configuración</string>
     <string name="t_b45818b1270a">Código de configuración</string>

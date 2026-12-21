@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Номер рахунку</string>
     <string name="t_36bae31694f8">Облікові записи</string>
     <string name="t_81c0d915fa6d">Активність</string>
+    <string name="t_61cc55aa0453">Додати</string>
     <string name="t_f90866b8ce0e">Додати пристрій</string>
     <string name="t_99d47266ec24">Додати логін</string>
     <string name="t_0545db8a5834">Додати число</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Додати вкладення</string>
     <string name="t_039c63152c67">Додати поле</string>
     <string name="t_ef0b752c71bf">Додавати нові записи</string>
+    <string name="t_f2cd7c777e16">Додати розділ</string>
     <string name="t_5dfbd9ba8ed9">Додати в обране</string>
     <string name="t_cb9082a114f4">Додати вебсайт</string>
     <string name="t_15dc550a5f8e">Додайте перший логін або імпортуйте дані з 1Password чи Bitwarden.</string>
@@ -400,6 +402,7 @@
     <string name="t_26b6d7858054">На цьому сервері ще немає облікових записів, тож ваш стане адміністратором.</string>
     <string name="t_7f5db066a3e9">Коли ви додали цей обліковий запис, жоден з облікових записів, що вже були на цьому телефоні, не був розблокований, тож він відкривається власним паролем, доки один із них не буде розблоковано разом із ним. Після цього він відкриватиметься, як інші.</string>
     <string name="t_e45714907316">Не зараз</string>
+    <string name="t_4e2ee04cd59f">Недоступний</string>
     <string name="t_81d65407824d">Не знаєте, який вибрати? Чарівна паличка поруч з оком запропонує пароль, який легко запам’ятати.</string>
     <string name="t_962b7bbdde4f">Ще не використовувався</string>
     <string name="t_fbc0fa8650f1">Не перевірено</string>
@@ -587,6 +590,8 @@
     <string name="t_cb0cb170d106">Сервер</string>
     <string name="t_b06792894d44">Адреса сервера</string>
     <string name="t_d957c3aa8cbc">Адміністрування сервера</string>
+    <string name="t_2546318d7620">Версія сервера</string>
+    <string name="t_fa70d3f9ff6c">Сервер {host}</string>
     <string name="t_7b4b84d3a2d5">Налаштуйте відбиток пальця або обличчя в налаштуваннях Android, щоб розблоковувати з їхньою допомогою.</string>
     <string name="t_c7f73bb54d92">Налаштування</string>
     <string name="t_b45818b1270a">Код налаштування</string>

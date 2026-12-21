@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Hesap numarası</string>
     <string name="t_36bae31694f8">Hesaplar</string>
     <string name="t_81c0d915fa6d">Etkinlik</string>
+    <string name="t_61cc55aa0453">Ekle</string>
     <string name="t_f90866b8ce0e">Cihaz ekle</string>
     <string name="t_99d47266ec24">Giriş bilgisi ekle</string>
     <string name="t_0545db8a5834">Sayı ekle</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Ek ekle</string>
     <string name="t_039c63152c67">Alan ekle</string>
     <string name="t_ef0b752c71bf">Yeni öğe ekle</string>
+    <string name="t_f2cd7c777e16">Bölüm ekle</string>
     <string name="t_5dfbd9ba8ed9">Favorilere ekle</string>
     <string name="t_cb9082a114f4">Web sitesi ekle</string>
     <string name="t_15dc550a5f8e">İlk giriş bilginizi ekleyin ya da 1Password veya Bitwarden’dan içe aktarın.</string>
@@ -394,6 +396,7 @@
     <string name="t_26b6d7858054">Bu sunucuda henüz kimsenin hesabı yok, bu yüzden sizinki yönetici hesabı olur.</string>
     <string name="t_7f5db066a3e9">Bu hesabı eklediğinizde bu telefonda zaten bulunan hesapların hiçbirinin kilidi açık değildi, bu yüzden onlardan birinin kilidi bununla birlikte açılana kadar bu hesap parolasıyla açılır. Ondan sonra diğerleri gibi açılır.</string>
     <string name="t_e45714907316">Şimdi değil</string>
+    <string name="t_4e2ee04cd59f">Ulaşılamıyor</string>
     <string name="t_81d65407824d">Emin değil misiniz? Gözün yanındaki sihirli değnek, hatırlaması kolay bir parola önerir.</string>
     <string name="t_962b7bbdde4f">Henüz kullanılmadı</string>
     <string name="t_fbc0fa8650f1">Doğrulanmadı</string>
@@ -577,6 +580,8 @@
     <string name="t_cb0cb170d106">Sunucu</string>
     <string name="t_b06792894d44">Sunucu adresi</string>
     <string name="t_d957c3aa8cbc">Sunucu yönetimi</string>
+    <string name="t_2546318d7620">Sunucu sürümü</string>
+    <string name="t_fa70d3f9ff6c">Sunucu {host}</string>
     <string name="t_7b4b84d3a2d5">Parmak izi veya yüzle kilit açmak için Android ayarlarında bir parmak izi veya yüz ayarlayın.</string>
     <string name="t_c7f73bb54d92">Ayarlar</string>
     <string name="t_b45818b1270a">Kurulum kodu</string>

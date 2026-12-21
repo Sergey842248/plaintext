@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.snapshotFlow
@@ -172,6 +173,27 @@ fun SettingsScreen() {
             Group {
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t("Version"), color = P.fg, modifier = Modifier.weight(1f)); Text(BuildConfig.VERSION_NAME, color = P.muted)
+                }
+                // Each server's version (`/v1/info`): absent while checking, null when it didn't answer.
+                val servers = model.known.map { it.server }.distinct().sorted()
+                var versions by remember { mutableStateOf(mapOf<String, String?>()) }
+                LaunchedEffect(servers) {
+                    // A retry says "Checking…" again while it runs.
+                    versions = versions.filterValues { it != null }
+                    servers.filter { it !in versions }.forEach { s ->
+                        launch {
+                            val v = runCatching { model.call { serverInfo(s) }.version }.getOrNull()
+                            // A newer run took over: this one's failure isn't its answer.
+                            ensureActive()
+                            versions = versions + (s to v)
+                        }
+                    }
+                }
+                servers.forEach { s ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (servers.size > 1) t("Server {host}", "host" to s.substringAfter("://")) else t("Server version"), color = P.fg, modifier = Modifier.weight(1f))
+                        Text(if (s in versions) versions[s] ?: t("Not reachable") else t("Checking…"), color = P.muted)
+                    }
                 }
                 NavRow(t("Send feedback…")) { model.sendFeedback() }
                 NavRow(t("Source code")) { openUrl(context, "https://github.com/backmeupplz/plaintext") }

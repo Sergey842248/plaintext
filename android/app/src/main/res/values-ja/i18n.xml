@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">口座番号</string>
     <string name="t_36bae31694f8">アカウント</string>
     <string name="t_81c0d915fa6d">アクティビティ</string>
+    <string name="t_61cc55aa0453">追加</string>
     <string name="t_f90866b8ce0e">デバイスを追加</string>
     <string name="t_99d47266ec24">ログインを追加</string>
     <string name="t_0545db8a5834">数字を追加</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">添付ファイルを追加</string>
     <string name="t_039c63152c67">フィールドを追加</string>
     <string name="t_ef0b752c71bf">新しいアイテムを追加</string>
+    <string name="t_f2cd7c777e16">セクションを追加</string>
     <string name="t_5dfbd9ba8ed9">お気に入りに追加</string>
     <string name="t_cb9082a114f4">ウェブサイトを追加</string>
     <string name="t_15dc550a5f8e">最初のログインを追加するか、1PasswordやBitwardenから読み込んでください。</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">このサーバーにはまだアカウントがないため、あなたのアカウントが管理者になります。</string>
     <string name="t_7f5db066a3e9">このアカウントを追加したとき、このスマートフォンにあるほかのアカウントはどれもロック解除されていませんでした。そのため、いずれかが一緒にロック解除されるまで、このアカウントはパスワードで開きます。その後は、ほかのアカウントと同じように開きます。</string>
     <string name="t_e45714907316">今はしない</string>
+    <string name="t_4e2ee04cd59f">接続できません</string>
     <string name="t_81d65407824d">迷ったら、目のアイコンの隣にある魔法の杖が覚えやすいパスワードを提案します。</string>
     <string name="t_962b7bbdde4f">未使用</string>
     <string name="t_fbc0fa8650f1">未確認</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">サーバー</string>
     <string name="t_b06792894d44">サーバーのアドレス</string>
     <string name="t_d957c3aa8cbc">サーバー管理</string>
+    <string name="t_2546318d7620">サーバーのバージョン</string>
+    <string name="t_fa70d3f9ff6c">サーバー（{host}）</string>
     <string name="t_7b4b84d3a2d5">指紋や顔でロックを解除するには、Androidの設定で指紋か顔を登録してください。</string>
     <string name="t_c7f73bb54d92">設定</string>
     <string name="t_b45818b1270a">セットアップコード</string>

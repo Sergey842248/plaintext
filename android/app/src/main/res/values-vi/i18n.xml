@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Số tài khoản</string>
     <string name="t_36bae31694f8">Tài khoản</string>
     <string name="t_81c0d915fa6d">Hoạt động</string>
+    <string name="t_61cc55aa0453">Thêm</string>
     <string name="t_f90866b8ce0e">Thêm thiết bị</string>
     <string name="t_99d47266ec24">Thêm thông tin đăng nhập</string>
     <string name="t_0545db8a5834">Thêm một chữ số</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Thêm tệp đính kèm</string>
     <string name="t_039c63152c67">Thêm trường</string>
     <string name="t_ef0b752c71bf">Thêm mục mới</string>
+    <string name="t_f2cd7c777e16">Thêm phần</string>
     <string name="t_5dfbd9ba8ed9">Thêm vào mục ưa thích</string>
     <string name="t_cb9082a114f4">Thêm trang web</string>
     <string name="t_15dc550a5f8e">Thêm thông tin đăng nhập đầu tiên, hoặc nhập từ 1Password hay Bitwarden.</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">Chưa ai có tài khoản trên máy chủ này, nên tài khoản của bạn sẽ là quản trị viên.</string>
     <string name="t_7f5db066a3e9">Khi bạn thêm tài khoản này, không tài khoản nào có sẵn trên điện thoại đang được mở khóa, nên tài khoản này sẽ mở bằng mật khẩu riêng cho đến khi một trong số chúng được mở khóa cùng lúc với nó. Sau đó, tài khoản này sẽ mở giống như các tài khoản khác.</string>
     <string name="t_e45714907316">Để sau</string>
+    <string name="t_4e2ee04cd59f">Không kết nối được</string>
     <string name="t_81d65407824d">Chưa chắc? Cây đũa phép cạnh biểu tượng con mắt sẽ gợi ý một mật khẩu dễ nhớ.</string>
     <string name="t_962b7bbdde4f">Chưa dùng</string>
     <string name="t_fbc0fa8650f1">Chưa xác minh</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">Máy chủ</string>
     <string name="t_b06792894d44">Địa chỉ máy chủ</string>
     <string name="t_d957c3aa8cbc">Quản trị máy chủ</string>
+    <string name="t_2546318d7620">Phiên bản máy chủ</string>
+    <string name="t_fa70d3f9ff6c">Máy chủ {host}</string>
     <string name="t_7b4b84d3a2d5">Hãy thiết lập vân tay hoặc khuôn mặt trong phần cài đặt của Android để mở khóa bằng nó.</string>
     <string name="t_c7f73bb54d92">Cài đặt</string>
     <string name="t_b45818b1270a">Mã thiết lập</string>

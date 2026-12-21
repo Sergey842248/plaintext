@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">Nomor rekening</string>
     <string name="t_36bae31694f8">Akun</string>
     <string name="t_81c0d915fa6d">Aktivitas</string>
+    <string name="t_61cc55aa0453">Tambahkan</string>
     <string name="t_f90866b8ce0e">Tambahkan perangkat</string>
     <string name="t_99d47266ec24">Tambahkan info masuk</string>
     <string name="t_0545db8a5834">Tambahkan angka</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">Tambahkan lampiran</string>
     <string name="t_039c63152c67">Tambahkan kolom</string>
     <string name="t_ef0b752c71bf">Tambah item baru</string>
+    <string name="t_f2cd7c777e16">Tambahkan bagian</string>
     <string name="t_5dfbd9ba8ed9">Tambahkan ke Favorit</string>
     <string name="t_cb9082a114f4">Tambahkan situs web</string>
     <string name="t_15dc550a5f8e">Tambahkan info masuk pertama Anda, atau impor dari 1Password atau Bitwarden.</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">Belum ada yang punya akun di server ini, jadi akun Anda akan menjadi admin-nya.</string>
     <string name="t_7f5db066a3e9">Saat Anda menambahkan akun ini, tidak ada akun lain di ponsel ini yang kuncinya sedang terbuka, jadi akun ini dibuka dengan kata sandinya sampai salah satu akun itu dibuka kuncinya bersamaan dengannya. Setelah itu, akun ini terbuka seperti yang lain.</string>
     <string name="t_e45714907316">Nanti saja</string>
+    <string name="t_4e2ee04cd59f">Tidak dapat dijangkau</string>
     <string name="t_81d65407824d">Belum yakin? Tongkat ajaib di sebelah ikon mata akan menyarankan kata sandi yang mudah diingat.</string>
     <string name="t_962b7bbdde4f">Belum dipakai</string>
     <string name="t_fbc0fa8650f1">Belum diverifikasi</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">Server</string>
     <string name="t_b06792894d44">Alamat server</string>
     <string name="t_d957c3aa8cbc">Admin server</string>
+    <string name="t_2546318d7620">Versi server</string>
+    <string name="t_fa70d3f9ff6c">Server {host}</string>
     <string name="t_7b4b84d3a2d5">Siapkan sidik jari atau wajah di pengaturan Android untuk membuka kunci dengannya.</string>
     <string name="t_c7f73bb54d92">Pengaturan</string>
     <string name="t_b45818b1270a">Kode penyiapan</string>

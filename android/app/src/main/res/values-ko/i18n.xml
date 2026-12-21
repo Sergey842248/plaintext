@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">계좌 번호</string>
     <string name="t_36bae31694f8">계정</string>
     <string name="t_81c0d915fa6d">활동</string>
+    <string name="t_61cc55aa0453">추가</string>
     <string name="t_f90866b8ce0e">기기 추가</string>
     <string name="t_99d47266ec24">로그인 정보 추가</string>
     <string name="t_0545db8a5834">숫자 추가</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">첨부 파일 추가</string>
     <string name="t_039c63152c67">필드 추가</string>
     <string name="t_ef0b752c71bf">새 항목 추가</string>
+    <string name="t_f2cd7c777e16">섹션 추가</string>
     <string name="t_5dfbd9ba8ed9">즐겨찾기에 추가</string>
     <string name="t_cb9082a114f4">웹사이트 추가</string>
     <string name="t_15dc550a5f8e">첫 로그인 정보를 추가하거나 1Password 또는 Bitwarden에서 가져오세요.</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">이 서버에는 아직 계정이 없어서 내 계정이 관리자가 돼요.</string>
     <string name="t_7f5db066a3e9">이 계정을 추가할 때 이 휴대폰에 있던 계정 중 잠금 해제된 계정이 없었어요. 그래서 그중 하나가 함께 잠금 해제될 때까지 이 계정은 비밀번호로 열려요. 그 후에는 다른 계정과 똑같이 열려요.</string>
     <string name="t_e45714907316">나중에</string>
+    <string name="t_4e2ee04cd59f">연결할 수 없음</string>
     <string name="t_81d65407824d">고민되나요? 눈 아이콘 옆의 요술봉이 기억하기 쉬운 비밀번호를 추천해 줘요.</string>
     <string name="t_962b7bbdde4f">아직 사용 안 함</string>
     <string name="t_fbc0fa8650f1">확인되지 않음</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">서버</string>
     <string name="t_b06792894d44">서버 주소</string>
     <string name="t_d957c3aa8cbc">서버 관리</string>
+    <string name="t_2546318d7620">서버 버전</string>
+    <string name="t_fa70d3f9ff6c">서버 {host}</string>
     <string name="t_7b4b84d3a2d5">지문이나 얼굴로 잠금 해제하려면 Android 설정에서 지문이나 얼굴을 등록하세요.</string>
     <string name="t_c7f73bb54d92">설정</string>
     <string name="t_b45818b1270a">설정 코드</string>

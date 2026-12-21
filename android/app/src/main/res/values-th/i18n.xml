@@ -22,6 +22,7 @@
     <string name="t_25d74dd58e6d">เลขที่บัญชี</string>
     <string name="t_36bae31694f8">บัญชี</string>
     <string name="t_81c0d915fa6d">กิจกรรม</string>
+    <string name="t_61cc55aa0453">เพิ่ม</string>
     <string name="t_f90866b8ce0e">เพิ่มอุปกรณ์</string>
     <string name="t_99d47266ec24">เพิ่มข้อมูลเข้าสู่ระบบ</string>
     <string name="t_0545db8a5834">เพิ่มตัวเลข</string>
@@ -31,6 +32,7 @@
     <string name="t_8577cafbeb48">เพิ่มไฟล์แนบ</string>
     <string name="t_039c63152c67">เพิ่มช่อง</string>
     <string name="t_ef0b752c71bf">เพิ่มรายการใหม่</string>
+    <string name="t_f2cd7c777e16">เพิ่มส่วน</string>
     <string name="t_5dfbd9ba8ed9">เพิ่มในรายการโปรด</string>
     <string name="t_cb9082a114f4">เพิ่มเว็บไซต์</string>
     <string name="t_15dc550a5f8e">เพิ่มข้อมูลเข้าสู่ระบบรายการแรก หรือนำเข้าจาก 1Password หรือ Bitwarden</string>
@@ -391,6 +393,7 @@
     <string name="t_26b6d7858054">ยังไม่มีใครมีบัญชีบนเซิร์ฟเวอร์นี้ บัญชีของคุณจึงจะเป็นผู้ดูแลระบบ</string>
     <string name="t_7f5db066a3e9">ตอนที่คุณเพิ่มบัญชีนี้ ไม่มีบัญชีใดที่อยู่ในโทรศัพท์เครื่องนี้ก่อนแล้วถูกปลดล็อกอยู่ บัญชีนี้จึงเปิดด้วยรหัสผ่านของตัวเองจนกว่าจะมีบัญชีใดบัญชีหนึ่งในนั้นปลดล็อกพร้อมกัน หลังจากนั้นบัญชีนี้จะเปิดได้เหมือนบัญชีอื่นๆ</string>
     <string name="t_e45714907316">ไว้ทีหลัง</string>
+    <string name="t_4e2ee04cd59f">ติดต่อไม่ได้</string>
     <string name="t_81d65407824d">ไม่แน่ใจใช่ไหม ไม้กายสิทธิ์ข้างรูปดวงตาจะแนะนำรหัสผ่านที่จำง่ายให้</string>
     <string name="t_962b7bbdde4f">ยังไม่เคยใช้</string>
     <string name="t_fbc0fa8650f1">ยังไม่ได้ยืนยัน</string>
@@ -572,6 +575,8 @@
     <string name="t_cb0cb170d106">เซิร์ฟเวอร์</string>
     <string name="t_b06792894d44">ที่อยู่เซิร์ฟเวอร์</string>
     <string name="t_d957c3aa8cbc">ผู้ดูแลเซิร์ฟเวอร์</string>
+    <string name="t_2546318d7620">เวอร์ชันเซิร์ฟเวอร์</string>
+    <string name="t_fa70d3f9ff6c">เซิร์ฟเวอร์ {host}</string>
     <string name="t_7b4b84d3a2d5">ตั้งค่าลายนิ้วมือหรือใบหน้าในการตั้งค่า Android เพื่อใช้ปลดล็อก</string>
     <string name="t_c7f73bb54d92">การตั้งค่า</string>
     <string name="t_b45818b1270a">รหัสตั้งค่า</string>
