@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">Favorit</string>
     <string name="t_c8d7677e1949">Masukan</string>
     <string name="t_c326a4660b67">Kolom</string>
+    <string name="t_99b8e3efa3ef">Isi kartu</string>
+    <string name="t_eb1e8a64b950">Isi identitas</string>
     <string name="t_f29b0cde878b">Isi dan ingat</string>
     <string name="t_512cb39a3bd5">Isi ke {name}</string>
     <string name="t_a92b3e05f033">Isi sekali ini</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">Tidak ada aplikasi di ponsel ini yang dapat membuka halaman pembayaran. Pasang browser web, lalu coba lagi.</string>
     <string name="t_d11542c5f7ce">Tidak ada aplikasi di ponsel ini yang dapat membuka halaman langganan. Pasang browser web, lalu coba lagi.</string>
     <string name="t_6659efcd33cb">Tidak ada aplikasi di ponsel ini yang menawarkan kata sandinya untuk diimpor. Perbarui pengelola kata sandi lama Anda, atau ekspor file darinya dan pilih formatnya di atas.</string>
+    <string name="t_18bc5502b637">Belum ada kartu yang disimpan di Plaintext.</string>
+    <string name="t_cd1cce0f260a">Belum ada identitas yang disimpan di Plaintext.</string>
     <string name="t_4eeecae294d4">Belum ada info masuk dengan kode sekali pakai yang disimpan untuk {name}. Cari untuk mengisi info masuk lain.</string>
     <string name="t_982419b33724">Tidak ada aplikasi email yang terbuka, jadi alamat dan detailnya disalin: tempel ke email.</string>
     <string name="t_50224ddd712e">Tanpa kursi</string>

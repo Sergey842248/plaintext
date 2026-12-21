@@ -836,6 +836,7 @@ class Model(val context: Context) {
         }
         epoch++
         abandonSetup()
+        noteAutofillKinds()
         // Without a stored session the next unlock signs in again, so end these.
         core.lock(!sessionsStored)
         clearScreen()
@@ -919,9 +920,20 @@ class Model(val context: Context) {
 
     // ----- Data -----
 
+    /**
+     * What Autofill may fill while locked ([Vault.autofillKinds]), as it is now: on each reload (an edit, a sync) and
+     * at the lock. With an account still locked, whose cards it can't see, it only adds to what was known.
+     */
+    fun noteAutofillKinds() {
+        if (locked) return
+        val now = setOf("card", "identity").filter { core.autofillProfiles(it).isNotEmpty() }.toSet()
+        vault.autofillKinds = if (lockedAccounts.isEmpty()) now else vault.autofillKinds?.let { it + now } ?: return
+    }
+
     /** Re-read lists from Rust's in-memory copies: cheap, no network. */
     fun reload() {
         accounts = core.accounts()
+        noteAutofillKinds()
         // The dialog describes the warning it opened on: one that now reads differently
         // (no longer shared, say) or is gone needs a new review.
         reviewing?.let { r -> if (warning(r.account, r.vault) != r.warning) reviewing = null }

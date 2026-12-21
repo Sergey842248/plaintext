@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">我的最愛</string>
     <string name="t_c8d7677e1949">意見回饋</string>
     <string name="t_c326a4660b67">欄位</string>
+    <string name="t_99b8e3efa3ef">填入信用卡</string>
+    <string name="t_eb1e8a64b950">填入身分</string>
     <string name="t_f29b0cde878b">填入並記住</string>
     <string name="t_512cb39a3bd5">填入到 {name}</string>
     <string name="t_a92b3e05f033">只填入這一次</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">這支手機上沒有應用程式能開啟付款頁面。請安裝網頁瀏覽器，然後再試一次。</string>
     <string name="t_d11542c5f7ce">這支手機上沒有應用程式能開啟訂閱頁面。請安裝網頁瀏覽器，然後再試一次。</string>
     <string name="t_6659efcd33cb">這支手機上沒有應用程式提供可匯入的密碼。請更新你的舊密碼管理工具，或從中匯出檔案，並在上方選擇它的格式。</string>
+    <string name="t_18bc5502b637">Plaintext 中還沒有儲存任何信用卡。</string>
+    <string name="t_cd1cce0f260a">Plaintext 中還沒有儲存任何身分。</string>
     <string name="t_4eeecae294d4">還沒有為 {name} 儲存含一次性驗證碼的登入資料。可以搜尋並填入其他登入資料。</string>
     <string name="t_982419b33724">沒有開啟郵件應用程式，所以已複製地址和詳細資料：請將它們貼到電子郵件中。</string>
     <string name="t_50224ddd712e">無席位</string>

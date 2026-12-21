@@ -66,6 +66,13 @@
             android:taskAffinity=""
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".AutofillProfileActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize" />
         <!-- Credential Manager (Android 14+): passkeys and logins in the system's sign-in sheet. Locked, it only offers to unlock. -->
         <service
             android:name=".PlaintextCredentials"

@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoritos</string>
     <string name="t_c8d7677e1949">Comentários</string>
     <string name="t_c326a4660b67">Campo</string>
+    <string name="t_99b8e3efa3ef">Preencher um cartão</string>
+    <string name="t_eb1e8a64b950">Preencher uma identidade</string>
     <string name="t_f29b0cde878b">Preencher e memorizar</string>
     <string name="t_512cb39a3bd5">Preencher em {name}</string>
     <string name="t_a92b3e05f033">Preencher só desta vez</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Nenhuma aplicação neste telemóvel consegue abrir a página de pagamento. Instale um navegador e tente novamente.</string>
     <string name="t_d11542c5f7ce">Nenhuma aplicação neste telemóvel consegue abrir a página da subscrição. Instale um navegador e tente novamente.</string>
     <string name="t_6659efcd33cb">Nenhuma aplicação neste telemóvel disponibiliza as suas palavras-passe para importação. Atualize o seu gestor de palavras-passe antigo, ou exporte dele um ficheiro e escolha o respetivo formato acima.</string>
+    <string name="t_18bc5502b637">Ainda não há cartões guardados no Plaintext.</string>
+    <string name="t_cd1cce0f260a">Ainda não há identidades guardadas no Plaintext.</string>
     <string name="t_4eeecae294d4">Ainda não há nenhuma credencial com código de utilização única guardada para {name}. Pesquise para preencher outra credencial.</string>
     <string name="t_982419b33724">Não abriu nenhuma aplicação de email, por isso o endereço e os detalhes foram copiados: cole-os num email.</string>
     <string name="t_50224ddd712e">Sem lugar</string>

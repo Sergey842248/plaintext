@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Preferiti</string>
     <string name="t_c8d7677e1949">Feedback</string>
     <string name="t_c326a4660b67">Campo</string>
+    <string name="t_99b8e3efa3ef">Compila una carta</string>
+    <string name="t_eb1e8a64b950">Compila un’identità</string>
     <string name="t_f29b0cde878b">Compila e ricorda</string>
     <string name="t_512cb39a3bd5">Compila in {name}</string>
     <string name="t_a92b3e05f033">Compila una volta</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Nessuna app su questo telefono può aprire la pagina di pagamento. Installa un browser web, poi riprova.</string>
     <string name="t_d11542c5f7ce">Nessuna app su questo telefono può aprire la pagina dell’abbonamento. Installa un browser web, poi riprova.</string>
     <string name="t_6659efcd33cb">Nessuna app su questo telefono offre le sue password per l’importazione. Aggiorna il tuo vecchio gestore di password, oppure esporta un file da lì e scegli il suo formato qui sopra.</string>
+    <string name="t_18bc5502b637">Non ci sono ancora carte salvate in Plaintext.</string>
+    <string name="t_cd1cce0f260a">Non ci sono ancora identità salvate in Plaintext.</string>
     <string name="t_4eeecae294d4">Non c’è ancora nessun login con codice monouso salvato per {name}. Cerca per compilare un altro login.</string>
     <string name="t_982419b33724">Non si è aperta nessuna app di posta, quindi l’indirizzo e i dettagli sono stati copiati: incollali in un’email.</string>
     <string name="t_50224ddd712e">Nessun posto</string>

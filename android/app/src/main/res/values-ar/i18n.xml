@@ -249,6 +249,8 @@
     <string name="t_07b3e447db02">المفضلة</string>
     <string name="t_c8d7677e1949">التعليقات</string>
     <string name="t_c326a4660b67">حقل</string>
+    <string name="t_99b8e3efa3ef">ملء بطاقة</string>
+    <string name="t_eb1e8a64b950">ملء هوية</string>
     <string name="t_f29b0cde878b">الملء والتذكّر</string>
     <string name="t_512cb39a3bd5">الملء في {name}</string>
     <string name="t_a92b3e05f033">الملء مرة واحدة</string>
@@ -454,6 +456,8 @@
     <string name="t_35dc5f2223ff">لا يوجد تطبيق على هذا الهاتف يستطيع فتح صفحة الدفع. ثبّت متصفح ويب، ثم حاول مرة أخرى.</string>
     <string name="t_d11542c5f7ce">لا يوجد تطبيق على هذا الهاتف يستطيع فتح صفحة الاشتراك. ثبّت متصفح ويب، ثم حاول مرة أخرى.</string>
     <string name="t_6659efcd33cb">لا يوجد تطبيق على هذا الهاتف يتيح استيراد كلمات مروره. حدّث مدير كلمات المرور القديم، أو صدّر ملفًا منه واختر تنسيقه في الأعلى.</string>
+    <string name="t_18bc5502b637">لا توجد بطاقات محفوظة في Plaintext بعد.</string>
+    <string name="t_cd1cce0f260a">لا توجد هويات محفوظة في Plaintext بعد.</string>
     <string name="t_4eeecae294d4">لا توجد بعد بيانات تسجيل دخول برمز لمرة واحدة محفوظة لـ {name}. ابحث لملء بيانات تسجيل دخول أخرى.</string>
     <string name="t_982419b33724">لم يُفتح أي تطبيق بريد، لذا نُسخ العنوان والتفاصيل: ألصقها في رسالة بريد إلكتروني.</string>
     <string name="t_50224ddd712e">بلا مقعد</string>

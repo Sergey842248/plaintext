@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">お気に入り</string>
     <string name="t_c8d7677e1949">フィードバック</string>
     <string name="t_c326a4660b67">フィールド</string>
+    <string name="t_99b8e3efa3ef">カードを入力</string>
+    <string name="t_eb1e8a64b950">個人情報を入力</string>
     <string name="t_f29b0cde878b">入力して記憶</string>
     <string name="t_512cb39a3bd5">{name}に入力</string>
     <string name="t_a92b3e05f033">今回のみ入力</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">このスマートフォンには支払いページを開けるアプリがありません。ウェブブラウザをインストールしてから、もう一度お試しください。</string>
     <string name="t_d11542c5f7ce">このスマートフォンにはサブスクリプションのページを開けるアプリがありません。ウェブブラウザをインストールしてから、もう一度お試しください。</string>
     <string name="t_6659efcd33cb">このスマートフォンには、パスワードを読み込み用に提供するアプリがありません。以前のパスワードマネージャーを更新するか、そこからファイルを書き出して、上で形式を選んでください。</string>
+    <string name="t_18bc5502b637">Plaintextにはまだカードが保存されていません。</string>
+    <string name="t_cd1cce0f260a">Plaintextにはまだ個人情報が保存されていません。</string>
     <string name="t_4eeecae294d4">{name}用のワンタイムコード付きログインはまだ保存されていません。検索して別のログインを入力してください。</string>
     <string name="t_982419b33724">メールアプリが開かなかったため、アドレスと詳細をコピーしました。メールに貼り付けてください。</string>
     <string name="t_50224ddd712e">席なし</string>

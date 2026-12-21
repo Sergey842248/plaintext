@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favorieten</string>
     <string name="t_c8d7677e1949">Feedback</string>
     <string name="t_c326a4660b67">Veld</string>
+    <string name="t_99b8e3efa3ef">Kaart invullen</string>
+    <string name="t_eb1e8a64b950">Identiteit invullen</string>
     <string name="t_f29b0cde878b">Invullen en onthouden</string>
     <string name="t_512cb39a3bd5">Invullen in {name}</string>
     <string name="t_a92b3e05f033">Eenmalig invullen</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Geen enkele app op deze telefoon kan de betaalpagina openen. Installeer een webbrowser en probeer het opnieuw.</string>
     <string name="t_d11542c5f7ce">Geen enkele app op deze telefoon kan de abonnementspagina openen. Installeer een webbrowser en probeer het opnieuw.</string>
     <string name="t_6659efcd33cb">Geen enkele app op deze telefoon biedt zijn wachtwoorden aan om te importeren. Werk je oude wachtwoordmanager bij, of exporteer er een bestand uit en kies hierboven het formaat ervan.</string>
+    <string name="t_18bc5502b637">Er zijn nog geen kaarten opgeslagen in Plaintext.</string>
+    <string name="t_cd1cce0f260a">Er zijn nog geen identiteiten opgeslagen in Plaintext.</string>
     <string name="t_4eeecae294d4">Er is nog geen login met een eenmalige code opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
     <string name="t_982419b33724">Er is geen mail-app geopend, dus het adres en de gegevens zijn gekopieerd: plak ze in een e-mail.</string>
     <string name="t_50224ddd712e">Geen plaats</string>

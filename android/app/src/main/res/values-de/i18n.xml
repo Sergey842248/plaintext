@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoriten</string>
     <string name="t_c8d7677e1949">Feedback</string>
     <string name="t_c326a4660b67">Feld</string>
+    <string name="t_99b8e3efa3ef">Karte ausfüllen</string>
+    <string name="t_eb1e8a64b950">Identität ausfüllen</string>
     <string name="t_f29b0cde878b">Ausfüllen und merken</string>
     <string name="t_512cb39a3bd5">In {name} ausfüllen</string>
     <string name="t_a92b3e05f033">Einmal ausfüllen</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Keine App auf diesem Handy kann die Zahlungsseite öffnen. Installiere einen Webbrowser und versuch es dann noch einmal.</string>
     <string name="t_d11542c5f7ce">Keine App auf diesem Handy kann die Abo-Seite öffnen. Installiere einen Webbrowser und versuch es dann noch einmal.</string>
     <string name="t_6659efcd33cb">Keine App auf diesem Handy bietet ihre Passwörter zum Import an. Aktualisiere deinen alten Passwortmanager oder exportiere daraus eine Datei und wähle oben ihr Format.</string>
+    <string name="t_18bc5502b637">In Plaintext sind noch keine Karten gespeichert.</string>
+    <string name="t_cd1cce0f260a">In Plaintext sind noch keine Identitäten gespeichert.</string>
     <string name="t_4eeecae294d4">Für {name} ist noch kein Login mit Einmalcode gespeichert. Suche, um ein anderes Login auszufüllen.</string>
     <string name="t_982419b33724">Es hat sich keine Mail-App geöffnet, deshalb wurden Adresse und Details kopiert: Füge sie in eine E-Mail ein.</string>
     <string name="t_50224ddd712e">Kein Platz</string>

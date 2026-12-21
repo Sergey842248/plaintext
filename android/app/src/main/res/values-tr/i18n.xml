@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoriler</string>
     <string name="t_c8d7677e1949">Geri bildirim</string>
     <string name="t_c326a4660b67">Alan</string>
+    <string name="t_99b8e3efa3ef">Kart doldur</string>
+    <string name="t_eb1e8a64b950">Kimlik doldur</string>
     <string name="t_f29b0cde878b">Doldur ve hatırla</string>
     <string name="t_512cb39a3bd5">{name} için doldur</string>
     <string name="t_a92b3e05f033">Bir kez doldur</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Bu telefondaki hiçbir uygulama ödeme sayfasını açamıyor. Bir web tarayıcısı yükleyin, ardından tekrar deneyin.</string>
     <string name="t_d11542c5f7ce">Bu telefondaki hiçbir uygulama abonelik sayfasını açamıyor. Bir web tarayıcısı yükleyin, ardından tekrar deneyin.</string>
     <string name="t_6659efcd33cb">Bu telefondaki hiçbir uygulama parolalarını içe aktarma için sunmuyor. Eski parola yöneticinizi güncelleyin ya da ondan bir dosya dışa aktarıp yukarıda biçimini seçin.</string>
+    <string name="t_18bc5502b637">Plaintext’te henüz kayıtlı kart yok.</string>
+    <string name="t_cd1cce0f260a">Plaintext’te henüz kayıtlı kimlik yok.</string>
     <string name="t_4eeecae294d4">{name} için tek kullanımlık kodu olan bir giriş bilgisi henüz kaydedilmedi. Başka bir giriş bilgisini doldurmak için arayın.</string>
     <string name="t_982419b33724">Hiçbir e-posta uygulaması açılmadı, bu yüzden adres ve ayrıntılar kopyalandı: bunları bir e-postaya yapıştırın.</string>
     <string name="t_50224ddd712e">Koltuk yok</string>

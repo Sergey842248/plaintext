@@ -201,4 +201,32 @@ class AutofillTest {
         assertTrue(prefixes(long).matcher(long).matches())
         assertFalse(prefixes(long).matcher("y").matches())
     }
+
+    @Test
+    fun cardAndIdentityFields() {
+        // Android's hints, the tokens a browser passes on as hints, and html autocomplete with its qualifiers.
+        assertEquals("cc-number", profileToken(listOf("creditCardNumber"), null))
+        assertEquals("cc-csc", profileToken(listOf("creditCardSecurityCode"), null))
+        assertEquals("given-name", profileToken(listOf("personGivenName"), null))
+        assertEquals("tel", profileToken(listOf("phoneNumber"), null))
+        assertEquals("postal-code", profileToken(listOf("shipping", "postal-code"), null))
+        assertEquals("cc-exp", profileToken(emptyList(), "section-pay billing cc-exp"))
+        assertEquals("tel", profileToken(emptyList(), "home tel-national"))
+        assertEquals("email", profileToken(listOf("emailAddress", "username"), null))
+        // A login's, a code's, or nothing ours: none. A PIN has no token.
+        assertNull(profileToken(listOf("password"), "current-password"))
+        assertNull(profileToken(emptyList(), "one-time-code"))
+        assertNull(profileToken(emptyList(), "cc-pin"))
+        assertNull(profileToken(emptyList(), "shipping"))
+        assertNull(profileToken(emptyList(), null))
+    }
+
+    @Test
+    fun profileRowData() {
+        val target = "https://shop.example/pay?x=1#/a"
+        assertEquals(target to "card", profilePinned(profileData(target, "card")))
+        assertEquals("androidapp://com.example" to "identity", profilePinned(profileData("androidapp://com.example", "identity")))
+        assertNull(profilePinned("https://shop.example"))
+        assertNull(profilePinned("plaintext-profile:card"))
+    }
 }

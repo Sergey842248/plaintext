@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">즐겨찾기</string>
     <string name="t_c8d7677e1949">피드백</string>
     <string name="t_c326a4660b67">필드</string>
+    <string name="t_99b8e3efa3ef">카드 채우기</string>
+    <string name="t_eb1e8a64b950">신원 정보 채우기</string>
     <string name="t_f29b0cde878b">채우고 기억하기</string>
     <string name="t_512cb39a3bd5">{name}에 채우기</string>
     <string name="t_a92b3e05f033">이번만 채우기</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">이 휴대폰에는 결제 페이지를 열 수 있는 앱이 없어요. 웹 브라우저를 설치한 다음 다시 시도하세요.</string>
     <string name="t_d11542c5f7ce">이 휴대폰에는 구독 페이지를 열 수 있는 앱이 없어요. 웹 브라우저를 설치한 다음 다시 시도하세요.</string>
     <string name="t_6659efcd33cb">이 휴대폰에는 가져오기용으로 비밀번호를 제공하는 앱이 없어요. 이전 비밀번호 관리자를 업데이트하거나, 거기서 파일을 내보낸 다음 위에서 형식을 선택하세요.</string>
+    <string name="t_18bc5502b637">Plaintext에 저장된 카드가 아직 없어요.</string>
+    <string name="t_cd1cce0f260a">Plaintext에 저장된 신원 정보가 아직 없어요.</string>
     <string name="t_4eeecae294d4">{name}용으로 저장된, 일회용 코드가 있는 로그인 정보가 아직 없어요. 검색해서 다른 로그인 정보를 채우세요.</string>
     <string name="t_982419b33724">메일 앱이 열리지 않아서 주소와 내용을 복사했어요. 이메일에 붙여넣으세요.</string>
     <string name="t_50224ddd712e">좌석 없음</string>

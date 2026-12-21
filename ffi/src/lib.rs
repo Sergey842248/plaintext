@@ -4045,6 +4045,9 @@ impl PlaintextApp {
 
 pub mod webauthn;
 
+mod fill;
+pub use fill::{ProfileField, ProfileFill};
+
 mod site_icons;
 pub use site_icons::{BrandLayer, BrandTile, brand_tile, item_brand, site_icon_host};
 /// How the apps say an item's History lines in their languages.

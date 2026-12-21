@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoritos</string>
     <string name="t_c8d7677e1949">Comentarios</string>
     <string name="t_c326a4660b67">Campo</string>
+    <string name="t_99b8e3efa3ef">Rellenar una tarjeta</string>
+    <string name="t_eb1e8a64b950">Rellenar una identidad</string>
     <string name="t_f29b0cde878b">Rellenar y recordar</string>
     <string name="t_512cb39a3bd5">Rellenar en {name}</string>
     <string name="t_a92b3e05f033">Rellenar una vez</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Ninguna app de este teléfono puede abrir la página de pago. Instala un navegador web y vuelve a intentarlo.</string>
     <string name="t_d11542c5f7ce">Ninguna app de este teléfono puede abrir la página de la suscripción. Instala un navegador web y vuelve a intentarlo.</string>
     <string name="t_6659efcd33cb">Ninguna app de este teléfono ofrece sus contraseñas para importarlas. Actualiza tu antiguo gestor de contraseñas, o exporta un archivo desde él y elige su formato arriba.</string>
+    <string name="t_18bc5502b637">Todavía no hay tarjetas guardadas en Plaintext.</string>
+    <string name="t_cd1cce0f260a">Todavía no hay identidades guardadas en Plaintext.</string>
     <string name="t_4eeecae294d4">Todavía no hay ninguna credencial con código de un solo uso guardada para {name}. Busca para rellenar otra credencial.</string>
     <string name="t_982419b33724">No se abrió ninguna app de correo, así que se copiaron la dirección y los detalles: pégalos en un correo.</string>
     <string name="t_50224ddd712e">Sin puesto</string>

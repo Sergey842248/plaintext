@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoris</string>
     <string name="t_c8d7677e1949">Commentaires</string>
     <string name="t_c326a4660b67">Champ</string>
+    <string name="t_99b8e3efa3ef">Remplir une carte</string>
+    <string name="t_eb1e8a64b950">Remplir une identité</string>
     <string name="t_f29b0cde878b">Remplir et mémoriser</string>
     <string name="t_512cb39a3bd5">Remplir dans {name}</string>
     <string name="t_a92b3e05f033">Remplir une fois</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Aucune app de ce téléphone ne peut ouvrir la page de paiement. Installez un navigateur web, puis réessayez.</string>
     <string name="t_d11542c5f7ce">Aucune app de ce téléphone ne peut ouvrir la page de l’abonnement. Installez un navigateur web, puis réessayez.</string>
     <string name="t_6659efcd33cb">Aucune app de ce téléphone ne propose ses mots de passe à l’import. Mettez à jour votre ancien gestionnaire de mots de passe, ou exportez-en un fichier et choisissez son format ci-dessus.</string>
+    <string name="t_18bc5502b637">Aucune carte n’est encore enregistrée dans Plaintext.</string>
+    <string name="t_cd1cce0f260a">Aucune identité n’est encore enregistrée dans Plaintext.</string>
     <string name="t_4eeecae294d4">Aucun identifiant avec un code à usage unique n’est encore enregistré pour {name}. Lancez une recherche pour remplir un autre identifiant.</string>
     <string name="t_982419b33724">Aucune app de messagerie ne s’est ouverte : l’adresse et les détails ont été copiés. Collez-les dans un e-mail.</string>
     <string name="t_50224ddd712e">Sans place</string>

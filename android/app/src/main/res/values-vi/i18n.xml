@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">Mục ưa thích</string>
     <string name="t_c8d7677e1949">Phản hồi</string>
     <string name="t_c326a4660b67">Trường</string>
+    <string name="t_99b8e3efa3ef">Điền thẻ</string>
+    <string name="t_eb1e8a64b950">Điền danh tính</string>
     <string name="t_f29b0cde878b">Điền và ghi nhớ</string>
     <string name="t_512cb39a3bd5">Điền vào {name}</string>
     <string name="t_a92b3e05f033">Điền một lần</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">Không có ứng dụng nào trên điện thoại này mở được trang thanh toán. Hãy cài đặt một trình duyệt web, rồi thử lại.</string>
     <string name="t_d11542c5f7ce">Không có ứng dụng nào trên điện thoại này mở được trang gói đăng ký. Hãy cài đặt một trình duyệt web, rồi thử lại.</string>
     <string name="t_6659efcd33cb">Không có ứng dụng nào trên điện thoại này cung cấp mật khẩu để nhập. Hãy cập nhật trình quản lý mật khẩu cũ, hoặc xuất một tệp từ đó và chọn định dạng của tệp ở trên.</string>
+    <string name="t_18bc5502b637">Chưa có thẻ nào được lưu trong Plaintext.</string>
+    <string name="t_cd1cce0f260a">Chưa có danh tính nào được lưu trong Plaintext.</string>
     <string name="t_4eeecae294d4">Chưa có thông tin đăng nhập nào kèm mã dùng một lần được lưu cho {name}. Hãy tìm để điền một thông tin đăng nhập khác.</string>
     <string name="t_982419b33724">Không có ứng dụng thư nào mở ra, nên địa chỉ và thông tin chi tiết đã được sao chép: hãy dán vào email.</string>
     <string name="t_50224ddd712e">Không có chỗ</string>

@@ -102,6 +102,13 @@ class Vault(private val context: Context) {
     var inlineAutofill: Boolean
         get() = prefs.getBoolean("inlineAutofill", true)
         set(v) = prefs.edit().putBoolean("inlineAutofill", v).apply()
+    /**
+     * The kinds (`card`, `identity`) saved when Plaintext last locked (or Autofill last looked, unlocked), so a locked
+     * Plaintext offers to unlock only on a form it may fill; null until then.
+     */
+    var autofillKinds: Set<String>?
+        get() = prefs.getStringSet("autofillKinds", null)?.toSet()
+        set(v) = prefs.edit().putStringSet("autofillKinds", v).apply()
     /** See [Model.unconfirmed]. */
     var unconfirmed: Set<String>
         get() = prefs.getStringSet("unconfirmed", null)?.toSet() ?: emptySet()

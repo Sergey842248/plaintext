@@ -65,6 +65,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.regex.Pattern
 import uniffi.plaintext_ffi.ItemSummary
+import uniffi.plaintext_ffi.ProfileField
 import uniffi.plaintext_ffi.totpCode
 
 /**
@@ -94,7 +95,7 @@ class Form(
     fun fills(s: ItemSummary) = s.hasPassword && (username ?: password) != null || s.hasTotp && code != null
 
     /** [label] as shown when asking which login to fill: an app also by its package, since any app can call itself "Google". */
-    val shown get() = target.removePrefix("androidapp://").let { pkg -> if (pkg == target || pkg == label) label else "$label ($pkg)" }
+    val shown get() = shown(target, label)
 
     companion object {
         /**
@@ -126,17 +127,27 @@ class Form(
             if (user?.domain != main.domain) user = null
             if (newPass?.domain != main.domain) newPass = null
             if (code?.domain != main.domain) code = null
-            val target = target(pkg, main.domain, main.scheme, main.domain != null && Browsers.trusted(context, pkg))
+            val (target, label, unverified) = place(context, pkg, main.domain, main.scheme)
             val app = target.startsWith("androidapp://")
-            // ponytail: a page in an app that isn't a known browser gets the picker only; checking the app's Digital
-            // Asset Links for the page's domain would let an app's own web sign-in fill in one tap again.
-            val unverified = app && main.domain != null
-            val label = if (unverified) t("{site} in {app}", "site" to main.domain!!.removePrefix("www."), "app" to appLabel(context, pkg)) else if (app) appLabel(context, pkg) else main.domain!!.removePrefix("www.")
             fun text(f: F?) = f?.node?.autofillValue?.takeIf { it.isText }?.textValue?.toString()?.takeIf { it.isNotEmpty() }
             return Form(
                 target, label, user?.node?.autofillId, pass?.node?.autofillId, text(user), text(pass),
                 newPass?.node?.autofillId, text(newPass), !unverified && (app || main.scheme != null), code?.node?.autofillId, unverified,
             )
+        }
+
+        /**
+         * The [target] of a field in the page [domain] (null: the app's own views), the name it's shown by, and whether
+         * it's a web page inside an app that isn't a known browser (see [unverified]).
+         */
+        internal fun place(context: Context, pkg: String, domain: String?, scheme: String?): Triple<String, String, Boolean> {
+            val target = target(pkg, domain, scheme, domain != null && Browsers.trusted(context, pkg))
+            val app = target.startsWith("androidapp://")
+            // ponytail: a page in an app that isn't a known browser gets the picker only; checking the app's Digital
+            // Asset Links for the page's domain would let an app's own web sign-in fill in one tap again.
+            val unverified = app && domain != null
+            val label = if (unverified) t("{site} in {app}", "site" to domain!!.removePrefix("www."), "app" to appLabel(context, pkg)) else if (app) appLabel(context, pkg) else domain!!.removePrefix("www.")
+            return Triple(target, label, unverified)
         }
 
         private val USERISH = Regex("user|mail|login|account|e-mail|phone", RegexOption.IGNORE_CASE)
@@ -158,6 +169,8 @@ class Form(
         private fun kind(n: AssistStructure.ViewNode): Kind? {
             val hints = n.autofillHints.orEmpty().map { it.lowercase() }
             val a = n.htmlInfo?.attributes.orEmpty().associate { it.first.lowercase() to it.second.orEmpty() }
+            // A card's field (a security code in a password box) is never a login's.
+            if (profileToken(hints, a["autocomplete"]) in CARD_TOKENS) return null
             // One box per digit marked on the first box only (maxlength 1): left alone, as the whole code doesn't fit in it.
             if (codeish(hints, a["autocomplete"])) return Kind.Code.takeIf { (a["maxlength"]?.toIntOrNull() ?: n.maxTextLength) !in 1..5 }
             // A new password (autocomplete="new-password", the newPassword hint, or a field named so) is never filled with a saved one.
@@ -198,6 +211,115 @@ class Form(
         private fun appLabel(context: Context, pkg: String) = runCatching {
             context.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)).toString() }
         }.getOrDefault(pkg)
+    }
+}
+
+/** [label] as shown when asking what to fill: an app also by its package, since any app can call itself "Google". */
+internal fun shown(target: String, label: String) = target.removePrefix("androidapp://").let { pkg -> if (pkg == target || pkg == label) label else "$label ($pkg)" }
+
+/** The html `autocomplete` tokens a card fills, and an identity (the extension's, `extension/lib/fields.js`). */
+internal val CARD_TOKENS = setOf("cc-name", "cc-given-name", "cc-family-name", "cc-number", "cc-csc", "cc-exp", "cc-exp-month", "cc-exp-year", "cc-type")
+internal val IDENTITY_TOKENS = setOf(
+    "name", "given-name", "additional-name", "family-name", "email", "tel", "organization", "street-address", "address-line1", "address-line2",
+    "address-level2", "address-level1", "postal-code", "country", "country-name",
+)
+
+/** Android's Autofill hints (View.AUTOFILL_HINT_*, androidx HintConstants), lower case, as the tokens they stand for. */
+private val PROFILE_HINTS = mapOf(
+    "creditcardnumber" to "cc-number", "creditcardsecuritycode" to "cc-csc", "creditcardexpirationdate" to "cc-exp",
+    "creditcardexpirationmonth" to "cc-exp-month", "creditcardexpirationyear" to "cc-exp-year",
+    "name" to "name", "personname" to "name", "persongivenname" to "given-name", "personmiddlename" to "additional-name", "personfamilyname" to "family-name",
+    "emailaddress" to "email", "phone" to "tel", "phonenumber" to "tel", "phonenational" to "tel",
+    "postaladdress" to "street-address", "streetaddress" to "address-line1", "extendedaddress" to "address-line2",
+    "addresslocality" to "address-level2", "addressregion" to "address-level1", "addresscountry" to "country", "postalcode" to "postal-code",
+)
+
+/** autocomplete's words that only say which one (a section, shipping or billing, home or work) or the channel. */
+private val QUALIFIERS = Regex("section-.*|shipping|billing|home|work|mobile|fax|pager|webauthn")
+
+/**
+ * What of a card or an identity a field takes, as the html `autocomplete` token (`cc-number`, `postal-code`), from its
+ * Autofill [hints] (Android's, or the tokens a browser passes on) or its [autocomplete] attribute; null for none.
+ * ponytail: marked fields only; the extension also guesses from a field's name and label (fields.js `classify`),
+ * which a port to core would bring here too.
+ */
+internal fun profileToken(hints: List<String>, autocomplete: String?): String? {
+    fun of(words: List<String>): String? {
+        val w = words.map { it.lowercase() }.filter { it.isNotEmpty() && !QUALIFIERS.matches(it) }
+        return w.firstNotNullOfOrNull { PROFILE_HINTS[it] ?: (if (it == "tel-national") "tel" else it).takeIf { t -> t in CARD_TOKENS || t in IDENTITY_TOKENS } }
+    }
+    return of(hints.flatMap { it.split(' ') }) ?: of(autocomplete.orEmpty().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() && !QUALIFIERS.matches(it) }.takeLast(1))
+}
+
+/**
+ * The fields of a screen a card or an identity fills, each with what it takes: only those in the page (or frame) of
+ * the field in focus, so a fill can't reach another site's frame. [kinds]: what it has fields for, as the extension
+ * offers them: a card for a card's number (only in an app's own views or an https page), an identity for two of its fields.
+ */
+class Profiles(val target: String, val label: String, val secure: Boolean, val fields: List<Pair<AutofillId, ProfileField>>) {
+    fun of(kind: String) = fields.filter { (if (kind == "card") CARD_TOKENS else IDENTITY_TOKENS).contains(it.second.token) }
+
+    val kinds get() = listOfNotNull(
+        "card".takeIf { secure && of("card").any { it.second.token == "cc-number" } },
+        "identity".takeIf { of("identity").map { it.second.token }.toSet().size >= 2 },
+    )
+
+    val shown get() = shown(target, label)
+
+    companion object {
+        fun parse(context: Context, s: AssistStructure): Profiles? {
+            val pkg = s.activityComponent.packageName
+            if (pkg == context.packageName) return null
+            class F(val node: AssistStructure.ViewNode, val domain: String?, val scheme: String?, val token: String, val winW: Int, val winH: Int)
+            val found = mutableListOf<F>()
+            var focus: Pair<String?, String?>? = null
+            var winW = 0
+            var winH = 0
+            fun walk(n: AssistStructure.ViewNode, domain: String?, scheme: String?) {
+                val (d, sch) = if (!n.webDomain.isNullOrEmpty()) n.webDomain to n.webScheme else domain to scheme
+                if (n.isFocused) focus = d to sch
+                val type = n.autofillType == View.AUTOFILL_TYPE_TEXT || n.autofillType == View.AUTOFILL_TYPE_LIST
+                if (n.autofillId != null && type && n.visibility == View.VISIBLE && n.isEnabled && (d == null || n.alpha > 0f)) {
+                    val a = n.htmlInfo?.attributes.orEmpty().associate { it.first.lowercase() to it.second.orEmpty() }
+                    profileToken(n.autofillHints.orEmpty().toList(), a["autocomplete"])?.let { found += F(n, d, sch, it, winW, winH) }
+                }
+                for (i in 0 until n.childCount) walk(n.getChildAt(i), d, sch)
+            }
+            for (i in 0 until s.windowNodeCount) s.getWindowNodeAt(i).let { w ->
+                winW = w.width
+                winH = w.height
+                walk(w.rootViewNode, null, null)
+            }
+            // On a web page, only fields the person can see, as the extension's `seen`: 8 css px or more and in the window,
+            // not a tiny one or one moved out of it that the page slips in to collect more. (An app's own views aren't
+            // checked: Flutter gives every field but the focused one no size.) Chrome places its fields in the window in
+            // px; GeckoView (Firefox) puts each at 0,0 and sizes it in css px.
+            // ponytail: the field's own box against the window; no cover, clip or opacity check (browsers pass no alpha),
+            // and on Firefox no position, so a field moved off-screen there still counts, as does a 0-size one, which
+            // GeckoView reports at the page's full size.
+            val gecko = found.filter { it.domain != null }.all { it.node.left == 0 && it.node.top == 0 }
+            val min = if (gecko) 8 else (8 * context.resources.displayMetrics.density).toInt()
+            found.removeAll { f ->
+                val n = f.node
+                f.domain != null && !(n.width >= min && n.height >= min && (gecko ||
+                    n.left + n.width >= min && n.top + n.height >= min && n.left <= f.winW - min && n.top <= f.winH - min))
+            }
+            // The focused field's page, else the only one with such fields.
+            val (domain, scheme) = focus ?: found.map { it.domain to it.scheme }.distinct().singleOrNull() ?: return null
+            val here = found.filter { it.domain == domain }.ifEmpty { return null }
+            val (target, label, _) = Form.place(context, pkg, domain, scheme)
+            return Profiles(target, label, domain == null || scheme == "https", here.map { f ->
+                val n = f.node
+                val a = n.htmlInfo?.attributes.orEmpty().associate { it.first.lowercase() to it.second.orEmpty() }
+                val list = n.autofillType == View.AUTOFILL_TYPE_LIST
+                val area = n.htmlInfo?.tag == "textarea" || (n.htmlInfo == null && n.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0)
+                n.autofillId!! to ProfileField(
+                    f.token, if (list) "select" else if (area) "textarea" else "input", a["type"].orEmpty(), a["placeholder"] ?: n.hint.orEmpty(),
+                    // Chrome's 524288 means no limit, as the extension's -1.
+                    (a["maxlength"]?.toIntOrNull() ?: n.maxTextLength).takeIf { it < 524288 } ?: -1, if (list) n.autofillOptions.orEmpty().map { it.toString() } else emptyList(),
+                )
+            })
+        }
     }
 }
 
@@ -281,6 +403,16 @@ internal fun prefixes(s: String): Pattern = Pattern.compile(
 )
 
 private const val LOGIN = "plaintext-fill:"
+private const val PROFILE = "plaintext-profile:"
+
+/** The data that pins a card's or an identity's row to [target] and the [kind] it lists. */
+internal fun profileData(target: String, kind: String) = PROFILE + kind + "/" + URLEncoder.encode(target, "UTF-8")
+
+/** The target and kind from [profileData], or null. */
+internal fun profilePinned(data: String): Pair<String, String>? {
+    val (kind, target) = data.removePrefix(PROFILE).takeIf { it != data }?.split('/', limit = 2)?.takeIf { it.size == 2 } ?: return null
+    return (runCatching { URLDecoder.decode(target, "UTF-8") }.getOrNull() ?: return null) to kind
+}
 
 /** The data that pins a saved login's row to [target] and the login [ref], each part encoded so none holds the `/` between them. */
 internal fun loginData(target: String, ref: ItemRef) = LOGIN + listOf(target, ref.account, ref.vault, ref.item).joinToString("/") { URLEncoder.encode(it, "UTF-8") }
@@ -355,6 +487,15 @@ class PlaintextAutofill : AutofillService() {
     ).intentSender
 
     /**
+     * A card's or an identity's row: [AutofillProfileActivity] lists them, pinned to the page or app and the kind as
+     * [picker] pins the target.
+     */
+    private fun profilePicker(request: Int, p: Profiles, kind: String): IntentSender = PendingIntent.getActivity(
+        this, request, Intent(this, AutofillProfileActivity::class.java).setData(Uri.parse(profileData(p.target, kind))),
+        PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_MUTABLE,
+    ).intentSender
+
+    /**
      * The keyboard's chip for the [i]th row (Android 11+, when the keyboard asks for them), null past its limit or for a
      * style we can't draw. A row without one isn't shown while the keyboard shows chips (no dropdown then), so the last
      * chip always goes to unlock or search, which reaches the rest. Long-pressing a chip opens Plaintext.
@@ -383,12 +524,15 @@ class PlaintextAutofill : AutofillService() {
         val r = FillResponse.Builder()
         // Nothing to fill on a form with only a new password: it may still be saved.
         val fills = f != null && f.ids.isNotEmpty()
+        // The keyboard's chips: as many logins as it has room for, keeping one for unlock or search.
+        val room = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && model.vault.inlineAutofill) request.inlineSuggestionsRequest?.maxSuggestionCount else null) ?: 0
+        // The keyboard's chips the login rows take, so a card's or an identity's on the same field comes after them.
+        var loginChips = 0
         if (f != null && fills) {
             model.lockIfIdle()
             val locked = model.locked || model.outOfSight
             val logins = if (!locked && !f.unverified) model.core.loginsFor(f.target).filter { f.fills(it) }.take(5) else emptyList()
-            // The keyboard's chips: as many logins as it has room for, keeping one for unlock or search.
-            val room = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && model.vault.inlineAutofill) request.inlineSuggestionsRequest?.maxSuggestionCount else null) ?: 0
+            loginChips = minOf(logins.size, room - 1) + 1
             logins.forEachIndexed { i, s ->
                 val username = if (s.hasUsername && s.kind == "login") s.subtitle else ""
                 // Only the fields it fills: no code here, which would be stale by the time a cached row is tapped.
@@ -405,6 +549,29 @@ class PlaintextAutofill : AutofillService() {
                 f.ids.forEach { setValue(it, null) }
                 chip(request, minOf(logins.size, room - 1), open, "")?.let { setInlinePresentation(it) }
             }.setAuthentication(picker(request.id, f)).build())
+        }
+        // Cards and identities: a row for each kind the screen has fields for, which opens Plaintext's list of them.
+        val profiles = request.fillContexts.lastOrNull()?.let { Profiles.parse(this, it.structure) }
+        var offered = false
+        if (profiles != null && profiles.kinds.isNotEmpty()) {
+            model.lockIfIdle()
+            val locked = model.locked || model.outOfSight
+            // Locked, only the kinds saved when it last looked (any, before it has); unlocked, it looks again.
+            val saved = if (locked) model.vault.autofillKinds ?: setOf("card", "identity") else setOf("card", "identity").filter { model.core.autofillProfiles(it).isNotEmpty() }
+            profiles.kinds.filter { it in saved }.forEachIndexed { k, kind ->
+                val fields = profiles.of(kind).map { it.first }
+                // Locked, a login's field (an email that's also an identity's) offers to unlock once.
+                val ids = fields - (if (locked && fills) f!!.ids.toSet() else emptySet())
+                if (ids.isEmpty()) return@forEachIndexed
+                val text = if (locked) t("Unlock Plaintext") else if (kind == "card") t("Fill a card") else t("Fill an identity")
+                // On a login's field too, after its chips (the keyboard cuts what it has no room for there).
+                val chipAt = minOf(k + if (fills && ids.any { it in f!!.ids }) loginChips else 0, maxOf(room - 1, 0))
+                r.addDataset(Dataset.Builder(row(this, text)).apply {
+                    ids.forEach { setValue(it, null) }
+                    chip(request, chipAt, text, "")?.let { setInlinePresentation(it) }
+                }.setAuthentication(profilePicker(request.id, profiles, kind)).build())
+                offered = true
+            }
         }
         val forms = before.map { it.second } + f
         val i = signIn(forms)
@@ -432,7 +599,7 @@ class PlaintextAutofill : AutofillService() {
             usernameScreens.values.removeAll { now - it >= LEND_MS }
             usernameScreens[request.id] = now
         }
-        callback.onSuccess(if (fills || p != null) r.build() else null)
+        callback.onSuccess(if (fills || p != null || offered) r.build() else null)
     }
 
     /** The person tapped Save in the system's prompt: the login opens in Plaintext's editor (after an unlock if locked). */
@@ -549,6 +716,23 @@ class AutofillActivity : UnlockingActivity() {
                     ?: model.say(if (title.isEmpty()) t("This login has nothing to fill here.") else t("{title} has nothing to fill here.", "title" to title))
             }
         }
+    }
+}
+
+/**
+ * A card's or an identity's row tapped: unlocks if needed, then lists them, and fills the one the person picks. Always
+ * on a screen of Plaintext's own, never at once: a card isn't saved for a site or an app, so one that fired the row
+ * itself (the app being filled holds it) would otherwise get every card without a tap.
+ */
+class AutofillProfileActivity : UnlockingActivity() {
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val (target, kind) = intent.data?.toString()?.let(::profilePinned) ?: return finish()
+        // The screen's structure, from the app that launched this: it must be the page or app the row was pinned to.
+        val p = runCatching { intent.getParcelableExtra<AssistStructure>(AutofillManager.EXTRA_ASSIST_STRUCTURE)?.let { Profiles.parse(this, it) } }.getOrNull()
+        if (p == null || p.target != target || kind !in p.kinds) return finish()
+        unlockThen { ProfilePicker(p, kind) }
     }
 }
 
@@ -671,5 +855,39 @@ private fun Picker(form: Form, fill: (title: String, username: String, password:
             },
             dismissButton = { TextButton(onClick = { other = null }) { Text(t("Cancel")) } },
         )
+    }
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun ProfilePicker(p: Profiles, kind: String) {
+    val activity = LocalContext.current as Activity
+    val model = activity.model
+    val items = remember(model.version) { model.core.autofillProfiles(kind) }
+
+    fun pick(s: ItemSummary) {
+        val fields = p.of(kind)
+        runCatching { model.core.fillProfile(s.accountId, s.vaultId, s.id, fields.map { it.second }) }.onFailure { model.show(it) }.onSuccess { fills ->
+            val values = fields.zip(fills).mapNotNull { (f, v) ->
+                when {
+                    f.second.tag == "select" -> v.option.takeIf { it >= 0 }?.let { f.first to AutofillValue.forList(it) }
+                    v.text.isNotEmpty() -> f.first to AutofillValue.forText(v.text)
+                    else -> null
+                }
+            }
+            if (values.isEmpty()) return model.say(t("{title} has nothing to fill here.", "title" to s.title.ifEmpty { s.subtitle }))
+            activity.fillWith(Dataset.Builder(row(activity, s.title)).apply { values.forEach { (id, v) -> setValue(id, v) } }.build())
+        }
+    }
+
+    Screen(t("Fill into {name}", "name" to p.shown), onBack = activity::finish, close = true) { m ->
+        Column(m.fillMaxSize().unobscured(), horizontalAlignment = Alignment.CenterHorizontally) {
+            LazyColumn(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+                if (items.isEmpty()) item {
+                    Text(if (kind == "card") t("No cards are saved in Plaintext yet.") else t("No identities are saved in Plaintext yet."), color = P.muted, modifier = Modifier.padding(16.dp))
+                }
+                items(items, key = { it.ref.key }) { s -> ItemRow(s) { pick(s) } }
+            }
+        }
     }
 }

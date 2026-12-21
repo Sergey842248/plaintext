@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favoriter</string>
     <string name="t_c8d7677e1949">Feedback</string>
     <string name="t_c326a4660b67">Fält</string>
+    <string name="t_99b8e3efa3ef">Fyll i ett kort</string>
+    <string name="t_eb1e8a64b950">Fyll i en identitet</string>
     <string name="t_f29b0cde878b">Fyll i och kom ihåg</string>
     <string name="t_512cb39a3bd5">Fyll i för {name}</string>
     <string name="t_a92b3e05f033">Fyll i en gång</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">Ingen app på telefonen kan öppna betalningssidan. Installera en webbläsare och försök sedan igen.</string>
     <string name="t_d11542c5f7ce">Ingen app på telefonen kan öppna prenumerationssidan. Installera en webbläsare och försök sedan igen.</string>
     <string name="t_6659efcd33cb">Ingen app på telefonen erbjuder sina lösenord för import. Uppdatera din gamla lösenordshanterare, eller exportera en fil från den och välj dess format ovan.</string>
+    <string name="t_18bc5502b637">Inga kort har sparats i Plaintext än.</string>
+    <string name="t_cd1cce0f260a">Inga identiteter har sparats i Plaintext än.</string>
     <string name="t_4eeecae294d4">Ingen inloggning med engångskod har sparats för {name} än. Sök för att fylla i en annan inloggning.</string>
     <string name="t_982419b33724">Ingen e-postapp öppnades, så adressen och uppgifterna har kopierats: klistra in dem i ett e-postmeddelande.</string>
     <string name="t_50224ddd712e">Ingen plats</string>

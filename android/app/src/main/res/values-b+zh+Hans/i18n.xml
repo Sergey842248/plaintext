@@ -229,6 +229,8 @@
     <string name="t_07b3e447db02">收藏</string>
     <string name="t_c8d7677e1949">反馈</string>
     <string name="t_c326a4660b67">字段</string>
+    <string name="t_99b8e3efa3ef">填充信用卡</string>
+    <string name="t_eb1e8a64b950">填充身份</string>
     <string name="t_f29b0cde878b">填充并记住</string>
     <string name="t_512cb39a3bd5">填充到 {name}</string>
     <string name="t_a92b3e05f033">仅填充一次</string>
@@ -414,6 +416,8 @@
     <string name="t_35dc5f2223ff">此手机上没有可以打开付款页面的应用。请安装网页浏览器，然后重试。</string>
     <string name="t_d11542c5f7ce">此手机上没有可以打开订阅页面的应用。请安装网页浏览器，然后重试。</string>
     <string name="t_6659efcd33cb">此手机上没有应用提供可导入的密码。请更新你的旧密码管理器，或从中导出文件，并在上方选择其格式。</string>
+    <string name="t_18bc5502b637">Plaintext 中还没有保存任何信用卡。</string>
+    <string name="t_cd1cce0f260a">Plaintext 中还没有保存任何身份。</string>
     <string name="t_4eeecae294d4">还没有为 {name} 保存带一次性验证码的登录信息。可搜索并填充其他登录信息。</string>
     <string name="t_982419b33724">没有打开邮件应用，所以已复制地址和详细信息：请将它们粘贴到邮件中。</string>
     <string name="t_50224ddd712e">无席位</string>

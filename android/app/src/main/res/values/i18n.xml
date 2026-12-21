@@ -233,6 +233,8 @@
     <string name="t_07b3e447db02">Favorites</string>
     <string name="t_c8d7677e1949">Feedback</string>
     <string name="t_c326a4660b67">Field</string>
+    <string name="t_99b8e3efa3ef">Fill a card</string>
+    <string name="t_eb1e8a64b950">Fill an identity</string>
     <string name="t_f29b0cde878b">Fill and remember</string>
     <string name="t_512cb39a3bd5">Fill into {name}</string>
     <string name="t_a92b3e05f033">Fill once</string>
@@ -422,6 +424,8 @@
     <string name="t_35dc5f2223ff">No app on this phone can open the payment page. Install a web browser, then try again.</string>
     <string name="t_d11542c5f7ce">No app on this phone can open the subscription page. Install a web browser, then try again.</string>
     <string name="t_6659efcd33cb">No app on this phone offers its passwords for import. Update your old password manager, or export a file from it and choose its format above.</string>
+    <string name="t_18bc5502b637">No cards are saved in Plaintext yet.</string>
+    <string name="t_cd1cce0f260a">No identities are saved in Plaintext yet.</string>
     <string name="t_4eeecae294d4">No login with a one-time code is saved for {name} yet. Search to fill another login.</string>
     <string name="t_982419b33724">No mail app opened, so the address and details are copied: paste them into an email.</string>
     <string name="t_50224ddd712e">No seat</string>
