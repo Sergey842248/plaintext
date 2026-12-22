@@ -617,6 +617,7 @@
     <string name="t_60361816896c">Plaintext zablokował się, zanim zdążył pokazać nowe kody odzyskiwania, więc stare mogą już nie działać. Utwórz nowe jeszcze raz w Ustawienia → Twoje konto.</string>
     <string name="t_89568425af71">Plaintext zablokował się, zanim udało się zaimportować elementy z innej aplikacji. Ponownie wybierz Importuj z innej aplikacji.</string>
     <string name="t_2f815c9ce325">Plaintext zablokował się przed zakończeniem logowania. Spróbuj ponownie.</string>
+    <string name="t_513d46d1e025">Plaintext zablokował się, zanim zapisał Twoją ostatnią zmianę. Wprowadź ją ponownie.</string>
     <string name="t_5dc9096a09a1">Plaintext zablokował się podczas importu, więc części danych może brakować. Sprawdź elementy, zanim ponownie zaimportujesz ten plik, i do tego czasu go zachowaj.</string>
     <string name="t_a10022b87797">W międzyczasie Plaintext się zablokował. Zaloguj się ponownie.</string>
     <plurals name="t_47d370c961ca">

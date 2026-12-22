@@ -1197,6 +1197,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext ล็อกก่อนเริ่มนำเข้า จึงไม่มีอะไรถูกนำเข้า",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext ล็อกก่อนที่จะนำเข้ารายการจากแอปอื่นได้ เลือก “นำเข้าจากแอปอื่น” อีกครั้ง",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext ล็อกก่อนที่การลงชื่อเข้าใช้จะเสร็จสิ้น ลองอีกครั้ง",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext ล็อกก่อนที่จะบันทึกการเปลี่ยนแปลงล่าสุดของคุณ โปรดทำอีกครั้ง",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext ล็อกระหว่างการนำเข้า บางส่วนจึงอาจหายไป ตรวจสอบรายการของคุณก่อนนำเข้าไฟล์นั้นอีกครั้ง และเก็บไฟล์ไว้จนกว่าจะถึงตอนนั้น",
  "Plaintext locked meanwhile. Sign in again.": "Plaintext ล็อกไปในระหว่างนั้น ลงชื่อเข้าใช้อีกครั้ง",
  "Plaintext locked meanwhile. Unlock it again.": "Plaintext ล็อกไปในระหว่างนั้น ปลดล็อกอีกครั้ง",

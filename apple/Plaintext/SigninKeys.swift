@@ -6,7 +6,7 @@ import SwiftUI
 /// (`NfcKey`) or USB on a Mac (the ffi's `usb_key_*`); an iPad adds one for another server from the CLI, the web app or
 /// the other apps.
 struct SigninKeysSection: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let known: KnownAccount
     @State private var keys: SigninKeysData?
     @State private var failed: String?
@@ -53,7 +53,7 @@ struct SigninKeysSection: View {
                 model.flash(t("Security key added"))
                 Task { await load() }
             }
-            .environmentObject(model)
+            .environment(model)
         }
         .sheet(item: $removing) { key in
             RemoveSigninKey(known: known, key: key, last: keys?.keys.count == 1) {
@@ -61,7 +61,7 @@ struct SigninKeysSection: View {
                 model.flash(t("Removed {name}", ["name": key.name]))
                 Task { await load() }
             }
-            .environmentObject(model)
+            .environment(model)
         }
     }
 
@@ -78,7 +78,7 @@ extension SigninKeyData: Identifiable {}
 
 /// Removing a key is signed with the password, as every change to the keys is.
 private struct RemoveSigninKey: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     let key: SigninKeyData
@@ -154,7 +154,7 @@ private struct AddSigninKey: View {
         #endif
     }
 
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     let have: [SigninKeyData]

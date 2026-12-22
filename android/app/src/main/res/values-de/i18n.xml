@@ -591,6 +591,7 @@
     <string name="t_60361816896c">Plaintext wurde gesperrt, bevor es deine neuen Wiederherstellungscodes anzeigen konnte, deshalb funktionieren die alten möglicherweise nicht mehr. Erstelle unter Einstellungen → dein Konto noch einmal neue.</string>
     <string name="t_89568425af71">Plaintext wurde gesperrt, bevor die Einträge der anderen App importiert werden konnten. Wähle erneut „Aus anderer App importieren“.</string>
     <string name="t_2f815c9ce325">Plaintext wurde gesperrt, bevor die Anmeldung abgeschlossen war. Versuch es noch einmal.</string>
+    <string name="t_513d46d1e025">Plaintext wurde gesperrt, bevor deine letzte Änderung gespeichert war. Nimm sie noch einmal vor.</string>
     <string name="t_5dc9096a09a1">Plaintext wurde während des Imports gesperrt, deshalb fehlt möglicherweise etwas. Prüfe deine Einträge, bevor du die Datei erneut importierst, und behalte die Datei bis dahin.</string>
     <string name="t_a10022b87797">Plaintext wurde inzwischen gesperrt. Melde dich erneut an.</string>
     <plurals name="t_47d370c961ca">

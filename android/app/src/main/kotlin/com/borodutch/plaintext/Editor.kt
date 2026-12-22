@@ -74,27 +74,59 @@ fun ItemEditor(r: Route.Edit) {
     fun back() { if (busy) return; if (d != original) confirmDiscard = true else close() }
     fun save() {
         if (d.totp.isNotBlank() && totpCode(d.totp.trim()) == null) { error = t("That isn't a valid one-time code setup."); return }
+        if (busy) return
         busy = true
         error = null
         val data = d
+        val item = r.item
+        val e = model.epoch
+        // What the editor is over: the new item opens there only if nothing else opened or closed meanwhile.
+        val under = model.stack.getOrNull(model.stack.lastIndex - 1)
+        val depth = model.stack.size - 1
+        val tab = model.tab
+        // Saved on this phone first (no request: milliseconds), so the editor closes at once and the list shows the
+        // change; the server gets it in the background (`pushVault`). Over a slow link the old Save waited a pull and a
+        // push (DESIGN "Saving an item").
+        close()
         model.act {
             try {
-                val item = r.item
-                if (item != null) model.call { it.putItem(r.account, r.vault, item, data) } else model.call { it.addItem(r.account, r.vault, newId, data) }
-                model.reload()
-                // Locked meanwhile (a slow server can take a while): the lock closed the editor already.
-                if (model.stack.lastOrNull() != r) return@act
-                close()
-                // Not over another editor (an Autofill save landed while editing): that one comes back, draft and all.
-                // On a wide window the new item takes the place of one open beside the list; on a phone Back returns to it.
-                if (item == null && model.stack.lastOrNull() !is Route.Edit) {
-                    if (wide && model.stack.lastOrNull() is Route.Item) model.pop()
-                    model.push(Route.Item(ItemRef(r.account, r.vault, newId)))
-                }
-                model.flash(t("Saved"))
-            } catch (e: Exception) {
-                error = errorText(e)
-            } finally { busy = false }
+                model.call { it.saveHere(r.account, r.vault, item ?: newId, item == null, data) }
+            } catch (x: Exception) {
+                busy = false
+                // Locked meanwhile (before it was kept): nothing shows over the lock screen, the unlock says so.
+                if (model.epoch != e) return@act model.saveCutOff(r.account)
+                // Another editor opened meanwhile (an Autofill save): that one stays, and the banner says why. Not the one
+                // this was over (an Autofill save over a draft): this comes back over it, as typed.
+                val top = model.stack.lastOrNull()
+                if (top is Route.Edit && top !== under) return@act model.show(x)
+                // Not kept here (a vault this phone knows is read-only, say): the editor again, with what was typed.
+                error = errorText(x)
+                model.push(r)
+                return@act
+            }
+            busy = false
+            // Locked meanwhile: it's kept, and goes out with the unlock's sync. Unlocked again already, that sync may have
+            // passed its vault, so it's shown and sent here all the same, without opening it over what's there now.
+            val cut = model.epoch != e
+            if (cut && (model.locked || model.account(r.account) == null)) return@act
+            model.reload()
+            // Not over another editor (an Autofill save landed while editing: that one comes back, draft and all), nor
+            // over a screen or tab opened meanwhile. On a wide window the new item takes the place of one open beside
+            // the list; on a phone Back returns to it.
+            if (!cut && item == null && under !is Route.Edit && model.tab == tab && model.stack.size == depth && model.stack.lastOrNull() == under) {
+                if (wide && under is Route.Item) model.pop()
+                model.push(Route.Item(ItemRef(r.account, r.vault, newId)))
+            }
+            if (!cut) model.flash(t("Saved"))
+            val now = model.epoch
+            // Offline it waits for the next sync; the server refusing it (out of storage, a vault now read-only) is said
+            // on the banner, and the change stays here as an offline one does.
+            try {
+                model.call { it.pushVault(r.account, r.vault) }
+                if (model.epoch == now) model.reload()
+            } catch (x: Exception) {
+                if (model.epoch == now) model.show(x)
+            }
         }
     }
     BackHandler { if (scanning) scanning = false else back() }

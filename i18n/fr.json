@@ -1220,6 +1220,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext s’est verrouillé avant le début de l’import : rien n’a été importé.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext s’est verrouillé avant que les éléments de l’autre app puissent être importés. Choisissez à nouveau Importer depuis une autre app.",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext s’est verrouillé avant la fin de la connexion. Réessayez.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext s'est verrouillé avant d'enregistrer votre dernière modification. Refaites-la.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext s’est verrouillé pendant l’import : une partie peut manquer. Vérifiez vos éléments avant d’importer à nouveau ce fichier, et conservez le fichier d’ici là.",
  "Plaintext locked meanwhile. Sign in again.": "Plaintext s’est verrouillé entre-temps. Reconnectez-vous.",
  "Plaintext locked meanwhile. Unlock it again.": "Plaintext s’est verrouillé entre-temps. Déverrouillez-le à nouveau.",

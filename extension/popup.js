@@ -288,9 +288,9 @@ async function home(problems = []) {
   })
   await render(list)
   if (!PHONE) search.focus()
-  // A quiet refresh if the last sync is a while ago.
+  // A quiet refresh if the last sync is a while ago, or just the vaults a Save changed (`{ pushed }`, added to what shows).
   ask('sync', { ifOlderThan: 5 * 60_000 })
-    .then((p) => p && ((problems = p), showProblems(note, p), offerSave(note), render(list)))
+    .then((p) => p && ((problems = p.pushed ? [...problems, ...p.pushed] : p), showProblems(note, problems), offerSave(note), render(list)))
     .catch(() => {})
   // The server's notice stays until its OK, also in a popup opened between syncs (whatever showed it before
   // closed with the popup: Read more, Escape, a click outside).
@@ -884,6 +884,8 @@ async function editor(r = null) {
     try {
       await ask('putItem', { ...at, fresh: !r, item, was })
       say(r ? t('Saved.') : t('{title} is saved.', { title: item.title || url }))
+      // Saved in this browser (no request); the list's quiet sync sends it, after the list, which would otherwise wait
+      // behind the push (background.js `putItem`). Paired (or Safari), the app saved and sent it.
       await home()
     } catch (x) {
       err.textContent = explain(x)

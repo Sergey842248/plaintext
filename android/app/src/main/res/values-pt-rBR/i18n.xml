@@ -591,6 +591,7 @@
     <string name="t_60361816896c">O Plaintext bloqueou antes de conseguir mostrar seus novos códigos de recuperação, então os antigos podem não funcionar mais. Crie novos outra vez em Configurações → sua conta.</string>
     <string name="t_89568425af71">O Plaintext bloqueou antes de os itens do outro app serem importados. Escolha Importar de outro app de novo.</string>
     <string name="t_2f815c9ce325">O Plaintext bloqueou antes de a entrada terminar. Tente de novo.</string>
+    <string name="t_513d46d1e025">O Plaintext bloqueou antes de salvar sua última alteração. Faça-a de novo.</string>
     <string name="t_5dc9096a09a1">O Plaintext bloqueou durante a importação, então algo pode estar faltando. Confira seus itens antes de importar esse arquivo de novo e guarde o arquivo até lá.</string>
     <string name="t_a10022b87797">O Plaintext bloqueou nesse meio-tempo. Entre de novo.</string>
     <plurals name="t_47d370c961ca">

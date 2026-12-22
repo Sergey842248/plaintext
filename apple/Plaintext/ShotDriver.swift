@@ -46,6 +46,7 @@ enum ShotDriver {
         }
         NSApp.activate()
         NoCapture.apply()
+        if ProcessInfo.processInfo.environment["PT_TIME"] != nil { return await perf(model) }
         var screens: [(String, Nav)] = [("items", .all)]
         let family = ProcessInfo.processInfo.environment["PT_SIGNIN_VAULT"] ?? "Family" // its name in the shots' language
         if let v = model.vaults.first(where: { $0.name == family }) { screens.append(("shared-vault", .vault(account: v.accountId, id: v.id))) }
@@ -71,6 +72,68 @@ enum ShotDriver {
             try? await Task.sleep(for: .seconds(4))
         }
         NSLog("PT_SIGNIN done")
+    }
+
+    /// PT_TIME="router,willow ri" with the PT_SIGNIN sign-in: each search typed a letter at a time and taken back, then
+    /// reloads and items opened, logging the worst main-thread stall (a 2 ms ping) and the main thread's CPU time for
+    /// each, ~300 ms apart (apple/TESTING.md "Timings").
+    static func perf(_ model: AppModel) async {
+        // As if a person were typing in the window in front: no App Nap, no slow cores for a window behind others.
+        let activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .latencyCritical], reason: "PT_TIME")
+        defer { ProcessInfo.processInfo.endActivity(activity) }
+        try? await Task.sleep(for: .seconds(3))
+        NSLog("PT_TIME items %d", model.items.count)
+        final class Probe: @unchecked Sendable { var worst = 0.0; let lock = NSLock() }
+        let probe = Probe()
+        let timer = DispatchSource.makeTimerSource(queue: .global())
+        timer.schedule(deadline: .now(), repeating: .milliseconds(2))
+        timer.setEventHandler {
+            let sent = CFAbsoluteTimeGetCurrent()
+            DispatchQueue.main.async { let d = CFAbsoluteTimeGetCurrent() - sent; probe.lock.withLock { probe.worst = max(probe.worst, d) } }
+        }
+        timer.resume()
+        defer { timer.cancel() }
+        let main = mach_thread_self()
+        func cpu() -> Double {
+            var info = thread_basic_info()
+            var n = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<integer_t>.size)
+            _ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { thread_info(main, thread_flavor_t(THREAD_BASIC_INFO), $0, &n) } }
+            return Double(info.user_time.seconds + info.system_time.seconds) * 1000 + Double(info.user_time.microseconds + info.system_time.microseconds) / 1000
+        }
+        /// (stall, CPU) in ms, for `f` and what the window does after it.
+        func measure(_ f: () -> Void) async -> (Int, Int) {
+            probe.lock.withLock { probe.worst = 0 }
+            let c0 = cpu()
+            f()
+            try? await Task.sleep(for: .milliseconds(300))
+            return (probe.lock.withLock { Int(probe.worst * 1000) }, Int(cpu() - c0))
+        }
+        func log(_ name: String, _ r: [(Int, Int)]) {
+            let s = r.map(\.0).sorted(), c = r.map(\.1).sorted()
+            NSLog("PT_TIME %@: stall median %d max %d, over 30 ms %d of %d; cpu median %d max %d", name, s[s.count / 2], s.last ?? 0, s.filter { $0 > 30 }.count, s.count, c[c.count / 2], c.last ?? 0)
+        }
+        let searches = (ProcessInfo.processInfo.environment["PT_TIME"] ?? "").split(separator: ",").map(String.init)
+        for word in searches.isEmpty ? ["a"] : searches {
+            let typed = (1...word.count).map { String(word.prefix($0)) }
+            var all: [(Int, Int)] = []
+            for round in 0..<3 {
+                var line: [String] = []
+                for q in typed + typed.reversed().dropFirst() + [""] {
+                    let r = await measure { model.query = q }
+                    all.append(r)
+                    line.append("\(q.isEmpty ? "∅" : q) \(model.items.count): \(r.0)/\(r.1)")
+                }
+                if round == 0 { NSLog("PT_TIME %@", line.joined(separator: ", ")) }
+            }
+            log("search \(word)", all)
+        }
+        var reloads: [(Int, Int)] = []
+        for _ in 0..<4 { reloads.append(await measure { model.reload() }) }
+        log("reload", reloads)
+        var opens: [(Int, Int)] = []
+        for k in model.items.prefix(8).map(\.key) { opens.append(await measure { model.selection = k }) }
+        log("open an item", opens)
+        NSLog("PT_TIME done")
     }
 
     static func run(_ model: AppModel) async {
@@ -156,7 +219,7 @@ enum ShotDriver {
     private static func snap<V: View>(_ name: String, _ size: NSSize, @ViewBuilder _ view: () -> V) async {
         for (theme, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             let appearance = NSAppearance(named: look)!
-            let host = NSHostingView(rootView: view().environmentObject(model!).tint(Palette.accent).frame(width: size.width, height: size.height).background(Palette.bg))
+            let host = NSHostingView(rootView: view().environment(model!).tint(Palette.accent).frame(width: size.width, height: size.height).background(Palette.bg))
             host.appearance = appearance
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
             window.appearance = appearance

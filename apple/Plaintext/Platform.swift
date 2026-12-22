@@ -120,7 +120,7 @@ enum Feedback {
 
 /// The *Feedback* button: in the item list's toolbar, the iPad's sidebar and the Mac's toolbar.
 struct FeedbackButton: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     var body: some View {
         Button { Feedback.send(model) } label: { Label("Feedback", systemImage: "bubble.left") }
             .help("Send feedback")
@@ -129,7 +129,7 @@ struct FeedbackButton: View {
 
 /// The small *Send feedback* link under the first-run and unlock screens, where people get stuck.
 struct FeedbackLink: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     var body: some View {
         Button("Send feedback") { Feedback.send(model) }
             .buttonStyle(.plain)

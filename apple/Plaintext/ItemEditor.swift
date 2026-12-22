@@ -3,7 +3,7 @@ import SwiftUI
 /// Add or edit an item: kind picker for new ones, built-in fields, sections,
 /// the generator. Save is always visible; unsaved changes prompt.
 struct ItemEditor: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let request: EditorRequest
     @State private var d: ItemData
@@ -175,8 +175,9 @@ struct ItemEditor: View {
                 defer { model.savingHere -= 1 }
                 try await model.call { try $0.saveHere(account: a, vault: v, id: id ?? newId, fresh: id == nil, item: data) }
             } catch {
-                // Locked meanwhile: nothing shows over the lock screen.
-                if model.lockedSince(gen) { return }
+                // Locked meanwhile (before it was kept): nothing shows over the lock screen, the unlock says so. (Here and
+                // below not `lockedSince`, which would close an account an unlock is just opening.)
+                if gen != model.lockGen { return model.saveCutOff(a) }
                 model.savesRefused += 1
                 // Another editor opened meanwhile: that one stays, and the banner says why this one wasn't kept.
                 if let open = model.editor, open.id != rid { return model.show(error) }
@@ -184,17 +185,23 @@ struct ItemEditor: View {
                 model.editor = EditorRequest(account: a, vault: v, item: id, data: data, newId: id == nil ? newId : nil, original: original, error: errorText(error))
                 return
             }
-            if model.lockedSince(gen) { return }
+            // Locked meanwhile: it's kept, and goes out with the unlock's sync. Unlocked again already, that sync may have
+            // passed its vault, so it's shown and sent here all the same, without opening it over what's there now.
+            let cut = gen != model.lockGen
+            if cut, model.locked || model.account(a) == nil { return }
             model.reload()
-            model.open(ItemRef(account: a, vault: v, item: id ?? newId).id)
-            model.flash(t("Saved"))
+            if !cut {
+                model.open(ItemRef(account: a, vault: v, item: id ?? newId).id)
+                model.flash(t("Saved"))
+            }
+            let now = model.lockGen
             // Offline it waits for the next sync; the server refusing it (out of storage, a vault now read-only) is
             // said on the banner, and the change stays here as an offline one does.
             do {
                 try await model.call { try $0.pushVault(account: a, vault: v) }
-                if !model.lockedSince(gen) { model.reload() }
+                if now == model.lockGen { model.reload() }
             } catch {
-                if !model.lockedSince(gen) { model.show(error) }
+                if now == model.lockGen { model.show(error) }
             }
         }
     }

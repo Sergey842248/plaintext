@@ -578,6 +578,7 @@
     <string name="t_60361816896c">Plaintext đã khóa trước khi kịp hiện mã khôi phục mới của bạn, nên các mã cũ có thể không còn hoạt động. Hãy tạo mã mới lần nữa tại Cài đặt → tài khoản của bạn.</string>
     <string name="t_89568425af71">Plaintext đã khóa trước khi các mục của ứng dụng kia kịp được nhập. Hãy chọn lại Nhập từ ứng dụng khác.</string>
     <string name="t_2f815c9ce325">Plaintext đã khóa trước khi đăng nhập hoàn tất. Hãy thử lại.</string>
+    <string name="t_513d46d1e025">Plaintext đã bị khóa trước khi lưu thay đổi gần nhất của bạn. Hãy thực hiện lại.</string>
     <string name="t_5dc9096a09a1">Plaintext bị khóa trong khi nhập, nên có thể thiếu một phần. Hãy kiểm tra các mục trước khi nhập lại tệp đó, và giữ tệp cho đến lúc ấy.</string>
     <string name="t_a10022b87797">Plaintext đã khóa trong lúc đó. Hãy đăng nhập lại.</string>
     <plurals name="t_47d370c961ca">

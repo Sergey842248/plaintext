@@ -1197,6 +1197,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext 在匯入開始前就鎖定了，所以沒有匯入任何內容。",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext 在匯入另一個應用程式的項目之前就鎖定了。請再次選擇「從其他應用程式匯入」。",
  "Plaintext locked before the sign-in finished. Try again.": "登入完成前 Plaintext 就鎖定了。請再試一次。",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext 在儲存你的最後一次變更前已鎖定。請重新變更。",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext 在匯入期間鎖定了，所以有些內容可能缺漏。再次匯入這個檔案之前，請先檢查你的項目，在那之前請保留檔案。",
  "Plaintext locked meanwhile. Sign in again.": "Plaintext 在這段期間已鎖定。請重新登入。",
  "Plaintext locked meanwhile. Unlock it again.": "Plaintext 在這段期間鎖定了。請重新解鎖。",

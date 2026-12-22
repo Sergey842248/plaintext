@@ -48,7 +48,7 @@ struct LanguageSection: View {
 }
 
 struct SettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage(Prefs.autoLockMinutes) private var autoLock = 10
     @AppStorage(Prefs.clipboardSeconds) private var clipboard = 90
     @AppStorage(Prefs.biometrics) private var biometrics = true
@@ -269,7 +269,7 @@ struct QuickAccessSection: View {
 private let lostSecretKey = t("This device lost its copy of the Secret Key. Sign in to this account again with Add account in Settings, using your Emergency Kit or a code from another device. You don't need to sign out first.")
 
 struct AccountSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var sessions: [SessionData] = []
@@ -548,7 +548,7 @@ struct AccountSettings: View {
 /// Add a device, either way round: scan the code a new device shows (DESIGN "Signing in by showing a code"), or show
 /// this one's sign-in code (server, username and Secret Key) for the new one to scan.
 struct AddDeviceSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let known: KnownAccount
     let code: String
     @Environment(\.dismiss) private var dismiss
@@ -656,7 +656,7 @@ extension AddDeviceSheet {
 }
 
 struct ChangePassword: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var old = ""
@@ -729,7 +729,7 @@ struct ChangePassword: View {
 /// Deletes the account on its server for good, as `plaintext account delete` does
 /// (DESIGN "Deleting an account"), then forgets it on this device.
 struct DeleteAccount: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var password = ""
@@ -800,7 +800,7 @@ struct DeleteAccount: View {
 
 /// Unencrypted Bitwarden JSON, like `plaintext export`.
 struct ExportView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     @State private var vault = ""
     @State private var file: ExportFile?

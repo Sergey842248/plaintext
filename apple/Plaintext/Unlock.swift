@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Biometrics right away; a password below as the fallback.
 struct UnlockView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var password = ""
     @State private var accountId = ""
     @State private var busy = false
@@ -229,7 +229,7 @@ struct UnlockView: View {
 /// Touch ID as a round target in the accent color with a soft glow, no box around it; it pulses while macOS asks and the vaults open,
 /// and the line under it keeps two lines' height so nothing moves as it changes.
 private struct RoundTarget: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.accessibilityReduceMotion) private var still
     let short: Bool
 
@@ -274,7 +274,7 @@ private struct RoundTarget: View {
 /// on a Mac (`KeyRoute`). Or the server's page in the browser asks it, then Continue finishes here, unless the
 /// account refuses the page. Or a recovery code.
 struct KeyStepView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let done: (LoginResult) -> Void
     @State private var code = ""
     @State private var pin = ""

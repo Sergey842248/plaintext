@@ -591,6 +591,7 @@
     <string name="t_60361816896c">O Plaintext bloqueou antes de conseguir mostrar os seus novos códigos de recuperação, por isso os antigos podem já não funcionar. Crie novos outra vez em Definições → a sua conta.</string>
     <string name="t_89568425af71">O Plaintext bloqueou antes de os itens da outra aplicação serem importados. Escolha novamente Importar de outra aplicação.</string>
     <string name="t_2f815c9ce325">O Plaintext bloqueou antes de o início de sessão terminar. Tente novamente.</string>
+    <string name="t_513d46d1e025">O Plaintext bloqueou antes de guardar a sua última alteração. Faça-a de novo.</string>
     <string name="t_5dc9096a09a1">O Plaintext bloqueou durante a importação, por isso pode faltar uma parte. Verifique os seus itens antes de voltar a importar esse ficheiro, e guarde o ficheiro até lá.</string>
     <string name="t_a10022b87797">Entretanto, o Plaintext bloqueou. Inicie sessão novamente.</string>
     <plurals name="t_47d370c961ca">

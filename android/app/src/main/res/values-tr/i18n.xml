@@ -591,6 +591,7 @@
     <string name="t_60361816896c">Plaintext, yeni kurtarma kodlarınızı gösteremeden kilitlendi, bu yüzden eskileri artık çalışmayabilir. Ayarlar → hesabınız altında yeniden yenilerini oluşturun.</string>
     <string name="t_89568425af71">Plaintext, diğer uygulamanın öğeleri içe aktarılamadan kilitlendi. Başka bir uygulamadan içe aktar’ı yeniden seçin.</string>
     <string name="t_2f815c9ce325">Plaintext, oturum açma tamamlanmadan kilitlendi. Tekrar deneyin.</string>
+    <string name="t_513d46d1e025">Plaintext, son değişikliğiniz kaydedilmeden önce kilitlendi. Değişikliği yeniden yapın.</string>
     <string name="t_5dc9096a09a1">Plaintext içe aktarma sırasında kilitlendi, bu yüzden bir kısmı eksik olabilir. O dosyayı yeniden içe aktarmadan önce öğelerinizi kontrol edin ve o zamana kadar dosyayı saklayın.</string>
     <string name="t_a10022b87797">Bu sırada Plaintext kilitlendi. Yeniden oturum açın.</string>
     <plurals name="t_47d370c961ca">

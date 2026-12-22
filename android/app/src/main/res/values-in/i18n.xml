@@ -578,6 +578,7 @@
     <string name="t_60361816896c">Plaintext terkunci sebelum sempat menampilkan kode pemulihan baru Anda, jadi kode lama mungkin tidak berfungsi lagi. Buat kode baru lagi di Pengaturan → akun Anda.</string>
     <string name="t_89568425af71">Plaintext terkunci sebelum item dari aplikasi lain sempat diimpor. Pilih Impor dari aplikasi lain lagi.</string>
     <string name="t_2f815c9ce325">Plaintext terkunci sebelum proses masuk selesai. Coba lagi.</string>
+    <string name="t_513d46d1e025">Plaintext terkunci sebelum perubahan terakhir Anda tersimpan. Lakukan lagi.</string>
     <string name="t_5dc9096a09a1">Plaintext terkunci saat impor berlangsung, jadi sebagian mungkin hilang. Periksa item Anda sebelum mengimpor file itu lagi, dan simpan file tersebut sampai saat itu.</string>
     <string name="t_a10022b87797">Plaintext terkunci sementara itu. Masuk lagi.</string>
     <plurals name="t_47d370c961ca">

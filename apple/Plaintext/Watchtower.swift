@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WatchtowerView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.split) private var split
     @AppStorage(Prefs.breachCheck) private var breachCheck = false
     @State private var checking = false
@@ -10,7 +10,7 @@ struct WatchtowerView: View {
     @State private var busy = false
 
     private func items(_ f: Finding) -> [WatchItem] { model.watch.filter { $0.findings.contains(f) } }
-    private var breachedItems: [ItemSummary] { model.core.items(account: nil, vault: nil, query: "", archived: false).filter { model.breached[$0.key] != nil } }
+    private var breachedItems: [ItemSummary] { model.allItems.filter { model.breached[$0.key] != nil } }
 
     var body: some View {
         List {

@@ -216,8 +216,15 @@ class Model(val context: Context) {
     var picked by mutableStateOf(setOf<ItemRef>())
     /** A move of many on its way or just done, for its dialog. */
     var moving by mutableStateOf<Moving?>(null)
-    /** A warning for after the unlock, and the account it's about: a lock cut a move of many short. */
-    private var heldWarning: Pair<String, String>? = null
+    /** Warnings for after the unlock, each with the account it's about: a lock cut a move of many short, or a Save. */
+    private val heldWarnings = linkedSetOf<Pair<String, String>>()
+    private fun hold(account: String, text: String) { heldWarnings += account to text }
+    /** A Save a lock came in on that the core couldn't keep all the same (`keep_locked`: signed out meanwhile, say), with
+     *  the editor gone already: said once [account] opens again, or now if it's open. */
+    fun saveCutOff(account: String) {
+        val said = t("Plaintext locked before your last change was saved. Make it again.")
+        if (locked || account(account) == null) hold(account, said) else warn(said)
+    }
     var query by mutableStateOf("")
     var tab by mutableStateOf(Tab.Items)
     val stack = mutableStateListOf<Route>()
@@ -775,7 +782,7 @@ class Model(val context: Context) {
         touch()
         reload()
         // Kept until its account opens.
-        heldWarning?.let { (account, text) -> if (account(account) != null) { heldWarning = null; warn(text) } }
+        heldWarnings.filter { account(it.first) != null }.forEach { heldWarnings -= it; warn(it.second) }
         confirmOpen()
         watchIdle()
         syncAll()
@@ -992,7 +999,7 @@ class Model(val context: Context) {
         agents = agents - id
         setApprovals(id, emptyList())
         approvals = approvals - id
-        if (heldWarning?.first == id) heldWarning = null
+        heldWarnings.removeAll { it.first == id }
         wipeCache()
         // Locked (the lock screen, or the last account gone): the lists stay empty.
         if (locked) return@launch
@@ -1495,7 +1502,7 @@ class Model(val context: Context) {
                 if (epoch != e) {
                     if ((moved > 0 || cut > 0) && known(to.accountId) != null) {
                         val said = t("Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.", "n" to refs.size, "name" to name, "moved" to moved)
-                        if (locked || account(to.accountId) == null) heldWarning = to.accountId to said else { reload(); warn(said) }
+                        if (locked || account(to.accountId) == null) hold(to.accountId, said) else { reload(); warn(said) }
                     }
                     return@act
                 }

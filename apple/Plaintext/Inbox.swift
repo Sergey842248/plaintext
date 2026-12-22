@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct InboxView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         let empty = model.accounts.allSatisfy { (model.inbox[$0.id] ?? []).isEmpty && (model.approvals[$0.id] ?? []).isEmpty }
@@ -45,7 +45,7 @@ struct InboxView: View {
 /// One of your agents' sessions waiting to be let into a vault that asks you first: Allow (for up to 12 hours, while
 /// that session lasts) or Turn down (for that session).
 struct ApprovalCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let account: String
     let x: AgentApproval
     /// Answering, in the model: a card rebuilt meanwhile (the Inbox left and opened again) can't answer twice.
@@ -114,7 +114,7 @@ struct ApprovalCard: View {
 }
 
 struct InboxRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let account: String
     let entry: InboxEntry
     @State private var granting = false
@@ -232,7 +232,7 @@ struct InboxRow: View {
 
 /// Pick one item of an account to send someone.
 struct PickItemSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let account: String
     let to: String
@@ -241,6 +241,8 @@ struct PickItemSheet: View {
     @State private var error: String?
 
     var body: some View {
+        // Read again after each sync (the items come from Rust, which the model doesn't watch).
+        let _ = model.reloads
         NavigationStack {
             List(model.core.items(account: account, vault: nil, query: query, archived: false), id: \.key) { s in
                 Button { send(s) } label: { ItemRow(item: s) }

@@ -2,20 +2,27 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ItemDetail: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.split) private var split
     let ref: ItemRef
     @State private var data: ItemData?
+    /// The item `data` and the rest were read for. The Mac keeps this pane, its rows and toolbar for the next item opened
+    /// (`SplitHome.detail`), and a closure made for the last one (an attachment's upload, say) still has its `ref`.
+    @State private var shown: ItemRef?
     @State private var largeType: String?
     @State private var sharing = false
     @State private var moving = false
     @State private var exportFile: ExportFile?
     @State private var attaching = false
-    @State private var busy = false
-    /// The attachment being downloaded or removed, or the passkey being deleted: one at a time.
-    @State private var working: String?
+    /// The items an attachment is being added to. Like `working`, it's by item: the Mac keeps this pane for the next item
+    /// opened, whose buttons don't wait for the last one's, and the last one's are still waiting when it's back.
+    @State private var busy = Set<ItemRef>()
+    /// The attachments being downloaded or removed and the passkeys being deleted, one at a time an item: "<item> <what>".
+    @State private var working = Set<String>()
+    private func doing(_ what: String) -> String { ref.id + " " + what }
+    private var workingHere: Bool { working.contains { $0.hasPrefix(ref.id + " ") } }
     @State private var passkeys: ItemPasskeys?
     @State private var history: [HistoryEntry] = []
     @State private var removingPasskey: PasskeyData?
@@ -31,6 +38,7 @@ struct ItemDetail: View {
     var body: some View {
         Group {
             if let d = data {
+                ScrollViewReader { proxy in
                 List {
                     header(d)
                     if trashed {
@@ -52,7 +60,7 @@ struct ItemDetail: View {
                                     HStack {
                                         Label(f.name, systemImage: "paperclip").foregroundStyle(Palette.fg)
                                         Spacer()
-                                        if working == f.id {
+                                        if working.contains(doing(f.id)) {
                                             Waiting()
                                         } else {
                                             Text(ByteCountFormatter.string(fromByteCount: Int64(f.size), countStyle: .file)).foregroundStyle(Palette.muted).font(.caption)
@@ -60,7 +68,7 @@ struct ItemDetail: View {
                                     }
                                 }
                                 .buttonStyle(.plain)
-                                .disabled(working != nil)
+                                .disabled(workingHere)
                                 .contextMenu {
                                     if canEdit { Button(role: .destructive) { removeFile(f) } label: { Label("Remove", systemImage: "trash") } }
                                 }
@@ -70,9 +78,9 @@ struct ItemDetail: View {
                             }
                             if canEdit {
                                 Button { attaching = true } label: {
-                                    Busy(busy, t("Attaching")) { Label("Add attachment", systemImage: "plus") }
+                                    Busy(busy.contains(ref), t("Attaching")) { Label("Add attachment", systemImage: "plus") }
                                 }
-                                .disabled(busy)
+                                .disabled(busy.contains(ref))
                                 .fileImporter(isPresented: $attaching, allowedContentTypes: [.item]) { r in
                                     if case .success(let url) = r { attach(url) }
                                 }
@@ -90,13 +98,13 @@ struct ItemDetail: View {
                                         if !sub.isEmpty { Text(verbatim: sub.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted) }
                                     }
                                     Spacer(minLength: 0)
-                                    if working == "passkey " + k.credentialId.base64EncodedString() {
+                                    if working.contains(doing("passkey " + k.credentialId.base64EncodedString())) {
                                         Waiting()
                                     } else if canEdit {
                                         Button(role: .destructive) { removingPasskey = k } label: { Image(systemName: "trash") }
                                             .buttonStyle(.borderless)
                                             .foregroundStyle(Palette.danger)
-                                            .disabled(working != nil)
+                                            .disabled(workingHere)
                                             .accessibilityLabel(t("Delete the passkey for {site}", ["site": k.rpId]))
                                             .help(t("Delete the passkey for {site}", ["site": k.rpId]))
                                     }
@@ -159,6 +167,11 @@ struct ItemDetail: View {
                 #endif
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
+                // Another item opened in this pane shows nothing revealed (`FieldRow`).
+                .environment(\.revealOwner, ref.id)
+                // Nor scrolled down to where the last one was.
+                .onChange(of: ref) { _, _ in proxy.scrollTo(Self.top, anchor: .top) }
+                }
             } else {
                 Text("This item is no longer here.").foregroundStyle(Palette.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -171,7 +184,14 @@ struct ItemDetail: View {
         #endif
         .inlineTitle()
         .toolbar { toolbar }
-        .onAppear(perform: load)
+        .onAppear { shown = ref; load() }
+        // The Mac keeps this pane, and its toolbar, for the next item opened (`SplitHome.detail`): rebuilding them took
+        // ~120 ms an item. Nothing of the last item stays open.
+        .onChange(of: ref) { _, _ in
+            (largeType, sharing, moving, exportFile, attaching, removingPasskey) = (nil, false, false, nil, false, nil)
+            shown = ref
+            load()
+        }
         .onChange(of: model.reloads) { _, _ in load() }
         .onChange(of: model.editor == nil) { _, _ in load() }
         // Deleted for good from here: the phone pushed this screen, so back to the list.
@@ -180,7 +200,7 @@ struct ItemDetail: View {
         .sheet(isPresented: $sharing) { ShareItemSheet(ref: ref, title: data?.title ?? "") }
         .sheet(isPresented: $moving) { MoveSheet(ref: ref) }
         // In the item's place, with the back arrow to it.
-        .navigationDestination(isPresented: Binding(get: { model.openVersion?.ref == ref }, set: { if !$0 && model.openVersion?.ref == ref { model.openVersion = nil } })) {
+        .navigationDestination(isPresented: Binding(reading: { model.openVersion?.ref == ref }, set: { if !$0 && model.openVersion?.ref == ref { model.openVersion = nil } })) {
             if let v = model.openVersion, v.ref == ref { VersionView(open: v, canRestore: canEdit) }
         }
         .alert(removingPasskey.map { t("Delete the passkey for {site}?", ["site": $0.rpId]) } ?? "", isPresented: Binding(get: { removingPasskey != nil }, set: { if !$0 { removingPasskey = nil } }), presenting: removingPasskey) { k in
@@ -247,11 +267,15 @@ struct ItemDetail: View {
                 }
             }
             .padding(.vertical, 6)
+            .id(Self.top)
         }
         .listRowBackground(Color.clear)
     }
+    private static let top = "top"
 
     private func load() {
+        // Made for an item no longer shown here: the one shown loads itself.
+        guard shown == ref else { return }
         data = try? model.core.item(account: ref.account, vault: ref.vault, id: ref.item)
         passkeys = try? model.core.itemPasskeys(account: ref.account, vault: ref.vault, id: ref.item)
         history = (try? model.core.itemHistory(account: ref.account, vault: ref.vault, id: ref.item)) ?? []
@@ -259,11 +283,12 @@ struct ItemDetail: View {
 
     /// Passkeys aren't versioned: once confirmed, it's gone for good on every device.
     private func removePasskey(_ k: PasskeyData) {
-        guard working == nil else { return }
-        working = "passkey " + k.credentialId.base64EncodedString()
+        guard !workingHere else { return }
+        let token = doing("passkey " + k.credentialId.base64EncodedString())
+        working.insert(token)
         let gen = model.lockGen
         Task {
-            defer { working = nil }
+            defer { working.remove(token) }
             do {
                 try await model.call { [ref] in try $0.removePasskey(account: ref.account, vault: ref.vault, id: ref.item, credentialId: k.credentialId) }
                 guard gen == model.lockGen else { return } // locked meanwhile
@@ -284,11 +309,11 @@ struct ItemDetail: View {
             return
         }
         let name = url.lastPathComponent
-        busy = true
+        busy.insert(ref)
         Task {
             defer {
                 if ok { url.stopAccessingSecurityScopedResource() }
-                busy = false
+                busy.remove(ref)
             }
             do {
                 try await model.call { [ref] in try $0.attachFile(account: ref.account, vault: ref.vault, id: ref.item, name: name, data: try Data(contentsOf: url)) }
@@ -300,10 +325,11 @@ struct ItemDetail: View {
     }
 
     private func removeFile(_ f: FileData) {
-        guard working == nil else { return }
-        working = f.id
+        guard !workingHere else { return }
+        let token = doing(f.id)
+        working.insert(token)
         Task {
-            defer { working = nil }
+            defer { working.remove(token) }
             do {
                 try await model.call { [ref] in try $0.removeFile(account: ref.account, vault: ref.vault, id: ref.item, file: f.id) }
                 model.reload()
@@ -314,13 +340,15 @@ struct ItemDetail: View {
     }
 
     private func download(_ f: FileData) {
-        guard working == nil else { return }
-        working = f.id
+        guard !workingHere else { return }
+        let token = doing(f.id)
+        working.insert(token)
         Task {
-            defer { working = nil }
+            defer { working.remove(token) }
             do {
                 let bytes = try await model.call { [ref] in try $0.downloadFile(account: ref.account, vault: ref.vault, id: ref.item, file: f.id) }
-                exportFile = ExportFile(name: f.name, data: bytes)
+                // Not over another item opened meanwhile.
+                if shown == ref { exportFile = ExportFile(name: f.name, data: bytes) }
             } catch { model.show(error) }
         }
     }
@@ -328,7 +356,7 @@ struct ItemDetail: View {
 
 /// An item's fields as its page shows them, from the login's to its tags: the item's own or an earlier version's.
 struct ItemFields: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let d: ItemData
     @Binding var largeType: String?
 
@@ -373,7 +401,7 @@ struct ItemFields: View {
 /// An earlier version, read-only in the item's place and laid out like it, with *Restore…*, which asks first
 /// (UI.md "Item detail" → History). Copying, the shortcuts too, copies from it.
 struct VersionView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let open: OpenVersion
     let canRestore: Bool
     @State private var data: ItemData?
@@ -493,9 +521,14 @@ private struct LargeTypeText: Identifiable {
     var id: String { text }
 }
 
+extension EnvironmentValues {
+    /// The item whose fields are shown (`FieldRow`).
+    @Entry var revealOwner = ""
+}
+
 /// Label above value. Concealed values show dots with reveal, copy and Large type.
 struct FieldRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openURL) private var openURL
     let label: String
     let value: String
@@ -503,7 +536,10 @@ struct FieldRow: View {
     @Binding var largeType: String?
     /// Hidden notes: text that can be long and span lines, so no monospace and no large type.
     var prose = false
-    @State private var revealed = false
+    /// Revealed for the item it was revealed on (`revealOwner`): the Mac's item pane keeps its rows for the next item.
+    @State private var revealedFor: String?
+    @Environment(\.revealOwner) private var owner
+    private var revealed: Bool { revealedFor == owner }
 
     private var secret: Bool { ["concealed", "ssh_key", "card_number"].contains(kind) }
     private var mono: Bool { !prose && (secret || ["otp", "card_number"].contains(kind)) }
@@ -530,7 +566,7 @@ struct FieldRow: View {
             }
             Spacer(minLength: 0)
             if secret {
-                Button { revealed.toggle() } label: { Image(systemName: revealed ? "eye.slash" : "eye") }
+                Button { revealedFor = revealed ? nil : owner } label: { Image(systemName: revealed ? "eye.slash" : "eye") }
                     .accessibilityLabel(revealed ? t("Hide {label}", ["label": lower(label)]) : t("Reveal {label}", ["label": lower(label)]))
             }
             if secret && !prose {
@@ -548,12 +584,14 @@ struct FieldRow: View {
             if kind == "url", let u = webURL(value) { openURL(u) } else { model.copy(value, what: label.prefix(1).uppercased() + label.dropFirst()) }
         }
         .listRowBackground(Palette.surface)
+        // Back on that item later, it's hidden again.
+        .onChange(of: owner) { _, _ in revealedFor = nil }
     }
 }
 
 /// The current code with a countdown ring; the next code in the last 5 seconds.
 struct TotpRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let spec: String
 
     var body: some View {
@@ -636,7 +674,7 @@ struct LargeType: View {
 /// *Move to vault…*: one item moves here, with a toast; for several, the vault picked goes to `onPick`, whose move
 /// shows its own progress once this sheet has closed (`moveMany`).
 struct MoveSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let refs: [ItemRef]
     var onPick: ((VaultInfo) -> Void)?
@@ -697,7 +735,7 @@ struct MoveSheet: View {
 /// *Move to vault…* for several items: once the vault is picked and the sheet is gone, the move starts and its own
 /// sheet shows its progress (one sheet at a time).
 struct MoveMany: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var isPresented: Bool
     let refs: [ItemRef]
     @State private var picked: (refs: [ItemRef], vault: VaultInfo)?
@@ -713,8 +751,8 @@ struct MoveMany: ViewModifier {
 
 /// A move of many items on its way (UI.md "Selecting many"): its step, then how it went. *Close* leaves it running.
 struct MovingSheet: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var m: Moving
+    @Environment(AppModel.self) var model
+    var m: Moving
 
     var body: some View {
         NavigationStack {

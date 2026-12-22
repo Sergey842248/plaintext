@@ -32,7 +32,6 @@ final class QuickAccess: NSObject, ObservableObject, NSWindowDelegate {
     private var open = false
     /// A Touch ID prompt is up: losing the focus to it isn't leaving.
     private var prompting = false
-    private var watchers: [AnyCancellable] = []
 
     private final class Panel: NSPanel {
         override var canBecomeKey: Bool { true }
@@ -62,11 +61,10 @@ final class QuickAccess: NSObject, ObservableObject, NSWindowDelegate {
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         p.delegate = self
-        p.contentView = NSHostingView(rootView: QuickAccessView().environmentObject(self).environmentObject(model).tint(Palette.accent))
+        p.contentView = NSHostingView(rootView: QuickAccessView().environmentObject(self).environment(model).tint(Palette.accent))
         panel = p
-        // A lock closes it; an unlock or a sync shows the new items.
-        watchers.append(model.$locked.sink { [weak self] locked in if locked { self?.hide() } })
-        watchers.append(model.$items.sink { [weak self] _ in DispatchQueue.main.async { self?.fill() } })
+        // An unlock or a sync shows the new items. (A lock closes it: `AppModel.lock`.)
+        onChanges({ [weak self] in _ = self?.model.items }) { [weak self] in self?.fill() }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
             guard let self, e.window === self.panel else { return e }
             return self.key(e) ? nil : e
@@ -446,7 +444,7 @@ enum MainWindow {
 
 /// The menu bar icon's menu, while Plaintext keeps running in the background.
 struct MenuBarMenu: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Button("Open Plaintext") { MainWindow.show() }
@@ -459,7 +457,7 @@ struct MenuBarMenu: View {
 
 struct QuickAccessView: View {
     @EnvironmentObject var quick: QuickAccess
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @FocusState private var focused: Bool
 
     var body: some View {

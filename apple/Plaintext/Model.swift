@@ -50,15 +50,16 @@ struct Count: Hashable {
 
 /// A move of many items (UI.md "Selecting many"), as its sheet shows it: the step it's at, then how it went.
 @MainActor
-final class Moving: ObservableObject, Identifiable {
+@Observable
+final class Moving: Identifiable {
     let name: String
     let count: Int
-    @Published var step = MoveStep.checking
+    var step = MoveStep.checking
     /// What it did, once done, and the items it couldn't move.
-    @Published var result: String?
-    @Published var failures: [String] = []
+    var result: String?
+    var failures: [String] = []
     /// Its sheet is up: *Close* leaves the move running, and a toast says how it went.
-    @Published var shown = true
+    var shown = true
 
     init(name: String, count: Int) {
         self.name = name
@@ -140,122 +141,148 @@ enum Prefs {
     }
 }
 
+extension Binding {
+    /// A binding to the model whose value is read at once as well: Observation redraws a view for what its body reads,
+    /// and SwiftUI reads a binding's value later, outside the body (a List's selection, a sheet's item).
+    init(reading get: @escaping () -> Value, set: @escaping (Value) -> Void) {
+        _ = get()
+        self.init(get: get, set: set)
+    }
+}
+
+/// `changed` after each change to what `read` reads, on the main queue once the change is made.
+@MainActor func onChanges(_ read: @escaping @MainActor () -> Void, _ changed: @escaping @MainActor () -> Void) {
+    withObservationTracking { read() } onChange: { DispatchQueue.main.async { changed(); onChanges(read, changed) } }
+}
+
 @MainActor
-final class AppModel: ObservableObject {
+@Observable
+final class AppModel {
     let core: PlaintextApp
     /// The website icons fetched since the last unlock.
     let icons: SiteIcons
 
     /// Accounts on this device (signed in, locked or needing their password).
-    @Published var known: [KnownAccount] { didSet { saveKnown(oldValue) } }
-    @Published var accounts: [AccountInfo] = []
-    @Published var locked = true {
+    var known: [KnownAccount] { didSet { saveKnown(oldValue) } }
+    var accounts: [AccountInfo] = []
+    var locked = true {
         didSet {
             guard oldValue, !locked else { return }
             ownerGen = lockGen
             Activity.reset()
         }
     }
-    @Published var unlocking = false
+    var unlocking = false
     /// The first account's onboarding is still on screen (Emergency Kit, biometrics)
     /// although `known` already holds the account.
-    @Published var onboarding = false
+    var onboarding = false
     /// An account was just made or signed in and its kit or biometrics step is on screen.
     var settingUp = false
     /// Bumped when a lock cuts an added account's setup short: the lock screen's
     /// sign-in sheet closes, so nobody finishes it (and opens the app) with one tap.
-    @Published private(set) var addAborted = 0
+    private(set) var addAborted = 0
 
-    @Published var vaults: [VaultInfo] = []
-    @Published var items: [ItemSummary] = []
+    var vaults: [VaultInfo] = []
+    var items: [ItemSummary] = []
     /// Bumped by every reload: an open item re-reads itself on it, as a sync can change what the list doesn't show
     /// (a passkey removed elsewhere, an item outside the list's filter).
-    @Published private(set) var reloads = 0
-    @Published var tags: [String] = []
+    private(set) var reloads = 0
+    var tags: [String] = []
     /// The kinds and tags the vaults hold outside Archive, each with how many: the sidebar's rows.
-    @Published var kinds: [Count] = []
-    @Published var tagCounts: [Count] = []
+    var kinds: [Count] = []
+    var tagCounts: [Count] = []
     /// Several items selected (UI.md "Selecting many"), by `ItemRef.id`; `selection` is then nil. `selecting`: the
     /// touch screen's *Select*, where a tap adds or removes one.
-    @Published var picked = Set<String>()
+    var picked = Set<String>()
     /// Entering it closes an open earlier version: the detail shows the selection, and ⌘C mustn't copy the hidden version.
-    @Published var selecting = false { didSet { if selecting { openVersion = nil } } }
+    var selecting = false { didSet { if selecting { openVersion = nil } } }
     /// A move of many on its way or just done, for its sheet.
-    @Published var moving: Moving?
+    var moving: Moving?
     /// A tag to rename or remove, once the person confirms.
-    @Published var tagAsk: TagAsk?
+    var tagAsk: TagAsk?
     /// The draft of *Rename tag…*: the tag's name when it opens.
-    @Published var tagDraft = ""
+    var tagDraft = ""
     /// A batch delete on its way: a second tap waits for it.
-    @Published var deleting = false
+    var deleting = false
     /// Item lists on screen (the phone's Items tab with no item open, the columns' list): ⌘A selects only there.
-    @Published var listsShown = 0
+    var listsShown = 0
     /// The phone's search watcher that last appeared (`SearchWatch`).
     var searchWatch: UUID?
     /// The items a drag onto a sidebar vault carries, and the drag's own token (`dragType`), which a drop must carry.
     var dragging: (token: String, refs: [ItemRef])?
     /// What a row's drag carries for this app alone; other apps get its title as text.
     nonisolated static let dragType = "com.borodutch.plaintext.drag"
-    /// A warning for after the unlock, and the account it's about: a lock cut a move of many short.
-    private var heldWarning: (account: String, text: String)?
-    @Published var watch: [WatchItem] = []
+    /// Warnings for after the unlock, each with the account it's about: a lock cut a move of many short, or a Save.
+    private var heldWarnings: [(account: String, text: String)] = []
+    private func hold(_ account: String, _ text: String) {
+        if !heldWarnings.contains(where: { $0 == (account, text) }) { heldWarnings.append((account, text)) }
+    }
+    /// A Save a lock came in on that the core couldn't keep all the same (`keep_locked`: signed out meanwhile, say), with
+    /// the editor gone already: said once `account` opens again, or now if it's open.
+    func saveCutOff(_ account: String) {
+        let said = t("Plaintext locked before your last change was saved. Make it again.")
+        if locked || self.account(account) == nil { hold(account, said) } else { banner = said }
+    }
+    var watch: [WatchItem] = []
     /// Items with a two-factor finding dismissed (`setDismissed`), for Watchtower's Dismissed group.
-    @Published var dismissed: [WatchItem] = []
-    @Published var inbox: [String: [InboxEntry]] = [:]
+    var dismissed: [WatchItem] = []
+    var inbox: [String: [InboxEntry]] = [:]
     /// Your agents' sessions waiting to be let into a vault set to Ask me first, by account (`pollApprovals`).
-    @Published var approvals: [String: [AgentApproval]] = [:]
+    var approvals: [String: [AgentApproval]] = [:]
     /// Each account's agents as last read (`loadAgents`): what Agents and an agent's page show.
-    @Published var agents: [String: [AgentInfo]] = [:]
+    var agents: [String: [AgentInfo]] = [:]
     /// An approval's notification was tapped: Home opens the Inbox (after the unlock, when locked).
-    @Published var showInbox = false
+    var showInbox = false
     /// Passwords found in breaches (by item key), once the check ran.
-    @Published var breached: [String: UInt64] = [:]
+    var breached: [String: UInt64] = [:]
 
-    @Published var nav: Nav? = .all { didSet { searchHeld = false; if nav != oldValue { endSelection(keepOne: false); dragging = nil }; reload() } }
-    @Published var query = "" { didSet { requery() } }
+    var nav: Nav? = .all { didSet { searchHeld = false; if nav != oldValue { endSelection(keepOne: false); dragging = nil }; reload() } }
+    var query = "" { didSet { requery() } }
     /// The open item. Opening one (a click, ↑↓, a save, Quick Access) ends a selection of several.
-    @Published var selection: String? {
+    var selection: String? {
         didSet {
             if openVersion.map({ $0.ref.id != selection }) == true { openVersion = nil }
             if selection != nil, !selecting, !picked.isEmpty { picked = [] }
         }
     }
     /// Here, not in the item's view, so it stays open across a fold, and the copy shortcuts copy from it.
-    @Published var openVersion: OpenVersion?
-    @Published var focusSearch = false
+    var openVersion: OpenVersion?
+    var focusSearch = false
     /// The search field has focus, so ⌘C copies its text, not a password.
-    @Published var searching = false
+    var searching = false
+    /// The Mac's item list has the keyboard, in the window that has it (`ItemList.macList`): ⌘A picks its items.
+    var listFocused = false
     /// The Mac's search was asked for over an empty list (⌘F, or typing there): the list and its search stay until
     /// Escape or another list, rather than the empty state taking their place.
-    @Published var searchHeld = false
+    var searchHeld = false
 
-    @Published var editor: EditorRequest?
+    var editor: EditorRequest?
     /// Saves not kept on this device yet (the editor's, which may wait for a sync's request): quitting waits for them.
     var savingHere = 0
     /// Of those, the ones this device refused (`MacDelegate` stays rather than quit).
     var savesRefused = 0
-    @Published var toast: Toast?
-    @Published var banner: String?
+    var toast: Toast?
+    var banner: String?
     /// Server notices dismissed in this run (`dismissNotice`), as "account/notice": one the
     /// server didn't hear about (offline, say) doesn't keep coming back until the next launch.
-    @Published private var dismissedNotices: Set<String> = []
+    private var dismissedNotices: Set<String> = []
     /// The first account's server notice (a change to its terms, say) the person hasn't dismissed.
     var notice: (account: AccountInfo, notice: NoticeInfo)? {
         accounts.lazy.compactMap { a in a.notice.flatMap { self.dismissedNotices.contains("\(a.id)/\($0.id)") ? nil : (a, $0) } }.first
     }
     /// A sign-in waiting for the account's security key (DESIGN "Signing in with a
     /// security key"): the server's approval page, which `KeyStepView` opens.
-    @Published var keyPage: String?
+    var keyPage: String?
     /// The app went to the browser for the approval page: leaving it then doesn't
     /// lock with auto-lock set to immediately. Cleared when the app is active again.
     var external = false
     /// Another app chose Plaintext in the system's Credential Exchange sheet: its
     /// token, kept until the import sheet is done with it (through a lock too).
-    @Published var exchangeToken: UUID?
+    var exchangeToken: UUID?
     /// The file import running, or showing its end in an Import sheet (Import.swift).
-    @Published var importRun: ImportRun?
+    var importRun: ImportRun?
     /// The vault the banner's problem offers to leave, while that banner shows.
-    @Published var bannerLeave: (text: String, account: String, vault: String)?
+    var bannerLeave: (text: String, account: String, vault: String)?
     /// A vault to leave, once the person confirms (`leaveDialog`).
     struct LeaveRequest {
         let account: String
@@ -263,13 +290,13 @@ final class AppModel: ObservableObject {
         let check: LeaveCheck
     }
     /// The vault whose unsent changes the banner's problem offers to drop, while that banner shows.
-    @Published var bannerUnsent: (text: String, account: String, vault: String)?
+    var bannerUnsent: (text: String, account: String, vault: String)?
     /// How many sync problems the banner has shown (`showProblems`).
     private var problemTurn = 0
     /// Changes to drop, once the person confirms (`unsentDialog`). Held here, not
     /// by the banner, which may go away first; a lock closes it, and so does a
     /// change to its vault's warning (`reload`).
-    @Published var reviewing: UnsentRequest?
+    var reviewing: UnsentRequest?
     /// The Mac Settings window's banner asked for `reviewing`: its dialog shows there, not on the main window.
     var reviewInSettings = false
     struct UnsentRequest {
@@ -279,17 +306,17 @@ final class AppModel: ObservableObject {
         /// The vault's warning when this was asked for.
         let warning: String
     }
-    @Published var syncing = false
+    var syncing = false
     /// Item changes still on their way to the server (a slow one holds them up).
-    @Published var saving = 0
+    var saving = 0
     /// A pull to refresh asked while a sync was running: that one reports being offline.
     private var loud = false
     /// A sync asked for by hand (*Sync Now*, a pull to refresh) is running: the Mac says *Syncing…* over the list.
-    @Published private(set) var syncByHand = false
+    private(set) var syncByHand = false
     /// An item in Recently Deleted to delete for good, once the person confirms.
-    @Published var purging: ItemSummary?
+    var purging: ItemSummary?
     /// The item last deleted for good (`ItemRef.id`): the phone's item screen goes back to the list.
-    @Published var purged: String?
+    var purged: String?
     /// Bumped by every lock: an unlock or sync that awaited across one drops its result.
     private(set) var lockGen = 0
     /// The lock generation in which the app was unlocked, or the device owner
@@ -681,6 +708,7 @@ final class AppModel: ObservableObject {
         icons.clear()
         accounts = []
         items = []
+        allItems = []
         vaults = []
         watch = []
         dismissed = []
@@ -702,6 +730,11 @@ final class AppModel: ObservableObject {
         searchHeld = false
         editor = nil
         toast = nil
+        #if os(macOS)
+        // Now, not once `locked` is seen to change: Quick Access opened by the very shortcut that found the idle time over
+        // (`QuickAccess.show`) stays open, locked.
+        QuickAccess.shared?.hide()
+        #endif
         locked = true
         // The Safari extension locks too, on its next question.
         AppGroup.defaults.set(Date().timeIntervalSince1970, forKey: "lockedAt")
@@ -767,7 +800,7 @@ final class AppModel: ObservableObject {
         known.removeAll { $0.id == id }
         if known.isEmpty { resetPrefs() }
         inbox[id] = nil
-        if heldWarning?.account == id { heldWarning = nil }
+        heldWarnings.removeAll { $0.account == id }
         setApprovals(id, [])
         approvals[id] = nil
         agents[id] = nil
@@ -802,26 +835,34 @@ final class AppModel: ObservableObject {
         tags = core.tags()
         watch = core.watchtower()
         dismissed = core.watchtowerDismissed()
-        let every = core.items(account: nil, vault: nil, query: "", archived: false)
-        (kinds, tagCounts) = AppModel.kindsAndTags(every, order: itemKinds().map(\.id))
+        allItems = core.items(account: nil, vault: nil, query: "", archived: false)
+        (kinds, tagCounts) = AppModel.kindsAndTags(allItems, order: itemKinds().map(\.id))
         // The last item of a kind or with a tag gone: back to every item (which reloads).
         switch nav {
         case .kind(let k)? where !kinds.contains(where: { $0.name == k }): nav = .all; return
         case .tag(let t)? where !tagCounts.contains(where: { $0.name == t }): nav = .all; return
         default: break
         }
-        requery(every)
+        requery()
         reloads &+= 1
         // Kept until its account opens.
-        if let h = heldWarning, account(h.account) != nil { heldWarning = nil; banner = h.text }
+        let said = heldWarnings.filter { account($0.account) != nil }
+        if !said.isEmpty {
+            heldWarnings.removeAll { account($0.account) != nil }
+            banner = said.map(\.text).joined(separator: " ")
+        }
         refreshAutoFill()
         if !accounts.isEmpty { Prefs.shareWithExtensions() }
     }
 
-    /// Re-read the list alone, for the search typed: nothing else `reload` reads changes with it. `every`: every item
-    /// outside Archive, when `reload` has just read it.
-    func requery(_ every: [ItemSummary]? = nil) {
-        let live = { [self] in every.flatMap { query.isEmpty ? $0 : nil } ?? core.items(account: nil, vault: nil, query: query, archived: false) }
+    /// Every item outside Archive and Recently Deleted as `reload` last read them, and by key: an empty search and
+    /// `summary` use them rather than read (and copy over from Rust) every item again on each search key.
+    private(set) var allItems: [ItemSummary] = [] { didSet { allByKey = Dictionary(allItems.map { ($0.key, $0) }) { a, _ in a } } }
+    private var allByKey: [String: ItemSummary] = [:]
+
+    /// Re-read the list alone, for the search typed: nothing else `reload` reads changes with it.
+    func requery() {
+        let live = { [self] in query.isEmpty ? allItems : core.items(account: nil, vault: nil, query: query, archived: false) }
         var list: [ItemSummary]
         switch nav ?? .all {
         case .vault(let a, let v): list = core.items(account: a, vault: v, query: query, archived: false)
@@ -1094,9 +1135,9 @@ final class AppModel: ObservableObject {
 
     /// Your agents this device has verified, as "account/name" (`loadAgents`): only those can be given a vault, since
     /// the server alone could list a stranger as yours.
-    @Published var verifiedAgents = Set<String>()
+    var verifiedAgents = Set<String>()
     /// Agent and Inbox work still running, by what it's on ("agent/account/name", "approval/account/id").
-    @Published var working = [String: String]()
+    var working = [String: String]()
     private var agentReads = 0
 
     /// Read every account's agents again; one that fails keeps what it showed, and says why unless `quiet`. A read that
@@ -1182,14 +1223,15 @@ final class AppModel: ObservableObject {
 
     func summary(_ key: String?) -> ItemSummary? {
         guard let key else { return nil }
-        return items.first { $0.key == key } ?? core.items(account: nil, vault: nil, query: "", archived: false).first { $0.key == key }
+        // The reload's copy first: what reads it (the item pane, the menu bar) isn't redrawn for each search key.
+        return allByKey[key] ?? items.first { $0.key == key } ?? core.items(account: nil, vault: nil, query: "", archived: false).first { $0.key == key }
             ?? core.items(account: nil, vault: nil, query: "", archived: true).first { $0.key == key }
             ?? core.trashedItems(query: "").first { $0.key == key }
     }
 
     /// Items whose favorite/archive change is on its way: both flags go together, so a second
     /// tap before the first reloads would send a stale one and undo it.
-    @Published var flagging = Set<String>()
+    var flagging = Set<String>()
 
     func setFlags(_ ref: ItemRef, favorite: Bool, archived: Bool) {
         guard flagging.insert(ref.id).inserted else { return }
@@ -1226,7 +1268,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Items whose earlier version is being restored: once at a time, also after going back and opening it again.
-    @Published var restoring = Set<String>()
+    var restoring = Set<String>()
 
     /// Stop suggesting two-factor for an item on every device, with Undo on the toast, or suggest it again
     /// (UI.md "Watchtower" → Dismissing). It makes no new version.
@@ -1275,7 +1317,7 @@ final class AppModel: ObservableObject {
     /// The selection bound to a list: several picked, or the one item open. A click picks one, ⌘-click and ⇧-click (or
     /// *Select*'s taps) several; Recently Deleted's list picks one at a time.
     var listSelection: Binding<Set<String>> {
-        Binding(get: { [unowned self] in selecting || picked.count > 1 ? picked : Set([selection].compactMap { $0 }) }, set: { [unowned self] s in
+        Binding(reading: { [unowned self] in selecting || picked.count > 1 ? picked : Set([selection].compactMap { $0 }) }, set: { [unowned self] s in
             (selection, picked) = AppModel.pick(s, selecting: selecting, oneAtATime: nav == .trash, open: selection)
         })
     }
@@ -1438,7 +1480,7 @@ final class AppModel: ObservableObject {
             guard gen == lockGen else {
                 if moved > 0 || cut > 0, known(to.accountId) != nil {
                     let said = t("Plaintext locked while moving {n} items to {name}, with {moved} moved. Any it had already copied there finish moving now; the rest stayed where they were.", n: refs.count, ["name": name, "moved": moved])
-                    if locked || account(to.accountId) == nil { heldWarning = (to.accountId, said) } else { reload(); banner = said }
+                    if locked || account(to.accountId) == nil { hold(to.accountId, said) } else { reload(); banner = said }
                 }
                 return
             }
@@ -1468,7 +1510,6 @@ final class AppModel: ObservableObject {
     func closeMoving() {
         guard let m = moving else { return }
         // The sheet goes either way: its binding reads `shown` through this model.
-        objectWillChange.send()
         if m.result != nil { moving = nil } else { m.shown = false }
     }
 

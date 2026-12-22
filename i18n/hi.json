@@ -1220,6 +1220,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "इंपोर्ट शुरू होने से पहले Plaintext लॉक हो गया, इसलिए कुछ भी इंपोर्ट नहीं हुआ।",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "दूसरे ऐप के आइटम इंपोर्ट होने से पहले Plaintext लॉक हो गया। दूसरे ऐप से इंपोर्ट करें फिर से चुनें।",
  "Plaintext locked before the sign-in finished. Try again.": "साइन-इन पूरा होने से पहले Plaintext लॉक हो गया। फिर से कोशिश करें।",
+ "Plaintext locked before your last change was saved. Make it again.": "आपका आख़िरी बदलाव सेव होने से पहले Plaintext लॉक हो गया। इसे फिर से करें।",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "इंपोर्ट के दौरान Plaintext लॉक हो गया, इसलिए हो सकता है कुछ हिस्सा छूट गया हो। वह फ़ाइल फिर से इंपोर्ट करने से पहले अपने आइटम जांचें, और तब तक फ़ाइल रखें।",
  "Plaintext locked meanwhile. Sign in again.": "इस बीच Plaintext लॉक हो गया। फिर से साइन इन करें।",
  "Plaintext locked meanwhile. Unlock it again.": "इस बीच Plaintext लॉक हो गया। इसे फिर से अनलॉक करें।",

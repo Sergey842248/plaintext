@@ -1220,6 +1220,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext içe aktarma başlamadan önce kilitlendi, bu yüzden hiçbir şey içe aktarılmadı.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext, diğer uygulamanın öğeleri içe aktarılamadan kilitlendi. Başka bir uygulamadan içe aktar’ı yeniden seçin.",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext, oturum açma tamamlanmadan kilitlendi. Tekrar deneyin.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext, son değişikliğiniz kaydedilmeden önce kilitlendi. Değişikliği yeniden yapın.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext içe aktarma sırasında kilitlendi, bu yüzden bir kısmı eksik olabilir. O dosyayı yeniden içe aktarmadan önce öğelerinizi kontrol edin ve o zamana kadar dosyayı saklayın.",
  "Plaintext locked meanwhile. Sign in again.": "Bu sırada Plaintext kilitlendi. Yeniden oturum açın.",
  "Plaintext locked meanwhile. Unlock it again.": "Bu sırada Plaintext kilitlendi. Kilidini yeniden açın.",

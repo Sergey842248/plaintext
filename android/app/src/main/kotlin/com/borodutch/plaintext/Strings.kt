@@ -540,6 +540,7 @@ internal val STRINGS: Map<String, Int> = hashMapOf(
     "Plaintext locked before it could show your new recovery codes, so the old ones may no longer work. Make new ones again under Settings → your account." to R.string.t_60361816896c,
     "Plaintext locked before the other app's items could be imported. Choose Import from another app again." to R.string.t_89568425af71,
     "Plaintext locked before the sign-in finished. Try again." to R.string.t_2f815c9ce325,
+    "Plaintext locked before your last change was saved. Make it again." to R.string.t_513d46d1e025,
     "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then." to R.string.t_5dc9096a09a1,
     "Plaintext locked meanwhile. Sign in again." to R.string.t_a10022b87797,
     "Plaintext locked. Unlock it first, then add the account." to R.string.t_2b2a319ffe98,

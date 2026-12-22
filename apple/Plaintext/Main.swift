@@ -7,7 +7,7 @@ import AppKit
 
 @main
 struct PlaintextMain: App {
-    @StateObject private var model = AppModel()
+    @State private var model = AppModel()
     #if os(macOS)
     @AppStorage(Prefs.keepRunning) private var keepRunning = true
     #endif
@@ -30,7 +30,7 @@ struct PlaintextMain: App {
     var body: some Scene {
         WindowGroup(id: "main") {
             RootView()
-                .environmentObject(model)
+                .environment(model)
                 .tint(Palette.accent)
                 #if os(macOS)
                 .frame(minWidth: 820, minHeight: 520)
@@ -43,14 +43,14 @@ struct PlaintextMain: App {
             .defaultPosition(.center)
         Settings {
             SettingsRoot()
-                .environmentObject(model)
+                .environment(model)
                 .tint(Palette.accent)
                 .frame(width: 560, height: 640)
         }
         // While Plaintext keeps running in the background (Settings → Quick Access).
         // Read only: ⌘-dragging the icon out hides it until the next launch, without turning the setting off.
         MenuBarExtra(isInserted: Binding(get: { keepRunning }, set: { _ in })) {
-            MenuBarMenu().environmentObject(model)
+            MenuBarMenu().environment(model)
         } label: {
             Image(systemName: model.locked ? "lock.fill" : "lock.open.fill").accessibilityLabel("Plaintext")
         }
@@ -59,7 +59,7 @@ struct PlaintextMain: App {
 }
 
 struct RootView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     /// Asked from the banner, which may go away before the person answers.
     @State private var leaving: AppModel.LeaveRequest?
     @Environment(\.scenePhase) private var phase
@@ -99,17 +99,17 @@ struct RootView: View {
             // A lock closes it too: keep the token for after the unlock.
             set: { if !$0 && !model.locked { model.exchangeToken = nil } }
         )) {
-            if let token = model.exchangeToken { ExchangeImportView(exchange: token).environmentObject(model) }
+            if let token = model.exchangeToken { ExchangeImportView(exchange: token).environment(model) }
         }
-        .unsentDialog(Binding(get: { model.reviewInSettings ? nil : model.reviewing }, set: { model.reviewing = $0 }))
+        .unsentDialog(Binding(reading: { model.reviewInSettings ? nil : model.reviewing }, set: { model.reviewing = $0 }))
         // A notice from an account's server (a change to its terms, say), once: said to be from the server.
         // A sheet, not an alert: a long one scrolls on the Mac too.
-        .sheet(isPresented: Binding(get: { model.notice != nil && !model.locked && !model.onboarding }, set: { _ in })) {
-            if let n = model.notice { NoticeSheet(account: n.account, notice: n.notice).environmentObject(model) }
+        .sheet(isPresented: Binding(reading: { model.notice != nil && !model.locked && !model.onboarding }, set: { _ in })) {
+            if let n = model.notice { NoticeSheet(account: n.account, notice: n.notice).environment(model) }
         }
         .confirmationDialog(
             model.purging.map { t("Delete {title} for good?", ["title": $0.title.isEmpty ? t("Untitled") : $0.title]) } ?? t("Delete this item for good?"),
-            isPresented: Binding(get: { model.purging != nil }, set: { if !$0 { model.purging = nil } }),
+            isPresented: Binding(reading: { model.purging != nil }, set: { if !$0 { model.purging = nil } }),
             titleVisibility: .visible,
             presenting: model.purging
         ) { s in
@@ -127,7 +127,7 @@ struct RootView: View {
 
 /// A server's notice (`AppModel.notice`), as plain text; either button dismisses it on every device.
 struct NoticeSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openURL) private var openURL
     let account: AccountInfo
     let notice: NoticeInfo
@@ -165,7 +165,7 @@ struct NoticeSheet: View {
 /// The Mac Settings window: nothing in it works while the app is locked, and
 /// locking tears down its navigation and sheets (Add a device, an agent key).
 struct SettingsRoot: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var leaving: AppModel.LeaveRequest?
 
     var body: some View {
@@ -181,7 +181,7 @@ struct SettingsRoot: View {
                 // The main window's banner is out of sight behind this window.
                 .overlay(alignment: .top) { BannerView(leaving: $leaving, inSettings: true) }
                 .leaveDialog($leaving)
-                .unsentDialog(Binding(get: { model.reviewInSettings ? model.reviewing : nil }, set: { model.reviewing = $0 }))
+                .unsentDialog(Binding(reading: { model.reviewInSettings ? model.reviewing : nil }, set: { model.reviewing = $0 }))
         }
     }
 }
@@ -271,7 +271,7 @@ enum Guard {
 }
 
 struct ToastView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         if let toast = model.toast {
@@ -315,7 +315,7 @@ extension View {
 }
 
 private struct LeaveDialog: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var request: AppModel.LeaveRequest?
 
     func body(content: Content) -> some View {
@@ -344,7 +344,7 @@ private struct LeaveDialog: ViewModifier {
 }
 
 private struct UnsentDialog: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var request: AppModel.UnsentRequest?
 
     func body(content: Content) -> some View {
@@ -381,7 +381,7 @@ private struct UnsentDialog: ViewModifier {
 }
 
 struct BannerView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var leaving: AppModel.LeaveRequest?
     /// In the Mac Settings window, whose own dialog then asks.
     var inSettings = false
@@ -433,7 +433,7 @@ struct BannerView: View {
 }
 
 struct AppCommands: Commands {
-    @ObservedObject var model: AppModel
+    var model: AppModel
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     #endif
@@ -471,6 +471,9 @@ struct AppCommands: Commands {
                 // (One match or none: the search's text, to type it again.)
                 if model.searching, model.editor == nil, model.tagAsk == nil, model.listsShown > 0, model.navIsList, model.items.count > 1 {
                     model.selectAll(touch: false)
+                } else if model.listFocused, model.editor == nil, model.tagAsk == nil, model.navIsList {
+                    // The list itself, as its List did.
+                    model.listSelection.wrappedValue = Set(model.items.map(\.key))
                 } else {
                     NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil)
                 }

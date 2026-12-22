@@ -1197,6 +1197,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "가져오기를 시작하기 전에 Plaintext가 잠겨서 아무것도 가져오지 않았어요.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "다른 앱의 항목을 가져오기 전에 Plaintext가 잠겼어요. 다른 앱에서 가져오기를 다시 선택하세요.",
  "Plaintext locked before the sign-in finished. Try again.": "로그인이 끝나기 전에 Plaintext가 잠겼어요. 다시 시도하세요.",
+ "Plaintext locked before your last change was saved. Make it again.": "마지막 변경 사항이 저장되기 전에 Plaintext가 잠겼어요. 다시 변경해 주세요.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "가져오는 중에 Plaintext가 잠겨서 일부가 빠졌을 수 있어요. 그 파일을 다시 가져오기 전에 항목을 확인하고, 그때까지 파일을 보관하세요.",
  "Plaintext locked meanwhile. Sign in again.": "그사이 Plaintext가 잠겼어요. 다시 로그인하세요.",
  "Plaintext locked meanwhile. Unlock it again.": "그사이 Plaintext가 잠겼어요. 다시 잠금 해제하세요.",

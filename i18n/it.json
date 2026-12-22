@@ -1220,6 +1220,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext si è bloccato prima dell’inizio dell’importazione, quindi non è stato importato nulla.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext si è bloccato prima che gli elementi dell’altra app potessero essere importati. Scegli di nuovo Importa da un’altra app.",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext si è bloccato prima che l’accesso fosse completato. Riprova.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext si è bloccato prima di salvare la tua ultima modifica. Rifalla.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext si è bloccato durante l’importazione, quindi una parte potrebbe mancare. Controlla i tuoi elementi prima di importare di nuovo quel file, e conserva il file fino ad allora.",
  "Plaintext locked meanwhile. Sign in again.": "Nel frattempo Plaintext si è bloccato. Accedi di nuovo.",
  "Plaintext locked meanwhile. Unlock it again.": "Nel frattempo Plaintext si è bloccato. Sbloccalo di nuovo.",

@@ -1197,6 +1197,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext bị khóa trước khi bắt đầu nhập, nên chưa có gì được nhập.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext đã khóa trước khi các mục của ứng dụng kia kịp được nhập. Hãy chọn lại Nhập từ ứng dụng khác.",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext đã khóa trước khi đăng nhập hoàn tất. Hãy thử lại.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext đã bị khóa trước khi lưu thay đổi gần nhất của bạn. Hãy thực hiện lại.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext bị khóa trong khi nhập, nên có thể thiếu một phần. Hãy kiểm tra các mục trước khi nhập lại tệp đó, và giữ tệp cho đến lúc ấy.",
  "Plaintext locked meanwhile. Sign in again.": "Plaintext đã khóa trong lúc đó. Hãy đăng nhập lại.",
  "Plaintext locked meanwhile. Unlock it again.": "Plaintext đã bị khóa trong lúc đó. Hãy mở khóa lại.",

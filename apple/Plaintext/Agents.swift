@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AgentsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var creating: String?
     @State private var disabling: AgentRef?
     @State private var loaded = false
@@ -83,7 +83,7 @@ struct AgentRef: Identifiable, Equatable {
 
 /// Turning an agent off, asked first: off is for good.
 struct TurnOff: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Binding var target: AgentRef?
     /// Turning off, one agent or more at once.
     @State private var running = 0
@@ -108,7 +108,7 @@ struct TurnOff: ViewModifier {
 /// An agent's own page (UI.md "Agents"): on or off, its access per vault, more vaults, the child agents it made, what
 /// it did lately, and Remove agent.
 struct AgentPage: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let account: String
     let name: String
@@ -575,7 +575,7 @@ struct Enforced: View {
 
 /// Name → the vaults it may use, each with its access → expiry → the key, shown once.
 struct NewAgent: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let account: String
     @State private var name = ""
@@ -684,7 +684,7 @@ struct Changing: Identifiable {
 
 /// Change what an agent may do in one vault, or take the vault away.
 struct ChangeAccess: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let c: Changing
     @State private var d: Draft
@@ -769,7 +769,7 @@ struct Giving: Identifiable {
 
 /// More vaults for an agent: the same checklist as New agent's.
 struct GiveAccess: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let g: Giving
     @State private var grants: [String: Draft] = [:]

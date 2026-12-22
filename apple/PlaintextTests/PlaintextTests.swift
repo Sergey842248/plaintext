@@ -52,6 +52,14 @@ final class PlaintextTests: XCTestCase {
         XCTAssertEqual(Desktop.pick(current: nil, last: nil, keys: keys, searched: false), "a")
         XCTAssertEqual(Desktop.pick(current: "b", last: "c", keys: keys, searched: true), "a")
         XCTAssertNil(Desktop.pick(current: "b", last: "c", keys: [], searched: true))
+        // The Mac list's clicks: one, ⌘ adds or takes off, ⇧ a range from the anchor (either way), none without one.
+        let five = ["a", "b", "c", "d", "e"]
+        XCTAssertEqual(Desktop.clicked("c", picked: ["a", "b"], command: false, shift: false, anchor: "a", keys: five), ["c"])
+        XCTAssertEqual(Desktop.clicked("c", picked: ["a"], command: true, shift: false, anchor: "a", keys: five), ["a", "c"])
+        XCTAssertEqual(Desktop.clicked("a", picked: ["a", "c"], command: true, shift: false, anchor: "c", keys: five), ["c"])
+        XCTAssertEqual(Desktop.clicked("d", picked: ["b"], command: false, shift: true, anchor: "b", keys: five), ["b", "c", "d"])
+        XCTAssertEqual(Desktop.clicked("a", picked: ["c"], command: false, shift: true, anchor: "c", keys: five), ["a", "b", "c"])
+        XCTAssertEqual(Desktop.clicked("d", picked: [], command: false, shift: true, anchor: "gone", keys: five), ["d"])
 
         XCTAssertEqual(Desktop.step(withImport: true, imported: false, items: 3, browserDismissed: false, paired: false), .importing)
         XCTAssertEqual(Desktop.step(withImport: true, imported: false, items: 20, browserDismissed: false, paired: false), .browser)

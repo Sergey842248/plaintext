@@ -578,6 +578,7 @@
     <string name="t_60361816896c">Plaintext 在显示你的新恢复码之前锁定了，因此旧的恢复码可能已失效。请在“设置”→你的账户中再次生成新的恢复码。</string>
     <string name="t_89568425af71">Plaintext 在导入另一个应用的项目之前锁定了。请再次选择“从其他应用导入”。</string>
     <string name="t_2f815c9ce325">登录完成前 Plaintext 已锁定。请重试。</string>
+    <string name="t_513d46d1e025">Plaintext 在保存你的最后一次更改前已锁定。请重新更改。</string>
     <string name="t_5dc9096a09a1">Plaintext 在导入期间锁定了，因此部分内容可能缺失。再次导入该文件前，请先检查你的项目，在此之前请保留该文件。</string>
     <string name="t_a10022b87797">Plaintext 在此期间已锁定。请重新登录。</string>
     <plurals name="t_47d370c961ca">

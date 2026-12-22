@@ -124,7 +124,7 @@ enum Purchases {
 
 /// Subscribe buttons for the App Store's plans, and Restore Purchases.
 struct AppStoreRows: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let plan: PlanInfo
     @State private var products: [Product]?
 

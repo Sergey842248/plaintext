@@ -578,6 +578,7 @@
     <string name="t_60361816896c">Plaintext 在顯示你的新復原碼之前就鎖定了，所以舊的復原碼可能已經失效。請在「設定」→ 你的帳號中再產生一次新的復原碼。</string>
     <string name="t_89568425af71">Plaintext 在匯入另一個應用程式的項目之前就鎖定了。請再次選擇「從其他應用程式匯入」。</string>
     <string name="t_2f815c9ce325">登入完成前 Plaintext 就鎖定了。請再試一次。</string>
+    <string name="t_513d46d1e025">Plaintext 在儲存你的最後一次變更前已鎖定。請重新變更。</string>
     <string name="t_5dc9096a09a1">Plaintext 在匯入期間鎖定了，所以有些內容可能缺漏。再次匯入這個檔案之前，請先檢查你的項目，在那之前請保留檔案。</string>
     <string name="t_a10022b87797">Plaintext 在這段期間已鎖定。請重新登入。</string>
     <plurals name="t_47d370c961ca">

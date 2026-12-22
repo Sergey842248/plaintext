@@ -45,6 +45,17 @@ xcodebuild -project apple/Plaintext.xcodeproj -scheme Plaintext -destination 'pl
 
 Unsandboxed, `BridgeTests.testThroughTheHost` also runs the real `plaintext-native-host` against the app's socket.
 
+## Timings
+
+How long the Mac's window stops answering while the search is typed, on an account with many items (#1813: with 1,400, a key should stop it for no more than ~30 ms). Import a CSV of ~1,400 logins into an account on a local server (`plaintext import csv`), then sign the Debug app in to it as `mac-store-shots.sh` does, with `PT_TIME` naming searches to type:
+
+```sh
+open -n --stderr timings.log --env "PT_SIGNIN=$server	$secret_key	$password" --env "PT_TIME=router,willow ri" \
+  .../Build/Products/Debug/Plaintext.app
+```
+
+Each search is typed a letter at a time and taken back, three times, then the lists are reloaded and items opened, ~300 ms apart. `PT_TIME` lines give, for each, the worst main-thread stall and the main thread's CPU time in ms. Build it optimized (`SWIFT_OPTIMIZATION_LEVEL=-O`). On a shared, busy Mac the stalls vary run to run; the CPU times vary less, and comparing two builds in turn is fairer than one run.
+
 ## What to check
 
 - **First run:** pick the server, create an account, save the Emergency Kit, then turn on Face ID or Touch ID. Sign in on a second device with the Secret Key, or scan the code from Settings → your account → Add a device.

@@ -1266,6 +1266,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext заблокировался до начала импорта, поэтому ничего не импортировано.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext заблокировался до того, как удалось импортировать записи из другого приложения. Снова выберите «Импорт из другого приложения».",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext заблокировался до завершения входа. Повторите попытку.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext заблокировался до того, как сохранил последнее изменение. Внесите его ещё раз.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext заблокировался во время импорта, поэтому часть данных может отсутствовать. Проверьте записи, прежде чем снова импортировать этот файл, и до тех пор сохраните файл.",
  "Plaintext locked meanwhile. Sign in again.": "Тем временем Plaintext заблокировался. Войдите снова.",
  "Plaintext locked meanwhile. Unlock it again.": "Тем временем Plaintext заблокировался. Разблокируйте его снова.",

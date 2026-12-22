@@ -31,7 +31,7 @@ struct Avatars: View {
 }
 
 struct VaultsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var creating: String?
     @State private var name = ""
     @State private var leaving: AppModel.LeaveRequest?
@@ -106,7 +106,7 @@ struct VaultsView: View {
 }
 
 struct VaultDetail: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let account: String
     let vault: String
     @State private var members: [MemberInfo] = []
@@ -242,7 +242,7 @@ struct VaultDetail: View {
 }
 
 struct ShareVaultSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let account: String
     let vault: String
@@ -370,7 +370,7 @@ struct ShareVaultSheet: View {
 
 /// Both fingerprints and a QR to scan: proof the server didn't swap a key.
 struct VerifyView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let account: String
     let username: String
     @State private var theirs = ""
@@ -449,7 +449,7 @@ struct VerifyView: View {
 }
 
 struct AuditView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let account: String
     let vault: String
     @State private var entries: [AuditData] = []
@@ -476,7 +476,7 @@ struct AuditView: View {
 
 /// Send one item to a person, sealed to their key, or make a link.
 struct ShareItemSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     let ref: ItemRef

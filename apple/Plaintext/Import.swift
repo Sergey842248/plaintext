@@ -186,16 +186,17 @@ struct ImportPreview {
 
 /// An import on its way: what the screen needs to show it, and its outcome once it's done.
 @MainActor
-final class ImportRun: ObservableObject {
+@Observable
+final class ImportRun {
     let format: ImportFormat
     let outs: [ImportDestination]
     let makes: Bool
     let attachments: Bool
     let watch = ImportWatch()
-    @Published var stopping = false
-    @Published var result: ImportResult?
+    var stopping = false
+    var result: ImportResult?
     /// What to say instead of a result: the file couldn't be read again, or the import failed.
-    @Published var failed: String?
+    var failed: String?
     /// Import sheets showing it: with none, its end shows as a toast and on the banner.
     var shown = 0
     var finished: Bool { result != nil || failed != nil }
@@ -272,7 +273,7 @@ extension AppModel {
 struct ImportView: View {
     /// The vault in view where Import was pressed (the item list), where Into starts.
     var shown: (account: String, id: String)?
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     @State private var format = ImportFormat.onePux
     @State private var account = ""
@@ -462,8 +463,8 @@ struct ImportView: View {
 
 /// The import itself: a bar and what it's doing until it's done, then what it did. Closing meanwhile asks whether to stop.
 private struct ImportRunView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var run: ImportRun
+    @Environment(AppModel.self) var model
+    var run: ImportRun
     let receivesExchange: Bool
     @Binding var asking: Bool
     let done: () -> Void
@@ -601,7 +602,7 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
 /// Into, then the import, whose outcome shows on the main window.
 struct ExchangeImportView: View {
     let exchange: UUID
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     @State private var account = ""
     @State private var into = ""

@@ -83,7 +83,7 @@ struct GenerateOne: View {
 
 /// The generator: a live preview with its strength, another one, copy, the options and Use.
 struct GeneratorSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.dismiss) private var dismiss
     let scope: GenScope
     let use: (String) -> Void

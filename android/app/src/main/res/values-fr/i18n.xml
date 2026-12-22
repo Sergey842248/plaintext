@@ -591,6 +591,7 @@
     <string name="t_60361816896c">Plaintext s’est verrouillé avant de pouvoir afficher vos nouveaux codes de récupération : les anciens ne fonctionnent donc peut-être plus. Créez-en de nouveaux une fois de plus dans Paramètres → votre compte.</string>
     <string name="t_89568425af71">Plaintext s’est verrouillé avant que les éléments de l’autre app puissent être importés. Choisissez à nouveau Importer depuis une autre app.</string>
     <string name="t_2f815c9ce325">Plaintext s’est verrouillé avant la fin de la connexion. Réessayez.</string>
+    <string name="t_513d46d1e025">Plaintext s\'est verrouillé avant d\'enregistrer votre dernière modification. Refaites-la.</string>
     <string name="t_5dc9096a09a1">Plaintext s’est verrouillé pendant l’import : une partie peut manquer. Vérifiez vos éléments avant d’importer à nouveau ce fichier, et conservez le fichier d’ici là.</string>
     <string name="t_a10022b87797">Plaintext s’est verrouillé entre-temps. Reconnectez-vous.</string>
     <plurals name="t_47d370c961ca">

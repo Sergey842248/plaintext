@@ -81978,6 +81978,137 @@
         }
       }
     },
+    "Plaintext locked before your last change was saved. Make it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قُفل Plaintext قبل حفظ آخر تغيير أجريته. أجرِه مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext wurde gesperrt, bevor deine letzte Änderung gespeichert war. Nimm sie noch einmal vor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext se bloqueó antes de guardar tu último cambio. Vuelve a hacerlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext s'est verrouillé avant d'enregistrer votre dernière modification. Refaites-la."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका आख़िरी बदलाव सेव होने से पहले Plaintext लॉक हो गया। इसे फिर से करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext terkunci sebelum perubahan terakhir Anda tersimpan. Lakukan lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext si è bloccato prima di salvare la tua ultima modifica. Rifalla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後の変更が保存される前にPlaintextがロックされました。もう一度変更してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 변경 사항이 저장되기 전에 Plaintext가 잠겼어요. 다시 변경해 주세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext werd vergrendeld voordat je laatste wijziging was opgeslagen. Breng hem opnieuw aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext zablokował się, zanim zapisał Twoją ostatnią zmianę. Wprowadź ją ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext bloqueou antes de salvar sua última alteração. Faça-a de novo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext bloqueou antes de guardar a sua última alteração. Faça-a de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext заблокировался до того, как сохранил последнее изменение. Внесите его ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext låstes innan din senaste ändring sparades. Gör den igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ล็อกก่อนที่จะบันทึกการเปลี่ยนแปลงล่าสุดของคุณ โปรดทำอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext, son değişikliğiniz kaydedilmeden önce kilitlendi. Değişikliği yeniden yapın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext заблокувався, перш ніж зберіг останню зміну. Внесіть її ще раз."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext đã bị khóa trước khi lưu thay đổi gần nhất của bạn. Hãy thực hiện lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 在保存你的最后一次更改前已锁定。请重新更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 在儲存你的最後一次變更前已鎖定。請重新變更。"
+          }
+        }
+      }
+    },
     "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": {
       "extractionState": "manual",
       "localizations": {

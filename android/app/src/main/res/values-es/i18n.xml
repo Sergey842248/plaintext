@@ -591,6 +591,7 @@
     <string name="t_60361816896c">Plaintext se bloqueó antes de poder mostrar tus nuevos códigos de recuperación, así que puede que los antiguos ya no funcionen. Vuelve a crear otros nuevos en Configuración → tu cuenta.</string>
     <string name="t_89568425af71">Plaintext se bloqueó antes de que se pudieran importar los elementos de la otra app. Vuelve a elegir Importar desde otra app.</string>
     <string name="t_2f815c9ce325">Plaintext se bloqueó antes de que terminara el inicio de sesión. Vuelve a intentarlo.</string>
+    <string name="t_513d46d1e025">Plaintext se bloqueó antes de guardar tu último cambio. Vuelve a hacerlo.</string>
     <string name="t_5dc9096a09a1">Plaintext se bloqueó durante la importación, así que puede faltar una parte. Revisa tus elementos antes de volver a importar ese archivo y consérvalo hasta entonces.</string>
     <string name="t_a10022b87797">Plaintext se bloqueó mientras tanto. Vuelve a iniciar sesión.</string>
     <plurals name="t_47d370c961ca">

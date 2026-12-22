@@ -591,6 +591,7 @@
     <string name="t_60361816896c">Plaintext is vergrendeld voordat je nieuwe herstelcodes konden worden getoond, dus de oude werken misschien niet meer. Maak opnieuw nieuwe aan via Instellingen → je account.</string>
     <string name="t_89568425af71">Plaintext is vergrendeld voordat de items van de andere app konden worden geïmporteerd. Kies opnieuw Importeren uit een andere app.</string>
     <string name="t_2f815c9ce325">Plaintext is vergrendeld voordat het inloggen klaar was. Probeer het opnieuw.</string>
+    <string name="t_513d46d1e025">Plaintext werd vergrendeld voordat je laatste wijziging was opgeslagen. Breng hem opnieuw aan.</string>
     <string name="t_5dc9096a09a1">Plaintext werd tijdens het importeren vergrendeld, dus er kan iets ontbreken. Controleer je items voordat je dat bestand opnieuw importeert, en bewaar het bestand tot dan.</string>
     <string name="t_a10022b87797">Plaintext is intussen vergrendeld. Log opnieuw in.</string>
     <plurals name="t_47d370c961ca">

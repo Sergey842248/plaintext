@@ -1220,6 +1220,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "Plaintext werd vergrendeld voordat het importeren begon, dus er is niets geïmporteerd.",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "Plaintext is vergrendeld voordat de items van de andere app konden worden geïmporteerd. Kies opnieuw Importeren uit een andere app.",
  "Plaintext locked before the sign-in finished. Try again.": "Plaintext is vergrendeld voordat het inloggen klaar was. Probeer het opnieuw.",
+ "Plaintext locked before your last change was saved. Make it again.": "Plaintext werd vergrendeld voordat je laatste wijziging was opgeslagen. Breng hem opnieuw aan.",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "Plaintext werd tijdens het importeren vergrendeld, dus er kan iets ontbreken. Controleer je items voordat je dat bestand opnieuw importeert, en bewaar het bestand tot dan.",
  "Plaintext locked meanwhile. Sign in again.": "Plaintext is intussen vergrendeld. Log opnieuw in.",
  "Plaintext locked meanwhile. Unlock it again.": "Plaintext is intussen vergrendeld. Ontgrendel het opnieuw.",

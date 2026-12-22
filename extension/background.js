@@ -13,6 +13,7 @@
 //            question goes to the app instead (lib/app.js, DESIGN "Unlocking through the desktop app")
 //   session  session:<key>  token + Account Key while unlocked (memory only, gone when the browser closes)
 //            lockAt, lastSync, pending:<tabId> (a submitted login waiting for the user to save it)
+//            pushDue [{key, vault}] the vaults the popup's Saves kept changes in, for its quiet refresh (or the alarm) to push
 //            signin:<key> a sign-in waiting for the account's security key (holds the Account Unlock Key)
 //            pairing {id, secret} a pairing with the app whose code is showing in Settings
 //   local    rev:<key>  a new value with each write of local:<key>, here or by the full view (app.html, the web
@@ -118,6 +119,9 @@ async function sync(a, acct) {
   }
   await save(a.key, acct)
   await chrome.storage.session.set({ lastSync: Date.now() })
+  // It sent what the popup's Saves kept here too (`pushDue`).
+  const due = (await session('pushDue')) ?? []
+  if (due.some((d) => d.key === a.key)) await chrome.storage.session.set({ pushDue: due.filter((d) => d.key !== a.key) })
   return problems
 }
 
@@ -237,7 +241,7 @@ async function lockIfIdle() {
 chrome.idle?.onStateChanged.addListener((state) => state === 'locked' && session('lockAt').then((at) => at && lockNow()))
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'autolock') session('lockAt').then((at) => at && Date.now() > at && lockNow())
+  if (alarm.name === 'autolock') session('lockAt').then((at) => at && (Date.now() > at ? lockNow() : serial(pushLeft).catch(() => {})))
   if (alarm.name === 'signin-expire') serial(awaitingKey)
   if (alarm.name === 'clear-clipboard') clearClipboard()
 })
@@ -452,7 +456,8 @@ async function fromPage(msg) {
     }
     case 'sync': {
       // `ifOlderThan`: the popup's quiet refresh when it opens.
-      if (msg.ifOlderThan && Date.now() - ((await session('lastSync')) ?? 0) < msg.ifOlderThan) return null
+      // Not due: only what a Save kept here goes (`pushDue`).
+      if (msg.ifOlderThan && Date.now() - ((await session('lastSync')) ?? 0) < msg.ifOlderThan) return pushDue()
       const problems = []
       for (const [a, acct] of await unlocked()) {
         try {
@@ -593,7 +598,8 @@ async function fromPage(msg) {
 
 /** Save a login from the popup's editor: `item` whole, as `item` gave it (`was`, JSON, the copy the editor
  *  opened: refused if a sync changed it meanwhile), or a new one (`fresh`, its `id` from the first try, if
- *  any). Kept here when it can't be sent, as the web app's are. Gives `{id}`. */
+ *  any). Saved on this device only, with no request, so the popup closes at once; the popup's quiet sync sends it
+ *  once its list is back (DESIGN "Saving an item", as the web app's editor does). Gives `{id}`. */
 async function putItem({ key, vault, id, fresh, item, was }) {
   const [a, acct] = (await unlocked()).find(([x]) => x.key === key) ?? []
   if (!acct) throw fail('locked', /* i18n */ 'Unlock Plaintext first.')
@@ -601,21 +607,54 @@ async function putItem({ key, vault, id, fresh, item, was }) {
   if (was && JSON.stringify(JSON.parse(acct.item(vault, id))) !== was) throw fail('changed', /* i18n */ 'This item was changed on another device while you were editing it. Open it again to see the change.')
   id ||= newItemId()
   try {
-    await acct.putItem(vault, id, !!fresh, JSON.stringify(item))
+    acct.saveHere(vault, id, !!fresh, JSON.stringify(item))
   } catch (e) {
     // What the editor's next try may replace, read in this same turn, so a sync landing before that try still
     // counts as a change (web/core.js `putItem` does the same).
     if (was) try { e.was = JSON.stringify(JSON.parse(acct.item(vault, id))) } catch {}
-    if (e.name === 'signed_out') {
-      await save(a.key, acct)
-      await forget(a.key)
-    }
     throw e
-  } finally {
-    // A refusal may still have kept the change here (out of storage, say).
-    if (open.get(a.key) === acct) await save(a.key, acct)
   }
+  await save(a.key, acct)
+  // The popup's quiet sync (`ifOlderThan`), asked once its list is drawn again, sends it (`pushDue`); should the
+  // popup close first, the next one or the minute's alarm does.
+  const due = (await session('pushDue')) ?? []
+  if (!due.some((d) => d.key === a.key && d.vault === vault)) await chrome.storage.session.set({ pushDue: [...due, { key: a.key, vault }] })
   return { id }
+}
+
+/** Send what the popup's Saves kept here: those vaults alone (a pull, then a push each), not a whole sync, since every
+ *  other call waits its turn behind it. Offline it waits for the next sync without a word. Gives `{ pushed }`, the
+ *  problems to add to what the popup shows, or null with nothing due. */
+async function pushDue() {
+  const due = (await session('pushDue')) ?? []
+  if (!due.length) return null
+  const problems = []
+  for (const [a, acct] of await unlocked()) {
+    for (const { vault } of due.filter((d) => d.key === a.key)) {
+      try {
+        await acct.pushVault(vault)
+      } catch (e) {
+        problems.push(said(/* i18n */ '{name} on {host}: {error}', { name: a.username, host: hostOf(a.server), error: e.message }))
+        // The server ended the session: kept as it is, then unlock again.
+        if (e.name === 'signed_out') {
+          await save(a.key, acct)
+          await forget(a.key)
+          break
+        }
+      }
+      await save(a.key, acct)
+    }
+  }
+  // Only now: should the browser stop this worker mid-push, the next one sends them. An account locked meanwhile sends
+  // its vaults with the unlock's sync.
+  await chrome.storage.session.remove('pushDue')
+  return { pushed: problems }
+}
+
+/** The minute's alarm, while unlocked: what a popup's Save left when that popup closed too soon. A refusal has nowhere to
+ *  show here, so the next popup's quiet refresh is a whole sync, which says it. */
+async function pushLeft() {
+  if ((await pushDue())?.pushed.length) await chrome.storage.session.remove('lastSync')
 }
 
 /** Run `f(acct, a)` on an unlocked account; an ended session locks it again. */

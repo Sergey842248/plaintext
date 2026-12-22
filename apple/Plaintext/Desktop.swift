@@ -250,6 +250,20 @@ enum Desktop {
         return keys.first
     }
 
+    /// The Mac list's items picked by a click on `key` (UI.md "Selecting many"): with ⌘ it's added or taken off, with ⇧
+    /// the range from `anchor` (the last one clicked or opened) in the list's order `keys`, else it alone.
+    static func clicked(_ key: String, picked: Set<String>, command: Bool, shift: Bool, anchor: String?, keys: [String]) -> Set<String> {
+        if command { return picked.symmetricDifference([key]) }
+        if shift, let r = range(anchor, key, keys) { return r }
+        return [key]
+    }
+
+    /// The items from `a` to `b` in the list's order `keys`.
+    static func range(_ a: String?, _ b: String, _ keys: [String]) -> Set<String>? {
+        guard let a, let i = keys.firstIndex(of: a), let j = keys.firstIndex(of: b) else { return nil }
+        return Set(keys[min(i, j)...max(i, j)])
+    }
+
     /// Getting started's step: the import until one is done or dismissed, or there are 20 items; then the browser
     /// until one pairs or it's dismissed. `withImport` false where the empty state offers its own Import.
     enum Step { case importing, browser }
@@ -297,7 +311,7 @@ enum DesktopPrefs {
 /// One step at a time, in a card over the item list, drawn like an item: its icon on a tile, a line of title and one
 /// of what it's for, the button that does it, ✕ in its corner (UI.md "Getting started").
 struct GettingStarted: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @ObservedObject private var bridge = Bridge.shared
     @AppStorage(DesktopPrefs.setupImported) private var imported = false
     @AppStorage(DesktopPrefs.setupBrowserDismissed) private var browserDismissed = false

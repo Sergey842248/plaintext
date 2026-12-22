@@ -227,6 +227,13 @@ check(/Update the saved password for new@example\.com/.test(typed) && /New passw
   const said = await q.$eval('#status', (e) => e.textContent).catch(() => '')
   await q.close().catch(() => {})
   check(/^Save the login/.test(asked) && /was saved since/.test(said), `a planted password offered as new isn't saved over a login saved since (${asked} → ${said})`)
+
+  // The login saved meanwhile came from no popup, as when one closes right after Save: the minute's alarm sends it.
+  const due = () => worker.evaluate(async () => (await chrome.storage.session.get('pushDue')).pushDue?.length ?? 0)
+  const waiting = await due()
+  await worker.evaluate(() => chrome.alarms.onAlarm.dispatch({ name: 'autolock' }))
+  for (let t = 0; t < 100 && (await due()); t++) await sleep(100)
+  check(waiting === 1 && (await due()) === 0, `a Save whose popup closed at once is sent by the alarm (${waiting} waiting)`)
 }
 
 // Never fill a form that posts to another site, or a login framed by another site.

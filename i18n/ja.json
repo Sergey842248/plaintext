@@ -1197,6 +1197,7 @@
  "Plaintext locked before the import started, so nothing was imported.": "読み込みが始まる前にPlaintextがロックされたため、何も読み込まれませんでした。",
  "Plaintext locked before the other app's items could be imported. Choose Import from another app again.": "ほかのアプリのアイテムを読み込む前にPlaintextがロックされました。もう一度「ほかのアプリから読み込む」を選んでください。",
  "Plaintext locked before the sign-in finished. Try again.": "サインインが完了する前にPlaintextがロックされました。もう一度お試しください。",
+ "Plaintext locked before your last change was saved. Make it again.": "最後の変更が保存される前にPlaintextがロックされました。もう一度変更してください。",
  "Plaintext locked during the import, so some of it may be missing. Check your items before importing that file again, and keep the file until then.": "読み込み中にPlaintextがロックされたため、一部が欠けている可能性があります。そのファイルをもう一度読み込む前にアイテムを確認し、それまではファイルを残しておいてください。",
  "Plaintext locked meanwhile. Sign in again.": "その間にPlaintextがロックされました。もう一度サインインしてください。",
  "Plaintext locked meanwhile. Unlock it again.": "その間にPlaintextがロックされました。もう一度ロックを解除してください。",
