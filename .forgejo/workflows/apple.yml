@@ -42,9 +42,10 @@ jobs:
           sh apple/direct/check.sh apple/AutoFill.entitlements apple/direct/mac-autofill.provisionprofile
           sh apple/direct/check.sh apple/Safari.entitlements apple/direct/mac-safari.provisionprofile
           PROFILE=dev TARGETS="aarch64-apple-darwin aarch64-apple-ios-sim" sh apple/build-rust.sh
-          # xcodebuild reads every environment variable as a build setting: give it a clean one.
+          # xcodebuild reads every environment variable as a build setting: give it a clean one. The last two keep its temp
+          # files in the job's own temp dirs (ci-fleet's mac/job), deleted when the job ends.
           # The Mac and the Simulator build side by side, each in its own DerivedData.
-          x() { dd=$1; shift; env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="${TMPDIR:-/tmp}" xcodebuild -quiet -project apple/Plaintext.xcodeproj -derivedDataPath "$stage/$dd" COMPILER_INDEX_STORE_ENABLE=NO "$@"; }
+          x() { dd=$1; shift; env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="${TMPDIR:-/tmp}" DIRHELPER_USER_DIR_SUFFIX="${DIRHELPER_USER_DIR_SUFFIX:-}" xcodebuild -quiet -project apple/Plaintext.xcodeproj -derivedDataPath "$stage/$dd" COMPILER_INDEX_STORE_ENABLE=NO "$@"; }
           x DerivedData -scheme Plaintext -destination 'platform=macOS,arch=arm64' build-for-testing & mac=$!
           trap 'trap "" TERM; kill 0' EXIT # the step's process group: whatever is left, once it ends
           x DerivedData-ios -scheme Plaintext -destination 'generic/platform=iOS Simulator' ARCHS=arm64 build-for-testing
@@ -74,4 +75,4 @@ jobs:
           cd src
           pkill -x xcodebuild || true # whatever a cancelled run left behind
           PROFILE=dev TARGETS=aarch64-apple-darwin sh apple/build-rust.sh
-          env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="${TMPDIR:-/tmp}" xcodebuild -quiet -project apple/Plaintext.xcodeproj -scheme Plaintext -destination 'platform=macOS,arch=arm64' -derivedDataPath "$stage/DerivedData" COMPILER_INDEX_STORE_ENABLE=NO test
+          env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="${TMPDIR:-/tmp}" DIRHELPER_USER_DIR_SUFFIX="${DIRHELPER_USER_DIR_SUFFIX:-}" xcodebuild -quiet -project apple/Plaintext.xcodeproj -scheme Plaintext -destination 'platform=macOS,arch=arm64' -derivedDataPath "$stage/DerivedData" COMPILER_INDEX_STORE_ENABLE=NO test

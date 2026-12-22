@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # The web app end to end in Chrome, Firefox and WebKit, against a fresh local server that
 # serves it itself (PLAINTEXT_WEB=1), as a self-hoster's would.
 #   npm ci --prefix tools/webapp
@@ -13,7 +13,8 @@ root=$(cd "$here/../.." && pwd)
 shots=${1:-$here/shots}
 port=${PORT:-18080} away=$((${PORT:-18080} + 2)) pages=$((${PORT:-18080} + 4))
 tmp=$(mktemp -d)
-trap 'kill $(jobs -p) 2>/dev/null || true; rm -rf "$tmp"' EXIT
+export TMPDIR="$tmp" MAC_CHROMIUM_TMPDIR="$tmp" # the browsers' profiles and Chrome's own temp files, so the trap deletes them too
+trap 'trap "" HUP INT TERM; kill $(jobs -p) 2>/dev/null || true; rm -rf "$tmp"' EXIT
 (cd "$root" && cargo build -q --locked -p plaintext-server -p plaintext-cli)
 up() { # wait for a server to answer
   for _ in $(seq 100); do curl -sf "http://127.0.0.1:$1/v1/info" >/dev/null && return; sleep 0.1; done

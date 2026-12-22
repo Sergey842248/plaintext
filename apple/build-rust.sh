@@ -27,6 +27,7 @@ $cargo build --locked -p plaintext-ffi --lib --features plaintext-ffi/brands --p
 out=apple/Generated
 rm -rf apple/PlaintextFFI.xcframework
 gen=$(mktemp -d)
+trap 'rm -rf "$gen"' EXIT
 mkdir -p "$gen/headers"
 lib() { echo "$target_dir/$1/$dir/libplaintext_ffi.a"; }
 $cargo run --locked -q -p uniffi-bindgen-kotlin --bin uniffi-bindgen-swift -- \

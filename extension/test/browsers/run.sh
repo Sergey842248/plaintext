@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Fill and save, end to end, in Chrome and Firefox, against a fresh local server, the full view
 # (full.mjs, full-firefox.mjs), then the Safari build's scripts in Chrome against a stand-in for the app (safari.mjs).
 #   npm ci --prefix extension/test/browsers
@@ -10,7 +10,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../../.." && pwd)
 shots=${1:-$here/shots}
 tmp=$(mktemp -d)
-trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$tmp"' EXIT
+export TMPDIR="$tmp" MAC_CHROMIUM_TMPDIR="$tmp" # the browsers' profiles and Chrome's own temp files, so the trap deletes them too
+trap 'trap "" HUP INT TERM; kill $(jobs -p) 2>/dev/null || true; rm -rf "$tmp"' EXIT
 (cd "$root" && cargo build -q -p plaintext-server)
 node "$here/site.mjs" 8090 8091 >"$tmp/site.log" 2>&1 &
 server=

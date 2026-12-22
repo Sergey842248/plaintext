@@ -9,7 +9,7 @@
 //   node autofill.mjs chrome|firefox <dist dir> <server> <secret key> <password> <shots dir>
 // CHROME_PATH / FIREFOX_PATH: the browser; BOB_SK: bob's Secret Key (run.sh's seed); DARK=1 for dark screenshots.
 import puppeteer from 'puppeteer-core'
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { codes } from './totp.mjs'
@@ -27,6 +27,8 @@ const check = (ok, what) => (ok ? console.log(tag, 'ok  ', what) : (failures++, 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const tmp = mkdtempSync(join(tmpdir(), 'pt-autofill-'))
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }))
+process.env.MAC_CHROMIUM_TMPDIR = tmp // Chrome's own temp files go with it
 const profile = join(tmp, 'profile')
 const appLog = join(tmp, 'app.log')
 writeFileSync(appLog, '')

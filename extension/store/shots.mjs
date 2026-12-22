@@ -34,7 +34,7 @@ const kids = [
 kids[0].on('error', () => (console.error('plaintext-server did not start: build it with cargo build -p plaintext-server'), process.exit(1)))
 const stop = () => { kids.forEach((k) => k.kill()); rmSync(tmp, { recursive: true, force: true }) }
 process.on('exit', stop)
-for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.on(sig, () => process.exit(code))
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) process.on(sig, () => process.exit(code))
 execFileSync('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-days', '1', '-subj', '/CN=vault.getplaintext.org',
   '-addext', 'subjectAltName=DNS:vault.getplaintext.org', '-keyout', `${tmp}/key.pem`, '-out', `${tmp}/cert.pem`], { stdio: 'ignore' })
 const tls = tlsServer({ key: readFileSync(`${tmp}/key.pem`), cert: readFileSync(`${tmp}/cert.pem`) }, (s) => {

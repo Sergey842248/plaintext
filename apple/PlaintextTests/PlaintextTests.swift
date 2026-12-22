@@ -193,7 +193,9 @@ final class PlaintextTests: XCTestCase {
 
     @MainActor
     func testLockedAppHasNothing() {
-        let app = PlaintextApp(dir: NSTemporaryDirectory() + UUID().uuidString, device: "test")
+        let dir = NSTemporaryDirectory() + UUID().uuidString
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let app = PlaintextApp(dir: dir, device: "test")
         XCTAssertFalse(app.isUnlocked())
         XCTAssertTrue(app.items(account: nil, vault: nil, query: "", archived: false).isEmpty)
         XCTAssertThrowsError(try app.sync(account: "nobody"))

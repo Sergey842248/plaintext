@@ -13,6 +13,8 @@ const [dist, shots] = process.argv.slice(2)
 mkdirSync(shots, { recursive: true })
 const SITE = 'http://localhost:8090'
 const tmp = mkdtempSync(join(tmpdir(), 'pt-safari-'))
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }))
+process.env.MAC_CHROMIUM_TMPDIR = tmp // Chrome's own temp files go with it
 const appLog = join(tmp, 'app.log')
 const oldApp = join(tmp, 'old-app')
 const lockedApp = join(tmp, 'locked-app')
