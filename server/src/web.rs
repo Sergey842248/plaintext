@@ -129,7 +129,7 @@ mod tests {
         let rt = tokio::runtime::Runtime::new().unwrap();
         let l = rt.block_on(tokio::net::TcpListener::bind("127.0.0.1:0")).unwrap();
         let url = format!("http://{}", l.local_addr().unwrap());
-        let path = std::env::temp_dir().join(format!("plaintext-web-{}.db", hex::encode(getrandom_bytes())));
+        let path = crate::testdir::dir().join(format!("plaintext-web-{}.db", hex::encode(getrandom_bytes())));
         let db = crate::open_db(path.to_str().unwrap()).unwrap();
         let cfg = crate::Config { web_origins: vec![ORIGIN.into(), "https://vault.example".into()], web, web_moved, ..Default::default() };
         rt.spawn(crate::serve(l, db, cfg));

@@ -1,6 +1,9 @@
 //! An agent makes a vault that's its owner's too (DESIGN "Agents"), moves items into it through `plaintext mcp`, can't
 //! raise its own access there or let anyone else in, and leaves it to its owner.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
@@ -11,7 +14,7 @@ use plaintext_client::{Http, Session};
 use serde_json::{Value, json};
 
 fn server() -> String {
-    let path = std::env::temp_dir().join(format!("plaintext-agent-vaults-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-agent-vaults-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {

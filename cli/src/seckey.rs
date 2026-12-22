@@ -816,7 +816,7 @@ pub mod tests {
 
     /// A server on a fresh database, as in the client's end-to-end tests.
     pub(crate) fn server() -> (String, std::path::PathBuf) {
-        let path = std::env::temp_dir().join(format!("plaintext-cli-{}.db", hex::encode(random::<8>())));
+        let path = crate::testdir::dir().join(format!("plaintext-cli-{}.db", hex::encode(random::<8>())));
         let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
@@ -834,7 +834,7 @@ pub mod tests {
     pub fn home() -> &'static std::path::Path {
         static HOME: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
         HOME.get_or_init(|| {
-            let home = std::env::temp_dir().join(format!("plaintext-cli-home-{}", hex::encode(random::<8>())));
+            let home = crate::testdir::dir().join(format!("plaintext-cli-home-{}", hex::encode(random::<8>())));
             unsafe {
                 std::env::set_var("PLAINTEXT_KEYCHAIN", "file");
                 std::env::set_var("PLAINTEXT_HOME", &home);

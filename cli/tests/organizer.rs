@@ -2,6 +2,9 @@
 //! without ever being shown a value, the owner sees the result and the audit log, and the CLI refuses it everything
 //! that shows or uses contents. A plain agent works as before.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
@@ -13,7 +16,7 @@ use serde_json::{Value, json};
 const SENTINEL: &str = "zq-sentinel";
 
 fn server() -> String {
-    let path = std::env::temp_dir().join(format!("plaintext-organizer-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-organizer-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
@@ -269,7 +272,7 @@ fn organizer_tidies_without_seeing() {
     assert!(alice.audit(&work).unwrap().iter().any(|e| e.username == "tidy" && e.action.starts_with("write")));
 
     // The CLI refuses an organizer everything that shows or uses contents; names it may list.
-    let tpl = std::env::temp_dir().join(format!("plaintext-organizer-{}.tpl", std::process::id()));
+    let tpl = testdir::dir().join(format!("plaintext-organizer-{}.tpl", std::process::id()));
     std::fs::write(&tpl, "{{ pt://Imported/GitHub (alice)/password }}").unwrap();
     for args in [&["read", "pt://Imported/GitHub (alice)/password"][..], &["inject", "-i", tpl.to_str().unwrap()], &["export"], &["get", "GitHub"], &["totp", "GitHub"]] {
         let (ok, out) = cli(&url, &key, args);
@@ -384,7 +387,7 @@ fn policies_per_vault() {
     drop(m);
 
     // The CLI: names it may list, CI's secrets it may only put into commands and files, and it may only add there.
-    let dir = std::env::temp_dir().join(format!("plaintext-policy-{}", std::process::id()));
+    let dir = testdir::dir().join(format!("plaintext-policy-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (ci_tpl, docs_tpl, out) = (dir.join("ci.tpl"), dir.join("docs.tpl"), dir.join("out"));
     std::fs::write(&ci_tpl, "{{ pt://CI/Deploy/password }}").unwrap();
@@ -649,7 +652,7 @@ fn sessions_wait_for_the_owner() {
     alice.put_item(&ci, plaintext_client::plaintext_core::new_item_id(), d).unwrap();
     let ask = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: true, compare: false };
     let (key, _) = alice.new_agent_with("bot", &[(ci, ask)], false, None, |e| e.to_string()).unwrap();
-    let dir = std::env::temp_dir().join(format!("plaintext-ask-{}", std::process::id()));
+    let dir = testdir::dir().join(format!("plaintext-ask-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (tpl, out) = (dir.join("ci.tpl"), dir.join("out"));
     std::fs::write(&tpl, "{{ pt://CI/Deploy/password }}").unwrap();
@@ -828,7 +831,7 @@ fn agents_compare_fingerprints() {
     let (text, err) = m.tool("move_item", json!({"id": ids[2].to_string(), "to_vault": "Other"}));
     assert!(err && text.contains("compare values in Imported and not in Other"), "{text}");
     drop(m);
-    let guess = std::env::temp_dir().join(format!("plaintext-guess-{}", std::process::id()));
+    let guess = testdir::dir().join(format!("plaintext-guess-{}", std::process::id()));
     std::fs::write(&guess, "same-bytes").unwrap();
     let (ok, said) = cli(&url, &key, &["attach", &ids[2].to_string(), guess.to_str().unwrap()]);
     let _ = std::fs::remove_file(&guess);

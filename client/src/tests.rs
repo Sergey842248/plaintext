@@ -1,6 +1,9 @@
 //! End to end over real HTTP: a family, a shared vault, an agent, inbox, links,
 //! files, password change, and a database that never holds anything readable.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use super::*;
 use plaintext_core::crypto::{AgentKey, derive_agent};
 use plaintext_core::item::Item;
@@ -10,7 +13,7 @@ fn server() -> (String, std::path::PathBuf) {
 }
 
 fn server_with(cfg: plaintext_server::Config) -> (String, std::path::PathBuf) {
-    let path = std::env::temp_dir().join(format!("plaintext-e2e-{}.db", hex::encode(plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-e2e-{}.db", hex::encode(plaintext_core::crypto::random::<8>())));
     (server_at(&path, cfg), path)
 }
 
@@ -642,7 +645,7 @@ fn lying_server_and_hostile_users() {
     assert!(!a3.problems.iter().any(|p| p.contains("vault leave")), "{:?}", a3.problems);
     assert!(!a3.problems.iter().any(|p| p.leave == Some(mine)), "{:?}", a3.problems);
     // ...and it stays hidden (not editable) when this device opens offline.
-    let dir = std::env::temp_dir().join(format!("plaintext-hidden-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-hidden-{}", hex::encode(plaintext_core::crypto::random::<8>())));
     a3.save_local(&dir).unwrap();
     let acct = plaintext_core::Account { id: a3.account.id, account_key: a3.account.account_key.clone() };
     let off = Session::offline(Http::new("http://127.0.0.1:9"), a3.token.clone(), acct, &dir).unwrap();
@@ -690,7 +693,7 @@ fn lying_server_and_hostile_users() {
     assert_eq!(a3.discard_changes(&work).unwrap(), 1);
     assert!(a3.problems.iter().any(|p| p.starts_with(&storage)) && !a3.problems.iter().any(|p| p.unsent.is_some()), "{:?}", a3.problems);
     // That it's yours survives on disk.
-    let dir = std::env::temp_dir().join(format!("plaintext-reset-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-reset-{}", hex::encode(plaintext_core::crypto::random::<8>())));
     a3.save_local(&dir).unwrap();
     let acct = plaintext_core::Account { id: a3.account.id, account_key: a3.account.account_key.clone() };
     let off = Session::offline(Http::new("http://127.0.0.1:9"), a3.token.clone(), acct, &dir).unwrap();
@@ -4084,7 +4087,7 @@ fn a_vault_no_longer_listed_can_drop_its_unsent_changes() {
 #[test]
 fn a_refused_change_keeps_what_its_pull_verified() {
     let (url, path) = server();
-    let dir = std::env::temp_dir().join(format!("plaintext-local-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-local-{}", hex::encode(plaintext_core::crypto::random::<8>())));
     let (_, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
     let code = alice.invite().unwrap();
     let (_, mut bob) = join(Flaky(Http::new(&url), Default::default(), Default::default(), Default::default()), "bob", "bob pw", Some(&code), "phone");
@@ -4294,7 +4297,7 @@ fn import_throttle() {
 #[test]
 fn device_state_offline_and_import() {
     let (url, path) = server();
-    let dir = std::env::temp_dir().join(format!("plaintext-local-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-local-{}", hex::encode(plaintext_core::crypto::random::<8>())));
     let (sk, alice) = Session::signup(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "phone").unwrap();
     let mut alice = alice.unwrap();
     alice.sync().unwrap();
@@ -6379,7 +6382,7 @@ fn child_agents() {
     assert!(has(&c_raw, "vaults") && !has(&c_raw, "child_vaults"), "the child's own vault is its one vault");
     // Nor is the child offered to share with: the directory lists it only to its parent.
     // Saved apart on the device, and opened apart offline.
-    let dir = std::env::temp_dir().join(format!("plaintext-child-{}", hex::encode(plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-child-{}", hex::encode(plaintext_core::crypto::random::<8>())));
     alice.save_local(&dir).unwrap();
     assert!(dir.join(format!("{cv}.child.bin")).exists() && !dir.join(format!("{cv}.bin")).exists());
     let acct = plaintext_core::Account { id: alice.account.id, account_key: alice.account.account_key.clone() };

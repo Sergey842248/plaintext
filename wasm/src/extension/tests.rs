@@ -2,6 +2,9 @@
 //! that yields before every response the way `fetch` does, so nothing relies on
 //! requests finishing synchronously.
 
+#[path = "../../../server/src/testdir.rs"]
+mod testdir;
+
 use super::*;
 use plaintext_client::{Http, Transport};
 use std::future::Future;
@@ -79,7 +82,7 @@ fn server_with(cfg: plaintext_server::Config) -> String {
 
 /// `server_with`, and where its database is.
 fn server_at(cfg: plaintext_server::Config) -> (String, std::path::PathBuf) {
-    let path = std::env::temp_dir().join(format!("plaintext-wasm-{}.db", hex::encode(crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-wasm-{}.db", hex::encode(crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {

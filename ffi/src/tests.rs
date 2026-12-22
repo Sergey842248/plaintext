@@ -1,5 +1,8 @@
 //! The app API end to end over real HTTP, the way the iPhone and Mac apps use it.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use super::*;
 use plaintext_client::Problem;
 
@@ -111,7 +114,7 @@ fn server_with(cfg: plaintext_server::Config) -> String {
 
 /// `server_with`, and where its database is.
 fn server_at(cfg: plaintext_server::Config) -> (String, PathBuf) {
-    let path = std::env::temp_dir().join(format!("plaintext-ffi-{}.db", hex::encode(core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-ffi-{}.db", hex::encode(core::crypto::random::<8>())));
     let at = path.clone();
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
@@ -143,7 +146,7 @@ fn onepux_fixture() -> Vec<u8> {
 }
 
 fn app() -> (PlaintextApp, PathBuf) {
-    let dir = std::env::temp_dir().join(format!("plaintext-app-{}", hex::encode(core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-app-{}", hex::encode(core::crypto::random::<8>())));
     (PlaintextApp::new(dir.to_string_lossy().into(), "test".into()), dir)
 }
 

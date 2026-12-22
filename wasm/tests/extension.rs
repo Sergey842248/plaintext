@@ -5,6 +5,9 @@
 
 #![cfg(feature = "extension")]
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use plaintext_client::plaintext_core::item::{Field, Item, Section};
 use plaintext_client::{Http, Session};
 
@@ -16,7 +19,7 @@ fn wasm_bridge_under_node() {
         eprintln!("skipped: run wasm/build.sh extension first");
         return;
     }
-    let path = std::env::temp_dir().join(format!("plaintext-node-{}.db", std::process::id()));
+    let path = testdir::dir().join(format!("plaintext-node-{}.db", std::process::id()));
     // A reused pid on a shared runner can leave an old database here; start empty.
     for ext in ["", "-wal", "-shm"] {
         let _ = std::fs::remove_file(format!("{}{ext}", path.display()));

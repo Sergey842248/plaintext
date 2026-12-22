@@ -2,6 +2,9 @@
 //! wallets in a vault, its owner reads the phrase and keys back with See access, and no spelling of any of them is in
 //! anything the CLI or the MCP server said.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
@@ -11,7 +14,7 @@ use plaintext_client::{Http, Session};
 use serde_json::{Value, json};
 
 fn server() -> String {
-    let path = std::env::temp_dir().join(format!("plaintext-wallets-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-wallets-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {

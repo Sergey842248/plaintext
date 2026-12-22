@@ -5,6 +5,9 @@ mod child;
 mod mcp;
 mod seckey;
 mod state;
+#[cfg(test)]
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
 mod wallet;
 
 use std::io::{Read, Write};

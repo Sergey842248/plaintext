@@ -2,6 +2,9 @@
 //! for 1, the child uses that one and can't reach the others, sees the original's new value after the parent's next
 //! run, and stops working once removed. Its key goes only where the caller says.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
@@ -11,7 +14,7 @@ use plaintext_client::{Http, Session};
 use serde_json::{Value, json};
 
 fn server() -> String {
-    let path = std::env::temp_dir().join(format!("plaintext-children-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-children-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
@@ -53,7 +56,7 @@ fn child_agent_end_to_end() {
     let use_only = Policy { contents: Contents::Use, changes: Changes::None, tags: vec![], ask: false, compare: false };
     let (parent, _) = alice.new_agent_with("t3", &[(ai, use_only)], false, None, |e| e.to_string()).unwrap();
 
-    let dir = std::env::temp_dir().join(format!("plaintext-children-{}", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let dir = testdir::dir().join(format!("plaintext-children-{}", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("deploy.key");
     let (ok, out, err) = cli(&url, &parent, &["agent", "child", "create", "deploy", "--item", "pt://AI agents/Stripe", "--save-to", &format!("file:{}", file.display())], &[]);

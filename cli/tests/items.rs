@@ -2,6 +2,9 @@
 //! sections, favorites, archive, filters, history and restoring a version, attachments and passkeys taken off,
 //! Watchtower's dismissed two-factor suggestions, moving, an import's dry run and the server's version.
 
+#[path = "../../server/src/testdir.rs"]
+mod testdir;
+
 use std::process::{Command, Stdio};
 
 use plaintext_client::plaintext_core::api::{B64, Changes, Contents, Policy};
@@ -9,7 +12,7 @@ use plaintext_client::plaintext_core::item::{Item, Passkey};
 use plaintext_client::{Http, Session};
 
 fn server() -> String {
-    let path = std::env::temp_dir().join(format!("plaintext-items-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
+    let path = testdir::dir().join(format!("plaintext-items-{}.db", hex::encode(plaintext_client::plaintext_core::crypto::random::<8>())));
     let db = plaintext_server::open_db(path.to_str().unwrap()).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
@@ -156,7 +159,7 @@ fn item_commands_end_to_end() {
     assert!(find(&mut alice, &work, "Visa").is_none() && find(&mut alice, &home, "Visa").is_some());
 
     // An import's dry run says what the file holds and imports nothing.
-    let file = std::env::temp_dir().join(format!("plaintext-items-{}.json", hex::encode(plaintext_client::plaintext_core::crypto::random::<4>())));
+    let file = testdir::dir().join(format!("plaintext-items-{}.json", hex::encode(plaintext_client::plaintext_core::crypto::random::<4>())));
     std::fs::write(&file, r#"{"encrypted":false,"folders":[],"items":[{"type":1,"name":"Old mail","login":{"username":"me","password":"pw"}},{"type":2,"name":"Note","notes":"n","secureNote":{"type":0}}]}"#).unwrap();
     let plan = ok(&url, &key, &["import", "bitwarden", file.to_str().unwrap(), "--vault", "Home", "--dry-run"]);
     let _ = std::fs::remove_file(&file);

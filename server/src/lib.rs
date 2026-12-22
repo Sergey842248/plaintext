@@ -29,6 +29,8 @@ use serde::de::DeserializeOwned;
 mod s3;
 mod store;
 mod team;
+#[cfg(test)]
+mod testdir;
 mod web;
 mod webauthn;
 
@@ -5621,7 +5623,7 @@ mod tests {
     #[test]
     fn contents_migration() {
         use plaintext_core::api::{B64, Changes, Contents, Hex, Member, Policy, Role, Roster, Signed};
-        let path = std::env::temp_dir().join(format!("plaintext-contents-{}.db", std::process::id()));
+        let path = super::testdir::dir().join(format!("plaintext-contents-{}.db", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let old = rusqlite::Connection::open(&path).unwrap();
         old.execute_batch(include_str!("schema.sql")).unwrap();
@@ -5849,7 +5851,7 @@ mod tests {
     /// v0's signer while they're still a current member (else an enabled owner), and opening it again changes nothing.
     #[test]
     fn creator_migration() {
-        let path = std::env::temp_dir().join(format!("plaintext-migrate-{}.db", std::process::id()));
+        let path = super::testdir::dir().join(format!("plaintext-migrate-{}.db", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let old = rusqlite::Connection::open(&path).unwrap();
         old.execute_batch(include_str!("schema.sql")).unwrap();
@@ -5899,7 +5901,7 @@ mod tests {
     /// the page allowed and the address unknown.
     #[test]
     fn signin_key_columns_migration() {
-        let path = std::env::temp_dir().join(format!("plaintext-migrate-keys-{}.db", std::process::id()));
+        let path = super::testdir::dir().join(format!("plaintext-migrate-keys-{}.db", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let old = super::open_db(path.to_str().unwrap()).unwrap();
         old.execute_batch(
@@ -5922,7 +5924,7 @@ mod tests {
     /// what was kept since.
     #[test]
     fn keyring_prev_migration() {
-        let path = std::env::temp_dir().join(format!("plaintext-migrate-prev-{}.db", std::process::id()));
+        let path = super::testdir::dir().join(format!("plaintext-migrate-prev-{}.db", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let old = super::open_db(path.to_str().unwrap()).unwrap();
         old.execute_batch(
@@ -6013,7 +6015,7 @@ mod tests {
 
     #[test]
     fn backup_copy_has_the_same_rows() {
-        let dir = std::env::temp_dir().join(format!("plaintext-backup-{}", std::process::id()));
+        let dir = super::testdir::dir().join(format!("plaintext-backup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("backup")).unwrap();
         let path = dir.join("plaintext.db");
