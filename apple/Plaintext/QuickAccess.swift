@@ -61,7 +61,7 @@ final class QuickAccess: NSObject, ObservableObject, NSWindowDelegate {
         p.isReleasedWhenClosed = false
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         p.delegate = self
-        p.contentView = NSHostingView(rootView: QuickAccessView().environmentObject(self).environment(model).tint(Palette.accent))
+        p.contentView = NSHostingView(rootView: QuickAccessView().environmentObject(self).environmentObject(model).tint(Palette.accent))
         panel = p
         // An unlock or a sync shows the new items. (A lock closes it: `AppModel.lock`.)
         onChanges({ [weak self] in _ = self?.model.items }) { [weak self] in self?.fill() }
@@ -444,7 +444,7 @@ enum MainWindow {
 
 /// The menu bar icon's menu, while Plaintext keeps running in the background.
 struct MenuBarMenu: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
 
     var body: some View {
         Button("Open Plaintext") { MainWindow.show() }
@@ -457,7 +457,7 @@ struct MenuBarMenu: View {
 
 struct QuickAccessView: View {
     @EnvironmentObject var quick: QuickAccess
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @FocusState private var focused: Bool
 
     var body: some View {

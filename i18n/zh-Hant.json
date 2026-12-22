@@ -656,6 +656,7 @@
  "In a day": "一天後",
  "In a week": "一週後",
  "In an hour": "一小時後",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "在「設定」App 中打開「密碼」→「密碼選項」，然後開啟 Plaintext。",
  "In {vault}": "位於 {vault}",
  "Inbox": "收件匣",
  "Inbox, {n}": {
@@ -1080,6 +1081,7 @@
  "Passkey for {site} removed": "已移除 {site} 的密碼金鑰",
  "Passkeys": "密碼金鑰",
  "Passkeys for {site}": "{site} 的密碼金鑰",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "密碼金鑰需要 iOS 17 或 iPadOS 17，因此無法在這部裝置上用它登入。它們仍保存在你的保險庫中，並可在你的其他裝置上使用。",
  "Passport": "護照",
  "Passports": "護照",
  "Password": "密碼",

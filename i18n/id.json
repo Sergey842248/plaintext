@@ -656,6 +656,7 @@
  "In a day": "Dalam sehari",
  "In a week": "Dalam seminggu",
  "In an hour": "Dalam satu jam",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Di aplikasi Pengaturan, buka Kata Sandi → Opsi Kata Sandi, lalu aktifkan Plaintext.",
  "In {vault}": "Di {vault}",
  "Inbox": "Kotak Masuk",
  "Inbox, {n}": {
@@ -1080,6 +1081,7 @@
  "Passkey for {site} removed": "Kunci sandi untuk {site} dihapus",
  "Passkeys": "Kunci sandi",
  "Passkeys for {site}": "Kunci sandi untuk {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Kunci sandi memerlukan iOS 17 atau iPadOS 17, jadi tidak bisa dipakai untuk masuk di perangkat ini. Kunci sandi tetap ada di brankas Anda dan berfungsi di perangkat Anda yang lain.",
  "Passport": "Paspor",
  "Passports": "Paspor",
  "Password": "Kata sandi",

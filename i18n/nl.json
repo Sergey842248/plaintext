@@ -668,6 +668,7 @@
  "In a day": "Over een dag",
  "In a week": "Over een week",
  "In an hour": "Over een uur",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Open in de app Instellingen Wachtwoorden → Wachtwoordopties en zet Plaintext aan.",
  "In {vault}": "In {vault}",
  "Inbox": "Inbox",
  "Inbox, {n}": {
@@ -1100,6 +1101,7 @@
  "Passkey for {site} removed": "Toegangssleutel voor {site} verwijderd",
  "Passkeys": "Toegangssleutels",
  "Passkeys for {site}": "Toegangssleutels voor {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Toegangssleutels hebben iOS 17 of iPadOS 17 nodig, dus je kunt er op dit apparaat niet mee inloggen. Ze blijven in je kluis en werken op je andere apparaten.",
  "Passport": "Paspoort",
  "Passports": "Paspoorten",
  "Password": "Wachtwoord",

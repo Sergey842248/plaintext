@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct WatchtowerView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.split) private var split
     @AppStorage(Prefs.breachCheck) private var breachCheck = false
     @State private var checking = false
@@ -27,7 +27,7 @@ struct WatchtowerView: View {
             .listRowBackground(Color.clear)
             Section {
                 Toggle("Check for breached passwords", isOn: $breachCheck)
-                    .onChange(of: breachCheck) { _, on in if on { check() } else { model.breached = [:] } }
+                    .onChanged(of: breachCheck) { _, on in if on { check() } else { model.breached = [:] } }
                 if checking {
                     #if os(macOS)
                     Working(text: t("Checking…"))

@@ -668,6 +668,7 @@
  "In a day": "एक दिन में",
  "In a week": "एक हफ़्ते में",
  "In an hour": "एक घंटे में",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "सेटिंग्स ऐप में पासवर्ड → पासवर्ड विकल्प खोलें और Plaintext चालू करें।",
  "In {vault}": "{vault} में",
  "Inbox": "इनबॉक्स",
  "Inbox, {n}": {
@@ -1100,6 +1101,7 @@
  "Passkey for {site} removed": "{site} के लिए पासकी हटाई गई",
  "Passkeys": "पासकी",
  "Passkeys for {site}": "{site} के लिए पासकी",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "पासकी के लिए iOS 17 या iPadOS 17 चाहिए, इसलिए इस डिवाइस पर इनसे साइन इन नहीं हो सकता। ये आपके वॉल्ट में रहती हैं और आपके दूसरे डिवाइस पर काम करती हैं।",
  "Passport": "पासपोर्ट",
  "Passports": "पासपोर्ट",
  "Password": "पासवर्ड",

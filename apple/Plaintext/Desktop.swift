@@ -311,7 +311,7 @@ enum DesktopPrefs {
 /// One step at a time, in a card over the item list, drawn like an item: its icon on a tile, a line of title and one
 /// of what it's for, the button that does it, ✕ in its corner (UI.md "Getting started").
 struct GettingStarted: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @ObservedObject private var bridge = Bridge.shared
     @AppStorage(DesktopPrefs.setupImported) private var imported = false
     @AppStorage(DesktopPrefs.setupBrowserDismissed) private var browserDismissed = false

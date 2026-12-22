@@ -1,3 +1,5 @@
+import Combine
+import Observation
 import XCTest
 @testable import Plaintext
 
@@ -16,6 +18,25 @@ final class PlaintextTests: XCTestCase {
         let form = ru.localizedString(forKey: "Used in {n} other items", value: nil, table: nil)
         XCTAssertNotEqual(String(format: form, locale: Locale(identifier: "ru"), 1), String(format: form, locale: Locale(identifier: "ru"), 5))
         XCTAssertEqual(Set(Bundle.main.localizations).intersection(languages.map(\.code)).count, languages.count)
+    }
+
+    /// `@Tracked` tells a reader of its own property, and only when the value changes.
+    @available(iOS 17, *)
+    @MainActor func testTracked() {
+        final class Box: ObservableObject {
+            let objectWillChange = ObservableObjectPublisher()
+            @Tracked var a = 1
+            @Tracked var b = 1 { didSet { set += 1 } }
+            var set = 0
+        }
+        let box = Box()
+        var told = 0
+        withObservationTracking { _ = box.a } onChange: { told += 1 }
+        box.b = 2
+        box.a = 1
+        XCTAssertEqual([told, box.b, box.set], [0, 2, 1])
+        box.a = 2
+        XCTAssertEqual([told, box.a], [1, 2])
     }
 
     /// An agent's row (UI.md "Agents"): its access in a line, its children counted, and a removed one gone.

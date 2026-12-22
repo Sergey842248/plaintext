@@ -8,7 +8,7 @@ import SwiftUI
 struct Onboarding: View {
     var adding = false
     var onDone: () -> Void = {}
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @StateObject private var flow: Flow
 
     init(adding: Bool = false, signIn: Bool = false, flow: Flow? = nil, onDone: @escaping () -> Void = {}) {
@@ -322,7 +322,7 @@ struct ServerStep: View {
 
 struct CreateStep: View {
     @EnvironmentObject var flow: Flow
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var reveal = false
     @State private var busy = false
     @State private var error: String?
@@ -456,7 +456,7 @@ struct CreateStep: View {
 
 struct KitStep: View {
     @EnvironmentObject var flow: Flow
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var pdf: Data?
     @State private var saving = false
     @State private var largeKey = false
@@ -536,7 +536,7 @@ extension View {
 
 struct BiometricsStep: View {
     @EnvironmentObject var flow: Flow
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.biometrics) private var biometrics = true
 
     var body: some View {
@@ -610,7 +610,7 @@ struct UsernameStep: View {
 /// sealed to this device (DESIGN "Signing in by showing a code"). Then only the password is left.
 struct ShowCodeStep: View {
     @EnvironmentObject var flow: Flow
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var code: String?
     @State private var error: String?
     /// Bumped by Refresh the code: a new code, and the old one's wait is ignored.
@@ -693,7 +693,7 @@ struct SecretKeyStep: View {
 
 struct PasswordStep: View {
     @EnvironmentObject var flow: Flow
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var busy = false
     /// What a sign-in waiting for the security key continues with.
     @State private var keySecret = ""

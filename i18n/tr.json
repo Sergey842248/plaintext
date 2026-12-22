@@ -668,6 +668,7 @@
  "In a day": "Bir gün sonra",
  "In a week": "Bir hafta sonra",
  "In an hour": "Bir saat sonra",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Ayarlar uygulamasında Parolalar → Parola Seçenekleri’ni açın ve Plaintext’i etkinleştirin.",
  "In {vault}": "Kasa: {vault}",
  "Inbox": "Gelen Kutusu",
  "Inbox, {n}": {
@@ -1100,6 +1101,7 @@
  "Passkey for {site} removed": "{site} için geçiş anahtarı kaldırıldı",
  "Passkeys": "Geçiş anahtarları",
  "Passkeys for {site}": "{site} için geçiş anahtarları",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Geçiş anahtarları iOS 17 veya iPadOS 17 gerektirir, bu yüzden bu aygıtta onlarla giriş yapamazsınız. Kasanızda kalırlar ve diğer aygıtlarınızda çalışırlar.",
  "Passport": "Pasaport",
  "Passports": "Pasaportlar",
  "Password": "Parola",

@@ -46295,6 +46295,137 @@
         }
       }
     },
+    "In the Settings app, open Passwords → Password Options and turn on Plaintext.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في تطبيق الإعدادات، افتح كلمات السر ← خيارات كلمات السر وفعّل Plaintext."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in der App „Einstellungen“ Passwörter → Passwortoptionen und schalte Plaintext ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la app Ajustes, abre Contraseñas → Opciones de contraseñas y activa Plaintext."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’app Réglages, ouvrez Mots de passe → Options de mots de passe et activez Plaintext."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटिंग्स ऐप में पासवर्ड → पासवर्ड विकल्प खोलें और Plaintext चालू करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di aplikasi Pengaturan, buka Kata Sandi → Opsi Kata Sandi, lalu aktifkan Plaintext."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nell’app Impostazioni, apri Password → Opzioni password e attiva Plaintext."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリで「パスワード」→「パスワードオプション」を開き、Plaintextをオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 앱에서 암호 → 암호 옵션을 열고 Plaintext를 켜세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in de app Instellingen Wachtwoorden → Wachtwoordopties en zet Plaintext aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W aplikacji Ustawienia otwórz Hasła → Opcje haseł i włącz Plaintext."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No app Ajustes, abra Senhas → Opções de Senha e ative o Plaintext."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na app Definições, abra Palavras‑passe → Opções de palavras‑passe e ative o Plaintext."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В приложении «Настройки» откройте «Пароли» → «Параметры паролей» и включите Plaintext."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Lösenord → Lösenordsalternativ i appen Inställningar och slå på Plaintext."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ในแอปการตั้งค่า ให้เปิดรหัสผ่าน → ตัวเลือกรหัสผ่าน แล้วเปิดใช้ Plaintext"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar uygulamasında Parolalar → Parola Seçenekleri’ni açın ve Plaintext’i etkinleştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У програмі «Параметри» відкрийте «Паролі» → «Параметри паролів» і ввімкніть Plaintext."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong ứng dụng Cài đặt, mở Mật khẩu → Tùy chọn mật khẩu rồi bật Plaintext."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“设置”App 中打开“密码”→“密码选项”，然后开启 Plaintext。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「設定」App 中打開「密碼」→「密碼選項」，然後開啟 Plaintext。"
+          }
+        }
+      }
+    },
     "Inbox": {
       "extractionState": "manual",
       "localizations": {
@@ -76158,6 +76289,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "{site} 的密碼金鑰"
+          }
+        }
+      }
+    },
+    "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتطلب مفاتيح المرور iOS 17 أو iPadOS 17، لذا لا يمكنها تسجيل دخولك على هذا الجهاز. تبقى في خزنتك وتعمل على أجهزتك الأخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passkeys brauchen iOS 17 oder iPadOS 17. Auf diesem Gerät kannst du dich deshalb nicht damit anmelden. Sie bleiben in deinem Tresor und funktionieren auf deinen anderen Geräten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llaves de acceso necesitan iOS 17 o iPadOS 17, así que no pueden iniciar tu sesión en este dispositivo. Siguen en tu bóveda y funcionan en tus otros dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les clés d’accès nécessitent iOS 17 ou iPadOS 17 et ne peuvent donc pas vous connecter sur cet appareil. Elles restent dans votre coffre et fonctionnent sur vos autres appareils."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकी के लिए iOS 17 या iPadOS 17 चाहिए, इसलिए इस डिवाइस पर इनसे साइन इन नहीं हो सकता। ये आपके वॉल्ट में रहती हैं और आपके दूसरे डिवाइस पर काम करती हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci sandi memerlukan iOS 17 atau iPadOS 17, jadi tidak bisa dipakai untuk masuk di perangkat ini. Kunci sandi tetap ada di brankas Anda dan berfungsi di perangkat Anda yang lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le passkey richiedono iOS 17 o iPadOS 17, quindi non possono farti accedere su questo dispositivo. Restano nella tua cassaforte e funzionano sui tuoi altri dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーにはiOS 17またはiPadOS 17が必要なため、このデバイスではサインインに使えません。パスキーは保管庫に残り、ほかのデバイスで使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키는 iOS 17 또는 iPadOS 17이 필요해서 이 기기에서는 패스키로 로그인할 수 없어요. 패스키는 보관함에 그대로 있고 다른 기기에서 작동해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegangssleutels hebben iOS 17 of iPadOS 17 nodig, dus je kunt er op dit apparaat niet mee inloggen. Ze blijven in je kluis en werken op je andere apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucze dostępu wymagają iOS 17 lub iPadOS 17, więc na tym urządzeniu nie można się nimi zalogować. Zostają w Twoim sejfie i działają na Twoich innych urządzeniach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chaves de acesso exigem o iOS 17 ou o iPadOS 17, então não podem fazer seu login neste dispositivo. Elas ficam no seu cofre e funcionam nos seus outros dispositivos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chaves de acesso requerem o iOS 17 ou o iPadOS 17, por isso não podem iniciar a sua sessão neste dispositivo. Ficam no seu cofre e funcionam nos seus outros dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для ключей доступа нужна iOS 17 или iPadOS 17, поэтому войти с ними на этом устройстве нельзя. Они остаются в вашем сейфе и работают на других ваших устройствах."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösennycklar kräver iOS 17 eller iPadOS 17, så du kan inte logga in med dem på den här enheten. De finns kvar i ditt valv och fungerar på dina andra enheter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พาสคีย์ต้องใช้ iOS 17 หรือ iPadOS 17 จึงใช้ลงชื่อเข้าบนอุปกรณ์นี้ไม่ได้ พาสคีย์ยังอยู่ในตู้นิรภัยของคุณและใช้ได้บนอุปกรณ์อื่นของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçiş anahtarları iOS 17 veya iPadOS 17 gerektirir, bu yüzden bu aygıtta onlarla giriş yapamazsınız. Kasanızda kalırlar ve diğer aygıtlarınızda çalışırlar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для ключів доступу потрібна iOS 17 або iPadOS 17, тому увійти з ними на цьому пристрої не можна. Вони залишаються у вашому сейфі й працюють на інших ваших пристроях."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa truy cập cần iOS 17 hoặc iPadOS 17, nên không thể dùng để đăng nhập trên thiết bị này. Chúng vẫn ở trong kho của bạn và hoạt động trên các thiết bị khác của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通行密钥需要 iOS 17 或 iPadOS 17，因此无法在此设备上用它登录。它们仍保存在你的保险库中，并可在你的其他设备上使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密碼金鑰需要 iOS 17 或 iPadOS 17，因此無法在這部裝置上用它登入。它們仍保存在你的保險庫中，並可在你的其他裝置上使用。"
           }
         }
       }

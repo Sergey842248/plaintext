@@ -83,7 +83,7 @@ struct GenerateOne: View {
 
 /// The generator: a live preview with its strength, another one, copy, the options and Use.
 struct GeneratorSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let scope: GenScope
     let use: (String) -> Void
@@ -159,7 +159,7 @@ struct GeneratorSheet: View {
                     .disabled(tooWeak)
                 }
             }
-            .onChange(of: opts) { _, o in
+            .onChanged(of: opts) { _, o in
                 o.save(scope)
                 regenerate()
             }

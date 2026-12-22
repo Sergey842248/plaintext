@@ -668,6 +668,7 @@
  "In a day": "Daqui a um dia",
  "In a week": "Daqui a uma semana",
  "In an hour": "Daqui a uma hora",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Na app Definições, abra Palavras‑passe → Opções de palavras‑passe e ative o Plaintext.",
  "In {vault}": "Em {vault}",
  "Inbox": "Caixa de entrada",
  "Inbox, {n}": {
@@ -1100,6 +1101,7 @@
  "Passkey for {site} removed": "Chave de acesso de {site} removida",
  "Passkeys": "Chaves de acesso",
  "Passkeys for {site}": "Chaves de acesso para {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "As chaves de acesso requerem o iOS 17 ou o iPadOS 17, por isso não podem iniciar a sua sessão neste dispositivo. Ficam no seu cofre e funcionam nos seus outros dispositivos.",
  "Passport": "Passaporte",
  "Passports": "Passaportes",
  "Password": "Palavra-passe",

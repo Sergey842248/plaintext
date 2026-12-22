@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ItemDetail: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.split) private var split
@@ -113,6 +113,7 @@ struct ItemDetail: View {
                             if p.unreadable > 0 {
                                 Text(t("{n} passkeys couldn't be imported.", n: Int(p.unreadable))).font(.footnote).foregroundStyle(Palette.muted)
                             }
+                            if !passkeysWork { Text(passkeyNote).font(.footnote).foregroundStyle(Palette.muted) }
                         } header: {
                             Text("Passkeys")
                         }
@@ -170,7 +171,7 @@ struct ItemDetail: View {
                 // Another item opened in this pane shows nothing revealed (`FieldRow`).
                 .environment(\.revealOwner, ref.id)
                 // Nor scrolled down to where the last one was.
-                .onChange(of: ref) { _, _ in proxy.scrollTo(Self.top, anchor: .top) }
+                .onChanged(of: ref) { _, _ in proxy.scrollTo(Self.top, anchor: .top) }
                 }
             } else {
                 Text("This item is no longer here.").foregroundStyle(Palette.muted).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -187,20 +188,20 @@ struct ItemDetail: View {
         .onAppear { shown = ref; load() }
         // The Mac keeps this pane, and its toolbar, for the next item opened (`SplitHome.detail`): rebuilding them took
         // ~120 ms an item. Nothing of the last item stays open.
-        .onChange(of: ref) { _, _ in
+        .onChanged(of: ref) { _, _ in
             (largeType, sharing, moving, exportFile, attaching, removingPasskey) = (nil, false, false, nil, false, nil)
             shown = ref
             load()
         }
-        .onChange(of: model.reloads) { _, _ in load() }
-        .onChange(of: model.editor == nil) { _, _ in load() }
+        .onChanged(of: model.reloads) { _, _ in load() }
+        .onChanged(of: model.editor == nil) { _, _ in load() }
         // Deleted for good from here: the phone pushed this screen, so back to the list.
-        .onChange(of: model.purged) { _, id in if id == ref.id, !split { dismiss() } }
+        .onChanged(of: model.purged) { _, id in if id == ref.id, !split { dismiss() } }
         .sheet(item: Binding(get: { largeType.map { LargeTypeText(text: $0) } }, set: { largeType = $0?.text })) { LargeType(text: $0.text) }
         .sheet(isPresented: $sharing) { ShareItemSheet(ref: ref, title: data?.title ?? "") }
         .sheet(isPresented: $moving) { MoveSheet(ref: ref) }
         // In the item's place, with the back arrow to it.
-        .navigationDestination(isPresented: Binding(reading: { model.openVersion?.ref == ref }, set: { if !$0 && model.openVersion?.ref == ref { model.openVersion = nil } })) {
+        .destination(isPresented: Binding(reading: { model.openVersion?.ref == ref }, set: { if !$0 && model.openVersion?.ref == ref { model.openVersion = nil } })) {
             if let v = model.openVersion, v.ref == ref { VersionView(open: v, canRestore: canEdit) }
         }
         .alert(removingPasskey.map { t("Delete the passkey for {site}?", ["site": $0.rpId]) } ?? "", isPresented: Binding(get: { removingPasskey != nil }, set: { if !$0 { removingPasskey = nil } }), presenting: removingPasskey) { k in
@@ -356,7 +357,7 @@ struct ItemDetail: View {
 
 /// An item's fields as its page shows them, from the login's to its tags: the item's own or an earlier version's.
 struct ItemFields: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let d: ItemData
     @Binding var largeType: String?
 
@@ -401,7 +402,7 @@ struct ItemFields: View {
 /// An earlier version, read-only in the item's place and laid out like it, with *Restore…*, which asks first
 /// (UI.md "Item detail" → History). Copying, the shortcuts too, copies from it.
 struct VersionView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let open: OpenVersion
     let canRestore: Bool
     @State private var data: ItemData?
@@ -450,7 +451,7 @@ struct VersionView: View {
         #endif
         .onAppear(perform: load)
         // A sync meanwhile: found again by when it was saved.
-        .onChange(of: model.reloads) { _, _ in load() }
+        .onChanged(of: model.reloads) { _, _ in load() }
         .sheet(item: Binding(get: { largeType.map { LargeTypeText(text: $0) } }, set: { largeType = $0?.text })) { LargeType(text: $0.text) }
         .alert(t("Restore the version from {date}", ["date": date(open.at)]), isPresented: $asking) {
             Button("Cancel", role: .cancel) {}
@@ -528,7 +529,7 @@ extension EnvironmentValues {
 
 /// Label above value. Concealed values show dots with reveal, copy and Large type.
 struct FieldRow: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.openURL) private var openURL
     let label: String
     let value: String
@@ -585,13 +586,13 @@ struct FieldRow: View {
         }
         .listRowBackground(Palette.surface)
         // Back on that item later, it's hidden again.
-        .onChange(of: owner) { _, _ in revealedFor = nil }
+        .onChanged(of: owner) { _, _ in revealedFor = nil }
     }
 }
 
 /// The current code with a countdown ring; the next code in the last 5 seconds.
 struct TotpRow: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let spec: String
 
     var body: some View {
@@ -674,7 +675,7 @@ struct LargeType: View {
 /// *Move to vault…*: one item moves here, with a toast; for several, the vault picked goes to `onPick`, whose move
 /// shows its own progress once this sheet has closed (`moveMany`).
 struct MoveSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let refs: [ItemRef]
     var onPick: ((VaultInfo) -> Void)?
@@ -735,7 +736,7 @@ struct MoveSheet: View {
 /// *Move to vault…* for several items: once the vault is picked and the sheet is gone, the move starts and its own
 /// sheet shows its progress (one sheet at a time).
 struct MoveMany: ViewModifier {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Binding var isPresented: Bool
     let refs: [ItemRef]
     @State private var picked: (refs: [ItemRef], vault: VaultInfo)?
@@ -751,8 +752,8 @@ struct MoveMany: ViewModifier {
 
 /// A move of many items on its way (UI.md "Selecting many"): its step, then how it went. *Close* leaves it running.
 struct MovingSheet: View {
-    @Environment(AppModel.self) var model
-    var m: Moving
+    @EnvironmentObject var model: AppModel
+    @ObservedObject var m: Moving
 
     var body: some View {
         NavigationStack {

@@ -24,18 +24,6 @@ enum AutoFillStore {
     static func update(_ ids: [AutofillIdentity], again: Bool = false) {
         guard again || ids != (wanted ?? saved) else { return }
         wanted = ids
-        let list: [ASCredentialIdentity] = ids.compactMap { i in
-            let record = "\(i.accountId)/\(i.vaultId)/\(i.itemId)"
-            if i.oneTimeCode {
-                // The system fills one-time codes from iOS 18 and macOS 15.
-                guard #available(iOS 18, macOS 15, *) else { return nil }
-                return ASOneTimeCodeCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: i.host, type: .domain), label: i.user, recordIdentifier: record)
-            }
-            if i.credentialId.isEmpty {
-                return ASPasswordCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: i.host, type: .domain), user: i.user, recordIdentifier: record)
-            }
-            return ASPasskeyCredentialIdentity(relyingPartyIdentifier: i.host, userName: i.user, credentialID: i.credentialId, userHandle: i.userHandle, recordIdentifier: record)
-        }
         then {
             // Off until Plaintext is turned on in the system's AutoFill settings.
             guard await isOn() else {
@@ -45,9 +33,9 @@ enum AutoFillStore {
                 return log.info("AutoFill is off")
             }
             do {
-                try await ASCredentialIdentityStore.shared.replaceCredentialIdentities(list)
+                try await replace(ids)
                 saved = ids
-                log.info("AutoFill suggestions: \(list.count)")
+                log.info("AutoFill suggestions: \(ids.count)")
             } catch {
                 // What the store holds now is unknown: the next update writes again.
                 saved = nil
@@ -57,13 +45,34 @@ enum AutoFillStore {
         }
     }
 
+    private static func replace(_ ids: [AutofillIdentity]) async throws {
+        func password(_ i: AutofillIdentity) -> ASPasswordCredentialIdentity {
+            ASPasswordCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: i.host, type: .domain), user: i.user, recordIdentifier: record(i))
+        }
+        // iOS 16 takes passwords from apps, no passkeys.
+        guard #available(iOS 17, *) else {
+            return try await ASCredentialIdentityStore.shared.replaceCredentialIdentities(with: ids.filter { !$0.oneTimeCode && $0.credentialId.isEmpty }.map(password))
+        }
+        try await ASCredentialIdentityStore.shared.replaceCredentialIdentities(ids.compactMap { i -> ASCredentialIdentity? in
+            if i.oneTimeCode {
+                // The system fills one-time codes from iOS 18 and macOS 15.
+                guard #available(iOS 18, macOS 15, *) else { return nil }
+                return ASOneTimeCodeCredentialIdentity(serviceIdentifier: ASCredentialServiceIdentifier(identifier: i.host, type: .domain), label: i.user, recordIdentifier: record(i))
+            }
+            if i.credentialId.isEmpty { return password(i) }
+            return ASPasskeyCredentialIdentity(relyingPartyIdentifier: i.host, userName: i.user, credentialID: i.credentialId, userHandle: i.userHandle, recordIdentifier: record(i))
+        })
+    }
+
+    private static func record(_ i: AutofillIdentity) -> String { "\(i.accountId)/\(i.vaultId)/\(i.itemId)" }
+
     static func isOn() async -> Bool { await ASCredentialIdentityStore.shared.state().isEnabled }
 
     /// Ask the system to turn Plaintext on (iOS 18, macOS 15), or open its settings.
     static func turnOn() async {
         if #available(iOS 18, macOS 15, *) {
             _ = await ASSettingsHelper.requestToTurnOnCredentialProviderExtension()
-        } else {
+        } else if #available(iOS 17, *) { // iOS 16 can't open them from an app: Settings says where they are
             try? await ASSettingsHelper.openCredentialProviderAppSettings()
         }
     }

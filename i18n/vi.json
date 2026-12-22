@@ -656,6 +656,7 @@
  "In a day": "Sau một ngày",
  "In a week": "Sau một tuần",
  "In an hour": "Sau một giờ",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Trong ứng dụng Cài đặt, mở Mật khẩu → Tùy chọn mật khẩu rồi bật Plaintext.",
  "In {vault}": "Trong {vault}",
  "Inbox": "Hộp thư đến",
  "Inbox, {n}": {
@@ -1080,6 +1081,7 @@
  "Passkey for {site} removed": "Đã xóa khóa truy cập cho {site}",
  "Passkeys": "Khóa truy cập",
  "Passkeys for {site}": "Khóa truy cập cho {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Khóa truy cập cần iOS 17 hoặc iPadOS 17, nên không thể dùng để đăng nhập trên thiết bị này. Chúng vẫn ở trong kho của bạn và hoạt động trên các thiết bị khác của bạn.",
  "Passport": "Hộ chiếu",
  "Passports": "Hộ chiếu",
  "Password": "Mật khẩu",

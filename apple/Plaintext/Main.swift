@@ -30,7 +30,7 @@ struct PlaintextMain: App {
     var body: some Scene {
         WindowGroup(id: "main") {
             RootView()
-                .environment(model)
+                .environmentObject(model)
                 .tint(Palette.accent)
                 #if os(macOS)
                 .frame(minWidth: 820, minHeight: 520)
@@ -43,14 +43,14 @@ struct PlaintextMain: App {
             .defaultPosition(.center)
         Settings {
             SettingsRoot()
-                .environment(model)
+                .environmentObject(model)
                 .tint(Palette.accent)
                 .frame(width: 560, height: 640)
         }
         // While Plaintext keeps running in the background (Settings → Quick Access).
         // Read only: ⌘-dragging the icon out hides it until the next launch, without turning the setting off.
         MenuBarExtra(isInserted: Binding(get: { keepRunning }, set: { _ in })) {
-            MenuBarMenu().environment(model)
+            MenuBarMenu().environmentObject(model)
         } label: {
             Image(systemName: model.locked ? "lock.fill" : "lock.open.fill").accessibilityLabel("Plaintext")
         }
@@ -59,7 +59,7 @@ struct PlaintextMain: App {
 }
 
 struct RootView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     /// Asked from the banner, which may go away before the person answers.
     @State private var leaving: AppModel.LeaveRequest?
     @Environment(\.scenePhase) private var phase
@@ -99,13 +99,13 @@ struct RootView: View {
             // A lock closes it too: keep the token for after the unlock.
             set: { if !$0 && !model.locked { model.exchangeToken = nil } }
         )) {
-            if let token = model.exchangeToken { ExchangeImportView(exchange: token).environment(model) }
+            if let token = model.exchangeToken { ExchangeImportView(exchange: token).environmentObject(model) }
         }
         .unsentDialog(Binding(reading: { model.reviewInSettings ? nil : model.reviewing }, set: { model.reviewing = $0 }))
         // A notice from an account's server (a change to its terms, say), once: said to be from the server.
         // A sheet, not an alert: a long one scrolls on the Mac too.
         .sheet(isPresented: Binding(reading: { model.notice != nil && !model.locked && !model.onboarding }, set: { _ in })) {
-            if let n = model.notice { NoticeSheet(account: n.account, notice: n.notice).environment(model) }
+            if let n = model.notice { NoticeSheet(account: n.account, notice: n.notice).environmentObject(model) }
         }
         .confirmationDialog(
             model.purging.map { t("Delete {title} for good?", ["title": $0.title.isEmpty ? t("Untitled") : $0.title]) } ?? t("Delete this item for good?"),
@@ -117,8 +117,8 @@ struct RootView: View {
         } message: { _ in
             Text("It's gone from every device, with its attachments and history. This can't be undone.")
         }
-        .onChange(of: model.inboxCount) { _, _ in model.updateBadge() }
-        .onChange(of: model.known.isEmpty) { _, none in if none { AppBadge.show(0) } }
+        .onChanged(of: model.inboxCount) { _, _ in model.updateBadge() }
+        .onChanged(of: model.known.isEmpty) { _, none in if none { AppBadge.show(0) } }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
             if phase == .active { Task { await model.syncAll() } }
         }
@@ -127,7 +127,7 @@ struct RootView: View {
 
 /// A server's notice (`AppModel.notice`), as plain text; either button dismisses it on every device.
 struct NoticeSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.openURL) private var openURL
     let account: AccountInfo
     let notice: NoticeInfo
@@ -165,7 +165,7 @@ struct NoticeSheet: View {
 /// The Mac Settings window: nothing in it works while the app is locked, and
 /// locking tears down its navigation and sheets (Add a device, an agent key).
 struct SettingsRoot: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var leaving: AppModel.LeaveRequest?
 
     var body: some View {
@@ -232,7 +232,7 @@ enum Guard {
         // UI tests fold an iPhone Duo by turning it (-foldOnTurn, AutoFillTests.testFoldKeepsThePlace): sideways the
         // window's size classes are the inner display's (regular both ways), upright the cover's. The simulator has no
         // fold from the command line.
-        if ProcessInfo.processInfo.arguments.contains("-foldOnTurn") {
+        if #available(iOS 17, *), ProcessInfo.processInfo.arguments.contains("-foldOnTurn") {
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
             on(UIDevice.orientationDidChangeNotification) { _ in
                 let open = UIDevice.current.orientation.isLandscape
@@ -271,12 +271,12 @@ enum Guard {
 }
 
 struct ToastView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
 
     var body: some View {
         if let toast = model.toast {
             HStack(spacing: 10) {
-                Image(systemName: toast.icon).foregroundStyle(Palette.accent).symbolEffect(.bounce, value: toast.id)
+                Image(systemName: toast.icon).foregroundStyle(Palette.accent).bounces(toast.id)
                 Text(toast.text).font(.subheadline.weight(.medium)).lineLimit(2)
                 if let undo = toast.undo {
                     Button("Undo") {
@@ -293,7 +293,7 @@ struct ToastView: View {
             .padding(.bottom, 24)
             .transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: toast.id) {
-                AccessibilityNotification.Announcement(toast.undo == nil ? toast.text : t("{text}. Undo is available.", ["text": toast.text])).post()
+                announce(toast.undo == nil ? toast.text : t("{text}. Undo is available.", ["text": toast.text]))
                 try? await Task.sleep(for: .seconds(toast.undo == nil && !toast.long ? 2 : Device.undoSeconds))
                 withAnimation(.easeIn(duration: 0.2)) { if model.toast?.id == toast.id { model.toast = nil } }
             }
@@ -315,7 +315,7 @@ extension View {
 }
 
 private struct LeaveDialog: ViewModifier {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Binding var request: AppModel.LeaveRequest?
 
     func body(content: Content) -> some View {
@@ -344,7 +344,7 @@ private struct LeaveDialog: ViewModifier {
 }
 
 private struct UnsentDialog: ViewModifier {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Binding var request: AppModel.UnsentRequest?
 
     func body(content: Content) -> some View {
@@ -381,7 +381,7 @@ private struct UnsentDialog: ViewModifier {
 }
 
 struct BannerView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Binding var leaving: AppModel.LeaveRequest?
     /// In the Mac Settings window, whose own dialog then asks.
     var inSettings = false
@@ -422,7 +422,7 @@ struct BannerView: View {
             .frame(maxWidth: 560)
             .transition(.move(edge: .top).combined(with: .opacity))
             .task(id: text) {
-                AccessibilityNotification.Announcement(text).post()
+                announce(text)
                 // One with an action stays until it's used or dismissed.
                 if model.bannerUnsent?.text == text { return }
                 try? await Task.sleep(for: .seconds(Device.voiceOver ? 20 : 8))

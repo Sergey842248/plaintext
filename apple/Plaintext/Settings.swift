@@ -35,7 +35,7 @@ struct LanguageSection: View {
                 Text("Same as this device").tag("")
                 ForEach(languages, id: \.code) { Text(verbatim: $0.name).tag($0.code) }
             }
-            .onChange(of: picked) { _, l in
+            .onChanged(of: picked) { _, l in
                 if l.isEmpty { UserDefaults.standard.removeObject(forKey: Self.key) } else { UserDefaults.standard.set([l], forKey: Self.key) }
                 #if os(macOS)
                 Self.matchDirection()
@@ -48,7 +48,7 @@ struct LanguageSection: View {
 }
 
 struct SettingsView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @AppStorage(Prefs.autoLockMinutes) private var autoLock = 10
     @AppStorage(Prefs.clipboardSeconds) private var clipboard = 90
     @AppStorage(Prefs.biometrics) private var biometrics = true
@@ -94,17 +94,17 @@ struct SettingsView: View {
                     Text("After 1 hour").tag(60)
                     Text("After 8 hours").tag(480)
                 }
-                .onChange(of: autoLock) { _, _ in Prefs.shareWithExtensions() }
+                .onChanged(of: autoLock) { _, _ in Prefs.shareWithExtensions() }
                 if Biometrics.available {
                     Toggle(t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback]), isOn: $biometrics)
-                        .onChange(of: biometrics) { _, _ in model.biometricsChanged() }
+                        .onChanged(of: biometrics) { _, _ in model.biometricsChanged() }
                 }
                 Picker("Clear copied secrets", selection: $clipboard) {
                     Text("After 30 seconds").tag(30)
                     Text("After 90 seconds").tag(90)
                     Text("After 5 minutes").tag(300)
                 }
-                .onChange(of: clipboard) { _, _ in Prefs.shareWithExtensions() }
+                .onChanged(of: clipboard) { _, _ in Prefs.shareWithExtensions() }
                 Toggle("Hide while sharing the screen", isOn: $hideOnShare)
                 Button("Lock now") { model.lock() }
             } header: {
@@ -116,18 +116,25 @@ struct SettingsView: View {
                 if autoFillOn == true {
                     LabeledContent("AutoFill", value: t("On"))
                 } else {
-                    Button {
-                        Task {
-                            await AutoFillStore.turnOn()
-                            autoFillOn = await AutoFillStore.isOn()
-                            model.reload()
-                        }
-                    } label: { Label("Use Plaintext for AutoFill", systemImage: "key.viewfinder") }
+                    if #available(iOS 17, *) {
+                        Button {
+                            Task {
+                                await AutoFillStore.turnOn()
+                                autoFillOn = await AutoFillStore.isOn()
+                                model.reload()
+                            }
+                        } label: { Label("Use Plaintext for AutoFill", systemImage: "key.viewfinder") }
+                    } else {
+                        Label("In the Settings app, open Passwords → Password Options and turn on Plaintext.", systemImage: "key.viewfinder")
+                    }
                 }
             } header: {
                 Text("AutoFill")
             } footer: {
-                Text(t("Fill passwords and passkeys in Safari and other apps after you unlock with {name}. It needs “{unlock}” on.", ["name": Biometrics.name ?? Biometrics.fallback, "unlock": t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])]))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(t("Fill passwords and passkeys in Safari and other apps after you unlock with {name}. It needs “{unlock}” on.", ["name": Biometrics.name ?? Biometrics.fallback, "unlock": t("Unlock with {name}", ["name": Biometrics.name ?? Biometrics.fallback])]))
+                    if !passkeysWork { Text(passkeyNote) }
+                }
             }
             // Turned on in the system's settings meanwhile.
             .task(id: phase) { autoFillOn = await AutoFillStore.isOn() }
@@ -151,12 +158,12 @@ struct SettingsView: View {
             }
             #endif
             Section("Items") {
-                Toggle("Sort by recently changed", isOn: $sortRecent).onChange(of: sortRecent) { _, _ in model.reload() }
+                Toggle("Sort by recently changed", isOn: $sortRecent).onChanged(of: sortRecent) { _, _ in model.reload() }
                 Toggle(isOn: $siteIcons) {
                     Text("Website icons")
                     Text("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with.")
                 }
-                .onChange(of: siteIcons) { _, on in model.useSiteIcons(on) }
+                .onChanged(of: siteIcons) { _, on in model.useSiteIcons(on) }
                 Button { importing = true } label: { Label("Import from 1Password, Bitwarden, CSV or Credential Exchange", systemImage: "square.and.arrow.down") }
                 Button { Task { if await model.confirmOwner(reason: t("export your vaults to a file")), !model.locked { exporting = true } } } label: { Label("Export to a Bitwarden file", systemImage: "square.and.arrow.up") }
                 NavigationLink { VaultsView() } label: { Label("Vaults and sharing", systemImage: "person.2") }
@@ -235,7 +242,7 @@ struct QuickAccessSection: View {
                 ForEach(HotKey.choices, id: \.name) { Text(verbatim: $0.name).tag($0.name) }
                 Text("None").tag(HotKey.off)
             }
-            .onChange(of: key) { _, _ in
+            .onChanged(of: key) { _, _ in
                 HotKey.apply()
                 taken = HotKey.taken
             }
@@ -269,7 +276,7 @@ struct QuickAccessSection: View {
 private let lostSecretKey = t("This device lost its copy of the Secret Key. Sign in to this account again with Add account in Settings, using your Emergency Kit or a code from another device. You don't need to sign out first.")
 
 struct AccountSettings: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var sessions: [SessionData] = []
@@ -548,7 +555,7 @@ struct AccountSettings: View {
 /// Add a device, either way round: scan the code a new device shows (DESIGN "Signing in by showing a code"), or show
 /// this one's sign-in code (server, username and Secret Key) for the new one to scan.
 struct AddDeviceSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let known: KnownAccount
     let code: String
     @Environment(\.dismiss) private var dismiss
@@ -656,7 +663,7 @@ extension AddDeviceSheet {
 }
 
 struct ChangePassword: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var old = ""
@@ -729,7 +736,7 @@ struct ChangePassword: View {
 /// Deletes the account on its server for good, as `plaintext account delete` does
 /// (DESIGN "Deleting an account"), then forgets it on this device.
 struct DeleteAccount: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var password = ""
@@ -800,7 +807,7 @@ struct DeleteAccount: View {
 
 /// Unencrypted Bitwarden JSON, like `plaintext export`.
 struct ExportView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var vault = ""
     @State private var file: ExportFile?

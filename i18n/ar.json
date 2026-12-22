@@ -716,6 +716,7 @@
  "In a day": "بعد يوم",
  "In a week": "بعد أسبوع",
  "In an hour": "بعد ساعة",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "في تطبيق الإعدادات، افتح كلمات السر ← خيارات كلمات السر وفعّل Plaintext.",
  "In {vault}": "في {vault}",
  "Inbox": "صندوق الوارد",
  "Inbox, {n}": {
@@ -1180,6 +1181,7 @@
  "Passkey for {site} removed": "تمت إزالة مفتاح مرور للموقع {site}",
  "Passkeys": "مفاتيح المرور",
  "Passkeys for {site}": "مفاتيح المرور لـ {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "تتطلب مفاتيح المرور iOS 17 أو iPadOS 17، لذا لا يمكنها تسجيل دخولك على هذا الجهاز. تبقى في خزنتك وتعمل على أجهزتك الأخرى.",
  "Passport": "جواز سفر",
  "Passports": "جوازات السفر",
  "Password": "كلمة المرور",

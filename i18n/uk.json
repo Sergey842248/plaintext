@@ -692,6 +692,7 @@
  "In a day": "Через день",
  "In a week": "Через тиждень",
  "In an hour": "Через годину",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "У програмі «Параметри» відкрийте «Паролі» → «Параметри паролів» і ввімкніть Plaintext.",
  "In {vault}": "Сейф: {vault}",
  "Inbox": "Вхідні",
  "Inbox, {n}": {
@@ -1140,6 +1141,7 @@
  "Passkey for {site} removed": "Вилучено ключ доступу для {site}",
  "Passkeys": "Ключі доступу",
  "Passkeys for {site}": "Ключі доступу для {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Для ключів доступу потрібна iOS 17 або iPadOS 17, тому увійти з ними на цьому пристрої не можна. Вони залишаються у вашому сейфі й працюють на інших ваших пристроях.",
  "Passport": "Паспорт",
  "Passports": "Паспорти",
  "Password": "Пароль",

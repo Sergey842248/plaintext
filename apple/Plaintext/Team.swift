@@ -27,7 +27,7 @@ private func withTeam(_ s: String, team: String) -> Text {
 /// Account → Team (UI.md "Team"): the owner's members, seats, invites and payment; a member's team and Leave; an
 /// invitee's Join and Decline. Paying follows *Subscribe* under Plan: only on the App Store's US storefront.
 struct TeamView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let known: KnownAccount
     @State private var state: TeamState?
@@ -86,9 +86,9 @@ struct TeamView: View {
         .inlineTitle()
         .task { await load() }
         .task { linkOut = await mayLinkOut() }
-        .navigationDestination(item: $verifying) { VerifyView(account: account, username: $0) }
+        .destination(item: $verifying) { VerifyView(account: account, username: $0) }
         // Back from Verify: its badge shows.
-        .onChange(of: verifying) { _, v in if v == nil { Task { await load() } } }
+        .onChanged(of: verifying) { _, v in if v == nil { Task { await load() } } }
         .sheet(item: $sheet) { s in
             switch s {
             case .make: MakeTeamSheet(account: account, linkOut: linkOut) { Task { await load() } }
@@ -345,7 +345,7 @@ private struct FormSheet<Content: View>: View {
 
 /// Make a team: its name and how many people it pays for, the owner included.
 private struct MakeTeamSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let linkOut: Bool
     let done: () -> Void
@@ -359,7 +359,7 @@ private struct MakeTeamSheet: View {
             done()
         } content: {
             Section {
-                TextField("Name", text: $name).onChange(of: name) { _, v in if v.count > 64 { name = String(v.prefix(64)) } }
+                TextField("Name", text: $name).onChanged(of: name) { _, v in if v.count > 64 { name = String(v.prefix(64)) } }
             } footer: {
                 Text("For your family or team. You pay for everyone’s plan, and nobody can see anyone else’s items.")
             }
@@ -375,7 +375,7 @@ private struct MakeTeamSheet: View {
 
 /// Invite someone to the team by username, or make an invite link that brings whoever signs up with it in.
 private struct InviteSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let done: () -> Void
     @State private var username = ""
@@ -428,7 +428,7 @@ private struct InviteSheet: View {
 
 /// How many people the team pays for. Once it pays from your card, Stripe charges or credits the difference at once.
 private struct SeatsSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let team: TeamInfo
     let linkOut: Bool
@@ -460,7 +460,7 @@ private struct SeatsSheet: View {
 
 /// Hand the team to another member.
 private struct OwnerSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let team: TeamInfo
     let done: () -> Void
@@ -488,7 +488,7 @@ private struct OwnerSheet: View {
 /// Remove someone from the team, and from the vaults you own that list them (with a new key), if you like.
 /// What's still to do survives a failed try: the team won't remove them twice, and each vault once.
 private struct RemoveSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let username: String
     let done: () -> Void

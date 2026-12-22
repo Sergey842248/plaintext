@@ -1,4 +1,5 @@
 import AuthenticationServices
+import Combine
 import SwiftUI
 #if os(iOS)
 import UIKit
@@ -186,19 +187,19 @@ struct ImportPreview {
 
 /// An import on its way: what the screen needs to show it, and its outcome once it's done.
 @MainActor
-@Observable
-final class ImportRun {
+final class ImportRun: ObservableObject {
+    let objectWillChange = ObservableObjectPublisher()
     let format: ImportFormat
     let outs: [ImportDestination]
     let makes: Bool
     let attachments: Bool
     let watch = ImportWatch()
-    var stopping = false
-    var result: ImportResult?
+    @Tracked var stopping = false
+    @Tracked var result: ImportResult? = nil
     /// What to say instead of a result: the file couldn't be read again, or the import failed.
-    var failed: String?
+    @Tracked var failed: String? = nil
     /// Import sheets showing it: with none, its end shows as a toast and on the banner.
-    var shown = 0
+    @Tracked var shown = 0
     var finished: Bool { result != nil || failed != nil }
 
     init(format: ImportFormat, outs: [ImportDestination], makes: Bool, attachments: Bool) {
@@ -273,7 +274,7 @@ extension AppModel {
 struct ImportView: View {
     /// The vault in view where Import was pressed (the item list), where Into starts.
     var shown: (account: String, id: String)?
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var format = ImportFormat.onePux
     @State private var account = ""
@@ -308,7 +309,7 @@ struct ImportView: View {
         .onAppear { if account.isEmpty { account = shown.map(\.account).flatMap { a in model.accounts.contains { $0.id == a } ? a : nil } ?? model.accounts.first?.id ?? "" } }
         // A file import gives way to another app handing its items over, unless it's importing, showing what's in
         // its file or its result: then that sheet shows after Done.
-        .onChange(of: model.exchangeToken) { _, t in if t != nil && model.importRun == nil && preview == nil && !reading && error == nil { dismiss() } }
+        .onChanged(of: model.exchangeToken) { _, t in if t != nil && model.importRun == nil && preview == nil && !reading && error == nil { dismiss() } }
         .fileImporter(isPresented: $picking, allowedContentTypes: [.data, .json, .commaSeparatedText, .zip]) { r in
             guard case .success(let url) = r else { return }
             load(url)
@@ -463,8 +464,8 @@ struct ImportView: View {
 
 /// The import itself: a bar and what it's doing until it's done, then what it did. Closing meanwhile asks whether to stop.
 private struct ImportRunView: View {
-    @Environment(AppModel.self) var model
-    var run: ImportRun
+    @EnvironmentObject var model: AppModel
+    @ObservedObject var run: ImportRun
     let receivesExchange: Bool
     @Binding var asking: Bool
     let done: () -> Void
@@ -602,7 +603,7 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
 /// Into, then the import, whose outcome shows on the main window.
 struct ExchangeImportView: View {
     let exchange: UUID
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var account = ""
     @State private var into = ""
@@ -617,7 +618,7 @@ struct ExchangeImportView: View {
                         Picker("Account", selection: $account) {
                             ForEach(model.accounts, id: \.id) { Text(accountLabel($0)).tag($0.id) }
                         }
-                        .onChange(of: account) { _, _ in into = "" }
+                        .onChanged(of: account) { _, _ in into = "" }
                     }
                     Picker("Into", selection: $into) {
                         Text("Your default vault").tag("")

@@ -656,6 +656,7 @@
  "In a day": "ใน 1 วัน",
  "In a week": "ใน 1 สัปดาห์",
  "In an hour": "ใน 1 ชั่วโมง",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "ในแอปการตั้งค่า ให้เปิดรหัสผ่าน → ตัวเลือกรหัสผ่าน แล้วเปิดใช้ Plaintext",
  "In {vault}": "ใน {vault}",
  "Inbox": "กล่องขาเข้า",
  "Inbox, {n}": {
@@ -1080,6 +1081,7 @@
  "Passkey for {site} removed": "นำพาสคีย์สำหรับ {site} ออกแล้ว",
  "Passkeys": "พาสคีย์",
  "Passkeys for {site}": "พาสคีย์สำหรับ {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "พาสคีย์ต้องใช้ iOS 17 หรือ iPadOS 17 จึงใช้ลงชื่อเข้าบนอุปกรณ์นี้ไม่ได้ พาสคีย์ยังอยู่ในตู้นิรภัยของคุณและใช้ได้บนอุปกรณ์อื่นของคุณ",
  "Passport": "หนังสือเดินทาง",
  "Passports": "หนังสือเดินทาง",
  "Password": "รหัสผ่าน",

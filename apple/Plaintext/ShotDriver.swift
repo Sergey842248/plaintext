@@ -219,7 +219,7 @@ enum ShotDriver {
     private static func snap<V: View>(_ name: String, _ size: NSSize, @ViewBuilder _ view: () -> V) async {
         for (theme, look) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
             let appearance = NSAppearance(named: look)!
-            let host = NSHostingView(rootView: view().environment(model!).tint(Palette.accent).frame(width: size.width, height: size.height).background(Palette.bg))
+            let host = NSHostingView(rootView: view().environmentObject(model!).tint(Palette.accent).frame(width: size.width, height: size.height).background(Palette.bg))
             host.appearance = appearance
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: true)
             window.appearance = appearance

@@ -17,7 +17,7 @@ fi
 cargo=cargo
 target_dir="${CARGO_TARGET_DIR:-target}"
 
-export IPHONEOS_DEPLOYMENT_TARGET=17.0 MACOSX_DEPLOYMENT_TARGET=14.0
+export IPHONEOS_DEPLOYMENT_TARGET=16.0 MACOSX_DEPLOYMENT_TARGET=14.0
 set --
 for t in $targets; do set -- "$@" --target "$t"; done
 # The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (its "Logo

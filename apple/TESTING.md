@@ -14,7 +14,7 @@ It needs rustup, Xcode and the App Store Connect API key in `~/.appstoreconnect/
 
 ## Install
 
-- **iPhone or iPad:** connect it with a cable (Developer Mode must be on), then run `xcrun devicectl device install app --device <UDID> apple/build/release/ios/Plaintext.ipa`. `xcrun devicectl list devices` shows the UDID. The app needs iOS or iPadOS 17 or later.
+- **iPhone or iPad:** connect it with a cable (Developer Mode must be on), then run `xcrun devicectl device install app --device <UDID> apple/build/release/ios/Plaintext.ipa`. `xcrun devicectl list devices` shows the UDID. The app needs iOS or iPadOS 16 or later.
 - **Mac:** quit Plaintext if it's running, replace `/Applications/Plaintext.app` with the new `Plaintext.app` and open it. The Mac version needs macOS 14 or later. On another registered Mac, unzip `Plaintext.zip` and move `Plaintext.app` to Applications. macOS blocks that downloaded copy the first time: allow it under System Settings → Privacy & Security → Open Anyway.
 
 ## Server
@@ -81,7 +81,8 @@ Each search is typed a letter at a time and taken back, three times, then the li
   - closing the main window leaves Plaintext unlocked in the menu bar (Open Plaintext brings the window back), *Lock when the window closes* locks then, and with *Keep running in the background* off the icon goes and closing the window quits;
   - pick ⌃⇧Space or None, and a shortcut another app holds says so under the section.
   - `PT_QUICK=<query>` with the `mac-store-shots.sh` sign-in (`PT_SIGNIN`) opens Quick Access searching for it after the store shots, then over the locked app, and logs `PT_SIGNIN quick` and `quick-locked` for a capture of the panel (window layer 3). While the store's Plaintext runs, build the Debug app with another `PRODUCT_BUNDLE_IDENTIFIER`, or it opens no window.
-- **AutoFill and passkeys:** turn on Face ID or Touch ID unlock, then "Use Plaintext for AutoFill" in Plaintext's Settings → AutoFill. It asks the system to switch Plaintext on (iOS 18 and macOS 15) or opens the system settings (Settings → Passwords → Password Options on iOS 17, and System Settings → Passwords → Password Options on macOS 14). Then:
+- **iOS 16** (iPhone 8, 8 Plus and X, iPad 5th generation and later): AutoFill has passwords only, an item's passkeys and Settings → AutoFill say passkeys need iOS 17, and an earlier version opens in a sheet. SwiftUI there redraws every view of the model on any change (`Tracked.swift`), so look for a screen that hangs. Its simulator runs only on macOS 26 and earlier, and Xcode 27's UI test runner needs iOS 17, so `autofill.sh` can't test it: go through it by hand.
+- **AutoFill and passkeys:** turn on Face ID or Touch ID unlock, then "Use Plaintext for AutoFill" in Plaintext's Settings → AutoFill. It asks the system to switch Plaintext on (iOS 18 and macOS 15) or opens the system settings (Settings → Passwords → Password Options on iOS 17, where iOS 16 has it too and the app says so instead of a button, and System Settings → Passwords → Password Options on macOS 14). Then:
   - on the iPhone, fill a login in Safari and in another app from the keyboard's Passwords button or the QuickType bar; on the Mac, from the suggestions under a login field;
   - save a passkey on a WebAuthn test site such as webauthn.io and sign in with it;
   - on iOS 18 and later, choose AutoFill → Passwords → Plaintext in a text field's menu, pick a card and its number: it goes into the field (`INSERT=1 apple/autofill.sh` does it on a simulator);

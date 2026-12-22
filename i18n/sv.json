@@ -668,6 +668,7 @@
  "In a day": "Om en dag",
  "In a week": "Om en vecka",
  "In an hour": "Om en timme",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "Öppna Lösenord → Lösenordsalternativ i appen Inställningar och slå på Plaintext.",
  "In {vault}": "I {vault}",
  "Inbox": "Inkorg",
  "Inbox, {n}": {
@@ -1100,6 +1101,7 @@
  "Passkey for {site} removed": "Lösennyckel för {site} borttagen",
  "Passkeys": "Lösennycklar",
  "Passkeys for {site}": "Lösennycklar för {site}",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "Lösennycklar kräver iOS 17 eller iPadOS 17, så du kan inte logga in med dem på den här enheten. De finns kvar i ditt valv och fungerar på dina andra enheter.",
  "Passport": "Pass",
  "Passports": "Pass",
  "Password": "Lösenord",

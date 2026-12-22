@@ -3,7 +3,7 @@ import SwiftUI
 /// Add or edit an item: kind picker for new ones, built-in fields, sections,
 /// the generator. Save is always visible; unsaved changes prompt.
 struct ItemEditor: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let request: EditorRequest
     @State private var d: ItemData
@@ -61,7 +61,7 @@ struct ItemEditor: View {
         .interactiveDismissDisabled(dirty)
         // Another app is handing its items over: make room for that sheet unless
         // there's something to save. Otherwise it shows after Save or Cancel.
-        .onChange(of: model.exchangeToken) { _, t in if t != nil && !(dirty && !pickingKind) { dismiss() } }
+        .onChanged(of: model.exchangeToken) { _, t in if t != nil && !(dirty && !pickingKind) { dismiss() } }
         .sheet(isPresented: $scanning) {
             CodeScanner(title: t("Add a one-time code"), prompt: t("Scan the QR code the website shows when you turn on two-factor authentication.")) { code in
                 guard totpCode(spec: code) != nil else { return t("That isn't a one-time code setup.") }

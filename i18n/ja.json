@@ -656,6 +656,7 @@
  "In a day": "1日後",
  "In a week": "1週間後",
  "In an hour": "1時間後",
+ "In the Settings app, open Passwords → Password Options and turn on Plaintext.": "設定アプリで「パスワード」→「パスワードオプション」を開き、Plaintextをオンにしてください。",
  "In {vault}": "保管庫：{vault}",
  "Inbox": "受信トレイ",
  "Inbox, {n}": {
@@ -1080,6 +1081,7 @@
  "Passkey for {site} removed": "{site}のパスキーを削除",
  "Passkeys": "パスキー",
  "Passkeys for {site}": "{site}のパスキー",
+ "Passkeys need iOS 17 or iPadOS 17, so they can't sign you in on this device. They stay in your vault and work on your other devices.": "パスキーにはiOS 17またはiPadOS 17が必要なため、このデバイスではサインインに使えません。パスキーは保管庫に残り、ほかのデバイスで使えます。",
  "Passport": "パスポート",
  "Passports": "パスポート",
  "Password": "パスワード",

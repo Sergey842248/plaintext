@@ -29,6 +29,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
         show(.list(sites: serviceIdentifiers.map(\.identifier), passkeys: nil))
     }
 
+    @available(iOS 17, *)
     override func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier], requestParameters: ASPasskeyCredentialRequestParameters) {
         let p = AutoFillModel.PasskeyRequest(rp: requestParameters.relyingPartyIdentifier, allowed: requestParameters.allowedCredentials, clientDataHash: requestParameters.clientDataHash)
         show(.list(sites: serviceIdentifiers.map(\.identifier), passkeys: p))
@@ -41,10 +42,12 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 
     /// Every secret waits for Face ID / Touch ID in the sheet, even one picked
     /// from the QuickType bar.
+    @available(iOS 17, *)
     override func provideCredentialWithoutUserInteraction(for credentialRequest: ASCredentialRequest) {
         extensionContext.cancelRequest(withError: NSError(domain: ASExtensionErrorDomain, code: ASExtensionError.userInteractionRequired.rawValue))
     }
 
+    @available(iOS 17, *)
     override func prepareInterfaceToProvideCredential(for credentialRequest: ASCredentialRequest) {
         if let r = credentialRequest as? ASPasskeyCredentialRequest, let id = r.credentialIdentity as? ASPasskeyCredentialIdentity {
             show(.passkey(record: id.recordIdentifier ?? "", rp: id.relyingPartyIdentifier, credentialID: id.credentialID, clientDataHash: r.clientDataHash))
@@ -56,6 +59,15 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     }
 
     #if os(iOS)
+    // iOS 16, whose AutoFill has passwords only, asks through these two instead.
+    override func provideCredentialWithoutUserInteraction(for credentialIdentity: ASPasswordCredentialIdentity) {
+        extensionContext.cancelRequest(withError: NSError(domain: ASExtensionErrorDomain, code: ASExtensionError.userInteractionRequired.rawValue))
+    }
+
+    override func prepareInterfaceToProvideCredential(for credentialIdentity: ASPasswordCredentialIdentity) {
+        show(.login(record: credentialIdentity.recordIdentifier ?? ""))
+    }
+
     /// AutoFill → Passwords in any text field's menu: a card's or an identity's field.
     @available(iOS 18, *)
     override func prepareInterfaceForUserChoosingTextToInsert() {
@@ -98,6 +110,7 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     }
     #endif
 
+    @available(iOS 17, *)
     override func prepareInterface(forPasskeyRegistration registrationRequest: ASCredentialRequest) {
         guard let r = registrationRequest as? ASPasskeyCredentialRequest, let id = r.credentialIdentity as? ASPasskeyCredentialIdentity,
               r.supportedAlgorithms.contains(.ES256)
@@ -293,7 +306,7 @@ final class AutoFillModel: ObservableObject {
     }
 
     func signIn(_ p: PasskeyInfo, hash: Data) async {
-        guard !busy else { return }
+        guard #available(iOS 17, *), !busy else { return }
         busy = true
         defer { busy = false }
         let core = core
@@ -307,7 +320,7 @@ final class AutoFillModel: ObservableObject {
     }
 
     func register() async {
-        guard case let .register(rp, user, handle, hash) = request, !busy else { return }
+        guard #available(iOS 17, *), case let .register(rp, user, handle, hash) = request, !busy else { return }
         busy = true
         defer { busy = false }
         let core = core

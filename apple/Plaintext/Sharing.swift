@@ -31,7 +31,7 @@ struct Avatars: View {
 }
 
 struct VaultsView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @State private var creating: String?
     @State private var name = ""
     @State private var leaving: AppModel.LeaveRequest?
@@ -106,7 +106,7 @@ struct VaultsView: View {
 }
 
 struct VaultDetail: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let vault: String
     @State private var members: [MemberInfo] = []
@@ -192,10 +192,10 @@ struct VaultDetail: View {
         .leaveDialog($leaving)
         // Left (here or elsewhere): there's nothing to show. A split view's
         // detail column may not close, so it says so instead.
-        .onChange(of: info == nil) { _, gone in if gone { dismiss() } }
+        .onChanged(of: info == nil) { _, gone in if gone { dismiss() } }
         .overlay {
             if info == nil {
-                ContentUnavailableView("You're no longer in this vault", systemImage: "person.2.slash")
+                Unavailable(title: t("You're no longer in this vault"), icon: "person.2.slash")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Palette.bg)
             }
@@ -242,7 +242,7 @@ struct VaultDetail: View {
 }
 
 struct ShareVaultSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let account: String
     let vault: String
@@ -302,7 +302,7 @@ struct ShareVaultSheet: View {
                         }
                     }
                 }
-                .onChange(of: role) { _, r in if r == .owner { expiry = 0 } }
+                .onChanged(of: role) { _, r in if r == .owner { expiry = 0 } }
             }
             .formStyle(.grouped)
             .navigationTitle("Share vault")
@@ -316,7 +316,7 @@ struct ShareVaultSheet: View {
             }
             .interactiveDismissDisabled(busy)
             // A changed name isn't the person found: their fingerprint goes until they're looked up.
-            .onChange(of: username) { found = nil }
+            .onChanged(of: username) { found = nil }
             .task {
                 // Browsing is for invite-only servers; hosted servers list nobody.
                 people = (try? await model.call { try $0.users(account: account) }) ?? []
@@ -370,7 +370,7 @@ struct ShareVaultSheet: View {
 
 /// Both fingerprints and a QR to scan: proof the server didn't swap a key.
 struct VerifyView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let username: String
     @State private var theirs = ""
@@ -449,7 +449,7 @@ struct VerifyView: View {
 }
 
 struct AuditView: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     let account: String
     let vault: String
     @State private var entries: [AuditData] = []
@@ -476,7 +476,7 @@ struct AuditView: View {
 
 /// Send one item to a person, sealed to their key, or make a link.
 struct ShareItemSheet: View {
-    @Environment(AppModel.self) var model
+    @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     let ref: ItemRef
@@ -573,7 +573,7 @@ struct ShareItemSheet: View {
             }
             .interactiveDismissDisabled(busy)
             // A changed name isn't the person found.
-            .onChange(of: username) { found = nil }
+            .onChanged(of: username) { found = nil }
             .task { parts = try? await model.call { $0.shareParts(account: ref.account, vault: ref.vault, id: ref.item) } }
         }
         #if os(macOS)
