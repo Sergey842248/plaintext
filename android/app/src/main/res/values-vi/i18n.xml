@@ -892,6 +892,7 @@
     <string name="t_0bb512910b96">Đã hết hạn.</string>
     <string name="t_aa692e2e5632">Đây là một trang web bên trong ứng dụng ({name}), và Plaintext không thể kiểm tra địa chỉ của trang. Chỉ điền nếu đây đúng là nơi bạn dùng nó.</string>
     <string name="t_26795081276a">Đây là lần duy nhất khóa này được hiển thị. Hãy lưu khóa ở nơi tác nhân chạy; bất kỳ ai có khóa này đều hành động với tư cách {name}.</string>
+    <string name="t_9d9910c16841">Mục này đã thay đổi từ khi bạn chọn các trường: hãy chọn lại.</string>
     <string name="t_440354122bbf">Mục này không còn ở đây.</string>
     <string name="t_e367f48a898c">Khóa bảo mật này có mã PIN. Hãy nhập mã PIN, rồi thử lại.</string>
     <string name="t_f7ef1f6ecb0a">Khóa bảo mật này đã được thêm vào tài khoản này.</string>
@@ -1011,6 +1012,7 @@
     <string name="t_70cc44518639">Những gì tác nhân được xem, việc so sánh giá trị và giới hạn theo thẻ chỉ có hiệu lực trong công cụ của chính Plaintext. Khóa của tác nhân mở toàn bộ từng kho, nên mã riêng của nó có thể đọc mọi thứ trong đó.</string>
     <string name="t_4551762d1d6a">Những gì tác nhân đã dùng được lấy từ công cụ của chính Plaintext. Mã riêng của tác nhân có thể bỏ qua việc ghi lại điều đó.</string>
     <string name="t_01708aeb7ff2">Số chỗ mà khoản thanh toán cho nhóm mua được. Để giảm xuống dưới số người trong nhóm, hãy gỡ bớt người trước.</string>
+    <string name="t_a009861d0ec6">Liên kết hiển thị những gì</string>
     <string name="t_45dda0cb4d44">Kho của bạn ở đâu?</string>
     <string name="t_991367efc145">Nơi lưu</string>
     <string name="t_47b45c329e6b">Ai đã đọc kho, lưu hoặc xóa mục, và thay đổi quyền truy cập</string>
@@ -1127,6 +1129,7 @@
     <string name="t_3ea7f638fb67">trang web này không có đúng một thông tin đăng nhập đã lưu cho mật khẩu đó</string>
     <string name="t_fc8d5528847f">bản sao khóa bí mật trên thiết bị này không thuộc tài khoản này: hãy đăng nhập lại bằng bộ khẩn cấp của bạn</string>
     <string name="t_ce2580f4bfb6">tệp này không phải là tệp mà mục của nó mong đợi: có thể tệp đã bị thay đổi trên máy chủ</string>
+    <string name="t_293988805c88">mục này đã thay đổi từ khi bạn chọn các trường: hãy chọn lại</string>
     <string name="t_6cf215fcc848">mục này đang ở Đã xóa gần đây, nên không thể đổi mật khẩu của nó</string>
     <string name="t_963ffcef2077">trang này không có địa chỉ web để lưu</string>
     <string name="t_a378c8a1b8d8">lần đăng nhập này đã hoàn tất</string>

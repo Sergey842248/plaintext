@@ -340,6 +340,9 @@ enum Cmd {
         expires: String,
         #[arg(long)]
         views: Option<u32>,
+        /// Share only these: password, totp, username, urls, notes, tags or a field's label (repeat it, or separate with commas)
+        #[arg(long, value_delimiter = ',')]
+        only: Vec<String>,
     },
     /// Your inbox: your agents' sessions waiting for you, shared items and agents' access requests
     Inbox {
@@ -1078,6 +1081,28 @@ fn set_field(item: &mut Item, label: &str, kind: &str, value: &str) -> Res<()> {
 
 /// What `get` prints for notes hidden until revealed, without --reveal.
 const HIDDEN_NOTES: &str = "(hidden, --reveal to show)";
+
+/// `it` with only what `--only` names: a part's id (`Item::share_parts`) or a field's label, in any case. A name nothing
+/// has, or that two fields share, is an error, never a guess about what to share.
+fn only_parts(it: &Item, only: &[String]) -> Res<Item> {
+    let parts = it.share_parts();
+    let mut ids = vec![];
+    for name in only.iter().map(|n| n.trim()) {
+        let hits: Vec<_> = match parts.iter().find(|p| p.id == name) {
+            Some(p) => vec![p],
+            None => parts.iter().filter(|p| p.label.eq_ignore_ascii_case(name)).collect(),
+        };
+        match hits.as_slice() {
+            [p] => ids.push(p.id.clone()),
+            hits => {
+                let known: Vec<&str> = parts.iter().map(|p| p.id.as_str()).collect();
+                let why = if hits.is_empty() { "nothing in this item is" } else { "more than one field is" };
+                return Err(format!("{why} called \"{name}\"; it has: {}", known.join(", ")).into());
+            }
+        }
+    }
+    it.shareable_parts(&ids).ok_or_else(|| "that field is gone".into())
+}
 
 /// Notes hidden until revealed leave `get` as a placeholder, or out of `--json`
 /// altogether. Earlier versions' notes go too, all of them when the item's are
@@ -1864,13 +1889,14 @@ fn run(cli: Cli) -> Res<()> {
             s.send(&to, &Content::Item(Box::new(it.clone())), exp)?;
             say!("Sent {} to {to}. {to}'s fingerprint: {}", it.title, s.fingerprint(&to).unwrap_or_default());
         }
-        Cmd::Link { item, expires, views } => {
+        Cmd::Link { item, expires, views, only } => {
             let s = state::open()?;
             let (vid, _, it) = s.one(&item, None)?;
             s.need(&vid, Contents::See, Changes::None)?;
             let cfg = state::load_config()?;
-            say!("{}", s.create_link(&std::env::var("PLAINTEXT_LINK_PAGE").unwrap_or_else(|_| plaintext_client::LINK_PAGE.into()), &cfg.server, &it, now() + duration(&expires)?, views)?);
-            if !it.files.is_empty() || !it.passkeys.is_empty() || it.extra.contains_key("bitwarden_passkeys") || it.extra.contains_key("cxf_credentials") {
+            let shared = if only.is_empty() { it.clone() } else { only_parts(&it, &only)? };
+            say!("{}", s.create_link(&std::env::var("PLAINTEXT_LINK_PAGE").unwrap_or_else(|_| plaintext_client::LINK_PAGE.into()), &cfg.server, &shared, now() + duration(&expires)?, views)?);
+            if only.is_empty() && (!it.files.is_empty() || !it.passkeys.is_empty() || it.extra.contains_key("bitwarden_passkeys") || it.extra.contains_key("cxf_credentials")) {
                 note!("Attachments and passkeys aren't included in share links.");
             }
         }
@@ -2945,6 +2971,28 @@ fn attach(s: &mut S, vid: &Hex, id: Hex, mut it: Item, name: &str, data: &[u8]) 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_link_shares_only_what_only_names() {
+        use super::*;
+        use plaintext_client::plaintext_core::item::Section;
+        let field = |label: &str, value: &str| Field { label: label.into(), kind: "concealed".into(), value: value.into(), ..Default::default() };
+        let it = Item {
+            title: "Shop".into(),
+            password: "hunter2".into(),
+            totp: "JBSWY3DPEHPK3PXP".into(),
+            sections: vec![Section { title: "Recovery".into(), fields: vec![field("Backup codes", "1111"), field("PIN", "1"), field("pin", "2")] }],
+            ..Default::default()
+        };
+        let only = |names: &[&str]| only_parts(&it, &names.iter().map(|n| n.to_string()).collect::<Vec<_>>());
+        let got = only(&["Password", " one-time code"]).unwrap();
+        assert_eq!((got.password.as_str(), got.totp.is_empty(), got.sections.len()), ("hunter2", false, 0));
+        assert_eq!(only(&["backup codes"]).unwrap().sections[0].fields.len(), 1);
+        // Never a guess: a typo, and a label two fields have.
+        assert!(only(&["pasword"]).unwrap_err().to_string().contains("nothing in this item"));
+        assert!(only(&["pin"]).unwrap_err().to_string().contains("more than one"));
+        assert_eq!(only(&["field/0/2/pin"]).unwrap().sections[0].fields[0].value, "2");
+    }
+
     /// A kind's fields fill in by label and keep their kind; sections by name; slashes in labels; one label in two
     /// sections needs its section.
     #[test]

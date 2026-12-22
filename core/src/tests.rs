@@ -494,6 +494,44 @@ fn links_carry_only_the_current_item() {
 }
 
 #[test]
+fn links_carry_only_the_picked_parts() {
+    let field = |label: &str, kind: &str, value: &str| Field { label: label.into(), kind: kind.into(), value: value.into(), ..Default::default() };
+    let mut item = Item {
+        username: "me".into(),
+        urls: vec!["https://x.test".into()],
+        totp: "JBSWY3DPEHPK3PXP".into(),
+        notes: "the-notes".into(),
+        tags: vec!["home".into()],
+        sections: vec![
+            Section { title: "Recovery".into(), fields: vec![field("backup codes", "concealed", "1111-2222"), field("empty", "text", ""), field("hint", "text", "blue")] },
+            Section { title: "Keys".into(), fields: vec![field("api key", "concealed", "sk-secret")] },
+        ],
+        ..login("Shop", "hunter2")
+    };
+    let ids = |it: &Item| it.share_parts().into_iter().map(|p| p.id).collect::<Vec<_>>();
+    assert_eq!(ids(&item), ["username", "password", "totp", "urls", "field/0/0/backup codes", "field/0/2/hint", "field/1/0/api key", "notes", "tags"]);
+    // Every part is the whole of what a link carries, less the empty field.
+    let mut all = item.shareable();
+    all.sections[0].fields.remove(1);
+    assert_eq!(item.shareable_parts(&ids(&item)).unwrap(), all);
+    // A new kind of content in `shareable` needs a part of its own: with none picked, only this is left.
+    let none = item.shareable_parts(&[]).unwrap();
+    assert_eq!(none, Item { kind: "login".into(), title: "Shop".into(), created: item.created, updated: item.updated, ..Default::default() });
+
+    let picked = item.shareable_parts(&["password".into(), "totp".into(), "field/0/2/hint".into()]).unwrap();
+    let (link, frag) = create_link(&picked, 100, None);
+    let got = open_link(&link.id, &link.blob.0, &frag).unwrap();
+    assert_eq!((got.password.as_str(), got.totp.as_str(), got.sections.len()), ("hunter2", "JBSWY3DPEHPK3PXP", 1));
+    let json = serde_json::to_string(&got).unwrap();
+    for left_out in ["1111-2222", "backup", "Keys", "api key", "sk-secret", "x.test", "the-notes", "home", "\"me\""] {
+        assert!(!json.contains(left_out), "{left_out} left out, but in the link");
+    }
+    // Another device put a field in front of the one picked: refused, not shared in its place.
+    item.sections[0].fields.insert(0, field("pin", "concealed", "9999"));
+    assert_eq!(item.shareable_parts(&["field/0/2/hint".into()]), None);
+}
+
+#[test]
 fn invites_verify_both_sides() {
     let mut admin = Keyring::new("admin");
     let (_, code) = admin.new_invite();

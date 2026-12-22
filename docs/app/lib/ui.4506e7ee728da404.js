@@ -429,11 +429,9 @@ export async function makeKey(req, kind) {
       extensions: { prf: {} },
     },
   })
-  if (c.getClientExtensionResults().prf?.enabled !== true) {
-    if (!passkey) throw named('no_prf', t('This security key can’t unlock Plaintext. A FIDO2 key with a PIN, such as a YubiKey 5, can.'))
-    forgetPasskey(req.rpId, b64(c.rawId))
-    throw named('no_prf', t('Your browser saved a passkey that can’t unlock Plaintext. A security key can. If your password manager lists a passkey for {site}, you can delete it there.', { site: req.rpId }))
-  }
+  // Not a passkey: some browsers don't say it as one is made (Windows Hello's before Chrome 147), so its answer below
+  // decides.
+  if (!passkey && c.getClientExtensionResults().prf?.enabled !== true) throw named('no_prf', t('This security key can’t unlock Plaintext. A FIDO2 key with a PIN, such as a YubiKey 5, can.'))
   const cred = b64(c.rawId)
   const transports = c.response.getTransports?.()
   // Nothing here will use it if the second prompt fails, or the tab goes meanwhile: don't leave it syncing in the password manager.
@@ -443,7 +441,9 @@ export async function makeKey(req, kind) {
     return { ...(await keySecret(req.rpId, [{ cred, salt: req.salt, kind, transports }])), transports }
   } catch (x) {
     leave()
-    throw x
+    if (!passkey || x?.name !== 'no_prf') throw x
+    if (PLATFORM.name === 'Windows Hello') throw named('no_prf', t('Windows Hello couldn’t unlock Plaintext here. It can on Windows 11 24H2 or later, once the February 2026 update is installed. A security key works too.'))
+    throw named('no_prf', t('Your browser saved a passkey that can’t unlock Plaintext. A security key can. If your password manager lists a passkey for {site}, you can delete it there.', { site: req.rpId }))
   } finally {
     removeEventListener('pagehide', leave)
   }

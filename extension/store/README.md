@@ -130,18 +130,18 @@ and into the other stores' test instructions, so reviewers can still try saving 
 ## Building the submitted package from source
 
 The package is the files in `extension/`, the web app's `app.js`, `core.js`, `style.css`, `favicon.svg` and
-`index.html` from `web/` (the full view, which `package.py` writes as `app.html`), and `extension/pkg/`, which the Plaintext core (Rust, in `core/`,
+`index.html` from `web/` (the full view, which `package.py` writes as `app.html`), and `web/pkg/` (as `pkg/`), which the Plaintext core (Rust, in `core/`,
 `client/` and `wasm/`) compiles to WebAssembly. Nothing is minified; `pkg/plaintext_wasm.js` is wasm-bindgen's
 generated glue for the WebAssembly module.
 
 On Linux x86_64 or an Apple-silicon Mac, with rustup, curl, python3 and sha256sum installed:
 
-    wasm/build.sh extension
+    wasm/build.sh web
     python3 extension/package.py store <version>
 
 The first command installs the pinned Rust toolchain (1.100.1, with the wasm32-unknown-unknown target) through
 rustup, downloads wasm-bindgen 0.2.130 and binaryen 133 from their GitHub releases (checked against the SHA-256
-sums in the script), builds `plaintext-wasm` from the crates pinned in `Cargo.lock` and writes `extension/pkg/`.
+sums in the script), builds `plaintext-wasm` from the crates pinned in `Cargo.lock` and writes `web/pkg/`.
 The second writes `extension/dist/plaintext-firefox-<version>.xpi` and `plaintext-chrome-<version>.zip`, with
 fixed timestamps, so both come out byte for byte the same as the submitted files (CI's Linux build and an
 Apple-silicon Mac's gave identical archives). On any other system,

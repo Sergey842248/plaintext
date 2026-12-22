@@ -892,6 +892,7 @@
     <string name="t_0bb512910b96">已過期。</string>
     <string name="t_aa692e2e5632">這是應用程式內的網頁（{name}），Plaintext 無法檢查它的網址。只有在你確實是在這裡使用它時才填入。</string>
     <string name="t_26795081276a">這是唯一一次顯示。請把它存放在代理程式執行的地方；任何持有它的人都能以 {name} 的身分操作。</string>
+    <string name="t_9d9910c16841">你選擇欄位後，這個項目已變更，請重新選擇。</string>
     <string name="t_440354122bbf">這個項目已經不在這裡了。</string>
     <string name="t_e367f48a898c">這把安全金鑰設有 PIN 碼。請輸入 PIN 碼，然後再試一次。</string>
     <string name="t_f7ef1f6ecb0a">這把安全金鑰已新增到這個帳號。</string>
@@ -1011,6 +1012,7 @@
     <string name="t_70cc44518639">它可以看到什麼、比較值和標籤限制，只在 Plaintext 自己的工具中有效。它的金鑰能開啟整個保險庫，所以它自己的程式碼可以讀取其中的所有內容。</string>
     <string name="t_4551762d1d6a">它使用了什麼，是由 Plaintext 自己的工具記錄的。它自己的程式碼可能不會留下這些記錄。</string>
     <string name="t_01708aeb7ff2">團隊付費所購買的席位數。若要少於目前的人數，請先移除成員。</string>
+    <string name="t_a009861d0ec6">連結顯示的內容</string>
     <string name="t_45dda0cb4d44">你的保險庫在哪裡？</string>
     <string name="t_991367efc145">匯入位置</string>
     <string name="t_47b45c329e6b">誰讀取了它、儲存或刪除了項目，以及變更了存取權限</string>
@@ -1127,6 +1129,7 @@
     <string name="t_3ea7f638fb67">這個網站上沒有剛好一筆使用這組密碼的已儲存登入資料</string>
     <string name="t_fc8d5528847f">這台裝置上的秘密金鑰副本不屬於這個帳號：請用你的緊急工具包重新登入</string>
     <string name="t_ce2580f4bfb6">這個檔案不是其項目預期的檔案：它可能已在伺服器上被變更</string>
+    <string name="t_293988805c88">你選擇欄位後，這個項目已變更，請重新選擇</string>
     <string name="t_6cf215fcc848">這個項目在「最近刪除」中，所以無法變更它的密碼</string>
     <string name="t_963ffcef2077">這個頁面沒有可儲存的網址</string>
     <string name="t_a378c8a1b8d8">這次登入已經完成</string>

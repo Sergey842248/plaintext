@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">È scaduto.</string>
     <string name="t_aa692e2e5632">Questa è una pagina web all’interno di un’app, {name}, e Plaintext non può verificarne l’indirizzo. Compila il login solo se è qui che lo usi.</string>
     <string name="t_26795081276a">Viene mostrata solo questa volta. Conservala dove gira l’agente; chiunque la possieda agisce come {name}.</string>
+    <string name="t_9d9910c16841">Questo elemento è cambiato da quando hai scelto i suoi campi: sceglili di nuovo.</string>
     <string name="t_440354122bbf">Questo elemento non è più qui.</string>
     <string name="t_e367f48a898c">Questa chiave di sicurezza ha un PIN. Inseriscilo, poi riprova.</string>
     <string name="t_f7ef1f6ecb0a">Questa chiave di sicurezza è già stata aggiunta a questo account.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Ciò che può vedere, il confronto dei valori e i limiti per tag valgono solo negli strumenti di Plaintext. La sua chiave apre ogni cassaforte per intero, quindi un codice suo potrebbe leggerne tutto il contenuto.</string>
     <string name="t_4551762d1d6a">Ciò che ha usato proviene dagli strumenti di Plaintext. Un codice suo potrebbe ometterlo.</string>
     <string name="t_01708aeb7ff2">Ciò che il pagamento del team copre. Per scendere sotto il numero di persone nel team, rimuovi prima qualcuno.</string>
+    <string name="t_a009861d0ec6">Cosa mostra il link</string>
     <string name="t_45dda0cb4d44">Dove sono le tue casseforti?</string>
     <string name="t_991367efc145">Dove finisce</string>
     <string name="t_47b45c329e6b">Chi l’ha letta, ha salvato o eliminato elementi e ha cambiato chi ha accesso</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">su questo sito non c’è un solo login salvato per quella password</string>
     <string name="t_fc8d5528847f">la copia della chiave segreta su questo dispositivo non è di questo account: accedi di nuovo con il tuo kit di emergenza</string>
     <string name="t_ce2580f4bfb6">questo file non è quello che il suo elemento si aspetta: potrebbe essere stato modificato sul server</string>
+    <string name="t_293988805c88">questo elemento è cambiato da quando hai scelto i suoi campi: sceglili di nuovo</string>
     <string name="t_6cf215fcc848">questo elemento è in Eliminati di recente, quindi la sua password non può essere cambiata</string>
     <string name="t_963ffcef2077">questa pagina non ha un indirizzo web da salvare</string>
     <string name="t_a378c8a1b8d8">questo accesso è già concluso</string>

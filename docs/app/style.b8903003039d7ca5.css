@@ -334,6 +334,9 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.4); }
 .range select { min-height: 36px; }
 .check { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--fg); font-size: 14px; }
 .check input { accent-color: var(--accent); width: 18px; height: 18px; }
+.share-parts { margin: 16px 0; padding: 0; border: 0; }
+.share-parts legend { padding: 0; margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.share-parts .check { min-height: 36px; }
 .large-type .chars { display: flex; flex-wrap: wrap; gap: 6px; }
 .large-type .chars span { font-family: var(--mono); font-size: 32px; width: 44px; padding: 6px 0 2px; text-align: center; border-radius: 8px; background: var(--surface); display: flex; flex-direction: column; }
 .large-type .chars span.digit { color: var(--accent); }

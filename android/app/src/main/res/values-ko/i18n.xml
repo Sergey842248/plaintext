@@ -892,6 +892,7 @@
     <string name="t_0bb512910b96">만료되었어요.</string>
     <string name="t_aa692e2e5632">앱 안의 웹 페이지({name})라서 Plaintext가 주소를 확인할 수 없어요. 이 로그인 정보를 여기서 사용할 때만 채우세요.</string>
     <string name="t_26795081276a">지금 한 번만 표시돼요. 에이전트가 실행되는 곳에 저장하세요. 이 키를 가진 사람은 누구나 {name}(으)로 행동할 수 있어요.</string>
+    <string name="t_9d9910c16841">필드를 선택한 뒤 이 항목이 변경되었어요. 다시 선택하세요.</string>
     <string name="t_440354122bbf">이 항목은 더 이상 여기에 없어요.</string>
     <string name="t_e367f48a898c">이 보안 키에는 PIN이 있어요. PIN을 입력한 다음 다시 시도하세요.</string>
     <string name="t_f7ef1f6ecb0a">이 보안 키는 이미 이 계정에 추가되어 있어요.</string>
@@ -1011,6 +1012,7 @@
     <string name="t_70cc44518639">볼 수 있는 것, 값 비교, 태그 제한은 Plaintext 자체 도구에서만 지켜져요. 에이전트의 키는 각 보관함 전체를 열 수 있어서, 자체 코드를 쓰면 그 안의 모든 것을 읽을 수 있어요.</string>
     <string name="t_4551762d1d6a">사용한 내역은 Plaintext 자체 도구에서 기록한 거예요. 에이전트가 자체 코드를 쓰면 빠질 수 있어요.</string>
     <string name="t_01708aeb7ff2">팀 결제로 이용할 수 있는 좌석 수예요. 현재 인원보다 줄이려면 먼저 사람을 제거하세요.</string>
+    <string name="t_a009861d0ec6">링크에 표시할 내용</string>
     <string name="t_45dda0cb4d44">보관함이 어디에 있나요?</string>
     <string name="t_991367efc145">저장할 위치</string>
     <string name="t_47b45c329e6b">누가 열람하고, 항목을 저장하거나 삭제하고, 접근 권한을 변경했는지</string>
@@ -1127,6 +1129,7 @@
     <string name="t_3ea7f638fb67">이 사이트에는 그 비밀번호로 저장된 로그인 정보가 딱 하나만 있지 않아요</string>
     <string name="t_fc8d5528847f">이 기기에 있는 비밀 키 사본은 이 계정의 것이 아니에요. 비상 키트로 다시 로그인하세요</string>
     <string name="t_ce2580f4bfb6">이 파일은 해당 항목이 예상하는 파일이 아니에요. 서버에서 변경되었을 수 있어요</string>
+    <string name="t_293988805c88">필드를 선택한 뒤 이 항목이 변경되었어요. 다시 선택하세요</string>
     <string name="t_6cf215fcc848">이 항목은 최근 삭제된 항목에 있어서 비밀번호를 변경할 수 없어요</string>
     <string name="t_963ffcef2077">이 페이지에는 저장할 웹 주소가 없어요</string>
     <string name="t_a378c8a1b8d8">이 로그인은 이미 끝났어요</string>

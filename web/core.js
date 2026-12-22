@@ -1498,10 +1498,15 @@ const handlers = {
   sendItem({ key, vault, id, to, expires }) {
     return serial(() => change(key, (a) => a.sendItem(vault, id, to, expires ?? null)))
   },
-  /** A link anyone can open for `expiresIn` seconds (at most 30 days), once if `oneView`. */
-  linkItem({ key, vault, id, expiresIn, oneView }) {
+  /** What a link to an item can carry, to pick from: `[{id, label, secret}]`. */
+  shareParts({ key, vault, id }) {
+    return serial(() => JSON.parse(acct(key).shareParts(vault, id)))
+  },
+  /** A link anyone can open for `expiresIn` seconds (at most 30 days), once if `oneView`, with only `parts` of the
+   *  item (ids from `shareParts`). */
+  linkItem({ key, vault, id, parts, expiresIn, oneView }) {
     const server = accountsCache.find((x) => x.key === key)?.server
-    return serial(() => change(key, (a) => a.linkItem(server, vault, id, expiresIn, !!oneView)))
+    return serial(() => change(key, (a) => a.linkItem(server, vault, id, parts, expiresIn, !!oneView)))
   },
   /** Every unlocked account's Inbox, newest first, each entry with its account's `key`. An account
    *  whose Inbox couldn't be fetched adds `{key, error}` instead. */

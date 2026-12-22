@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Esto caducó.</string>
     <string name="t_aa692e2e5632">Esta es una página web dentro de una app, {name}, y Plaintext no puede comprobar su dirección. Rellena la credencial solo si es aquí donde la usas.</string>
     <string name="t_26795081276a">Esta es la única vez que se muestra. Guárdala donde se ejecuta el agente; cualquiera que la tenga actúa como {name}.</string>
+    <string name="t_9d9910c16841">Este elemento cambió después de que eligieras sus campos: vuelve a elegirlos.</string>
     <string name="t_440354122bbf">Este elemento ya no está aquí.</string>
     <string name="t_e367f48a898c">Esta llave de seguridad tiene PIN. Escríbelo y vuelve a intentarlo.</string>
     <string name="t_f7ef1f6ecb0a">Esta llave de seguridad ya está añadida a esta cuenta.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Lo que puede ver, la comparación de valores y los límites por etiqueta solo se cumplen en las propias herramientas de Plaintext. Su clave abre cada bóveda entera, así que un código propio del agente podría leer todo lo que hay en ella.</string>
     <string name="t_4551762d1d6a">Lo que usó proviene de las propias herramientas de Plaintext. Un código propio del agente podría omitirlo.</string>
     <string name="t_01708aeb7ff2">Lo que cubre el pago del equipo. Para bajar del número de personas que hay, quita primero a alguien.</string>
+    <string name="t_a009861d0ec6">Lo que muestra el enlace</string>
     <string name="t_45dda0cb4d44">¿Dónde están tus bóvedas?</string>
     <string name="t_991367efc145">Adónde va</string>
     <string name="t_47b45c329e6b">Quién la leyó, guardó o eliminó elementos y cambió quién tiene acceso</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">no hay una única credencial guardada en este sitio para esa contraseña</string>
     <string name="t_fc8d5528847f">la copia de la clave secreta de este dispositivo no es de esta cuenta: vuelve a iniciar sesión con tu kit de emergencia</string>
     <string name="t_ce2580f4bfb6">este archivo no es el que espera su elemento: puede que se haya cambiado en el servidor</string>
+    <string name="t_293988805c88">este elemento cambió después de que eligieras sus campos: vuelve a elegirlos</string>
     <string name="t_6cf215fcc848">este elemento está en Eliminados recientemente, así que su contraseña no se puede cambiar</string>
     <string name="t_963ffcef2077">esta página no tiene una dirección web que guardar</string>
     <string name="t_a378c8a1b8d8">este inicio de sesión ya terminó</string>

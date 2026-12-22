@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Bunun süresi doldu.</string>
     <string name="t_aa692e2e5632">Bu, bir uygulamanın içindeki bir web sayfası ({name}) ve Plaintext adresini kontrol edemez. Yalnızca bu giriş bilgisini burada kullanıyorsanız doldurun.</string>
     <string name="t_26795081276a">Anahtar yalnızca bu kez gösterilir. Onu ajanın çalıştığı yerde saklayın; anahtara sahip olan herkes {name} olarak işlem yapar.</string>
+    <string name="t_9d9910c16841">Siz alanlarını seçtikten sonra bu öğe değişti: alanları yeniden seçin.</string>
     <string name="t_440354122bbf">Bu öğe artık burada değil.</string>
     <string name="t_e367f48a898c">Bu güvenlik anahtarının bir PIN’i var. PIN’i girin, ardından tekrar deneyin.</string>
     <string name="t_f7ef1f6ecb0a">Bu güvenlik anahtarı bu hesaba zaten eklenmiş.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Neleri görebileceği, değer karşılaştırma ve etiket sınırları yalnızca Plaintext’in kendi araçlarında geçerlidir. Anahtarı her kasanın tamamını açar, bu yüzden ajanın kendi kodu oradaki her şeyi okuyabilir.</string>
     <string name="t_4551762d1d6a">Kullandıkları, Plaintext’in kendi araçlarından gelir. Ajanın kendi kodu bunu dışarıda bırakabilir.</string>
     <string name="t_01708aeb7ff2">Ekip için yapılan ödemenin karşıladığı sayı. Ekipteki kişi sayısının altına inmek için önce birini çıkarın.</string>
+    <string name="t_a009861d0ec6">Bağlantının gösterdikleri</string>
     <string name="t_45dda0cb4d44">Kasalarınız nerede?</string>
     <string name="t_991367efc145">Nereye gideceği</string>
     <string name="t_47b45c329e6b">Kim okudu, öğe kaydetti veya sildi ve erişimi değiştirdi</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">bu sitede bu parolayla eşleşen tam olarak bir kayıtlı giriş bilgisi yok</string>
     <string name="t_fc8d5528847f">bu cihazdaki gizli anahtar kopyası bu hesaba ait değil: acil durum kitinizle yeniden oturum açın</string>
     <string name="t_ce2580f4bfb6">bu dosya, öğesinin beklediği dosya değil: sunucuda değiştirilmiş olabilir</string>
+    <string name="t_293988805c88">siz alanlarını seçtikten sonra bu öğe değişti: alanları yeniden seçin</string>
     <string name="t_6cf215fcc848">bu öğe Son Silinenler’de, bu yüzden parolası değiştirilemez</string>
     <string name="t_963ffcef2077">bu sayfanın kaydedilecek bir web adresi yok</string>
     <string name="t_a378c8a1b8d8">bu oturum açma işlemi zaten tamamlandı</string>

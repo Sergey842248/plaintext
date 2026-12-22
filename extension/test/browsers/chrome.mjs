@@ -863,7 +863,6 @@ await setup.click(`${alice} .key-add button.primary`)
 await setup.waitForFunction((s) => document.querySelector(`${s} .keys > p`).className === 'error', { timeout: 30000 }, alice).catch(() => {})
 said = await setup.$eval(`${alice} .keys > p`, (e) => e.textContent)
 await sleep(500)
-// Refused as it's made, before the second prompt.
 check(/saved a passkey that can’t unlock Plaintext/.test(said) && (await setup.$$(`${alice} .key`)).length === 1 && (await passkeys(touchId)).length === 0, `a passkey without PRF is refused, and deleted (${said})`)
 
 await browser.close()

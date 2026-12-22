@@ -246,6 +246,11 @@ async function route() {
   ui.approvals = ui.approvals.filter((m) => st.accounts.some((a) => a.key === m.key && a.unlocked))
   badge()
   ui.settings = st.settings
+  // The extension's settings page sends here to sign in with a code.
+  if (EXTENSION && location.hash === '#signin') {
+    history.replaceState(null, '', location.pathname)
+    return serverStep('signin', st.accounts.length > 0)
+  }
   if (!st.accounts.length) return welcome()
   if (!st.accounts.some((a) => a.unlocked)) return unlockPage()
   home()
@@ -3044,7 +3049,18 @@ function shareItem(s, it) {
   const linkExp = choose(LINK_EXPIRY, '86400', t('The link expires'))
   const once = el('input', { type: 'checkbox' })
   const out = el('div', { class: 'stack' })
-  const create = el('button', { class: 'primary', type: 'submit' }, icon('link'), t('Create link'))
+  const create = el('button', { class: 'primary', type: 'submit', disabled: true }, icon('link'), t('Create link'))
+  // What it shows: all of it unless the person leaves something out.
+  const what = el('fieldset', { class: 'share-parts', hidden: true }, el('legend', {}, t('What the link shows')))
+  const picked = () => [...what.querySelectorAll('input:checked')].map((c) => c.value)
+  ask('shareParts', s).then(
+    (parts) => {
+      what.append(...parts.map((p) => el('label', { class: 'check' }, el('input', { type: 'checkbox', value: p.id, checked: true, onchange: () => (create.disabled = !picked().length) }), p.label ? t(p.label) : t('Field'))))
+      what.hidden = !parts.length
+      create.disabled = false
+    },
+    (x) => (err.textContent = explain(x)),
+  )
   const link = el(
     'form',
     {
@@ -3054,7 +3070,7 @@ function shareItem(s, it) {
         d.hold(true)
         err.textContent = ''
         try {
-          const url = await ask('linkItem', { ...s, expiresIn: +linkExp.value, oneView: once.checked })
+          const url = await ask('linkItem', { ...s, parts: picked(), expiresIn: +linkExp.value, oneView: once.checked })
           if (!d.isConnected) return
           const shown = input({ class: 'mono', value: url, readonly: true, 'aria-label': t('Link') })
           out.replaceChildren(
@@ -3066,7 +3082,7 @@ function shareItem(s, it) {
               navigator.share && el('button', { type: 'button', onclick: () => navigator.share({ url }).catch(() => {}) }, icon('share-2'), t('Share link')),
             ),
           )
-          create.hidden = true
+          create.hidden = what.hidden = true
         } catch (x) {
           err.textContent = explain(x)
         } finally {
@@ -3077,6 +3093,7 @@ function shareItem(s, it) {
     },
     field(t('The link expires'), linkExp),
     el('label', { class: 'check' }, once, t('Only one view')),
+    what,
     el('p', { class: 'note' }, t('Anyone with this link can see this item until it expires. The key is in the link itself, so the server can’t read it. Attachments and old passwords stay out of it.')),
     out,
     el('div', { class: 'actions' }, create, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Done'))),

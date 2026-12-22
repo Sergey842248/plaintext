@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Package the extension for Chrome and Firefox from this one source tree.
 
-    wasm/build.sh extension            # builds extension/pkg first
     python3 extension/package.py [N]   # N: test build number
+
+The WebAssembly is web/pkg's, committed and checked by CI against the source (wasm/build.sh web writes it): a
+separate extension/pkg left over from an older build once made a test build whose background never started.
 
 Writes extension/dist/{chrome,firefox}/ (load either unpacked) and
 plaintext-chrome-<v>.zip / plaintext-firefox-<v>.xpi (unsigned).
@@ -64,10 +66,10 @@ if build == "safari":
     (out / "manifest.json").write_text(json.dumps(safari(json.loads((here / "manifest.json").read_text())), indent=2) + "\n")
     sys.exit(0)
 FILES = ["manifest.json", "background.js", "content.js", "passkeys.js", "passkeys-relay.js", "popup.html", "popup.js", "popup.css", "setup.html", "setup.js",
-         "setup.css", "picker.html", "picker.js", "picker.css", "offscreen.html", "offscreen.js", "lib", "_locales", "icons", "pkg/plaintext_wasm.js", "pkg/plaintext_wasm_bg.wasm"]
+         "setup.css", "picker.html", "picker.js", "picker.css", "offscreen.html", "offscreen.js", "lib", "_locales", "icons"]
 
 # The full view: the web app's files, as web/ has them, beside the extension's lib/ they import.
-WEB = {"app.js": "app.js", "core.js": "core.js", "style.css": "style.css", "favicon.svg": "favicon.svg"}
+WEB = {f: f for f in ("app.js", "core.js", "style.css", "favicon.svg", "pkg/plaintext_wasm.js", "pkg/plaintext_wasm_bg.wasm")}
 
 
 def app_page():
@@ -82,9 +84,6 @@ def app_page():
         sys.exit("web/index.html has an inline script, which extension pages refuse")
     return page
 
-
-if not (here / "pkg/plaintext_wasm_bg.wasm").exists():
-    sys.exit("extension/pkg is missing: run wasm/build.sh extension first")
 
 base = json.loads((here / "manifest.json").read_text())
 # Pins the Chrome build's id (oiedliedmgidafknmdphlncdppjdiapb) wherever it's loaded from, so the desktop apps'
@@ -135,6 +134,7 @@ for name, manifest, skip, ext in [("chrome", base if store else {**base, "key": 
         src, dst = here / f, out / f
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, dst) if src.is_dir() else shutil.copy2(src, dst)
+    (out / "pkg").mkdir(exist_ok=True)
     for f, to in WEB.items():
         shutil.copy2(here.parent / "web" / f, out / to)
     # The built-in brand logos' credits (Font Awesome's CC BY asks for them): the wasm carries the logos.

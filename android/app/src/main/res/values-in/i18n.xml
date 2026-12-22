@@ -892,6 +892,7 @@
     <string name="t_0bb512910b96">Ini sudah kedaluwarsa.</string>
     <string name="t_aa692e2e5632">Ini adalah halaman web di dalam aplikasi, {name}, dan Plaintext tidak dapat memeriksa alamatnya. Isi hanya jika di sinilah Anda memakai info masuk ini.</string>
     <string name="t_26795081276a">Ini satu-satunya saat kunci ini ditampilkan. Simpan di tempat agen berjalan; siapa pun yang memilikinya bertindak sebagai {name}.</string>
+    <string name="t_9d9910c16841">Item ini berubah sejak Anda memilih kolomnya, jadi pilih lagi.</string>
     <string name="t_440354122bbf">Item ini sudah tidak ada di sini.</string>
     <string name="t_e367f48a898c">Kunci keamanan ini memiliki PIN. Ketik PIN, lalu coba lagi.</string>
     <string name="t_f7ef1f6ecb0a">Kunci keamanan ini sudah ditambahkan ke akun ini.</string>
@@ -1011,6 +1012,7 @@
     <string name="t_70cc44518639">Apa yang boleh dilihatnya, perbandingan nilai, dan batas tag hanya berlaku di alat Plaintext sendiri. Kuncinya membuka seluruh isi setiap brankas, jadi kode buatannya sendiri dapat membaca semua yang ada di sana.</string>
     <string name="t_4551762d1d6a">Apa yang dipakainya berasal dari alat Plaintext sendiri. Kode buatannya sendiri bisa tidak mencatatnya.</string>
     <string name="t_01708aeb7ff2">Yang dibayar untuk tim ini. Keluarkan seseorang terlebih dahulu untuk mengurangi jumlah di bawah jumlah anggota tim.</string>
+    <string name="t_a009861d0ec6">Yang ditampilkan tautan</string>
     <string name="t_45dda0cb4d44">Di mana brankas Anda?</string>
     <string name="t_991367efc145">Tujuan impor</string>
     <string name="t_47b45c329e6b">Siapa yang membacanya, menyimpan atau menghapus item, dan mengubah siapa yang punya akses</string>
@@ -1127,6 +1129,7 @@
     <string name="t_3ea7f638fb67">tidak ada tepat satu info masuk tersimpan di situs ini untuk kata sandi itu</string>
     <string name="t_fc8d5528847f">salinan kunci rahasia di perangkat ini bukan milik akun ini: masuk lagi dengan Kit Darurat Anda</string>
     <string name="t_ce2580f4bfb6">file ini bukan yang diharapkan itemnya: mungkin telah diubah di server</string>
+    <string name="t_293988805c88">item ini berubah sejak Anda memilih kolomnya, jadi pilih lagi</string>
     <string name="t_6cf215fcc848">item ini ada di Baru Dihapus, jadi kata sandinya tidak dapat diubah</string>
     <string name="t_963ffcef2077">halaman ini tidak memiliki alamat web untuk disimpan</string>
     <string name="t_a378c8a1b8d8">proses masuk ini sudah selesai</string>

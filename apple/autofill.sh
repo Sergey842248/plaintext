@@ -22,6 +22,7 @@
 # dismisses a two-factor finding in Watchtower and on the item, with Undo and Show again.
 # With SELECT=1 it selects two items and deletes them with one Undo, filters by a kind and a tag from the vault menu
 # (the iPad's sidebar) and renames the tag (UI.md "Selecting many on a touch screen").
+# With LINK=1 it makes a share link that shows only the password.
 # With LANG_PICK=1 it picks Deutsch in Settings → Language and checks the app speaks German when it opens again.
 # With SHOT_LANG=<code> (and STORE=1 for its demo items) it takes screenshots in that language: first run, the items,
 # an item, Watchtower, Settings and the account.
@@ -177,6 +178,7 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${STORE:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testStoreScreens
 [ "${FOLD:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFoldKeepsThePlace
 [ "${SELECT:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testSelectMany
+[ "${LINK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testShareLinkFields
 [ "${FEEDBACK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFeedback
 [ "${HISTORY:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testHistoryPasskeysAndDismiss
 [ "${LANG_PICK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguagePicker

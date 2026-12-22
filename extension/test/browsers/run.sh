@@ -3,7 +3,7 @@
 # (full.mjs, full-firefox.mjs), then the Safari build's scripts in Chrome against a stand-in for the app (safari.mjs).
 #   npm ci --prefix extension/test/browsers
 #   CHROME_PATH=... FIREFOX_PATH=... extension/test/browsers/run.sh [shots dir]
-# Needs extension/dist (wasm/build.sh extension && python3 extension/package.py).
+# Needs extension/dist (python3 extension/package.py).
 # Uses ports 8080 (server), 8090 and 8091 (test sites).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)

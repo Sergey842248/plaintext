@@ -892,6 +892,7 @@
     <string name="t_0bb512910b96">已过期。</string>
     <string name="t_aa692e2e5632">这是应用内的网页（{name}），Plaintext 无法检查它的地址。仅当你确实在这里使用它时才填充。</string>
     <string name="t_26795081276a">它只会显示这一次。请将它存放在智能体运行的地方；任何持有它的人都能以 {name} 的身份操作。</string>
+    <string name="t_9d9910c16841">你选择字段后，此项目已被更改，请重新选择。</string>
     <string name="t_440354122bbf">此项目已不在这里。</string>
     <string name="t_e367f48a898c">此安全密钥设有 PIN 码。请输入 PIN 码，然后重试。</string>
     <string name="t_f7ef1f6ecb0a">此安全密钥已添加到此账户。</string>
@@ -1011,6 +1012,7 @@
     <string name="t_70cc44518639">它可以查看的内容、比较值和标签限制，只在 Plaintext 自己的工具中有效。它的密钥能打开每个完整的保险库，因此它自己的代码可以读取其中的所有内容。</string>
     <string name="t_4551762d1d6a">它使用过的内容来自 Plaintext 自己的工具。它自己的代码可能不会留下这些记录。</string>
     <string name="t_01708aeb7ff2">团队付费所购买的席位。要减到少于当前成员人数，请先移除成员。</string>
+    <string name="t_a009861d0ec6">链接显示的内容</string>
     <string name="t_45dda0cb4d44">你的保险库在哪里？</string>
     <string name="t_991367efc145">导入位置</string>
     <string name="t_47b45c329e6b">谁读取了它、保存或删除了项目，以及更改了访问权限</string>
@@ -1127,6 +1129,7 @@
     <string name="t_3ea7f638fb67">此网站上没有唯一一条与该密码对应的已保存登录信息</string>
     <string name="t_fc8d5528847f">此设备上的秘密密钥副本不属于此账户：请用你的紧急工具包重新登录</string>
     <string name="t_ce2580f4bfb6">此文件与其项目预期的不符：它可能已在服务器上被更改</string>
+    <string name="t_293988805c88">你选择字段后，此项目已被更改，请重新选择</string>
     <string name="t_6cf215fcc848">此项目在“最近删除”中，因此无法更改其密码</string>
     <string name="t_963ffcef2077">此页面没有可保存的网址</string>
     <string name="t_a378c8a1b8d8">此次登录已完成</string>

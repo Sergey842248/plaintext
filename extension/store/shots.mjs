@@ -2,7 +2,7 @@
 // server that the browser knows as https://vault.getplaintext.org, on a demo site it knows as http://shop.example,
 // each screen framed with its headline from headlines.json. Writes shots/<language>/1-popup.png … 5-save.png.
 //   npm ci --prefix extension/test/browsers
-//   cargo build -p plaintext-server && wasm/build.sh extension && python3 extension/package.py
+//   cargo build -p plaintext-server && python3 extension/package.py
 //   CHROME_PATH=<Chrome for Testing> node extension/store/shots.mjs [language…]   (default: every language)
 // Branded Chrome can't load an unpacked extension; `npx @puppeteer/browsers install chrome@stable` gets one that can.
 import puppeteer from '../test/browsers/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js'

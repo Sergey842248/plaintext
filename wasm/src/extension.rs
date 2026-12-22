@@ -1118,9 +1118,15 @@ pub async fn send_item<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: &
     s.send_item_async(&vault_id(vault)?, &item_id(id)?, to, expires).await
 }
 
-/// A link to an item (`Session::link_item_async`), on the default link page.
-pub async fn link_item<T: AsyncTransport>(s: &Session<T>, server: &str, vault: &str, id: &str, expires_in: u64, one_view: bool) -> Result<String, Error> {
-    s.link_item_async("", server.trim().trim_end_matches('/'), &vault_id(vault)?, &item_id(id)?, expires_in, one_view).await
+/// What a link to an item can carry, to pick from: `[{id, label, secret}]` (`Item::share_parts`).
+pub fn share_parts<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str) -> Result<Value, Error> {
+    let it = s.vaults.get(&vault_id(vault)?).and_then(|v| v.get(&item_id(id).ok()?)).ok_or(Error::NotFound("that item".into()))?;
+    Ok(json!(it.share_parts()))
+}
+
+/// A link to an item with only `parts` of it (`Session::link_item_async`), on the default link page.
+pub async fn link_item<T: AsyncTransport>(s: &Session<T>, server: &str, vault: &str, id: &str, parts: &[String], expires_in: u64, one_view: bool) -> Result<String, Error> {
+    s.link_item_async("", server.trim().trim_end_matches('/'), &vault_id(vault)?, &item_id(id)?, Some(parts), expires_in, one_view).await
 }
 
 /// The Inbox, newest first (`Session::inbox_entries_async`): `[{id, from, verified, agent, expires,
@@ -2302,11 +2308,17 @@ impl Account {
         r.map_err(js_err)
     }
 
-    /// See `link_item` (`expires_in`: seconds from now).
+    /// See `share_parts`, as JSON.
+    #[wasm_bindgen(js_name = shareParts)]
+    pub fn share_parts(&self, vault: String, id: String) -> Result<String, JsValue> {
+        self.with(|s| share_parts(s, &vault, &id).map(|v| v.to_string()))?.map_err(js_err)
+    }
+
+    /// See `link_item` (`parts`: ids from `share_parts`; `expires_in`: seconds from now).
     #[wasm_bindgen(js_name = linkItem)]
-    pub async fn link_item(&self, server: String, vault: String, id: String, expires_in: f64, one_view: bool) -> Result<String, JsValue> {
+    pub async fn link_item(&self, server: String, vault: String, id: String, parts: Vec<String>, expires_in: f64, one_view: bool) -> Result<String, JsValue> {
         let s = self.take()?;
-        let r = link_item(&s, &server, &vault, &id, expires_in as u64, one_view).await;
+        let r = link_item(&s, &server, &vault, &id, &parts, expires_in as u64, one_view).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
     }

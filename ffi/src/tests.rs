@@ -447,9 +447,12 @@ fn app_end_to_end() {
     assert_eq!(role(&work), Some(Role::Writer));
     alice.add_member(a.clone(), view.clone(), " Bob ".into(), Role::Reader).unwrap();
     assert!(has(&view) && role(&view) == Some(Role::Reader));
-    let link = alice.create_link(a.clone(), work.clone(), moved.clone(), "https://vault.family.org/s/".into(), 3600, true).unwrap();
+    let parts: Vec<String> = alice.share_parts(a.clone(), work.clone(), moved.clone()).into_iter().map(|p| p.id).collect();
+    assert!(parts.contains(&"password".to_string()), "{parts:?}");
+    let link = alice.create_link(a.clone(), work.clone(), moved.clone(), parts.clone(), "https://vault.family.org/s/".into(), 3600, true).unwrap();
     assert!(link.starts_with(&format!("https://vault.family.org/s/#{url}/")), "{link}");
-    assert!(alice.create_link(a.clone(), work.clone(), moved.clone(), "".into(), 3600, true).unwrap().starts_with("https://getplaintext.org/s/#"));
+    assert!(alice.create_link(a.clone(), work.clone(), moved.clone(), parts, "".into(), 3600, true).unwrap().starts_with("https://getplaintext.org/s/#"));
+    assert!(alice.create_link(a.clone(), work.clone(), moved.clone(), vec!["field/9/9/gone".into()], "".into(), 3600, true).is_err(), "a field that's gone");
 
     // An agent made from the app, and its request in the owner's inbox.
     let made = alice.create_agent(a.clone(), "Deploy-Bot".into(), work.clone(), Role::Reader, Some(now() + 3600)).unwrap();

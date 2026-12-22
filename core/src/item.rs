@@ -181,6 +181,21 @@ pub struct OldPassword {
 
 const HISTORY: usize = 10;
 
+/// One thing a share link can carry or leave out (`Item::share_parts`).
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct SharePart {
+    /// Names it to `Item::shareable_parts`.
+    pub id: String,
+    /// The field's own label (it may be empty), or a built-in one's English name; the apps translate both by lookup.
+    pub label: String,
+    pub secret: bool,
+}
+
+/// A section's field in `SharePart::id`: where it is and its label, so a pick never lands on another field.
+fn field_part(section: usize, field: usize, f: &Field) -> String {
+    format!("field/{section}/{field}/{}", f.label)
+}
+
 /// Field kinds whose values are secrets (never shown to an AI agent, never searched for it).
 pub const SECRET_KINDS: &[&str] = &["concealed", "password", "ssh_key", "card_number", "otp", "pin"];
 
@@ -300,6 +315,60 @@ impl Item {
             updated: self.updated,
             ..Default::default()
         }
+    }
+
+    /// What a share link of this item can carry besides its title, in the order the apps show an item: what the person
+    /// picks from (`shareable_parts`). Empty fields aren't in it.
+    pub fn share_parts(&self) -> Vec<SharePart> {
+        let own = |id: &str, label: &str, secret, there: bool| there.then(|| SharePart { id: id.into(), label: label.into(), secret });
+        let mut out: Vec<SharePart> = [
+            own("username", "Username", false, !self.username.is_empty()),
+            own("password", "Password", true, !self.password.is_empty()),
+            own("totp", "One-time code", true, !self.totp.is_empty()),
+            own("urls", "Websites", false, self.urls.iter().any(|u| !u.is_empty())),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        for (s, sec) in self.sections.iter().enumerate() {
+            for (f, field) in sec.fields.iter().enumerate().filter(|(_, f)| !f.value.is_empty()) {
+                out.push(SharePart { id: field_part(s, f, field), label: field.label.clone(), secret: SECRET_KINDS.contains(&field.kind.as_str()) });
+            }
+        }
+        out.extend(own("notes", "Notes", self.conceal_notes, !self.notes.is_empty()));
+        out.extend(own("tags", "Tags", false, !self.tags.is_empty()));
+        out
+    }
+
+    /// `shareable`, with only the parts `ids` names (from `share_parts`) and the title. None when one isn't there any
+    /// more: the item changed since the person picked, and another field may be in its place.
+    pub fn shareable_parts(&self, ids: &[String]) -> Option<Item> {
+        let parts = self.share_parts();
+        if ids.iter().any(|id| !parts.iter().any(|p| p.id == *id)) {
+            return None;
+        }
+        let on = |id: &str| ids.iter().any(|i| i == id);
+        let mut it = self.shareable();
+        for (id, value) in [("username", &mut it.username), ("password", &mut it.password), ("totp", &mut it.totp), ("notes", &mut it.notes)] {
+            if !on(id) {
+                value.clear();
+            }
+        }
+        for (id, list) in [("urls", &mut it.urls), ("tags", &mut it.tags)] {
+            if !on(id) {
+                list.clear();
+            }
+        }
+        for (s, sec) in it.sections.iter_mut().enumerate() {
+            let mut f = 0;
+            sec.fields.retain(|field| {
+                f += 1;
+                on(&field_part(s, f - 1, field))
+            });
+        }
+        // Nothing of a section left out, not even its name.
+        it.sections.retain(|s| !s.fields.is_empty());
+        Some(it)
     }
 
     /// Replace this item with `next`, keeping the old version in `history` and the

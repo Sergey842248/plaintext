@@ -1152,6 +1152,15 @@ pub struct AutofillIdentity {
     pub one_time_code: bool,
 }
 
+/// One thing a share link can carry or leave out (`share_parts`).
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct SharePart {
+    pub id: String,
+    /// To translate by lookup, as an item's field labels; empty for a field without one.
+    pub label: String,
+    pub secret: bool,
+}
+
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct PasskeyInfo {
     pub account_id: String,
@@ -2936,14 +2945,23 @@ impl PlaintextApp {
         })
     }
 
+    /// What a link to an item can carry besides its title, for the person to pick from.
+    pub fn share_parts(&self, account: String, vault: String, id: String) -> Vec<SharePart> {
+        let rows = self.rows.read().expect("lock");
+        let row = rows.iter().find(|r| r.account == account && r.vault.to_string() == vault && r.id.to_string() == id);
+        row.map(|r| r.item.share_parts().into_iter().map(|p| SharePart { id: p.id, label: p.label, secret: p.secret }).collect()).unwrap_or_default()
+    }
+
     /// A link anyone can open until it expires (`expires_in` seconds, up to 30
-    /// days), optionally for one view only. `page` is the link page setting.
-    pub fn create_link(&self, account: String, vault: String, id: String, page: String, expires_in: u64, one_view: bool) -> Res<String> {
+    /// days), optionally for one view only, with only `parts` of the item (ids
+    /// from `share_parts`). `page` is the link page setting.
+    #[allow(clippy::too_many_arguments)]
+    pub fn create_link(&self, account: String, vault: String, id: String, parts: Vec<String>, page: String, expires_in: u64, one_view: bool) -> Res<String> {
         let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
         let server = self.acct(&account)?.server.clone();
         self.with(&account, |s| {
             get_item(s, &vid, &iid)?;
-            Ok(s.link_item(&page, &server, &vid, &iid, expires_in, one_view)?)
+            Ok(s.link_item(&page, &server, &vid, &iid, Some(&parts), expires_in, one_view)?)
         })
     }
 

@@ -3,7 +3,7 @@
 //! the pieces the Inbox and Agents use, and sharing one item (to a person's Inbox, or as a link).
 
 use crate::home::Pane;
-use crate::l10n::{t, tf};
+use crate::l10n::{lookup, t, tf};
 use crate::model::{ItemRef, Model, NEW_VAULT, account_label, date_text, day_text, error_text, vault_key};
 use crate::ui::{self, boxed_list, hbox, label, set_note, vbox};
 use adw::prelude::*;
@@ -963,7 +963,37 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     once.set_title(t("Only one view"));
     ll.append(&once);
     link.append(&ll);
+    // What it shows, all of it unless the person leaves something out.
+    link.append(&label(t("What the link shows"), &["heading"]));
+    let what = boxed_list();
+    let parts: Rc<Vec<(String, gtk::CheckButton)>> = Rc::new(
+        m.core
+            .share_parts(r.account.clone(), r.vault.clone(), r.item.clone())
+            .into_iter()
+            .map(|p| {
+                let row = adw::ActionRow::new();
+                row.set_use_markup(false);
+                row.set_title(&if p.label.is_empty() { t("Field").to_string() } else { lookup(&p.label) });
+                let check = gtk::CheckButton::new();
+                check.set_active(true);
+                check.set_valign(gtk::Align::Center);
+                row.add_prefix(&check);
+                row.set_activatable_widget(Some(&check));
+                what.append(&row);
+                (p.id, check)
+            })
+            .collect(),
+    );
+    link.append(&what);
     let create = ui::pill(t("Create a link"), true);
+    for (_, c) in parts.iter() {
+        let (create, parts) = (create.downgrade(), Rc::downgrade(&parts));
+        c.connect_toggled(move |_| {
+            if let (Some(create), Some(parts)) = (create.upgrade(), parts.upgrade()) {
+                create.set_sensitive(parts.iter().any(|(_, c)| c.is_active()));
+            }
+        });
+    }
     link.append(&create);
     link.set_visible(false);
     body.append(&link);
@@ -1082,11 +1112,12 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
             // Empty is the default getplaintext.org page.
             let page = m.settings.borrow().link_page.clone();
             let r = r.clone();
+            let ids = parts.iter().filter(|(_, c)| c.is_active()).map(|(id, _)| id.clone()).collect();
             let (modes, link, made) = (modes.clone(), link.clone(), made.clone());
             run(
                 b,
                 t("Creating the link"),
-                Box::new(move |c| c.create_link(r.account, r.vault, r.item, page, secs, one).map(Some)),
+                Box::new(move |c| c.create_link(r.account, r.vault, r.item, ids, page, secs, one).map(Some)),
                 Box::new(move |m, url| {
                     let (Some(url), Some(modes), Some(link), Some(made)) = (url, modes.upgrade(), link.upgrade(), made.upgrade()) else { return };
                     modes.set_visible(false);

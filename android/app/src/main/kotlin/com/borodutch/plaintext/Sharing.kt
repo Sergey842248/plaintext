@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import uniffi.plaintext_ffi.AuditData
 import uniffi.plaintext_ffi.MemberInfo
 import uniffi.plaintext_ffi.Role
+import uniffi.plaintext_ffi.SharePart
 
 fun roleName(r: Role?) = when (r) {
     Role.OWNER -> t("Can manage")
@@ -423,6 +426,10 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
     var expiry by remember { mutableStateOf(0L) }
     var linkExpiry by remember { mutableStateOf(86_400L) }
     var oneView by remember { mutableStateOf(false) }
+    // What the link can show, and what the person left out of it.
+    var parts by remember { mutableStateOf<List<SharePart>?>(null) }
+    var leftOut by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(ref) { parts = model.call { it.shareParts(ref.account, ref.vault, ref.item) } }
     var link by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -482,15 +489,26 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
                 Text(t("Expires"), color = P.muted, style = MaterialTheme.typography.labelLarge)
                 ExpiryPicker(linkExpiry, listOf(3_600L to t("In an hour"), 86_400L to t("In a day"), 604_800L to t("In a week"), 2_592_000L to t("In 30 days"))) { linkExpiry = it }
                 Row(verticalAlignment = Alignment.CenterVertically) { Text(t("Only one view"), Modifier.weight(1f), color = P.fg); Switch(oneView, { oneView = it }) }
+                if (!parts.isNullOrEmpty()) Text(t("What the link shows"), color = P.muted, style = MaterialTheme.typography.labelLarge)
+                Column {
+                    parts?.forEach { p ->
+                        val on = p.id !in leftOut
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(on, role = androidx.compose.ui.semantics.Role.Checkbox) { leftOut = if (it) leftOut - p.id else leftOut + p.id }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Checkbox(on, onCheckedChange = null)
+                            Text(if (p.label.isEmpty()) t("Field") else t(p.label), color = P.fg)
+                        }
+                    }
+                }
                 PrimaryButton(t("Create a link"), {
+                    val ids = parts.orEmpty().map { it.id }.filter { it !in leftOut }
                     busy = true
                     error = null
                     model.act {
                         try {
-                            link = model.call { it.createLink(ref.account, ref.vault, ref.item, model.vault.linkPage, linkExpiry.toULong(), oneView) }
+                            link = model.call { it.createLink(ref.account, ref.vault, ref.item, ids, model.vault.linkPage, linkExpiry.toULong(), oneView) }
                         } catch (e: Exception) { error = errorText(e) } finally { busy = false }
                     }
-                }, busy = busy)
+                }, enabled = parts?.let { it.isEmpty() || leftOut.size < it.size } == true, busy = busy)
             } else {
                 Text(t("Anyone with this link can see this item until it expires."), color = P.muted)
                 CodeBlock(link!!, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))

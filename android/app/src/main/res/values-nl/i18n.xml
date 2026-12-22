@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Dit is verlopen.</string>
     <string name="t_aa692e2e5632">Dit is een webpagina in een app, {name}, en Plaintext kan het adres niet controleren. Vul de login alleen in als je hem hier gebruikt.</string>
     <string name="t_26795081276a">Dit is de enige keer dat hij wordt getoond. Bewaar hem waar de agent draait; wie hem heeft, handelt als {name}.</string>
+    <string name="t_9d9910c16841">Dit item is gewijzigd sinds je de velden koos: kies ze opnieuw.</string>
     <string name="t_440354122bbf">Dit item is er niet meer.</string>
     <string name="t_e367f48a898c">Deze beveiligingssleutel heeft een pincode. Typ die en probeer het opnieuw.</string>
     <string name="t_f7ef1f6ecb0a">Deze beveiligingssleutel is al aan dit account toegevoegd.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Wat hij mag zien, het vergelijken van waarden en beperkingen op tags gelden alleen in de eigen tools van Plaintext. Zijn sleutel opent elke kluis volledig, dus eigen code van de agent zou alles daarin kunnen lezen.</string>
     <string name="t_4551762d1d6a">Wat hij heeft gebruikt, komt uit de eigen tools van Plaintext. Eigen code van de agent zou dat kunnen weglaten.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
+    <string name="t_a009861d0ec6">Wat de link laat zien</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
     <string name="t_991367efc145">Waar het naartoe gaat</string>
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">er is op deze site niet precies één opgeslagen login voor dat wachtwoord</string>
     <string name="t_fc8d5528847f">de kopie van de geheime sleutel op dit apparaat hoort niet bij dit account: log opnieuw in met je noodkit</string>
     <string name="t_ce2580f4bfb6">dit bestand is niet wat het item ervan verwacht: het is mogelijk op de server gewijzigd</string>
+    <string name="t_293988805c88">dit item is gewijzigd sinds je de velden koos: kies ze opnieuw</string>
     <string name="t_6cf215fcc848">dit item staat in Recent verwijderd, dus het wachtwoord ervan kan niet worden gewijzigd</string>
     <string name="t_963ffcef2077">deze pagina heeft geen webadres om op te slaan</string>
     <string name="t_a378c8a1b8d8">dit inloggen is al afgerond</string>

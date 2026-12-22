@@ -1484,7 +1484,7 @@ jobs:
           "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain none
           printf 'CARGO_HOME=%s\nRUSTUP_HOME=%s\n' "$CARGO_HOME" "$RUSTUP_HOME" >> "$GITHUB_ENV"
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
-      - run: wasm/build.sh extension
+      - run: wasm/build.sh web
       - run: python3 extension/package.py store "$VERSION"
       - if: github.event_name == 'release' # only the store jobs, which run on releases, download it
         uses: https://code.forgejo.org/forgejo/upload-artifact@16871d9e8cfcf27ff31822cac382bbb5450f1e1e # v4

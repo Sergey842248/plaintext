@@ -353,6 +353,8 @@ $('unlock-form').addEventListener('submit', async (e) => {
   }
 })
 
+// Signing in by showing a code to a phone (or scanning the kit's) is the full view's, on the same accounts.
+$('by-code').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('app.html#signin') })
 $('add').addEventListener('submit', (e) => {
   e.preventDefault()
   const msg = $('add-msg')

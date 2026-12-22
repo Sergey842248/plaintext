@@ -2046,7 +2046,7 @@ checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
 name = "plaintext-client"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "base64",
  "hex",
@@ -2065,7 +2065,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-core"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "argon2",
  "base64",
@@ -2092,7 +2092,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-desktop"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "base64",
  "cairo-rs",
@@ -2120,7 +2120,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-ffi"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "base64",
  "ciborium",
@@ -2139,7 +2139,7 @@ dependencies = [
 
 [[package]]
 name = "plaintext-host"
-version = "0.1.12"
+version = "0.1.13"
 dependencies = [
  "libc",
  "serde_json",

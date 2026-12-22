@@ -1,0 +1,5 @@
+Share less, save faster.
+
+• Pick what a share link shows: leave out the notes, the backup codes or the username, and share only the password and one-time code.
+• Save closes the editor at once. Your phone keeps the change and sends it in the background.
+• Locking while a save waits no longer loses it.

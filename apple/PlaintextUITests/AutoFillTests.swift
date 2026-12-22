@@ -260,6 +260,29 @@ final class AutoFillTests: XCTestCase {
         _ = wait(app.buttons["Edit"])
     }
 
+    /// A share link's fields (LINK=1), on iPhone and iPad: all on to begin with, nothing to create with none on, and a
+    /// link made with one left out.
+    func testShareLinkFields() throws {
+        try signIn(autoFill: false)
+        wait(app.staticTexts["Local site"]).tap()
+        let share = app.buttons["Share…"]
+        if !share.waitForExistence(timeout: 5) { wait(app.buttons["More actions"].firstMatch).tap() }
+        wait(share).tap()
+        wait(app.buttons["Create a link"]).tap()
+        let (name, password) = (app.switches["Username"], app.switches["Password"])
+        for _ in 0..<4 where !password.isHittable { app.swipeUp() }
+        XCTAssertEqual([name.value as? String, password.value as? String], ["1", "1"])
+        shot("link-fields")
+        let create = app.buttons["Create"]
+        for label in ["Username", "Password", "Websites"] { app.switches[label].switches.firstMatch.tap() }
+        XCTAssertFalse(create.isEnabled, "a link with nothing in it")
+        password.switches.firstMatch.tap()
+        shot("link-password-only")
+        create.tap()
+        _ = wait(app.buttons["Copy link"], 30)
+        shot("link-made")
+    }
+
     /// Send feedback (FEEDBACK=1), on iPhone and iPad: from first run and the item list's toolbar (and the iPad's sidebar).
     /// The simulator has no Mail, so each ends in the toast saying the address and details were copied.
     func testFeedback() throws {

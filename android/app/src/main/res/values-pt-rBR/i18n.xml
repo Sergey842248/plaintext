@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Isto expirou.</string>
     <string name="t_aa692e2e5632">Esta é uma página da web dentro de um app, {name}, e o Plaintext não consegue verificar o endereço dela. Só preencha se for aqui que você usa este login.</string>
     <string name="t_26795081276a">Esta é a única vez que ela aparece. Guarde-a onde o agente roda; quem tiver essa chave age como {name}.</string>
+    <string name="t_9d9910c16841">Este item mudou desde que você escolheu os campos dele: escolha-os de novo.</string>
     <string name="t_440354122bbf">Este item não está mais aqui.</string>
     <string name="t_e367f48a898c">Esta chave de segurança tem um PIN. Digite-o e tente de novo.</string>
     <string name="t_f7ef1f6ecb0a">Esta chave de segurança já foi adicionada a esta conta.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">O que ele pode ver, a comparação de valores e os limites por tag valem só nas próprias ferramentas do Plaintext. A chave dele abre cada cofre inteiro, então um código próprio dele poderia ler tudo o que há lá.</string>
     <string name="t_4551762d1d6a">O que ele usou vem das próprias ferramentas do Plaintext. Um código próprio dele poderia deixar isso de fora.</string>
     <string name="t_01708aeb7ff2">O que o pagamento da equipe cobre. Para ficar abaixo do número de pessoas na equipe, remova alguém primeiro.</string>
+    <string name="t_a009861d0ec6">O que o link mostra</string>
     <string name="t_45dda0cb4d44">Onde estão seus cofres?</string>
     <string name="t_991367efc145">Para onde vai</string>
     <string name="t_47b45c329e6b">Quem o leu, salvou ou apagou itens e mudou quem tem acesso</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">não há um único login salvo neste site para essa senha</string>
     <string name="t_fc8d5528847f">a cópia da chave secreta neste dispositivo não é desta conta: entre de novo com seu kit de emergência</string>
     <string name="t_ce2580f4bfb6">este arquivo não é o que o item dele espera: ele pode ter sido alterado no servidor</string>
+    <string name="t_293988805c88">este item mudou desde que você escolheu os campos dele: escolha-os de novo</string>
     <string name="t_6cf215fcc848">este item está em Apagados recentemente, então a senha dele não pode ser alterada</string>
     <string name="t_963ffcef2077">esta página não tem um endereço web para salvar</string>
     <string name="t_a378c8a1b8d8">esta entrada já foi concluída</string>

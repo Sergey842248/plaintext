@@ -488,6 +488,9 @@ struct ShareItemSheet: View {
     @State private var personExpiry = 0
     @State private var linkExpiry = 86_400
     @State private var oneView = false
+    /// What the link can show, and what the person left out of it.
+    @State private var parts: [SharePart]?
+    @State private var leftOut: Set<String> = []
     @State private var link: String?
     @State private var busy = false
     @State private var error: String?
@@ -543,6 +546,13 @@ struct ShareItemSheet: View {
                     } footer: {
                         Text("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")
                     }
+                    if let parts, !parts.isEmpty {
+                        Section("What the link shows") {
+                            ForEach(parts, id: \.id) { p in
+                                Toggle(p.label.isEmpty ? t("Field") : t(p.label), isOn: Binding(get: { !leftOut.contains(p.id) }, set: { on in if on { leftOut.remove(p.id) } else { leftOut.insert(p.id) } }))
+                            }
+                        }
+                    }
                 }
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
             }
@@ -557,13 +567,14 @@ struct ShareItemSheet: View {
                     } else if mode == 0 {
                         Button("Send", action: send).disabled(found == nil)
                     } else if link == nil {
-                        Button("Create", action: create)
+                        Button("Create", action: create).disabled(parts.map { !$0.isEmpty && leftOut.count == $0.count } ?? true)
                     }
                 }
             }
             .interactiveDismissDisabled(busy)
             // A changed name isn't the person found.
             .onChange(of: username) { found = nil }
+            .task { parts = try? await model.call { $0.shareParts(account: ref.account, vault: ref.vault, id: ref.item) } }
         }
         #if os(macOS)
         .frame(width: 460, height: 380)
@@ -610,11 +621,12 @@ struct ShareItemSheet: View {
 
     private func create() {
         let (page, exp, one) = (linkPage, UInt64(linkExpiry), oneView)
+        let ids = (parts ?? []).map(\.id).filter { !leftOut.contains($0) }
         busy = true
         error = nil
         Task {
             defer { busy = false }
-            do { link = try await model.call { try $0.createLink(account: ref.account, vault: ref.vault, id: ref.item, page: page, expiresIn: exp, oneView: one) } } catch { self.error = errorText(error) }
+            do { link = try await model.call { try $0.createLink(account: ref.account, vault: ref.vault, id: ref.item, parts: ids, page: page, expiresIn: exp, oneView: one) } } catch { self.error = errorText(error) }
         }
     }
 }

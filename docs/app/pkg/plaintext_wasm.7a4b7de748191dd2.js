@@ -763,18 +763,19 @@ export class Account {
         return ret;
     }
     /**
-     * See `link_item` (`expires_in`: seconds from now).
+     * See `link_item` (`parts`: ids from `share_parts`; `expires_in`: seconds from now).
      * @param {string} server
      * @param {string} vault
      * @param {string} id
+     * @param {string[]} parts
      * @param {number} expires_in
      * @param {boolean} one_view
      * @returns {Promise<string>}
      */
-    linkItem(server, vault, id, expires_in, one_view) {
-        const val4 = +expires_in;
-        const val5 = +one_view;
-        let ptr0, len0, ptr1, len1, ptr2, len2;
+    linkItem(server, vault, id, parts, expires_in, one_view) {
+        const val5 = +expires_in;
+        const val6 = +one_view;
+        let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
         try {
             ptr0 = passStringToWasm0(server, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             len0 = WASM_VECTOR_LEN;
@@ -782,13 +783,16 @@ export class Account {
             len1 = WASM_VECTOR_LEN;
             ptr2 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             len2 = WASM_VECTOR_LEN;
+            ptr3 = passArrayJsValueToWasm0(parts, wasm.__wbindgen_malloc);
+            len3 = WASM_VECTOR_LEN;
         } catch (e) {
+            if (ptr3) { wasm.__externref_drop_slice(ptr3, len3); wasm.__wbindgen_free(ptr3, len3 * 4, 4); }
             if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
             if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
             if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
             throw e;
         }
-        const ret = wasm.account_linkItem(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, val4, val5);
+        const ret = wasm.account_linkItem(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val5, val6);
         return ret;
     }
     /**
@@ -1706,6 +1710,41 @@ export class Account {
         }
         const ret = wasm.account_setTrashed(this.__wbg_ptr, ptr0, len0, ptr1, len1, val3);
         return ret;
+    }
+    /**
+     * See `share_parts`, as JSON.
+     * @param {string} vault
+     * @param {string} id
+     * @returns {string}
+     */
+    shareParts(vault, id) {
+        let deferred4_0;
+        let deferred4_1;
+        try {
+            let ptr0, len0, ptr1, len1;
+            try {
+                ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len0 = WASM_VECTOR_LEN;
+                ptr1 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len1 = WASM_VECTOR_LEN;
+            } catch (e) {
+                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+                throw e;
+            }
+            const ret = wasm.account_shareParts(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+            var ptr3 = ret[0];
+            var len3 = ret[1];
+            if (ret[3]) {
+                ptr3 = 0; len3 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred4_0 = ptr3;
+            deferred4_1 = len3;
+            return getStringFromWasm0(ptr3, len3);
+        } finally {
+            wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+        }
     }
     /**
      * See `share_vault` (`expires`: seconds since 1970, or null).

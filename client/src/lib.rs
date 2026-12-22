@@ -3919,13 +3919,15 @@ impl<T: AsyncTransport> Session<T> {
 
     /// A link to an item that anyone can open until it expires (`expires_in`
     /// seconds, at most 30 days), for one view only if `one_view`. It carries no
-    /// attachments, earlier versions or old passwords. `page`: the link page
-    /// (empty: `LINK_PAGE`).
-    pub async fn link_item_async(&self, page: &str, server: &str, vault: &Hex, id: &Hex, expires_in: u64, one_view: bool) -> Result<String> {
-        let mut it = self.vaults.get(vault).and_then(|v| v.get(id)).cloned().ok_or(Error::NotFound("that item".into()))?;
-        it.files.clear();
-        it.history.clear();
-        it.password_history.clear();
+    /// attachments, earlier versions or old passwords, and with `parts` only
+    /// those (`Item::share_parts`). `page`: the link page (empty: `LINK_PAGE`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn link_item_async(&self, page: &str, server: &str, vault: &Hex, id: &Hex, parts: Option<&[String]>, expires_in: u64, one_view: bool) -> Result<String> {
+        let it = self.vaults.get(vault).and_then(|v| v.get(id)).ok_or(Error::NotFound("that item".into()))?;
+        let it = match parts {
+            Some(p) => it.shareable_parts(p).ok_or(Error::Refused("this item changed since you picked its fields, so pick them again".into()))?,
+            None => it.shareable(),
+        };
         let page = if page.trim().is_empty() { LINK_PAGE } else { page.trim() };
         self.create_link_async(page, server, &it, now() + expires_in.min(30 * 86400), one_view.then_some(1)).await
     }
@@ -5036,8 +5038,9 @@ impl<T: Transport> Session<T> {
     }
 
     /// See `link_item_async`.
-    pub fn link_item(&self, page: &str, server: &str, vault: &Hex, id: &Hex, expires_in: u64, one_view: bool) -> Result<String> {
-        block_on(self.link_item_async(page, server, vault, id, expires_in, one_view))
+    #[allow(clippy::too_many_arguments)]
+    pub fn link_item(&self, page: &str, server: &str, vault: &Hex, id: &Hex, parts: Option<&[String]>, expires_in: u64, one_view: bool) -> Result<String> {
+        block_on(self.link_item_async(page, server, vault, id, parts, expires_in, one_view))
     }
 }
 

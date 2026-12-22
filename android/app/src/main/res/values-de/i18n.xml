@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Das ist abgelaufen.</string>
     <string name="t_aa692e2e5632">Das ist eine Webseite innerhalb einer App ({name}), und Plaintext kann ihre Adresse nicht prüfen. Fülle das Login nur aus, wenn du es hier verwendest.</string>
     <string name="t_26795081276a">Er wird nur dieses eine Mal angezeigt. Speichere ihn dort, wo der Agent läuft; wer ihn hat, handelt als {name}.</string>
+    <string name="t_9d9910c16841">Dieser Eintrag wurde geändert, seit du seine Felder ausgewählt hast: wähle sie erneut aus.</string>
     <string name="t_440354122bbf">Dieser Eintrag ist nicht mehr da.</string>
     <string name="t_e367f48a898c">Dieser Sicherheitsschlüssel hat eine PIN. Gib sie ein und versuch es dann noch einmal.</string>
     <string name="t_f7ef1f6ecb0a">Dieser Sicherheitsschlüssel ist diesem Konto bereits hinzugefügt.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Was er sehen darf, das Vergleichen von Werten und Tag-Beschränkungen gelten nur in den eigenen Werkzeugen von Plaintext. Sein Schlüssel öffnet jeden Tresor ganz, deshalb könnte eigener Code dort alles lesen.</string>
     <string name="t_4551762d1d6a">Was er genutzt hat, stammt aus den eigenen Werkzeugen von Plaintext. Eigener Code könnte das auslassen.</string>
     <string name="t_01708aeb7ff2">Wofür die Zahlung für das Team reicht. Um unter die Zahl der Personen im Team zu gehen, entferne zuerst jemanden.</string>
+    <string name="t_a009861d0ec6">Was der Link zeigt</string>
     <string name="t_45dda0cb4d44">Wo sind deine Tresore?</string>
     <string name="t_991367efc145">Ziel</string>
     <string name="t_47b45c329e6b">Wer ihn gelesen, Einträge gespeichert oder gelöscht und den Zugriff geändert hat</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">für dieses Passwort gibt es auf dieser Website nicht genau ein gespeichertes Login</string>
     <string name="t_fc8d5528847f">die Kopie des Geheimschlüssels auf diesem Gerät gehört nicht zu diesem Konto: melde dich mit deinem Notfall-Kit erneut an</string>
     <string name="t_ce2580f4bfb6">diese Datei ist nicht die, die ihr Eintrag erwartet: sie wurde möglicherweise auf dem Server geändert</string>
+    <string name="t_293988805c88">dieser Eintrag wurde geändert, seit du seine Felder ausgewählt hast: wähle sie erneut aus</string>
     <string name="t_6cf215fcc848">dieser Eintrag ist in „Zuletzt gelöscht“, deshalb lässt sich sein Passwort nicht ändern</string>
     <string name="t_963ffcef2077">diese Seite hat keine Webadresse zum Speichern</string>
     <string name="t_a378c8a1b8d8">diese Anmeldung ist bereits abgeschlossen</string>

@@ -2,7 +2,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-const { choose, defaults } = await import('../lib/auto.js')
+// lib/auto.js's own storage and tabs: tab 2 is in a private window.
+const stored = {}
+globalThis.chrome = {
+  storage: { local: { get: async (k) => ({ [k]: stored[k] }), set: async (x) => void Object.assign(stored, structuredClone(x)) }, onChanged: { addListener() {} } },
+  tabs: { get: async (id) => ({ id, incognito: id === 2 }) },
+}
+const { choose, defaults, lastUsed, setUsed } = await import('../lib/auto.js')
 const { siteOf } = await import('../lib/tabs.js')
 
 const row = (id, username) => ({ account: 'a', vault: 'v', id, username })
@@ -23,6 +29,14 @@ test('then the step before, the only login, the last used; otherwise nothing (th
   assert.equal(choose([alice, bob], {}, null, ids(bob)), bob)
   assert.equal(choose([alice, bob], {}, null, null), null)
   assert.equal(choose([], {}, null, ids(bob)), null)
+})
+
+test('a private window: the login last used outside it decides nothing, and none is remembered there', async () => {
+  await setUsed(1, 'example.com', ids(alice))
+  assert.equal(choose([alice, bob], {}, null, await lastUsed(1, 'example.com')), alice)
+  assert.equal(choose([alice, bob], {}, null, await lastUsed(2, 'example.com')), null)
+  await setUsed(2, 'example.com', ids(bob))
+  assert.deepEqual(await lastUsed(1, 'example.com'), ids(alice))
 })
 
 test('a username already typed that no login has: nothing', () => {

@@ -914,6 +914,7 @@
     <string name="t_0bb512910b96">Ceci a expiré.</string>
     <string name="t_aa692e2e5632">Il s’agit d’une page web dans une app, {name}, et Plaintext ne peut pas vérifier son adresse. Ne remplissez cet identifiant que si c’est bien ici que vous l’utilisez.</string>
     <string name="t_26795081276a">C’est la seule fois où elle s’affiche. Enregistrez-la là où l’agent s’exécute ; quiconque la possède agit en tant que {name}.</string>
+    <string name="t_9d9910c16841">Cet élément a changé depuis que vous avez choisi ses champs : choisissez-les à nouveau.</string>
     <string name="t_440354122bbf">Cet élément n’est plus là.</string>
     <string name="t_e367f48a898c">Cette clé de sécurité a un code PIN. Saisissez-le, puis réessayez.</string>
     <string name="t_f7ef1f6ecb0a">Cette clé de sécurité est déjà ajoutée à ce compte.</string>
@@ -1037,6 +1038,7 @@
     <string name="t_70cc44518639">Ce qu’il peut voir, la comparaison des valeurs et les limites d’étiquettes ne s’appliquent que dans les propres outils de Plaintext. Sa clé ouvre chaque coffre en entier : un code qui lui est propre pourrait donc tout y lire.</string>
     <string name="t_4551762d1d6a">Ce qu’il a utilisé est indiqué par les propres outils de Plaintext. Un code qui lui est propre pourrait l’omettre.</string>
     <string name="t_01708aeb7ff2">Ce que couvre le paiement de l’équipe. Pour descendre sous le nombre de personnes dans l’équipe, retirez d’abord quelqu’un.</string>
+    <string name="t_a009861d0ec6">Ce que montre le lien</string>
     <string name="t_45dda0cb4d44">Où sont vos coffres ?</string>
     <string name="t_991367efc145">Destination</string>
     <string name="t_47b45c329e6b">Qui l’a lu, a enregistré ou supprimé des éléments, et a changé qui y a accès</string>
@@ -1153,6 +1155,7 @@
     <string name="t_3ea7f638fb67">il n’y a pas exactement un identifiant enregistré sur ce site pour ce mot de passe</string>
     <string name="t_fc8d5528847f">la copie de la clé secrète sur cet appareil n’est pas celle de ce compte : reconnectez-vous avec votre kit d’urgence</string>
     <string name="t_ce2580f4bfb6">ce fichier n’est pas celui qu’attend son élément : il a peut-être été modifié sur le serveur</string>
+    <string name="t_293988805c88">cet élément a changé depuis que vous avez choisi ses champs : choisissez-les à nouveau</string>
     <string name="t_6cf215fcc848">cet élément est dans Suppressions récentes : son mot de passe ne peut donc pas être modifié</string>
     <string name="t_963ffcef2077">cette page n’a pas d’adresse web à enregistrer</string>
     <string name="t_a378c8a1b8d8">cette connexion est déjà terminée</string>

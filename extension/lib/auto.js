@@ -17,7 +17,8 @@
 //   local    autofill {auto, picker, v}   the two settings: Sign in automatically and the picker (both on; `v`
 //                                      2 once saved since Sign in automatically turned on by default). Safari has
 //                                      no settings page: there they're the Mac app's (`settingsFrom`).
-//            used {site: {key, vault, id} | {google: true}}   the login last signed in with on each site (ids only)
+//            used {site: {key, vault, id} | {google: true}}   the login last signed in with on each site (ids only);
+//                                      neither read nor written in a private window (`lastUsed`)
 //            quiet {site: until}       sites where the person closed the picker with Not now, for a day
 //            google {site: {at, key, vault, id, email}}   sites where the person used the site's "Sign in with
 //                                      Google", and the Google login (or the account picked in Google's own
@@ -63,6 +64,14 @@ async function setIn(name, key, value) {
   const keys = Object.keys(m)
   for (const k of keys.slice(0, Math.max(0, keys.length - KEEP))) delete m[k]
   await chrome.storage.local.set({ [name]: m }).catch(() => {})
+}
+
+/** A private window: people open one to sign in as someone else, so the login last used outside it decides nothing
+ *  there (with several logins the picker asks), and what's used in it isn't remembered. */
+const isPrivate = (tabId) => chrome.tabs.get(tabId).then((t) => t.incognito === true, () => false)
+export const lastUsed = async (tabId, site) => ((await isPrivate(tabId)) ? undefined : (await map('used'))[site])
+export const setUsed = async (tabId, site, value) => {
+  if (!(await isPrivate(tabId))) await setIn('used', site, value)
 }
 
 const same = (r, x) => Boolean(x) && r.account === x.key && r.vault === x.vault && r.id === x.id
@@ -118,7 +127,7 @@ const looped = (flow, kind) => Boolean(flow?.steps?.[kind] && Date.now() - flow.
 async function signIn(ops, tabId, page, r, kind, flow, quiet) {
   const steps = { ...(flow && same(r, flow) ? flow.steps : {}), [kind]: Date.now() }
   await ops.fill(tabId, r.account, r.vault, r.id, { submit: true, quiet, remember: { auto: true, steps, username: r.username } })
-  await setIn('used', siteOf(hostOf(page)), { key: r.account, vault: r.vault, id: r.id })
+  await setUsed(tabId, siteOf(hostOf(page)), { key: r.account, vault: r.vault, id: r.id })
 }
 
 async function offer(tabId, msg) {
@@ -168,7 +177,7 @@ export async function onStep(ops, tabId, page, msg) {
   }
 
   const google = msg.google ? (await map('google'))[site] : null
-  const last = (await map('used'))[site]
+  const last = await lastUsed(tabId, site)
   let all = []
   let locked = false
   if (kind === 'google') {
@@ -340,7 +349,7 @@ export async function fillAndGo(fill, tabId, key, vault, id) {
     return fill(tabId, key, vault, id)
   }
   const page = await tabPage(tabId).catch(() => null)
-  if (page) await setIn('used', siteOf(hostOf(page)), { key, vault, id })
+  if (page) await setUsed(tabId, siteOf(hostOf(page)), { key, vault, id })
   return true
 }
 
@@ -357,13 +366,14 @@ async function viaGoogle(tabId, site, google) {
   const steps = { google: Date.now() }
   await rememberFill(tabId, google.key, google.vault, google.id, { auto: true, steps, username: google.email ?? '', email: google.email ?? '' })
   await chrome.storage.session.set({ [`idp:${tabId}`]: { site, at: Date.now() } })
-  await setIn('used', site, { google: true })
+  await setUsed(tabId, site, { google: true })
   await tell(tabId, 'clickGoogle')
 }
 
 /** The content script's report of a click on the site's own "Sign in with Google": what's picked next, in this tab
  *  or the popup it opens, is that site's Google login. */
 export async function onGoogleClick(tabId, page) {
+  if (await isPrivate(tabId)) return
   const site = siteOf(hostOf(page))
   await chrome.storage.session.set({ [`idp:${tabId}`]: { site, at: Date.now() } })
   await setIn('google', site, { ...((await map('google'))[site] ?? {}), at: Date.now() })
@@ -404,7 +414,7 @@ export async function best(tabId, rows) {
   const page = await tabPage(tabId).catch(() => null)
   if (!hints || !page) return null
   const kind = hints.kind === 'code' ? 'code' : 'password'
-  return choose(logins(rows), hints, await flowOf(tabId), (await map('used'))[siteOf(hostOf(page))], fits(kind))
+  return choose(logins(rows), hints, await flowOf(tabId), await lastUsed(tabId, siteOf(hostOf(page))), fits(kind))
 }
 
 // ---------- The picker's frame (picker.html, an extension page in the tab) ----------
@@ -468,7 +478,7 @@ async function rowsFor(ops, tabId, page, rec) {
     if (e.name !== 'locked' && e.name !== 'no_app' && e.name !== 'app_closed') throw e
     locked = true
   }
-  rows = ordered(rows, rec, await flowOf(tabId), (await map('used'))[site])
+  rows = ordered(rows, rec, await flowOf(tabId), await lastUsed(tabId, site))
   return {
     host: hostOf(page),
     locked,

@@ -622,7 +622,12 @@ static class ShareItem
         var linkExpiry = SharingPage.Choice(L("Expires"), Model.LinkExpiries, e => e.Name);
         linkExpiry.Box.SelectedIndex = 1;
         var oneView = new ToggleSwitch { Header = L("Only one view"), OnContent = L("On"), OffContent = L("Off") };
-        var link = Col(12, Muted(L("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")), linkExpiry.Box, oneView)
+        // What the link shows: all of it unless the person leaves something out.
+        var parts = (await model.Call(c => c.ShareParts(r.Account, r.Vault, r.Item)))
+            .Select(p => (p.Id, Box: new CheckBox { Content = p.Label.Length == 0 ? L("Field") : Lookup(p.Label), IsChecked = true })).ToList();
+        var what = Col(0, [Muted(L("What the link shows")), .. parts.Select(p => p.Box)]).Also(c => c.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
+        bool Picked() => parts.Count == 0 || parts.Any(p => p.Box.IsChecked == true);
+        var link = Col(12, Muted(L("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")), linkExpiry.Box, oneView, what)
             .Also(c => c.Visibility = Visibility.Collapsed);
         var made = Col(12).Also(c => c.Visibility = Visibility.Collapsed);
         string? url = null;
@@ -641,9 +646,10 @@ static class ShareItem
                 model.Flash(Lf("Sent to {name}", ("name", u)));
                 return true;
             }
+            var ids = parts.Where(p => p.Box.IsChecked == true).Select(p => p.Id).ToArray();
             var (page, seconds, once) = (model.Store.LinkPage, (ulong)linkExpiry.Value.Seconds, oneView.IsOn);
             sending = true;
-            try { url = await model.Call(c => c.CreateLink(r.Account, r.Vault, r.Item, page, seconds, once)); }
+            try { url = await model.Call(c => c.CreateLink(r.Account, r.Vault, r.Item, ids, page, seconds, once)); }
             finally { sending = false; }
             mode.Visibility = link.Visibility = person.Visibility = Visibility.Collapsed; // (switched to a person meanwhile)
             made.Children.Add(Muted(L("Anyone with this link can see this item until it expires.")));
@@ -652,7 +658,7 @@ static class ShareItem
             d.PrimaryButtonText = L("Copy link");
             d.CloseButtonText = L("Done");
             return false;
-        }, () => url != null || mode.SelectedIndex == 1 || found != null);
+        }, () => url != null || (mode.SelectedIndex == 1 ? Picked() : found != null));
         async Task Find(string u)
         {
             u = u.Trim().ToLowerInvariant();
@@ -679,9 +685,10 @@ static class ShareItem
             link.Visibility = mode.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
             who.Visibility = found != null ? Visibility.Visible : Visibility.Collapsed;
             d.PrimaryButtonText = mode.SelectedIndex == 0 ? L("Send") : L("Create a link");
-            d.IsPrimaryButtonEnabled = !sending && (mode.SelectedIndex == 1 || found != null);
+            d.IsPrimaryButtonEnabled = !sending && (mode.SelectedIndex == 1 ? Picked() : found != null);
         }
         mode.SelectionChanged += (_, _) => Update();
+        foreach (var (_, box) in parts) { box.Checked += (_, _) => Update(); box.Unchecked += (_, _) => Update(); }
         to.TextChanged += (_, _) =>
         {
             if (found != null && to.Text.Trim().ToLowerInvariant() == found) return;

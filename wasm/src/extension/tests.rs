@@ -1156,7 +1156,9 @@ fn the_web_app_shares_and_reads_its_inbox() {
     assert!(matches!(run(save_message(&mut bob, got["id"].as_str().unwrap(), None)), Err(Error::NotFound(_))));
 
     // A link for one view, without the old password.
-    let url_ = run(link_item(&alice, &url, &fam, &id, 3600, true)).unwrap();
+    let parts: Vec<String> = share_parts(&alice, &fam, &id).unwrap().as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap().to_string()).collect();
+    assert!(parts.iter().any(|p| p == "password"), "{parts:?}");
+    let url_ = run(link_item(&alice, &url, &fam, &id, &parts, 3600, true)).unwrap();
     assert!(url_.starts_with(&format!("{}#{url}/", plaintext_client::LINK_PAGE)));
     let rest: Vec<&str> = url_.split('#').nth(1).unwrap().rsplitn(3, '/').collect();
     let (frag, lid) = (rest[0], rest[1].parse::<Hex>().unwrap());
