@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>tài liệu</b> &middot; dòng lệnh</p>
     <h1 data-calm>Dùng kho của bạn ngay trong terminal với lệnh plaintext</h1>
-    <p data-calm>Hiện nay, công cụ dòng lệnh là ứng dụng Plaintext đầy đủ nhất, bao quát mọi thứ từ đăng ký và chia sẻ kho đến tác nhân và nhập dữ liệu, và nó giữ khóa bí mật cùng phiên của bạn trong chuỗi khóa của hệ điều hành.</p>
+    <p data-calm>Công cụ dòng lệnh bao quát mọi thứ từ đăng ký và chia sẻ kho đến tác nhân và nhập dữ liệu, và giữ khóa bí mật cùng phiên của bạn trong chuỗi khóa của hệ điều hành.</p>
   </div>
   <nav class="toc" aria-label="Tài liệu">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> in khóa bí mật của bạn một lần và còn lưu một thông tin đăng nhập cho tài khoản mới trong kho cá nhân của tài khoản đó, chứa mật khẩu và khóa bí mật, giống mục tài khoản của chính 1Password. Hãy giữ khóa bí mật ở cả bên ngoài kho nữa, vì bản sao bên trong không thể mở được kho.</p>
+<p><code>signup</code> in khóa bí mật của bạn một lần và còn lưu một thông tin đăng nhập cho tài khoản mới trong kho tài khoản, chứa mật khẩu và khóa bí mật, giống mục tài khoản của chính 1Password. Hãy giữ khóa bí mật ở cả bên ngoài kho nữa, vì bản sao bên trong không thể mở được kho.</p>
 
 <h2 id="accounts">Nhiều tài khoản</h2>
 <p>Bạn có thể có tài khoản trên nhiều máy chủ, chẳng hạn máy chủ của gia đình và một máy chủ công việc. Mỗi lần <code>signup</code> hoặc <code>signin</code> sẽ thêm một tài khoản và đặt nó làm mặc định. <code>plaintext account ls</code> liệt kê các tài khoản, <code>plaintext account use NAME</code> chuyển đổi giữa chúng, và <code>--account alice@vault.example.com</code> (hoặc <code>PLAINTEXT_ACCOUNT</code>) chọn một tài khoản cho một lệnh duy nhất. <code>plaintext account delete</code> xóa vĩnh viễn tài khoản khỏi máy chủ của nó, sau khi hỏi mật khẩu và tên người dùng của bạn; các kho bạn chia sẻ vẫn ở lại với những người khác.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Mở khóa và khóa</h2>
 <p>Khóa bí mật và phiên đã mở khóa của bạn nằm trong chuỗi khóa của hệ điều hành: Chuỗi khóa của macOS, Windows Credential Manager hoặc Linux Secret Service. Trên máy không có chuỗi khóa, <code>PLAINTEXT_KEYCHAIN=file</code> lưu chúng vào các tệp 0600 thay thế.</p>
 <ul>
-<li><strong>Theo từng terminal.</strong> Mỗi lần mở khóa kéo dài 12 giờ, và trên macOS và Linux chỉ có hiệu lực trong terminal nơi bạn mở khóa, giống như <code>sudo</code>. Một lệnh không có terminal, như script, tác vụ nền hay bất cứ thứ gì do công cụ AI chạy, không thể dùng phiên đó và nên dùng <a href="/vi/docs/agents/">khóa tác nhân</a>. Trên Windows, hiện tại phiên được dùng chung cho mọi chương trình của người dùng.</li>
+<li><strong>Theo từng terminal.</strong> Mỗi lần mở khóa kéo dài 12 giờ, và trên macOS và Linux chỉ có hiệu lực trong terminal nơi bạn mở khóa, giống như <code>sudo</code>. Một lệnh không có terminal, như script, tác vụ nền hay bất cứ thứ gì do công cụ AI chạy, không thể dùng phiên đó và nên dùng <a href="/vi/docs/agents/">khóa tác nhân</a>. Trên Windows, phiên được dùng chung cho mọi chương trình của người dùng.</li>
 <li><strong>Khóa.</strong> <code>plaintext lock</code> cũng kết thúc phiên trên máy chủ, trừ phiên của khóa bảo mật, phiên đó vẫn gắn với khóa bảo mật.</li>
 <li><strong>Phiên.</strong> <code>plaintext sessions</code> liệt kê các phiên trên thiết bị của bạn, và <code>--end</code> đăng xuất một phiên.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Tính năng này hoạt động trên macOS, Windows và Linux. Dựng từ mã nguồn trên Linux cần libudev và pkg-config, và người dùng của bạn cần quyền truy cập <code>/dev/hidraw*</code>, quyền mà systemd cấp cho người đang đăng nhập trực tiếp tại máy. <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> có thông tin chi tiết cho Windows và các khóa bảo mật đời cũ.</p>
 
 <h3 id="signin-keys">Khóa bảo mật để đăng nhập</h3>
-<p><code>plaintext signin-key add NAME</code> biến khóa bảo mật đang cắm vào thành thứ bắt buộc khi đăng nhập tài khoản của bạn trên thiết bị mới, ngoài mật khẩu và khóa bí mật, nên một mật khẩu và khóa bí mật bị đánh cắp là không đủ. Lệnh này hiện mười mã khôi phục một lần, và bạn nên cất chúng tách biệt với các khóa bảo mật. Công cụ dòng lệnh và tiện ích mở rộng tự hỏi khóa bảo mật; còn các ứng dụng mở một trang trên máy chủ của bạn để hỏi khóa bảo mật trong trình duyệt, và ở đó bạn chỉ nên phê duyệt lần đăng nhập mà chính bạn vừa bắt đầu. <code>plaintext signin-key direct-only on</code> tắt trang đó cho tài khoản của bạn. Việc mã hóa không thay đổi: khóa bảo mật kiểm soát ai được cấp phiên, không bao giờ kiểm soát khóa kho.</p>
+<p><code>plaintext signin-key add NAME</code> biến khóa bảo mật đang cắm vào thành thứ bắt buộc khi đăng nhập tài khoản của bạn trên thiết bị mới, ngoài mật khẩu và khóa bí mật, nên một mật khẩu và khóa bí mật bị đánh cắp là không đủ. Lệnh này hiện mười mã khôi phục một lần, và bạn nên cất chúng tách biệt với các khóa bảo mật. Công cụ dòng lệnh, tiện ích mở rộng và các ứng dụng tự hỏi khóa bảo mật. Khi không làm được, chúng mở một trang trên máy chủ của bạn để hỏi khóa bảo mật trong trình duyệt, và ở đó bạn chỉ nên phê duyệt lần đăng nhập mà chính bạn vừa bắt đầu. <code>plaintext signin-key direct-only on</code> tắt trang đó cho tài khoản của bạn. Việc mã hóa không thay đổi: khóa bảo mật kiểm soát ai được cấp phiên, không bao giờ kiểm soát khóa kho.</p>
 
 <h2 id="secrets">Giữ bí mật ngoài tham số dòng lệnh</h2>
 <p><code>--password</code>, <code>--totp</code> và <code>--concealed LABEL</code> khi không kèm giá trị sẽ hỏi bí mật, hoặc khi stdin được nối ống (pipe), đọc mỗi tham số một dòng theo đúng thứ tự đó, vì những người dùng khác trên máy tính có thể thấy tham số của một lệnh.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Tài khoản</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Mỗi lệnh đều có <code>--help</code>. Khi đổi mật khẩu bằng <code>plaintext passwd</code>, hãy cập nhật cả thông tin đăng nhập được lưu trong kho cá nhân, vì nó không được cập nhật tự động.</p>
+<p>Mỗi lệnh đều có <code>--help</code>. Khi đổi mật khẩu bằng <code>plaintext passwd</code>, hãy cập nhật cả thông tin đăng nhập được lưu trong kho tài khoản, vì nó không được cập nhật tự động.</p>
     <nav class="next" aria-label="Trang trước và trang sau"><a href="/vi/docs/extension/">&larr; Tiện ích mở rộng</a><a href="/vi/docs/sharing/">Chia sẻ &rarr;</a></nav>
   </article>
 </main>

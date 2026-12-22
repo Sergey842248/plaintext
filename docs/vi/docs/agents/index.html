@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Tạo tác nhân</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Lệnh này tạo tài khoản, ghim và xác minh nó giúp bạn, cấp cho nó quyền truy cập vào kho và in khóa <code>ptk_…</code> 256 bit của nó một lần. Quyền truy cập được cấp theo từng kho, với vai trò và thời hạn, và được thực thi bằng khóa, vì một tác nhân chỉ nhận được khóa của những kho mà nó là thành viên. Tác nhân không thể tạo kho, mời người khác hay tạo tác nhân khác, và bạn hoặc quản trị viên có thể vô hiệu hóa một tác nhân ngay lập tức bằng <code>plaintext user disable</code>.</p>
+<p>Lệnh này tạo tài khoản, ghim và xác minh nó giúp bạn, cấp cho nó quyền truy cập vào kho và in khóa <code>ptk_…</code> 256 bit của nó một lần. Quyền truy cập được cấp theo từng kho, với vai trò và thời hạn, và được thực thi bằng khóa, vì một tác nhân chỉ nhận được khóa của những kho mà nó là thành viên. Tác nhân không thể mời người khác, và tác nhân con do nó tạo không bao giờ có nhiều quyền truy cập hơn chính nó. Bạn hoặc quản trị viên có thể vô hiệu hóa một tác nhân ngay lập tức bằng <code>plaintext user disable</code>.</p>
 <p>Tác nhân chỉ tin chủ sở hữu của nó: nó chỉ chấp nhận một kho nếu bạn đã ký một phiên bản nào đó của danh sách thành viên của kho đó, nên máy chủ không thể đưa cho nó một kho do chính máy chủ tạo ra để cung cấp bí mật cho nó hay thu thập những mật khẩu nó tạo.</p>
 
 <h2 id="run">Dùng bí mật mà không cần nhìn thấy</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">công cụ</th><th scope="col">chức năng</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Tìm kho và mục.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Tìm kho và mục.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Đọc các trường không bí mật của một mục; mật khẩu, trường ẩn, khóa, số thẻ và ghi chú được trả về dưới dạng tham chiếu <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Chạy một lệnh với bí mật trong biến môi trường, đồng thời xóa dạng thô, dạng base64 và dạng mã hóa phần trăm của chúng khỏi đầu ra.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Tạo một mật khẩu và trả về mật khẩu đó.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Lưu một thông tin đăng nhập mới; với <code>generate=true</code>, lệnh lưu một mật khẩu được tạo tự động mà mô hình không bao giờ thấy.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Tạo một ví tiền mã hóa (EVM, Bitcoin, Solana, TON và 16 chuỗi khác) và lưu vào một kho; mô hình nhận được các địa chỉ của ví và một tham chiếu <code>pt://</code>, không bao giờ nhận cụm từ khôi phục hay khóa.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Liệt kê từng thẻ cùng số mục có thẻ đó, và ở những nơi tác nhân được phép chỉnh sửa, đổi tên một thẻ trên mọi mục (đổi sang một thẻ đã có sẽ gộp hai thẻ) hoặc gỡ thẻ đó.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Tìm các mục trông như bị trùng lặp mà không hiển thị giá trị nào.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Thay đổi một mục hoặc gộp các mục trùng lặp ở nơi tác nhân được chỉnh sửa, và chuyển mục sang kho khác hoặc vào Đã xóa gần đây ở nơi tác nhân cũng được xóa.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Tạo một kho để sắp xếp các mục, chủ sở hữu cũng thấy và quản lý kho này.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Tạo khóa cho một tác nhân con chỉ đọc được các mục được chọn cho nó. Khóa được lưu vào chuỗi khóa hoặc một tệp, và mô hình không bao giờ thấy khóa đó.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Nêu tên các mục có mật khẩu yếu, dùng lại hoặc bị lộ, địa chỉ <code>http://</code> hoặc chưa có mã dùng một lần, ở mọi cấp truy cập, kể cả chế độ chỉ tên. Công cụ chỉ cho biết mục đó không đạt những bước kiểm tra nào, không bao giờ đưa ra giá trị.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Xin chủ sở hữu quyền truy cập; yêu cầu sẽ vào hộp thư đến của họ và hết hạn sau bảy ngày.</td></tr>
 </tbody>

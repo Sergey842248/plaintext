@@ -123,12 +123,12 @@
 <tr><th scope="row">iPhone and iPad</th><td>SwiftUI, with an AutoFill credential provider and passkey provider</td><td>Face ID or Touch ID releases the Account Key from the Keychain</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, hosting the Safari extension and the AutoFill provider</td><td>Touch ID or the Mac's password, through the Keychain</td></tr>
 <tr><th scope="row">Android</th><td>Compose, with an Autofill service and, on Android 14 and later, a Credential Manager passkey provider</td><td>a strong fingerprint or face through BiometricPrompt and the Android Keystore</td></tr>
-<tr><th scope="row">Linux and Windows</th><td>native desktop apps come with <a href="/#download">each release</a>, and the command line works too</td><td>Secret Service on Linux and Credential Manager on Windows for the command line</td></tr>
+<tr><th scope="row">Linux and Windows</th><td>native desktop apps come with <a href="/#download">each release</a>, and the command line works too</td><td>Windows Hello on Windows, a fingerprint or face on Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Signing up and adding devices</h2>
-<p>Signing up makes your Secret Key on the device and gives you an Emergency Kit, a printable PDF with a QR code, along with a plain warning that nothing can be recovered without it. The app also saves a login for the account in its Personal vault, with the password, the Secret Key and the kit, sealed like any other item. Keep the Secret Key outside the vault too, since a copy inside can't open it. Because that vault holds the account's own login, the apps never share it with anyone.</p>
+<p>Signing up makes your Secret Key on the device and gives you an Emergency Kit, a printable PDF with a QR code, along with a plain warning that nothing can be recovered without it. The app also saves a login for the account in its Account vault, with the password, the Secret Key and the kit, sealed like any other item. Keep the Secret Key outside the vault too, since a copy inside can't open it. Because the Account vault holds the account's own login, the apps never share it with anyone.</p>
 <p>To add a device, you give it the server address, your Secret Key and your password. A brand-new device always needs the Secret Key, which is what keeps a stolen password alone from opening your account anywhere.</p>
 
 <h2 id="unlock">Unlocking</h2>
@@ -151,7 +151,7 @@
 <li>Export to unencrypted Bitwarden JSON from Settings.</li>
 <li>Your Plaintext Cloud plan under Account, with a way to subscribe where the store allows it.</li>
 </ul>
-<p>PARITY.md lists, feature by feature, what is done in the apps and what is still to come, compared with 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> lists every feature and the apps that have it.</p>
     <nav class="next" aria-label="Previous and next"><a href="/docs/self-hosting/">&larr; Self-hosting</a><a href="/docs/extension/">Extension &rarr;</a></nav>
   </article>
 </main>

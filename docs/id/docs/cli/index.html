@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentasi</b> &middot; baris perintah</p>
     <h1 data-calm>Brankas Anda bekerja dari terminal dengan perintah plaintext</h1>
-    <p data-calm>Saat ini baris perintah adalah aplikasi Plaintext yang paling lengkap, mencakup semuanya mulai dari mendaftar dan berbagi brankas hingga agen dan impor, dan baris perintah menyimpan kunci rahasia serta sesi Anda di keychain sistem operasi.</p>
+    <p data-calm>Baris perintah mencakup semuanya mulai dari mendaftar dan berbagi brankas hingga agen dan impor, dan menyimpan kunci rahasia serta sesi Anda di keychain sistem operasi.</p>
   </div>
   <nav class="toc" aria-label="Dokumentasi">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> mencetak kunci rahasia Anda satu kali dan juga menyimpan info masuk untuk akun baru itu di brankas Pribadi, berisi kata sandi dan kunci rahasia, seperti item akun milik 1Password sendiri. Simpan juga kunci rahasia di luar brankas, karena salinan di dalamnya tidak bisa membuka brankas itu.</p>
+<p><code>signup</code> mencetak kunci rahasia Anda satu kali dan juga menyimpan info masuk untuk akun baru itu di brankas akun, berisi kata sandi dan kunci rahasia, seperti item akun milik 1Password sendiri. Simpan juga kunci rahasia di luar brankas, karena salinan di dalamnya tidak bisa membuka brankas itu.</p>
 
 <h2 id="accounts">Beberapa akun</h2>
 <p>Anda bisa memiliki akun di beberapa server, misalnya server keluarga dan server kantor. Setiap <code>signup</code> atau <code>signin</code> menambahkan akun dan menjadikannya default. <code>plaintext account ls</code> mencantumkannya, <code>plaintext account use NAME</code> berpindah akun, dan <code>--account alice@vault.example.com</code> (atau <code>PLAINTEXT_ACCOUNT</code>) memilih satu akun untuk satu perintah. <code>plaintext account delete</code> menghapus akun dari servernya secara permanen, setelah meminta kata sandi dan nama pengguna Anda; brankas yang Anda bagikan tetap ada pada anggota lainnya.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Membuka dan mengunci</h2>
 <p>Kunci rahasia dan sesi Anda yang terbuka tersimpan di keychain OS: Keychain macOS, Credential Manager Windows, atau Secret Service Linux. Di mesin tanpa keychain, <code>PLAINTEXT_KEYCHAIN=file</code> menyimpannya di file 0600 sebagai gantinya.</p>
 <ul>
-<li><strong>Per terminal.</strong> Buka kunci berlaku selama 12 jam, dan di macOS serta Linux hanya di terminal tempat Anda membukanya, seperti <code>sudo</code>. Perintah tanpa terminal, seperti skrip, tugas latar belakang, atau apa pun yang dijalankan alat AI, tidak dapat memakainya dan sebaiknya memakai <a href="/id/docs/agents/">kunci agen</a>. Di Windows, untuk saat ini sesi dipakai bersama oleh semua program milik pengguna Anda.</li>
+<li><strong>Per terminal.</strong> Buka kunci berlaku selama 12 jam, dan di macOS serta Linux hanya di terminal tempat Anda membukanya, seperti <code>sudo</code>. Perintah tanpa terminal, seperti skrip, tugas latar belakang, atau apa pun yang dijalankan alat AI, tidak dapat memakainya dan sebaiknya memakai <a href="/id/docs/agents/">kunci agen</a>. Di Windows, sesi dipakai bersama oleh semua program milik pengguna Anda.</li>
 <li><strong>Mengunci.</strong> <code>plaintext lock</code> juga mengakhiri sesi di server, kecuali sesi milik kunci keamanan, yang tetap terikat pada kunci keamanan itu.</li>
 <li><strong>Sesi.</strong> <code>plaintext sessions</code> mencantumkan sesi perangkat Anda, dan <code>--end</code> mengeluarkan salah satunya.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Ini berfungsi di macOS, Windows, dan Linux. Membangun dari kode sumber di Linux memerlukan libudev dan pkg-config, dan pengguna Anda memerlukan akses ke <code>/dev/hidraw*</code>, yang diberikan systemd kepada siapa pun yang sedang masuk di komputer itu. <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> memuat detail untuk Windows dan kunci keamanan lama.</p>
 
 <h3 id="signin-keys">Kunci keamanan untuk masuk</h3>
-<p><code>plaintext signin-key add NAME</code> menjadikan kunci keamanan yang tercolok sebagai syarat untuk masuk ke akun Anda di perangkat baru, selain kata sandi dan kunci rahasia, sehingga kata sandi dan kunci rahasia yang dicuri tidak cukup. Perintah ini menampilkan sepuluh kode pemulihan satu kali, yang sebaiknya Anda simpan terpisah dari kunci keamanan Anda. Baris perintah dan ekstensi meminta kunci keamanan itu sendiri; aplikasi membuka halaman di server Anda yang meminta kunci keamanan di browser, dan di sana Anda sebaiknya hanya menyetujui proses masuk yang baru saja Anda mulai sendiri. <code>plaintext signin-key direct-only on</code> menonaktifkan halaman itu untuk akun Anda. Enkripsinya tidak berubah: kunci keamanan ini menjaga siapa yang mendapat sesi, tidak pernah kunci brankas.</p>
+<p><code>plaintext signin-key add NAME</code> menjadikan kunci keamanan yang tercolok sebagai syarat untuk masuk ke akun Anda di perangkat baru, selain kata sandi dan kunci rahasia, sehingga kata sandi dan kunci rahasia yang dicuri tidak cukup. Perintah ini menampilkan sepuluh kode pemulihan satu kali, yang sebaiknya Anda simpan terpisah dari kunci keamanan Anda. Baris perintah, ekstensi, dan aplikasi langsung meminta kunci keamanan itu. Jika tidak bisa, terbuka halaman di server Anda yang meminta kunci keamanan di browser, dan di sana Anda sebaiknya hanya menyetujui proses masuk yang baru saja Anda mulai sendiri. <code>plaintext signin-key direct-only on</code> menonaktifkan halaman itu untuk akun Anda. Enkripsinya tidak berubah: kunci keamanan ini menjaga siapa yang mendapat sesi, tidak pernah kunci brankas.</p>
 
 <h2 id="secrets">Menjauhkan rahasia dari argumen</h2>
 <p><code>--password</code>, <code>--totp</code>, dan <code>--concealed LABEL</code> tanpa nilai akan meminta rahasianya, atau, jika stdin disalurkan lewat pipe, membaca satu baris untuk masing-masing sesuai urutan itu, karena pengguna lain di komputer tersebut bisa melihat argumen sebuah perintah.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Akun</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Setiap perintah memiliki <code>--help</code>. Saat Anda mengganti kata sandi dengan <code>plaintext passwd</code>, perbarui juga info masuk yang tersimpan di brankas Pribadi Anda, karena info masuk itu tidak diperbarui secara otomatis.</p>
+<p>Setiap perintah memiliki <code>--help</code>. Saat Anda mengganti kata sandi dengan <code>plaintext passwd</code>, perbarui juga info masuk yang tersimpan di brankas akun Anda, karena info masuk itu tidak diperbarui secara otomatis.</p>
     <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/extension/">&larr; Ekstensi</a><a href="/id/docs/sharing/">Berbagi &rarr;</a></nav>
   </article>
 </main>

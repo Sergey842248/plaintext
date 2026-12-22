@@ -98,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; command line</p>
     <h1 data-calm>Your vault works from the terminal with the plaintext command</h1>
-    <p data-calm>The command line is the most complete Plaintext client today, covering everything from signing up and sharing vaults to agents and imports, and it keeps your Secret Key and session in the operating system's keychain.</p>
+    <p data-calm>The command line covers everything from signing up and sharing vaults to agents and imports, and keeps your Secret Key and session in the operating system's keychain.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -164,7 +164,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> prints your Secret Key once and also saves a login for the new account in its Personal vault, holding the password and Secret Key, like 1Password's own account item. Keep the Secret Key outside the vault too, since a copy inside can't open it.</p>
+<p><code>signup</code> prints your Secret Key once and also saves a login for the new account in its Account vault, holding the password and Secret Key, like 1Password's own account item. Keep the Secret Key outside the vault too, since a copy inside can't open it.</p>
 
 <h2 id="accounts">Several accounts</h2>
 <p>You can have accounts on several servers, such as your family's and a work one. Each <code>signup</code> or <code>signin</code> adds an account and makes it the default. <code>plaintext account ls</code> lists them, <code>plaintext account use NAME</code> switches, and <code>--account alice@vault.example.com</code> (or <code>PLAINTEXT_ACCOUNT</code>) picks one for a single command. <code>plaintext account delete</code> deletes the account from its server for good, after asking for your password and username; vaults you share stay with the others.</p>
@@ -172,7 +172,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Unlocking and locking</h2>
 <p>Your Secret Key and unlocked session live in the OS keychain: the macOS Keychain, Windows Credential Manager or the Linux Secret Service. On machines without a keychain, <code>PLAINTEXT_KEYCHAIN=file</code> keeps them in 0600 files instead.</p>
 <ul>
-<li><strong>Per terminal.</strong> Unlocking lasts 12 hours, and on macOS and Linux only in the terminal you unlocked in, like <code>sudo</code>. A command with no terminal, such as a script, a background job or anything an AI tool runs, can't use it and should use an <a href="/docs/agents/">agent key</a>. On Windows the session is shared by all of your user's programs for now.</li>
+<li><strong>Per terminal.</strong> Unlocking lasts 12 hours, and on macOS and Linux only in the terminal you unlocked in, like <code>sudo</code>. A command with no terminal, such as a script, a background job or anything an AI tool runs, can't use it and should use an <a href="/docs/agents/">agent key</a>. On Windows the session is shared by all of your user's programs.</li>
 <li><strong>Locking.</strong> <code>plaintext lock</code> ends the session on the server too, except a security key's, which stays with the key.</li>
 <li><strong>Sessions.</strong> <code>plaintext sessions</code> lists your devices' sessions, and <code>--end</code> signs one out.</li>
 </ul>
@@ -182,7 +182,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>This works on macOS, Windows and Linux. Building from source on Linux needs libudev and pkg-config, and your user needs access to <code>/dev/hidraw*</code>, which systemd gives to whoever is logged in at the computer. The <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> has the details for Windows and older keys.</p>
 
 <h3 id="signin-keys">A security key to sign in</h3>
-<p><code>plaintext signin-key add NAME</code> makes the key plugged in one that signing in to your account on a new device needs, on top of your password and Secret Key, so a stolen password and Secret Key aren't enough. It shows ten recovery codes once, which you should keep apart from your keys. The command line and the extension ask the key themselves; the apps open a page on your server that asks the key in the browser, and you should approve there only a sign-in you just started yourself. <code>plaintext signin-key direct-only on</code> turns that page off for your account. Encryption doesn't change: the key guards who gets a session, never the vault keys.</p>
+<p><code>plaintext signin-key add NAME</code> makes the key plugged in one that signing in to your account on a new device needs, on top of your password and Secret Key, so a stolen password and Secret Key aren't enough. It shows ten recovery codes once, which you should keep apart from your keys. The command line, the extension and the apps ask the key themselves. Where one can't, it opens a page on your server that asks the key in the browser, and you should approve there only a sign-in you just started yourself. <code>plaintext signin-key direct-only on</code> turns that page off for your account. Encryption doesn't change: the key guards who gets a session, never the vault keys.</p>
 
 <h2 id="secrets">Keeping secrets out of arguments</h2>
 <p><code>--password</code>, <code>--totp</code> and <code>--concealed LABEL</code> without a value ask for the secret, or, when stdin is piped, read one line each in that order, because other users of the computer can see a command's arguments.</p>
@@ -202,7 +202,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Account</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Each command has <code>--help</code>. When you change your password with <code>plaintext passwd</code>, update the login saved in your Personal vault too, since it isn't updated for you.</p>
+<p>Each command has <code>--help</code>. When you change your password with <code>plaintext passwd</code>, update the login saved in your Account vault too, since it isn't updated for you.</p>
     <nav class="next" aria-label="Previous and next"><a href="/docs/extension/">&larr; Extension</a><a href="/docs/sharing/">Sharing &rarr;</a></nav>
   </article>
 </main>

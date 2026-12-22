@@ -124,7 +124,7 @@ plaintext vault revoke Family carol</code></pre>
 <li><strong>Wygaśnięcie</strong> sprawia, że po tym czasie członek jest traktowany jak usunięty, a pierwsze urządzenie właściciela, które potem się zsynchronizuje, faktycznie zmienia klucz.</li>
 <li><strong>Opuszczanie.</strong> Każdy z listy może opuścić sejf poleceniem <code>plaintext vault leave</code>.</li>
 </ul>
-<p>Twojego sejfu osobistego, tworzonego przy rejestracji, nie da się udostępnić, bo zawiera dane logowania do samego konta, podobnie jak nie da się udostępnić sejfu Private w 1Password.</p>
+<p>Dane logowania do samego konta są w sejfie konta, którego nie da się udostępnić, podobnie jak nie da się udostępnić sejfu Private w 1Password. Twój sejf osobisty, tworzony przy rejestracji, można udostępniać jak każdy inny.</p>
 
 <h2 id="verifying">Weryfikacja osób</h2>
 <p>Klient przypina klucze danej osoby, gdy zobaczy je po raz pierwszy, i odrzuca każdą późniejszą zmianę, a przypięcia synchronizują się w Twoim zaszyfrowanym zbiorze kluczy. Aby mieć pewność, że pierwsze klucze naprawdę należały do tej osoby, porównajcie odciski kluczy, cztery grupy po sześć znaków, osobiście lub kodem QR, i oznacz je jako zweryfikowane poleceniem <code>plaintext user verify NAME --yes</code> albo przypnij na nowo kogoś, czyj klucz podmienił serwer, za pomocą <code>--fingerprint</code> i odcisku, który ta osoba Ci przeczyta. Zaproszenie robi to za Ciebie: kod zawiera sekret, którym nowe konto potwierdza swoje klucze, więc urządzenia zapraszającego mogą sprawdzić klucze nowej osoby bez ufania serwerowi, a klient nowej osoby sprawdza odcisk klucza zapraszającego na podstawie kodu. Aplikacje pokazują „niezweryfikowany” przy każdym, kto nie został zweryfikowany, wszędzie tam, gdzie ma to znaczenie.</p>

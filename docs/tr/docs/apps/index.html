@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone ve iPad</th><td>SwiftUI; Otomatik Doldur için kimlik bilgisi sağlayıcısı ve geçiş anahtarı sağlayıcısıyla</td><td>Face ID ya da Touch ID, hesap anahtarını Anahtar Zinciri’nden serbest bırakır</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI; Safari uzantısını ve Otomatik Doldur sağlayıcısını barındırır</td><td>Anahtar Zinciri üzerinden Touch ID ya da Mac’in parolası</td></tr>
 <tr><th scope="row">Android</th><td>Compose; bir otomatik doldurma hizmetiyle ve Android 14 ve sonrasında bir Credential Manager geçiş anahtarı sağlayıcısıyla</td><td>BiometricPrompt ve Android Keystore üzerinden güçlü bir parmak izi ya da yüz doğrulaması</td></tr>
-<tr><th scope="row">Linux ve Windows</th><td>yerel masaüstü uygulamaları <a href="/tr/#download">her sürümle</a> birlikte gelir, komut satırı da çalışır</td><td>Komut satırı için Linux’ta Secret Service, Windows’ta Credential Manager</td></tr>
+<tr><th scope="row">Linux ve Windows</th><td>yerel masaüstü uygulamaları <a href="/tr/#download">her sürümle</a> birlikte gelir, komut satırı da çalışır</td><td>Windows’ta Windows Hello, Linux’ta parmak izi ya da yüz</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Kaydolma ve cihaz ekleme</h2>
-<p>Kaydolduğunuzda gizli anahtarınız cihazda oluşturulur ve size bir acil durum kiti verilir: QR kodlu, yazdırılabilir bir PDF ve onsuz hiçbir şeyin kurtarılamayacağını açıkça söyleyen bir uyarı. Uygulama ayrıca kişisel kasasına hesap için bir giriş bilgisi kaydeder; bu öğe parolayı, gizli anahtarı ve kiti içerir ve diğer her öğe gibi mühürlüdür. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz. Bu kasa hesabın kendi giriş bilgisini tuttuğu için uygulamalar onu hiçbir zaman kimseyle paylaşmaz.</p>
+<p>Kaydolduğunuzda gizli anahtarınız cihazda oluşturulur ve size bir acil durum kiti verilir: QR kodlu, yazdırılabilir bir PDF ve onsuz hiçbir şeyin kurtarılamayacağını açıkça söyleyen bir uyarı. Uygulama ayrıca hesap kasasına hesap için bir giriş bilgisi kaydeder; bu öğe parolayı, gizli anahtarı ve kiti içerir ve diğer her öğe gibi mühürlüdür. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz. Hesap kasası hesabın kendi giriş bilgisini tuttuğu için uygulamalar onu hiçbir zaman kimseyle paylaşmaz.</p>
 <p>Bir cihaz eklemek için ona sunucu adresini, gizli anahtarınızı ve parolanızı verirsiniz. Yepyeni bir cihaz her zaman gizli anahtara ihtiyaç duyar; çalınan bir parolanın tek başına hesabınızı hiçbir yerde açamamasını sağlayan da budur.</p>
 
 <h2 id="unlock">Kilit açma</h2>
@@ -148,7 +148,7 @@
 <li>Ayarlar’dan şifrelenmemiş Bitwarden JSON biçiminde dışa aktarma.</li>
 <li>Hesap bölümünde Plaintext Cloud planınız ve mağazanın izin verdiği yerlerde abone olma seçeneği.</li>
 </ul>
-<p>PARITY.md, 1Password ile karşılaştırarak uygulamalarda neyin tamamlandığını ve neyin henüz gelmediğini özellik özellik listeler.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> her özelliği ve o özelliğe sahip uygulamaları listeler.</p>
     <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/self-hosting/">&larr; Kendi sunucunuzda barındırma</a><a href="/tr/docs/extension/">Uzantı &rarr;</a></nav>
   </article>
 </main>

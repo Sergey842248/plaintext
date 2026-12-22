@@ -124,7 +124,7 @@ plaintext vault revoke Family carol</code></pre>
 <li><strong>Thời hạn</strong> khiến một thành viên được tính là đã bị gỡ sau thời điểm đó, và thiết bị của chủ sở hữu đầu tiên đồng bộ sau đó sẽ thực sự thay khóa.</li>
 <li><strong>Rời đi.</strong> Bất kỳ ai có tên trong danh sách đều có thể rời một kho bằng <code>plaintext vault leave</code>.</li>
 </ul>
-<p>Kho cá nhân của bạn, được tạo khi đăng ký, không thể chia sẻ, vì nó chứa thông tin đăng nhập của chính tài khoản bạn, giống như kho Private của 1Password cũng không thể chia sẻ.</p>
+<p>Thông tin đăng nhập của chính tài khoản bạn nằm trong kho tài khoản, kho này không thể chia sẻ, giống như kho Private của 1Password cũng không thể chia sẻ. Kho cá nhân của bạn, được tạo khi đăng ký, có thể chia sẻ như mọi kho khác.</p>
 
 <h2 id="verifying">Xác minh mọi người</h2>
 <p>Ứng dụng ghim khóa của một người ngay lần đầu thấy chúng và từ chối mọi thay đổi về sau, và các khóa đã ghim được đồng bộ trong chùm khóa đã mã hóa của bạn. Để chắc chắn những khóa đầu tiên thực sự là của người đó, hãy so sánh dấu vân tay khóa, gồm bốn nhóm sáu ký tự, khi gặp trực tiếp hoặc bằng mã QR, rồi đánh dấu là đã xác minh bằng <code>plaintext user verify NAME --yes</code>, hoặc ghim lại một người mà máy chủ đã tráo khóa bằng <code>--fingerprint</code> cùng dấu vân tay khóa mà họ đọc cho bạn. Lời mời làm việc này thay bạn: mã mời mang một bí mật, và tài khoản mới dùng nó để chứng minh khóa của mình, nên thiết bị của người mời có thể kiểm tra khóa của người mới mà không cần tin máy chủ, và ứng dụng của người mới kiểm tra dấu vân tay khóa của người mời từ mã mời. Các ứng dụng hiển thị “chưa xác minh” cạnh bất kỳ ai chưa được xác minh ở mọi nơi cần thiết.</p>

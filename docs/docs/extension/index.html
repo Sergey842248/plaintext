@@ -94,7 +94,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, the same core|eTLD+1 matching|https logins never fill on http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; extension</p>
     <h1 data-calm>The extension fills your logins in Chrome and Firefox</h1>
@@ -114,13 +114,13 @@
   </nav>
   <article>
 <h2 id="status">Status</h2>
-<p>The extension is <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">on the Chrome Web Store</a>, which Brave and other Chromium browsers install from too, and <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">on Edge Add-ons</a> for Microsoft Edge. The Firefox version is waiting for Mozilla's review on Firefox Add-ons. You sign in to it with an account you already have, since the extension doesn't create accounts. On the Mac, Safari gets the same extension inside the Plaintext app.</p>
+<p>The extension is <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">on the Chrome Web Store</a>, which Brave and other Chromium browsers install from too, and <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">on Edge Add-ons</a> for Microsoft Edge. The Firefox version is waiting for Mozilla's review on Firefox Add-ons. You can create an account in it or sign in to one you already have. On the Mac, Safari gets the same extension inside the Plaintext app.</p>
 
 <h2 id="filling">Filling</h2>
 <ul>
 <li><strong>Matching.</strong> A login is offered on the same registrable domain as the one it's saved for, using a bundled Public Suffix List, or only on the exact host when the item asks for that. An <code>https://</code> login is never offered to a plain <code>http://</code> page.</li>
-<li><strong>Where fills happen.</strong> A fill goes only into the tab's top frame, never into frames. The extension takes the page's address from the browser, never from the page, and a form that sends the password to another site gets nothing unless the login is saved for that site too, checked against the form's action and every submit button's target.</li>
-<li><strong>When fills happen.</strong> Secrets reach a page only when you pick a login in the popup or press the fill shortcut. The small mark in login fields just opens the popup, so a page can't restyle or cover the thing that fills.</li>
+<li><strong>Where fills happen.</strong> A fill goes into the tab's top frame or, when that has no login form, a frame from the page's own address, never another site's frame. The extension takes the page's address from the browser, never from the page, and a form that sends the password to another site gets nothing unless the login is saved for that site too, checked against the form's action and every submit button's target.</li>
+<li><strong>When fills happen.</strong> The extension offers your saved logins in the page's login fields, in a frame of its own that the page can't read. Secrets reach the page when you pick a login there or in the popup, or press the fill shortcut. When one login is clearly meant, the extension also signs in with it by itself, unless you turn that off in its settings.</li>
 <li><strong>Saving.</strong> After you submit a login form, the toolbar button shows a badge and the popup asks whether to save the login or update its password. The page sees nothing either way. New logins go to the account's default vault.</li>
 </ul>
 

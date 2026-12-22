@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Een agent aanmaken</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Dit maakt het account aan, pint en verifieert het voor je, geeft het toegang tot de kluis en toont eenmalig de 256-bits sleutel <code>ptk_…</code>. Toegang geldt per kluis, met een rol en een vervaldatum, en wordt afgedwongen met sleutels, want een agent krijgt alleen de sleutels van kluizen waar hij lid van is. Agents kunnen geen kluizen aanmaken, geen personen uitnodigen en geen andere agents aanmaken, en jij of een beheerder kan een agent direct uitschakelen met <code>plaintext user disable</code>.</p>
+<p>Dit maakt het account aan, pint en verifieert het voor je, geeft het toegang tot de kluis en toont eenmalig de 256-bits sleutel <code>ptk_…</code>. Toegang geldt per kluis, met een rol en een vervaldatum, en wordt afgedwongen met sleutels, want een agent krijgt alleen de sleutels van kluizen waar hij lid van is. Een agent kan geen personen uitnodigen, en een subagent die hij aanmaakt krijgt nooit meer toegang dan hijzelf heeft. Jij of een beheerder kan een agent direct uitschakelen met <code>plaintext user disable</code>.</p>
 <p>Een agent vertrouwt alleen zijn eigenaar: hij accepteert een kluis alleen als jij een versie van de ledenlijst van die kluis hebt ondertekend. Een server kan hem dus geen zelfgemaakte kluis voorschotelen om hem geheimen te voeren of de wachtwoorden te verzamelen die hij genereert.</p>
 
 <h2 id="run">Geheimen gebruiken zonder ze te zien</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">tool</th><th scope="col">wat het doet</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Kluizen en items zoeken.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Kluizen en items zoeken.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>De niet-geheime velden van een item lezen; wachtwoorden, verborgen velden, sleutels, kaartnummers en notities komen terug als <code>pt://</code>-verwijzingen.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Een commando uitvoeren met geheimen in de omgeving, waarbij de platte, base64- en procent-gecodeerde vormen uit de uitvoer worden gewist.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Een wachtwoord genereren en teruggeven.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Een nieuwe login opslaan; met <code>generate=true</code> bewaart het een gegenereerd wachtwoord dat het model nooit ziet.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Een cryptowallet aanmaken (EVM, Bitcoin, Solana, TON en nog 16 andere chains) en in een kluis opslaan; het model krijgt de adressen en een <code>pt://</code>-verwijzing, nooit de herstelzin of een sleutel.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Elke tag tonen met het aantal items dat hem heeft, en waar de agent mag bewerken, een tag op elk item hernoemen (naar een bestaande tag voegt de twee samen) of verwijderen.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Vindt items die op duplicaten lijken, zonder een waarde te tonen.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Wijzigt een item of voegt duplicaten samen waar de agent mag bewerken, en verplaatst items naar een andere kluis of naar Recent verwijderd waar hij ook mag verwijderen.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Maakt een kluis om items in te ordenen, die de eigenaar ook ziet en beheert.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Maakt een sleutel voor een subagent die alleen de items kan lezen die voor hem zijn gekozen. De sleutel gaat naar de sleutelhanger of een bestand, en het model ziet hem nooit.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>De items noemen met zwakke, hergebruikte of gelekte wachtwoorden, <code>http://</code>-adressen of zonder eenmalige code, op elk toegangsniveau, ook bij alleen namen. Het geeft alleen aan welke controles een item niet doorstaat, nooit een waarde.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>De eigenaar om toegang vragen; het verzoek komt in diens inbox terecht en verloopt na zeven dagen.</td></tr>
 </tbody>

@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone i iPad</th><td>SwiftUI, z dostawcą danych logowania do Autouzupełniania i dostawcą kluczy dostępu</td><td>Face ID lub Touch ID uwalnia klucz konta z pęku kluczy</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, z rozszerzeniem Safari i dostawcą Autouzupełniania</td><td>Touch ID lub hasło Maca, przez pęk kluczy</td></tr>
 <tr><th scope="row">Android</th><td>Compose, z usługą autouzupełniania, a na Androidzie 14 i nowszym także z dostawcą kluczy dostępu w Credential Manager</td><td>silny odcisk palca lub twarz przez BiometricPrompt i Android Keystore</td></tr>
-<tr><th scope="row">Linux i Windows</th><td>natywne aplikacje desktopowe pojawiają się z <a href="/pl/#download">każdym wydaniem</a>, działa też wiersz poleceń</td><td>Secret Service na Linuksie i Menedżer poświadczeń na Windows dla wiersza poleceń</td></tr>
+<tr><th scope="row">Linux i Windows</th><td>natywne aplikacje desktopowe pojawiają się z <a href="/pl/#download">każdym wydaniem</a>, działa też wiersz poleceń</td><td>Windows Hello w systemie Windows, odcisk palca lub twarz w systemie Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Rejestracja i dodawanie urządzeń</h2>
-<p>Rejestracja tworzy tajny klucz na urządzeniu i daje Ci zestaw awaryjny, czyli PDF do wydrukowania z kodem QR, wraz z jasnym ostrzeżeniem, że bez niego niczego nie da się odzyskać. Aplikacja zapisuje też w sejfie osobistym dane logowania do konta, z hasłem, tajnym kluczem i zestawem, zapieczętowane jak każdy inny element. Przechowuj tajny klucz także poza sejfem, bo kopia w środku nie może go otworzyć. Ponieważ ten sejf zawiera dane logowania do samego konta, aplikacje nigdy nikomu go nie udostępniają.</p>
+<p>Rejestracja tworzy tajny klucz na urządzeniu i daje Ci zestaw awaryjny, czyli PDF do wydrukowania z kodem QR, wraz z jasnym ostrzeżeniem, że bez niego niczego nie da się odzyskać. Aplikacja zapisuje też w sejfie konta dane logowania do konta, z hasłem, tajnym kluczem i zestawem, zapieczętowane jak każdy inny element. Przechowuj tajny klucz także poza sejfem, bo kopia w środku nie może go otworzyć. Ponieważ sejf konta zawiera dane logowania do samego konta, aplikacje nigdy nikomu go nie udostępniają.</p>
 <p>Aby dodać urządzenie, podajesz mu adres serwera, tajny klucz i hasło. Zupełnie nowe urządzenie zawsze potrzebuje tajnego klucza i właśnie dlatego samo skradzione hasło nigdzie nie otworzy Twojego konta.</p>
 
 <h2 id="unlock">Odblokowywanie</h2>
@@ -148,7 +148,7 @@
 <li>Eksport do niezaszyfrowanego pliku JSON w formacie Bitwarden w Ustawieniach.</li>
 <li>Twój plan Plaintext Cloud w sekcji Konto, z możliwością wykupienia subskrypcji tam, gdzie pozwala na to sklep.</li>
 </ul>
-<p>PARITY.md wymienia funkcja po funkcji, co już działa w aplikacjach, a co dopiero się pojawi, w porównaniu z 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> wymienia każdą funkcję i aplikacje, które ją mają.</p>
     <nav class="next" aria-label="Poprzednia i następna strona"><a href="/pl/docs/self-hosting/">&larr; Własny serwer</a><a href="/pl/docs/extension/">Rozszerzenie &rarr;</a></nav>
   </article>
 </main>

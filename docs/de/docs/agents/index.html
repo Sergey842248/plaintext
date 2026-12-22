@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Einen Agenten erstellen</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Das erstellt das Konto, pinnt und verifiziert es für dich, gibt ihm Zugriff auf den Tresor und zeigt seinen 256-Bit-Schlüssel <code>ptk_…</code> einmal an. Der Zugriff gilt pro Tresor, mit einer Rolle und einem Ablaufdatum, und wird durch Schlüssel durchgesetzt, denn ein Agent erhält immer nur die Schlüssel der Tresore, in denen er Mitglied ist. Agenten können keine Tresore erstellen, keine Personen einladen und keine anderen Agenten erstellen, und du oder ein Admin kann einen Agenten mit <code>plaintext user disable</code> sofort deaktivieren.</p>
+<p>Das erstellt das Konto, pinnt und verifiziert es für dich, gibt ihm Zugriff auf den Tresor und zeigt seinen 256-Bit-Schlüssel <code>ptk_…</code> einmal an. Der Zugriff gilt pro Tresor, mit einer Rolle und einem Ablaufdatum, und wird durch Schlüssel durchgesetzt, denn ein Agent erhält immer nur die Schlüssel der Tresore, in denen er Mitglied ist. Ein Agent kann keine Personen einladen, und ein Unteragent, den er erstellt, bekommt nie mehr Zugriff als er selbst. Du oder ein Admin kann einen Agenten mit <code>plaintext user disable</code> sofort deaktivieren.</p>
 <p>Ein Agent vertraut nur seinem Eigentümer: Er akzeptiert einen Tresor nur, wenn du irgendeine Version der Mitgliederliste dieses Tresors signiert hast. So kann ihm ein Server keinen selbst gebauten Tresor zeigen, um ihm Geheimnisse unterzuschieben oder die Passwörter einzusammeln, die der Agent generiert.</p>
 
 <h2 id="run">Geheimnisse nutzen, ohne sie zu sehen</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">Tool</th><th scope="col">Was es tut</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Tresore und Einträge finden.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Tresore und Einträge finden.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Die nicht geheimen Felder eines Eintrags lesen; Passwörter, verborgene Felder, Schlüssel, Kartennummern und Notizen kommen als <code>pt://</code>-Verweise zurück.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Einen Befehl mit Geheimnissen in seiner Umgebung ausführen; ihre Klartext-, Base64- und Prozent-kodierten Formen werden aus der Ausgabe entfernt.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Ein Passwort generieren und zurückgeben.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Ein neues Login speichern; mit <code>generate=true</code> speichert es ein generiertes Passwort, das das Modell nie sieht.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Eine Krypto-Wallet erstellen (EVM, Bitcoin, Solana, TON und 16 weitere Chains) und in einem Tresor speichern; das Modell bekommt ihre Adressen und einen <code>pt://</code>-Verweis, nie die Wiederherstellungsphrase oder einen Schlüssel.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Jeden Tag mit der Anzahl der Einträge auflisten, die ihn tragen, und dort, wo der Agent bearbeiten darf, einen Tag in allen Einträgen umbenennen (die Umbenennung in einen vorhandenen Tag führt beide zusammen) oder entfernen.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Findet Einträge, die wie Duplikate aussehen, ohne einen Wert zu zeigen.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Ändert Einträge oder führt Duplikate zusammen, wo der Agent bearbeiten darf, und verschiebt Einträge in einen anderen Tresor oder in „Zuletzt gelöscht“, wo er auch löschen darf.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Erstellt einen Tresor zum Einsortieren von Einträgen, den auch der Eigentümer sieht und verwaltet.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Erstellt einen Schlüssel für einen Unteragenten, der nur die für ihn ausgewählten Einträge lesen kann. Der Schlüssel kommt in den Schlüsselbund oder eine Datei, und das Modell sieht ihn nie.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Die Einträge mit schwachen, mehrfach verwendeten oder kompromittierten Passwörtern, <code>http://</code>-Adressen oder ohne Einmalcode nennen, auf jeder Zugriffsstufe, auch bei „Nur Namen“. Es gibt nur an, welche Prüfungen ein Eintrag nicht besteht, nie einen Wert.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Den Eigentümer um Zugriff bitten; die Anfrage landet in seinem Posteingang und läuft nach sieben Tagen ab.</td></tr>
 </tbody>

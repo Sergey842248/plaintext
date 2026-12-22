@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone dan iPad</th><td>SwiftUI, dengan penyedia kredensial Isi Otomatis dan penyedia kunci sandi</td><td>Face ID atau Touch ID melepaskan kunci akun dari Keychain</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, yang menjadi wadah ekstensi Safari dan penyedia Isi Otomatis</td><td>Touch ID atau kata sandi Mac, melalui Keychain</td></tr>
 <tr><th scope="row">Android</th><td>Compose, dengan layanan Isi Otomatis dan, di Android 14 dan yang lebih baru, penyedia kunci sandi Credential Manager</td><td>sidik jari atau wajah dengan keamanan kuat melalui BiometricPrompt dan Android Keystore</td></tr>
-<tr><th scope="row">Linux dan Windows</th><td>aplikasi desktop native disertakan di <a href="/id/#download">setiap rilis</a>, dan baris perintah juga berfungsi</td><td>Secret Service di Linux dan Credential Manager di Windows untuk baris perintah</td></tr>
+<tr><th scope="row">Linux dan Windows</th><td>aplikasi desktop native disertakan di <a href="/id/#download">setiap rilis</a>, dan baris perintah juga berfungsi</td><td>Windows Hello di Windows, sidik jari atau wajah di Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Mendaftar dan menambahkan perangkat</h2>
-<p>Saat mendaftar, kunci rahasia Anda dibuat di perangkat dan Anda mendapat Kit Darurat, yaitu PDF yang bisa dicetak dengan kode QR, beserta peringatan yang jelas bahwa tanpa kit itu tidak ada yang bisa dipulihkan. Aplikasi juga menyimpan info masuk untuk akun tersebut di brankas Pribadi, berisi kata sandi, kunci rahasia, dan kit-nya, yang disegel seperti item lainnya. Simpan juga kunci rahasia di luar brankas, karena salinan di dalamnya tidak bisa membuka brankas itu. Karena brankas tersebut menyimpan info masuk akun itu sendiri, aplikasi tidak pernah membagikannya kepada siapa pun.</p>
+<p>Saat mendaftar, kunci rahasia Anda dibuat di perangkat dan Anda mendapat Kit Darurat, yaitu PDF yang bisa dicetak dengan kode QR, beserta peringatan yang jelas bahwa tanpa kit itu tidak ada yang bisa dipulihkan. Aplikasi juga menyimpan info masuk untuk akun tersebut di brankas akun, berisi kata sandi, kunci rahasia, dan kit-nya, yang disegel seperti item lainnya. Simpan juga kunci rahasia di luar brankas, karena salinan di dalamnya tidak bisa membuka brankas itu. Karena brankas akun menyimpan info masuk akun itu sendiri, aplikasi tidak pernah membagikannya kepada siapa pun.</p>
 <p>Untuk menambahkan perangkat, Anda memberinya alamat server, kunci rahasia, dan kata sandi Anda. Perangkat yang benar-benar baru selalu memerlukan kunci rahasia, dan itulah yang mencegah kata sandi curian saja membuka akun Anda di mana pun.</p>
 
 <h2 id="unlock">Membuka kunci</h2>
@@ -148,7 +148,7 @@
 <li>Ekspor ke JSON Bitwarden yang tidak terenkripsi dari Pengaturan.</li>
 <li>Paket Plaintext Cloud Anda di bagian Akun, dengan cara berlangganan jika toko aplikasinya mengizinkan.</li>
 </ul>
-<p>PARITY.md mencantumkan, fitur demi fitur, apa yang sudah ada di aplikasi dan apa yang masih akan datang, dibandingkan dengan 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> mencantumkan setiap fitur dan aplikasi yang memilikinya.</p>
     <nav class="next" aria-label="Sebelumnya dan berikutnya"><a href="/id/docs/self-hosting/">&larr; Hosting mandiri</a><a href="/id/docs/extension/">Ekstensi &rarr;</a></nav>
   </article>
 </main>

@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Crea un agente</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Questo comando crea l’account, ne fissa la chiave e lo verifica per te, gli dà accesso alla cassaforte e stampa una sola volta la sua chiave <code>ptk_…</code> a 256 bit. L’accesso è per cassaforte, con un ruolo e una scadenza, ed è imposto dalle chiavi, perché un agente riceve sempre e solo le chiavi delle casseforti di cui fa parte. Gli agenti non possono creare casseforti, invitare persone o creare altri agenti, e tu o un amministratore potete disattivarne uno all’istante con <code>plaintext user disable</code>.</p>
+<p>Questo comando crea l’account, ne fissa la chiave e lo verifica per te, gli dà accesso alla cassaforte e stampa una sola volta la sua chiave <code>ptk_…</code> a 256 bit. L’accesso è per cassaforte, con un ruolo e una scadenza, ed è imposto dalle chiavi, perché un agente riceve sempre e solo le chiavi delle casseforti di cui fa parte. Un agente non può invitare persone, e un agente figlio che crea non ottiene mai più accesso di quanto ne abbia lui. Tu o un amministratore potete disattivare un agente all’istante con <code>plaintext user disable</code>.</p>
 <p>Un agente si fida solo del suo proprietario: accetta una cassaforte solo se hai firmato una qualche versione dell’elenco dei membri di quella cassaforte, quindi un server non può mostrargli una cassaforte creata da sé e passargli segreti o raccogliere le password che genera.</p>
 
 <h2 id="run">Usa i segreti senza vederli</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">strumento</th><th scope="col">cosa fa</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Trova casseforti ed elementi.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Trova casseforti ed elementi.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Legge i campi non segreti di un elemento; password, campi nascosti, chiavi, numeri di carta e note vengono restituiti come riferimenti <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Esegue un comando con i segreti nel suo ambiente, eliminando dall’output le loro forme in chiaro, in base64 e con codifica percentuale.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Genera una password e la restituisce.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Salva un nuovo login; con <code>generate=true</code> conserva una password generata che il modello non vede mai.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Crea un wallet di criptovalute (EVM, Bitcoin, Solana, TON e altre 16 blockchain) e lo salva in una cassaforte; il modello riceve i suoi indirizzi e un riferimento <code>pt://</code>, mai la frase di recupero né una chiave.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Elenca ogni tag con il numero di elementi che lo hanno e, dove l’agente può modificare, rinomina un tag su tutti gli elementi (rinominarlo come un tag esistente unisce i due) oppure lo rimuove.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Trova gli elementi che sembrano duplicati, senza mostrare alcun valore.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Modifica un elemento o unisce i duplicati dove l’agente può modificare, e sposta elementi in un’altra cassaforte o in Eliminati di recente dove può anche eliminare.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Crea una cassaforte in cui riordinare gli elementi, che anche il proprietario vede e gestisce.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Crea una chiave per un agente figlio che può leggere solo gli elementi scelti per lui. La chiave va nel portachiavi o in un file, e il modello non la vede mai.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Indica gli elementi con password deboli, riutilizzate o compromesse, indirizzi <code>http://</code> o senza codice monouso, a ogni livello di accesso, anche in modalità solo nomi. Riporta solo quali controlli un elemento non supera, mai un valore.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Chiede l’accesso al proprietario; la richiesta arriva nella sua posta in arrivo e scade dopo sette giorni.</td></tr>
 </tbody>

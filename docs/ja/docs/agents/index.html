@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">エージェントを作成する</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>このコマンドはアカウントを作成し、ピン留めと確認を代わりに行い、保管庫へのアクセスを与えて、256ビットの<code>ptk_…</code>キーを一度だけ表示します。アクセスは保管庫ごとにロールと有効期限付きで与えられ、鍵によって強制されます。エージェントは自分が参加している保管庫の鍵しか受け取らないからです。エージェントは保管庫の作成、ユーザーの招待、ほかのエージェントの作成はできず、自分か管理者が<code>plaintext user disable</code>ですぐに無効にできます。</p>
+<p>このコマンドはアカウントを作成し、ピン留めと確認を代わりに行い、保管庫へのアクセスを与えて、256ビットの<code>ptk_…</code>キーを一度だけ表示します。アクセスは保管庫ごとにロールと有効期限付きで与えられ、鍵によって強制されます。エージェントは自分が参加している保管庫の鍵しか受け取らないからです。エージェントはユーザーを招待できず、エージェントが作った子エージェントのアクセス権が元のエージェントを超えることはありません。エージェントは、自分か管理者が<code>plaintext user disable</code>ですぐに無効にできます。</p>
 <p>エージェントが信頼するのは所有者だけです。エージェントは、その保管庫のメンバー名簿のいずれかのバージョンに所有者が署名している場合にのみ保管庫を受け入れます。そのため、サーバーが自作の保管庫を見せてシークレットを渡したり、エージェントが生成したパスワードを集めたりすることはできません。</p>
 
 <h2 id="run">シークレットを見ずに使う</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">ツール</th><th scope="col">機能</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>保管庫とアイテムを検索します。</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>保管庫とアイテムを検索します。</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>アイテムの秘密でないフィールドを読み取ります。パスワード、非表示フィールド、鍵、カード番号、メモは<code>pt://</code>参照として返されます。</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>環境変数にシークレットを入れてコマンドを実行し、出力からはシークレットのそのままの形、base64の形、パーセントエンコードされた形を取り除きます。</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>パスワードを生成して返します。</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>新しいログインを保存します。<code>generate=true</code>を指定すると、モデルが一度も見ないパスワードを生成して保存します。</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>暗号資産ウォレット（EVM、Bitcoin、Solana、TONのほか16のチェーン）を作成して保管庫に保存します。モデルが受け取るのはアドレスと<code>pt://</code>参照で、リカバリーフレーズや鍵は決して受け取りません。</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>各タグと、そのタグが付いたアイテムの数を一覧表示します。エージェントが編集できる場所では、すべてのアイテムでタグの名前を変更したり（既存のタグ名に変更すると2つが統合されます）、タグを外したりできます。</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>重複していそうなアイテムを、値を一切表示せずに見つけます。</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>エージェントが編集できる場所では、アイテムを変更したり重複を統合したりし、削除もできる場所では、アイテムを別の保管庫や「最近削除した項目」に移動します。</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>アイテムを整理するための保管庫を作ります。所有者もその保管庫を見て管理できます。</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>選ばれたアイテムだけを読める子エージェントのキーを作ります。キーはキーチェーンかファイルに保存され、モデルがそれを見ることはありません。</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>弱いパスワード、使い回しのパスワード、漏洩したパスワード、<code>http://</code>アドレス、ワンタイムコードの未設定があるアイテムを、どのアクセスレベルでも、名前のみのモードでも挙げます。返すのはアイテムが該当したチェック項目だけで、値は決して返しません。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>所有者にアクセスを申請します。申請は所有者の受信トレイに届き、7日後に期限切れになります。</td></tr>
 </tbody>

@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, ten sam rdzeń|tylko główna ramka|dopasowanie eTLD+1|logowania https nigdy na http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, ten sam rdzeń|dopasowanie eTLD+1|logowania https nigdy na http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentacja</b> &middot; rozszerzenie</p>
     <h1 data-calm>Rozszerzenie wypełnia dane logowania w Chrome i Firefoksie</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Stan</h2>
-<p>Rozszerzenie jest <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">w Chrome Web Store</a>, z którego instalują je także Brave i inne przeglądarki oparte na Chromium, oraz <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">w Edge Add-ons</a> dla Microsoft Edge. Wersja dla Firefoksa czeka na weryfikację Mozilli w Firefox Add-ons. Logujesz się w nim kontem, które już masz, bo rozszerzenie nie tworzy kont. Na Macu Safari dostaje to samo rozszerzenie w aplikacji Plaintext.</p>
+<p>Rozszerzenie jest <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">w Chrome Web Store</a>, z którego instalują je także Brave i inne przeglądarki oparte na Chromium, oraz <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">w Edge Add-ons</a> dla Microsoft Edge. Wersja dla Firefoksa czeka na weryfikację Mozilli w Firefox Add-ons. Możesz w nim utworzyć konto albo zalogować się na to, które już masz. Na Macu Safari dostaje to samo rozszerzenie w aplikacji Plaintext.</p>
 
 <h2 id="filling">Wypełnianie</h2>
 <ul>
 <li><strong>Dopasowanie.</strong> Dane logowania są proponowane w tej samej domenie rejestrowalnej, dla której je zapisano, na podstawie dołączonej Public Suffix List, albo tylko na dokładnie tym samym hoście, gdy element tego wymaga. Dane logowania z <code>https://</code> nigdy nie są proponowane zwykłej stronie <code>http://</code>.</li>
-<li><strong>Gdzie następuje wypełnienie.</strong> Wypełnienie trafia tylko do głównej ramki karty, nigdy do ramek podrzędnych. Rozszerzenie bierze adres strony z przeglądarki, nigdy ze strony, a formularz, który wysyła hasło do innej witryny, nie dostaje nic, chyba że dane logowania są zapisane także dla tamtej witryny, co jest sprawdzane względem atrybutu action formularza i celu każdego przycisku wysyłania.</li>
-<li><strong>Kiedy następuje wypełnienie.</strong> Sekrety trafiają na stronę tylko wtedy, gdy wybierzesz dane logowania w okienku albo naciśniesz skrót wypełniania. Mały znak w polach logowania jedynie otwiera okienko, więc strona nie może przestylizować ani zasłonić tego, co wypełnia.</li>
+<li><strong>Gdzie następuje wypełnienie.</strong> Wypełnienie trafia do głównej ramki karty albo, gdy nie ma w niej formularza logowania, do ramki spod adresu samej strony, nigdy do ramki innej witryny. Rozszerzenie bierze adres strony z przeglądarki, nigdy ze strony, a formularz, który wysyła hasło do innej witryny, nie dostaje nic, chyba że dane logowania są zapisane także dla tamtej witryny, co jest sprawdzane względem atrybutu action formularza i celu każdego przycisku wysyłania.</li>
+<li><strong>Kiedy następuje wypełnienie.</strong> Rozszerzenie podpowiada zapisane dane logowania w polach logowania na stronie, we własnej ramce, której strona nie może odczytać. Sekrety trafiają na stronę, gdy wybierzesz dane logowania tam lub w wyskakującym okienku albo użyjesz skrótu wypełniania. Gdy jasno wiadomo, o które dane chodzi, rozszerzenie także samo się nimi loguje, chyba że wyłączysz to w jego ustawieniach.</li>
 <li><strong>Zapisywanie.</strong> Po wysłaniu formularza logowania przycisk na pasku narzędzi pokazuje plakietkę, a okienko pyta, czy zapisać dane logowania, czy zaktualizować ich hasło. Strona w żadnym wypadku niczego nie widzi. Nowe dane logowania trafiają do domyślnego sejfu konta.</li>
 </ul>
 

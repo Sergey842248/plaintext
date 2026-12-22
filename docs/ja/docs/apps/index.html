@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhoneとiPad</th><td>SwiftUI製で、自動入力の資格情報プロバイダーとパスキープロバイダーを搭載</td><td>Face IDまたはTouch IDで、キーチェーンからアカウントキーを取り出します</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI製で、Safari機能拡張と自動入力プロバイダーを搭載</td><td>キーチェーンを通じた、Touch IDまたはMacのパスワード</td></tr>
 <tr><th scope="row">Android</th><td>Compose製で、自動入力サービスと、Android 14以降ではCredential Managerのパスキープロバイダーを搭載</td><td>BiometricPromptとAndroid Keystoreによる、強力な指紋認証または顔認証</td></tr>
-<tr><th scope="row">LinuxとWindows</th><td>ネイティブのデスクトップアプリを<a href="/ja/#download">各リリース</a>で提供しており、コマンドラインも使えます</td><td>コマンドラインでは、LinuxでSecret Service、Windowsで資格情報マネージャーを使用</td></tr>
+<tr><th scope="row">LinuxとWindows</th><td>ネイティブのデスクトップアプリを<a href="/ja/#download">各リリース</a>で提供しており、コマンドラインも使えます</td><td>WindowsではWindows Hello、Linuxでは指紋または顔</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">登録とデバイスの追加</h2>
-<p>登録すると、デバイス上でシークレットキーが作られ、QRコード付きの印刷できるPDFである緊急キットが渡されます。あわせて、これがなければ何も復旧できないという率直な警告も表示されます。アプリはこのアカウントのログインも個人用保管庫に保存し、パスワード、シークレットキー、緊急キットをほかのアイテムと同じように封印します。保管庫の中のコピーでは保管庫を開けないため、シークレットキーは保管庫の外にも保管してください。この保管庫にはアカウント自身のログインが入っているため、アプリがこの保管庫を誰かと共有することはありません。</p>
+<p>登録すると、デバイス上でシークレットキーが作られ、QRコード付きの印刷できるPDFである緊急キットが渡されます。あわせて、これがなければ何も復旧できないという率直な警告も表示されます。アプリはこのアカウントのログインもアカウント保管庫に保存し、パスワード、シークレットキー、緊急キットをほかのアイテムと同じように封印します。保管庫の中のコピーでは保管庫を開けないため、シークレットキーは保管庫の外にも保管してください。アカウント保管庫にはアカウント自身のログインが入っているため、アプリがこの保管庫を誰かと共有することはありません。</p>
 <p>デバイスを追加するには、サーバーのアドレス、シークレットキー、パスワードを入力します。まったく新しいデバイスでは必ずシークレットキーが必要です。そのおかげで、盗まれたパスワードだけでは、どこからもアカウントを開けません。</p>
 
 <h2 id="unlock">ロック解除</h2>
@@ -148,7 +148,7 @@
 <li>設定から、暗号化されていないBitwarden JSONにエクスポートできます。</li>
 <li>「アカウント」でPlaintext Cloudのプランを確認でき、ストアが許可している場合はそこから購読できます。</li>
 </ul>
-<p>PARITY.mdには、1Passwordと比べて、アプリで実装済みの機能とこれからの機能が、機能ごとにまとめられています。</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a>には、すべての機能と、それを備えたアプリがまとめられています。</p>
     <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/self-hosting/">&larr; セルフホスト</a><a href="/ja/docs/extension/">拡張機能 &rarr;</a></nav>
   </article>
 </main>

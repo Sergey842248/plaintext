@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Utwórz agenta</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>To polecenie tworzy konto, przypina je i weryfikuje za Ciebie, daje mu dostęp do sejfu i jednorazowo wypisuje jego 256-bitowy klucz <code>ptk_…</code>. Dostęp jest nadawany osobno dla każdego sejfu, z rolą i datą wygaśnięcia, a egzekwują go klucze, bo agent dostaje wyłącznie klucze sejfów, do których należy. Agenci nie mogą tworzyć sejfów, zapraszać osób ani tworzyć innych agentów, a Ty lub administrator możecie natychmiast wyłączyć agenta poleceniem <code>plaintext user disable</code>.</p>
+<p>To polecenie tworzy konto, przypina je i weryfikuje za Ciebie, daje mu dostęp do sejfu i jednorazowo wypisuje jego 256-bitowy klucz <code>ptk_…</code>. Dostęp jest nadawany osobno dla każdego sejfu, z rolą i datą wygaśnięcia, a egzekwują go klucze, bo agent dostaje wyłącznie klucze sejfów, do których należy. Agent nie może zapraszać osób, a agent podrzędny, którego utworzy, nigdy nie dostaje szerszego dostępu niż on sam. Ty lub administrator możecie natychmiast wyłączyć agenta poleceniem <code>plaintext user disable</code>.</p>
 <p>Agent ufa tylko swojemu właścicielowi: przyjmuje sejf tylko wtedy, gdy jakaś wersja listy członków tego sejfu nosi Twój podpis, więc serwer nie może pokazać mu sejfu własnej roboty, by podsunąć mu sekrety albo zebrać generowane przez niego hasła.</p>
 
 <h2 id="run">Korzystaj z sekretów, nie widząc ich</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">narzędzie</th><th scope="col">co robi</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Wyszukuje sejfy i elementy.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Wyszukuje sejfy i elementy.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Odczytuje niesekretne pola elementu; hasła, ukryte pola, klucze, numery kart i notatki wracają jako odwołania <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Uruchamia polecenie z sekretami w środowisku i usuwa z jego wyjścia ich zwykłą postać oraz wersje w base64 i w kodowaniu procentowym.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Generuje hasło i je zwraca.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Zapisuje nowe dane logowania; z <code>generate=true</code> zapisuje wygenerowane hasło, którego model nigdy nie widzi.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Tworzy portfel kryptowalutowy (EVM, Bitcoin, Solana, TON i 16 innych sieci) i zapisuje go w sejfie; model dostaje jego adresy i odwołanie <code>pt://</code>, nigdy frazę odzyskiwania ani klucz.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Wypisuje każdy tag z liczbą elementów, które go mają, a tam, gdzie agent może edytować, zmienia nazwę tagu we wszystkich elementach (zmiana na istniejący tag scala oba) albo go usuwa.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Znajduje elementy, które wyglądają na duplikaty, nie pokazując żadnej wartości.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Zmienia element lub scala duplikaty tam, gdzie agent może edytować, a tam, gdzie może też usuwać, przenosi elementy do innego sejfu lub do „Ostatnio usunięte”.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Tworzy sejf do porządkowania elementów, który widzi i którym zarządza także właściciel.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Tworzy klucz dla agenta podrzędnego, który może czytać tylko wybrane dla niego elementy. Klucz trafia do pęku kluczy lub pliku, a model nigdy go nie widzi.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Wskazuje elementy ze słabymi lub powtórzonymi hasłami, hasłami z wycieków, adresami <code>http://</code> albo bez kodu jednorazowego, na każdym poziomie dostępu, także w trybie „tylko nazwy”. Podaje tylko, których testów element nie przechodzi, nigdy żadnej wartości.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Prosi właściciela o dostęp; prośba trafia do jego skrzynki odbiorczej i wygasa po siedmiu dniach.</td></tr>
 </tbody>

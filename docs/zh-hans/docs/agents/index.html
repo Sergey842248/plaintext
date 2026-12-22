@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">创建智能体</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>这会为你创建账户，固定并验证它，授予它访问该保险库的权限，并只打印一次它的 256 位 <code>ptk_…</code> 密钥。访问权限按保险库授予，带有角色和有效期，并由密钥强制执行，因为智能体只会收到它所在保险库的密钥。智能体不能创建保险库、邀请他人或创建其他智能体，你或管理员可以用 <code>plaintext user disable</code> 立即停用它。</p>
+<p>这会为你创建账户，固定并验证它，授予它访问该保险库的权限，并只打印一次它的 256 位 <code>ptk_…</code> 密钥。访问权限按保险库授予，带有角色和有效期，并由密钥强制执行，因为智能体只会收到它所在保险库的密钥。智能体不能邀请他人，它创建的子智能体获得的访问权限也绝不会超过它自己。你或管理员可以用 <code>plaintext user disable</code> 立即停用它。</p>
 <p>智能体只信任它的所有者：只有当你签署过某个保险库成员名单的某个版本时，它才会接受这个保险库，因此服务器无法向它展示一个自己捏造的保险库，借此向它投喂机密或收集它生成的密码。</p>
 
 <h2 id="run">使用机密，却看不到它们</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">工具</th><th scope="col">作用</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>查找保险库和项目。</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>查找保险库和项目。</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>读取项目的非机密字段；密码、隐藏字段、密钥、卡号和备注会以 <code>pt://</code> 引用的形式返回。</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>在环境变量中带着机密运行命令，并从输出中清除这些机密的明文、base64 和百分号编码形式。</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>生成一个密码并返回。</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>保存一条新的登录信息；使用 <code>generate=true</code> 时，会保存一个模型永远看不到的生成密码。</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>创建一个加密货币钱包（EVM、Bitcoin、Solana、TON 以及另外 16 条链），并将其保存到保险库；模型只会得到它的地址和一个 <code>pt://</code> 引用，永远拿不到助记词或任何密钥。</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>列出每个标签及使用它的项目数量；在智能体有编辑权限的地方，可以在所有项目上重命名某个标签（重命名为已有标签时会将两者合并），或将其移除。</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>找出看起来重复的项目，不显示任何值。</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>在智能体可以编辑的地方更改项目或合并重复项；在它还可以删除的地方，把项目移到其他保险库或“最近删除”。</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>创建一个用来整理项目的保险库，所有者也能看到并管理它。</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>为子智能体创建密钥，它只能读取为它选定的项目。密钥会存入钥匙串或文件，模型永远看不到它。</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>列出存在弱密码、重复使用或已泄露的密码、<code>http://</code> 地址或缺少一次性验证码的项目，适用于所有访问级别，“仅名称”模式也不例外。它只给出项目未通过哪些检查，从不返回任何值。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>向所有者申请访问权限；申请会进入对方的收件箱，并在七天后过期。</td></tr>
 </tbody>

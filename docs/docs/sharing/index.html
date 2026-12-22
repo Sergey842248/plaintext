@@ -127,7 +127,7 @@ plaintext vault revoke Family carol</code></pre>
 <li><strong>Expiry</strong> makes a member count as removed after that time, and the first owner's device that syncs afterwards rotates the key for real.</li>
 <li><strong>Leaving.</strong> Anyone listed can leave a vault with <code>plaintext vault leave</code>.</li>
 </ul>
-<p>Your Personal vault, made at signup, can't be shared, because it holds your account's own login, much as 1Password's Private vault can't be.</p>
+<p>Your account's own login is kept in the Account vault, which can't be shared, much as 1Password's Private vault can't be. Your Personal vault, made at signup, can be shared like any other.</p>
 
 <h2 id="verifying">Verifying people</h2>
 <p>A client pins someone's keys the first time it sees them and refuses any later change, and the pins sync in your encrypted keyring. To be sure the first keys were really theirs, compare fingerprints, four groups of six characters, in person or by QR code, and mark them verified with <code>plaintext user verify NAME --yes</code>, or re-pin someone whose key the server swapped with <code>--fingerprint</code> and the fingerprint they read to you. An invite does this for you: the code carries a secret, and the new account proves its keys with it, so the inviter's devices can check the new person's keys without trusting the server, and the new person's client checks the inviter's fingerprint from the code. The apps show "not verified" next to anyone unverified wherever it matters.</p>

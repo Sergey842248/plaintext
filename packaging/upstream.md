@@ -16,7 +16,7 @@ file names (`cc0`, `cc-by-40`, `cc-by-sa-40`, `cc-by-sa-30`) beside MIT.
 | Fedora | `fedora/` (the command line from crates.io with vendored crates; spec from `rust2rpm -V auto plaintext-cli@<version>`) | `rpmbuild -ba` and `rpmlint` in `fedora:rawhide` |
 
 Not submitted, and why:
-- **Debian** wants every crate packaged on its own; 15 of the command line's crates aren't in Debian yet, and
+- **Debian** wants every crate packaged on its own; 15 of the command line's crates aren't in Debian, and
   more only in other versions. The apt repository (`packaging/forgejo-packages.sh`) serves Debian and Ubuntu.
 - **Gentoo GURU**: Gentoo forbids contributions made with AI tools (Council, 2024-04-14).
 - **Homebrew core** takes a self-submission only from a GitHub repository with 90 forks, 90 watchers or 225 stars,

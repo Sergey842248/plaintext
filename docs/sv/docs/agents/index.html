@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Skapa en agent</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Det här skapar kontot, fäster och verifierar det åt dig, ger det åtkomst till valvet och skriver ut dess <code>ptk_…</code>-nyckel på 256 bitar en gång. Åtkomsten gäller per valv, med en roll och ett utgångsdatum, och den upprätthålls med nycklar, eftersom en agent bara någonsin får nycklarna till de valv den är med i. Agenter kan inte skapa valv, bjuda in personer eller skapa andra agenter, och du eller en administratör kan inaktivera en agent direkt med <code>plaintext user disable</code>.</p>
+<p>Det här skapar kontot, fäster och verifierar det åt dig, ger det åtkomst till valvet och skriver ut dess <code>ptk_…</code>-nyckel på 256 bitar en gång. Åtkomsten gäller per valv, med en roll och ett utgångsdatum, och den upprätthålls med nycklar, eftersom en agent bara någonsin får nycklarna till de valv den är med i. En agent kan inte bjuda in personer, och en underagent som den skapar får aldrig mer åtkomst än agenten själv har. Du eller en administratör kan inaktivera en agent direkt med <code>plaintext user disable</code>.</p>
 <p>En agent litar bara på sin ägare: den accepterar ett valv bara om du har signerat någon version av valvets medlemslista, så en server kan inte visa den ett valv som servern själv har skapat och mata den med hemligheter eller samla in lösenorden som agenten genererar.</p>
 
 <h2 id="run">Använd hemligheter utan att se dem</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">verktyg</th><th scope="col">vad det gör</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Hitta valv och objekt.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Hitta valv och objekt.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Läs ett objekts icke-hemliga fält; lösenord, dolda fält, nycklar, kortnummer och anteckningar returneras som <code>pt://</code>-referenser.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Kör ett kommando med hemligheter i miljön, där deras klartext-, base64- och procentkodade former rensas bort från utdata.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Generera ett lösenord och returnera det.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Spara en ny inloggning; med <code>generate=true</code> lagras ett genererat lösenord som modellen aldrig ser.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Skapa en kryptoplånbok (EVM, Bitcoin, Solana, TON och 16 kedjor till) och spara den i ett valv; modellen får dess adresser och en <code>pt://</code>-referens, aldrig återställningsfrasen eller en nyckel.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Lista varje tagg med hur många objekt som har den, och där agenten får redigera, byt namn på en tagg på alla objekt (byter du till en befintlig tagg slås de två ihop) eller ta bort den.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Hittar objekt som ser ut som dubbletter, utan att visa något värde.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Ändrar ett objekt eller slår ihop dubbletter där agenten får redigera, och flyttar objekt till ett annat valv eller till Nyligen raderade där den även får radera.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Skapar ett valv att sortera objekt i, som ägaren också ser och hanterar.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Skapar en nyckel för en underagent som bara kan läsa de objekt som valts åt den. Nyckeln hamnar i nyckelringen eller i en fil, och modellen ser den aldrig.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Ange vilka objekt som har svaga, återanvända eller läckta lösenord, <code>http://</code>-adresser eller ingen engångskod, på alla åtkomstnivåer, även i läget med bara namn. Verktyget anger bara vilka kontroller ett objekt inte klarar, aldrig något värde.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Be ägaren om åtkomst; begäran hamnar i ägarens inkorg och går ut efter sju dagar.</td></tr>
 </tbody>

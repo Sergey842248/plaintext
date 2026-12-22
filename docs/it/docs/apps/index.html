@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone e iPad</th><td>SwiftUI, con un provider di credenziali per la compilazione automatica e un provider di passkey</td><td>Face ID o Touch ID sbloccano la chiave dell’account dal Portachiavi</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, che ospita l’estensione per Safari e il provider per la compilazione automatica</td><td>Touch ID o la password del Mac, tramite il Portachiavi</td></tr>
 <tr><th scope="row">Android</th><td>Compose, con un servizio di compilazione automatica e, su Android 14 e versioni successive, un provider di passkey per Credential Manager</td><td>un’impronta digitale o un volto con autenticazione forte tramite BiometricPrompt e l’Android Keystore</td></tr>
-<tr><th scope="row">Linux e Windows</th><td>le app desktop native escono con <a href="/it/#download">ogni release</a>, e funziona anche la riga di comando</td><td>Secret Service su Linux e Gestione credenziali su Windows per la riga di comando</td></tr>
+<tr><th scope="row">Linux e Windows</th><td>le app desktop native escono con <a href="/it/#download">ogni release</a>, e funziona anche la riga di comando</td><td>Windows Hello su Windows, impronta o volto su Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Registrazione e aggiunta di dispositivi</h2>
-<p>Quando ti registri, la tua chiave segreta viene creata sul dispositivo e ricevi un kit di emergenza, un PDF stampabile con un codice QR, insieme a un avviso chiaro: senza di esso non si può recuperare nulla. L’app salva anche un login per l’account nella sua cassaforte personale, con la password, la chiave segreta e il kit, sigillato come qualsiasi altro elemento. Conserva la chiave segreta anche fuori dalla cassaforte, perché una copia al suo interno non può aprirla. Dato che quella cassaforte contiene il login dell’account stesso, le app non la condividono mai con nessuno.</p>
+<p>Quando ti registri, la tua chiave segreta viene creata sul dispositivo e ricevi un kit di emergenza, un PDF stampabile con un codice QR, insieme a un avviso chiaro: senza di esso non si può recuperare nulla. L’app salva anche un login per l’account nella cassaforte dell’account, con la password, la chiave segreta e il kit, sigillato come qualsiasi altro elemento. Conserva la chiave segreta anche fuori dalla cassaforte, perché una copia al suo interno non può aprirla. Dato che la cassaforte dell’account contiene il login dell’account stesso, le app non la condividono mai con nessuno.</p>
 <p>Per aggiungere un dispositivo gli fornisci l’indirizzo del server, la tua chiave segreta e la password. Un dispositivo completamente nuovo ha sempre bisogno della chiave segreta, ed è proprio questo che impedisce a una password rubata, da sola, di aprire il tuo account ovunque.</p>
 
 <h2 id="unlock">Sblocco</h2>
@@ -148,7 +148,7 @@
 <li>Esportazione in JSON di Bitwarden non crittografato dalle Impostazioni.</li>
 <li>Il tuo piano Plaintext Cloud in Account, con la possibilità di abbonarti dove lo store lo consente.</li>
 </ul>
-<p>PARITY.md elenca, funzione per funzione, cosa è già pronto nelle app e cosa deve ancora arrivare, rispetto a 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> elenca ogni funzione e le app che la offrono.</p>
     <nav class="next" aria-label="Pagina precedente e successiva"><a href="/it/docs/self-hosting/">&larr; Self-hosting</a><a href="/it/docs/extension/">Estensione &rarr;</a></nav>
   </article>
 </main>

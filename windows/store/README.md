@@ -24,11 +24,8 @@ The package is built on a Windows PC as windows/README.md describes:
 That writes `windows/dist/plaintext-windows-x64-store.msix`, unsigned, as version `<Plaintext.csproj Version>.0`.
 Each submission needs a higher version than the last, so the Store follows the releases. A release's app folder can
 also be packed as it is: unzip `plaintext-windows-<version>.zip`, set those four values and the version in its
-AppxManifest.xml, and run the SDK's `makeappx pack /h SHA256 /d <folder> /p <file>.msix`. A repack of the 0.1.8
-zip passed Partner Center's validation, but the 0.1.8 release lacks #1446's fix for pages running off the right edge
-of wide windows, so the first submission should be a build.ps1 build that has it (0.1.8.0 from #1446's pull request,
-or any later release). It replaces the repack in Submission 1's Packages page, where the repack is already marked
-for removal.
+AppxManifest.xml, and run the SDK's `makeappx pack /h SHA256 /d <folder> /p <file>.msix`. That is how Submission 1, the
+first, was made from the 0.1.11 zip (in certification since 2026-12-20).
 
 The Store build has an identity of its own, so it is a different app from the test MSIX signed with `CN=Plaintext`.
 Both keep their data in the same `%LOCALAPPDATA%\Plaintext`, since the manifest turns file virtualization off.

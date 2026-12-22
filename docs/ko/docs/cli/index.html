@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>문서</b> &middot; 명령줄</p>
     <h1 data-calm>plaintext 명령으로 터미널에서 보관함을 쓸 수 있어요</h1>
-    <p data-calm>명령줄은 현재 가장 완전한 Plaintext 클라이언트예요. 가입과 보관함 공유부터 에이전트와 가져오기까지 모든 것을 다루며, 비밀 키와 세션을 운영체제의 키체인에 보관해요.</p>
+    <p data-calm>명령줄은 가입과 보관함 공유부터 에이전트와 가져오기까지 모든 것을 다루며, 비밀 키와 세션을 운영체제의 키체인에 보관해요.</p>
   </div>
   <nav class="toc" aria-label="문서">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code>은 비밀 키를 한 번 출력하고, 1Password의 계정 항목처럼 비밀번호와 비밀 키가 담긴 새 계정의 로그인 정보도 개인 보관함에 저장해요. 보관함 안의 사본으로는 보관함을 열 수 없으니, 비밀 키는 보관함 밖에도 보관하세요.</p>
+<p><code>signup</code>은 비밀 키를 한 번 출력하고, 1Password의 계정 항목처럼 비밀번호와 비밀 키가 담긴 새 계정의 로그인 정보도 계정 보관함에 저장해요. 보관함 안의 사본으로는 보관함을 열 수 없으니, 비밀 키는 보관함 밖에도 보관하세요.</p>
 
 <h2 id="accounts">여러 계정</h2>
 <p>가족 서버와 업무 서버처럼 여러 서버에 계정을 가질 수 있어요. <code>signup</code>이나 <code>signin</code>을 할 때마다 계정이 추가되고 기본 계정이 돼요. <code>plaintext account ls</code>는 계정 목록을 보여 주고, <code>plaintext account use NAME</code>은 계정을 전환하며, <code>--account alice@vault.example.com</code>(또는 <code>PLAINTEXT_ACCOUNT</code>)은 명령 하나에만 쓸 계정을 골라요. <code>plaintext account delete</code>는 비밀번호와 사용자 이름을 확인한 뒤 서버에서 계정을 영구 삭제하며, 공유하던 보관함은 다른 사람들에게 남아요.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">잠금 해제와 잠그기</h2>
 <p>비밀 키와 잠금 해제된 세션은 OS 키체인, 즉 macOS 키체인, Windows 자격 증명 관리자, Linux Secret Service에 보관돼요. 키체인이 없는 컴퓨터에서는 <code>PLAINTEXT_KEYCHAIN=file</code>을 쓰면 대신 0600 권한의 파일에 보관해요.</p>
 <ul>
-<li><strong>터미널 단위.</strong> 잠금 해제는 12시간 동안 유지되며, macOS와 Linux에서는 <code>sudo</code>처럼 잠금 해제한 그 터미널에서만 유효해요. 스크립트, 백그라운드 작업, AI 도구가 실행하는 명령처럼 터미널이 없는 명령은 이 세션을 쓸 수 없으니 <a href="/ko/docs/agents/">에이전트 키</a>를 써야 해요. Windows에서는 현재 같은 사용자의 모든 프로그램이 세션을 공유해요.</li>
+<li><strong>터미널 단위.</strong> 잠금 해제는 12시간 동안 유지되며, macOS와 Linux에서는 <code>sudo</code>처럼 잠금 해제한 그 터미널에서만 유효해요. 스크립트, 백그라운드 작업, AI 도구가 실행하는 명령처럼 터미널이 없는 명령은 이 세션을 쓸 수 없으니 <a href="/ko/docs/agents/">에이전트 키</a>를 써야 해요. Windows에서는 같은 사용자의 모든 프로그램이 세션을 공유해요.</li>
 <li><strong>잠그기.</strong> <code>plaintext lock</code>은 서버의 세션도 끝내요. 단, 보안 키의 세션은 그 보안 키에 남아요.</li>
 <li><strong>세션.</strong> <code>plaintext sessions</code>는 내 기기들의 세션 목록을 보여 주고, <code>--end</code>로 그중 하나를 로그아웃시켜요.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>macOS, Windows, Linux에서 작동해요. Linux에서 소스로 빌드하려면 libudev와 pkg-config가 필요하며, 사용자에게 <code>/dev/hidraw*</code> 접근 권한이 있어야 해요. systemd는 컴퓨터 앞에서 로그인한 사람에게 이 권한을 줘요. Windows와 오래된 보안 키에 관한 자세한 내용은 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>에 있어요.</p>
 
 <h3 id="signin-keys">로그인용 보안 키</h3>
-<p><code>plaintext signin-key add NAME</code>을 실행하면 꽂혀 있는 보안 키가 새 기기에서 계정에 로그인할 때 비밀번호와 비밀 키에 더해 반드시 필요한 보안 키가 돼요. 그래서 비밀번호와 비밀 키를 도난당해도 그것만으로는 부족해요. 이때 복구 코드 10개가 한 번 표시되는데, 보안 키와 따로 보관하세요. 명령줄과 확장 프로그램은 보안 키에 직접 요청하고, 앱은 브라우저에서 보안 키를 요청하는 서버의 페이지를 열어요. 그 페이지에서는 방금 직접 시작한 로그인만 승인하세요. <code>plaintext signin-key direct-only on</code>을 실행하면 계정에서 그 페이지가 꺼져요. 암호화 방식은 바뀌지 않아요. 보안 키는 누가 세션을 얻는지를 지킬 뿐, 보관함 키를 지키는 일은 결코 없어요.</p>
+<p><code>plaintext signin-key add NAME</code>을 실행하면 꽂혀 있는 보안 키가 새 기기에서 계정에 로그인할 때 비밀번호와 비밀 키에 더해 반드시 필요한 보안 키가 돼요. 그래서 비밀번호와 비밀 키를 도난당해도 그것만으로는 부족해요. 이때 복구 코드 10개가 한 번 표시되는데, 보안 키와 따로 보관하세요. 명령줄, 확장 프로그램, 앱은 모두 보안 키에 직접 요청해요. 그럴 수 없을 때는 브라우저에서 보안 키를 요청하는 서버의 페이지를 열어요. 그 페이지에서는 방금 직접 시작한 로그인만 승인하세요. <code>plaintext signin-key direct-only on</code>을 실행하면 계정에서 그 페이지가 꺼져요. 암호화 방식은 바뀌지 않아요. 보안 키는 누가 세션을 얻는지를 지킬 뿐, 보관함 키를 지키는 일은 결코 없어요.</p>
 
 <h2 id="secrets">비밀을 인수에 넣지 않기</h2>
 <p><code>--password</code>, <code>--totp</code>, <code>--concealed LABEL</code>을 값 없이 쓰면 비밀을 물어보고, stdin이 파이프로 연결되어 있으면 그 순서대로 한 줄씩 읽어요. 컴퓨터의 다른 사용자가 명령의 인수를 볼 수 있기 때문이에요.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">계정</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>모든 명령에는 <code>--help</code>가 있어요. <code>plaintext passwd</code>로 비밀번호를 바꿀 때는 개인 보관함에 저장된 로그인 정보도 업데이트하세요. 자동으로 업데이트되지 않아요.</p>
+<p>모든 명령에는 <code>--help</code>가 있어요. <code>plaintext passwd</code>로 비밀번호를 바꿀 때는 계정 보관함에 저장된 로그인 정보도 업데이트하세요. 자동으로 업데이트되지 않아요.</p>
     <nav class="next" aria-label="이전 및 다음"><a href="/ko/docs/extension/">&larr; 확장 프로그램</a><a href="/ko/docs/sharing/">공유 &rarr;</a></nav>
   </article>
 </main>

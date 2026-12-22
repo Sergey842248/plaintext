@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, ayni çekirdek|yalnizca üst çerçeve|eTLD+1 eşleştirme|https girişleri http’de dolmaz|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, ayni çekirdek|eTLD+1 eşleştirme|https girişleri http’de dolmaz|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>belgeler</b> &middot; uzantı</p>
     <h1 data-calm>Uzantı, giriş bilgilerinizi Chrome ve Firefox’ta doldurur</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Durum</h2>
-<p>Uzantı, Brave ve diğer Chromium tarayıcılarının da kullandığı <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Chrome Web Mağazası’nda</a> ve Microsoft Edge için <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Edge Eklentileri’nde</a> bulunuyor. Firefox sürümü, Firefox Eklentileri’nde Mozilla’nın incelemesini bekliyor. Uzantıda mevcut bir hesapla oturum açarsınız, çünkü uzantı hesap oluşturmaz. Mac’te Safari aynı uzantıyı Plaintext uygulamasının içinde alır.</p>
+<p>Uzantı, Brave ve diğer Chromium tarayıcılarının da kullandığı <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">Chrome Web Mağazası’nda</a> ve Microsoft Edge için <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">Edge Eklentileri’nde</a> bulunuyor. Firefox sürümü, Firefox Eklentileri’nde Mozilla’nın incelemesini bekliyor. Uzantıda bir hesap oluşturabilir ya da mevcut bir hesapla oturum açabilirsiniz. Mac’te Safari aynı uzantıyı Plaintext uygulamasının içinde alır.</p>
 
 <h2 id="filling">Doldurma</h2>
 <ul>
 <li><strong>Eşleştirme.</strong> Bir giriş bilgisi, birlikte gelen Public Suffix List kullanılarak kaydedildiği alan adıyla aynı kayıt edilebilir alan adında önerilir; öğe bunu istiyorsa yalnızca tam olarak aynı ana makinede önerilir. Bir <code>https://</code> giriş bilgisi, düz bir <code>http://</code> sayfasına asla önerilmez.</li>
-<li><strong>Doldurmanın yapıldığı yer.</strong> Doldurma yalnızca sekmenin en üst çerçevesine yapılır, iç çerçevelere asla yapılmaz. Uzantı sayfanın adresini sayfadan değil, her zaman tarayıcıdan alır. Parolayı başka bir siteye gönderen bir form, giriş bilgisi o site için de kayıtlı değilse hiçbir şey alamaz; bu, formun action değerine ve her gönder düğmesinin hedefine göre denetlenir.</li>
-<li><strong>Doldurmanın yapıldığı an.</strong> Sırlar bir sayfaya yalnızca açılır pencerede bir giriş bilgisi seçtiğinizde ya da doldurma kısayoluna bastığınızda ulaşır. Giriş alanlarındaki küçük işaret yalnızca açılır pencereyi açar; böylece bir sayfa, doldurmayı yapan öğenin görünümünü değiştiremez ya da onun üstünü örtemez.</li>
+<li><strong>Doldurmanın yapıldığı yer.</strong> Doldurma sekmenin en üst çerçevesine ya da orada giriş formu yoksa sayfanın kendi adresinden gelen bir çerçeveye yapılır, başka bir sitenin çerçevesine asla yapılmaz. Uzantı sayfanın adresini sayfadan değil, her zaman tarayıcıdan alır. Parolayı başka bir siteye gönderen bir form, giriş bilgisi o site için de kayıtlı değilse hiçbir şey alamaz; bu, formun action değerine ve her gönder düğmesinin hedefine göre denetlenir.</li>
+<li><strong>Doldurmanın yapıldığı an.</strong> Uzantı, kayıtlı giriş bilgilerinizi sayfanın giriş alanlarında, sayfanın okuyamadığı kendi çerçevesinde sunar. Gizli bilgiler, orada ya da açılır pencerede bir giriş bilgisi seçtiğinizde veya doldurma kısayoluna bastığınızda sayfaya ulaşır. Hangi giriş bilgisinin istendiği açık olduğunda uzantı onunla kendiliğinden oturum da açar; bunu uzantının ayarlarından kapatabilirsiniz.</li>
 <li><strong>Kaydetme.</strong> Bir giriş formunu gönderdikten sonra araç çubuğu düğmesinde bir rozet görünür ve açılır pencere giriş bilgisini kaydetmek mi yoksa parolasını güncellemek mi istediğinizi sorar. Sayfa her iki durumda da hiçbir şey görmez. Yeni giriş bilgileri hesabın varsayılan kasasına gider.</li>
 </ul>
 

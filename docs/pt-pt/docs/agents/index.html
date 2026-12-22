@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Criar um agente</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Isto cria a conta, fixa-a e verifica-a por si, dá-lhe acesso ao cofre e mostra uma única vez a chave <code>ptk_…</code> de 256 bits do agente. O acesso é por cofre, com uma função e um prazo de expiração, e é imposto pelas chaves, porque um agente só recebe as chaves dos cofres de que faz parte. Os agentes não podem criar cofres, convidar pessoas nem criar outros agentes, e pode desativar um agente de imediato com <code>plaintext user disable</code>, tal como um administrador.</p>
+<p>Isto cria a conta, fixa-a e verifica-a por si, dá-lhe acesso ao cofre e mostra uma única vez a chave <code>ptk_…</code> de 256 bits do agente. O acesso é por cofre, com uma função e um prazo de expiração, e é imposto pelas chaves, porque um agente só recebe as chaves dos cofres de que faz parte. Um agente não pode convidar pessoas, e um agente filho que crie nunca obtém mais acesso do que ele tem. Pode desativar um agente de imediato com <code>plaintext user disable</code>, tal como um administrador.</p>
 <p>Um agente só confia no seu proprietário: só aceita um cofre se o proprietário tiver assinado alguma versão da lista de membros desse cofre, por isso um servidor não lhe pode mostrar um cofre criado pelo próprio servidor para lhe dar segredos ou recolher as palavras-passe que o agente gera.</p>
 
 <h2 id="run">Usar segredos sem os ver</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">ferramenta</th><th scope="col">o que faz</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Encontrar cofres e itens.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Encontrar cofres e itens.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Ler os campos não secretos de um item; as palavras-passe, os campos ocultos, as chaves, os números de cartão e as notas são devolvidos como referências <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Executar um comando com segredos no ambiente, retirando da saída as respetivas formas simples, em base64 e codificadas com percentagem.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Gerar uma palavra-passe e devolvê-la.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Guardar uma nova credencial; com <code>generate=true</code> guarda uma palavra-passe gerada que o modelo nunca vê.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Criar uma carteira de criptomoedas (EVM, Bitcoin, Solana, TON e mais 16 redes) e guardá-la num cofre; o modelo recebe os endereços e uma referência <code>pt://</code>, nunca a frase de recuperação nem uma chave.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Listar cada etiqueta com o número de itens que a têm e, onde o agente pode editar, mudar o nome de uma etiqueta em todos os itens (mudá-lo para uma etiqueta existente junta as duas) ou retirá-la.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Encontra itens que parecem duplicados, sem mostrar nenhum valor.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Altera um item ou junta duplicados onde o agente pode editar, e move itens para outro cofre ou para Apagados recentemente onde também pode eliminar.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Cria um cofre para organizar itens, que o proprietário também vê e gere.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Cria uma chave para um agente filho que só pode ler os itens escolhidos para ele. A chave vai para o porta-chaves ou para um ficheiro, e o modelo nunca a vê.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Indicar os itens com palavras-passe fracas, reutilizadas ou comprometidas, endereços <code>http://</code> ou sem código de utilização única, em todos os níveis de acesso, incluindo só nomes. Indica apenas que verificações um item falha, nunca um valor.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Pedir acesso ao proprietário; o pedido chega à caixa de entrada dele e expira ao fim de sete dias.</td></tr>
 </tbody>

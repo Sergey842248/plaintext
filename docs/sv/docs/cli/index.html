@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentation</b> &middot; kommandorad</p>
     <h1 data-calm>Ditt valv fungerar i terminalen med kommandot plaintext</h1>
-    <p data-calm>Kommandoraden är i dag den mest kompletta Plaintext-klienten och täcker allt från registrering och delning av valv till agenter och import, och den förvarar din hemliga nyckel och din session i operativsystemets nyckelring.</p>
+    <p data-calm>Kommandoraden täcker allt från registrering och delning av valv till agenter och import, och förvarar din hemliga nyckel och din session i operativsystemets nyckelring.</p>
   </div>
   <nav class="toc" aria-label="Dokumentation">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> skriver ut din hemliga nyckel en gång och sparar också en inloggning för det nya kontot i dess personliga valv, med lösenordet och den hemliga nyckeln, precis som 1Passwords eget kontoobjekt. Förvara den hemliga nyckeln utanför valvet också, eftersom en kopia inuti inte kan öppna det.</p>
+<p><code>signup</code> skriver ut din hemliga nyckel en gång och sparar också en inloggning för det nya kontot i dess kontovalv, med lösenordet och den hemliga nyckeln, precis som 1Passwords eget kontoobjekt. Förvara den hemliga nyckeln utanför valvet också, eftersom en kopia inuti inte kan öppna det.</p>
 
 <h2 id="accounts">Flera konton</h2>
 <p>Du kan ha konton på flera servrar, till exempel familjens och en för jobbet. Varje <code>signup</code> eller <code>signin</code> lägger till ett konto och gör det till standardkonto. <code>plaintext account ls</code> listar dem, <code>plaintext account use NAME</code> byter konto, och <code>--account alice@vault.example.com</code> (eller <code>PLAINTEXT_ACCOUNT</code>) väljer ett för ett enskilt kommando. <code>plaintext account delete</code> raderar kontot från servern för gott, efter att ha frågat efter ditt lösenord och användarnamn; valv som du delar finns kvar hos de andra.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Låsa upp och låsa</h2>
 <p>Din hemliga nyckel och din upplåsta session finns i operativsystemets nyckelring: nyckelringen i macOS, Windows Credential Manager eller Secret Service i Linux. På datorer utan nyckelring sparar <code>PLAINTEXT_KEYCHAIN=file</code> dem i stället i filer med behörigheten 0600.</p>
 <ul>
-<li><strong>Per terminal.</strong> En upplåsning varar i 12 timmar och gäller på macOS och Linux bara i den terminal där du låste upp, precis som <code>sudo</code>. Ett kommando utan terminal, till exempel ett skript, ett bakgrundsjobb eller något som ett AI-verktyg kör, kan inte använda den och bör använda en <a href="/sv/docs/agents/">agentnyckel</a>. På Windows delas sessionen tills vidare av alla program som din användare kör.</li>
+<li><strong>Per terminal.</strong> En upplåsning varar i 12 timmar och gäller på macOS och Linux bara i den terminal där du låste upp, precis som <code>sudo</code>. Ett kommando utan terminal, till exempel ett skript, ett bakgrundsjobb eller något som ett AI-verktyg kör, kan inte använda den och bör använda en <a href="/sv/docs/agents/">agentnyckel</a>. På Windows delas sessionen av alla program som din användare kör.</li>
 <li><strong>Låsa.</strong> <code>plaintext lock</code> avslutar även sessionen på servern, utom en säkerhetsnyckels session, som stannar hos nyckeln.</li>
 <li><strong>Sessioner.</strong> <code>plaintext sessions</code> listar dina enheters sessioner, och <code>--end</code> loggar ut en av dem.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Det här fungerar på macOS, Windows och Linux. Att bygga från källkoden på Linux kräver libudev och pkg-config, och din användare behöver åtkomst till <code>/dev/hidraw*</code>, vilket systemd ger den som är inloggad vid datorn. <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> har detaljerna för Windows och äldre nycklar.</p>
 
 <h3 id="signin-keys">En säkerhetsnyckel för inloggning</h3>
-<p><code>plaintext signin-key add NAME</code> gör den anslutna nyckeln till ett krav när du loggar in på ditt konto på en ny enhet, utöver ditt lösenord och din hemliga nyckel, så att ett stulet lösenord och en stulen hemlig nyckel inte räcker. Kommandot visar tio återställningskoder en gång, och dem bör du förvara skilt från dina nycklar. Kommandoraden och tillägget frågar nyckeln själva; apparna öppnar en sida på din server som frågar nyckeln i webbläsaren, och där bör du bara godkänna en inloggning som du själv just har påbörjat. <code>plaintext signin-key direct-only on</code> stänger av den sidan för ditt konto. Krypteringen ändras inte: nyckeln styr vem som får en session, aldrig valvnycklarna.</p>
+<p><code>plaintext signin-key add NAME</code> gör den anslutna nyckeln till ett krav när du loggar in på ditt konto på en ny enhet, utöver ditt lösenord och din hemliga nyckel, så att ett stulet lösenord och en stulen hemlig nyckel inte räcker. Kommandot visar tio återställningskoder en gång, och dem bör du förvara skilt från dina nycklar. Kommandoraden, tillägget och apparna frågar nyckeln själva. När det inte går öppnar de en sida på din server som frågar nyckeln i webbläsaren, och där bör du bara godkänna en inloggning som du själv just har påbörjat. <code>plaintext signin-key direct-only on</code> stänger av den sidan för ditt konto. Krypteringen ändras inte: nyckeln styr vem som får en session, aldrig valvnycklarna.</p>
 
 <h2 id="secrets">Håll hemligheter borta från argumenten</h2>
 <p><code>--password</code>, <code>--totp</code> och <code>--concealed LABEL</code> utan värde frågar efter hemligheten, eller läser, när stdin kommer från en pipe, en rad var i den ordningen, eftersom andra användare på datorn kan se ett kommandos argument.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Konto</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Varje kommando har <code>--help</code>. När du byter lösenord med <code>plaintext passwd</code> ska du också uppdatera inloggningen som är sparad i ditt personliga valv, eftersom den inte uppdateras åt dig.</p>
+<p>Varje kommando har <code>--help</code>. När du byter lösenord med <code>plaintext passwd</code> ska du också uppdatera inloggningen som är sparad i ditt kontovalv, eftersom den inte uppdateras åt dig.</p>
     <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/extension/">&larr; Tillägg</a><a href="/sv/docs/sharing/">Delning &rarr;</a></nav>
   </article>
 </main>

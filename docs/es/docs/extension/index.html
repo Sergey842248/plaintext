@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, el mismo nucleo|solo el marco superior|coincidencia por eTLD+1|https nunca se rellena en http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, el mismo nucleo|coincidencia por eTLD+1|https nunca se rellena en http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>documentación</b> &middot; extensión</p>
     <h1 data-calm>La extensión rellena tus credenciales en Chrome y Firefox</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Estado</h2>
-<p>La extensión está <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">en Chrome Web Store</a>, desde donde también instalan Brave y otros navegadores basados en Chromium, y <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">en Edge Add-ons</a> para Microsoft Edge. La versión para Firefox está pendiente de la revisión de Mozilla en Firefox Add-ons. Inicias sesión en ella con una cuenta que ya tengas, porque la extensión no crea cuentas. En el Mac, Safari recibe la misma extensión dentro de la app de Plaintext.</p>
+<p>La extensión está <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">en Chrome Web Store</a>, desde donde también instalan Brave y otros navegadores basados en Chromium, y <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">en Edge Add-ons</a> para Microsoft Edge. La versión para Firefox está pendiente de la revisión de Mozilla en Firefox Add-ons. Puedes crear una cuenta en ella o iniciar sesión con una que ya tengas. En el Mac, Safari recibe la misma extensión dentro de la app de Plaintext.</p>
 
 <h2 id="filling">Rellenado</h2>
 <ul>
 <li><strong>Coincidencia.</strong> Una credencial se ofrece en el mismo dominio registrable que aquel para el que está guardada, usando una Public Suffix List incluida, o solo en el host exacto cuando el elemento lo pide así. Una credencial <code>https://</code> nunca se ofrece a una página <code>http://</code> sin cifrar.</li>
-<li><strong>Dónde se rellena.</strong> El rellenado solo va al marco superior de la pestaña, nunca a los marcos internos. La extensión toma la dirección de la página del navegador, nunca de la propia página, y un formulario que envía la contraseña a otro sitio no recibe nada a menos que la credencial también esté guardada para ese sitio, lo que se comprueba con la acción del formulario y el destino de cada botón de envío.</li>
-<li><strong>Cuándo se rellena.</strong> Los secretos solo llegan a una página cuando eliges una credencial en la ventana emergente o pulsas el atajo de rellenado. La pequeña marca en los campos de inicio de sesión solo abre la ventana emergente, así que una página no puede cambiar el estilo de lo que rellena ni taparlo.</li>
+<li><strong>Dónde se rellena.</strong> El rellenado va al marco superior de la pestaña o, si este no tiene formulario de inicio de sesión, a un marco de la propia dirección de la página, nunca al marco de otro sitio. La extensión toma la dirección de la página del navegador, nunca de la propia página, y un formulario que envía la contraseña a otro sitio no recibe nada a menos que la credencial también esté guardada para ese sitio, lo que se comprueba con la acción del formulario y el destino de cada botón de envío.</li>
+<li><strong>Cuándo se rellena.</strong> La extensión ofrece tus credenciales guardadas en los campos de inicio de sesión de la página, en un marco propio que la página no puede leer. Los secretos llegan a la página cuando eliges una credencial ahí o en la ventana emergente, o cuando pulsas el atajo de rellenado. Cuando está claro de qué credencial se trata, la extensión también inicia sesión con ella por sí sola, a menos que lo desactives en sus ajustes.</li>
 <li><strong>Guardado.</strong> Después de enviar un formulario de inicio de sesión, el botón de la barra de herramientas muestra una insignia y la ventana emergente pregunta si quieres guardar la credencial o actualizar su contraseña. La página no ve nada en ningún caso. Las credenciales nuevas van a la bóveda predeterminada de la cuenta.</li>
 </ul>
 

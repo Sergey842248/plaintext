@@ -124,7 +124,7 @@ plaintext vault revoke Family carol</code></pre>
 <li><strong>Bitiş tarihi</strong>, bir üyenin o andan sonra çıkarılmış sayılmasını sağlar; ardından eşzamanlayan ilk sahip cihazı da anahtarı gerçekten yeniler.</li>
 <li><strong>Ayrılma.</strong> Listede bulunan herkes <code>plaintext vault leave</code> ile bir kasadan ayrılabilir.</li>
 </ul>
-<p>Kaydolurken oluşturulan kişisel kasanız paylaşılamaz, çünkü hesabınızın kendi giriş bilgisini tutar; tıpkı 1Password’ün Private kasasının paylaşılamaması gibi.</p>
+<p>Hesabınızın kendi giriş bilgisi, paylaşılamayan hesap kasasında tutulur; tıpkı 1Password’ün Private kasasının paylaşılamaması gibi. Kaydolurken oluşturulan kişisel kasanız ise diğer kasalar gibi paylaşılabilir.</p>
 
 <h2 id="verifying">Kişileri doğrulama</h2>
 <p>Bir istemci, birinin anahtarlarını ilk gördüğünde sabitler ve sonraki her değişikliği reddeder; sabitlemeler de şifreli anahtarlığınızla eşzamanlanır. İlk anahtarların gerçekten o kişiye ait olduğundan emin olmak için, altışar karakterden oluşan dört gruptan ibaret anahtar parmak izlerini yüz yüze ya da QR kodla karşılaştırın ve kişiyi <code>plaintext user verify NAME --yes</code> ile doğrulandı olarak işaretleyin; anahtarı sunucu tarafından değiştirilmiş birini de <code>--fingerprint</code> ve o kişinin size okuduğu anahtar parmak iziyle yeniden sabitleyin. Bir davet bunu sizin yerinize yapar: kod bir sır taşır ve yeni hesap anahtarlarını bu sırla kanıtlar; böylece davet edenin cihazları yeni kişinin anahtarlarını sunucuya güvenmeden denetleyebilir, yeni kişinin istemcisi de davet edenin anahtar parmak izini koddan denetler. Uygulamalar, önemli olan her yerde doğrulanmamış herkesin yanında “doğrulanmadı” ibaresini gösterir.</p>

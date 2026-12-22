@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; ligne de commande</p>
     <h1 data-calm>Votre coffre fonctionne dans le terminal avec la commande plaintext</h1>
-    <p data-calm>La ligne de commande est aujourd’hui le client Plaintext le plus complet : elle couvre tout, de l’inscription et du partage de coffres jusqu’aux agents et aux imports, et elle conserve votre clé secrète et votre session dans le trousseau du système d’exploitation.</p>
+    <p data-calm>La ligne de commande couvre tout, de l’inscription et du partage de coffres jusqu’aux agents et aux imports, et conserve votre clé secrète et votre session dans le trousseau du système d’exploitation.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> affiche une seule fois votre clé secrète et enregistre aussi un identifiant pour le nouveau compte dans son coffre personnel, avec le mot de passe et la clé secrète, comme l’élément de compte de 1Password. Gardez aussi la clé secrète en dehors du coffre, car une copie qui s’y trouve ne peut pas ouvrir le coffre.</p>
+<p><code>signup</code> affiche une seule fois votre clé secrète et enregistre aussi un identifiant pour le nouveau compte dans le coffre du compte, avec le mot de passe et la clé secrète, comme l’élément de compte de 1Password. Gardez aussi la clé secrète en dehors du coffre, car une copie qui s’y trouve ne peut pas ouvrir le coffre.</p>
 
 <h2 id="accounts">Plusieurs comptes</h2>
 <p>Vous pouvez avoir des comptes sur plusieurs serveurs, par exemple celui de votre famille et un pour le travail. Chaque <code>signup</code> ou <code>signin</code> ajoute un compte et en fait le compte par défaut. <code>plaintext account ls</code> les liste, <code>plaintext account use NAME</code> change de compte, et <code>--account alice@vault.example.com</code> (ou <code>PLAINTEXT_ACCOUNT</code>) en choisit un pour une seule commande. <code>plaintext account delete</code> supprime définitivement le compte de son serveur, après vous avoir demandé votre mot de passe et votre nom d’utilisateur ; les coffres que vous partagez restent aux autres membres.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Déverrouillage et verrouillage</h2>
 <p>Votre clé secrète et votre session déverrouillée sont conservées dans le trousseau du système : le trousseau macOS, le Gestionnaire d’identification de Windows ou le Secret Service de Linux. Sur les machines sans trousseau, <code>PLAINTEXT_KEYCHAIN=file</code> les conserve plutôt dans des fichiers en 0600.</p>
 <ul>
-<li><strong>Par terminal.</strong> Un déverrouillage dure 12 heures et, sous macOS et Linux, uniquement dans le terminal où vous l’avez effectué, comme <code>sudo</code>. Une commande sans terminal, comme un script, une tâche en arrière-plan ou tout ce que lance un outil d’IA, ne peut pas l’utiliser et doit passer par une <a href="/fr/docs/agents/">clé d’agent</a>. Sous Windows, la session est pour l’instant partagée par tous les programmes de votre utilisateur.</li>
+<li><strong>Par terminal.</strong> Un déverrouillage dure 12 heures et, sous macOS et Linux, uniquement dans le terminal où vous l’avez effectué, comme <code>sudo</code>. Une commande sans terminal, comme un script, une tâche en arrière-plan ou tout ce que lance un outil d’IA, ne peut pas l’utiliser et doit passer par une <a href="/fr/docs/agents/">clé d’agent</a>. Sous Windows, la session est partagée par tous les programmes de votre utilisateur.</li>
 <li><strong>Verrouillage.</strong> <code>plaintext lock</code> met aussi fin à la session sur le serveur, sauf celle d’une clé de sécurité, qui reste liée à cette clé de sécurité.</li>
 <li><strong>Sessions.</strong> <code>plaintext sessions</code> liste les sessions de vos appareils, et <code>--end</code> en déconnecte une.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Cela fonctionne sous macOS, Windows et Linux. Compiler depuis les sources sous Linux nécessite libudev et pkg-config, et votre utilisateur doit avoir accès à <code>/dev/hidraw*</code>, ce que systemd accorde à la personne connectée devant l’ordinateur. Le <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> donne les détails pour Windows et les clés plus anciennes.</p>
 
 <h3 id="signin-keys">Une clé de sécurité pour se connecter</h3>
-<p><code>plaintext signin-key add NAME</code> rend la clé de sécurité branchée obligatoire pour se connecter à votre compte sur un nouvel appareil, en plus de votre mot de passe et de votre clé secrète : un mot de passe et une clé secrète volés ne suffisent donc pas. La commande affiche une seule fois dix codes de récupération, à conserver à l’écart de vos clés. La ligne de commande et l’extension interrogent elles-mêmes la clé de sécurité ; les apps ouvrent une page sur votre serveur qui l’interroge dans le navigateur, et vous ne devez y approuver qu’une connexion que vous venez de lancer vous-même. <code>plaintext signin-key direct-only on</code> désactive cette page pour votre compte. Le chiffrement ne change pas : la clé de sécurité contrôle qui obtient une session, jamais les clés des coffres.</p>
+<p><code>plaintext signin-key add NAME</code> rend la clé de sécurité branchée obligatoire pour se connecter à votre compte sur un nouvel appareil, en plus de votre mot de passe et de votre clé secrète : un mot de passe et une clé secrète volés ne suffisent donc pas. La commande affiche une seule fois dix codes de récupération, à conserver à l’écart de vos clés. La ligne de commande, l’extension et les apps interrogent elles-mêmes la clé de sécurité. Quand l’une d’elles ne le peut pas, elle ouvre une page sur votre serveur qui l’interroge dans le navigateur, et vous ne devez y approuver qu’une connexion que vous venez de lancer vous-même. <code>plaintext signin-key direct-only on</code> désactive cette page pour votre compte. Le chiffrement ne change pas : la clé de sécurité contrôle qui obtient une session, jamais les clés des coffres.</p>
 
 <h2 id="secrets">Garder les secrets hors des arguments</h2>
 <p><code>--password</code>, <code>--totp</code> et <code>--concealed LABEL</code> sans valeur demandent le secret ou, quand stdin est redirigé, lisent une ligne chacun dans cet ordre, car les autres utilisateurs de l’ordinateur peuvent voir les arguments d’une commande.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Compte</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Chaque commande dispose de <code>--help</code>. Quand vous changez votre mot de passe avec <code>plaintext passwd</code>, mettez aussi à jour l’identifiant enregistré dans votre coffre personnel, car il n’est pas mis à jour automatiquement.</p>
+<p>Chaque commande dispose de <code>--help</code>. Quand vous changez votre mot de passe avec <code>plaintext passwd</code>, mettez aussi à jour l’identifiant enregistré dans votre coffre du compte, car il n’est pas mis à jour automatiquement.</p>
     <nav class="next" aria-label="Précédent et suivant"><a href="/fr/docs/extension/">&larr; Extension</a><a href="/fr/docs/sharing/">Partage &rarr;</a></nav>
   </article>
 </main>

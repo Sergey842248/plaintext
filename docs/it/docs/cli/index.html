@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>documentazione</b> &middot; riga di comando</p>
     <h1 data-calm>La tua cassaforte funziona dal terminale con il comando plaintext</h1>
-    <p data-calm>Oggi la riga di comando è il client di Plaintext più completo: copre tutto, dalla registrazione e la condivisione delle casseforti fino agli agenti e alle importazioni, e conserva la tua chiave segreta e la sessione nel portachiavi del sistema operativo.</p>
+    <p data-calm>La riga di comando copre tutto, dalla registrazione e la condivisione delle casseforti fino agli agenti e alle importazioni, e conserva la tua chiave segreta e la sessione nel portachiavi del sistema operativo.</p>
   </div>
   <nav class="toc" aria-label="Documentazione">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> stampa una sola volta la tua chiave segreta e salva anche un login per il nuovo account nella sua cassaforte personale, con la password e la chiave segreta, come l’elemento dell’account di 1Password. Conserva la chiave segreta anche fuori dalla cassaforte, perché una copia al suo interno non può aprirla.</p>
+<p><code>signup</code> stampa una sola volta la tua chiave segreta e salva anche un login per il nuovo account nella cassaforte dell’account, con la password e la chiave segreta, come l’elemento dell’account di 1Password. Conserva la chiave segreta anche fuori dalla cassaforte, perché una copia al suo interno non può aprirla.</p>
 
 <h2 id="accounts">Più account</h2>
 <p>Puoi avere account su più server, per esempio quello di famiglia e uno di lavoro. Ogni <code>signup</code> o <code>signin</code> aggiunge un account e lo rende predefinito. <code>plaintext account ls</code> li elenca, <code>plaintext account use NAME</code> cambia account, e <code>--account alice@vault.example.com</code> (oppure <code>PLAINTEXT_ACCOUNT</code>) ne sceglie uno per un singolo comando. <code>plaintext account delete</code> elimina definitivamente l’account dal suo server, dopo averti chiesto password e nome utente; le casseforti che condividi restano agli altri.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Sblocco e blocco</h2>
 <p>La tua chiave segreta e la sessione sbloccata stanno nel portachiavi del sistema operativo: il Portachiavi di macOS, Gestione credenziali di Windows o il Secret Service di Linux. Sui computer senza portachiavi, <code>PLAINTEXT_KEYCHAIN=file</code> le conserva invece in file con permessi 0600.</p>
 <ul>
-<li><strong>Per terminale.</strong> Lo sblocco dura 12 ore e, su macOS e Linux, vale solo nel terminale in cui hai sbloccato, come <code>sudo</code>. Un comando senza terminale, come uno script, un processo in background o qualsiasi cosa esegua uno strumento di IA, non può usarlo e dovrebbe usare una <a href="/it/docs/agents/">chiave di agente</a>. Su Windows, per ora, la sessione è condivisa da tutti i programmi del tuo utente.</li>
+<li><strong>Per terminale.</strong> Lo sblocco dura 12 ore e, su macOS e Linux, vale solo nel terminale in cui hai sbloccato, come <code>sudo</code>. Un comando senza terminale, come uno script, un processo in background o qualsiasi cosa esegua uno strumento di IA, non può usarlo e dovrebbe usare una <a href="/it/docs/agents/">chiave di agente</a>. Su Windows la sessione è condivisa da tutti i programmi del tuo utente.</li>
 <li><strong>Blocco.</strong> <code>plaintext lock</code> chiude la sessione anche sul server, tranne quella di una chiave di sicurezza, che resta legata alla chiave.</li>
 <li><strong>Sessioni.</strong> <code>plaintext sessions</code> elenca le sessioni dei tuoi dispositivi, e <code>--end</code> ne disconnette una.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Funziona su macOS, Windows e Linux. La compilazione dal sorgente su Linux richiede libudev e pkg-config, e il tuo utente deve avere accesso a <code>/dev/hidraw*</code>, che systemd concede a chi ha effettuato l’accesso al computer. Il <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> ha i dettagli per Windows e per le chiavi più vecchie.</p>
 
 <h3 id="signin-keys">Una chiave di sicurezza per accedere</h3>
-<p><code>plaintext signin-key add NAME</code> fa sì che la chiave collegata diventi necessaria per accedere al tuo account su un nuovo dispositivo, oltre alla password e alla chiave segreta, così una password e una chiave segreta rubate non bastano. Mostra una sola volta dieci codici di recupero, da conservare separati dalle chiavi. La riga di comando e l’estensione interrogano la chiave direttamente; le app aprono una pagina sul tuo server che interroga la chiave nel browser, e lì dovresti approvare solo un accesso che hai appena avviato tu. <code>plaintext signin-key direct-only on</code> disattiva quella pagina per il tuo account. La crittografia non cambia: la chiave decide chi ottiene una sessione, mai le chiavi delle casseforti.</p>
+<p><code>plaintext signin-key add NAME</code> fa sì che la chiave collegata diventi necessaria per accedere al tuo account su un nuovo dispositivo, oltre alla password e alla chiave segreta, così una password e una chiave segreta rubate non bastano. Mostra una sola volta dieci codici di recupero, da conservare separati dalle chiavi. La riga di comando, l’estensione e le app interrogano la chiave direttamente. Quando una di loro non può farlo, apre una pagina sul tuo server che interroga la chiave nel browser, e lì dovresti approvare solo un accesso che hai appena avviato tu. <code>plaintext signin-key direct-only on</code> disattiva quella pagina per il tuo account. La crittografia non cambia: la chiave decide chi ottiene una sessione, mai le chiavi delle casseforti.</p>
 
 <h2 id="secrets">Tenere i segreti fuori dagli argomenti</h2>
 <p><code>--password</code>, <code>--totp</code> e <code>--concealed LABEL</code> senza un valore chiedono il segreto oppure, quando stdin arriva da una pipe, leggono una riga ciascuno in quest’ordine, perché gli altri utenti del computer possono vedere gli argomenti di un comando.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Account</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Ogni comando ha <code>--help</code>. Quando cambi la password con <code>plaintext passwd</code>, aggiorna anche il login salvato nella tua cassaforte personale, perché non viene aggiornato automaticamente.</p>
+<p>Ogni comando ha <code>--help</code>. Quando cambi la password con <code>plaintext passwd</code>, aggiorna anche il login salvato nella tua cassaforte dell’account, perché non viene aggiornato automaticamente.</p>
     <nav class="next" aria-label="Pagina precedente e successiva"><a href="/it/docs/extension/">&larr; Estensione</a><a href="/it/docs/sharing/">Condivisione &rarr;</a></nav>
   </article>
 </main>

@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone y iPad</th><td>SwiftUI, con un proveedor de credenciales de Autocompletar y un proveedor de llaves de acceso</td><td>Face ID o Touch ID libera la clave de la cuenta desde el llavero</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, con la extensión para Safari y el proveedor de Autocompletar</td><td>Touch ID o la contraseña del Mac, a través del llavero</td></tr>
 <tr><th scope="row">Android</th><td>Compose, con un servicio de Autocompletar y, en Android 14 y versiones posteriores, un proveedor de llaves de acceso de Credential Manager</td><td>una huella digital o un rostro con seguridad fuerte, mediante BiometricPrompt y el Android Keystore</td></tr>
-<tr><th scope="row">Linux y Windows</th><td>las apps de escritorio nativas salen con <a href="/es/#download">cada versión</a>, y la línea de comandos también funciona</td><td>Secret Service en Linux y el Administrador de credenciales en Windows para la línea de comandos</td></tr>
+<tr><th scope="row">Linux y Windows</th><td>las apps de escritorio nativas salen con <a href="/es/#download">cada versión</a>, y la línea de comandos también funciona</td><td>Windows Hello en Windows; la huella o la cara en Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Registro y nuevos dispositivos</h2>
-<p>Al registrarte, se crea tu clave secreta en el dispositivo y recibes un kit de emergencia, un PDF imprimible con un código QR, junto con un aviso claro de que sin él no se puede recuperar nada. La app también guarda una credencial de la cuenta en su bóveda personal, con la contraseña, la clave secreta y el kit, sellada como cualquier otro elemento. Guarda la clave secreta también fuera de la bóveda, porque una copia dentro no puede abrir la bóveda. Como esa bóveda contiene la credencial de la propia cuenta, las apps nunca la comparten con nadie.</p>
+<p>Al registrarte, se crea tu clave secreta en el dispositivo y recibes un kit de emergencia, un PDF imprimible con un código QR, junto con un aviso claro de que sin él no se puede recuperar nada. La app también guarda una credencial de la cuenta en la bóveda de la cuenta, con la contraseña, la clave secreta y el kit, sellada como cualquier otro elemento. Guarda la clave secreta también fuera de la bóveda, porque una copia dentro no puede abrir la bóveda. Como la bóveda de la cuenta contiene la credencial de la propia cuenta, las apps nunca la comparten con nadie.</p>
 <p>Para añadir un dispositivo, le das la dirección del servidor, tu clave secreta y tu contraseña. Un dispositivo nuevo siempre necesita la clave secreta, y eso es lo que impide que una contraseña robada abra por sí sola tu cuenta en cualquier sitio.</p>
 
 <h2 id="unlock">Desbloqueo</h2>
@@ -148,7 +148,7 @@
 <li>Exportar a JSON de Bitwarden sin cifrar desde Configuración.</li>
 <li>Tu plan de Plaintext Cloud en Cuenta, con una forma de suscribirte donde la tienda lo permite.</li>
 </ul>
-<p>PARITY.md enumera, función por función, lo que ya está hecho en las apps y lo que aún falta, en comparación con 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> enumera cada función y las apps que la tienen.</p>
     <nav class="next" aria-label="Anterior y siguiente"><a href="/es/docs/self-hosting/">&larr; Autoalojamiento</a><a href="/es/docs/extension/">Extensión &rarr;</a></nav>
   </article>
 </main>

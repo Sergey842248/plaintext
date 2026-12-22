@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone und iPad</th><td>SwiftUI, mit einem AutoFill-Anbieter für Anmeldedaten und einem Passkey-Anbieter</td><td>Face ID oder Touch ID gibt den Kontoschlüssel aus dem Schlüsselbund frei</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, mit der Safari-Erweiterung und dem AutoFill-Anbieter</td><td>Touch ID oder das Mac-Passwort, über den Schlüsselbund</td></tr>
 <tr><th scope="row">Android</th><td>Compose, mit einem Autofill-Dienst und ab Android 14 einem Passkey-Anbieter für Credential Manager</td><td>ein starker Fingerabdruck oder das Gesicht über BiometricPrompt und den Android Keystore</td></tr>
-<tr><th scope="row">Linux und Windows</th><td>native Desktop-Apps erscheinen mit <a href="/de/#download">jedem Release</a>, und die Kommandozeile funktioniert auch</td><td>Secret Service unter Linux und die Anmeldeinformationsverwaltung unter Windows für die Kommandozeile</td></tr>
+<tr><th scope="row">Linux und Windows</th><td>native Desktop-Apps erscheinen mit <a href="/de/#download">jedem Release</a>, und die Kommandozeile funktioniert auch</td><td>Windows Hello unter Windows, Fingerabdruck oder Gesicht unter Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Registrierung und neue Geräte</h2>
-<p>Bei der Registrierung wird dein Geheimschlüssel auf dem Gerät erzeugt, und du bekommst ein Notfall-Kit, ein druckbares PDF mit QR-Code, zusammen mit dem klaren Hinweis, dass sich ohne das Kit nichts wiederherstellen lässt. Die App speichert außerdem ein Login für das Konto in dessen Persönlichem Tresor, mit dem Passwort, dem Geheimschlüssel und dem Kit, versiegelt wie jeder andere Eintrag. Bewahre den Geheimschlüssel auch außerhalb des Tresors auf, denn eine Kopie darin kann den Tresor nicht öffnen. Da dieser Tresor das Login des Kontos selbst enthält, teilen die Apps ihn nie mit jemandem.</p>
+<p>Bei der Registrierung wird dein Geheimschlüssel auf dem Gerät erzeugt, und du bekommst ein Notfall-Kit, ein druckbares PDF mit QR-Code, zusammen mit dem klaren Hinweis, dass sich ohne das Kit nichts wiederherstellen lässt. Die App speichert außerdem ein Login für das Konto in dessen Konto-Tresor, mit dem Passwort, dem Geheimschlüssel und dem Kit, versiegelt wie jeder andere Eintrag. Bewahre den Geheimschlüssel auch außerhalb des Tresors auf, denn eine Kopie darin kann den Tresor nicht öffnen. Da der Konto-Tresor das Login des Kontos selbst enthält, teilen die Apps ihn nie mit jemandem.</p>
 <p>Um ein Gerät hinzuzufügen, gibst du dort die Serveradresse, deinen Geheimschlüssel und dein Passwort ein. Ein brandneues Gerät braucht immer den Geheimschlüssel. Genau das verhindert, dass ein gestohlenes Passwort allein dein Konto irgendwo öffnet.</p>
 
 <h2 id="unlock">Entsperren</h2>
@@ -148,7 +148,7 @@
 <li>Export als unverschlüsseltes Bitwarden-JSON in den Einstellungen.</li>
 <li>Dein Plaintext-Cloud-Tarif unter „Konto“, mit einer Möglichkeit zum Abonnieren, wo der Store es erlaubt.</li>
 </ul>
-<p>PARITY.md listet Funktion für Funktion auf, was in den Apps im Vergleich zu 1Password schon fertig ist und was noch kommt.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> listet jede Funktion auf und die Apps, die sie haben.</p>
     <nav class="next" aria-label="Zurück und weiter"><a href="/de/docs/self-hosting/">&larr; Selbst-Hosting</a><a href="/de/docs/extension/">Erweiterung &rarr;</a></nav>
   </article>
 </main>

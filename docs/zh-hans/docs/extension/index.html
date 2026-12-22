@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, the same core|top frame only|eTLD+1 matching|https logins never fill on http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, the same core|eTLD+1 matching|https logins never fill on http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>文档</b> &middot; 浏览器扩展</p>
     <h1 data-calm>浏览器扩展在 Chrome 和 Firefox 中为你填充登录信息</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">状态</h2>
-<p>扩展已<a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">上架 Chrome 应用商店</a>（Brave 和其他 Chromium 浏览器也从这里安装），并已<a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">上架 Edge 加载项</a>，供 Microsoft Edge 使用。Firefox 版本正在等待 Mozilla 在 Firefox 附加组件网站上的审核。你需要使用已有的账户登录扩展，因为扩展不会创建账户。在 Mac 上，Safari 通过 Plaintext 应用获得同样的扩展。</p>
+<p>扩展已<a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">上架 Chrome 应用商店</a>（Brave 和其他 Chromium 浏览器也从这里安装），并已<a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">上架 Edge 加载项</a>，供 Microsoft Edge 使用。Firefox 版本正在等待 Mozilla 在 Firefox 附加组件网站上的审核。你可以在扩展中创建账户，也可以登录已有的账户。在 Mac 上，Safari 通过 Plaintext 应用获得同样的扩展。</p>
 
 <h2 id="filling">填充</h2>
 <ul>
 <li><strong>匹配。</strong>登录信息只会在与其保存时相同的可注册域名上提供（使用内置的公共后缀列表），如果项目有此要求，则只在完全相同的主机上提供。<code>https://</code> 登录信息从不会提供给普通的 <code>http://</code> 页面。</li>
-<li><strong>在哪里填充。</strong>填充只会进入标签页的顶层框架，从不进入内嵌框架。扩展从浏览器而不是页面获取页面地址；如果表单会把密码发送到另一个网站，除非该登录信息也为那个网站保存过，否则不会填入任何内容，检查时会核对表单的 action 和每个提交按钮的目标。</li>
-<li><strong>何时填充。</strong>只有当你在弹出窗口中选择一条登录信息或按下填充快捷键时，机密才会进入页面。登录字段中的小标记只会打开弹出窗口，因此页面无法改变执行填充的那个元素的样式，也无法将其遮挡。</li>
+<li><strong>在哪里填充。</strong>填充会进入标签页的顶层框架；如果那里没有登录表单，则进入与页面地址相同的框架，从不进入其他网站的框架。扩展从浏览器而不是页面获取页面地址；如果表单会把密码发送到另一个网站，除非该登录信息也为那个网站保存过，否则不会填入任何内容，检查时会核对表单的 action 和每个提交按钮的目标。</li>
+<li><strong>何时填充。</strong>扩展会在页面的登录输入框处列出你保存的登录信息，显示在页面无法读取的扩展自有框架中。只有当你在那里或弹出窗口中选择一条登录信息，或按下填充快捷键时，机密信息才会到达页面。当明显只对应一条登录信息时，扩展还会自动用它登录，除非你在扩展的设置中关闭此功能。</li>
 <li><strong>保存。</strong>提交登录表单后，工具栏按钮会显示一个标记，弹出窗口会询问是保存这条登录信息，还是更新它的密码。无论哪种情况，页面都看不到任何东西。新的登录信息会存入该账户的默认保险库。</li>
 </ul>
 

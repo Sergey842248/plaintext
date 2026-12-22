@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>ドキュメント</b> &middot; コマンドライン</p>
     <h1 data-calm>plaintextコマンドで、ターミナルから保管庫を使えます</h1>
-    <p data-calm>コマンドラインは現在もっとも機能がそろったPlaintextクライアントで、登録や保管庫の共有からエージェント、インポートまで、すべてに対応しています。シークレットキーとセッションは、OSのキーチェーンに保存します。</p>
+    <p data-calm>コマンドラインは、登録や保管庫の共有からエージェント、インポートまで、すべてに対応しています。シークレットキーとセッションは、OSのキーチェーンに保存します。</p>
   </div>
   <nav class="toc" aria-label="ドキュメント">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code>はシークレットキーを一度だけ表示し、新しいアカウントのログインを個人用保管庫にも保存します。このログインには、1Password自身のアカウントアイテムと同じように、パスワードとシークレットキーが入っています。保管庫の中のコピーでは保管庫を開けないため、シークレットキーは保管庫の外にも保管してください。</p>
+<p><code>signup</code>はシークレットキーを一度だけ表示し、新しいアカウントのログインをアカウント保管庫にも保存します。このログインには、1Password自身のアカウントアイテムと同じように、パスワードとシークレットキーが入っています。保管庫の中のコピーでは保管庫を開けないため、シークレットキーは保管庫の外にも保管してください。</p>
 
 <h2 id="accounts">複数のアカウント</h2>
 <p>家族用と仕事用など、複数のサーバーにアカウントを持てます。<code>signup</code>や<code>signin</code>を実行するたびにアカウントが追加され、それがデフォルトになります。<code>plaintext account ls</code>で一覧を表示し、<code>plaintext account use NAME</code>で切り替え、<code>--account alice@vault.example.com</code>（または<code>PLAINTEXT_ACCOUNT</code>）で1つのコマンドだけに使うアカウントを選べます。<code>plaintext account delete</code>は、パスワードとユーザー名を確認したうえで、アカウントをサーバーから完全に削除します。共有している保管庫は、ほかのメンバーの手元に残ります。</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">ロック解除とロック</h2>
 <p>シークレットキーとロック解除されたセッションは、OSのキーチェーン（macOSのキーチェーン、Windowsの資格情報マネージャー、LinuxのSecret Service）に保存されます。キーチェーンのないマシンでは、<code>PLAINTEXT_KEYCHAIN=file</code>を指定すると、代わりにパーミッション0600のファイルに保存されます。</p>
 <ul>
-<li><strong>ターミナルごと。</strong>ロック解除は12時間有効で、macOSとLinuxでは<code>sudo</code>と同じように、ロックを解除したターミナルの中でだけ有効です。スクリプト、バックグラウンドジョブ、AIツールが実行するものなど、ターミナルのないコマンドはこれを使えないため、<a href="/ja/docs/agents/">エージェントキー</a>を使ってください。Windowsでは、現時点ではユーザーのすべてのプログラムでセッションが共有されます。</li>
+<li><strong>ターミナルごと。</strong>ロック解除は12時間有効で、macOSとLinuxでは<code>sudo</code>と同じように、ロックを解除したターミナルの中でだけ有効です。スクリプト、バックグラウンドジョブ、AIツールが実行するものなど、ターミナルのないコマンドはこれを使えないため、<a href="/ja/docs/agents/">エージェントキー</a>を使ってください。Windowsでは、ユーザーのすべてのプログラムでセッションが共有されます。</li>
 <li><strong>ロック。</strong><code>plaintext lock</code>はサーバー上のセッションも終了します。ただし、セキュリティキーのセッションは例外で、セキュリティキーとともに残ります。</li>
 <li><strong>セッション。</strong><code>plaintext sessions</code>でデバイスのセッションを一覧表示し、<code>--end</code>でそのセッションをサインアウトさせます。</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>macOS、Windows、Linuxで動作します。Linuxでソースからビルドするにはlibudevとpkg-configが必要で、ユーザーが<code>/dev/hidraw*</code>にアクセスできる必要があります。このアクセス権は、systemdがそのコンピューターにログインしている人に与えます。Windowsや古いセキュリティキーについての詳細は<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>を参照してください。</p>
 
 <h3 id="signin-keys">サインイン用のセキュリティキー</h3>
-<p><code>plaintext signin-key add NAME</code>を実行すると、新しいデバイスでアカウントにサインインするときに、パスワードとシークレットキーに加えて、差し込んであるセキュリティキーが必要になります。そのため、パスワードとシークレットキーが盗まれただけでは足りません。リカバリーコードが10個、一度だけ表示されるので、セキュリティキーとは別の場所に保管してください。コマンドラインと拡張機能は自分でセキュリティキーを確認します。アプリは自分のサーバー上のページを開き、ブラウザでセキュリティキーを確認します。そのページで承認するのは、自分で開始したばかりのサインインだけにしてください。<code>plaintext signin-key direct-only on</code>を実行すると、自分のアカウントでそのページが無効になります。暗号化は変わりません。セキュリティキーが守るのは誰がセッションを得るかであり、保管庫の鍵を守るものでは決してありません。</p>
+<p><code>plaintext signin-key add NAME</code>を実行すると、新しいデバイスでアカウントにサインインするときに、パスワードとシークレットキーに加えて、差し込んであるセキュリティキーが必要になります。そのため、パスワードとシークレットキーが盗まれただけでは足りません。リカバリーコードが10個、一度だけ表示されるので、セキュリティキーとは別の場所に保管してください。コマンドライン、拡張機能、アプリは、いずれも自分でセキュリティキーを確認します。それができない場合は、自分のサーバー上のページを開き、ブラウザでセキュリティキーを確認します。そのページで承認するのは、自分で開始したばかりのサインインだけにしてください。<code>plaintext signin-key direct-only on</code>を実行すると、自分のアカウントでそのページが無効になります。暗号化は変わりません。セキュリティキーが守るのは誰がセッションを得るかであり、保管庫の鍵を守るものでは決してありません。</p>
 
 <h2 id="secrets">シークレットを引数に含めない</h2>
 <p><code>--password</code>、<code>--totp</code>、<code>--concealed LABEL</code>を値なしで指定すると、シークレットの入力を求めます。標準入力がパイプの場合は、この順に1行ずつ読み込みます。コマンドの引数は、そのコンピューターのほかのユーザーにも見えるからです。</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">アカウント</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>各コマンドには<code>--help</code>があります。<code>plaintext passwd</code>でパスワードを変更したときは、個人用保管庫に保存されたログインも更新してください。こちらは自動では更新されません。</p>
+<p>各コマンドには<code>--help</code>があります。<code>plaintext passwd</code>でパスワードを変更したときは、アカウント保管庫に保存されたログインも更新してください。こちらは自動では更新されません。</p>
     <nav class="next" aria-label="前へ・次へ"><a href="/ja/docs/extension/">&larr; 拡張機能</a><a href="/ja/docs/sharing/">共有 &rarr;</a></nav>
   </article>
 </main>

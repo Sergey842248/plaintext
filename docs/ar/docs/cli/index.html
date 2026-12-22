@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>المستندات</b> &middot; سطر الأوامر</p>
     <h1 data-calm>خزنتك تعمل من الطرفية بالأمر plaintext</h1>
-    <p data-calm>سطر الأوامر هو أكمل تطبيقات Plaintext اليوم، إذ يغطي كل شيء من إنشاء الحساب ومشاركة الخزنات إلى الوكلاء والاستيراد، ويحفظ مفتاحك السري وجلستك في سلسلة مفاتيح نظام التشغيل.</p>
+    <p data-calm>يغطي سطر الأوامر كل شيء من إنشاء الحساب ومشاركة الخزنات إلى الوكلاء والاستيراد، ويحفظ مفتاحك السري وجلستك في سلسلة مفاتيح نظام التشغيل.</p>
   </div>
   <nav class="toc" aria-label="المستندات">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p>يطبع <code>signup</code> مفتاحك السري مرة واحدة، ويحفظ أيضًا بيانات تسجيل دخول للحساب الجديد في خزنته الشخصية، تضم كلمة المرور والمفتاح السري، مثل عنصر الحساب الخاص في 1Password. واحتفظ بالمفتاح السري خارج الخزنة أيضًا، لأن النسخة الموجودة داخلها لا تستطيع فتحها.</p>
+<p>يطبع <code>signup</code> مفتاحك السري مرة واحدة، ويحفظ أيضًا بيانات تسجيل دخول للحساب الجديد في خزنة الحساب، تضم كلمة المرور والمفتاح السري، مثل عنصر الحساب الخاص في 1Password. واحتفظ بالمفتاح السري خارج الخزنة أيضًا، لأن النسخة الموجودة داخلها لا تستطيع فتحها.</p>
 
 <h2 id="accounts">حسابات متعددة</h2>
 <p>يمكنك امتلاك حسابات على عدة خوادم، مثل خادم عائلتك وخادم للعمل. يضيف كل <code>signup</code> أو <code>signin</code> حسابًا ويجعله الافتراضي. يسرد <code>plaintext account ls</code> الحسابات، ويبدّل <code>plaintext account use NAME</code> بينها، ويختار <code>--account alice@vault.example.com</code> (أو <code>PLAINTEXT_ACCOUNT</code>) حسابًا لأمر واحد. ويحذف <code>plaintext account delete</code> الحساب من خادمه نهائيًا بعد أن يطلب كلمة مرورك واسم المستخدم؛ أما الخزنات التي تشاركها فتبقى مع الآخرين.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">فتح القفل والقفل</h2>
 <p>يعيش مفتاحك السري وجلستك المفتوحة في سلسلة مفاتيح نظام التشغيل: Keychain في macOS، أو Credential Manager في Windows، أو Secret Service في Linux. وعلى الأجهزة التي لا تملك سلسلة مفاتيح، يحفظهما <code>PLAINTEXT_KEYCHAIN=file</code> في ملفات بصلاحيات 0600 بدلًا من ذلك.</p>
 <ul>
-<li><strong>لكل طرفية.</strong> يدوم فتح القفل 12 ساعة، وعلى macOS وLinux لا يسري إلا في الطرفية التي فتحت القفل فيها، مثل <code>sudo</code>. والأمر الذي لا طرفية له، كالسكربت أو المهمة في الخلفية أو أي شيء تشغّله أداة ذكاء اصطناعي، لا يستطيع استخدامه، وينبغي أن يستخدم <a href="/ar/docs/agents/">مفتاح وكيل</a>. أما على Windows فالجلسة مشتركة حاليًا بين كل برامج المستخدم.</li>
+<li><strong>لكل طرفية.</strong> يدوم فتح القفل 12 ساعة، وعلى macOS وLinux لا يسري إلا في الطرفية التي فتحت القفل فيها، مثل <code>sudo</code>. والأمر الذي لا طرفية له، كالسكربت أو المهمة في الخلفية أو أي شيء تشغّله أداة ذكاء اصطناعي، لا يستطيع استخدامه، وينبغي أن يستخدم <a href="/ar/docs/agents/">مفتاح وكيل</a>. أما على Windows فالجلسة مشتركة بين كل برامج المستخدم.</li>
 <li><strong>القفل.</strong> ينهي <code>plaintext lock</code> الجلسة على الخادم أيضًا، باستثناء جلسة مفتاح الأمان، التي تبقى مع مفتاح الأمان.</li>
 <li><strong>الجلسات.</strong> يسرد <code>plaintext sessions</code> جلسات أجهزتك، ويسجّل <code>--end</code> الخروج من إحداها.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>يعمل هذا على macOS وWindows وLinux. ويحتاج البناء من المصدر على Linux إلى libudev وpkg-config، ويحتاج المستخدم إلى الوصول إلى <code>/dev/hidraw*</code>، الذي يمنحه systemd لمن سجّل الدخول أمام الحاسوب. ويحتوي <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> على التفاصيل الخاصة بـ Windows والمفاتيح الأقدم.</p>
 
 <h3 id="signin-keys">مفتاح أمان لتسجيل الدخول</h3>
-<p>يجعل <code>plaintext signin-key add NAME</code> مفتاح الأمان الموصول شرطًا لتسجيل الدخول إلى حسابك على جهاز جديد، إضافةً إلى كلمة مرورك ومفتاحك السري، فلا تكفي كلمة المرور والمفتاح السري المسروقان. ويعرض عشرة رموز استرداد مرة واحدة، ينبغي أن تحفظها بعيدًا عن مفاتيحك. يطلب سطر الأوامر والإضافة مفتاح الأمان بنفسيهما؛ أما التطبيقات فتفتح صفحة على خادمك تطلب مفتاح الأمان في المتصفح، ولا ينبغي أن توافق هناك إلا على تسجيل دخول بدأته أنت للتو. ويوقف <code>plaintext signin-key direct-only on</code> تلك الصفحة لحسابك. ولا يتغير التشفير: فمفتاح الأمان يحرس من يحصل على جلسة، ولا يحرس مفاتيح الخزنات أبدًا.</p>
+<p>يجعل <code>plaintext signin-key add NAME</code> مفتاح الأمان الموصول شرطًا لتسجيل الدخول إلى حسابك على جهاز جديد، إضافةً إلى كلمة مرورك ومفتاحك السري، فلا تكفي كلمة المرور والمفتاح السري المسروقان. ويعرض عشرة رموز استرداد مرة واحدة، ينبغي أن تحفظها بعيدًا عن مفاتيحك. يطلب سطر الأوامر والإضافة والتطبيقات مفتاح الأمان بأنفسها. وحين يتعذر ذلك على أحدها، يفتح صفحة على خادمك تطلب مفتاح الأمان في المتصفح، ولا ينبغي أن توافق هناك إلا على تسجيل دخول بدأته أنت للتو. ويوقف <code>plaintext signin-key direct-only on</code> تلك الصفحة لحسابك. ولا يتغير التشفير: فمفتاح الأمان يحرس من يحصل على جلسة، ولا يحرس مفاتيح الخزنات أبدًا.</p>
 
 <h2 id="secrets">إبقاء الأسرار خارج الوسائط</h2>
 <p>حين تُستخدم <code>--password</code> و<code>--totp</code> و<code>--concealed LABEL</code> دون قيمة، تطلب السر، أو تقرأ سطرًا واحدًا لكلٍّ منها بهذا الترتيب حين يكون الإدخال القياسي موصولًا بأنبوب، لأن مستخدمي الحاسوب الآخرين يستطيعون رؤية وسائط الأوامر.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">الحساب</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>لكل أمر <code>--help</code>. وحين تغيّر كلمة مرورك بـ <code>plaintext passwd</code>، حدّث أيضًا بيانات تسجيل الدخول المحفوظة في خزنتك الشخصية، لأنها لا تُحدَّث تلقائيًا.</p>
+<p>لكل أمر <code>--help</code>. وحين تغيّر كلمة مرورك بـ <code>plaintext passwd</code>، حدّث أيضًا بيانات تسجيل الدخول المحفوظة في خزنة الحساب، لأنها لا تُحدَّث تلقائيًا.</p>
     <nav class="next" aria-label="السابق والتالي"><a href="/ar/docs/extension/">&rarr; الإضافة</a><a href="/ar/docs/sharing/">المشاركة &larr;</a></nav>
   </article>
 </main>

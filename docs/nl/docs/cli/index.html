@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; opdrachtregel</p>
     <h1 data-calm>Je kluis werkt vanuit de terminal met het commando plaintext</h1>
-    <p data-calm>De opdrachtregel is vandaag de meest complete Plaintext-client: hij doet alles, van een account aanmaken en kluizen delen tot agents en importeren, en hij bewaart je geheime sleutel en sessie in de sleutelhanger van het besturingssysteem.</p>
+    <p data-calm>De opdrachtregel doet alles, van een account aanmaken en kluizen delen tot agents en importeren, en bewaart je geheime sleutel en sessie in de sleutelhanger van het besturingssysteem.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> toont je geheime sleutel één keer en bewaart ook een login voor het nieuwe account in de persoonlijke kluis, met het wachtwoord en de geheime sleutel, net als het eigen accountitem van 1Password. Bewaar de geheime sleutel ook buiten de kluis, want een kopie erin kan de kluis niet openen.</p>
+<p><code>signup</code> toont je geheime sleutel één keer en bewaart ook een login voor het nieuwe account in de accountkluis, met het wachtwoord en de geheime sleutel, net als het eigen accountitem van 1Password. Bewaar de geheime sleutel ook buiten de kluis, want een kopie erin kan de kluis niet openen.</p>
 
 <h2 id="accounts">Meerdere accounts</h2>
 <p>Je kunt accounts hebben op meerdere servers, bijvoorbeeld die van je gezin en een voor het werk. Elke <code>signup</code> of <code>signin</code> voegt een account toe en maakt dat de standaard. <code>plaintext account ls</code> toont ze, <code>plaintext account use NAME</code> wisselt, en <code>--account alice@vault.example.com</code> (of <code>PLAINTEXT_ACCOUNT</code>) kiest er een voor één commando. <code>plaintext account delete</code> verwijdert het account definitief van de server, nadat het om je wachtwoord en gebruikersnaam heeft gevraagd; kluizen die je deelt, blijven bij de anderen.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Ontgrendelen en vergrendelen</h2>
 <p>Je geheime sleutel en ontgrendelde sessie staan in de sleutelhanger van het besturingssysteem: de macOS-sleutelhanger, Windows Credential Manager of de Linux Secret Service. Op machines zonder sleutelhanger bewaart <code>PLAINTEXT_KEYCHAIN=file</code> ze in plaats daarvan in bestanden met rechten 0600.</p>
 <ul>
-<li><strong>Per terminal.</strong> Een ontgrendeling duurt 12 uur, en op macOS en Linux alleen in de terminal waarin je hebt ontgrendeld, net als <code>sudo</code>. Een commando zonder terminal, zoals een script, een achtergrondtaak of alles wat een AI-tool uitvoert, kan die niet gebruiken en hoort een <a href="/nl/docs/agents/">agentsleutel</a> te gebruiken. Op Windows delen voorlopig alle programma’s van je gebruiker dezelfde sessie.</li>
+<li><strong>Per terminal.</strong> Een ontgrendeling duurt 12 uur, en op macOS en Linux alleen in de terminal waarin je hebt ontgrendeld, net als <code>sudo</code>. Een commando zonder terminal, zoals een script, een achtergrondtaak of alles wat een AI-tool uitvoert, kan die niet gebruiken en hoort een <a href="/nl/docs/agents/">agentsleutel</a> te gebruiken. Op Windows delen alle programma’s van je gebruiker dezelfde sessie.</li>
 <li><strong>Vergrendelen.</strong> <code>plaintext lock</code> beëindigt ook de sessie op de server, behalve die van een beveiligingssleutel, die bij de sleutel blijft.</li>
 <li><strong>Sessies.</strong> <code>plaintext sessions</code> toont de sessies van je apparaten, en <code>--end</code> logt er een uit.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Dit werkt op macOS, Windows en Linux. Bouwen vanuit de broncode op Linux vereist libudev en pkg-config, en je gebruiker heeft toegang nodig tot <code>/dev/hidraw*</code>, die systemd geeft aan wie er achter de computer is ingelogd. De <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> bevat de details voor Windows en oudere sleutels.</p>
 
 <h3 id="signin-keys">Een beveiligingssleutel om in te loggen</h3>
-<p><code>plaintext signin-key add NAME</code> maakt de aangesloten sleutel verplicht om op een nieuw apparaat in te loggen op je account, bovenop je wachtwoord en geheime sleutel, zodat een gestolen wachtwoord en geheime sleutel niet genoeg zijn. Het toont één keer tien herstelcodes, die je los van je sleutels moet bewaren. De opdrachtregel en de extensie vragen zelf om de sleutel; de apps openen een pagina op je server die in de browser om de sleutel vraagt, en keur daar alleen een inlogpoging goed die je zelf net hebt gestart. <code>plaintext signin-key direct-only on</code> zet die pagina uit voor je account. De versleuteling verandert niet: de sleutel bepaalt wie een sessie krijgt, nooit wie de kluissleutels krijgt.</p>
+<p><code>plaintext signin-key add NAME</code> maakt de aangesloten sleutel verplicht om op een nieuw apparaat in te loggen op je account, bovenop je wachtwoord en geheime sleutel, zodat een gestolen wachtwoord en geheime sleutel niet genoeg zijn. Het toont één keer tien herstelcodes, die je los van je sleutels moet bewaren. De opdrachtregel, de extensie en de apps vragen zelf om de sleutel. Waar dat niet kan, openen ze een pagina op je server die in de browser om de sleutel vraagt, en keur daar alleen een inlogpoging goed die je zelf net hebt gestart. <code>plaintext signin-key direct-only on</code> zet die pagina uit voor je account. De versleuteling verandert niet: de sleutel bepaalt wie een sessie krijgt, nooit wie de kluissleutels krijgt.</p>
 
 <h2 id="secrets">Geheimen buiten de argumenten houden</h2>
 <p><code>--password</code>, <code>--totp</code> en <code>--concealed LABEL</code> zonder waarde vragen om het geheim, of lezen, als stdin via een pipe binnenkomt, elk één regel in die volgorde, want andere gebruikers van de computer kunnen de argumenten van een commando zien.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Account</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Elk commando heeft <code>--help</code>. Als je je wachtwoord wijzigt met <code>plaintext passwd</code>, werk dan ook de login in je persoonlijke kluis bij, want die wordt niet automatisch bijgewerkt.</p>
+<p>Elk commando heeft <code>--help</code>. Als je je wachtwoord wijzigt met <code>plaintext passwd</code>, werk dan ook de login in je accountkluis bij, want die wordt niet automatisch bijgewerkt.</p>
     <nav class="next" aria-label="Vorige en volgende"><a href="/nl/docs/extension/">&larr; Extensie</a><a href="/nl/docs/sharing/">Delen &rarr;</a></nav>
   </article>
 </main>

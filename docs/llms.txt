@@ -7,14 +7,14 @@
 - Stores logins, payment cards, secure notes, passkeys, one-time codes (TOTP), crypto wallets, and file attachments in end-to-end encrypted vaults, with built-in Watchtower checks for weak, reused, or breached passwords.
 - Shares vaults with family, teammates, and AI agents using per-vault roles (`owner`, `writer`, `reader`), expiry dates, signed rosters, audit logs, direct inbox sends, and share links whose decryption key stays in the URL fragment (`#`).
 - Supports multiple accounts on different servers (such as a self-hosted home server alongside a Plaintext Cloud account) side by side in the same client.
-- Imports from 1Password, Bitwarden, and Credential Exchange on Android, and exports to standard unencrypted Bitwarden JSON at any time.
+- Imports from 1Password, Bitwarden, CSV files, and other apps through Credential Exchange (Android, and iOS and macOS 26), and exports to standard unencrypted Bitwarden JSON at any time.
 
 ## Security model and known limits
 
 - **Hostile-server threat model:** Plaintext assumes the server may be compromised or actively malicious. Items are encrypted on your devices with keys derived from your password and a 128-bit Secret Key created on your first device that the server never receives in the clear. Argon2id (64 MiB, t=3, p=1, salt derived from the Secret Key) and HKDF-SHA256 derive the Account Unlock Key and the login key; there is no prelogin call for the server to downgrade parameters.
 - **Cryptography:** Every item is a single `XChaCha20-Poly1305` AEAD blob (`0x01 || nonce(24) || ciphertext`) bound to its vault and item ID in associated data, with item JSON padded to 256-byte multiples and attachments padded to Padmé steps. Vault keys, shared items, and inbox messages are sealed with hybrid `X25519 + ML-KEM-768` (FIPS 203, X-Wing combiner). Identities, rosters, manifests, messages, and logins are signed with hybrid `Ed25519 + ML-DSA-65` (FIPS 204), requiring both halves to verify. App and CLI HTTPS connections offer `X25519MLKEM768` key exchange first (actual negotiation depends on the server's TLS).
 - **Tamper detection and no escrow:** Signed manifests and per-device rollback counters detect dropped, added, altered, or replayed items. Contact keys are pinned on first use and verified by fingerprint or invite. There is no key escrow or admin recovery: losing your password, or losing both your Secret Key and every signed-in device, makes the vault unrecoverable.
-- **Early development:** Plaintext is in early development and no outside security audit has been published yet. See [DESIGN.md](https://github.com/backmeupplz/plaintext/blob/main/DESIGN.md) for the full protocol and [PARITY.md](https://github.com/backmeupplz/plaintext/blob/main/PARITY.md) for feature gaps against 1Password.
+- **Early development:** Plaintext is in early development and no outside security audit has been published yet. See [DESIGN.md](https://github.com/backmeupplz/plaintext/blob/main/DESIGN.md) for the full protocol.
 - **Server-visible metadata:** The server sees usernames, public keys, device names, IP addresses (used in memory for rate limiting and held up to about 15 minutes during pending security-key sign-ins), who shares which vault with which role, item counts, padded sizes, write times, and vault audit logs.
 - **Sync and availability limits:** A new device trusts its first sync, and unverified contacts rely on trust on first use until verified by fingerprint or invite. A hostile server can refuse service, delete stored data, or keep two devices forked on separate consistent branches until compared out of band.
 - **Post-quantum exceptions:** (1) The 128-bit Secret Key has about 64 bits of security under Grover's algorithm (guessing the password still requires an Argon2id run per guess against the server's database); (2) FIDO2 security keys sign with hardware ECDSA or Ed25519 (guarding session possession only, never vault keys) and CTAP PIN key agreement uses P-256 ECDH; (3) website passkeys use each site's requested algorithm (P-256 today); (4) 120-bit SHA-256 fingerprints take about 2^60 quantum hash evaluations; (5) TLS server certificates and handshake authentication remain classical.
@@ -71,7 +71,7 @@ Every native app calls one shared Rust core for all cryptography (checked 2026-1
 - [Source code on Forgejo](https://git.borodutch.com/backmeupplz/plaintext)
 - [Latest releases](https://github.com/backmeupplz/plaintext/releases/latest)
 - [Protocol design (DESIGN.md)](https://github.com/backmeupplz/plaintext/blob/main/DESIGN.md)
-- [1Password feature parity (PARITY.md)](https://github.com/backmeupplz/plaintext/blob/main/PARITY.md)
+- [Which app has which feature (PARITY.md)](https://github.com/backmeupplz/plaintext/blob/main/PARITY.md)
 - [App Store (iPhone, iPad, Mac)](https://apps.apple.com/app/id6840159660)
 - [Google Play (Android)](https://play.google.com/store/apps/details?id=com.borodutch.plaintext)
 - [Chrome Web Store](https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho)

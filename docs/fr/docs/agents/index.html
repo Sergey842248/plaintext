@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Créer un agent</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Cette commande crée le compte, l’épingle et le vérifie pour vous, lui donne accès au coffre et affiche une seule fois sa clé <code>ptk_…</code> de 256 bits. L’accès se fait coffre par coffre, avec un rôle et une date d’expiration, et il est imposé par les clés, car un agent ne reçoit jamais que les clés des coffres dont il fait partie. Les agents ne peuvent ni créer de coffres, ni inviter des personnes, ni créer d’autres agents, et vous ou un administrateur pouvez en désactiver un instantanément avec <code>plaintext user disable</code>.</p>
+<p>Cette commande crée le compte, l’épingle et le vérifie pour vous, lui donne accès au coffre et affiche une seule fois sa clé <code>ptk_…</code> de 256 bits. L’accès se fait coffre par coffre, avec un rôle et une date d’expiration, et il est imposé par les clés, car un agent ne reçoit jamais que les clés des coffres dont il fait partie. Un agent ne peut pas inviter de personnes, et un agent enfant qu’il crée n’obtient jamais plus d’accès que lui. Vous ou un administrateur pouvez désactiver un agent instantanément avec <code>plaintext user disable</code>.</p>
 <p>Un agent ne fait confiance qu’à son propriétaire : il n’accepte un coffre que si vous avez signé une version de la liste des membres de ce coffre. Un serveur ne peut donc pas lui présenter un coffre de sa fabrication pour lui fournir des secrets ou récolter les mots de passe qu’il génère.</p>
 
 <h2 id="run">Utiliser des secrets sans les voir</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">outil</th><th scope="col">ce qu’il fait</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Trouver des coffres et des éléments.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Trouver des coffres et des éléments.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Lire les champs non secrets d’un élément ; les mots de passe, champs masqués, clés, numéros de carte et notes sont renvoyés sous forme de références <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Exécuter une commande avec des secrets dans son environnement, en effaçant de la sortie leurs formes en clair, en base64 et en encodage pourcent.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Générer un mot de passe et le renvoyer.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Enregistrer un nouvel identifiant ; avec <code>generate=true</code>, il stocke un mot de passe généré que le modèle ne voit jamais.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Créer un portefeuille crypto (EVM, Bitcoin, Solana, TON et 16 autres chaînes) et l’enregistrer dans un coffre ; le modèle reçoit ses adresses et une référence <code>pt://</code>, jamais la phrase de récupération ni une clé.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Lister chaque étiquette avec le nombre d’éléments qui la portent et, là où l’agent a le droit de modifier, renommer une étiquette sur tous les éléments (vers une étiquette existante, les deux sont fusionnées) ou la retirer.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Trouve les éléments qui ressemblent à des doublons, sans montrer aucune valeur.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Modifie un élément ou fusionne des doublons là où l’agent peut modifier, et déplace des éléments vers un autre coffre ou vers Suppressions récentes là où il peut aussi supprimer.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Crée un coffre où ranger des éléments, que le propriétaire voit et gère aussi.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Crée une clé pour un agent enfant qui ne peut lire que les éléments choisis pour lui. La clé va dans le trousseau ou dans un fichier, et le modèle ne la voit jamais.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Nommer les éléments dont le mot de passe est faible, réutilisé ou compromis, dont l’adresse est en <code>http://</code> ou qui n’ont pas de code à usage unique, à tous les niveaux d’accès, y compris en mode noms seuls. Il indique seulement quelles vérifications un élément échoue, jamais une valeur.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Demander l’accès au propriétaire ; la demande arrive dans sa boîte de réception et expire au bout de sept jours.</td></tr>
 </tbody>

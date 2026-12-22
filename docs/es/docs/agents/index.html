@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Crear un agente</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Esto crea la cuenta, la fija y la verifica por ti, le da acceso a la bóveda e imprime una sola vez su clave <code>ptk_…</code> de 256 bits. El acceso es por bóveda, con un rol y una caducidad, y se impone mediante claves, porque un agente solo recibe las claves de las bóvedas de las que es miembro. Los agentes no pueden crear bóvedas, invitar a personas ni crear otros agentes, y puedes desactivar uno al instante con <code>plaintext user disable</code>, igual que un administrador.</p>
+<p>Esto crea la cuenta, la fija y la verifica por ti, le da acceso a la bóveda e imprime una sola vez su clave <code>ptk_…</code> de 256 bits. El acceso es por bóveda, con un rol y una caducidad, y se impone mediante claves, porque un agente solo recibe las claves de las bóvedas de las que es miembro. Un agente no puede invitar a personas, y un agente hijo que cree nunca obtiene más acceso que él. Puedes desactivar un agente al instante con <code>plaintext user disable</code>, igual que un administrador.</p>
 <p>Un agente solo confía en su propietario: acepta una bóveda únicamente si firmaste alguna versión de la lista de miembros de esa bóveda, así que un servidor no puede mostrarle una bóveda fabricada por él mismo para pasarle secretos o recoger las contraseñas que genere.</p>
 
 <h2 id="run">Usar secretos sin verlos</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">herramienta</th><th scope="col">qué hace</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Buscar bóvedas y elementos.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Buscar bóvedas y elementos.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Leer los campos no secretos de un elemento; las contraseñas, los campos ocultos, las claves, los números de tarjeta y las notas se devuelven como referencias <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Ejecutar un comando con secretos en su entorno, borrando de la salida sus formas en claro, en base64 y con codificación porcentual.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Generar una contraseña y devolverla.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Guardar una credencial nueva; con <code>generate=true</code> guarda una contraseña generada que el modelo nunca ve.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Crear una cartera de criptomonedas (EVM, Bitcoin, Solana, TON y 16 cadenas más) y guardarla en una bóveda; el modelo recibe sus direcciones y una referencia <code>pt://</code>, nunca la frase de recuperación ni una clave.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Listar cada etiqueta con el número de elementos que la tienen y, donde el agente puede editar, cambiar el nombre de una etiqueta en todos los elementos (si se renombra a una etiqueta existente, las dos se fusionan) o quitarla.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Encuentra elementos que parecen duplicados, sin mostrar ningún valor.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Cambia un elemento o combina duplicados donde el agente puede editar, y mueve elementos a otra bóveda o a Eliminados recientemente donde también puede eliminar.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Crea una bóveda para organizar elementos, que el propietario también ve y gestiona.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Crea una clave para un agente hijo que solo puede leer los elementos elegidos para él. La clave va al llavero o a un archivo, y el modelo nunca la ve.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Nombrar los elementos con contraseñas débiles, reutilizadas o filtradas, direcciones <code>http://</code> o sin código de un solo uso, en cualquier nivel de acceso, también en el de solo nombres. Solo indica qué comprobaciones no supera un elemento, nunca un valor.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Pedir acceso al propietario; la solicitud llega a su bandeja de entrada y caduca a los siete días.</td></tr>
 </tbody>

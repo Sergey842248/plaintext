@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentacja</b> &middot; wiersz poleceń</p>
     <h1 data-calm>Twój sejf działa w terminalu dzięki poleceniu plaintext</h1>
-    <p data-calm>Wiersz poleceń to dziś najpełniejszy klient Plaintext, który obejmuje wszystko, od rejestracji i udostępniania sejfów po agentów i import, a tajny klucz i sesję przechowuje w pęku kluczy systemu operacyjnego.</p>
+    <p data-calm>Wiersz poleceń obejmuje wszystko, od rejestracji i udostępniania sejfów po agentów i import, a tajny klucz i sesję przechowuje w pęku kluczy systemu operacyjnego.</p>
   </div>
   <nav class="toc" aria-label="Dokumentacja">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> jednorazowo wypisuje tajny klucz i zapisuje też w sejfie osobistym dane logowania do nowego konta, z hasłem i tajnym kluczem, podobnie jak element konta w 1Password. Przechowuj tajny klucz także poza sejfem, bo kopia w środku nie może go otworzyć.</p>
+<p><code>signup</code> jednorazowo wypisuje tajny klucz i zapisuje też w sejfie konta dane logowania do nowego konta, z hasłem i tajnym kluczem, podobnie jak element konta w 1Password. Przechowuj tajny klucz także poza sejfem, bo kopia w środku nie może go otworzyć.</p>
 
 <h2 id="accounts">Kilka kont</h2>
 <p>Możesz mieć konta na kilku serwerach, na przykład rodzinnym i firmowym. Każde <code>signup</code> lub <code>signin</code> dodaje konto i ustawia je jako domyślne. <code>plaintext account ls</code> je wypisuje, <code>plaintext account use NAME</code> przełącza między nimi, a <code>--account alice@vault.example.com</code> (lub <code>PLAINTEXT_ACCOUNT</code>) wybiera konto dla pojedynczego polecenia. <code>plaintext account delete</code> na dobre usuwa konto z jego serwera, po zapytaniu o hasło i nazwę użytkownika; udostępniane przez Ciebie sejfy zostają u pozostałych osób.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Odblokowywanie i blokowanie</h2>
 <p>Tajny klucz i odblokowana sesja są przechowywane w pęku kluczy systemu: w pęku kluczy macOS, Menedżerze poświadczeń Windows lub Secret Service na Linuksie. Na maszynach bez pęku kluczy <code>PLAINTEXT_KEYCHAIN=file</code> przechowuje je zamiast tego w plikach z uprawnieniami 0600.</p>
 <ul>
-<li><strong>Dla każdego terminala osobno.</strong> Odblokowanie trwa 12 godzin, a na macOS i Linuksie działa tylko w terminalu, w którym je wykonano, jak <code>sudo</code>. Polecenie bez terminala, takie jak skrypt, zadanie w tle czy cokolwiek uruchamianego przez narzędzie AI, nie może z niego korzystać i powinno używać <a href="/pl/docs/agents/">klucza agenta</a>. Na Windows sesja jest na razie wspólna dla wszystkich programów danego użytkownika.</li>
+<li><strong>Dla każdego terminala osobno.</strong> Odblokowanie trwa 12 godzin, a na macOS i Linuksie działa tylko w terminalu, w którym je wykonano, jak <code>sudo</code>. Polecenie bez terminala, takie jak skrypt, zadanie w tle czy cokolwiek uruchamianego przez narzędzie AI, nie może z niego korzystać i powinno używać <a href="/pl/docs/agents/">klucza agenta</a>. Na Windows sesja jest wspólna dla wszystkich programów danego użytkownika.</li>
 <li><strong>Blokowanie.</strong> <code>plaintext lock</code> kończy też sesję na serwerze, z wyjątkiem sesji klucza bezpieczeństwa, która zostaje przy kluczu.</li>
 <li><strong>Sesje.</strong> <code>plaintext sessions</code> wypisuje sesje Twoich urządzeń, a <code>--end</code> wylogowuje wybraną.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Działa to na macOS, Windows i Linuksie. Budowanie ze źródeł na Linuksie wymaga libudev i pkg-config, a Twój użytkownik potrzebuje dostępu do <code>/dev/hidraw*</code>, który systemd daje każdemu, kto jest zalogowany przy komputerze. Szczegóły dotyczące Windows i starszych kluczy znajdziesz w <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>.</p>
 
 <h3 id="signin-keys">Klucz bezpieczeństwa do logowania</h3>
-<p><code>plaintext signin-key add NAME</code> sprawia, że logowanie do konta na nowym urządzeniu wymaga podłączonego klucza, oprócz hasła i tajnego klucza, więc skradzione hasło i tajny klucz nie wystarczą. Polecenie jednorazowo pokazuje dziesięć kodów odzyskiwania, które warto przechowywać z dala od kluczy. Wiersz poleceń i rozszerzenie same proszą o klucz; aplikacje otwierają stronę na Twoim serwerze, która prosi o klucz w przeglądarce, a zatwierdzać tam należy tylko logowanie, które przed chwilą rozpoczęło się na Twoje własne żądanie. <code>plaintext signin-key direct-only on</code> wyłącza tę stronę dla Twojego konta. Szyfrowanie się nie zmienia: klucz pilnuje tego, kto dostaje sesję, a nigdy nie strzeże kluczy sejfów.</p>
+<p><code>plaintext signin-key add NAME</code> sprawia, że logowanie do konta na nowym urządzeniu wymaga podłączonego klucza, oprócz hasła i tajnego klucza, więc skradzione hasło i tajny klucz nie wystarczą. Polecenie jednorazowo pokazuje dziesięć kodów odzyskiwania, które warto przechowywać z dala od kluczy. Wiersz poleceń, rozszerzenie i aplikacje same proszą o klucz. Gdy nie mogą, otwierają stronę na Twoim serwerze, która prosi o klucz w przeglądarce, a zatwierdzać tam należy tylko logowanie, które przed chwilą rozpoczęło się na Twoje własne żądanie. <code>plaintext signin-key direct-only on</code> wyłącza tę stronę dla Twojego konta. Szyfrowanie się nie zmienia: klucz pilnuje tego, kto dostaje sesję, a nigdy nie strzeże kluczy sejfów.</p>
 
 <h2 id="secrets">Sekrety poza argumentami polecenia</h2>
 <p><code>--password</code>, <code>--totp</code> i <code>--concealed LABEL</code> podane bez wartości proszą o sekret, a gdy dane przychodzą potokiem na stdin, odczytują po jednym wierszu w tej kolejności, bo inni użytkownicy komputera widzą argumenty polecenia.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Konto</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Każde polecenie ma <code>--help</code>. Gdy zmieniasz hasło poleceniem <code>plaintext passwd</code>, zaktualizuj też dane logowania zapisane w sejfie osobistym, bo nie aktualizują się same.</p>
+<p>Każde polecenie ma <code>--help</code>. Gdy zmieniasz hasło poleceniem <code>plaintext passwd</code>, zaktualizuj też dane logowania zapisane w sejfie konta, bo nie aktualizują się same.</p>
     <nav class="next" aria-label="Poprzednia i następna strona"><a href="/pl/docs/extension/">&larr; Rozszerzenie</a><a href="/pl/docs/sharing/">Udostępnianie &rarr;</a></nav>
   </article>
 </main>

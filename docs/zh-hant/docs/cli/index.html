@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>文件</b> &middot; 命令列</p>
     <h1 data-calm>用 plaintext 指令就能在終端機中使用你的保險庫</h1>
-    <p data-calm>命令列是目前功能最完整的 Plaintext 用戶端，從註冊、分享保險庫到代理程式和匯入，無所不包，並會把你的秘密金鑰和工作階段保存在作業系統的鑰匙圈中。</p>
+    <p data-calm>命令列從註冊、分享保險庫到代理程式和匯入，無所不包，並會把你的秘密金鑰和工作階段保存在作業系統的鑰匙圈中。</p>
   </div>
   <nav class="toc" aria-label="文件">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> 會顯示一次你的秘密金鑰，並在新帳號的個人保險庫中儲存一筆這個帳號的登入資料，內含密碼和秘密金鑰，就像 1Password 自己的帳號項目一樣。請也在保險庫之外保存一份秘密金鑰，因為保險庫裡的那一份無法打開保險庫。</p>
+<p><code>signup</code> 會顯示一次你的秘密金鑰，並在新帳號的帳號保險庫中儲存一筆這個帳號的登入資料，內含密碼和秘密金鑰，就像 1Password 自己的帳號項目一樣。請也在保險庫之外保存一份秘密金鑰，因為保險庫裡的那一份無法打開保險庫。</p>
 
 <h2 id="accounts">多個帳號</h2>
 <p>你可以在多個伺服器上擁有帳號，例如家庭用的和工作用的。每次執行 <code>signup</code> 或 <code>signin</code> 都會新增一個帳號，並將它設為預設帳號。<code>plaintext account ls</code> 會列出這些帳號，<code>plaintext account use NAME</code> 可以切換帳號，<code>--account alice@vault.example.com</code>（或 <code>PLAINTEXT_ACCOUNT</code>）則可以為單一指令指定帳號。<code>plaintext account delete</code> 會在要求你輸入密碼和使用者名稱後，從伺服器上永久刪除帳號；你分享出去的保險庫仍會留給其他人。</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">解鎖和鎖定</h2>
 <p>你的秘密金鑰和已解鎖的工作階段存放在作業系統的鑰匙圈中：macOS 鑰匙圈、Windows 認證管理員或 Linux Secret Service。在沒有鑰匙圈的機器上，<code>PLAINTEXT_KEYCHAIN=file</code> 會改把它們存放在權限為 0600 的檔案中。</p>
 <ul>
-<li><strong>以終端機為單位。</strong>解鎖會持續 12 小時，而且在 macOS 和 Linux 上，就像 <code>sudo</code> 一樣只在你解鎖的那個終端機中有效。沒有終端機的指令，例如指令碼、背景工作，或 AI 工具執行的任何指令，都無法使用它，而應該改用<a href="/zh-hant/docs/agents/">代理程式金鑰</a>。在 Windows 上，目前你的使用者執行的所有程式都共用同一個工作階段。</li>
+<li><strong>以終端機為單位。</strong>解鎖會持續 12 小時，而且在 macOS 和 Linux 上，就像 <code>sudo</code> 一樣只在你解鎖的那個終端機中有效。沒有終端機的指令，例如指令碼、背景工作，或 AI 工具執行的任何指令，都無法使用它，而應該改用<a href="/zh-hant/docs/agents/">代理程式金鑰</a>。在 Windows 上，你的使用者執行的所有程式都共用同一個工作階段。</li>
 <li><strong>鎖定。</strong><code>plaintext lock</code> 也會結束伺服器上的工作階段，但安全金鑰的工作階段除外，它會跟著金鑰保留下來。</li>
 <li><strong>工作階段。</strong><code>plaintext sessions</code> 會列出你各裝置的工作階段，<code>--end</code> 則可以登出其中一個。</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>這在 macOS、Windows 和 Linux 上都能使用。在 Linux 上從原始碼建置需要 libudev 和 pkg-config，而且你的使用者需要能存取 <code>/dev/hidraw*</code>，systemd 會把這個權限給目前在電腦前登入的人。Windows 和較舊金鑰的詳細資訊請參閱 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a>。</p>
 
 <h3 id="signin-keys">用安全金鑰登入</h3>
-<p><code>plaintext signin-key add NAME</code> 會讓目前插著的金鑰成為在新裝置上登入你的帳號時，除了密碼和秘密金鑰之外還必須使用的金鑰，所以光有被偷走的密碼和秘密金鑰並不足夠。它會顯示一次十組復原碼，請把它們和你的金鑰分開保管。命令列和擴充功能會自己向金鑰發出要求；應用程式則會開啟你伺服器上的一個頁面，在瀏覽器中向金鑰發出要求，而你只應該在那裡核准你自己剛剛發起的登入。<code>plaintext signin-key direct-only on</code> 會為你的帳號關閉那個頁面。加密方式不會改變：金鑰保護的是誰能取得工作階段，絕不是保險庫金鑰。</p>
+<p><code>plaintext signin-key add NAME</code> 會讓目前插著的金鑰成為在新裝置上登入你的帳號時，除了密碼和秘密金鑰之外還必須使用的金鑰，所以光有被偷走的密碼和秘密金鑰並不足夠。它會顯示一次十組復原碼，請把它們和你的金鑰分開保管。命令列、擴充功能和應用程式都會自己向金鑰發出要求。無法這麼做時，它們會開啟你伺服器上的一個頁面，在瀏覽器中向金鑰發出要求，而你只應該在那裡核准你自己剛剛發起的登入。<code>plaintext signin-key direct-only on</code> 會為你的帳號關閉那個頁面。加密方式不會改變：金鑰保護的是誰能取得工作階段，絕不是保險庫金鑰。</p>
 
 <h2 id="secrets">不把機密放進參數</h2>
 <p>不帶值的 <code>--password</code>、<code>--totp</code> 和 <code>--concealed LABEL</code> 會要求你輸入機密；若 stdin 是管線輸入，則會依序各讀取一行，因為電腦上的其他使用者可以看到指令的參數。</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">帳號</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>每個指令都有 <code>--help</code>。當你用 <code>plaintext passwd</code> 變更密碼時，請一併更新儲存在個人保險庫中的登入資料，因為它不會自動更新。</p>
+<p>每個指令都有 <code>--help</code>。當你用 <code>plaintext passwd</code> 變更密碼時，請一併更新儲存在帳號保險庫中的登入資料，因為它不會自動更新。</p>
     <nav class="next" aria-label="上一頁和下一頁"><a href="/zh-hant/docs/extension/">&larr; 擴充功能</a><a href="/zh-hant/docs/sharing/">分享 &rarr;</a></nav>
   </article>
 </main>

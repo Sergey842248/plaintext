@@ -124,7 +124,7 @@ plaintext vault revoke Family carol</code></pre>
 <li><strong>Ett utgångsdatum</strong> gör att en medlem räknas som borttagen efter den tidpunkten, och den första enhet hos en ägare som synkroniserar därefter byter nyckeln på riktigt.</li>
 <li><strong>Lämna.</strong> Alla som finns med i listan kan lämna ett valv med <code>plaintext vault leave</code>.</li>
 </ul>
-<p>Ditt personliga valv, som skapas när du registrerar dig, kan inte delas, eftersom det innehåller ditt kontos egen inloggning, ungefär som 1Passwords privata valv inte kan delas.</p>
+<p>Kontots egen inloggning finns i kontovalvet, som inte kan delas, ungefär som 1Passwords privata valv inte kan delas. Ditt personliga valv, som skapas när du registrerar dig, kan delas som vilket annat valv som helst.</p>
 
 <h2 id="verifying">Verifiera personer</h2>
 <p>En klient fäster någons nycklar första gången den ser dem och avvisar alla senare ändringar, och de fästa nycklarna synkroniseras i din krypterade nyckelring. För att vara säker på att de första nycklarna verkligen var personens jämför du nyckelfingeravtryck, fyra grupper med sex tecken, personligen eller med QR-kod, och markerar dem som verifierade med <code>plaintext user verify NAME --yes</code>, eller fäster om någon vars nyckel servern bytte ut med <code>--fingerprint</code> och det nyckelfingeravtryck som personen läser upp för dig. En inbjudan gör detta åt dig: koden bär på en hemlighet, och det nya kontot bevisar sina nycklar med den, så att den inbjudandes enheter kan kontrollera den nya personens nycklar utan att lita på servern, och den nya personens klient kontrollerar den inbjudandes nyckelfingeravtryck utifrån koden. Apparna visar ”inte verifierad” bredvid alla som inte är verifierade, överallt där det spelar roll.</p>

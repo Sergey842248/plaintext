@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone 和 iPad</th><td>SwiftUI，带有自动填充凭据提供程序和通行密钥提供程序</td><td>Face ID 或 Touch ID 从钥匙串中释放账户密钥</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI，承载 Safari 扩展和自动填充提供程序</td><td>Touch ID 或 Mac 的密码，通过钥匙串</td></tr>
 <tr><th scope="row">Android</th><td>Compose，带有自动填充服务；在 Android 14 及更高版本上，还带有凭据管理器通行密钥提供程序</td><td>通过 BiometricPrompt 和 Android Keystore 使用强指纹或面部识别</td></tr>
-<tr><th scope="row">Linux 和 Windows</th><td>原生桌面应用随<a href="/zh-hans/#download">每个版本</a>一同发布，命令行也可以使用</td><td>命令行在 Linux 上使用 Secret Service，在 Windows 上使用凭据管理器</td></tr>
+<tr><th scope="row">Linux 和 Windows</th><td>原生桌面应用随<a href="/zh-hans/#download">每个版本</a>一同发布，命令行也可以使用</td><td>Windows 上使用 Windows Hello，Linux 上使用指纹或面容</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">注册和添加设备</h2>
-<p>注册时，设备上会生成你的秘密密钥，并为你提供紧急工具包（一份带二维码的可打印 PDF），同时直白地警告你：没有它，什么都无法恢复。应用还会在个人保险库中为该账户保存一条登录信息，包含密码、秘密密钥和工具包，像其他项目一样封装起来。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。由于这个保险库保存着账户自己的登录信息，应用从不会把它共享给任何人。</p>
+<p>注册时，设备上会生成你的秘密密钥，并为你提供紧急工具包（一份带二维码的可打印 PDF），同时直白地警告你：没有它，什么都无法恢复。应用还会在账户保险库中为该账户保存一条登录信息，包含密码、秘密密钥和工具包，像其他项目一样封装起来。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。由于账户保险库保存着账户自己的登录信息，应用从不会把它共享给任何人。</p>
 <p>要添加设备，需要向它提供服务器地址、你的秘密密钥和密码。全新的设备总是需要秘密密钥，正因如此，仅凭被盗的密码无法在任何地方打开你的账户。</p>
 
 <h2 id="unlock">解锁</h2>
@@ -148,7 +148,7 @@
 <li>可在设置中导出为未加密的 Bitwarden JSON。</li>
 <li>在账户下查看你的 Plaintext Cloud 方案，在商店允许的情况下还可以直接订阅。</li>
 </ul>
-<p>PARITY.md 逐项列出了与 1Password 相比，应用中已经完成的功能和尚待实现的功能。</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> 列出了每一项功能以及具备该功能的应用。</p>
     <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/self-hosting/">&larr; 自托管</a><a href="/zh-hans/docs/extension/">浏览器扩展 &rarr;</a></nav>
   </article>
 </main>

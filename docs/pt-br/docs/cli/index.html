@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>documentação</b> &middot; linha de comando</p>
     <h1 data-calm>Seu cofre funciona no terminal com o comando plaintext</h1>
-    <p data-calm>Hoje, a linha de comando é o app mais completo do Plaintext: ela cobre tudo, desde criar uma conta e compartilhar cofres até agentes e importações, e guarda sua chave secreta e sua sessão no chaveiro do sistema operacional.</p>
+    <p data-calm>A linha de comando cobre tudo, desde criar uma conta e compartilhar cofres até agentes e importações, e guarda sua chave secreta e sua sessão no chaveiro do sistema operacional.</p>
   </div>
   <nav class="toc" aria-label="Documentação">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p>O <code>signup</code> mostra sua chave secreta uma única vez e também salva um login da nova conta no cofre pessoal dela, com a senha e a chave secreta, como o item de conta do próprio 1Password. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo.</p>
+<p>O <code>signup</code> mostra sua chave secreta uma única vez e também salva um login da nova conta no cofre da conta, com a senha e a chave secreta, como o item de conta do próprio 1Password. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo.</p>
 
 <h2 id="accounts">Várias contas</h2>
 <p>Você pode ter contas em vários servidores, como o da sua família e um do trabalho. Cada <code>signup</code> ou <code>signin</code> adiciona uma conta e a torna a padrão. O <code>plaintext account ls</code> lista as contas, o <code>plaintext account use NAME</code> troca de conta, e <code>--account alice@vault.example.com</code> (ou <code>PLAINTEXT_ACCOUNT</code>) escolhe uma para um único comando. O <code>plaintext account delete</code> apaga a conta do servidor dela de vez, depois de pedir sua senha e seu nome de usuário; os cofres que você compartilha continuam com as outras pessoas.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Desbloquear e bloquear</h2>
 <p>Sua chave secreta e sua sessão desbloqueada ficam no chaveiro do sistema: o Keychain do macOS, o Gerenciador de Credenciais do Windows ou o Secret Service do Linux. Em máquinas sem chaveiro, <code>PLAINTEXT_KEYCHAIN=file</code> guarda esses dados em arquivos 0600.</p>
 <ul>
-<li><strong>Por terminal.</strong> O desbloqueio dura 12 horas e, no macOS e no Linux, vale só no terminal em que você desbloqueou, como o <code>sudo</code>. Um comando sem terminal, como um script, uma tarefa em segundo plano ou qualquer coisa que uma ferramenta de IA execute, não consegue usá-lo e deve usar uma <a href="/pt-br/docs/agents/">chave de agente</a>. No Windows, por enquanto, a sessão é compartilhada por todos os programas do seu usuário.</li>
+<li><strong>Por terminal.</strong> O desbloqueio dura 12 horas e, no macOS e no Linux, vale só no terminal em que você desbloqueou, como o <code>sudo</code>. Um comando sem terminal, como um script, uma tarefa em segundo plano ou qualquer coisa que uma ferramenta de IA execute, não consegue usá-lo e deve usar uma <a href="/pt-br/docs/agents/">chave de agente</a>. No Windows, a sessão é compartilhada por todos os programas do seu usuário.</li>
 <li><strong>Bloqueio.</strong> O <code>plaintext lock</code> também encerra a sessão no servidor, exceto a de uma chave de segurança, que continua com a chave de segurança.</li>
 <li><strong>Sessões.</strong> O <code>plaintext sessions</code> lista as sessões dos seus dispositivos, e <code>--end</code> desconecta uma delas.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Isso funciona no macOS, no Windows e no Linux. Compilar a partir do código-fonte no Linux exige a libudev e o pkg-config, e seu usuário precisa de acesso a <code>/dev/hidraw*</code>, que o systemd concede a quem está conectado no computador. O <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> traz os detalhes para o Windows e para chaves de segurança mais antigas.</p>
 
 <h3 id="signin-keys">Uma chave de segurança para entrar</h3>
-<p>O <code>plaintext signin-key add NAME</code> faz com que a chave de segurança plugada passe a ser exigida para entrar na sua conta em um novo dispositivo, além da sua senha e da sua chave secreta, então uma senha e uma chave secreta roubadas não bastam. Ele mostra dez códigos de recuperação uma única vez, que você deve guardar longe das suas chaves de segurança. A linha de comando e a extensão consultam a chave de segurança diretamente; os apps abrem uma página no seu servidor que consulta a chave de segurança no navegador, e ali você só deve aprovar uma entrada que você mesmo acabou de iniciar. O <code>plaintext signin-key direct-only on</code> desativa essa página para a sua conta. A criptografia não muda: a chave de segurança controla quem recebe uma sessão, nunca as chaves de cofre.</p>
+<p>O <code>plaintext signin-key add NAME</code> faz com que a chave de segurança plugada passe a ser exigida para entrar na sua conta em um novo dispositivo, além da sua senha e da sua chave secreta, então uma senha e uma chave secreta roubadas não bastam. Ele mostra dez códigos de recuperação uma única vez, que você deve guardar longe das suas chaves de segurança. A linha de comando, a extensão e os apps consultam a chave de segurança diretamente. Quando isso não é possível, eles abrem uma página no seu servidor que consulta a chave de segurança no navegador, e ali você só deve aprovar uma entrada que você mesmo acabou de iniciar. O <code>plaintext signin-key direct-only on</code> desativa essa página para a sua conta. A criptografia não muda: a chave de segurança controla quem recebe uma sessão, nunca as chaves de cofre.</p>
 
 <h2 id="secrets">Como manter segredos fora dos argumentos</h2>
 <p><code>--password</code>, <code>--totp</code> e <code>--concealed LABEL</code> sem valor pedem o segredo ou, quando o stdin vem de um pipe, leem uma linha cada um, nessa ordem, porque outros usuários do computador conseguem ver os argumentos de um comando.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Conta</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Cada comando tem <code>--help</code>. Quando você trocar sua senha com <code>plaintext passwd</code>, atualize também o login salvo no seu cofre pessoal, já que ele não é atualizado automaticamente.</p>
+<p>Cada comando tem <code>--help</code>. Quando você trocar sua senha com <code>plaintext passwd</code>, atualize também o login salvo no seu cofre da conta, já que ele não é atualizado automaticamente.</p>
     <nav class="next" aria-label="Anterior e próxima"><a href="/pt-br/docs/extension/">&larr; Extensão</a><a href="/pt-br/docs/sharing/">Compartilhamento &rarr;</a></nav>
   </article>
 </main>

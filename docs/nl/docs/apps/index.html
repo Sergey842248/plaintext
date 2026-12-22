@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone en iPad</th><td>SwiftUI, met een provider voor Automatisch invullen en een provider voor toegangssleutels</td><td>Face ID of Touch ID geeft de accountsleutel vrij uit de sleutelhanger</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, met daarin de Safari-extensie en de provider voor Automatisch invullen</td><td>Touch ID of het wachtwoord van de Mac, via de sleutelhanger</td></tr>
 <tr><th scope="row">Android</th><td>Compose, met een service voor Automatisch invullen en, op Android 14 en later, een provider voor toegangssleutels in Credential Manager</td><td>een sterke vingerafdruk of gezichtsherkenning via BiometricPrompt en de Android Keystore</td></tr>
-<tr><th scope="row">Linux en Windows</th><td>native desktopapps komen bij <a href="/nl/#download">elke release</a> mee, en de opdrachtregel werkt ook</td><td>Secret Service op Linux en Credential Manager op Windows voor de opdrachtregel</td></tr>
+<tr><th scope="row">Linux en Windows</th><td>native desktopapps komen bij <a href="/nl/#download">elke release</a> mee, en de opdrachtregel werkt ook</td><td>Windows Hello op Windows, je vingerafdruk of gezicht op Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Account aanmaken en apparaten toevoegen</h2>
-<p>Als je een account aanmaakt, wordt je geheime sleutel op het apparaat gemaakt en krijg je een noodkit: een printbare PDF met een QR-code, samen met een duidelijke waarschuwing dat zonder die kit niets kan worden hersteld. De app bewaart ook een login voor het account in je persoonlijke kluis, met het wachtwoord, de geheime sleutel en de kit, verzegeld zoals elk ander item. Bewaar de geheime sleutel ook buiten de kluis, want een kopie erin kan de kluis niet openen. Omdat die kluis de eigen login van het account bevat, delen de apps hem nooit met iemand.</p>
+<p>Als je een account aanmaakt, wordt je geheime sleutel op het apparaat gemaakt en krijg je een noodkit: een printbare PDF met een QR-code, samen met een duidelijke waarschuwing dat zonder die kit niets kan worden hersteld. De app bewaart ook een login voor het account in de accountkluis, met het wachtwoord, de geheime sleutel en de kit, verzegeld zoals elk ander item. Bewaar de geheime sleutel ook buiten de kluis, want een kopie erin kan de kluis niet openen. Omdat de accountkluis de eigen login van het account bevat, delen de apps hem nooit met iemand.</p>
 <p>Om een apparaat toe te voegen, geef je het het serveradres, je geheime sleutel en je wachtwoord. Een gloednieuw apparaat heeft altijd de geheime sleutel nodig, en juist daardoor kan een gestolen wachtwoord alleen je account nergens openen.</p>
 
 <h2 id="unlock">Ontgrendelen</h2>
@@ -148,7 +148,7 @@
 <li>Exporteren naar onversleutelde Bitwarden-JSON vanuit Instellingen.</li>
 <li>Je abonnement op Plaintext Cloud onder Account, met een manier om je te abonneren waar de store dat toestaat.</li>
 </ul>
-<p>PARITY.md toont per functie wat er in de apps klaar is en wat er nog komt, vergeleken met 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> toont elke functie en de apps die hem hebben.</p>
     <nav class="next" aria-label="Vorige en volgende"><a href="/nl/docs/self-hosting/">&larr; Zelf hosten</a><a href="/nl/docs/extension/">Extensie &rarr;</a></nav>
   </article>
 </main>

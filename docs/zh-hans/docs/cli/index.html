@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>文档</b> &middot; 命令行</p>
     <h1 data-calm>用 plaintext 命令在终端中使用你的保险库</h1>
-    <p data-calm>命令行是目前功能最完整的 Plaintext 客户端，从注册、共享保险库到智能体和导入，无所不包；它会把你的秘密密钥和会话保存在操作系统的钥匙串中。</p>
+    <p data-calm>命令行从注册、共享保险库到智能体和导入，无所不包；它会把你的秘密密钥和会话保存在操作系统的钥匙串中。</p>
   </div>
   <nav class="toc" aria-label="文档">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> 会打印一次你的秘密密钥，并在新账户的个人保险库中为该账户保存一条登录信息，包含密码和秘密密钥，就像 1Password 自己的账户项目一样。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。</p>
+<p><code>signup</code> 会打印一次你的秘密密钥，并在新账户的账户保险库中为该账户保存一条登录信息，包含密码和秘密密钥，就像 1Password 自己的账户项目一样。也请在保险库之外保存一份秘密密钥，因为保险库里的副本无法打开保险库本身。</p>
 
 <h2 id="accounts">多个账户</h2>
 <p>你可以在多个服务器上拥有账户，比如家庭的服务器和工作用的服务器。每次 <code>signup</code> 或 <code>signin</code> 都会添加一个账户，并将其设为默认账户。<code>plaintext account ls</code> 列出所有账户，<code>plaintext account use NAME</code> 用于切换，<code>--account alice@vault.example.com</code>（或 <code>PLAINTEXT_ACCOUNT</code>）则为单条命令指定账户。<code>plaintext account delete</code> 会在要求你输入密码和用户名之后，从服务器上永久删除该账户；你共享的保险库会留给其他人。</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">解锁和锁定</h2>
 <p>你的秘密密钥和已解锁的会话保存在操作系统的钥匙串中：macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service。在没有钥匙串的机器上，<code>PLAINTEXT_KEYCHAIN=file</code> 会改为把它们保存在权限为 0600 的文件中。</p>
 <ul>
-<li><strong>按终端生效。</strong>解锁持续 12 小时，在 macOS 和 Linux 上只在你解锁的那个终端中有效，就像 <code>sudo</code> 一样。没有终端的命令，例如脚本、后台任务或 AI 工具运行的任何东西，都无法使用它，应改用<a href="/zh-hans/docs/agents/">智能体密钥</a>。目前在 Windows 上，会话由你这个用户的所有程序共享。</li>
+<li><strong>按终端生效。</strong>解锁持续 12 小时，在 macOS 和 Linux 上只在你解锁的那个终端中有效，就像 <code>sudo</code> 一样。没有终端的命令，例如脚本、后台任务或 AI 工具运行的任何东西，都无法使用它，应改用<a href="/zh-hans/docs/agents/">智能体密钥</a>。在 Windows 上，会话由你这个用户的所有程序共享。</li>
 <li><strong>锁定。</strong><code>plaintext lock</code> 也会结束服务器上的会话，但安全密钥的会话除外，它会保留在安全密钥那里。</li>
 <li><strong>会话。</strong><code>plaintext sessions</code> 列出你各台设备的会话，<code>--end</code> 可以让其中一个退出登录。</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>这在 macOS、Windows 和 Linux 上都可以使用。在 Linux 上从源代码构建需要 libudev 和 pkg-config，并且你的用户需要能访问 <code>/dev/hidraw*</code>，systemd 会把这项权限授予在这台电脑前登录的用户。<a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> 中有关于 Windows 和旧款安全密钥的详细说明。</p>
 
 <h3 id="signin-keys">用于登录的安全密钥</h3>
-<p><code>plaintext signin-key add NAME</code> 会把当前插入的安全密钥设为在新设备上登录你的账户时必需的一项，在密码和秘密密钥之外额外要求，因此仅有被盗的密码和秘密密钥是不够的。它会一次性显示十个恢复码，你应把它们与安全密钥分开保管。命令行和扩展会自己向安全密钥发出请求；应用则会打开你服务器上的一个页面，在浏览器中请求安全密钥，你只应在那里批准你自己刚刚发起的登录。<code>plaintext signin-key direct-only on</code> 会为你的账户关闭这个页面。加密方式不会改变：安全密钥守护的是谁能获得会话，从不涉及保险库密钥。</p>
+<p><code>plaintext signin-key add NAME</code> 会把当前插入的安全密钥设为在新设备上登录你的账户时必需的一项，在密码和秘密密钥之外额外要求，因此仅有被盗的密码和秘密密钥是不够的。它会一次性显示十个恢复码，你应把它们与安全密钥分开保管。命令行、扩展和应用都会自己向安全密钥发出请求。无法做到时，它们会打开你服务器上的一个页面，在浏览器中请求安全密钥，你只应在那里批准你自己刚刚发起的登录。<code>plaintext signin-key direct-only on</code> 会为你的账户关闭这个页面。加密方式不会改变：安全密钥守护的是谁能获得会话，从不涉及保险库密钥。</p>
 
 <h2 id="secrets">不让机密出现在命令参数中</h2>
 <p><code>--password</code>、<code>--totp</code> 和 <code>--concealed LABEL</code> 不带值时会提示你输入机密；当 stdin 来自管道时，则按此顺序各读取一行，因为这台电脑的其他用户可以看到命令的参数。</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">账户</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>每个命令都有 <code>--help</code>。用 <code>plaintext passwd</code> 更改密码后，也请更新保存在个人保险库中的那条登录信息，因为它不会自动更新。</p>
+<p>每个命令都有 <code>--help</code>。用 <code>plaintext passwd</code> 更改密码后，也请更新保存在账户保险库中的那条登录信息，因为它不会自动更新。</p>
     <nav class="next" aria-label="上一页和下一页"><a href="/zh-hans/docs/extension/">&larr; 浏览器扩展</a><a href="/zh-hans/docs/sharing/">共享 &rarr;</a></nav>
   </article>
 </main>

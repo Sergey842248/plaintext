@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, dezelfde kern|alleen het bovenste frame|eTLD+1-overeenkomst|https-logins nooit op http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, dezelfde kern|eTLD+1-overeenkomst|https-logins nooit op http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; extensie</p>
     <h1 data-calm>De extensie vult je logins in Chrome en Firefox in</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Status</h2>
-<p>De extensie staat <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">in de Chrome Web Store</a>, waaruit ook Brave en andere Chromium-browsers installeren, en <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">in Edge Add-ons</a> voor Microsoft Edge. De versie voor Firefox wacht op de beoordeling door Mozilla op Firefox Add-ons. Je logt in met een account dat je al hebt, want de extensie maakt geen accounts aan. Op de Mac krijgt Safari dezelfde extensie in de Plaintext-app.</p>
+<p>De extensie staat <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">in de Chrome Web Store</a>, waaruit ook Brave en andere Chromium-browsers installeren, en <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">in Edge Add-ons</a> voor Microsoft Edge. De versie voor Firefox wacht op de beoordeling door Mozilla op Firefox Add-ons. Je kunt er een account in aanmaken of inloggen op een account dat je al hebt. Op de Mac krijgt Safari dezelfde extensie in de Plaintext-app.</p>
 
 <h2 id="filling">Invullen</h2>
 <ul>
 <li><strong>Overeenkomen.</strong> Een login wordt aangeboden op hetzelfde registreerbare domein als waarvoor hij is opgeslagen, aan de hand van een meegeleverde Public Suffix List, of alleen op exact dezelfde host als het item daarom vraagt. Een <code>https://</code>-login wordt nooit aangeboden aan een gewone <code>http://</code>-pagina.</li>
-<li><strong>Waar er wordt ingevuld.</strong> Er wordt alleen ingevuld in het bovenste frame van het tabblad, nooit in frames. De extensie haalt het adres van de pagina uit de browser, nooit uit de pagina zelf, en een formulier dat het wachtwoord naar een andere site stuurt, krijgt niets, tenzij de login ook voor die site is opgeslagen. Dat wordt gecontroleerd aan de hand van de action van het formulier en het doel van elke verzendknop.</li>
-<li><strong>Wanneer er wordt ingevuld.</strong> Geheimen bereiken een pagina alleen als je een login kiest in de pop-up of op de sneltoets voor invullen drukt. Het kleine teken in loginvelden opent alleen de pop-up, zodat een pagina het element dat invult niet kan restylen of afdekken.</li>
+<li><strong>Waar er wordt ingevuld.</strong> Er wordt ingevuld in het bovenste frame van het tabblad of, als dat geen inlogformulier heeft, in een frame van het eigen adres van de pagina, nooit in het frame van een andere site. De extensie haalt het adres van de pagina uit de browser, nooit uit de pagina zelf, en een formulier dat het wachtwoord naar een andere site stuurt, krijgt niets, tenzij de login ook voor die site is opgeslagen. Dat wordt gecontroleerd aan de hand van de action van het formulier en het doel van elke verzendknop.</li>
+<li><strong>Wanneer er wordt ingevuld.</strong> De extensie biedt je bewaarde logins aan in de inlogvelden van de pagina, in een eigen frame dat de pagina niet kan lezen. Geheimen bereiken de pagina als je daar of in de pop-up een login kiest, of als je de sneltoets voor invullen gebruikt. Als duidelijk is welke login bedoeld is, logt de extensie er ook vanzelf mee in, tenzij je dat uitzet in de instellingen van de extensie.</li>
 <li><strong>Opslaan.</strong> Nadat je een loginformulier hebt verzonden, toont de knop in de werkbalk een badge en vraagt de pop-up of je de login wilt opslaan of het wachtwoord wilt bijwerken. De pagina ziet daar in beide gevallen niets van. Nieuwe logins komen in de standaardkluis van het account.</li>
 </ul>
 

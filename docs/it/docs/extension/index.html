@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, lo stesso core|solo nel frame principale|corrispondenza eTLD+1|login https mai compilati su http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, lo stesso core|corrispondenza eTLD+1|login https mai compilati su http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>documentazione</b> &middot; estensione</p>
     <h1 data-calm>L’estensione compila i tuoi login in Chrome e Firefox</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Stato</h2>
-<p>L’estensione è <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">sul Chrome Web Store</a>, da cui la installano anche Brave e gli altri browser Chromium, e <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">su Edge Add-ons</a> per Microsoft Edge. La versione per Firefox è in attesa della revisione di Mozilla su Firefox Add-ons. Vi accedi con un account che hai già, perché l’estensione non crea account. Sul Mac, Safari riceve la stessa estensione dentro l’app Plaintext.</p>
+<p>L’estensione è <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">sul Chrome Web Store</a>, da cui la installano anche Brave e gli altri browser Chromium, e <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">su Edge Add-ons</a> per Microsoft Edge. La versione per Firefox è in attesa della revisione di Mozilla su Firefox Add-ons. Puoi crearvi un account o accedere con uno che hai già. Sul Mac, Safari riceve la stessa estensione dentro l’app Plaintext.</p>
 
 <h2 id="filling">Compilazione</h2>
 <ul>
 <li><strong>Corrispondenza.</strong> Un login viene proposto sullo stesso dominio registrabile per cui è salvato, usando una Public Suffix List inclusa, oppure solo sull’host esatto quando l’elemento lo richiede. Un login <code>https://</code> non viene mai proposto a una pagina in semplice <code>http://</code>.</li>
-<li><strong>Dove avviene la compilazione.</strong> La compilazione avviene solo nel frame principale della scheda, mai nei frame. L’estensione prende l’indirizzo della pagina dal browser, mai dalla pagina stessa, e un modulo che invia la password a un altro sito non riceve nulla a meno che il login non sia salvato anche per quel sito, cosa verificata sull’azione del modulo e sulla destinazione di ogni pulsante di invio.</li>
-<li><strong>Quando avviene la compilazione.</strong> I segreti arrivano a una pagina solo quando scegli un login nel popup o premi la scorciatoia di compilazione. Il piccolo segno nei campi di login apre soltanto il popup, così una pagina non può modificare lo stile o coprire l’elemento che compila.</li>
+<li><strong>Dove avviene la compilazione.</strong> La compilazione avviene nel frame principale della scheda o, se questo non ha un modulo di accesso, in un frame dell’indirizzo della pagina stessa, mai nel frame di un altro sito. L’estensione prende l’indirizzo della pagina dal browser, mai dalla pagina stessa, e un modulo che invia la password a un altro sito non riceve nulla a meno che il login non sia salvato anche per quel sito, cosa verificata sull’azione del modulo e sulla destinazione di ogni pulsante di invio.</li>
+<li><strong>Quando avviene la compilazione.</strong> L’estensione propone i tuoi login salvati nei campi di accesso della pagina, in un frame tutto suo che la pagina non può leggere. I segreti arrivano alla pagina quando scegli un login lì o nel popup, oppure quando premi la scorciatoia di compilazione. Quando è chiaro quale login serve, l’estensione accede anche da sola, a meno che tu non lo disattivi nelle sue impostazioni.</li>
 <li><strong>Salvataggio.</strong> Dopo che invii un modulo di login, il pulsante nella barra degli strumenti mostra un badge e il popup chiede se salvare il login o aggiornarne la password. In entrambi i casi la pagina non vede nulla. I nuovi login finiscono nella cassaforte predefinita dell’account.</li>
 </ul>
 

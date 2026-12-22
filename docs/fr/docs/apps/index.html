@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone et iPad</th><td>SwiftUI, avec un fournisseur d’identifiants et un fournisseur de clés d’accès pour le remplissage automatique</td><td>Face ID ou Touch ID libère la clé du compte depuis le trousseau</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, qui héberge l’extension Safari et le fournisseur de remplissage automatique</td><td>Touch ID ou le mot de passe du Mac, via le trousseau</td></tr>
 <tr><th scope="row">Android</th><td>Compose, avec un service de remplissage automatique et, à partir d’Android 14, un fournisseur de clés d’accès pour le Gestionnaire d’identifiants</td><td>une empreinte digitale ou un visage avec biométrie forte, via BiometricPrompt et l’Android Keystore</td></tr>
-<tr><th scope="row">Linux et Windows</th><td>des apps de bureau natives accompagnent <a href="/fr/#download">chaque version</a>, et la ligne de commande fonctionne aussi</td><td>Secret Service sous Linux et le Gestionnaire d’identification sous Windows pour la ligne de commande</td></tr>
+<tr><th scope="row">Linux et Windows</th><td>des apps de bureau natives accompagnent <a href="/fr/#download">chaque version</a>, et la ligne de commande fonctionne aussi</td><td>Windows Hello sous Windows, empreinte digitale ou visage sous Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">S’inscrire et ajouter des appareils</h2>
-<p>L’inscription crée votre clé secrète sur l’appareil et vous remet un kit d’urgence, un PDF imprimable avec un code QR, accompagné d’un avertissement clair : sans lui, rien ne peut être récupéré. L’app enregistre aussi un identifiant pour le compte dans son coffre personnel, avec le mot de passe, la clé secrète et le kit, scellé comme n’importe quel autre élément. Gardez aussi la clé secrète en dehors du coffre, car une copie qui s’y trouve ne peut pas ouvrir le coffre. Comme ce coffre contient l’identifiant du compte lui-même, les apps ne le partagent jamais avec personne.</p>
+<p>L’inscription crée votre clé secrète sur l’appareil et vous remet un kit d’urgence, un PDF imprimable avec un code QR, accompagné d’un avertissement clair : sans lui, rien ne peut être récupéré. L’app enregistre aussi un identifiant pour le compte dans le coffre du compte, avec le mot de passe, la clé secrète et le kit, scellé comme n’importe quel autre élément. Gardez aussi la clé secrète en dehors du coffre, car une copie qui s’y trouve ne peut pas ouvrir le coffre. Comme le coffre du compte contient l’identifiant du compte lui-même, les apps ne le partagent jamais avec personne.</p>
 <p>Pour ajouter un appareil, vous lui indiquez l’adresse du serveur, votre clé secrète et votre mot de passe. Un appareil tout neuf a toujours besoin de la clé secrète : c’est ce qui empêche un mot de passe volé, à lui seul, d’ouvrir votre compte où que ce soit.</p>
 
 <h2 id="unlock">Déverrouillage</h2>
@@ -148,7 +148,7 @@
 <li>Export au format JSON de Bitwarden non chiffré depuis les paramètres.</li>
 <li>Votre formule Plaintext Cloud dans Compte, avec un moyen de vous abonner là où la boutique le permet.</li>
 </ul>
-<p>PARITY.md liste, fonctionnalité par fonctionnalité, ce qui est fait dans les apps et ce qui reste à venir, par rapport à 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> liste chaque fonctionnalité et les apps qui la proposent.</p>
     <nav class="next" aria-label="Précédent et suivant"><a href="/fr/docs/self-hosting/">&larr; Auto-hébergement</a><a href="/fr/docs/extension/">Extension &rarr;</a></nav>
   </article>
 </main>

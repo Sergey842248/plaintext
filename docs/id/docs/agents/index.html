@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">Membuat agen</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>Perintah ini membuat akunnya, menyematkan dan memverifikasinya untuk Anda, memberinya akses ke brankas, dan mencetak kunci <code>ptk_…</code> 256-bit miliknya satu kali. Akses diberikan per brankas, dengan peran dan masa berlaku, dan ditegakkan oleh kunci, karena agen hanya menerima kunci brankas tempat ia menjadi anggota. Agen tidak bisa membuat brankas, mengundang orang, atau membuat agen lain, dan Anda atau admin bisa langsung menonaktifkannya dengan <code>plaintext user disable</code>.</p>
+<p>Perintah ini membuat akunnya, menyematkan dan memverifikasinya untuk Anda, memberinya akses ke brankas, dan mencetak kunci <code>ptk_…</code> 256-bit miliknya satu kali. Akses diberikan per brankas, dengan peran dan masa berlaku, dan ditegakkan oleh kunci, karena agen hanya menerima kunci brankas tempat ia menjadi anggota. Agen tidak bisa mengundang orang, dan agen turunan yang dibuatnya tidak pernah mendapat akses lebih luas daripada agen itu sendiri. Anda atau admin bisa langsung menonaktifkan agen dengan <code>plaintext user disable</code>.</p>
 <p>Agen hanya memercayai pemiliknya: agen hanya menerima brankas jika Anda telah menandatangani salah satu versi daftar anggota brankas itu, sehingga server tidak bisa menyodorkan brankas buatannya sendiri untuk menyuapinya rahasia atau mengumpulkan kata sandi yang dibuatnya.</p>
 
 <h2 id="run">Memakai rahasia tanpa melihatnya</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">alat</th><th scope="col">fungsinya</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>Menemukan brankas dan item.</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>Menemukan brankas dan item.</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>Membaca kolom item yang tidak rahasia; kata sandi, kolom tersembunyi, kunci, nomor kartu, dan catatan dikembalikan sebagai referensi <code>pt://</code>.</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>Menjalankan perintah dengan rahasia di lingkungannya, dengan bentuk polos, base64, dan percent-encoded dari rahasia itu dibersihkan dari keluarannya.</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>Membuat kata sandi dan mengembalikannya.</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>Menyimpan info masuk baru; dengan <code>generate=true</code>, alat ini menyimpan kata sandi buatan yang tidak pernah dilihat model.</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>Membuat dompet kripto (EVM, Bitcoin, Solana, TON, dan 16 jaringan lainnya) lalu menyimpannya di brankas; model mendapat alamat-alamatnya dan referensi <code>pt://</code>, tetapi tidak pernah frasa pemulihan atau kuncinya.</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>Mencantumkan setiap tag beserta jumlah item yang memilikinya, dan di tempat agen boleh mengedit, mengganti nama tag di setiap item (mengganti ke tag yang sudah ada akan menggabungkan keduanya) atau melepasnya.</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>Menemukan item yang tampak seperti duplikat, tanpa menampilkan nilai apa pun.</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>Mengubah item atau menggabungkan duplikat di tempat agen boleh mengedit, serta memindahkan item ke brankas lain atau ke Baru Dihapus di tempat agen juga boleh menghapus.</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>Membuat brankas untuk menata item, yang juga dilihat dan dikelola pemiliknya.</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>Membuat kunci untuk agen turunan yang hanya bisa membaca item yang dipilih untuknya. Kunci itu masuk ke keychain atau file, dan model tidak pernah melihatnya.</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>Menyebutkan item dengan kata sandi yang lemah, dipakai ulang, atau bocor, alamat <code>http://</code>, atau tanpa kode sekali pakai, di setiap tingkat akses, termasuk mode hanya nama. Alat ini hanya memberi tahu pemeriksaan mana yang tidak lolos, tidak pernah nilainya.</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>Meminta akses kepada pemilik; permintaannya masuk ke Kotak Masuk pemilik dan kedaluwarsa setelah tujuh hari.</td></tr>
 </tbody>

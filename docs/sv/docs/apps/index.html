@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone och iPad</th><td>SwiftUI, med en inloggningsleverantör för Autofyll och en leverantör av lösennycklar</td><td>Face ID eller Touch ID frigör kontonyckeln från nyckelringen</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, som rymmer Safari-tillägget och Autofyll-leverantören</td><td>Touch ID eller Macens lösenord, via nyckelringen</td></tr>
 <tr><th scope="row">Android</th><td>Compose, med en autofylltjänst och, på Android 14 och senare, en leverantör av lösennycklar för Credential Manager</td><td>ett starkt fingeravtryck eller ansikte via BiometricPrompt och Android Keystore</td></tr>
-<tr><th scope="row">Linux och Windows</th><td>nativa skrivbordsappar kommer med <a href="/sv/#download">varje ny version</a>, och kommandoraden fungerar också</td><td>Secret Service på Linux och Credential Manager på Windows för kommandoraden</td></tr>
+<tr><th scope="row">Linux och Windows</th><td>nativa skrivbordsappar kommer med <a href="/sv/#download">varje ny version</a>, och kommandoraden fungerar också</td><td>Windows Hello på Windows, fingeravtryck eller ansikte på Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Registrering och nya enheter</h2>
-<p>När du registrerar dig skapas din hemliga nyckel på enheten och du får ett nödkit, en utskrivbar PDF med en QR-kod, tillsammans med en tydlig varning om att ingenting kan återställas utan det. Appen sparar också en inloggning för kontot i ditt personliga valv, med lösenordet, den hemliga nyckeln och kitet, förseglad som vilket annat objekt som helst. Förvara den hemliga nyckeln utanför valvet också, eftersom en kopia inuti inte kan öppna det. Eftersom valvet innehåller kontots egen inloggning delar apparna det aldrig med någon.</p>
+<p>När du registrerar dig skapas din hemliga nyckel på enheten och du får ett nödkit, en utskrivbar PDF med en QR-kod, tillsammans med en tydlig varning om att ingenting kan återställas utan det. Appen sparar också en inloggning för kontot i kontovalvet, med lösenordet, den hemliga nyckeln och kitet, förseglad som vilket annat objekt som helst. Förvara den hemliga nyckeln utanför valvet också, eftersom en kopia inuti inte kan öppna det. Eftersom kontovalvet innehåller kontots egen inloggning delar apparna det aldrig med någon.</p>
 <p>För att lägga till en enhet anger du serveradressen, din hemliga nyckel och ditt lösenord på den. En helt ny enhet behöver alltid den hemliga nyckeln, och det är den som gör att ett stulet lösenord inte ensamt kan öppna ditt konto någonstans.</p>
 
 <h2 id="unlock">Upplåsning</h2>
@@ -148,7 +148,7 @@
 <li>Export till okrypterad Bitwarden-JSON från Inställningar.</li>
 <li>Ditt abonnemang på Plaintext Cloud under Konto, med ett sätt att prenumerera där butiken tillåter det.</li>
 </ul>
-<p>PARITY.md listar, funktion för funktion, vad som är klart i apparna och vad som återstår, jämfört med 1Password.</p>
+<p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> listar varje funktion och apparna som har den.</p>
     <nav class="next" aria-label="Föregående och nästa"><a href="/sv/docs/self-hosting/">&larr; Egen server</a><a href="/sv/docs/extension/">Tillägg &rarr;</a></nav>
   </article>
 </main>

@@ -120,12 +120,12 @@
 <tr><th scope="row">iPhone e iPad</th><td>SwiftUI, com um provedor de credenciais de Preenchimento Automático e um provedor de chaves de acesso</td><td>o Face ID ou o Touch ID libera a chave da conta do Keychain</td></tr>
 <tr><th scope="row">Mac</th><td>SwiftUI, com a extensão para o Safari e o provedor de Preenchimento Automático</td><td>Touch ID ou a senha do Mac, pelo Keychain</td></tr>
 <tr><th scope="row">Android</th><td>Compose, com um serviço de preenchimento automático e, no Android 14 e versões mais recentes, um provedor de chaves de acesso do Gerenciador de credenciais</td><td>uma impressão digital ou um rosto com segurança forte, pelo BiometricPrompt e pelo Android Keystore</td></tr>
-<tr><th scope="row">Linux e Windows</th><td>os apps nativos para desktop saem com <a href="/pt-br/#download">cada versão</a>, e a linha de comando também funciona</td><td>Secret Service no Linux e Gerenciador de Credenciais no Windows, para a linha de comando</td></tr>
+<tr><th scope="row">Linux e Windows</th><td>os apps nativos para desktop saem com <a href="/pt-br/#download">cada versão</a>, e a linha de comando também funciona</td><td>Windows Hello no Windows; impressão digital ou rosto no Linux</td></tr>
 </tbody>
 </table>
 
 <h2 id="signup">Criar uma conta e adicionar dispositivos</h2>
-<p>Ao criar uma conta, sua chave secreta é gerada no dispositivo e você recebe um kit de emergência, um PDF para imprimir com um QR code, junto com um aviso claro de que nada pode ser recuperado sem ele. O app também salva um login da conta no cofre pessoal, com a senha, a chave secreta e o kit, selado como qualquer outro item. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo. Como esse cofre guarda o login da própria conta, os apps nunca o compartilham com ninguém.</p>
+<p>Ao criar uma conta, sua chave secreta é gerada no dispositivo e você recebe um kit de emergência, um PDF para imprimir com um QR code, junto com um aviso claro de que nada pode ser recuperado sem ele. O app também salva um login da conta no cofre da conta, com a senha, a chave secreta e o kit, selado como qualquer outro item. Guarde a chave secreta também fora do cofre, já que uma cópia dentro dele não consegue abri-lo. Como o cofre da conta guarda o login da própria conta, os apps nunca o compartilham com ninguém.</p>
 <p>Para adicionar um dispositivo, você informa a ele o endereço do servidor, sua chave secreta e sua senha. Um dispositivo totalmente novo sempre precisa da chave secreta, e é isso que impede que uma senha roubada sozinha abra sua conta em qualquer lugar.</p>
 
 <h2 id="unlock">Desbloqueio</h2>
@@ -148,7 +148,7 @@
 <li>Exportação para JSON do Bitwarden não criptografado, nas Configurações.</li>
 <li>Seu plano do Plaintext Cloud em Conta, com uma opção de assinatura onde a loja permite.</li>
 </ul>
-<p>O PARITY.md lista, recurso por recurso, o que já está pronto nos apps e o que ainda está por vir, em comparação com o 1Password.</p>
+<p>O <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/PARITY.md">PARITY.md</a> lista cada recurso e os apps que o oferecem.</p>
     <nav class="next" aria-label="Anterior e próxima"><a href="/pt-br/docs/self-hosting/">&larr; Auto-hospedagem</a><a href="/pt-br/docs/extension/">Extensão &rarr;</a></nav>
   </article>
 </main>

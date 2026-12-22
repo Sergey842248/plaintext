@@ -115,7 +115,7 @@
   <article>
 <h2 id="create">建立代理程式</h2>
 <pre><code>plaintext agent create deploy-bot --vault Infra --role reader --expires 30d   <span class="c"># prints a ptk_… key once</span></code></pre>
-<p>這個指令會建立帳號，替你固定並驗證它，給它該保險庫的存取權，並只顯示一次它的 256 位元 <code>ptk_…</code> 金鑰。存取權以保險庫為單位，設有角色和到期時間，並由金鑰強制執行，因為代理程式只會收到它所在保險庫的金鑰。代理程式無法建立保險庫、邀請他人或建立其他代理程式，你或管理員也可以用 <code>plaintext user disable</code> 立即停用它。</p>
+<p>這個指令會建立帳號，替你固定並驗證它，給它該保險庫的存取權，並只顯示一次它的 256 位元 <code>ptk_…</code> 金鑰。存取權以保險庫為單位，設有角色和到期時間，並由金鑰強制執行，因為代理程式只會收到它所在保險庫的金鑰。代理程式無法邀請他人，它建立的子代理程式取得的存取權也絕不會超過它自己。你或管理員可以用 <code>plaintext user disable</code> 立即停用它。</p>
 <p>代理程式只信任它的擁有者：只有在你簽署過某個保險庫成員名冊的某個版本時，它才會接受該保險庫，所以伺服器無法向它展示一個自己捏造的保險庫，藉此餵給它機密，或收集它產生的密碼。</p>
 
 <h2 id="run">使用機密而不看到它們</h2>
@@ -129,13 +129,17 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 <table>
 <thead><tr><th scope="col">工具</th><th scope="col">用途</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>list_vaults</code>, <code>search_items</code></th><td>尋找保險庫和項目。</td></tr>
+<tr><th scope="row"><code>list_vaults</code>, <code>list_items</code>, <code>search_items</code></th><td>尋找保險庫和項目。</td></tr>
 <tr><th scope="row"><code>get_item</code></th><td>讀取項目中的非機密欄位；密碼、隱藏欄位、金鑰、卡號和備註會以 <code>pt://</code> 參照的形式傳回。</td></tr>
 <tr><th scope="row"><code>run_with_secrets</code></th><td>以環境中帶有機密的方式執行指令，並從輸出中清除這些機密的原始形式、base64 形式和百分比編碼形式。</td></tr>
 <tr><th scope="row"><code>generate_password</code></th><td>產生密碼並傳回。</td></tr>
 <tr><th scope="row"><code>create_item</code></th><td>儲存新的登入資料；使用 <code>generate=true</code> 時，它會儲存一組模型從未看過的產生密碼。</td></tr>
 <tr><th scope="row"><code>create_wallet</code></th><td>建立加密貨幣錢包（EVM、Bitcoin、Solana、TON 和其他 16 條鏈），並儲存在保險庫中；模型會取得它的位址和一個 <code>pt://</code> 參照，但絕不會取得助記詞或金鑰。</td></tr>
 <tr><th scope="row"><code>list_tags</code>, <code>rename_tag</code>, <code>remove_tag</code></th><td>列出每個標籤以及有多少項目使用它；在代理程式可以編輯的地方，它也能在每個項目上重新命名某個標籤（改成現有標籤時會把兩者合併），或將它移除。</td></tr>
+<tr><th scope="row"><code>find_duplicates</code></th><td>找出看起來重複的項目，不顯示任何值。</td></tr>
+<tr><th scope="row"><code>update_item</code>, <code>merge_items</code>, <code>move_item</code>, <code>delete_item</code></th><td>在代理程式可以編輯的地方變更項目或合併重複項目；在它也可以刪除的地方，把項目移到其他保險庫或「最近刪除」。</td></tr>
+<tr><th scope="row"><code>create_vault</code></th><td>建立一個用來整理項目的保險庫，擁有者也能看到並管理它。</td></tr>
+<tr><th scope="row"><code>create_child_key</code></th><td>為子代理程式建立金鑰，它只能讀取為它選定的項目。金鑰會存入鑰匙圈或檔案，模型永遠看不到它。</td></tr>
 <tr><th scope="row"><code>watchtower</code></th><td>列出密碼太弱、重複使用或已外洩，使用 <code>http://</code> 位址，或沒有一次性驗證碼的項目，適用於每一種存取層級，包括「只看名稱」。它只會說明項目沒有通過哪些檢查，絕不提供任何值。</td></tr>
 <tr><th scope="row"><code>request_access</code></th><td>向擁有者要求存取權；這項要求會送到他們的收件匣，並在七天後到期。</td></tr>
 </tbody>

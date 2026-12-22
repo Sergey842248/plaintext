@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, samma karna|bara toppramen|matchning pa eTLD+1|https-inloggning fylls aldrig i pa http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, samma karna|matchning pa eTLD+1|https-inloggning fylls aldrig i pa http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentation</b> &middot; tillägg</p>
     <h1 data-calm>Tillägget fyller i dina inloggningar i Chrome och Firefox</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Status</h2>
-<p>Tillägget finns <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">i Chrome Web Store</a>, som Brave och andra Chromium-webbläsare också installerar från, och <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">i Edge Add-ons</a> för Microsoft Edge. Firefox-versionen väntar på Mozillas granskning i Firefox Add-ons. Du loggar in i tillägget med ett konto du redan har, eftersom det inte skapar konton. På Macen får Safari samma tillägg inuti Plaintext-appen.</p>
+<p>Tillägget finns <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">i Chrome Web Store</a>, som Brave och andra Chromium-webbläsare också installerar från, och <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">i Edge Add-ons</a> för Microsoft Edge. Firefox-versionen väntar på Mozillas granskning i Firefox Add-ons. Du kan skapa ett konto i tillägget eller logga in på ett du redan har. På Macen får Safari samma tillägg inuti Plaintext-appen.</p>
 
 <h2 id="filling">Ifyllning</h2>
 <ul>
 <li><strong>Matchning.</strong> En inloggning erbjuds på samma registrerbara domän som den är sparad för, med hjälp av en medföljande Public Suffix List, eller bara på exakt samma värd när objektet kräver det. En <code>https://</code>-inloggning erbjuds aldrig på en vanlig <code>http://</code>-sida.</li>
-<li><strong>Var ifyllning sker.</strong> Ifyllning sker bara i flikens toppram, aldrig i inbäddade ramar. Tillägget tar sidans adress från webbläsaren, aldrig från sidan, och ett formulär som skickar lösenordet till en annan webbplats får ingenting om inte inloggningen också är sparad för den webbplatsen, vilket kontrolleras mot formulärets action och målet för varje skicka-knapp.</li>
-<li><strong>När ifyllning sker.</strong> Hemligheter når en sida bara när du väljer en inloggning i popup-fönstret eller trycker på kortkommandot för ifyllning. Den lilla markeringen i inloggningsfält öppnar bara popup-fönstret, så en sida kan inte ändra stil på eller täcka över det som fyller i.</li>
+<li><strong>Var ifyllning sker.</strong> Ifyllning sker i flikens toppram eller, om den saknar inloggningsformulär, i en ram från sidans egen adress, aldrig i en annan webbplats ram. Tillägget tar sidans adress från webbläsaren, aldrig från sidan, och ett formulär som skickar lösenordet till en annan webbplats får ingenting om inte inloggningen också är sparad för den webbplatsen, vilket kontrolleras mot formulärets action och målet för varje skicka-knapp.</li>
+<li><strong>När ifyllning sker.</strong> Tillägget erbjuder dina sparade inloggningar i sidans inloggningsfält, i en egen ram som sidan inte kan läsa. Hemligheter når sidan när du väljer en inloggning där eller i popupfönstret, eller använder kortkommandot för ifyllning. När det är tydligt vilken inloggning som avses loggar tillägget också in med den på egen hand, om du inte stänger av det i tilläggets inställningar.</li>
 <li><strong>Spara.</strong> När du har skickat ett inloggningsformulär visar verktygsfältsknappen en bricka och popup-fönstret frågar om inloggningen ska sparas eller om dess lösenord ska uppdateras. Sidan ser ingenting i något av fallen. Nya inloggningar hamnar i kontots standardvalv.</li>
 </ul>
 

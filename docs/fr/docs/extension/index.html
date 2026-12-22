@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, le même coeur|cadre principal uniquement|correspondance eTLD+1|https jamais rempli sur http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, le même coeur|correspondance eTLD+1|https jamais rempli sur http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; extension</p>
     <h1 data-calm>L’extension remplit vos identifiants dans Chrome et Firefox</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">État</h2>
-<p>L’extension est <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">sur le Chrome Web Store</a>, où Brave et les autres navigateurs Chromium s’approvisionnent aussi, et <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">sur Edge Add-ons</a> pour Microsoft Edge. La version Firefox attend l’examen de Mozilla sur Firefox Add-ons. Vous vous y connectez avec un compte que vous avez déjà, car l’extension ne crée pas de comptes. Sur Mac, Safari dispose de la même extension, intégrée à l’app Plaintext.</p>
+<p>L’extension est <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">sur le Chrome Web Store</a>, où Brave et les autres navigateurs Chromium s’approvisionnent aussi, et <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">sur Edge Add-ons</a> pour Microsoft Edge. La version Firefox attend l’examen de Mozilla sur Firefox Add-ons. Vous pouvez y créer un compte ou vous connecter à un compte que vous avez déjà. Sur Mac, Safari dispose de la même extension, intégrée à l’app Plaintext.</p>
 
 <h2 id="filling">Remplissage</h2>
 <ul>
 <li><strong>Correspondance.</strong> Un identifiant est proposé sur le même domaine enregistrable que celui pour lequel il a été enregistré, d’après une Public Suffix List intégrée, ou uniquement sur l’hôte exact quand l’élément le demande. Un identifiant <code>https://</code> n’est jamais proposé à une simple page <code>http://</code>.</li>
-<li><strong>Où le remplissage a lieu.</strong> Un remplissage ne se fait que dans le cadre principal de l’onglet, jamais dans des sous-cadres. L’extension prend l’adresse de la page auprès du navigateur, jamais auprès de la page, et un formulaire qui envoie le mot de passe à un autre site n’obtient rien, sauf si l’identifiant est aussi enregistré pour ce site, ce qui est vérifié d’après l’action du formulaire et la cible de chaque bouton d’envoi.</li>
-<li><strong>Quand le remplissage a lieu.</strong> Les secrets n’atteignent une page que lorsque vous choisissez un identifiant dans la fenêtre contextuelle ou appuyez sur le raccourci de remplissage. La petite marque dans les champs de connexion ne fait qu’ouvrir la fenêtre contextuelle : une page ne peut donc ni restyler ni masquer ce qui remplit.</li>
+<li><strong>Où le remplissage a lieu.</strong> Un remplissage se fait dans le cadre principal de l’onglet ou, si celui-ci n’a pas de formulaire de connexion, dans un cadre provenant de l’adresse même de la page, jamais dans le cadre d’un autre site. L’extension prend l’adresse de la page auprès du navigateur, jamais auprès de la page, et un formulaire qui envoie le mot de passe à un autre site n’obtient rien, sauf si l’identifiant est aussi enregistré pour ce site, ce qui est vérifié d’après l’action du formulaire et la cible de chaque bouton d’envoi.</li>
+<li><strong>Quand le remplissage a lieu.</strong> L’extension propose vos identifiants enregistrés dans les champs de connexion de la page, dans un cadre à elle que la page ne peut pas lire. Les secrets arrivent dans la page quand vous choisissez un identifiant, dans ce cadre ou dans la fenêtre de l’extension, ou quand vous utilisez le raccourci de remplissage. Quand un seul identifiant est clairement visé, l’extension se connecte aussi d’elle-même avec lui, sauf si vous désactivez cela dans ses réglages.</li>
 <li><strong>Enregistrement.</strong> Après l’envoi d’un formulaire de connexion, le bouton de la barre d’outils affiche un badge et la fenêtre contextuelle vous propose d’enregistrer l’identifiant ou de mettre à jour son mot de passe. Dans un cas comme dans l’autre, la page ne voit rien. Les nouveaux identifiants vont dans le coffre par défaut du compte.</li>
 </ul>
 

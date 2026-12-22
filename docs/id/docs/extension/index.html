@@ -91,7 +91,7 @@
   </nav>
 </header>
 
-<main id="main" class="docs" data-say="WebAssembly, inti yang sama|hanya frame teratas|pencocokan eTLD+1|info masuk https tak diisi di http|storage.session">
+<main id="main" class="docs" data-say="WebAssembly, inti yang sama|pencocokan eTLD+1|info masuk https tak diisi di http|storage.session">
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentasi</b> &middot; ekstensi</p>
     <h1 data-calm>Ekstensi ini mengisi info masuk Anda di Chrome dan Firefox</h1>
@@ -111,13 +111,13 @@
   </nav>
   <article>
 <h2 id="status">Status</h2>
-<p>Ekstensi ini tersedia <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">di Chrome Web Store</a>, tempat Brave dan browser Chromium lainnya juga menginstalnya, dan <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">di Edge Add-ons</a> untuk Microsoft Edge. Versi Firefox sedang menunggu peninjauan Mozilla di Firefox Add-ons. Anda masuk ke ekstensi dengan akun yang sudah Anda miliki, karena ekstensi tidak membuat akun. Di Mac, Safari mendapat ekstensi yang sama di dalam aplikasi Plaintext.</p>
+<p>Ekstensi ini tersedia <a href="https://chromewebstore.google.com/detail/gnnkojaoiihmpgkdnoakmeoiolfecnho">di Chrome Web Store</a>, tempat Brave dan browser Chromium lainnya juga menginstalnya, dan <a href="https://microsoftedge.microsoft.com/addons/detail/iifgpbmpdfbmkfomjldgpdnhejollefe">di Edge Add-ons</a> untuk Microsoft Edge. Versi Firefox sedang menunggu peninjauan Mozilla di Firefox Add-ons. Anda bisa membuat akun di dalamnya atau masuk ke akun yang sudah Anda miliki. Di Mac, Safari mendapat ekstensi yang sama di dalam aplikasi Plaintext.</p>
 
 <h2 id="filling">Mengisi</h2>
 <ul>
 <li><strong>Pencocokan.</strong> Info masuk ditawarkan pada domain terdaftar yang sama dengan domain tempat info masuk itu disimpan, menggunakan Public Suffix List bawaan, atau hanya pada host yang persis sama jika item memintanya. Info masuk <code>https://</code> tidak pernah ditawarkan ke halaman <code>http://</code> biasa.</li>
-<li><strong>Di mana pengisian terjadi.</strong> Pengisian hanya masuk ke frame teratas tab, tidak pernah ke dalam frame. Ekstensi mengambil alamat halaman dari browser, tidak pernah dari halaman itu sendiri, dan formulir yang mengirim kata sandi ke situs lain tidak mendapat apa pun kecuali info masuk itu juga disimpan untuk situs tersebut, yang diperiksa terhadap action formulir dan target setiap tombol kirim.</li>
-<li><strong>Kapan pengisian terjadi.</strong> Rahasia hanya sampai ke halaman saat Anda memilih info masuk di popup atau menekan pintasan isi. Tanda kecil di kolom info masuk hanya membuka popup, sehingga halaman tidak bisa mengubah tampilan atau menutupi elemen yang melakukan pengisian.</li>
+<li><strong>Di mana pengisian terjadi.</strong> Pengisian masuk ke frame teratas tab atau, jika frame itu tidak memiliki formulir masuk, ke frame dari alamat halaman itu sendiri, tidak pernah ke frame situs lain. Ekstensi mengambil alamat halaman dari browser, tidak pernah dari halaman itu sendiri, dan formulir yang mengirim kata sandi ke situs lain tidak mendapat apa pun kecuali info masuk itu juga disimpan untuk situs tersebut, yang diperiksa terhadap action formulir dan target setiap tombol kirim.</li>
+<li><strong>Kapan pengisian terjadi.</strong> Ekstensi menawarkan info masuk Anda yang tersimpan di kolom masuk halaman, dalam frame miliknya sendiri yang tidak bisa dibaca halaman. Rahasia sampai ke halaman saat Anda memilih info masuk di sana atau di popup, atau menekan pintasan pengisian. Jika jelas info masuk mana yang dimaksud, ekstensi juga masuk sendiri dengannya, kecuali Anda mematikannya di pengaturan ekstensi.</li>
 <li><strong>Menyimpan.</strong> Setelah Anda mengirim formulir info masuk, tombol di toolbar menampilkan lencana dan popup menanyakan apakah info masuk itu akan disimpan atau kata sandinya diperbarui. Halaman tidak melihat apa pun dalam kedua kasus. Info masuk baru masuk ke brankas default akun.</li>
 </ul>
 

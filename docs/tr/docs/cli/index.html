@@ -95,7 +95,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>belgeler</b> &middot; komut satırı</p>
     <h1 data-calm>plaintext komutuyla kasanız terminalden de çalışır</h1>
-    <p data-calm>Komut satırı bugün en eksiksiz Plaintext istemcisidir: kaydolmaktan kasa paylaşmaya, ajanlardan içe aktarmaya kadar her şeyi kapsar ve gizli anahtarınızı ve oturumunuzu işletim sisteminin anahtar zincirinde tutar.</p>
+    <p data-calm>Komut satırı kaydolmaktan kasa paylaşmaya, ajanlardan içe aktarmaya kadar her şeyi kapsar ve gizli anahtarınızı ve oturumunuzu işletim sisteminin anahtar zincirinde tutar.</p>
   </div>
   <nav class="toc" aria-label="Belgeler">
     <ol>
@@ -161,7 +161,7 @@ plaintext add GitHub --username alice --generate --url https://github.com
 plaintext get github
 plaintext vault create Family &amp;&amp; plaintext vault share Family bob --role writer
 plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitwarden, cxf, csv</span></code></pre>
-<p><code>signup</code> gizli anahtarınızı bir kez yazdırır ve ayrıca yeni hesap için kişisel kasasına, parolayı ve gizli anahtarı tutan bir giriş bilgisi kaydeder; tıpkı 1Password’ün kendi hesap öğesi gibi. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz.</p>
+<p><code>signup</code> gizli anahtarınızı bir kez yazdırır ve ayrıca yeni hesap için hesap kasasına, parolayı ve gizli anahtarı tutan bir giriş bilgisi kaydeder; tıpkı 1Password’ün kendi hesap öğesi gibi. Gizli anahtarı kasanın dışında da saklayın, çünkü içerideki bir kopya kasayı açamaz.</p>
 
 <h2 id="accounts">Birden çok hesap</h2>
 <p>Biri ailenizin, biri iş için olmak üzere birkaç sunucuda hesabınız olabilir. Her <code>signup</code> ya da <code>signin</code> bir hesap ekler ve onu varsayılan yapar. <code>plaintext account ls</code> hesapları listeler, <code>plaintext account use NAME</code> hesap değiştirir, <code>--account alice@vault.example.com</code> (ya da <code>PLAINTEXT_ACCOUNT</code>) ise tek bir komut için bir hesap seçer. <code>plaintext account delete</code>, parolanızı ve kullanıcı adınızı sorduktan sonra hesabı sunucusundan kalıcı olarak siler; paylaştığınız kasalar diğer kişilerde kalır.</p>
@@ -169,7 +169,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h2 id="unlocking">Kilidi açma ve kilitleme</h2>
 <p>Gizli anahtarınız ve kilidi açılmış oturumunuz işletim sisteminin anahtar zincirinde durur: macOS Anahtar Zinciri, Windows Credential Manager ya da Linux Secret Service. Anahtar zinciri olmayan makinelerde <code>PLAINTEXT_KEYCHAIN=file</code> bunları bunun yerine 0600 izinli dosyalarda tutar.</p>
 <ul>
-<li><strong>Terminal başına.</strong> Kilit açma 12 saat sürer ve macOS ile Linux’ta, <code>sudo</code> gibi, yalnızca kilidi açtığınız terminalde geçerlidir. Betik, arka plan işi ya da bir yapay zekâ aracının çalıştırdığı herhangi bir şey gibi terminali olmayan bir komut bunu kullanamaz ve bir <a href="/tr/docs/agents/">ajan anahtarı</a> kullanmalıdır. Windows’ta oturum şimdilik kullanıcınızın tüm programları tarafından paylaşılır.</li>
+<li><strong>Terminal başına.</strong> Kilit açma 12 saat sürer ve macOS ile Linux’ta, <code>sudo</code> gibi, yalnızca kilidi açtığınız terminalde geçerlidir. Betik, arka plan işi ya da bir yapay zekâ aracının çalıştırdığı herhangi bir şey gibi terminali olmayan bir komut bunu kullanamaz ve bir <a href="/tr/docs/agents/">ajan anahtarı</a> kullanmalıdır. Windows’ta oturum kullanıcınızın tüm programları tarafından paylaşılır.</li>
 <li><strong>Kilitleme.</strong> <code>plaintext lock</code> sunucudaki oturumu da sonlandırır; anahtarla birlikte kalan güvenlik anahtarı oturumu hariç.</li>
 <li><strong>Oturumlar.</strong> <code>plaintext sessions</code> cihazlarınızın oturumlarını listeler, <code>--end</code> ise bir oturumu kapatır.</li>
 </ul>
@@ -179,7 +179,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <p>Bu özellik macOS, Windows ve Linux’ta çalışır. Linux’ta kaynak koddan derlemek için libudev ve pkg-config gerekir; kullanıcınızın da systemd’nin bilgisayarda oturum açmış kişiye verdiği <code>/dev/hidraw*</code> erişimine ihtiyacı vardır. Windows ve eski anahtarlarla ilgili ayrıntılar <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#the-command-line">README</a> dosyasındadır.</p>
 
 <h3 id="signin-keys">Oturum açmak için güvenlik anahtarı</h3>
-<p><code>plaintext signin-key add NAME</code>, takılı anahtarı, hesabınızda yeni bir cihazda oturum açmak için parolanıza ve gizli anahtarınıza ek olarak gerekli hale getirir; böylece çalınan bir parola ve gizli anahtar yetmez. On kurtarma kodunu bir kez gösterir; bunları anahtarlarınızdan ayrı saklamalısınız. Komut satırı ve uzantı anahtarı kendileri sorar; uygulamalar ise sunucunuzda, anahtarı tarayıcıda soran bir sayfa açar ve orada yalnızca az önce kendi başlattığınız bir oturum açmayı onaylamalısınız. <code>plaintext signin-key direct-only on</code> bu sayfayı hesabınız için kapatır. Şifreleme değişmez: anahtar kimin oturum alacağını korur, kasa anahtarlarını asla korumaz.</p>
+<p><code>plaintext signin-key add NAME</code>, takılı anahtarı, hesabınızda yeni bir cihazda oturum açmak için parolanıza ve gizli anahtarınıza ek olarak gerekli hale getirir; böylece çalınan bir parola ve gizli anahtar yetmez. On kurtarma kodunu bir kez gösterir; bunları anahtarlarınızdan ayrı saklamalısınız. Komut satırı, uzantı ve uygulamalar anahtarı kendileri sorar. Bunu yapamadıklarında sunucunuzda, anahtarı tarayıcıda soran bir sayfa açarlar ve orada yalnızca az önce kendi başlattığınız bir oturum açmayı onaylamalısınız. <code>plaintext signin-key direct-only on</code> bu sayfayı hesabınız için kapatır. Şifreleme değişmez: anahtar kimin oturum alacağını korur, kasa anahtarlarını asla korumaz.</p>
 
 <h2 id="secrets">Sırları argümanların dışında tutma</h2>
 <p>Değer verilmeden kullanılan <code>--password</code>, <code>--totp</code> ve <code>--concealed LABEL</code> sırrı sorar ya da stdin bir yönlendirmeden geliyorsa bu sırayla her biri için bir satır okur, çünkü bilgisayarın diğer kullanıcıları bir komutun argümanlarını görebilir.</p>
@@ -199,7 +199,7 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <tr><th scope="row">Hesap</th><td><code>passwd</code>, <code>kit</code>, <code>device add</code>, <code>device code</code>, <code>sessions</code>, <code>account plan</code>, <code>account notice</code>, <code>team</code>, <code>lock</code>, <code>unlock</code></td></tr>
 </tbody>
 </table>
-<p>Her komutun bir <code>--help</code> seçeneği vardır. Parolanızı <code>plaintext passwd</code> ile değiştirdiğinizde kişisel kasanızda kayıtlı giriş bilgisini de güncelleyin, çünkü o sizin için güncellenmez.</p>
+<p>Her komutun bir <code>--help</code> seçeneği vardır. Parolanızı <code>plaintext passwd</code> ile değiştirdiğinizde hesap kasanızda kayıtlı giriş bilgisini de güncelleyin, çünkü o sizin için güncellenmez.</p>
     <nav class="next" aria-label="Önceki ve sonraki"><a href="/tr/docs/extension/">&larr; Uzantı</a><a href="/tr/docs/sharing/">Paylaşım &rarr;</a></nav>
   </article>
 </main>
