@@ -157,7 +157,9 @@ const fresh = () => cut.signal.aborted && (cut = new AbortController())
 let transfers = 0
 /** One core call at a time: a Rust session can't serve two at once. */
 function serial(fn) {
-  const run = chain.then(EXTENSION ? () => locking.then(() => shared(fn)) : fn)
+  const at = locks
+  const go = () => ((turn = at), fn())
+  const run = chain.then(EXTENSION ? () => locking.then(() => shared(go)) : go)
   chain = run.catch(() => {})
   return run
 }
@@ -339,7 +341,13 @@ function forget(key, here = false) {
   tokens.delete(key)
   sessionIds.delete(key)
   // `unmerged` stays: a change still running saves after this, and settle() clears it at the next unlock.
-  if (acct) chain.then(() => acct.free()).catch(() => {})
+  if (acct)
+    chain
+      .then(() => {
+        if (lockedOut.get(key)?.acct === acct) lockedOut.delete(key)
+        acct.free()
+      })
+      .catch(() => {})
 }
 
 accounts().then((a) => (accountsCache = a))
@@ -357,11 +365,13 @@ function acct(key) {
   return a
 }
 
-/** Run `f` on an unlocked account and keep its copies after. */
-async function change(key, f) {
+/** Run `f` on an unlocked account and keep its copies after. `edit`: an item's Save, kept even if a lock came while
+ *  it waited its turn (`lockedOut`). */
+async function change(key, f, edit = false) {
   // Taken over while this waited its turn.
   if (!held) throw fail('busy', TAKEN_OVER)
-  const a = acct(key)
+  const out = edit && lockedOut.get(key)
+  const a = open.get(key) ?? (out && turn < out.at ? out.acct : acct(key))
   try {
     return await f(a)
   } catch (e) {
@@ -491,11 +501,18 @@ if (EXTENSION)
 addEventListener('pagehide', () => !EXTENSION && (open.size || pending.size) && lock())
 
 let locks = 0 // how many times Plaintext has locked, so a call that outlived a lock can tell
+let turn = 0 // `locks` when the call running now was asked for (`serial`)
+/** Accounts the last lock took, with how many locks that made: an item's Save asked for before it, still waiting its
+ *  turn behind a sync then, is kept all the same (`change`), as it would have been a moment earlier, and goes out after
+ *  unlocking. Each goes as its session is freed, after the calls that waited then (`forget`). Not in the extension,
+ *  whose background keeps the copies. */
+const lockedOut = new Map() // key -> {acct, at}
 /** Lock every account; `quiet`: without showing the unlock page (another tab took over). In the extension the
  *  background locks them all, ending their sessions, unless `here`: it has (`pickUp`). */
 export function lock(quiet = false, here = false) {
   locks++
   cut.abort()
+  if (!EXTENSION) for (const [key, acct] of open) lockedOut.set(key, { acct, at: locks })
   handlers.stopBreaches()
   dropWatch()
   for (const key of [...open.keys()]) EXTENSION ? forget(key, true) : signOut(key)
@@ -1019,7 +1036,9 @@ const handlers = {
         const now = () => JSON.stringify(JSON.parse(a.item(vault, id)))
         // The refusal carries what the item is now: the copy a Save after the confirm may replace (a change after that asks again).
         const cur = was && now()
-        if (was && cur !== was) throw Object.assign(fail('changed', /* i18n */ 'This item was changed on another device while you were editing it.'), { was: cur })
+        // Not when Plaintext locked while it waited (`lockedOut`): no one is there to ask, so it's saved over that
+        // change, which stays in the item's history.
+        if (was && cur !== was && open.get(key) === a) throw Object.assign(fail('changed', /* i18n */ 'This item was changed on another device while you were editing it.'), { was: cur })
         try {
           return here ? a.saveHere(vault, id ?? null, !!fresh, JSON.stringify(item)) : await a.putItem(vault, id ?? null, !!fresh, JSON.stringify(item))
         } catch (x) {
@@ -1031,7 +1050,7 @@ const handlers = {
             } catch {}
           throw x
         }
-      }),
+      }, true),
     )
   },
   /** Sync one vault, sending what a Save kept here (`putItem` with `here`): a pull, then a push. Offline it waits for

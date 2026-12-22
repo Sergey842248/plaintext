@@ -2633,6 +2633,179 @@ fn save_here_then_push() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
+/// A Save waiting behind a sync's request when Plaintext locks (#1814): `after` happens while it waits (none of it waits
+/// for the save), then the sync lets go. Gives the save's result, with the app, its account, vault, the item and the unlock data.
+fn save_across_lock(after: impl FnOnce(&PlaintextApp, &str, &UnlockData) + Send) -> (Res<()>, PlaintextApp, PathBuf, String, String, String, UnlockData, String) {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), true, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        after(&alice, &a, &unlock);
+        drop(sync);
+        save.join().unwrap()
+    });
+    drop(acct);
+    (saved, alice, dir, a, personal, id, unlock, url)
+}
+
+/// Locking while it waits doesn't lose it: it's kept here and shows (waiting to be sent) after the next unlock.
+#[test]
+fn save_waiting_survives_lock() {
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock(|app, _, _| app.lock(false));
+    saved.unwrap();
+    assert!(alice.accounts().is_empty(), "still locked");
+    alice.resume(url, unlock).unwrap();
+    assert_eq!(alice.item(a.clone(), personal, id).unwrap().title, "Router");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Unlocked again while it still waits: the unlock doesn't wait for it, and it's saved on the account as unlocked now,
+/// not over what that account saved meanwhile.
+#[test]
+fn save_waiting_survives_lock_and_unlock() {
+    let other = new_item_id();
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock(|app, a, unlock| {
+        let (server, vault) = (app.accounts()[0].server.clone(), app.vaults()[0].id.clone());
+        app.lock(false);
+        app.resume_local(server, unlock.clone()).unwrap();
+        let mut it = item_template("login".into());
+        it.title = "Mail".into();
+        app.save_here(a.to_string(), vault.clone(), other.clone(), true, it).unwrap();
+    });
+    saved.unwrap();
+    // On this device too, not only in memory.
+    alice.lock(false);
+    alice.resume_local(url, unlock).unwrap();
+    assert_eq!(alice.item(a.clone(), personal.clone(), id).unwrap().title, "Router");
+    assert_eq!(alice.item(a, personal, other).unwrap().title, "Mail");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Unlocked again over a slow server while it waits, and let go once that unlock has read this device's copies (it's
+/// syncing): it waits for the account to open, then is saved there, not into the copies the unlock already read.
+#[test]
+fn save_waiting_survives_slow_unlock() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let url = server();
+    let (far, seen, delay) = counting(&url, 0);
+    let (alice, dir) = app();
+    let r = alice.signup(far.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    // The requests an unlock makes before it reads the copies.
+    let before = seen.load(SeqCst);
+    Session::resume(Http::new(&far), unlock.token.clone(), account_of(&unlock).unwrap()).unwrap();
+    let resumed = seen.load(SeqCst) - before;
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), true, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        delay.store(300, SeqCst);
+        let base = seen.load(SeqCst);
+        let opened = t.spawn(|| alice.resume(far.clone(), unlock.clone()));
+        while seen.load(SeqCst) <= base + resumed {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        drop(sync);
+        save.join().unwrap().unwrap();
+        opened.join().unwrap().unwrap();
+    });
+    drop(acct);
+    delay.store(0, SeqCst);
+    assert_eq!(alice.item(a.clone(), personal.clone(), id.clone()).unwrap().title, "Router");
+    alice.lock(false);
+    alice.resume_local(far, unlock).unwrap();
+    assert_eq!(alice.item(a, personal, id).unwrap().title, "Router");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Let go while an unlock reads this device's copies, which then fails (a session the server ended): it waits for that,
+/// then is kept here.
+#[test]
+fn save_waiting_waits_for_failing_unlock() {
+    use std::sync::atomic::Ordering::SeqCst;
+    let url = server();
+    let (far, _, delay) = counting(&url, 0);
+    let (alice, dir) = app();
+    let r = alice.signup(far.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), true, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        delay.store(1000, SeqCst);
+        let opened = t.spawn(|| alice.resume(far.clone(), UnlockData { token: "ended".into(), ..unlock.clone() }));
+        while !alice.locked.lock().unwrap().opening.contains_key(&a) {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        drop(sync);
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        assert!(!save.is_finished(), "it waits for the unlock");
+        assert!(opened.join().unwrap().is_err());
+        save.join().unwrap().unwrap();
+    });
+    drop(acct);
+    delay.store(0, SeqCst);
+    alice.resume_local(far, unlock).unwrap();
+    assert_eq!(alice.item(a, personal, id).unwrap().title, "Router");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// An unlock that fails while it waits (a session the server ended) read nothing over it: it's kept here at once.
+#[test]
+fn save_waiting_survives_failed_unlock() {
+    let started = std::time::Instant::now();
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock(|app, _, unlock| {
+        let server = app.accounts()[0].server.clone();
+        app.lock(false);
+        assert!(app.resume(server, UnlockData { token: "ended".into(), ..unlock.clone() }).is_err());
+    });
+    saved.unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_secs(5), "it didn't wait for that unlock");
+    alice.resume_local(url, unlock).unwrap();
+    assert_eq!(alice.item(a, personal, id).unwrap().title, "Router");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Signed out while it waits: it isn't kept, and doesn't bring back the copies signing out removed.
+#[test]
+fn save_waiting_after_sign_out_keeps_nothing() {
+    let (saved, _alice, dir, a, ..) = save_across_lock(|app, a, unlock| {
+        let server = app.accounts()[0].server.clone();
+        app.lock(false);
+        app.sign_out(a.into(), server, Some(unlock.clone()), vec![]);
+    });
+    assert!(matches!(saved, Err(PlaintextError::Locked)));
+    assert!(!dir.join("vaults").join(&a[..16]).exists(), "no copies");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
 /// A save made here into a vault bob was made a reader of since his last sync: kept here like an offline edit made
 /// before a demotion, and its push says why (`put_item` took it back instead).
 #[test]
@@ -3012,4 +3185,347 @@ fn history_change_reads_the_template() {
     assert_eq!(c("3 websites added"), Some(("{n} websites added".into(), Some("n".into()), Some("3".into()))));
     assert_eq!(c("Password changed"), Some(("{what} changed".into(), Some("what".into()), Some("Password".into()))));
     assert_eq!(c("Something new"), None);
+}
+
+/// Locked, unlocked and locked again while it waits: still kept, shows after the next unlock.
+#[test]
+fn save_waiting_survives_lock_unlock_lock() {
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock(|app, _, unlock| {
+        let server = app.accounts()[0].server.clone();
+        app.lock(false);
+        app.resume_local(server, unlock.clone()).unwrap();
+        app.lock(false);
+    });
+    let ok = saved.is_ok();
+    alice.resume_local(url, unlock).unwrap();
+    let kept = alice.item(a, personal, id).map(|i| i.title);
+    let _ = std::fs::remove_dir_all(dir);
+    assert!(ok && kept.as_ref().is_ok_and(|t| t == "Router"), "saved: {ok}, kept: {kept:?}");
+}
+
+/// The same item saved again on the reopened account while it waits: the newer Save wins.
+#[test]
+fn save_waiting_doesnt_undo_newer_save() {
+    let (saved, alice, dir, a, personal, id, ..) = save_across_lock_existing(|app, a, unlock, vault, id| {
+        let server = app.accounts()[0].server.clone();
+        app.lock(false);
+        app.resume_local(server, unlock.clone()).unwrap();
+        let mut it = app.item(a.into(), vault.into(), id.into()).unwrap();
+        it.title = "Newer".into();
+        app.save_here(a.into(), vault.into(), id.into(), false, it).unwrap();
+    });
+    saved.unwrap();
+    let title = alice.item(a, personal, id).unwrap().title;
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(title, "Newer");
+}
+
+/// The same with the account locked again before it's let go: the newer Save, kept here, isn't undone either.
+#[test]
+fn save_waiting_doesnt_undo_newer_save_locked() {
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock_existing(|app, a, unlock, vault, id| {
+        let server = app.accounts()[0].server.clone();
+        app.lock(false);
+        app.resume_local(server, unlock.clone()).unwrap();
+        let mut it = app.item(a.into(), vault.into(), id.into()).unwrap();
+        it.title = "Newer".into();
+        app.save_here(a.into(), vault.into(), id.into(), false, it).unwrap();
+        app.lock(false);
+    });
+    saved.unwrap();
+    alice.resume_local(url, unlock).unwrap();
+    let title = alice.item(a, personal, id).unwrap().title;
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(title, "Newer");
+}
+
+/// A Save of the same item refused just after the lock (locked): it doesn't count as newer, so this one is still kept.
+#[test]
+fn save_waiting_survives_refused_later_save() {
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_across_lock_existing(|app, a, _, vault, id| {
+        app.lock(false);
+        let mut it = item_template("login".into());
+        it.title = "Refused".into();
+        assert!(matches!(app.save_here(a.into(), vault.into(), id.into(), false, it), Err(PlaintextError::Locked)));
+    });
+    saved.unwrap();
+    alice.resume_local(url, unlock).unwrap();
+    let title = alice.item(a, personal, id).unwrap().title;
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(title, "Older");
+}
+
+/// How the item was before the Save (`sent_across_lock`): sent; made here and not sent yet; or sent, then edited here
+/// ("Unsent") and not sent yet.
+#[derive(Clone, Copy, PartialEq)]
+enum Before {
+    Sent,
+    New,
+    Edited,
+}
+
+/// Whether it's unlocked again (from this device's copies) before the Save is let go, and whether that account's own
+/// sync then runs first (`Synced`), sending this device's older change of the item, or another change of the item is
+/// made there first (`Dismissed`: a Watchtower finding dismissed, which a Save's form doesn't carry).
+#[derive(Clone, Copy, PartialEq)]
+enum Reopen {
+    No,
+    Yes,
+    Synced,
+    Dismissed,
+}
+
+/// A Save that sends at once (`put_item`, Android's), pushed before the lock refused keeping it: it isn't made again,
+/// which would come back as a conflict copy after the next sync, and an older change of the item still unsent here
+/// doesn't win over it. Gives the vault's titles after unlocking and syncing, those with a finding dismissed marked.
+fn sent_across_lock(before: Before, reopen: Reopen) -> Vec<String> {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    let id = if before == Before::New {
+        let id = new_item_id();
+        alice.save_here(a.clone(), personal.clone(), id.clone(), true, it).unwrap();
+        id
+    } else {
+        alice.put_item(a.clone(), personal.clone(), None, it).unwrap()
+    };
+    if before == Before::Edited {
+        let mut it = alice.item(a.clone(), personal.clone(), id.clone()).unwrap();
+        it.title = "Unsent".into();
+        alice.save_here(a.clone(), personal.clone(), id.clone(), false, it).unwrap();
+    }
+    let mut it = alice.item(a.clone(), personal.clone(), id.clone()).unwrap();
+    it.title = "Older".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.put_item(a.clone(), personal.clone(), Some(id.clone()), it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        if reopen == Reopen::No {
+            drop(sync);
+            return save.join().unwrap();
+        }
+        alice.resume_local(url.clone(), unlock.clone()).unwrap();
+        let again = alice.acct(&a).unwrap();
+        let mut s = again.session.lock().unwrap();
+        drop(sync);
+        while !again.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        if reopen == Reopen::Synced {
+            let _ = s.sync();
+            alice.persist(&again, &s).unwrap();
+        }
+        if reopen == Reopen::Dismissed {
+            let (vid, iid) = (hex_id(&personal).unwrap(), hex_id(&id).unwrap());
+            let mut it = s.vaults[&vid].get(&iid).unwrap().clone();
+            it.watchtower_exclusions.push("weak".into());
+            s.put_item_here(&vid, iid, it).unwrap();
+            alice.persist(&again, &s).unwrap();
+        }
+        drop(s);
+        save.join().unwrap()
+    });
+    drop(acct);
+    saved.unwrap();
+    if reopen == Reopen::No {
+        alice.resume(url, unlock).unwrap();
+    }
+    alice.sync(a.clone()).unwrap();
+    let mut titles: Vec<_> = alice.acct(&a).unwrap().lock().vaults[&hex_id(&personal).unwrap()]
+        .items()
+        .map(|(_, i)| if i.watchtower_exclusions.is_empty() { i.title.clone() } else { format!("{} *", i.title) })
+        .collect();
+    titles.sort();
+    let _ = std::fs::remove_dir_all(dir);
+    titles
+}
+
+#[test]
+fn save_waiting_sent_makes_no_conflict_copy() {
+    for reopen in [Reopen::No, Reopen::Yes, Reopen::Synced] {
+        assert_eq!(sent_across_lock(Before::Sent, reopen), ["Older"]);
+    }
+}
+
+#[test]
+fn save_waiting_sent_beats_older_unsent_change() {
+    for (before, reopen) in [(Before::New, Reopen::No), (Before::New, Reopen::Yes), (Before::New, Reopen::Synced), (Before::Edited, Reopen::No), (Before::Edited, Reopen::Yes)] {
+        assert_eq!(sent_across_lock(before, reopen), ["Older"], "{}", before as u8 * 4 + reopen as u8);
+    }
+}
+
+/// A new item sent (`add_item`) as Plaintext locked: not on this device's copies, it's left for the next sync to
+/// bring, so a change another device makes to it meanwhile isn't sent over.
+#[test]
+fn save_waiting_sent_new_item() {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock, sk) = (r.account.id, r.unlock.unwrap(), r.secret_key);
+    let personal = alice.vaults()[0].id.clone();
+    let mut it = item_template("login".into());
+    it.title = "New".into();
+    let id = new_item_id();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.add_item(a.clone(), personal.clone(), id.clone(), it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        drop(sync);
+        save.join().unwrap()
+    });
+    drop(acct);
+    saved.unwrap();
+    let (laptop, dir2) = app();
+    laptop.login(url.clone(), sk, "pw".into()).unwrap();
+    let mut it = laptop.item(a.clone(), personal.clone(), id.clone()).unwrap();
+    it.title = "Renamed".into();
+    laptop.put_item(a.clone(), personal.clone(), Some(id), it).unwrap();
+    alice.resume(url, unlock).unwrap();
+    alice.sync(a.clone()).unwrap();
+    let titles: Vec<_> = alice.items(Some(a), Some(personal), "".into(), false).into_iter().map(|i| i.title).collect();
+    let _ = std::fs::remove_dir_all(dir);
+    let _ = std::fs::remove_dir_all(dir2);
+    assert_eq!(titles, ["Renamed"]);
+}
+
+/// Another change of the item made on the account open again before it's let go (a finding dismissed) isn't undone:
+/// the Save is made again on it, as an unsent one is (here with a conflict copy of the one sent).
+#[test]
+fn save_waiting_sent_keeps_later_change() {
+    for before in [Before::Sent, Before::New] {
+        let titles = sent_across_lock(before, Reopen::Dismissed);
+        assert!(titles.contains(&"Older *".to_string()), "{titles:?}");
+    }
+}
+
+/// Let go while the account, unlocked again, is busy (its own sync): `newer` happens while it waits there (with the
+/// account and the item, which was "Router" and this Save renames "Older"), then that account lets go. Gives the save's result.
+fn save_waiting_on_reopened(newer: impl FnOnce(&PlaintextApp, &str, &str)) -> (Res<()>, PlaintextApp, PathBuf, String, String, String, UnlockData, String) {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    alice.save_here(a.clone(), personal.clone(), id.clone(), true, it).unwrap();
+    let mut it = alice.item(a.clone(), personal.clone(), id.clone()).unwrap();
+    it.title = "Older".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), false, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        alice.resume_local(url.clone(), unlock.clone()).unwrap();
+        let reopened = alice.acct(&a).unwrap();
+        let sync2 = reopened.session.lock().unwrap();
+        drop(sync);
+        while !reopened.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        newer(&alice, &a, &id);
+        drop(sync2);
+        drop(reopened);
+        save.join().unwrap()
+    });
+    drop(acct);
+    (saved, alice, dir, a, personal, id, unlock, url)
+}
+
+/// Locked again while it waits on the account unlocked again: still kept here.
+#[test]
+fn save_waiting_survives_lock_while_reopened() {
+    let (saved, alice, dir, a, personal, id, unlock, url) = save_waiting_on_reopened(|app, _, _| app.lock(false));
+    saved.unwrap();
+    alice.resume_local(url, unlock).unwrap();
+    let title = alice.item(a, personal, id).unwrap().title;
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(title, "Older");
+}
+
+/// A newer Save of the item asked for while it waits on the account unlocked again: it doesn't undo that one, even if
+/// it gets the session first.
+#[test]
+fn save_waiting_on_reopened_doesnt_undo_newer() {
+    let (saved, alice, dir, a, personal, id, ..) = save_waiting_on_reopened(|app, _, id| {
+        app.asked(hex_id(id).unwrap());
+    });
+    saved.unwrap();
+    let title = alice.item(a, personal, id).unwrap().title;
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(title, "Router");
+}
+
+/// Signed out and in again while it waits: it isn't saved on the new session.
+#[test]
+fn save_waiting_dropped_by_sign_out_and_in() {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock, sk) = (r.account.id, r.unlock.unwrap(), r.secret_key);
+    let personal = alice.vaults()[0].id.clone();
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), true, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        alice.lock(false);
+        alice.sign_out(a.clone(), url.clone(), Some(unlock.clone()), vec![]);
+        alice.login(url.clone(), sk.clone(), "pw".into()).unwrap();
+        drop(sync);
+        save.join().unwrap()
+    });
+    drop(acct);
+    assert!(matches!(saved, Err(PlaintextError::Locked)), "{:?}", saved.err());
+    assert!(alice.item(a, personal, id).is_err(), "not on the new session");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// `save_across_lock` for an edit of an item that's already there ("Router" renamed "Older").
+fn save_across_lock_existing(after: impl FnOnce(&PlaintextApp, &str, &UnlockData, &str, &str) + Send) -> (Res<()>, PlaintextApp, PathBuf, String, String, String, UnlockData, String) {
+    let url = server();
+    let (alice, dir) = app();
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let personal = alice.vaults()[0].id.clone();
+    let id = new_item_id();
+    let mut it = item_template("login".into());
+    it.title = "Router".into();
+    alice.save_here(a.clone(), personal.clone(), id.clone(), true, it).unwrap();
+    let mut it = alice.item(a.clone(), personal.clone(), id.clone()).unwrap();
+    it.title = "Older".into();
+    let acct = alice.acct(&a).unwrap();
+    let sync = acct.session.lock().unwrap();
+    let saved = std::thread::scope(|t| {
+        let save = t.spawn(|| alice.save_here(a.clone(), personal.clone(), id.clone(), false, it));
+        while !acct.busy() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        after(&alice, &a, &unlock, &personal, &id);
+        drop(sync);
+        save.join().unwrap()
+    });
+    drop(acct);
+    (saved, alice, dir, a, personal, id, unlock, url)
 }

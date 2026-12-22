@@ -3,7 +3,7 @@ bundle![
     "BRANDS.md",
     "SHA256SUMS",
     "app.13c4080012f02d8d.js",
-    "core.75490cb062b2c5d4.js",
+    "core.32d38aeef9bb83d2.js",
     "favicon.svg",
     "index.html",
     "lib/i18n.22d2ae6f1102ba94.js",

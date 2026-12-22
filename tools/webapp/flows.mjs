@@ -554,8 +554,22 @@ try {
   await page.unroute('https://api.pwnedpasswords.com/**')
 
   // ---------- Locking ----------
+  // A Save still waiting its turn behind a sync when Plaintext locks is kept, and is there after unlocking (#1814).
+  let syncGo
+  const syncHeld = new Promise((r) => (syncGo = r))
+  await page.route(`${server}/v1/vaults/**`, async (r) => (r.request().method() === 'GET' && (await syncHeld), r.continue().catch(() => {})))
+  await page.locator('.row', { hasText: 'Visa' }).click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await ed.getByLabel('Notes', { exact: true }).fill('Saved as Plaintext locked')
+  const pulling = page.waitForRequest((r) => r.url().includes('/v1/vaults/') && r.method() === 'GET')
+  await page.getByRole('button', { name: 'Main menu' }).click()
+  await page.getByRole('menuitem', { name: 'Sync now' }).click()
+  await pulling
+  await page.getByRole('button', { name: 'Save' }).click()
   await page.getByRole('button', { name: 'Lock', exact: true }).click()
   await page.getByRole('heading', { name: 'Unlock Plaintext' }).waitFor()
+  syncGo()
+  await page.unroute(`${server}/v1/vaults/**`)
   check(await page.getByText(`alice on ${HOST}`).isVisible(), 'the lock screen names the account')
   await page.getByLabel('Password', { exact: true }).fill('wrong password')
   await page.getByRole('button', { name: 'Unlock' }).click()
@@ -565,6 +579,11 @@ try {
   await page.getByRole('button', { name: 'Unlock' }).click()
   await page.locator('.row', { hasText: 'Visa' }).waitFor()
   check(true, 'unlocking brings the items back')
+  await page.locator('.row', { hasText: 'Visa' }).click()
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  const lateNotes = await ed.getByLabel('Notes', { exact: true }).inputValue()
+  check(lateNotes === 'Saved as Plaintext locked', `a Save waiting behind a sync as Plaintext locked is kept (“${lateNotes}”)`)
+  await page.getByRole('button', { name: 'Cancel' }).click()
   // The logout a closing page sends outlives it, out of Playwright's sight: count the server's sessions instead.
   const before = sessions()
   await page.reload()

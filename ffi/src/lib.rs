@@ -1616,6 +1616,42 @@ pub struct PlaintextApp {
     icon_run: std::sync::atomic::AtomicU64,
     /// New items an extension couldn't save (`save_item`): the answer may have been lost, so trying again pulls first.
     unsaved: Mutex<BTreeSet<Hex>>,
+    /// What a Save a lock came in on needs to be kept (`keep_locked`).
+    locked: Mutex<LockedOut>,
+}
+
+/// For a Save a lock came in on while it waited (`keep_locked`). Held while this device's copies are written
+/// (`persist`, `keep_locked`, removed by `signed_out`), so one never lands over the other.
+// ponytail: one for every account, so two accounts' copies are written one at a time; per account if that ever shows.
+#[derive(Default)]
+struct LockedOut {
+    /// Account ids being unlocked from this device's copies, how many times at once (`Opening`).
+    opening: BTreeMap<String, usize>,
+    /// Sign-outs (and deletions) per account id: a Save asked for before one isn't kept.
+    signed_out: BTreeMap<String, u64>,
+    /// The last Save asked for of each item (`saves` counts them): an older one doesn't undo it.
+    last_save: BTreeMap<Hex, u64>,
+    saves: u64,
+}
+
+/// An unlock reading this device's copies of an account (`copies`), until it's open or failed: a Save a lock came in
+/// on waits meanwhile (`keep_locked`).
+struct Opening<'a> {
+    app: &'a PlaintextApp,
+    id: String,
+    dir: PathBuf,
+}
+
+impl Drop for Opening<'_> {
+    fn drop(&mut self) {
+        let mut locked = self.app.locked.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(n) = locked.opening.get_mut(&self.id) {
+            *n -= 1;
+            if *n == 0 {
+                locked.opening.remove(&self.id);
+            }
+        }
+    }
 }
 
 /// A new device's open pairing mailbox (DESIGN "Signing in by showing a code"):
@@ -1758,7 +1794,7 @@ impl PlaintextApp {
     /// names this device in the session list.
     #[uniffi::constructor]
     pub fn new(dir: String, device: String) -> Self {
-        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default() }
+        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default() }
     }
 
     // ----- Accounts -----
@@ -1888,9 +1924,10 @@ impl PlaintextApp {
     pub fn resume(&self, server: String, unlock: UnlockData) -> Res<AccountInfo> {
         let server = normalize_server(&server)?;
         let account = account_of(&unlock)?;
+        let copies = self.copies(&account);
         let (s, online) = match Session::resume(Http::new(&server), unlock.token.clone(), account) {
             Ok(mut s) => {
-                let loaded = s.load_local(&self.dir_for(&s.account));
+                let loaded = s.load_local(&copies.dir);
                 let synced = s.sync_opened();
                 local_warning(&mut s, loaded);
                 match synced {
@@ -1909,12 +1946,12 @@ impl PlaintextApp {
             // Down (also behind a proxy answering 502/503): open from this device's copies.
             Err(ClientError::Network(_) | ClientError::Server(500.., _)) => {
                 let account = account_of(&unlock)?;
-                let dir = self.dir_for(&account);
-                (Session::offline(Http::new(&server), unlock.token, account, &dir)?, false)
+                (Session::offline(Http::new(&server), unlock.token, account, &copies.dir)?, false)
             }
             Err(e) => return Err(e.into()),
         };
         let info = self.start(s, server)?;
+        drop(copies);
         // Offline, an unlock doesn't wait on the server: the next sync finishes them.
         if online {
             self.finish_moves(&info.id);
@@ -1930,8 +1967,8 @@ impl PlaintextApp {
     pub fn resume_local(&self, server: String, unlock: UnlockData) -> Res<AccountInfo> {
         let url = normalize_server(&server)?;
         let account = account_of(&unlock)?;
-        let dir = self.dir_for(&account);
-        match Session::offline(Http::new(&url), unlock.token.clone(), account, &dir) {
+        let copies = self.copies(&account);
+        match Session::offline(Http::new(&url), unlock.token.clone(), account, &copies.dir) {
             Ok(s) => self.start(s, url),
             Err(_) => self.resume(server, unlock),
         }
@@ -1988,13 +2025,11 @@ impl PlaintextApp {
             Ok(a) => {
                 self.drop_account(&account);
                 let s = a.session.lock().unwrap_or_else(|e| e.into_inner());
-                let _ = std::fs::remove_dir_all(self.dir_for(&s.account));
+                self.signed_out(&account, Some(self.dir_for(&s.account)));
                 Some(s.token.clone())
             }
             Err(_) => {
-                if account.len() == 32 && hex::decode(&account).is_ok() {
-                    let _ = std::fs::remove_dir_all(self.dir.join("vaults").join(&account[..16]));
-                }
+                self.signed_out(&account, (account.len() == 32 && hex::decode(&account).is_ok()).then(|| self.dir.join("vaults").join(&account[..16])));
                 stored.map(|u| u.token)
             }
         };
@@ -2138,7 +2173,7 @@ impl PlaintextApp {
         }
         // Not through `with`: a deleted account's copies aren't saved again.
         self.drop_account(&account);
-        let _ = std::fs::remove_dir_all(self.dir_for(&s.account));
+        self.signed_out(&account, Some(self.dir_for(&s.account)));
         let _ = std::fs::remove_file(self.trust_file(&a.server, &s.account.id));
         Ok(())
     }
@@ -3231,8 +3266,8 @@ impl PlaintextApp {
     pub fn open_local(&self, server: String, unlock: UnlockData) -> Res<AccountInfo> {
         let server = normalize_server(&server)?;
         let account = account_of(&unlock)?;
-        let dir = self.dir_for(&account);
-        let mut s = Session::offline(Http::new(&server), unlock.token, account, &dir)?;
+        let copies = self.copies(&account);
+        let mut s = Session::offline(Http::new(&server), unlock.token, account, &copies.dir)?;
         s.keeps_nothing = true;
         self.start_with(s, server, false)
     }
@@ -3698,7 +3733,8 @@ impl PlaintextApp {
     }
 
     fn logged_in(&self, mut s: S, server: String) -> Res<LoginResult> {
-        let loaded = s.load_local(&self.dir_for(&s.account));
+        let copies = self.copies(&s.account);
+        let loaded = s.load_local(&copies.dir);
         // Signed in either way: what this sync couldn't do (a full account, a
         // server error) shows on the next one instead of locking the device out.
         let _ = s.sync_opened();
@@ -3886,6 +3922,95 @@ impl PlaintextApp {
         self.vaults.write().expect("lock").retain(|v| v.account_id != id);
     }
 
+    /// This device's copies of `account` (`dir`), for an unlock to read, held until it's open (`start_with`) or failed:
+    /// a Save a lock came in on waits meanwhile (`keep_locked`), so it isn't written where this unlock already read.
+    fn copies(&self, account: &Account) -> Opening<'_> {
+        let id = hex::encode(account.id);
+        *self.lockout().opening.entry(id.clone()).or_default() += 1;
+        Opening { app: self, id, dir: self.dir_for(account) }
+    }
+
+    fn lockout(&self) -> std::sync::MutexGuard<'_, LockedOut> {
+        self.locked.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Account `id` was signed out or deleted: its copies (`dir`) go, and a Save asked for before this isn't kept
+    /// (`keep_locked`). After one being written, which can't bring them back then.
+    fn signed_out(&self, id: &str, dir: Option<PathBuf>) {
+        let mut l = self.lockout();
+        *l.signed_out.entry(id.into()).or_default() += 1;
+        if let Some(dir) = dir {
+            let _ = std::fs::remove_dir_all(dir);
+        }
+    }
+
+    /// A Save of item `iid` asked for now: its number (`keep_locked`).
+    fn asked(&self, iid: Hex) -> u64 {
+        let mut l = self.lockout();
+        l.saves += 1;
+        let n = l.saves;
+        l.last_save.insert(iid, n);
+        n
+    }
+
+    /// Save `asked` of `iid` is over: if it's the last one asked for, nothing older waits for it (`keep_locked`).
+    fn save_done(&self, iid: Hex, asked: (u64, u64)) {
+        let mut l = self.lockout();
+        if l.last_save.get(&iid) == Some(&asked.1) {
+            l.last_save.remove(&iid);
+        }
+    }
+
+    /// A Save a lock came in on while it waited for the session (`Acct::lock`, behind a sync's request) is kept all
+    /// the same, as it would have been a moment earlier: a Save made before a lock is never lost. The locked session is
+    /// never written (it may be older than what's here now); the edit is made again (`edit`; one already sent is put as
+    /// it went, `save_item`) on what's here now: on the
+    /// account if it's open again, otherwise on this device's copies (`edit`'s flag), opened with the locked session's
+    /// keys (`keys`), to go out after the next unlock. While an unlock is reading those copies it waits until that's
+    /// open or failed. Not after a sign-out of the account (`signed_out`), and not over a newer Save of the item made
+    /// on this device (then it's done).
+    fn keep_locked(&self, a: &Acct, iid: Hex, asked: (u64, u64), keys: (String, Account), mut edit: impl FnMut(&mut S, bool) -> Res<()>) -> Res<()> {
+        let gone = |l: &LockedOut| {
+            if l.signed_out.get(&a.id).copied().unwrap_or(0) != asked.0 {
+                Some(Err(PlaintextError::Locked))
+            } else if l.last_save.get(&iid) != Some(&asked.1) {
+                Some(Ok(()))
+            } else {
+                None
+            }
+        };
+        loop {
+            let l = self.lockout();
+            if let Some(r) = gone(&l) {
+                return r;
+            }
+            if l.opening.contains_key(&a.id) {
+                drop(l);
+                std::thread::sleep(std::time::Duration::from_millis(20));
+                continue;
+            }
+            if self.acct(&a.id).is_ok() {
+                drop(l);
+                let r = self.with(&a.id, |s| {
+                    // Asked again with the session: a newer Save may have had it first.
+                    let g = gone(&self.lockout());
+                    g.unwrap_or_else(|| edit(s, false))
+                });
+                match r {
+                    // Locked again meanwhile.
+                    Err(PlaintextError::Locked) => continue,
+                    r => return r,
+                }
+            }
+            // Held while it's written: an unlock waits to read it (`copies`), a sign-out to remove it.
+            let dir = self.dir_for(&keys.1);
+            let mut s = Session::offline(Http::new(&a.server), keys.0, keys.1, &dir)?;
+            edit(&mut s, true)?;
+            s.save_local(&dir)?;
+            return Ok(());
+        }
+    }
+
     fn start(&self, s: S, server: String) -> Res<AccountInfo> {
         self.start_with(s, server, true)
     }
@@ -3918,10 +4043,13 @@ impl PlaintextApp {
         tests::PERSISTS.set(tests::PERSISTS.get() + 1);
         // A session that was locked or signed out meanwhile must not write over
         // newer snapshots (or bring back a folder `sign_out` removed).
+        // Held while it writes, so a Save kept after a lock never lands under it (`keep_locked`).
+        let kept = self.lockout();
         if !self.accounts.read().expect("lock").iter().any(|x| Arc::ptr_eq(x, a)) {
             return Err(PlaintextError::Locked);
         }
         let saved = if a.saves { s.save_local(&self.dir_for(&s.account)) } else { Ok(()) };
+        drop(kept);
         let me = s.username().to_string();
         {
             let mut info = a.info.write().expect("lock");
@@ -4021,17 +4149,24 @@ impl PlaintextApp {
     /// it changes nothing.
     fn save_item(&self, account: &str, vault: &str, iid: Hex, new: bool, item: ItemData, here: bool) -> Res<()> {
         let vid = hex_id(vault)?;
-        let ext = new && !self.acct(account)?.saves;
+        // Read before it's found open, so a sign-out after that counts (`keep_locked`).
+        let out = self.lockout().signed_out.get(account).copied().unwrap_or(0);
+        let a = self.acct(account)?;
+        // Only once it's found open: one refused at once (locked) doesn't count as newer.
+        let asked = (out, self.asked(iid));
+        let ext = new && !a.saves;
         let unsaved = || self.unsaved.lock().unwrap_or_else(|e| e.into_inner());
         let pull = ext && unsaved().contains(&iid);
-        let r = self.local_first(account, &vid, |s| {
+        // `again`: made again after a lock (`keep_locked`), `Some(true)` on this device's copies (here, so).
+        let edit = |s: &mut S, item: ItemData, again: Option<bool>| -> Res<()> {
             if pull {
                 s.pull(&vid)?;
             }
             let next = match s.vaults.get(&vid).ok_or_else(|| not_found("that vault"))?.get(&iid) {
                 Some(old) => {
                     let edited = apply(old, item);
-                    if pull && (Item { history: old.history.clone(), ..edited.clone() }) == *old {
+                    // Tried again: the first try's push may be in already.
+                    if (pull || again.is_some()) && (Item { history: old.history.clone(), ..edited.clone() }) == *old {
                         return Ok(());
                     }
                     let mut it = old.clone();
@@ -4045,9 +4180,57 @@ impl PlaintextApp {
                 }
                 None => return Err(not_found("that item")),
             };
-            if here { s.put_item_here(&vid, iid, next)? } else { s.put_item(&vid, iid, next)? }
+            if here || again == Some(true) { s.put_item_here(&vid, iid, next)? } else { s.put_item(&vid, iid, next)? }
             Ok(())
-        });
+        };
+        // The session's keys, to open this device's copies after a lock (`keep_locked`).
+        let keys_of = |s: &S| (s.token.clone(), Account { id: s.account.id, account_key: s.account.account_key.clone() });
+        let mut keys = None;
+        // The item as this Save found it and as it went to the server, when it was sent (`put_item`) before the lock
+        // refused keeping it.
+        let mut sent = None;
+        let r = match self.local_first(account, &vid, |s| {
+            keys = Some(keys_of(s));
+            let before = s.vaults.get(&vid).and_then(|v| v.get(&iid)).cloned();
+            let r = edit(s, item.clone(), None);
+            if !here && r.is_ok() {
+                sent = s.vaults.get(&vid).and_then(|v| v.get(&iid)).cloned().map(|it| (before, it));
+            }
+            r
+        }) {
+            // An extension keeps nothing here, and the server has it.
+            Err(PlaintextError::Locked) if sent.is_some() && !a.saves => Ok(()),
+            // Locked while it waited (or just before it took the session).
+            Err(PlaintextError::Locked) if a.saves => {
+                let keys = keys.unwrap_or_else(|| keys_of(&a.lock()));
+                self.keep_locked(&a, iid, asked, keys, |s, copies| {
+                    // Sent: the server has it, so it isn't made again where that would come back as a conflict copy.
+                    let now = sent.as_ref().and_then(|_| s.vaults.get(&vid)).map(|v| v.get(&iid).cloned());
+                    match (&sent, now) {
+                        // Still as this Save found it: put as it went, which the server's copy then matches, so an
+                        // older change of it unsent here (or sent over it since by a sync here) doesn't win.
+                        (Some((Some(before), it)), Some(Some(cur))) if cur == *before => {
+                            // Refused here now (made a reader since): the server has it all the same.
+                            let _ = s.put_item_here(&vid, iid, it.clone());
+                            Ok(())
+                        }
+                        // A new item, not here: the next sync brings it. Put here with nothing to merge from, it would
+                        // be sent over a change another device made to it meanwhile.
+                        (Some((None, _)), Some(None)) => Ok(()),
+                        // Its vault isn't here (any more).
+                        (Some(_), None) => Ok(()),
+                        // Changed since: made again on that, as an unsent Save is (nothing if it's already as it went, a
+                        // conflict copy at worst, never lost).
+                        _ => {
+                            writable(s, &vid)?;
+                            kept_here(edit(s, item.clone(), Some(copies)))
+                        }
+                    }
+                })
+            }
+            r => r,
+        };
+        self.save_done(iid, asked);
         if ext {
             if r.is_err() { unsaved().insert(iid) } else { unsaved().remove(&iid) };
         }
