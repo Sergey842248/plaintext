@@ -695,7 +695,6 @@
 "Save, print or copy the kit first.": "먼저 키트를 저장하거나 인쇄하거나 복사하세요.",
 "Saved": "저장했어요",
 "Saved {name}": "{name}을(를) 저장했어요",
-"Saving": "저장 중",
 "Saving items {done} of {total}": "항목 저장 중({done}/{total})",
 "Scan QR code": "QR 코드 스캔",
 "Scan a code on the new device": "새 기기의 코드 스캔",

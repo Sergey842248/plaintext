@@ -572,13 +572,13 @@ try {
   for (let i = 0; i < 30 && sessions() >= before; i++) await page.waitForTimeout(100)
   check(sessions() === before - 1, 'reloading locks, and ends the session on the server as the page goes')
 
-  // One tab at a time. A change still being saved when the other tab takes over (its push failing,
-  // as offline) isn't kept in this tab's copies, and the person is told.
+  // One tab at a time. A Save is kept in this browser's copies before its push goes out, so a push still out when the
+  // other tab takes over loses nothing: the other tab has the change, and sends it.
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
   await page.getByRole('button', { name: 'Unlock' }).click()
   await page.locator('.row', { hasText: 'Visa' }).click()
   await page.getByRole('button', { name: 'Edit', exact: true }).click()
-  await ed.getByLabel('Title').fill('Visa, changed while taken over')
+  await ed.getByRole('textbox', { name: 'Notes' }).fill('Kept while taken over')
   let release
   const gate = new Promise((r) => (release = r))
   await page.route(`${server}/v1/vaults/**`, async (r) => (r.request().method() === 'GET' ? r.continue() : (await gate, r.abort())))
@@ -593,8 +593,13 @@ try {
   await page.getByRole('heading', { name: 'Plaintext is open in another tab' }).waitFor()
   check(true, 'a second tab takes over and the first steps back')
   release()
-  await page.getByText('the change may not have been kept').waitFor()
-  check(true, 'a change the other tab took over from is said to be maybe not kept, not saved')
+  await second.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await second.getByRole('button', { name: 'Unlock' }).click()
+  await second.locator('.row', { hasText: 'Visa' }).click()
+  await second.getByRole('button', { name: 'Edit', exact: true }).click()
+  const keptNotes = await second.locator('form.editor').getByRole('textbox', { name: 'Notes' }).inputValue()
+  await second.locator('form.editor').getByRole('button', { name: 'Cancel' }).click()
+  check(keptNotes === 'Kept while taken over' && !(await page.getByText('the change may not have been kept').isVisible()), 'a Save whose push was out when another tab took over is in that tab, and nothing says it was lost')
   await page.unroute(`${server}/v1/vaults/**`)
   // The aborted push, as a browser reports a request that failed.
   for (let i = errors.length - 1; i >= 0; i--) if (/net::ERR_FAILED|Failed to fetch/.test(errors[i])) errors.splice(i, 1)

@@ -72,7 +72,8 @@ fn wasm_bridge_under_node() {
 ///   PLAINTEXT_SEED=http://localhost:8080 cargo test -p plaintext-wasm --test extension seed -- --ignored --nocapture
 /// Prints the Secret Key. `PLAINTEXT_SEED_SITE` (default http://localhost:8090)
 /// is where the demo login is saved; `PLAINTEXT_SEED_LOGINS` leaves out the card
-/// and identities (the store screenshots, extension/store/shots.mjs).
+/// and identities (the store screenshots, extension/store/shots.mjs). `PLAINTEXT_SEED_MANY=1404` adds that many logins
+/// over three vaults as #1730 measured them (Personal 881, BWL 298, AI agents 224), for timing the apps' lists.
 #[test]
 #[ignore]
 fn seed() {
@@ -99,6 +100,17 @@ fn seed() {
             continue;
         }
         s.put_item(&vault, plaintext_client::plaintext_core::new_item_id(), it).unwrap();
+    }
+    if let Some(n) = std::env::var("PLAINTEXT_SEED_MANY").ok().and_then(|n| n.parse::<usize>().ok()) {
+        let (bwl, agents) = (s.create_vault("BWL").unwrap(), s.create_vault("AI agents").unwrap());
+        let words = ["Router", "Bank", "Mail", "Cloud", "Shop", "Forum", "Wiki", "Chat", "News", "Video", "Games", "Travel"];
+        let mut at = 0;
+        for (v, share) in [(vault, 881), (bwl, 298), (agents, 224)] {
+            let k = (n * share).div_ceil(1404).min(n - at);
+            let items = (at..at + k).map(|i| (plaintext_client::plaintext_core::new_item_id(), login(&format!("{} {i}", words[i % words.len()]), &format!("user{i}@example.com"), &format!("pw-{i}"), &format!("https://site{i}.example.com")))).collect();
+            s.put_new_many(&v, items).0.unwrap();
+            at += k;
+        }
     }
     // A second account, with a password of its own.
     let code = s.invite().unwrap();

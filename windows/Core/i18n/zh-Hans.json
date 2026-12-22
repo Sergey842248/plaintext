@@ -695,7 +695,6 @@
 "Save, print or copy the kit first.": "请先保存、打印或复制工具包。",
 "Saved": "已保存",
 "Saved {name}": "已保存 {name}",
-"Saving": "正在保存",
 "Saving items {done} of {total}": "正在保存项目：第 {done} 个，共 {total} 个",
 "Scan QR code": "扫描 QR 码",
 "Scan a code on the new device": "在新设备上扫描码",

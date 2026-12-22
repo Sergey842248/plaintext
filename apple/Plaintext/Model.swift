@@ -88,6 +88,11 @@ struct EditorRequest: Identifiable {
     /// nil for a new item.
     var item: String?
     var data: ItemData
+    /// Opened again after a Save this device refused (DESIGN "Saving an item"): the new item's id, the item as the
+    /// editor first had it (what Cancel asks about), and why.
+    var newId: String? = nil
+    var original: ItemData? = nil
+    var error: String? = nil
 }
 
 enum Prefs {
@@ -225,6 +230,10 @@ final class AppModel: ObservableObject {
     @Published var searchHeld = false
 
     @Published var editor: EditorRequest?
+    /// Saves not kept on this device yet (the editor's, which may wait for a sync's request): quitting waits for them.
+    var savingHere = 0
+    /// Of those, the ones this device refused (`MacDelegate` stays rather than quit).
+    var savesRefused = 0
     @Published var toast: Toast?
     @Published var banner: String?
     /// Server notices dismissed in this run (`dismissNotice`), as "account/notice": one the

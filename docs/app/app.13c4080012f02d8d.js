@@ -197,6 +197,9 @@ function forgetPage() {
   dropExport()
   show()
   shell = side = listBox = detail = search = banner = vaultBar = manyBar = syncLine = importBtn = setupBox = drawn = drawnWatch = sharingDrawn = null
+  // It holds the list's rows (and the box they're in), names and all.
+  moreRows = () => false
+  listShape = null
   breachRun++ // a breach check still running is dropped
   // The Inbox holds items people sent, secrets and all.
   dragged = null
@@ -960,7 +963,7 @@ function home() {
   search = el('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), autocomplete: 'off', spellcheck: 'false', oninput: () => ((ui.query = search.value), renderList(true)), onkeydown: searchKeys })
   search.value = ui.query
   side = el('nav', { class: 'side', 'aria-label': t('Vaults') })
-  listBox = el('div', { class: 'list', role: 'listbox', 'aria-label': t('Items'), onkeydown: listKeys })
+  listBox = el('div', { class: 'list', role: 'listbox', 'aria-label': t('Items'), onkeydown: listKeys, onscroll: fillRows })
   detail = el('section', { class: 'detail', 'aria-label': t('Item') })
   banner = el('div', { class: 'banner', role: 'alert' })
   vaultBar = el('div', { class: 'vault-bar', hidden: true })
@@ -1303,8 +1306,22 @@ function setupCard(empty, total) {
 
 let listRun = 0
 /** The list. `top`: the search changed, so its top match is the one selected. */
+const LIST_PAGE = 60
+/** What the drawn list shows (its query and filter), how many of its rows are drawn, and how to draw more. */
+let listShape, listShown = LIST_PAGE, moreRows = () => false
+/** Saves (Save in the editor) not kept in this browser or not sent yet: leaving the page asks first, as with the editor
+ *  open. */
+let savesPending = 0
+
+/** More rows while the list's end is within a screen of being seen (a tall window, a scroll near the end); none while
+ *  the list is hidden (an item open on a phone). */
+function fillRows() {
+  while (listBox?.clientHeight && listBox.scrollTop + 2 * listBox.clientHeight >= listBox.scrollHeight && moreRows());
+}
+
 async function renderList(top = false) {
   if (!listBox) return
+  moreRows = () => false
   renderVaultBar()
   const run = ++listRun
   if (page()) {
@@ -1323,7 +1340,10 @@ async function renderList(top = false) {
   const box = listBox
   const want = { query: ui.query, which: ui.which, key: ui.key, vault: ui.vault, kind: ui.kind, tag: ui.tag, recent: !!ui.settings?.sortRecent }
   const card = !ui.query && ['all', 'kind', 'tag'].includes(ui.which)
-  const [rows0, total] = await Promise.all([ask('items', want), card && !(local.get('setup') ?? {}).imported ? ask('items', { which: 'all' }).then((r) => r.length) : 0])
+  // The setup card's count of every item is this list's own when it lists them all.
+  const all = ui.which === 'all' && !ui.key
+  const [rows0, total0] = await Promise.all([ask('items', want), card && !all && !(local.get('setup') ?? {}).imported ? ask('items', { which: 'all' }).then((r) => r.length) : 0])
+  const total = card && all ? rows0.length : total0
   clearTimeout(slow)
   if (!listBox || listBox !== box || run !== listRun) return
   listBox.dataset.drawn = '1'
@@ -1349,9 +1369,14 @@ async function renderList(top = false) {
     if (picked) ui.selected = { key: r.key, vault: r.vault, id: r.id }
     local.set('lastItem', ui.selected)
   }
-  // One tab stop in the list: the row the keyboard was last on, else the selected item, else the first row.
-  const stop = [ui.focus, many() ? ui.picked[0] : ui.selected].find((x) => x && ui.rows.some((r) => same(r, x)))
-  const rows = rows0.map((r) => {
+  // A few screens of rows at a time (`moreRows`): drawing every one took a frame per search key with 1,400 items. As
+  // many as were drawn stay when the same list is drawn again (a click, a sync), so the place in it isn't lost.
+  const shape = JSON.stringify(want)
+  if (shape !== listShape) (listShape = shape), (listShown = LIST_PAGE)
+  // One tab stop in the list: the row the keyboard was last on, else the selected item, else the first row (among
+  // the rows drawn, or Tab would skip the list).
+  const stop = [ui.focus, many() ? ui.picked[0] : ui.selected].find((x) => x && rows0.slice(0, listShown).some((r) => same(r, x)))
+  const row = (r) => {
     const on = many() ? ui.picked.some((p) => same(p, r)) : same(ui.selected, r)
     // A pointer's shortcuts, not controls: an option can't hold any a screen reader or the Tab key reaches. The
     // keyboard copies with ⌘C, ⇧⌘C and ⌥⌘C (Ctrl elsewhere), and the item itself has every copy button.
@@ -1385,11 +1410,17 @@ async function renderList(top = false) {
     )
     swipes(row, r)
     return row
-  })
-  if (rows.length) {
+  }
+  moreRows = (n = LIST_PAGE) => {
+    if (box !== listBox || listShown >= rows0.length) return false
+    box.append(...rows0.slice(listShown, (listShown += n)).map(row))
+    return true
+  }
+  if (rows0.length) {
     shell.classList.remove('nothing')
     fill(setupBox, card && setupCard(false, total))
-    listBox.replaceChildren(...rows)
+    listBox.replaceChildren(...rows0.slice(0, listShown).map(row))
+    fillRows()
     if (picked) renderDetail()
     return
   }
@@ -2289,11 +2320,11 @@ function editor(e) {
   const it = e.item
   const dirty = () => (e.dirty = true)
   const form = el('form', { class: 'item editor', oninput: dirty, onsubmit: (ev) => (ev.preventDefault(), save()) })
-  const err = el('p', { class: 'error', role: 'alert' })
+  // Why the last Save wasn't kept, when the editor came back for it.
+  const err = el('p', { class: 'error', role: 'alert' }, e.error ?? '')
   const saveBtn = el('button', { class: 'primary', type: 'submit' }, t('Save'))
   const title = input({ value: it.title, placeholder: t('Title'), 'aria-label': t('Title'), class: 'title-input', oninput: (x) => (it.title = x.target.value) })
   const parts = []
-  let vaultSel
   if (e.fresh) {
     const vs = writableVaults()
     const several = new Set(vs.map((v) => v.key)).size > 1
@@ -2319,12 +2350,11 @@ function editor(e) {
         ),
         field(
           t('Vault'),
-          (vaultSel = el(
+          el(
             'select',
-            // A save that failed still left the item in its vault here: saving it elsewhere would make a second copy.
-            { disabled: e.kept, onchange: (x) => ([e.key, e.vault] = x.target.value.split(/\|(?=[^|]*$)/)) },
+            { onchange: (x) => ([e.key, e.vault] = x.target.value.split(/\|(?=[^|]*$)/)) },
             vs.map((v) => el('option', { value: `${v.key}|${v.id}`, selected: v.key === e.key && v.id === e.vault }, several ? `${vaultName(v)} (${v.account})` : vaultName(v))),
-          )),
+          ),
         ),
       ),
     )
@@ -2421,39 +2451,58 @@ function editor(e) {
   parts.push(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!it.conceal_notes, onchange: (x) => (it.conceal_notes = x.target.checked) }), t('Hide notes until revealed')))
   parts.push(field(t('Tags'), input({ value: (it.tags ?? []).join(', '), placeholder: t('work, family'), oninput: (x) => (it.tags = x.target.value.split(',')) }), t('Separate tags with commas.')))
 
-  async function save() {
-    err.textContent = ''
-    busy(saveBtn, true)
+  /** `behind`: saved over another device's change after all while another editor is open, which stays. */
+  async function save(behind = false) {
+    it.urls = (it.urls ?? []).filter((u) => u.trim())
     const at = { key: e.key, vault: e.vault, id: e.id } // where this save went, should the picker change meanwhile
-    try {
-      it.urls = (it.urls ?? []).filter((u) => u.trim())
-      // `was`: the core refuses it if a sync changed the item under the editor.
-      const id = await ask('putItem', { ...at, fresh: e.fresh, item: it, was: e.fresh ? null : e.was })
-      ui.selected = { key: at.key, vault: at.vault, id }
+    // Saved on this device first (no request: milliseconds), so the editor closes at once and the list and the item
+    // show the change; the server gets it in the background (`pushVault`), which never holds the page or the next
+    // action up. Over a slow link the old Save waited a pull and a push (DESIGN "Saving an item").
+    // `was`: the core refuses it if a sync changed the item under the editor. A copy: the form goes now, and what it
+    // held is what's saved, even if the save waits its turn behind a sync.
+    const saved = ask('putItem', { ...at, fresh: e.fresh, item: structuredClone(it), was: e.fresh ? null : e.was, here: true })
+    savesPending++
+    if (!behind) {
       ui.editing = null
-      refresh()
-    } catch (x) {
-      // A save writes every field, so the other device's change would survive only in the item's history.
-      if (x.name === 'changed') {
-        if (!confirm(t('This item was changed on another device while you were editing it. Save your version over that change? It stays in the item’s history.'))) return
-        e.was = x.was
-        return await save()
-      }
-      err.textContent = explain(x)
-      // Off the screen (another tab took over meanwhile): said where it's still seen.
-      if (!form.isConnected) say(explain(x))
-      // A refusal may still have kept the change here: what to compare the next Save with (read by the core in the save's own turn).
-      if (!e.fresh && x.was) e.was = x.was
-      if (e.fresh && !e.kept && (await ask('item', at).then(() => true, () => false))) {
-        Object.assign(e, at)
-        vaultSel.value = `${at.key}|${at.vault}`
-        e.kept = vaultSel.disabled = true
-        // Redrawn meanwhile (the Kind changed): the picker on screen is a new one.
-        if (ui.editing === e && !vaultSel.isConnected) renderDetail()
-      }
-    } finally {
-      busy(saveBtn, false)
+      ui.selected = at
+      e.error = null
+      form.remove()
+      // Queued after the save, so they read it; the item first, which takes the editor's place.
+      renderDetail()
+      renderList()
+      renderSide()
     }
+    try {
+      await saved
+    } catch (x) {
+      savesPending--
+      if (!shell?.isConnected) return say(explain(x))
+      // A save writes every field, so the other device's change would survive only in the item's history. Asked even
+      // with another editor open meanwhile, which stays.
+      if (x.name === 'changed' && confirm(t('This item was changed on another device while you were editing it. Save your version over that change? It stays in the item’s history.'))) {
+        e.was = x.was
+        return save(!!ui.editing)
+      }
+      // Another editor opened meanwhile stays, and why this save wasn't kept is said.
+      if (ui.editing) return x.name === 'changed' || say(explain(x))
+      // Not kept here (a vault this device knows is read-only, a change from another device kept): the editor again,
+      // with what was typed, back on the list if a page (Settings, the Inbox…) opened meanwhile, where it can't show.
+      ui.editing = e
+      ui.selected = e.fresh ? null : at
+      e.error = x.name === 'changed' ? '' : explain(x)
+      if (page()) (ui.which = 'all'), renderSide(), renderList()
+      // On a phone too, where Back or a page took the item off the screen meanwhile.
+      shell.classList.add('detail-open')
+      return renderDetail()
+    }
+    // Pending until the push is done too: a tab closed before it would leave the change in this browser only.
+    ask('pushVault', at)
+      .then(
+        () => shell?.isConnected && (renderSide(), renderList()),
+        // Offline it waits for the next sync without a word; a refusal (out of storage, a vault now read-only) is said.
+        (x) => shell?.isConnected && say(explain(x)),
+      )
+      .finally(() => savesPending--)
   }
   const cancel = () => {
     if (!confirmLeave()) return
@@ -5705,10 +5754,12 @@ async function exportSheet() {
 function listKeys(e) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
   e.preventDefault()
-  const rows = [...listBox.querySelectorAll('.row:not(.skeleton .row)')]
+  let rows = [...listBox.querySelectorAll('.row:not(.skeleton .row)')]
   if (!rows.length) return
   let at = rows.indexOf(document.activeElement)
   if (at < 0) at = rows.findIndex((r) => r.classList.contains('on'))
+  // Down from the last row drawn draws the next ones.
+  if (e.key === 'ArrowDown' && at === rows.length - 1 && moreRows()) rows = [...listBox.querySelectorAll('.row')]
   const n = at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
   // Shift+↑↓ in the list selects a range (UI.md "Selecting many"), from a row the keyboard is on.
   if (e.shiftKey && rows.includes(document.activeElement) && ui.which !== 'deleted') return pick(range(ui.anchor ?? ui.selected ?? ui.rows[at], ui.rows[n]), ui.rows[n])
@@ -5809,5 +5860,5 @@ addEventListener('keydown', (e) => {
 
 // Leaving with an editor open would lose its changes.
 addEventListener('beforeunload', (e) => {
-  if (ui.editing?.dirty || (kit.open && !kit.saved)) e.preventDefault()
+  if (ui.editing?.dirty || savesPending || (kit.open && !kit.saved)) e.preventDefault()
 })

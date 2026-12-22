@@ -2403,6 +2403,19 @@ impl PlaintextApp {
         self.save_item(&account, &vault, hex_id(&id)?, true, item, false)
     }
 
+    /// `add_item` (`fresh`, an editor's new item) or `put_item` on this device only, with no request: the editor
+    /// closes and the window shows it at once, and `push_vault` sends it (DESIGN "Saving an item"). Waits only for a
+    /// sync's request already running (`Acct::lock`). Refused only where this device already knows it may not save.
+    pub fn save_here(&self, account: String, vault: String, id: String, fresh: bool, item: ItemData) -> Res<()> {
+        self.save_item(&account, &vault, hex_id(&id)?, fresh, item, true)
+    }
+
+    /// Sync one vault, sending what `save_here` kept: a pull, then a push. Offline it stays for the next sync.
+    pub fn push_vault(&self, account: String, vault: String) -> Res<()> {
+        let vid = hex_id(&vault)?;
+        kept_here(self.with(&account, |s| Ok(s.sync_vault(&vid)?)))
+    }
+
     /// Favorite or archive without making a new version.
     pub fn set_flags(&self, account: String, vault: String, id: String, favorite: bool, archived: bool) -> Res<()> {
         let (vid, iid) = (hex_id(&vault)?, hex_id(&id)?);
@@ -3513,18 +3526,6 @@ impl PlaintextApp {
 }
 
 impl PlaintextApp {
-    /// `add_item` (`new`) or `put_item` on this device only, with no request: the window shows it at once, and
-    /// `push_vault` sends it. Waits only for a sync's request already running (`Acct::lock`).
-    pub fn save_here(&self, account: &str, vault: &str, id: &str, new: bool, item: ItemData) -> Res<()> {
-        self.save_item(account, vault, hex_id(id)?, new, item, true)
-    }
-
-    /// Sync one vault, sending what `save_here` kept: a pull, then a push. Offline it stays for the next sync.
-    pub fn push_vault(&self, account: &str, vault: &str) -> Res<()> {
-        let vid = hex_id(vault)?;
-        kept_here(self.with(account, |s| Ok(s.sync_vault(&vid)?)))
-    }
-
     /// Move items (`(account, vault, item)`, from any vaults and accounts) to one
     /// vault, also one of another account (attachments are re-encrypted for it):
     /// `move_item` for many, each step done for all of them at once (DESIGN

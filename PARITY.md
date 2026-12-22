@@ -413,6 +413,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Emergency Kit again from Settings | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext kit`. |
 | **Items** | | | | | | | | | | |
 | Item list with instant search | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Save closes the editor at once (kept here, sent in the background) | ✓ | ✓ | ✓ | #1813 | ✓ | ✓ | ✓ | #1813 | — | DESIGN "Saving an item". Ext: the full view has it; the popup's new login still waits for the server. The CLI is one command, which says when the server has the change. |
 | Favorites (toggle, list) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `edit --favorite`, `ls --favorites`. |
 | Sort by recently changed (Settings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | No app sorts by most recently *used* (UI.md's wording); they all sort by last change. CLI: `ls --sort changed`. |
 | Filter by kind | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `ls --kind K`. |

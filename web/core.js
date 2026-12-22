@@ -162,6 +162,8 @@ function serial(fn) {
   return run
 }
 
+/** Titles A to Z, as `localeCompare` with base sensitivity sorts them, many times faster on a long list. */
+const byTitle = new Intl.Collator(undefined, { sensitivity: 'base' }).compare
 const fail = (name, message) => Object.assign(new Error(message), { name })
 const hostOf = (url) => new URL(url).host
 /** An account's key: its username at its server, so two servers on one host (another path,
@@ -946,7 +948,7 @@ const handlers = {
       const core = ['archive', 'deleted'].includes(which) ? which : 'all'
       for (const [k, a] of open) if (!key || k === key) rows.push(...JSON.parse(a.items(query, core, vault ?? null)).filter(keep).map((r) => ({ ...r, key: k })))
       if (which === 'deleted') rows.sort((a, b) => b.trashed - a.trashed)
-      else rows.sort((a, b) => b.favorite - a.favorite || (recent ? b.updated - a.updated : 0) || a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }))
+      else rows.sort((a, b) => b.favorite - a.favorite || (recent ? b.updated - a.updated : 0) || byTitle(a.title, b.title))
       return rows
     })
   },
@@ -1009,8 +1011,9 @@ const handlers = {
     })
   },
   /** `was`: the item as the editor opened it (as `item` gave it), if it may only replace that copy. Checked
-   *  in the same turn as the write, so no sync gets in between. */
-  putItem({ key, vault, id, fresh, item, was }) {
+   *  in the same turn as the write, so no sync gets in between. `here`: saved on this device only, with no request
+   *  (the editor's Save, DESIGN "Saving an item"); `pushVault` sends it. */
+  putItem({ key, vault, id, fresh, item, was, here = false }) {
     return serial(() =>
       change(key, async (a) => {
         const now = () => JSON.stringify(JSON.parse(a.item(vault, id)))
@@ -1018,7 +1021,7 @@ const handlers = {
         const cur = was && now()
         if (was && cur !== was) throw Object.assign(fail('changed', /* i18n */ 'This item was changed on another device while you were editing it.'), { was: cur })
         try {
-          return await a.putItem(vault, id ?? null, !!fresh, JSON.stringify(item))
+          return here ? a.saveHere(vault, id ?? null, !!fresh, JSON.stringify(item)) : await a.putItem(vault, id ?? null, !!fresh, JSON.stringify(item))
         } catch (x) {
           // What the next Save compares with (a refusal may still have kept the change here), read in
           // this turn too, so a sync can't slip another device's change in as already seen.
@@ -1030,6 +1033,11 @@ const handlers = {
         }
       }),
     )
+  },
+  /** Sync one vault, sending what a Save kept here (`putItem` with `here`): a pull, then a push. Offline it waits for
+   *  the next sync. */
+  pushVault({ key, vault }) {
+    return serial(() => change(key, (a) => a.pushVault(vault)))
   },
   // ponytail: one queue for every account, so a long upload or download holds up everything behind it
   // (as a move does) until it ends or a lock cuts it off; per-account queues if that's ever felt.

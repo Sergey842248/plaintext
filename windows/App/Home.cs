@@ -135,6 +135,16 @@ sealed class HomeScreen : IScreen
             }), true);
         };
         search.KeyDown += (_, e) => { if (e.Key == VirtualKey.Down && list.Items.Count > 0) { list.Focus(FocusState.Keyboard); e.Handled = true; } };
+        // Near the end of the rows drawn, the next ones; the list's own Ctrl+A selects them all.
+        // (Once: the list is loaded again each time it comes back in place of an empty list's note.)
+        ScrollViewer? scroller = null;
+        list.Loaded += (_, _) =>
+        {
+            if (scroller != null || FindChild<ScrollViewer>(list) is not { } sv) return;
+            scroller = sv;
+            sv.ViewChanged += (_, _) => { if (sv.VerticalOffset + 2 * sv.ViewportHeight >= sv.ExtentHeight) MoreRows(); };
+        };
+        list.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler((_, e) => { if (e.Key == VirtualKey.A && Down(VirtualKey.Control)) MoreRows(int.MaxValue); }), true);
         list.SelectionChanged += (_, e) =>
         {
             if (updatingList) return;
@@ -655,14 +665,19 @@ sealed class HomeScreen : IScreen
         listHost.Child = list;
         var favorites = model.Filter is Filter.Favorites or Filter.Trash || model.Store.SortRecent ? [] : items.Where(i => i.Favorite).ToArray();
         var rows = new List<ItemRef?>();
-        void Section(string name) { list.Items.Add(new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(16, 12, 16, 4) }); rows.Add(null); }
-        void Add(ItemSummary s) { list.Items.Add(ItemRow(s)); rows.Add(new ItemRef(s.AccountId, s.VaultId, s.Id)); }
+        // A few screens of rows (MoreRows): the same list drawn again (a sync, a save) keeps as many as it had.
+        if ((model.Filter, model.Query) != drawnFor) (drawnFor, drawnRows) = ((model.Filter, model.Query), ListPage);
+        undrawn.Clear();
+        void Put(Func<ListViewItem> row) { if (list.Items.Count < drawnRows && undrawn.Count == 0) list.Items.Add(row()); else undrawn.Enqueue(row); }
+        void Section(string name) { Put(() => new ListViewItem { Content = Label(name), IsEnabled = false, MinHeight = 28, Padding = new Thickness(16, 12, 16, 4) }); rows.Add(null); }
+        void Add(ItemSummary s) { Put(() => ItemRow(s)); rows.Add(new ItemRef(s.AccountId, s.VaultId, s.Id)); }
         if (favorites.Length > 0) Section(L("Favorites"));
-        // ponytail: rows are made up front (no virtualization); fine for thousands of items, a data template if more.
         foreach (var s in favorites) Add(s);
         if (favorites.Length > 0) Section(L("All items"));
         foreach (var s in items.Where(i => !favorites.Contains(i))) Add(s);
-        if (model.Filter is Filter.Trash) list.Items.Add(new ListViewItem { Content = Muted(TrashNote, 12), IsEnabled = false, Padding = new Thickness(16) });
+        if (model.Filter is Filter.Trash) Put(() => new ListViewItem { Content = Muted(TrashNote, 12), IsEnabled = false, Padding = new Thickness(16) });
+        // Several picked: all their rows, so a Ctrl+ or Shift+click (which reads the picks off the rows) keeps every one.
+        if (picked.Count > 1) { while (undrawn.Count > 0) list.Items.Add(undrawn.Dequeue()()); drawnRows = list.Items.Count; }
         // UI.md "Desktop selection": while the item shows beside the list, one is always selected.
         var top = wantTop;
         var newList = wantPick;
@@ -686,6 +701,26 @@ sealed class HomeScreen : IScreen
             shownVersion = model.Version;
         }
         // The list selects what's open, or the several picked (or, one page at a time, the one Ctrl+clicked).
+        Reselect();
+    }
+
+    const int ListPage = 60;
+    /// <summary>
+    /// The list's rows not made yet, in order: it draws <see cref="ListPage"/> at a time, more as it scrolls near its end
+    /// and all of them before Ctrl+A. Making ~1,400 rows on each search key held the window up (#1804). An item open
+    /// further down still shows beside the list; its row is selected once drawn.
+    /// </summary>
+    readonly Queue<Func<ListViewItem>> undrawn = new();
+    /// <summary>Which list is drawn (its filter and search), and how many of its rows.</summary>
+    (Filter?, string) drawnFor;
+    int drawnRows = ListPage;
+
+    void MoreRows(int count = ListPage)
+    {
+        if (undrawn.Count == 0) return;
+        count = Math.Min(count, undrawn.Count);
+        Quietly(() => { for (var i = 0; i < count; i++) list.Items.Add(undrawn.Dequeue()()); });
+        drawnRows = list.Items.Count;
         Reselect();
     }
 
@@ -1160,6 +1195,30 @@ sealed class HomeScreen : IScreen
         Layout(view.ActualWidth);
     }
 
+    /// <summary>Saved (on this PC, <see cref="Editor"/>): the item shows, selected, unless another editor opened meanwhile.</summary>
+    public void Saved(ItemRef saved)
+    {
+        if (editor != null) return;
+        selected = saved;
+        pane = Pane.Item;
+        auto = false;
+        BuildList();
+        ShowPane();
+        Layout(view.ActualWidth);
+    }
+
+    /// <summary>A Save this PC refused: <paramref name="e"/> again with what was typed and why, unless another editor opened meanwhile (then the banner says it).</summary>
+    public void EditAgain(Editor e, string why)
+    {
+        if (editor != null) { model.Say(why); return; }
+        editor = e;
+        e.Refused(why);
+        selected = e.Ref;
+        pane = Pane.Edit;
+        ShowPane();
+        Layout(view.ActualWidth);
+    }
+
     void ShowPane()
     {
         emptyDrawn = null; // EmptyPane says again what it drew
@@ -1436,6 +1495,7 @@ sealed class HomeScreen : IScreen
     bool SelectAll()
     {
         if (list.SelectionMode != ListViewSelectionMode.Extended || listHost.Child != list || listPane.Visibility != Visibility.Visible) return false;
+        MoreRows(int.MaxValue);
         list.SelectAll();
         return true;
     }

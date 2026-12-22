@@ -888,7 +888,7 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
                         if let Some(b) = before {
                             crate::model::scrub(b);
                         }
-                        c.save_here(&a2, &v2, &id, new, data2).map(|_| changed)
+                        c.save_here(a2, v2, id, new, data2).map(|_| changed)
                     })
                     .await;
                 m.saving.set(m.saving.get() - 1);
@@ -908,7 +908,7 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
                         m.toast(t("Saved"));
                         // Offline it waits for the next sync; the server refusing it (a 507, a vault now read-only) is
                         // said on the banner, and the change stays here as an offline one does.
-                        m.act(move |c| c.push_vault(&a, &v), |_, _| {});
+                        m.act(move |c| c.push_vault(a.clone(), v.clone()), |_, _| {});
                     }
                     // Not kept here (a vault this device knows is read-only, say): the editor again, with what was typed.
                     Err(x) => {

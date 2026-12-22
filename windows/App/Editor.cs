@@ -26,11 +26,10 @@ sealed class Editor
     readonly HomeScreen home;
     readonly string account, vault;
     readonly string? item;
-    /// <summary>A new item's id, made up front: a save the server refused still leaves the item on this PC, and saving again must edit it.</summary>
+    /// <summary>A new item's id, made up front (kept when a refused Save opens the editor again).</summary>
     readonly string newId = Ffi.NewItemId();
     readonly ItemData original;
     ItemData d;
-    bool busy;
     readonly Border host = new();
     readonly TextBlock error = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     readonly Button save;
@@ -72,8 +71,6 @@ sealed class Editor
 
     void Cancel()
     {
-        // Not while saving: the save would land with its error nowhere to show.
-        if (busy) return;
         if (Dirty) _ = AskDiscard(() => home.EditorClosed(null)); else home.EditorClosed(null);
     }
 
@@ -84,22 +81,26 @@ sealed class Editor
 
     async Task Save()
     {
-        if (busy) return;
         if (d.Totp.Trim().Length > 0 && Ffi.TotpCode(d.Totp.Trim()) == null) { error.Text = L("That isn't a valid one-time code setup."); return; }
-        busy = true;
-        Ui.Busy(save, L("Saving"), DateTime.UtcNow);
-        error.Text = "";
-        try
+        var (data, e) = (d, model.Epoch);
+        // Saved on this PC first (Model.Save: milliseconds, no request), so the editor closes at once and the list shows
+        // the change; the server gets it in the background (DESIGN "Saving an item").
+        home.EditorClosed(null);
+        try { await model.Save(account, vault, item, newId, data); }
+        catch (Exception x)
         {
-            await model.Save(account, vault, item, newId, d);
-            // Locked meanwhile (a slow server can take a while): the lock closed the editor already.
-            if (model.Locked) return;
-            home.EditorClosed(new ItemRef(account, vault, item ?? newId));
-            model.Flash(L("Saved"));
+            // Not kept here (a vault this PC knows is read-only, say): the editor again, with what was typed.
+            if (model.Epoch == e) home.EditAgain(this, Text.Error(x));
+            return;
         }
-        catch (Exception e) { error.Text = Text.Error(e); }
-        finally { busy = false; Ui.Unbusy(save); }
+        // Locked meanwhile: the lock closed everything already.
+        if (model.Epoch != e) return;
+        home.Saved(new ItemRef(account, vault, item ?? newId));
+        model.Flash(L("Saved"));
     }
+
+    /// <summary>Shown again after a Save this PC refused, saying why.</summary>
+    public void Refused(string why) => error.Text = why;
 
     void Build()
     {

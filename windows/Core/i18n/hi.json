@@ -712,7 +712,6 @@
 "Save, print or copy the kit first.": "पहले किट को सेव, प्रिंट या कॉपी करें।",
 "Saved": "सेव हो गया",
 "Saved {name}": "{name} सेव हो गया",
-"Saving": "सेव हो रहा है",
 "Saving items {done} of {total}": "आइटम सेव हो रहे हैं: {total} में से {done}",
 "Scan QR code": "QR कोड स्कैन करें",
 "Scan a code on the new device": "नए डिवाइस पर कोड स्कैन करें",

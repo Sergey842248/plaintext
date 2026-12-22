@@ -40,6 +40,8 @@ sealed class MainWindow : Window
     readonly TaskbarBadge badge;
     QuickAccessWindow? quick;
     bool quitting;
+    /// <summary>Quitting, hidden, once a Save is kept here (<see cref="Model.Saving"/>).</summary>
+    bool waitingToQuit;
     /// <summary>The browser extension's host and the CLI reach the app here.</summary>
     public readonly ClientPipe Pipe;
 
@@ -99,7 +101,26 @@ sealed class MainWindow : Window
             if (quitting || !Model.Store.KeepInTray || tray?.Shown != true)
             {
                 // Closing for real mid-import asks first, in the Import dialog; a stop ends it after the item it's on.
-                if (Dialogs.AskStopImport()) { e.Cancel = true; quitting = false; }
+                if (Dialogs.AskStopImport()) { e.Cancel = true; quitting = false; return; }
+                // A Save not kept on this PC yet (it waits for a sync's request): quitting waits for it, hidden. Refused
+                // meanwhile, its editor is open again with what was typed, and the window comes back instead.
+                if (Model.Saving > 0 || waitingToQuit)
+                {
+                    e.Cancel = true;
+                    if (waitingToQuit) return;
+                    waitingToQuit = true;
+                    quick?.Hide();
+                    AppWindow.Hide();
+                    var refused = Model.SavesRefused;
+                    DispatcherQueue.TryEnqueue(async () =>
+                    {
+                        while (Model.Saving > 0) await Task.Delay(50);
+                        waitingToQuit = false;
+                        if (Model.SavesRefused != refused) { quitting = false; AppWindow.Show(); return; }
+                        quitting = true;
+                        Close();
+                    });
+                }
                 return;
             }
             e.Cancel = true;

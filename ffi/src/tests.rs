@@ -2580,9 +2580,9 @@ fn action_budget() {
     measure("Edit, saved here (the Linux app)", &mut || {
         let mut it = alice.item(a.clone(), personal.clone(), id.clone()).unwrap();
         it.notes = "edited here".into();
-        alice.save_here(&a, &personal, &id, false, it).unwrap();
+        alice.save_here(a.clone(), personal.clone(), id.clone(), false, it).unwrap();
     });
-    measure("Its push", &mut || alice.push_vault(&a, &personal).unwrap());
+    measure("Its push", &mut || alice.push_vault(a.clone(), personal.clone()).unwrap());
     measure("Favorite", &mut || alice.set_flags(a.clone(), personal.clone(), id.clone(), true, false).unwrap());
     measure("Archive", &mut || alice.set_flags(a.clone(), personal.clone(), id.clone(), true, true).unwrap());
     measure("Trash", &mut || alice.trash_item(a.clone(), personal.clone(), id.clone()).unwrap());
@@ -2619,14 +2619,14 @@ fn save_here_then_push() {
     let mut it = item_template("login".into());
     it.title = "Router".into();
     let n = seen.load(SeqCst);
-    alice.save_here(&a, &personal, &id, true, it.clone()).unwrap();
+    alice.save_here(a.clone(), personal.clone(), id.clone(), true, it.clone()).unwrap();
     it.title = "Router (edited)".into();
-    alice.save_here(&a, &personal, &id, false, it).unwrap();
+    alice.save_here(a.clone(), personal.clone(), id.clone(), false, it).unwrap();
     assert_eq!(seen.load(SeqCst), n, "no request");
     assert_eq!(alice.item(a.clone(), personal.clone(), id.clone()).unwrap().title, "Router (edited)");
     assert!(alice.accounts()[0].pending, "waiting to be sent");
     let versions = alice.item_history(a.clone(), personal.clone(), id.clone()).unwrap().len();
-    alice.push_vault(&a, &personal).unwrap();
+    alice.push_vault(a.clone(), personal.clone()).unwrap();
     assert_eq!(seen.load(SeqCst), n + 2, "a pull and a push");
     assert!(!alice.accounts()[0].pending, "sent");
     assert_eq!(alice.item_history(a.clone(), personal.clone(), id.clone()).unwrap().len(), versions, "sending adds no version");
@@ -2650,11 +2650,11 @@ fn save_here_after_demotion() {
     let id = new_item_id();
     let mut it = item_template("login".into());
     it.title = "Bank".into();
-    bob.save_here(&b, &fam, &id, true, it).unwrap();
-    assert!(matches!(bob.push_vault(&b, &fam), Err(PlaintextError::ReadOnly)));
+    bob.save_here(b.clone(), fam.clone(), id.clone(), true, it).unwrap();
+    assert!(matches!(bob.push_vault(b.clone(), fam.clone()), Err(PlaintextError::ReadOnly)));
     assert!(bob.item(b.clone(), fam.clone(), id).is_ok() && bob.accounts()[0].pending, "kept here, unsent");
     // Now that this device knows, it refuses the next one itself.
-    assert!(matches!(bob.save_here(&b, &fam, &new_item_id(), true, item_template("login".into())), Err(PlaintextError::ReadOnly)));
+    assert!(matches!(bob.save_here(b.clone(), fam.clone(), new_item_id(), true, item_template("login".into())), Err(PlaintextError::ReadOnly)));
     let _ = std::fs::remove_dir_all(dir);
 }
 

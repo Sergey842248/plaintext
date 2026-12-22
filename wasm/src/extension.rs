@@ -461,6 +461,27 @@ fn kept(r: Result<(), Error>) -> Result<(), Error> {
 /// ffi's `add_item`; an edit to an item another device deleted is refused).
 /// Gives the item's id.
 pub async fn put_item<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: Option<&str>, new: bool, json: &str) -> Result<String, Error> {
+    let (vid, iid, item) = saved_item(s, vault, id, new, json)?;
+    kept(s.put_item_async(&vid, iid, item).await)?;
+    Ok(iid.to_string())
+}
+
+/// `put_item` on this device only, with no request (the editor's Save, DESIGN "Saving an item"): the page shows it at
+/// once, and `push_vault` sends it. Refused only where this device already knows it may not save.
+pub fn save_here<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: Option<&str>, new: bool, json: &str) -> Result<String, Error> {
+    let (vid, iid, item) = saved_item(s, vault, id, new, json)?;
+    s.put_item_here(&vid, iid, item)?;
+    Ok(iid.to_string())
+}
+
+/// Sync one vault, sending what `save_here` kept: a pull, then a push. Offline it waits for the next sync (`kept`).
+pub async fn push_vault<T: AsyncTransport>(s: &mut Session<T>, vault: &str) -> Result<(), Error> {
+    let vid = vault_id(vault)?;
+    kept(s.sync_vault_async(&vid).await)
+}
+
+/// The item `put_item` saves, edited from what this device has, with where it goes.
+fn saved_item<T: AsyncTransport>(s: &Session<T>, vault: &str, id: Option<&str>, new: bool, json: &str) -> Result<(Hex, Hex, Item), Error> {
     let vid = writable_vault(s, vault)?;
     let next: Item = serde_json::from_str(json).map_err(|_| Error::Refused("that item is malformed".into()))?;
     let iid = match id {
@@ -480,8 +501,7 @@ pub async fn put_item<T: AsyncTransport>(s: &mut Session<T>, vault: &str, id: Op
             it
         }
     };
-    kept(s.put_item_async(&vid, iid, item).await)?;
-    Ok(iid.to_string())
+    Ok((vid, iid, item))
 }
 
 /// Tag `from` renamed to `to` (or taken off, `to` None) on every item that has it in `vault`, archived ones too
@@ -1850,6 +1870,23 @@ impl Account {
     pub async fn put_item(&self, vault: String, id: Option<String>, new: bool, item: String) -> Result<String, JsValue> {
         let mut s = self.take()?;
         let r = put_item(&mut s, &vault, id.as_deref(), new, &item).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `save_here`.
+    #[wasm_bindgen(js_name = saveHere)]
+    pub fn save_here(&self, vault: String, id: Option<String>, new: bool, item: String) -> Result<String, JsValue> {
+        let mut b = self.0.borrow_mut();
+        let s = b.as_mut().ok_or_else(busy)?;
+        save_here(s, &vault, id.as_deref(), new, &item).map_err(js_err)
+    }
+
+    /// See `push_vault`.
+    #[wasm_bindgen(js_name = pushVault)]
+    pub async fn push_vault(&self, vault: String) -> Result<(), JsValue> {
+        let mut s = self.take()?;
+        let r = push_vault(&mut s, &vault).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
     }

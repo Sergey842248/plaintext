@@ -83,7 +83,7 @@ form > button.primary, .card > button.primary { width: 100%; margin-top: 8px; }
    edge was dragged (--list-w, app.js listEdge), never so wide the item gets under 360px; never dragged, a quarter of
    the window's panes, 300–420px (UI.md "List width"). */
 .shell { --list: clamp(300px, var(--list-w, clamp(300px, calc((100vw - 240px) / 4), 420px)), max(300px, calc(100vw - 600px)));
-  display: grid; grid-template-columns: 240px var(--list) 1fr; height: 100vh; height: 100dvh; }
+  display: grid; grid-template-columns: 240px var(--list) 1fr; grid-template-rows: minmax(0, 1fr); height: 100vh; height: 100dvh; }
 .side { background: var(--surface); border-inline-end: 1px solid var(--line); padding: 16px 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .side-mark { font-size: 20px; padding: 4px 10px 14px; }
 .nav { width: 100%; justify-content: flex-start; border: 0; background: none; min-height: 40px; padding: 0 10px; gap: 10px; color: var(--fg); }

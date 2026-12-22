@@ -94,6 +94,8 @@ var id = Ffi.NewItemId();
 await m.Save(acct, vault, null, id, data);
 var gh = new ItemRef(acct, vault, id);
 Check(m.Items.Any(i => i.Id == id && i.HasPassword), "a new login shows in the list");
+await m.Pushing;
+Check(m.Core.Accounts().All(a => !a.Pending) && m.Banner == null, "Save keeps it here at once and sends it in the background");
 Check(m.Items.First(i => i.Id == id).Brand == "github" && Ffi.BrandTile("github", false) is { Path: ['M', ..], W: > 0 }, "with GitHub's built-in logo (the ffi is built with its brands)");
 Check(m.Store.SiteIcons && m.Core.SiteIcon(acct, "github.com") == null, "website icons are on by default, and none is kept yet");
 m.SetSiteIcons(false);

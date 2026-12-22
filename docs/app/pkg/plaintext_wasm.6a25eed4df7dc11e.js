@@ -1088,6 +1088,17 @@ export class Account {
         return ret;
     }
     /**
+     * See `push_vault`.
+     * @param {string} vault
+     * @returns {Promise<void>}
+     */
+    pushVault(vault) {
+        const ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_pushVault(this.__wbg_ptr, ptr0, len0);
+        return ret;
+    }
+    /**
      * See `put_item`.
      * @param {string} vault
      * @param {string | null | undefined} id
@@ -1341,6 +1352,47 @@ export class Account {
         }
         const ret = wasm.account_saveAccountLogin(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3);
         return ret;
+    }
+    /**
+     * See `save_here`.
+     * @param {string} vault
+     * @param {string | null | undefined} id
+     * @param {boolean} _new
+     * @param {string} item
+     * @returns {string}
+     */
+    saveHere(vault, id, _new, item) {
+        let deferred6_0;
+        let deferred6_1;
+        try {
+            const val4 = +_new;
+            let ptr0, len0, ptr1, len1, ptr2, len2;
+            try {
+                ptr0 = passStringToWasm0(vault, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len0 = WASM_VECTOR_LEN;
+                ptr1 = isLikeNone(id) ? 0 : passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len1 = WASM_VECTOR_LEN;
+                ptr2 = passStringToWasm0(item, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+                len2 = WASM_VECTOR_LEN;
+            } catch (e) {
+                if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+                if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+                if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+                throw e;
+            }
+            const ret = wasm.account_saveHere(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
+            var ptr5 = ret[0];
+            var len5 = ret[1];
+            if (ret[3]) {
+                ptr5 = 0; len5 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred6_0 = ptr5;
+            deferred6_1 = len5;
+            return getStringFromWasm0(ptr5, len5);
+        } finally {
+            wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
+        }
     }
     /**
      * @param {string} page

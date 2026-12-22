@@ -695,7 +695,6 @@
 "Save, print or copy the kit first.": "บันทึก พิมพ์ หรือคัดลอกชุดฉุกเฉินก่อน",
 "Saved": "บันทึกแล้ว",
 "Saved {name}": "บันทึก {name} แล้ว",
-"Saving": "กำลังบันทึก",
 "Saving items {done} of {total}": "กำลังบันทึกรายการ {done} จาก {total}",
 "Scan QR code": "สแกนรหัส QR",
 "Scan a code on the new device": "สแกนรหัสบนอุปกรณ์ใหม่",

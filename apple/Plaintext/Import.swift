@@ -565,19 +565,34 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         MainActor.assumeIsolated {
-            guard let run = Self.model?.importRun, !run.finished else { return .terminateNow }
-            let a = NSAlert()
-            a.messageText = t("Still importing")
-            a.informativeText = t("Close Plaintext once the import is done, so nothing is left half-imported. Stopping it ends it after the item it's on.")
-            a.addButton(withTitle: t("OK"))
-            // Its sheet may be gone (a lock closes it): stopping is offered here too.
-            if !run.stopping { a.addButton(withTitle: t("Stop importing")) }
-            if a.runModal() == .alertSecondButtonReturn {
-                run.watch.stop()
-                run.stopping = true
+            // A Save not kept on this Mac yet: quitting waits for it, as for a sign-out, and stays if it was refused
+            // (its editor is open again with what was typed).
+            if let model = Self.model, model.savingHere > 0 {
+                let refused = model.savesRefused
+                Task { @MainActor in
+                    while model.savingHere > 0 { try? await Task.sleep(for: .milliseconds(50)) }
+                    NSApp.reply(toApplicationShouldTerminate: model.savesRefused == refused && !Self.importing())
+                }
+                return .terminateLater
             }
-            return .terminateCancel
+            return Self.importing() ? .terminateCancel : .terminateNow
         }
+    }
+
+    /// An import is running: says so, offering to stop it, and quitting waits.
+    @MainActor static func importing() -> Bool {
+        guard let run = model?.importRun, !run.finished else { return false }
+        let a = NSAlert()
+        a.messageText = t("Still importing")
+        a.informativeText = t("Close Plaintext once the import is done, so nothing is left half-imported. Stopping it ends it after the item it's on.")
+        a.addButton(withTitle: t("OK"))
+        // Its sheet may be gone (a lock closes it): stopping is offered here too.
+        if !run.stopping { a.addButton(withTitle: t("Stop importing")) }
+        if a.runModal() == .alertSecondButtonReturn {
+            run.watch.stop()
+            run.stopping = true
+        }
+        return true
     }
 }
 #endif

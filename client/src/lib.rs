@@ -1568,6 +1568,14 @@ impl<T: AsyncTransport> Session<T> {
         }
     }
 
+    /// `put_item` without the network: the item is saved here at once, and the vault's next sync (`sync_vault`) sends
+    /// it, merged as `put_item` would (the change is in before that sync's pull). Refused where the roster this device
+    /// has says we only read; one that changed on the server meanwhile leaves it unsent, as an offline edit.
+    pub fn put_item_here(&mut self, vault: &Hex, id: Hex, item: Item) -> Result<()> {
+        self.may_write(vault)?;
+        self.change_here(vault, |v| v.put(id, item)).map(|_| ())
+    }
+
     /// Make a change on this device only, undone and refused where an agent's policy forbids it. Returns the vault as
     /// it was before, for `change_kept_async` to roll back to.
     fn change_here(&mut self, id: &Hex, f: impl FnOnce(&mut Vault)) -> Result<Vec<u8>> {
@@ -4922,14 +4930,6 @@ impl<T: Transport> Session<T> {
     /// Add or replace an item and push it.
     pub fn put_item(&mut self, vault: &Hex, id: Hex, item: Item) -> Result<()> {
         block_on(self.put_item_async(vault, id, item))
-    }
-
-    /// `put_item` without the network: the item is saved here at once, and the vault's next sync (`sync_vault`) sends
-    /// it, merged as `put_item` would (the change is in before that sync's pull). Refused where the roster this device
-    /// has says we only read; one that changed on the server meanwhile leaves it unsent, as an offline edit.
-    pub fn put_item_here(&mut self, vault: &Hex, id: Hex, item: Item) -> Result<()> {
-        self.may_write(vault)?;
-        self.change_here(vault, |v| v.put(id, item)).map(|_| ())
     }
 
     /// `put_item`, also returning what it did to the vault: the pull it merged

@@ -1678,3 +1678,33 @@ fn brand_tiles() {
     assert_eq!(brand_tile("anthropic").unwrap()["dark"]["fill"], "#2a2a27");
     assert!(brand_tile("nope").is_none() && brand_tile("").is_none());
 }
+
+/// The editor's Save: `save_here` makes no request and shows the item at once; `push_vault` sends it (a pull and a
+/// push) and makes no version of its own; offline it waits here for the next sync.
+#[test]
+fn save_here_then_push() {
+    let url = server_with(plaintext_server::Config { open_signup: true, ..Default::default() });
+    let r = run(signup(|| Later(Http::new(&url)), "dana", "pw", None, "Web")).unwrap();
+    let mut s = r.session.unwrap();
+    let vault = vaults(&s)[0]["id"].as_str().unwrap().to_string();
+    let (mut other, _) = run(add(Later(Http::new(&url)), "pw", &r.secret_key, "CLI")).unwrap();
+
+    // Offline: kept here with no request, and its push waits for the next sync without failing.
+    let mut off = restore(Later(Http::new("http://127.0.0.1:9")), &session_state(&s), &local_state(&s)).unwrap();
+    let id = save_here(&mut off, &vault, None, true, r#"{"kind":"note","title":"Offline"}"#).unwrap();
+    assert_eq!(items(&off, "offline", "all", None)[0]["id"], id);
+    run(push_vault(&mut off, &vault)).unwrap();
+
+    let id = plaintext_client::plaintext_core::new_item_id().to_string();
+    assert_eq!(save_here(&mut s, &vault, Some(&id), true, r#"{"kind":"login","title":"Router"}"#).unwrap(), id);
+    let got: Item = serde_json::from_value(item(&s, &vault, &id).unwrap()).unwrap();
+    save_here(&mut s, &vault, Some(&id), false, &serde_json::to_string(&Item { title: "Router (edited)".into(), ..got }).unwrap()).unwrap();
+    assert_eq!(items(&s, "router", "all", None)[0]["title"], "Router (edited)");
+    run(sync(&mut other)).unwrap();
+    assert!(items(&other, "router", "all", None).is_empty(), "not sent yet");
+    run(push_vault(&mut s, &vault)).unwrap();
+    run(sync(&mut other)).unwrap();
+    let there: Item = serde_json::from_value(item(&other, &vault, &id).unwrap()).unwrap();
+    assert_eq!((there.title.as_str(), there.history.len()), ("Router (edited)", 1), "the edit's version, none for sending");
+    assert!(save_here(&mut s, &vault, Some("nope"), false, "{}").is_err());
+}

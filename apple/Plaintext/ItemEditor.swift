@@ -13,24 +13,22 @@ struct ItemEditor: View {
     @State private var pickingKind: Bool
     @State private var confirmDiscard = false
     @State private var scanning = false
-    @State private var busy = false
     @State private var error: String?
     @State private var tagText: String
     @State private var reveal = true
-    /// A new item's id, made up front: a save the server refused still leaves the
-    /// item on this device, and saving again must edit it rather than add another.
-    @State private var newId = newItemId()
-    /// A failed save still left the new item on this device in this vault, so the
-    /// vault can't change anymore (saving again elsewhere would make a second copy).
-    @State private var tried = false
+    /// A new item's id, made up front (kept when a refused Save opens the editor again).
+    @State private var newId: String
+    @State private var saved = false
 
     init(request: EditorRequest) {
         self.request = request
         _d = State(initialValue: request.data)
-        _original = State(initialValue: request.data)
+        _original = State(initialValue: request.original ?? request.data)
+        _newId = State(initialValue: request.newId ?? newItemId())
+        _error = State(initialValue: request.error)
         _account = State(initialValue: request.account)
         _vault = State(initialValue: request.vault)
-        _pickingKind = State(initialValue: request.item == nil)
+        _pickingKind = State(initialValue: request.item == nil && request.newId == nil)
         _tagText = State(initialValue: request.data.tags.joined(separator: ", "))
         _reveal = State(initialValue: request.item == nil)
     }
@@ -47,12 +45,11 @@ struct ItemEditor: View {
             .inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    // Not mid-save: its outcome needs this sheet to show in.
-                    Button("Cancel") { if dirty && !pickingKind { confirmDiscard = true } else { dismiss() } }.disabled(busy)
+                    Button("Cancel") { if dirty && !pickingKind { confirmDiscard = true } else { dismiss() } }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(action: save) { Busy(busy, t("Saving"), small: true) { Text("Save") } }
-                        .disabled(busy || pickingKind || d.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Save", action: save)
+                        .disabled(pickingKind || d.title.trimmingCharacters(in: .whitespaces).isEmpty)
                         .keyboardShortcut("s")
                 }
             }
@@ -61,10 +58,10 @@ struct ItemEditor: View {
                 Button("Keep editing", role: .cancel) {}
             }
         }
-        .interactiveDismissDisabled(dirty || busy)
+        .interactiveDismissDisabled(dirty)
         // Another app is handing its items over: make room for that sheet unless
         // there's something to save. Otherwise it shows after Save or Cancel.
-        .onChange(of: model.exchangeToken) { _, t in if t != nil && !busy && !(dirty && !pickingKind) { dismiss() } }
+        .onChange(of: model.exchangeToken) { _, t in if t != nil && !(dirty && !pickingKind) { dismiss() } }
         .sheet(isPresented: $scanning) {
             CodeScanner(title: t("Add a one-time code"), prompt: t("Scan the QR code the website shows when you turn on two-factor authentication.")) { code in
                 guard totpCode(spec: code) != nil else { return t("That isn't a one-time code setup.") }
@@ -78,7 +75,7 @@ struct ItemEditor: View {
         Form {
             Section {
                 TextField("Title", text: $d.title).font(.title3.weight(.semibold))
-                if request.item == nil && !tried {
+                if request.item == nil {
                     Picker("Vault", selection: Binding(get: { "\(account)/\(vault)" }, set: { v in
                         let p = v.split(separator: "/").map(String.init)
                         (account, vault) = (p[0], p[1])
@@ -163,24 +160,41 @@ struct ItemEditor: View {
         var data = d
         data.tags = tagText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         data.title = data.title.trimmingCharacters(in: .whitespaces)
-        busy = true
-        error = nil
-        let (a, v, id, newId) = (account, vault, request.item, newId)
-        Task {
-            defer { busy = false }
+        let (a, v, id, newId, original, model, rid) = (account, vault, request.item, newId, original, model, request.id)
+        let gen = model.lockGen
+        // One Save: a second ⌘S while the sheet goes would save (and push) it twice.
+        guard !saved else { return }
+        saved = true
+        model.savingHere += 1
+        // Saved on this device first (no request: milliseconds), so the editor closes at once and the list shows the
+        // change; the server gets it in the background (`pushVault`), which never holds the window or the next action
+        // up. Over a slow link the old Save waited a pull and a push (DESIGN "Saving an item").
+        dismiss()
+        Task { @MainActor in
             do {
-                if let id {
-                    _ = try await model.call { try $0.putItem(account: a, vault: v, id: id, item: data) }
-                } else {
-                    try await model.call { try $0.addItem(account: a, vault: v, id: newId, item: data) }
-                }
-                model.reload()
-                model.open(ItemRef(account: a, vault: v, item: id ?? newId).id)
-                model.flash(t("Saved"))
-                dismiss()
+                defer { model.savingHere -= 1 }
+                try await model.call { try $0.saveHere(account: a, vault: v, id: id ?? newId, fresh: id == nil, item: data) }
             } catch {
-                if id == nil, (try? model.core.item(account: a, vault: v, id: newId)) != nil { tried = true }
-                self.error = errorText(error)
+                // Locked meanwhile: nothing shows over the lock screen.
+                if model.lockedSince(gen) { return }
+                model.savesRefused += 1
+                // Another editor opened meanwhile: that one stays, and the banner says why this one wasn't kept.
+                if let open = model.editor, open.id != rid { return model.show(error) }
+                // Not kept here (a vault this device knows is read-only, say): the editor again, with what was typed.
+                model.editor = EditorRequest(account: a, vault: v, item: id, data: data, newId: id == nil ? newId : nil, original: original, error: errorText(error))
+                return
+            }
+            if model.lockedSince(gen) { return }
+            model.reload()
+            model.open(ItemRef(account: a, vault: v, item: id ?? newId).id)
+            model.flash(t("Saved"))
+            // Offline it waits for the next sync; the server refusing it (out of storage, a vault now read-only) is
+            // said on the banner, and the change stays here as an offline one does.
+            do {
+                try await model.call { try $0.pushVault(account: a, vault: v) }
+                if !model.lockedSince(gen) { model.reload() }
+            } catch {
+                if !model.lockedSince(gen) { model.show(error) }
             }
         }
     }

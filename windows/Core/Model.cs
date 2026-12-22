@@ -1187,13 +1187,31 @@ internal sealed partial class Model
         Core.Items(r.Account, r.Vault, "", false).Concat(Core.Items(r.Account, r.Vault, "", true)).Concat(Core.TrashedItems(""))
             .FirstOrDefault(s => s.AccountId == r.Account && s.VaultId == r.Vault && s.Id == r.Item);
 
-    /// <summary>Save an edited item, or add a new one under <paramref name="newId"/> (made up front, so saving again after a refused push edits it rather than adding another).</summary>
+    /// <summary>Saves not kept on this PC yet: quitting waits for them, and stays if one is refused (<see cref="SavesRefused"/>).</summary>
+    public int Saving { get; private set; }
+    public int SavesRefused { get; private set; }
+
+    /// <summary>The last Save's push (<see cref="Save"/>), for the tests to wait on.</summary>
+    public Task Pushing { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Save an edited item, or add a new one under <paramref name="newId"/> (made when its editor opened), on this PC only
+    /// (no request: milliseconds), so the editor closes at once and the list shows it; the server gets it in the
+    /// background (<see cref="Pushing"/>), which never holds the window or the next action up. Over a slow link the old
+    /// Save waited a pull and a push (DESIGN "Saving an item"). Throws only when this PC refuses it itself (a vault it
+    /// knows is read-only, say), with nothing saved.
+    /// </summary>
     public async Task Save(string account, string vault, string? id, string newId, ItemData data)
     {
         var before = id == null ? "" : Item(new ItemRef(account, vault, id))?.Password ?? "";
-        if (id != null) await Call(c => c.PutItem(account, vault, id, data));
-        else await Call(c => c.AddItem(account, vault, newId, data));
+        var e = epoch;
+        Saving++;
+        try { await Call(c => c.SaveHere(account, vault, id ?? newId, id == null, data)); }
+        catch { if (epoch == e) SavesRefused++; throw; }
+        finally { Saving--; }
+        if (epoch != e) return;
         Reload();
+        Pushing = Push(account, vault);
         // Watchtower's breach count for that password is out of date: check again (the other passwords' counts are kept).
         if (data.Password != before && Store.BreachCheck)
         {
@@ -1204,6 +1222,15 @@ internal sealed partial class Model
             BreachChecking = false;
             CheckBreaches();
         }
+    }
+
+    /// <summary>Sends what <see cref="Save"/> kept here. Offline it waits for the next sync; the server refusing it (out of storage, a vault now read-only) is said on the banner, and the change stays here as an offline one does.</summary>
+    async Task Push(string account, string vault)
+    {
+        var e = epoch;
+        try { await Call(c => c.PushVault(account, vault)); }
+        catch (Exception x) { if (epoch == e) Show(x); return; }
+        if (epoch == e) Reload();
     }
 
     public void SetFlags(ItemRef r, bool favorite, bool archived) => Act("flags/" + r.Key, async () =>
