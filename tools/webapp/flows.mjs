@@ -920,6 +920,12 @@ try {
 
   // Another browser has the item open when this one changes it; after its background sync, Edit there
   // must start from that change, not from the copy drawn before it (a save writes every field back).
+  // Save shows the change here before the server has it: the other browser may sync only once it does.
+  const saved = async (p) => {
+    const sent = p.waitForResponse((r) => r.url().includes('/v1/vaults/') && r.request().method() === 'PUT' && r.ok())
+    await p.getByRole('button', { name: 'Save' }).click()
+    await sent
+  }
   const dev2 = await browser.newContext({ viewport: { width: 1280, height: 820 } })
   await dev2.clock.install()
   const d2 = await newPage(dev2)
@@ -933,14 +939,14 @@ try {
   await d2.locator('.item h2', { hasText: 'Saved across origins' }).waitFor()
   await cross.getByRole('button', { name: 'Edit', exact: true }).click()
   await cross.locator('form.editor').getByLabel('Username').fill('changed-elsewhere')
-  await cross.getByRole('button', { name: 'Save' }).click()
+  await saved(cross)
   await cross.locator('.item', { hasText: 'changed-elsewhere' }).waitFor()
   await d2.clock.fastForward('05:01')
   await d2.locator('.item', { hasText: 'changed-elsewhere' }).waitFor()
   check(true, 'a sync redraws the item that’s open when another device changed it')
   await d2.getByRole('button', { name: 'Edit', exact: true }).click()
   await d2.locator('form.editor').getByLabel('Title').fill('Saved across origins, renamed')
-  await d2.getByRole('button', { name: 'Save' }).click()
+  await saved(d2)
   await d2.locator('.item h2', { hasText: 'renamed' }).waitFor()
   check(await d2.locator('.item', { hasText: 'changed-elsewhere' }).isVisible(), 'editing after a sync keeps the other device’s change')
   // Changed on another device while the editor is open: Save asks before writing over that change.
@@ -950,7 +956,7 @@ try {
   await cross.locator('.item h2', { hasText: 'renamed' }).waitFor()
   await cross.getByRole('button', { name: 'Edit', exact: true }).click()
   await cross.locator('form.editor').getByLabel('Title').fill('Changed again')
-  await cross.getByRole('button', { name: 'Save' }).click()
+  await saved(cross)
   await cross.locator('.item h2', { hasText: 'Changed again' }).waitFor()
   await d2.clock.fastForward('05:01')
   await d2.locator('.row', { hasText: 'Changed again' }).waitFor() // the list behind the editor synced
