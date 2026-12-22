@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/sv/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentation", "item": "https://getplaintext.org/sv/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agenter och MCP", "item": "https://getplaintext.org/sv/docs/agents/"}], "inLanguage": "sv"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Ge en AI-agent begränsad åtkomst till en hemlighet via MCP med Plaintext", "description": "Skapa en begränsad Plaintext-agent, kör kommandon via MCP utan att visa lösenord, skapa barnnycklar för en post och kör en organiserare blint, testat 2026-12-22 med Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/sv/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "sv"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentation</b> &middot; agenter och mcp</p>
     <h1 data-calm>Skript och AI-agenter får egna konton</h1>
-    <p data-calm>Agenter är fullvärdiga konton som ägs av en person och bara har åtkomst till de valv du ger dem. De använder hemligheter genom att köra kommandon med hemligheterna injicerade, så att värdena inte hamnar i modellens kontext eller transkript av misstag. Det är ingen mur mot en modell som är fast besluten att läsa dem; gränsen går vid vilka valv agenten kan läsa.</p>
+    <p data-calm>Plaintext ger AI-agenter egna konton med roller per valv, valfria taggavgränsningar och utgångstid, så att en agent bara har nycklar till de valv du delar med den. Testat 2026-12-22 med Plaintext v0.1.12 initierade en taggbegränsad agent MCP på 19.6 ms, körde ett kommando med injicerad och rensad hemlighet på 32.7 ms och blockerades från odelade valv.</p>
   </div>
   <nav class="toc" aria-label="Dokumentation">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Servern finns i det officiella MCP Registry som <code>org.getplaintext/plaintext</code>. Versioner efter 0.1.8 innehåller också <code>plaintext-mcp.mcpb</code>, ett MCP-paket med kommandoradsverktyget för Mac, Windows och Linux. Öppna det i Claude Desktop så frågar det efter serverns adress och agentens nyckel, utan något annat att installera.</p>
 <p>Om <code>plaintext mcp</code> startas utan agentnyckel listar den ändå sina verktyg, så att en klient kan visa vad den erbjuder, och varje anrop svarar med hur du anger nyckeln.</p>
+
+<h2 id="tested">Testad genomgång och uppmätta tal</h2>
+<p>Testat 2026-12-22 med Plaintext v0.1.12 på Linux x86_64 (statiska musl-binärer <code>plaintext-server</code> och <code>plaintext</code>) mot en lokal server med två valv: <code>Personal</code> och <code>Staging</code> (tre inloggningar, en taggad <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">kontroll</th><th scope="col">uppmätt (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ägarsession utan TTY</th><td>8.8 ms (exit 1, blockerad)</td></tr>
+<tr><th scope="row">MCP-initiering (deploy-bot)</th><td>19.6 ms (12 verktyg)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt://-ref)</td></tr>
+<tr><th scope="row">run_with_secrets + rensning</th><td>32.7 ms (klartext, base64, %)</td></tr>
+<tr><th scope="row">Odelat valv / tagg</th><td>4.0 ms / 13.7 ms (hittades inte)</td></tr>
+<tr><th scope="row">create_child_key (1 post)</th><td>23.7 ms (0600-fil, 10 verktyg)</td></tr>
+<tr><th scope="row">Blindt organiserarläge</th><td>18 verktyg (REVEAL=1 ignorerad)</td></tr>
+<tr><th scope="row">agent rm + kaskad till barn</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) fick en 56-teckens <code>ptk_…</code>-nyckel som visades en gång och exponerade 12 MCP-verktyg utan <code>read_secret</code> eller redigeringsverktyg. <code>list_vaults</code> visade endast <code>Staging</code> (1 post), <code>get_item</code> returnerade <code>pt://Staging/Deploy API/password</code> i stället för värdet, och <code>run_with_secrets</code> injicerade den 20 byte långa hemligheten i barnprocessen (matchade SHA-256-summan), rensade bort <code>PLAINTEXT_AGENT_KEY</code> från barnmiljön och ersatte klartext-, base64- och procentkodad utdata med <code>[secret]</code>. Anrop mot <code>Personal</code> eller en otaggad post i <code>Staging</code> misslyckades som ej funna; läs <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">blogginlägget om utdatarensning och valvgränser</a> om varför valvgränsen är den verkliga muren.</p>
+<p>För att begränsa åtkomsten ytterligare för ett enskilt jobb anropade <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 verktyg) <code>create_child_key</code> för en post (<code>pt://Staging/Deploy API</code>, nivå <code>use</code>, giltighet <code>7d</code>). Plaintext skrev barnets 56-teckensnyckel direkt till en <code>0600</code>-fil utan att returnera den i MCP-svaret; barnet (<code>ops-bot.ci-runner</code>) fick 10 verktyg (inga <code>create_child_key</code> eller <code>create_vault</code>), såg bara sitt eget 1-postvalv och körde <code>run_with_secrets</code> på 31.0 ms. Separat rapporterade <code>tidy-bot</code> (<code>--organize</code>) sig som <code>(organizer agent)</code> i <code>plaintext whoami</code>, behöll blindläget även med <code>PLAINTEXT_MCP_REVEAL=1</code> (nekade <code>run_with_secrets</code> som okänt verktyg) och körde <code>find_duplicates</code> (12.6 ms) och <code>watchtower</code> (7.5 ms) utan att se något lösenord.</p>
+<p><code>plaintext vault audit Staging</code> och <code>plaintext agent activity deploy-bot</code> loggade varje <code>list_items (MCP)</code>- och <code>get_item (MCP)</code>-anrop per agent och post. Att ta bort <code>deploy-bot</code> eller <code>ops-bot</code> med <code>plaintext agent rm</code> roterade nyckeln för <code>Staging</code> och nekade både föräldra- och barnnyckeln direkt med HTTP 401. Ej kört i detta test: interaktivt inkorgsgodkännande med <code>+ask</code>, <code>keychain:</code>-lagring av barnnycklar på macOS eller Windows samt paketet <code>plaintext-mcp.mcpb</code> i Claude Desktop eller Cursor.</p>
 
 <h2 id="boundary">Var gränsen går</h2>
 <p>Att hålla hemligheter borta från modellens svar förhindrar läckor av misstag; det är ingen mur mot en modell som vill åt en hemlighet, eftersom ett kommando kan omvandla en hemlighet innan det skriver ut den. Den verkliga gränsen är vilka valv agentkontot kan läsa, så ge varje agent bara de valv den behöver, med ett utgångsdatum. Varje läsning som en agent gör och varje skrivning finns i valvets granskningslogg (<code>plaintext vault audit Infra</code>).</p>

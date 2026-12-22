@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/vi/"}, {"@type": "ListItem", "position": 2, "name": "Tài liệu", "item": "https://getplaintext.org/vi/docs/"}, {"@type": "ListItem", "position": 3, "name": "Tác nhân và MCP", "item": "https://getplaintext.org/vi/docs/agents/"}], "inLanguage": "vi"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cấp cho tác nhân AI quyền truy cập giới hạn vào một bí mật qua MCP với Plaintext", "description": "Tạo tác nhân Plaintext có giới hạn, chạy lệnh qua MCP không lộ mật khẩu, tạo khóa con một mục và chạy trình sắp xếp ở chế độ mù, kiểm thử ngày 2026-12-22 với Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/vi/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "vi"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>tài liệu</b> &middot; tác nhân và mcp</p>
     <h1 data-calm>Script và tác nhân AI có tài khoản riêng</h1>
-    <p data-calm>Tác nhân là những tài khoản đầy đủ thuộc sở hữu của một người, chỉ có quyền truy cập vào những kho bạn cấp cho chúng. Chúng dùng bí mật bằng cách chạy lệnh với bí mật được chèn vào, nên các giá trị không vô tình lọt vào ngữ cảnh hay bản ghi hội thoại của mô hình. Đó không phải bức tường ngăn một mô hình quyết tâm đọc chúng; ranh giới thực sự là những kho mà tác nhân có thể đọc.</p>
+    <p data-calm>Plaintext cấp cho tác nhân AI tài khoản riêng với vai trò theo từng kho, phạm vi thẻ tùy chọn và thời hạn, nên tác nhân chỉ giữ khóa của những kho bạn chia sẻ với nó. Kiểm thử ngày 2026-12-22 với Plaintext v0.1.12, một tác nhân giới hạn theo thẻ khởi tạo MCP trong 19.6 ms, chạy lệnh đã tiêm và lọc bí mật trong 32.7 ms, đồng thời bị chặn khỏi các kho chưa chia sẻ.</p>
   </div>
   <nav class="toc" aria-label="Tài liệu">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Máy chủ được liệt kê trong MCP Registry chính thức với tên <code>org.getplaintext/plaintext</code>. Các bản phát hành sau 0.1.8 còn kèm theo <code>plaintext-mcp.mcpb</code>, một gói MCP có sẵn công cụ dòng lệnh cho Mac, Windows và Linux bên trong. Mở gói này trong Claude Desktop, ứng dụng sẽ hỏi địa chỉ máy chủ của bạn và khóa của tác nhân, không cần cài thêm gì khác.</p>
 <p>Khi khởi chạy mà không có khóa tác nhân, <code>plaintext mcp</code> vẫn liệt kê các công cụ của nó để ứng dụng khách có thể hiển thị những gì nó cung cấp, và mọi lệnh gọi đều trả lời bằng hướng dẫn cách đặt khóa.</p>
+
+<h2 id="tested">Quy trình kiểm thử và số liệu đo được</h2>
+<p>Kiểm thử ngày 2026-12-22 với Plaintext v0.1.12 trên Linux x86_64 (tệp thực thi musl tĩnh <code>plaintext-server</code> và <code>plaintext</code>) trên máy chủ cục bộ có hai kho: <code>Personal</code> và <code>Staging</code> (ba mục đăng nhập, một mục gắn thẻ <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">kiểm tra</th><th scope="col">đo được (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Phiên chủ sở hữu không TTY</th><td>8.8 ms (mã thoát 1, bị chặn)</td></tr>
+<tr><th scope="row">Khởi tạo MCP (deploy-bot)</th><td>19.6 ms (12 công cụ)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (tham chiếu pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + lọc đầu ra</th><td>32.7 ms (văn bản, base64, %)</td></tr>
+<tr><th scope="row">Kho / thẻ chưa chia sẻ</th><td>4.0 ms / 13.7 ms (không tìm thấy)</td></tr>
+<tr><th scope="row">create_child_key (1 mục)</th><td>23.7 ms (tệp 0600, 10 công cụ)</td></tr>
+<tr><th scope="row">Chế độ mù cho trình sắp xếp</th><td>18 công cụ (bỏ qua REVEAL=1)</td></tr>
+<tr><th scope="row">agent rm + thu hồi khóa con</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) nhận khóa <code>ptk_…</code> dài 56 ký tự hiển thị một lần và cung cấp 12 công cụ MCP không có <code>read_secret</code> hay công cụ chỉnh sửa. <code>list_vaults</code> chỉ liệt kê <code>Staging</code> (1 mục), <code>get_item</code> trả về <code>pt://Staging/Deploy API/password</code> thay vì giá trị, và <code>run_with_secrets</code> tiêm bí mật 20 byte vào tiến trình con (khớp mã băm SHA-256), gỡ bỏ <code>PLAINTEXT_AGENT_KEY</code> khỏi môi trường con rồi thay đầu ra văn bản thường, base64 và mã hóa phần trăm bằng <code>[secret]</code>. Các lệnh gọi tới <code>Personal</code> hoặc mục không gắn thẻ trong <code>Staging</code> đều báo không tìm thấy; xem <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">bài viết blog về lọc đầu ra và ranh giới kho</a> để hiểu vì sao phạm vi kho mới là bức tường thực sự.</p>
+<p>Để thu hẹp quyền truy cập hơn nữa cho một tác vụ duy nhất, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 công cụ) gọi <code>create_child_key</code> cho một mục (<code>pt://Staging/Deploy API</code>, mức <code>use</code>, hạn <code>7d</code>). Plaintext ghi thẳng khóa con 56 ký tự vào tệp <code>0600</code> mà không trả về trong đầu ra MCP; tác nhân con (<code>ops-bot.ci-runner</code>) nhận 10 công cụ (không có <code>create_child_key</code> hay <code>create_vault</code>), chỉ thấy kho riêng 1 mục của mình và chạy <code>run_with_secrets</code> trong 31.0 ms. Riêng <code>tidy-bot</code> (<code>--organize</code>) hiện là <code>(organizer agent)</code> trong <code>plaintext whoami</code>, vẫn giữ chế độ mù dù đặt <code>PLAINTEXT_MCP_REVEAL=1</code> (từ chối <code>run_with_secrets</code> là công cụ không xác định), và chạy <code>find_duplicates</code> (12.6 ms) cùng <code>watchtower</code> (7.5 ms) mà không thấy mật khẩu nào.</p>
+<p><code>plaintext vault audit Staging</code> và <code>plaintext agent activity deploy-bot</code> đã ghi nhận từng lượt gọi <code>list_items (MCP)</code> và <code>get_item (MCP)</code> theo tác nhân và mục. Xóa <code>deploy-bot</code> hoặc <code>ops-bot</code> bằng <code>plaintext agent rm</code> đã xoay khóa của <code>Staging</code> và từ chối ngay lập tức cả khóa cha lẫn khóa con với HTTP 401. Chưa chạy trong lần thử này: phê duyệt hộp thư tương tác <code>+ask</code>, lưu khóa con qua <code>keychain:</code> trên macOS hoặc Windows và gói <code>plaintext-mcp.mcpb</code> trong Claude Desktop hoặc Cursor.</p>
 
 <h2 id="boundary">Ranh giới nằm ở đâu</h2>
 <p>Giữ bí mật ngoài các câu trả lời của mô hình giúp tránh rò rỉ do vô tình; đó không phải bức tường ngăn một mô hình muốn lấy bí mật, vì một lệnh có thể biến đổi bí mật trước khi in ra. Ranh giới thực sự là những kho mà tài khoản tác nhân có thể đọc, vì vậy chỉ cấp cho mỗi tác nhân những kho nó cần, kèm thời hạn. Mọi lần đọc và mọi lần ghi của tác nhân đều có trong nhật ký kiểm tra của kho (<code>plaintext vault audit Infra</code>).</p>

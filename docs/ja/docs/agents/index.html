@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ja/"}, {"@type": "ListItem", "position": 2, "name": "ドキュメント", "item": "https://getplaintext.org/ja/docs/"}, {"@type": "ListItem", "position": 3, "name": "エージェントとMCP", "item": "https://getplaintext.org/ja/docs/agents/"}], "inLanguage": "ja"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PlaintextでAIエージェントにMCP経由で1つのシークレットへの限定アクセスを付与する", "description": "制限付きPlaintextエージェントの作成、パスワードを露出しないMCPコマンド実行、1項目専用の子キー発行、ブラインドモードでのオーガナイザー実行を2026-12-22にPlaintext v0.1.12で検証しました。", "dateModified": "2026-12-22", "url": "https://getplaintext.org/ja/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "ja"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">コンテンツへスキップ</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>ドキュメント</b> &middot; エージェントとMCP</p>
     <h1 data-calm>スクリプトやAIエージェントも専用のアカウントを持てます</h1>
-    <p data-calm>エージェントは人が所有する正式なアカウントで、与えられた保管庫にしかアクセスできません。エージェントはシークレットを注入したコマンドを実行してシークレットを使うため、値が誤ってモデルのコンテキストや会話ログに入り込むことはありません。ただし、これは読み取ろうとするモデルを防ぐ壁ではありません。境界になるのは、エージェントが読める保管庫です。</p>
+    <p data-calm>PlaintextはAIエージェントに保管庫ごとの権限、任意のタグ制限、有効期限を備えた専用アカウントを付与するため、エージェントは共有された保管庫の鍵しか保持しません。2026-12-22にPlaintext v0.1.12で検証したところ、タグ制限付きエージェントは19.6 msでMCPを初期化し、シークレットを注入して出力をマスクしたコマンドを32.7 msで実行し、未共有の保管庫からは遮断されました。</p>
   </div>
   <nav class="toc" aria-label="ドキュメント">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>このサーバーは、公式のMCP Registryに<code>org.getplaintext/plaintext</code>として登録されています。0.1.8より後のリリースには、Mac、Windows、Linux向けのコマンドラインを同梱したMCPバンドル<code>plaintext-mcp.mcpb</code>も含まれています。Claude Desktopで開くとサーバーのアドレスとエージェントのキーを尋ねられ、ほかに何もインストールする必要はありません。</p>
 <p>エージェントキーなしで起動しても、<code>plaintext mcp</code>はツールの一覧を返すため、クライアントは提供される機能を表示できます。どの呼び出しにも、エージェントキーの設定方法が返されます。</p>
+
+<h2 id="tested">実測手順と計測結果</h2>
+<p>2026-12-22にLinux x86_64上でPlaintext v0.1.12（静的muslバイナリ<code>plaintext-server</code>と<code>plaintext</code>）を用い、<code>Personal</code>と<code>Staging</code>の2つの保管庫（ログイン3件、うち1件に<code>deploy</code>タグ）を持つローカルサーバーで検証しました。</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">検証項目</th><th scope="col">実測値 (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">非TTYのオーナーセッション</th><td>8.8 ms（終了コード1、遮断）</td></tr>
+<tr><th scope="row">MCP初期化（deploy-bot）</th><td>19.6 ms（12ツール）</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms（pt://参照）</td></tr>
+<tr><th scope="row">run_with_secrets＋マスク</th><td>32.7 ms（平文・base64・%）</td></tr>
+<tr><th scope="row">未共有の保管庫・タグ</th><td>4.0 ms / 13.7 ms（見つからず）</td></tr>
+<tr><th scope="row">create_child_key（1項目）</th><td>23.7 ms（0600ファイル、10ツール）</td></tr>
+<tr><th scope="row">オーガナイザーのブラインドモード</th><td>18ツール（REVEAL=1無視）</td></tr>
+<tr><th scope="row">agent rm＋子キー連動失効</th><td>5.1 ms / 4.1 ms（HTTP 401）</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code>（<code>Staging:use:deploy</code>）には一度だけ表示される56文字の<code>ptk_…</code>キーが発行され、<code>read_secret</code>や編集ツールを除いた12個のMCPツールが公開されました。<code>list_vaults</code>は<code>Staging</code>（1項目）のみを返し、<code>get_item</code>は値ではなく<code>pt://Staging/Deploy API/password</code>を返しました。<code>run_with_secrets</code>は20バイトのシークレットを子プロセスに注入し（SHA-256ダイジェスト一致）、子環境から<code>PLAINTEXT_AGENT_KEY</code>を除去した上で平文・base64・パーセントエンコードされた出力を<code>[secret]</code>に置換しました。<code>Personal</code>や<code>Staging</code>内の未タグ項目への呼び出しは未検出として失敗しました。保管庫境界が本当の壁である理由は<a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">出力マスクと保管庫境界に関するブログ記事</a>をご覧ください。</p>
+<p>単一ジョブ向けに権限をさらに絞るため、<code>ops-bot</code>（<code>Staging:use+edit</code>、18ツール）が1項目（<code>pt://Staging/Deploy API</code>、レベル<code>use</code>、期限<code>7d</code>）に対して<code>create_child_key</code>を呼び出しました。Plaintextは56文字の子キーをMCP出力に返さず直接<code>0600</code>ファイルへ書き込み、子エージェント（<code>ops-bot.ci-runner</code>）は10ツール（<code>create_child_key</code>と<code>create_vault</code>なし）のみを受け取り、自身の1項目保管庫だけを参照して31.0 msで<code>run_with_secrets</code>を実行しました。別途、<code>tidy-bot</code>（<code>--organize</code>）は<code>plaintext whoami</code>で<code>(organizer agent)</code>と表示され、<code>PLAINTEXT_MCP_REVEAL=1</code>でもブラインドモードを維持し（<code>run_with_secrets</code>を不明なツールとして拒否）、パスワードを見ずに<code>find_duplicates</code>（12.6 ms）と<code>watchtower</code>（7.5 ms）を実行しました。</p>
+<p><code>plaintext vault audit Staging</code>と<code>plaintext agent activity deploy-bot</code>は、<code>list_items (MCP)</code>と<code>get_item (MCP)</code>の各呼び出しをエージェントと項目ごとに記録しました。<code>plaintext agent rm</code>で<code>deploy-bot</code>または<code>ops-bot</code>を削除すると<code>Staging</code>の鍵がローテーションされ、親キーと子キーの双方が即座にHTTP 401で拒否されました。今回の検証対象外：<code>+ask</code>による対話的な受信箱承認、macOS・Windowsの<code>keychain:</code>子キー保存、Claude DesktopまたはCursor内での<code>plaintext-mcp.mcpb</code>バンドル。</p>
 
 <h2 id="boundary">境界はどこにあるか</h2>
 <p>モデルの応答にシークレットを含めないことで、うっかり漏れるのは防げますが、シークレットを手に入れようとするモデルを防ぐ壁にはなりません。コマンドは、シークレットを表示する前に変換できるからです。本当の境界は、エージェントのアカウントが読める保管庫です。そのため、各エージェントには必要な保管庫だけを、有効期限付きで与えてください。エージェントによるすべての読み取りとすべての書き込みは、保管庫の監査ログ（<code>plaintext vault audit Infra</code>）に記録されます。</p>

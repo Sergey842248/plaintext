@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/nl/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/nl/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agents en MCP", "item": "https://getplaintext.org/nl/docs/agents/"}], "inLanguage": "nl"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Geef een AI-agent beperkte toegang tot één geheim via MCP met Plaintext", "description": "Maak een beperkte Plaintext-agent aan, voer opdrachten uit via MCP zonder wachtwoorden te tonen, maak kindsleutels voor één item en draai een organisator blind, getest op 2026-12-22 met Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/nl/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "nl"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Naar de inhoud</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; agents en mcp</p>
     <h1 data-calm>Scripts en AI-agents krijgen een eigen account</h1>
-    <p data-calm>Agents zijn volwaardige accounts die eigendom zijn van een persoon en alleen toegang hebben tot de kluizen die je ze geeft. Ze gebruiken geheimen door commando’s uit te voeren waarin de geheimen worden geïnjecteerd, zodat de waarden niet per ongeluk in de context of transcripten van het model belanden. Dat is geen muur tegen een model dat ze per se wil lezen: de grens is welke kluizen de agent kan lezen.</p>
+    <p data-calm>Plaintext geeft AI-agents eigen accounts met rollen per kluis, optionele tagbereiken en een vervaldatum, zodat een agent alleen sleutels bezit voor de kluizen die je met hem deelt. Getest op 2026-12-22 met Plaintext v0.1.12 initialiseerde een tag-beperkte agent MCP in 19.6 ms, voerde een opdracht uit met geïnjecteerd en geschoond geheim in 32.7 ms en werd geblokkeerd voor ongedeelde kluizen.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>De server staat in de officiële MCP Registry als <code>org.getplaintext/plaintext</code>. Releases na 0.1.8 bevatten ook <code>plaintext-mcp.mcpb</code>, een MCP-bundel met de opdrachtregel voor Mac, Windows en Linux erin. Open die in Claude Desktop en hij vraagt om het adres van je server en de sleutel van de agent, zonder dat je verder iets hoeft te installeren.</p>
 <p>Ook zonder agentsleutel gestart toont <code>plaintext mcp</code> zijn tools, zodat een client kan laten zien wat hij biedt, en elke aanroep antwoordt met hoe je de sleutel instelt.</p>
+
+<h2 id="tested">Geteste stappen en gemeten cijfers</h2>
+<p>Getest op 2026-12-22 met Plaintext v0.1.12 op Linux x86_64 (statische musl-binaries <code>plaintext-server</code> en <code>plaintext</code>) tegen een lokale server met twee kluizen: <code>Personal</code> en <code>Staging</code> (drie logins, waarvan één met tag <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">controle</th><th scope="col">gemeten (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Eigenaarsessie zonder TTY</th><td>8.8 ms (exit 1, geblokkeerd)</td></tr>
+<tr><th scope="row">MCP-initialisatie (deploy-bot)</th><td>19.6 ms (12 tools)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt://-verwijzing)</td></tr>
+<tr><th scope="row">run_with_secrets + opschoning</th><td>32.7 ms (plat, base64, %)</td></tr>
+<tr><th scope="row">Ongedeelde kluis / tag</th><td>4.0 ms / 13.7 ms (niet gevonden)</td></tr>
+<tr><th scope="row">create_child_key (1 item)</th><td>23.7 ms (0600-bestand, 10 tools)</td></tr>
+<tr><th scope="row">Blinde organisatormodus</th><td>18 tools (REVEAL=1 genegeerd)</td></tr>
+<tr><th scope="row">agent rm + kind-intrekking</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) kreeg een eenmalig getoonde <code>ptk_…</code>-sleutel van 56 tekens en bood 12 MCP-tools zonder <code>read_secret</code> of bewerktools. <code>list_vaults</code> toonde alleen <code>Staging</code> (1 item), <code>get_item</code> gaf <code>pt://Staging/Deploy API/password</code> terug in plaats van de waarde, en <code>run_with_secrets</code> injecteerde het geheim van 20 bytes in het kindproces (passend bij de SHA-256-digest), verwijderde <code>PLAINTEXT_AGENT_KEY</code> uit de kindomgeving en verving platte, base64- en procentgecodeerde uitvoer door <code>[secret]</code>. Aanroepen richting <code>Personal</code> of een item zonder tag in <code>Staging</code> mislukten als niet gevonden; zie het <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">blogartikel over uitvoeropschoning en kluisgrenzen</a> voor waarom het kluisbereik de echte grens vormt.</p>
+<p>Om de toegang voor één taak verder te beperken, riep <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 tools) <code>create_child_key</code> aan voor één item (<code>pt://Staging/Deploy API</code>, niveau <code>use</code>, geldigheid <code>7d</code>). Plaintext schreef de kindsleutel van 56 tekens rechtstreeks naar een <code>0600</code>-bestand zonder hem in de MCP-uitvoer te tonen; het kind (<code>ops-bot.ci-runner</code>) kreeg 10 tools (geen <code>create_child_key</code> of <code>create_vault</code>), zag alleen zijn eigen kluis van 1 item en draaide <code>run_with_secrets</code> in 31.0 ms. Los daarvan meldde <code>tidy-bot</code> (<code>--organize</code>) zich als <code>(organizer agent)</code> in <code>plaintext whoami</code>, bleef blind zelfs met <code>PLAINTEXT_MCP_REVEAL=1</code> (met weigering van <code>run_with_secrets</code> als onbekende tool) en draaide <code>find_duplicates</code> (12.6 ms) en <code>watchtower</code> (7.5 ms) zonder een wachtwoord te zien.</p>
+<p><code>plaintext vault audit Staging</code> en <code>plaintext agent activity deploy-bot</code> legden elke aanroep van <code>list_items (MCP)</code> en <code>get_item (MCP)</code> per agent en item vast. Het verwijderen van <code>deploy-bot</code> of <code>ops-bot</code> met <code>plaintext agent rm</code> roteerde de sleutel van <code>Staging</code> en weigerde zowel de bovenliggende als de kindsleutel direct met HTTP 401. Niet uitgevoerd in deze test: interactieve inbox-goedkeuring met <code>+ask</code>, <code>keychain:</code>-opslag van kindsleutels op macOS of Windows en de bundel <code>plaintext-mcp.mcpb</code> in Claude Desktop of Cursor.</p>
 
 <h2 id="boundary">Waar de grens ligt</h2>
 <p>Geheimen buiten de antwoorden van het model houden voorkomt lekken per ongeluk; het is geen muur tegen een model dat een geheim wil hebben, want een commando kan een geheim omvormen voordat het wordt geprint. De echte grens is welke kluizen het agentaccount kan lezen, dus geef elke agent alleen de kluizen die hij nodig heeft, met een vervaldatum. Elke leesactie en elke schrijfactie van een agent staat in het auditlog van de kluis (<code>plaintext vault audit Infra</code>).</p>

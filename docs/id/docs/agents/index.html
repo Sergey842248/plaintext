@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/id/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentasi", "item": "https://getplaintext.org/id/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agen dan MCP", "item": "https://getplaintext.org/id/docs/agents/"}], "inLanguage": "id"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Beri agen AI akses terbatas ke satu rahasia melalui MCP dengan Plaintext", "description": "Buat agen Plaintext terbatas, jalankan perintah lewat MCP tanpa memaparkan kata sandi, buat kunci anak satu item, dan jalankan pengelola dalam mode buta, diuji pada 2026-12-22 dengan Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/id/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "id"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Langsung ke konten</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentasi</b> &middot; agen dan mcp</p>
     <h1 data-calm>Skrip dan agen AI mendapat akun mereka sendiri</h1>
-    <p data-calm>Agen adalah akun kelas satu yang dimiliki oleh seseorang, dengan akses hanya ke brankas yang Anda berikan. Agen memakai rahasia dengan menjalankan perintah yang rahasianya sudah diinjeksikan, sehingga nilainya tidak tanpa sengaja masuk ke konteks atau transkrip model. Ini bukan tembok yang menghalangi model yang memang berniat membacanya; batasnya adalah brankas mana saja yang dapat dibaca agen tersebut.</p>
+    <p data-calm>Plaintext memberi agen AI akun terpisah dengan peran per brankas, cakupan tag opsional, dan masa berlaku, sehingga agen hanya memegang kunci untuk brankas yang Anda bagikan dengannya. Diuji pada 2026-12-22 dengan Plaintext v0.1.12, agen bercakupan tag menginisialisasi MCP dalam 19.6 ms, menjalankan perintah dengan rahasia yang disuntikkan dan disaring dalam 32.7 ms, serta diblokir dari brankas yang tidak dibagikan.</p>
   </div>
   <nav class="toc" aria-label="Dokumentasi">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Server ini terdaftar di MCP Registry resmi sebagai <code>org.getplaintext/plaintext</code>. Rilis setelah 0.1.8 juga menyertakan <code>plaintext-mcp.mcpb</code>, bundel MCP yang sudah berisi baris perintah untuk Mac, Windows, dan Linux. Buka di Claude Desktop, dan aplikasi itu akan menanyakan alamat server Anda dan kunci agen, tanpa ada lagi yang perlu diinstal.</p>
 <p>Jika dijalankan tanpa kunci agen, <code>plaintext mcp</code> tetap mencantumkan alat-alatnya, sehingga klien bisa menunjukkan apa yang ditawarkannya, dan setiap panggilan dijawab dengan cara menyetel kuncinya.</p>
+
+<h2 id="tested">Panduan teruji dan angka pengukuran</h2>
+<p>Diuji pada 2026-12-22 dengan Plaintext v0.1.12 di Linux x86_64 (biner musl statis <code>plaintext-server</code> dan <code>plaintext</code>) pada server lokal berisi dua brankas: <code>Personal</code> dan <code>Staging</code> (tiga login, satu bertag <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">pemeriksaan</th><th scope="col">terukur (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sesi pemilik non-TTY</th><td>8.8 ms (keluar 1, diblokir)</td></tr>
+<tr><th scope="row">Inisialisasi MCP (deploy-bot)</th><td>19.6 ms (12 alat)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (ref. pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + penyaringan</th><td>32.7 ms (teks, base64, %)</td></tr>
+<tr><th scope="row">Brankas / tag tak dibagikan</th><td>4.0 ms / 13.7 ms (tidak ditemukan)</td></tr>
+<tr><th scope="row">create_child_key (1 item)</th><td>23.7 ms (berkas 0600, 10 alat)</td></tr>
+<tr><th scope="row">Mode buta pengelola</th><td>18 alat (REVEAL=1 diabaikan)</td></tr>
+<tr><th scope="row">agent rm + pencabutan anak</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) mendapat kunci <code>ptk_…</code> 56 karakter yang ditampilkan sekali dan menyediakan 12 alat MCP tanpa <code>read_secret</code> maupun alat edit. <code>list_vaults</code> hanya mencantumkan <code>Staging</code> (1 item), <code>get_item</code> mengembalikan <code>pt://Staging/Deploy API/password</code> alih-alih nilainya, dan <code>run_with_secrets</code> menyuntikkan rahasia 20 byte ke proses anak (sesuai hash SHA-256), menghapus <code>PLAINTEXT_AGENT_KEY</code> dari lingkungan anak, serta mengganti keluaran teks biasa, base64, dan percent-encoded dengan <code>[secret]</code>. Panggilan ke <code>Personal</code> atau item tanpa tag di <code>Staging</code> gagal sebagai tidak ditemukan; lihat <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">artikel blog tentang penyaringan keluaran dan batas brankas</a> untuk penjelasan mengapa cakupan brankas adalah pembatas sebenarnya.</p>
+<p>Untuk mempersempit akses lebih jauh bagi satu tugas, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 alat) memanggil <code>create_child_key</code> untuk satu item (<code>pt://Staging/Deploy API</code>, level <code>use</code>, berlaku <code>7d</code>). Plaintext menulis kunci anak 56 karakter langsung ke berkas <code>0600</code> tanpa mengembalikannya di keluaran MCP; agen anak (<code>ops-bot.ci-runner</code>) menerima 10 alat (tanpa <code>create_child_key</code> atau <code>create_vault</code>), hanya melihat brankas miliknya berisi 1 item, dan menjalankan <code>run_with_secrets</code> dalam 31.0 ms. Secara terpisah, <code>tidy-bot</code> (<code>--organize</code>) tercatat sebagai <code>(organizer agent)</code> di <code>plaintext whoami</code>, tetap dalam mode buta meski <code>PLAINTEXT_MCP_REVEAL=1</code> disetel (menolak <code>run_with_secrets</code> sebagai alat tak dikenal), serta menjalankan <code>find_duplicates</code> (12.6 ms) dan <code>watchtower</code> (7.5 ms) tanpa melihat kata sandi.</p>
+<p><code>plaintext vault audit Staging</code> dan <code>plaintext agent activity deploy-bot</code> mencatat setiap panggilan <code>list_items (MCP)</code> dan <code>get_item (MCP)</code> menurut agen dan item. Menghapus <code>deploy-bot</code> atau <code>ops-bot</code> dengan <code>plaintext agent rm</code> merotasi kunci <code>Staging</code> dan langsung menolak kunci induk beserta kunci anaknya dengan HTTP 401. Tidak dijalankan dalam pengujian ini: persetujuan kotak masuk interaktif <code>+ask</code>, penyimpanan kunci anak <code>keychain:</code> di macOS atau Windows, serta bundel <code>plaintext-mcp.mcpb</code> di Claude Desktop atau Cursor.</p>
 
 <h2 id="boundary">Di mana batasnya</h2>
 <p>Menjauhkan rahasia dari balasan model mencegah kebocoran yang tidak disengaja; ini bukan tembok terhadap model yang menginginkan sebuah rahasia, karena perintah bisa mengubah rahasia sebelum mencetaknya. Batas yang sesungguhnya adalah brankas mana yang dapat dibaca akun agen, jadi berikan setiap agen hanya brankas yang dibutuhkannya, dengan masa berlaku. Setiap pembacaan dan setiap penulisan oleh agen tercatat di log audit brankas (<code>plaintext vault audit Infra</code>).</p>

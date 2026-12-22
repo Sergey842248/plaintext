@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/fr/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/fr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agents et MCP", "item": "https://getplaintext.org/fr/docs/agents/"}], "inLanguage": "fr"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Donner à un agent d'IA un accès ciblé à un secret via MCP avec Plaintext", "description": "Créez un agent Plaintext restreint, exécutez des commandes via MCP sans exposer de mots de passe, créez des clés enfants pour un élément et lancez un organisateur en mode aveugle, testé le 2026-12-22 avec Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/fr/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "fr"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; agents et mcp</p>
     <h1 data-calm>Les scripts et les agents IA ont leurs propres comptes</h1>
-    <p data-calm>Les agents sont des comptes à part entière appartenant à une personne, qui n’accèdent qu’aux coffres que vous leur confiez. Ils utilisent les secrets en exécutant des commandes dans lesquelles les secrets sont injectés, si bien que les valeurs ne se retrouvent pas par accident dans le contexte ou les transcriptions du modèle. Ce n’est pas un rempart contre un modèle déterminé à les lire : la frontière, ce sont les coffres que l’agent peut lire.</p>
+    <p data-calm>Plaintext attribue aux agents d'IA leurs propres comptes avec des rôles par coffre, une portée optionnelle par étiquette et une expiration, de sorte qu'un agent ne détient que les clés des coffres partagés avec lui. Testé le 2026-12-22 avec Plaintext v0.1.12, un agent limité par étiquette a initialisé MCP en 19.6 ms, lancé une commande avec son secret injecté et nettoyé en 32.7 ms, et a été bloqué sur les coffres non partagés.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Le serveur figure dans le registre MCP officiel sous le nom <code>org.getplaintext/plaintext</code>. Les versions postérieures à 0.1.8 incluent aussi <code>plaintext-mcp.mcpb</code>, un bundle MCP qui contient la ligne de commande pour Mac, Windows et Linux. Ouvrez-le dans Claude Desktop : il vous demande l’adresse de votre serveur et la clé de l’agent, sans rien d’autre à installer.</p>
 <p>Lancé sans clé d’agent, <code>plaintext mcp</code> liste quand même ses outils, pour qu’un client puisse montrer ce qu’il propose, et chaque appel répond en expliquant comment définir la clé.</p>
+
+<h2 id="tested">Parcours testé et mesures réelles</h2>
+<p>Testé le 2026-12-22 avec Plaintext v0.1.12 sous Linux x86_64 (binaires statiques musl <code>plaintext-server</code> et <code>plaintext</code>) sur un serveur local contenant deux coffres : <code>Personal</code> et <code>Staging</code> (trois identifiants, dont un étiqueté <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">vérification</th><th scope="col">relevé (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Session propriétaire sans TTY</th><td>8.8 ms (code 1, bloqué)</td></tr>
+<tr><th scope="row">Initialisation MCP (deploy-bot)</th><td>19.6 ms (12 outils)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (réf. pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + nettoyage</th><td>32.7 ms (clair, base64, %)</td></tr>
+<tr><th scope="row">Coffre ou étiquette non partagé</th><td>4.0 ms / 13.7 ms (introuvable)</td></tr>
+<tr><th scope="row">create_child_key (1 élément)</th><td>23.7 ms (fichier 0600, 10 outils)</td></tr>
+<tr><th scope="row">Mode aveugle organisateur</th><td>18 outils (REVEAL=1 ignoré)</td></tr>
+<tr><th scope="row">agent rm + cascade enfant</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) a reçu une clé <code>ptk_…</code> de 56 caractères affichée une seule fois et a exposé 12 outils MCP sans <code>read_secret</code> ni outils d'édition. <code>list_vaults</code> n'a listé que <code>Staging</code> (1 élément), <code>get_item</code> a renvoyé <code>pt://Staging/Deploy API/password</code> au lieu de la valeur, et <code>run_with_secrets</code> a injecté le secret de 20 octets dans le processus enfant (empreinte SHA-256 vérifiée), retiré <code>PLAINTEXT_AGENT_KEY</code> de son environnement et remplacé les sorties en clair, base64 et encodage pourcentage par <code>[secret]</code>. Les appels visant <code>Personal</code> ou un élément sans étiquette dans <code>Staging</code> ont échoué comme introuvables ; voir l'<a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">article du blog sur le nettoyage de sortie et les limites de coffre</a> pour comprendre pourquoi la portée des coffres est le vrai mur.</p>
+<p>Pour restreindre davantage l'accès d'une tâche précise, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 outils) a appelé <code>create_child_key</code> pour un seul élément (<code>pt://Staging/Deploy API</code>, niveau <code>use</code>, expiration <code>7d</code>). Plaintext a écrit la clé enfant de 56 caractères directement dans un fichier <code>0600</code> sans la renvoyer dans la réponse MCP ; l'enfant (<code>ops-bot.ci-runner</code>) a reçu 10 outils (sans <code>create_child_key</code> ni <code>create_vault</code>), n'a vu que son propre coffre de 1 élément et a exécuté <code>run_with_secrets</code> en 31.0 ms. Par ailleurs, <code>tidy-bot</code> (<code>--organize</code>) s'est affiché comme <code>(organizer agent)</code> dans <code>plaintext whoami</code>, a conservé le mode aveugle même avec <code>PLAINTEXT_MCP_REVEAL=1</code> (refusant <code>run_with_secrets</code> comme outil inconnu) et a exécuté <code>find_duplicates</code> (12.6 ms) et <code>watchtower</code> (7.5 ms) sans voir aucun mot de passe.</p>
+<p><code>plaintext vault audit Staging</code> et <code>plaintext agent activity deploy-bot</code> ont consigné chaque appel <code>list_items (MCP)</code> et <code>get_item (MCP)</code> par agent et par élément. Supprimer <code>deploy-bot</code> ou <code>ops-bot</code> avec <code>plaintext agent rm</code> a fait tourner la clé de <code>Staging</code> et rejeté immédiatement la clé parente et la clé enfant avec HTTP 401. Non exécutés dans ce test : la validation interactive <code>+ask</code> dans la boîte de réception, le stockage <code>keychain:</code> des clés enfants sous macOS ou Windows et le paquet <code>plaintext-mcp.mcpb</code> dans Claude Desktop ou Cursor.</p>
 
 <h2 id="boundary">Où se situe la frontière</h2>
 <p>Tenir les secrets à l’écart des réponses du modèle évite les fuites accidentelles ; ce n’est pas un rempart contre un modèle qui veut un secret, car une commande peut transformer un secret avant de l’afficher. La vraie frontière, ce sont les coffres que le compte de l’agent peut lire : ne donnez donc à chaque agent que les coffres dont il a besoin, avec une date d’expiration. Chaque lecture et chaque écriture d’un agent figure dans le journal d’audit du coffre (<code>plaintext vault audit Infra</code>).</p>

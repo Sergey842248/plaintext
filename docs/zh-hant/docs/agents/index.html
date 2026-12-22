@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hant/"}, {"@type": "ListItem", "position": 2, "name": "文件", "item": "https://getplaintext.org/zh-hant/docs/"}, {"@type": "ListItem", "position": 3, "name": "代理程式與 MCP", "item": "https://getplaintext.org/zh-hant/docs/agents/"}], "inLanguage": "zh-Hant"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "使用 Plaintext 透過 MCP 授予 AI 代理單一密鑰的限定存取權", "description": "建立限定範圍的 Plaintext 代理、在不暴露密碼的情況下透過 MCP 執行指令、核發單項目子金鑰並以盲模式執行整理代理，已於 2026-12-22 使用 Plaintext v0.1.12 實測。", "dateModified": "2026-12-22", "url": "https://getplaintext.org/zh-hant/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "zh-Hant"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>文件</b> &middot; 代理程式與 MCP</p>
     <h1 data-calm>指令碼和 AI 代理程式都有自己的帳號</h1>
-    <p data-calm>代理程式是由某個人擁有的一級帳號，只能存取你給它們的保險庫。它們使用機密的方式，是在執行指令時把機密注入進去，因此這些值不會意外出現在模型的上下文或對話紀錄中。但這並不是一道能擋住執意讀取它們的模型的牆；真正的界線在於代理程式可以讀取哪些保險庫。</p>
+    <p data-calm>Plaintext 為 AI 代理提供獨立帳號，支援依保管庫設定角色、可選標籤範圍與到期時間，因此代理只會持有你共享給它的保管庫金鑰。2026-12-22 使用 Plaintext v0.1.12 實測顯示，依標籤限定的代理在 19.6 ms 內完成 MCP 初始化，在 32.7 ms 內完成密鑰注入與輸出遮罩執行，並被阻擋於未共享的保管庫之外。</p>
   </div>
   <nav class="toc" aria-label="文件">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>這個伺服器已以 <code>org.getplaintext/plaintext</code> 列在官方 MCP Registry 中。0.1.8 之後的發行版本也附帶 <code>plaintext-mcp.mcpb</code>，這是一個內含 Mac、Windows 和 Linux 版命令列的 MCP 套件。在 Claude Desktop 中開啟它，它會詢問你的伺服器位址和代理程式的金鑰，不需要再安裝其他東西。</p>
 <p>在沒有代理程式金鑰的情況下啟動時，<code>plaintext mcp</code> 仍然會列出它的工具，讓用戶端可以顯示它提供的功能，而每次呼叫都會回覆如何設定金鑰。</p>
+
+<h2 id="tested">實測步驟與量測數據</h2>
+<p>於 2026-12-22 在 Linux x86_64 上以 Plaintext v0.1.12（靜態 musl 執行檔 <code>plaintext-server</code> 與 <code>plaintext</code>）在本機伺服器實測，內含兩個保管庫：<code>Personal</code> 與 <code>Staging</code>（三筆登入項目，其中一筆標記 <code>deploy</code>）。</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">測試項目</th><th scope="col">實測值 (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">非 TTY 擁有者工作階段</th><td>8.8 ms（結束碼 1，已阻擋）</td></tr>
+<tr><th scope="row">MCP 初始化（deploy-bot）</th><td>19.6 ms（12 個工具）</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms（pt:// 參照）</td></tr>
+<tr><th scope="row">run_with_secrets + 遮罩</th><td>32.7 ms（明文、base64、%）</td></tr>
+<tr><th scope="row">未共享保管庫 / 標籤</th><td>4.0 ms / 13.7 ms（找不到）</td></tr>
+<tr><th scope="row">create_child_key（1 項目）</th><td>23.7 ms（0600 檔案，10 個工具）</td></tr>
+<tr><th scope="row">整理代理盲模式</th><td>18 個工具（忽略 REVEAL=1）</td></tr>
+<tr><th scope="row">agent rm + 子金鑰連動撤銷</th><td>5.1 ms / 4.1 ms（HTTP 401）</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code>（<code>Staging:use:deploy</code>）取得僅顯示一次的 56 字元 <code>ptk_…</code> 金鑰，並公開 12 個 MCP 工具（不含 <code>read_secret</code> 與編輯工具）。<code>list_vaults</code> 僅列出 <code>Staging</code>（1 個項目），<code>get_item</code> 回傳 <code>pt://Staging/Deploy API/password</code> 而非明文值，<code>run_with_secrets</code> 將 20 位元組密鑰注入子處理序（符合 SHA-256 摘要）、從子環境移除 <code>PLAINTEXT_AGENT_KEY</code>，並將明文、base64 與百分比編碼輸出全數替換為 <code>[secret]</code>。指向 <code>Personal</code> 或 <code>Staging</code> 中未標記項目的呼叫皆回傳找不到；為何保管庫範圍才是真正防線，詳見<a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">關於輸出遮罩與保管庫邊界的部落格文章</a>。</p>
+<p>為將單一任務的存取權再縮小，<code>ops-bot</code>（<code>Staging:use+edit</code>，18 個工具）針對單一項目（<code>pt://Staging/Deploy API</code>，等級 <code>use</code>，效期 <code>7d</code>）呼叫 <code>create_child_key</code>。Plaintext 直接將 56 字元子金鑰寫入 <code>0600</code> 檔案而不在 MCP 回應中回傳；子代理（<code>ops-bot.ci-runner</code>）僅獲得 10 個工具（無 <code>create_child_key</code> 或 <code>create_vault</code>），只看到自己的 1 項目保管庫，並於 31.0 ms 內完成 <code>run_with_secrets</code>。另外，<code>tidy-bot</code>（<code>--organize</code>）於 <code>plaintext whoami</code> 顯示為 <code>(organizer agent)</code>，即使設定 <code>PLAINTEXT_MCP_REVEAL=1</code> 仍維持盲模式（將 <code>run_with_secrets</code> 視為未知工具而拒絕），並在不查看任何密碼的情況下執行了 <code>find_duplicates</code>（12.6 ms）與 <code>watchtower</code>（7.5 ms）。</p>
+<p><code>plaintext vault audit Staging</code> 與 <code>plaintext agent activity deploy-bot</code> 依代理與項目記錄了每次 <code>list_items (MCP)</code> 與 <code>get_item (MCP)</code> 呼叫。以 <code>plaintext agent rm</code> 移除 <code>deploy-bot</code> 或 <code>ops-bot</code> 會輪替 <code>Staging</code> 的金鑰，並立即以 HTTP 401 同時拒絕父金鑰與子金鑰。本次未執行測試：<code>+ask</code> 互動式收件匣核准、macOS 或 Windows 上的 <code>keychain:</code> 子金鑰儲存，以及 Claude Desktop 或 Cursor 中的 <code>plaintext-mcp.mcpb</code> 封裝。</p>
 
 <h2 id="boundary">界線在哪裡</h2>
 <p>不讓機密出現在模型的回覆中，可以防止意外洩漏；但這並不是一道能擋住想取得機密的模型的牆，因為指令可以在印出機密之前先把它轉換。真正的界線在於代理程式帳號可以讀取哪些保險庫，所以只給每個代理程式它需要的保險庫，並設定到期時間。代理程式的每一次讀取和每一次寫入，都會記錄在保險庫的稽核記錄中（<code>plaintext vault audit Infra</code>）。</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/zh-hans/"}, {"@type": "ListItem", "position": 2, "name": "文档", "item": "https://getplaintext.org/zh-hans/docs/"}, {"@type": "ListItem", "position": 3, "name": "智能体与 MCP", "item": "https://getplaintext.org/zh-hans/docs/agents/"}], "inLanguage": "zh-Hans"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "使用 Plaintext 通过 MCP 为 AI 代理授予单个密钥的限定访问权限", "description": "创建限定范围的 Plaintext 代理、在不暴露密码的情况下通过 MCP 运行命令、签发单条目子密钥并运行盲模式整理代理，已于 2026-12-22 使用 Plaintext v0.1.12 实测。", "dateModified": "2026-12-22", "url": "https://getplaintext.org/zh-hans/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "zh-Hans"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>文档</b> &middot; 智能体与 MCP</p>
     <h1 data-calm>脚本和 AI 智能体拥有各自的账户</h1>
-    <p data-calm>智能体是完整的账户，归某个人所有，只能访问你授予它们的保险库。它们通过运行注入了机密的命令来使用机密，因此这些值不会意外进入模型的上下文或对话记录。但对于一心想读取这些值的模型来说，这并不是一道屏障；真正的边界在于智能体能读取哪些保险库。</p>
+    <p data-calm>Plaintext 为 AI 代理提供独立账号，支持按保险库分配角色、可选标签范围和过期时间，代理只会持有你共享给它的保险库密钥。2026-12-22 使用 Plaintext v0.1.12 实测显示，按标签限定的代理在 19.6 ms 内完成 MCP 初始化，在 32.7 ms 内完成密钥注入与输出脱敏执行，且无法访问未共享的保险库。</p>
   </div>
   <nav class="toc" aria-label="文档">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>该服务器已以 <code>org.getplaintext/plaintext</code> 的名称收录在官方 MCP Registry 中。0.1.8 之后的版本还附带 <code>plaintext-mcp.mcpb</code>，这是一个内含 Mac、Windows 和 Linux 版命令行的 MCP 包。在 Claude Desktop 中打开它，它会询问你的服务器地址和智能体密钥，无需再安装其他任何东西。</p>
 <p>在没有智能体密钥的情况下启动时，<code>plaintext mcp</code> 仍会列出它的工具，以便客户端展示它能提供什么，而每次调用都会回复如何设置密钥。</p>
+
+<h2 id="tested">实测流程与性能数据</h2>
+<p>于 2026-12-22 在 Linux x86_64 上使用 Plaintext v0.1.12（静态 musl 二进制 <code>plaintext-server</code> 与 <code>plaintext</code>）在本地服务器实测，包含两个保险库：<code>Personal</code> 与 <code>Staging</code>（三条登录项，其中一条带 <code>deploy</code> 标签）。</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">测试项</th><th scope="col">实测值 (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">非 TTY 所有者会话</th><td>8.8 ms（退出码 1，已拦截）</td></tr>
+<tr><th scope="row">MCP 初始化（deploy-bot）</th><td>19.6 ms（12 个工具）</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms（pt:// 引用）</td></tr>
+<tr><th scope="row">run_with_secrets + 脱敏</th><td>32.7 ms（明文、base64、%）</td></tr>
+<tr><th scope="row">未共享保险库 / 标签</th><td>4.0 ms / 13.7 ms（未找到）</td></tr>
+<tr><th scope="row">create_child_key（1 条目）</th><td>23.7 ms（0600 文件，10 个工具）</td></tr>
+<tr><th scope="row">整理代理盲模式</th><td>18 个工具（忽略 REVEAL=1）</td></tr>
+<tr><th scope="row">agent rm + 子密钥级联失效</th><td>5.1 ms / 4.1 ms（HTTP 401）</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code>（<code>Staging:use:deploy</code>）获得一个仅显示一次的 56 字符 <code>ptk_…</code> 密钥，并开放 12 个 MCP 工具（不含 <code>read_secret</code> 及编辑工具）。<code>list_vaults</code> 仅列出 <code>Staging</code>（1 个条目），<code>get_item</code> 返回 <code>pt://Staging/Deploy API/password</code> 而非明文值，<code>run_with_secrets</code> 将 20 字节密钥注入子进程（与 SHA-256 摘要一致）、从子进程环境中移除 <code>PLAINTEXT_AGENT_KEY</code>，并将明文、base64 和百分号编码输出全部替换为 <code>[secret]</code>。针对 <code>Personal</code> 或 <code>Staging</code> 中未打标签条目的调用均返回未找到；关于为何保险库范围才是真正的安全边界，详见<a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">关于输出脱敏与保险库边界的博客文章</a>。</p>
+<p>为了把单个任务的权限进一步收窄，<code>ops-bot</code>（<code>Staging:use+edit</code>，18 个工具）对单个条目（<code>pt://Staging/Deploy API</code>，级别 <code>use</code>，有效期 <code>7d</code>）调用了 <code>create_child_key</code>。Plaintext 将 56 字符子密钥直接写入 <code>0600</code> 文件而不在 MCP 响应中返回；子代理（<code>ops-bot.ci-runner</code>）仅获得 10 个工具（无 <code>create_child_key</code> 或 <code>create_vault</code>），只能看到自己的 1 条目保险库，并在 31.0 ms 内完成了 <code>run_with_secrets</code>。另外，<code>tidy-bot</code>（<code>--organize</code>）在 <code>plaintext whoami</code> 中显示为 <code>(organizer agent)</code>，即使设置 <code>PLAINTEXT_MCP_REVEAL=1</code> 仍保持盲模式（将 <code>run_with_secrets</code> 作为未知工具拒绝），并在不查看任何密码的前提下运行了 <code>find_duplicates</code>（12.6 ms）和 <code>watchtower</code>（7.5 ms）。</p>
+<p><code>plaintext vault audit Staging</code> 与 <code>plaintext agent activity deploy-bot</code> 按代理和条目记录了每次 <code>list_items (MCP)</code> 和 <code>get_item (MCP)</code> 调用。使用 <code>plaintext agent rm</code> 移除 <code>deploy-bot</code> 或 <code>ops-bot</code> 会轮换 <code>Staging</code> 的密钥，并立即以 HTTP 401 同时拒绝父密钥与子密钥。本次未测试：<code>+ask</code> 交互式收件箱审批、macOS 或 Windows 上的 <code>keychain:</code> 子密钥存储，以及 Claude Desktop 或 Cursor 中的 <code>plaintext-mcp.mcpb</code> 扩展包。</p>
 
 <h2 id="boundary">边界在哪里</h2>
 <p>让机密不出现在模型的回复中，可以防止意外泄露；但对于想要获取机密的模型来说，这并不是一道墙，因为命令可以在打印机密之前先对它进行变换。真正的边界在于智能体账户能读取哪些保险库，所以只给每个智能体它需要的保险库，并设置有效期。智能体的每次读取，以及所有的写入，都记录在保险库的审计日志中（<code>plaintext vault audit Infra</code>）。</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/pl/"}, {"@type": "ListItem", "position": 2, "name": "Dokumentacja", "item": "https://getplaintext.org/pl/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agenci i MCP", "item": "https://getplaintext.org/pl/docs/agents/"}], "inLanguage": "pl"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Daj agentowi AI ograniczony dostęp do jednego sekretu przez MCP w Plaintext", "description": "Utwórz ograniczonego agenta Plaintext, uruchamiaj polecenia przez MCP bez ujawniania haseł, twórz klucze potomne na jeden wpis i uruchamiaj organizatora w trybie ślepym, przetestowano 2026-12-22 na Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/pl/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "pl"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>dokumentacja</b> &middot; agenci i mcp</p>
     <h1 data-calm>Skrypty i agenci AI dostają własne konta</h1>
-    <p data-calm>Agenci to pełnoprawne konta należące do osoby, z dostępem tylko do tych sejfów, które im przydzielisz. Korzystają z sekretów, uruchamiając polecenia ze wstrzykniętymi sekretami, więc wartości nie trafiają przypadkiem do kontekstu modelu ani do transkryptów. Nie jest to jednak mur przeciwko modelowi, który uprze się, by je odczytać; granicę wyznacza to, które sejfy agent może odczytać.</p>
+    <p data-calm>Plaintext daje agentom AI osobne konta z rolami dla każdego sejfu, opcjonalnym zakresem tagów i datą wygaśnięcia, dzięki czemu agent ma wyłącznie klucze do sejfów, które mu udostępnisz. W teście z 2026-12-22 na Plaintext v0.1.12 agent ograniczony tagiem zainicjalizował MCP w 19.6 ms, uruchomił polecenie ze wstrzykniętym i oczyszczonym sekretem w 32.7 ms i został zablokowany przed nieudostępnionymi sejfami.</p>
   </div>
   <nav class="toc" aria-label="Dokumentacja">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Serwer figuruje w oficjalnym MCP Registry jako <code>org.getplaintext/plaintext</code>. Wydania po 0.1.8 zawierają też <code>plaintext-mcp.mcpb</code>, pakiet MCP z wierszem poleceń dla Maca, Windows i Linuksa w środku. Otwórz go w Claude Desktop, a zapyta o adres Twojego serwera i klucz agenta, bez instalowania czegokolwiek innego.</p>
 <p>Uruchomiony bez klucza agenta <code>plaintext mcp</code> nadal wypisuje swoje narzędzia, więc klient może pokazać, co oferuje, a każde wywołanie odpowiada instrukcją, jak ustawić klucz.</p>
+
+<h2 id="tested">Przetestowany przebieg i zmierzone czasy</h2>
+<p>Przetestowano 2026-12-22 na Plaintext v0.1.12 pod Linux x86_64 (statyczne binarki musl <code>plaintext-server</code> i <code>plaintext</code>) wobec lokalnego serwera z dwoma sejfami: <code>Personal</code> i <code>Staging</code> (trzy loginy, jeden z tagiem <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">sprawdzenie</th><th scope="col">wynik (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Sesja właściciela bez TTY</th><td>8.8 ms (kod 1, zablokowano)</td></tr>
+<tr><th scope="row">Inicjalizacja MCP (deploy-bot)</th><td>19.6 ms (12 narzędzi)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (ref. pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + maskowanie</th><td>32.7 ms (jawny, base64, %)</td></tr>
+<tr><th scope="row">Nieudostępniony sejf / tag</th><td>4.0 ms / 13.7 ms (nie znaleziono)</td></tr>
+<tr><th scope="row">create_child_key (1 wpis)</th><td>23.7 ms (plik 0600, 10 narzędzi)</td></tr>
+<tr><th scope="row">Tryb ślepy organizatora</th><td>18 narzędzi (REVEAL=1 zignorowane)</td></tr>
+<tr><th scope="row">agent rm + kaskada potomka</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) otrzymał jednorazowo wyświetlany 56-znakowy klucz <code>ptk_…</code> i udostępnił 12 narzędzi MCP bez <code>read_secret</code> ani narzędzi edycji. <code>list_vaults</code> pokazał wyłącznie <code>Staging</code> (1 wpis), <code>get_item</code> zwrócił <code>pt://Staging/Deploy API/password</code> zamiast wartości, a <code>run_with_secrets</code> wstrzyknął 20-bajtowy sekret do procesu potomnego (zgodny ze skrótem SHA-256), usunął <code>PLAINTEXT_AGENT_KEY</code> ze środowiska potomnego i zastąpił jawne, base64 oraz kodowane procentowo wyjście ciągiem <code>[secret]</code>. Wywołania kierowane do <code>Personal</code> lub nieotagowanego wpisu w <code>Staging</code> kończyły się błędem braku obiektu; zobacz <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">wpis na blogu o maskowaniu wyjścia i granicach sejfów</a>, dlaczego prawdziwą barierą jest zakres sejfu.</p>
+<p>Aby jeszcze bardziej zawęzić dostęp dla pojedynczego zadania, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 narzędzi) wywołał <code>create_child_key</code> dla jednego wpisu (<code>pt://Staging/Deploy API</code>, poziom <code>use</code>, wygaśnięcie <code>7d</code>). Plaintext zapisał 56-znakowy klucz potomny bezpośrednio w pliku <code>0600</code>, nie zwracając go w odpowiedzi MCP; potomek (<code>ops-bot.ci-runner</code>) dostał 10 narzędzi (bez <code>create_child_key</code> i <code>create_vault</code>), widział tylko własny sejf z 1 wpisem i wykonał <code>run_with_secrets</code> w 31.0 ms. Osobno <code>tidy-bot</code> (<code>--organize</code>) zgłosił się jako <code>(organizer agent)</code> w <code>plaintext whoami</code>, utrzymał tryb ślepy nawet przy <code>PLAINTEXT_MCP_REVEAL=1</code> (odrzucając <code>run_with_secrets</code> jako nieznane narzędzie) oraz uruchomił <code>find_duplicates</code> (12.6 ms) i <code>watchtower</code> (7.5 ms) bez dostępu do haseł.</p>
+<p><code>plaintext vault audit Staging</code> i <code>plaintext agent activity deploy-bot</code> zapisały każde wywołanie <code>list_items (MCP)</code> oraz <code>get_item (MCP)</code> z nazwą agenta i wpisu. Usunięcie <code>deploy-bot</code> lub <code>ops-bot</code> poleceniem <code>plaintext agent rm</code> zrotowało klucz <code>Staging</code> i natychmiast odrzuciło zarówno klucz nadrzędny, jak i potomny kodem HTTP 401. Nie uruchomiono w tym teście: interaktywnej akceptacji w skrzynce <code>+ask</code>, zapisu kluczy potomnych przez <code>keychain:</code> na macOS lub Windows ani pakietu <code>plaintext-mcp.mcpb</code> w Claude Desktop lub Cursor.</p>
 
 <h2 id="boundary">Gdzie przebiega granica</h2>
 <p>Trzymanie sekretów z dala od odpowiedzi modelu zapobiega przypadkowym wyciekom; nie jest to mur przeciwko modelowi, który chce zdobyć sekret, bo polecenie może przekształcić sekret przed wypisaniem. Prawdziwą granicą jest to, które sejfy konto agenta może odczytać, więc dawaj każdemu agentowi tylko potrzebne mu sejfy, z datą wygaśnięcia. Każdy odczyt i każdy zapis agenta trafia do dziennika audytu sejfu (<code>plaintext vault audit Infra</code>).</p>

@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/hi/"}, {"@type": "ListItem", "position": 2, "name": "दस्तावेज़", "item": "https://getplaintext.org/hi/docs/"}, {"@type": "ListItem", "position": 3, "name": "एजेंट और MCP", "item": "https://getplaintext.org/hi/docs/agents/"}], "inLanguage": "hi"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintext के साथ MCP पर एआई एजेंट को एक सीक्रेट की सीमित पहुँच दें", "description": "सीमित Plaintext एजेंट बनाएँ, पासवर्ड दिखाए बिना MCP पर कमांड चलाएँ, एक आइटम की चाइल्ड कुंजियाँ बनाएँ और ऑर्गनाइज़र को ब्लाइंड मोड में चलाएँ; 2026-12-22 को Plaintext v0.1.12 के साथ परीक्षित।", "dateModified": "2026-12-22", "url": "https://getplaintext.org/hi/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "hi"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">सीधे सामग्री पर जाएं</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>दस्तावेज़</b> &middot; एजेंट और MCP</p>
     <h1 data-calm>स्क्रिप्ट और AI एजेंटों को उनके अपने खाते मिलते हैं</h1>
-    <p data-calm>एजेंट अपने-आप में पूरे खाते होते हैं, जिनका मालिक कोई व्यक्ति होता है, और उनकी पहुंच सिर्फ़ उन्हीं वॉल्ट तक होती है जो आप उन्हें देते हैं। वे गोपनीय वैल्यू का इस्तेमाल ऐसी कमांड चलाकर करते हैं जिनमें वे वैल्यू इंजेक्ट की जाती हैं, ताकि वे गलती से मॉडल के कॉन्टेक्स्ट या ट्रांसक्रिप्ट में न पहुंचें। यह उन्हें पढ़ने पर तुले मॉडल के सामने कोई दीवार नहीं है; असली सीमा यह है कि एजेंट कौन-से वॉल्ट पढ़ सकता है।</p>
+    <p data-calm>Plaintext एआई एजेंट्स को प्रति-वॉल्ट भूमिकाओं, वैकल्पिक टैग सीमा और समाप्ति अवधि के साथ अलग खाते देता है, ताकि एजेंट के पास केवल उन्हीं वॉल्ट की कुंजियाँ रहें जिन्हें आप उसके साथ साझा करते हैं। 2026-12-22 को Plaintext v0.1.12 के साथ परीक्षण में, टैग-सीमित एजेंट ने 19.6 ms में MCP शुरू किया, 32.7 ms में सीक्रेट इंजेक्ट और साफ़ करके कमांड चलाया, और असाझा वॉल्ट से ब्लॉक रहा।</p>
   </div>
   <nav class="toc" aria-label="दस्तावेज़">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>यह सर्वर आधिकारिक MCP Registry में <code>org.getplaintext/plaintext</code> के नाम से दर्ज है। 0.1.8 के बाद की रिलीज़ में <code>plaintext-mcp.mcpb</code> भी होता है, यानी एक MCP बंडल जिसके अंदर Mac, Windows और Linux के लिए कमांड लाइन है। इसे Claude Desktop में खोलें, तो यह आपके सर्वर का पता और एजेंट की कुंजी पूछता है, और कुछ और इंस्टॉल नहीं करना पड़ता।</p>
 <p>एजेंट कुंजी के बिना शुरू होने पर भी <code>plaintext mcp</code> अपने टूल की सूची दिखाता है, ताकि क्लाइंट बता सके कि यह क्या-क्या देता है, और हर कॉल का जवाब यह बताता है कि कुंजी कैसे सेट करें।</p>
+
+<h2 id="tested">परीक्षित चरण और मापे गए आँकड़े</h2>
+<p>2026-12-22 को Linux x86_64 पर Plaintext v0.1.12 (स्टैटिक musl बाइनरी <code>plaintext-server</code> और <code>plaintext</code>) के साथ एक लोकल सर्वर पर परीक्षण किया गया जिसमें दो वॉल्ट थे: <code>Personal</code> और <code>Staging</code> (तीन लॉगिन, जिनमें एक पर <code>deploy</code> टैग था)।</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">जाँच</th><th scope="col">मापा गया (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">नॉन-TTY ओनर सत्र</th><td>8.8 ms (एग्जिट 1, ब्लॉक)</td></tr>
+<tr><th scope="row">MCP प्रारंभ (deploy-bot)</th><td>19.6 ms (12 टूल)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt:// संदर्भ)</td></tr>
+<tr><th scope="row">run_with_secrets + स्क्रबिंग</th><td>32.7 ms (सादा, base64, %)</td></tr>
+<tr><th scope="row">असाझा वॉल्ट / टैग</th><td>4.0 ms / 13.7 ms (नहीं मिला)</td></tr>
+<tr><th scope="row">create_child_key (1 आइटम)</th><td>23.7 ms (0600 फ़ाइल, 10 टूल)</td></tr>
+<tr><th scope="row">ऑर्गनाइज़र ब्लाइंड मोड</th><td>18 टूल (REVEAL=1 अनदेखा)</td></tr>
+<tr><th scope="row">agent rm + चाइल्ड निरस्तीकरण</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) को एक बार दिखने वाली 56-अक्षर की <code>ptk_…</code> कुंजी मिली और उसने <code>read_secret</code> या एडिट टूल के बिना 12 MCP टूल दिखाए। <code>list_vaults</code> ने केवल <code>Staging</code> (1 आइटम) दिखाया, <code>get_item</code> ने मान के बजाय <code>pt://Staging/Deploy API/password</code> लौटाया, और <code>run_with_secrets</code> ने 20-बाइट सीक्रेट को चाइल्ड प्रोसेस में इंजेक्ट किया (SHA-256 डाइजेस्ट मेल खाया), चाइल्ड एनवायरनमेंट से <code>PLAINTEXT_AGENT_KEY</code> हटाया और सादे, base64 व प्रतिशत-एन्कोडेड आउटपुट को <code>[secret]</code> से बदला। <code>Personal</code> या <code>Staging</code> के बिना टैग वाले आइटम के कॉल नहीं मिला कहकर विफल हुए; वॉल्ट सीमा ही असली सुरक्षा दीवार क्यों है, इसके लिए <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">आउटपुट स्क्रबिंग और वॉल्ट सीमाओं पर ब्लॉग पोस्ट</a> देखें।</p>
+<p>एक ही काम के लिए पहुँच और सीमित करने हेतु, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 टूल) ने एक आइटम (<code>pt://Staging/Deploy API</code>, स्तर <code>use</code>, अवधि <code>7d</code>) के लिए <code>create_child_key</code> चलाया। Plaintext ने चाइल्ड की 56-अक्षर की कुंजी MCP आउटपुट में दिखाए बिना सीधे <code>0600</code> फ़ाइल में लिखी; चाइल्ड (<code>ops-bot.ci-runner</code>) को 10 टूल मिले (<code>create_child_key</code> या <code>create_vault</code> नहीं), उसे केवल अपना 1-आइटम वॉल्ट दिखा और उसने 31.0 ms में <code>run_with_secrets</code> चलाया। अलग से, <code>tidy-bot</code> (<code>--organize</code>) ने <code>plaintext whoami</code> में <code>(organizer agent)</code> दिखाया, <code>PLAINTEXT_MCP_REVEAL=1</code> के बावजूद ब्लाइंड मोड बनाए रखा (<code>run_with_secrets</code> को अज्ञात टूल बताकर रोका), और बिना कोई पासवर्ड देखे <code>find_duplicates</code> (12.6 ms) व <code>watchtower</code> (7.5 ms) चलाए।</p>
+<p><code>plaintext vault audit Staging</code> और <code>plaintext agent activity deploy-bot</code> ने प्रत्येक <code>list_items (MCP)</code> और <code>get_item (MCP)</code> कॉल को एजेंट और आइटम के अनुसार दर्ज किया। <code>plaintext agent rm</code> से <code>deploy-bot</code> या <code>ops-bot</code> हटाने पर <code>Staging</code> की कुंजी रोटेट हुई और पैरेंट व चाइल्ड दोनों कुंजियाँ तुरंत HTTP 401 के साथ अस्वीकार हो गईं। इस परीक्षण में नहीं चलाया गया: <code>+ask</code> इंटरैक्टिव इनबॉक्स स्वीकृति, macOS या Windows पर <code>keychain:</code> चाइल्ड-की स्टोरेज और Claude Desktop या Cursor में <code>plaintext-mcp.mcpb</code> बंडल।</p>
 
 <h2 id="boundary">सीमा कहां है</h2>
 <p>गोपनीय वैल्यू को मॉडल के जवाबों से बाहर रखने से गलती से होने वाले लीक रुकते हैं; यह किसी गोपनीय वैल्यू को पाना चाहने वाले मॉडल के सामने दीवार नहीं है, क्योंकि कोई कमांड गोपनीय वैल्यू को प्रिंट करने से पहले उसे बदल सकती है। असली सीमा यह है कि एजेंट खाता कौन-से वॉल्ट पढ़ सकता है, इसलिए हर एजेंट को सिर्फ़ वही वॉल्ट दें जिनकी उसे ज़रूरत है, और मियाद के साथ दें। एजेंट की हर रीड और हर बदलाव वॉल्ट के ऑडिट लॉग में दर्ज होता है (<code>plaintext vault audit Infra</code>)।</p>

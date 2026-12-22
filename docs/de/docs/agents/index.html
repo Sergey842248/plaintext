@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/de/"}, {"@type": "ListItem", "position": 2, "name": "Doku", "item": "https://getplaintext.org/de/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agenten und MCP", "item": "https://getplaintext.org/de/docs/agents/"}], "inLanguage": "de"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Einem KI-Agenten mit Plaintext begrenzten Zugriff auf ein Secret über MCP geben", "description": "Erstelle einen begrenzten Plaintext-Agenten, führe Befehle über MCP ohne Passwort-Offenlegung aus, erstelle Kindschlüssel für einzelne Einträge und betreibe einen Organizer blind, getestet am 2026-12-22 mit Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/de/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "de"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>doku</b> &middot; agenten und mcp</p>
     <h1 data-calm>Skripte und KI-Agenten bekommen eigene Konten</h1>
-    <p data-calm>Agenten sind vollwertige Konten, die einer Person gehören und nur auf die Tresore zugreifen können, die du ihnen gibst. Sie nutzen Geheimnisse, indem sie Befehle ausführen, in die die Geheimnisse eingesetzt werden, damit die Werte nicht versehentlich im Kontext oder in den Transkripten des Modells landen. Das ist keine Mauer gegen ein Modell, das es darauf anlegt, sie zu lesen: Die Grenze ist, welche Tresore der Agent lesen kann.</p>
+    <p data-calm>Plaintext gibt KI-Agenten eigene Konten mit Rollen pro Tresor, optionalen Tag-Bereichen und Ablaufdatum, sodass ein Agent nur Schlüssel für die mit ihm geteilten Tresore besitzt. Am 2026-12-22 mit Plaintext v0.1.12 getestet, initialisierte ein Tag-beschränkter Agent MCP in 19.6 ms, führte einen Befehl mit injiziertem und bereinigtem Secret in 32.7 ms aus und wurde von nicht geteilten Tresoren ausgeschlossen.</p>
   </div>
   <nav class="toc" aria-label="Doku">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Der Server ist in der offiziellen MCP Registry als <code>org.getplaintext/plaintext</code> gelistet. Releases nach 0.1.8 enthalten außerdem <code>plaintext-mcp.mcpb</code>, ein MCP-Bundle, in dem die Kommandozeile für Mac, Windows und Linux steckt. Öffne es in Claude Desktop, dann fragt es nach der Adresse deines Servers und dem Schlüssel des Agenten, und du musst nichts weiter installieren.</p>
 <p>Auch ohne Agentenschlüssel gestartet listet <code>plaintext mcp</code> seine Tools auf, damit ein Client zeigen kann, was es anbietet, und jeder Aufruf antwortet mit einer Anleitung, wie man den Schlüssel setzt.</p>
+
+<h2 id="tested">Getesteter Ablauf und Messwerte</h2>
+<p>Getestet am 2026-12-22 mit Plaintext v0.1.12 unter Linux x86_64 (statische musl-Binärdateien <code>plaintext-server</code> und <code>plaintext</code>) gegen einen lokalen Server mit zwei Tresoren: <code>Personal</code> und <code>Staging</code> (drei Logins, eines mit dem Tag <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">Prüfung</th><th scope="col">gemessen (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Eigentümer-Sitzung ohne TTY</th><td>8.8 ms (Exit 1, blockiert)</td></tr>
+<tr><th scope="row">MCP-Initialisierung (deploy-bot)</th><td>19.6 ms (12 Werkzeuge)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt://-Referenz)</td></tr>
+<tr><th scope="row">run_with_secrets + Bereinigung</th><td>32.7 ms (Klartext, base64, %)</td></tr>
+<tr><th scope="row">Nicht geteilter Tresor / Tag</th><td>4.0 ms / 13.7 ms (nicht gefunden)</td></tr>
+<tr><th scope="row">create_child_key (1 Eintrag)</th><td>23.7 ms (0600-Datei, 10 Werkzeuge)</td></tr>
+<tr><th scope="row">Blinder Organizer-Modus</th><td>18 Werkzeuge (REVEAL=1 ignoriert)</td></tr>
+<tr><th scope="row">agent rm + Kind-Kaskade</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) erhielt einen einmalig angezeigten 56-Zeichen-Schlüssel <code>ptk_…</code> und stellte 12 MCP-Werkzeuge ohne <code>read_secret</code> oder Bearbeitungswerkzeuge bereit. <code>list_vaults</code> zeigte nur <code>Staging</code> (1 Eintrag), <code>get_item</code> gab <code>pt://Staging/Deploy API/password</code> statt des Werts zurück, und <code>run_with_secrets</code> injizierte das 20-Byte-Secret in den Kindprozess (passend zum SHA-256-Hash), entfernte <code>PLAINTEXT_AGENT_KEY</code> aus dessen Umgebung und ersetzte Klartext-, base64- sowie prozentkodierte Ausgaben durch <code>[secret]</code>. Aufrufe auf <code>Personal</code> oder einen Eintrag ohne Tag in <code>Staging</code> schlugen als nicht gefunden fehl; warum die Tresorgrenze die eigentliche Barriere ist, erklärt der <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">Blogbeitrag über Output-Scrubbing und Tresorgrenzen</a>.</p>
+<p>Um den Zugriff für einen einzelnen Job weiter einzuschränken, rief <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 Werkzeuge) <code>create_child_key</code> für einen Eintrag auf (<code>pt://Staging/Deploy API</code>, Stufe <code>use</code>, Ablauf <code>7d</code>). Plaintext schrieb den 56-Zeichen-Kindschlüssel direkt in eine <code>0600</code>-Datei, ohne ihn in der MCP-Ausgabe anzuzeigen; das Kind (<code>ops-bot.ci-runner</code>) erhielt 10 Werkzeuge (ohne <code>create_child_key</code> oder <code>create_vault</code>), sah nur seinen eigenen 1-Eintrag-Tresor und führte <code>run_with_secrets</code> in 31.0 ms aus. Davon getrennt meldete sich <code>tidy-bot</code> (<code>--organize</code>) in <code>plaintext whoami</code> als <code>(organizer agent)</code>, blieb selbst mit <code>PLAINTEXT_MCP_REVEAL=1</code> im blinden Modus (und lehnte <code>run_with_secrets</code> als unbekanntes Werkzeug ab) und führte <code>find_duplicates</code> (12.6 ms) sowie <code>watchtower</code> (7.5 ms) aus, ohne ein Passwort zu sehen.</p>
+<p><code>plaintext vault audit Staging</code> und <code>plaintext agent activity deploy-bot</code> protokollierten jeden <code>list_items (MCP)</code>- und <code>get_item (MCP)</code>-Aufruf nach Agent und Eintrag. Das Entfernen von <code>deploy-bot</code> oder <code>ops-bot</code> mit <code>plaintext agent rm</code> rotierte den Schlüssel von <code>Staging</code> und wies sowohl den Eltern- als auch den Kindschlüssel sofort mit HTTP 401 ab. In diesem Test nicht ausgeführt: interaktive Posteingangs-Freigabe mit <code>+ask</code>, <code>keychain:</code>-Speicherung von Kindschlüsseln unter macOS oder Windows sowie das <code>plaintext-mcp.mcpb</code>-Bundle in Claude Desktop oder Cursor.</p>
 
 <h2 id="boundary">Wo die Grenze liegt</h2>
 <p>Geheimnisse aus den Antworten des Modells herauszuhalten verhindert versehentliche Lecks. Es ist aber keine Mauer gegen ein Modell, das ein Geheimnis haben will, denn ein Befehl kann ein Geheimnis umwandeln, bevor er es ausgibt. Die eigentliche Grenze ist, welche Tresore das Agentenkonto lesen kann. Gib jedem Agenten also nur die Tresore, die er braucht, mit Ablaufdatum. Jeder Lesezugriff und jeder Schreibvorgang eines Agenten steht im Audit-Log des Tresors (<code>plaintext vault audit Infra</code>).</p>

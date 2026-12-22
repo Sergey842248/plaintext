@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ru/"}, {"@type": "ListItem", "position": 2, "name": "Документация", "item": "https://getplaintext.org/ru/docs/"}, {"@type": "ListItem", "position": 3, "name": "Агенты и MCP", "item": "https://getplaintext.org/ru/docs/agents/"}], "inLanguage": "ru"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Как выдать ИИ-агенту ограниченный доступ к одному секрету через MCP в Plaintext", "description": "Создайте ограниченного агента Plaintext, запускайте команды через MCP без раскрытия паролей, выпускайте дочерние ключи на одну запись и запускайте организатор в слепом режиме; проверено 2026-12-22 на Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/ru/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "ru"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>документация</b> &middot; агенты и mcp</p>
     <h1 data-calm>Скрипты и ИИ-агенты получают собственные аккаунты</h1>
-    <p data-calm>Агенты — полноценные аккаунты, которые принадлежат человеку и имеют доступ только к тем сейфам, которые вы им дали. Они пользуются секретами, запуская команды с подставленными секретами, поэтому значения не попадают случайно в контекст модели или в журналы диалогов. Это не стена против модели, которая твердо решила их прочитать: граница проходит по тому, какие сейфы агент может читать.</p>
+    <p data-calm>Plaintext выдаёт ИИ-агентам отдельные учётные записи с ролями на уровне хранилищ, опциональными ограничениями по тегам и сроком действия, поэтому у агента есть ключи только от тех хранилищ, которыми вы с ним поделились. В тесте от 2026-12-22 на Plaintext v0.1.12 агент с ограничением по тегу инициализировал MCP за 19.6 ms, выполнил команду с подстановкой и очисткой секрета за 32.7 ms и получил отказ на неразделённых хранилищах.</p>
   </div>
   <nav class="toc" aria-label="Документация">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Сервер внесен в официальный MCP Registry как <code>org.getplaintext/plaintext</code>. Релизы после 0.1.8 также включают <code>plaintext-mcp.mcpb</code> — MCP-пакет, внутри которого есть командная строка для Mac, Windows и Linux. Откройте его в Claude Desktop, и он спросит адрес вашего сервера и ключ агента, а больше ничего устанавливать не нужно.</p>
 <p>Если запустить <code>plaintext mcp</code> без ключа агента, он все равно перечисляет свои инструменты, чтобы клиент мог показать, что он предлагает, а на каждый вызов отвечает, как задать ключ.</p>
+
+<h2 id="tested">Проверенный сценарий и замеры</h2>
+<p>Проверено 2026-12-22 на Plaintext v0.1.12 под Linux x86_64 (статические musl-бинарники <code>plaintext-server</code> и <code>plaintext</code>) на локальном сервере с двумя хранилищами: <code>Personal</code> и <code>Staging</code> (три записи, одна с тегом <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">проверка</th><th scope="col">замер (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Сессия владельца без TTY</th><td>8.8 ms (код 1, заблокировано)</td></tr>
+<tr><th scope="row">Инициализация MCP (deploy-bot)</th><td>19.6 ms (12 инструментов)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (ссылка pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + очистка</th><td>32.7 ms (текст, base64, %)</td></tr>
+<tr><th scope="row">Чужое хранилище / тег</th><td>4.0 ms / 13.7 ms (не найдено)</td></tr>
+<tr><th scope="row">create_child_key (1 запись)</th><td>23.7 ms (файл 0600, 10 инструментов)</td></tr>
+<tr><th scope="row">Слепой режим организатора</th><td>18 инструментов (REVEAL=1 проигнорирован)</td></tr>
+<tr><th scope="row">agent rm + каскад на дочерний ключ</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) получил однократно показанный 56-символьный ключ <code>ptk_…</code> и предоставил 12 MCP-инструментов без <code>read_secret</code> и инструментов редактирования. <code>list_vaults</code> показал только <code>Staging</code> (1 запись), <code>get_item</code> вернул <code>pt://Staging/Deploy API/password</code> вместо значения, а <code>run_with_secrets</code> передал 20-байтный секрет в дочерний процесс (хеш SHA-256 совпал), удалил <code>PLAINTEXT_AGENT_KEY</code> из его окружения и заменил открытый, base64- и процентно-кодированный вывод на <code>[secret]</code>. Запросы к <code>Personal</code> и к записи без тега в <code>Staging</code> завершились ошибкой «не найдено»; почему настоящей границей остаётся область хранилища, читайте в <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">посте в блоге об очистке вывода и границах хранилищ</a>.</p>
+<p>Чтобы дополнительно сузить доступ для одной задачи, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 инструментов) вызвал <code>create_child_key</code> для одной записи (<code>pt://Staging/Deploy API</code>, уровень <code>use</code>, срок <code>7d</code>). Plaintext записал 56-символьный дочерний ключ прямо в файл <code>0600</code>, не возвращая его в ответ MCP; дочерний агент (<code>ops-bot.ci-runner</code>) получил 10 инструментов (без <code>create_child_key</code> и <code>create_vault</code>), видел только собственное хранилище из 1 записи и выполнил <code>run_with_secrets</code> за 31.0 ms. Отдельно <code>tidy-bot</code> (<code>--organize</code>) отобразился как <code>(organizer agent)</code> в <code>plaintext whoami</code>, сохранил слепой режим даже при <code>PLAINTEXT_MCP_REVEAL=1</code> (отклонив <code>run_with_secrets</code> как неизвестный инструмент) и выполнил <code>find_duplicates</code> (12.6 ms) и <code>watchtower</code> (7.5 ms), не видя ни одного пароля.</p>
+<p><code>plaintext vault audit Staging</code> и <code>plaintext agent activity deploy-bot</code> зафиксировали каждый вызов <code>list_items (MCP)</code> и <code>get_item (MCP)</code> с указанием агента и записи. Удаление <code>deploy-bot</code> или <code>ops-bot</code> командой <code>plaintext agent rm</code> сменило ключ <code>Staging</code> и мгновенно отклонило и родительский, и дочерний ключи с HTTP 401. В этом тесте не запускались: интерактивное подтверждение во входящих <code>+ask</code>, сохранение дочерних ключей в <code>keychain:</code> на macOS или Windows и пакет <code>plaintext-mcp.mcpb</code> в Claude Desktop или Cursor.</p>
 
 <h2 id="boundary">Где проходит граница</h2>
 <p>То, что секреты не попадают в ответы модели, защищает от случайных утечек, но это не стена против модели, которой нужен секрет, ведь команда может преобразовать секрет перед выводом. Настоящая граница — то, какие сейфы может читать аккаунт агента, поэтому давайте каждому агенту только нужные ему сейфы и со сроком действия. Каждое чтение агентом и каждое изменение попадают в журнал аудита сейфа (<code>plaintext vault audit Infra</code>).</p>

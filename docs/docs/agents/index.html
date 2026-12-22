@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://getplaintext.org/docs/"}, {"@type": "ListItem", "position": 3, "name": "Agents and MCP", "item": "https://getplaintext.org/docs/agents/"}], "inLanguage": "en"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Give an AI agent scoped access to one secret over MCP with Plaintext", "description": "Create a scoped Plaintext agent, run commands over MCP without exposing passwords, mint one-item child keys and run an organizer blind, tested on 2026-12-22 with Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "en"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -98,7 +101,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>docs</b> &middot; agents and mcp</p>
     <h1 data-calm>Scripts and AI agents get accounts of their own</h1>
-    <p data-calm>Agents are first-class accounts owned by a person, with access to only the vaults you give them. They use secrets by running commands with the secrets injected, so the values don't end up in the model's context or transcripts by accident. That is not a wall against a model set on reading them; the boundary is which vaults the agent can read.</p>
+    <p data-calm>Plaintext gives AI agents their own accounts with per-vault roles, optional tag scopes and expiry, so an agent only ever holds keys for the vaults you share with it. Tested on 2026-12-22 with Plaintext v0.1.12, a tag-scoped agent initialized MCP in 19.6 ms, ran a command with its secret injected and scrubbed in 32.7 ms, and was blocked from unshared vaults.</p>
   </div>
   <nav class="toc" aria-label="Docs">
     <ol>
@@ -159,6 +162,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>The server is listed in the official MCP Registry as <code>org.getplaintext/plaintext</code>. Releases after 0.1.8 also carry <code>plaintext-mcp.mcpb</code>, an MCP bundle with the command line for Mac, Windows and Linux inside. Open it in Claude Desktop and it asks for your server's address and the agent's key, with nothing else to install.</p>
 <p>Started without an agent key, <code>plaintext mcp</code> still lists its tools, so a client can show what it offers, and every call answers with how to set the key.</p>
+
+<h2 id="tested">Tested walkthrough and measured numbers</h2>
+<p>Tested on 2026-12-22 with Plaintext v0.1.12 on Linux x86_64 (static musl binaries <code>plaintext-server</code> and <code>plaintext</code>) against a local server holding two vaults: <code>Personal</code> and <code>Staging</code> (three logins, one tagged <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">check</th><th scope="col">measured (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Non-TTY owner session</th><td>8.8 ms (exit 1, blocked)</td></tr>
+<tr><th scope="row">MCP initialize (deploy-bot)</th><td>19.6 ms (12 tools)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt:// ref)</td></tr>
+<tr><th scope="row">run_with_secrets + scrub</th><td>32.7 ms (plain, base64, %)</td></tr>
+<tr><th scope="row">Unshared vault / tag</th><td>4.0 ms / 13.7 ms (not found)</td></tr>
+<tr><th scope="row">create_child_key (1 item)</th><td>23.7 ms (0600 file, 10 tools)</td></tr>
+<tr><th scope="row">Organizer blind mode</th><td>18 tools (REVEAL=1 ignored)</td></tr>
+<tr><th scope="row">agent rm + child cascade</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) got a 56-character <code>ptk_…</code> key shown once and exposed 12 MCP tools without <code>read_secret</code> or edit tools. <code>list_vaults</code> listed only <code>Staging</code> (1 item), <code>get_item</code> returned <code>pt://Staging/Deploy API/password</code> instead of the value, and <code>run_with_secrets</code> injected the 20-byte secret into the child process (matching its SHA-256 digest), stripped <code>PLAINTEXT_AGENT_KEY</code> from the child environment and replaced plain, base64 and percent-encoded output with <code>[secret]</code>. Calls targeting <code>Personal</code> or an untagged item in <code>Staging</code> failed as not found; see the <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">blog post on output scrubbing and vault boundaries</a> for why vault scope is the real wall.</p>
+<p>To narrow access further for a single job, <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 tools) called <code>create_child_key</code> for one item (<code>pt://Staging/Deploy API</code>, level <code>use</code>, expiry <code>7d</code>). Plaintext wrote the child's 56-character key straight to a <code>0600</code> file without returning it in the MCP output; the child (<code>ops-bot.ci-runner</code>) received 10 tools (no <code>create_child_key</code> or <code>create_vault</code>), saw only its own 1-item vault and ran <code>run_with_secrets</code> in 31.0 ms. Separately, <code>tidy-bot</code> (<code>--organize</code>) reported as <code>(organizer agent)</code> in <code>plaintext whoami</code>, kept blind mode even with <code>PLAINTEXT_MCP_REVEAL=1</code> (refusing <code>run_with_secrets</code> as an unknown tool), and ran <code>find_duplicates</code> (12.6 ms) and <code>watchtower</code> (7.5 ms) without seeing a password.</p>
+<p><code>plaintext vault audit Staging</code> and <code>plaintext agent activity deploy-bot</code> recorded each <code>list_items (MCP)</code> and <code>get_item (MCP)</code> call by agent and item. Removing <code>deploy-bot</code> or <code>ops-bot</code> with <code>plaintext agent rm</code> rotated <code>Staging</code>'s key and rejected both the parent and its child key at once with HTTP 401. Not run in this test: <code>+ask</code> interactive inbox approval, <code>keychain:</code> child-key storage on macOS or Windows and the <code>plaintext-mcp.mcpb</code> bundle inside Claude Desktop or Cursor.</p>
 
 <h2 id="boundary">Where the boundary is</h2>
 <p>Keeping secrets out of the model's replies prevents leaks by accident; it is not a wall against a model that wants a secret, because a command can transform a secret before printing it. The real boundary is which vaults the agent account can read, so give each agent only the vaults it needs, with an expiry. Every agent read and every write is in the vault's audit log (<code>plaintext vault audit Infra</code>).</p>

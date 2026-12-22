@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/ar/"}, {"@type": "ListItem", "position": 2, "name": "المستندات", "item": "https://getplaintext.org/ar/docs/"}, {"@type": "ListItem", "position": 3, "name": "الوكلاء وMCP", "item": "https://getplaintext.org/ar/docs/agents/"}], "inLanguage": "ar"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "امنح وكيل ذكاء اصطناعي وصولاً مقيّداً إلى سر واحد عبر MCP مع Plaintext", "description": "أنشئ وكيل Plaintext مقيّداً، ونفّذ أوامر عبر MCP دون كشف كلمات المرور، وأنشئ مفاتيح فرعية لعنصر واحد وشغّل منظّماً في الوضع الأعمى، تم اختباره في 2026-12-22 مع Plaintext v0.1.12.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/ar/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "ar"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">الانتقال إلى المحتوى</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>المستندات</b> &middot; الوكلاء وMCP</p>
     <h1 data-calm>السكربتات ووكلاء الذكاء الاصطناعي يحصلون على حسابات خاصة بهم</h1>
-    <p data-calm>الوكلاء حسابات حقيقية قائمة بذاتها يملكها شخص ما، ولا تصل إلا إلى الخزنات التي تمنحها لها. وهي تستخدم الأسرار بتشغيل أوامر تُحقن فيها الأسرار، فلا تنتهي القيم في سياق النموذج أو في سجلات المحادثات عن غير قصد. لكن ذلك ليس جدارًا أمام نموذج مصمّم على قراءتها؛ فالحدّ الفاصل هو الخزنات التي يستطيع الوكيل قراءتها.</p>
+    <p data-calm>يمنح Plaintext وكلاء الذكاء الاصطناعي حساباتهم الخاصة بأدوار لكل خزنة ونطاقات وسوم اختيارية وتاريخ انتهاء صلاحية، بحيث لا يحمل الوكيل سوى مفاتيح الخزنات التي تشاركها معه. في اختبار يوم 2026-12-22 مع Plaintext v0.1.12، هيّأ وكيل مقيّد بالوسوم خادم MCP خلال 19.6 ms، ونفّذ أمراً مع حقن السر وتنقية المخرجات خلال 32.7 ms، ومُنع من الوصول إلى الخزنات غير المشتركة.</p>
   </div>
   <nav class="toc" aria-label="المستندات">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>الخادم مُدرج في سجل MCP الرسمي باسم <code>org.getplaintext/plaintext</code>. وتتضمن الإصدارات التالية لـ 0.1.8 أيضًا <code>plaintext-mcp.mcpb</code>، وهي حزمة MCP تضم سطر الأوامر لـ Mac وWindows وLinux. افتحها في Claude Desktop فتطلب منك عنوان خادمك ومفتاح الوكيل، دون أي شيء آخر للتثبيت.</p>
 <p>حين يُشغَّل <code>plaintext mcp</code> دون مفتاح وكيل، يظل يسرد أدواته، ليتمكن التطبيق من عرض ما يقدّمه، ويردّ على كل استدعاء بشرح طريقة ضبط المفتاح.</p>
+
+<h2 id="tested">تجربة عملية مُختبَرة وأرقام مقاسة</h2>
+<p>تم الاختبار في 2026-12-22 باستخدام Plaintext v0.1.12 على Linux x86_64 (ملفات musl الثابتة <code>plaintext-server</code> و<code>plaintext</code>) على خادم محلي يضم خزنتين: <code>Personal</code> و<code>Staging</code> (ثلاث بيانات دخول، إحداها موسومة بـ <code>deploy</code>).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">الفحص</th><th scope="col">المُقاس (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">جلسة المالك دون طرفية (Non-TTY)</th><td>8.8 ms (خروج 1، محظور)</td></tr>
+<tr><th scope="row">تهيئة MCP (deploy-bot)</th><td>19.6 ms (12 أداة)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (مرجع pt://)</td></tr>
+<tr><th scope="row">run_with_secrets + تنقية</th><td>32.7 ms (نصي، base64، %)</td></tr>
+<tr><th scope="row">خزنة أو وسم غير مشترك</th><td>4.0 ms / 13.7 ms (غير موجود)</td></tr>
+<tr><th scope="row">create_child_key (عنصر 1)</th><td>23.7 ms (ملف 0600، 10 أدوات)</td></tr>
+<tr><th scope="row">الوضع الأعمى للمنظّم</th><td>18 أداة (تم تجاهل REVEAL=1)</td></tr>
+<tr><th scope="row">agent rm + إلغاء الوكيل الفرعي</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p>حصل <code>deploy-bot</code> (<code>Staging:use:deploy</code>) على مفتاح <code>ptk_…</code> من 56 حرفاً يُعرض مرة واحدة وأتاح 12 أداة MCP دون <code>read_secret</code> أو أدوات التعديل. أعاد <code>list_vaults</code> خزنة <code>Staging</code> فقط (عنصر 1)، وأعاد <code>get_item</code> المرجع <code>pt://Staging/Deploy API/password</code> بدلاً من القيمة، وحقن <code>run_with_secrets</code> السر البالغ 20 بايت في العملية الفرعية (مطابقاً لبصمة SHA-256 الخاصة به)، وأزال <code>PLAINTEXT_AGENT_KEY</code> من بيئة العملية الفرعية واستبدل المخرجات النصية وbase64 والترميز النسبي بـ <code>[secret]</code>. فشلت الاستدعاءات الموجهة إلى <code>Personal</code> أو إلى عنصر غير موسوم في <code>Staging</code> برسالة غير موجود؛ راجع <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">مقال المدونة حول تنقية المخرجات وحدود الخزنات</a> لمعرفة سبب كون نطاق الخزنة هو الحاجز الحقيقي.</p>
+<p>لتضييق الصلاحيات أكثر لمهمة واحدة، استدعى <code>ops-bot</code> (<code>Staging:use+edit</code>، 18 أداة) الأداة <code>create_child_key</code> لعنصر واحد (<code>pt://Staging/Deploy API</code>، مستوى <code>use</code>، صلاحية <code>7d</code>). كتب Plaintext مفتاح الوكيل الفرعي المكوّن من 56 حرفاً مباشرة في ملف بصلاحيات <code>0600</code> دون إعادته في مخرجات MCP؛ وحصل الوكيل الفرعي (<code>ops-bot.ci-runner</code>) على 10 أدوات (دون <code>create_child_key</code> أو <code>create_vault</code>)، ولم يرَ سوى خزنته ذات العنصر 1 ونفّذ <code>run_with_secrets</code> خلال 31.0 ms. وبشكل منفصل، ظهر <code>tidy-bot</code> (<code>--organize</code>) بصفة <code>(organizer agent)</code> في <code>plaintext whoami</code>، وحافظ على الوضع الأعمى حتى مع <code>PLAINTEXT_MCP_REVEAL=1</code> (رافضاً <code>run_with_secrets</code> كأداة غير معروفة)، ونفّذ <code>find_duplicates</code> (12.6 ms) و<code>watchtower</code> (7.5 ms) دون رؤية أي كلمة مرور.</p>
+<p>سجّل كل من <code>plaintext vault audit Staging</code> و<code>plaintext agent activity deploy-bot</code> كل استدعاء لـ <code>list_items (MCP)</code> و<code>get_item (MCP)</code> حسب الوكيل والعنصر. أدت إزالة <code>deploy-bot</code> أو <code>ops-bot</code> عبر <code>plaintext agent rm</code> إلى تدوير مفتاح <code>Staging</code> ورفض كل من المفتاح الرئيسي والفرعي فوراً برمز HTTP 401. لم يُختبَر في هذه الجولة: موافقة صندوق الوارد التفاعلية <code>+ask</code>، وتخزين مفتاح الوكيل الفرعي عبر <code>keychain:</code> على macOS أو Windows، وحزمة <code>plaintext-mcp.mcpb</code> داخل Claude Desktop أو Cursor.</p>
 
 <h2 id="boundary">أين يقع الحدّ الفاصل</h2>
 <p>إبقاء الأسرار خارج ردود النموذج يمنع تسرّبها عن غير قصد؛ لكنه ليس جدارًا أمام نموذج يريد سرًّا، لأن الأمر يستطيع تحويل السر قبل طباعته. الحدّ الحقيقي هو الخزنات التي يستطيع حساب الوكيل قراءتها، لذا لا تمنح كل وكيل إلا الخزنات التي يحتاجها، مع تاريخ انتهاء. وكل قراءة وكل كتابة يجريها الوكيل مسجّلة في سجل تدقيق الخزنة (<code>plaintext vault audit Infra</code>).</p>

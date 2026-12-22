@@ -79,6 +79,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Plaintext", "item": "https://getplaintext.org/tr/"}, {"@type": "ListItem", "position": 2, "name": "Belgeler", "item": "https://getplaintext.org/tr/docs/"}, {"@type": "ListItem", "position": 3, "name": "Ajanlar ve MCP", "item": "https://getplaintext.org/tr/docs/agents/"}], "inLanguage": "tr"}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Plaintext ile bir yapay zekâ ajanına MCP üzerinden tek bir sırra sınırlı erişim verin", "description": "Sınırlı bir Plaintext ajanı oluşturun, parolaları açığa çıkarmadan MCP üzerinden komut çalıştırın, tek öğelik alt anahtarlar üretin ve bir düzenleyiciyi kör modda çalıştırın; 2026-12-22 tarihinde Plaintext v0.1.12 ile test edildi.", "dateModified": "2026-12-22", "url": "https://getplaintext.org/tr/docs/agents/", "author": {"@type": "Person", "name": "Nikita Kolmogorov", "url": "https://borodutch.com"}, "inLanguage": "tr"}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">İçeriğe geç</a>
@@ -95,7 +98,7 @@
   <div class="dochead">
     <p class="kicker" data-calm><b>belgeler</b> &middot; ajanlar ve mcp</p>
     <h1 data-calm>Betikler ve yapay zekâ ajanları kendi hesaplarını alır</h1>
-    <p data-calm>Ajanlar, bir kişiye ait tam teşekküllü hesaplardır ve yalnızca onlara verdiğiniz kasalara erişebilir. Sırları, komutları sırlar enjekte edilmiş halde çalıştırarak kullanırlar; böylece değerler yanlışlıkla modelin bağlamına ya da dökümlerine düşmez. Bu, sırları okumaya kararlı bir modele karşı bir duvar değildir; sınır, ajanın hangi kasaları okuyabildiğidir.</p>
+    <p data-calm>Plaintext, yapay zekâ ajanlarına kasa başına roller, isteğe bağlı etiket kapsamları ve son kullanma tarihiyle kendi hesaplarını verir; böylece bir ajan yalnızca paylaştığınız kasaların anahtarlarını tutar. 2026-12-22 tarihinde Plaintext v0.1.12 ile test edildiğinde etiketle sınırlandırılmış bir ajan MCP'yi 19.6 ms içinde başlattı, sırrı enjekte edip çıktıyı temizleyerek 32.7 ms içinde komut çalıştırdı ve paylaşılmayan kasalardan engellendi.</p>
   </div>
   <nav class="toc" aria-label="Belgeler">
     <ol>
@@ -156,6 +159,29 @@ plaintext inject -i config.tpl -o config.yml       <span class="c"># {{ pt://Inf
 }</code></pre>
 <p>Sunucu, resmî MCP Registry’de <code>org.getplaintext/plaintext</code> adıyla listelenir. 0.1.8’den sonraki sürümler ayrıca, içinde Mac, Windows ve Linux için komut satırı bulunan bir MCP paketi olan <code>plaintext-mcp.mcpb</code> dosyasını da içerir. Dosyayı Claude Desktop’ta açın; sunucunuzun adresini ve ajanın anahtarını sorar, başka bir şey kurmanız gerekmez.</p>
 <p>Ajan anahtarı olmadan başlatıldığında bile <code>plaintext mcp</code> araçlarını listeler; böylece bir istemci neler sunduğunu gösterebilir. Her çağrı ise anahtarın nasıl ayarlanacağını anlatan bir yanıt döndürür.</p>
+
+<h2 id="tested">Test edilen adımlar ve ölçülen değerler</h2>
+<p>2026-12-22 tarihinde Linux x86_64 üzerinde Plaintext v0.1.12 (statik musl ikilileri <code>plaintext-server</code> ve <code>plaintext</code>) ile iki kasa barındıran yerel bir sunucuda test edildi: <code>Personal</code> ve <code>Staging</code> (üç giriş kaydı, biri <code>deploy</code> etiketli).</p>
+<pre><code>plaintext agent create deploy-bot --vault Staging:use:deploy --expires 30d
+plaintext agent create tidy-bot --vault Staging --organize --expires 7d
+plaintext vault audit Staging
+plaintext agent rm deploy-bot</code></pre>
+<table>
+<thead><tr><th scope="col">kontrol</th><th scope="col">ölçülen (v0.1.12)</th></tr></thead>
+<tbody>
+<tr><th scope="row">TTY'siz sahip oturumu</th><td>8.8 ms (çıkış 1, engellendi)</td></tr>
+<tr><th scope="row">MCP başlatma (deploy-bot)</th><td>19.6 ms (12 araç)</td></tr>
+<tr><th scope="row">list_vaults / get_item</th><td>4.8 ms / 3.8 ms (pt:// ref.)</td></tr>
+<tr><th scope="row">run_with_secrets + temizleme</th><td>32.7 ms (düz, base64, %)</td></tr>
+<tr><th scope="row">Paylaşılmayan kasa / etiket</th><td>4.0 ms / 13.7 ms (bulunamadı)</td></tr>
+<tr><th scope="row">create_child_key (1 öğe)</th><td>23.7 ms (0600 dosya, 10 araç)</td></tr>
+<tr><th scope="row">Düzenleyici kör modu</th><td>18 araç (REVEAL=1 yok sayıldı)</td></tr>
+<tr><th scope="row">agent rm + alt anahtar iptali</th><td>5.1 ms / 4.1 ms (HTTP 401)</td></tr>
+</tbody>
+</table>
+<p><code>deploy-bot</code> (<code>Staging:use:deploy</code>) tek sefer gösterilen 56 karakterlik bir <code>ptk_…</code> anahtarı aldı ve <code>read_secret</code> veya düzenleme araçları olmadan 12 MCP aracı sundu. <code>list_vaults</code> yalnızca <code>Staging</code> kasasını (1 öğe) listeledi, <code>get_item</code> değer yerine <code>pt://Staging/Deploy API/password</code> döndürdü ve <code>run_with_secrets</code> 20 baytlık sırrı alt sürece enjekte etti (SHA-256 özeti doğrulandı), alt ortamdan <code>PLAINTEXT_AGENT_KEY</code> değişkenini kaldırdı ve düz, base64 ile yüzde kodlamalı çıktıları <code>[secret]</code> ile değiştirdi. <code>Personal</code> kasasını veya <code>Staging</code> içindeki etiketsiz öğeyi hedefleyen çağrılar bulunamadı hatasıyla başarısız oldu; gerçek duvarın neden kasa kapsamı olduğunu <a href="https://blog.getplaintext.org/output-scrubbing-wont-keep-passwords-from-an-ai-agent/">çıktı temizleme ve kasa sınırları blog yazısında</a> görebilirsiniz.</p>
+<p>Tek bir iş için erişimi daha da daraltmak amacıyla <code>ops-bot</code> (<code>Staging:use+edit</code>, 18 araç), tek öğe (<code>pt://Staging/Deploy API</code>, düzey <code>use</code>, süre <code>7d</code>) için <code>create_child_key</code> çağırdı. Plaintext, 56 karakterlik alt anahtarı MCP çıktısında göstermeden doğrudan <code>0600</code> izinli bir dosyaya yazdı; alt ajan (<code>ops-bot.ci-runner</code>) 10 araç aldı (<code>create_child_key</code> veya <code>create_vault</code> yok), yalnızca kendi 1 öğelik kasasını gördü ve <code>run_with_secrets</code> komutunu 31.0 ms içinde çalıştırdı. Ayrı olarak <code>tidy-bot</code> (<code>--organize</code>) <code>plaintext whoami</code> çıktısında <code>(organizer agent)</code> olarak göründü, <code>PLAINTEXT_MCP_REVEAL=1</code> ayarlıyken bile kör modu korudu (<code>run_with_secrets</code> çağrısını bilinmeyen araç olarak reddetti) ve hiçbir parola görmeden <code>find_duplicates</code> (12.6 ms) ile <code>watchtower</code> (7.5 ms) çalıştırdı.</p>
+<p><code>plaintext vault audit Staging</code> ve <code>plaintext agent activity deploy-bot</code> her <code>list_items (MCP)</code> ve <code>get_item (MCP)</code> çağrısını ajan ve öğeye göre kaydetti. <code>deploy-bot</code> veya <code>ops-bot</code> ajanını <code>plaintext agent rm</code> ile kaldırmak <code>Staging</code> anahtarını yeniledi ve hem üst hem alt anahtarı anında HTTP 401 ile reddetti. Bu testte çalıştırılmayanlar: <code>+ask</code> etkileşimli gelen kutusu onayı, macOS veya Windows'ta <code>keychain:</code> alt anahtar depolama ve Claude Desktop veya Cursor içindeki <code>plaintext-mcp.mcpb</code> paketi.</p>
 
 <h2 id="boundary">Sınır nerede</h2>
 <p>Sırları modelin yanıtlarının dışında tutmak kazara sızıntıları önler; ancak bir sırrı isteyen modele karşı bir duvar değildir, çünkü bir komut sırrı yazdırmadan önce dönüştürebilir. Asıl sınır, ajan hesabının hangi kasaları okuyabildiğidir; bu yüzden her ajana yalnızca ihtiyaç duyduğu kasaları, bir bitiş tarihiyle verin. Ajanın her okuması ve her yazma işlemi kasanın denetim günlüğünde yer alır (<code>plaintext vault audit Infra</code>).</p>
