@@ -345,6 +345,12 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / 0.4); }
 .segmented label:has(input:checked) { background: var(--bg); font-weight: 600; }
 .segmented label:has(input:focus-visible) { outline: 2px solid var(--accent); }
 .segmented input { position: absolute; opacity: 0; }
+.own-names { display: grid; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.own-names button { display: flex; justify-content: space-between; gap: 12px; border: 0; border-radius: 0; background: none; text-align: start; }
+.own-names button + button { border-top: 1px solid var(--line); }
+.own-names button span { min-width: 0; overflow-wrap: anywhere; }
+dialog.sheet > button.link { margin-top: 12px; }
+dialog.sheet .generated-list { padding: 0; }
 .gen-opts { display: grid; gap: 10px; margin-top: 12px; }
 .range { display: grid; grid-template-columns: 90px 1fr 32px; align-items: center; gap: 10px; margin: 0; color: var(--fg); font-size: 14px; }
 .range input { accent-color: var(--accent); }

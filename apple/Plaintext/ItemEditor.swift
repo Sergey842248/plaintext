@@ -71,6 +71,9 @@ struct ItemEditor: View {
         }
     }
 
+    /// The item's website, for the generator's history.
+    private var site: String { d.urls.first { !$0.trimmingCharacters(in: .whitespaces).isEmpty } ?? "" }
+
     private var form: some View {
         Form {
             Section {
@@ -88,8 +91,11 @@ struct ItemEditor: View {
             }
             if hasLogin {
                 Section {
-                    TextField("Username", text: $d.username).plainInput()
-                    PasswordEditor(password: $d.password, reveal: $reveal)
+                    HStack {
+                        TextField("Username", text: $d.username).plainInput()
+                        GenerateUsername(site: site) { d.username = $0 }
+                    }
+                    PasswordEditor(password: $d.password, reveal: $reveal, site: site)
                 }
                 Section("Websites") {
                     ForEach(d.urls.indices, id: \.self) { i in
@@ -113,7 +119,7 @@ struct ItemEditor: View {
                 Section {
                     TextField("Section name", text: $d.sections[si].title).font(.subheadline.weight(.semibold))
                     ForEach(d.sections[si].fields.indices, id: \.self) { fi in
-                        FieldEditor(field: $d.sections[si].fields.element(fi, or: FieldData(label: "", kind: "text", value: "", extraJson: ""))) { d.sections[si].fields.remove(at: fi) }
+                        FieldEditor(field: $d.sections[si].fields.element(fi, or: FieldData(label: "", kind: "text", value: "", extraJson: "")), site: site) { d.sections[si].fields.remove(at: fi) }
                     }
                     .onMove { d.sections[si].fields.move(fromOffsets: $0, toOffset: $1) }
                     Menu {
@@ -236,8 +242,11 @@ struct KindPicker: View {
 /// The password field: refresh makes a new one from the last generator
 /// settings, the wand opens the generator.
 struct PasswordEditor: View {
+    @EnvironmentObject var model: AppModel
     @Binding var password: String
     @Binding var reveal: Bool
+    /// The item's website, for the generator's history.
+    let site: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -254,10 +263,11 @@ struct PasswordEditor: View {
                     .accessibilityLabel(reveal ? t("Hide password") : t("Show password"))
                 Button {
                     password = generateFor(.item)
+                    model.core.recordGenerated(value: password, username: false, site: site)
                     reveal = true
                 } label: { Image(systemName: "arrow.clockwise") }
                     .accessibilityLabel("Replace with a new password")
-                GenerateOne(scope: .item) {
+                GenerateOne(scope: .item, site: site) {
                     password = $0
                     reveal = true
                 }
@@ -270,6 +280,7 @@ struct PasswordEditor: View {
 
 struct FieldEditor: View {
     @Binding var field: FieldData
+    var site = ""
     let remove: () -> Void
     @State private var reveal = false
 
@@ -321,7 +332,7 @@ struct FieldEditor: View {
                         .accessibilityLabel(reveal ? t("Hide") : t("Reveal"))
                 }
                 if field.kind == "concealed", field.label.localizedCaseInsensitiveContains("password") {
-                    GenerateOne(scope: .item) {
+                    GenerateOne(scope: .item, site: site) {
                         field.value = $0
                         reveal = true
                     }

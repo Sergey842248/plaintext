@@ -6,7 +6,7 @@
 // syncing and editing happen in the app; the popup can add a login, and fills
 // logins, cards and identities.
 import { best, fillAndGo, noteFill } from './auto.js'
-import { dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, stale, tabPage, updates } from './tabs.js'
+import { dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, fillUsername, formKinds, hostOf, offerSave as keepOffer, pending, rememberFill, shownPending, signupField, siteFor, stale, tabPage, updates } from './tabs.js'
 
 /** The page messages answered by asking the app with `native(action, args)`;
  *  `copied()` arranges for a copied secret to be cleared. */
@@ -48,6 +48,10 @@ export function appMode(native, copied) {
   /** A login submitted on the tab (`typed`: see tabs.js `offerSave`): the page's doing, not the person using the app. */
   const offerSave = (tabId, page, username, password, typed) => keepOffer(tabId, page, username, password, offerFor(page, true), typed)
 
+  /** A generated value was used: the app notes it in its history. One from before it had one refuses, which is no
+   *  reason to fail what the person did. */
+  const used = (value, username, page) => native('generated', { value, username: Boolean(username), page: page ?? '' }).then(() => true, () => false)
+
   async function fromPage(msg) {
     switch (msg.action) {
       case 'status':
@@ -73,13 +77,24 @@ export function appMode(native, copied) {
       case 'formKinds':
         return formKinds(msg.tabId)
       case 'signupField':
-        return chrome.tabs.sendMessage(msg.tabId, { action: 'signupField' }, { frameId: 0 }).then((r) => r === true, () => false)
+        return signupField(msg.tabId)
+      case 'fillUsername': {
+        await fillUsername(msg.tabId, msg.username)
+        if (msg.generated) await used(msg.username, true, await siteFor(msg.tabId))
+        return true
+      }
+      // The app keeps the history, and shows it.
+      case 'recordGenerated':
+        return used(msg.value, msg.username, await siteFor(msg.tabId, msg.site))
+      case 'ownNames':
+        return native('ownNames')
       case 'fillPassword': {
         if (!(await tabPage(msg.tabId))) throw fail('refused', /* i18n */ 'Plaintext fills only web pages (http and https).')
         const r = await fillTab(msg.tabId, { action: 'fillNew', password: msg.password })
         if (r?.result !== 'filled') throw fail('no_form', /* i18n */ 'This page has no new-password field to fill.')
         // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
         const page = await tabPage(msg.tabId)
+        await used(msg.password, false, await siteFor(msg.tabId))
         if (page) await keepOffer(msg.tabId, page, r.username, msg.password, offerFor(page), true)
         return true
       }

@@ -45,7 +45,10 @@ enum Answers {
         ]
     }
 
-    /// Characters, or words (`type: "memorable"`), within what the app's own generator offers.
+    /// The Identity items' usernames and addresses, for a new account's username.
+    static func ownNames(_ core: PlaintextApp) -> [[String: Any]] { core.ownNames().map { ["value": $0.value, "title": $0.title] } }
+
+    /// Characters, words (`type: "memorable"`) or a username, within what the app's own generator offers.
     static func generate(_ r: [String: Any]) -> [String: Any] {
         let recipe: Recipe
         if r["type"] as? String == "memorable" {
@@ -53,6 +56,8 @@ enum Answers {
             let separator = ["-", ".", "_", " ", ","].contains(asked) ? asked : "-"
             let words = UInt32(min(max(r["words"] as? Int ?? 4, 3), 10))
             recipe = .memorable(words: words, separator: separator, capitalize: r["capitalize"] as? Bool ?? false, number: r["number"] as? Bool ?? false)
+        } else if r["type"] as? String == "username" {
+            recipe = .username
         } else {
             recipe = .random(length: UInt32(min(max(r["length"] as? Int ?? 20, 8), 64)), digits: r["digits"] as? Bool ?? true, symbols: r["symbols"] as? Bool ?? true)
         }

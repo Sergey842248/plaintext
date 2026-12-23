@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use plaintext_client::plaintext_core::Account;
-use plaintext_client::plaintext_core::crypto::{AgentKey, SecretKey, derive, derive_agent, server_host, sha256};
+use plaintext_client::plaintext_core::crypto::{AgentKey, SecretKey, account_id, derive, derive_agent, server_host, sha256};
 use plaintext_client::{Error, Http, Session, Transport, now};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
@@ -253,7 +253,13 @@ pub fn remove_account(cfg: &Config) -> Res<()> {
         eprintln!("plaintext: this terminal's session ({id}) may not have been ended. It ends on its own within 30 days, or end it from another device with `plaintext sessions --end {id}`.");
     }
     forget(cfg, true)?;
+    let id = entry(cfg, "secret-key")?.get().ok().and_then(|k| SecretKey::parse(&k).ok()).map(|k| account_id(&k));
     entry(cfg, "secret-key")?.delete()?;
+    // Its history of generated values goes too (the sealed vault copies stay: they carry the rollback guard). Not the
+    // reason to keep the account's keys when it can't.
+    if let Some(Err(e)) = id.map(|id| plaintext_client::generated::clear(&home().join("vaults").join(hex::encode(&id[..8])))) {
+        eprintln!("plaintext: warning: couldn't delete its history of generated values: {e}");
+    }
     entry(cfg, "trust")?.delete()?;
     let cur = a.accounts.get(a.current).map(Config::name);
     a.accounts.retain(|c| c.name() != cfg.name());
@@ -295,6 +301,8 @@ fn keep(cfg: &Config, s: &S, keyed: bool, app: bool) -> Res<()> {
         app,
     };
     entry(cfg, "session")?.set(&serde_json::to_string(&stored)?)?;
+    // What's too old in the history of generated values goes from the disk.
+    let _ = plaintext_client::generated::list(&account_dir(&s.account), &s.account);
     Ok(())
 }
 
@@ -382,6 +390,12 @@ pub fn http(server: &str) -> Res<Http> {
 }
 
 fn resume(cfg: &Config) -> Option<S> {
+    let (token, account) = unlocked(cfg)?;
+    Session::resume(http(&cfg.server).ok()?, token, account).ok()
+}
+
+/// The session stored here and its account's keys, while unlocked in this terminal.
+fn unlocked(cfg: &Config) -> Option<(String, Account)> {
     let st = stored(cfg)?;
     if st.until <= now() {
         // Expired: don't leave the Account Key and a live token lying around.
@@ -395,7 +409,17 @@ fn resume(cfg: &Config) -> Option<S> {
     let mut id = [0u8; 16];
     hex::decode_to_slice(&st.account_id, &mut id).ok()?;
     let key: [u8; 32] = hex::decode(&st.account_key).ok()?.try_into().ok()?;
-    Session::resume(http(&cfg.server).ok()?, st.token, Account { id, account_key: Zeroizing::new(key) }).ok()
+    Some((st.token, Account { id, account_key: Zeroizing::new(key) }))
+}
+
+/// Where the person's history of generated values is, with the keys that open it, without asking the server or anyone:
+/// None while locked, and never for an agent (DESIGN "Generated values").
+pub fn generated() -> Option<(PathBuf, Account)> {
+    if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() {
+        return None;
+    }
+    let (_, a) = unlocked(&load_config().ok()?)?;
+    Some((account_dir(&a), a))
 }
 
 /// Ask at the terminal. Without one (a script, an AI tool's command) there's
@@ -607,8 +631,17 @@ fn wait_for_owner(s: &mut S) -> Res<()> {
     Ok(())
 }
 
+/// Forget every account's history of generated values on this computer, locked ones' too.
+pub fn clear_generated() -> std::io::Result<()> {
+    plaintext_client::generated::clear_all(&home().join("vaults"))
+}
+
 pub fn snapshot_dir(s: &S) -> PathBuf {
-    home().join("vaults").join(hex::encode(&s.account.id[..8]))
+    account_dir(&s.account)
+}
+
+fn account_dir(a: &Account) -> PathBuf {
+    home().join("vaults").join(hex::encode(&a.id[..8]))
 }
 
 fn load_snapshots(s: &mut S) {

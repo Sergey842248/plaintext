@@ -224,6 +224,25 @@ final class AutoFillTests: XCTestCase {
         generate.tap()
         _ = wait(app.buttons["Use"])
         shot("item-editor-generator")
+        app.buttons["Use"].tap()
+
+        // A new username, then the history of both: the password hidden until shown, and Clear history (#1828).
+        wait(app.buttons["Generate a username"]).tap()
+        let name = wait(app.staticTexts.matching(NSPredicate(format: "label MATCHES '[a-z]{6,18}[0-9]{2}'")).firstMatch).label
+        shot("item-editor-username")
+        app.buttons["Use"].tap()
+        XCTAssertEqual(wait(app.textFields["Username"]).value as? String, name)
+        app.buttons["Generate a username"].tap()
+        wait(app.buttons["Generator history"]).tap()
+        _ = wait(app.staticTexts[name])
+        let history = wait(app.navigationBars["Generator history"])
+        wait(app.buttons["Show password"].firstMatch).tap()
+        shot("generator-history")
+        app.buttons["Clear history"].tap()
+        wait(app.buttons.matching(NSPredicate(format: "label == 'Clear history'")).element(boundBy: 1)).tap()
+        _ = wait(app.staticTexts["Nothing here yet. What you copy or use from the generator shows up here."])
+        XCTAssertFalse(app.staticTexts[name].exists)
+        XCTAssertTrue(history.exists)
     }
 
     /// Selecting many, kinds and tags (SELECT=1), on iPhone and iPad: *Select* two items, delete them with one Undo,

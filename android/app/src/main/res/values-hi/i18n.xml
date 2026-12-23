@@ -128,7 +128,9 @@
     <string name="t_719ea396ad92">साफ़ करें</string>
     <string name="t_60af929f471f">गतिविधि साफ़ करें</string>
     <string name="t_5ac07ba73598">कॉपी की गई गोपनीय जानकारी हटाएं</string>
+    <string name="t_53b5158bc7bd">इतिहास मिटाएं</string>
     <string name="t_67300d0fed7c">खोज साफ़ करें</string>
+    <string name="t_8aada769e95e">जनरेटर का इतिहास मिटाएं?</string>
     <string name="t_382b0e9ec08a">{name} की गतिविधि साफ़ करें?</string>
     <string name="t_bbfa773e5a63">बंद करें</string>
     <string name="t_aee97edd2a89">कॉमा</string>
@@ -284,9 +286,12 @@
     <string name="t_3f66052a107e">कहां से</string>
     <string name="t_d74f9fb388c9">दूसरे ऐप से</string>
     <string name="t_865b0fe951d0">उस व्यक्ति से जिसने आपको आमंत्रित किया है। इससे यह भी पक्का होता है कि वे कौन हैं।</string>
+    <string name="t_ba358d217d80">आपकी पहचान से</string>
     <string name="t_eeb692087d62">पूरा नाम</string>
     <string name="t_50df436e74d9">{name} को और वॉल्ट दिए गए</string>
     <string name="t_3515f158b978">पासवर्ड जनरेट करें</string>
+    <string name="t_e147cd52f39d">उपयोगकर्ता नाम जनरेट करें</string>
+    <string name="t_f94060d5d7a3">जनरेटर का इतिहास</string>
     <string name="t_b33dbbe0b6fd">हर साइट का आइकन उसी साइट से लें। वे साइटें, और आपका नेटवर्क, देख सकते हैं कि किन साइटों पर आपके खाते हैं।</string>
     <string name="t_c846258109b1">एक्सेस दें</string>
     <string name="t_3c5ed9b97837">किसी वॉल्ट का एक्सेस दें…</string>
@@ -512,6 +517,7 @@
     <string name="t_4481948392a8">कुछ नहीं</string>
     <string name="t_978fd3f76cbc">इस वॉल्ट में अभी तक कुछ नहीं हुआ है।</string>
     <string name="t_ede1ba2f3e54">यहां अभी कुछ नहीं है।</string>
+    <string name="t_efcfdc0b84bd">यहां अभी कुछ नहीं है। जनरेटर से आप जो कॉपी या इस्तेमाल करते हैं, वह यहां दिखता है।</string>
     <string name="t_e9d890d97357">{name} के लिए अभी कुछ सेव नहीं है। कोई दूसरा लॉगिन भरने के लिए खोजें।</string>
     <string name="t_bf954793f22a">“{query}” से कुछ भी मेल नहीं खाता।</string>
     <string name="t_ab0ad98c7af0">ठीक करने को कुछ नहीं है। बढ़िया।</string>
@@ -562,6 +568,8 @@
     <string name="t_127718a58911">पासवर्ड इतिहास</string>
     <string name="t_eb3a31025134">Credential Exchange को सपोर्ट करने वाले पासवर्ड मैनेजर, जैसे 1Password, Bitwarden और Google Password Manager, आपके पासवर्ड और पासकी बिना एक्सपोर्ट फ़ाइल के सीधे यहां ला सकते हैं। आइटम आपके डिफ़ॉल्ट वॉल्ट में जाते हैं।</string>
     <string name="t_02c830410461">पासवर्ड</string>
+    <string name="t_e3443f8f36c8">आपके जनरेट और इस्तेमाल किए गए पासवर्ड और उपयोगकर्ता नाम</string>
+    <string name="t_80d197979567">पिछले 30 दिनों में आपके जनरेट और इस्तेमाल किए गए पासवर्ड और उपयोगकर्ता नाम। ये इसी डिवाइस पर रहते हैं।</string>
     <string name="t_1566773e27c7">otpauth:// लिंक या सेटअप कुंजी पेस्ट करें</string>
     <string name="t_a390184f4f10">आमंत्रण कोड पेस्ट करें</string>
     <string name="t_96facb0637ff">{host} पर भुगतान करें</string>
@@ -1057,6 +1065,7 @@
     <string name="t_4551762d1d6a">इसने क्या इस्तेमाल किया, यह Plaintext के अपने टूल से पता चलता है। इसका अपना कोड यह दर्ज होने से बचा सकता है।</string>
     <string name="t_01708aeb7ff2">टीम के भुगतान से क्या मिलता है। इसमें मौजूद लोगों से कम सीटों पर जाने के लिए पहले किसी को हटाएं।</string>
     <string name="t_a009861d0ec6">लिंक में क्या दिखेगा</string>
+    <string name="t_89e185c01d0d">इसमें जो कुछ है, वह हमेशा के लिए मिट जाएगा। आपके सेव किए गए पासवर्ड आपके वॉल्ट में बने रहेंगे।</string>
     <string name="t_45dda0cb4d44">आपके वॉल्ट कहां हैं?</string>
     <string name="t_991367efc145">यह कहां जाएगा</string>
     <string name="t_47b45c329e6b">किसने इसे पढ़ा, आइटम सेव किए या मिटाए, और एक्सेस में बदलाव किए</string>

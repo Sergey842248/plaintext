@@ -10,6 +10,7 @@ mod editor;
 mod face;
 mod files;
 mod fprint;
+mod generated;
 mod history;
 mod home;
 mod icons;

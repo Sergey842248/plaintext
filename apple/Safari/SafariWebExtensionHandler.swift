@@ -134,6 +134,11 @@ final class Vaults {
         case "fill":
             let f = try core.fillLogin(account: str("key"), vault: str("vault"), id: str("id"), page: str("page"))
             return ["username": f.username, "password": f.password]
+        // What the popup's generator made and the person used goes into the app's history (DESIGN "Generated values").
+        case "generated":
+            core.recordGenerated(value: str("value"), username: msg["username"] as? Bool ?? false, site: str("page"))
+            return true
+        case "ownNames": return Answers.ownNames(core)
         // A login submitted (or a generated password filled) in Safari: what to offer, then saving it once the
         // person says so in the popup.
         case "saveOffer":
@@ -169,6 +174,6 @@ final class Vaults {
             }
             return row
         }
-        return ["native": true, "accounts": accounts, "unlock": unlock, "newLogin": true, "words": true]
+        return ["native": true, "accounts": accounts, "unlock": unlock, "newLogin": true, "words": true, "usernames": true]
     }
 }

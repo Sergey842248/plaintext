@@ -448,7 +448,7 @@ fn create_page(flow: &Rc<Flow>) -> adw::NavigationPage {
     let (m, pw) = (flow.model.clone(), password.downgrade());
     wand.connect_clicked(move |b| {
         let pw = pw.clone();
-        generator(b, &m, GenScope::Account, move |p| {
+        generator(b, &m, GenScope::Account, "", move |p| {
             if let Some(pw) = pw.upgrade() {
                 pw.set_text(&p);
             }

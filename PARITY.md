@@ -61,6 +61,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Password history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Item History: what changed, open a version, Restore | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `history ITEM`, `restore ITEM --version N` (a version opens as `get --json`'s `history`). |
 | Password generator | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Username generator, with the Identity items' own usernames and addresses | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext generate --username`, and `--mine` for your own. |
+| History of generated values, with Clear history | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Kept on each device (DESIGN "Generated values"). A paired browser and Safari keep it in the app. CLI: `plaintext generate --history` and `--clear-history`. |
 | Fill only on these exact websites | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `--exact-websites` / `--any-subdomain`. |
 | Sync problems on a banner, with Leave | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Review and drop unsent changes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `plaintext vault reset`. |

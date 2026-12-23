@@ -12,6 +12,7 @@
 //             the passkeys and security keys that unlock it here, each sealing a session of its own
 //             under its PRF output, as the extension keeps them (DESIGN "Security keys"))
 //   local:<key>  this device's vault and keyring copies, sealed with the Account Key
+//   generated:<key>  the account's history of generated passwords and usernames, sealed the same way (lib/generated.js)
 //   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck, sortRecent}  (breachCheck: the person turned
 //             the breach check on; lockWithScreen: lock when the screen locks, where the browser tells a page,
 //             `IdleDetector`; sortRecent: the lists put the most recently changed items first)
@@ -24,6 +25,7 @@
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
 import init, { Account, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
+import { generatedHistory } from './lib/generated.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
 import { t } from './lib/i18n.js'
@@ -142,6 +144,7 @@ async function watchScreen(on) {
 // ---------- Accounts ----------
 
 const open = new Map() // key -> Account (wasm)
+const histories = new Map() // key -> what opens its history of generated values (wasm `Generated`), so a sync never holds that up
 const tokens = new Map() // key -> session token, so locking never has to ask an account that's busy
 const sessionIds = new Map() // key -> the session id of the key it was unlocked with, if it was
 const pending = new Map() // key -> {p: PendingSignIn, server, sealed, at}
@@ -268,9 +271,11 @@ async function settle(key, acct, at, server) {
   // Once it's in `open`, a lock signs it out like any other.
   stillOurs(at, server, acct)
   open.set(key, acct)
+  histories.set(key, acct.generated())
   tokens.set(key, acct.token())
   if (EXTENSION) await publish(key, acct)
   await save(key, acct)
+  history.list().catch(() => {}) // what's too old goes from the storage
   try {
     problems.push(...(await syncOne(key, acct)))
   } catch (e) {
@@ -335,6 +340,8 @@ function forget(key, here = false) {
   dropWatch()
   const acct = open.get(key)
   open.delete(key)
+  histories.get(key)?.free()
+  histories.delete(key)
   seen.delete(key)
   if (EXTENSION && !here) chrome.storage.session.remove([`session:${key}`, `notice:${key}`]).catch(() => {})
   if (sessionIds.has(key)) dropToken(tokens.get(key))
@@ -349,6 +356,9 @@ function forget(key, here = false) {
       })
       .catch(() => {})
 }
+
+/** A tab another one took over never writes: that tab keeps the copies now. */
+const history = generatedHistory({ get, set, del, open: async () => (held ? [...histories] : []), keys: async () => (await accounts()).map((a) => a.key) })
 
 accounts().then((a) => (accountsCache = a))
 
@@ -666,6 +676,7 @@ async function pickUp() {
     const token = JSON.parse(state).token
     fresh() // a lock here or elsewhere cut the last one's attachments
     open.set(a.key, acct)
+    histories.set(a.key, acct.generated())
     tokens.set(a.key, token)
     seen.set(a.key, { state, rev })
     const id = await sessionId(token)
@@ -1015,6 +1026,18 @@ const handlers = {
     return { items, not, failed }
   },
 
+  /** The history of generated values (lib/generated.js). None of it waits for the core's queue. */
+  recordGenerated: (v) => history.record(v),
+  generatedHistory: () => history.list(),
+  clearGenerated: () => history.clear(),
+  /** The usernames and email addresses in the person's Identity items, `[{value, title}]`, each once. */
+  ownNames() {
+    return serial(() => {
+      const all = [...open.values()].flatMap((a) => JSON.parse(a.ownNames()))
+      return all.filter((n, i) => all.findIndex((x) => x.value.toLowerCase() === n.value.toLowerCase()) === i)
+    })
+  },
+
   /** An item, with its vault's name and whether you may change it: `{item, vault_name, writable}`. With `page`, its
    *  History (`[{updated, version, changes}]`, each change `[template, name, value]` for the page to translate) and
    *  passkeys (`{passkeys: [{credential_id, rp_id, user_name, created}], unreadable}`, without their keys) too, read in
@@ -1359,6 +1382,7 @@ const handlers = {
     // Gone on the server, so gone here even if another tab took over meanwhile.
     await set('accounts', (await accounts()).filter((a) => a.key !== key))
     await del(`local:${key}`)
+    await history.forget(key)
     return gone
   },
 
@@ -1786,6 +1810,7 @@ const handlers = {
     }
     await saveAccounts((await accounts()).filter((x) => x.key !== key))
     await del(`local:${key}`)
+    await history.forget(key)
     return passkeysOf(a)
   },
 

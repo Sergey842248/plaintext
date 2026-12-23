@@ -338,6 +338,14 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
             let f = model.call(move |c| c.fill_login(key, vault, item, page)).await?;
             json!({ "username": f.username, "password": f.password })
         }
+        // What the popup's generator made and the person used: the app keeps the history (DESIGN "Generated values").
+        "generated" => {
+            let (value, username, page) = (str("value"), msg["username"].as_bool().unwrap_or(false), str("page"));
+            model.call(move |c| c.record_generated(value, username, page)).await;
+            json!(true)
+        }
+        // The Identity items' usernames and addresses, for a new account's username.
+        "ownNames" => Value::Array(model.call(|c| c.own_names()).await.iter().map(|n| json!({ "value": n.value, "title": n.title })).collect()),
         // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
         // the person says so in the popup.
         "saveOffer" => {
@@ -442,12 +450,17 @@ fn status(model: &Rc<Model>, p: &Paired) -> Value {
         .iter()
         .map(|k| json!({ "key": k.id, "server": k.server, "username": k.username, "unlocked": open && model.account(&k.id).is_some() }))
         .collect();
-    // `newLogin` and `words`: this app adds logins and makes passphrases for the popup (an older one doesn't).
-    json!({ "native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true })
+    // `newLogin`, `words` and `usernames`: this app adds logins, and makes passphrases and usernames (whose history it
+    // keeps) for the popup (an older one doesn't).
+    json!({ "native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true, "usernames": true })
 }
 
-/// The popup's generator recipe: characters, or words (`type: "memorable"`), within what the app's own generator offers.
+/// The popup's generator recipe: characters, words (`type: "memorable"`) or a username, within what the app's own
+/// generator offers.
 fn recipe(r: &Value) -> Recipe {
+    if r["type"] == "username" {
+        return Recipe::Username;
+    }
     if r["type"] == "memorable" {
         let separator = r["separator"].as_str().filter(|s| ["-", ".", "_", " ", ","].contains(s)).unwrap_or("-").into();
         let words = r["words"].as_u64().unwrap_or(4).clamp(3, 10) as u32;
@@ -1099,6 +1112,7 @@ mod tests {
             recipe(&json!({ "type": "memorable", "words": 6, "separator": ".", "capitalize": true, "number": true })),
             Recipe::Memorable { words: 6, separator: ".".into(), capitalize: true, number: true }
         );
+        assert_eq!(recipe(&json!({ "type": "username", "length": 9 })), Recipe::Username);
         // Only the separators the generator offers, and its word counts.
         assert_eq!(recipe(&json!({ "type": "memorable", "words": 99, "separator": "<script>" })), Recipe::Memorable { words: 10, separator: "-".into(), capitalize: false, number: false });
     }

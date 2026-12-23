@@ -126,7 +126,9 @@
     <string name="t_719ea396ad92">清除</string>
     <string name="t_60af929f471f">清除活動</string>
     <string name="t_5ac07ba73598">清除複製的機密資料</string>
+    <string name="t_53b5158bc7bd">清除記錄</string>
     <string name="t_67300d0fed7c">清除搜尋</string>
+    <string name="t_8aada769e95e">要清除產生器記錄嗎？</string>
     <string name="t_382b0e9ec08a">要清除 {name} 的活動嗎？</string>
     <string name="t_bbfa773e5a63">關閉</string>
     <string name="t_aee97edd2a89">逗號</string>
@@ -279,9 +281,12 @@
     <string name="t_3f66052a107e">來源</string>
     <string name="t_d74f9fb388c9">從其他應用程式</string>
     <string name="t_865b0fe951d0">來自邀請你的人，也能確認對方的身分。</string>
+    <string name="t_ba358d217d80">來自你的身分</string>
     <string name="t_eeb692087d62">全名</string>
     <string name="t_50df436e74d9">已給 {name} 更多保險庫</string>
     <string name="t_3515f158b978">產生密碼</string>
+    <string name="t_e147cd52f39d">產生使用者名稱</string>
+    <string name="t_f94060d5d7a3">產生器記錄</string>
     <string name="t_b33dbbe0b6fd">從各個網站取得它的圖示。這些網站和你的網路都能看到你在哪些網站有帳號。</string>
     <string name="t_c846258109b1">授予存取權</string>
     <string name="t_3c5ed9b97837">授予保險庫存取權…</string>
@@ -501,6 +506,7 @@
     <string name="t_4481948392a8">無</string>
     <string name="t_978fd3f76cbc">這個保險庫中還沒有任何活動。</string>
     <string name="t_ede1ba2f3e54">這裡還沒有內容。</string>
+    <string name="t_efcfdc0b84bd">這裡還沒有內容。你從產生器複製或使用的內容會顯示在這裡。</string>
     <string name="t_e9d890d97357">還沒有為 {name} 儲存任何內容。可以搜尋並填入其他登入資料。</string>
     <string name="t_bf954793f22a">沒有符合「{query}」的項目。</string>
     <string name="t_ab0ad98c7af0">沒有需要修正的地方，很好。</string>
@@ -551,6 +557,8 @@
     <string name="t_127718a58911">密碼記錄</string>
     <string name="t_eb3a31025134">支援 Credential Exchange 的密碼管理工具（例如 1Password、Bitwarden 和 Google 密碼管理工具）可以直接將你的密碼和密碼金鑰移到這裡，不需要匯出檔案。項目會存進你的預設保險庫。</string>
     <string name="t_02c830410461">密碼</string>
+    <string name="t_e3443f8f36c8">你產生並使用過的密碼和使用者名稱</string>
+    <string name="t_80d197979567">你在過去 30 天內產生並使用過的密碼和使用者名稱。它們只會留在這台裝置上。</string>
     <string name="t_1566773e27c7">貼上 otpauth:// 連結或設定金鑰</string>
     <string name="t_a390184f4f10">貼上邀請碼</string>
     <string name="t_96facb0637ff">在 {host} 付款</string>
@@ -1031,6 +1039,7 @@
     <string name="t_4551762d1d6a">它使用了什麼，是由 Plaintext 自己的工具記錄的。它自己的程式碼可能不會留下這些記錄。</string>
     <string name="t_01708aeb7ff2">團隊付費所購買的席位數。若要少於目前的人數，請先移除成員。</string>
     <string name="t_a009861d0ec6">連結顯示的內容</string>
+    <string name="t_89e185c01d0d">其中的內容會永久消失。你儲存的密碼仍在保險庫中。</string>
     <string name="t_45dda0cb4d44">你的保險庫在哪裡？</string>
     <string name="t_991367efc145">匯入位置</string>
     <string name="t_47b45c329e6b">誰讀取了它、儲存或刪除了項目，以及變更了存取權限</string>

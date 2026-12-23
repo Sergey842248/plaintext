@@ -787,6 +787,8 @@ pub enum Recipe {
     /// `number` puts a digit after one of the words.
     Memorable { words: u32, separator: String, capitalize: bool, number: bool },
     Pin { length: u32 },
+    /// Two words and two digits, which about every site takes.
+    Username,
 }
 
 #[derive(uniffi::Record)]
@@ -1285,6 +1287,7 @@ pub fn generate_password(recipe: Recipe) -> String {
         Recipe::Random { length, digits, symbols } => tools::Recipe::Random { length, digits, symbols },
         Recipe::Memorable { words, separator, capitalize, number } => tools::Recipe::Memorable { words, separator, capitalize, number },
         Recipe::Pin { length } => tools::Recipe::Pin { length },
+        Recipe::Username => tools::Recipe::Username,
     })
 }
 
@@ -1572,6 +1575,8 @@ struct Acct {
     info: RwLock<AccountInfo>,
     /// Its fetched website icons (site_icons.rs), apart from `session` so a sync never holds them up.
     icons: Mutex<site_icons::Icons>,
+    /// What opens its history of generated values, apart from `session` so a sync never holds that up.
+    keys: Account,
     /// Calls waiting for `session`: a sync stops for them (`sync`).
     waiting: std::sync::atomic::AtomicUsize,
 }
@@ -4149,7 +4154,13 @@ impl PlaintextApp {
         let id = hex::encode(s.account.id);
         let info = AccountInfo { id: id.clone(), server: server.clone(), username: s.username().into(), admin: s.admin, fingerprint: s.me().fingerprint(), pending: false, problems: vec![], problem_vaults: vec![], problem_unsent: vec![], plan: None, notice: None };
         let icons = Mutex::new(site_icons::Icons::new(&s.account, self.dir_for(&s.account)));
-        let a = Arc::new(Acct { id: id.clone(), server, saves, info: RwLock::new(info), session: Mutex::new(s), waiting: Default::default(), icons });
+        let keys = Account { id: s.account.id, account_key: s.account.account_key.clone() };
+        if saves {
+            // Reading it drops what's too old, from the disk too. The app's to do, not an extension's.
+            let _held = self.lockout();
+            let _ = plaintext_client::generated::list(&self.dir_for(&keys), &keys);
+        }
+        let a = Arc::new(Acct { id: id.clone(), server, saves, info: RwLock::new(info), session: Mutex::new(s), waiting: Default::default(), icons, keys });
         {
             let mut accounts = self.accounts.write().expect("lock");
             accounts.retain(|x| x.id != id);
@@ -4422,6 +4433,8 @@ impl PlaintextApp {
 pub mod webauthn;
 
 mod fill;
+mod generated;
+pub use generated::{GeneratedValue, OwnName};
 pub use fill::{ProfileField, ProfileFill};
 
 #[cfg(feature = "ssh")]

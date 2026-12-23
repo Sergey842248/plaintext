@@ -1,6 +1,6 @@
 // Small helpers shared by the popup and the settings page.
 import { icon } from './icons.js'
-import { t } from './i18n.js'
+import { LOCALE, t } from './i18n.js'
 
 export { icon }
 
@@ -56,6 +56,35 @@ export function busy(e, on, doing) {
   e.style.removeProperty('width')
   if (e.busyWords) e.busyWords[0].textContent = e.busyWords[1]
   e.busyWords = null
+}
+
+/** The generator history's rows (UI.md "The generator"), latest first: a password as dots until its eye shows it, for
+ *  the popup and the web app. `copy(g)` copies one. */
+export function generatedRows(all, copy) {
+  if (!all.length) return el('p', { class: 'pad muted' }, t('Nothing here yet. What you copy or use from the generator shows up here.'))
+  return el(
+    'ul',
+    { class: 'generated-list' },
+    all.map((g) => {
+      const when = new Date(g.at * 1000).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
+      const value = el('span', { class: 'value mono', dir: 'ltr' }, g.username ? g.value : '••••••••••')
+      let shown = false
+      const eye = iconButton('eye', t('Show password'), () => {
+        shown = !shown
+        value.textContent = shown ? g.value : '••••••••••'
+        eye.replaceChildren(icon(shown ? 'eye-off' : 'eye'))
+        eye.title = shown ? t('Hide password') : t('Show password')
+        eye.setAttribute('aria-label', eye.title)
+      })
+      return el(
+        'li',
+        {},
+        el('div', { class: 'generated-text' }, value, el('span', { class: 'muted small-text' }, [g.site, g.username ? t('Username') : '', when].filter(Boolean).join(' · '))),
+        g.username ? null : eye,
+        iconButton('copy', g.username ? t('Copy username') : t('Copy password'), () => copy(g)),
+      )
+    }),
+  )
 }
 
 /** An icon button; the label is what screen readers say. */

@@ -19,6 +19,7 @@ pub use plaintext_core;
 
 pub mod brands;
 pub mod changes;
+pub mod generated;
 pub mod import;
 pub mod kit;
 pub mod l10n;

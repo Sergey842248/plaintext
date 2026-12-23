@@ -128,7 +128,9 @@
     <string name="t_719ea396ad92">Effacer</string>
     <string name="t_60af929f471f">Effacer l’activité</string>
     <string name="t_5ac07ba73598">Effacer les secrets copiés</string>
+    <string name="t_53b5158bc7bd">Effacer l’historique</string>
     <string name="t_67300d0fed7c">Effacer la recherche</string>
+    <string name="t_8aada769e95e">Effacer l’historique du générateur ?</string>
     <string name="t_382b0e9ec08a">Effacer l’activité de {name} ?</string>
     <string name="t_bbfa773e5a63">Fermer</string>
     <string name="t_aee97edd2a89">Virgules</string>
@@ -284,9 +286,12 @@
     <string name="t_3f66052a107e">Depuis</string>
     <string name="t_d74f9fb388c9">Depuis une autre app</string>
     <string name="t_865b0fe951d0">Fourni par la personne qui vous a invité. Il confirme aussi son identité.</string>
+    <string name="t_ba358d217d80">Depuis vos identités</string>
     <string name="t_eeb692087d62">Nom complet</string>
     <string name="t_50df436e74d9">Accès à d’autres coffres donné à {name}</string>
     <string name="t_3515f158b978">Générer un mot de passe</string>
+    <string name="t_e147cd52f39d">Générer un nom d’utilisateur</string>
+    <string name="t_f94060d5d7a3">Historique du générateur</string>
     <string name="t_b33dbbe0b6fd">Récupérer l’icône de chaque site depuis le site. Ces sites, et votre réseau, peuvent voir ceux sur lesquels vous avez un compte.</string>
     <string name="t_c846258109b1">Donner accès</string>
     <string name="t_3c5ed9b97837">Donner accès à un coffre…</string>
@@ -512,6 +517,7 @@
     <string name="t_4481948392a8">Rien</string>
     <string name="t_978fd3f76cbc">Il ne s’est encore rien passé dans ce coffre.</string>
     <string name="t_ede1ba2f3e54">Rien ici pour l’instant.</string>
+    <string name="t_efcfdc0b84bd">Rien ici pour l’instant. Ce que vous copiez ou utilisez depuis le générateur apparaît ici.</string>
     <string name="t_e9d890d97357">Rien n’est encore enregistré pour {name}. Lancez une recherche pour remplir un autre identifiant.</string>
     <string name="t_bf954793f22a">Aucun résultat pour « {query} ».</string>
     <string name="t_ab0ad98c7af0">Rien à corriger. Parfait.</string>
@@ -562,6 +568,8 @@
     <string name="t_127718a58911">Historique des mots de passe</string>
     <string name="t_eb3a31025134">Les gestionnaires de mots de passe compatibles avec Credential Exchange, comme 1Password, Bitwarden et le Gestionnaire de mots de passe de Google, peuvent transférer vos mots de passe et clés d’accès ici directement, sans fichier d’export. Les éléments vont dans votre coffre par défaut.</string>
     <string name="t_02c830410461">Mots de passe</string>
+    <string name="t_e3443f8f36c8">Mots de passe et noms d’utilisateur que vous avez générés et utilisés</string>
+    <string name="t_80d197979567">Mots de passe et noms d’utilisateur que vous avez générés et utilisés ces 30 derniers jours. Ils restent sur cet appareil.</string>
     <string name="t_1566773e27c7">Collez un lien otpauth:// ou la clé de configuration</string>
     <string name="t_a390184f4f10">Collez le code d’invitation</string>
     <string name="t_96facb0637ff">Payer sur {host}</string>
@@ -1057,6 +1065,7 @@
     <string name="t_4551762d1d6a">Ce qu’il a utilisé est indiqué par les propres outils de Plaintext. Un code qui lui est propre pourrait l’omettre.</string>
     <string name="t_01708aeb7ff2">Ce que couvre le paiement de l’équipe. Pour descendre sous le nombre de personnes dans l’équipe, retirez d’abord quelqu’un.</string>
     <string name="t_a009861d0ec6">Ce que montre le lien</string>
+    <string name="t_89e185c01d0d">Son contenu disparaît définitivement. Les mots de passe que vous avez enregistrés restent dans vos coffres.</string>
     <string name="t_45dda0cb4d44">Où sont vos coffres ?</string>
     <string name="t_991367efc145">Destination</string>
     <string name="t_47b45c329e6b">Qui l’a lu, a enregistré ou supprimé des éléments, et a changé qui y a accès</string>

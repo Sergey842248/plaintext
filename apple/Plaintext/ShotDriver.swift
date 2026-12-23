@@ -163,6 +163,7 @@ enum ShotDriver {
         for scope in [GenScope.account, .item] { UserDefaults.standard.removeObject(forKey: "gen.\(scope.rawValue)") }
         await snap("generator-words", sheet) { GeneratorSheet(scope: .account) { _ in } }
         await snap("generator-characters", sheet) { GeneratorSheet(scope: .item) { _ in } }
+        await snap("generator-username", sheet) { UsernameSheet(site: "") { _ in } }
         if let c = flow.signup { model.core.signOut(account: c.account.id, server: server, stored: nil, replaced: []) }
 
         // bob, signed in, with what alice shared.

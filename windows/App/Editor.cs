@@ -115,7 +115,12 @@ sealed class Editor
         if (model.Vault(account, vault) is { } v) col.Children.Add(Muted(Lf("In {vault}", ("vault", Text.VaultName(v.Name))), 12));
         if (loginish)
         {
-            if (d.Kind == "login") col.Children.Add(Field(L("Username"), d.Username, x => d = d with { Username = x }));
+            if (d.Kind == "login")
+            {
+                var name = Field(L("Username"), d.Username, x => d = d with { Username = x });
+                var wand = Wand(L("Generate a username"), async () => { if (await GeneratorDialog.Username(host.XamlRoot, model, Site) is string g) name.Text = g; });
+                col.Children.Add(Spread(name, wand));
+            }
             col.Children.Add(PasswordEditor(L("Password"), d.Password, x => d = d with { Password = x }));
             if (d.Kind == "login")
             {
@@ -239,6 +244,13 @@ sealed class Editor
         return col;
     }
 
+    /// <summary>The item's website, for the generator's history.</summary>
+    string Site => d.Urls.FirstOrDefault(u => u.Trim().Length > 0) ?? "";
+
+    /// <summary>The button that opens the generator, beside its field.</summary>
+    static Button Wand(string name, Action onClick) =>
+        Icon(Symbol.Edit, name, onClick, P.Accent).Also(b => { b.Content = Glyph("\uE945", 16, P.Accent); b.VerticalAlignment = VerticalAlignment.Bottom; });
+
     /// <summary>The password field: the eye, a fresh password from the last generator settings, and the generator.</summary>
     UIElement PasswordEditor(string label, string value, Action<string> onChange)
     {
@@ -268,13 +280,17 @@ sealed class Editor
             ToolTipService.SetToolTip(eye, on ? L("Hide password") : L("Show password"));
         }
         eye = Icon(Symbol.View, L("Show password"), () => Reveal(ReferenceEquals(box.Content, hidden)));
-        var refresh = Icon(Symbol.Refresh, L("Replace with a new password"), () => { Set(GenOptions.For(model.Store, GenScope.Item)); Reveal(true); }, P.Accent);
-        var wand = Icon(Symbol.Edit, L("Generate a password"), async () =>
+        var refresh = Icon(Symbol.Refresh, L("Replace with a new password"), () =>
         {
-            if (await GeneratorDialog.Show(host.XamlRoot, model, GenScope.Item) is string g) { Set(g); Reveal(true); }
+            Set(GenOptions.For(model.Store, GenScope.Item));
+            model.Core.RecordGenerated(current, false, Site);
+            Reveal(true);
         }, P.Accent);
-        wand.Content = Glyph("\uE945", 16, P.Accent);
-        foreach (var b in new[] { eye, refresh, wand }) b.VerticalAlignment = VerticalAlignment.Bottom;
+        var wand = Wand(L("Generate a password"), async () =>
+        {
+            if (await GeneratorDialog.Show(host.XamlRoot, model, GenScope.Item, Site) is string g) { Set(g); Reveal(true); }
+        });
+        foreach (var b in new[] { eye, refresh }) b.VerticalAlignment = VerticalAlignment.Bottom;
         return Col(8, Spread(box, eye, refresh, wand), meter);
     }
 }

@@ -193,6 +193,17 @@ check(offsite.error?.name === 'refused' && (await field('otp')) === '' && codeAs
 // A sign-up with a generated password is offered for saving as soon as it's filled (the page's own submit may
 // never be seen), and again after the submit; the popup's Save has the app save it (#1574).
 {
+  await site.goto(`${SITE}/signup-user`)
+  // A username field opens a new username, with the Identity items' addresses under it; the app keeps the history.
+  await site.focus('[name=username]')
+  const names = await popup('.generated')
+  await names.waitForFunction(() => document.querySelector('.generated')?.textContent === 'correcthorse42' && document.body.textContent.includes('Alice at home'), { timeout: 15000 })
+  await names.click('[aria-label="Generator history"]')
+  check(await names.waitForFunction(() => document.body.textContent.includes('The Plaintext app keeps the history'), { timeout: 5000 }).then(() => true, () => false), 'the popup says the app keeps the history')
+  await names.click('.buttons .primary')
+  for (let t = 0; t < 50 && !asked().some((a) => a.action === 'generated'); t++) await sleep(100)
+  check((await field('username')) === 'correcthorse42' && asked().some((a) => a.action === 'generated' && a.value === 'correcthorse42' && a.username === true && a.page.startsWith(SITE)), 'a new username fills, and the app is told for its history')
+  await names.close().catch(() => {})
   await site.goto(`${SITE}/signup`)
   await site.type('[name=email]', 'new@example.com')
   await site.focus('[name=pw1]')
@@ -202,6 +213,7 @@ check(offsite.error?.name === 'refused' && (await field('otp')) === '' && codeAs
   await p.click('.buttons .primary')
   for (let t = 0; t < 50 && !asked().some((a) => a.action === 'saveOffer'); t++) await sleep(100)
   await p.close().catch(() => {})
+  check(asked().some((a) => a.action === 'generated' && a.value === generated && a.username === false && a.page.startsWith(SITE)), 'and the app is told of a filled password')
   check((await field('pw1')) === generated && asked().some((a) => a.action === 'saveOffer' && a.username === 'new@example.com'), 'a generated password is offered for saving once filled, before the submit')
   await site.bringToFront()
   await site.click('button[type=submit]')

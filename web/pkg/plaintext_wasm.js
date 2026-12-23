@@ -537,6 +537,17 @@ export class Account {
         return ret;
     }
     /**
+     * What opens this account's history of generated values.
+     * @returns {Generated}
+     */
+    generated() {
+        const ret = wasm.account_generated(this.__wbg_ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return Generated.__wrap(ret[0]);
+    }
+    /**
      * See `history`, as JSON.
      * @param {string} vault
      * @param {string} id
@@ -1001,6 +1012,28 @@ export class Account {
         let deferred2_1;
         try {
             const ret = wasm.account_notice(this.__wbg_ptr);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * See `own_names`, as JSON.
+     * @returns {string}
+     */
+    ownNames() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.account_ownNames(this.__wbg_ptr);
             var ptr1 = ret[0];
             var len1 = ret[1];
             if (ret[3]) {
@@ -2090,6 +2123,95 @@ export class Account {
 if (Symbol.dispose) Account.prototype[Symbol.dispose] = Account.prototype.free;
 
 /**
+ * What opens an account's history of generated values (DESIGN "Generated values"), on its own so a call that holds the
+ * account (a sync) never holds it up. JavaScript keeps the sealed copy (`sealed`, base64), one per account.
+ */
+export class Generated {
+    static __wrap(ptr) {
+        const obj = Object.create(Generated.prototype);
+        obj.__wbg_ptr = ptr;
+        GeneratedFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        GeneratedFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_generated_free(ptr, 0);
+    }
+    /**
+     * See `generated_add`: the copy to keep now, or null when there's nothing to keep.
+     * @param {string | null | undefined} sealed
+     * @param {string} value
+     * @param {boolean} username
+     * @param {string} site
+     * @returns {string | undefined}
+     */
+    add(sealed, value, username, site) {
+        const val4 = +username;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = isLikeNone(sealed) ? 0 : passStringToWasm0(sealed, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(value, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(site, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.generated_add(this.__wbg_ptr, ptr0, len0, ptr1, len1, val4, ptr2, len2);
+        let v5;
+        if (ret[0] !== 0) {
+            v5 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v5;
+    }
+    /**
+     * See `generated_list`, as JSON.
+     * @param {string} sealed
+     * @returns {string}
+     */
+    list(sealed) {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ptr0 = passStringToWasm0(sealed, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.generated_list(this.__wbg_ptr, ptr0, len0);
+            deferred2_0 = ret[0];
+            deferred2_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * From `Account.sessionState()`.
+     * @param {string} session_state
+     * @returns {Generated}
+     */
+    static restore(session_state) {
+        const ptr0 = passStringToWasm0(session_state, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.generated_restore(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return Generated.__wrap(ret[0]);
+    }
+}
+if (Symbol.dispose) Generated.prototype[Symbol.dispose] = Generated.prototype.free;
+
+/**
  * A code this browser shows to be signed in from a signed-in phone: show
  * `code()` as a QR code, then `wait()` until it gives the sign-in.
  */
@@ -2650,7 +2772,7 @@ export function deviceCode(server, username, secret_key) {
 /**
  * A password from the generator: `{"type":"random","length":20,"digits":true,"symbols":true}`,
  * `{"type":"memorable","words":4,"separator":"-","capitalize":false,"number":false}`
- * (`number` is optional) or `{"type":"pin","length":6}`.
+ * (`number` is optional) or `{"type":"pin","length":6}`; or a username, `{"type":"username"}`.
  * @param {string} recipe
  * @returns {string}
  */
@@ -3390,6 +3512,9 @@ function wasm_bindgen_8b2cccb8a4205336___convert__closures_____invoke___js_sys_c
 const AccountFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_account_free(ptr, 1));
+const GeneratedFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_generated_free(ptr, 1));
 const PairingFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_pairing_free(ptr, 1));

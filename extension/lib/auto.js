@@ -31,7 +31,7 @@
 //                                      a login step while locked)
 //            idp:<tabId> {site, at}    the tab (or popup) the site's Google button opened, whose Google login is
 //                                      remembered for the site
-import { fail, FILLED_FOR_MS, hostOf, rememberFill, siteOf, tabPage } from './tabs.js'
+import { fail, FILLED_FOR_MS, hostOf, isPrivate, rememberFill, siteOf, tabPage } from './tabs.js'
 
 /** A step submitted again this soon after Plaintext submitted it (a wrong password, a captcha, a code that didn't
  *  take) stops the automatic sign-in: the picker shows instead. */
@@ -66,9 +66,8 @@ async function setIn(name, key, value) {
   await chrome.storage.local.set({ [name]: m }).catch(() => {})
 }
 
-/** A private window: people open one to sign in as someone else, so the login last used outside it decides nothing
- *  there (with several logins the picker asks), and what's used in it isn't remembered. */
-const isPrivate = (tabId) => chrome.tabs.get(tabId).then((t) => t.incognito === true, () => false)
+/** In a private window (`isPrivate`), the login last used outside it decides nothing (with several logins the picker
+ *  asks), and what's used in it isn't remembered. */
 export const lastUsed = async (tabId, site) => ((await isPrivate(tabId)) ? undefined : (await map('used'))[site])
 export const setUsed = async (tabId, site, value) => {
   if (!(await isPrivate(tabId))) await setIn('used', site, value)

@@ -8,7 +8,7 @@
 # With COPY=1 it checks that Copy in a revealed password takes all of it.
 # With INSERT=1 it inserts a card's number into a page's text field (AutoFill → Passwords in the field's menu, iOS 18).
 # With SAVE=1 it signs up on a page with a new login and saves it to Plaintext when iOS offers to (iOS 26.2).
-# With SHOTS=1 it takes screenshots of the password generator's button and sheet.
+# With SHOTS=1 it takes screenshots of the password generator's button and sheet, a new username and the history.
 # With DELETE=1 it deletes alice from Settings → her account → Delete account.
 # With PAIR=1 the CLI signs in as a new device by showing a code (`plaintext signin --qr`), which alice scans
 # (pastes) under Settings → her account → Add a device; the CLI must then sign in with her password.

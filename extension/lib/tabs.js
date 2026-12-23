@@ -119,6 +119,25 @@ export async function fillTab(tabId, request) {
   }
 }
 
+/** What the page's focused field wants for a new account (the popup then opens the generator): true for a new password,
+ *  'username' for the username that goes with one while it's empty, else false. */
+export const signupField = (tabId) => chrome.tabs.sendMessage(tabId, { action: 'signupField' }, { frameId: 0 }).then((r) => (r === 'username' ? r : r === true), () => false)
+
+/** Put a username into the tab's sign-up form. Gives the page's address. */
+export async function fillUsername(tabId, username) {
+  const page = await tabPage(tabId)
+  if (!page) throw fail('refused', /* i18n */ 'Plaintext fills only web pages (http and https).')
+  if ((await fillTab(tabId, { action: 'fillNewUser', username })) !== 'filled') throw fail('no_form', /* i18n */ 'This page has no username field to fill.')
+  return page
+}
+
+/** A private window: people open one to sign in as someone else, so nothing kept says which sites it was on. */
+export const isPrivate = (tabId) => chrome.tabs.get(tabId).then((t) => t.incognito === true, () => false)
+
+/** The page in `tabId`, as the generator's history notes it (`said`: the website typed in the popup's editor instead):
+ *  "" when it isn't a web page, or is in a private window. */
+export const siteFor = async (tabId, said) => (tabId == null ? (said ?? '') : (await isPrivate(tabId)) ? '' : (said ?? (await tabPage(tabId).catch(() => null)) ?? ''))
+
 /** Fill a login into the tab. `creds(page)` gives `{ username, password }` if
  *  the login is saved for `page`, and throws if it isn't. `code()` gives the
  *  login's one-time code (or null), asked only once the page has a field for

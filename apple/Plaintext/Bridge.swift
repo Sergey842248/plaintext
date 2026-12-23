@@ -212,6 +212,12 @@ final class Bridge: ObservableObject {
         case "fill":
             let f = try await model.call { try $0.fillLogin(account: key, vault: vault, id: item, page: page) }
             out = ["username": f.username, "password": f.password]
+        // What the popup's generator made and the person used: the app keeps the history (DESIGN "Generated values").
+        case "generated":
+            let (value, username) = (str("value"), msg["username"] as? Bool ?? false)
+            try await model.call { $0.recordGenerated(value: value, username: username, site: page) }
+            out = true
+        case "ownNames": out = try await model.call { Answers.ownNames($0) }
         // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
         // the person says so in the popup.
         case "saveOffer":
@@ -271,7 +277,7 @@ final class Bridge: ObservableObject {
             ["key": k.id, "server": k.server, "username": k.username, "unlocked": open && model?.account(k.id) != nil]
         }
         // `newLogin` and `words`: this app adds logins and makes passphrases for the popup (an older one doesn't).
-        return ["native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true]
+        return ["native": true, "accounts": accounts, "unlock": "Unlock with Plaintext", "newLogin": true, "words": true, "usernames": true]
     }
 
     /// The app unlocked, after bringing up its window if it's locked; the lock generation it's unlocked in.

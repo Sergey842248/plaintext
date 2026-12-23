@@ -14,6 +14,7 @@ use std::rc::Rc;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use plaintext_client::plaintext_core::api::{Contents, Hex, Policy, Role, manage_page, stripe_page};
 use plaintext_client::plaintext_core::crypto::{self, SecretKey};
+use plaintext_client::plaintext_core::generated::History;
 use plaintext_client::plaintext_core::item::Item;
 use plaintext_client::plaintext_core::{self as core, Account as Keys, Vault};
 use plaintext_client::{AsyncTransport, Error, Pending, Problem, Session, SignIn, import, now, now_ms};
@@ -124,6 +125,32 @@ fn load_vaults<T: AsyncTransport>(s: &mut Session<T>, state: &Value) {
             if hidden { s.hidden.insert(id, v) } else { s.vaults.insert(id, v) };
         }
     }
+}
+
+fn generated(keys: &Keys, sealed: Option<&str>, now: u64) -> (History, bool) {
+    // A copy that doesn't open is lost already: the next value used starts afresh.
+    sealed.and_then(|b| STANDARD.decode(b).ok()).and_then(|b| History::open(keys, &b, now).ok()).unwrap_or_default()
+}
+
+/// Note that a generated `value` was used, for the page or website `site`: the history to keep in place of `sealed`.
+pub fn generated_add(keys: &Keys, sealed: Option<&str>, now: u64, value: &str, username: bool, site: &str) -> Option<String> {
+    let (mut h, _) = generated(keys, sealed, now);
+    h.add(now, value, username, site).then(|| STANDARD.encode(h.seal(keys)))
+}
+
+/// `{list: [{at, value, username, site}], sealed}`, latest first. `sealed`: the copy to keep now that something in it was
+/// too old, "" for none at all, or null when it stays as it is.
+pub fn generated_list(keys: &Keys, sealed: &str, now: u64) -> Value {
+    let (h, went) = generated(keys, Some(sealed), now);
+    let list: Vec<_> = h.0.iter().map(|g| json!({ "at": g.at, "value": g.value, "username": g.username, "site": g.site })).collect();
+    let keep = went.then(|| if h.0.is_empty() { String::new() } else { STANDARD.encode(h.seal(keys)) });
+    json!({ "list": list, "sealed": keep })
+}
+
+/// The usernames and email addresses in the person's Identity items, `[{value, title}]` (`core::generated::own_names`).
+pub fn own_names<T: AsyncTransport>(s: &Session<T>) -> Value {
+    let names = core::generated::own_names(s.items(None, false).filter(|(v, ..)| s.trusted_vault(v)).map(|(.., it)| it));
+    names.into_iter().map(|(value, title)| json!({ "value": value, "title": title })).collect()
 }
 
 /// The built-in logo an item's tile shows (`plaintext_client::brands`, UI.md "Icons"), or "".
@@ -1626,6 +1653,17 @@ impl Account {
         self.with(|s| hex::encode(s.account.id))
     }
 
+    /// What opens this account's history of generated values.
+    pub fn generated(&self) -> Result<Generated, JsValue> {
+        self.with(|s| Generated(Keys { id: s.account.id, account_key: s.account.account_key.clone() }))
+    }
+
+    /// See `own_names`, as JSON.
+    #[wasm_bindgen(js_name = ownNames)]
+    pub fn own_names(&self) -> Result<String, JsValue> {
+        self.with(|s| own_names(s).to_string())
+    }
+
     /// Just the session token, for the web app's logout: `sessionState` also
     /// carries the Account Key, which mustn't linger in JS strings.
     pub fn token(&self) -> Result<String, JsValue> {
@@ -2683,11 +2721,34 @@ pub fn js_open_for_key(account_id: String, output: String, cred: String, sealed:
 
 /// A password from the generator: `{"type":"random","length":20,"digits":true,"symbols":true}`,
 /// `{"type":"memorable","words":4,"separator":"-","capitalize":false,"number":false}`
-/// (`number` is optional) or `{"type":"pin","length":6}`.
+/// (`number` is optional) or `{"type":"pin","length":6}`; or a username, `{"type":"username"}`.
 #[wasm_bindgen]
 pub fn generate(recipe: String) -> Result<String, JsValue> {
     let r = serde_json::from_str(&recipe).map_err(|_| js_err(Error::Refused("bad recipe".into())))?;
     Ok(core::tools::generate(&r))
+}
+
+/// What opens an account's history of generated values (DESIGN "Generated values"), on its own so a call that holds the
+/// account (a sync) never holds it up. JavaScript keeps the sealed copy (`sealed`, base64), one per account.
+#[wasm_bindgen]
+pub struct Generated(Keys);
+
+#[wasm_bindgen]
+impl Generated {
+    /// From `Account.sessionState()`.
+    pub fn restore(session_state: String) -> Result<Generated, JsValue> {
+        Ok(Generated(stored(&parse(&session_state)?).map_err(js_err)?.1))
+    }
+
+    /// See `generated_add`: the copy to keep now, or null when there's nothing to keep.
+    pub fn add(&self, sealed: Option<String>, value: String, username: bool, site: String) -> Option<String> {
+        generated_add(&self.0, sealed.as_deref(), now(), &value, username, &site)
+    }
+
+    /// See `generated_list`, as JSON.
+    pub fn list(&self, sealed: String) -> String {
+        generated_list(&self.0, &sealed, now()).to_string()
+    }
 }
 
 /// Estimated strength in bits, for the meter.

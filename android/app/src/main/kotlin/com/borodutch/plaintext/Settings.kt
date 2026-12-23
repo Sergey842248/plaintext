@@ -261,7 +261,9 @@ fun SecurityScreen() {
     var autoLock by remember { mutableStateOf(model.vault.autoLockMinutes) }
     var clip by remember { mutableStateOf(model.vault.clipboardSeconds) }
     var bio by remember { mutableStateOf(model.vault.biometrics && Vault.biometricsAvailable(context)) }
+    var history by remember { mutableStateOf(false) }
     val open = !model.restricted
+    if (history) HistorySheet { history = false }
     Screen(t("Security"), onBack = { model.pop() }) { m ->
         Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!open) Note(restricted, P.muted)
@@ -274,6 +276,7 @@ fun SecurityScreen() {
                 ChoiceRow(t("Clear copied secrets"), clip, listOf(30 to t("After 30 seconds"), 90 to t("After 90 seconds"), 300 to t("After 5 minutes")), open) {
                     clip = it; model.vault.clipboardSeconds = it
                 }
+                if (open) NavRow(t("Generator history"), t("Passwords and usernames you generated and used")) { history = true }
             }
             Text(
                 t("Plaintext also locks when the screen turns off, and it never appears in screenshots, screen recordings or the recent apps view.") +

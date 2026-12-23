@@ -18,11 +18,12 @@
 //            pairing {id, secret} a pairing with the app whose code is showing in Settings
 //   local    rev:<key>  a new value with each write of local:<key>, here or by the full view (app.html, the web
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
-import init, { Account, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
+import init, { Account, Generated, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { AUTO, best, fillAndGo, fromLoginPage, fromPickerFrame, noteFill, onPickerPort, pickerFrame } from './lib/auto.js'
 import { send } from './lib/net.js'
-import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, formKinds, hostOf, offerSave, pending, rememberFill, said, shownPending, stale, tabPage, updates, words } from './lib/tabs.js'
+import { generatedHistory } from './lib/generated.js'
+import { badge, dropPending, fail, filledFirst, fillForm, fillLogin, fillTab, fillUsername, formKinds, hostOf, offerSave, pending, rememberFill, said, shownPending, signupField, siteFor, stale, tabPage, updates, words } from './lib/tabs.js'
 
 const ready = init({ module_or_path: chrome.runtime.getURL('pkg/plaintext_wasm_bg.wasm') })
 const FIREFOX = chrome.runtime.getURL('').startsWith('moz-extension:')
@@ -77,6 +78,20 @@ async function dropChanged() {
 const local = async (k) => (await chrome.storage.local.get(k))[k]
 const session = async (k) => (await chrome.storage.session.get(k))[k]
 const accounts = async () => (await local('accounts')) ?? []
+/** The history of generated values, opened with the sessions the browser holds: never behind the core's queue. */
+const history = generatedHistory({
+  get: local,
+  set: (k, v) => chrome.storage.local.set({ [k]: v }),
+  del: (k) => chrome.storage.local.remove(k),
+  keys: async () => (await accounts()).map((a) => a.key),
+  // Opened for each question, so no key outlives a lock here.
+  close: (all) => all.forEach(([, g]) => g.free()),
+  open: async () => {
+    await ready
+    const s = await chrome.storage.session.get(null)
+    return (await accounts()).flatMap((a) => (s[`session:${a.key}`] ? [[a.key, Generated.restore(s[`session:${a.key}`])]] : []))
+  },
+})
 const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, ...(await local('settings')) })
 
 async function save(key, acct) {
@@ -232,9 +247,10 @@ async function touchFromView(busy) {
   return true
 }
 
-async function lockIfIdle() {
+/** `how`: `lockNow` outside the core's queue, where a call may still be using the accounts. */
+async function lockIfIdle(how = lock) {
   const at = await session('lockAt')
-  if (at && Date.now() > at) await lock()
+  if (at && Date.now() > at) await how()
 }
 
 // Locking the screen locks Plaintext (UI.md "Settings"), where the browser says so: Chrome and Edge do, Firefox may not.
@@ -435,6 +451,7 @@ async function fromPage(msg) {
       await dropSignIn(`signin:${msg.key}`)
       await chrome.storage.local.remove([`local:${msg.key}`, `rev:${msg.key}`])
       await chrome.storage.local.set({ accounts: all.filter((x) => x.key !== msg.key) })
+      await history.forget(msg.key)
       // Its save offers have nowhere to go now.
       for (const [k, p] of Object.entries(await chrome.storage.session.get(null))) {
         if (k.startsWith('pending:') && p?.key === msg.key) {
@@ -551,14 +568,23 @@ async function fromPage(msg) {
       return { saved: true }
     }
     case 'signupField':
-      // Whether the page's focused field wants a new password (the popup then opens the generator).
-      return chrome.tabs.sendMessage(msg.tabId, { action: 'signupField' }, { frameId: 0 }).then((r) => r === true, () => false)
+      return signupField(msg.tabId)
+    case 'fillUsername': {
+      await fillUsername(msg.tabId, msg.username)
+      if (msg.generated) await history.record({ value: msg.username, username: true, site: await siteFor(msg.tabId) })
+      return true
+    }
+    case 'ownNames': {
+      const all = (await unlocked()).flatMap(([, acct]) => JSON.parse(acct.ownNames()))
+      return all.filter((n, i) => all.findIndex((x) => x.value.toLowerCase() === n.value.toLowerCase()) === i)
+    }
     case 'fillPassword': {
       if (!(await tabPage(msg.tabId))) throw fail('refused', /* i18n */ 'Plaintext fills only web pages (http and https).')
       const r = await fillTab(msg.tabId, { action: 'fillNew', password: msg.password })
       if (r?.result !== 'filled') throw fail('no_form', /* i18n */ "This page has no new-password field to fill.")
       // Offered now, not only after the page's submit, which a script-driven sign-up may never send.
       const page = await tabPage(msg.tabId)
+      await history.record({ value: msg.password, site: await siteFor(msg.tabId) })
       if (page) await offerSave(msg.tabId, page, r.username, msg.password, (u, pw) => offerFor(page, u, pw), true)
       return true
     }
@@ -812,6 +838,7 @@ async function settle(a, acct) {
   const copies = await local(`local:${a.key}`)
   if (copies) await acct.loadLocal(copies).catch((e) => problems.push(said(/* i18n */ "This device's saved copy couldn't be merged: {error}", { error: e.message })))
   await remember(a, acct)
+  history.list().catch(() => {}) // what's too old goes from the storage
   // Kept now so a failed first sync can still be reopened offline; a copy that
   // didn't merge is left as it was.
   if (!problems.length) await save(a.key, acct)
@@ -1268,6 +1295,17 @@ async function passkey(msg, sender) {
   }
 }
 
+/** The history's questions, not behind the core's queue either: a sync mustn't hold a copy's record up, nor a lock lose it. */
+const HISTORY = {
+  recordGenerated: async (msg) => (await history.record({ ...msg, site: await siteFor(msg.tabId, msg.site) }), true),
+  generatedHistory: async () => {
+    // Locked meanwhile: say so, not that there's nothing.
+    if (!Object.keys(await chrome.storage.session.get(null)).some((k) => k.startsWith('session:'))) throw fail('locked', /* i18n */ 'Unlock Plaintext first.')
+    return history.list()
+  },
+  clearGenerated: async () => (await history.clear(), true),
+}
+
 /** Who signs in from the content script's steps and the picker: the app's vaults once paired, else this browser's. */
 const autoOps = async () => ((await local('app')) ? viaApp.ops : own)
 
@@ -1288,6 +1326,7 @@ async function answer(msg, sender) {
   if (mine && (await local('app'))) return msg?.action === 'status' ? { ...(await viaApp.fromPage(msg)), app: true } : viaApp.fromPage(msg)
   // Not behind a call that holds the core, which may be the full view's upload for minutes.
   if (mine && msg?.action === 'lock') return lockNow().then(() => true)
+  if (mine && HISTORY[msg?.action]) return lockIfIdle(lockNow).then(() => HISTORY[msg.action](msg))
   if (mine && msg?.action === 'touch') return touchFromView(!!msg.busy)
   return serial(() => (mine ? fromPage(msg) : fromContent(msg, sender)))
 }

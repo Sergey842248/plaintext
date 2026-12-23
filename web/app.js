@@ -2,7 +2,7 @@
 // key happens in Plaintext's core through core.js; this file draws and asks.
 import { appPaired, CLEAR_CHOICES, copyToKeep, DEFAULT_SERVER, deviceCode, EXTENSION, generate, holdTab, holding, isPairingCode, isVerifyCode, itemKinds, itemTemplate, KEY_RP, KEYS, keysFor, maxAttachment, newItemId, notesBlocks, parseDeviceCode, qrCode, readQr, ready, SCREEN_LOCK, strength, totp, whenLocked, wifiCode } from './core.js'
 import { t, LANG, LANGS, LOCALE, lower as lowerWord, chosen, choose as chooseLang } from './lib/i18n.js'
-import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetPasskey, icon, iconButton, keyError, keySecret, keyStep, makeKey, monogram, named, noun, platformAuthenticator, problemText, sendFeedback, touchKey, unsentText, useKeys } from './lib/ui.js'
+import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetPasskey, generatedRows, icon, iconButton, keyError, keySecret, keyStep, makeKey, monogram, named, noun, platformAuthenticator, problemText, sendFeedback, touchKey, unsentText, useKeys } from './lib/ui.js'
 
 const app = document.getElementById('app')
 const toastBox = document.getElementById('toast')
@@ -812,8 +812,9 @@ function unlockPage() {
 
 // ---------- Passwords and the generator ----------
 
-/** A password input with its eye and, with `scope`, the generator's wand and a strength meter. */
-function passwordField({ scope, value = '', onInput, ...props }) {
+/** A password input with its eye and, with `scope`, the generator's wand and a strength meter. `site`: gives the website
+ *  a generated password is for, for its history. */
+function passwordField({ scope, site, value = '', onInput, ...props }) {
   const inp = el('input', { type: 'password', spellcheck: 'false', autocapitalize: 'none', class: 'mono', ...props })
   inp.value = value
   const meter = scope && el('div', { class: 'meter', 'aria-live': 'polite' })
@@ -831,7 +832,7 @@ function passwordField({ scope, value = '', onInput, ...props }) {
   const wand =
     scope &&
     iconButton('wand-sparkles', t('Generate a password'), async () => {
-      const p = await generator(scope)
+      const p = await generator(scope, site?.())
       if (p == null) return
       inp.value = p
       inp.type = 'text'
@@ -873,10 +874,42 @@ const quickPassword = () => {
   return make(r.type === 'pin' ? { ...r, type: 'random' } : r)
 }
 
-/** The generator sheet (UI.md "Add / edit"). Resolves to the password to use, or null. */
-function generator(scope) {
+/** A value the generator made was used: it goes into the history (DESIGN "Generated values"). Not waited for. */
+const generatedUsed = (value, username, site) => void ask('recordGenerated', { value, username, site: site ?? '' }).catch(() => {})
+
+/** The generator's history (UI.md "The generator"), over whatever is open. */
+async function generatorHistory() {
+  let all
+  try {
+    all = await ask('generatedHistory')
+  } catch (e) {
+    return say(explain(e))
+  }
+  const list = el('div', {}, generatedRows(all, (g) => copy(g.value)))
+  const clear = el('button', { type: 'button', class: 'danger', onclick: async () => {
+    if (!(await ask2(t('Clear the generator history?'), t('What’s in it is gone for good. Passwords you saved stay in your vaults.'), t('Clear history'), true))) return
+    try {
+      await ask('clearGenerated')
+    } catch (e) {
+      return say(explain(e))
+    }
+    list.replaceChildren(generatedRows([], copy))
+    clear.remove()
+  } }, t('Clear history'))
+  const d = sheet(
+    t('Generator history'),
+    el('p', { class: 'note' }, t('Passwords and usernames you generated and used in the last 30 days. They stay on this device.')),
+    list,
+    el('div', { class: 'actions' }, all.length > 0 && clear, el('button', { type: 'button', class: 'primary', onclick: () => d.close() }, t('Done'))),
+  )
+}
+
+/** The generator sheet (UI.md "Add / edit"). `scope`: whose password (`RECIPES`), or 'username' for a username. `site`: the
+ *  website it's for, for the history. Resolves to what to use, or null. */
+function generator(scope, site) {
+  const names = scope === 'username'
   return new Promise((resolve) => {
-    const r = recipe(scope)
+    const r = names ? { type: 'username' } : recipe(scope)
     const d = el('dialog', { class: 'sheet', 'aria-labelledby': 'gen-title' })
     const preview = el('output', { class: 'preview mono', 'aria-live': 'polite' })
     const meter = el('div', { class: 'meter' })
@@ -897,7 +930,15 @@ function generator(scope) {
       return el('label', { class: 'range' }, el('span', {}, label), i, out)
     }
     const check = (k, label) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: r[k], onchange: (e) => ((r[k] = e.target.checked), regen()) }), label)
+    const own = el('div')
+    // The person's own usernames and addresses, from their Identity items.
+    if (names)
+      ask('ownNames').then((all) => all.length && own.replaceChildren(
+        el('h3', {}, t('From your identities')),
+        el('div', { class: 'own-names' }, all.map((n) => el('button', { type: 'button', onclick: () => close(n.value) }, el('span', {}, n.value), el('span', { class: 'muted' }, n.title)))),
+      ), () => {})
     function draw() {
+      if (names) return regen()
       r.pinLength ||= 6
       opts.replaceChildren(
         ...(r.type === 'random'
@@ -914,8 +955,9 @@ function generator(scope) {
       regen()
     }
     function regen() {
-      pw = make(r)
+      pw = names ? generate(JSON.stringify(r)) : make(r)
       preview.textContent = pw
+      if (names) return
       strengthMeter(meter, pw)
       // An account password must be one signup and changing it accept.
       const weak = scope === 'account' && strength(pw) < 50
@@ -924,22 +966,24 @@ function generator(scope) {
     }
     const close = (v) => {
       try {
-        localStorage.setItem(`generator:${scope}`, JSON.stringify(r))
+        if (!names) localStorage.setItem(`generator:${scope}`, JSON.stringify(r))
       } catch {}
       d.close()
       d.remove()
       resolve(v)
     }
-    use.onclick = () => close(pw)
+    // Never an account's own password, which opens the history (and has no account to keep it with at signup).
+    const used = (made) => scope !== 'account' && generatedUsed(made, names, site)
+    use.onclick = () => (used(pw), close(pw))
     d.addEventListener('cancel', (e) => (e.preventDefault(), close(null)))
     d.append(
-      el('h2', { id: 'gen-title' }, t('Generate a password')),
-      types,
-      preview,
-      meter,
-      opts,
-      note,
-      el('div', { class: 'actions' }, use, el('button', { type: 'button', onclick: regen }, icon('refresh-cw'), t('Another one')), el('button', { type: 'button', onclick: () => copy(pw) }, icon('copy'), t('Copy')), el('button', { type: 'button', onclick: () => close(null) }, t('Cancel'))),
+      el('h2', { id: 'gen-title' }, names ? t('Generate a username') : t('Generate a password')),
+      ...(names ? [preview, own] : [types, preview, meter, opts, note]),
+      el('div', { class: 'actions' }, use, el('button', { type: 'button', onclick: regen }, icon('refresh-cw'), t('Another one')), el('button', { type: 'button', onclick: () => {
+        used(pw)
+        copy(pw)
+      } }, icon('copy'), t('Copy')), el('button', { type: 'button', onclick: () => close(null) }, t('Cancel'))),
+      scope !== 'account' && el('button', { type: 'button', class: 'link', onclick: generatorHistory }, icon('history'), t('Generator history')),
     )
     document.body.append(d)
     draw()
@@ -2430,10 +2474,20 @@ function editor(e) {
   }
   parts.push(field(t('Title'), title))
   const login = it.kind === 'login'
-  if (login) parts.push(field(t('Username'), input({ value: it.username ?? '', autocomplete: 'off', oninput: (x) => (it.username = x.target.value) })))
+  const itsSite = () => (it.urls ?? []).find((u) => u.trim()) ?? ''
+  if (login) {
+    const name = input({ value: it.username ?? '', autocomplete: 'off', oninput: (x) => (it.username = x.target.value) })
+    const wand = iconButton('wand-sparkles', t('Generate a username'), async () => {
+      const v = await generator('username', itsSite())
+      if (v == null || !name.isConnected) return
+      name.value = it.username = v
+      dirty()
+    })
+    parts.push(field(t('Username'), el('div', { class: 'inline' }, name, wand)))
+  }
   if (login || it.kind === 'password' || it.password) {
-    const pw = passwordField({ scope: 'item', value: it.password ?? '', autocomplete: 'new-password', onInput: (v) => (it.password = v) })
-    pw.box.querySelector('.pw-row').append(iconButton('refresh-cw', t('New password'), () => (pw.set(quickPassword()), dirty())))
+    const pw = passwordField({ scope: 'item', site: itsSite, value: it.password ?? '', autocomplete: 'new-password', onInput: (v) => (it.password = v) })
+    pw.box.querySelector('.pw-row').append(iconButton('refresh-cw', t('New password'), () => (pw.set(quickPassword()), generatedUsed(it.password, false, itsSite()), dirty())))
     parts.push(field(t('Password'), pw.box))
   }
   if (login || it.urls?.length) {
@@ -3825,6 +3879,7 @@ function settingsPage() {
     screenBox && screenNote,
     // Only the extension and Chromium can clear it later (core.js `copied`); elsewhere there's no time to choose.
     (EXTENSION || navigator.userAgentData) && field(t('Clear copied secrets'), clipSel),
+    el('button', { type: 'button', onclick: generatorHistory }, icon('history'), t('Generator history')),
     el('h3', {}, t('General')),
     field(
       t('Language'),

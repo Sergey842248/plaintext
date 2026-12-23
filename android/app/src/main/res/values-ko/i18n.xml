@@ -126,7 +126,9 @@
     <string name="t_719ea396ad92">지우기</string>
     <string name="t_60af929f471f">활동 지우기</string>
     <string name="t_5ac07ba73598">복사한 비밀 정보 지우기</string>
+    <string name="t_53b5158bc7bd">기록 지우기</string>
     <string name="t_67300d0fed7c">검색 지우기</string>
+    <string name="t_8aada769e95e">생성기 기록을 지울까요?</string>
     <string name="t_382b0e9ec08a">{name}의 활동을 지울까요?</string>
     <string name="t_bbfa773e5a63">닫기</string>
     <string name="t_aee97edd2a89">쉼표</string>
@@ -279,9 +281,12 @@
     <string name="t_3f66052a107e">원본</string>
     <string name="t_d74f9fb388c9">다른 앱에서</string>
     <string name="t_865b0fe951d0">나를 초대한 사람에게서 받은 코드예요. 그 사람이 누구인지도 확인해 줘요.</string>
+    <string name="t_ba358d217d80">내 신원 정보에서</string>
     <string name="t_eeb692087d62">전체 이름</string>
     <string name="t_50df436e74d9">{name}에게 보관함을 더 줬어요</string>
     <string name="t_3515f158b978">비밀번호 생성</string>
+    <string name="t_e147cd52f39d">사용자 이름 생성</string>
+    <string name="t_f94060d5d7a3">생성기 기록</string>
     <string name="t_b33dbbe0b6fd">각 사이트의 아이콘을 그 사이트에서 가져와요. 그 사이트들과 내 네트워크에서는 내가 어떤 사이트에 계정이 있는지 알 수 있어요.</string>
     <string name="t_c846258109b1">접근 허용</string>
     <string name="t_3c5ed9b97837">보관함 접근 권한 주기…</string>
@@ -501,6 +506,7 @@
     <string name="t_4481948392a8">없음</string>
     <string name="t_978fd3f76cbc">이 보관함에는 아직 아무 활동이 없어요.</string>
     <string name="t_ede1ba2f3e54">아직 아무것도 없어요.</string>
+    <string name="t_efcfdc0b84bd">아직 아무것도 없어요. 생성기에서 복사하거나 사용한 항목이 여기에 표시돼요.</string>
     <string name="t_e9d890d97357">{name}용으로 저장된 항목이 아직 없어요. 검색해서 다른 로그인 정보를 채우세요.</string>
     <string name="t_bf954793f22a">“{query}”와(과) 일치하는 항목이 없어요.</string>
     <string name="t_ab0ad98c7af0">고칠 것이 없어요. 좋아요.</string>
@@ -551,6 +557,8 @@
     <string name="t_127718a58911">비밀번호 기록</string>
     <string name="t_eb3a31025134">1Password, Bitwarden, Google 비밀번호 관리자처럼 Credential Exchange를 지원하는 비밀번호 관리자는 내보내기 파일 없이 비밀번호와 패스키를 여기로 바로 옮길 수 있어요. 항목은 기본 보관함에 들어가요.</string>
     <string name="t_02c830410461">비밀번호</string>
+    <string name="t_e3443f8f36c8">생성해서 사용한 비밀번호와 사용자 이름</string>
+    <string name="t_80d197979567">최근 30일 동안 생성해서 사용한 비밀번호와 사용자 이름이에요. 이 기기에만 남아요.</string>
     <string name="t_1566773e27c7">otpauth:// 링크나 설정 키를 붙여넣으세요</string>
     <string name="t_a390184f4f10">초대 코드 붙여넣기</string>
     <string name="t_96facb0637ff">{host}에서 결제</string>
@@ -1031,6 +1039,7 @@
     <string name="t_4551762d1d6a">사용한 내역은 Plaintext 자체 도구에서 기록한 거예요. 에이전트가 자체 코드를 쓰면 빠질 수 있어요.</string>
     <string name="t_01708aeb7ff2">팀 결제로 이용할 수 있는 좌석 수예요. 현재 인원보다 줄이려면 먼저 사람을 제거하세요.</string>
     <string name="t_a009861d0ec6">링크에 표시할 내용</string>
+    <string name="t_89e185c01d0d">기록에 있는 내용은 영구적으로 사라져요. 저장한 비밀번호는 보관함에 그대로 있어요.</string>
     <string name="t_45dda0cb4d44">보관함이 어디에 있나요?</string>
     <string name="t_991367efc145">저장할 위치</string>
     <string name="t_47b45c329e6b">누가 열람하고, 항목을 저장하거나 삭제하고, 접근 권한을 변경했는지</string>

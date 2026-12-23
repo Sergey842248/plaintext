@@ -193,6 +193,14 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         m.save_settings();
     });
     security.add(&clip);
+    let made = adw::ActionRow::new();
+    made.set_title(t("Generator history"));
+    made.set_subtitle(t("Passwords and usernames you generated and used"));
+    made.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    made.set_activatable(true);
+    let m = model.clone();
+    made.connect_activated(move |r| crate::generated::history(r, &m));
+    security.add(&made);
     page.add(&security);
     page.add(&clients);
     page.add(&crate::ssh::group(model));
@@ -1697,7 +1705,7 @@ fn change_password(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, k: &Known,
     let (m, nw) = (model.clone(), new.downgrade());
     wand.connect_clicked(move |b| {
         let nw = nw.clone();
-        generator(b, &m, GenScope::Account, move |p| {
+        generator(b, &m, GenScope::Account, "", move |p| {
             if let Some(n) = nw.upgrade() {
                 n.set_text(&p);
             }

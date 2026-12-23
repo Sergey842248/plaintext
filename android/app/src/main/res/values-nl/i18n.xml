@@ -128,7 +128,9 @@
     <string name="t_719ea396ad92">Wissen</string>
     <string name="t_60af929f471f">Activiteit wissen</string>
     <string name="t_5ac07ba73598">Gekopieerde geheimen wissen</string>
+    <string name="t_53b5158bc7bd">Geschiedenis wissen</string>
     <string name="t_67300d0fed7c">Zoekopdracht wissen</string>
+    <string name="t_8aada769e95e">Generatorgeschiedenis wissen?</string>
     <string name="t_382b0e9ec08a">Activiteit van {name} wissen?</string>
     <string name="t_bbfa773e5a63">Sluiten</string>
     <string name="t_aee97edd2a89">Komma’s</string>
@@ -284,9 +286,12 @@
     <string name="t_3f66052a107e">Uit</string>
     <string name="t_d74f9fb388c9">Uit een andere app</string>
     <string name="t_865b0fe951d0">Van de persoon die je heeft uitgenodigd. De code bevestigt ook wie diegene is.</string>
+    <string name="t_ba358d217d80">Uit je identiteiten</string>
     <string name="t_eeb692087d62">Volledige naam</string>
     <string name="t_50df436e74d9">{name} heeft meer kluizen gekregen</string>
     <string name="t_3515f158b978">Wachtwoord genereren</string>
+    <string name="t_e147cd52f39d">Gebruikersnaam genereren</string>
+    <string name="t_f94060d5d7a3">Generatorgeschiedenis</string>
     <string name="t_b33dbbe0b6fd">Haal het pictogram van elke site op bij de site zelf. Die sites, en je netwerk, kunnen zien bij welke sites je een account hebt.</string>
     <string name="t_c846258109b1">Toegang geven</string>
     <string name="t_3c5ed9b97837">Toegang tot een kluis geven…</string>
@@ -512,6 +517,7 @@
     <string name="t_4481948392a8">Niets</string>
     <string name="t_978fd3f76cbc">Er is nog niets gebeurd in deze kluis.</string>
     <string name="t_ede1ba2f3e54">Hier staat nog niets.</string>
+    <string name="t_efcfdc0b84bd">Hier is nog niets. Wat je uit de generator kopieert of gebruikt, verschijnt hier.</string>
     <string name="t_e9d890d97357">Er is nog niets opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
     <string name="t_bf954793f22a">Niets gevonden voor “{query}”.</string>
     <string name="t_ab0ad98c7af0">Niets op te lossen. Mooi zo.</string>
@@ -562,6 +568,8 @@
     <string name="t_127718a58911">Wachtwoordgeschiedenis</string>
     <string name="t_eb3a31025134">Wachtwoordmanagers die Credential Exchange ondersteunen, zoals 1Password, Bitwarden en Google Wachtwoordmanager, kunnen je wachtwoorden en toegangssleutels direct hierheen verplaatsen, zonder exportbestand. Items komen in je standaardkluis.</string>
     <string name="t_02c830410461">Wachtwoorden</string>
+    <string name="t_e3443f8f36c8">Wachtwoorden en gebruikersnamen die je hebt gegenereerd en gebruikt</string>
+    <string name="t_80d197979567">Wachtwoorden en gebruikersnamen die je de afgelopen 30 dagen hebt gegenereerd en gebruikt. Ze blijven op dit apparaat.</string>
     <string name="t_1566773e27c7">Plak een otpauth://-link of de installatiesleutel</string>
     <string name="t_a390184f4f10">Plak de uitnodigingscode</string>
     <string name="t_96facb0637ff">Betalen op {host}</string>
@@ -1057,6 +1065,7 @@
     <string name="t_4551762d1d6a">Wat hij heeft gebruikt, komt uit de eigen tools van Plaintext. Eigen code van de agent zou dat kunnen weglaten.</string>
     <string name="t_01708aeb7ff2">Waarvoor de betaling voor het team geldt. Wil je onder het aantal personen in het team zakken, verwijder dan eerst iemand.</string>
     <string name="t_a009861d0ec6">Wat de link laat zien</string>
+    <string name="t_89e185c01d0d">Wat erin staat, is voorgoed weg. Wachtwoorden die je hebt bewaard, blijven in je kluizen.</string>
     <string name="t_45dda0cb4d44">Waar staan je kluizen?</string>
     <string name="t_991367efc145">Waar het naartoe gaat</string>
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>

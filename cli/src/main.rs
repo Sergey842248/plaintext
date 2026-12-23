@@ -17,10 +17,11 @@ use std::io::{Read, Write};
 
 use clap::{Parser, Subcommand};
 use plaintext_client::plaintext_core::api::{AccountResponse, Changes, Contents, Hex, Kind, Plan, Policy, Role, SigninKeyAction};
+use plaintext_client::plaintext_core::generated::own_names;
 use plaintext_client::plaintext_core::item::{self, Field, Item, Section};
 use plaintext_client::plaintext_core::tools::{self, Recipe};
 use plaintext_client::plaintext_core::{Content, new_item_id};
-use plaintext_client::{Http, ImportStage, Session, import, now, now_ms, organize};
+use plaintext_client::{Http, ImportStage, Session, generated, import, now, now_ms, organize};
 use state::{Config, Res, S};
 use zeroize::Zeroizing;
 
@@ -279,7 +280,7 @@ enum Cmd {
         #[arg(long)]
         vault: Option<String>,
     },
-    /// Make a password
+    /// Make a password or a username. While Plaintext is unlocked in this terminal, each one is kept for 30 days, so one you never saved can be found again
     Generate {
         #[arg(long, default_value_t = 20)]
         length: u32,
@@ -289,8 +290,25 @@ enum Cmd {
         #[arg(long)]
         words: Option<u32>,
         /// Digits only, this long
-        #[arg(long)]
+        #[arg(long, conflicts_with = "words")]
         pin: Option<u32>,
+        /// A username: two words and two digits
+        #[arg(long, conflicts_with_all = ["words", "pin", "length", "no_symbols"])]
+        username: bool,
+        /// The usernames and email addresses in your Identity items, instead of a new one
+        #[arg(long, requires = "username", conflicts_with = "site")]
+        mine: bool,
+        /// The website it's for, noted in the history
+        #[arg(long)]
+        site: Option<String>,
+        /// What was made on this computer in the last 30 days, passwords hidden unless --reveal
+        #[arg(long, conflicts_with_all = ["words", "pin", "length", "no_symbols", "username", "site"])]
+        history: bool,
+        #[arg(long, requires = "history")]
+        reveal: bool,
+        /// Forget everything the history holds, for every account on this computer
+        #[arg(long, exclusive = true)]
+        clear_history: bool,
     },
     /// Crypto wallets made and kept in the vault: the recovery phrase and keys never leave this process
     #[command(subcommand)]
@@ -1713,13 +1731,60 @@ fn run(cli: Cli) -> Res<()> {
             kept(&s, r)?;
             say!("Restored {}.", it.title);
         }
-        Cmd::Generate { length, no_symbols, words, pin } => {
+        Cmd::Generate { history: true, .. } | Cmd::Generate { clear_history: true, .. } | Cmd::Generate { mine: true, .. } if std::env::var("PLAINTEXT_AGENT_KEY").is_ok() => {
+            return Err("an agent has no history of generated values, nor its owner's Identity items to suggest from".into());
+        }
+        Cmd::Generate { clear_history: true, .. } => {
+            state::clear_generated()?;
+            say!("Cleared the history of generated passwords and usernames on this computer.");
+        }
+        Cmd::Generate { history: true, reveal, .. } => {
+            // Unlocks here first when it has to; the history itself never needs the server.
+            let (dir, account) = match state::generated() {
+                Some(g) => g,
+                None => {
+                    state::open()?;
+                    state::generated().ok_or("Plaintext is locked in this terminal; run plaintext unlock first")?
+                }
+            };
+            let all = generated::list(&dir, &account)?;
+            for g in &all {
+                let shown = if g.username || reveal { g.value.as_str() } else { "••••••••" };
+                say!("{:<16}  {:<8}  {shown}{}", local(g.at, true), if g.username { "username" } else { "password" }, if g.site.is_empty() { String::new() } else { format!("  ({})", g.site) });
+            }
+            if all.is_empty() {
+                say!("Nothing generated here in the last 30 days.");
+            } else if !reveal && all.iter().any(|g| !g.username) {
+                say!("`plaintext generate --history --reveal` shows the passwords.");
+            }
+        }
+        Cmd::Generate { mine: true, .. } => {
+            let s = state::open()?;
+            let own = own_names(s.items(None, false).filter(|(v, ..)| s.trusted_vault(v)).map(|(.., it)| it));
+            if own.is_empty() {
+                return Err("none of your Identity items has a username or an email address".into());
+            }
+            for (name, title) in own {
+                say!("{name}  ({title})");
+            }
+        }
+        Cmd::Generate { length, no_symbols, words, pin, username, site, .. } => {
             let r = match (words, pin) {
+                _ if username => Recipe::Username,
                 (Some(w), _) => Recipe::Memorable { words: w, separator: "-".into(), capitalize: false, number: false },
                 (_, Some(p)) => Recipe::Pin { length: p },
                 _ => Recipe::Random { length, digits: true, symbols: !no_symbols },
             };
-            say!("{}", tools::generate(&r));
+            let made = tools::generate(&r);
+            // Before it's printed, so what was shown can always be found; a history that can't be written doesn't keep it
+            // back. A script's own (no terminal) isn't kept, nor is the keychain asked for it.
+            if (std::io::IsTerminal::is_terminal(&std::io::stdin()) || std::io::IsTerminal::is_terminal(&std::io::stderr()))
+                && let Some((dir, account)) = state::generated()
+                && let Err(e) = generated::record(&dir, &account, &made, username, site.as_deref().unwrap_or_default())
+            {
+                eprintln!("plaintext: warning: couldn't keep it in the history: {e}");
+            }
+            say!("{made}");
         }
         Cmd::Totp { item } => {
             let s = state::open()?;

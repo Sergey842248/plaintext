@@ -132,6 +132,12 @@ final class BridgeTests: XCTestCase {
         XCTAssertTrue(words.allSatisfy { $0.first?.isUppercase == true })
         r = try await c.ask(["action": "generate", "recipe": ["type": "memorable", "words": 50, "separator": "<b>"], "client": ["id": browser.id, "secret": browser.secret]])
         XCTAssertEqual((((r["ok"] as? [String: Any])?["password"] as? String) ?? "").split(separator: "-").count, 10, "within the app's own word counts and separators")
+        r = try await c.ask(["action": "generate", "recipe": ["type": "username"], "client": ["id": browser.id, "secret": browser.secret]])
+        XCTAssertNotNil((((r["ok"] as? [String: Any])?["password"] as? String) ?? "").range(of: "^[a-z]{6,18}[0-9]{2}$", options: .regularExpression), "a username")
+        for action in ["generated", "ownNames"] {
+            r = try await c.ask(["action": action, "value": "x", "client": ["id": browser.id, "secret": browser.secret]])
+            XCTAssertEqual(errorName(r), "locked", "nor the generator's history while the app is locked")
+        }
         r = try await c.ask(["action": "addLogin", "key": "a", "vault": "b", "title": "x", "client": ["id": browser.id, "secret": browser.secret]])
         XCTAssertEqual(errorName(r), "locked", "nor adds a login while the app is locked")
 

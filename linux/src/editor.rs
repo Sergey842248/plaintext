@@ -47,8 +47,17 @@ pub fn generate_for(model: &Model, scope: GenScope, prefill: bool) -> String {
     plaintext_ffi::generate_password(recipe(&o))
 }
 
-/// The generator: a live preview with its strength, another one, copy, the options and Use.
-pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenScope, on_use: impl Fn(String) + 'static) {
+/// A generated value was used: it goes into the history (DESIGN "Generated values").
+fn used(model: &Model, scope: GenScope, value: &str, site: &str) {
+    // Never an account's own password, which opens the history.
+    if scope == GenScope::Item {
+        model.core.record_generated(value.into(), false, site.into());
+    }
+}
+
+/// The generator: a live preview with its strength, another one, copy, the options and Use. `site`: the website it's
+/// for, for the history.
+pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenScope, site: &str, on_use: impl Fn(String) + 'static) {
     let opts = Rc::new(RefCell::new(options(model, scope)));
     let password = Rc::new(RefCell::new(plaintext_ffi::generate_password(recipe(&opts.borrow()))));
     let d = adw::Dialog::new();
@@ -123,6 +132,9 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     body.append(&weak);
     let use_it = ui::pill(t("Use"), true);
     body.append(&use_it);
+    if scope == GenScope::Item {
+        body.append(&crate::generated::history_button(model));
+    }
     {
         let o = opts.borrow();
         length.set_value(o.length as f64);
@@ -207,13 +219,15 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
     d.connect_closed(move |_| {
         let _ = &refresh;
     });
-    let (m, p) = (model.clone(), password.clone());
+    let (m, p, site2) = (model.clone(), password.clone(), site.to_string());
     copy.connect_clicked(move |b| {
         m.copy(&p.borrow(), t("Password"), true);
+        used(&m, scope, &p.borrow(), &site2);
         b.set_label(t("Copied"));
     });
-    let (dd, p) = (d.downgrade(), password.clone());
+    let (dd, p, m, site) = (d.downgrade(), password.clone(), model.clone(), site.to_string());
     use_it.connect_clicked(move |_| {
+        used(&m, scope, &p.borrow(), &site);
         on_use(p.borrow().clone());
         if let Some(d) = dd.upgrade() {
             d.close();
@@ -227,8 +241,8 @@ pub fn generator(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, scope: GenSc
 }
 
 /// A password entry with its refresh (a new one from the last settings) and wand (the generator), plus the meter
-/// under the group's list.
-fn password_editor(model: &Rc<Model>, group: &adw::PreferencesGroup, title: &str, value: &str, on_change: impl Fn(String) + 'static) {
+/// under the group's list. `site`: gives the item's website, for the generator's history.
+fn password_editor(model: &Rc<Model>, group: &adw::PreferencesGroup, title: &str, value: &str, site: impl Fn() -> String + 'static, on_change: impl Fn(String) + 'static) {
     let e = adw::PasswordEntryRow::new();
     e.set_title(&glib::markup_escape_text(title));
     e.set_text(value);
@@ -248,16 +262,19 @@ fn password_editor(model: &Rc<Model>, group: &adw::PreferencesGroup, title: &str
         on_change(e.text().to_string());
     });
     // Weak: the row holds these buttons.
-    let (m, e2) = (model.clone(), e.downgrade());
+    let site = Rc::new(site);
+    let (m, e2, site2) = (model.clone(), e.downgrade(), site.clone());
     refresh.connect_clicked(move |_| {
         if let Some(e) = e2.upgrade() {
-            e.set_text(&generate_for(&m, GenScope::Item, false));
+            let p = generate_for(&m, GenScope::Item, false);
+            used(&m, GenScope::Item, &p, &site2());
+            e.set_text(&p);
         }
     });
     let (m, e2) = (model.clone(), e.downgrade());
     wand.connect_clicked(move |b| {
         let e3 = e2.clone();
-        generator(b, &m, GenScope::Item, move |p| {
+        generator(b, &m, GenScope::Item, &site(), move |p| {
             if let Some(e) = e3.upgrade() {
                 e.set_text(&p);
             }
@@ -450,6 +467,11 @@ pub fn edit(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, r: &ItemRef) {
     }
 }
 
+/// The website an item is for, as the generator's history notes it.
+fn site_of(d: &ItemData) -> String {
+    d.urls.iter().find(|u| !u.trim().is_empty()).cloned().unwrap_or_default()
+}
+
 /// The editor. Save stays in the header bar; leaving with changes asks first.
 pub fn editor(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>, account: String, vault: String, item: Option<String>, data: ItemData) {
     let original = data.clone();
@@ -492,11 +514,22 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
             u.set_text(&d.borrow().username);
             let dd = d.clone();
             u.connect_changed(move |e| dd.borrow_mut().username = e.text().to_string());
+            let wand = ui::icon_button("pt-wand-symbolic", t("Generate a username"));
+            u.add_suffix(&wand);
+            let (m, u2, dd) = (model.clone(), u.downgrade(), d.clone());
+            wand.connect_clicked(move |b| {
+                let u = u2.clone();
+                crate::generated::usernames(b, &m, &site_of(&dd.borrow()), move |name| {
+                    if let Some(u) = u.upgrade() {
+                        u.set_text(&name);
+                    }
+                });
+            });
             main.add(&u);
         }
-        let dd = d.clone();
+        let (dd, d2) = (d.clone(), d.clone());
         let pw = d.borrow().password.clone();
-        password_editor(model, &main, t("Password"), &pw, move |p| dd.borrow_mut().password = p);
+        password_editor(model, &main, t("Password"), &pw, move || site_of(&d2.borrow()), move |p| dd.borrow_mut().password = p);
     }
     page.add(&main);
 
@@ -687,7 +720,8 @@ fn open_editor(parent: &gtk::Widget, model: &Rc<Model>, account: String, vault: 
                     };
                     let title = if f.label.is_empty() { t("Field").to_string() } else { l10n::lookup(&f.label) };
                     if f.kind == "concealed" && f.label.to_lowercase().contains("password") {
-                        password_editor(&m, &v, &title, &f.value, set);
+                        let dd = dd.clone();
+                        password_editor(&m, &v, &title, &f.value, move || site_of(&dd.borrow()), set);
                         continue;
                     }
                     if f.kind == "ssh_key" || f.kind == "address" {

@@ -128,7 +128,9 @@
     <string name="t_719ea396ad92">Cancella</string>
     <string name="t_60af929f471f">Cancella l’attività</string>
     <string name="t_5ac07ba73598">Cancella i segreti copiati</string>
+    <string name="t_53b5158bc7bd">Cancella cronologia</string>
     <string name="t_67300d0fed7c">Cancella ricerca</string>
+    <string name="t_8aada769e95e">Cancellare la cronologia del generatore?</string>
     <string name="t_382b0e9ec08a">Cancellare l’attività di {name}?</string>
     <string name="t_bbfa773e5a63">Chiudi</string>
     <string name="t_aee97edd2a89">Virgole</string>
@@ -284,9 +286,12 @@
     <string name="t_3f66052a107e">Da</string>
     <string name="t_d74f9fb388c9">Da un’altra app</string>
     <string name="t_865b0fe951d0">Te lo dà la persona che ti ha invitato. Conferma anche la sua identità.</string>
+    <string name="t_ba358d217d80">Dalle tue identità</string>
     <string name="t_eeb692087d62">Nome completo</string>
     <string name="t_50df436e74d9">Hai dato altre casseforti a {name}</string>
     <string name="t_3515f158b978">Genera una password</string>
+    <string name="t_e147cd52f39d">Genera un nome utente</string>
+    <string name="t_f94060d5d7a3">Cronologia del generatore</string>
     <string name="t_b33dbbe0b6fd">Scarica l’icona di ogni sito dal sito stesso. Quei siti, e la tua rete, possono vedere su quali hai un account.</string>
     <string name="t_c846258109b1">Dai accesso</string>
     <string name="t_3c5ed9b97837">Dai accesso a una cassaforte…</string>
@@ -512,6 +517,7 @@
     <string name="t_4481948392a8">Niente</string>
     <string name="t_978fd3f76cbc">In questa cassaforte non è ancora successo niente.</string>
     <string name="t_ede1ba2f3e54">Non c’è ancora niente qui.</string>
+    <string name="t_efcfdc0b84bd">Ancora niente. Quello che copi o usi dal generatore compare qui.</string>
     <string name="t_e9d890d97357">Non c’è ancora nulla di salvato per {name}. Cerca per compilare un altro login.</string>
     <string name="t_bf954793f22a">Nessun risultato per “{query}”.</string>
     <string name="t_ab0ad98c7af0">Niente da sistemare. Ottimo.</string>
@@ -562,6 +568,8 @@
     <string name="t_127718a58911">Cronologia password</string>
     <string name="t_eb3a31025134">I gestori di password che supportano Credential Exchange, come 1Password, Bitwarden e Gestore delle password di Google, possono trasferire qui direttamente le tue password e passkey, senza file di esportazione. Gli elementi finiscono nella tua cassaforte predefinita.</string>
     <string name="t_02c830410461">Password</string>
+    <string name="t_e3443f8f36c8">Password e nomi utente che hai generato e usato</string>
+    <string name="t_80d197979567">Password e nomi utente che hai generato e usato negli ultimi 30 giorni. Restano su questo dispositivo.</string>
     <string name="t_1566773e27c7">Incolla un link otpauth:// o la chiave di configurazione</string>
     <string name="t_a390184f4f10">Incolla il codice di invito</string>
     <string name="t_96facb0637ff">Paga su {host}</string>
@@ -1057,6 +1065,7 @@
     <string name="t_4551762d1d6a">Ciò che ha usato proviene dagli strumenti di Plaintext. Un codice suo potrebbe ometterlo.</string>
     <string name="t_01708aeb7ff2">Ciò che il pagamento del team copre. Per scendere sotto il numero di persone nel team, rimuovi prima qualcuno.</string>
     <string name="t_a009861d0ec6">Cosa mostra il link</string>
+    <string name="t_89e185c01d0d">Il suo contenuto sparisce per sempre. Le password che hai salvato restano nelle tue casseforti.</string>
     <string name="t_45dda0cb4d44">Dove sono le tue casseforti?</string>
     <string name="t_991367efc145">Dove finisce</string>
     <string name="t_47b45c329e6b">Chi l’ha letta, ha salvato o eliminato elementi e ha cambiato chi ha accesso</string>

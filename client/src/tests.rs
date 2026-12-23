@@ -2,7 +2,7 @@
 //! files, password change, and a database that never holds anything readable.
 
 #[path = "../../server/src/testdir.rs"]
-mod testdir;
+pub(crate) mod testdir;
 
 use super::*;
 use plaintext_core::crypto::{AgentKey, derive_agent};

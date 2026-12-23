@@ -34,7 +34,7 @@ function answer(m) {
       return saved ? JSON.parse(saved) : { auto: true, picker: true, v: 2 }
     }
     case 'status':
-      return { native: true, unlock: 'Unlock with Touch ID', accounts: [{ key: ACCOUNT, server: 'https://plaintext.example', username: 'alice', unlocked: !locked() }], ...(existsSync(process.env.FAKE_APP_OLD) ? {} : { newLogin: true, words: true }) }
+      return { native: true, unlock: 'Unlock with Touch ID', accounts: [{ key: ACCOUNT, server: 'https://plaintext.example', username: 'alice', unlocked: !locked() }], ...(existsSync(process.env.FAKE_APP_OLD) ? {} : { newLogin: true, words: true, usernames: true }) }
     case 'list':
       return {
         several: false,
@@ -50,7 +50,15 @@ function answer(m) {
     case 'totp':
       return [codes()[0], 30 - (Math.floor(Date.now() / 1000) % 30)]
     case 'generate':
+      if (m.recipe?.type === 'username') return { password: 'correcthorse42', bits: 30 }
       return m.recipe?.type === 'memorable' ? { password: 'Correct-Horse-Battery-Staple', bits: 51 } : { password: 'Generated-pw-1234567890!', bits: 120 }
+    // The app keeps the history of what was generated and used, and has the Identity items' addresses.
+    case 'generated':
+      if (existsSync(process.env.FAKE_APP_OLD)) break
+      return true
+    case 'ownNames':
+      if (existsSync(process.env.FAKE_APP_OLD)) break
+      return [{ value: 'alice@example.com', title: 'Alice at home' }]
     case 'copied':
       return { count: 0, seconds: 90 }
     case 'copy':
@@ -93,7 +101,7 @@ process.stdin.on('data', (chunk) => {
   buf = Buffer.concat([buf, chunk])
   if (buf.length < 4 || buf.length < 4 + buf.readUInt32LE(0)) return
   const m = JSON.parse(buf.subarray(4, 4 + buf.readUInt32LE(0)))
-  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, quiet: m.quiet, ...(m.action === 'addLogin' && { id: m.id, password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type })}\n`)
+  appendFileSync(process.env.FAKE_APP_LOG, `${JSON.stringify({ action: m.action, page: m.page, username: m.username, text: m.text, title: m.title, quiet: m.quiet, ...(m.action === 'addLogin' && { id: m.id, password: m.password, url: m.url, notes: m.notes, exact: m.exact }), type: m.recipe?.type, ...(m.action === 'generated' && { value: m.value }) })}\n`)
   let r
   try {
     const a = answer(m)

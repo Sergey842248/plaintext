@@ -372,6 +372,9 @@ class Model(val context: Context) {
         flash(t("{label} copied", "label" to what))
     }
 
+    /** A value the generator made was used: it goes into the history (DESIGN "Generated values"). */
+    fun generated(value: String, username: Boolean, site: String) = act { call { it.recordGenerated(value, username, site) } }
+
     fun push(r: Route) = stack.add(r)
     /** A screen opened from the list or Settings: on a wide screen they stay beside it, so it replaces what the
      *  other pane shows rather than piling up (on a phone the stack is empty whenever the list shows). */

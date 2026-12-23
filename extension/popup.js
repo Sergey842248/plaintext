@@ -2,7 +2,7 @@
 // generator, an item view, and adding or editing a login. Secrets come from the
 // background one item at a time, only when the user opens or copies them.
 // Everything else is in the full view (app.html), or in Safari the Mac app.
-import { ask, busy, copy as copyText, el, explain, icon, iconButton, keyStep, monogram, problemText, sendFeedback, unsentText, useKeys } from './lib/ui.js'
+import { ask, busy, copy as copyText, el, explain, generatedRows, icon, iconButton, keyStep, monogram, problemText, sendFeedback, unsentText, useKeys } from './lib/ui.js'
 import { LANG, lower, t } from './lib/i18n.js'
 
 const main = document.getElementById('main')
@@ -58,6 +58,8 @@ let app = false
  *  says so (an older one can't). */
 let canAdd = true
 let canWords = true
+/** Whether it makes usernames and keeps the history of what was generated. */
+let canNames = true
 /** Safari copies through the Mac app (safari.js), as the app copies. */
 const copy = (text, say) => copyText(text, say, native && !app)
 const header = (...right) =>
@@ -76,6 +78,7 @@ async function start() {
   app = Boolean(st.app)
   canAdd = !native || Boolean(st.newLogin)
   canWords = !native || Boolean(st.words)
+  canNames = !native || Boolean(st.usernames)
   nativeUnlock = st.unlock ? t(st.unlock) : t('Unlock')
   if (!st.accounts.length) return welcome()
   // A sign-in left waiting for its security key (the popup closed meanwhile).
@@ -85,11 +88,11 @@ async function start() {
   return landing()
 }
 
-/** Unlocked: the generator when the page's focused field wants a new password
+/** Unlocked: the generator when the page's focused field wants a new password, or a new account's username
  *  (unless a submitted login is waiting to be saved), the list otherwise. */
 async function landing(problems = []) {
   const [signup, waiting] = await Promise.all([ask('signupField', { tabId }).catch(() => false), ask('pending', { tabId }).catch(() => null)])
-  return signup && !waiting && !problems.length ? generator() : home(problems)
+  return signup && (signup !== 'username' || canNames) && !waiting && !problems.length ? generator(signup === 'username') : home(problems)
 }
 
 const hostOf = (server) => new URL(server).host
@@ -858,8 +861,21 @@ async function editor(r = null) {
   })
   const wand = iconButton('wand-sparkles', t('Generate a password'), async () => {
     const g = await ask('generate', { recipe: spec() }).catch((e) => say(explain(e), 'error'))
-    if (g) password.value = g.password
+    if (!g) return
+    password.value = g.password
+    used(g.password, false, website.value)
   })
+  // The usernames and addresses in Identity items, as the browser suggests them, and a wand for a new one.
+  const names = el('datalist', { id: 'e-names' })
+  if (canNames) username.setAttribute('list', 'e-names'), ask('ownNames').then((all) => names.replaceChildren(...all.map((n) => el('option', { value: n.value }, n.title))), () => {})
+  const nameWand =
+    canNames &&
+    iconButton('wand-sparkles', t('Generate a username'), async () => {
+      const g = await ask('generate', { recipe: { type: 'username' } }).catch((e) => say(explain(e), 'error'))
+      if (!g) return
+      username.value = g.password
+      used(g.password, true, website.value)
+    })
   const where = vaults.length > 1 && el('select', { id: 'e-vault' }, vaults.map((v, i) => el('option', { value: i, selected: v.default }, new Set(vaults.map((x) => x.key)).size > 1 ? `${vaultName(v)} (${v.account})` : vaultName(v))))
   const into = () => vaults[where ? Number(where.value) : 0] ?? vaults.find((v) => v.default) ?? vaults[0]
   const go = el('button', { class: 'primary', type: 'submit' }, t('Save'))
@@ -909,7 +925,8 @@ async function editor(r = null) {
       titleLabel,
       title,
       userLabel,
-      username,
+      el('div', { class: 'with-actions' }, username, nameWand),
+      names,
       passLabel,
       el('div', { class: 'with-actions' }, password, shown, wand),
       urlLabel,
@@ -928,6 +945,10 @@ async function editor(r = null) {
 
 // ---------- Generator ----------
 
+/** A value the generator made was used, for `site` or the page under the popup: it goes into the history (DESIGN
+ *  "Generated values"). Never waited for: a copy is a copy either way. */
+const used = (value, username, site) => void ask('recordGenerated', { value, username, tabId, ...(site !== undefined && { site }) }).catch(() => {})
+
 /** The generator's last choices, kept as the web app keeps its own, so New login's password and the editor's wand
  *  make the same kind. */
 const recipe = { type: 'random', length: 20, digits: true, symbols: true, words: 4, separator: '-', capitalize: false, number: false }
@@ -941,18 +962,21 @@ const spec = () =>
     ? { type: 'memorable', words: recipe.words, separator: recipe.separator, capitalize: recipe.capitalize, number: recipe.number }
     : { type: 'random', length: recipe.length, digits: recipe.digits, symbols: recipe.symbols }
 
-async function generator() {
+/** `names`: a username rather than a password (a new account's username field, or Username picked). */
+async function generator(names = false) {
   const out = el('div', { class: 'generated mono', 'aria-live': 'polite' })
   const meter = el('div', { class: 'meter' }, el('span'))
   const strengthText = el('span', { class: 'muted small-text' })
   let password = ''
   const regen = async () => {
+    const asked = names
     let g
     try {
-      g = await ask('generate', { recipe: spec() })
+      g = await ask('generate', { recipe: names ? { type: 'username' } : spec() })
     } catch (e) {
       return say(explain(e), 'error')
     }
+    if (asked !== names) return // the other kind was picked meanwhile
     password = g.password
     out.textContent = password
     // Words from the EFF list (7,776 of them), and a digit after one of them: the character estimate would count each
@@ -963,6 +987,7 @@ async function generator() {
     strengthText.textContent = t('About {n} bits', { n: Math.round(bits) })
   }
   const changed = () => {
+    if (names) return regen()
     try {
       localStorage.setItem('generator', JSON.stringify(recipe))
     } catch {}
@@ -993,7 +1018,43 @@ async function generator() {
       ['-', '.', '_', ' ', ','].map((s) => el('option', { value: s, selected: s === recipe.separator }, s === ' ' ? t('Space') : s)),
     )
   const opts = el('div', { class: 'pad' })
-  const draw = () =>
+  /** The person's own usernames and addresses, from their Identity items: each fills the page's field, or copies. */
+  const own = el('div')
+  const drawOwn = async () => {
+    const all = await ask('ownNames').catch(() => [])
+    if (!names || !all.length) return
+    own.replaceChildren(
+      el('h3', { class: 'section' }, t('From your identities')),
+      ...all.map((n) =>
+        el(
+          'div',
+          { class: 'field' },
+          el('div', { class: 'field-text' }, el('div', { class: 'label' }, n.title), el('div', { class: 'value' }, n.value)),
+          el('div', { class: 'row-actions' }, el('button', { type: 'button', 'aria-label': t('Use {name} on this page', { name: n.value }), onclick: (e) => put(e.currentTarget, 'fillUsername', { username: n.value }) }, t('Use')), iconButton('copy', t('Copy {name}', { name: n.value }), () => copy(n.value, say))),
+        ),
+      ),
+    )
+  }
+  /** Fill the page with what `action` puts there, then get out of the way. */
+  const put = async (b, action, what) => {
+    busy(b, true)
+    try {
+      await ask(action, { tabId, ...what })
+      close()
+    } catch (x) {
+      say(explain(x), 'error')
+    } finally {
+      busy(b, false)
+    }
+  }
+  const title = el('h2', { class: 'bar-title' })
+  const after = el('p', { class: 'pad muted small-text' }, t('After you sign up, Plaintext offers to save the new login.'))
+  const draw = () => {
+    title.textContent = names ? t('New username') : t('New password')
+    meter.hidden = strengthText.hidden = names
+    own.replaceChildren()
+    if (names) drawOwn()
+    opts.hidden = names
     opts.replaceChildren(
       ...(words()
         ? [
@@ -1003,52 +1064,96 @@ async function generator() {
           ]
         : [...range('length', 8, 64, t('Length'), (n) => t('Length {length}', { length: n })), el('div', { class: 'checks' }, toggle('digits', t('Digits')), toggle('symbols', t('Symbols')))]),
     )
+  }
   const kinds =
-    canWords &&
+    (canWords || canNames) &&
     el(
       'div',
-      { class: 'segmented', role: 'radiogroup', 'aria-label': t('Kind of password') },
+      { class: 'segmented', role: 'radiogroup', 'aria-label': t('What to generate') },
       [
         ['random', t('Random')],
-        ['memorable', t('Words')],
-      ].map(([v, label]) => el('label', {}, el('input', { type: 'radio', name: 'kind', value: v, checked: (recipe.type === 'memorable') === (v === 'memorable'), onchange: () => ((recipe.type = v), draw(), changed()) }), label)),
+        ...(canWords ? [['memorable', t('Words')]] : []),
+        ...(canNames ? [['username', t('Username')]] : []),
+      ].map(([v, label]) =>
+        el(
+          'label',
+          {},
+          el('input', {
+            type: 'radio',
+            name: 'kind',
+            value: v,
+            checked: v === (names ? 'username' : words() ? 'memorable' : 'random'),
+            onchange: () => {
+              names = v === 'username'
+              if (!names) recipe.type = v
+              password = out.textContent = '' // the other kind's, until this one is made
+              draw()
+              changed()
+            },
+          }),
+          label,
+        ),
+      ),
     )
   draw()
   main.replaceChildren(
-    el('header', { class: 'bar' }, iconButton('arrow-left', t('Back'), () => home()), el('h2', { class: 'bar-title' }, t('New password'))),
+    el('header', { class: 'bar' }, iconButton('arrow-left', t('Back'), () => home()), title, canNames && iconButton('history', t('Generator history'), () => historyView(names))),
     el('div', { class: 'pad' }, kinds, out, meter, strengthText),
     opts,
     el(
       'div',
       { class: 'pad buttons' },
       iconButton('refresh-cw', t('Another one'), regen, 'icon-btn bordered'),
-      el('button', { type: 'button', onclick: () => (password ? copy(password, say) : regen()) }, icon('copy'), t('Copy')),
+      el('button', { type: 'button', onclick: () => {
+        if (!password) return regen()
+        // Before the copy's timer, which waits for the core: the popup may close by then.
+        used(password, names)
+        copy(password, say)
+      } }, icon('copy'), t('Copy')),
       el(
         'button',
         {
           class: 'primary',
           type: 'button',
-          onclick: async (e) => {
-            // None was made (the generator failed): try again rather than fill nothing.
-            if (!password) return regen()
-            const b = e.currentTarget
-            busy(b, true)
-            try {
-              await ask('fillPassword', { tabId, password })
-              close()
-            } catch (x) {
-              say(explain(x), 'error')
-            } finally {
-              busy(b, false)
-            }
-          },
+          // None was made (the generator failed): try again rather than fill nothing.
+          onclick: (e) => (!password ? regen() : names ? put(e.currentTarget, 'fillUsername', { username: password, generated: true }) : put(e.currentTarget, 'fillPassword', { password })),
         },
         t('Use on this page'),
       ),
     ),
-    el('p', { class: 'pad muted small-text' }, t('After you sign up, Plaintext offers to save the new login.')),
+    own,
+    after,
   )
   await regen()
+}
+
+/** What was generated and used here in the last 30 days (UI.md "The generator"): passwords as dots until revealed. */
+async function historyView(names) {
+  // Paired, or in Safari, the app keeps it.
+  if (native) return say(t('The Plaintext app keeps the history. In the app, open Settings, then Generator history.'))
+  let all
+  try {
+    all = await ask('generatedHistory')
+  } catch (e) {
+    if (e.name === 'locked') return start()
+    return say(explain(e), 'error')
+  }
+  main.replaceChildren(
+    el('header', { class: 'bar' }, iconButton('arrow-left', t('Back'), () => generator(names)), el('h2', { class: 'bar-title' }, t('Generator history'))),
+    el('p', { class: 'pad muted small-text' }, t('Passwords and usernames you generated and used in the last 30 days. They stay on this device.')),
+    generatedRows(all, (g) => copy(g.value, say)),
+    el('div', { class: 'pad buttons' }, all.length > 0 && clearHistory(() => historyView(names))),
+  )
+}
+
+/** *Clear history*, then once more to be sure: a popup has no room for a dialog. */
+function clearHistory(done) {
+  const b = el('button', { type: 'button', onclick: () => {
+    if (b.classList.contains('danger')) return ask('clearGenerated').then(done, (e) => say(explain(e), 'error'))
+    b.classList.add('danger')
+    b.textContent = t('Clear it for good?')
+  } }, t('Clear history'))
+  return b
 }
 
 start()

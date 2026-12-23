@@ -35,6 +35,9 @@ pub enum Recipe {
         number: bool,
     },
     Pin { length: u32 },
+    /// A username: two words and two digits, 8 to 20 lowercase letters and digits starting with a letter, which about
+    /// every site takes. Nothing to choose: a separator or a longer one is what a site would refuse.
+    Username,
 }
 
 impl Default for Recipe {
@@ -84,6 +87,11 @@ pub fn generate(r: &Recipe) -> String {
             out.join(separator)
         }
         Recipe::Pin { length } => (0..(*length).clamp(4, 32)).map(|_| char::from(b'0' + below(10) as u8)).collect(),
+        Recipe::Username => {
+            let list: Vec<&str> = WORDS.lines().collect();
+            let word = || list[below(list.len() as u32) as usize];
+            format!("{}{}{}", word(), word(), 10 + below(90))
+        }
     }
 }
 

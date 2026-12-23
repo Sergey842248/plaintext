@@ -106,6 +106,7 @@ struct SettingsView: View {
                 }
                 .onChanged(of: clipboard) { _, _ in Prefs.shareWithExtensions() }
                 Toggle("Hide while sharing the screen", isOn: $hideOnShare)
+                NavigationLink("Generator history") { GeneratorHistory() }
                 Button("Lock now") { model.lock() }
             } header: {
                 Text("Security")

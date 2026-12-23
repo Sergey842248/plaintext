@@ -1,16 +1,134 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using uniffi.plaintext_ffi;
 using static Plaintext.Ui;
 
 namespace Plaintext;
 
-/// <summary>The generator: a live preview with its strength, another one, copy, the options and Use.</summary>
+/// <summary>The generator: a live preview with its strength, another one, copy, the options and Use; new usernames; and the
+/// history of what was generated and used.</summary>
 static class GeneratorDialog
 {
-    /// <summary>The password the person picked with Use, or null.</summary>
-    public static async Task<string?> Show(XamlRoot root, Model model, GenScope scope)
+    /// <summary>Another one and Copy, side by side.</summary>
+    static Grid Buttons(Action another, Button copy)
     {
+        var g = new Grid { ColumnSpacing = 8 };
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.Children.Add(Secondary(L("Another one"), another, icon: Symbol.Refresh));
+        Grid.SetColumn(copy, 1);
+        g.Children.Add(copy);
+        return g;
+    }
+
+    /// <summary>Show <paramref name="dialog"/>, whose Generator history link (added under <paramref name="body"/>) shows the history in
+    /// its place, as only one dialog can be up, then brings it back. True once Use is picked.</summary>
+    static async Task<bool> WithHistory(ContentDialog dialog, StackPanel body, XamlRoot root, Model model, bool link = true)
+    {
+        var history = false;
+        if (link) body.Children.Add(Link(L("Generator history"), () => { history = true; dialog.Hide(); }));
+        while (true)
+        {
+            history = false;
+            var r = await dialog.ShowAsync();
+            if (!history) return r == ContentDialogResult.Primary;
+            await History(root, model);
+            if (model.Locked) return false;
+        }
+    }
+
+    /// <summary>A username for a new login: a made-up one, or one of the person's own from their Identity items; null when
+    /// they cancel. <paramref name="site"/>: the website it's for, for the history.</summary>
+    public static async Task<string?> Username(XamlRoot root, Model model, string site)
+    {
+        var name = Ffi.GeneratePassword(new Recipe.Username());
+        string? own = null;
+        var text = T(name, 18, mono: true);
+        var preview = Card(text, 16);
+        preview.Background = P.Code;
+        var dialog = new ContentDialog
+        {
+            XamlRoot = root,
+            Title = L("Generate a username"),
+            PrimaryButtonText = L("Use"),
+            CloseButtonText = L("Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        }.Localized();
+        Button copy = null!;
+        copy = Secondary(L("Copy"), () =>
+        {
+            if (!model.Copy(name, L("Username"), sensitive: false)) return;
+            model.Core.RecordGenerated(name, true, site);
+            copy.Content = L("Copied");
+        }, icon: Symbol.Copy);
+        var body = Col(12, preview, Buttons(() => { text.Text = name = Ffi.GeneratePassword(new Recipe.Username()); copy.Content = L("Copy"); }, copy));
+        var names = model.Core.OwnNames();
+        if (names.Length > 0) body.Children.Add(Label(L("From your identities")));
+        foreach (var n in names)
+        {
+            var b = new Button { Content = Col(2, T(n.Value), Muted(n.Title, 12)), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(8) };
+            AutomationProperties.SetName(b, $"{n.Value}, {n.Title}");
+            b.Click += (_, _) => { own = n.Value; dialog.Hide(); };
+            body.Children.Add(b);
+        }
+        dialog.Content = new ScrollViewer { Content = body, MinWidth = 380 };
+        if (!await WithHistory(dialog, body, root, model)) return own;
+        model.Core.RecordGenerated(name, true, site);
+        return name;
+    }
+
+    /// <summary>What was generated and used here in the last 30 days (UI.md "The generator"), passwords hidden until revealed.</summary>
+    public static async Task History(XamlRoot root, Model model)
+    {
+        var all = model.Core.GeneratedHistory();
+        var list = Col(8);
+        foreach (var g in all)
+        {
+            var what = g.Username ? L("Username") : L("Password");
+            var value = T(g.Username ? g.Value : "••••••••••••", mono: true);
+            Button? eye = null;
+            if (!g.Username)
+            {
+                var shown = false;
+                eye = Icon(Symbol.View, L("Show password"), () =>
+                {
+                    shown = !shown;
+                    value.Text = shown ? g.Value : "••••••••••••";
+                    AutomationProperties.SetName(eye!, shown ? L("Hide password") : L("Show password"));
+                    ToolTipService.SetToolTip(eye!, shown ? L("Hide password") : L("Show password"));
+                });
+            }
+            var about = string.Join(" · ", new[] { g.Site, g.Username ? what : "", Text.Date(g.At * 1000) }.Where(x => x.Length > 0));
+            list.Children.Add(Spread(Col(2, value, Muted(about, 12)), eye, Icon(Symbol.Copy, Lf("Copy {label}", ("label", what)), () => model.Copy(g.Value, what, sensitive: !g.Username), P.Accent)));
+        }
+        if (all.Length == 0) list.Children.Add(Muted(L("Nothing here yet. What you copy or use from the generator shows up here.")));
+        var dialog = new ContentDialog
+        {
+            XamlRoot = root,
+            Title = L("Generator history"),
+            PrimaryButtonText = all.Length > 0 ? L("Clear history") : "",
+            CloseButtonText = L("Done"),
+            DefaultButton = ContentDialogButton.Close,
+            Content = new ScrollViewer { Content = Col(12, Muted(L("Passwords and usernames you generated and used in the last 30 days. They stay on this device.")), list), MinWidth = 380 },
+        }.Localized();
+        // A second click, as no other dialog can ask over this one.
+        var sure = false;
+        dialog.PrimaryButtonClick += (_, e) =>
+        {
+            e.Cancel = !sure;
+            if (!sure) { sure = true; dialog.PrimaryButtonText = L("Clear it for good?"); return; }
+            try { model.Core.ClearGeneratedHistory(); }
+            catch (PlaintextException x) { model.Show(x); }
+        };
+        await dialog.ShowAsync();
+    }
+
+    /// <summary>The password the person picked with Use, or null. <paramref name="site"/>: the website it's for, for the history.</summary>
+    public static async Task<string?> Show(XamlRoot root, Model model, GenScope scope, string site = "")
+    {
+        // Never an account's own password: it opens the history.
+        void Used(string value) { if (scope == GenScope.Item) model.Core.RecordGenerated(value, false, site); }
         var opts = GenOptions.Load(model.Store, scope);
         var password = Ffi.GeneratePassword(opts.Recipe());
         var preview = Card(T(password, 18, mono: true), 16);
@@ -95,15 +213,18 @@ static class GeneratorDialog
             }
         }
 
-        copy = Secondary(L("Copy"), () => { model.Copy(password, L("Password")); copy.Content = L("Copied"); }, icon: Symbol.Copy);
-        var buttons = new Grid { ColumnSpacing = 8 };
-        buttons.ColumnDefinitions.Add(new ColumnDefinition());
-        buttons.ColumnDefinitions.Add(new ColumnDefinition());
-        buttons.Children.Add(Secondary(L("Another one"), () => Set(opts), icon: Symbol.Refresh));
-        Grid.SetColumn(copy, 1);
-        buttons.Children.Add(copy);
+        copy = Secondary(L("Copy"), () =>
+        {
+            if (!model.Copy(password, L("Password"))) return;
+            Used(password);
+            copy.Content = L("Copied");
+        }, icon: Symbol.Copy);
+        var buttons = Buttons(() => Set(opts), copy);
         Set(opts, rebuild: true);
-        dialog.Content = new ScrollViewer { Content = Col(12, preview, meter, buttons, options, note), MinWidth = 380 };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary ? password : null;
+        var body = Col(12, preview, meter, buttons, options, note);
+        dialog.Content = new ScrollViewer { Content = body, MinWidth = 380 };
+        if (!await WithHistory(dialog, body, root, model, link: scope == GenScope.Item)) return null;
+        Used(password);
+        return password;
     }
 }

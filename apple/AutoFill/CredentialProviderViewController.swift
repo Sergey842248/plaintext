@@ -301,7 +301,9 @@ final class AutoFillModel: ObservableObject {
         context.completeOneTimeCodeRequest(using: ASOneTimeCodeCredential(code: c.code), completionHandler: nil)
     }
 
+    /// A new password, which goes into the app's generator history: the system may not offer to save the login.
     func fill(password: String) {
+        core.recordGenerated(value: password, username: false, site: sites.first ?? "")
         context.completeRequest(withSelectedCredential: ASPasswordCredential(user: "", password: password))
     }
 

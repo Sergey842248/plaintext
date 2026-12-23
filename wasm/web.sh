@@ -35,7 +35,7 @@ cp "$root/web/favicon.svg" .
 # The built-in brand logos' credits (Font Awesome's CC BY asks for them): the wasm carries the logos.
 cp "$root/client/brands/LICENSE.md" BRANDS.md
 imports= integrity= preload=
-for f in app.js core.js lib/i18n.js lib/icons.js lib/net.js lib/ui.js pkg/plaintext_wasm.js; do
+for f in app.js core.js lib/generated.js lib/i18n.js lib/icons.js lib/net.js lib/ui.js pkg/plaintext_wasm.js; do
   p=$(put "$f")
   imports="$imports\"./$f\":\"./$p\","
   integrity="$integrity\"./$p\":\"$(sri "$p")\","
@@ -67,7 +67,7 @@ sed -e "s|<script type=\"importmap\"></script>|<script type=\"importmap\">$map</
   -e "s|<meta name=\"plaintext-wasm\">|<meta name=\"plaintext-wasm\" content=\"$(sri "$wasm")\" data-src=\"$wasm\">|" \
   "$root/web/index.html" >index.html
 # sed passes over a placeholder it doesn't find, which would publish a file unpinned under its plain name.
-[ "$(grep -o 'integrity="sha256-' index.html | wc -l | tr -d ' ')" = 10 ] && grep -q '"imports"' index.html && grep -q 'data-src="pkg/' index.html &&
+[ "$(grep -o 'integrity="sha256-' index.html | wc -l | tr -d ' ')" = 11 ] && grep -q '"imports"' index.html && grep -q 'data-src="pkg/' index.html &&
   grep -qF "'$maphash'" index.html || { echo "wasm/web.sh: web/index.html no longer has the placeholders this rewrites" >&2; exit 1; }
 find . -type f ! -name SHA256SUMS | sed 's|^\./||' | LC_ALL=C sort | while read -r f; do sha256sum "$f"; done >SHA256SUMS
 {

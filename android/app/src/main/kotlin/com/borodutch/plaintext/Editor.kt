@@ -129,6 +129,8 @@ fun ItemEditor(r: Route.Edit) {
             }
         }
     }
+    // The item's website, for the generator's history.
+    val site = d.urls.firstOrNull { it.isNotBlank() } ?: ""
     BackHandler { if (scanning) scanning = false else back() }
 
     if (scanning) {
@@ -156,8 +158,8 @@ fun ItemEditor(r: Route.Edit) {
             Field(t("Title"), d.title, { d = d.copy(title = it) }, placeholder = kindName(d.kind))
             if (vault != null) Text(t("In {vault}", "vault" to vaultName(vault.name)), color = P.muted, style = MaterialTheme.typography.bodySmall)
             if (loginish) {
-                if (d.kind == "login") Field(t("Username"), d.username, { d = d.copy(username = it) }, kind = Input.Username)
-                PasswordEditor(d.password) { d = d.copy(password = it) }
+                if (d.kind == "login") Field(t("Username"), d.username, { d = d.copy(username = it) }, kind = Input.Username, trailing = { GenerateUsername(site) { d = d.copy(username = it) } })
+                PasswordEditor(d.password, site = site) { d = d.copy(password = it) }
                 if (d.kind == "login") {
                     d.urls.forEachIndexed { i, u ->
                         Field(t("Website"), u, { v -> d = d.copy(urls = d.urls.toMutableList().also { it[i] = v }) }, kind = Input.Url,
@@ -172,7 +174,7 @@ fun ItemEditor(r: Route.Edit) {
                 }
             }
             d.sections.forEachIndexed { si, s ->
-                SectionEditor(s, onChange = { ns -> d = d.copy(sections = d.sections.toMutableList().also { it[si] = ns }) })
+                SectionEditor(s, site, onChange = { ns -> d = d.copy(sections = d.sections.toMutableList().also { it[si] = ns }) })
             }
             AddField { kind, label ->
                 val sections = d.sections.toMutableList()
@@ -213,7 +215,7 @@ fun ItemEditor(r: Route.Edit) {
 }
 
 @Composable
-private fun SectionEditor(s: SectionData, onChange: (SectionData) -> Unit) {
+private fun SectionEditor(s: SectionData, site: String, onChange: (SectionData) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (s.title.isNotEmpty()) Text(t(s.title), color = P.muted, style = MaterialTheme.typography.labelLarge)
         s.fields.forEachIndexed { fi, f ->
@@ -222,7 +224,7 @@ private fun SectionEditor(s: SectionData, onChange: (SectionData) -> Unit) {
                 IconButton(onClick = { onChange(s.copy(fields = s.fields.filterIndexed { j, _ -> j != fi })) }) { Icon(Icons.Rounded.RemoveCircleOutline, t("Remove field"), tint = P.muted) }
             }
             when {
-                f.kind == "concealed" && f.label.contains("password", ignoreCase = true) -> PasswordEditor(f.value, t(f.label)) { set(f.copy(value = it)) }
+                f.kind == "concealed" && f.label.contains("password", ignoreCase = true) -> PasswordEditor(f.value, t(f.label), site) { set(f.copy(value = it)) }
                 concealed(f.kind) || f.kind == "otp" -> Field(if (f.label.isEmpty()) t("Hidden") else t(f.label), f.value, { set(f.copy(value = it)) }, kind = Input.Password, singleLine = f.kind != "ssh_key")
                 f.kind == "menu" || f.kind == "card_type" || f.kind == "boolean" -> Field(t(f.label), f.value, { set(f.copy(value = it)) }, trailing = remove)
                 else -> Field(
@@ -247,9 +249,10 @@ private fun AddField(onAdd: (String, String) -> Unit) {
     }
 }
 
-/** The password field: refresh makes a new one from the last generator settings, the wand opens the generator. */
+/** The password field: refresh makes a new one from the last generator settings, the wand opens the generator. [site]: the
+ *  item's website, for the generator's history. */
 @Composable
-fun PasswordEditor(value: String, label: String = t("Password"), onChange: (String) -> Unit) {
+fun PasswordEditor(value: String, label: String = t("Password"), site: String = "", onChange: (String) -> Unit) {
     val context = LocalContext.current
     var shown by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -258,8 +261,8 @@ fun PasswordEditor(value: String, label: String = t("Password"), onChange: (Stri
             trailing = {
                 Row {
                     IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide password") else t("Show password"), tint = P.muted) }
-                    IconButton(onClick = { onChange(generateFor(context, GenScope.Item)); shown = true }) { Icon(Icons.Rounded.Refresh, t("Replace with a new password"), tint = P.accent) }
-                    GenerateOne(GenScope.Item) { onChange(it); shown = true }
+                    IconButton(onClick = { generateFor(context, GenScope.Item).let { context.model.generated(it, username = false, site); onChange(it) }; shown = true }) { Icon(Icons.Rounded.Refresh, t("Replace with a new password"), tint = P.accent) }
+                    GenerateOne(GenScope.Item, site) { onChange(it); shown = true }
                 }
             },
         )

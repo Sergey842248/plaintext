@@ -320,13 +320,14 @@ fun Group(content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(P.surface).padding(vertical = 4.dp)) { content() }
 }
 
-/** Label above value. Tapping copies; secrets show dots with reveal and large-type buttons, never selectable text. */
+/** Label above value. Tapping copies; secrets show dots with reveal and large-type buttons, never selectable text.
+ *  [what]: what the value is, when the label doesn't say. */
 @Composable
-fun FieldRow(label: String, value: String, secret: Boolean, mono: Boolean = secret, onLarge: (() -> Unit)?) {
+fun FieldRow(label: String, value: String, secret: Boolean, mono: Boolean = secret, what: String = label, onLarge: (() -> Unit)?) {
     val model = LocalContext.current.model
     var shown by remember(value) { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clickable { model.copy(value, label, sensitive = secret) }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clickable { model.copy(value, what, sensitive = secret) }.heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -336,9 +337,9 @@ fun FieldRow(label: String, value: String, secret: Boolean, mono: Boolean = secr
                 fontFamily = if (mono) Mono else null, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.ContentOrLtr),
             )
         }
-        if (secret) IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide {label}", "label" to lower(label)) else t("Reveal {label}", "label" to lower(label)), tint = P.muted) }
+        if (secret) IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide {label}", "label" to lower(what)) else t("Reveal {label}", "label" to lower(what)), tint = P.muted) }
         if (onLarge != null) IconButton(onClick = onLarge) { Icon(Icons.Rounded.TextFields, t("Show {label} in large type", "label" to lower(label)), tint = P.muted) }
-        IconButton(onClick = { model.copy(value, label, sensitive = secret) }) { Icon(Icons.Rounded.ContentCopy, t("Copy {label}", "label" to lower(label)), tint = P.accent) }
+        IconButton(onClick = { model.copy(value, what, sensitive = secret) }) { Icon(Icons.Rounded.ContentCopy, t("Copy {label}", "label" to lower(what)), tint = P.accent) }
     }
 }
 

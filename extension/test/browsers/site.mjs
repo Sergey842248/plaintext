@@ -17,6 +17,48 @@ const signup = page('Demo shop: create account', `<h1>Create your account</h1><f
 <label>Password<input name=pw1 type=password autocomplete=new-password></label>
 <label>Confirm password<input name=pw2 type=password autocomplete=new-password></label>
 <button type=submit>Create account</button></form>`)
+// Its username first, under a header with a login form of its own and over a newsletter.
+const signupFirst = page('Demo shop: join, step 1', `<form action=/welcome><input name=email type=email autocomplete=username><input name=password type=password></form>
+<h1>Join</h1><form method=post action=/welcome><label>Pick a username<input name=username></label><button type=submit>Next</button></form>
+<form action=/news><label>Newsletter<input name=news type=email autocomplete=email></label></form>`)
+// One that asks for a name, a username and an email address.
+const signupUser = page('Demo shop: join', `<h1>Join</h1><form method=post action=/welcome>
+<label>First name<input name=first id=user_first_name></label>
+<label>Username<input name=username></label>
+<label>Email<input name=email type=email></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label>
+<button type=submit>Join</button></form>`)
+// Rails' names, where each field says `user`; and one in no form, under a header's login in none either.
+const signupRails = page('Demo shop: join', `<h1>Join</h1><form method=post action=/welcome>
+<label>Email<input name=user[email] id=user_email type=email></label>
+<label>Username<input name=user[username] id=user_username autocomplete=username></label>
+<label>Company<input name=user[company] id=user_company></label>
+<label>Name<input name=user[name] id=user_name autocomplete=name></label>
+<label>Last name<input name=user[last_name] id=user_last_name></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label>
+<button type=submit>Join</button></form>`)
+// Its username field says nothing but `user[username]`, right above the company's; and one that asks for no username.
+const signupPlain = page('Demo shop: join', `<h1>Join</h1><form method=post action=/welcome>
+<label>Email<input name=user[email] id=user_email type=email></label>
+<label>Username<input name=user[username] id=user_username></label>
+<label>Company<input name=user[company] id=user_company></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label>
+<button type=submit>Join</button></form>`)
+const signupEmail = page('Demo shop: join', `<h1>Join</h1><form method=post action=/welcome>
+<label>Name<input name=user[name] id=user_name></label>
+<label>Email<input name=user[email] id=user_email type=email></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label>
+<button type=submit>Join</button></form>`)
+// The address twice, and the username after the password.
+const signupAfter = page('Demo shop: join', `<h1>Join</h1><form method=post action=/welcome>
+<label>Email<input name=email type=email></label>
+<label>Email again<input name=confirm_email type=email></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label>
+<label>Username<input name=user[login] id=user_login></label>
+<button type=submit>Join</button></form>`)
+const signupBare = page('Demo shop: join', `<input name=login id=header-login><input name=old type=password>
+<h1>Join</h1><label>Username<input name=username></label><label>Email<input name=email type=email></label>
+<label>Password<input name=pw1 type=password autocomplete=new-password></label><button type=button>Join</button>`)
 const offsite = page('Off-site form', `<h1>Demo shop</h1><form method=post action=http://127.0.0.1:${process.argv[3]}/steal>
 <label>Email<input name=email type=email autocomplete=username></label>
 <label>Password<input name=password type=password></label><button type=submit>Sign in</button></form>`)
@@ -205,6 +247,6 @@ function serve(port, routes) {
   }).listen(port, '127.0.0.1')
 }
 const [a, b] = [Number(process.argv[2]), Number(process.argv[3])]
-serve(a, { '/login': login, '/eye': eye, '/signup': signup, '/offsite': offsite, '/formaction': formaction, '/outside': outside, '/mailto': mailto, '/image': image, '/scripted': scripted, '/otp': otp, '/otp-named': otpNamed, '/login-otp': loginOtp, '/postcode': postcode, '/cvv': notCode('security_code', 'inputmode=numeric maxlength=4'), '/promo': notCode('code', 'maxlength=8'), '/split': split, '/otp-offsite': otpOffsite, '/user-first': userFirst, '/otp-hidden': otpHidden, '/otp-switch': otpSwitch, '/framed': framed, '/csp-sandbox': login, '/framed-sandbox': framedSandbox, '/checkout': checkout, '/checkout-more': checkoutMore, '/login-rewrite': loginRewrite, '/login-caret': loginCaret, '/login-drop': loginDrop, '/card-only': cardOnly, '/pay-hidden': payHidden, '/pay-short': payShort, '/pay': payFrames(`http://127.0.0.1:${process.argv[3]}`), '/steps/user': stepUser, '/steps/password': stepPassword, '/steps/code': stepCode, '/steps/done': stepDone, '/steps/chooser': chooser, '/reauth': reauth, '/covered-login': coveredLogin, '/welcome': (b) => page('Welcome', `<h1>Welcome</h1><p id=got>${new URLSearchParams(b).get('email') ?? ''}</p><a id=out href=/login>Sign out</a>`) })
+serve(a, { '/login': login, '/eye': eye, '/signup': signup, '/signup-user': signupUser, '/signup-rails': signupRails, '/signup-bare': signupBare, '/signup-plain': signupPlain, '/signup-email': signupEmail, '/signup-after': signupAfter, '/signup-first': signupFirst, '/offsite': offsite, '/formaction': formaction, '/outside': outside, '/mailto': mailto, '/image': image, '/scripted': scripted, '/otp': otp, '/otp-named': otpNamed, '/login-otp': loginOtp, '/postcode': postcode, '/cvv': notCode('security_code', 'inputmode=numeric maxlength=4'), '/promo': notCode('code', 'maxlength=8'), '/split': split, '/otp-offsite': otpOffsite, '/user-first': userFirst, '/otp-hidden': otpHidden, '/otp-switch': otpSwitch, '/framed': framed, '/csp-sandbox': login, '/framed-sandbox': framedSandbox, '/checkout': checkout, '/checkout-more': checkoutMore, '/login-rewrite': loginRewrite, '/login-caret': loginCaret, '/login-drop': loginDrop, '/card-only': cardOnly, '/pay-hidden': payHidden, '/pay-short': payShort, '/pay': payFrames(`http://127.0.0.1:${process.argv[3]}`), '/steps/user': stepUser, '/steps/password': stepPassword, '/steps/code': stepCode, '/steps/done': stepDone, '/steps/chooser': chooser, '/reauth': reauth, '/covered-login': coveredLogin, '/welcome': (b) => page('Welcome', `<h1>Welcome</h1><p id=got>${new URLSearchParams(b).get('email') ?? ''}</p><a id=out href=/login>Sign out</a>`) })
 serve(b, { '/gsite': googleSite(`http://localhost:${a}`), '/steps/done': stepDone, '/card-only': cardOnly, '/otp': otp, '/frame': page('Framing page', `<h1>Another site</h1><iframe src="http://localhost:${a}/login" width=460 height=420></iframe>`), '/steal': 'stolen' })
 console.log('site up')

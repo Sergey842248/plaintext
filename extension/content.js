@@ -273,6 +273,42 @@
     return inForm.length === 2 && !inForm.some((p) => /current-password/.test(p.autocomplete))
   }
 
+  const typed = (f) => f instanceof HTMLInputElement && TEXTY.includes(f.type) && usable(f) && !codeLike(f)
+  const precedes = (a, b) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  /** What a field is called: `user[company]` is a company, whatever its id says. */
+  const called = (f) => /\[(\w+)\]$/.exec(f.name)?.[1] ?? `${f.name} ${f.id}`
+  /** Says it takes something else about the person: their name, a company, a phone number. */
+  const saysOther = (f) => /(^|[\s-])(name|tel)$|organization|address|postal|country|bday/.test(f.autocomplete) || /(first|last|middle|given|family|full)[-_]?name|^name$|company|organi[sz]ation|phone|mobile|street|city|zip/i.test(called(f))
+  /** Says it takes a username or an email address. */
+  const saysName = (f) => f.type === 'email' || /username|email/.test(f.autocomplete) || (!saysOther(f) && /user|mail|login/i.test(called(f)))
+  /** A field for the new account's username or email address: the one that goes with a form's new password, or one
+   *  in that form that says it's for a username. */
+  const signupName = (f) =>
+    typed(f) && Boolean(f.form) && passwords(f.form).some((p) => signupField(p) && (saysName(f) || (f === usernameFor(p) && !saysOther(f))))
+  const forEmail = (f) => f.type === 'email' || /mail/i.test(`${f.autocomplete} ${called(f)}`)
+  /** One a made-up username is worth offering for: still empty, and not for an email address. */
+  const wantsName = (f) => signupName(f) && !f.value && !forEmail(f)
+  /** Where the new username `value` goes: the field the person is in, when it's one for it, else one that goes with the
+   *  page's new password (an email address in an email field, else in the username's; a username never in an email
+   *  field), else the page's only field that says it's for one. Never one of several: the popup says it found none. */
+  const newNameField = (value) => {
+    const f = document.activeElement
+    if (typed(f) && (signupName(f) || saysName(f))) return f
+    const all = [...document.querySelectorAll('input')].filter((i) => typed(i) && saysName(i))
+    const pw = passwords().find(signupField)
+    const address = value.includes('@')
+    if (!pw) return all.length === 1 && (address || !forEmail(all[0])) ? all[0] : null
+    // The nearest before it first, then in its form after it. In no form, not a login's above it, which ends with its own
+    // password field. Not one to type the address again.
+    const above = pw.form ? null : passwords().filter((p) => precedes(p, pw)).pop()
+    const own = all.filter((i) => i.form === pw.form && !(above && precedes(i, above)) && !/confirm|repeat|again|verif/i.test(called(i)))
+    const near = [...own.filter((i) => precedes(i, pw)).reverse(), ...(pw.form ? own.filter((i) => precedes(pw, i)) : [])]
+    const kind = near.filter((i) => forEmail(i) === address)
+    const other = address ? (near[0] ?? usernameFor(pw)) : usernameFor(pw)
+    const fits = other && typed(other) && !saysOther(other) && (address || !forEmail(other)) && !(above && precedes(other, above))
+    return kind.find((i) => /username/.test(i.autocomplete)) ?? kind[0] ?? (fits ? other : null)
+  }
+
   // ---------- Cards, identities and addresses (lib/fields.js) ----------
 
   const FIELDS = globalThis.plaintextFields
@@ -507,7 +543,12 @@
       const identity = new Set(profileFields('identity').map(([, t]) => t)).size >= 2
       reply([card && 'card', identity && 'identity'].filter(Boolean))
     }
-    if (TOP && msg.action === 'signupField') reply(signupField(document.activeElement))
+    if (TOP && msg.action === 'signupField') reply(signupField(document.activeElement) || (wantsName(document.activeElement) && 'username'))
+    if (TOP && msg.action === 'fillNewUser') {
+      const f = newNameField(msg.username)
+      if (f) setValue(f, msg.username)
+      reply(f ? 'filled' : 'no-form')
+    }
     if (TOP && msg.action === 'fillNew') {
       const fields = newPasswordFields()
       for (const f of fields) setValue(f, msg.password, true)

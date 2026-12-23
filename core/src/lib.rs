@@ -5,6 +5,7 @@
 pub mod api;
 pub mod crypto;
 pub mod feedback;
+pub mod generated;
 pub mod identity;
 pub mod item;
 pub mod notes;

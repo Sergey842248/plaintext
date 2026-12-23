@@ -255,6 +255,17 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                     var f = await model.Call(c => c.FillLogin(account, vault, item, page));
                     return new JsonObject { ["username"] = f.Username, ["password"] = f.Password };
                 }
+            // What the popup's generator made and the person used: the app keeps the history (DESIGN "Generated values").
+            case "generated":
+                {
+                    var (value, page) = (Str(msg, "value"), Str(msg, "page"));
+                    var username = msg?["username"] is JsonValue uv && uv.TryGetValue<bool>(out var un) && un;
+                    await model.Call(c => { c.RecordGenerated(value, username, page); return true; });
+                    return true;
+                }
+            // The Identity items' usernames and addresses, for a new account's username.
+            case "ownNames":
+                return new JsonArray([.. (await model.Call(c => c.OwnNames())).Select(n => (JsonNode?)new JsonObject { ["value"] = n.Value, ["title"] = n.Title })]);
             // A login submitted (or a generated password filled) in the browser: what to offer, then saving it once
             // the person says so in the popup.
             case "saveOffer":
@@ -368,17 +379,20 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                 ["key"] = k.Id, ["server"] = k.Server, ["username"] = k.Username, ["unlocked"] = open && model.Account(k.Id) != null,
             })]),
             ["unlock"] = "Unlock with Plaintext",
-            // This app adds logins and makes passphrases for the popup (an older one doesn't).
-            ["newLogin"] = true, ["words"] = true,
+            // This app adds logins, and makes passphrases and usernames (whose history it keeps) for the popup (an older
+            // one doesn't).
+            ["newLogin"] = true, ["words"] = true, ["usernames"] = true,
         };
     }
 
-    /// <summary>The popup's generator recipe: characters, or words (<c>type: "memorable"</c>), within what the app's own generator offers.</summary>
+    /// <summary>The popup's generator recipe: characters, words (<c>type: "memorable"</c>) or a username, within what the app's own generator offers.</summary>
     internal static Recipe PopupRecipe(JsonNode? r)
     {
         bool Flag(string k, bool or) => r?[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : or;
         int Num(string k, int or) => r?[k] is JsonValue v && v.TryGetValue<int>(out var n) ? n : or;
-        if (r?["type"] is JsonValue t && t.TryGetValue<string>(out var type) && type == "memorable")
+        var type = r?["type"] is JsonValue t && t.TryGetValue<string>(out var k) ? k : "";
+        if (type == "username") return new Recipe.Username();
+        if (type == "memorable")
         {
             var sep = r?["separator"] is JsonValue sv && sv.TryGetValue<string>(out var s) && s is "-" or "." or "_" or " " or "," ? s : "-";
             return new Recipe.Memorable((uint)Math.Clamp(Num("words", 4), 3, 10), sep, Flag("capitalize", false), Flag("number", false));

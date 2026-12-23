@@ -63,9 +63,11 @@ func generateFor(_ scope: GenScope, prefill: Bool = false) -> String {
     return generatePassword(recipe: o.recipe)
 }
 
-/// The wand in a password field: opens the generator, and `use` gets the password the person picked.
+/// The wand in a password field: opens the generator, and `use` gets the password the person picked. `site`: the website
+/// it's for, for the history.
 struct GenerateOne: View {
     let scope: GenScope
+    var site = ""
     let use: (String) -> Void
     @State private var open = false
 
@@ -77,7 +79,7 @@ struct GenerateOne: View {
             #if os(macOS)
             .help("Generate a password") // a tooltip; on iOS it would only repeat the label to VoiceOver
             #endif
-            .sheet(isPresented: $open) { GeneratorSheet(scope: scope, use: use) }
+            .sheet(isPresented: $open) { GeneratorSheet(scope: scope, site: site, use: use) }
     }
 }
 
@@ -86,13 +88,15 @@ struct GeneratorSheet: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let scope: GenScope
+    let site: String
     let use: (String) -> Void
     @State private var opts: GenOptions
     @State private var password: String
     @State private var copied = false
 
-    init(scope: GenScope, use: @escaping (String) -> Void) {
+    init(scope: GenScope, site: String = "", use: @escaping (String) -> Void) {
         self.scope = scope
+        self.site = site
         self.use = use
         let o = GenOptions.load(scope)
         _opts = State(initialValue: o)
@@ -113,6 +117,7 @@ struct GeneratorSheet: View {
                         Spacer()
                         Button {
                             model.copy(password, what: t("Password"))
+                            used()
                             copied = true
                         } label: { Label(copied ? t("Copied") : t("Copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
                     }
@@ -145,6 +150,7 @@ struct GeneratorSheet: View {
                 if tooWeak {
                     Note(text: t("Too weak for your account password. Make it longer or add digits or symbols."))
                 }
+                if scope == .item { NavigationLink("Generator history") { GeneratorHistory() } }
             }
             .formStyle(.grouped)
             .navigationTitle("Generate a password")
@@ -153,6 +159,7 @@ struct GeneratorSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Use") {
+                        used()
                         use(password)
                         dismiss()
                     }
@@ -167,6 +174,11 @@ struct GeneratorSheet: View {
         #if os(macOS)
         .frame(width: 440, height: 520)
         #endif
+    }
+
+    /// It goes into the history, unless it's an account's own password, which opens the history.
+    private func used() {
+        if scope == .item { model.core.recordGenerated(value: password, username: false, site: site) }
     }
 
     /// An account password must be at least fair (what signup and change password ask for).
@@ -184,5 +196,164 @@ struct GeneratorSheet: View {
     private func regenerate() {
         password = generatePassword(recipe: opts.recipe)
         copied = false
+    }
+}
+
+/// The wand in a username field: a made-up one, or one of the person's own from their Identity items.
+struct GenerateUsername: View {
+    let site: String
+    let use: (String) -> Void
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: { Image(systemName: "wand.and.stars") }
+            .buttonStyle(.borderless)
+            .foregroundStyle(Palette.accent)
+            .accessibilityLabel("Generate a username")
+            #if os(macOS)
+            .help("Generate a username")
+            #endif
+            .sheet(isPresented: $open) { UsernameSheet(site: site, use: use) }
+    }
+}
+
+struct UsernameSheet: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    let site: String
+    let use: (String) -> Void
+    @State private var name = generatePassword(recipe: .username)
+    @State private var copied = false
+    @State private var own: [OwnName] = []
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(name).font(.title3.monospaced()).frame(maxWidth: .infinity, alignment: .leading)
+                    HStack {
+                        Button {
+                            name = generatePassword(recipe: .username)
+                            copied = false
+                        } label: { Label("Another one", systemImage: "arrow.clockwise") }
+                        Spacer()
+                        Button {
+                            model.copy(name, what: t("Username"))
+                            used()
+                            copied = true
+                        } label: { Label(copied ? t("Copied") : t("Copy"), systemImage: copied ? "checkmark" : "doc.on.doc") }
+                    }
+                    .buttonStyle(.borderless)
+                }
+                if !own.isEmpty {
+                    Section("From your identities") {
+                        ForEach(own, id: \.value) { n in
+                            Button {
+                                use(n.value)
+                                dismiss()
+                            } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: n.value).foregroundStyle(Palette.fg)
+                                    Text(verbatim: n.title).font(.caption).foregroundStyle(Palette.muted)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                NavigationLink("Generator history") { GeneratorHistory() }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Generate a username")
+            .inlineTitle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Use") {
+                        used()
+                        use(name)
+                        dismiss()
+                    }
+                }
+            }
+            .task { own = (try? await model.call { $0.ownNames() }) ?? [] }
+        }
+        #if os(macOS)
+        .frame(width: 440, height: 420)
+        #endif
+    }
+
+    private func used() { model.core.recordGenerated(value: name, username: true, site: site) }
+}
+
+/// What was generated and used here in the last 30 days (UI.md "The generator"), passwords hidden until revealed.
+struct GeneratorHistory: View {
+    @EnvironmentObject var model: AppModel
+    @State private var all: [GeneratedValue]?
+    @State private var clearing = false
+
+    var body: some View {
+        Form {
+            Section {
+                if let all {
+                    if all.isEmpty { Text("Nothing here yet. What you copy or use from the generator shows up here.").foregroundStyle(Palette.muted) }
+                    ForEach(all, id: \.self) { GeneratedRow(made: $0) }
+                }
+            } footer: {
+                Text("Passwords and usernames you generated and used in the last 30 days. They stay on this device.")
+            }
+            if all?.isEmpty == false {
+                Button("Clear history", role: .destructive) { clearing = true }
+                    .foregroundStyle(Palette.danger)
+                    .confirmationDialog("Clear the generator history?", isPresented: $clearing, titleVisibility: .visible) {
+                        Button("Clear history", role: .destructive) {
+                            do {
+                                try model.core.clearGeneratedHistory()
+                                all = []
+                            } catch {
+                                model.show(error)
+                            }
+                        }
+                    } message: {
+                        Text("What’s in it is gone for good. Passwords you saved stay in your vaults.")
+                    }
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle("Generator history")
+        .inlineTitle()
+        .task { all = (try? await model.call { $0.generatedHistory() }) ?? [] }
+    }
+}
+
+private struct GeneratedRow: View {
+    @EnvironmentObject var model: AppModel
+    let made: GeneratedValue
+    @State private var reveal = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: made.username || reveal ? made.value : "••••••••••")
+                    .font(.body.monospaced())
+                    .accessibilityLabel(made.username || reveal ? made.value : t("Password"))
+                Text(verbatim: about).font(.caption).foregroundStyle(Palette.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !made.username {
+                Button { reveal.toggle() } label: { Image(systemName: reveal ? "eye.slash" : "eye") }
+                    .accessibilityLabel(reveal ? t("Hide password") : t("Show password"))
+            }
+            Button { model.copy(made.value, what: made.username ? t("Username") : t("Password")) } label: { Image(systemName: "doc.on.doc") }
+                .accessibilityLabel(made.username ? t("Copy username") : t("Copy password"))
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private var about: String {
+        let when = Date(timeIntervalSince1970: TimeInterval(made.at)).formatted(date: .abbreviated, time: .shortened)
+        return [made.site, made.username ? t("Username") : "", when].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

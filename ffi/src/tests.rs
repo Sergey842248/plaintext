@@ -3547,6 +3547,56 @@ fn save_across_lock_existing(after: impl FnOnce(&PlaintextApp, &str, &UnlockData
     (saved, alice, dir, a, personal, id, unlock, url)
 }
 
+/// The history of generated values: kept while unlocked only, latest first, still there after a lock (a sync running or
+/// not), and gone from the disk with Clear history or a sign-out. Identity items give their own names.
+#[test]
+fn generated_history() {
+    let url = server();
+    let (app, dir) = app();
+    let r = app.signup(url.clone(), "alice".into(), "alice pw".into(), Some("setup-code".into())).unwrap();
+    let unlock = r.unlock.unwrap();
+    let file = dir.join("vaults").join(&r.account.id[..16]).join("generated.bin");
+
+    app.record_generated("Tr0ub4dor".into(), false, "https://www.shop.example/join?x=1".into());
+    app.record_generated("calmotter42".into(), true, String::new());
+    // The account's session is busy (a sync): this never waits for it.
+    {
+        let a = app.acct(&r.account.id).unwrap();
+        let _sync = a.session.lock().unwrap();
+        app.record_generated("while-syncing".into(), false, String::new());
+    }
+    let shown = |app: &PlaintextApp| app.generated_history().iter().map(|g| (g.value.clone(), g.username, g.site.clone())).collect::<Vec<_>>();
+    let all = [("while-syncing".to_string(), false, String::new()), ("calmotter42".into(), true, String::new()), ("Tr0ub4dor".into(), false, "shop.example".into())];
+    assert_eq!(shown(&app), all);
+    assert!(!String::from_utf8_lossy(&std::fs::read(&file).unwrap()).contains("Tr0ub4dor"));
+    // Never in the item list or its search, nor in Watchtower.
+    assert!(app.items(None, None, "Tr0ub4dor".into(), false).is_empty());
+
+    app.lock(false);
+    assert!(app.generated_history().is_empty());
+    app.record_generated("while-locked".into(), false, String::new());
+    app.resume(url.clone(), unlock.clone()).unwrap();
+    assert_eq!(shown(&app), all);
+
+    // Clear history works for a locked account too: nothing is back at the unlock.
+    app.lock(false);
+    app.clear_generated_history().unwrap();
+    assert!(!file.exists());
+    app.resume(url.clone(), unlock.clone()).unwrap();
+    assert!(app.generated_history().is_empty());
+
+    let mut me = item_template("identity".into());
+    me.title = "Me".into();
+    me.sections.iter_mut().flat_map(|s| &mut s.fields).find(|f| f.kind == "email").unwrap().value = "alex@example.com".into();
+    app.put_item(r.account.id.clone(), app.vaults().iter().find(|v| v.is_default).unwrap().id.clone(), None, me).unwrap();
+    assert_eq!(app.own_names(), [OwnName { value: "alex@example.com".into(), title: "Me".into() }]);
+
+    app.record_generated("last".into(), false, String::new());
+    assert!(file.exists());
+    app.sign_out(r.account.id.clone(), url, None, vec![]);
+    assert!(!file.exists() && app.generated_history().is_empty());
+}
+
 /// The SSH agent over its socket: which keys it offers, when it asks, and what a lock ends.
 #[cfg(all(feature = "ssh", unix))]
 #[test]

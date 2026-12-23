@@ -1750,3 +1750,20 @@ fn save_here_then_push() {
     assert_eq!((there.title.as_str(), there.history.len()), ("Router (edited)", 1), "the edit's version, none for sending");
     assert!(save_here(&mut s, &vault, Some("nope"), false, "{}").is_err());
 }
+
+/// The history of generated values as the browser keeps it: sealed, and rewritten only once something is too old.
+#[test]
+fn generated_values() {
+    let keys = Keys { id: [7; 16], account_key: Zeroizing::new([9; 32]) };
+    let now = 1_800_000_000;
+    let one = generated_add(&keys, None, now, "Tr0ub4dor", false, "https://www.shop.example/join").unwrap();
+    assert!(!String::from_utf8_lossy(&STANDARD.decode(&one).unwrap()).contains("Tr0ub4dor"));
+    let two = generated_add(&keys, Some(&one), now + 86400, "calmotter42", true, "").unwrap();
+    assert_eq!(generated_add(&keys, Some(&two), now, "", false, ""), None);
+    let r = generated_list(&keys, &two, now + 86400);
+    assert_eq!((r["list"][0]["value"].as_str(), r["list"][1]["site"].as_str(), r["sealed"].is_null()), (Some("calmotter42"), Some("shop.example"), true));
+    let later = generated_list(&keys, &two, now + 30 * 86400);
+    assert_eq!(later["list"].as_array().unwrap().len(), 1);
+    assert_eq!(generated_list(&keys, later["sealed"].as_str().unwrap(), now + 30 * 86400), json!({ "list": later["list"], "sealed": null }));
+    assert_eq!(generated_list(&keys, &two, now + 60 * 86400), json!({ "list": [], "sealed": "" }));
+}
