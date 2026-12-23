@@ -245,6 +245,7 @@ async function route() {
   ui.inbox = ui.inbox.filter((m) => st.accounts.some((a) => a.key === m.key && a.unlocked))
   ui.approvals = ui.approvals.filter((m) => st.accounts.some((a) => a.key === m.key && a.unlocked))
   badge()
+  ui.pinReady = !!st.pinReady
   ui.settings = st.settings
   // The extension's settings page sends here to sign in with a code.
   if (EXTENSION && location.hash === '#signin') {
@@ -792,12 +793,43 @@ function unlockPage() {
     go,
     keyBtn && back,
   )
+  // A PIN set for a locked account: another way in, less safe than the password (warned about in Settings).
+  const anyPin = ui.accounts.some((a) => !a.unlocked && a.hasPin)
+  const pinInput = anyPin ? el('input', { type: 'password', id: 'unlock-pin', inputmode: 'numeric', autocomplete: 'off', required: true }) : null
+  const pinErr = anyPin ? el('p', { class: 'error', role: 'alert' }) : null
+  const pinGo = anyPin ? el('button', { class: 'primary', type: 'submit' }, icon('lock'), t('Unlock with PIN')) : null
+  const pinForm = anyPin && el(
+    'form',
+    {
+      class: 'unlock-pin',
+      onsubmit: async (e) => {
+        e.preventDefault()
+        pinErr.textContent = ''
+        busy(pinGo, true, t('Unlocking'))
+        try {
+          const results = await ask('unlockPin', { pin: pinInput.value })
+          const failed = results.filter((r) => !r.ok)
+          if (failed.length === results.length) throw Object.assign(new Error(failed[0]?.message), { name: failed[0]?.error })
+          ui.problems = results.flatMap((r) => r.problems ?? [])
+          route()
+        } catch (x) {
+          pinErr.textContent = explain(x)
+        } finally {
+          busy(pinGo, false)
+        }
+      },
+    },
+    el('p', { class: 'or', 'aria-hidden': 'true' }, t('or')),
+    field(t('PIN'), pinInput),
+    pinErr,
+    pinGo,
+  )
   // One calm column a little above the middle, the wordmark large; *Sign in with your Emergency Kit* small at the bottom.
   show(
     el(
       'div',
       { class: 'step unlock' },
-      el('div', { class: 'card' }, el('h1', { class: 'sr-only' }, t('Unlock Plaintext')), wordmark('big'), el('p', { class: 'muted whose' }, whose), form),
+      el('div', { class: 'card' }, el('h1', { class: 'sr-only' }, t('Unlock Plaintext')), wordmark('big'), el('p', { class: 'muted whose' }, whose), form, pinForm),
       el(
         'div',
         { class: 'unlock-foot' },
@@ -3979,6 +4011,44 @@ function settingsPage() {
     ),
     screenBox && el('label', { class: 'check' }, screenBox, t('Lock when you lock the screen')),
     screenBox && screenNote,
+    el('h3', {}, t('Unlock with a PIN')),
+    el('p', { class: 'note warn' }, t('A PIN is less safe than your password. Anyone with this device can guess a short PIN and open your vault. Use a long PIN or keep your password.')),
+    el(
+      'div',
+      { class: 'actions' },
+      el('button', {
+        type: 'button',
+        onclick: async () => {
+          const pin = await withPin(t('Choose a PIN'), t('Type a PIN with at least 4 characters. It unlocks Plaintext here instead of your password.'), t('Set PIN'))
+          if (pin == null) return
+          try {
+            await ask('setPin', { pin })
+            ui.pinReady = true
+            ui.accounts = (await ask('state')).accounts
+            renderDetail()
+            say(t('PIN set.'))
+          } catch (x) {
+            say(explain(x), 'error')
+          }
+        },
+      }, icon('key-round'), ui.accounts.some((a) => a.hasPin) ? t('Change PIN…') : t('Set PIN…')),
+      ui.accounts.some((a) => a.hasPin) && el('button', {
+        type: 'button',
+        class: 'danger',
+        onclick: async () => {
+          if (!confirm(t('Remove the PIN from this browser? You will need your password to unlock again.'))) return
+          try {
+            await ask('clearPin')
+            ui.pinReady = false
+            ui.accounts = (await ask('state')).accounts
+            renderDetail()
+            say(t('PIN removed.'))
+          } catch (x) {
+            say(explain(x), 'error')
+          }
+        },
+      }, icon('trash-2'), t('Remove PIN')),
+    ),
     // Only the extension and Chromium can clear it later (core.js `copied`); elsewhere there's no time to choose.
     (EXTENSION || navigator.userAgentData) && field(t('Clear copied secrets'), clipSel),
     el('button', { type: 'button', onclick: generatorHistory }, icon('history'), t('Generator history')),
@@ -4208,6 +4278,40 @@ function withPassword(a, title, why, act, label = t('Continue')) {
   })
 }
 
+/** Ask for a self-chosen PIN, twice, with a warning that a PIN is less safe than the password. */
+function withPin(title, why, label = t('Continue')) {
+  return new Promise((resolve) => {
+    const pin = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', required: true, minlength: 4 })
+    const again = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', required: true, minlength: 4 })
+    const err = el('p', { class: 'error', role: 'alert' })
+    const go = el('button', { class: 'primary', type: 'submit' }, label)
+    let done = false
+    const form = el(
+      'form',
+      {
+        onsubmit: async (e) => {
+          e.preventDefault()
+          err.textContent = ''
+          if (pin.value.length < 4) return (err.textContent = t('Your PIN must have at least 4 characters.'))
+          if (pin.value !== again.value) return (err.textContent = t('The PINs do not match.'))
+          done = true
+          d.close()
+          resolve(pin.value)
+        },
+      },
+      el('p', { class: 'note warn' }, t('A PIN is less safe than your password: a short PIN can be guessed by anyone with this device.')),
+      el('p', { class: 'note' }, why),
+      field(t('PIN'), pin),
+      field(t('Repeat PIN'), again),
+      err,
+      el('div', { class: 'actions' }, go, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Cancel'))),
+    )
+    const d = sheet(title, form)
+    d.addEventListener('close', () => done || resolve(null))
+    pin.focus()
+  })
+}
+
 /** The Emergency Kit again (UI.md "Settings"): save as PDF, print, or copy as text. */
 function kitDialog(r) {
   const d = sheet(
@@ -4236,7 +4340,9 @@ addEventListener('pagehide', dropKeyAnswers)
 const forgetPasskeys = (gone) => gone?.passkeys?.forEach((cred) => forgetPasskey(gone.rpId, cred))
 /** Settings again, with the accounts' keys as they are now, the focus on `where` if it was lost. */
 async function redrawAccount(where = '.unlock-keys button') {
-  ui.accounts = (await ask('state')).accounts
+  const st = await ask('state')
+  ui.accounts = st.accounts
+  ui.pinReady = !!st.pinReady
   renderDetail()
   if (document.activeElement === document.body) detail?.querySelector(where)?.focus()
 }

@@ -24,7 +24,7 @@
 // filling and this page. Each call here picks the accounts up from there first, under a lock the background
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
-import init, { Account, BreachedSites, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
+import init, { Account, BreachedSites, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newDeviceKey, newItemId, notesBlocks, openForKey, openForPin, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, sealForPin, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
 import { generatedHistory } from './lib/generated.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
@@ -752,7 +752,9 @@ const handlers = {
         username: a.username,
         unlocked: open.has(a.key),
         keys: (a.seckeys?.keys ?? []).map((k) => ({ name: k.name, added: k.added, kind: kind(k), now: k.session === sessionIds.get(a.key) })),
+        hasPin: !!a.pin,
       })),
+      pinReady: Boolean(await get('pinDevice')),
       settings: await settings(),
     }
   },
@@ -918,6 +920,73 @@ const handlers = {
       for (const r of results) if (r.error === 'key_needed') handlers.dropKey(r)
       throw fail('signed_out', /* i18n */ 'Plaintext locked meanwhile. Unlock it again.')
     }
+    if (results.some((r) => r.ok)) lastActive = Date.now()
+    return results
+  },
+
+  /** Use a self-chosen PIN to unlock accounts on this browser instead of the password. The session is
+   *  sealed to this browser's hybrid X25519 + ML-KEM-768 device key, with the PIN stretched by Argon2id. */
+  async setPin({ pin }) {
+    await ready
+    pin = String(pin ?? '')
+    if (pin.length < 4) throw fail('refused', /* i18n */ 'Your PIN must have at least 4 characters.')
+    if (!open.size) throw fail('locked', /* i18n */ 'Unlock an account first, then set a PIN.')
+    let dev = await get('pinDevice')
+    if (!dev) {
+      const k = JSON.parse(newDeviceKey())
+      dev = { public: k.public, secret: k.secret }
+      await set('pinDevice', dev)
+    }
+    const all = await accounts()
+    for (const [key, acct] of open) {
+      const state = acct.sessionState()
+      const a = all.find((x) => x.key === key)
+      if (a) a.pin = { account_id: JSON.parse(state).account_id, sealed: sealForPin(state, pin, dev.secret) }
+    }
+    await saveAccounts(all)
+    return { ok: true }
+  },
+
+  /** Stop using the PIN on this browser and forget its sealed copies. */
+  async clearPin() {
+    const all = await accounts()
+    await saveAccounts(all.map(({ pin, ...a }) => a))
+    await del('pinDevice')
+    return { ok: true }
+  },
+
+  /** Unlock every account this PIN opens. */
+  async unlockPin({ pin }) {
+    await ready
+    const at = locks
+    const dev = await get('pinDevice')
+    if (!dev) throw fail('refused', /* i18n */ 'Set a PIN first, while unlocked.')
+    const results = []
+    for (const a of await accounts()) {
+      if (locks !== at || !held) break
+      if (open.has(a.key)) {
+        results.push({ key: a.key, ok: true })
+        continue
+      }
+      if (!a.pin) {
+        results.push({ key: a.key, ok: false, error: 'refused', message: t('{name} does not use the PIN. Unlock it with its password.', { name: a.username }) })
+        continue
+      }
+      try {
+        let state
+        try {
+          state = openForPin(a.pin.account_id, pin, dev.secret, a.pin.sealed)
+        } catch (e) {
+          if (e.name === 'tampered') throw fail('tampered', /* i18n */ "That PIN didn't match. Try again.")
+          throw e
+        }
+        const acct = await serial(() => (fresh(), Account.resume(net, a.server, state)))
+        results.push({ key: a.key, ok: true, problems: await serial(() => settle(a.key, acct, at, a.server)) })
+      } catch (e) {
+        results.push({ key: a.key, ok: false, error: e.name, message: e.message })
+      }
+    }
+    if (locks !== at || !held) throw fail('signed_out', /* i18n */ 'Plaintext locked meanwhile. Unlock it again.')
     if (results.some((r) => r.ok)) lastActive = Date.now()
     return results
   },

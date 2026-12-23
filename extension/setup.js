@@ -27,6 +27,7 @@ async function refresh() {
   servers = st.accounts.map((a) => a.server)
   $('lock').value = String(st.lockMinutes)
   $('clip').value = String(st.clipboardSeconds)
+  drawPin(st)
   $('accounts').replaceChildren(
     ...(st.accounts.length
       ? st.accounts.map((a, i) => {
@@ -46,6 +47,76 @@ async function refresh() {
         })
       : [el('li', { class: 'muted' }, t('No accounts yet.'))]),
   )
+}
+
+/** The PIN section: offered while at least one account is unlocked; shows why it's less safe. */
+function drawPin(st) {
+  const msg = $('pin-msg')
+  const form = $('pin-form')
+  const on = $('pin-btn')
+  const off = $('pin-off')
+  const any = st.accounts.some((a) => a.hasPin)
+  const unlocked = st.accounts.some((a) => a.unlocked)
+  on.hidden = !unlocked
+  on.textContent = any ? t('Change PIN') : t('Set PIN')
+  off.hidden = !any
+  off.textContent = t('Remove PIN')
+  if (!unlocked) {
+    form.hidden = true
+    on.hidden = true
+    msg.className = 'muted'
+    msg.textContent = t('Unlock Plaintext first, then set a PIN.')
+  }
+  on.onclick = () => {
+    form.hidden = !form.hidden
+    msg.textContent = ''
+    if (!form.hidden) $('pin-new').focus()
+  }
+  off.onclick = async () => {
+    if (!confirm(t('Remove the PIN from this browser? You will need your password to unlock again.'))) return
+    busy(off, true)
+    try {
+      await ask('clearPin')
+      await refresh()
+    } catch (x) {
+      msg.className = 'error'
+      msg.textContent = explain(x)
+    } finally {
+      busy(off, false)
+    }
+  }
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    const pin = $('pin-new').value
+    if (pin.length < 4) {
+      msg.className = 'error'
+      msg.textContent = t('Your PIN must have at least 4 characters.')
+      return
+    }
+    if (pin !== $('pin-again').value) {
+      msg.className = 'error'
+      msg.textContent = t('The PINs do not match.')
+      return
+    }
+    const btn = $('pin-save')
+    busy(btn, true)
+    msg.className = ''
+    msg.textContent = ''
+    try {
+      await ask('setPin', { pin })
+      $('pin-new').value = ''
+      $('pin-again').value = ''
+      form.hidden = true
+      await refresh()
+      msg.className = 'muted'
+      msg.textContent = t('PIN set.')
+    } catch (x) {
+      msg.className = 'error'
+      msg.textContent = explain(x)
+    } finally {
+      busy(btn, false)
+    }
+  }
 }
 
 async function remove(a, btn, err) {

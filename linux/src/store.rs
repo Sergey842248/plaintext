@@ -101,6 +101,8 @@ pub struct Settings {
     pub biometrics: bool,
     /// Face unlock through Howdy and polkit: its own opt-in, off unless turned on.
     pub face_unlock: bool,
+    /// Unlock with a self-chosen PIN (insecure: a short PIN can be guessed). Off by default.
+    pub pin_unlock: bool,
     pub recent_servers: Vec<String>,
     pub sort_recent: bool,
     /// Watchtower asks Have I Been Pwned about each password (opt-in).
@@ -149,6 +151,7 @@ impl Default for Settings {
             clipboard_seconds: 90,
             biometrics: true,
             face_unlock: false,
+            pin_unlock: false,
             recent_servers: vec![],
             sort_recent: false,
             breach_check: false,
@@ -467,6 +470,47 @@ impl Keychain {
         self.kept().get(account).cloned()
     }
 
+    /// This device's hybrid X25519 + ML-KEM-768 secret for local unlock options.
+    pub fn device_secret(&self) -> Result<Vec<u8>, String> {
+        if !self.probe(0) {
+            return Err("no Secret Service".into());
+        }
+        if let Ok(raw) = Self::entry_named("device-key").and_then(|e| e.get_password()) {
+            let v: serde_json::Value = serde_json::from_str(&raw).map_err(|_| "damaged device key".to_string())?;
+            return v.get("secret").and_then(|s| s.as_str()).and_then(|s| B64.decode(s).ok()).ok_or_else(|| "damaged device key".into());
+        }
+        let k = plaintext_ffi::new_device_key();
+        let body = serde_json::json!({ "secret": B64.encode(&k.secret_key) }).to_string();
+        Self::entry_named("device-key").and_then(|e| e.set_password(&body)).map_err(|e| e.to_string())?;
+        Ok(k.secret_key)
+    }
+
+    /// Keep a PIN-sealed session (already hybrid sealed by the core).
+    pub fn save_pin_session(&self, account: &str, blob: &[u8]) -> Result<(), String> {
+        if !self.probe(0) {
+            return Err("no Secret Service".into());
+        }
+        Self::entry(account, "pin-session").and_then(|e| e.set_password(&B64.encode(blob))).map_err(|e| e.to_string())
+    }
+
+    pub fn pin_session(&self, account: &str) -> Option<Vec<u8>> {
+        if !self.probe(2) {
+            return None;
+        }
+        let s = Self::entry(account, "pin-session").and_then(|e| e.get_password()).ok()?;
+        B64.decode(s).ok()
+    }
+
+    pub fn has_pin_session(&self, account: &str) -> bool {
+        self.has_secret_service() && Self::entry(account, "pin-session").and_then(|e| e.get_credential()).is_ok()
+    }
+
+    pub fn forget_pin_session(&self, account: &str) {
+        if self.probe(2) {
+            let _ = Self::entry(account, "pin-session").and_then(|e| e.delete_credential());
+        }
+    }
+
     /// Keep a session for fingerprint or face unlock.
     pub fn save_session(&self, account: &str, u: &UnlockData) -> Result<(), String> {
         if !self.probe(0) {
@@ -501,9 +545,11 @@ impl Keychain {
     }
 
     /// Sign-out: the Secret Key and the session go.
+    /// Sign-out: the Secret Key and the session go.
     pub fn forget(&self, account: &str) {
         self.kept().remove(account);
         self.forget_session(account);
+        self.forget_pin_session(account);
         if self.probe(2) {
             let _ = Self::entry(account, "secret-key").and_then(|e| e.delete_credential());
         }

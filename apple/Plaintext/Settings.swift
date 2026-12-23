@@ -52,6 +52,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.autoLockMinutes) private var autoLock = 10
     @AppStorage(Prefs.clipboardSeconds) private var clipboard = 90
     @AppStorage(Prefs.biometrics) private var biometrics = true
+    @AppStorage(Prefs.pinUnlock) private var pinUnlock = false
     @AppStorage(Prefs.hideOnShare) private var hideOnShare = true
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     @AppStorage(Prefs.sortRecent) private var sortRecent = false
@@ -59,6 +60,7 @@ struct SettingsView: View {
     @AppStorage(AppGroup.offerLogins, store: AppGroup.defaults) private var offerLogins = true
     @AppStorage(AppGroup.signInAutomatically, store: AppGroup.defaults) private var signInAutomatically = true
     @State private var adding = false
+    @State private var showPinSheet = false
     @State private var autoFillOn: Bool?
     @Environment(\.scenePhase) private var phase
     @State private var importing = false
@@ -112,6 +114,22 @@ struct SettingsView: View {
                 Text("Security")
             } footer: {
                 Text("Plaintext also locks when this device locks.")
+            }
+            Section {
+                Toggle(t("Unlock with a PIN"), isOn: $pinUnlock)
+                    .onChanged(of: pinUnlock) { _, on in
+                        if on { showPinSheet = true } else { model.clearPin() }
+                    }
+                if model.hasPin {
+                    Button("Remove PIN", role: .destructive) {
+                        model.clearPin()
+                        pinUnlock = false
+                    }
+                }
+            } header: {
+                Text("Unlock with a PIN")
+            } footer: {
+                Text("A PIN is less safe than your password. Anyone with this device can guess a short PIN and open your vault. Use a long PIN or keep your password.")
             }
             Section {
                 if autoFillOn == true {
@@ -205,6 +223,7 @@ struct SettingsView: View {
                 #endif
         }
         // Into starts on the vault in view, as from the list.
+        .sheet(isPresented: $showPinSheet, onDismiss: { if !model.hasPin { pinUnlock = false } }) { PinSheet { pinUnlock = model.hasPin } }
         .sheet(isPresented: $importing) { ImportView(shown: model.vaultInView) }
         .sheet(isPresented: $exporting) { ExportView() }
         .task(id: servers) {
@@ -872,5 +891,58 @@ struct ExportView: View {
         #if os(macOS)
         .frame(width: 480, height: 360)
         #endif
+    }
+}
+
+
+/// Choose a PIN for this device, with a warning that a PIN is less safe than the password.
+struct PinSheet: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    let done: () -> Void
+    @State private var pin = ""
+    @State private var again = ""
+    @State private var busy = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Choose a PIN").font(.headline)
+            Text("A PIN is less safe than your password: a short PIN can be guessed by anyone with this device.").font(.footnote).foregroundStyle(Palette.warn)
+            SecureField("PIN", text: $pin).textContentType(.oneTimeCode)
+            SecureField("Repeat PIN", text: $again).textContentType(.oneTimeCode)
+            if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
+            HStack {
+                Button("Cancel") { dismiss() }.disabled(busy)
+                Spacer()
+                Button(action: save) {
+                    Busy(busy) { Text("Set PIN") }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(busy || pin.count < 4 || pin != again)
+            }
+        }
+        .padding(20)
+        #if os(macOS)
+        .frame(width: 380)
+        #endif
+    }
+
+    private func save() {
+        guard pin.count >= 4 else { error = t("Your PIN must have at least 4 characters."); return }
+        guard pin == again else { error = t("The PINs do not match."); return }
+        busy = true
+        error = nil
+        let chosen = pin
+        Task {
+            defer { busy = false }
+            do {
+                try await model.setPin(chosen)
+                done()
+                dismiss()
+            } catch {
+                self.error = errorText(error)
+            }
+        }
     }
 }

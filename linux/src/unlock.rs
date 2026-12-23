@@ -121,6 +121,35 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
     finger.bind_property("visible", &or, "visible").sync_create().build();
     column.append(&or);
 
+    if model.pin_ready() {
+        let pin = adw::PasswordEntryRow::new();
+        pin.set_title(t("PIN (less secure)"));
+        let pin_go = ui::icon_button("go-next-symbolic", t("Unlock with PIN"));
+        pin.add_suffix(&pin_go);
+        list.append(&pin);
+        let pin_note = label(t("A PIN is shorter than your password and can be guessed. Use only on a device you trust."), &["muted"]);
+        pin_note.set_wrap(true);
+        pin_note.set_xalign(0.0);
+        list.append(&pin_note);
+        let pin_error = ui::note("error");
+        list.append(&pin_error);
+        let (m, pin_entry, err_lbl) = (model.clone(), pin.clone(), pin_error.clone());
+        let try_pin = Rc::new(move || {
+            let value = pin_entry.text().to_string();
+            if value.is_empty() {
+                return;
+            }
+            let r = m.unlock_with_pin(&value);
+            match r {
+                Ok(()) => { set_note(&err_lbl, None); pin_entry.set_text(""); }
+                Err(msg) => { set_note(&err_lbl, Some(&msg)); pin_entry.set_text(""); }
+            }
+        });
+        let t2 = try_pin.clone();
+        pin.connect_entry_activated(move |_| t2());
+        let t3 = try_pin.clone();
+        pin_go.connect_clicked(move |_| t3());
+    }
     list.append(&password);
     let form = vbox(10);
     form.add_css_class("lock-form");

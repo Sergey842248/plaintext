@@ -191,6 +191,89 @@ fn security_key_key(output: &[u8; 32]) -> Key {
     k
 }
 
+// ---------- Device keys for local unlock options (PIN, always open) ----------
+
+/// This device's hybrid post-quantum key: X25519 and ML-KEM-768 (X-Wing's
+/// combiner), used to seal a session on the device itself. A quantum computer
+/// can recover the X25519 secret from its public key, but not the ML-KEM one,
+/// so a copied sealed blob stays shut unless both are broken.
+pub struct DeviceKey {
+    enc: x25519_dalek::StaticSecret,
+    kem: KemKey,
+    seed: Zeroizing<[u8; 64]>,
+}
+
+pub const DEVICE_SECRET_LEN: usize = 32 + 64;
+pub const DEVICE_PUBLIC_LEN: usize = 32 + KEM_PK_LEN;
+
+impl DeviceKey {
+    pub fn generate() -> Self {
+        let seed = Zeroizing::new(random::<64>());
+        DeviceKey { enc: x25519_dalek::StaticSecret::from(random::<32>()), kem: kem_key(&seed), seed }
+    }
+
+    /// From what `secret` gave back (32-byte X25519 secret ‖ 64-byte ML-KEM seed).
+    pub fn from_secret(secret: &[u8]) -> Result<Self, Error> {
+        let raw: [u8; DEVICE_SECRET_LEN] = secret.try_into().map_err(|_| Error::Tampered)?;
+        let enc_bytes: [u8; 32] = raw[..32].try_into().expect("32 bytes");
+        let enc = x25519_dalek::StaticSecret::from(enc_bytes);
+        let seed = Zeroizing::new(raw[32..].try_into().expect("64 bytes"));
+        Ok(DeviceKey { enc, kem: kem_key(&seed), seed })
+    }
+
+    /// What this device keeps, never leaving it in the clear.
+    pub fn secret(&self) -> Zeroizing<Vec<u8>> {
+        Zeroizing::new([&self.enc.to_bytes()[..], &self.seed[..]].concat())
+    }
+
+    /// What seals to the key: `X25519 (32) ‖ ML-KEM-768 (1184)`.
+    pub fn public(&self) -> Vec<u8> {
+        [&x25519_dalek::PublicKey::from(&self.enc).as_bytes()[..], &kem_pk(&self.kem)[..]].concat()
+    }
+
+    pub fn seal(&self, ad: &[u8], pt: &[u8]) -> Vec<u8> {
+        seal_to(&self.public()[..32], &self.public()[32..], ad, pt).expect("own valid public key")
+    }
+
+    pub fn open(&self, ad: &[u8], blob: &[u8]) -> Result<Zeroizing<Vec<u8>>, Error> {
+        open_from(&self.enc, &self.kem, ad, blob)
+    }
+}
+
+/// What a PIN unlocks on this device: the Account Key and a session token,
+/// sealed under Argon2id of the PIN and, around that, to this device's hybrid
+/// X25519 + ML-KEM-768 key. The PIN is the only secret the person remembers;
+/// a copied blob needs both the PIN and this device's key. Not a substitute for
+/// the master password: a short PIN can be guessed, so the apps warn about it.
+pub fn seal_session_for_pin(pin: &str, device_secret: &[u8], account_id: &Id, account_key: &Key, token: &str) -> Result<Vec<u8>, Error> {
+    if pin.trim().is_empty() {
+        return Err(Error::Tampered);
+    }
+    let device = DeviceKey::from_secret(device_secret)?;
+    let salt: [u8; 16] = random();
+    let ad = ad("pin-session", &[account_id]);
+    let plain = Zeroizing::new([&account_key[..], token.as_bytes()].concat());
+    let inner = seal(&stretch(pin, &salt), &ad, &plain);
+    let outer = device.seal(&[b"plaintext/v1/pin-session-device".as_slice(), &ad].concat(), &inner);
+    Ok([&[1u8][..], &salt, &outer].concat())
+}
+
+/// `seal_session_for_pin` in reverse. `Tampered` means a wrong PIN, another
+/// device's key, or a damaged blob.
+pub fn open_session_for_pin(pin: &str, device_secret: &[u8], account_id: &Id, blob: &[u8]) -> Result<(Key, Zeroizing<String>), Error> {
+    if blob.first() != Some(&1) || blob.len() < 1 + 16 {
+        return Err(Error::Tampered);
+    }
+    let device = DeviceKey::from_secret(device_secret)?;
+    let (salt, outer) = blob[1..].split_at(16);
+    let ad = ad("pin-session", &[account_id]);
+    let inner = device.open(&[b"plaintext/v1/pin-session-device".as_slice(), &ad].concat(), outer)?;
+    let raw = open(&stretch(pin, salt), &ad, &inner)?;
+    let (key, token) = raw.split_at_checked(32).ok_or(Error::Tampered)?;
+    let token = Zeroizing::new(String::from_utf8(token.to_vec()).map_err(|_| Error::Tampered)?);
+    Ok((Zeroizing::new(key.try_into().expect("32 bytes")), token))
+}
+
 fn expand_keys(hk: &Hkdf<Sha256>, account_id: Id) -> Derived {
     let mut unlock_key = Zeroizing::new([0u8; 32]);
     let mut auth_seed = Zeroizing::new([0u8; 32]);

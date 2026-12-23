@@ -27,6 +27,12 @@ struct StoredSession: Codable {
     var unlock: UnlockData { UnlockData(token: token, accountId: accountId, accountKey: accountKey) }
 }
 
+/// A session sealed under this device's PIN (and its hybrid X25519 + ML-KEM-768 device key).
+struct PinSession: Codable {
+    var accountId: Data
+    var sealed: Data
+}
+
 enum Keychain {
     private static let service = "com.borodutch.plaintext"
 
@@ -99,8 +105,39 @@ enum Keychain {
         return s == errSecSuccess || s == errSecInteractionNotAllowed || (legacy && SecItemCopyMatching(base("\(a.name) session", legacy: true) as CFDictionary, nil) == errSecSuccess)
     }
 
+    /// This device's PIN-sealing key (X25519 + ML-KEM-768 secret), kept only on this device.
+    static func saveDeviceSecret(_ data: Data) {
+        set(data, key: "pin-device", protected: false)
+    }
+
+    static func deviceSecret() -> Data? {
+        get("pin-device", context: nil)
+    }
+
+    static func deleteDeviceSecret() {
+        SecItemDelete(base("pin-device") as CFDictionary)
+        SecItemDelete(base("pin-device", legacy: true) as CFDictionary)
+    }
+
+    static func savePinSession(_ p: PinSession, for a: KnownAccount) {
+        if let data = try? JSONEncoder().encode(p) { set(data, key: "\(a.name) pin-session", protected: false) }
+    }
+
+    static func pinSession(for a: KnownAccount) -> PinSession? {
+        get("\(a.name) pin-session", context: nil).flatMap { try? JSONDecoder().decode(PinSession.self, from: $0) }
+    }
+
+    static func hasPinSession(for a: KnownAccount) -> Bool {
+        pinSession(for: a) != nil
+    }
+
+    static func forgetPinSession(_ a: KnownAccount) {
+        SecItemDelete(base("\(a.name) pin-session") as CFDictionary)
+        SecItemDelete(base("\(a.name) pin-session", legacy: true) as CFDictionary)
+    }
+
     static func forget(_ a: KnownAccount, sessionOnly: Bool = false) {
-        for what in sessionOnly ? ["session"] : ["session", "secret-key", "session-ids"] {
+        for what in sessionOnly ? ["session"] : ["session", "secret-key", "session-ids", "pin-session"] {
             SecItemDelete(base("\(a.name) \(what)") as CFDictionary)
             SecItemDelete(base("\(a.name) \(what)", legacy: true) as CFDictionary)
         }

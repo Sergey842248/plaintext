@@ -600,7 +600,74 @@ class Model(val context: Context) {
     }
 
     /** Nothing on this device can resume a session without the password. */
-    private val sessionsStored get() = vault.biometrics && Vault.biometricsAvailable(context)
+    private val sessionsStored get() = (vault.biometrics && Vault.biometricsAvailable(context)) || vault.pinUnlock
+
+    /** A PIN is set up for at least one account: the lock screen offers the PIN field. */
+    fun pinReady() = vault.pinUnlock && vault.anyPinSession()
+
+    /** Seal every open account's session under [pin] with this phone's hybrid X25519 + ML-KEM-768 key. */
+    fun setupPin(pin: String) = act(PIN) {
+        if (restricted) return@act
+        if (pin.trim().length < 4) { say(t("Use at least 4 digits for your PIN.")); return@act }
+        val ids = accounts.map { it.id }
+        if (ids.isEmpty()) { say(t("Unlock an account first, then set a PIN.")); return@act }
+        val secret = withContext(keystore) { vault.pqDeviceSecret() }
+        var saved = 0
+        for (id in ids) {
+            val u = runCatching { call { it.unlockData(id) } }.getOrNull() ?: continue
+            val blob = runCatching { uniffi.plaintext_ffi.sealSessionForPin(pin, secret, u) }.getOrNull() ?: continue
+            withContext(keystore) { vault.savePinSession(id, blob) }
+            saved++
+        }
+        secret.fill(0)
+        if (saved > 0) vault.pinUnlock = true
+    }
+
+    /** Turn PIN unlock off and forget every PIN-sealed session. */
+    fun clearPin() = act(PIN) {
+        if (restricted) return@act
+        withContext(keystore) { vault.forgetAllPinSessions() }
+        vault.pinUnlock = false
+    }
+
+    /** After a PIN is entered: open every account with a PIN-sealed session. */
+    fun unlockWithPin(pin: String) {
+        if (!locked || unlocking) return
+        endOwnerCheck()
+        unlocking = true
+        val e = epoch
+        opening++
+        scope.launch {
+            try {
+                val errors = mutableListOf<String>()
+                var any = false
+                for (k in known) {
+                    if (epoch != e) break
+                    val u = withContext(keystore) { vault.openPinSession(k.id, pin) }
+                    if (u == null) continue
+                    any = true
+                    if (account(k.id) != null) continue
+                    try {
+                        call { it.resumeLocal(k.server, u) }
+                    } catch (x: PlaintextException.SignedOut) {
+                        vault.forgetPinSession(k.id)
+                        errors += t("{name} was signed out. Enter its password to sign in again.", "name" to k.name)
+                    } catch (x: Exception) {
+                        errors += errorText(x)
+                    }
+                }
+                unlocking = false
+                if (!any) { say(t("That PIN didn't match. Try again.")); return@launch }
+                if (epoch != e && locked) return@launch core.lock(!sessionsStored)
+                reload()
+                if (accounts.isNotEmpty()) unlocked()
+                banner = errors.firstOrNull()?.let(::afterWarning) ?: banner?.takeIf { warningUp }
+            } finally {
+                unlocking = false
+                opening--
+            }
+        }
+    }
 
     /** Store [u] for biometric unlock (or forget the stored one, with it off), in the background; join to wait for it. */
     private fun saveSession(id: String, u: UnlockData): Job {
@@ -1649,6 +1716,8 @@ class Model(val context: Context) {
 
         /** The [running] key of a biometrics setting change. */
         const val BIOMETRICS = "biometrics"
+        /** The [running] key of a PIN setting change. */
+        const val PIN = "pin"
         /** The [running] key of a move of many. */
         const val MOVING = "items-move"
 

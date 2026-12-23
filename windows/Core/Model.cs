@@ -372,8 +372,8 @@ internal sealed partial class Model
         if (KnownAccount(id) is { } k) Warn(Lf("{name} was added. Save its Emergency Kit from Settings → {username}.", ("name", k.Name), ("username", k.Username)));
     }
 
-    /// <summary>A lock leaves Windows Hello's sessions open on the server, so the next unlock needs no password.</summary>
-    bool SessionsStored => Store.Hello && HelloAvailable && Store.AnySession();
+    /// <summary>A lock leaves Windows Hello's or PIN's sessions open on the server, so the next unlock needs no password.</summary>
+    bool SessionsStored => (Store.Hello && HelloAvailable && Store.AnySession()) || (Store.Pin && Store.AnyPinSession());
     /// <summary>A lock leaves the open sessions running on the server (Windows Hello keeps them).</summary>
     public bool KeepsSessions => SessionsStored;
 
@@ -452,6 +452,98 @@ internal sealed partial class Model
     });
 
     public const string HelloWork = "hello";
+    public const string PinWork = "pin";
+
+    /// <summary>A PIN is set up for at least one account: the lock screen offers the PIN field.</summary>
+    public bool PinReady => Store.Pin && Store.AnyPinSession();
+
+    /// <summary>Seal every open account's session under <paramref name="pin"/> (hybrid X25519 + ML-KEM-768).</summary>
+    public void SetupPin(string pin) => Act(PinWork, () =>
+    {
+        if (pin.Trim().Length < 4) { Say(L("Use at least 4 digits for your PIN.")); return Task.CompletedTask; }
+        var accounts = Accounts;
+        if (accounts.Length == 0) { Say(L("Unlock an account first, then set a PIN.")); return Task.CompletedTask; }
+        return Task.Run(() =>
+        {
+            var secret = Store.PqDeviceSecret();
+            var saved = 0;
+            try
+            {
+                foreach (var a in accounts)
+                {
+                    UnlockData u;
+                    try { u = Core.UnlockData(a.Id); } catch (Exception) { continue; }
+                    try
+                    {
+                        var blob = Ffi.SealSessionForPin(pin, secret, u);
+                        Store.SavePinSession(a.Id, blob);
+                        saved++;
+                    }
+                    finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
+                }
+            }
+            finally { CryptographicOperations.ZeroMemory(secret); }
+            if (saved > 0) Store.Pin = true;
+        });
+    });
+
+    /// <summary>Turn PIN unlock off and forget every PIN-sealed session.</summary>
+    public void ClearPin() => Act(PinWork, () =>
+    {
+        Store.ForgetAllPinSessions();
+        Store.Pin = false;
+        return Task.CompletedTask;
+    });
+
+    /// <summary>After a PIN is entered: open every account with a PIN-sealed session.</summary>
+    public async Task UnlockWithPin(string pin)
+    {
+        if (!Locked || Unlocking) return;
+        Unlocking = true;
+        Notify();
+        var e = epoch;
+        opening++;
+        try
+        {
+            var errors = new List<string>();
+            var opened = 0;
+            foreach (var k in Known)
+            {
+                if (epoch != e) break;
+                if (Account(k.Id) != null) continue;
+                var u = await Task.Run(() => Store.OpenPinSession(k.Id, pin));
+                if (u == null) continue;
+                try
+                {
+                    await Call(c => c.ResumeLocal(k.Server, u));
+                    opened++;
+                }
+                catch (PlaintextException.SignedOut)
+                {
+                    Saved(() => Store.ForgetPinSession(k.Id));
+                    errors.Add(Lf("{name} was signed out. Enter its password to sign in again.", ("name", k.Name)));
+                }
+                catch (Exception x) { errors.Add(Text.Error(x)); }
+                finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
+            }
+            if (epoch != e) return;
+            Unlocking = false;
+            if (opened == 0)
+            {
+                Say(errors.Count > 0 ? errors[0] : L("That PIN didn't match. Try again."));
+                return;
+            }
+            Reload();
+            if (Accounts.Length > 0) Unlocked();
+            Banner = errors.Count > 0 ? AfterWarning(errors[0]) : WarningUp ? Banner : null;
+        }
+        finally
+        {
+            opening--;
+            Unlocking = false;
+            Notify();
+        }
+    }
 
     /// <summary>
     /// When a Windows Hello prompt last opened or closed, from the lock screen or Quick Access: the lock screen's own

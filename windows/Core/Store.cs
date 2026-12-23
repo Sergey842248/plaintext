@@ -136,6 +136,8 @@ internal sealed class Store
     public int ClipboardSeconds { get => Get("clipboardSeconds", 90); set => Set("clipboardSeconds", value); }
     /// <summary>Unlocking with Windows Hello, when this PC has it.</summary>
     public bool Hello { get => Get("hello", true); set => Set("hello", value); }
+    /// <summary>Unlocking with a self-chosen PIN (insecure: a short PIN can be guessed). Off by default.</summary>
+    public bool Pin { get => Get("pin", false); set => Set("pin", value); }
     public bool SortRecent { get => Get("sortRecent", false); set => Set("sortRecent", value); }
     /// <summary>Settings' "Website icons": each site's own icon, asked from that site (DESIGN.md "Website icons").</summary>
     public bool SiteIcons { get => Get("siteIcons", true); set => Set("siteIcons", value); }
@@ -246,6 +248,46 @@ internal sealed class Store
         finally { CryptographicOperations.ZeroMemory(body); }
     }
 
+    // ----- PIN-sealed sessions (hybrid X25519 + ML-KEM-768 device key) -----
+
+    /// <summary>This PC's hybrid device key secret, sealed with DPAPI.</summary>
+    public byte[] PqDeviceSecret()
+    {
+        var s = Get<string?>("pqDevice", null);
+        if (s != null) return protector.Unprotect(Convert.FromBase64String(s));
+        var k = Ffi.NewDeviceKey();
+        Set("pqDevice", Convert.ToBase64String(protector.Protect(k.SecretKey)));
+        return k.SecretKey;
+    }
+
+    public void SavePinSession(string account, byte[] blob) =>
+        Set("pinSession." + account, Convert.ToBase64String(protector.Protect(blob)));
+
+    public byte[]? PinSession(string account)
+    {
+        var s = Get<string?>("pinSession." + account, null);
+        if (s == null) return null;
+        try { return protector.Unprotect(Convert.FromBase64String(s)); }
+        catch (Exception e) when (e is CryptographicException or FormatException) { return null; }
+    }
+
+    public bool HasPinSession(string account) => Get<string?>("pinSession." + account, null) != null;
+    public bool AnyPinSession() => Known.Any(k => HasPinSession(k.Id));
+
+    public UnlockData? OpenPinSession(string account, string pin)
+    {
+        var blob = PinSession(account);
+        if (blob == null) return null;
+        try { return Ffi.OpenSessionForPin(pin, PqDeviceSecret(), Convert.FromHexString(account), blob); }
+        catch (Exception e) when (e is PlaintextException or FormatException or CryptographicException) { return null; }
+    }
+
+    public void ForgetPinSession(string account) => Set("pinSession." + account, null);
+    public void ForgetAllPinSessions()
+    {
+        foreach (var k in Known) ForgetPinSession(k.Id);
+    }
+
     /// <summary>Marks a session sealed with DPAPI over the Hello key's AES-GCM (base64 never has a colon).</summary>
     const string Wrapped = "dpapi:";
 
@@ -266,7 +308,7 @@ internal sealed class Store
     }
 
     public void Forget(string account) =>
-        Set(("session." + account, null), ("helloSession." + account, null), ("sk." + account, null), ("sessionIds." + account, null));
+        Set(("session." + account, null), ("helloSession." + account, null), ("sk." + account, null), ("sessionIds." + account, null), ("pinSession." + account, null));
 
     /// <summary>This device's sessions of the account that still need ending, newest (the current one) last.</summary>
     public IReadOnlyList<string> SessionIds(string account) => Get("sessionIds." + account, "").Split(',', StringSplitOptions.RemoveEmptyEntries);

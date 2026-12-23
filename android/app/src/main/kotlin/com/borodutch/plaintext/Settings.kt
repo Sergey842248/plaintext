@@ -261,7 +261,22 @@ fun SecurityScreen() {
     var autoLock by remember { mutableStateOf(model.vault.autoLockMinutes) }
     var clip by remember { mutableStateOf(model.vault.clipboardSeconds) }
     var bio by remember { mutableStateOf(model.vault.biometrics && Vault.biometricsAvailable(context)) }
+    var pin by remember { mutableStateOf(model.vault.pinUnlock) }
+    var pinAsk by remember { mutableStateOf(false) }
+    var pinValue by remember { mutableStateOf("") }
     var history by remember { mutableStateOf(false) }
+    if (pinAsk) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { pinAsk = false; pinValue = ""; pin = false },
+        title = { Text(t("Set a PIN")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(pinValue, { pinValue = it }, label = { Text(t("PIN (at least 4 digits)")) }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+                Text(t("A PIN is easier to guess than your master password. Anyone who knows it and has this phone can open your vaults. The session is sealed with Argon2id and X25519 + ML-KEM-768."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = { if (pinValue.trim().length >= 4) { model.setupPin(pinValue); pinValue = ""; pinAsk = false } }, enabled = pinValue.trim().length >= 4) { Text(t("Set PIN")) } },
+        dismissButton = { TextButton(onClick = { pinAsk = false; pinValue = ""; pin = false }) { Text(t("Cancel")) } },
+    )
     val open = !model.restricted
     if (history) HistorySheet { history = false }
     Screen(t("Security"), onBack = { model.pop() }) { m ->
@@ -273,6 +288,11 @@ fun SecurityScreen() {
                 }
                 // Off while a change is stored: turning it on makes the biometric key, which can take seconds.
                 SwitchRow(t("Unlock with your {name}", "name" to Vault.biometricName(context)), bio, enabled = open && Vault.biometricsAvailable(context) && Model.BIOMETRICS !in model.running) { on -> bio = on; model.biometricsChanged(on) }
+                SwitchRow(t("Unlock with PIN"), pin, enabled = open && Model.PIN !in model.running) { on ->
+                    pin = on
+                    if (on) pinAsk = true else model.clearPin()
+                }
+                if (pin) Text(t("A PIN is less secure than your master password. It can be guessed."), color = P.muted, style = MaterialTheme.typography.bodySmall)
                 ChoiceRow(t("Clear copied secrets"), clip, listOf(30 to t("After 30 seconds"), 90 to t("After 90 seconds"), 300 to t("After 5 minutes")), open) {
                     clip = it; model.vault.clipboardSeconds = it
                 }

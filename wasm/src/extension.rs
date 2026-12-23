@@ -81,6 +81,27 @@ pub fn open_for_key(account_id: &str, output: &[u8], cred: &[u8], sealed: &[u8])
     Ok(json!({ "token": &*token, "account_id": account_id, "account_key": hex::encode(&key[..]) }))
 }
 
+/// A new device key for local unlock options, as JSON `{public, secret}` (base64).
+/// Keep `secret` only on this device; `public` is what seals to it.
+pub fn new_device_key() -> Value {
+    let k = crypto::DeviceKey::generate();
+    json!({ "public": STANDARD.encode(k.public()), "secret": STANDARD.encode(k.secret().to_vec()) })
+}
+
+/// Seal a session (`session_state`) under a PIN, around this device's hybrid
+/// X25519 + ML-KEM-768 key (`device_secret`, base64).
+pub fn seal_for_pin(state: &Value, pin: &str, device_secret: &[u8]) -> Result<Vec<u8>, Error> {
+    let (token, keys) = stored(state)?;
+    crypto::seal_session_for_pin(pin, device_secret, &keys.id, &keys.account_key, &token).map_err(Error::from)
+}
+
+/// The session state a PIN-sealed copy holds.
+pub fn open_for_pin(account_id: &str, pin: &str, device_secret: &[u8], sealed: &[u8]) -> Result<Value, Error> {
+    let id: [u8; 16] = hex::decode(account_id).ok().and_then(|v| v.try_into().ok()).ok_or(core::Error::Tampered)?;
+    let (key, token) = crypto::open_session_for_pin(pin, device_secret, &id, sealed)?;
+    Ok(json!({ "token": &*token, "account_id": account_id, "account_key": hex::encode(&key[..]) }))
+}
+
 pub async fn resume<T: AsyncTransport>(t: T, state: &Value) -> Result<Session<T>, Error> {
     let (token, keys) = stored(state)?;
     Session::resume_async(t, token, keys).await
@@ -2784,6 +2805,26 @@ pub fn js_seal_for_key(session_state: String, output: String, cred: String) -> R
 #[wasm_bindgen(js_name = openForKey)]
 pub fn js_open_for_key(account_id: String, output: String, cred: String, sealed: String) -> Result<String, JsValue> {
     Ok(open_for_key(&account_id, &b64(&output)?, &b64(&cred)?, &b64(&sealed)?).map_err(js_err)?.to_string())
+}
+
+/// A new device key for local unlock options, as JSON `{public, secret}` (base64).
+#[wasm_bindgen(js_name = newDeviceKey)]
+pub fn js_new_device_key() -> String {
+    new_device_key().to_string()
+}
+
+/// Seal a session (`Account.sessionState()`) under a PIN and this device's hybrid
+/// X25519 + ML-KEM-768 key (`device_secret`, base64). The copy, in base64.
+#[wasm_bindgen(js_name = sealForPin)]
+pub fn js_seal_for_pin(session_state: String, pin: String, device_secret: String) -> Result<String, JsValue> {
+    Ok(STANDARD.encode(seal_for_pin(&parse(&session_state)?, &pin, &b64(&device_secret)?).map_err(js_err)?))
+}
+
+/// The session state in a PIN-sealed copy, for `Account.resume`. Fails with
+/// `tampered` if the PIN or this device's key doesn't open it.
+#[wasm_bindgen(js_name = openForPin)]
+pub fn js_open_for_pin(account_id: String, pin: String, device_secret: String, sealed: String) -> Result<String, JsValue> {
+    Ok(open_for_pin(&account_id, &pin, &b64(&device_secret)?, &b64(&sealed)?).map_err(js_err)?.to_string())
 }
 
 /// A password from the generator: `{"type":"random","length":20,"digits":true,"symbols":true}`,

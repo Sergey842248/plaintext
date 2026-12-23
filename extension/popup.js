@@ -146,6 +146,10 @@ function locked(accounts) {
   const pw = el('input', { type: 'password', id: 'pw', autocomplete: 'current-password', required: true })
   const go = el('button', { class: 'primary', type: 'submit' }, icon('lock'), t('Unlock'))
   const err = el('p', { class: 'error', role: 'alert' })
+  const anyPin = accounts.some((a) => !a.unlocked && a.hasPin)
+  const pin = anyPin ? el('input', { type: 'password', id: 'pin', inputmode: 'numeric', autocomplete: 'off', required: true }) : null
+  const pinGo = anyPin ? el('button', { class: 'primary', type: 'button' }, icon('lock'), t('Unlock with PIN')) : null
+  const pinErr = anyPin ? el('p', { class: 'error', role: 'alert' }) : null
   const form = el(
     'form',
     { class: 'center', onsubmit: (e) => unlock(e, pw, go, err) },
@@ -156,7 +160,13 @@ function locked(accounts) {
     err,
     go,
     accounts.some((a) => !a.unlocked && a.keys.length) && keyButton(accounts.filter((a) => !a.unlocked).flatMap((a) => a.keys)),
+    anyPin && el('p', { class: 'or muted' }, t('or')),
+    anyPin && el('label', { for: 'pin' }, t('PIN')),
+    pin,
+    pinErr,
+    pinGo,
   )
+  if (pin) pinGo.addEventListener('click', (e) => unlockPin(e, pin, pinGo, pinErr, accounts))
   main.replaceChildren(header(fullButton(), iconButton('settings', t('Settings'), openSettings)), form)
   pw.focus()
 }
@@ -227,6 +237,30 @@ async function unlock(e, pw, go, err) {
     busy(go, false)
     go.lastChild.textContent = t('Unlock')
     pw.select()
+  }
+}
+
+async function unlockPin(e, pin, go, err, accounts) {
+  e.preventDefault()
+  busy(go, true)
+  go.lastChild.textContent = t('Unlocking…')
+  err.textContent = ''
+  try {
+    const k = `wait:${tabId}`
+    const signing = tabId != null && Boolean((await chrome.storage.session.get(k).catch(() => ({})))[k])
+    const results = await ask('unlockPin', { pin: pin.value })
+    if (!results.length) throw new Error(t('No account here uses the PIN. Unlock with the password.'))
+    const failed = results.filter((r) => !r.ok)
+    if (failed.length === results.length) throw Object.assign(new Error(failed[0]?.message), { name: failed[0]?.error })
+    const problems = results.flatMap((r) => r.problems ?? [])
+    if (signing && !failed.length && !problems.length) return close()
+    return await landing(problems)
+  } catch (x) {
+    err.textContent = explain(x)
+  } finally {
+    busy(go, false)
+    go.lastChild.textContent = t('Unlock with PIN')
+    pin.select()
   }
 }
 
@@ -394,6 +428,35 @@ async function lockedAccounts(note) {
       a.keys.length > 0 && keyButton(a.keys, 'small', a.key),
       err,
     )
+    let pinForm = null
+    if (a.hasPin) {
+      const pin = el('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', required: true, 'aria-label': t('PIN for {name} on {host}', { name: a.username, host: hostOf(a.server) }) })
+      const pinErr = el('p', { class: 'error small-text', role: 'alert' })
+      const pinGo = el('button', { class: 'primary small', type: 'submit' }, t('Unlock with PIN'))
+      pinForm = el(
+        'form',
+        {
+          class: 'unlock-one',
+          hidden: true,
+          onsubmit: async (e) => {
+            e.preventDefault()
+            busy(pinGo, true)
+            pinErr.textContent = ''
+            try {
+              const [r] = await ask('unlockPin', { pin: pin.value, key: a.key })
+              if (!r?.ok) return (pinErr.textContent = explain({ ...r, name: r?.error }))
+              home(r.problems ?? [])
+            } catch (x) {
+              pinErr.textContent = explain(x)
+            } finally {
+              busy(pinGo, false)
+            }
+          },
+        },
+        el('div', { class: 'unlock-row' }, pin, pinGo),
+        pinErr,
+      )
+    }
     const banner = el(
       'div',
       { class: 'banner locked-account', role: 'group', 'aria-label': t('{name} is locked', { name: a.username }) },
@@ -401,9 +464,10 @@ async function lockedAccounts(note) {
         'div',
         { class: 'unlock-head' },
         el('div', { class: 'row-text' }, el('div', {}, t('{name} on {host} is locked', { name: a.username, host: hostOf(a.server) })), a.error ? el('div', { class: 'muted small-text' }, explain(a.error)) : null),
-        el('button', { class: 'small', type: 'button', onclick: () => ((form.hidden = !form.hidden), form.hidden || pw.focus()) }, icon('lock'), t('Unlock')),
+        el('div', {}, el('button', { class: 'small', type: 'button', onclick: () => ((form.hidden = !form.hidden), pinForm && (pinForm.hidden = true), form.hidden || pw.focus()) }, icon('lock'), t('Unlock'))),
       ),
       form,
+      pinForm || null,
     )
     note.append(banner)
   }

@@ -94,6 +94,7 @@ fun UnlockScreen(feedback: Boolean = true) {
     val model = context.model
     val scope = rememberCoroutineScope()
     var password by remember { mutableStateOf("") }
+    var pin by remember { mutableStateOf("") }
     var accountId by remember { mutableStateOf(model.lockedAccounts.firstOrNull()?.id ?: "") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -181,14 +182,26 @@ fun UnlockScreen(feedback: Boolean = true) {
                 }
             }
             if (keyStep && model.keyPage != null) KeyStep { model.finishUnlock(it) }
-            else Field(
-                if (model.known.size > 1) t("Password for {name}", "name" to (target?.username ?: "")) else t("Password"), password, { password = it },
-                kind = Input.Password, onDone = ::unlock,
-                trailing = {
-                    if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                    else IconButton(onClick = ::unlock, enabled = password.isNotEmpty()) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, t("Unlock"), tint = P.accent) }
-                },
-            )
+            else {
+                if (model.pinReady()) {
+                    Field(
+                        t("PIN (less secure)"), pin, { pin = it }, kind = Input.Password,
+                        onDone = { if (pin.isNotEmpty()) { model.unlockWithPin(pin); pin = "" } },
+                        trailing = {
+                            IconButton(onClick = { model.unlockWithPin(pin); pin = "" }, enabled = pin.isNotEmpty()) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, t("Unlock with PIN"), tint = P.accent) }
+                        },
+                    )
+                    Text(t("A PIN is shorter than your password and can be guessed. Use only on a device you trust."), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                }
+                Field(
+                    if (model.known.size > 1) t("Password for {name}", "name" to (target?.username ?: "")) else t("Password"), password, { password = it },
+                    kind = Input.Password, onDone = ::unlock,
+                    trailing = {
+                        if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                        else IconButton(onClick = ::unlock, enabled = password.isNotEmpty()) { Icon(Icons.AutoMirrored.Rounded.ArrowForward, t("Unlock"), tint = P.accent) }
+                    },
+                )
+            }
             ErrorNote(error)
         }
         Spacer(Modifier.weight(1f))

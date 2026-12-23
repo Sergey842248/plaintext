@@ -4,6 +4,7 @@ import SwiftUI
 struct UnlockView: View {
     @EnvironmentObject var model: AppModel
     @State private var password = ""
+    @State private var pin = ""
     @State private var accountId = ""
     @State private var busy = false
     @State private var error: String?
@@ -160,6 +161,27 @@ struct UnlockView: View {
             .frame(minHeight: 48)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.line))
+            if model.hasPin {
+                Text("or").foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
+                HStack {
+                    SecureField("PIN", text: $pin)
+                        .textContentType(.oneTimeCode)
+                        .onSubmit(unlockPin)
+                    Button(action: unlockPin) {
+                        Busy(busy) { Image(systemName: "arrow.right.circle.fill").font(.title2) }
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Palette.accent)
+                    .disabled(pin.isEmpty || busy)
+                    .accessibilityLabel("Unlock with PIN")
+                }
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 48)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.line))
+                Text("A PIN is less safe than your password.").font(.footnote).foregroundStyle(Palette.muted)
+            }
             }
             if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
             // No passcode, so no lock-screen sign-in: an account this device can't
@@ -220,6 +242,22 @@ struct UnlockView: View {
             } catch {
                 self.error = errorText(error)
                 if case PlaintextError.BadSecretKey = error, !Biometrics.available { keyLost = true }
+            }
+        }
+    }
+
+    private func unlockPin() {
+        guard !pin.isEmpty, !busy else { return }
+        busy = true
+        error = nil
+        let entered = pin
+        Task {
+            defer { busy = false }
+            do {
+                try await model.unlockWithPin(entered)
+                pin = ""
+            } catch {
+                self.error = errorText(error)
             }
         }
     }

@@ -20,6 +20,9 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.plaintext_ffi.UnlockData
+import uniffi.plaintext_ffi.newDeviceKey
+import uniffi.plaintext_ffi.openSessionForPin
+import uniffi.plaintext_ffi.sealSessionForPin
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -85,6 +88,10 @@ class Vault(private val context: Context) {
     var biometrics: Boolean
         get() = prefs.getBoolean("biometrics", true)
         set(v) = prefs.edit().putBoolean("biometrics", v).apply()
+    /** Unlock with a self-chosen PIN (insecure: a short PIN can be guessed). Off by default. */
+    var pinUnlock: Boolean
+        get() = prefs.getBoolean("pinUnlock", false)
+        set(v) = prefs.edit().putBoolean("pinUnlock", v).apply()
     var linkPage: String
         get() = prefs.getString("linkPage", null) ?: ""
         set(v) = prefs.edit().putString("linkPage", v).apply()
@@ -212,15 +219,49 @@ class Vault(private val context: Context) {
 
     fun forgetSession(account: String) = prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").apply()
 
+    // ----- PIN-sealed sessions (hybrid X25519 + ML-KEM-768 device key) -----
+
+    /** This phone's hybrid device key secret, kept sealed under the device AES key. */
+    fun pqDeviceSecret(): ByteArray {
+        prefs.getString("pqDevice", null)?.let { return open(deviceKey(), it) }
+        val k = newDeviceKey()
+        prefs.edit().putString("pqDevice", seal(deviceKey(), k.secretKey)).apply()
+        return k.secretKey
+    }
+
+    fun savePinSession(account: String, blob: ByteArray) {
+        prefs.edit().putString("pinSession.$account", seal(deviceKey(), blob)).apply()
+    }
+
+    fun pinSession(account: String): ByteArray? = runCatching {
+        prefs.getString("pinSession.$account", null)?.let { open(deviceKey(), it) }
+    }.getOrNull()
+
+    fun hasPinSession(account: String) = prefs.contains("pinSession.$account")
+    fun anyPinSession() = known.any { hasPinSession(it.id) }
+    fun forgetPinSession(account: String) = prefs.edit().remove("pinSession.$account").apply()
+
+    /** Open a PIN-sealed session for [account]; null when the PIN doesn't match. */
+    fun openPinSession(account: String, pin: String): UnlockData? {
+        val blob = pinSession(account) ?: return null
+        val id = known.firstOrNull { it.id == account }?.id ?: return null
+        val idBytes = id.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        return runCatching { openSessionForPin(pin, pqDeviceSecret(), idBytes, blob) }.getOrNull()
+    }
+
     /** Biometrics changed or were turned off: every stored session goes, and so does the key. */
     fun forgetAllSessions() {
         prefs.edit().apply { known.forEach { remove("$SESSION${it.id}"); remove("$LEGACY${it.id}") } }.apply()
         runCatching { ks.deleteEntry(BIO) }
     }
 
+    fun forgetAllPinSessions() {
+        prefs.edit().apply { known.forEach { remove("pinSession.${it.id}") } }.apply()
+    }
+
     fun forget(account: String) {
         unstored.remove(account)
-        prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").remove("sk.$account").remove("sessionIds.$account").apply()
+        prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").remove("sk.$account").remove("sessionIds.$account").remove("pinSession.$account").apply()
     }
 
     /**

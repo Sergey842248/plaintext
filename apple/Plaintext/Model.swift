@@ -102,6 +102,8 @@ enum Prefs {
     static let clipboardSeconds = "clipboardSeconds"
     static let linkPage = "linkPage"
     static let biometrics = "biometrics"
+    /// Settings' *Unlock with a PIN*: whether this device has a PIN-sealed session.
+    static let pinUnlock = "pinUnlock"
     static let hideOnShare = "hideOnScreenShare"
     static let recentServers = "recentServers"
     static let breachCheck = "breachCheck"
@@ -134,7 +136,7 @@ enum Prefs {
 
     /// The last account left this device: whoever sets it up next starts from the defaults.
     @MainActor static func reset() {
-        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
+        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, pinUnlock, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
             UserDefaults.standard.removeObject(forKey: k)
         }
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
@@ -627,6 +629,76 @@ final class AppModel: ObservableObject {
         } catch {
             return nil
         }
+    }
+
+    /// Whether this device has a PIN-sealed session for any account.
+    var hasPin: Bool { known.contains(where: Keychain.hasPinSession) }
+
+    /// Use a self-chosen PIN to unlock accounts on this device instead of the password.
+    /// The session is sealed to this device's hybrid X25519 + ML-KEM-768 key, with the PIN
+    /// stretched by Argon2id inside. A PIN is less safe than the master password.
+    func setPin(_ pin: String) async throws {
+        guard pin.count >= 4 else { throw PlaintextError.Invalid(message: t("Your PIN must have at least 4 characters.")) }
+        let secret: Data
+        if let saved = Keychain.deviceSecret() {
+            secret = saved
+        } else {
+            let k = newDeviceKey()
+            Keychain.saveDeviceSecret(k.secretKey)
+            secret = k.secretKey
+        }
+        var any = false
+        for k in known {
+            guard let u = try? await call({ try $0.unlockData(account: k.id) }) else { continue }
+            let blob = try sealSessionForPin(pin: pin, deviceSecret: secret, unlock: u)
+            Keychain.savePinSession(PinSession(accountId: u.accountId, sealed: blob), for: k)
+            any = true
+        }
+        guard any else { throw PlaintextError.Locked }
+        UserDefaults.standard.set(true, forKey: Prefs.pinUnlock)
+        reload()
+    }
+
+    /// Stop using the PIN on this device and forget its sealed copies.
+    func clearPin() {
+        for k in known { Keychain.forgetPinSession(k) }
+        Keychain.deleteDeviceSecret()
+        UserDefaults.standard.set(false, forKey: Prefs.pinUnlock)
+        reload()
+    }
+
+    /// Unlock every account this PIN opens.
+    func unlockWithPin(_ pin: String) async throws {
+        guard locked, !unlocking else { return }
+        unlocking = true
+        defer { unlocking = false }
+        guard let secret = Keychain.deviceSecret() else { throw PlaintextError.Invalid(message: t("Set a PIN first, while unlocked.")) }
+        var opened = false
+        var firstError: Error?
+        let gen = lockGen
+        for k in known {
+            guard account(k.id) == nil, let saved = Keychain.pinSession(for: k) else { continue }
+            do {
+                let u = try openSessionForPin(pin: pin, deviceSecret: secret, accountId: saved.accountId, blob: saved.sealed)
+                _ = try await call { try $0.resumeLocal(server: k.server, unlock: u) }
+                opened = true
+                if core.accounts().contains(where: { $0.id == k.id }) {
+                    recordSession(u, for: k)
+                }
+            } catch PlaintextError.SignedOut {
+                Keychain.forgetPinSession(k)
+                firstError = firstError ?? PlaintextError.SignedOut(message: t("{name} was signed out. Enter its password to sign in again.", ["name": k.name]))
+            } catch {
+                firstError = firstError ?? error
+            }
+            if lockedSince(gen) { return }
+        }
+        reload()
+        if !accounts.isEmpty { locked = false }
+        if !opened, let e = firstError { throw e }
+        if let e = firstError { banner = errorText(e) }
+        showProblems()
+        if !locked { Task { await syncAll() } }
     }
 
     /// One Face ID / Touch ID / Apple Watch prompt opens every account that has a stored session.

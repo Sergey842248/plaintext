@@ -14,7 +14,7 @@ sealed class UnlockScreen : IScreen
 {
     readonly Model model;
     readonly Border view = new();
-    string password = "", accountId = "";
+    string password = "", pin = "", accountId = "";
     string? error;
     bool busy;
     DateTime busySince;
@@ -97,6 +97,14 @@ sealed class UnlockScreen : IScreen
         if (error != null) { pw.Focus(FocusState.Programmatic); pw.SelectAll(); }
     }
 
+    async Task UnlockPin()
+    {
+        var value = pin;
+        if (value.Length == 0) return;
+        pin = "";
+        await model.UnlockWithPin(value);
+    }
+
     /// <summary>Under about 720 tall: smaller sizes, so all of it fits at 360×400.</summary>
     bool compact;
 
@@ -164,6 +172,13 @@ sealed class UnlockScreen : IScreen
         if (keyStep != null && model.KeyPage != null) col.Children.Add(keyStep.View.Detach());
         else
         {
+            if (model.PinReady)
+            {
+                var pinBox = Password(L("PIN (less secure)"), pin, v => pin = v, () => _ = UnlockPin());
+                var pinGo = Icon(ForwardSymbol, L("Unlock with PIN"), () => _ = UnlockPin(), P.Accent);
+                col.Children.Add(Spread(pinBox, pinGo));
+                col.Children.Add(Muted(L("A PIN is shorter than your password and can be guessed. Use only on a device you trust."), 12));
+            }
             pw.Header = model.Known.Count > 1 ? Lf("Password for {name}", ("name", target?.Username ?? "")) : L("Password");
             pw.IsEnabled = !busy;
             var go = Icon(ForwardSymbol, L("Unlock"), () => _ = Unlock(), P.Accent);

@@ -72,6 +72,32 @@ sealed class SettingsPage
         }
     }
 
+    async Task PinDialog()
+    {
+        var s = model.Store;
+        if (s.Pin)
+        {
+            if (!await Ui.Confirm(host.XamlRoot, L("Turn off PIN unlock?"), L("Your vaults will need your password again."), L("Turn off"), danger: true)) return;
+            model.ClearPin();
+            Build();
+            return;
+        }
+        var pin = new PasswordBox { Header = Header(L("PIN (at least 4 digits)")), CornerRadius = new CornerRadius(8), FontFamily = Mono };
+        var warn = Muted(L("A PIN is easier to guess than your master password. Anyone who knows it and has this PC can open your vaults. The session is sealed with Argon2id and X25519 + ML-KEM-768."), 12);
+        var d = new ContentDialog
+        {
+            XamlRoot = host.XamlRoot,
+            Title = L("Set a PIN"),
+            Content = Col(10, pin, warn),
+            PrimaryButtonText = L("Set PIN"),
+            CloseButtonText = L("Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        }.Localized();
+        if (await d.ShowAsync() != ContentDialogResult.Primary || pin.Password.Trim().Length < 4) return;
+        model.SetupPin(pin.Password);
+        Build();
+    }
+
     static ComboBox Choice(string header, int value, (int Value, string Name)[] options, Action<int> onChange)
     {
         var c = new ComboBox { Header = header, ItemsSource = options.Select(o => o.Name).ToList(), MinWidth = 220 };
@@ -134,6 +160,8 @@ sealed class SettingsPage
             v => s.AutoLockMinutes = v));
         col.Children.Add(Switch(L("Unlock with Windows Hello"), s.Hello && model.HelloAvailable, model.HelloChanged,
             enabled: model.HelloAvailable && !model.Running.Contains(Model.HelloWork)));
+        col.Children.Add(Secondary(s.Pin ? L("Change or turn off PIN") : L("Set a PIN…"), () => _ = PinDialog(), icon: Symbol.Pin));
+        if (s.Pin) col.Children.Add(Muted(L("A PIN is less secure than your master password. It can be guessed."), 12));
         col.Children.Add(Choice(L("Clear copied secrets"), s.ClipboardSeconds, [(30, L("After 30 seconds")), (90, L("After 90 seconds")), (300, L("After 5 minutes"))], v => s.ClipboardSeconds = v));
         col.Children.Add(Link(L("Generator history"), () => Dialogs.Run(model, () => GeneratorDialog.History(host.XamlRoot, model))).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
         col.Children.Add(Switch(L("Hide from screenshots and screen sharing"), s.HideFromCapture, on => { try { s.HideFromCapture = on; } finally { MainWindow.Instance.ApplyCapture(); } }));

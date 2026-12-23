@@ -170,6 +170,66 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
             });
         });
     }
+    let pin_row = adw::SwitchRow::new();
+    pin_row.set_title(t("Unlock with PIN"));
+    pin_row.set_subtitle(t("Less secure than your password: a short PIN can be guessed. The session is sealed with Argon2id and X25519 + ML-KEM-768."));
+    pin_row.set_active(model.settings.borrow().pin_unlock);
+    pin_row.set_sensitive(model.keys.has_secret_service());
+    security.add(&pin_row);
+    {
+        let m = model.clone();
+        let row = pin_row.clone();
+        pin_row.connect_active_notify(move |sw| {
+            let m = m.clone();
+            if !sw.is_active() {
+                m.clear_pin();
+                return;
+            }
+            // Ask for the PIN before keeping the switch on.
+            let d = adw::Dialog::new();
+            d.set_title(t("Set a PIN"));
+            let entry = adw::PasswordEntryRow::new();
+            entry.set_title(t("PIN (at least 4 digits)"));
+            let warn = label(t("A PIN is easier to guess than your master password. Anyone who knows it and has this device can open your vaults."), &["muted"]);
+            warn.set_wrap(true);
+            warn.set_xalign(0.0);
+            let err = ui::note("error");
+            let save = ui::button(t("Set PIN"), &["suggested-action", "pill"]);
+            let cancel = ui::button(t("Cancel"), &["flat", "pill"]);
+            let actions = ui::hbox(8);
+            actions.set_halign(gtk::Align::End);
+            actions.append(&cancel);
+            actions.append(&save);
+            let body = vbox(12);
+            body.set_margin_start(20);
+            body.set_margin_end(20);
+            body.set_margin_top(12);
+            body.set_margin_bottom(20);
+            body.append(&entry);
+            body.append(&warn);
+            body.append(&err);
+            body.append(&actions);
+            d.set_child(Some(&body));
+            {
+                let (row2, d2) = (row.clone(), d.clone());
+                cancel.connect_clicked(move |_| {
+                    row2.set_active(false);
+                    d2.close();
+                });
+            }
+            {
+                let (m3, d3, entry3, err3) = (m.clone(), d.clone(), entry.clone(), err.clone());
+                save.connect_clicked(move |_| {
+                    let pin = entry3.text().to_string();
+                    match m3.set_pin(&pin) {
+                        Ok(()) => { entry3.set_text(""); d3.close(); }
+                        Err(msg) => { crate::ui::set_note(&err3, Some(&msg)); }
+                    }
+                });
+            }
+            d.present(Some(sw.upcast_ref::<gtk::Widget>()));
+        });
+    }
     let lock = ui::combo_row();
     lock.set_title(t("Lock when idle"));
     lock.set_subtitle(t("Plaintext also locks when you lock the screen."));

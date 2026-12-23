@@ -499,15 +499,108 @@ impl Model {
         self.keys.has_secret_service() && self.face.get() == Some(true)
     }
 
-    /// Sessions are kept for fingerprint or face unlock (so a lock mustn't end them on the server).
+    /// Sessions are kept for fingerprint, face or PIN unlock (so a lock mustn't end them on the server).
     /// Not yet looked at (startup): whatever sessions are there.
     pub fn sessions_stored(&self) -> bool {
-        let (finger, face) = {
+        let (finger, face, pin) = {
             let s = self.settings.borrow();
-            (s.biometrics, s.face_unlock)
+            (s.biometrics, s.face_unlock, s.pin_unlock)
         };
         let on = |wanted: bool, ready: Option<bool>| wanted && ready.unwrap_or_else(|| self.any_session());
-        self.keys.has_secret_service() && (on(finger, self.fingerprint.get()) || on(face, self.face.get()))
+        self.keys.has_secret_service() && (on(finger, self.fingerprint.get()) || on(face, self.face.get()) || pin)
+    }
+
+    /// A PIN was set up for at least one account: the lock screen offers the PIN field.
+    pub fn pin_ready(&self) -> bool {
+        self.settings.borrow().pin_unlock && self.known().iter().any(|k| self.keys.has_pin_session(&k.id))
+    }
+
+    /// Seal every open account's session under `pin`, around this device's hybrid key.
+    pub fn set_pin(self: &Rc<Self>, pin: &str) -> Result<(), String> {
+        if pin.trim().len() < 4 {
+            return Err(t("Use at least 4 digits for your PIN.").to_string());
+        }
+        let secret = self.keys.device_secret()?;
+        let ids: Vec<String> = self.accounts.borrow().iter().map(|a| a.id.clone()).collect();
+        if ids.is_empty() {
+            return Err(t("Unlock an account first, then set a PIN.").to_string());
+        }
+        let mut saved = 0;
+        for id in &ids {
+            let u = self.core.unlock_data(id.clone()).map_err(|e| error_text(&e))?;
+            let blob = plaintext_ffi::seal_session_for_pin(pin.to_string(), secret.clone(), u).map_err(|e| error_text(&e))?;
+            self.keys.save_pin_session(id, &blob)?;
+            saved += 1;
+        }
+        if saved > 0 {
+            self.settings.borrow_mut().pin_unlock = true;
+            self.save_settings();
+        }
+        Ok(())
+    }
+
+    /// Turn PIN unlock off and forget every PIN-sealed session.
+    pub fn clear_pin(self: &Rc<Self>) {
+        for k in self.known() {
+            self.keys.forget_pin_session(&k.id);
+        }
+        self.settings.borrow_mut().pin_unlock = false;
+        self.save_settings();
+        self.unlock_changed();
+    }
+
+    /// After the PIN is entered: open every account that has a PIN-sealed session.
+    pub fn unlock_with_pin(self: &Rc<Self>, pin: &str) -> Result<(), String> {
+        if !self.locked.get() || self.unlocking.get() {
+            return Ok(());
+        }
+        let secret = self.keys.device_secret()?;
+        let mut any = false;
+        let mut failure: Option<String> = None;
+        self.unlocking.set(true);
+        self.opening.set(self.opening.get() + 1);
+        let e = self.epoch.get();
+        let known = self.known();
+        for k in known {
+            if self.epoch.get() != e {
+                break;
+            }
+            let Some(blob) = self.keys.pin_session(&k.id) else { continue };
+            let Ok(id_bytes) = (0..k.id.len()).step_by(2).map(|i| u8::from_str_radix(&k.id[i..i + 2], 16)).collect::<Result<Vec<u8>, _>>() else { continue };
+            let u = match plaintext_ffi::open_session_for_pin(pin.to_string(), secret.clone(), id_bytes, blob) {
+                Ok(u) => u,
+                Err(plaintext_ffi::PlaintextError::Invalid { message }) => {
+                    failure = Some(message);
+                    break;
+                }
+                Err(_) => continue,
+            };
+            any = true;
+            if self.account(&k.id).is_some() {
+                continue;
+            }
+            let (server, uu) = (k.server.clone(), u.clone());
+            let this = self.clone();
+            glib::spawn_future_local(async move {
+                match this.call(move |c| c.resume_local(server, uu)).await {
+                    Ok(_) => {}
+                    Err(PlaintextError::SignedOut) => {
+                        this.keys.forget_pin_session(&k.id);
+                        this.warn(&tf("{name} was signed out. Enter its password to sign in again.", &[("name", &k.name())]));
+                    }
+                    Err(x) => this.warn(&error_text(&x)),
+                }
+            });
+        }
+        self.unlocking.set(false);
+        self.opening.set(self.opening.get() - 1);
+        if let Some(msg) = failure {
+            return Err(msg);
+        }
+        if !any {
+            return Err(t("No PIN-sealed session was found. Unlock with your password, then set the PIN again.").to_string());
+        }
+        Ok(())
     }
 
     /// Changes with every lock.

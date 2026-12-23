@@ -18,7 +18,7 @@
 //            pairing {id, secret} a pairing with the app whose code is showing in Settings
 //   local    rev:<key>  a new value with each write of local:<key>, here or by the full view (app.html, the web
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
-import init, { Account, Generated, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
+import init, { Account, Generated, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newDeviceKey, newItemId, openForKey, openForPin, sealForKey, sealForPin, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { AUTO, best, fillAndGo, fromLoginPage, fromPickerFrame, noteFill, onPickerPort, pickerFrame } from './lib/auto.js'
 import { send } from './lib/net.js'
@@ -391,7 +391,7 @@ async function fromPage(msg) {
       // again shows as locked, with why, so it can be unlocked afresh.
       const list = []
       for (const a of await accounts()) {
-        const row = { key: a.key, server: a.server, username: a.username, unlocked: false, keys: [] }
+        const row = { key: a.key, server: a.server, username: a.username, unlocked: false, keys: [], hasPin: !!a.pin }
         try {
           row.unlocked = Boolean(await account(a))
         } catch (e) {
@@ -403,12 +403,18 @@ async function fromPage(msg) {
         row.keys = (a.seckeys?.keys ?? []).map((k) => ({ name: k.name, added: k.added, kind: kind(k), now: k.session === id }))
         list.push(row)
       }
-      return { accounts: list, ...(await settings()) }
+      return { accounts: list, pinReady: Boolean(await local('pinDevice')), ...(await settings()) }
     }
     case 'add':
       return add(msg)
     case 'unlock':
       return unlock(msg.password, msg.key)
+    case 'unlockPin':
+      return unlockPin(msg.pin, msg.key)
+    case 'setPin':
+      return setPin(msg.pin)
+    case 'clearPin':
+      return clearPin()
     case 'awaitingKey':
       return awaitingKey()
     case 'finishKey':
@@ -848,6 +854,86 @@ async function settle(a, acct) {
     problems.push(e.name === 'network' ? { text: /* i18n */ "Couldn't reach the server to sync; showing what this device has." } : said(/* i18n */ "Couldn't sync: {error}", { error: e.message }))
   }
   return problems
+}
+
+// ---------- Unlocking with a PIN (opt-in, less safe than the master password) ----------
+// The session is sealed to this browser's hybrid X25519 + ML-KEM-768 device key,
+// with the PIN stretched by Argon2id inside. The device key stays in storage.local,
+// which is why a PIN is weaker than the password and the UI warns about it.
+
+async function pinError(e) {
+  if (e?.name === 'tampered') return fail('tampered', /* i18n */ "That PIN didn't match. Try again.")
+  return e
+}
+
+/** Use a self-chosen PIN to unlock accounts on this browser instead of the password. */
+async function setPin(pin) {
+  pin = String(pin ?? '')
+  if (pin.length < 4) throw fail('refused', /* i18n */ 'Your PIN must have at least 4 characters.')
+  await ready
+  const all = await accounts()
+  const openAccounts = []
+  for (const a of all) {
+    const acct = await account(a).catch(() => null)
+    if (acct) openAccounts.push([a, acct])
+  }
+  if (!openAccounts.length) throw fail('locked', /* i18n */ 'Unlock an account first, then set a PIN.')
+  let dev = await local('pinDevice')
+  if (!dev) {
+    const k = JSON.parse(newDeviceKey())
+    dev = { public: k.public, secret: k.secret }
+    await chrome.storage.local.set({ pinDevice: dev })
+  }
+  for (const [a, acct] of openAccounts) {
+    const state = JSON.parse(acct.sessionState())
+    a.pin = { account_id: state.account_id, sealed: sealForPin(acct.sessionState(), pin, dev.secret) }
+  }
+  await chrome.storage.local.set({ accounts: all })
+  return { ok: true }
+}
+
+/** Stop using the PIN on this browser and forget its sealed copies. */
+async function clearPin() {
+  const all = await accounts()
+  await chrome.storage.local.set({ accounts: all.map(({ pin, ...a }) => a) })
+  await chrome.storage.local.remove('pinDevice')
+  return { ok: true }
+}
+
+/** Unlock the accounts this PIN opens, or just the one `key` names. */
+async function unlockPin(pin, key) {
+  await ready
+  const dev = await local('pinDevice')
+  if (!dev) throw fail('refused', /* i18n */ 'Set a PIN first, while unlocked.')
+  const results = []
+  for (const a of await accounts()) {
+    if (key && a.key !== key) continue
+    if (open.has(a.key)) {
+      results.push({ key: a.key, ok: true })
+      continue
+    }
+    if (!a.pin) {
+      results.push({ key: a.key, ok: false, error: 'refused', message: /* i18n */ 'This account does not use the PIN. Unlock it with its password.' })
+      continue
+    }
+    let acct
+    try {
+      const state = openForPin(a.pin.account_id, pin, dev.secret, a.pin.sealed)
+      acct = await Account.resume(send, a.server, state)
+    } catch (e) {
+      const x = await pinError(e)
+      results.push({ key: a.key, ok: false, error: x.name, message: x.message, ...words(x) })
+      continue
+    }
+    await signOut(a)
+    try {
+      results.push({ key: a.key, ok: true, problems: await settle(a, acct) })
+    } catch (e) {
+      results.push({ key: a.key, ok: false, error: e.name, message: e.message, ...words(e) })
+    }
+  }
+  if (results.some((r) => r.ok)) await touch()
+  return results
 }
 
 /** Unlock every account this password opens, or just the one `key` names.

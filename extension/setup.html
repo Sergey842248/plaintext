@@ -87,6 +87,19 @@
     <p class="muted" id="shortcut"></p>
   </section>
 
+  <section aria-labelledby="pin-h">
+    <h2 id="pin-h" data-i18n>Unlock with a PIN</h2>
+    <p class="muted" data-i18n>A PIN is less safe than your password. Anyone with this device can guess a short PIN and open your vault. Use a long PIN or keep your password.</p>
+    <p><button type="button" id="pin-btn"></button> <button type="button" id="pin-off" hidden></button></p>
+    <form id="pin-form" hidden>
+      <label for="pin-new" data-i18n>PIN</label>
+      <input type="password" id="pin-new" inputmode="numeric" autocomplete="off" minlength="4" required>
+      <label for="pin-again" data-i18n>Repeat PIN</label>
+      <input type="password" id="pin-again" inputmode="numeric" autocomplete="off" minlength="4" required>
+      <p id="pin-msg" role="status" aria-live="polite"></p>
+      <button class="primary" type="submit" id="pin-save" data-i18n>Set PIN</button>
+    </form>
+  </section>
   <section aria-labelledby="lang-h">
     <h2 id="lang-h" data-i18n>Language</h2>
     <select id="lang" aria-labelledby="lang-h"></select>
