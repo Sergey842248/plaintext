@@ -422,7 +422,7 @@ struct ListToolbar: ViewModifier {
                 if !split { ToolbarItem(placement: .principal) { VaultMenu() } }
                 ToolbarItem(placement: .topBarLeading) { FeedbackButton() }
                 if model.navIsList && !model.items.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) { Button(t("Select")) { model.selecting = true; model.picked = [] } }
+                    ToolbarItem(placement: .topBarTrailing) { Button(t("Select")) { model.picked = []; model.selecting = true } }
                 }
             }
             #else
@@ -607,7 +607,7 @@ struct ItemList: View {
             }
         }
         .listStyle(.insetGrouped)
-        .environment(\.editMode, model.selecting ? .constant(.active) : nil)
+        .modifier(SelectMode(on: model.selecting))
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
     }
@@ -897,6 +897,25 @@ struct ItemList: View {
     }
     #endif
 }
+
+#if os(iOS)
+/// *Select*'s edit mode, turned on and off in an update of its own, right after the one that changed `on`: a List that
+/// gets it along with the rest of that change can miss it until its next update, a tap's, which it then clears (#1824).
+/// Read-only, and none when off, so a two-finger swipe can't turn it on by itself.
+private struct SelectMode: ViewModifier {
+    let on: Bool
+    @State private var active: Bool
+
+    init(on: Bool) {
+        self.on = on
+        _active = State(initialValue: on)
+    }
+
+    func body(content: Content) -> some View {
+        content.environment(\.editMode, active ? .constant(.active) : nil).onChanged(of: on) { _, on in active = on }
+    }
+}
+#endif
 
 /// What the pointer carries in a drag onto a vault: the item's title, or how many.
 private struct DragLabel: View {

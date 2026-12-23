@@ -32,6 +32,16 @@ final class AutoFillTests: XCTestCase {
         return e
     }
 
+    /// Taps a row of the iPad's sidebar. Where it's hidden (an 11-inch iPad in portrait) it's shown over the columns
+    /// for that, then a tap beside it closes it again.
+    func sidebar(_ row: String) {
+        let show = app.buttons["Show Sidebar"].firstMatch
+        let hidden = show.exists
+        if hidden { show.tap() }
+        wait(app.staticTexts[row]).tap()
+        if hidden { app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.97)).tap() }
+    }
+
     /// Signs alice in, turns on Face ID and (with `autoFill`) AutoFill.
     func signIn(onlyPlaintext: Bool = false, autoFill: Bool = true) throws {
         app.launch()
@@ -226,7 +236,7 @@ final class AutoFillTests: XCTestCase {
                 wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Vault: '")).firstMatch).tap()
                 wait(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", row)).firstMatch).tap()
             } else {
-                wait(app.staticTexts[row]).tap()
+                sidebar(row)
             }
         }
         if phone { menu.tap(); shot("vault-menu"); menu.tap() }
@@ -258,6 +268,19 @@ final class AutoFillTests: XCTestCase {
         // A tap still opens an item.
         wait(app.staticTexts["Figma"]).tap()
         _ = wait(app.buttons["Edit"])
+        guard !phone else { return }
+        // Beside the list, *Select* and ✕ leave the open item open, and the next tap opens another.
+        wait(app.buttons["Select"]).tap()
+        wait(app.staticTexts["GitHub"]).tap()
+        _ = wait(app.staticTexts["1 item selected"])
+        wait(app.buttons["Cancel"]).tap()
+        // (The website: only the item itself shows it, not its row.)
+        func site(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", s)).firstMatch }
+        _ = wait(site("https://figma.com"))
+        wait(app.staticTexts["GitHub"]).tap()
+        _ = wait(site("https://github.com"))
+        sleep(1)
+        XCTAssertTrue(site("https://github.com").exists, "GitHub stays open")
     }
 
     /// A share link's fields (LINK=1), on iPhone and iPad: all on to begin with, nothing to create with none on, and a
@@ -560,7 +583,9 @@ final class AutoFillTests: XCTestCase {
         XCTAssertFalse(passkey.waitForExistence(timeout: 2), "the passkey is gone")
 
         // Watchtower: Dismiss and Undo, then Dismiss and Show again.
-        wait(app.tabBars.buttons["Watchtower"]).tap()
+        let phone = app.tabBars.buttons["Watchtower"].exists
+        func go(_ to: String) { if phone { wait(app.tabBars.buttons[to]).tap() } else { sidebar(to == "Items" ? "All items" : to) } }
+        go("Watchtower")
         let available = app.staticTexts["Two-factor available"]
         for _ in 0..<6 where !available.isHittable { app.swipeUp() }
         let dismiss = app.buttons["Dismiss"].firstMatch, showAgain = app.buttons["Show again"]
@@ -576,14 +601,14 @@ final class AutoFillTests: XCTestCase {
         for _ in 0..<10 where showAgain.exists { usleep(300_000) }
         XCTAssertFalse(showAgain.exists, "shown again")
         // From the item's note.
-        wait(app.tabBars.buttons["Items"]).tap()
-        wait(app.navigationBars.buttons.firstMatch).tap() // back from webauthn.io
+        go("Items")
+        if phone { wait(app.navigationBars.buttons.firstMatch).tap() } // back from webauthn.io
         wait(app.staticTexts["Local site"]).tap()
         wait(app.buttons["Dismiss"].firstMatch).tap()
         _ = wait(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Stopped suggesting two-factor for '")).firstMatch)
         XCTAssertFalse(app.staticTexts["This site offers two-factor authentication. Add a one-time code."].waitForExistence(timeout: 2), "the note went")
         shot("item-dismissed")
-        wait(app.tabBars.buttons["Watchtower"]).tap()
+        go("Watchtower")
         for _ in 0..<6 where !showAgain.exists { app.swipeUp() }
         wait(showAgain.firstMatch).tap()
         for _ in 0..<10 where showAgain.exists { usleep(300_000) }

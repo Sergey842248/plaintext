@@ -205,7 +205,15 @@ final class AppModel: ObservableObject {
     /// touch screen's *Select*, where a tap adds or removes one.
     @Tracked var picked = Set<String>()
     /// Entering it closes an open earlier version: the detail shows the selection, and ⌘C mustn't copy the hidden version.
-    @Tracked var selecting = false { didSet { if selecting { openVersion = nil } } }
+    @Tracked var selecting = false {
+        didSet {
+            if selecting { openVersion = nil }
+            if selecting != oldValue { settling = !selecting || picked.count == 1 }
+        }
+    }
+    /// `selecting` just changed: a List clears its selection as its edit mode ends (and as it starts, with one item
+    /// picked: set `picked` first), which isn't the person's doing (`listSelection`).
+    private var settling = false
     /// A move of many on its way or just done, for its sheet.
     @Tracked var moving: Moving? = nil
     /// A tag to rename or remove, once the person confirms.
@@ -1328,6 +1336,8 @@ final class AppModel: ObservableObject {
     /// *Select*'s taps) several; Recently Deleted's list picks one at a time.
     var listSelection: Binding<Set<String>> {
         Binding(reading: { [unowned self] in selecting || picked.count > 1 ? picked : Set([selection].compactMap { $0 }) }, set: { [unowned self] s in
+            defer { settling = false }
+            if settling, s.isEmpty { return }
             (selection, picked) = AppModel.pick(s, selecting: selecting, oneAtATime: nav == .trash, open: selection)
         })
     }
@@ -1367,8 +1377,8 @@ final class AppModel: ObservableObject {
     /// Every item the list shows (after a search, the matches): ⌘A, *Select All*. On a touch screen it's *Select*'s.
     func selectAll(touch: Bool) {
         guard navIsList, !items.isEmpty else { return }
-        if touch { selecting = true }
         picked = Set(items.map(\.key))
+        if touch { selecting = true }
         if !selecting { selection = nil }
     }
 
