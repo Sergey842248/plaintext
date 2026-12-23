@@ -36,7 +36,13 @@ struct UnlockView: View {
             // The Mac screenshots (ShotDriver) photograph this screen before asking.
             if ProcessInfo.processInfo.environment["PT_SHOTS"] != nil { return }
             #endif
-            if canBiometric { await model.unlockWithBiometrics() } else { focused = true }
+            if UserDefaults.standard.bool(forKey: Prefs.alwaysOpen) {
+                await model.unlockWithAlwaysOpen()
+            } else if canBiometric {
+                await model.unlockWithBiometrics()
+            } else {
+                focused = true
+            }
         }
         .onChanged(of: model.addAborted) { _, _ in signingIn = false }
         .onChanged(of: accountId) { _, _ in keyLost = false; error = nil }

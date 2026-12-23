@@ -27,6 +27,12 @@ struct StoredSession: Codable {
     var unlock: UnlockData { UnlockData(token: token, accountId: accountId, accountKey: accountKey) }
 }
 
+/// A session sealed to this device's hybrid X25519 + ML-KEM-768 key for always-open.
+struct AlwaysOpenSession: Codable {
+    var accountId: Data
+    var sealed: Data
+}
+
 enum Keychain {
     private static let service = "com.borodutch.plaintext"
 
@@ -99,8 +105,35 @@ enum Keychain {
         return s == errSecSuccess || s == errSecInteractionNotAllowed || (legacy && SecItemCopyMatching(base("\(a.name) session", legacy: true) as CFDictionary, nil) == errSecSuccess)
     }
 
+    /// This device's always-open sealing key (X25519 + ML-KEM-768 secret), kept only on this device.
+    static func saveAlwaysDeviceSecret(_ data: Data) {
+        set(data, key: "always-device", protected: false)
+    }
+
+    static func alwaysDeviceSecret() -> Data? {
+        get("always-device", context: nil)
+    }
+
+    static func deleteAlwaysDeviceSecret() {
+        SecItemDelete(base("always-device") as CFDictionary)
+        SecItemDelete(base("always-device", legacy: true) as CFDictionary)
+    }
+
+    static func saveAlwaysOpenSession(_ p: AlwaysOpenSession, for a: KnownAccount) {
+        if let data = try? JSONEncoder().encode(p) { set(data, key: "\(a.name) always-open", protected: false) }
+    }
+
+    static func alwaysOpenSession(for a: KnownAccount) -> AlwaysOpenSession? {
+        get("\(a.name) always-open", context: nil).flatMap { try? JSONDecoder().decode(AlwaysOpenSession.self, from: $0) }
+    }
+
+    static func forgetAlwaysOpenSession(_ a: KnownAccount) {
+        SecItemDelete(base("\(a.name) always-open") as CFDictionary)
+        SecItemDelete(base("\(a.name) always-open", legacy: true) as CFDictionary)
+    }
+
     static func forget(_ a: KnownAccount, sessionOnly: Bool = false) {
-        for what in sessionOnly ? ["session"] : ["session", "secret-key", "session-ids"] {
+        for what in sessionOnly ? ["session"] : ["session", "secret-key", "session-ids", "always-open"] {
             SecItemDelete(base("\(a.name) \(what)") as CFDictionary)
             SecItemDelete(base("\(a.name) \(what)", legacy: true) as CFDictionary)
         }

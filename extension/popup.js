@@ -84,7 +84,18 @@ async function start() {
   // A sign-in left waiting for its security key (the popup closed meanwhile).
   const waits = (await ask('awaitingKey').catch(() => [])).filter((w) => st.accounts.some((a) => a.key === w.key && !a.unlocked))
   if (waits.length) return keyPanel(waits)
-  if (!st.accounts.some((a) => a.unlocked)) return locked(st.accounts)
+  if (!st.accounts.some((a) => a.unlocked)) {
+    if (st.alwaysOpen && st.accounts.some((a) => a.hasAlways)) {
+      try {
+        const results = await ask('unlockAlwaysOpen')
+        const opened = results.filter((r) => r.ok)
+        if (opened.length) return landing(opened.flatMap((r) => r.problems ?? []))
+      } catch {
+        // fall back to the password screen
+      }
+    }
+    return locked(st.accounts)
+  }
   return landing()
 }
 

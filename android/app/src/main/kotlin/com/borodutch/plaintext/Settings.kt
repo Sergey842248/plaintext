@@ -261,6 +261,7 @@ fun SecurityScreen() {
     var autoLock by remember { mutableStateOf(model.vault.autoLockMinutes) }
     var clip by remember { mutableStateOf(model.vault.clipboardSeconds) }
     var bio by remember { mutableStateOf(model.vault.biometrics && Vault.biometricsAvailable(context)) }
+    var alwaysOpen by remember { mutableStateOf(model.vault.alwaysOpen) }
     var history by remember { mutableStateOf(false) }
     val open = !model.restricted
     if (history) HistorySheet { history = false }
@@ -273,11 +274,16 @@ fun SecurityScreen() {
                 }
                 // Off while a change is stored: turning it on makes the biometric key, which can take seconds.
                 SwitchRow(t("Unlock with your {name}", "name" to Vault.biometricName(context)), bio, enabled = open && Vault.biometricsAvailable(context) && Model.BIOMETRICS !in model.running) { on -> bio = on; model.biometricsChanged(on) }
+                SwitchRow(t("Always keep the vault open"), alwaysOpen, enabled = open && Model.BIOMETRICS !in model.running) { on -> alwaysOpen = on; model.alwaysOpenChanged(on) }
                 ChoiceRow(t("Clear copied secrets"), clip, listOf(30 to t("After 30 seconds"), 90 to t("After 90 seconds"), 300 to t("After 5 minutes")), open) {
                     clip = it; model.vault.clipboardSeconds = it
                 }
                 if (open) NavRow(t("Generator history"), t("Passwords and usernames you generated and used")) { history = true }
             }
+            Text(
+                t("Always open is less safe: anyone with this phone can open your vault without your password. The sealed session still uses a post-quantum device key (X25519 + ML-KEM-768)."),
+                color = P.muted, style = MaterialTheme.typography.bodySmall,
+            )
             Text(
                 t("Plaintext also locks when the screen turns off, and it never appears in screenshots, screen recordings or the recent apps view.") +
                     (Vault.biometricsMissing(context)?.let { " $it" } ?: ""),

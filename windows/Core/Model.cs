@@ -356,6 +356,8 @@ internal sealed partial class Model
             try { await Seal(info.Id, unlock, create: true); }
             finally { opening--; }
         }
+        if (unlock != null && mine && Store.AlwaysOpen)
+            try { Store.SaveAlwaysOpen(info.Id, unlock); } catch (Exception) { }
         if (epoch != e) { Onboarding = false; Notify(); return false; }
         OwnerChecked = false;
         Onboarding = false;
@@ -373,7 +375,7 @@ internal sealed partial class Model
     }
 
     /// <summary>A lock leaves Windows Hello's sessions open on the server, so the next unlock needs no password.</summary>
-    bool SessionsStored => Store.Hello && HelloAvailable && Store.AnySession();
+    bool SessionsStored => (Store.Hello && HelloAvailable && Store.AnySession()) || Store.AlwaysOpen;
     /// <summary>A lock leaves the open sessions running on the server (Windows Hello keeps them).</summary>
     public bool KeepsSessions => SessionsStored;
 
@@ -450,6 +452,78 @@ internal sealed partial class Model
             finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
         }
     });
+
+    public const string AlwaysOpenWork = "alwaysOpen";
+
+    /// <summary>Settings → Security's switch: seal every open account for always-open, or forget them all.</summary>
+    public void AlwaysOpenChanged(bool on) => Act(AlwaysOpenWork, async () =>
+    {
+        Store.AlwaysOpen = on;
+        if (!on)
+        {
+            Store.ForgetAllAlwaysOpen();
+            return;
+        }
+        foreach (var a in Accounts)
+        {
+            var u = await Call(c => c.UnlockData(a.Id));
+            try { Store.SaveAlwaysOpen(a.Id, u); }
+            catch (Exception) { Store.AlwaysOpen = false; return; }
+            finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
+        }
+    });
+
+    /// <summary>Always-open: open every account with its sealed session, no prompt.</summary>
+    public async Task UnlockWithAlwaysOpen()
+    {
+        if (!Locked || Unlocking || !Store.AlwaysOpen) return;
+        Unlocking = true;
+        Notify();
+        var e = epoch;
+        opening++;
+        try
+        {
+            var errors = new List<string>();
+            var opened = 0;
+            foreach (var k in Known)
+            {
+                if (epoch != e) break;
+                if (Account(k.Id) != null) continue;
+                var u = Store.AlwaysOpenSession(k.Id);
+                if (u == null) continue;
+                try
+                {
+                    await Call(c => c.ResumeLocal(k.Server, u));
+                    opened++;
+                }
+                catch (PlaintextException.SignedOut)
+                {
+                    Saved(() => Store.ForgetAlwaysOpen(k.Id));
+                    errors.Add(Lf("{name} was signed out. Enter its password to sign in again.", ("name", k.Name)));
+                }
+                catch (Exception x) { errors.Add(Text.Error(x)); }
+                finally { CryptographicOperations.ZeroMemory(u.AccountKey); }
+            }
+            if (opened == 0)
+            {
+                if (epoch == e) Store.ForgetAllAlwaysOpen();
+                if (errors.Count > 0) Banner = AfterWarning(errors[0]);
+                return;
+            }
+            if (epoch != e && Locked) { Core.Lock(!SessionsStored); return; }
+            Unlocking = false;
+            Reload();
+            if (Accounts.Length > 0) Unlocked();
+            Banner = errors.Count > 0 ? AfterWarning(errors[0]) : WarningUp ? Banner : null;
+        }
+        catch (Exception x) { Show(x); }
+        finally
+        {
+            opening--;
+            Unlocking = false;
+            Notify();
+        }
+    }
 
     public const string HelloWork = "hello";
 
@@ -584,6 +658,8 @@ internal sealed partial class Model
         EndReplaced(k.Id, Ffi.SessionId(r.Unlock.Token));
         if (epoch != e && Locked) { Core.Lock(!SessionsStored); return; }
         Unlocked();
+        if (Store.AlwaysOpen)
+            try { Store.SaveAlwaysOpen(k.Id, r.Unlock); } catch (Exception) { }
         // Hello is on but this account has no session for it (Hello was reset, or the server signed it out): one prompt
         // turns it back on.
         if (Store.Hello && HelloAvailable && !Store.HasSession(k.Id)) await Seal(k.Id, r.Unlock, create: true);

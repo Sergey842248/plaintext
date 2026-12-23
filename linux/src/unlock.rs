@@ -382,6 +382,9 @@ pub fn unlock_screen(model: &Rc<Model>) -> gtk::Widget {
             finger_button.set_visible(can());
             finger.set_visible(can());
             kit.set_visible(true);
+            if m.settings.borrow().always_open {
+                m.unlock_with_always_open();
+            }
             if stack.root().and_downcast::<gtk::Window>().is_some_and(|w| w.is_active()) {
                 start(false);
             }

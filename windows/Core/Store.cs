@@ -136,6 +136,8 @@ internal sealed class Store
     public int ClipboardSeconds { get => Get("clipboardSeconds", 90); set => Set("clipboardSeconds", value); }
     /// <summary>Unlocking with Windows Hello, when this PC has it.</summary>
     public bool Hello { get => Get("hello", true); set => Set("hello", value); }
+    /// <summary>Keep the vault always open on this PC (less safe: no password or Windows Hello prompt at launch).</summary>
+    public bool AlwaysOpen { get => Get("alwaysOpen", false); set => Set("alwaysOpen", value); }
     public bool SortRecent { get => Get("sortRecent", false); set => Set("sortRecent", value); }
     /// <summary>Settings' "Website icons": each site's own icon, asked from that site (DESIGN.md "Website icons").</summary>
     public bool SiteIcons { get => Get("siteIcons", true); set => Set("siteIcons", value); }
@@ -252,6 +254,55 @@ internal sealed class Store
     /// <summary>The id of the session Windows Hello keeps for the account: no new session ends it.</summary>
     public string? HelloSessionId(string account) => Get<string?>("helloSession." + account, null);
 
+    // ----- Always open (patient device key, less safe) -----
+
+    /// <summary>This PC's hybrid X25519 + ML-KEM-768 device key, sealed with DPAPI.</summary>
+    byte[] AlwaysDevice()
+    {
+        var saved = Get<string?>("alwaysDevice", null);
+        if (saved != null)
+            try { return protector.Unprotect(Convert.FromBase64String(saved)); }
+            catch (Exception) { /* replaced below */ }
+        var k = Ffi.NewDeviceKey();
+        Set("alwaysDevice", Convert.ToBase64String(protector.Protect(k.SecretKey)));
+        return k.SecretKey;
+    }
+
+    /// <summary>Seal a session for always-open on this PC.</summary>
+    public void SaveAlwaysOpen(string account, UnlockData u)
+    {
+        var sealedBlob = Ffi.SealSessionAlwaysOpen(AlwaysDevice(), u);
+        var body = JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["accountId"] = Convert.ToBase64String(u.AccountId),
+            ["sealed"] = Convert.ToBase64String(sealedBlob),
+        });
+        Set("always." + account, body);
+    }
+
+    /// <summary>Open an always-open sealed session, if this PC's key opens it.</summary>
+    public UnlockData? AlwaysOpenSession(string account)
+    {
+        try
+        {
+            var raw = Get<string?>("always." + account, null);
+            if (raw == null) return null;
+            var o = JsonNode.Parse(raw) ?? throw new JsonException();
+            var id = Convert.FromBase64String((string?)o["accountId"] ?? throw new JsonException());
+            var blob = Convert.FromBase64String((string?)o["sealed"] ?? throw new JsonException());
+            return Ffi.OpenSessionAlwaysOpen(AlwaysDevice(), id, blob);
+        }
+        catch (Exception) { return null; }
+    }
+
+    public void ForgetAlwaysOpen(string account) => Set("always." + account, null);
+
+    public void ForgetAllAlwaysOpen()
+    {
+        foreach (var k in Known) Set("always." + k.Id, null);
+        Set("alwaysDevice", null);
+    }
+
     public void ForgetSession(string account)
     {
         // The session it kept is now one like any other: the next new one ends it.
@@ -266,7 +317,7 @@ internal sealed class Store
     }
 
     public void Forget(string account) =>
-        Set(("session." + account, null), ("helloSession." + account, null), ("sk." + account, null), ("sessionIds." + account, null));
+        Set(("session." + account, null), ("helloSession." + account, null), ("always." + account, null), ("sk." + account, null), ("sessionIds." + account, null));
 
     /// <summary>This device's sessions of the account that still need ending, newest (the current one) last.</summary>
     public IReadOnlyList<string> SessionIds(string account) => Get("sessionIds." + account, "").Split(',', StringSplitOptions.RemoveEmptyEntries);

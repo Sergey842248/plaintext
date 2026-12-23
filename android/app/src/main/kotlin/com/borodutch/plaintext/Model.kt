@@ -600,7 +600,7 @@ class Model(val context: Context) {
     }
 
     /** Nothing on this device can resume a session without the password. */
-    private val sessionsStored get() = vault.biometrics && Vault.biometricsAvailable(context)
+    private val sessionsStored get() = (vault.biometrics && Vault.biometricsAvailable(context)) || vault.alwaysOpen
 
     /** Store [u] for biometric unlock (or forget the stored one, with it off), in the background; join to wait for it. */
     private fun saveSession(id: String, u: UnlockData): Job {
@@ -615,9 +615,16 @@ class Model(val context: Context) {
             withContext(keystore) {
                 // Nor for an account signed out meanwhile.
                 // Nor for one added from the lock screen and not confirmed since.
-                if (!sessionsStored || vault.known.none { it.id == id } || id in vault.unconfirmed) return@withContext vault.forgetSession(id)
-                vault.saveSession(id, u)
-                Log.i("Plaintext", "Stored a session for biometric unlock")
+                if (vault.known.none { it.id == id } || id in vault.unconfirmed) return@withContext vault.forgetSession(id)
+                if (vault.biometrics && Vault.biometricsAvailable(context)) {
+                    vault.saveSession(id, u)
+                    Log.i("Plaintext", "Stored a session for biometric unlock")
+                }
+                if (vault.alwaysOpen) {
+                    vault.saveAlwaysOpen(id, u)
+                    Log.i("Plaintext", "Stored a session for always-open")
+                }
+                if (!sessionsStored) vault.forgetSession(id)
             }
         } catch (e: Exception) {
             // A Keystore failure mustn't crash signup or block a password unlock: say so, and the password still works.
@@ -659,6 +666,55 @@ class Model(val context: Context) {
         vault.biometrics = on
         if (!on) return@act withContext(keystore) { vault.forgetAllSessions() }
         for (id in accounts.map { it.id }) runCatching { call { it.unlockData(id) } }.onSuccess { saveSession(id, it).join() }
+    }
+
+    /** Always-open changed: seal every open account's session, or forget them all. */
+    fun alwaysOpenChanged(on: Boolean) = act(BIOMETRICS) {
+        if (restricted) return@act
+        vault.alwaysOpen = on
+        if (!on) return@act withContext(keystore) { vault.forgetAllAlwaysOpen() }
+        for (id in accounts.map { it.id }) runCatching { call { it.unlockData(id) } }.onSuccess { saveSession(id, it).join() }
+    }
+
+    /** Always-open: open every account with its sealed session, no prompt. */
+    fun unlockWithAlwaysOpen() {
+        if (!locked || unlocking || !vault.alwaysOpen) return
+        endOwnerCheck()
+        unlocking = true
+        val e = epoch
+        opening++
+        scope.launch {
+            try {
+                val sessions = withContext(keystore) { known.mapNotNull { k -> vault.alwaysOpenSession(k.id)?.let { k.id to it } }.toMap() }
+                if (sessions.isEmpty()) {
+                    withContext(keystore) { vault.forgetAllAlwaysOpen() }
+                    unlocking = false
+                    return@launch
+                }
+                val errors = mutableListOf<String>()
+                for (k in known) {
+                    if (epoch != e) break
+                    val u = sessions[k.id] ?: continue
+                    if (account(k.id) != null) continue
+                    try {
+                        call { it.resumeLocal(k.server, u) }
+                    } catch (x: PlaintextException.SignedOut) {
+                        vault.forgetAlwaysOpen(k.id)
+                        errors += t("{name} was signed out. Enter its password to sign in again.", "name" to k.name)
+                    } catch (x: Exception) {
+                        errors += errorText(x)
+                    }
+                }
+                sessions.values.forEach { it.accountKey.fill(0) }
+                unlocking = false
+                if (epoch != e && locked) return@launch core.lock(!sessionsStored)
+                reload()
+                if (accounts.isNotEmpty()) unlocked()
+                banner = errors.firstOrNull()?.let(::afterWarning) ?: banner?.takeIf { warningUp }
+            } finally {
+                opening--
+            }
+        }
     }
 
     /** After a successful biometric prompt: open every account with a stored session. */

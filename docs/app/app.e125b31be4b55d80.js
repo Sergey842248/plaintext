@@ -807,6 +807,19 @@ function unlockPage() {
       ),
     ),
   )
+  if (ui.settings?.alwaysOpen && ui.accounts.some((a) => !a.unlocked && a.hasAlways)) {
+    setTimeout(async () => {
+      try {
+        const results = await ask('unlockAlwaysOpen')
+        const opened = results.filter((r) => r.ok)
+        if (!opened.length) return
+        ui.problems = opened.flatMap((r) => r.problems ?? [])
+        route()
+      } catch (e) {
+        err.textContent = explain(e)
+      }
+    }, 0)
+  }
   pw.input.focus()
 }
 
@@ -3979,6 +3992,27 @@ function settingsPage() {
     ),
     screenBox && el('label', { class: 'check' }, screenBox, t('Lock when you lock the screen')),
     screenBox && screenNote,
+    el(
+      'label',
+      { class: 'check' },
+      el('input', {
+        type: 'checkbox',
+        checked: !!ui.settings?.alwaysOpen,
+        onchange: async (x) => {
+          const box = x.target
+          try {
+            await ask('setAlwaysOpen', { on: box.checked })
+          } catch (e) {
+            box.checked = !box.checked
+            return say(explain(e))
+          }
+          ui.settings = { ...ui.settings, alwaysOpen: box.checked }
+          say(t('Saved.'))
+        },
+      }),
+      t('Always keep the vault open'),
+    ),
+    el('p', { class: 'note warn' }, t('Less safe: anyone with this browser can open your vault without your password. The sealed session still uses a post-quantum device key (X25519 + ML-KEM-768).')),
     // Only the extension and Chromium can clear it later (core.js `copied`); elsewhere there's no time to choose.
     (EXTENSION || navigator.userAgentData) && field(t('Clear copied secrets'), clipSel),
     el('button', { type: 'button', onclick: generatorHistory }, icon('history'), t('Generator history')),

@@ -81,6 +81,25 @@ pub fn open_for_key(account_id: &str, output: &[u8], cred: &[u8], sealed: &[u8])
     Ok(json!({ "token": &*token, "account_id": account_id, "account_key": hex::encode(&key[..]) }))
 }
 
+/// A new device key for local unlock options, as JSON `{public, secret}` (base64).
+pub fn new_device_key() -> Value {
+    let k = crypto::DeviceKey::generate();
+    json!({ "public": STANDARD.encode(k.public()), "secret": STANDARD.encode(k.secret().to_vec()) })
+}
+
+/// Seal a session (`session_state`) for "always open" on this device.
+pub fn seal_for_always_open(state: &Value, device_secret: &[u8]) -> Result<Vec<u8>, Error> {
+    let (token, keys) = stored(state)?;
+    crypto::seal_session_always_open(device_secret, &keys.id, &keys.account_key, &token).map_err(Error::from)
+}
+
+/// The session state an always-open copy holds.
+pub fn open_for_always_open(account_id: &str, device_secret: &[u8], sealed: &[u8]) -> Result<Value, Error> {
+    let id: [u8; 16] = hex::decode(account_id).ok().and_then(|v| v.try_into().ok()).ok_or(core::Error::Tampered)?;
+    let (key, token) = crypto::open_session_always_open(device_secret, &id, sealed)?;
+    Ok(json!({ "token": &*token, "account_id": account_id, "account_key": hex::encode(&key[..]) }))
+}
+
 pub async fn resume<T: AsyncTransport>(t: T, state: &Value) -> Result<Session<T>, Error> {
     let (token, keys) = stored(state)?;
     Session::resume_async(t, token, keys).await
@@ -2784,6 +2803,26 @@ pub fn js_seal_for_key(session_state: String, output: String, cred: String) -> R
 #[wasm_bindgen(js_name = openForKey)]
 pub fn js_open_for_key(account_id: String, output: String, cred: String, sealed: String) -> Result<String, JsValue> {
     Ok(open_for_key(&account_id, &b64(&output)?, &b64(&cred)?, &b64(&sealed)?).map_err(js_err)?.to_string())
+}
+
+/// A new device key for local unlock options, as JSON `{public, secret}` (base64).
+#[wasm_bindgen(js_name = newDeviceKey)]
+pub fn js_new_device_key() -> String {
+    new_device_key().to_string()
+}
+
+/// Seal a session (`Account.sessionState()`) for "always open" on this device.
+/// The copy, in base64.
+#[wasm_bindgen(js_name = sealForAlwaysOpen)]
+pub fn js_seal_for_always_open(session_state: String, device_secret: String) -> Result<String, JsValue> {
+    Ok(STANDARD.encode(seal_for_always_open(&parse(&session_state)?, &b64(&device_secret)?).map_err(js_err)?))
+}
+
+/// The session state in an always-open copy, for `Account.resume`. Fails with
+/// `tampered` if this device's key doesn't open it.
+#[wasm_bindgen(js_name = openForAlwaysOpen)]
+pub fn js_open_for_always_open(account_id: String, device_secret: String, sealed: String) -> Result<String, JsValue> {
+    Ok(open_for_always_open(&account_id, &b64(&device_secret)?, &b64(&sealed)?).map_err(js_err)?.to_string())
 }
 
 /// A password from the generator: `{"type":"random","length":20,"digits":true,"symbols":true}`,

@@ -134,6 +134,9 @@ sealed class SettingsPage
             v => s.AutoLockMinutes = v));
         col.Children.Add(Switch(L("Unlock with Windows Hello"), s.Hello && model.HelloAvailable, model.HelloChanged,
             enabled: model.HelloAvailable && !model.Running.Contains(Model.HelloWork)));
+        col.Children.Add(Switch(L("Always keep the vault open"), s.AlwaysOpen, model.AlwaysOpenChanged,
+            enabled: !model.Running.Contains(Model.AlwaysOpenWork)));
+        col.Children.Add(Muted(L("Always open is less safe: anyone with this PC can open your vault without your password. The sealed session still uses a post-quantum device key (X25519 + ML-KEM-768)."), 12));
         col.Children.Add(Choice(L("Clear copied secrets"), s.ClipboardSeconds, [(30, L("After 30 seconds")), (90, L("After 90 seconds")), (300, L("After 5 minutes"))], v => s.ClipboardSeconds = v));
         col.Children.Add(Link(L("Generator history"), () => Dialogs.Run(model, () => GeneratorDialog.History(host.XamlRoot, model))).Also(l => l.HorizontalAlignment = HorizontalAlignment.Left));
         col.Children.Add(Switch(L("Hide from screenshots and screen sharing"), s.HideFromCapture, on => { try { s.HideFromCapture = on; } finally { MainWindow.Instance.ApplyCapture(); } }));

@@ -24,7 +24,7 @@
 // filling and this page. Each call here picks the accounts up from there first, under a lock the background
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
-import init, { Account, BreachedSites, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
+import init, { Account, BreachedSites, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newDeviceKey, newItemId, notesBlocks, openForAlwaysOpen, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForAlwaysOpen, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
 import { generatedHistory } from './lib/generated.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
@@ -253,6 +253,25 @@ function notice(key, acct) {
 }
 
 /** A freshly signed-in account: merge this device's copies, then sync. */
+/** Keep a sealed always-open copy of `acct`'s session when the setting is on. */
+async function maybeSealAlwaysOpen(key, acct) {
+  if (!held) return
+  const s = await settings()
+  if (!s.alwaysOpen) return
+  let dev = await get('alwaysDevice')
+  if (!dev) {
+    const k = JSON.parse(newDeviceKey())
+    dev = { public: k.public, secret: k.secret }
+    await set('alwaysDevice', dev)
+  }
+  const all = await accounts()
+  const a = all.find((x) => x.key === key)
+  if (!a) return
+  const state = acct.sessionState()
+  a.always = { account_id: JSON.parse(state).account_id, sealed: sealForAlwaysOpen(state, dev.secret) }
+  await saveAccounts(all)
+}
+
 async function settle(key, acct, at, server) {
   // Another unlock opened it meanwhile (the password while a key's session renewed, say): that one stays.
   if (open.has(key)) {
@@ -271,6 +290,7 @@ async function settle(key, acct, at, server) {
   // Once it's in `open`, a lock signs it out like any other.
   stillOurs(at, server, acct)
   open.set(key, acct)
+  await maybeSealAlwaysOpen(key, acct)
   histories.set(key, acct.generated())
   tokens.set(key, acct.token())
   if (EXTENSION) await publish(key, acct)
@@ -752,7 +772,9 @@ const handlers = {
         username: a.username,
         unlocked: open.has(a.key),
         keys: (a.seckeys?.keys ?? []).map((k) => ({ name: k.name, added: k.added, kind: kind(k), now: k.session === sessionIds.get(a.key) })),
+        hasAlways: !!a.always,
       })),
+      alwaysOpen: (await settings()).alwaysOpen,
       settings: await settings(),
     }
   },
@@ -918,6 +940,55 @@ const handlers = {
       for (const r of results) if (r.error === 'key_needed') handlers.dropKey(r)
       throw fail('signed_out', /* i18n */ 'Plaintext locked meanwhile. Unlock it again.')
     }
+    if (results.some((r) => r.ok)) lastActive = Date.now()
+    return results
+  },
+
+  /** Keep the vault always open on this browser (less safe: no password or PIN at launch). */
+  async setAlwaysOpen({ on }) {
+    await ready
+    await setSettings({ alwaysOpen: !!on })
+    if (on) {
+      if (!open.size) throw fail('locked', /* i18n */ 'Unlock an account first, then turn on always open.')
+      for (const [key, acct] of open) await maybeSealAlwaysOpen(key, acct)
+    } else {
+      const all = await accounts()
+      await saveAccounts(all.map(({ always, ...a }) => a))
+      await del('alwaysDevice')
+    }
+    return { ok: true }
+  },
+
+  /** Unlock every account from its always-open sealed session. */
+  async unlockAlwaysOpen() {
+    await ready
+    const at = locks
+    if (!(await settings()).alwaysOpen) throw fail('refused', /* i18n */ 'Always open is off. Unlock with your password.')
+    const dev = await get('alwaysDevice')
+    if (!dev) throw fail('refused', /* i18n */ 'Always open has to be set up again. Enter your password once.')
+    const results = []
+    for (const a of await accounts()) {
+      if (locks !== at || !held) break
+      if (open.has(a.key)) {
+        results.push({ key: a.key, ok: true })
+        continue
+      }
+      if (!a.always) continue
+      try {
+        const state = openForAlwaysOpen(a.always.account_id, dev.secret, a.always.sealed)
+        const acct = await serial(() => (fresh(), Account.resume(net, a.server, state)))
+        results.push({ key: a.key, ok: true, problems: await serial(() => settle(a.key, acct, at, a.server)) })
+      } catch (e) {
+        if (e.name === 'tampered' || e.name === 'signed_out') {
+          const all = await accounts()
+          const n = all.find((x) => x.key === a.key)
+          if (n) delete n.always
+          await saveAccounts(all)
+        }
+        results.push({ key: a.key, ok: false, error: e.name, message: e.message })
+      }
+    }
+    if (locks !== at || !held) throw fail('signed_out', /* i18n */ 'Plaintext locked meanwhile. Unlock it again.')
     if (results.some((r) => r.ok)) lastActive = Date.now()
     return results
   },

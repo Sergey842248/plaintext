@@ -20,6 +20,9 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.plaintext_ffi.UnlockData
+import uniffi.plaintext_ffi.newDeviceKey
+import uniffi.plaintext_ffi.openSessionAlwaysOpen
+import uniffi.plaintext_ffi.sealSessionAlwaysOpen
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.KeyStore
@@ -85,6 +88,10 @@ class Vault(private val context: Context) {
     var biometrics: Boolean
         get() = prefs.getBoolean("biometrics", true)
         set(v) = prefs.edit().putBoolean("biometrics", v).apply()
+    /** Keep the vault always open on this phone (less safe: no password or biometric prompt at launch). */
+    var alwaysOpen: Boolean
+        get() = prefs.getBoolean("alwaysOpen", false)
+        set(v) = prefs.edit().putBoolean("alwaysOpen", v).apply()
     var linkPage: String
         get() = prefs.getString("linkPage", null) ?: ""
         set(v) = prefs.edit().putString("linkPage", v).apply()
@@ -210,7 +217,37 @@ class Vault(private val context: Context) {
         return UnlockData(o.getString("token"), unb64(o.getString("accountId")), unb64(o.getString("accountKey")))
     }
 
-    fun forgetSession(account: String) = prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").apply()
+    // ----- Always open (patient device key, less safe) -----
+
+    /** This phone's hybrid X25519 + ML-KEM-768 device key, sealed by the Keystore AES key. */
+    private fun alwaysDevice(): ByteArray {
+        val saved = prefs.getString("always.device", null)
+        if (saved != null) runCatching { return open(deviceKey(), saved) }
+        val k = newDeviceKey()
+        prefs.edit().putString("always.device", seal(deviceKey(), k.secretKey)).apply()
+        return k.secretKey
+    }
+
+    /** Seal a session for always-open on this phone. */
+    fun saveAlwaysOpen(account: String, u: UnlockData) {
+        val sealed = sealSessionAlwaysOpen(alwaysDevice(), u)
+        val body = JSONObject().put("accountId", b64(u.accountId)).put("sealed", b64(sealed)).toString()
+        prefs.edit().putString("always.$account", body).apply()
+    }
+
+    /** Open an always-open sealed session, if this phone's key opens it. */
+    fun alwaysOpenSession(account: String): UnlockData? = runCatching {
+        val o = JSONObject(prefs.getString("always.$account", null) ?: return null)
+        openSessionAlwaysOpen(alwaysDevice(), unb64(o.getString("accountId")), unb64(o.getString("sealed")))
+    }.getOrNull()
+
+    fun forgetAlwaysOpen(account: String) = prefs.edit().remove("always.$account").apply()
+
+    fun forgetAllAlwaysOpen() {
+        prefs.edit().apply { known.forEach { remove("always.${it.id}") }; remove("always.device") }.apply()
+    }
+
+    fun forgetSession(account: String) = prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").remove("always.$account").apply()
 
     /** Biometrics changed or were turned off: every stored session goes, and so does the key. */
     fun forgetAllSessions() {
@@ -220,7 +257,7 @@ class Vault(private val context: Context) {
 
     fun forget(account: String) {
         unstored.remove(account)
-        prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").remove("sk.$account").remove("sessionIds.$account").apply()
+        prefs.edit().remove("$SESSION$account").remove("$LEGACY$account").remove("always.$account").remove("sk.$account").remove("sessionIds.$account").apply()
     }
 
     /**

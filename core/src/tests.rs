@@ -48,6 +48,30 @@ fn session_sealed_for_a_security_key() {
 }
 
 #[test]
+fn session_sealed_for_always_open() {
+    let (id, key) = ([3u8; 16], random_key());
+    let device = DeviceKey::generate();
+    let other = DeviceKey::generate();
+    let blob = seal_session_always_open(&device.secret(), &id, &key, "token").unwrap();
+    let (k, t) = open_session_always_open(&device.secret(), &id, &blob).unwrap();
+    assert_eq!((*k, t.as_str()), (*key, "token"));
+    assert_eq!(open_session_always_open(&other.secret(), &id, &blob).err(), Some(Error::Tampered), "another device");
+    assert_eq!(open_session_always_open(&device.secret(), &[4u8; 16], &blob).err(), Some(Error::Tampered), "another account");
+    assert_eq!(open_session_always_open(&device.secret(), &id, &blob[..10]).err(), Some(Error::Tampered));
+    assert_ne!(seal_session_always_open(&device.secret(), &id, &key, "token").unwrap(), blob, "a fresh seal each time");
+}
+#[test]
+fn device_key_roundtrip() {
+    let d = DeviceKey::generate();
+    let sealed = d.seal(b"associated", b"secret");
+    assert_eq!(&d.open(b"associated", &sealed).unwrap()[..], b"secret");
+    assert!(d.open(b"other", &sealed).is_err());
+    assert!(DeviceKey::from_secret(&[0u8; 3]).is_err());
+    let again = DeviceKey::from_secret(&d.secret()).unwrap();
+    assert_eq!(&again.open(b"associated", &sealed).unwrap()[..], b"secret");
+}
+
+#[test]
 fn agent_key_roundtrip() {
     let k = AgentKey::generate();
     assert_eq!(AgentKey::parse(&k.encode()).unwrap().0, k.0);

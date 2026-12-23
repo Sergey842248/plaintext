@@ -102,6 +102,8 @@ enum Prefs {
     static let clipboardSeconds = "clipboardSeconds"
     static let linkPage = "linkPage"
     static let biometrics = "biometrics"
+    /// Settings' *Always keep the vault open*: whether this device has always-open sealed sessions.
+    static let alwaysOpen = "alwaysOpen"
     static let hideOnShare = "hideOnScreenShare"
     static let recentServers = "recentServers"
     static let breachCheck = "breachCheck"
@@ -134,7 +136,7 @@ enum Prefs {
 
     /// The last account left this device: whoever sets it up next starts from the defaults.
     @MainActor static func reset() {
-        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
+        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, alwaysOpen, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
             UserDefaults.standard.removeObject(forKey: k)
         }
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
@@ -507,6 +509,19 @@ final class AppModel: ObservableObject {
             // The password still works: say why the next unlock asks for it.
             banner = t("This device couldn't set up unlocking with {name}, so use your password for now. Try turning it off and on again in Settings.", ["name": Biometrics.name ?? Biometrics.fallback])
         }
+        if UserDefaults.standard.bool(forKey: Prefs.alwaysOpen) {
+            let secret: Data
+            if let saved = Keychain.alwaysDeviceSecret() {
+                secret = saved
+            } else {
+                let fresh = newDeviceKey()
+                Keychain.saveAlwaysDeviceSecret(fresh.secretKey)
+                secret = fresh.secretKey
+            }
+            if let blob = try? sealSessionAlwaysOpen(deviceSecret: secret, unlock: u) {
+                Keychain.saveAlwaysOpenSession(AlwaysOpenSession(accountId: u.accountId, sealed: blob), for: k)
+            }
+        }
     }
 
     /// This device's sessions of each account are kept by id (`Keychain.sessionIds`).
@@ -627,6 +642,66 @@ final class AppModel: ObservableObject {
         } catch {
             return nil
         }
+    }
+
+    /// Always-open changed: seal every open account's session, or forget them all.
+    func alwaysOpenChanged(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: Prefs.alwaysOpen)
+        if !on {
+            for k in known { Keychain.forgetAlwaysOpenSession(k) }
+            Keychain.deleteAlwaysDeviceSecret()
+            return
+        }
+        let secret: Data
+        if let saved = Keychain.alwaysDeviceSecret() {
+            secret = saved
+        } else {
+            let k = newDeviceKey()
+            Keychain.saveAlwaysDeviceSecret(k.secretKey)
+            secret = k.secretKey
+        }
+        for k in known {
+            guard let u = try? core.unlockData(account: k.id), let blob = try? sealSessionAlwaysOpen(deviceSecret: secret, unlock: u) else { continue }
+            Keychain.saveAlwaysOpenSession(AlwaysOpenSession(accountId: u.accountId, sealed: blob), for: k)
+        }
+    }
+
+    /// Always-open: open every account with its sealed session, no prompt.
+    func unlockWithAlwaysOpen() async {
+        guard locked, !unlocking, UserDefaults.standard.bool(forKey: Prefs.alwaysOpen) else { return }
+        guard let secret = Keychain.alwaysDeviceSecret() else { return }
+        unlocking = true
+        defer { unlocking = false }
+            var opened = false
+            var errors: [String] = []
+            let gen = lockGen
+            for k in known {
+                guard account(k.id) == nil, let saved = Keychain.alwaysOpenSession(for: k) else { continue }
+                do {
+                    let u = try openSessionAlwaysOpen(deviceSecret: secret, accountId: saved.accountId, blob: saved.sealed)
+                    _ = try await call { try $0.resumeLocal(server: k.server, unlock: u) }
+                    opened = true
+                    if core.accounts().contains(where: { $0.id == k.id }) {
+                        recordSession(u, for: k)
+                    }
+                } catch PlaintextError.SignedOut {
+                    Keychain.forgetAlwaysOpenSession(k)
+                    errors.append(t("{name} was signed out. Enter its password to sign in again.", ["name": k.name]))
+                } catch {
+                    errors.append(errorText(error))
+                }
+                if lockedSince(gen) { return }
+            }
+            if !opened {
+                for k in known { Keychain.forgetAlwaysOpenSession(k) }
+                Keychain.deleteAlwaysDeviceSecret()
+                return
+            }
+            reload()
+            if !accounts.isEmpty { locked = false }
+            if let e = errors.first { banner = e }
+            showProblems()
+            if !locked { Task { await syncAll() } }
     }
 
     /// One Face ID / Touch ID / Apple Watch prompt opens every account that has a stored session.

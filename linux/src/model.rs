@@ -682,6 +682,43 @@ impl Model {
             self.keys.forget_session(id);
             self.warn(t("This computer couldn't set up unlocking without your password, so use it for now. Try turning fingerprint or face unlock off and on again in Settings."));
         }
+        if self.settings.borrow().always_open {
+            if let Err(e) = self.keys.save_always_open_session(id, u) {
+                eprintln!("plaintext: couldn't store the always-open session: {e}");
+            }
+        }
+    }
+
+    /// Always-open can work here: sessions have somewhere to live.
+    pub fn always_open_ready(&self) -> bool {
+        self.keys.has_secret_service()
+    }
+
+    /// Keep the vault always open on this computer, or stop and forget its sealed sessions.
+    pub fn always_open_changed(self: &Rc<Self>, on: bool) {
+        self.settings.borrow_mut().always_open = on;
+        self.save_settings();
+        if on {
+            let ids: Vec<String> = self.accounts.borrow().iter().map(|a| a.id.clone()).collect();
+            for id in ids {
+                if let Ok(u) = self.core.unlock_data(id.clone()) {
+                    let _ = self.keys.save_always_open_session(&id, &u);
+                }
+            }
+        } else {
+            for k in self.known() {
+                self.keys.forget_session(&k.id);
+            }
+            self.keys.forget_always_open();
+        }
+    }
+
+    /// Open every account from its always-open sealed session (no prompt).
+    pub fn unlock_with_always_open(self: &Rc<Self>) {
+        if !self.locked.get() || self.unlocking.get() || !self.settings.borrow().always_open {
+            return;
+        }
+        self.unlock_from_stored(true);
     }
 
     /// A new session ends the ones it replaces, which nothing could sign out otherwise.
@@ -759,6 +796,13 @@ impl Model {
         if !self.locked.get() || self.unlocking.get() {
             return;
         }
+        self.unlock_from_stored(false);
+    }
+
+    fn unlock_from_stored(self: &Rc<Self>, always_open: bool) {
+        if !self.locked.get() || self.unlocking.get() {
+            return;
+        }
         self.unlocking.set(true);
         self.opening.set(self.opening.get() + 1);
         let e = self.epoch.get();
@@ -774,7 +818,7 @@ impl Model {
                 }
                 // A Secret Service read: off the window's thread (`Keychain`).
                 let (keys, id) = (this.keys.clone(), k.id.clone());
-                let Some(u) = gtk::gio::spawn_blocking(move || keys.session(&id)).await.ok().flatten() else { continue };
+                let Some(u) = gtk::gio::spawn_blocking(move || if always_open { keys.open_always_open_session(&id) } else { keys.session(&id) }).await.ok().flatten() else { continue };
                 any = true;
                 if this.account(&k.id).is_some() {
                     continue;

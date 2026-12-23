@@ -116,6 +116,37 @@ impl From<ClientError> for PlaintextError {
     }
 }
 
+/// A device key for local unlock options (always open): X25519 + ML-KEM-768.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct DeviceKeyData {
+    pub public_key: Vec<u8>,
+    pub secret_key: Vec<u8>,
+}
+
+/// Make a device key for local unlock options (X25519 + ML-KEM-768).
+#[uniffi::export]
+pub fn new_device_key() -> DeviceKeyData {
+    let k = plaintext_client::plaintext_core::crypto::DeviceKey::generate();
+    DeviceKeyData { public_key: k.public(), secret_key: k.secret().to_vec() }
+}
+
+/// Seal an account's session for "always open" on this device.
+#[uniffi::export]
+pub fn seal_session_always_open(device_secret: Vec<u8>, unlock: UnlockData) -> Res<Vec<u8>> {
+    let account = account_of(&unlock)?;
+    plaintext_client::plaintext_core::crypto::seal_session_always_open(&device_secret, &account.id, &account.account_key, &unlock.token).map_err(PlaintextError::from)
+}
+
+/// Open a session sealed with `seal_session_always_open`.
+#[uniffi::export]
+pub fn open_session_always_open(device_secret: Vec<u8>, account_id: Vec<u8>, blob: Vec<u8>) -> Res<UnlockData> {
+    let id: [u8; 16] = account_id.as_slice().try_into().map_err(|_| PlaintextError::Invalid { message: "the saved always-open unlock is damaged".into() })?;
+    match plaintext_client::plaintext_core::crypto::open_session_always_open(&device_secret, &id, &blob) {
+        Ok((key, token)) => Ok(UnlockData { token: token.to_string(), account_id: account_id.to_vec(), account_key: key.to_vec() }),
+        Err(e) => Err(e.into()),
+    }
+}
+
 /// Signing in or changing the password: a refusal or a key that doesn't open
 /// means the password (or Secret Key) is wrong.
 fn password_error(e: ClientError) -> PlaintextError {

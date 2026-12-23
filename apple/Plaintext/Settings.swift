@@ -52,6 +52,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.autoLockMinutes) private var autoLock = 10
     @AppStorage(Prefs.clipboardSeconds) private var clipboard = 90
     @AppStorage(Prefs.biometrics) private var biometrics = true
+    @AppStorage(Prefs.alwaysOpen) private var alwaysOpen = false
     @AppStorage(Prefs.hideOnShare) private var hideOnShare = true
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     @AppStorage(Prefs.sortRecent) private var sortRecent = false
@@ -112,6 +113,14 @@ struct SettingsView: View {
                 Text("Security")
             } footer: {
                 Text("Plaintext also locks when this device locks.")
+            }
+            Section {
+                Toggle(t("Always keep the vault open"), isOn: $alwaysOpen)
+                    .onChanged(of: alwaysOpen) { _, on in model.alwaysOpenChanged(on) }
+            } header: {
+                Text("Always keep the vault open")
+            } footer: {
+                Text("Less safe: anyone with this device can open your vault without your password. The sealed session still uses a post-quantum device key (X25519 + ML-KEM-768).")
             }
             Section {
                 if autoFillOn == true {

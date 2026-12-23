@@ -57,6 +57,11 @@ sealed class UnlockScreen : IScreen
     /// <summary>Windows Hello as the lock screen comes up or the window comes back to the front, at most every few seconds.</summary>
     public void AutoPrompt()
     {
+        if (model.Store.AlwaysOpen && model.Locked && !model.Unlocking && signingIn == null)
+        {
+            _ = model.UnlockWithAlwaysOpen();
+            return;
+        }
         if (!CanHello || model.Unlocking || confirming || signingIn != null || DateTime.UtcNow - model.HelloAsked < TimeSpan.FromSeconds(10)) return;
         if (GetForegroundWindow() != MainWindow.Instance.Hwnd) return;
         _ = Hello();

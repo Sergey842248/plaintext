@@ -27,6 +27,7 @@ async function refresh() {
   servers = st.accounts.map((a) => a.server)
   $('lock').value = String(st.lockMinutes)
   $('clip').value = String(st.clipboardSeconds)
+  drawAlways(st)
   $('accounts').replaceChildren(
     ...(st.accounts.length
       ? st.accounts.map((a, i) => {
@@ -46,6 +47,37 @@ async function refresh() {
         })
       : [el('li', { class: 'muted' }, t('No accounts yet.'))]),
   )
+}
+
+/** The always-open switch: off while locked; warns that it is less safe. */
+function drawAlways(st) {
+  const box = $('always')
+  const msg = $('always-msg')
+  const anyOpen = st.accounts.some((a) => a.unlocked)
+  box.checked = !!st.alwaysOpen
+  box.disabled = !anyOpen && !st.alwaysOpen
+  if (!anyOpen) {
+    msg.className = 'muted'
+    msg.textContent = st.alwaysOpen ? t('Unlock Plaintext once to seal the session for always open.') : t('Unlock Plaintext first, then turn on always open.')
+  }
+  box.onchange = async () => {
+    const on = box.checked
+    busy(box, true)
+    msg.className = ''
+    msg.textContent = ''
+    try {
+      await ask('setAlwaysOpen', { on })
+      await refresh()
+      $('always-msg').className = 'muted'
+      $('always-msg').textContent = t('Saved.')
+    } catch (x) {
+      box.checked = !on
+      msg.className = 'error'
+      msg.textContent = explain(x)
+    } finally {
+      busy(box, false)
+    }
+  }
 }
 
 async function remove(a, btn, err) {

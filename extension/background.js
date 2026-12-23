@@ -18,7 +18,7 @@
 //            pairing {id, secret} a pairing with the app whose code is showing in Settings
 //   local    rev:<key>  a new value with each write of local:<key>, here or by the full view (app.html, the web
 //            app's pages), which opens the same accounts from session:<key> and keeps their copies too
-import init, { Account, Generated, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newItemId, openForKey, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
+import init, { Account, Generated, PendingSignIn, brandTile, generate, insecureUrl, itemBrand, newDeviceKey, newItemId, openForAlwaysOpen, openForKey, sealForAlwaysOpen, sealForKey, strength, totp } from './pkg/plaintext_wasm.js'
 import { appMode, pairingCode } from './lib/app.js'
 import { AUTO, best, fillAndGo, fromLoginPage, fromPickerFrame, noteFill, onPickerPort, pickerFrame } from './lib/auto.js'
 import { send } from './lib/net.js'
@@ -92,7 +92,7 @@ const history = generatedHistory({
     return (await accounts()).flatMap((a) => (s[`session:${a.key}`] ? [[a.key, Generated.restore(s[`session:${a.key}`])]] : []))
   },
 })
-const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, ...(await local('settings')) })
+const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, alwaysOpen: false, ...(await local('settings')) })
 
 async function save(key, acct) {
   const rev = crypto.randomUUID()
@@ -391,7 +391,7 @@ async function fromPage(msg) {
       // again shows as locked, with why, so it can be unlocked afresh.
       const list = []
       for (const a of await accounts()) {
-        const row = { key: a.key, server: a.server, username: a.username, unlocked: false, keys: [] }
+        const row = { key: a.key, server: a.server, username: a.username, unlocked: false, keys: [], hasAlways: !!a.always }
         try {
           row.unlocked = Boolean(await account(a))
         } catch (e) {
@@ -403,12 +403,16 @@ async function fromPage(msg) {
         row.keys = (a.seckeys?.keys ?? []).map((k) => ({ name: k.name, added: k.added, kind: kind(k), now: k.session === id }))
         list.push(row)
       }
-      return { accounts: list, ...(await settings()) }
+      return { accounts: list, alwaysOpen: (await settings()).alwaysOpen, ...(await settings()) }
     }
     case 'add':
       return add(msg)
     case 'unlock':
       return unlock(msg.password, msg.key)
+    case 'unlockAlwaysOpen':
+      return unlockAlwaysOpen(msg.key)
+    case 'setAlwaysOpen':
+      return setAlwaysOpen(msg.on)
     case 'awaitingKey':
       return awaitingKey()
     case 'finishKey':
@@ -838,6 +842,7 @@ async function settle(a, acct) {
   const copies = await local(`local:${a.key}`)
   if (copies) await acct.loadLocal(copies).catch((e) => problems.push(said(/* i18n */ "This device's saved copy couldn't be merged: {error}", { error: e.message })))
   await remember(a, acct)
+  await saveAlwaysOpen(a, acct).catch(() => {})
   history.list().catch(() => {}) // what's too old goes from the storage
   // Kept now so a failed first sync can still be reopened offline; a copy that
   // didn't merge is left as it was.
@@ -848,6 +853,87 @@ async function settle(a, acct) {
     problems.push(e.name === 'network' ? { text: /* i18n */ "Couldn't reach the server to sync; showing what this device has." } : said(/* i18n */ "Couldn't sync: {error}", { error: e.message }))
   }
   return problems
+}
+
+// ---------- Always open (less safe: no password or PIN at launch) ----------
+// The session is sealed to this browser's hybrid X25519 + ML-KEM-768 device key.
+// The device key stays in storage.local, so anyone with this browser profile can
+// open the vault without the password; the UI warns about it.
+
+async function saveAlwaysOpen(a, acct) {
+  if (!(await settings()).alwaysOpen) return
+  let dev = await local('alwaysDevice')
+  if (!dev) {
+    const k = JSON.parse(newDeviceKey())
+    dev = { public: k.public, secret: k.secret }
+    await chrome.storage.local.set({ alwaysDevice: dev })
+  }
+  const all = await accounts()
+  const x = all.find((y) => y.key === a.key)
+  if (!x) return
+  const state = acct.sessionState()
+  x.always = { account_id: JSON.parse(state).account_id, sealed: sealForAlwaysOpen(state, dev.secret) }
+  await chrome.storage.local.set({ accounts: all })
+}
+
+/** Keep the vault always open on this browser, or stop and forget its sealed sessions. */
+async function setAlwaysOpen(on) {
+  await ready
+  const now = { ...(await local('settings')), alwaysOpen: !!on }
+  const all = await accounts()
+  if (on) {
+    const openAccounts = []
+    for (const a of all) {
+      const acct = await account(a).catch(() => null)
+      if (acct) openAccounts.push([a, acct])
+    }
+    if (!openAccounts.length) throw fail('locked', /* i18n */ 'Unlock an account first, then turn on always open.')
+    await chrome.storage.local.set({ settings: now })
+    for (const [a, acct] of openAccounts) await saveAlwaysOpen(a, acct)
+  } else {
+    await chrome.storage.local.set({ settings: now, accounts: all.map(({ always, ...a }) => a) })
+    await chrome.storage.local.remove('alwaysDevice')
+  }
+  return { ok: true }
+}
+
+/** Unlock every account from its always-open sealed session. */
+async function unlockAlwaysOpen(key) {
+  await ready
+  if (!(await settings()).alwaysOpen) throw fail('refused', /* i18n */ 'Always open is off. Unlock with your password.')
+  const dev = await local('alwaysDevice')
+  if (!dev) throw fail('refused', /* i18n */ 'Always open has to be set up again. Enter your password once.')
+  const results = []
+  for (const a of await accounts()) {
+    if (key && a.key !== key) continue
+    if (open.has(a.key)) {
+      results.push({ key: a.key, ok: true })
+      continue
+    }
+    if (!a.always) continue
+    let acct
+    try {
+      const state = openForAlwaysOpen(a.always.account_id, dev.secret, a.always.sealed)
+      acct = await Account.resume(send, a.server, state)
+    } catch (e) {
+      if (e?.name === 'tampered' || e?.name === 'signed_out') {
+        const all = await accounts()
+        const n = all.find((x) => x.key === a.key)
+        if (n) delete n.always
+        await chrome.storage.local.set({ accounts: all })
+      }
+      results.push({ key: a.key, ok: false, error: e.name, message: e.message, ...words(e) })
+      continue
+    }
+    await signOut(a)
+    try {
+      results.push({ key: a.key, ok: true, problems: await settle(a, acct) })
+    } catch (e) {
+      results.push({ key: a.key, ok: false, error: e.name, message: e.message, ...words(e) })
+    }
+  }
+  if (results.some((r) => r.ok)) await touch()
+  return results
 }
 
 /** Unlock every account this password opens, or just the one `key` names.

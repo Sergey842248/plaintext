@@ -87,6 +87,12 @@
     <p class="muted" id="shortcut"></p>
   </section>
 
+  <section aria-labelledby="always-h">
+    <h2 id="always-h" data-i18n>Always keep the vault open</h2>
+    <p class="muted" data-i18n>Less safe: anyone with this browser can open your vault without your password. The sealed session still uses a post-quantum device key (X25519 + ML-KEM-768).</p>
+    <label class="switch"><input type="checkbox" id="always"><span><strong data-i18n>Always keep the vault open</strong><span class="muted" data-i18n>No password or PIN at launch.</span></span></label>
+    <p id="always-msg" role="status" aria-live="polite"></p>
+  </section>
   <section aria-labelledby="lang-h">
     <h2 id="lang-h" data-i18n>Language</h2>
     <select id="lang" aria-labelledby="lang-h"></select>

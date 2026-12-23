@@ -101,6 +101,8 @@ pub struct Settings {
     pub biometrics: bool,
     /// Face unlock through Howdy and polkit: its own opt-in, off unless turned on.
     pub face_unlock: bool,
+    /// Keep the vault always open on this computer (less safe: no password or PIN at launch).
+    pub always_open: bool,
     pub recent_servers: Vec<String>,
     pub sort_recent: bool,
     /// Watchtower asks Have I Been Pwned about each password (opt-in).
@@ -149,6 +151,7 @@ impl Default for Settings {
             clipboard_seconds: 90,
             biometrics: true,
             face_unlock: false,
+            always_open: false,
             recent_servers: vec![],
             sort_recent: false,
             breach_check: false,
@@ -497,6 +500,59 @@ impl Keychain {
     pub fn forget_session(&self, account: &str) {
         if self.probe(2) {
             let _ = Self::entry(account, "session").and_then(|e| e.delete_credential());
+            let _ = Self::entry(account, "always-open").and_then(|e| e.delete_credential());
+        }
+    }
+
+    /// This computer's hybrid X25519 + ML-KEM-768 device key, or a new one stored in the Secret Service.
+    fn ensure_device_secret(&self) -> Result<Vec<u8>, String> {
+        if !self.probe(0) {
+            return Err("no Secret Service".into());
+        }
+        if let Ok(e) = Self::entry_named("device-key")
+            && let Ok(raw) = e.get_password()
+            && let Ok(v) = serde_json::from_str::<serde_json::Value>(&raw)
+            && let Some(secret) = v.get("secret").and_then(|x| x.as_str()).and_then(|x| B64.decode(x).ok())
+            && !secret.is_empty()
+        {
+            return Ok(secret);
+        }
+        let k = plaintext_ffi::new_device_key();
+        let body = Zeroizing::new(serde_json::json!({ "public": B64.encode(&k.public_key), "secret": B64.encode(&k.secret_key) }).to_string());
+        let e = Self::entry_named("device-key").map_err(|e| e.to_string())?;
+        e.set_password(&body).map_err(|e| e.to_string())?;
+        Ok(k.secret_key)
+    }
+
+    fn device_secret(&self) -> Option<Vec<u8>> {
+        if !self.probe(2) {
+            return None;
+        }
+        let raw = Zeroizing::new(Self::entry_named("device-key").and_then(|e| e.get_password()).ok()?);
+        let v: serde_json::Value = serde_json::from_str(&raw).ok()?;
+        v.get("secret").and_then(|x| x.as_str()).and_then(|x| B64.decode(x).ok())
+    }
+
+    /// Seal an account's session for "always open" on this computer.
+    pub fn save_always_open_session(&self, account: &str, u: &UnlockData) -> Result<(), String> {
+        let device = self.ensure_device_secret()?;
+        let sealed = plaintext_ffi::seal_session_always_open(device, u.clone()).map_err(|e| e.to_string())?;
+        let body = Zeroizing::new(serde_json::json!({ "accountId": B64.encode(&u.account_id), "sealed": B64.encode(&sealed) }).to_string());
+        Self::entry(account, "always-open").and_then(|e| e.set_password(&body)).map_err(|e| e.to_string())
+    }
+
+    /// Open an always-open sealed session, if this computer's key opens it.
+    pub fn open_always_open_session(&self, account: &str) -> Option<UnlockData> {
+        let device = self.device_secret()?;
+        let raw = Zeroizing::new(Self::entry(account, "always-open").and_then(|e| e.get_password()).ok()?);
+        let v: serde_json::Value = serde_json::from_str(&raw).ok()?;
+        let b = |k: &str| v.get(k).and_then(|x| x.as_str()).and_then(|s| B64.decode(s).ok());
+        plaintext_ffi::open_session_always_open(device, b("accountId")?, b("sealed")?).ok()
+    }
+
+    pub fn forget_always_open(&self) {
+        if self.probe(2) {
+            let _ = Self::entry_named("device-key").and_then(|e| e.delete_credential());
         }
     }
 

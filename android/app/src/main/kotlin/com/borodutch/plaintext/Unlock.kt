@@ -133,7 +133,12 @@ fun UnlockScreen(feedback: Boolean = true) {
     androidx.compose.runtime.DisposableEffect(owner) {
         val o = androidx.lifecycle.LifecycleEventObserver { _, e ->
             if (e == androidx.lifecycle.Lifecycle.Event.ON_START) starts++
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_START && canBiometric() && !model.unlocking && !signingIn) biometric()
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_START && !model.unlocking && !signingIn) {
+                when {
+                    canBiometric() -> biometric()
+                    model.vault.alwaysOpen -> model.unlockWithAlwaysOpen()
+                }
+            }
         }
         owner.lifecycle.addObserver(o)
         onDispose { owner.lifecycle.removeObserver(o) }

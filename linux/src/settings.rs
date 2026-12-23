@@ -182,6 +182,14 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
         m.save_settings();
     });
     security.add(&lock);
+    let always = adw::SwitchRow::new();
+    always.set_title(t("Always keep the vault open"));
+    always.set_subtitle(t("Less safe: anyone who can use this computer's keyring can open your vault without your password. Post-quantum device key (X25519 + ML-KEM-768) protects the sealed session."));
+    always.set_active(model.settings.borrow().always_open);
+    always.set_sensitive(model.always_open_ready() || always.is_active());
+    let m = model.clone();
+    always.connect_active_notify(move |r| m.always_open_changed(r.is_active()));
+    security.add(&always);
     let clip = ui::combo_row();
     clip.set_title(t("Clear copied secrets"));
     clip.set_model(Some(&strings(&CLIPBOARD.map(clear_text))));
