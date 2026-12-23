@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">用于登录的安全密钥</h3>
 <p><code>plaintext signin-key add NAME</code> 会把当前插入的安全密钥设为在新设备上登录你的账户时必需的一项，在密码和秘密密钥之外额外要求，因此仅有被盗的密码和秘密密钥是不够的。它会一次性显示十个恢复码，你应把它们与安全密钥分开保管。命令行、扩展和应用都会自己向安全密钥发出请求。无法做到时，它们会打开你服务器上的一个页面，在浏览器中请求安全密钥，你只应在那里批准你自己刚刚发起的登录。<code>plaintext signin-key direct-only on</code> 会为你的账户关闭这个页面。加密方式不会改变：安全密钥守护的是谁能获得会话，从不涉及保险库密钥。</p>
 
+<h2 id="ssh">不使用桌面应用的 SSH 密钥</h2>
+<p>Mac、Windows 和 Linux 应用可以充当<a href="/zh-hans/docs/apps/#ssh">你的 SSH 代理</a>。在没有安装该应用的 Mac 或 Linux 电脑上，<code>plaintext ssh-agent</code> 可以在终端中完成同样的工作。它会打印一行命令，让你的 shell 指向它；在使用密钥前，它会在自己的终端中询问；当你按下 Ctrl+C 或会话锁定时，它就会停止。</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>在服务器上或 CI 中，请使用<a href="/zh-hans/docs/agents/">智能体密钥</a>和 <code>--approve never</code> 运行它。这样，它只提供该智能体有权使用机密信息的那些保险库中的密钥，并且每次签名都会显示在该智能体的活动中。</p>
+
 <h2 id="secrets">不让机密出现在命令参数中</h2>
 <p><code>--password</code>、<code>--totp</code> 和 <code>--concealed LABEL</code> 不带值时会提示你输入机密；当 stdin 来自管道时，则按此顺序各读取一行，因为这台电脑的其他用户可以看到命令的参数。</p>
 <p><code>add --conceal-notes</code> 或 <code>edit --conceal-notes</code> 会隐藏项目的备注，直到它们被显示出来，就像应用对待你不想显示在屏幕上的安全笔记那样。之后，<code>get</code> 只有在加上 <code>--reveal</code> 时才会打印这些备注（使用 <code>--json</code> 时也是如此），而 <code>get ITEM --field notes</code> 会直接请求它们；<code>--no-conceal-notes</code> 则会让它们恢复正常显示。</p>

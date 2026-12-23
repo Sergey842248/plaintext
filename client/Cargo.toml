@@ -7,6 +7,10 @@ repository.workspace = true
 homepage.workspace = true
 description = "Plaintext password manager: the client that syncs with the server, and the importers"
 
+[features]
+# The SSH agent (ssh.rs), for the desktop apps and the CLI.
+ssh = ["dep:ssh-key", "dep:ed25519-dalek", "dep:p256", "dep:p384", "dep:p521", "dep:rsa"]
+
 [dependencies]
 plaintext-core.workspace = true
 base64 = "0.23"
@@ -14,6 +18,13 @@ hex = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zeroize = "1"
+# ssh.rs: OpenSSH's keys and signatures, and the same curves and RSA to read keys as PKCS#8, PKCS#1 and SEC1 write them.
+ssh-key = { version = "0.7.1", default-features = false, features = ["std", "ed25519", "p256", "p384", "p521", "rsa"], optional = true }
+ed25519-dalek = { version = "3", features = ["pkcs8", "zeroize"], optional = true }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "pkcs8"], optional = true }
+p384 = { version = "0.14", default-features = false, features = ["arithmetic", "pkcs8"], optional = true }
+p521 = { version = "0.14", default-features = false, features = ["arithmetic", "pkcs8"], optional = true }
+rsa = { version = "0.10", default-features = false, features = ["encoding", "std"], optional = true }
 # 1PUX files are zip archives.
 zip = { version = "9", default-features = false, features = ["deflate"] }
 qrcode = { version = "0.15", default-features = false }

@@ -35,7 +35,7 @@ sealed class SettingsPage
     }
 
     string Key() => string.Join("|", model.Known.Select(k => k.Name + (model.Account(k.Id)?.Pending ?? null))) + model.HelloAvailable + model.Store.Hello + model.Running.Contains(Model.HelloWork) + Passkeys.State + model.Running.Contains(PasskeyWork)
-        + string.Join(",", MainWindow.Instance.Pipe.Clients.Paired.Select(p => p.Id));
+        + string.Join(",", MainWindow.Instance.Pipe.Clients.Paired.Select(p => p.Id)) + MainWindow.Instance.Ssh.Taken;
 
     const string PasskeyWork = "passkeys";
 
@@ -175,6 +175,8 @@ sealed class SettingsPage
         foreach (var p in clients.Paired)
             col.Children.Add(Spread(Col(0, T(p.Name, 15), Muted(Lf("Paired {date}", ("date", Text.Day((ulong)p.Added))), 12)).Also(c => c.VerticalAlignment = VerticalAlignment.Center),
                 Secondary(L("Remove"), () => clients.Remove(p.Id)).Also(b => AutomationProperties.SetName(b, Lf("Remove {name}", ("name", p.Name))))));
+
+        MainWindow.Instance.Ssh.Settings(col, Build);
 
         col.Children.Add(Label(L("Items")).Also(l => l.Margin = new Thickness(0, 16, 0, 0)));
         col.Children.Add(Switch(L("Sort by recently changed"), s.SortRecent, on => { s.SortRecent = on; model.Reload(); }));

@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Aplikasi Android menyimpan sesi di balik sidik jari atau wajah dengan keamanan kuat di Android Keystore, memakai StrongBox jika ponselnya memilikinya. Aplikasi ini mengisi info masuk melalui layanan Isi Otomatis Android dan, di Android 14 dan yang lebih baru, menawarkan kunci sandi melalui Credential Manager. Pengaturan juga menyediakan impor dari aplikasi lain melalui Credential Exchange, yang ikut memindahkan kunci sandi.</p>
 
+<h2 id="ssh">Kunci SSH untuk ssh dan Git</h2>
+<p>Aplikasi Mac, Windows, dan Linux dapat menjadi agen SSH Anda, sehingga <code>ssh</code>, <code>git</code>, dan program lain masuk dengan kunci SSH yang tersimpan di brankas Anda. Kunci privat tidak pernah keluar dari Plaintext: program hanya mendapat tanda tangan, dan Plaintext bertanya kepada Anda sebelum membuatnya. Aktifkan di Pengaturan pada bagian Agen SSH, tempat <em>Siapkan ssh dan git</em> menyediakan baris-baris di bawah ini yang siap disalin.</p>
+<h3 id="ssh-mac">Di Mac</h3>
+<p>Masukkan ini ke <code>~/.ssh/config</code>, yang berlaku untuk <code>ssh</code> maupun <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Penandatanganan commit Git dan beberapa program lain hanya melihat <code>SSH_AUTH_SOCK</code>, jadi tambahkan juga ini ke <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Di Linux</h3>
+<p>Baris-barisnya sama, dengan path socket di komputer Anda, yang ditampilkan di Pengaturan. Biasanya <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, dan aplikasi Flatpak punya path sendiri. <code>IdentityAgent</code> lebih diutamakan daripada agen yang sudah dijalankan desktop Anda, seperti milik GNOME Keyring.</p>
+<h3 id="ssh-windows">Di Windows</h3>
+<p><code>ssh</code> bawaan Windows menemukan Plaintext dengan sendirinya. Jika Pengaturan menyebutkan bahwa agen SSH lain sedang berjalan, buka Layanan, hentikan OpenSSH Authentication Agent, dan atur jenis startup-nya ke Dinonaktifkan. Git for Windows membawa <code>ssh</code> sendiri yang tidak dapat menjangkau Plaintext, jadi suruh Git memakai yang ada di Windows, baik untuk masuk maupun untuk menandatangani commit:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Di WSL, pakai juga <code>ssh</code> dari Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Kapan Plaintext bertanya, dan dengan kunci yang mana</h3>
+<ul>
+<li>Plaintext dapat bertanya setiap kali kunci dipakai, sekali per kunci sampai Plaintext terkunci, atau tidak pernah. Pertanyaannya menyebutkan kunci, program yang menginginkannya, dan pengguna yang dipakainya untuk masuk.</li>
+<li>Saat Anda terhubung dengan penerusan agen (<code>ssh -A</code>), server juga dapat meminta tanda tangan. Plaintext selalu bertanya kepada Anda tentang permintaan itu dan menyebutkan asalnya, selama Anda memakai OpenSSH 8.9 atau yang lebih baru.</li>
+<li>Server sering memutus koneksi setelah sekitar enam kunci, jadi nonaktifkan yang tidak Anda pakai di komputer ini.</li>
+<li>Kunci Ed25519, ECDSA, dan RSA minimal 2.048 bit dapat dipakai. Kunci dengan frasa sandi tidak bisa, dan Pengaturan menyebutkannya di samping kunci itu. <code>ssh-keygen -p -f FILE</code> menghapus frasa sandi dari salinan kunci, yang dapat Anda hapus setelah kuncinya ada di brankas Anda.</li>
+<li>Jika Plaintext terkunci, jendelanya terbuka agar Anda dapat membuka kuncinya, dan <code>ssh</code> menunggu. Jika Plaintext tidak berjalan, <code>ssh</code> melanjutkan tanpanya.</li>
+</ul>
+<h3 id="ssh-commits">Menandatangani commit Git</h3>
+<p>Salin kunci publik dari Pengaturan dan berikan ke Git, yang kemudian meminta Plaintext menandatangani setiap commit dan tag. GitHub, GitLab, dan Forgejo menandainya sebagai terverifikasi setelah Anda menambahkan kunci yang sama ke akun Anda di sana sebagai kunci penandatanganan.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Fitur sehari-hari</h2>
 <ul>
 <li>Baru Dihapus, yang menyimpan item yang dihapus selama 30 hari sebelum sinkronisasi setiap penulis menghapusnya secara permanen, dan arsip untuk item yang ingin Anda singkirkan.</li>

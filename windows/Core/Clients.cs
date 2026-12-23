@@ -13,6 +13,10 @@ internal interface IClientPrompts
     Task<bool> Pair(string name, string code);
     /// <summary>Windows Hello (or, without it, the app's own dialog) showing <paramref name="message"/>; true when allowed.</summary>
     Task<bool> Allow(string message);
+    /// <summary>As <see cref="Allow"/>, with <paramref name="detail"/> under it, and the window stays up until <see cref="Done"/>.</summary>
+    Task<bool> Ask(string message, string? detail);
+    /// <summary>The window goes back where it was, and the person to the app they were in.</summary>
+    void Done();
     /// <summary>Bring up the window, locked, so the person can unlock Plaintext.</summary>
     void ShowUnlock();
     /// <summary>The request the window came up for ended without a prompt: it stays up, as the person may use it now.</summary>
@@ -427,6 +431,40 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         if (model.Locked || model.Epoch != epoch) throw new Refusal("locked", "Plaintext locked meanwhile. Try again.");
     }
 
+    // ----- The SSH agent's questions (Ssh.cs) -----
+
+    /// <summary>Plaintext unlocked: right away when it is, else once the person unlocked it in its window.</summary>
+    public async Task<bool> SshUnlock()
+    {
+        if (!model.Locked) return true;
+        // Signed out of every account: nothing to unlock, and nothing to offer.
+        if (model.Known.Count == 0) return false;
+        try { await Unlocked(); }
+        catch (Refusal) { return false; }
+        // The signature it was unlocked for asks next, and "Immediately" locks Plaintext as it leaves.
+        _ = Leave(1500);
+        return true;
+    }
+
+    public async Task<bool> SshAllow(SshAsk ask)
+    {
+        var epoch = model.Epoch;
+        if (model.Locked || !await asking.WaitAsync(Wait)) return false;
+        try { return !model.Locked && model.Epoch == epoch && await prompts.Ask(SshService.Question(ask), SshService.Detail(ask)) && !model.Locked && model.Epoch == epoch; }
+        finally
+        {
+            asking.Release();
+            _ = Leave(500); // once it's signed
+        }
+    }
+
+    /// <summary>The window goes back, unless something else asks by then.</summary>
+    async Task Leave(int ms)
+    {
+        await Task.Delay(ms);
+        if (asking.CurrentCount > 0) prompts.Done();
+    }
+
     async Task<JsonNode?> Unlock(Paired p)
     {
         // The app locks whenever another window comes to the front, the browser's included: nothing could ever fill.
@@ -436,6 +474,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
         if (!Open(p))
         {
             await Unlocked();
+            prompts.KeepShown();
             await Admit(p);
             if (!Open(p)) throw new Refusal("locked", "Plaintext locked meanwhile. Try again.");
         }

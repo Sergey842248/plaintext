@@ -151,7 +151,7 @@ fn error(name: &str, text: &str) -> Value {
 }
 
 /// An error's name and the sentence the browser or the CLI shows.
-struct Fail(&'static str, String);
+pub struct Fail(&'static str, String);
 
 fn fail(name: &'static str, text: impl Into<String>) -> Fail {
     Fail(name, text.into())
@@ -466,7 +466,7 @@ fn shown(window: &glib::WeakRef<adw::ApplicationWindow>) -> Result<adw::Applicat
 }
 
 /// The app unlocked, after bringing up the window if it's locked; the epoch it's unlocked in.
-async fn unlocked(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>) -> Result<u64, Fail> {
+pub async fn unlocked(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>) -> Result<u64, Fail> {
     let was_locked = !app_unlocked(model);
     if was_locked {
         shown(window)?;
@@ -491,6 +491,11 @@ impl Drop for Turn {
     }
 }
 
+/// A prompt is up, or about to be.
+pub fn asking() -> bool {
+    ASKING.with(Cell::get)
+}
+
 /// Wait for any other prompt to close, up to `WAIT`.
 async fn turn() -> Result<Turn, Fail> {
     let until = Instant::now() + WAIT;
@@ -505,7 +510,7 @@ async fn turn() -> Result<Turn, Fail> {
 }
 
 /// Ask the person, unless `done` already holds once it's this question's turn; then check the app hasn't locked meanwhile.
-async fn allowed(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, message: &str, detail: &str, extra: Option<&gtk::Widget>, epoch: u64, done: impl Fn() -> bool) -> Result<(), Fail> {
+pub async fn allowed(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, message: &str, detail: &str, extra: Option<&gtk::Widget>, epoch: u64, done: impl Fn() -> bool) -> Result<(), Fail> {
     let turn = turn().await?;
     if !app_unlocked(model) || model.epoch() != epoch {
         return Err(locked_meanwhile());
@@ -534,14 +539,21 @@ async fn unlock(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow
         let started = std::env::var_os("PLAINTEXT_FOR_BROWSER").is_some() && !FOR_BROWSER_SEEN.swap(true, std::sync::atomic::Ordering::Relaxed);
         let back = !app_unlocked(model) && (tray || started);
         unlocked(model, window).await?;
-        // Only with a tray to come back from, as closing the window does (without locking it again).
-        if back && crate::tray::shown() && model.settings.borrow().keep_running && let Some(w) = window.upgrade() {
-            crate::tray::set_background(true);
-            w.set_visible(false);
+        if back {
+            back_to_tray(model, window);
         }
         still(model, p)?;
     }
     Ok(model.accounts.borrow().iter().map(|a| json!({ "key": a.id, "ok": true })).collect())
+}
+
+/// Hide the window again after a request brought it up: only with a tray to come back from, as closing the window does
+/// (without locking it again).
+pub fn back_to_tray(model: &Model, window: &glib::WeakRef<adw::ApplicationWindow>) {
+    if crate::tray::shown() && model.settings.borrow().keep_running && let Some(w) = window.upgrade() {
+        crate::tray::set_background(true);
+        w.set_visible(false);
+    }
 }
 
 /// The app's own session of one open account (token and Account Key), after a prompt every time.

@@ -356,6 +356,13 @@ pub fn stored_session(cfg: &Config) -> Option<String> {
     stored(cfg).map(|st| session_id(&st.token))
 }
 
+/// Whether the account is still unlocked with this session: not locked since, nor its 12 hours over, nor unlocked with
+/// the password again (`keep` ends the session that replaces).
+#[cfg(unix)]
+pub fn still_unlocked(cfg: &Config, token: &str) -> bool {
+    stored(cfg).is_some_and(|st| st.token == token && st.until > now())
+}
+
 /// Unlocked in this terminal (not another one, and this process has one).
 fn here(st: &Stored) -> bool {
     st.terminal.is_some() && st.terminal == terminal()

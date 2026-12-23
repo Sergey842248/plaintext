@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">साइन इन के लिए सुरक्षा कुंजी</h3>
 <p><code>plaintext signin-key add NAME</code> प्लग इन की गई कुंजी को ऐसी कुंजी बना देता है जिसकी ज़रूरत नए डिवाइस पर आपके खाते में साइन इन करने के लिए आपके पासवर्ड और सीक्रेट कुंजी के अलावा पड़ती है, इसलिए चुराए गए पासवर्ड और सीक्रेट कुंजी काफ़ी नहीं होते। यह दस रिकवरी कोड एक बार दिखाता है, जिन्हें आपको अपनी कुंजियों से अलग रखना चाहिए। कमांड लाइन, एक्सटेंशन और ऐप खुद कुंजी मांगते हैं। जहां ऐसा नहीं हो सकता, वहां आपके सर्वर पर एक पेज खुलता है जो ब्राउज़र में कुंजी मांगता है, और वहां आपको सिर्फ़ वही साइन-इन मंज़ूर करना चाहिए जो आपने अभी खुद शुरू किया हो। <code>plaintext signin-key direct-only on</code> आपके खाते के लिए वह पेज बंद कर देता है। एन्क्रिप्शन नहीं बदलता: कुंजी इस बात की रक्षा करती है कि सेशन किसे मिलता है, वॉल्ट कुंजियों की कभी नहीं।</p>
 
+<h2 id="ssh">डेस्कटॉप ऐप के बिना SSH कुंजियां</h2>
+<p>Mac, Windows और Linux के ऐप <a href="/hi/docs/apps/#ssh">आपके SSH एजेंट</a> बन सकते हैं। जिस Mac या Linux कंप्यूटर पर ऐप नहीं है, वहां <code>plaintext ssh-agent</code> यही काम टर्मिनल से करता है। यह वह लाइन प्रिंट करता है जो आपके शेल को इससे जोड़ती है, कुंजी के इस्तेमाल से पहले अपने ही टर्मिनल में पूछता है, और आपके Ctrl+C दबाने या सेशन लॉक होने पर रुक जाता है।</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>सर्वर पर या CI में इसे <a href="/hi/docs/agents/">एजेंट कुंजी</a> और <code>--approve never</code> के साथ चलाएं। तब यह सिर्फ़ उन वॉल्ट की कुंजियां देता है जिनमें उस एजेंट को गोपनीय जानकारी इस्तेमाल करने की अनुमति है, और हर हस्ताक्षर एजेंट की गतिविधि में दिखता है।</p>
+
 <h2 id="secrets">गोपनीय वैल्यू को आर्ग्युमेंट से बाहर रखना</h2>
 <p><code>--password</code>, <code>--totp</code> और <code>--concealed LABEL</code> बिना वैल्यू के गोपनीय वैल्यू मांगते हैं, या stdin पाइप होने पर उसी क्रम में एक-एक लाइन पढ़ते हैं, क्योंकि कंप्यूटर के दूसरे उपयोगकर्ता किसी कमांड के आर्ग्युमेंट देख सकते हैं।</p>
 <p><code>add --conceal-notes</code> या <code>edit --conceal-notes</code> किसी आइटम के नोट तब तक छिपाकर रखता है जब तक उन्हें दिखाया न जाए, जैसा ऐप उस सुरक्षित नोट के लिए करते हैं जिसे आप स्क्रीन पर नहीं चाहते। इसके बाद <code>get</code> उन्हें, <code>--json</code> के साथ भी, सिर्फ़ <code>--reveal</code> के साथ प्रिंट करता है, जबकि <code>get ITEM --field notes</code> उन्हें सीधे मांगता है, और <code>--no-conceal-notes</code> उन्हें फिर से सामान्य रूप से दिखाता है।</p>

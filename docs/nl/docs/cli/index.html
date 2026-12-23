@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">Een beveiligingssleutel om in te loggen</h3>
 <p><code>plaintext signin-key add NAME</code> maakt de aangesloten sleutel verplicht om op een nieuw apparaat in te loggen op je account, bovenop je wachtwoord en geheime sleutel, zodat een gestolen wachtwoord en geheime sleutel niet genoeg zijn. Het toont één keer tien herstelcodes, die je los van je sleutels moet bewaren. De opdrachtregel, de extensie en de apps vragen zelf om de sleutel. Waar dat niet kan, openen ze een pagina op je server die in de browser om de sleutel vraagt, en keur daar alleen een inlogpoging goed die je zelf net hebt gestart. <code>plaintext signin-key direct-only on</code> zet die pagina uit voor je account. De versleuteling verandert niet: de sleutel bepaalt wie een sessie krijgt, nooit wie de kluissleutels krijgt.</p>
 
+<h2 id="ssh">SSH-sleutels zonder desktop-app</h2>
+<p>De apps voor Mac, Windows en Linux kunnen <a href="/nl/docs/apps/#ssh">je SSH-agent</a> zijn. Op een Mac of Linux-computer zonder de app doet <code>plaintext ssh-agent</code> hetzelfde vanuit een terminal. Het toont de regel die je shell ernaar laat verwijzen, vraagt het in zijn eigen terminal voordat een sleutel wordt gebruikt en stopt als je op Ctrl+C drukt of je sessie vergrendelt.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>Op een server of in CI voer je het uit met een <a href="/nl/docs/agents/">agentsleutel</a> en <code>--approve never</code>. Het biedt dan alleen de sleutels aan uit de kluizen waarin die agent geheimen mag gebruiken, en elke handtekening verschijnt in de activiteit van de agent.</p>
+
 <h2 id="secrets">Geheimen buiten de argumenten houden</h2>
 <p><code>--password</code>, <code>--totp</code> en <code>--concealed LABEL</code> zonder waarde vragen om het geheim, of lezen, als stdin via een pipe binnenkomt, elk één regel in die volgorde, want andere gebruikers van de computer kunnen de argumenten van een commando zien.</p>
 <p><code>add --conceal-notes</code> of <code>edit --conceal-notes</code> verbergt de notities van een item tot ze worden getoond, zoals de apps doen bij een beveiligde notitie die je niet op je scherm wilt. <code>get</code> print ze dan, ook met <code>--json</code>, alleen met <code>--reveal</code>, terwijl <code>get ITEM --field notes</code> er direct om vraagt, en <code>--no-conceal-notes</code> laat ze weer gewoon zien.</p>

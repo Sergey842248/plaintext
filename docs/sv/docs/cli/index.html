@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">En säkerhetsnyckel för inloggning</h3>
 <p><code>plaintext signin-key add NAME</code> gör den anslutna nyckeln till ett krav när du loggar in på ditt konto på en ny enhet, utöver ditt lösenord och din hemliga nyckel, så att ett stulet lösenord och en stulen hemlig nyckel inte räcker. Kommandot visar tio återställningskoder en gång, och dem bör du förvara skilt från dina nycklar. Kommandoraden, tillägget och apparna frågar nyckeln själva. När det inte går öppnar de en sida på din server som frågar nyckeln i webbläsaren, och där bör du bara godkänna en inloggning som du själv just har påbörjat. <code>plaintext signin-key direct-only on</code> stänger av den sidan för ditt konto. Krypteringen ändras inte: nyckeln styr vem som får en session, aldrig valvnycklarna.</p>
 
+<h2 id="ssh">SSH-nycklar utan skrivbordsapp</h2>
+<p>Apparna för Mac, Windows och Linux kan vara <a href="/sv/docs/apps/#ssh">din SSH-agent</a>. På en Mac- eller Linux-dator utan appen gör <code>plaintext ssh-agent</code> samma sak från en terminal. Kommandot skriver ut raden som pekar ditt skal till agenten, frågar i sin egen terminal innan en nyckel används och slutar när du trycker på Ctrl+C eller när din session låses.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>På en server eller i CI kör du det med en <a href="/sv/docs/agents/">agentnyckel</a> och <code>--approve never</code>. Då erbjuder det bara nycklarna i de valv där agenten får använda hemligheter, och varje signatur syns i agentens aktivitet.</p>
+
 <h2 id="secrets">Håll hemligheter borta från argumenten</h2>
 <p><code>--password</code>, <code>--totp</code> och <code>--concealed LABEL</code> utan värde frågar efter hemligheten, eller läser, när stdin kommer från en pipe, en rad var i den ordningen, eftersom andra användare på datorn kan se ett kommandos argument.</p>
 <p><code>add --conceal-notes</code> eller <code>edit --conceal-notes</code> döljer ett objekts anteckningar tills de visas, som apparna gör för en säker anteckning du inte vill ha på skärmen. <code>get</code> skriver då ut dem, även med <code>--json</code>, bara med <code>--reveal</code>, medan <code>get ITEM --field notes</code> ber om dem uttryckligen, och <code>--no-conceal-notes</code> visar dem som vanligt igen.</p>

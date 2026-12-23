@@ -10769,6 +10769,137 @@
         }
       }
     },
+    "Ask before a key is used": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السؤال قبل استخدام أي مفتاح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen, bevor ein Schlüssel verwendet wird"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preguntar antes de usar una clave"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander avant d’utiliser une clé"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी के इस्तेमाल से पहले पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanya sebelum kunci dipakai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi prima di usare una chiave"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーを使う前に確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키를 사용하기 전에 묻기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vragen voordat een sleutel wordt gebruikt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pytaj przed użyciem klucza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar antes de usar uma chave"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perguntar antes de usar uma chave"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спрашивать перед использованием ключа"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga innan en nyckel används"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามก่อนใช้คีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir anahtar kullanılmadan önce sor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питати перед використанням ключа"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi trước khi dùng khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用密钥前询问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用金鑰前詢問"
+          }
+        }
+      }
+    },
     "Ask me first": {
       "extractionState": "manual",
       "localizations": {
@@ -21428,6 +21559,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "複製密碼"
+          }
+        }
+      }
+    },
+    "Copy public key": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ المفتاح العام"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffentlichen Schlüssel kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar clave pública"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier la clé publique"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पब्लिक कुंजी कॉपी करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin kunci publik"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia chiave pubblica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公開鍵をコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공개 키 복사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Openbare sleutel kopiëren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj klucz publiczny"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar chave pública"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar chave pública"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать открытый ключ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera publik nyckel"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกคีย์สาธารณะ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık anahtarı kopyala"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати публічний ключ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép khóa công khai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制公钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製公開金鑰"
           }
         }
       }
@@ -34741,6 +35003,137 @@
         }
       }
     },
+    "Every time": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في كل مرة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Mal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À chaque fois"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर बार"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap kali"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni volta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎回"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "매번"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke keer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za każdym razem"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as vezes"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as vezes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждый раз"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varje gång"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทุกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her seferinde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоразу"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mỗi lần"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次"
+          }
+        }
+      }
+    },
     "Every vault": {
       "extractionState": "manual",
       "localizations": {
@@ -46426,6 +46819,268 @@
         }
       }
     },
+    "In ~/.bashrc or ~/.zshrc, for signing Git commits and other programs:": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في ~/.bashrc أو ~/.zshrc، لتوقيع commit في Git وللبرامج الأخرى:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.bashrc oder ~/.zshrc, zum Signieren von Git-Commits und für andere Programme:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ~/.bashrc o ~/.zshrc, para firmar commits de Git y para otros programas:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans ~/.bashrc ou ~/.zshrc, pour signer les commits Git et pour d’autres programmes :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.bashrc या ~/.zshrc में, Git कमिट पर हस्ताक्षर करने और दूसरे प्रोग्राम के लिए:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di ~/.bashrc atau ~/.zshrc, untuk menandatangani commit Git dan untuk program lain:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.bashrc o ~/.zshrc, per firmare i commit Git e per altri programmi:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gitのコミットへの署名とその他のプログラム用（~/.bashrcまたは~/.zshrc）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.bashrc 또는 ~/.zshrc에 추가(Git 커밋 서명 및 다른 프로그램용):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.bashrc of ~/.zshrc, voor het ondertekenen van Git-commits en voor andere programma’s:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W pliku ~/.bashrc lub ~/.zshrc, do podpisywania commitów Gita i dla innych programów:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em ~/.bashrc ou ~/.zshrc, para assinar commits do Git e para outros programas:"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em ~/.bashrc ou ~/.zshrc, para assinar commits do Git e para outros programas:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В ~/.bashrc или ~/.zshrc, для подписи коммитов Git и для других программ:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I ~/.bashrc eller ~/.zshrc, för att signera Git-commits och för andra program:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใน ~/.bashrc หรือ ~/.zshrc สำหรับการลงลายเซ็นใน commit ของ Git และโปรแกรมอื่นๆ:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.bashrc ya da ~/.zshrc dosyasına, Git commit’lerini imzalamak ve diğer programlar için:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У ~/.bashrc або ~/.zshrc, для підписування комітів Git і для інших програм:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong ~/.bashrc hoặc ~/.zshrc, để ký commit Git và cho các chương trình khác:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 ~/.bashrc 或 ~/.zshrc 中，用于为 Git 提交签名，也供其他程序使用："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 ~/.bashrc 或 ~/.zshrc 中，用於簽署 Git commit，也供其他程式使用："
+          }
+        }
+      }
+    },
+    "In ~/.ssh/config, for ssh and git:": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في ~/.ssh/config، من أجل ssh وgit:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.ssh/config, für ssh und git:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En ~/.ssh/config, para ssh y git:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans ~/.ssh/config, pour ssh et git :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.ssh/config में, ssh और git के लिए:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di ~/.ssh/config, untuk ssh dan git:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.ssh/config, per ssh e git:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sshとgit用（~/.ssh/config）："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.ssh/config에 추가(ssh 및 git용):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ~/.ssh/config, voor ssh en git:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W pliku ~/.ssh/config, dla ssh i git:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em ~/.ssh/config, para ssh e git:"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em ~/.ssh/config, para ssh e git:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В ~/.ssh/config, для ssh и git:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I ~/.ssh/config, för ssh och git:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใน ~/.ssh/config สำหรับ ssh และ git:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~/.ssh/config dosyasına, ssh ve git için:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У ~/.ssh/config, для ssh і git:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong ~/.ssh/config, cho ssh và git:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 ~/.ssh/config 中，用于 ssh 和 git："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 ~/.ssh/config 中，供 ssh 和 git 使用："
+          }
+        }
+      }
+    },
     "Inbox": {
       "extractionState": "manual",
       "localizations": {
@@ -54203,6 +54858,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "鍵盤快速鍵"
+          }
+        }
+      }
+    },
+    "Keys": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفاتيح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claves"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clés"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजियां"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar kunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiavi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleutels"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucze"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaves"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaves"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключи"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nycklar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarlar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключі"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密钥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鑰"
           }
         }
       }
@@ -63979,6 +64765,137 @@
         }
       }
     },
+    "Never ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدم السؤال أبدًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie fragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No preguntar nunca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne jamais demander"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कभी न पूछें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jangan pernah tanya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non chiedere mai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認しない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "묻지 않기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nooit vragen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nigdy nie pytaj"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca perguntar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca perguntar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Никогда не спрашивать"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fråga aldrig"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ต้องถาม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbir zaman sorma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ніколи не питати"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bao giờ hỏi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从不询问"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永不詢問"
+          }
+        }
+      }
+    },
     "Never changes or deletes an item": {
       "extractionState": "manual",
       "localizations": {
@@ -65547,6 +66464,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "無雙重驗證"
+          }
+        }
+      }
+    },
+    "No SSH keys yet. Save one in an SSH Key item.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد مفاتيح SSH بعد. احفظ واحدًا في عنصر من نوع «مفتاح SSH»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine SSH-Schlüssel. Speichere einen in einem Eintrag vom Typ „SSH-Schlüssel“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay claves SSH. Guarda una en un elemento Clave SSH."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune clé SSH pour le moment. Enregistrez-en une dans un élément Clé SSH."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी कोई SSH कुंजी नहीं है। “SSH कुंजी” वाले आइटम में एक सेव करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada kunci SSH. Simpan satu di item Kunci SSH."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuna chiave SSH. Salvane una in un elemento Chiave SSH."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSHキーはまだありません。「SSHキー」のアイテムに保存してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 SSH 키가 없어요. SSH 키 항목에 저장하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen SSH-sleutels. Bewaar er een in een SSH-sleutel-item."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma jeszcze kluczy SSH. Zapisz klucz w elemencie typu Klucz SSH."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma chave SSH ainda. Salve uma em um item Chave SSH."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há chaves SSH. Guarde uma num item Chave SSH."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH-ключей пока нет. Сохраните ключ в записи типа «SSH-ключ»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga SSH-nycklar än. Spara en i ett objekt av typen SSH-nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีคีย์ SSH บันทึกคีย์ไว้ในรายการประเภท “คีย์ SSH”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz SSH anahtarı yok. Bir SSH Anahtarı öğesine anahtar kaydedin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключів SSH поки немає. Збережіть ключ у записі типу «Ключ SSH»."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có khóa SSH nào. Hãy lưu một khóa trong mục Khóa SSH."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有 SSH 密钥。请在“SSH 密钥”项目中保存一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有 SSH 金鑰。請在「SSH 金鑰」項目中儲存一個。"
           }
         }
       }
@@ -72621,6 +73669,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "付費完成後，請邀請它所涵蓋的人。"
+          }
+        }
+      }
+    },
+    "Once per key, until Plaintext locks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرة لكل مفتاح، حتى يُقفل Plaintext"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal pro Schlüssel, bis Plaintext gesperrt wird"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez por clave, hasta que Plaintext se bloquee"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois par clé, jusqu’au verrouillage de Plaintext"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर कुंजी के लिए एक बार, Plaintext के लॉक होने तक"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekali per kunci, sampai Plaintext terkunci"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una volta per chiave, finché Plaintext non si blocca"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーごとに1回（Plaintextがロックされるまで）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키마다 한 번, Plaintext가 잠길 때까지"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén keer per sleutel, tot Plaintext vergrendelt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raz na klucz, do zablokowania Plaintext"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma vez por chave, até o Plaintext ser bloqueado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma vez por chave, até o Plaintext ser bloqueado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один раз для каждого ключа, пока Plaintext не заблокируется"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En gång per nyckel, tills Plaintext låses"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ครั้งเดียวต่อคีย์ จนกว่า Plaintext จะล็อก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her anahtar için bir kez, Plaintext kilitlenene kadar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один раз для кожного ключа, доки Plaintext не заблокується"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một lần cho mỗi khóa, cho đến khi Plaintext khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个密钥一次，直到 Plaintext 锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每個金鑰一次，直到 Plaintext 鎖定"
           }
         }
       }
@@ -80638,6 +81817,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plaintext 無法匯入這種類型的檔案。"
+          }
+        }
+      }
+    },
+    "Plaintext can't read this private key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع Plaintext قراءة هذا المفتاح الخاص."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext kann diesen privaten Schlüssel nicht lesen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext no puede leer esta clave privada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext ne peut pas lire cette clé privée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext यह प्राइवेट कुंजी नहीं पढ़ सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext tidak dapat membaca kunci privat ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext non può leggere questa chiave privata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintextはこの秘密鍵を読み取れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext가 이 개인 키를 읽을 수 없어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext kan deze privésleutel niet lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext nie może odczytać tego klucza prywatnego."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não consegue ler esta chave privada."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Plaintext não consegue ler esta chave privada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext не может прочитать этот закрытый ключ."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext kan inte läsa den här privata nyckeln."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext อ่านคีย์ส่วนตัวนี้ไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext bu özel anahtarı okuyamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext не може прочитати цей приватний ключ."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext không đọc được khóa riêng tư này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 无法读取此私钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext 無法讀取這個私密金鑰。"
           }
         }
       }
@@ -94082,6 +95392,137 @@
         }
       }
     },
+    "SSH agent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وكيل SSH"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH-Agent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agente SSH"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent SSH"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH एजेंट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen SSH"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agente SSH"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSHエージェント"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 에이전트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH-agent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent SSH"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agente SSH"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agente SSH"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH-агент"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH-agent"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เอเจนต์ SSH"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH ajanı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Агент SSH"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH agent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 代理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 代理程式"
+          }
+        }
+      }
+    },
     "SSH key": {
       "extractionState": "manual",
       "localizations": {
@@ -104064,6 +105505,137 @@
         }
       }
     },
+    "Servers often stop after about 6 keys. Turn off the ones you don't use on this computer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كثيرًا ما تقطع الخوادم الاتصال بعد نحو 6 مفاتيح. أوقف المفاتيح التي لا تستخدمها على هذا الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server brechen oft nach etwa 6 Schlüsseln ab. Schalte die aus, die du auf diesem Computer nicht verwendest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los servidores suelen cortar después de unas 6 claves. Desactiva las que no uses en este equipo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les serveurs s’arrêtent souvent après environ 6 clés. Désactivez celles que vous n’utilisez pas sur cet ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर अक्सर करीब 6 कुंजियों के बाद कनेक्शन बंद कर देते हैं। जो कुंजियां आप इस कंप्यूटर पर इस्तेमाल नहीं करते, उन्हें बंद करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server sering berhenti setelah sekitar 6 kunci. Nonaktifkan yang tidak Anda pakai di komputer ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I server spesso si fermano dopo circa 6 chiavi. Disattiva quelle che non usi su questo computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーは、キーを6個ほど試すと接続を切ることがよくあります。このコンピューターで使わないキーはオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버는 키를 6개 정도 받으면 연결을 끊는 경우가 많아요. 이 컴퓨터에서 쓰지 않는 키는 끄세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servers stoppen vaak na ongeveer 6 sleutels. Zet de sleutels uit die je op deze computer niet gebruikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwery często przerywają połączenie po około 6 kluczach. Wyłącz te, których nie używasz na tym komputerze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os servidores costumam parar depois de umas 6 chaves. Desative as que você não usa neste computador."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os servidores param muitas vezes ao fim de cerca de 6 chaves. Desative as que não usa neste computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Серверы часто прекращают попытки примерно после 6 ключей. Отключите те, которыми не пользуетесь на этом компьютере."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servrar avbryter ofta efter ungefär 6 nycklar. Stäng av dem som du inte använder på den här datorn."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เซิร์ฟเวอร์มักตัดการเชื่อมต่อหลังจากลองไปราว 6 คีย์ ปิดคีย์ที่คุณไม่ได้ใช้ในคอมพิวเตอร์เครื่องนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucular çoğu zaman yaklaşık 6 anahtardan sonra denemeyi keser. Bu bilgisayarda kullanmadıklarınızı kapatın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервери часто припиняють спроби приблизно після 6 ключів. Вимкніть ті, якими не користуєтеся на цьому комп’ютері."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ thường dừng sau khoảng 6 khóa. Hãy tắt những khóa bạn không dùng trên máy tính này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器通常在尝试约 6 个密钥后就会断开连接。请关闭你在这台电脑上不用的密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器通常在嘗試約 6 個金鑰後就會中斷連線。請關閉你在這台電腦上不用的金鑰。"
+          }
+        }
+      }
+    },
     "Session {code}: the agent shows the same code where it waits.": {
       "extractionState": "manual",
       "localizations": {
@@ -104191,6 +105763,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作階段 {code}：代理程式等待時會顯示相同的代碼。"
+          }
+        }
+      }
+    },
+    "Set up ssh and git": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد ssh وgit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh und git einrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar ssh y git"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer ssh et git"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh और git सेट अप करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siapkan ssh dan git"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura ssh e git"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sshとgitを設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh 및 git 설정"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh en git instellen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skonfiguruj ssh i git"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar ssh e git"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar ssh e git"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить ssh и git"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konfigurera ssh och git"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่า ssh และ git"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh ve git’i ayarla"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштувати ssh і git"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết lập ssh và git"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置 ssh 和 git"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 ssh 和 git"
           }
         }
       }
@@ -121538,6 +123241,137 @@
         }
       }
     },
+    "The SSH agent couldn't start: {why}": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر بدء تشغيل وكيل SSH: {why}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der SSH-Agent konnte nicht starten: {why}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar el agente SSH: {why}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent SSH n’a pas pu démarrer : {why}"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH एजेंट शुरू नहीं हो सका: {why}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat memulai agen SSH: {why}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile avviare l’agente SSH: {why}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSHエージェントを開始できませんでした：{why}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 에이전트를 시작하지 못했어요: {why}"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De SSH-agent kon niet starten: {why}"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się uruchomić agenta SSH: {why}"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível iniciar o agente SSH: {why}"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível iniciar o agente SSH: {why}"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось запустить SSH-агент: {why}"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att starta SSH-agenten: {why}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มเอเจนต์ SSH ไม่ได้: {why}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH ajanı başlatılamadı: {why}"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося запустити агент SSH: {why}"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không khởi động được SSH agent: {why}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 代理无法启动：{why}"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SSH 代理程式無法啟動：{why}"
+          }
+        }
+      }
+    },
     "The account's login hasn't reached your Account vault on the server yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -127433,6 +129267,137 @@
         }
       }
     },
+    "This RSA key is shorter than 2,048 bits, which is too weak to use.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح RSA هذا أقصر من 2,048 بت، وهو أضعف من أن يُستخدم."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser RSA-Schlüssel ist kürzer als 2.048 Bit und damit zu schwach, um ihn zu verwenden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta clave RSA tiene menos de 2.048 bits y es demasiado débil para usarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé RSA fait moins de 2 048 bits : elle est trop faible pour être utilisée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह RSA कुंजी 2,048 बिट से छोटी है, जो इस्तेमाल के लिए बहुत कमज़ोर है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci RSA ini lebih pendek dari 2.048 bit, terlalu lemah untuk dipakai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiave RSA è più corta di 2.048 bit, quindi è troppo debole per essere usata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このRSAキーは2,048ビットより短く、弱すぎるため使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 RSA 키는 2,048비트보다 짧아서 사용하기에 너무 취약해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze RSA-sleutel is korter dan 2.048 bits en is daardoor te zwak om te gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten klucz RSA ma mniej niż 2 048 bitów, więc jest zbyt słaby, by go używać."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chave RSA tem menos de 2.048 bits e é fraca demais para ser usada."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chave RSA tem menos de 2.048 bits e é demasiado fraca para ser usada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот ключ RSA короче 2 048 бит, он слишком слабый, чтобы его использовать."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här RSA-nyckeln är kortare än 2 048 bitar, vilket är för svagt för att användas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์ RSA นี้สั้นกว่า 2,048 บิต ซึ่งไม่รัดกุมพอที่จะใช้งาน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu RSA anahtarı 2.048 bitten kısa, yani kullanılamayacak kadar zayıf."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей ключ RSA коротший за 2 048 бітів, тож він заслабкий, щоб його використовувати."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa RSA này ngắn hơn 2.048 bit, quá yếu để sử dụng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 RSA 密钥短于 2,048 位，强度太弱，无法使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個 RSA 金鑰短於 2,048 位元，強度太弱，無法使用。"
+          }
+        }
+      }
+    },
     "This account already has a subscription, or one is waiting on a payment. Its plan is shown above.": {
       "extractionState": "manual",
       "localizations": {
@@ -130577,6 +132542,137 @@
         }
       }
     },
+    "This is a PuTTY key. Export it from PuTTYgen as an OpenSSH key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا مفتاح PuTTY. صدّره من PuTTYgen كمفتاح OpenSSH."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist ein PuTTY-Schlüssel. Exportiere ihn in PuTTYgen als OpenSSH-Schlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es una clave de PuTTY. Expórtala desde PuTTYgen como clave de OpenSSH."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est une clé PuTTY. Exportez-la depuis PuTTYgen en tant que clé OpenSSH."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह PuTTY कुंजी है। इसे PuTTYgen से OpenSSH कुंजी के रूप में एक्सपोर्ट करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini kunci PuTTY. Ekspor dari PuTTYgen sebagai kunci OpenSSH."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa è una chiave PuTTY. Esportala da PuTTYgen come chiave OpenSSH."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはPuTTYのキーです。PuTTYgenからOpenSSHキーとしてエクスポートしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PuTTY 키예요. PuTTYgen에서 OpenSSH 키로 내보내세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is een PuTTY-sleutel. Exporteer hem vanuit PuTTYgen als OpenSSH-sleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To klucz PuTTY. Wyeksportuj go z PuTTYgen jako klucz OpenSSH."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta é uma chave do PuTTY. Exporte-a do PuTTYgen como chave OpenSSH."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta é uma chave do PuTTY. Exporte-a do PuTTYgen como chave OpenSSH."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это ключ PuTTY. Экспортируйте его из PuTTYgen как ключ OpenSSH."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här är en PuTTY-nyckel. Exportera den från PuTTYgen som en OpenSSH-nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่คือคีย์ PuTTY ส่งออกจาก PuTTYgen เป็นคีย์ OpenSSH"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir PuTTY anahtarı. PuTTYgen’den OpenSSH anahtarı olarak dışa aktarın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це ключ PuTTY. Експортуйте його з PuTTYgen як ключ OpenSSH."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là khóa PuTTY. Hãy xuất khóa từ PuTTYgen dưới dạng khóa OpenSSH."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是 PuTTY 密钥。请从 PuTTYgen 中将其导出为 OpenSSH 密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是 PuTTY 金鑰。請從 PuTTYgen 將它匯出為 OpenSSH 金鑰。"
+          }
+        }
+      }
+    },
     "This is the only time it's shown. Store it where the agent runs; anyone with it acts as {name}.": {
       "extractionState": "manual",
       "localizations": {
@@ -130704,6 +132800,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "這是唯一一次顯示。請把它存放在代理程式執行的地方；任何持有它的人都能以 {name} 的身分操作。"
+          }
+        }
+      }
+    },
+    "This isn't an Ed25519, RSA or ECDSA key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس مفتاح Ed25519 أو RSA أو ECDSA."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist kein Ed25519-, RSA- oder ECDSA-Schlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta no es una clave Ed25519, RSA ni ECDSA."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas une clé Ed25519, RSA ou ECDSA."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Ed25519, RSA या ECDSA कुंजी नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan kunci Ed25519, RSA, atau ECDSA."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa non è una chiave Ed25519, RSA o ECDSA."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはEd25519、RSA、ECDSAのいずれのキーでもありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ed25519, RSA 또는 ECDSA 키가 아니에요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen Ed25519-, RSA- of ECDSA-sleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest klucz Ed25519, RSA ani ECDSA."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta não é uma chave Ed25519, RSA ou ECDSA."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta não é uma chave Ed25519, RSA ou ECDSA."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не ключ Ed25519, RSA или ECDSA."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här är inte en Ed25519-, RSA- eller ECDSA-nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่ไม่ใช่คีย์ Ed25519, RSA หรือ ECDSA"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Ed25519, RSA ya da ECDSA anahtarı değil."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не ключ Ed25519, RSA чи ECDSA."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây không phải là khóa Ed25519, RSA hay ECDSA."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 Ed25519、RSA 或 ECDSA 密钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是 Ed25519、RSA 或 ECDSA 金鑰。"
           }
         }
       }
@@ -130839,6 +133066,137 @@
         }
       }
     },
+    "This item has no private key.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحتوي هذا العنصر على مفتاح خاص."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Eintrag hat keinen privaten Schlüssel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este elemento no tiene clave privada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet élément n’a pas de clé privée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस आइटम में कोई प्राइवेट कुंजी नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item ini tidak punya kunci privat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo elemento non ha una chiave privata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアイテムには秘密鍵がありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 항목에는 개인 키가 없어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit item heeft geen privésleutel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten element nie ma klucza prywatnego."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este item não tem chave privada."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este item não tem chave privada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этой записи нет закрытого ключа."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här objektet har ingen privat nyckel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการนี้ไม่มีคีย์ส่วนตัว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu öğede özel anahtar yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому записі немає приватного ключа."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục này không có khóa riêng tư."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此项目没有私钥。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個項目沒有私密金鑰。"
+          }
+        }
+      }
+    },
     "This item is no longer here.": {
       "extractionState": "manual",
       "localizations": {
@@ -130966,6 +133324,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個項目已經不在這裡了。"
+          }
+        }
+      }
+    },
+    "This key is protected by a passphrase. Save a copy without one: Plaintext encrypts it anyway.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا المفتاح محمي بعبارة مرور. احفظ نسخة منه بدونها: فـ Plaintext يشفّره على أي حال."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Schlüssel ist mit einer Passphrase geschützt. Speichere eine Kopie ohne Passphrase: Plaintext verschlüsselt ihn ohnehin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta clave está protegida con una frase de contraseña. Guarda una copia sin ella: Plaintext cifra la clave de todos modos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette clé est protégée par une phrase de passe. Enregistrez-en une copie sans phrase de passe : Plaintext la chiffre de toute façon."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कुंजी पासफ़्रेज़ से सुरक्षित है। इसकी बिना पासफ़्रेज़ वाली कॉपी सेव करें: Plaintext उसे वैसे भी एन्क्रिप्ट करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci ini dilindungi frasa sandi. Simpan salinannya yang tanpa frasa sandi: Plaintext tetap mengenkripsinya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiave è protetta da una passphrase. Salvane una copia senza passphrase: Plaintext la crittografa comunque."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このキーはパスフレーズで保護されています。パスフレーズなしのコピーを保存してください。どちらにしてもPlaintextが暗号化します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 키는 암호 문구로 보호되어 있어요. 암호 문구가 없는 사본을 저장하세요. 어차피 Plaintext가 암호화해요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze sleutel is beveiligd met een wachtwoordzin. Bewaar een kopie zonder wachtwoordzin: Plaintext versleutelt hem sowieso."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten klucz jest chroniony frazą hasła. Zapisz kopię bez niej: Plaintext i tak ją zaszyfruje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chave é protegida por uma frase secreta. Salve uma cópia sem ela: o Plaintext criptografa a chave de qualquer forma."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chave está protegida por uma frase-passe. Guarde uma cópia sem ela: o Plaintext encripta a chave de qualquer forma."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот ключ защищен парольной фразой. Сохраните копию без нее: Plaintext все равно ее зашифрует."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här nyckeln skyddas av en lösenfras. Spara en kopia utan lösenfras: Plaintext krypterar den ändå."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คีย์นี้มีวลีรหัสผ่าน (passphrase) ป้องกันอยู่ บันทึกสำเนาที่ไม่มีวลีรหัสผ่าน เพราะ Plaintext เข้ารหัสให้อยู่แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu anahtar bir parola ifadesiyle korunuyor. Parola ifadesi olmayan bir kopyasını kaydedin: Plaintext onu zaten şifreler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей ключ захищено парольною фразою. Збережіть копію без неї: Plaintext однаково її зашифрує."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa này được bảo vệ bằng cụm mật khẩu. Hãy lưu một bản sao không có cụm mật khẩu: Plaintext vẫn mã hóa bản sao đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此密钥受密码短语保护。请保存一份不带密码短语的副本：Plaintext 反正会对它加密。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個金鑰受密語（passphrase）保護。請儲存一份沒有密語的副本：Plaintext 本來就會將它加密。"
           }
         }
       }
@@ -141397,6 +143886,137 @@
         }
       }
     },
+    "Use Plaintext as the SSH agent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام Plaintext كوكيل SSH"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext als SSH-Agent verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Plaintext como agente SSH"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser Plaintext comme agent SSH"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext को SSH एजेंट के रूप में इस्तेमाल करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan Plaintext sebagai agen SSH"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa Plaintext come agente SSH"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlaintextをSSHエージェントとして使う"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext를 SSH 에이전트로 사용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext gebruiken als SSH-agent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Używaj Plaintext jako agenta SSH"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar o Plaintext como agente SSH"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar o Plaintext como agente SSH"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать Plaintext как SSH-агент"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Använd Plaintext som SSH-agent"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ Plaintext เป็นเอเจนต์ SSH"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext’i SSH ajanı olarak kullan"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовувати Plaintext як агент SSH"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng Plaintext làm SSH agent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 Plaintext 用作 SSH 代理"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Plaintext 作為 SSH 代理程式"
+          }
+        }
+      }
+    },
     "Use Plaintext for AutoFill": {
       "extractionState": "manual",
       "localizations": {
@@ -147445,6 +150065,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "已變更多個網站"
+          }
+        }
+      }
+    },
+    "What a server you're connected to asks for, through agent forwarding, always asks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسأل Plaintext دائمًا عمّا يطلبه خادم تتصل به عبر إعادة توجيه الوكيل (agent forwarding)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stellt ein Server, mit dem du verbunden bist, eine Anfrage über Agent-Weiterleitung, fragt Plaintext immer nach."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si un servidor al que estás conectado pide algo mediante el reenvío del agente, Plaintext siempre pregunta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un serveur auquel vous êtes connecté demande quelque chose via le transfert d’agent, Plaintext vous demande toujours votre accord."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप जिस सर्वर से कनेक्ट हैं, वह एजेंट फ़ॉरवर्डिंग के ज़रिए कुछ मांगे तो हमेशा पूछा जाता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext selalu bertanya saat server yang terhubung dengan Anda meminta sesuatu melalui penerusan agen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se un server a cui sei connesso chiede qualcosa tramite l’inoltro dell’agente, ti viene sempre chiesta conferma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先のサーバーがエージェント転送経由で求めてきた場合は、常に確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 서버가 에이전트 포워딩을 통해 요청하면 항상 물어봐요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als een server waarmee je verbonden bent iets vraagt via agent forwarding, vraagt Plaintext altijd om toestemming."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext zawsze pyta, gdy o coś prosi przez przekazywanie agenta serwer, z którym masz połączenie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um servidor ao qual você está conectado pede algo pelo encaminhamento do agente, o Plaintext sempre pergunta."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um servidor ao qual está ligado pede algo através do encaminhamento do agente, o Plaintext pergunta sempre."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когда запрос приходит через переадресацию агента от сервера, к которому вы подключены, Plaintext спрашивает всегда."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaintext frågar alltid när en server som du är ansluten till begär något via agentvidarebefordran."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากเซิร์ฟเวอร์ที่คุณเชื่อมต่ออยู่ขอใช้คีย์ผ่านการส่งต่อเอเจนต์ (agent forwarding) จะถามเสมอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı olduğunuz bir sunucu ajan yönlendirmesi üzerinden bir şey istediğinde Plaintext her zaman sorar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли запит надходить через перенаправлення агента від сервера, до якого ви під’єднані, Plaintext питає завжди."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một máy chủ mà bạn đang kết nối gửi yêu cầu thông qua chuyển tiếp agent, Plaintext luôn hỏi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你所连接的服务器通过代理转发提出的请求，始终会询问。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你所連線的伺服器透過代理程式轉送提出的要求，一律會詢問。"
           }
         }
       }
@@ -154916,6 +157667,137 @@
         }
       }
     },
+    "a program on this computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برنامج على هذا الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einem Programm auf diesem Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un programa de este equipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un programme sur cet ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कंप्यूटर पर मौजूद एक प्रोग्राम"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sebuah program di komputer ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un programma su questo computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピューター上のプログラム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터의 프로그램"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "een programma op deze computer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "programowi na tym komputerze"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um programa neste computador"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "um programa neste computador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "программе на этом компьютере"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ett program på den här datorn"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โปรแกรมในคอมพิวเตอร์เครื่องนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bu bilgisayardaki bir program"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "програмі на цьому комп’ютері"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "một chương trình trên máy tính này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台电脑上的一个程序"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台電腦上的一個程式"
+          }
+        }
+      }
+    },
     "a team needs a name and seats": {
       "extractionState": "manual",
       "localizations": {
@@ -158846,6 +161728,268 @@
         }
       }
     },
+    "let a server you're connected to, through agent forwarding, sign in as {user} with your SSH key “{key}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح لخادم تتصل به، عبر إعادة توجيه الوكيل، بتسجيل الدخول باسم {user} باستخدام مفتاح SSH «{key}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einem Server, mit dem du verbunden bist, über Agent-Weiterleitung erlauben, sich als {user} mit deinem SSH-Schlüssel „{key}“ anzumelden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, mediante el reenvío del agente, un servidor al que estás conectado inicie sesión como {user} con tu clave SSH “{key}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autoriser un serveur auquel vous êtes connecté, via le transfert d’agent, à se connecter en tant que {user} avec votre clé SSH « {key} »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप जिस सर्वर से कनेक्ट हैं, उसे एजेंट फ़ॉरवर्डिंग के ज़रिए आपकी SSH कुंजी “{key}” से {user} के रूप में साइन इन करने देना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengizinkan server yang terhubung dengan Anda, melalui penerusan agen, masuk sebagai {user} dengan kunci SSH Anda “{key}”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "consentire, tramite l’inoltro dell’agente, a un server a cui sei connesso di accedere come {user} con la tua chiave SSH “{key}”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先のサーバーに、エージェント転送経由でSSHキー「{key}」を使って{user}としてサインインすることを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 서버가 에이전트 포워딩을 통해 SSH 키 “{key}”을(를) 사용해 {user}(으)로 로그인하도록 허용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "een server waarmee je verbonden bent, via agent forwarding laten inloggen als {user} met je SSH-sleutel “{key}”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pozwolić serwerowi, z którym masz połączenie, zalogować się przez przekazywanie agenta jako {user} Twoim kluczem SSH „{key}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, pelo encaminhamento do agente, um servidor ao qual você está conectado entre como {user} com sua chave SSH “{key}”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, através do encaminhamento do agente, um servidor ao qual está ligado inicie sessão como {user} com a sua chave SSH «{key}»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить серверу, к которому вы подключены, войти через переадресацию агента как {user} с вашим SSH-ключом «{key}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "låta en server som du är ansluten till, via agentvidarebefordran, logga in som {user} med din SSH-nyckel ”{key}”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้เซิร์ฟเวอร์ที่คุณเชื่อมต่ออยู่ ลงชื่อเข้าใช้เป็น {user} ด้วยคีย์ SSH “{key}” ของคุณ ผ่านการส่งต่อเอเจนต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlı olduğunuz bir sunucunun, ajan yönlendirmesi üzerinden, “{key}” SSH anahtarınızla {user} olarak oturum açmasına izin vermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дозволити серверу, до якого ви під’єднані, увійти через перенаправлення агента як {user} з вашим ключем SSH «{key}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cho phép một máy chủ mà bạn đang kết nối, thông qua chuyển tiếp agent, đăng nhập với tên {user} bằng khóa SSH “{key}” của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许你所连接的服务器通过代理转发，使用你的 SSH 密钥“{key}”以 {user} 身份登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許你所連線的伺服器透過代理程式轉送，使用你的 SSH 金鑰「{key}」以 {user} 身分登入"
+          }
+        }
+      }
+    },
+    "let a server you're connected to, through agent forwarding, use your SSH key “{key}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السماح لخادم تتصل به، عبر إعادة توجيه الوكيل، باستخدام مفتاح SSH «{key}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einem Server, mit dem du verbunden bist, über Agent-Weiterleitung erlauben, deinen SSH-Schlüssel „{key}“ zu verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, mediante el reenvío del agente, un servidor al que estás conectado use tu clave SSH “{key}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autoriser un serveur auquel vous êtes connecté, via le transfert d’agent, à utiliser votre clé SSH « {key} »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप जिस सर्वर से कनेक्ट हैं, उसे एजेंट फ़ॉरवर्डिंग के ज़रिए आपकी SSH कुंजी “{key}” इस्तेमाल करने देना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengizinkan server yang terhubung dengan Anda, melalui penerusan agen, memakai kunci SSH Anda “{key}”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "consentire, tramite l’inoltro dell’agente, a un server a cui sei connesso di usare la tua chiave SSH “{key}”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先のサーバーに、エージェント転送経由でのSSHキー「{key}」の使用を許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 서버가 에이전트 포워딩을 통해 SSH 키 “{key}”을(를) 사용하도록 허용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "een server waarmee je verbonden bent, via agent forwarding je SSH-sleutel “{key}” laten gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pozwolić serwerowi, z którym masz połączenie, użyć przez przekazywanie agenta Twojego klucza SSH „{key}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, pelo encaminhamento do agente, um servidor ao qual você está conectado use sua chave SSH “{key}”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que, através do encaminhamento do agente, um servidor ao qual está ligado use a sua chave SSH «{key}»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить серверу, к которому вы подключены, использовать через переадресацию агента ваш SSH-ключ «{key}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "låta en server som du är ansluten till, via agentvidarebefordran, använda din SSH-nyckel ”{key}”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้เซิร์ฟเวอร์ที่คุณเชื่อมต่ออยู่ ใช้คีย์ SSH “{key}” ของคุณ ผ่านการส่งต่อเอเจนต์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlı olduğunuz bir sunucunun, ajan yönlendirmesi üzerinden, “{key}” SSH anahtarınızı kullanmasına izin vermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дозволити серверу, до якого ви під’єднані, використати через перенаправлення агента ваш ключ SSH «{key}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cho phép một máy chủ mà bạn đang kết nối, thông qua chuyển tiếp agent, dùng khóa SSH “{key}” của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许你所连接的服务器通过代理转发，使用你的 SSH 密钥“{key}”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許你所連線的伺服器透過代理程式轉送，使用你的 SSH 金鑰「{key}」"
+          }
+        }
+      }
+    },
     "let {name} unlock {account} for 12 hours": {
       "extractionState": "manual",
       "localizations": {
@@ -158973,6 +162117,399 @@
           "stringUnit": {
             "state": "translated",
             "value": "允許 {name} 解鎖 {account} 12 小時"
+          }
+        }
+      }
+    },
+    "let {program} sign a Git commit or tag with your SSH key “{key}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منح {program} الإذن بتوقيع commit أو tag في Git باستخدام مفتاح SSH «{key}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} erlauben, einen Git-Commit oder -Tag mit deinem SSH-Schlüssel „{key}“ zu signieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} firme un commit o tag de Git con tu clave SSH “{key}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autoriser {program} à signer un commit ou un tag Git avec votre clé SSH « {key} »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} को आपकी SSH कुंजी “{key}” से Git कमिट या टैग पर हस्ताक्षर करने देना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengizinkan {program} menandatangani commit atau tag Git dengan kunci SSH Anda “{key}”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "consentire a {program} di firmare un commit o un tag Git con la tua chiave SSH “{key}”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}に、SSHキー「{key}」でGitのコミットまたはタグに署名することを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}이(가) SSH 키 “{key}”(으)로 Git 커밋이나 태그에 서명하도록 허용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} een Git-commit of -tag laten ondertekenen met je SSH-sleutel “{key}”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pozwolić {program} podpisać commit lub tag Gita Twoim kluczem SSH „{key}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} assine um commit ou uma tag do Git com sua chave SSH “{key}”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} assine um commit ou uma tag do Git com a sua chave SSH «{key}»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить {program} подписать коммит или тег Git вашим SSH-ключом «{key}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "låta {program} signera en Git-commit eller Git-tagg med din SSH-nyckel ”{key}”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้ {program} ลงลายเซ็นใน commit หรือ tag ของ Git ด้วยคีย์ SSH “{key}” ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} için “{key}” SSH anahtarınızla bir Git commit’ini ya da etiketini imzalama izni vermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дозволити {program} підписати коміт або тег Git вашим ключем SSH «{key}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cho phép {program} ký một commit hoặc tag Git bằng khóa SSH “{key}” của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 {program} 使用你的 SSH 密钥“{key}”为 Git 提交或标签签名"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 {program} 使用你的 SSH 金鑰「{key}」簽署 Git commit 或 tag"
+          }
+        }
+      }
+    },
+    "let {program} sign in as {user} with your SSH key “{key}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منح {program} الإذن بتسجيل الدخول باسم {user} باستخدام مفتاح SSH «{key}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} erlauben, sich als {user} mit deinem SSH-Schlüssel „{key}“ anzumelden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} inicie sesión como {user} con tu clave SSH “{key}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autoriser {program} à se connecter en tant que {user} avec votre clé SSH « {key} »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} को आपकी SSH कुंजी “{key}” से {user} के रूप में साइन इन करने देना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengizinkan {program} masuk sebagai {user} dengan kunci SSH Anda “{key}”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "consentire a {program} di accedere come {user} con la tua chiave SSH “{key}”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}に、SSHキー「{key}」を使って{user}としてサインインすることを許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}이(가) SSH 키 “{key}”을(를) 사용해 {user}(으)로 로그인하도록 허용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} laten inloggen als {user} met je SSH-sleutel “{key}”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pozwolić {program} zalogować się jako {user} Twoim kluczem SSH „{key}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} entre como {user} com sua chave SSH “{key}”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} inicie sessão como {user} com a sua chave SSH «{key}»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить {program} войти как {user} с вашим SSH-ключом «{key}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "låta {program} logga in som {user} med din SSH-nyckel ”{key}”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้ {program} ลงชื่อเข้าใช้เป็น {user} ด้วยคีย์ SSH “{key}” ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} için “{key}” SSH anahtarınızla {user} olarak oturum açma izni vermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дозволити {program} увійти як {user} з вашим ключем SSH «{key}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cho phép {program} đăng nhập với tên {user} bằng khóa SSH “{key}” của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 {program} 使用你的 SSH 密钥“{key}”以 {user} 身份登录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 {program} 使用你的 SSH 金鑰「{key}」以 {user} 身分登入"
+          }
+        }
+      }
+    },
+    "let {program} use your SSH key “{key}”": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منح {program} الإذن باستخدام مفتاح SSH «{key}»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} erlauben, deinen SSH-Schlüssel „{key}“ zu verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} use tu clave SSH “{key}”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "autoriser {program} à utiliser votre clé SSH « {key} »"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} को आपकी SSH कुंजी “{key}” इस्तेमाल करने देना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengizinkan {program} memakai kunci SSH Anda “{key}”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "consentire a {program} di usare la tua chiave SSH “{key}”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}にSSHキー「{key}」の使用を許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program}이(가) SSH 키 “{key}”을(를) 사용하도록 허용"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} je SSH-sleutel “{key}” laten gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pozwolić {program} użyć Twojego klucza SSH „{key}”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} use sua chave SSH “{key}”"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permitir que {program} use a sua chave SSH «{key}»"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "разрешить {program} использовать ваш SSH-ключ «{key}»"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "låta {program} använda din SSH-nyckel ”{key}”"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ให้ {program} ใช้คีย์ SSH “{key}” ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{program} için “{key}” SSH anahtarınızı kullanma izni vermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дозволити {program} використати ваш ключ SSH «{key}»"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cho phép {program} dùng khóa SSH “{key}” của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 {program} 使用你的 SSH 密钥“{key}”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 {program} 使用你的 SSH 金鑰「{key}」"
           }
         }
       }
@@ -161986,6 +165523,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器傳來的某些內容核對不符，所以沒有做任何變更"
+          }
+        }
+      }
+    },
+    "ssh, git and other programs can sign in with the SSH keys in your vaults. The private keys never leave Plaintext.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ ssh وgit والبرامج الأخرى تسجيل الدخول باستخدام مفاتيح SSH الموجودة في خزناتك. المفاتيح الخاصة لا تغادر Plaintext أبدًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git und andere Programme können sich mit den SSH-Schlüsseln in deinen Tresoren anmelden. Die privaten Schlüssel verlassen Plaintext nie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git y otros programas pueden iniciar sesión con las claves SSH de tus bóvedas. Las claves privadas nunca salen de Plaintext."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git et d’autres programmes peuvent se connecter avec les clés SSH de vos coffres. Les clés privées ne quittent jamais Plaintext."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git और दूसरे प्रोग्राम आपके वॉल्ट में मौजूद SSH कुंजियों से साइन इन कर सकते हैं। प्राइवेट कुंजियां कभी Plaintext से बाहर नहीं जातीं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git, dan program lain dapat masuk dengan kunci SSH di brankas Anda. Kunci privat tidak pernah keluar dari Plaintext."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git e altri programmi possono accedere con le chiavi SSH delle tue casseforti. Le chiavi private non lasciano mai Plaintext."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh、git、その他のプログラムが、保管庫にあるSSHキーでサインインできます。秘密鍵がPlaintextの外に出ることはありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git 및 다른 프로그램이 보관함에 있는 SSH 키로 로그인할 수 있어요. 개인 키는 절대 Plaintext를 벗어나지 않아요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git en andere programma’s kunnen inloggen met de SSH-sleutels in je kluizen. De privésleutels verlaten Plaintext nooit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git i inne programy mogą logować się kluczami SSH z Twoich sejfów. Klucze prywatne nigdy nie opuszczają Plaintext."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git e outros programas podem entrar com as chaves SSH dos seus cofres. As chaves privadas nunca saem do Plaintext."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git e outros programas podem iniciar sessão com as chaves SSH dos seus cofres. As chaves privadas nunca saem do Plaintext."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git и другие программы могут входить с SSH-ключами из ваших сейфов. Закрытые ключи никогда не покидают Plaintext."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git och andra program kan logga in med SSH-nycklarna i dina valv. De privata nycklarna lämnar aldrig Plaintext."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git และโปรแกรมอื่นๆ ลงชื่อเข้าใช้ด้วยคีย์ SSH ในตู้นิรภัยของคุณได้ คีย์ส่วนตัวไม่ออกจาก Plaintext เลย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git ve diğer programlar kasalarınızdaki SSH anahtarlarıyla oturum açabilir. Özel anahtarlar Plaintext’ten asla çıkmaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git та інші програми можуть входити з ключами SSH із ваших сейфів. Приватні ключі ніколи не залишають Plaintext."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh, git và các chương trình khác có thể đăng nhập bằng các khóa SSH trong kho của bạn. Khóa riêng tư không bao giờ rời khỏi Plaintext."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh、git 和其他程序可以使用你保险库中的 SSH 密钥登录。私钥绝不会离开 Plaintext。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ssh、git 和其他程式可以使用你保險庫中的 SSH 金鑰登入。私密金鑰絕不會離開 Plaintext。"
           }
         }
       }
@@ -178253,6 +181921,137 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "{on} of {all} on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} من {all} قيد التفعيل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} von {all} aktiv"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} de {all} activadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} sur {all} activées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{all} में से {on} चालू"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} dari {all} aktif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} di {all} attive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{all}個中{on}個がオン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{all}개 중 {on}개 켜짐"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} van {all} aan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włączone: {on} z {all}"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} de {all} ativadas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} de {all} ativadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включено: {on} из {all}"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on} av {all} aktiverade"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ {on} จาก {all}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{on}/{all} açık"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнено: {on} із {all}"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang bật {on}/{all}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启 {on} 个，共 {all} 个"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟 {on} 個，共 {all} 個"
           }
         }
       }

@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">مفتاح أمان لتسجيل الدخول</h3>
 <p>يجعل <code>plaintext signin-key add NAME</code> مفتاح الأمان الموصول شرطًا لتسجيل الدخول إلى حسابك على جهاز جديد، إضافةً إلى كلمة مرورك ومفتاحك السري، فلا تكفي كلمة المرور والمفتاح السري المسروقان. ويعرض عشرة رموز استرداد مرة واحدة، ينبغي أن تحفظها بعيدًا عن مفاتيحك. يطلب سطر الأوامر والإضافة والتطبيقات مفتاح الأمان بأنفسها. وحين يتعذر ذلك على أحدها، يفتح صفحة على خادمك تطلب مفتاح الأمان في المتصفح، ولا ينبغي أن توافق هناك إلا على تسجيل دخول بدأته أنت للتو. ويوقف <code>plaintext signin-key direct-only on</code> تلك الصفحة لحسابك. ولا يتغير التشفير: فمفتاح الأمان يحرس من يحصل على جلسة، ولا يحرس مفاتيح الخزنات أبدًا.</p>
 
+<h2 id="ssh">مفاتيح SSH دون تطبيق لسطح المكتب</h2>
+<p>يمكن لتطبيقات Mac وWindows وLinux أن تكون <a href="/ar/docs/apps/#ssh">وكيل SSH لديك</a>. وعلى كمبيوتر Mac أو Linux ليس عليه التطبيق، يؤدي <code>plaintext ssh-agent</code> المهمة نفسها من الطرفية. فهو يطبع السطر الذي يوجّه الصدفة إليه، ويسأل في طرفيته الخاصة قبل استخدام أي مفتاح، ويتوقف عندما تضغط Ctrl+C أو تُقفل جلستك.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>على خادم أو في CI، شغّله باستخدام <a href="/ar/docs/agents/">مفتاح وكيل</a> مع <code>--approve never</code>. عندئذٍ لا يقدّم إلا المفاتيح الموجودة في الخزنات التي يُسمح لذلك الوكيل باستخدام الأسرار فيها، ويظهر كل توقيع في نشاط الوكيل.</p>
+
 <h2 id="secrets">إبقاء الأسرار خارج الوسائط</h2>
 <p>حين تُستخدم <code>--password</code> و<code>--totp</code> و<code>--concealed LABEL</code> دون قيمة، تطلب السر، أو تقرأ سطرًا واحدًا لكلٍّ منها بهذا الترتيب حين يكون الإدخال القياسي موصولًا بأنبوب، لأن مستخدمي الحاسوب الآخرين يستطيعون رؤية وسائط الأوامر.</p>
 <p>يخفي <code>add --conceal-notes</code> أو <code>edit --conceal-notes</code> ملاحظات العنصر إلى أن تُكشف، كما تفعل التطبيقات مع ملاحظة آمنة لا تريدها على الشاشة. بعد ذلك لا يطبعها <code>get</code>، ولا مع <code>--json</code> أيضًا، إلا مع <code>--reveal</code>، بينما يطلبها <code>get ITEM --field notes</code> صراحةً، ويعيد <code>--no-conceal-notes</code> إظهارها كالمعتاد.</p>

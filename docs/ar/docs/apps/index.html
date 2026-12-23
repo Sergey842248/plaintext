@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>يحتفظ تطبيق Android بالجلسات خلف بصمة إصبع أو وجه قوية في Android Keystore، مستخدمًا StrongBox حين يتوفر في الهاتف. ويملأ بيانات تسجيل الدخول عبر خدمة الملء التلقائي في Android، ويقدّم على Android 14 والإصدارات الأحدث مفاتيح المرور عبر Credential Manager. وتتيح الإعدادات أيضًا الاستيراد من تطبيق آخر عبر Credential Exchange، الذي ينقل مفاتيح المرور أيضًا.</p>
 
+<h2 id="ssh">مفاتيح SSH لـ ssh وGit</h2>
+<p>يمكن لتطبيقات Mac وWindows وLinux أن تكون وكيل SSH لديك، فيسجّل <code>ssh</code> و<code>git</code> والبرامج الأخرى الدخول بمفاتيح SSH المحفوظة في خزناتك. المفاتيح الخاصة لا تغادر Plaintext أبدًا: لا يحصل البرنامج إلا على توقيع، ويسألك Plaintext قبل أن ينشئه. فعّل ذلك في الإعدادات ضمن «وكيل SSH»، حيث تجد الأسطر أدناه جاهزة للنسخ في <em>إعداد ssh وgit</em>.</p>
+<h3 id="ssh-mac">على Mac</h3>
+<p>ضع هذا في <code>~/.ssh/config</code>، وهو يشمل <code>ssh</code> و<code>git</code> معًا:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>توقيع commit في Git وبعض البرامج الأخرى لا يعتمدان إلا على <code>SSH_AUTH_SOCK</code>، لذا أضف هذا إلى <code>~/.zshrc</code> أيضًا:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">على Linux</h3>
+<p>الأسطر هي نفسها، لكن بمسار المقبس على جهازك، وهو ما تعرضه الإعدادات. عادةً ما يكون <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>، ولتطبيق Flatpak مساره الخاص. وتكون الأولوية لـ <code>IdentityAgent</code> على أي وكيل بدأته بيئة سطح المكتب لديك من قبل، مثل وكيل GNOME Keyring.</p>
+<h3 id="ssh-windows">على Windows</h3>
+<p>يعثر <code>ssh</code> المضمّن في Windows على Plaintext من تلقاء نفسه. إذا ذكرت الإعدادات أن وكيل SSH آخر قيد التشغيل، فافتح «الخدمات»، وأوقف OpenSSH Authentication Agent، واضبط «نوع بدء التشغيل» له على «معطل». ويأتي Git for Windows بنسخة <code>ssh</code> خاصة به لا يمكنها الوصول إلى Plaintext، لذا اجعل Git يستخدم النسخة المضمّنة في Windows، لتسجيل الدخول ولتوقيع commit:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>في WSL، استخدم <code>ssh</code> من Windows أيضًا:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">متى يسأل، وأي المفاتيح يمكن استخدامها</h3>
+<ul>
+<li>يمكن أن يسأل Plaintext في كل مرة يُستخدم فيها مفتاح، أو مرة لكل مفتاح حتى يُقفل، أو ألا يسأل أبدًا. ويذكر السؤال اسم المفتاح والبرنامج الذي يريده والمستخدم الذي يسجّل الدخول باسمه.</li>
+<li>عندما تتصل مع إعادة توجيه الوكيل (<code>ssh -A</code>)، يمكن للخادم أن يطلب تواقيع أيضًا. يسألك Plaintext دائمًا عن هذه الطلبات ويوضح مصدرها، ما دمت تستخدم OpenSSH 8.9 أو أحدث.</li>
+<li>كثيرًا ما تقطع الخوادم الاتصال بعد نحو ستة مفاتيح، لذا أوقف المفاتيح التي لا تستخدمها على هذا الكمبيوتر.</li>
+<li>تعمل مفاتيح Ed25519 وECDSA، ومفاتيح RSA التي لا تقل عن 2,048 بت. أما المفتاح المحمي بعبارة مرور فلا يعمل، وتذكر الإعدادات ذلك بجانبه. يزيل <code>ssh-keygen -p -f FILE</code> عبارة المرور من نسخة من المفتاح، ويمكنك حذفها بعد أن يصبح المفتاح في خزنتك.</li>
+<li>إذا كان Plaintext مقفلًا، تنفتح نافذته لتفتح قفله، وينتظر <code>ssh</code> ذلك. وإذا لم يكن Plaintext قيد التشغيل، يتابع <code>ssh</code> من دونه.</li>
+</ul>
+<h3 id="ssh-commits">توقيع commit في Git</h3>
+<p>انسخ المفتاح العام من الإعدادات وأعطه لـ Git، الذي يطلب بعد ذلك من Plaintext توقيع كل commit وtag. وتضع GitHub وGitLab وForgejo عليها علامة «تم التحقق» بمجرد أن تضيف المفتاح نفسه إلى حسابك هناك كمفتاح توقيع.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">ميزات الاستخدام اليومي</h2>
 <ul>
 <li>المحذوفة مؤخرًا، التي تحتفظ بالعناصر المحذوفة 30 يومًا قبل أن تحذفها مزامنة أي محرّر نهائيًا، وأرشيف للعناصر التي تريد إبعادها عن طريقك.</li>

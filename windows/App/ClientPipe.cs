@@ -44,20 +44,21 @@ sealed class ClientPipe : IClientPrompts
         var pipe = new ClientPipe(window);
         try { Register(); }
         catch (Exception) { /* a locked file or a policy-locked key: the extension then just doesn't find the host */ }
-        _ = Task.Run(pipe.Listen);
+        _ = Task.Run(() => Serve($"{HostName}-{WindowsIdentity.GetCurrent().User!.Value}", pipe.Talk));
         return pipe;
     }
 
-    async Task Listen()
+    /// <summary>Listen on the pipe called <paramref name="name"/> until <paramref name="stop"/>, and give each client to
+    /// <paramref name="talk"/>. <paramref name="held"/> hears whether the name is the app's.</summary>
+    internal static async Task Serve(string name, Func<NamedPipeServerStream, Task> talk, Action<bool>? held = null, CancellationToken stop = default)
     {
-        var name = $"{HostName}-{WindowsIdentity.GetCurrent().User!.Value}";
         // The first instance must be the pipe's first: one that someone else (another Windows user) made first would
         // let them in. An instance of the app's is always open from then on, so the name stays the app's: a connected
         // one is answered (and so maybe closed, when its client has left already) only once the next one listens.
         var first = true;
         NamedPipeServerStream? failed = null; // kept until its replacement holds the name
         NamedPipeServerStream? taken = null; // connected, and kept unanswered until its replacement holds the name
-        while (true)
+        while (!stop.IsCancellationRequested)
         {
             NamedPipeServerStream server;
             try { server = Create(name, first); }
@@ -68,20 +69,25 @@ sealed class ClientPipe : IClientPrompts
                 failed?.Dispose();
                 failed = null;
                 first = true;
-                if (taken != null) _ = Talk(taken);
+                if (taken != null) _ = talk(taken);
                 taken = null;
-                await Task.Delay(TimeSpan.FromSeconds(5));
+                held?.Invoke(false);
+                try { await Task.Delay(TimeSpan.FromSeconds(5), stop); }
+                catch (OperationCanceledException) { }
                 continue;
             }
             failed?.Dispose();
             failed = null;
             first = false;
-            if (taken != null) _ = Talk(taken);
+            if (taken != null) _ = talk(taken);
             taken = null;
-            try { await server.WaitForConnectionAsync(); }
+            held?.Invoke(true);
+            try { await server.WaitForConnectionAsync(stop); }
             catch (Exception) { failed = server; continue; } // a client that left before it was taken
             taken = server;
         }
+        failed?.Dispose();
+        taken?.Dispose();
     }
 
     /// <summary>
@@ -165,8 +171,12 @@ sealed class ClientPipe : IClientPrompts
     /// <summary>The window was in the notification area when a request brought it up: it goes back there once answered.</summary>
     bool fromTray;
 
+    /// <summary>The window the person was in when a request brought Plaintext's up, for <see cref="Done"/>.</summary>
+    nint before;
+
     void Up()
     {
+        if (!Native.OursInFront()) before = Native.GetForegroundWindow();
         if (!window.AppWindow.IsVisible) fromTray = true;
         window.Raise();
     }
@@ -174,6 +184,7 @@ sealed class ClientPipe : IClientPrompts
     /// <summary>Hidden again rather than left for the person to close, which can lock Plaintext and the browser with it (Lock when the window closes).</summary>
     void Down()
     {
+        before = 0;
         if (!fromTray) return;
         fromTray = false;
         window.AppWindow.Hide();
@@ -183,7 +194,17 @@ sealed class ClientPipe : IClientPrompts
 
     public void ShowUnlock() => Up();
 
-    public void KeepShown() => fromTray = false;
+    public void KeepShown() => (fromTray, before) = (false, 0);
+
+    public void Done()
+    {
+        var back = before;
+        Down();
+        if (back == 0) return;
+        if (Native.OursInFront()) Native.SetForegroundWindow(back);
+        // Shown above it without the keyboard (MainWindow.Raise): behind it again.
+        else if (Native.GetForegroundWindow() == back) Native.PutAfter(window.Hwnd, back);
+    }
 
     public async Task<bool> Pair(string name, string code)
     {
@@ -223,23 +244,25 @@ sealed class ClientPipe : IClientPrompts
 
     public async Task<bool> Allow(string message)
     {
-        Up();
-        try
-        {
-            if (window.Model.HelloAvailable) return await window.Model.Verify(message);
-            // No Windows Hello on this PC: the app asks itself, in its own window.
-            if (Root == null) return false;
-            return await Answered(new ContentDialog
-            {
-                XamlRoot = Root,
-                Title = message,
-                PrimaryButtonText = L("Allow"),
-                CloseButtonText = L("Don't allow"),
-
-                DefaultButton = ContentDialogButton.Close,
-            }.Localized());
-        }
+        try { return await Ask(message, null); }
         finally { Down(); }
+    }
+
+    public async Task<bool> Ask(string message, string? detail)
+    {
+        Up();
+        if (window.Model.HelloAvailable) return await window.Model.Verify(detail == null ? message : $"{message}\n\n{detail}");
+        // No Windows Hello on this PC: the app asks itself, in its own window.
+        if (Root == null) return false;
+        return await Answered(new ContentDialog
+        {
+            XamlRoot = Root,
+            Title = message,
+            Content = detail == null ? null : T(detail),
+            PrimaryButtonText = L("Allow"),
+            CloseButtonText = L("Don't allow"),
+            DefaultButton = ContentDialogButton.Close,
+        }.Localized());
     }
 
     // ----- Registration -----

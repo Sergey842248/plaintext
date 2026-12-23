@@ -161,6 +161,11 @@ static class Native
     public static uint MessageBoxRtl => L10n.Rtl ? 0x100000u | 0x80000u : 0;
 
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+
+    public const nint TopMost = -1, NoTopMost = -2;
+    /// <summary>Puts <paramref name="h"/> right behind <paramref name="after"/>, where and as big as it is, without the keyboard.</summary>
+    public static void PutAfter(IntPtr h, IntPtr after) => SetWindowPos(h, after, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010); // NOSIZE, NOMOVE, NOACTIVATE
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder text, int max);

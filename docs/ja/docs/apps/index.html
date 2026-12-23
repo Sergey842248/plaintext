@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Androidアプリは、Android Keystoreで強力な指紋認証か顔認証の背後にセッションを保持し、スマートフォンが対応していればStrongBoxを使います。ログインはAndroidの自動入力サービスで入力し、Android 14以降ではCredential Manager経由でパスキーを提供します。設定からCredential Exchangeでほかのアプリからインポートすることもでき、パスキーも一緒に引き継げます。</p>
 
+<h2 id="ssh">sshとGitで使うSSHキー</h2>
+<p>Mac、Windows、LinuxのアプリはSSHエージェントになり、<code>ssh</code>や<code>git</code>などのプログラムが、保管庫に保存したSSHキーでサインインできます。秘密鍵がPlaintextの外に出ることはありません。プログラムが受け取るのは署名だけで、Plaintextは署名する前に確認を求めます。設定の「SSHエージェント」でオンにしてください。そこの<em>sshとgitを設定</em>に、以下の行がコピーできる形で用意されています。</p>
+<h3 id="ssh-mac">Macの場合</h3>
+<p>次の内容を<code>~/.ssh/config</code>に書きます。これで<code>ssh</code>と<code>git</code>の両方に対応できます：</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Gitのコミットへの署名と一部のプログラムは<code>SSH_AUTH_SOCK</code>しか参照しないため、<code>~/.zshrc</code>にも次の行を追加します：</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Linuxの場合</h3>
+<p>書く行は同じで、ソケットのパスだけがお使いのコンピューターのものになります。パスは設定に表示されます。通常は<code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>で、Flatpak版アプリのパスは別です。GNOME Keyringのエージェントなど、デスクトップ環境がすでに起動しているエージェントよりも<code>IdentityAgent</code>が優先されます。</p>
+<h3 id="ssh-windows">Windowsの場合</h3>
+<p>Windows標準の<code>ssh</code>は、自動的にPlaintextを見つけます。別のSSHエージェントが実行中だと設定に表示された場合は、「サービス」を開いてOpenSSH Authentication Agentを停止し、「スタートアップの種類」を「無効」にしてください。Git for Windowsに付属する独自の<code>ssh</code>はPlaintextに接続できないため、サインインにもコミットへの署名にもWindows標準のものを使うようGitに指定します：</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>WSLでも、Windowsの<code>ssh</code>を使います：</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">確認のタイミングと使えるキー</h3>
+<ul>
+<li>Plaintextが確認するタイミングは、キーを使うたび、ロックされるまでキーごとに1回、確認しない、の中から選べます。確認画面には、キーの名前、それを求めているプログラム、サインインするユーザーが表示されます。</li>
+<li>エージェント転送（<code>ssh -A</code>）で接続すると、サーバー側からも署名を求めることができます。OpenSSH 8.9以降を使っていれば、Plaintextはそうした要求について常に確認し、どこから来たものかを示します。</li>
+<li>サーバーは、キーを6個ほど試すと接続を切ることがよくあります。このコンピューターで使わないキーはオフにしてください。</li>
+<li>使えるのは、Ed25519、ECDSA、および2,048ビット以上のRSAのキーです。パスフレーズ付きのキーは使えず、設定ではそのキーの横にその旨が表示されます。<code>ssh-keygen -p -f FILE</code>でキーのコピーからパスフレーズを外せます。そのコピーは、キーを保管庫に入れたら削除してかまいません。</li>
+<li>Plaintextがロックされている場合は、ロックを解除できるようにウィンドウが開き、<code>ssh</code>はそれを待ちます。Plaintextが起動していない場合、<code>ssh</code>はPlaintextなしで処理を続けます。</li>
+</ul>
+<h3 id="ssh-commits">Gitのコミットに署名する</h3>
+<p>設定から公開鍵をコピーしてGitに登録すると、Gitはコミットやタグのたびに、Plaintextに署名を求めます。同じキーをGitHub、GitLab、Forgejoのアカウントに署名用のキーとして追加すると、コミットやタグに検証済みと表示されます。</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">日常的な機能</h2>
 <ul>
 <li>最近削除した項目では、削除したアイテムを30日間保持し、その後、各編集者の同期によって完全に削除されます。目の前から片付けておきたいアイテムのためのアーカイブもあります。</li>

@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">用安全金鑰登入</h3>
 <p><code>plaintext signin-key add NAME</code> 會讓目前插著的金鑰成為在新裝置上登入你的帳號時，除了密碼和秘密金鑰之外還必須使用的金鑰，所以光有被偷走的密碼和秘密金鑰並不足夠。它會顯示一次十組復原碼，請把它們和你的金鑰分開保管。命令列、擴充功能和應用程式都會自己向金鑰發出要求。無法這麼做時，它們會開啟你伺服器上的一個頁面，在瀏覽器中向金鑰發出要求，而你只應該在那裡核准你自己剛剛發起的登入。<code>plaintext signin-key direct-only on</code> 會為你的帳號關閉那個頁面。加密方式不會改變：金鑰保護的是誰能取得工作階段，絕不是保險庫金鑰。</p>
 
+<h2 id="ssh">不使用桌面應用程式的 SSH 金鑰</h2>
+<p>Mac、Windows 和 Linux 應用程式可以當作<a href="/zh-hant/docs/apps/#ssh">你的 SSH 代理程式</a>。在沒有安裝應用程式的 Mac 或 Linux 電腦上，<code>plaintext ssh-agent</code> 可以在終端機中做同樣的事。它會印出一行指令，讓你的 shell 指向它；在使用金鑰前，它會在自己的終端機中詢問；當你按下 Ctrl+C 或工作階段鎖定時，它就會停止。</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>在伺服器上或 CI 中，請搭配<a href="/zh-hant/docs/agents/">代理程式金鑰</a>和 <code>--approve never</code> 執行。這樣，它只會提供該代理程式可以使用機密資料的那些保險庫中的金鑰，而且每次簽章都會顯示在該代理程式的活動中。</p>
+
 <h2 id="secrets">不把機密放進參數</h2>
 <p>不帶值的 <code>--password</code>、<code>--totp</code> 和 <code>--concealed LABEL</code> 會要求你輸入機密；若 stdin 是管線輸入，則會依序各讀取一行，因為電腦上的其他使用者可以看到指令的參數。</p>
 <p><code>add --conceal-notes</code> 或 <code>edit --conceal-notes</code> 會把項目的備註隱藏起來，直到顯示為止，就像應用程式對你不想顯示在螢幕上的安全筆記所做的一樣。之後，<code>get</code> 只有在加上 <code>--reveal</code> 時才會印出備註（使用 <code>--json</code> 時也一樣），而 <code>get ITEM --field notes</code> 則會直接要求取得備註，<code>--no-conceal-notes</code> 會讓備註恢復正常顯示。</p>

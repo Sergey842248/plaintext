@@ -22,7 +22,7 @@ set --
 for t in $targets; do set -- "$@" --target "$t"; done
 # The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (its "Logo
 # credits" build phase), whose credits Font Awesome's CC BY asks for.
-$cargo build --locked -p plaintext-ffi --lib --features plaintext-ffi/brands --profile "$profile" "$@" # all targets in one go, built side by side
+$cargo build --locked -p plaintext-ffi --lib --features plaintext-ffi/brands,plaintext-ffi/ssh --profile "$profile" "$@" # all targets in one go, built side by side
 
 out=apple/Generated
 rm -rf apple/PlaintextFFI.xcframework

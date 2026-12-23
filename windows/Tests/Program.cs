@@ -317,6 +317,55 @@ Check(Err(Ask(new { action = "status", client = chrome })) == "unpaired" && clie
 Check(Ask(new { action = "unpair", client = cli })["ok"]!.GetValue<bool>() && clients.Paired.Count == 0, "a program can unpair itself");
 await m.UnlockWithHello();
 
+// ----- The SSH agent: the pipe's side is App/SshPipe.cs; what goes over it, the questions and the settings are here -----
+using (var ec = ECDsa.Create(ECCurve.NamedCurves.nistP256))
+{
+    var template = Ffi.ItemTemplate("ssh_key");
+    var sshId = m.Core.PutItem(acct, vault, null, template with { Title = "GitHub", Sections = [.. template.Sections.Select(x => x with { Fields = [.. x.Fields.Select(f => f.Kind == "ssh_key" ? f with { Value = ec.ExportPkcs8PrivateKeyPem() } : f)] })] });
+    var sshKey = m.Core.SshKeys().Single();
+    Check(sshKey is { Title: "GitHub", Algorithm: "ECDSA P-256", Problem: null } && sshKey.PublicKey.StartsWith("ecdsa-sha2-nistp256 "), "Settings lists the vault's SSH key");
+    var ssh = new SshService(m, clients, a => { _ = Task.Run(a); return true; });
+    ssh.Apply();
+    Check(ssh.Agent == null, "the SSH agent is off until turned on");
+    ssh.Turn(true);
+    static byte[] Str(byte[] b) => [(byte)(b.Length >> 24), (byte)(b.Length >> 16), (byte)(b.Length >> 8), (byte)b.Length, .. b];
+    var blob = Convert.FromBase64String(sshKey.PublicKey.Split(' ')[1]);
+    // As ssh signs in: the session, then a request for the user "git".
+    byte[] signIn = [.. Str(new byte[32]), 50, .. Str("git"u8.ToArray()), .. Str("ssh-connection"u8.ToArray()), .. Str("publickey"u8.ToArray()), 1, .. Str("ecdsa-sha2-nistp256"u8.ToArray()), .. Str(blob)];
+    byte[] sign = [13, .. Str(blob), .. Str(signIn), 0, 0, 0, 0];
+    using var one = ssh.Agent!.Client("ssh");
+    var ids = one.Answer([11]);
+    Check(ids[0] == 12 && ids[4] == 1 && ids.AsSpan().IndexOf(blob) > 0, "a client sees the key");
+    var (askedSsh, left) = (prompts.Asked.Count, prompts.Left);
+    Check(one.Answer(sign)[0] == 14 && prompts.Asked[^1] == "Let ssh sign in as git with your SSH key “GitHub”?", "it signs once the person allows it, told who for");
+    Check(SshService.Question(new SshAsk("", "GitHub", "git", null, false)) == "Sign in as git with your SSH key “GitHub”?", "without the program's name when Windows doesn't say it");
+    await Until(() => prompts.Left > left, "and then the window goes back");
+    prompts.Yes = false;
+    Check(one.Answer(sign).SequenceEqual(new byte[] { 5 }) && prompts.Asked.Count == askedSsh + 2, "a no gets no signature");
+    prompts.Yes = true;
+    await ssh.Choose(c => c with { Approval = "once" });
+    one.Answer(sign);
+    Check(one.Answer(sign)[0] == 14 && prompts.Asked.Count == askedSsh + 3, "Once per key asks once");
+    m.Store.SetRaw("sshAgent", JsonSerializer.Serialize(ssh.Choices with { Approval = "never" }));
+    ssh.Apply();
+    Check(one.Answer(sign)[0] == 14 && prompts.Asked.Count == askedSsh + 4, "Never, written to plaintext.json by another program, still asks");
+    await ssh.Choose(c => c with { Approval = "never" });
+    Check(one.Answer(sign)[0] == 14 && prompts.Asked.Count == askedSsh + 4, "chosen in Settings, it doesn't");
+    // What a server asks for through a forwarded connection.
+    Check(one.Answer([27, .. Str("session-bind@openssh.com"u8.ToArray()), .. Str(blob), .. Str([1]), .. Str([1]), 1])[0] == 6 && one.Answer(sign)[0] == 14 && prompts.Asked[^1].Contains("through agent forwarding"), "but what a server asks for always does, and says so");
+    await ssh.Choose(c => c with { Off = [sshKey.Fingerprint] });
+    Check(one.Answer([11]).SequenceEqual(new byte[] { 12, 0, 0, 0, 0 }) && one.Answer(sign)[0] == 5, "a key turned off isn't offered, nor used");
+    await ssh.Choose(c => c with { Off = [] });
+    m.Lock();
+    var shownSsh = prompts.Shown;
+    Check(one.Answer([11]).SequenceEqual(new byte[] { 12, 0, 0, 0, 0 }) && prompts.Shown == shownSsh + 1, "locked, it brings up the window to unlock, and lists nothing if nobody does");
+    await m.UnlockWithHello();
+    ssh.Turn(false);
+    Check(ssh.Agent == null && ssh.Choices is { Approval: "", Sig: "" } && one.Answer(sign)[0] == 5, "off, a client still connected gets nothing");
+    m.Core.TrashItem(acct, vault, sshId);
+    m.Core.PurgeItem(acct, vault, sshId);
+}
+
 // ----- The Emergency Kit in Settings asks Windows Hello first, as Show the code does -----
 hello.Refuse = true;
 Check(!await m.ConfirmKit(), "Windows Hello saying no gives no kit");
@@ -1156,6 +1205,9 @@ sealed class FakePrompts : IClientPrompts
     /// <summary>What happens while the prompt is up.</summary>
     public Action? During;
     public Task<bool> Allow(string message) { Asked.Add(message); During?.Invoke(); return Task.FromResult(Yes); }
+    public Task<bool> Ask(string message, string? detail) => Allow(detail == null ? message : $"{message} {detail}");
+    public void Done() => Left++;
+    public int Left;
     public void ShowUnlock() => Shown++;
     public void KeepShown() { }
 }

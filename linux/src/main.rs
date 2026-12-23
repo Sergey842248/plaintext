@@ -24,6 +24,7 @@ mod settings;
 mod shortcut;
 mod signin_keys;
 mod sharing;
+mod ssh;
 mod store;
 mod team;
 mod tray;
@@ -294,6 +295,7 @@ fn build(app: &adw::Application) {
     });
     watch_screen_lock(&model);
     native::serve(&model, &window);
+    ssh::start(&model, &window);
     {
         let (q, w, m, qt, t, m2) = (quick.clone(), window.downgrade(), model.clone(), quitting.clone(), tray.clone(), model.clone());
         glib::spawn_future_local(async move {

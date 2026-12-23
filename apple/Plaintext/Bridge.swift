@@ -35,7 +35,7 @@ final class Bridge: ObservableObject {
     @Published private(set) var paired: [PairedClient] = []
     private weak var model: AppModel?
     /// One prompt at a time.
-    private var asking = false
+    private(set) var asking = false
     /// The keychain answered for the paired list; until it does, requests are refused and nothing is saved over it.
     private var pairedRead = false
     /// Pairings whose prompt is up, by id: the person's answer, which `pairWait` waits for.
@@ -70,8 +70,8 @@ final class Bridge: ObservableObject {
 
     /// Answer the host and the CLI for as long as the app runs.
     func start(_ model: AppModel) {
+        self.model = model // the SSH agent's questions need it too, wherever this listens
         guard listener == nil, let path = Bridge.socketPath() else { return }
-        self.model = model
         listener = BridgeListener.open(path: path) { [weak self] msg in await self?.reply(to: msg) ?? Data() }
         if listener != nil { Manifests.install() }
     }
@@ -132,14 +132,14 @@ final class Bridge: ObservableObject {
         return Data(bytes: &len, count: 4) + body
     }
 
-    private var appUnlocked: Bool {
+    var appUnlocked: Bool {
         guard let m = model else { return false }
         // Overdue (with its window closed, the idle timer may have napped): it locks now instead of filling.
         Activity.check()
         return !m.locked && !m.onboarding && !m.known.isEmpty
     }
 
-    private var lockGen: Int { model?.lockGen ?? -1 }
+    var lockGen: Int { model?.lockGen ?? -1 }
 
     /// A paired browser reads the vaults whenever the app is unlocked. It used to need a prompt of its own after the
     /// app's unlock (Touch ID again, right after the one that unlocked the app); but that guarded nothing the pairing
@@ -275,7 +275,7 @@ final class Bridge: ObservableObject {
     }
 
     /// The app unlocked, after bringing up its window if it's locked; the lock generation it's unlocked in.
-    private func waitUnlocked() async throws -> Int {
+    func waitUnlocked() async throws -> Int {
         if !appUnlocked {
             Bridge.showApp()
             let until = Date().addingTimeInterval(Bridge.wait)
@@ -299,8 +299,8 @@ final class Bridge: ObservableObject {
     private var locksAtOnce: Bool { UserDefaults.standard.integer(forKey: Prefs.autoLockMinutes) == 0 }
 
     /// Ask the person with the system's prompt, unless `done` already holds once it's this question's turn; then
-    /// check the app hasn't locked meanwhile.
-    private func allowed(_ reason: String, gen: Int, done: () -> Bool = { false }) async throws {
+    /// check the app hasn't locked meanwhile. Without `front`, over whatever app the person is in.
+    func allowed(_ reason: String, gen: Int, front: Bool = true, done: () -> Bool = { false }) async throws {
         try await turn()
         defer { asking = false }
         guard appUnlocked, lockGen == gen else { throw Fail.lockedMeanwhile }
@@ -309,7 +309,7 @@ final class Bridge: ObservableObject {
             // Restored, not cleared: a security key's approval page may have set it too (while the app is still away).
             let wasExternal = model?.external ?? false
             model?.external = true
-            let ok = await prompts.allow(reason: reason, valid: { [weak self] in self?.appUnlocked == true && self?.lockGen == gen })
+            let ok = await prompts.allow(reason: reason, front: front, valid: { [weak self] in self?.appUnlocked == true && self?.lockGen == gen })
             model?.external = wasExternal && !NSApp.isActive
             guard ok else {
                 let fail = appUnlocked && lockGen == gen ? Fail("refused", "Plaintext didn't allow it.") : Fail.lockedMeanwhile
@@ -322,7 +322,7 @@ final class Bridge: ObservableObject {
 
     /// With "Immediately", a prompt that ends with the app left for another app locks it, as leaving would have
     /// (`external` kept it open meanwhile); not while a security key's approval page has the app away.
-    private func lockIfLeft() {
+    func lockIfLeft() {
         if locksAtOnce && appUnlocked && !NSApp.isActive && model?.external != true { model?.lock() }
     }
 
@@ -431,8 +431,8 @@ struct PairedClient: Codable, Equatable, Identifiable {
 protocol BridgePrompts {
     /// Pair with `name` showing `code`? Closes as a no once `valid` turns false or after `Bridge.wait`.
     func pair(name: String, code: String, valid: @escaping () -> Bool) async -> Bool
-    /// The system's prompt (Touch ID, an Apple Watch or the Mac's password) to `reason`.
-    func allow(reason: String, valid: @escaping () -> Bool) async -> Bool
+    /// The system's prompt (Touch ID, an Apple Watch or the Mac's password) to `reason`, with the app's window up first if `front`.
+    func allow(reason: String, front: Bool, valid: @escaping () -> Bool) async -> Bool
 }
 
 @MainActor
@@ -444,8 +444,8 @@ struct SystemPrompts: BridgePrompts {
             ok: t("Pair"), cancel: t("Don't Pair"), valid: valid)
     }
 
-    func allow(reason: String, valid: @escaping () -> Bool) async -> Bool {
-        Bridge.showApp()
+    func allow(reason: String, front: Bool, valid: @escaping () -> Bool) async -> Bool {
+        if front { Bridge.showApp() }
         let ctx = LAContext()
         let watch = Task { @MainActor in
             let until = Date().addingTimeInterval(Bridge.wait)

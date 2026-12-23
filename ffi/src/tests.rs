@@ -3535,3 +3535,162 @@ fn save_across_lock_existing(after: impl FnOnce(&PlaintextApp, &str, &UnlockData
     drop(acct);
     (saved, alice, dir, a, personal, id, unlock, url)
 }
+
+/// The SSH agent over its socket: which keys it offers, when it asks, and what a lock ends.
+#[cfg(all(feature = "ssh", unix))]
+#[test]
+fn ssh_agent_asks() {
+    use crate::ssh_agent::*;
+    use std::io::{Read, Write};
+    use std::os::unix::{fs::PermissionsExt, net::UnixStream};
+    /// Answers as the test says, and keeps what it was asked.
+    #[derive(Default)]
+    struct Person {
+        app: Mutex<Option<std::sync::Weak<PlaintextApp>>>,
+        no: std::sync::atomic::AtomicBool,
+        lock_meanwhile: std::sync::atomic::AtomicBool,
+        asked: Mutex<Vec<SshAsk>>,
+    }
+    struct Prompts(Arc<Person>);
+    impl SshPrompts for Prompts {
+        fn unlock(&self) -> bool {
+            self.0.app.lock().unwrap().as_ref().unwrap().upgrade().unwrap().is_unlocked()
+        }
+        fn allow(&self, ask: SshAsk) -> bool {
+            self.0.asked.lock().unwrap().push(ask);
+            if self.0.lock_meanwhile.load(std::sync::atomic::Ordering::SeqCst) {
+                self.0.app.lock().unwrap().as_ref().unwrap().upgrade().unwrap().lock(false);
+            }
+            !self.0.no.load(std::sync::atomic::Ordering::SeqCst)
+        }
+    }
+    let send = |s: &mut UnixStream, msg: &[u8]| -> Vec<u8> {
+        s.write_all(&[&(msg.len() as u32).to_be_bytes(), msg].concat()).unwrap();
+        let mut len = [0; 4];
+        s.read_exact(&mut len).unwrap();
+        let mut out = vec![0; u32::from_be_bytes(len) as usize];
+        s.read_exact(&mut out).unwrap();
+        out
+    };
+    let blob = |key: &SshKeyInfo| {
+        use base64::Engine;
+        base64::engine::general_purpose::STANDARD.decode(key.public_key.split(' ').nth(1).unwrap()).unwrap()
+    };
+    let sign = |s: &mut UnixStream, key: &SshKeyInfo| {
+        let b = blob(key);
+        send(s, &[&[13], &(b.len() as u32).to_be_bytes()[..], &b, &[0, 0, 0, 1, b'x'], &[0, 0, 0, 0]].concat())[0] == 14
+    };
+
+    let url = server();
+    let (alice, dir) = app();
+    let alice = Arc::new(alice);
+    let r = alice.signup(url.clone(), "alice".into(), "pw".into(), Some("setup-code".into())).unwrap();
+    let (a, unlock) = (r.account.id, r.unlock.unwrap());
+    let vault = alice.vaults()[0].id.clone();
+    let add = |title: &str, private: &str, favorite: bool| {
+        let mut it = item_template("ssh_key".into());
+        it.title = title.into();
+        it.sections[0].fields[0].value = private.into();
+        let id = alice.put_item(a.clone(), vault.clone(), None, it).unwrap();
+        alice.set_flags(a.clone(), vault.clone(), id.clone(), favorite, false).unwrap();
+        id
+    };
+    let pem = |seed: u8| {
+        use base64::Engine;
+        let der = [&hex::decode("302e020100300506032b657004220420").unwrap()[..], &[seed; 32]].concat();
+        format!("-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----", base64::engine::general_purpose::STANDARD.encode(der))
+    };
+    let work = add("Work", &pem(1), false);
+    add("Home", &pem(2), true);
+    add("Locked", "-----BEGIN ENCRYPTED PRIVATE KEY-----\nAAAA\n-----END ENCRYPTED PRIVATE KEY-----", false);
+
+    // Favorites first; what it can't use says why.
+    let keys = alice.ssh_keys();
+    assert_eq!(keys.iter().map(|k| k.title.as_str()).collect::<Vec<_>>(), ["Home", "Locked", "Work"]);
+    assert!(keys[0].problem.is_none() && keys[0].algorithm == "Ed25519" && keys[1].problem.as_ref().unwrap().contains("passphrase"));
+    let (home, work_key) = (keys[0].clone(), keys[2].clone());
+
+    let sock = std::env::temp_dir().join(format!("pt-{}", hex::encode(core::crypto::random::<4>())));
+    std::fs::create_dir(&sock).unwrap();
+    std::fs::set_permissions(&sock, std::fs::Permissions::from_mode(0o700)).unwrap();
+    let path = sock.join("ssh.sock");
+    let person = Arc::new(Person { app: Mutex::new(Some(Arc::downgrade(&alice))), ..Default::default() });
+    let agent = SshAgent::new(alice.clone(), SshSettings::default(), Box::new(Prompts(person.clone())));
+    agent.clone().listen(path.to_str().unwrap().into()).unwrap();
+    let mut c = UnixStream::connect(&path).unwrap();
+    let asked = || person.asked.lock().unwrap().drain(..).count();
+    let listed = |c: &mut UnixStream| send(c, &[11])[1..5].to_vec();
+
+    assert_eq!(listed(&mut c), [0, 0, 0, 2]);
+    assert!(sign(&mut c, &home) && sign(&mut c, &home));
+    assert_eq!(asked(), 2, "asks every time");
+
+    // Once: per key, until a lock. A no isn't remembered.
+    agent.set_settings(alice.ssh_settings(SshApproval::Once, vec![]).unwrap());
+    person.no.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(!sign(&mut c, &home));
+    person.no.store(false, std::sync::atomic::Ordering::SeqCst);
+    assert!(sign(&mut c, &home) && sign(&mut c, &home) && sign(&mut c, &work_key));
+    assert_eq!(asked(), 3);
+    alice.lock(false);
+    assert_eq!(listed(&mut c), [0, 0, 0, 0], "locked");
+    assert!(!sign(&mut c, &home));
+    alice.resume(url.clone(), unlock.clone()).unwrap();
+    assert!(sign(&mut c, &home));
+    assert_eq!(asked(), 1);
+
+    alice.forget(a.clone());
+    alice.resume(url.clone(), unlock.clone()).unwrap();
+    assert!(sign(&mut c, &home));
+    assert_eq!(asked(), 1, "and signing out ends it too");
+
+    // Never, but for what a server asks through a forwarded connection.
+    let never = alice.ssh_settings(SshApproval::Never, vec![work_key.fingerprint.clone()]).unwrap();
+    agent.set_settings(never.clone());
+    assert!(sign(&mut c, &home));
+    assert_eq!((asked(), listed(&mut c)), (0, vec![0, 0, 0, 1]), "and Work is off");
+    assert!(!sign(&mut c, &work_key));
+    // Moved, which makes a new item of it, it stays off.
+    let other = alice.create_vault(a.clone(), "Other".into()).unwrap();
+    alice.move_item(a.clone(), vault.clone(), work, a.clone(), other).unwrap();
+    assert_eq!((alice.ssh_keys().len(), listed(&mut c), sign(&mut c, &work_key)), (3, vec![0, 0, 0, 1], false));
+    let mut f = UnixStream::connect(&path).unwrap();
+    assert_eq!(send(&mut f, &[&[27u8, 0, 0, 0, 24][..], b"session-bind@openssh.com", &[0; 12], &[1]].concat()), [6]);
+    assert!(sign(&mut f, &home));
+    assert!(person.asked.lock().unwrap().drain(..).all(|a| a.forwarded && a.key == "Home"));
+
+    // A server that's turned down doesn't get to ask again at once; what's asked here does.
+    person.no.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(!sign(&mut f, &home));
+    person.no.store(false, std::sync::atomic::Ordering::SeqCst);
+    assert!(!sign(&mut f, &home));
+    assert_eq!((asked(), sign(&mut c, &home)), (1, true));
+
+    // One whose program quit isn't asked about.
+    let gone = agent.clone().client("ssh".into());
+    let b = blob(&home);
+    let message = [&[13], &(b.len() as u32).to_be_bytes()[..], &b, &[0, 0, 0, 1, b'x'], &[0; 4]].concat();
+    assert_eq!(gone.answer(message.clone())[0], 14);
+    gone.left();
+    assert_eq!((gone.answer(message), asked()), (vec![5], 0));
+
+    // Settings another program wrote: it's asked about, as if they said always.
+    agent.set_settings(SshSettings { off: vec![], ..never });
+    assert!(sign(&mut c, &work_key));
+    assert_eq!(asked(), 1);
+    // Nor does the signature of two keys turned off fit one that is neither.
+    let both = alice.ssh_settings(SshApproval::Never, vec![home.fingerprint.clone(), work_key.fingerprint.clone()]).unwrap();
+    agent.set_settings(SshSettings { off: vec![both.off.join("\0")], ..both });
+    assert!(sign(&mut c, &work_key));
+    assert_eq!(asked(), 1);
+
+    // Locked while the person was asked: no signature, whatever they answered.
+    person.lock_meanwhile.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(!sign(&mut c, &home));
+    alice.resume(url, unlock).unwrap();
+
+    agent.stop();
+    assert_eq!(listed(&mut c), [0, 0, 0, 0]);
+    assert!(!path.exists());
+    let _ = (std::fs::remove_dir_all(dir), std::fs::remove_dir_all(sock));
+}

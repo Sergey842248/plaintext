@@ -44,6 +44,7 @@ sealed class MainWindow : Window
     bool waitingToQuit;
     /// <summary>The browser extension's host and the CLI reach the app here.</summary>
     public readonly ClientPipe Pipe;
+    public readonly SshPipe Ssh;
 
     /// <summary>
     /// Where the data lives: PLAINTEXT_HOME moves it (a second profile, a test run); by default it's in the user's local,
@@ -59,6 +60,11 @@ sealed class MainWindow : Window
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } op) op.Restore();
         Activate();
         Native.SetForegroundWindow(Hwnd);
+        // Windows keeps the keyboard with the app the person is in (a terminal whose ssh asks for a key), and would leave
+        // this behind it, unseen: it comes above the other windows all the same.
+        if (Native.OursInFront()) return;
+        Native.PutAfter(Hwnd, Native.TopMost);
+        Native.PutAfter(Hwnd, Native.NoTopMost);
     }
 
     public MainWindow()
@@ -175,6 +181,7 @@ sealed class MainWindow : Window
         tray = new Tray(this);
         ApplyCapture();
         Pipe = ClientPipe.Start(this);
+        Ssh = new SshPipe(this, Pipe.Clients);
 
         // Many changes in a row draw once.
         var queued = false;

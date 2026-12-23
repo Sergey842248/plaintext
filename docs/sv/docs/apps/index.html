@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Android-appen sparar sessioner bakom ett starkt fingeravtryck eller ansikte i Android Keystore och använder StrongBox när telefonen har det. Den fyller i inloggningar via Androids autofylltjänst och erbjuder lösennycklar via Credential Manager på Android 14 och senare. I Inställningar kan du också importera från en annan app via Credential Exchange, som även flyttar över lösennycklar.</p>
 
+<h2 id="ssh">SSH-nycklar för ssh och Git</h2>
+<p>Apparna för Mac, Windows och Linux kan vara din SSH-agent, så att <code>ssh</code>, <code>git</code> och andra program loggar in med SSH-nycklarna som du har sparat i dina valv. De privata nycklarna lämnar aldrig Plaintext: ett program får bara en signatur, och Plaintext frågar dig innan den skapas. Slå på det i Inställningar under SSH-agent, där <em>Konfigurera ssh och git</em> har raderna nedan redo att kopieras.</p>
+<h3 id="ssh-mac">På en Mac</h3>
+<p>Lägg in det här i <code>~/.ssh/config</code>, så gäller det både <code>ssh</code> och <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Signering av Git-commits och en del andra program tittar bara på <code>SSH_AUTH_SOCK</code>, så lägg även till det här i <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">På Linux</h3>
+<p>Raderna är desamma, men med sökvägen till socketen på din dator, som visas i Inställningar. Den är oftast <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, och Flatpak-appen har en egen. <code>IdentityAgent</code> går före en agent som din skrivbordsmiljö redan har startat, till exempel den i GNOME Keyring.</p>
+<h3 id="ssh-windows">På Windows</h3>
+<p>Windows eget <code>ssh</code> hittar Plaintext av sig självt. Om Inställningar säger att en annan SSH-agent körs öppnar du Tjänster, stoppar OpenSSH Authentication Agent och ställer in dess startmetod på Inaktiverad. Git for Windows har med sig ett eget <code>ssh</code> som inte når Plaintext, så säg åt Git att använda det som finns i Windows, både för att logga in och för att signera commits:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Använd <code>ssh</code> från Windows även i WSL:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">När den frågar, och med vilka nycklar</h3>
+<ul>
+<li>Plaintext kan fråga varje gång en nyckel används, en gång per nyckel tills Plaintext låses, eller aldrig. Frågan anger nyckeln, programmet som vill använda den och användaren som det loggar in som.</li>
+<li>När du ansluter med agentvidarebefordran (<code>ssh -A</code>) kan även servern be om signaturer. Plaintext frågar dig alltid om dem och säger varifrån de kommer, så länge du använder OpenSSH 8.9 eller senare.</li>
+<li>Servrar kopplar ofta ner efter ungefär sex nycklar, så stäng av dem som du inte använder på den här datorn.</li>
+<li>Ed25519- och ECDSA-nycklar fungerar, liksom RSA-nycklar på minst 2 048 bitar. En nyckel med lösenfras fungerar inte, och det står bredvid den i Inställningar. <code>ssh-keygen -p -f FILE</code> tar bort lösenfrasen från en kopia av nyckeln, som du kan radera när den finns i ditt valv.</li>
+<li>Om Plaintext är låst öppnas fönstret så att du kan låsa upp, och <code>ssh</code> väntar på det. Om Plaintext inte körs fortsätter <code>ssh</code> utan det.</li>
+</ul>
+<h3 id="ssh-commits">Signera Git-commits</h3>
+<p>Kopiera den publika nyckeln från Inställningar och ge den till Git, som sedan ber Plaintext att signera varje commit och tagg. GitHub, GitLab och Forgejo markerar dem som verifierade när du har lagt till samma nyckel som signeringsnyckel i ditt konto där.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Funktioner för vardagen</h2>
 <ul>
 <li>Nyligen raderade, som behåller raderade objekt i 30 dagar innan varje redigerares synkronisering raderar dem för gott, och ett arkiv för objekt du vill ha ur vägen.</li>

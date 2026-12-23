@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>L’app Android conserve les sessions derrière une empreinte digitale ou un visage avec biométrie forte dans l’Android Keystore, en utilisant StrongBox quand le téléphone en dispose. Elle remplit les identifiants via le service de remplissage automatique d’Android et, à partir d’Android 14, propose les clés d’accès via le Gestionnaire d’identifiants. Les paramètres permettent aussi d’importer depuis une autre app via Credential Exchange, ce qui transfère également les clés d’accès.</p>
 
+<h2 id="ssh">Clés SSH pour ssh et Git</h2>
+<p>Les apps Mac, Windows et Linux peuvent être votre agent SSH : <code>ssh</code>, <code>git</code> et d’autres programmes se connectent alors avec les clés SSH enregistrées dans vos coffres. Les clés privées ne quittent jamais Plaintext : un programme n’obtient qu’une signature, et Plaintext vous demande votre accord avant d’en produire une. Activez-le dans les Paramètres, sous Agent SSH, où <em>Configurer ssh et git</em> contient les lignes ci-dessous, prêtes à copier.</p>
+<h3 id="ssh-mac">Sur Mac</h3>
+<p>Mettez ceci dans <code>~/.ssh/config</code>, qui vaut à la fois pour <code>ssh</code> et <code>git</code> :</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>La signature des commits Git et certains autres programmes ne regardent que <code>SSH_AUTH_SOCK</code>. Ajoutez donc aussi ceci à <code>~/.zshrc</code> :</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Sous Linux</h3>
+<p>Les lignes sont les mêmes, avec le chemin du socket sur votre ordinateur, que les Paramètres affichent. C’est généralement <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, et l’app Flatpak a le sien. <code>IdentityAgent</code> l’emporte sur un agent déjà lancé par votre bureau, comme celui de GNOME Keyring.</p>
+<h3 id="ssh-windows">Sous Windows</h3>
+<p>Le <code>ssh</code> de Windows trouve Plaintext tout seul. Si les Paramètres indiquent qu’un autre agent SSH est en cours d’exécution, ouvrez Services, arrêtez OpenSSH Authentication Agent et réglez son type de démarrage sur Désactivé. Git for Windows apporte son propre <code>ssh</code>, qui ne peut pas joindre Plaintext. Dites donc à Git d’utiliser celui de Windows, pour se connecter comme pour signer les commits :</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Dans WSL, utilisez aussi le <code>ssh</code> de Windows :</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Quand il demande, et avec quelles clés</h3>
+<ul>
+<li>Plaintext peut demander à chaque utilisation d’une clé, une fois par clé tant qu’il reste déverrouillé, ou jamais. La question indique la clé, le programme qui veut l’utiliser et l’utilisateur sous lequel il se connecte.</li>
+<li>Quand vous vous connectez avec le transfert d’agent (<code>ssh -A</code>), le serveur peut lui aussi demander des signatures. Plaintext vous demande toujours votre accord pour celles-ci et indique d’où elles viennent, à condition que vous utilisiez OpenSSH 8.9 ou une version ultérieure.</li>
+<li>Les serveurs coupent souvent la connexion après environ six clés. Désactivez donc celles que vous n’utilisez pas sur cet ordinateur.</li>
+<li>Les clés Ed25519, ECDSA et RSA d’au moins 2 048 bits fonctionnent. Une clé avec une phrase de passe ne fonctionne pas, et les Paramètres l’indiquent à côté d’elle. <code>ssh-keygen -p -f FILE</code> retire la phrase de passe d’une copie de la clé, que vous pouvez supprimer une fois la clé dans votre coffre.</li>
+<li>Si Plaintext est verrouillé, sa fenêtre s’ouvre pour que vous le déverrouilliez, et <code>ssh</code> attend. Si Plaintext n’est pas lancé, <code>ssh</code> continue sans lui.</li>
+</ul>
+<h3 id="ssh-commits">Signer les commits Git</h3>
+<p>Copiez la clé publique depuis les Paramètres et donnez-la à Git, qui demande ensuite à Plaintext de signer chaque commit et chaque tag. GitHub, GitLab et Forgejo les marquent comme vérifiés une fois que vous y avez ajouté la même clé à votre compte en tant que clé de signature.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Fonctionnalités du quotidien</h2>
 <ul>
 <li>Suppressions récentes, qui conserve les éléments supprimés pendant 30 jours avant que la synchronisation de chaque éditeur ne les supprime définitivement, et des archives pour les éléments que vous voulez mettre de côté.</li>

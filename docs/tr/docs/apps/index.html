@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Android uygulaması oturumları Android Keystore’da güçlü bir parmak izi ya da yüz doğrulamasının arkasında tutar ve telefonda varsa StrongBox’ı kullanır. Giriş bilgilerini Android’in otomatik doldurma hizmetiyle doldurur, Android 14 ve sonrasında ise geçiş anahtarlarını Credential Manager üzerinden sunar. Ayarlar’da ayrıca Credential Exchange ile başka bir uygulamadan içe aktarma seçeneği vardır; bu yolla geçiş anahtarları da aktarılır.</p>
 
+<h2 id="ssh">ssh ve Git için SSH anahtarları</h2>
+<p>Mac, Windows ve Linux uygulamaları SSH ajanınız olabilir; böylece <code>ssh</code>, <code>git</code> ve diğer programlar kasalarınızda kayıtlı SSH anahtarlarıyla oturum açar. Özel anahtarlar Plaintext’ten asla çıkmaz: bir program yalnızca bir imza alır ve Plaintext imzayı atmadan önce size sorar. Bunu Ayarlar’da SSH ajanı altından açın; oradaki <em>ssh ve git’i ayarla</em> bölümünde aşağıdaki satırlar kopyalanmaya hazırdır.</p>
+<h3 id="ssh-mac">Mac’te</h3>
+<p>Bunu <code>~/.ssh/config</code> dosyasına ekleyin; hem <code>ssh</code> hem de <code>git</code> için geçerli olur:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Git commit’lerini imzalama ve bazı başka programlar yalnızca <code>SSH_AUTH_SOCK</code> değişkenine bakar; bu yüzden şunu da <code>~/.zshrc</code> dosyasına ekleyin:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Linux’ta</h3>
+<p>Satırlar aynıdır, yalnızca soketin bilgisayarınızdaki yolu değişir; bu yolu Ayarlar gösterir. Genellikle <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code> olur, Flatpak uygulamasının ise kendi yolu vardır. <code>IdentityAgent</code>, masaüstünüzün önceden başlattığı bir ajana, örneğin GNOME Keyring’inkine göre önceliklidir.</p>
+<h3 id="ssh-windows">Windows’ta</h3>
+<p>Windows’un kendi <code>ssh</code> programı Plaintext’i kendiliğinden bulur. Ayarlar başka bir SSH ajanının çalıştığını söylüyorsa Hizmetler’i açın, OpenSSH Authentication Agent hizmetini durdurun ve başlangıç türünü Devre Dışı yapın. Git for Windows, Plaintext’e ulaşamayan kendi <code>ssh</code> programıyla gelir; bu yüzden Git’e hem oturum açmak hem de commit imzalamak için Windows’takini kullanmasını söyleyin:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>WSL’de de Windows’taki <code>ssh</code> programını kullanın:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Ne zaman sorar ve hangi anahtarları kullanır</h3>
+<ul>
+<li>Plaintext bir anahtar her kullanıldığında, kilitlenene kadar her anahtar için bir kez ya da hiçbir zaman sorabilir. Soruda anahtar, onu isteyen program ve hangi kullanıcı olarak oturum açtığı yazar.</li>
+<li>Ajan yönlendirmesiyle (<code>ssh -A</code>) bağlandığınızda sunucu da imza isteyebilir. OpenSSH 8.9 ya da sonrasını kullandığınız sürece Plaintext bunları size her zaman sorar ve nereden geldiklerini söyler.</li>
+<li>Sunucular çoğu zaman yaklaşık altı anahtardan sonra bağlantıyı keser; bu yüzden bu bilgisayarda kullanmadıklarınızı kapatın.</li>
+<li>Ed25519, ECDSA ve en az 2.048 bitlik RSA anahtarları çalışır. Parola ifadesi olan bir anahtar çalışmaz ve Ayarlar bunu anahtarın yanında belirtir. <code>ssh-keygen -p -f FILE</code>, anahtarın bir kopyasından parola ifadesini kaldırır; anahtar kasanıza girdikten sonra bu kopyayı silebilirsiniz.</li>
+<li>Plaintext kilitliyse kilidini açmanız için penceresi açılır ve <code>ssh</code> bunu bekler. Plaintext çalışmıyorsa <code>ssh</code> onsuz devam eder.</li>
+</ul>
+<h3 id="ssh-commits">Git commit’lerini imzalama</h3>
+<p>Açık anahtarı Ayarlar’dan kopyalayıp Git’e verin; Git bundan sonra her commit’i ve etiketi imzalamasını Plaintext’ten ister. Aynı anahtarı GitHub, GitLab ya da Forgejo’daki hesabınıza imzalama anahtarı olarak eklediğinizde bunlar orada doğrulanmış olarak işaretlenir.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Günlük özellikler</h2>
 <ul>
 <li>Silinen öğeleri, her düzenleyicinin eşzamanlaması onları kalıcı olarak silmeden önce 30 gün boyunca tutan Son Silinenler ve aradan çıkarmak istediğiniz öğeler için bir arşiv.</li>

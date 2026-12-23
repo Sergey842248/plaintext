@@ -184,6 +184,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">A security key to sign in</h3>
 <p><code>plaintext signin-key add NAME</code> makes the key plugged in one that signing in to your account on a new device needs, on top of your password and Secret Key, so a stolen password and Secret Key aren't enough. It shows ten recovery codes once, which you should keep apart from your keys. The command line, the extension and the apps ask the key themselves. Where one can't, it opens a page on your server that asks the key in the browser, and you should approve there only a sign-in you just started yourself. <code>plaintext signin-key direct-only on</code> turns that page off for your account. Encryption doesn't change: the key guards who gets a session, never the vault keys.</p>
 
+<h2 id="ssh">SSH keys without a desktop app</h2>
+<p>The Mac, Windows and Linux apps can be <a href="/docs/apps/#ssh">your SSH agent</a>. On a Mac or Linux computer without the app, <code>plaintext ssh-agent</code> does the same from a terminal. It prints the line that points your shell at it, asks in its own terminal before a key is used, and stops when you press Ctrl+C or your session locks.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>On a server or in CI, run it with an <a href="/docs/agents/">agent key</a> and <code>--approve never</code>. It then offers only the keys in the vaults where that agent may use secrets, and each signature shows up in the agent's activity.</p>
+
 <h2 id="secrets">Keeping secrets out of arguments</h2>
 <p><code>--password</code>, <code>--totp</code> and <code>--concealed LABEL</code> without a value ask for the secret, or, when stdin is piped, read one line each in that order, because other users of the computer can see a command's arguments.</p>
 <p><code>add --conceal-notes</code> or <code>edit --conceal-notes</code> hides an item's notes until they're revealed, as the apps do for a secure note you don't want on screen. <code>get</code> then prints them, with <code>--json</code> too, only with <code>--reveal</code>, while <code>get ITEM --field notes</code> asks for them outright, and <code>--no-conceal-notes</code> shows them as usual again.</p>

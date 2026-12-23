@@ -12,6 +12,7 @@ crate-type = ["lib", "staticlib", "cdylib"]
 
 [dependencies]
 plaintext-client = { path = "../client" }
+plaintext-host = { path = "../host", optional = true }
 # Passkeys: the apps sign in with the ones kept in items.
 plaintext-core = { path = "../core", features = ["passkey"] }
 base64 = "0.23"
@@ -38,6 +39,8 @@ ctap-hid-fido2 = { version = "3.6", optional = true }
 ctap-hid-fido2 = "3.6"
 
 [features]
+# The SSH agent (ssh_agent.rs): the desktop apps, and CI's tests.
+ssh = ["plaintext-client/ssh", "dep:plaintext-host"]
 usb-key = ["dep:ctap-hid-fido2"]
 # The built-in brand logos (`brand_tile`, `ItemSummary::brand`): an app that turns this on ships
 # client/brands/LICENSE.md with it, whose credits Font Awesome's CC BY asks for. The Linux, Windows, Android and Apple apps do;

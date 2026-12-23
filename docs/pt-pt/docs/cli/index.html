@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">Uma chave de segurança para iniciar sessão</h3>
 <p>O <code>plaintext signin-key add NAME</code> torna a chave ligada obrigatória para iniciar sessão na sua conta num dispositivo novo, além da sua palavra-passe e da sua chave secreta, por isso uma palavra-passe e uma chave secreta roubadas não bastam. Mostra dez códigos de recuperação uma única vez, que deve guardar separados das suas chaves. A linha de comandos, a extensão e as aplicações pedem a chave diretamente. Quando isso não é possível, abrem uma página no seu servidor que pede a chave no navegador, e aí só deve aprovar um início de sessão que tenha acabado de iniciar. O <code>plaintext signin-key direct-only on</code> desativa essa página para a sua conta. A encriptação não muda: a chave controla quem obtém uma sessão, nunca as chaves dos cofres.</p>
 
+<h2 id="ssh">Chaves SSH sem uma aplicação para computador</h2>
+<p>As aplicações para Mac, Windows e Linux podem ser <a href="/pt-pt/docs/apps/#ssh">o seu agente SSH</a>. Num Mac ou computador Linux sem a aplicação, o <code>plaintext ssh-agent</code> faz o mesmo a partir de um terminal. Mostra a linha que faz a sua shell usá-lo, pergunta no próprio terminal antes de uma chave ser usada e para quando premir Ctrl+C ou a sua sessão for bloqueada.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>Num servidor ou em CI, execute-o com uma <a href="/pt-pt/docs/agents/">chave de agente</a> e <code>--approve never</code>. Assim, só disponibiliza as chaves dos cofres onde esse agente pode usar segredos, e cada assinatura aparece na atividade do agente.</p>
+
 <h2 id="secrets">Manter os segredos fora dos argumentos</h2>
 <p><code>--password</code>, <code>--totp</code> e <code>--concealed LABEL</code> sem valor pedem o segredo ou, quando o stdin vem de um pipe, leem uma linha cada um, por essa ordem, porque os outros utilizadores do computador conseguem ver os argumentos de um comando.</p>
 <p><code>add --conceal-notes</code> ou <code>edit --conceal-notes</code> oculta as notas de um item até serem reveladas, como as aplicações fazem com uma nota segura que não quer ver no ecrã. A partir daí, o <code>get</code> só as mostra, também com <code>--json</code>, com <code>--reveal</code>, enquanto <code>get ITEM --field notes</code> as pede explicitamente, e <code>--no-conceal-notes</code> volta a mostrá-las normalmente.</p>

@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">Khóa bảo mật để đăng nhập</h3>
 <p><code>plaintext signin-key add NAME</code> biến khóa bảo mật đang cắm vào thành thứ bắt buộc khi đăng nhập tài khoản của bạn trên thiết bị mới, ngoài mật khẩu và khóa bí mật, nên một mật khẩu và khóa bí mật bị đánh cắp là không đủ. Lệnh này hiện mười mã khôi phục một lần, và bạn nên cất chúng tách biệt với các khóa bảo mật. Công cụ dòng lệnh, tiện ích mở rộng và các ứng dụng tự hỏi khóa bảo mật. Khi không làm được, chúng mở một trang trên máy chủ của bạn để hỏi khóa bảo mật trong trình duyệt, và ở đó bạn chỉ nên phê duyệt lần đăng nhập mà chính bạn vừa bắt đầu. <code>plaintext signin-key direct-only on</code> tắt trang đó cho tài khoản của bạn. Việc mã hóa không thay đổi: khóa bảo mật kiểm soát ai được cấp phiên, không bao giờ kiểm soát khóa kho.</p>
 
+<h2 id="ssh">Khóa SSH khi không có ứng dụng máy tính</h2>
+<p>Ứng dụng Mac, Windows và Linux có thể làm <a href="/vi/docs/apps/#ssh">SSH agent của bạn</a>. Trên máy Mac hoặc Linux không có ứng dụng, <code>plaintext ssh-agent</code> làm việc tương tự từ terminal. Lệnh này in ra dòng để trỏ shell của bạn đến nó, hỏi ngay trong terminal của nó trước khi dùng khóa, và dừng khi bạn nhấn Ctrl+C hoặc khi phiên của bạn bị khóa.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>Trên máy chủ hoặc trong CI, hãy chạy lệnh này với <a href="/vi/docs/agents/">khóa tác nhân</a> và <code>--approve never</code>. Khi đó, lệnh chỉ cung cấp các khóa trong những kho mà tác nhân đó được phép dùng bí mật, và mỗi chữ ký đều hiện trong hoạt động của tác nhân.</p>
+
 <h2 id="secrets">Giữ bí mật ngoài tham số dòng lệnh</h2>
 <p><code>--password</code>, <code>--totp</code> và <code>--concealed LABEL</code> khi không kèm giá trị sẽ hỏi bí mật, hoặc khi stdin được nối ống (pipe), đọc mỗi tham số một dòng theo đúng thứ tự đó, vì những người dùng khác trên máy tính có thể thấy tham số của một lệnh.</p>
 <p><code>add --conceal-notes</code> hoặc <code>edit --conceal-notes</code> ẩn ghi chú của một mục cho đến khi được hiện ra, như các ứng dụng làm với một ghi chú bảo mật bạn không muốn hiện trên màn hình. Khi đó <code>get</code> chỉ in chúng ra, kể cả với <code>--json</code>, khi có <code>--reveal</code>, còn <code>get ITEM --field notes</code> thì yêu cầu ghi chú một cách trực tiếp, và <code>--no-conceal-notes</code> cho ghi chú hiện lại như bình thường.</p>

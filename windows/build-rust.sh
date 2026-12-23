@@ -22,7 +22,7 @@ bindgen="$root/bin/uniffi-bindgen-cs"
 out=windows/Generated
 mkdir -p "$out"
 # The built-in brand logos (`brands`) are on, so the app ships client/brands/LICENSE.md as BRANDS.md (Plaintext.csproj).
-features=plaintext-ffi/brands
+features=plaintext-ffi/brands,plaintext-ffi/ssh
 # Bindings come from this machine's unstripped dev build: release builds are stripped of the metadata they read.
 cargo build --locked -q -p plaintext-ffi --lib --features "$features"
 case "$(uname)" in Darwin) host="$target_dir/debug/libplaintext_ffi.dylib" ;; *) host="$target_dir/debug/libplaintext_ffi.so" ;; esac

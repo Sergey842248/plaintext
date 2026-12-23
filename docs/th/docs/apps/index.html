@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>แอป Android เก็บเซสชันไว้หลังลายนิ้วมือหรือใบหน้าแบบความปลอดภัยสูงใน Android Keystore โดยใช้ StrongBox เมื่อโทรศัพท์มี แอปป้อนข้อมูลเข้าสู่ระบบผ่านบริการป้อนอัตโนมัติของ Android และบน Android 14 ขึ้นไป ยังมีพาสคีย์ให้ใช้ผ่าน Credential Manager ในการตั้งค่ายังนำเข้าข้อมูลจากแอปอื่นผ่าน Credential Exchange ได้ ซึ่งจะนำพาสคีย์มาด้วย</p>
 
+<h2 id="ssh">คีย์ SSH สำหรับ ssh และ Git</h2>
+<p>แอปบน Mac, Windows และ Linux เป็นเอเจนต์ SSH ของคุณได้ เพื่อให้ <code>ssh</code>, <code>git</code> และโปรแกรมอื่นๆ ลงชื่อเข้าใช้ด้วยคีย์ SSH ที่บันทึกไว้ในตู้นิรภัยของคุณ คีย์ส่วนตัวไม่ออกจาก Plaintext เลย โปรแกรมจะได้รับเพียงลายเซ็น และ Plaintext จะถามคุณก่อนสร้างลายเซ็น เปิดใช้ได้ในการตั้งค่า ใต้ “เอเจนต์ SSH” ซึ่งมีบรรทัดด้านล่างพร้อมให้คัดลอกใน <em>ตั้งค่า ssh และ git</em></p>
+<h3 id="ssh-mac">บน Mac</h3>
+<p>ใส่ข้อความนี้ใน <code>~/.ssh/config</code> ซึ่งครอบคลุมทั้ง <code>ssh</code> และ <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>การลงลายเซ็นใน commit ของ Git และโปรแกรมอื่นบางตัวดูเฉพาะ <code>SSH_AUTH_SOCK</code> จึงควรเพิ่มบรรทัดนี้ใน <code>~/.zshrc</code> ด้วย:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">บน Linux</h3>
+<p>ใช้บรรทัดเดียวกัน แต่เปลี่ยนเป็นพาธของซ็อกเก็ตในคอมพิวเตอร์ของคุณ ซึ่งดูได้ในการตั้งค่า โดยปกติคือ <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code> ส่วนแอป Flatpak มีพาธของตัวเอง <code>IdentityAgent</code> จะมาก่อนเอเจนต์ที่เดสก์ท็อปของคุณเริ่มไว้แล้ว เช่น เอเจนต์ของ GNOME Keyring</p>
+<h3 id="ssh-windows">บน Windows</h3>
+<p><code>ssh</code> ที่มากับ Windows จะหา Plaintext เจอเอง หากการตั้งค่าแจ้งว่ามีเอเจนต์ SSH อื่นทำงานอยู่ ให้เปิด “บริการ” หยุด OpenSSH Authentication Agent แล้วตั้ง “ชนิดการเริ่มต้น” เป็น “ปิดใช้งาน” Git for Windows มี <code>ssh</code> ของตัวเองซึ่งติดต่อ Plaintext ไม่ได้ จึงต้องบอกให้ Git ใช้ตัวที่มากับ Windows ทั้งสำหรับลงชื่อเข้าใช้และลงลายเซ็นใน commit:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>ใน WSL ให้ใช้ <code>ssh</code> ของ Windows เช่นกัน:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">ถามเมื่อใด และใช้คีย์ใดได้บ้าง</h3>
+<ul>
+<li>Plaintext ถามทุกครั้งที่ใช้คีย์ ถามครั้งเดียวต่อคีย์จนกว่าจะล็อก หรือไม่ถามเลยก็ได้ คำถามจะบอกชื่อคีย์ โปรแกรมที่ต้องการใช้คีย์ และผู้ใช้ที่จะลงชื่อเข้าใช้</li>
+<li>เมื่อคุณเชื่อมต่อโดยใช้การส่งต่อเอเจนต์ (<code>ssh -A</code>) เซิร์ฟเวอร์ก็ขอลายเซ็นได้เช่นกัน Plaintext จะถามคุณเกี่ยวกับคำขอเหล่านี้เสมอและบอกว่ามาจากที่ใด ตราบใดที่คุณใช้ OpenSSH 8.9 ขึ้นไป</li>
+<li>เซิร์ฟเวอร์มักตัดการเชื่อมต่อหลังจากลองไปราวหกคีย์ จึงควรปิดคีย์ที่คุณไม่ได้ใช้ในคอมพิวเตอร์เครื่องนี้</li>
+<li>คีย์ Ed25519, ECDSA และ RSA ที่มีขนาดอย่างน้อย 2,048 บิตใช้งานได้ ส่วนคีย์ที่มีวลีรหัสผ่าน (passphrase) ใช้ไม่ได้ และการตั้งค่าจะบอกไว้ข้างคีย์นั้น <code>ssh-keygen -p -f FILE</code> จะเอาวลีรหัสผ่านออกจากสำเนาของคีย์ ซึ่งคุณลบสำเนานั้นได้เมื่อคีย์อยู่ในตู้นิรภัยแล้ว</li>
+<li>หาก Plaintext ล็อกอยู่ หน้าต่างจะเปิดขึ้นให้คุณปลดล็อก และ <code>ssh</code> จะรอ หาก Plaintext ไม่ได้ทำงานอยู่ <code>ssh</code> จะทำงานต่อโดยไม่ใช้ Plaintext</li>
+</ul>
+<h3 id="ssh-commits">การลงลายเซ็นใน commit ของ Git</h3>
+<p>คัดลอกคีย์สาธารณะจากการตั้งค่าแล้วกำหนดให้ Git จากนั้น Git จะขอให้ Plaintext ลงลายเซ็นใน commit และ tag ทุกรายการ GitHub, GitLab และ Forgejo จะแสดงว่ายืนยันแล้ว เมื่อคุณเพิ่มคีย์เดียวกันนี้ในบัญชีของคุณที่นั่นเป็นคีย์สำหรับลงลายเซ็น</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">ฟีเจอร์ที่ใช้ทุกวัน</h2>
 <ul>
 <li>“ที่ลบล่าสุด” ซึ่งเก็บรายการที่ลบไว้ 30 วันก่อนที่การซิงค์ของผู้เขียนทุกคนจะลบรายการเหล่านั้นอย่างถาวร และที่เก็บถาวรสำหรับรายการที่คุณอยากเก็บให้พ้นทาง</li>

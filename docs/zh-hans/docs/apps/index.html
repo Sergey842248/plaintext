@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Android 应用把会话保存在 Android Keystore 中，受强指纹或面部识别保护，手机支持 StrongBox 时还会使用它。它通过 Android 自动填充服务填充登录信息，并在 Android 14 及更高版本上通过凭据管理器提供通行密钥。设置中还提供通过 Credential Exchange 从其他应用导入的功能，通行密钥也会一并导入。</p>
 
+<h2 id="ssh">用于 ssh 和 Git 的 SSH 密钥</h2>
+<p>Mac、Windows 和 Linux 应用可以充当你的 SSH 代理，让 <code>ssh</code>、<code>git</code> 和其他程序使用保存在你保险库中的 SSH 密钥登录。私钥绝不会离开 Plaintext：程序只会得到签名，而 Plaintext 在签名之前会先询问你。请在设置的“SSH 代理”中开启它，其中的<em>设置 ssh 和 git</em>已备好下面这些内容，可直接复制。</p>
+<h3 id="ssh-mac">在 Mac 上</h3>
+<p>将以下内容写入 <code>~/.ssh/config</code>，对 <code>ssh</code> 和 <code>git</code> 都有效：</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>为 Git 提交签名以及其他一些程序只认 <code>SSH_AUTH_SOCK</code>，因此还要将这一行添加到 <code>~/.zshrc</code>：</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">在 Linux 上</h3>
+<p>内容相同，只是套接字路径换成你电脑上的路径，设置中会显示它。它通常是 <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>，而 Flatpak 应用有自己的路径。<code>IdentityAgent</code> 优先于桌面环境已启动的代理，例如 GNOME Keyring 的代理。</p>
+<h3 id="ssh-windows">在 Windows 上</h3>
+<p>Windows 自带的 <code>ssh</code> 会自动找到 Plaintext。如果设置中提示另一个 SSH 代理正在运行，请打开“服务”，停止 OpenSSH Authentication Agent，并将其“启动类型”设为“禁用”。Git for Windows 附带自己的 <code>ssh</code>，它无法连接 Plaintext，因此请让 Git 在登录和为提交签名时都使用 Windows 自带的那个：</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>在 WSL 中，也使用 Windows 的 <code>ssh</code>：</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">何时询问，以及可以使用哪些密钥</h3>
+<ul>
+<li>Plaintext 可以在每次使用密钥时询问，可以在锁定之前对每个密钥询问一次，也可以从不询问。询问时会说明密钥的名称、请求使用它的程序，以及登录所用的用户。</li>
+<li>当你使用代理转发（<code>ssh -A</code>）连接时，服务器也可以请求签名。只要你使用 OpenSSH 8.9 或更高版本，Plaintext 就始终会就这些请求询问你，并说明它们来自哪里。</li>
+<li>服务器通常在尝试约六个密钥后就会断开连接，因此请关闭你在这台电脑上不用的密钥。</li>
+<li>支持 Ed25519、ECDSA 以及至少 2,048 位的 RSA 密钥。带密码短语的密钥无法使用，设置中会在它旁边注明。<code>ssh-keygen -p -f FILE</code> 可以去除密钥副本上的密码短语，密钥存入保险库后，你就可以删除该副本。</li>
+<li>如果 Plaintext 已锁定，它的窗口会打开供你解锁，<code>ssh</code> 会等待。如果 Plaintext 没有运行，<code>ssh</code> 会在没有它的情况下继续。</li>
+</ul>
+<h3 id="ssh-commits">为 Git 提交签名</h3>
+<p>从设置中复制公钥并提供给 Git，之后 Git 会请 Plaintext 为每个提交和标签签名。在 GitHub、GitLab 和 Forgejo 上，将同一个密钥作为签名密钥添加到你的账户后，它们就会把这些提交和标签标记为已验证。</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">日常功能</h2>
 <ul>
 <li>最近删除：已删除的项目会保留 30 天，之后由每位编辑者的同步将其永久删除；还有归档，用来存放你想暂时收起来的项目。</li>

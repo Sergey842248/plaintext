@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Ứng dụng Android giữ phiên sau vân tay hoặc khuôn mặt loại mạnh trong Android Keystore, dùng StrongBox khi điện thoại có. Ứng dụng điền thông tin đăng nhập qua dịch vụ Tự động điền của Android và, trên Android 14 trở lên, cung cấp khóa truy cập qua Credential Manager. Phần Cài đặt cũng cho phép nhập từ ứng dụng khác qua Credential Exchange, cách này chuyển cả khóa truy cập sang.</p>
 
+<h2 id="ssh">Khóa SSH cho ssh và Git</h2>
+<p>Ứng dụng Mac, Windows và Linux có thể làm SSH agent của bạn, nhờ đó <code>ssh</code>, <code>git</code> và các chương trình khác đăng nhập bằng các khóa SSH đã lưu trong kho của bạn. Khóa riêng tư không bao giờ rời khỏi Plaintext: chương trình chỉ nhận được chữ ký, và Plaintext hỏi bạn trước khi tạo chữ ký đó. Hãy bật tính năng này trong Cài đặt, ở phần SSH agent, nơi <em>Thiết lập ssh và git</em> có sẵn các dòng dưới đây để sao chép.</p>
+<h3 id="ssh-mac">Trên Mac</h3>
+<p>Đặt đoạn này vào <code>~/.ssh/config</code> để áp dụng cho cả <code>ssh</code> và <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Việc ký commit Git và một số chương trình khác chỉ xem <code>SSH_AUTH_SOCK</code>, vì vậy hãy thêm cả dòng này vào <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Trên Linux</h3>
+<p>Các dòng vẫn như vậy, chỉ thay bằng đường dẫn socket trên máy tính của bạn, được hiển thị trong Cài đặt. Đường dẫn này thường là <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, còn ứng dụng Flatpak có đường dẫn riêng. <code>IdentityAgent</code> được ưu tiên hơn agent mà môi trường desktop của bạn đã khởi động, chẳng hạn agent của GNOME Keyring.</p>
+<h3 id="ssh-windows">Trên Windows</h3>
+<p><code>ssh</code> có sẵn của Windows tự tìm thấy Plaintext. Nếu Cài đặt báo có một SSH agent khác đang chạy, hãy mở Dịch vụ, dừng OpenSSH Authentication Agent và đặt kiểu khởi động của dịch vụ này thành Đã tắt. Git for Windows đi kèm một <code>ssh</code> riêng không kết nối được với Plaintext, vì vậy hãy bảo Git dùng bản có trong Windows, cả khi đăng nhập lẫn khi ký commit:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Trong WSL, bạn cũng hãy dùng <code>ssh</code> của Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Khi nào Plaintext hỏi, và với những khóa nào</h3>
+<ul>
+<li>Plaintext có thể hỏi mỗi lần khóa được dùng, một lần cho mỗi khóa cho đến khi Plaintext khóa, hoặc không bao giờ hỏi. Câu hỏi nêu rõ khóa, chương trình muốn dùng khóa đó và người dùng mà chương trình sẽ đăng nhập.</li>
+<li>Khi bạn kết nối với tính năng chuyển tiếp agent (<code>ssh -A</code>), máy chủ cũng có thể yêu cầu chữ ký. Plaintext luôn hỏi bạn về những yêu cầu đó và cho biết chúng đến từ đâu, miễn là bạn dùng OpenSSH 8.9 trở lên.</li>
+<li>Máy chủ thường ngắt kết nối sau khoảng sáu khóa, vì vậy hãy tắt những khóa bạn không dùng trên máy tính này.</li>
+<li>Khóa Ed25519, ECDSA và khóa RSA từ 2.048 bit trở lên đều dùng được. Khóa có cụm mật khẩu thì không, và Cài đặt ghi rõ điều đó bên cạnh khóa. <code>ssh-keygen -p -f FILE</code> gỡ cụm mật khẩu khỏi một bản sao của khóa, và bạn có thể xóa bản sao này khi khóa đã nằm trong kho của bạn.</li>
+<li>Nếu Plaintext đang khóa, cửa sổ của ứng dụng sẽ mở để bạn mở khóa, và <code>ssh</code> chờ bạn làm xong. Nếu Plaintext không chạy, <code>ssh</code> tiếp tục mà không cần đến Plaintext.</li>
+</ul>
+<h3 id="ssh-commits">Ký commit Git</h3>
+<p>Sao chép khóa công khai từ Cài đặt và cung cấp cho Git, sau đó Git sẽ yêu cầu Plaintext ký từng commit và tag. GitHub, GitLab và Forgejo đánh dấu chúng là đã xác minh khi bạn thêm cùng khóa đó làm khóa ký vào tài khoản của mình ở đó.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Tính năng hằng ngày</h2>
 <ul>
 <li>Đã xóa gần đây, nơi giữ các mục đã xóa trong 30 ngày trước khi lần đồng bộ của mọi người chỉnh sửa xóa chúng vĩnh viễn, và mục lưu trữ cho những mục bạn muốn cất sang một bên.</li>

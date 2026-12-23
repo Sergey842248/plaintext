@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Приложение для Android хранит сеансы в Android Keystore под защитой отпечатка пальца или лица с надежной биометрией и использует StrongBox, если он есть в телефоне. Оно заполняет логины через службу автозаполнения Android, а на Android 14 и новее предлагает ключи доступа через Credential Manager. В настройках также можно импортировать данные из другого приложения через Credential Exchange, и ключи доступа при этом тоже переносятся.</p>
 
+<h2 id="ssh">SSH-ключи для ssh и Git</h2>
+<p>Приложения для Mac, Windows и Linux могут быть вашим SSH-агентом, и тогда <code>ssh</code>, <code>git</code> и другие программы входят с SSH-ключами, сохраненными в ваших сейфах. Закрытые ключи никогда не покидают Plaintext: программа получает только подпись, и Plaintext спрашивает вас, прежде чем ее создать. Включите это в настройках, в разделе «SSH-агент», где в пункте <em>Настроить ssh и git</em> приведенные ниже строки уже готовы к копированию.</p>
+<h3 id="ssh-mac">На Mac</h3>
+<p>Добавьте это в <code>~/.ssh/config</code>, и настройка подействует и на <code>ssh</code>, и на <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>При подписи коммитов Git, как и в некоторых других программах, учитывается только <code>SSH_AUTH_SOCK</code>, поэтому добавьте еще и это в <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">В Linux</h3>
+<p>Строки те же, но с путем к сокету на вашем компьютере, который показан в настройках. Обычно это <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, а у приложения из Flatpak путь свой. <code>IdentityAgent</code> имеет приоритет над агентом, который уже запустила ваша среда рабочего стола, например над агентом GNOME Keyring.</p>
+<h3 id="ssh-windows">В Windows</h3>
+<p>Встроенный в Windows <code>ssh</code> сам находит Plaintext. Если в настройках сказано, что работает другой SSH-агент, откройте «Службы», остановите OpenSSH Authentication Agent и выберите для этой службы тип запуска «Отключена». Git for Windows приносит с собой собственный <code>ssh</code>, который не может связаться с Plaintext, поэтому укажите Git использовать тот, что есть в Windows, и для входа, и для подписи коммитов:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>В WSL тоже используйте <code>ssh</code> из Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Когда он спрашивает и какие ключи использует</h3>
+<ul>
+<li>Plaintext может спрашивать при каждом использовании ключа, один раз для каждого ключа, пока не заблокируется, или никогда. В вопросе указаны ключ, программа, которая хочет его использовать, и пользователь, под именем которого она входит.</li>
+<li>Когда вы подключаетесь с переадресацией агента (<code>ssh -A</code>), запрашивать подписи может и сервер. О таких запросах Plaintext спрашивает вас всегда и сообщает, откуда они пришли, если вы пользуетесь OpenSSH 8.9 или новее.</li>
+<li>Серверы часто разрывают соединение примерно после шести ключей, поэтому отключите те, которыми не пользуетесь на этом компьютере.</li>
+<li>Подходят ключи Ed25519, ECDSA и RSA длиной не менее 2 048 бит. Ключ с парольной фразой не подходит, и в настройках рядом с ним об этом сказано. <code>ssh-keygen -p -f FILE</code> снимает парольную фразу с копии ключа, которую можно удалить, когда ключ окажется в вашем сейфе.</li>
+<li>Если Plaintext заблокирован, открывается его окно, чтобы вы его разблокировали, и <code>ssh</code> этого ждет. Если Plaintext не запущен, <code>ssh</code> продолжает без него.</li>
+</ul>
+<h3 id="ssh-commits">Подпись коммитов Git</h3>
+<p>Скопируйте открытый ключ из настроек и укажите его в Git, который после этого будет просить Plaintext подписать каждый коммит и тег. GitHub, GitLab и Forgejo помечают их как проверенные, когда вы добавите тот же ключ в свой аккаунт там как ключ подписи.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Повседневные функции</h2>
 <ul>
 <li>«Недавно удаленные», где удаленные записи хранятся 30 дней, пока синхронизация у любого из редакторов не удалит их навсегда, и архив для записей, которые хочется убрать с глаз.</li>

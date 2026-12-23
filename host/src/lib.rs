@@ -6,6 +6,9 @@
 //! client talks only to a pipe whose server runs as this user: another user who created the name first gets nothing.
 //! Elsewhere it's a socket in this user's private runtime folder.
 
+#[cfg(unix)]
+pub mod ssh;
+
 use std::io::{self, Read, Write};
 
 /// What every side calls the host: its manifests' file name and `name`, and the pipe's name.

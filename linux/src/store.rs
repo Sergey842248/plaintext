@@ -50,6 +50,18 @@ pub struct Paired {
     pub cli: bool,
 }
 
+/// The SSH agent's settings (src/ssh.rs), signed as `plaintext_ffi::ssh_agent::SshSettings` says.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct SshAgentSettings {
+    pub on: bool,
+    /// `once` or `never`; anything else asks every time.
+    pub approval: String,
+    /// The keys turned off, by fingerprint.
+    pub off: Vec<String>,
+    pub sig: String,
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum GenKind {
     #[default]
@@ -103,6 +115,7 @@ pub struct Settings {
     pub link_page: String,
     /// The browsers and CLIs paired with the app.
     pub paired: Vec<Paired>,
+    pub ssh_agent: SshAgentSettings,
     /// Closing the window leaves Plaintext running in the tray (when there's a tray to show it).
     pub keep_running: bool,
     /// With `keep_running`, closing the window also locks, as it always did before. Off by default: a lock there locked every
@@ -145,6 +158,7 @@ impl Default for Settings {
             session_ids: HashMap::new(),
             link_page: String::new(),
             paired: vec![],
+            ssh_agent: SshAgentSettings::default(),
             keep_running: true,
             lock_on_close: false,
             last_item: String::new(),

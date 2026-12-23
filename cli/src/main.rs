@@ -9,6 +9,8 @@ mod state;
 #[cfg(test)]
 #[path = "../../server/src/testdir.rs"]
 mod testdir;
+#[cfg(unix)]
+mod ssh_agent;
 mod wallet;
 
 use std::io::{Read, Write};
@@ -436,6 +438,25 @@ enum Cmd {
     },
     /// Open a share link (https://getplaintext.org/s/#…) and show the item
     Open { link: String },
+    /// Answer ssh, git and other programs that want a signature from your vaults' SSH keys
+    ///
+    /// For a computer without the Plaintext app, whose Settings turn on the same agent. The private keys never leave this
+    /// process. It prints the line that points a shell at it (SSH_AUTH_SOCK), and answers until you press Ctrl+C or lock.
+    #[cfg(unix)]
+    SshAgent {
+        /// Only these items' keys (titles or ids), not every SSH key
+        items: Vec<String>,
+        /// Only this vault's keys
+        #[arg(long)]
+        vault: Option<String>,
+        /// Ask here before a key is used: every time, or once per key until this stops. What a server asks through agent
+        /// forwarding is asked about even with never
+        #[arg(long, default_value = "always", value_parser = ["always", "once", "never"])]
+        approve: String,
+        /// Where to listen, in a folder only you can write to
+        #[arg(long)]
+        socket: Option<std::path::PathBuf>,
+    },
     /// Serve the Model Context Protocol on stdio, for AI agents
     ///
     /// Runs as an agent (PLAINTEXT_SERVER and PLAINTEXT_AGENT_KEY). For an organizer agent (`agent create --organize`)
@@ -2236,6 +2257,8 @@ fn run(cli: Cli) -> Res<()> {
             // A link may open only once, so everything it holds is shown, hidden notes too.
             show(&item, "a share link");
         }
+        #[cfg(unix)]
+        Cmd::SshAgent { items, vault, approve, socket } => ssh_agent::run(&items, &vault, approve, socket)?,
         Cmd::Mcp => mcp::serve()?,
         Cmd::Feedback => feedback()?,
     }

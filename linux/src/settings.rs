@@ -195,6 +195,7 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     security.add(&clip);
     page.add(&security);
     page.add(&clients);
+    page.add(&crate::ssh::group(model));
 
     page.add(&quick_group(model));
 

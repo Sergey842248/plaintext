@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>De Android-app bewaart sessies achter een sterke vingerafdruk of gezichtsherkenning in de Android Keystore, met StrongBox als de telefoon dat heeft. Hij vult logins in via de Android-service voor Automatisch invullen en biedt op Android 14 en later toegangssleutels aan via Credential Manager. In Instellingen kun je ook importeren uit een andere app via Credential Exchange, waarmee ook toegangssleutels meekomen.</p>
 
+<h2 id="ssh">SSH-sleutels voor ssh en Git</h2>
+<p>De apps voor Mac, Windows en Linux kunnen je SSH-agent zijn, zodat <code>ssh</code>, <code>git</code> en andere programma’s inloggen met de SSH-sleutels die in je kluizen staan. De privésleutels verlaten Plaintext nooit: een programma krijgt alleen een handtekening, en Plaintext vraagt het je voordat het er een zet. Zet het aan in Instellingen, onder SSH-agent, waar <em>ssh en git instellen</em> de regels hieronder klaar heeft staan om te kopiëren.</p>
+<h3 id="ssh-mac">Op een Mac</h3>
+<p>Zet dit in <code>~/.ssh/config</code>, dat geldt voor zowel <code>ssh</code> als <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Het ondertekenen van Git-commits en sommige andere programma’s kijken alleen naar <code>SSH_AUTH_SOCK</code>, dus voeg dit ook toe aan <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Op Linux</h3>
+<p>De regels zijn hetzelfde, met het pad van de socket op jouw computer, dat je in Instellingen ziet. Meestal is dat <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, en de Flatpak-app heeft een eigen pad. <code>IdentityAgent</code> gaat voor op een agent die je desktop al heeft gestart, zoals die van GNOME Keyring.</p>
+<h3 id="ssh-windows">Op Windows</h3>
+<p>De <code>ssh</code> van Windows zelf vindt Plaintext vanzelf. Als Instellingen meldt dat er een andere SSH-agent draait, open dan Services, stop de OpenSSH Authentication Agent en zet het opstarttype op Uitgeschakeld. Git for Windows heeft een eigen <code>ssh</code> die Plaintext niet kan bereiken, dus laat Git die van Windows gebruiken, zowel voor het inloggen als voor het ondertekenen van commits:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Gebruik ook in WSL de <code>ssh</code> van Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Wanneer het vraagt, en met welke sleutels</h3>
+<ul>
+<li>Plaintext kan het elke keer vragen als een sleutel wordt gebruikt, één keer per sleutel tot het vergrendelt, of nooit. In de vraag staan de sleutel, het programma dat hem wil gebruiken en de gebruiker waarmee het inlogt.</li>
+<li>Als je verbinding maakt met agent forwarding (<code>ssh -A</code>), kan de server ook om handtekeningen vragen. Daarvoor vraagt Plaintext je altijd om toestemming en het vertelt erbij waar ze vandaan komen, zolang je OpenSSH 8.9 of nieuwer gebruikt.</li>
+<li>Servers verbreken de verbinding vaak na ongeveer zes sleutels, dus zet de sleutels uit die je op deze computer niet gebruikt.</li>
+<li>Ed25519-, ECDSA- en RSA-sleutels van minstens 2.048 bits werken. Een sleutel met een wachtwoordzin werkt niet, en dat staat er in Instellingen naast. <code>ssh-keygen -p -f FILE</code> haalt de wachtwoordzin van een kopie van de sleutel, die je kunt verwijderen zodra de sleutel in je kluis staat.</li>
+<li>Als Plaintext vergrendeld is, gaat het venster open zodat je kunt ontgrendelen, en <code>ssh</code> wacht daarop. Als Plaintext niet draait, gaat <code>ssh</code> zonder verder.</li>
+</ul>
+<h3 id="ssh-commits">Git-commits ondertekenen</h3>
+<p>Kopieer de openbare sleutel uit Instellingen en geef hem aan Git, dat Plaintext daarna vraagt om elke commit en tag te ondertekenen. GitHub, GitLab en Forgejo markeren ze als geverifieerd zodra je dezelfde sleutel daar als ondertekeningssleutel aan je account toevoegt.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Functies voor elke dag</h2>
 <ul>
 <li>Recent verwijderd, dat verwijderde items 30 dagen bewaart voordat de synchronisatie van elke schrijver ze definitief verwijdert, en een archief voor items die je uit de weg wilt hebben.</li>

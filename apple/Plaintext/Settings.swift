@@ -141,6 +141,7 @@ struct SettingsView: View {
             #if os(macOS)
             QuickAccessSection()
             PairedClientsSection()
+            SSHAgentSection()
             // Safari has no settings page of its own (extension/lib/auto.js).
             Section {
                 Toggle(isOn: $offerLogins) {

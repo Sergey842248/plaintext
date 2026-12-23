@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>A aplicação para Android guarda as sessões no Android Keystore, protegidas por uma impressão digital ou um rosto fortes, usando o StrongBox quando o telemóvel o tem. Preenche credenciais através do serviço de preenchimento automático do Android e, no Android 14 e posterior, oferece chaves de acesso através do Credential Manager. As Definições permitem também importar de outra aplicação através do Credential Exchange, que traz também as chaves de acesso.</p>
 
+<h2 id="ssh">Chaves SSH para ssh e Git</h2>
+<p>As aplicações para Mac, Windows e Linux podem ser o seu agente SSH, para que <code>ssh</code>, <code>git</code> e outros programas iniciem sessão com as chaves SSH guardadas nos seus cofres. As chaves privadas nunca saem do Plaintext: um programa só recebe uma assinatura, e o Plaintext pergunta-lhe antes de a criar. Ative-o nas Definições, em Agente SSH, onde <em>Configurar ssh e git</em> tem as linhas abaixo prontas a copiar.</p>
+<h3 id="ssh-mac">Num Mac</h3>
+<p>Coloque isto em <code>~/.ssh/config</code>, que serve tanto para o <code>ssh</code> como para o <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>A assinatura de commits do Git e alguns outros programas só consultam <code>SSH_AUTH_SOCK</code>, por isso adicione também isto a <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">No Linux</h3>
+<p>As linhas são as mesmas, com o caminho do socket no seu computador, que as Definições mostram. Normalmente é <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, e a aplicação Flatpak tem o seu próprio. O <code>IdentityAgent</code> tem prioridade sobre um agente que o seu ambiente de trabalho já tenha iniciado, como o do GNOME Keyring.</p>
+<h3 id="ssh-windows">No Windows</h3>
+<p>O <code>ssh</code> do próprio Windows encontra o Plaintext sozinho. Se as Definições indicarem que está em execução outro agente SSH, abra Serviços, pare o OpenSSH Authentication Agent e defina o tipo de arranque como Desativado. O Git for Windows traz um <code>ssh</code> próprio que não consegue contactar o Plaintext, por isso diga ao Git para usar o do Windows, tanto para iniciar sessão como para assinar commits:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>No WSL, use também o <code>ssh</code> do Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Quando pergunta e com que chaves</h3>
+<ul>
+<li>O Plaintext pode perguntar sempre que uma chave é usada, uma vez por chave até ser bloqueado, ou nunca. A pergunta indica a chave, o programa que a quer usar e o utilizador com que inicia sessão.</li>
+<li>Quando se liga com o encaminhamento do agente (<code>ssh -A</code>), o servidor também pode pedir assinaturas. O Plaintext pergunta-lhe sempre sobre essas e diz de onde vêm, desde que use o OpenSSH 8.9 ou posterior.</li>
+<li>Os servidores terminam muitas vezes a ligação ao fim de cerca de seis chaves, por isso desative as que não usa neste computador.</li>
+<li>Funcionam chaves Ed25519, ECDSA e RSA de pelo menos 2.048 bits. Uma chave com frase-passe não funciona, e as Definições indicam-no ao lado dela. O <code>ssh-keygen -p -f FILE</code> retira a frase-passe de uma cópia da chave, que pode apagar assim que a chave estiver no seu cofre.</li>
+<li>Se o Plaintext estiver bloqueado, a sua janela abre-se para o desbloquear, e o <code>ssh</code> espera. Se o Plaintext não estiver em execução, o <code>ssh</code> continua sem ele.</li>
+</ul>
+<h3 id="ssh-commits">Assinar commits do Git</h3>
+<p>Copie a chave pública nas Definições e dê-a ao Git, que passa a pedir ao Plaintext que assine cada commit e cada tag. O GitHub, o GitLab e o Forgejo marcam-nos como verificados assim que adicionar a mesma chave à sua conta nesses serviços como chave de assinatura.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Funcionalidades do dia a dia</h2>
 <ul>
 <li>Apagados recentemente, que guarda os itens apagados durante 30 dias antes de a sincronização de cada editor os apagar definitivamente, e um arquivo para os itens que quer tirar do caminho.</li>

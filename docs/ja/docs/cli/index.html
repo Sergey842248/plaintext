@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">サインイン用のセキュリティキー</h3>
 <p><code>plaintext signin-key add NAME</code>を実行すると、新しいデバイスでアカウントにサインインするときに、パスワードとシークレットキーに加えて、差し込んであるセキュリティキーが必要になります。そのため、パスワードとシークレットキーが盗まれただけでは足りません。リカバリーコードが10個、一度だけ表示されるので、セキュリティキーとは別の場所に保管してください。コマンドライン、拡張機能、アプリは、いずれも自分でセキュリティキーを確認します。それができない場合は、自分のサーバー上のページを開き、ブラウザでセキュリティキーを確認します。そのページで承認するのは、自分で開始したばかりのサインインだけにしてください。<code>plaintext signin-key direct-only on</code>を実行すると、自分のアカウントでそのページが無効になります。暗号化は変わりません。セキュリティキーが守るのは誰がセッションを得るかであり、保管庫の鍵を守るものでは決してありません。</p>
 
+<h2 id="ssh">デスクトップアプリなしでSSHキーを使う</h2>
+<p>Mac、Windows、Linuxのアプリは<a href="/ja/docs/apps/#ssh">SSHエージェント</a>になります。アプリのないMacやLinuxのコンピューターでは、<code>plaintext ssh-agent</code>がターミナルから同じことをします。シェルの接続先をこのエージェントに向ける行を表示し、キーを使う前にそのターミナルで確認し、Ctrl+Cを押すかセッションがロックされると終了します。</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>サーバーやCIでは、<a href="/ja/docs/agents/">エージェントキー</a>と<code>--approve never</code>を付けて実行します。その場合に提供されるのは、そのエージェントが機密情報を使える保管庫にあるキーだけで、署名は1件ずつエージェントのアクティビティに表示されます。</p>
+
 <h2 id="secrets">シークレットを引数に含めない</h2>
 <p><code>--password</code>、<code>--totp</code>、<code>--concealed LABEL</code>を値なしで指定すると、シークレットの入力を求めます。標準入力がパイプの場合は、この順に1行ずつ読み込みます。コマンドの引数は、そのコンピューターのほかのユーザーにも見えるからです。</p>
 <p><code>add --conceal-notes</code>または<code>edit --conceal-notes</code>を使うと、画面に出したくないセキュアメモに対してアプリがするのと同じように、アイテムのメモを表示操作をするまで隠せます。その後<code>get</code>がメモを表示するのは、<code>--json</code>を付けた場合も含め、<code>--reveal</code>を指定したときだけです。一方、<code>get ITEM --field notes</code>はメモを直接要求し、<code>--no-conceal-notes</code>で元どおり表示されるようになります。</p>

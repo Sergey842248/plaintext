@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>L’app per Android conserva le sessioni dietro un’impronta digitale o un volto con autenticazione forte nell’Android Keystore, usando StrongBox quando il telefono lo supporta. Compila i login tramite il servizio di compilazione automatica di Android e, su Android 14 e versioni successive, offre le passkey tramite Credential Manager. Nelle impostazioni puoi anche importare da un’altra app tramite Credential Exchange, che trasferisce anche le passkey.</p>
 
+<h2 id="ssh">Chiavi SSH per ssh e Git</h2>
+<p>Le app per Mac, Windows e Linux possono essere il tuo agente SSH, così <code>ssh</code>, <code>git</code> e altri programmi accedono con le chiavi SSH salvate nelle tue casseforti. Le chiavi private non lasciano mai Plaintext: un programma riceve solo una firma, e Plaintext ti chiede conferma prima di crearla. Attivalo nelle Impostazioni, in Agente SSH, dove <em>Configura ssh e git</em> ha le righe qui sotto pronte da copiare.</p>
+<h3 id="ssh-mac">Sul Mac</h3>
+<p>Inserisci questo in <code>~/.ssh/config</code>, che vale sia per <code>ssh</code> sia per <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>La firma dei commit Git e alcuni altri programmi guardano solo <code>SSH_AUTH_SOCK</code>, quindi aggiungi anche questo a <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Su Linux</h3>
+<p>Le righe sono le stesse, con il percorso del socket sul tuo computer, che trovi nelle Impostazioni. Di solito è <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, e l’app Flatpak ha il suo. <code>IdentityAgent</code> ha la precedenza su un agente già avviato dal tuo desktop, come quello di GNOME Keyring.</p>
+<h3 id="ssh-windows">Su Windows</h3>
+<p>L’<code>ssh</code> di Windows trova Plaintext da solo. Se le Impostazioni segnalano che è in esecuzione un altro agente SSH, apri Servizi, arresta OpenSSH Authentication Agent e imposta il tipo di avvio su Disabilitato. Git for Windows include un proprio <code>ssh</code> che non può raggiungere Plaintext, quindi di’ a Git di usare quello di Windows, sia per accedere sia per firmare i commit:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>Anche in WSL, usa l’<code>ssh</code> di Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Quando chiede, e con quali chiavi</h3>
+<ul>
+<li>Plaintext può chiedere ogni volta che si usa una chiave, una volta per chiave finché non si blocca, oppure mai. La domanda indica la chiave, il programma che la vuole e l’utente con cui accede.</li>
+<li>Quando ti connetti con l’inoltro dell’agente (<code>ssh -A</code>), anche il server può chiedere firme. Per queste Plaintext ti chiede sempre conferma e ti dice da dove arrivano, purché tu usi OpenSSH 8.9 o versioni successive.</li>
+<li>I server spesso chiudono la connessione dopo circa sei chiavi, quindi disattiva quelle che non usi su questo computer.</li>
+<li>Funzionano le chiavi Ed25519, ECDSA e RSA di almeno 2.048 bit. Una chiave con una passphrase non funziona, e le Impostazioni lo indicano accanto alla chiave. <code>ssh-keygen -p -f FILE</code> toglie la passphrase da una copia della chiave, che puoi eliminare una volta che la chiave è nella tua cassaforte.</li>
+<li>Se Plaintext è bloccato, la sua finestra si apre per fartelo sbloccare, e <code>ssh</code> aspetta. Se Plaintext non è in esecuzione, <code>ssh</code> prosegue senza.</li>
+</ul>
+<h3 id="ssh-commits">Firmare i commit Git</h3>
+<p>Copia la chiave pubblica dalle Impostazioni e dalla a Git, che da quel momento chiede a Plaintext di firmare ogni commit e ogni tag. GitHub, GitLab e Forgejo li contrassegnano come verificati quando aggiungi la stessa chiave al tuo account su quei siti come chiave di firma.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Funzioni di tutti i giorni</h2>
 <ul>
 <li>Eliminati di recente, che conserva gli elementi eliminati per 30 giorni prima che la sincronizzazione di ogni editor li cancelli definitivamente, e un archivio per gli elementi che vuoi togliere di mezzo.</li>

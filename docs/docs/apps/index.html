@@ -145,6 +145,37 @@
 <h2 id="android">Android</h2>
 <p>The Android app keeps sessions behind a strong fingerprint or face in the Android Keystore, using StrongBox when the phone has it. It fills logins through the Android Autofill service and, on Android 14 and later, offers passkeys through Credential Manager. Settings also offers importing from another app through Credential Exchange, which brings passkeys over too.</p>
 
+<h2 id="ssh">SSH keys for ssh and Git</h2>
+<p>The Mac, Windows and Linux apps can be your SSH agent, so <code>ssh</code>, <code>git</code> and other programs sign in with the SSH keys saved in your vaults. The private keys never leave Plaintext: a program only gets a signature, and Plaintext asks you before it makes one. Turn it on in Settings under SSH agent, where <em>Set up ssh and git</em> has the lines below ready to copy.</p>
+<h3 id="ssh-mac">On a Mac</h3>
+<p>Put this in <code>~/.ssh/config</code>, which covers both <code>ssh</code> and <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Signing Git commits and some other programs only look at <code>SSH_AUTH_SOCK</code>, so add this to <code>~/.zshrc</code> as well:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">On Linux</h3>
+<p>The lines are the same with the socket's path on your computer, which Settings shows. It is usually <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, and the Flatpak app has its own. <code>IdentityAgent</code> wins over an agent your desktop already started, such as GNOME Keyring's.</p>
+<h3 id="ssh-windows">On Windows</h3>
+<p>Windows' own <code>ssh</code> finds Plaintext by itself. If Settings says that another SSH agent is running, open Services, stop the OpenSSH Authentication Agent and set its startup type to Disabled. Git for Windows brings an <code>ssh</code> of its own that can't reach Plaintext, so tell Git to use the one in Windows, for signing in and for signing commits:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>In WSL, use the <code>ssh</code> from Windows too:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">When it asks, and with which keys</h3>
+<ul>
+<li>Plaintext can ask every time a key is used, once per key until it locks, or never. The question names the key, the program that wants it and the user it signs in as.</li>
+<li>When you connect with agent forwarding (<code>ssh -A</code>), the server can ask for signatures too. Plaintext always asks you about those and says where they come from, as long as you use OpenSSH 8.9 or later.</li>
+<li>Servers often hang up after about six keys, so turn off the ones you don't use on this computer.</li>
+<li>Ed25519, ECDSA and RSA keys of at least 2,048 bits work. A key with a passphrase doesn't, and Settings says so next to it. <code>ssh-keygen -p -f FILE</code> takes the passphrase off a copy of the key, which you can delete once it's in your vault.</li>
+<li>If Plaintext is locked, its window opens for you to unlock, and <code>ssh</code> waits for it. If Plaintext isn't running, <code>ssh</code> goes on without it.</li>
+</ul>
+<h3 id="ssh-commits">Signing Git commits</h3>
+<p>Copy the public key from Settings and give it to Git, which then asks Plaintext to sign each commit and tag. GitHub, GitLab and Forgejo mark them as verified once you add the same key to your account there as a signing key.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Everyday features</h2>
 <ul>
 <li>Recently Deleted, which keeps deleted items for 30 days before every writer's sync deletes them for good, and an archive for items you want out of the way.</li>

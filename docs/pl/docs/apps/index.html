@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Aplikacja na Androida przechowuje sesje za silnym odciskiem palca lub twarzą w Android Keystore, korzystając ze StrongBox, jeśli telefon go ma. Wypełnia dane logowania przez usługę autouzupełniania Androida, a na Androidzie 14 i nowszym oferuje klucze dostępu przez Credential Manager. W Ustawieniach można też zaimportować dane z innej aplikacji przez Credential Exchange, który przenosi również klucze dostępu.</p>
 
+<h2 id="ssh">Klucze SSH dla ssh i Gita</h2>
+<p>Aplikacje na Maca, Windows i Linuksa mogą być Twoim agentem SSH, dzięki czemu <code>ssh</code>, <code>git</code> i inne programy logują się kluczami SSH zapisanymi w Twoich sejfach. Klucze prywatne nigdy nie opuszczają Plaintext: program dostaje tylko podpis, a Plaintext pyta Cię, zanim go złoży. Włącz to w Ustawieniach w sekcji Agent SSH, gdzie w <em>Skonfiguruj ssh i git</em> czekają poniższe wiersze gotowe do skopiowania.</p>
+<h3 id="ssh-mac">Na Macu</h3>
+<p>Umieść to w pliku <code>~/.ssh/config</code>, a zadziała zarówno dla <code>ssh</code>, jak i dla <code>git</code>:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Podpisywanie commitów Gita i niektóre inne programy korzystają tylko z <code>SSH_AUTH_SOCK</code>, więc dodaj też to do pliku <code>~/.zshrc</code>:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Na Linuksie</h3>
+<p>Wiersze są takie same, tylko ze ścieżką gniazda na Twoim komputerze, którą pokazują Ustawienia. Zwykle jest to <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code>, a aplikacja z Flatpaka ma własną. <code>IdentityAgent</code> ma pierwszeństwo przed agentem, którego uruchomiło już Twoje środowisko graficzne, na przykład agentem GNOME Keyring.</p>
+<h3 id="ssh-windows">W systemie Windows</h3>
+<p><code>ssh</code> z systemu Windows samo znajduje Plaintext. Jeśli Ustawienia informują, że działa inny agent SSH, otwórz Usługi, zatrzymaj OpenSSH Authentication Agent i ustaw typ uruchomienia tej usługi na Wyłączony. Git for Windows ma własne <code>ssh</code>, które nie może połączyć się z Plaintext, więc wskaż Gitowi to z systemu Windows, zarówno do logowania, jak i do podpisywania commitów:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>W WSL też używaj <code>ssh</code> z systemu Windows:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">Kiedy pyta i których kluczy używa</h3>
+<ul>
+<li>Plaintext może pytać przy każdym użyciu klucza, raz na klucz, dopóki się nie zablokuje, albo nigdy. W pytaniu widać klucz, program, który chce go użyć, i użytkownika, jako który się loguje.</li>
+<li>Gdy łączysz się z przekazywaniem agenta (<code>ssh -A</code>), o podpisy może prosić także serwer. Plaintext zawsze Cię o nie pyta i mówi, skąd pochodzą, o ile używasz OpenSSH 8.9 lub nowszego.</li>
+<li>Serwery często zrywają połączenie po około sześciu kluczach, więc wyłącz te, których nie używasz na tym komputerze.</li>
+<li>Działają klucze Ed25519, ECDSA oraz RSA o długości co najmniej 2 048 bitów. Klucz z frazą hasła nie działa, o czym Ustawienia informują obok niego. <code>ssh-keygen -p -f FILE</code> usuwa frazę hasła z kopii klucza, którą możesz skasować, gdy klucz będzie już w Twoim sejfie.</li>
+<li>Jeśli Plaintext jest zablokowany, otwiera się jego okno, aby można było go odblokować, a <code>ssh</code> na to czeka. Jeśli Plaintext nie jest uruchomiony, <code>ssh</code> działa dalej bez niego.</li>
+</ul>
+<h3 id="ssh-commits">Podpisywanie commitów Gita</h3>
+<p>Skopiuj klucz publiczny z Ustawień i podaj go Gitowi, który odtąd będzie prosić Plaintext o podpisanie każdego commita i taga. GitHub, GitLab i Forgejo oznaczają je jako zweryfikowane, gdy dodasz ten sam klucz do swojego konta w tym serwisie jako klucz do podpisywania.</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">Funkcje na co dzień</h2>
 <ul>
 <li>Ostatnio usunięte, gdzie usunięte elementy czekają 30 dni, zanim synchronizacja każdego edytora usunie je na dobre, oraz archiwum na elementy, które chcesz odłożyć na bok.</li>

@@ -205,6 +205,7 @@ pub(crate) fn describe(vault: Option<&Vault>, who: &str, action: &str, items: &[
             "cli:read" => ("plaintext read", /* i18n */ "{who} read {items} with {tool}", /* i18n */ "{who} read items with {tool}"),
             "cli:totp" => ("plaintext totp", /* i18n */ "{who} read the one-time code of {items} with {tool}", /* i18n */ "{who} read a one-time code with {tool}"),
             "cli:download" => ("plaintext download", /* i18n */ "{who} downloaded an attachment of {items} with {tool}", /* i18n */ "{who} downloaded an attachment with {tool}"),
+            "cli:ssh-agent" => ("plaintext ssh-agent", "{who} used {items} with {tool}", "{who} used {tool}"),
             "cli:ls" => ("plaintext ls", /* i18n */ "{who} listed items with {tool}", "{who} listed items with {tool}"),
             "mcp:run_with_secrets" => ("run_with_secrets (MCP)", "{who} used {items} with {tool}", "{who} used {tool}"),
             "mcp:read_secret" => ("read_secret (MCP)", "{who} read {items} with {tool}", "{who} read items with {tool}"),

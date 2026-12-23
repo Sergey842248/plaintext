@@ -114,6 +114,8 @@ enum Prefs {
     static let keepRunning = "keepRunning"
     static let lockOnClose = "lockOnClose"
     static let askedToType = "askedToType"
+    /// Mac: the SSH agent (SSHAgent.swift).
+    static let sshAgent = "sshAgent"
 
     static func register() {
         #if !DEBUG
@@ -138,6 +140,7 @@ enum Prefs {
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
         #if os(macOS)
         HotKey.apply() // the default shortcut again
+        SSHAgent.shared.reset()
         #endif
     }
 }
@@ -372,6 +375,7 @@ final class AppModel: ObservableObject {
         #if os(macOS)
         MacDelegate.model = self
         Bridge.shared.start(self)
+        SSHAgent.shared.start(self)
         MainWindow.start(self)
         // After the app's scenes are set up: its window is a SwiftUI view of its own.
         DispatchQueue.main.async { QuickAccess.start(self) }

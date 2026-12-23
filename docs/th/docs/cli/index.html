@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">คีย์ความปลอดภัยสำหรับลงชื่อเข้าใช้</h3>
 <p><code>plaintext signin-key add NAME</code> จะกำหนดให้คีย์ที่เสียบอยู่เป็นสิ่งที่ต้องใช้เมื่อลงชื่อเข้าใช้บัญชีของคุณบนอุปกรณ์ใหม่ เพิ่มเติมจากรหัสผ่านและคีย์ลับ รหัสผ่านและคีย์ลับที่ถูกขโมยไปจึงไม่เพียงพอ คำสั่งนี้จะแสดงรหัสกู้คืนสิบรหัสเพียงครั้งเดียว ซึ่งคุณควรเก็บแยกจากคีย์ บรรทัดคำสั่ง ส่วนขยาย และแอปจะขอคีย์เอง หากทำไม่ได้ จะเปิดหน้าบนเซิร์ฟเวอร์ของคุณที่ขอคีย์ในเบราว์เซอร์ และคุณควรอนุมัติที่นั่นเฉพาะการลงชื่อเข้าใช้ที่คุณเพิ่งเริ่มเองเท่านั้น <code>plaintext signin-key direct-only on</code> จะปิดหน้านั้นสำหรับบัญชีของคุณ การเข้ารหัสไม่เปลี่ยนแปลง คีย์ทำหน้าที่ควบคุมว่าใครได้รับเซสชัน ไม่เคยเกี่ยวกับคีย์ตู้นิรภัย</p>
 
+<h2 id="ssh">ใช้คีย์ SSH โดยไม่มีแอปเดสก์ท็อป</h2>
+<p>แอปบน Mac, Windows และ Linux เป็น<a href="/th/docs/apps/#ssh">เอเจนต์ SSH ของคุณ</a>ได้ ในคอมพิวเตอร์ Mac หรือ Linux ที่ไม่มีแอป <code>plaintext ssh-agent</code> ทำงานเดียวกันนี้จากเทอร์มินัล โดยจะแสดงบรรทัดที่ชี้เชลล์ของคุณมาที่เอเจนต์นี้ ถามในเทอร์มินัลของตัวเองก่อนใช้คีย์ และหยุดเมื่อคุณกด Ctrl+C หรือเซสชันของคุณล็อก</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>บนเซิร์ฟเวอร์หรือใน CI ให้รันด้วย<a href="/th/docs/agents/">คีย์เอเจนต์</a>และ <code>--approve never</code> จากนั้นจะเสนอเฉพาะคีย์ในตู้นิรภัยที่เอเจนต์นั้นมีสิทธิ์ใช้ข้อมูลลับ และลายเซ็นแต่ละรายการจะแสดงในกิจกรรมของเอเจนต์</p>
+
 <h2 id="secrets">กันข้อมูลลับไว้นอกอาร์กิวเมนต์</h2>
 <p><code>--password</code>, <code>--totp</code> และ <code>--concealed LABEL</code> ที่ไม่ระบุค่า จะถามข้อมูลลับ หรือเมื่อ stdin ถูกส่งต่อผ่าน pipe ก็จะอ่านทีละบรรทัดตามลำดับนั้น เพราะผู้ใช้คนอื่นบนคอมพิวเตอร์เห็นอาร์กิวเมนต์ของคำสั่งได้</p>
 <p><code>add --conceal-notes</code> หรือ <code>edit --conceal-notes</code> จะซ่อนโน้ตของรายการไว้จนกว่าจะเปิดเผย เหมือนที่แอปทำกับโน้ตที่ปลอดภัยที่คุณไม่อยากให้แสดงบนหน้าจอ จากนั้น <code>get</code> จะพิมพ์โน้ตออกมา รวมถึงเมื่อใช้ <code>--json</code> ด้วย ก็ต่อเมื่อใช้ <code>--reveal</code> เท่านั้น ขณะที่ <code>get ITEM --field notes</code> จะขอโน้ตโดยตรง และ <code>--no-conceal-notes</code> จะแสดงโน้ตตามปกติอีกครั้ง</p>

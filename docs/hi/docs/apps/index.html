@@ -142,6 +142,37 @@
 <h2 id="android">Android</h2>
 <p>Android ऐप सेशन को Android Keystore में मज़बूत फ़िंगरप्रिंट या चेहरे के पीछे रखता है, और फ़ोन में StrongBox हो तो उसका इस्तेमाल करता है। यह Android Autofill सर्विस के ज़रिए लॉगिन भरता है और Android 14 और उसके बाद के वर्शन पर Credential Manager के ज़रिए पासकी देता है। सेटिंग में Credential Exchange के ज़रिए किसी दूसरे ऐप से इंपोर्ट करने का विकल्प भी है, जो पासकी भी साथ ले आता है।</p>
 
+<h2 id="ssh">ssh और Git के लिए SSH कुंजियां</h2>
+<p>Mac, Windows और Linux के ऐप आपके SSH एजेंट बन सकते हैं, ताकि <code>ssh</code>, <code>git</code> और दूसरे प्रोग्राम आपके वॉल्ट में सेव की गई SSH कुंजियों से साइन इन करें। प्राइवेट कुंजियां कभी Plaintext से बाहर नहीं जातीं: प्रोग्राम को सिर्फ़ एक हस्ताक्षर मिलता है, और उसे बनाने से पहले Plaintext आपसे पूछता है। इसे सेटिंग में “SSH एजेंट” के तहत चालू करें, जहां <em>ssh और git सेट अप करें</em> में नीचे दी गई लाइनें कॉपी करने के लिए तैयार मिलती हैं।</p>
+<h3 id="ssh-mac">Mac पर</h3>
+<p>इसे <code>~/.ssh/config</code> में डालें, जो <code>ssh</code> और <code>git</code> दोनों के लिए काफ़ी है:</p>
+<pre><code>Host *
+    IdentityAgent "~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<p>Git कमिट पर हस्ताक्षर करने की प्रक्रिया और कुछ दूसरे प्रोग्राम सिर्फ़ <code>SSH_AUTH_SOCK</code> देखते हैं, इसलिए <code>~/.zshrc</code> में यह भी जोड़ें:</p>
+<pre><code>export SSH_AUTH_SOCK="$HOME/Library/Group Containers/ACWP4F58HZ.com.borodutch.plaintext/ssh.sock"</code></pre>
+<h3 id="ssh-linux">Linux पर</h3>
+<p>लाइनें वही हैं, बस उनमें आपके कंप्यूटर पर सॉकेट का पाथ होता है, जो सेटिंग में दिखता है। यह आम तौर पर <code>/run/user/1000/plaintext-desktop/ssh-agent.sock</code> होता है, और Flatpak ऐप का अपना अलग पाथ होता है। <code>IdentityAgent</code> को उस एजेंट पर प्राथमिकता मिलती है जिसे आपके डेस्कटॉप ने पहले ही शुरू कर दिया हो, जैसे GNOME Keyring का एजेंट।</p>
+<h3 id="ssh-windows">Windows पर</h3>
+<p>Windows का अपना <code>ssh</code> Plaintext को अपने आप ढूंढ लेता है। अगर सेटिंग में लिखा हो कि कोई दूसरा SSH एजेंट चल रहा है, तो “सेवाएं” खोलें, OpenSSH Authentication Agent को रोकें और उसका “स्टार्टअप प्रकार” “अक्षम” पर सेट करें। Git for Windows अपना अलग <code>ssh</code> लाता है, जो Plaintext तक नहीं पहुंच सकता, इसलिए साइन इन करने और कमिट पर हस्ताक्षर करने, दोनों के लिए Git को Windows वाला इस्तेमाल करने को कहें:</p>
+<pre><code>git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+git config --global gpg.ssh.program C:/Windows/System32/OpenSSH/ssh-keygen.exe</code></pre>
+<p>WSL में भी Windows वाला <code>ssh</code> इस्तेमाल करें:</p>
+<pre><code>git config --global core.sshCommand /mnt/c/Windows/System32/OpenSSH/ssh.exe
+alias ssh=/mnt/c/Windows/System32/OpenSSH/ssh.exe</code></pre>
+<h3 id="ssh-asking">यह कब पूछता है, और किन कुंजियों के साथ काम करता है</h3>
+<ul>
+<li>Plaintext हर बार कुंजी के इस्तेमाल पर पूछ सकता है, लॉक होने तक हर कुंजी के लिए एक बार पूछ सकता है, या कभी नहीं। सवाल में कुंजी का नाम, उसे मांगने वाला प्रोग्राम और वह उपयोगकर्ता बताया जाता है जिसके रूप में वह साइन इन करता है।</li>
+<li>जब आप एजेंट फ़ॉरवर्डिंग (<code>ssh -A</code>) के साथ कनेक्ट करते हैं, तो सर्वर भी हस्ताक्षर मांग सकता है। Plaintext इनके बारे में आपसे हमेशा पूछता है और बताता है कि ये कहां से आए हैं, बशर्ते आप OpenSSH 8.9 या उसके बाद का वर्शन इस्तेमाल करते हों।</li>
+<li>सर्वर अक्सर करीब छह कुंजियों के बाद कनेक्शन काट देते हैं, इसलिए जो कुंजियां आप इस कंप्यूटर पर इस्तेमाल नहीं करते, उन्हें बंद करें।</li>
+<li>Ed25519, ECDSA और कम से कम 2,048 बिट की RSA कुंजियां काम करती हैं। पासफ़्रेज़ वाली कुंजी काम नहीं करती, और सेटिंग में उसके बगल में यह लिखा होता है। <code>ssh-keygen -p -f FILE</code> कुंजी की एक कॉपी से पासफ़्रेज़ हटा देता है, और कुंजी आपके वॉल्ट में आ जाने पर आप वह कॉपी मिटा सकते हैं।</li>
+<li>अगर Plaintext लॉक है, तो उसकी विंडो खुलती है ताकि आप उसे अनलॉक करें, और <code>ssh</code> इसका इंतज़ार करता है। अगर Plaintext नहीं चल रहा, तो <code>ssh</code> उसके बिना आगे बढ़ता है।</li>
+</ul>
+<h3 id="ssh-commits">Git कमिट पर हस्ताक्षर करना</h3>
+<p>सेटिंग से पब्लिक कुंजी कॉपी करें और Git को दें। इसके बाद Git हर कमिट और टैग पर हस्ताक्षर के लिए Plaintext से कहता है। वही कुंजी GitHub, GitLab या Forgejo के अपने खाते में साइनिंग कुंजी के रूप में जोड़ने पर वे इन्हें सत्यापित दिखाते हैं।</p>
+<pre><code>git config --global gpg.format ssh
+git config --global user.signingkey "key::ssh-ed25519 AAAA…"
+git config --global commit.gpgsign true</code></pre>
+
 <h2 id="everyday">रोज़मर्रा के फ़ीचर</h2>
 <ul>
 <li>हाल ही में मिटाए गए, जो मिटाए गए आइटम को 30 दिनों तक रखता है, जिसके बाद हर संपादक का सिंक उन्हें हमेशा के लिए मिटा देता है, और उन आइटम के लिए एक आर्काइव जिन्हें आप रास्ते से हटाना चाहते हैं।</li>

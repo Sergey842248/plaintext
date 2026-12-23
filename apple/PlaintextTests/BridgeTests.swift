@@ -17,7 +17,19 @@ final class BridgeTests: XCTestCase {
             Answering.codes.append(code)
             return pairs
         }
-        func allow(reason: String, valid: @escaping () -> Bool) async -> Bool { allows }
+        func allow(reason: String, front: Bool, valid: @escaping () -> Bool) async -> Bool { allows }
+    }
+
+    func testSSHAgentAsks() {
+        let ask = { (program: String, user: String?, namespace: String?, forwarded: Bool) in
+            SSHAgent.reason(SshAsk(program: program, key: "GitHub", user: user, namespace: namespace, forwarded: forwarded))
+        }
+        XCTAssertEqual(ask("ssh", "git", nil, false), "let ssh sign in as git with your SSH key “GitHub”")
+        XCTAssertEqual(ask("ssh-keygen", nil, "git", false), "let ssh-keygen sign a Git commit or tag with your SSH key “GitHub”")
+        XCTAssertEqual(ask("", nil, "file", false), "let a program on this computer use your SSH key “GitHub”")
+        // What a server asks for says so, whatever else it is.
+        XCTAssertEqual(ask("ssh", "root", nil, true), "let a server you're connected to, through agent forwarding, sign in as root with your SSH key “GitHub”")
+        XCTAssertEqual(ask("ssh", nil, "git", true), "let a server you're connected to, through agent forwarding, use your SSH key “GitHub”")
     }
 
     func testPairingCode() {

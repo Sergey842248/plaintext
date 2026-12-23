@@ -1627,6 +1627,9 @@ pub struct PlaintextApp {
     unsaved: Mutex<BTreeSet<Hex>>,
     /// What a Save a lock came in on needs to be kept (`keep_locked`).
     locked: Mutex<LockedOut>,
+    /// Counts the times it locked or signed out of an account: what the SSH agent was allowed "once" ends with the next
+    /// one (ssh_agent.rs).
+    locks: std::sync::atomic::AtomicU64,
 }
 
 /// For a Save a lock came in on while it waited (`keep_locked`). Held while this device's copies are written
@@ -1803,7 +1806,7 @@ impl PlaintextApp {
     /// names this device in the session list.
     #[uniffi::constructor]
     pub fn new(dir: String, device: String) -> Self {
-        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default() }
+        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default(), locks: Default::default() }
     }
 
     // ----- Accounts -----
@@ -1987,6 +1990,7 @@ impl PlaintextApp {
     /// keychain can resume them), also end them on the server, in the background.
     pub fn lock(&self, end_sessions: bool) {
         let gone = std::mem::take(&mut *self.accounts.write().expect("lock"));
+        self.locks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         if self.site_icons.load(std::sync::atomic::Ordering::SeqCst) {
             site_icons::save_icons(&gone);
         }
@@ -3738,6 +3742,7 @@ impl PlaintextApp {
     /// on a thread to wait for, since one left running would be cut short with the process.
     pub fn lock_for_exit(&self) -> std::thread::JoinHandle<()> {
         let gone = std::mem::take(&mut *self.accounts.write().expect("lock"));
+        self.locks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         if self.site_icons.load(std::sync::atomic::Ordering::SeqCst) {
             site_icons::save_icons(&gone);
         }
@@ -3936,6 +3941,7 @@ impl PlaintextApp {
     fn drop_account(&self, id: &str) {
         let mut accounts = self.accounts.write().expect("lock");
         accounts.retain(|a| a.id != id);
+        self.locks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         self.rows.write().expect("lock").retain(|r| r.account != id);
         self.vaults.write().expect("lock").retain(|v| v.account_id != id);
     }
@@ -4311,6 +4317,9 @@ pub mod webauthn;
 
 mod fill;
 pub use fill::{ProfileField, ProfileFill};
+
+#[cfg(feature = "ssh")]
+pub mod ssh_agent;
 
 mod site_icons;
 pub use site_icons::{BrandLayer, BrandTile, brand_tile, item_brand, site_icon_host};

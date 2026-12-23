@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">Oturum açmak için güvenlik anahtarı</h3>
 <p><code>plaintext signin-key add NAME</code>, takılı anahtarı, hesabınızda yeni bir cihazda oturum açmak için parolanıza ve gizli anahtarınıza ek olarak gerekli hale getirir; böylece çalınan bir parola ve gizli anahtar yetmez. On kurtarma kodunu bir kez gösterir; bunları anahtarlarınızdan ayrı saklamalısınız. Komut satırı, uzantı ve uygulamalar anahtarı kendileri sorar. Bunu yapamadıklarında sunucunuzda, anahtarı tarayıcıda soran bir sayfa açarlar ve orada yalnızca az önce kendi başlattığınız bir oturum açmayı onaylamalısınız. <code>plaintext signin-key direct-only on</code> bu sayfayı hesabınız için kapatır. Şifreleme değişmez: anahtar kimin oturum alacağını korur, kasa anahtarlarını asla korumaz.</p>
 
+<h2 id="ssh">Masaüstü uygulaması olmadan SSH anahtarları</h2>
+<p>Mac, Windows ve Linux uygulamaları <a href="/tr/docs/apps/#ssh">SSH ajanınız</a> olabilir. Uygulamanın olmadığı bir Mac’te ya da Linux bilgisayarda aynı işi terminalden <code>plaintext ssh-agent</code> yapar. Kabuğunuzu ona yönlendiren satırı yazdırır, bir anahtar kullanılmadan önce kendi terminalinde sorar ve Ctrl+C’ye bastığınızda ya da oturumunuz kilitlendiğinde durur.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>Bir sunucuda ya da CI’da onu bir <a href="/tr/docs/agents/">ajan anahtarı</a> ve <code>--approve never</code> ile çalıştırın. O zaman yalnızca o ajanın sırları kullanabildiği kasalardaki anahtarları sunar ve her imza ajanın etkinliğinde görünür.</p>
+
 <h2 id="secrets">Sırları argümanların dışında tutma</h2>
 <p>Değer verilmeden kullanılan <code>--password</code>, <code>--totp</code> ve <code>--concealed LABEL</code> sırrı sorar ya da stdin bir yönlendirmeden geliyorsa bu sırayla her biri için bir satır okur, çünkü bilgisayarın diğer kullanıcıları bir komutun argümanlarını görebilir.</p>
 <p><code>add --conceal-notes</code> ya da <code>edit --conceal-notes</code>, ekranda görünmesini istemediğiniz bir güvenli not için uygulamaların yaptığı gibi, bir öğenin notlarını gösterilene kadar gizler. Bundan sonra <code>get</code> notları, <code>--json</code> ile de, yalnızca <code>--reveal</code> verildiğinde yazdırır; <code>get ITEM --field notes</code> ise notları doğrudan ister, <code>--no-conceal-notes</code> de onları yeniden her zamanki gibi gösterir.</p>

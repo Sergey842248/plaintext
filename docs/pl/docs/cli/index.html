@@ -181,6 +181,13 @@ plaintext import 1pux ~/Downloads/export.1pux    <span class="c"># also: bitward
 <h3 id="signin-keys">Klucz bezpieczeństwa do logowania</h3>
 <p><code>plaintext signin-key add NAME</code> sprawia, że logowanie do konta na nowym urządzeniu wymaga podłączonego klucza, oprócz hasła i tajnego klucza, więc skradzione hasło i tajny klucz nie wystarczą. Polecenie jednorazowo pokazuje dziesięć kodów odzyskiwania, które warto przechowywać z dala od kluczy. Wiersz poleceń, rozszerzenie i aplikacje same proszą o klucz. Gdy nie mogą, otwierają stronę na Twoim serwerze, która prosi o klucz w przeglądarce, a zatwierdzać tam należy tylko logowanie, które przed chwilą rozpoczęło się na Twoje własne żądanie. <code>plaintext signin-key direct-only on</code> wyłącza tę stronę dla Twojego konta. Szyfrowanie się nie zmienia: klucz pilnuje tego, kto dostaje sesję, a nigdy nie strzeże kluczy sejfów.</p>
 
+<h2 id="ssh">Klucze SSH bez aplikacji na komputer</h2>
+<p>Aplikacje na Maca, Windows i Linuksa mogą być <a href="/pl/docs/apps/#ssh">Twoim agentem SSH</a>. Na Macu lub komputerze z Linuksem bez aplikacji to samo robi z terminala <code>plaintext ssh-agent</code>. Polecenie wypisuje wiersz, który wskazuje powłoce tego agenta, pyta we własnym terminalu przed użyciem klucza i kończy działanie, gdy naciśniesz Ctrl+C lub gdy Twoja sesja się zablokuje.</p>
+<pre><code>plaintext ssh-agent                         <span class="c"># every SSH key in your vaults</span>
+plaintext ssh-agent GitHub "Home server"    <span class="c"># only these items' keys</span>
+plaintext ssh-agent --approve once          <span class="c"># ask once per key instead of every time</span></code></pre>
+<p>Na serwerze lub w CI uruchom je z <a href="/pl/docs/agents/">kluczem agenta</a> i <code>--approve never</code>. Oferuje wtedy tylko klucze z sejfów, w których ten agent może używać sekretów, a każdy podpis pojawia się w aktywności agenta.</p>
+
 <h2 id="secrets">Sekrety poza argumentami polecenia</h2>
 <p><code>--password</code>, <code>--totp</code> i <code>--concealed LABEL</code> podane bez wartości proszą o sekret, a gdy dane przychodzą potokiem na stdin, odczytują po jednym wierszu w tej kolejności, bo inni użytkownicy komputera widzą argumenty polecenia.</p>
 <p><code>add --conceal-notes</code> lub <code>edit --conceal-notes</code> ukrywa notatki elementu, dopóki nie zostaną odkryte, tak jak robią to aplikacje z bezpieczną notatką, której nie chcesz mieć na ekranie. <code>get</code> wypisuje je wtedy, także z <code>--json</code>, tylko z <code>--reveal</code>, <code>get ITEM --field notes</code> prosi o nie wprost, a <code>--no-conceal-notes</code> znów pokazuje je normalnie.</p>
