@@ -154,7 +154,7 @@ class Model(val context: Context) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val vault = Vault(context)
     val core = PlaintextApp(File(context.noBackupFilesDir, "plaintext").apply { mkdirs() }.path, deviceName(context))
-        .apply { setSiteIcons(vault.siteIcons) } // off in Rust until the app says
+        .apply { setSiteIcons(vault.siteIcons); setUrlMatch(vault.urlMatch) } // off in Rust until the app says
     /** Settings' "Website icons" ([useSiteIcons]). */
     var siteIcons by mutableStateOf(vault.siteIcons)
         private set
@@ -1016,6 +1016,13 @@ class Model(val context: Context) {
         if (locked) return@launch
         reload()
         if (known.isNotEmpty() && accounts.isEmpty()) lock()
+    }
+
+    /** Settings' "Default URI match detection": how saved logins match a page's URI. */
+    fun useUrlMatch(mode: String) {
+        core.setUrlMatch(mode)
+        vault.urlMatch = mode
+        reload()
     }
 
     /** Settings' "Website icons": off deletes every account's icons fetched so far and asks no site again. */

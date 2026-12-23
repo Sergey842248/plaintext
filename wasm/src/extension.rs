@@ -185,7 +185,7 @@ pub fn list<T: AsyncTransport>(s: &Session<T>, page: Option<&str>, query: &str) 
             if it.archived || (!query.is_empty() && !it.matches(query)) {
                 continue;
             }
-            let here = page.is_some_and(|p| it.matches_page(p));
+            let here = page.is_some_and(|p| it.matches_page_with(p, s.url_match));
             let row = json!({
                 "vault": vid.to_string(), "id": iid.to_string(), "vault_name": v.meta.name, "kind": it.kind,
                 "title": it.title, "username": it.username, "url": it.urls.first(), "favorite": it.favorite, "brand": brand(&it.title, &it.urls),
@@ -210,7 +210,7 @@ fn find<'a, T: AsyncTransport>(s: &'a Session<T>, vault: &str, id: &str) -> Resu
 /// is the tab's top frame.
 pub fn fill<T: AsyncTransport>(s: &Session<T>, vault: &str, id: &str, page: &str) -> Result<Value, Error> {
     let (_, _, it) = find(s, vault, id)?;
-    if !it.matches_page(page) {
+    if !it.matches_page_with(page, s.url_match) {
         return Err(Error::Refused(format!("{} isn't saved for this site", it.title)));
     }
     Ok(json!({ "username": it.username, "password": it.password }))
@@ -1817,6 +1817,15 @@ impl Account {
         let r = set_exact_host(&mut s, &vault, &id, exact).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
+    }
+
+    /// Set the default URI match detection (`host`, `base`, `exact` or `starts`).
+    #[wasm_bindgen(js_name = setUrlMatch)]
+    pub fn set_url_match(&self, mode: String) -> Result<(), JsValue> {
+        let mut b = self.0.borrow_mut();
+        let s = b.as_mut().ok_or_else(busy)?;
+        s.url_match = plaintext_core::site::MatchMode::parse(&mode).unwrap_or_default();
+        Ok(())
     }
 }
 

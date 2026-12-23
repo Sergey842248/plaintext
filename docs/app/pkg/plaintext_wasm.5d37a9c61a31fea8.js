@@ -1795,6 +1795,18 @@ export class Account {
         return ret;
     }
     /**
+     * Set the default URI match detection (`host`, `base`, `exact` or `starts`).
+     * @param {string} mode
+     */
+    setUrlMatch(mode) {
+        const ptr0 = passStringToWasm0(mode, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_setUrlMatch(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * See `share_parts`, as JSON.
      * @param {string} vault
      * @param {string} id

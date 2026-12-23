@@ -226,6 +226,17 @@ pub fn settings(parent: &impl IsA<gtk::Widget>, model: &Rc<Model>) {
     let m = model.clone();
     icons.connect_active_notify(move |r| m.set_site_icons(r.is_active()));
     items.add(&icons);
+    let match_mode = ui::combo_row();
+    match_mode.set_title(t("Default URI match detection"));
+    match_mode.set_subtitle(t("How Plaintext decides which saved logins to offer on a website."));
+    let modes = ["host", "base", "exact", "starts"];
+    let labels: Vec<String> = ["Host", "Base domain (recommended)", "Exact", "Starts with"].iter().map(|s| t(s).to_string()).collect();
+    match_mode.set_model(Some(&strings(&labels)));
+    let cur = model.settings.borrow().url_match.clone();
+    match_mode.set_selected(modes.iter().position(|m| *m == cur).unwrap_or(1) as u32);
+    let m = model.clone();
+    match_mode.connect_selected_notify(move |r| m.set_url_match(modes[r.selected() as usize]));
+    items.add(&match_mode);
     page.add(&items);
 
     let language = adw::PreferencesGroup::new();

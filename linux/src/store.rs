@@ -101,6 +101,8 @@ pub struct Settings {
     pub biometrics: bool,
     /// Face unlock through Howdy and polkit: its own opt-in, off unless turned on.
     pub face_unlock: bool,
+    /// Default URI match detection: `host`, `base` (recommended), `exact` or `starts`.
+    pub url_match: String,
     pub recent_servers: Vec<String>,
     pub sort_recent: bool,
     /// Watchtower asks Have I Been Pwned about each password (opt-in).
@@ -149,6 +151,7 @@ impl Default for Settings {
             clipboard_seconds: 90,
             biometrics: true,
             face_unlock: false,
+            url_match: "base".into(),
             recent_servers: vec![],
             sort_recent: false,
             breach_check: false,

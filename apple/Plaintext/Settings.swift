@@ -56,6 +56,7 @@ struct SettingsView: View {
     @AppStorage(Prefs.linkPage) private var linkPage = defaultLinkPage()
     @AppStorage(Prefs.sortRecent) private var sortRecent = false
     @AppStorage(Prefs.siteIcons) private var siteIcons = true
+    @AppStorage(Prefs.urlMatch) private var urlMatch = "base"
     @AppStorage(AppGroup.offerLogins, store: AppGroup.defaults) private var offerLogins = true
     @AppStorage(AppGroup.signInAutomatically, store: AppGroup.defaults) private var signInAutomatically = true
     @State private var adding = false
@@ -166,6 +167,15 @@ struct SettingsView: View {
                     Text("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with.")
                 }
                 .onChanged(of: siteIcons) { _, on in model.useSiteIcons(on) }
+                Picker(t("Default URI match detection"), selection: $urlMatch) {
+                    Text(t("Host")).tag("host")
+                    Text(t("Base domain (recommended)")).tag("base")
+                    Text(t("Exact")).tag("exact")
+                    Text(t("Starts with")).tag("starts")
+                }
+                .onChanged(of: urlMatch) { _, on in model.useUrlMatch(on) }
+                Text(t("How Plaintext decides which saved logins to offer on a website."))
+                    .font(.caption).foregroundStyle(Palette.muted)
                 Button { importing = true } label: { Label("Import from 1Password, Bitwarden, CSV or Credential Exchange", systemImage: "square.and.arrow.down") }
                 Button { Task { if await model.confirmOwner(reason: t("export your vaults to a file")), !model.locked { exporting = true } } } label: { Label("Export to a Bitwarden file", systemImage: "square.and.arrow.up") }
                 NavigationLink { VaultsView() } label: { Label("Vaults and sharing", systemImage: "person.2") }

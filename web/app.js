@@ -3992,6 +3992,26 @@ function settingsPage() {
         Object.entries(LANGS).map(([code, name]) => el('option', { value: code, selected: code === chosen() }, name)),
       ),
     ),
+    field(
+      t('Default URI match detection'),
+      el(
+        'select',
+        {
+          onchange: async (x) => {
+            await ask('setSettings', { urlMatch: x.target.value })
+            ui.settings = { ...ui.settings, urlMatch: x.target.value }
+            say(t('Saved.'))
+          },
+        },
+        [
+          ['host', t('Host')],
+          ['base', t('Base domain (recommended)')],
+          ['exact', t('Exact')],
+          ['starts', t('Starts with')],
+        ].map(([value, label]) => el('option', { value, selected: (ui.settings?.urlMatch ?? 'base') === value }, label)),
+      ),
+      t('How Plaintext decides which saved logins to offer on a website.'),
+    ),
     el(
       'label',
       { class: 'check' },

@@ -92,6 +92,7 @@
     <string name="t_6d391e1333d9">บัญชีธนาคาร</string>
     <string name="t_fc040e0aa92c">บัญชีธนาคาร</string>
     <string name="t_6d83c93a905b">ชื่อธนาคาร</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">วันเกิด</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">รั่วไหล</string>
@@ -200,6 +201,7 @@
     <string name="t_9518425f4174">วันเกิด</string>
     <string name="t_b59cf9ed55bb">ปฏิเสธ</string>
     <string name="t_b85ba68e5ce3">ปฏิเสธทีม {team} ของ {owner} แล้ว</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">ลบ</string>
     <string name="t_1753c2061c67">ลบบัญชี</string>
     <string name="t_9c02b4c6ff2f">ลบถาวร</string>
@@ -253,6 +255,7 @@
     <string name="t_ee0137b66e2b">ทุกตู้นิรภัย</string>
     <string name="t_57010e2e5885">ทุกคนบนเซิร์ฟเวอร์นี้</string>
     <string name="t_59dba69289bd">ทุกอย่าง เหมือนผู้ที่ดูได้</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">หมดอายุหรือใกล้หมดอายุ</string>
     <string name="t_7cd25a6a9d20">หมดอายุแล้วเมื่อ {date}</string>
     <string name="t_a99be3da0c9d">หมดอายุ</string>
@@ -319,7 +322,9 @@
     <string name="t_90ccd6497400">ประวัติ</string>
     <string name="t_9dfa561d1653">ถือคีย์ความปลอดภัยไว้ที่ด้านหลังโทรศัพท์ หรือเสียบคีย์แล้วแตะเมื่อไฟกะพริบ</string>
     <string name="t_765da6aa6646">ถือคีย์ความปลอดภัยไว้ที่ด้านหลังโทรศัพท์ หรือเสียบคีย์แล้วแตะเมื่อไฟกะพริบ</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">ชื่อโฮสต์</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">ขีดกลาง</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">ข้อมูลระบุตัวตน</string>
@@ -803,6 +808,7 @@
     <string name="t_22a35fbebff4">ซอร์สโค้ด</string>
     <string name="t_9b584b52b284">เว้นวรรค</string>
     <string name="t_f70345192d6e">เริ่มจากเซิร์ฟเวอร์ที่บัญชีของคุณอยู่ ชุดฉุกเฉินของคุณระบุชื่อเซิร์ฟเวอร์ไว้</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">รัฐ/จังหวัด</string>
     <string name="t_46edb354afc5">ยังคงเชื่อมต่อกับ {server}…</string>
     <string name="t_1e7d81963dff">ยังนำเข้าไฟล์ก่อนหน้าอยู่</string>

@@ -92,6 +92,7 @@
     <string name="t_6d391e1333d9">銀行帳戶</string>
     <string name="t_fc040e0aa92c">銀行帳戶</string>
     <string name="t_6d83c93a905b">銀行名稱</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">出生日期</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">已外洩</string>
@@ -200,6 +201,7 @@
     <string name="t_9518425f4174">出生日期</string>
     <string name="t_b59cf9ed55bb">拒絕</string>
     <string name="t_b85ba68e5ce3">已拒絕 {owner} 的團隊「{team}」。</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">刪除</string>
     <string name="t_1753c2061c67">刪除帳號</string>
     <string name="t_9c02b4c6ff2f">永久刪除</string>
@@ -253,6 +255,7 @@
     <string name="t_ee0137b66e2b">所有保險庫</string>
     <string name="t_57010e2e5885">這台伺服器上的所有人</string>
     <string name="t_59dba69289bd">所有內容，就像可檢視的人一樣</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">已到期或即將到期</string>
     <string name="t_7cd25a6a9d20">已於 {date} 到期</string>
     <string name="t_a99be3da0c9d">到期時間</string>
@@ -319,7 +322,9 @@
     <string name="t_90ccd6497400">記錄</string>
     <string name="t_9dfa561d1653">將安全金鑰靠近手機背面，或將它插入並在它閃爍時觸碰它。</string>
     <string name="t_765da6aa6646">將安全金鑰靠近手機背面，或將它插入並在它閃爍時觸碰它。</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">主機名稱</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">連字號</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">身分資料</string>
@@ -803,6 +808,7 @@
     <string name="t_22a35fbebff4">原始碼</string>
     <string name="t_9b584b52b284">空格</string>
     <string name="t_f70345192d6e">先從你帳號所在的伺服器開始。你的緊急工具包上寫著它的名稱。</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">州/省</string>
     <string name="t_46edb354afc5">仍在連線到 {server}…</string>
     <string name="t_1e7d81963dff">仍在匯入上一個檔案</string>

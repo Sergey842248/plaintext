@@ -13,7 +13,7 @@
 //             under its PRF output, as the extension keeps them (DESIGN "Security keys"))
 //   local:<key>  this device's vault and keyring copies, sealed with the Account Key
 //   generated:<key>  the account's history of generated passwords and usernames, sealed the same way (lib/generated.js)
-//   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck, sortRecent}  (breachCheck: the person turned
+//   settings  {lockMinutes, clipboardSeconds, lockWithScreen, breachCheck, sortRecent, urlMatch}  (breachCheck: the person turned
 //             the breach check on; lockWithScreen: lock when the screen locks, where the browser tells a page,
 //             `IdleDetector`; sortRecent: the lists put the most recently changed items first)
 // Memory only: each unlocked account's session (token and Account Key, the key only inside the core), so reloading locks.
@@ -113,7 +113,7 @@ export const accounts = async () => (await get('accounts')) ?? []
 /** The extension is paired with the desktop app, whose vaults it fills from instead (extension/lib/app.js). */
 export const appPaired = async () => EXTENSION && !!(await get('app'))
 export async function settings() {
-  const s = { lockMinutes: 10, clipboardSeconds: 90, lockWithScreen: false, breachCheck: false, sortRecent: false, ...(await get('settings')) }
+  const s = { lockMinutes: 10, clipboardSeconds: 90, lockWithScreen: false, breachCheck: false, sortRecent: false, urlMatch: 'base', ...(await get('settings')) }
   lockMs = s.lockMinutes * 60_000
   clearS = s.clipboardSeconds
   watchScreen(s.lockWithScreen)

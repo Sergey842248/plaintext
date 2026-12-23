@@ -293,7 +293,7 @@ internal sealed class Clients(Model model, IClientPrompts prompts)
                     var data = Ffi.ItemTemplate("login") with
                     {
                         Title = Str(msg, "title"), Username = Str(msg, "username"), Password = Str(msg, "password"), Urls = url.Length == 0 ? [] : [url],
-                        Notes = Str(msg, "notes"), ExactHost = msg?["exact"] is not JsonValue e || !e.TryGetValue<bool>(out var exact) || exact,
+                        Notes = Str(msg, "notes"), ExactHost = msg?["exact"] is JsonValue e && e.TryGetValue<bool>(out var exact) && exact,
                     };
                     return new JsonObject { ["id"] = await model.Call(c => c.PutItem(account, vault, null, data)) };
                 }

@@ -137,6 +137,8 @@ internal sealed class Store
     /// <summary>Unlocking with Windows Hello, when this PC has it.</summary>
     public bool Hello { get => Get("hello", true); set => Set("hello", value); }
     public bool SortRecent { get => Get("sortRecent", false); set => Set("sortRecent", value); }
+    /// <summary>Settings' "Default URI match detection": host, base (recommended), exact or starts.</summary>
+    public string UrlMatch { get => Get("urlMatch", "base"); set => Set("urlMatch", value); }
     /// <summary>Settings' "Website icons": each site's own icon, asked from that site (DESIGN.md "Website icons").</summary>
     public bool SiteIcons { get => Get("siteIcons", true); set => Set("siteIcons", value); }
     /// <summary>Keep the window out of screenshots, recordings and screen sharing.</summary>

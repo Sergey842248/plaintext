@@ -28,6 +28,19 @@
     <p id="fill-msg" class="error" role="alert"></p>
   </section>
 
+  <section aria-labelledby="match-h">
+    <h2 id="match-h" data-i18n>Default URI match detection</h2>
+    <p class="muted" data-i18n>How Plaintext decides which saved logins to offer on a website.</p>
+    <label for="match" data-i18n>Default URI match detection</label>
+    <select id="match">
+      <option value="host" data-i18n>Host</option>
+      <option value="base" data-i18n>Base domain (recommended)</option>
+      <option value="exact" data-i18n>Exact</option>
+      <option value="starts" data-i18n>Starts with</option>
+    </select>
+    <p id="match-msg" class="error" role="alert"></p>
+  </section>
+
   <section id="signin" aria-labelledby="signin-h" hidden>
     <h2 id="signin-h" data-i18n>Sign in with your security key</h2>
     <div id="signin-step"></div>

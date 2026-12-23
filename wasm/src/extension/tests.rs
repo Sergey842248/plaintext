@@ -132,9 +132,9 @@ fn sign_in_save_fill_and_come_back() {
     assert_eq!(save_offer(&s, "https://example.com/login", "a@b.c", "pw1"), "known");
     let new_item = item(&s, saved["vault"].as_str().unwrap(), saved["id"].as_str().unwrap()).unwrap();
     assert_eq!((new_item["title"].as_str(), new_item["urls"][0].as_str()), (Some("example.com"), Some("https://www.example.com")));
-    // A new login fills only on its own host (`www.` aside), not the rest of example.com.
-    assert_eq!(new_item["exact_host"], true);
-    assert_eq!(save_offer(&s, "https://shop.example.com/login", "a@b.c", "pw1"), "new");
+    // A new login follows the default URI match detection (Base domain), so its whole site matches.
+    assert_eq!(new_item["exact_host"].as_bool().unwrap_or(false), false);
+    assert_eq!(save_offer(&s, "https://shop.example.com/login", "a@b.c", "pw1"), "known");
 
     // Exact host: the same login stops matching the site's other hosts.
     let (v, i) = (rows[0]["vault"].as_str().unwrap().to_string(), rows[0]["id"].as_str().unwrap().to_string());

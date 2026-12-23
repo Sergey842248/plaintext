@@ -275,6 +275,7 @@ impl Model {
             core: Arc::new({
                 let core = PlaintextApp::new(dir.to_string_lossy().into_owned(), device);
                 core.set_site_icons(settings.site_icons);
+                core.set_url_match(settings.url_match.clone());
                 core
             }),
             keys,
@@ -1762,6 +1763,14 @@ impl Model {
         self.breach_checked.set(false);
         *self.breach_error.borrow_mut() = None;
         self.breached.borrow_mut().clear();
+    }
+
+    /// Settings' "Default URI match detection": how saved logins match a page's URI.
+    pub fn set_url_match(self: &Rc<Self>, mode: &str) {
+        self.settings.borrow_mut().url_match = mode.into();
+        self.save_settings();
+        self.core.set_url_match(mode.into());
+        self.reload();
     }
 
     /// Settings' "Website icons": off deletes the icons fetched so far and asks no site again.

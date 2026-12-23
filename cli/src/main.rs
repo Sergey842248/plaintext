@@ -536,7 +536,7 @@ struct Fields {
     generate: bool,
     #[arg(long)]
     url: Vec<String>,
-    /// Fill in this login only on its websites' exact hosts (`www.` aside), as new logins do
+    /// Fill in this login only on its websites' exact hosts (`www.` aside), not the rest of their sites
     #[arg(long, overrides_with = "any_subdomain")]
     exact_websites: bool,
     /// Fill it in anywhere on its websites' sites, their subdomains too

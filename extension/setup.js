@@ -27,6 +27,7 @@ async function refresh() {
   servers = st.accounts.map((a) => a.server)
   $('lock').value = String(st.lockMinutes)
   $('clip').value = String(st.clipboardSeconds)
+  $('match').value = String(st.urlMatch ?? 'base')
   $('accounts').replaceChildren(
     ...(st.accounts.length
       ? st.accounts.map((a, i) => {
@@ -430,6 +431,13 @@ $('lock').addEventListener('change', () => {
     $('lock-msg').textContent = explain(x)
     // Show what's still in effect, not the choice that didn't save.
     ask('status').then((st) => ($('lock').value = String(st.lockMinutes)), () => {})
+  })
+})
+$('match').addEventListener('change', () => {
+  $('match-msg').textContent = ''
+  ask('settings', { urlMatch: $('match').value }).catch((x) => {
+    $('match-msg').textContent = explain(x)
+    ask('status').then((st) => ($('match').value = String(st.urlMatch ?? 'base')), () => {})
   })
 })
 

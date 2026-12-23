@@ -94,6 +94,10 @@ class Vault(private val context: Context) {
     var sortRecent: Boolean
         get() = prefs.getBoolean("sortRecent", false)
         set(v) = prefs.edit().putBoolean("sortRecent", v).apply()
+    /** Settings' "Default URI match detection": `host`, `base` (recommended), `exact` or `starts`. */
+    var urlMatch: String
+        get() = prefs.getString("urlMatch", null) ?: "base"
+        set(v) = prefs.edit().putString("urlMatch", v).apply()
     /** Settings' "Website icons": each site's own icon, asked from that site (DESIGN.md "Website icons"). */
     var siteIcons: Boolean
         get() = prefs.getBoolean("siteIcons", true)

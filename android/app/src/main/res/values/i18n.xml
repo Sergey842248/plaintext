@@ -93,6 +93,7 @@
     <string name="t_6d391e1333d9">Bank Account</string>
     <string name="t_fc040e0aa92c">Bank Accounts</string>
     <string name="t_6d83c93a905b">Bank name</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Birth date</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Breached</string>
@@ -204,6 +205,7 @@
     <string name="t_9518425f4174">Date of birth</string>
     <string name="t_b59cf9ed55bb">Decline</string>
     <string name="t_b85ba68e5ce3">Declined {owner}’s team {team}.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Delete</string>
     <string name="t_1753c2061c67">Delete account</string>
     <string name="t_9c02b4c6ff2f">Delete for good</string>
@@ -258,6 +260,7 @@
     <string name="t_ee0137b66e2b">Every vault</string>
     <string name="t_57010e2e5885">Everyone on this server</string>
     <string name="t_59dba69289bd">Everything, as someone who can view</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Expired or expiring soon</string>
     <string name="t_7cd25a6a9d20">Expired {date}</string>
     <string name="t_a99be3da0c9d">Expires</string>
@@ -324,7 +327,9 @@
     <string name="t_90ccd6497400">History</string>
     <string name="t_9dfa561d1653">Hold the key to the back of the phone, or plug it in and touch it when it blinks.</string>
     <string name="t_765da6aa6646">Hold your key to the back of the phone, or plug it in and touch it when it blinks.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Hostname</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Hyphens</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Identification</string>
@@ -821,6 +826,7 @@
     <string name="t_22a35fbebff4">Source code</string>
     <string name="t_9b584b52b284">Spaces</string>
     <string name="t_f70345192d6e">Start with the server your account is on. Your Emergency Kit names it.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">State</string>
     <string name="t_46edb354afc5">Still connecting to {server}…</string>
     <string name="t_1e7d81963dff">Still importing the last file</string>

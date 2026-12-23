@@ -2232,31 +2232,42 @@ fn the_depth_cap_is_what_a_snapshot_holds() {
 }
 
 #[test]
-fn new_logins_fill_only_on_their_exact_host() {
+fn new_logins_follow_the_default_match_mode_and_exact_host_overrides_it() {
     let on = |it: &Item, page: &str| it.matches_page(page);
     let mut it = item::template("login");
-    assert!(it.exact_host);
+    assert!(!it.exact_host, "new logins follow the default URI match detection");
     it.urls = vec!["https://login.example.com".into()];
     assert!(on(&it, "https://login.example.com/x"));
     assert!(on(&it, "https://www.login.example.com/"));
-    assert!(!on(&it, "https://example.com/"));
-    assert!(!on(&it, "https://app.example.com/"));
-    assert!(!on(&it, "https://login.example.com:8443/"));
+    assert!(on(&it, "https://example.com/"));
+    assert!(on(&it, "https://app.example.com/"));
+    // Exact host: subdomains and other ports don't count.
+    let exact = Item { exact_host: true, ..it.clone() };
+    assert!(on(&exact, "https://login.example.com/x"));
+    assert!(on(&exact, "https://www.login.example.com/"));
+    assert!(!on(&exact, "https://example.com/"));
+    assert!(!on(&exact, "https://app.example.com/"));
+    assert!(!on(&exact, "https://login.example.com:8443/"));
     // `www.` is the same host either way.
-    let www = Item { urls: vec!["www.example.com".into()], ..it.clone() };
+    let www = Item { urls: vec!["www.example.com".into()], ..exact.clone() };
     assert!(on(&www, "https://example.com/") && !on(&www, "https://mail.example.com/"));
     // ...but not on a public suffix, where `www.` is somebody else's site.
     for (saved, page) in [("https://github.io", "https://www.github.io/"), ("https://www.herokuapp.com", "https://herokuapp.com/")] {
-        assert!(!on(&Item { urls: vec![saved.into()], ..it.clone() }, page), "{saved} on {page}");
+        assert!(!on(&Item { urls: vec![saved.into()], ..exact.clone() }, page), "{saved} on {page}");
     }
-    // Unticked, the whole site.
-    let site = it.edited(Item { exact_host: false, ..it.clone() });
-    assert!(!site.exact_host && on(&site, "https://app.example.com/"));
+    // Every default mode applies when the per-item override is off.
+    let check = |mode: site::MatchMode, page: &str| it.matches_page_with(page, mode);
+    assert!(check(site::MatchMode::Host, "https://login.example.com/x"));
+    assert!(!check(site::MatchMode::Host, "https://app.example.com/"));
+    assert!(check(site::MatchMode::Base, "https://app.example.com/"));
+    assert!(!check(site::MatchMode::Exact, "https://login.example.com/x"));
+    assert!(check(site::MatchMode::Exact, "https://login.example.com"));
+    assert!(check(site::MatchMode::Starts, "https://login.example.com/x/y"));
     // Editing keeps what the editor says, and the history names the flip.
-    let back = site.edited(it.clone());
+    let back = it.edited(exact.clone());
     assert!(back.exact_host);
-    assert_eq!(back.changes(&site), ["Fills only on its exact websites"]);
-    // Items from before the flag stay site-wide.
+    assert_eq!(back.changes(&it), ["Fills only on its exact websites"]);
+    // Items from before the flag follow the default too.
     let old: Item = serde_json::from_str(r#"{"kind":"login","urls":["https://login.example.com"]}"#).unwrap();
     assert!(!old.exact_host && on(&old, "https://example.com/"));
 }

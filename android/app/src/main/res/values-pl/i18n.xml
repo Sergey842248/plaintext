@@ -95,6 +95,7 @@
     <string name="t_6d391e1333d9">Konto bankowe</string>
     <string name="t_fc040e0aa92c">Konta bankowe</string>
     <string name="t_6d83c93a905b">Nazwa banku</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Data urodzenia</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Z wycieku</string>
@@ -212,6 +213,7 @@
     <string name="t_9518425f4174">Data urodzenia</string>
     <string name="t_b59cf9ed55bb">Odrzuć</string>
     <string name="t_b85ba68e5ce3">Odrzucono zaproszenie do zespołu {team} użytkownika {owner}.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Usuń</string>
     <string name="t_1753c2061c67">Usuń konto</string>
     <string name="t_9c02b4c6ff2f">Usuń na zawsze</string>
@@ -268,6 +270,7 @@
     <string name="t_ee0137b66e2b">Wszystkie sejfy</string>
     <string name="t_57010e2e5885">Wszyscy na tym serwerze</string>
     <string name="t_59dba69289bd">Wszystko, jak ktoś z prawem przeglądania</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Wygasłe lub wkrótce wygasające</string>
     <string name="t_7cd25a6a9d20">Wygasło: {date}</string>
     <string name="t_a99be3da0c9d">Wygasa</string>
@@ -334,7 +337,9 @@
     <string name="t_90ccd6497400">Historia</string>
     <string name="t_9dfa561d1653">Przyłóż klucz bezpieczeństwa do tyłu telefonu albo podłącz go i dotknij, gdy zamiga.</string>
     <string name="t_765da6aa6646">Przyłóż klucz bezpieczeństwa do tyłu telefonu albo podłącz go i dotknij, gdy zamiga.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Nazwa hosta</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Łączniki</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Dane identyfikacyjne</string>
@@ -857,6 +862,7 @@
     <string name="t_22a35fbebff4">Kod źródłowy</string>
     <string name="t_9b584b52b284">Spacje</string>
     <string name="t_f70345192d6e">Zacznij od serwera, na którym jest Twoje konto. Jest podany w Twoim zestawie awaryjnym.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">Region</string>
     <string name="t_46edb354afc5">Wciąż trwa łączenie z {server}…</string>
     <string name="t_1e7d81963dff">Wciąż trwa importowanie poprzedniego pliku</string>

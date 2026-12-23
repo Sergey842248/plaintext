@@ -95,6 +95,7 @@
     <string name="t_6d391e1333d9">Банковский счет</string>
     <string name="t_fc040e0aa92c">Банковские счета</string>
     <string name="t_6d83c93a905b">Название банка</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Дата рождения</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Скомпрометированные</string>
@@ -212,6 +213,7 @@
     <string name="t_9518425f4174">Дата рождения</string>
     <string name="t_b59cf9ed55bb">Отклонить</string>
     <string name="t_b85ba68e5ce3">Приглашение в команду {team} пользователя {owner} отклонено.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Удалить</string>
     <string name="t_1753c2061c67">Удалить аккаунт</string>
     <string name="t_9c02b4c6ff2f">Удалить навсегда</string>
@@ -268,6 +270,7 @@
     <string name="t_ee0137b66e2b">Все сейфы</string>
     <string name="t_57010e2e5885">Все на этом сервере</string>
     <string name="t_59dba69289bd">Все, как участник с правом просмотра</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Истекшие или скоро истекающие</string>
     <string name="t_7cd25a6a9d20">Истек: {date}</string>
     <string name="t_a99be3da0c9d">Истекает</string>
@@ -334,7 +337,9 @@
     <string name="t_90ccd6497400">История</string>
     <string name="t_9dfa561d1653">Поднесите ключ безопасности к задней панели телефона или вставьте его и коснитесь, когда он замигает.</string>
     <string name="t_765da6aa6646">Поднесите ключ безопасности к задней панели телефона или вставьте его и коснитесь, когда он замигает.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Имя хоста</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Дефисы</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Основные сведения</string>
@@ -857,6 +862,7 @@
     <string name="t_22a35fbebff4">Исходный код</string>
     <string name="t_9b584b52b284">Пробелы</string>
     <string name="t_f70345192d6e">Начните с сервера, на котором находится ваш аккаунт. Он указан в аварийном наборе.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">Регион</string>
     <string name="t_46edb354afc5">Все еще подключаемся к {server}…</string>
     <string name="t_1e7d81963dff">Предыдущий файл еще импортируется</string>

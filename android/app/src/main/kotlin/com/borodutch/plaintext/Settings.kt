@@ -150,6 +150,14 @@ fun SettingsScreen() {
                 SwitchRow(t("Website icons"), model.siteIcons, enabled = !model.restricted) { model.useSiteIcons(it) }
                 Text(t("Get each site's icon from the site. Those sites, and your network, can see which ones you have accounts with."),
                     color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
+                var urlMatch by remember { mutableStateOf(model.vault.urlMatch) }
+                val modes = listOf("host" to t("Host"), "base" to t("Base domain (recommended)"), "exact" to t("Exact"), "starts" to t("Starts with"))
+                ChoiceRow(t("Default URI match detection"), modes.indexOfFirst { it.first == urlMatch }.coerceAtLeast(0), modes.mapIndexed { i, (_, label) -> i to label }) { i ->
+                    urlMatch = modes[i].first
+                    model.useUrlMatch(urlMatch)
+                }
+                Text(t("How Plaintext decides which saved logins to offer on a website."),
+                    color = P.muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
                 LanguageRow()
             }
             Text(t("Share links"), color = P.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))

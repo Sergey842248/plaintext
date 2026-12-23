@@ -108,6 +108,8 @@ enum Prefs {
     static let sortRecent = "sortRecent"
     /// Settings' *Website icons*: each site's own icon, asked from that site (DESIGN.md "Website icons").
     static let siteIcons = "siteIcons"
+    /// Settings' *Default URI match detection*: `host`, `base` (recommended), `exact` or `starts`.
+    static let urlMatch = "urlMatch"
     /// Mac: Quick Access's shortcut (`HotKey.choices` or "Off"), staying in the menu bar when the window closes,
     /// locking then, and whether the system was asked once to let Quick Access type (QuickAccess.swift).
     static let quickAccessKey = "quickAccessKey"
@@ -122,7 +124,7 @@ enum Prefs {
         // Launch arguments (`-linkPage …`) would override these settings.
         UserDefaults.standard.removeVolatileDomain(forName: UserDefaults.argumentDomain)
         #endif
-        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true, quickAccessKey: "⇧⌘Space", keepRunning: true, siteIcons: true])
+        UserDefaults.standard.register(defaults: [autoLockMinutes: 10, clipboardSeconds: 90, linkPage: defaultLinkPage(), biometrics: true, hideOnShare: true, quickAccessKey: "⇧⌘Space", keepRunning: true, siteIcons: true, urlMatch: "base"])
     }
 
     static var clipboard: Int { UserDefaults.standard.integer(forKey: clipboardSeconds) }
@@ -134,7 +136,7 @@ enum Prefs {
 
     /// The last account left this device: whoever sets it up next starts from the defaults.
     @MainActor static func reset() {
-        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons] {
+        for k in [autoLockMinutes, clipboardSeconds, linkPage, biometrics, hideOnShare, recentServers, breachCheck, sortRecent, quickAccessKey, keepRunning, lockOnClose, siteIcons, urlMatch] {
             UserDefaults.standard.removeObject(forKey: k)
         }
         for k in [AppGroup.offerLogins, AppGroup.signInAutomatically] { AppGroup.defaults.removeObject(forKey: k) }
@@ -367,6 +369,7 @@ final class AppModel: ObservableObject {
         let dir = AppModel.dataDirectory()
         core = PlaintextApp(dir: dir.path, device: Device.name)
         core.setSiteIcons(on: UserDefaults.standard.bool(forKey: Prefs.siteIcons)) // off in Rust until the app says
+        core.setUrlMatch(mode: UserDefaults.standard.string(forKey: Prefs.urlMatch) ?? "base")
         icons = SiteIcons(core: core)
         known = AppGroup.accounts
         // Kept in the app's own defaults before the extensions needed them.
@@ -814,7 +817,14 @@ final class AppModel: ObservableObject {
     private func resetPrefs() {
         Prefs.reset()
         core.setSiteIcons(on: true)
+        core.setUrlMatch(mode: "base")
         icons.clear()
+    }
+
+    /// Settings' *Default URI match detection*: how saved logins match a page's URI.
+    func useUrlMatch(_ mode: String) {
+        core.setUrlMatch(mode: mode)
+        reload()
     }
 
     /// Settings' *Website icons*: off deletes every account's icons fetched so far and asks no site again.

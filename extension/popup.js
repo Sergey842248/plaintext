@@ -830,8 +830,8 @@ async function editor(r = null) {
   }
   /** What the save may replace: the copy this editor opened. */
   let was = it && JSON.stringify(it)
-  // New logins fill only on their own host, as every app's editor starts them.
-  const item = it ? structuredClone(it) : { kind: 'login', title: '', exact_host: true, created: 0, updated: 0 }
+  // New logins follow the default URI match detection, as every app's editor starts them.
+  const item = it ? structuredClone(it) : { kind: 'login', title: '', created: 0, updated: 0 }
   if (!r) {
     if (!vaults.length) return say(t('None of your vaults can take new logins.'), 'error')
     // The page under the popup: its address and name, if it's a web page.

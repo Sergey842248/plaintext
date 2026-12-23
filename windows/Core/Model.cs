@@ -82,6 +82,7 @@ internal sealed partial class Model
         WipeOpened(); // left over if Plaintext was killed while unlocked (one an app still holds is tried again)
         Core = new PlaintextApp(Directory.CreateDirectory(Path.Combine(dir, "data")).FullName, device);
         Core.SetSiteIcons(Store.SiteIcons); // off in Rust until the app says
+        Core.SetUrlMatch(Store.UrlMatch);
         this.hello = hello;
         this.clipboard = clipboard;
         Known = Store.Known;
@@ -1836,6 +1837,15 @@ internal sealed partial class Model
 
     /// <summary>Moved by every change of <see cref="SetSiteIcons"/>, so the icons on screen go and a fetch still running keeps nothing.</summary>
     public int IconRun { get; private set; }
+
+    /// <summary>Settings' "Default URI match detection": how saved logins match a page's URI.</summary>
+    public void SetUrlMatch(string mode)
+    {
+        Core.SetUrlMatch(mode);
+        Store.UrlMatch = mode;
+        Version++;
+        Notify();
+    }
 
     /// <summary>Settings' "Website icons": off deletes the icons fetched so far and asks no site again.</summary>
     public void SetSiteIcons(bool on)

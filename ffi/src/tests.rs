@@ -1516,8 +1516,8 @@ fn extensions_share_the_apps_folder() {
     let personal = app.vaults().into_iter().find(|v| v.is_default).unwrap().id;
     let mut login = item_template("login".into());
     (login.title, login.username, login.password, login.urls) = ("Example".into(), "alice".into(), "pw-123".into(), vec!["https://www.example.com/login".into()]);
-    // New logins fill only on their own host; this one is unticked, for the whole site.
-    assert!(login.exact_host);
+    // New logins follow the default URI match detection; this one is unticked, for the whole site.
+    assert!(!login.exact_host);
     login.exact_host = false;
     let id = app.put_item(a.clone(), personal.clone(), None, login).unwrap();
     assert!(!app.item(a.clone(), personal.clone(), id.clone()).unwrap().exact_host);

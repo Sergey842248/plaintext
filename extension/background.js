@@ -92,7 +92,16 @@ const history = generatedHistory({
     return (await accounts()).flatMap((a) => (s[`session:${a.key}`] ? [[a.key, Generated.restore(s[`session:${a.key}`])]] : []))
   },
 })
-const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, ...(await local('settings')) })
+const settings = async () => ({ lockMinutes: 10, clipboardSeconds: 90, urlMatch: 'base', ...(await local('settings')) })
+/** Give a wasm account the person's default URI match detection (settings' `urlMatch`). */
+async function applyMatch(acct) {
+  const mode = (await settings()).urlMatch ?? 'base'
+  try {
+    acct.setUrlMatch(mode)
+  } catch {
+    // A freed account (locked meanwhile): the call that follows says so.
+  }
+}
 
 async function save(key, acct) {
   const rev = crypto.randomUUID()
@@ -294,6 +303,7 @@ function wipe() {
 async function offerFor(page, username, password) {
   let pick = null
   for (const [a, acct] of await unlocked()) {
+    await applyMatch(acct)
     const offer = acct.saveOffer(page, username, password)
     if (offer === 'known') return null
     // `none`: no username, and no single login of this site it could be for.
@@ -309,6 +319,7 @@ async function savePending(tabId, yes) {
   if (!yes || !p) return null
   const [a, acct] = (await unlocked()).find(([x]) => x.key === p.key) ?? []
   if (!acct) throw fail('locked', /* i18n */ 'Unlock Plaintext first, then sign in on the page again to save the login.')
+  await applyMatch(acct)
   // A password the person didn't make was offered as a new login, and only ever saves one: should a login for it have
   // been saved since, it's refused, and should it be known by now (in any vault, a shared one's too), nothing is saved.
   if (!p.typed) {
@@ -341,6 +352,7 @@ async function savePending(tabId, yes) {
 async function fill(tabId, key, vault, id, opts = {}) {
   const [, acct] = (await unlocked()).find(([a]) => a.key === key) ?? []
   if (!acct) throw fail('locked', /* i18n */ 'Unlock Plaintext first.')
+  await applyMatch(acct)
   const code = () => {
     const spec = JSON.parse(acct.item(vault, id)).totp
     return spec ? (JSON.parse(totp(spec, Date.now() / 1000) ?? 'null')?.[0] ?? null) : null
@@ -375,6 +387,7 @@ async function list(tabId, query) {
   const page = tabId == null ? null : await tabPage(tabId).catch(() => null)
   const rows = []
   for (const [a, acct] of await unlocked()) {
+    await applyMatch(acct)
     for (const r of JSON.parse(acct.list(page, query))) rows.push({ ...r, account: a.key })
   }
   rows.sort((x, y) => (y.here ? 1 : 0) - (x.here ? 1 : 0))
@@ -466,6 +479,7 @@ async function fromPage(msg) {
       const now = { ...(await local('settings')) }
       if ('lockMinutes' in msg) now.lockMinutes = [1, 5, 10, 30, 60, 240].includes(Number(msg.lockMinutes)) ? Number(msg.lockMinutes) : 10
       if ('clipboardSeconds' in msg) now.clipboardSeconds = [30, 90, 300].includes(Number(msg.clipboardSeconds)) ? Number(msg.clipboardSeconds) : 90
+      if ('urlMatch' in msg) now.urlMatch = ['host', 'base', 'exact', 'starts'].includes(String(msg.urlMatch)) ? String(msg.urlMatch) : 'base'
       await chrome.storage.local.set({ settings: now })
       // A new idle time counts from now (lockAt is set only while something is unlocked).
       if ('lockMinutes' in msg && (await session('lockAt'))) await touch()

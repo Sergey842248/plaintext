@@ -1769,6 +1769,8 @@ pub struct PlaintextApp {
     /// one (ssh_agent.rs).
     locks: std::sync::atomic::AtomicU64,
     sites: Mutex<Sites>,
+    /// The person's default URI match detection (`set_url_match`).
+    url_match: RwLock<plaintext_core::site::MatchMode>,
 }
 
 /// Have I Been Pwned's breached sites, while the breach check is on (`load_breached_sites`).
@@ -1919,6 +1921,11 @@ fn get_item(s: &S, vid: &Hex, iid: &Hex) -> Res<Item> {
 }
 
 impl PlaintextApp {
+    /// The current default URI match detection.
+    fn match_mode(&self) -> plaintext_core::site::MatchMode {
+        *self.url_match.read().unwrap_or_else(|e| e.into_inner())
+    }
+
     /// `create_agent` and `create_organizer`.
     fn new_agent(&self, account: String, name: String, vault: String, role: Role, organize: bool, expires: Option<u64>) -> Res<NewAgentKey> {
         let vid = hex_id(&vault)?;
@@ -1955,7 +1962,12 @@ impl PlaintextApp {
     /// names this device in the session list.
     #[uniffi::constructor]
     pub fn new(dir: String, device: String) -> Self {
-        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default(), locks: Default::default(), sites: Mutex::default() }
+        PlaintextApp { dir: dir.into(), device, accounts: RwLock::default(), rows: RwLock::default(), vaults: RwLock::default(), pending: Mutex::default(), pending_gen: Default::default(), site_icons: Default::default(), icon_run: Default::default(), unsaved: Mutex::default(), locked: Mutex::default(), locks: Default::default(), sites: Mutex::default(), url_match: RwLock::default() }
+    }
+
+    /// Set the default URI match detection: `host`, `base` (recommended), `exact` or `starts`.
+    pub fn set_url_match(&self, mode: String) {
+        *self.url_match.write().unwrap_or_else(|e| e.into_inner()) = plaintext_core::site::MatchMode::parse(&mode).unwrap_or_default();
     }
 
     // ----- Accounts -----
@@ -3529,7 +3541,8 @@ impl PlaintextApp {
     pub fn logins_for(&self, page: String) -> Vec<ItemSummary> {
         let page = if page.contains("://") { page } else { format!("https://{page}") };
         let rows = self.rows.read().expect("lock");
-        let mut out: Vec<ItemSummary> = rows.iter().filter(|r| !r.item.archived && r.item.matches_page(&page)).map(summary).collect();
+        let mode = self.match_mode();
+        let mut out: Vec<ItemSummary> = rows.iter().filter(|r| !r.item.archived && r.item.matches_page_with(&page, mode)).map(summary).collect();
         out.sort_by_key(|i| (!i.favorite, i.title.to_lowercase()));
         out
     }
@@ -3539,7 +3552,7 @@ impl PlaintextApp {
     pub fn fill_login(&self, account: String, vault: String, id: String, page: String) -> Res<LoginFill> {
         let rows = self.rows.read().expect("lock");
         let r = rows.iter().find(|r| r.account == account && r.vault.to_string() == vault && r.id.to_string() == id && !r.item.archived).ok_or_else(|| not_found("that item"))?;
-        if !r.item.matches_page(&page) {
+        if !r.item.matches_page_with(&page, self.match_mode()) {
             return Err(PlaintextError::Invalid { message: format!("{} isn't saved for this site", r.item.title) });
         }
         Ok(LoginFill { username: r.item.username.clone(), password: r.item.password.clone(), code: tools::totp(&r.item.totp, now()).map(|(c, _)| c) })
@@ -3550,8 +3563,10 @@ impl PlaintextApp {
     /// or the first one, as the extension picks on its own.
     pub fn save_offer(&self, page: String, username: String, password: String) -> Option<SaveOffer> {
         let mut pick: Option<SaveOffer> = None;
+        let mode = self.match_mode();
         for a in self.accounts.read().expect("lock").clone() {
-            let s = a.lock();
+            let mut s = a.lock();
+            s.url_match = mode;
             match s.save_offer(&page, &username, &password) {
                 "known" => return None,
                 "none" => continue,
@@ -3577,6 +3592,7 @@ impl PlaintextApp {
         let password = Zeroizing::new(password);
         if !self.acct(&account)?.saves {
             let known = self.with(&account, |s| {
+                s.url_match = self.match_mode();
                 let (vid, ..) = s.login_to_save(&page, &username, &password)?;
                 s.pull(&vid)?;
                 Ok(s.save_offer(&page, &username, &password) == "known")
@@ -3585,7 +3601,11 @@ impl PlaintextApp {
                 return Ok(());
             }
         }
-        let found = self.acct(&account)?.lock().login_to_save(&page, &username, &password);
+        let acct = self.acct(&account)?;
+        let mut s = acct.lock();
+        s.url_match = self.match_mode();
+        let found = s.login_to_save(&page, &username, &password);
+        drop(s);
         let (vid, iid, item, _) = found?;
         self.local_first(&account, &vid, |s| Ok(s.put_item(&vid, iid, item)?))
     }
@@ -3663,7 +3683,8 @@ impl PlaintextApp {
                 let rows = self.rows.read().expect("lock");
                 let mine: Vec<&Row> = rows.iter().filter(|r| !r.item.archived && editable.contains(&(r.account.clone(), r.vault.to_string()))).collect();
                 let held = mine.iter().find(|r| r.item.passkeys.iter().any(|q| q.rp_id == rp_id && q.user_handle.0 == user_handle));
-                let home = held.or_else(|| mine.iter().find(|r| r.item.matches_page(&page) && r.item.username == user_name)).map(|r| r.account.clone());
+                let mode = self.match_mode();
+                let home = held.or_else(|| mine.iter().find(|r| r.item.matches_page_with(&page, mode) && r.item.username == user_name)).map(|r| r.account.clone());
                 home.or(first).ok_or(PlaintextError::Locked)?
             }
         };
@@ -3701,10 +3722,11 @@ impl PlaintextApp {
                 .filter(|(_, _, it)| !it.archived)
                 .collect();
             let same = |q: &core::item::Passkey| q.rp_id == rp_id && q.user_handle.0 == user_handle;
+            let mode = self.match_mode();
             let found = candidates
                 .iter()
                 .find(|(_, _, it)| it.passkeys.iter().any(same))
-                .or_else(|| candidates.iter().find(|(_, _, it)| it.matches_page(&page) && it.username == user_name))
+                .or_else(|| candidates.iter().find(|(_, _, it)| it.matches_page_with(&page, mode) && it.username == user_name))
                 .map(|(v, i, it)| (*v, *i, (*it).clone()));
             match found {
                 Some((vid, iid, old)) => {
@@ -4352,6 +4374,7 @@ impl PlaintextApp {
     fn with<R>(&self, account: &str, f: impl FnOnce(&mut S) -> Res<R>) -> Res<R> {
         let a = self.acct(account)?;
         let mut s = a.lock();
+        s.url_match = self.match_mode();
         let r = f(&mut s);
         let saved = self.persist(&a, &s);
         // Locked meanwhile: nothing was kept, so this didn't happen (even offline).

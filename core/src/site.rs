@@ -5,14 +5,58 @@
 //! By default a login matches every page on the same site: the registrable
 //! domain, or eTLD+1 (`accounts.google.com` and `mail.google.com` share
 //! `google.com`; `a.github.io` and `b.github.io` don't, since `github.io` is a
-//! public suffix). An item can ask for its exact host instead (`Item::exact_host`,
-//! on for new logins), where `www.` still counts as the same host within the same
-//! site (`www.github.io` is not `github.io`).
+//! public suffix). The person picks the default way URIs match (`MatchMode`:
+//! Host, Base domain, Exact, Starts with), and an item can still ask for its
+//! exact host instead (`Item::exact_host`). `www.` still counts as the same host
+//! within the same site (`www.github.io` is not `github.io`).
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
 static LIST: &str = include_str!("public_suffix_list.txt");
+
+/// How a saved login's URI is matched against a page (Bitwarden's URI match detection).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MatchMode {
+    /// The same host (`www.` aside within the same site) and port.
+    Host,
+    /// The same registrable domain (eTLD+1); recommended.
+    #[default]
+    Base,
+    /// The same scheme, host, port, path, query and fragment.
+    Exact,
+    /// The same scheme, host and port, with the page's path and query starting with the saved URI's.
+    Starts,
+}
+
+impl MatchMode {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "host" => Some(MatchMode::Host),
+            "base" | "base_domain" | "base-domain" | "domain" => Some(MatchMode::Base),
+            "exact" => Some(MatchMode::Exact),
+            "starts" | "starts_with" | "starts-with" | "startswith" => Some(MatchMode::Starts),
+            _ => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            MatchMode::Host => "host",
+            MatchMode::Base => "base",
+            MatchMode::Exact => "exact",
+            MatchMode::Starts => "starts",
+        }
+    }
+}
+
+impl std::str::FromStr for MatchMode {
+    type Err = ();
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        MatchMode::parse(s).ok_or(())
+    }
+}
 
 /// Each rule, and whether it's in the list's private section: a company's own suffix (`ts.net`, `github.io`).
 fn rules() -> &'static HashMap<&'static str, bool> {
@@ -84,6 +128,11 @@ fn ascii_host(host: &str) -> Option<String> {
 /// `(scheme, host, port)` of a URL as people save them: `https://a.com/x`,
 /// `a.com:8443`, `http://user@[::1]:80`. A missing scheme means https.
 pub fn parts(url: &str) -> Option<(String, String, Option<u16>)> {
+    parse(url).map(|(scheme, host, port, _)| (scheme, host, port))
+}
+
+/// `parts`, plus the path, query and fragment as written (empty when absent).
+fn parse(url: &str) -> Option<(String, String, Option<u16>, String)> {
     let url = url.trim();
     // A scheme only at the very start: `a.com/?next=https://b.com` is a.com.
     let scheme = url.split_once("://").map(|(s, _)| s).filter(|s| {
@@ -95,7 +144,9 @@ pub fn parts(url: &str) -> Option<(String, String, Option<u16>)> {
         None => ("https".into(), url),
     };
     // Browsers end the host at a backslash too.
-    let authority = rest.split(['/', '?', '#', '\\']).next()?;
+    let end = rest.find(['/', '?', '#', '\\']).unwrap_or(rest.len());
+    let authority = &rest[..end];
+    let tail = rest[end..].to_string();
     let authority = authority.rsplit_once('@').map_or(authority, |(_, a)| a);
     let (host, port) = match authority.rsplit_once(':') {
         Some((h, p)) if !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()) && (!h.contains(':') || h.ends_with(']')) => (h, Some(p.parse().ok()?)),
@@ -107,7 +158,7 @@ pub fn parts(url: &str) -> Option<(String, String, Option<u16>)> {
         "http" => Some(80),
         _ => None,
     });
-    Some((scheme, host, port))
+    Some((scheme, host, port, tail))
 }
 
 /// The package of `androidapp://<package>`, as written: package names are
@@ -123,16 +174,30 @@ fn app(url: &str) -> Option<&str> {
 /// app (`androidapp://com.example.app`, which the system names) matches only a
 /// login saved for that same app.
 pub fn matches(saved: &str, page: &str, exact_host: bool) -> bool {
+    matches_mode(saved, page, if exact_host { MatchMode::Host } else { MatchMode::Base })
+}
+
+/// Whether a login saved for `saved` matches `page` under `mode`.
+pub fn matches_mode(saved: &str, page: &str, mode: MatchMode) -> bool {
     if let Some(p_app) = app(page) {
         return app(saved).is_some_and(|s| !s.is_empty() && s == p_app);
     }
-    let (Some((s_scheme, s_host, s_port)), Some((p_scheme, p_host, p_port))) = (parts(saved), parts(page)) else { return false };
+    let (Some((s_scheme, s_host, s_port, s_tail)), Some((p_scheme, p_host, p_port, p_tail))) = (parse(saved), parse(page)) else { return false };
     let web = |s: &str| matches!(s, "http" | "https");
     if !web(&p_scheme) || !web(&s_scheme) || (p_scheme == "http" && s_scheme != "http") {
         return false;
     }
-    if exact_host {
-        return bare(&s_host) == bare(&p_host) && s_port == p_port;
+    match mode {
+        MatchMode::Host => return bare(&s_host) == bare(&p_host) && s_port == p_port,
+        MatchMode::Exact => {
+            let (s_norm, p_norm) = (if s_tail.is_empty() { "/" } else { s_tail.as_str() }, if p_tail.is_empty() { "/" } else { p_tail.as_str() });
+            return s_scheme == p_scheme && s_host == p_host && s_port == p_port && s_norm == p_norm;
+        }
+        MatchMode::Starts => {
+            let prefix = if s_tail.is_empty() { "" } else { s_tail.as_str() };
+            return s_scheme == p_scheme && s_host == p_host && s_port == p_port && p_tail.starts_with(prefix);
+        }
+        MatchMode::Base => {}
     }
     let (site_s, own) = split(&s_host);
     // On a site whose hosts are each someone's own, a login goes to its host and the hosts above and below it, never
@@ -195,6 +260,28 @@ mod tests {
         assert!(!matches("https://example.com", "http://example.com", false));
         assert!(matches("http://192.168.1.1", "http://192.168.1.1/login", false));
         assert!(matches("http://router.lan:8080", "https://router.lan:8080", true));
+        // Default URI match detection modes.
+        let on = |url: &str, page: &str, mode: MatchMode| matches_mode(url, page, mode);
+        let auto = "https://accounts.example.com/login?next=/home";
+        // Host: the same host (`www.` aside) and port, whatever the path.
+        assert!(on(auto, "https://accounts.example.com/settings", MatchMode::Host));
+        assert!(on(auto, "https://www.accounts.example.com/", MatchMode::Host));
+        assert!(!on(auto, "https://mail.example.com/", MatchMode::Host));
+        assert!(!on("https://example.com", "https://example.com:8443/", MatchMode::Host));
+        // Base domain: any host on the same registrable domain.
+        assert!(on(auto, "https://mail.example.com/", MatchMode::Base));
+        assert!(!on(auto, "https://example.com.evil.com/", MatchMode::Base));
+        // Exact: scheme, host, port, path, query and fragment all the same.
+        assert!(on(auto, "https://accounts.example.com/login?next=/home", MatchMode::Exact));
+        assert!(on("https://example.com", "https://example.com/", MatchMode::Exact));
+        assert!(!on(auto, "https://accounts.example.com/login?next=/other", MatchMode::Exact));
+        assert!(!on(auto, "http://accounts.example.com/login?next=/home", MatchMode::Exact));
+        // Starts with: the page's URI begins with the saved one.
+        assert!(on("https://example.com/login", "https://example.com/login/reset", MatchMode::Starts));
+        assert!(on("https://example.com", "https://example.com/anything?x=1", MatchMode::Starts));
+        assert!(!on("https://example.com/login", "https://example.com/signin", MatchMode::Starts));
+        assert!(!on("https://example.com/login", "https://example.com.evil.com/login", MatchMode::Starts));
+        assert!(!on("https://example.com", "http://example.com/", MatchMode::Starts));
         // Only web pages.
         assert!(!matches("example.com", "file:///etc/example.com", false));
         assert!(!matches("example.com", "javascript://example.com/", false));

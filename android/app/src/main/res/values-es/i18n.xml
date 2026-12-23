@@ -93,6 +93,7 @@
     <string name="t_6d391e1333d9">Cuenta bancaria</string>
     <string name="t_fc040e0aa92c">Cuentas bancarias</string>
     <string name="t_6d83c93a905b">Nombre del banco</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Fecha de nacimiento</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Filtradas</string>
@@ -204,6 +205,7 @@
     <string name="t_9518425f4174">Fecha de nacimiento</string>
     <string name="t_b59cf9ed55bb">Rechazar</string>
     <string name="t_b85ba68e5ce3">Rechazaste el equipo {team} de {owner}.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Eliminar</string>
     <string name="t_1753c2061c67">Eliminar cuenta</string>
     <string name="t_9c02b4c6ff2f">Eliminar definitivamente</string>
@@ -258,6 +260,7 @@
     <string name="t_ee0137b66e2b">Todas las bóvedas</string>
     <string name="t_57010e2e5885">Todas las personas de este servidor</string>
     <string name="t_59dba69289bd">Todo, como alguien que puede ver</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Caducados o a punto de caducar</string>
     <string name="t_7cd25a6a9d20">Caducó: {date}</string>
     <string name="t_a99be3da0c9d">Caduca</string>
@@ -324,7 +327,9 @@
     <string name="t_90ccd6497400">Historial</string>
     <string name="t_9dfa561d1653">Acerca la llave de seguridad a la parte trasera del teléfono, o conéctala y tócala cuando parpadee.</string>
     <string name="t_765da6aa6646">Acerca tu llave de seguridad a la parte trasera del teléfono, o conéctala y tócala cuando parpadee.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Nombre de host</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Guiones</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Identificación</string>
@@ -821,6 +826,7 @@
     <string name="t_22a35fbebff4">Código fuente</string>
     <string name="t_9b584b52b284">Espacios</string>
     <string name="t_f70345192d6e">Empieza por el servidor donde está tu cuenta. Aparece en tu kit de emergencia.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">Estado o provincia</string>
     <string name="t_46edb354afc5">Todavía se está conectando con {server}…</string>
     <string name="t_1e7d81963dff">Todavía se está importando el último archivo</string>

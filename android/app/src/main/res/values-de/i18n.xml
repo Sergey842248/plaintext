@@ -93,6 +93,7 @@
     <string name="t_6d391e1333d9">Bankkonto</string>
     <string name="t_fc040e0aa92c">Bankkonten</string>
     <string name="t_6d83c93a905b">Name der Bank</string>
+    <string name="t_aa400d328617">Basisdomain (empfohlen)</string>
     <string name="t_8e2f412438af">Geburtsdatum</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Kompromittiert</string>
@@ -204,6 +205,7 @@
     <string name="t_9518425f4174">Geburtsdatum</string>
     <string name="t_b59cf9ed55bb">Ablehnen</string>
     <string name="t_b85ba68e5ce3">Team {team} von {owner} abgelehnt.</string>
+    <string name="t_ccbe9b6dff1c">Standard-URI-Abgleich</string>
     <string name="t_f6fdbe48dc54">Löschen</string>
     <string name="t_1753c2061c67">Konto löschen</string>
     <string name="t_9c02b4c6ff2f">Endgültig löschen</string>
@@ -258,6 +260,7 @@
     <string name="t_ee0137b66e2b">Alle Tresore</string>
     <string name="t_57010e2e5885">Alle auf diesem Server</string>
     <string name="t_59dba69289bd">Alles, wie jemand, der ansehen kann</string>
+    <string name="t_0cae74747ce9">Exakt</string>
     <string name="t_3a0e54982d6e">Abgelaufen oder läuft bald ab</string>
     <string name="t_7cd25a6a9d20">Abgelaufen: {date}</string>
     <string name="t_a99be3da0c9d">Läuft ab</string>
@@ -324,7 +327,9 @@
     <string name="t_90ccd6497400">Verlauf</string>
     <string name="t_9dfa561d1653">Halte den Sicherheitsschlüssel an die Rückseite des Handys, oder steck ihn ein und berühre ihn, wenn er blinkt.</string>
     <string name="t_765da6aa6646">Halte deinen Sicherheitsschlüssel an die Rückseite des Handys, oder steck ihn ein und berühre ihn, wenn er blinkt.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Hostname</string>
+    <string name="t_f3b968e3f68b">Wie Plaintext entscheidet, welche gespeicherten Logins auf einer Website angeboten werden.</string>
     <string name="t_6c1d83e2a5a4">Bindestriche</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Identifikation</string>
@@ -821,6 +826,7 @@
     <string name="t_22a35fbebff4">Quellcode</string>
     <string name="t_9b584b52b284">Leerzeichen</string>
     <string name="t_f70345192d6e">Beginne mit dem Server, auf dem dein Konto liegt. Er steht auf deinem Notfall-Kit.</string>
+    <string name="t_2a61f51f92e4">Beginnt mit</string>
     <string name="t_a72502067518">Bundesland</string>
     <string name="t_46edb354afc5">Verbindung zu {server} wird noch hergestellt…</string>
     <string name="t_1e7d81963dff">Die letzte Datei wird noch importiert</string>

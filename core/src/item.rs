@@ -608,7 +608,14 @@ impl Item {
 
     /// Whether autofill may offer this login on `page` (see `site::matches`).
     pub fn matches_page(&self, page: &str) -> bool {
-        self.urls.iter().any(|u| crate::site::matches(u, page, self.exact_host))
+        self.matches_page_with(page, crate::site::MatchMode::Base)
+    }
+
+    /// Whether autofill may offer this login on `page`: its exact-host flag overrides `mode`, otherwise the
+    /// person's default URI match detection applies.
+    pub fn matches_page_with(&self, page: &str, mode: crate::site::MatchMode) -> bool {
+        let mode = if self.exact_host { crate::site::MatchMode::Host } else { mode };
+        self.urls.iter().any(|u| crate::site::matches_mode(u, page, mode))
     }
 
     /// A list row's second line: a card's last four digits, a note's first line
@@ -803,8 +810,8 @@ pub fn template(kind: &str) -> Item {
         let f = Field { label: (*label).into(), kind: (*ty).into(), value: String::new(), extra: Map::new() };
         sections.last_mut().expect("pushed above").fields.push(f);
     }
-    // New logins fill only on the host they're for, not the rest of its site (the editors' checkbox).
-    Item { kind: kind.into(), sections, exact_host: kind == "login", ..Default::default() }
+    // New logins follow the default URI match detection; the editors' exact-host checkbox is an override.
+    Item { kind: kind.into(), sections, ..Default::default() }
 }
 
 /// `https://www.example.com/login` → `www.example.com`.

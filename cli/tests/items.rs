@@ -79,17 +79,20 @@ fn item_commands_end_to_end() {
     let (_, unknown) = cli(&url, &key, &["add", "Thing", "--vault", "Work", "--kind", "gizmo"]);
     assert!(unknown.contains("isn't one of Plaintext's kinds"), "{unknown}");
 
-    // A login fills only on its exact websites unless told otherwise.
+    // A login follows the default URI match detection unless told to match its exact websites.
     ok(&url, &key, &["add", "GitHub", "--vault", "Work", "--username", "me", "--url", "https://github.com", "--generate"]);
-    assert!(find(&mut alice, &work, "GitHub").unwrap().exact_host);
+    assert!(!find(&mut alice, &work, "GitHub").unwrap().exact_host);
+    ok(&url, &key, &["edit", "GitHub", "--exact-websites"]);
+    let gh = find(&mut alice, &work, "GitHub").unwrap();
+    assert!(gh.exact_host && gh.history.len() == 1);
     ok(&url, &key, &["edit", "GitHub", "--any-subdomain"]);
     let gh = find(&mut alice, &work, "GitHub").unwrap();
-    assert!(!gh.exact_host && gh.history.len() == 1);
+    assert!(!gh.exact_host && gh.history.len() == 2);
 
     // Favorites change without a new version; ls filters.
     ok(&url, &key, &["edit", "GitHub", "--favorite"]);
     let gh = find(&mut alice, &work, "GitHub").unwrap();
-    assert!(gh.favorite && gh.history.len() == 1, "no version for a favorite");
+    assert!(gh.favorite && gh.history.len() == 2, "no version for a favorite");
     let favs = ok(&url, &key, &["ls", "--favorites"]);
     assert!(favs.contains("GitHub") && !favs.contains("Visa"), "{favs}");
     let cards = ok(&url, &key, &["ls", "--kind", "card"]);

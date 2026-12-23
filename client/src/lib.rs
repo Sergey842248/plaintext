@@ -852,6 +852,8 @@ pub struct Session<T: AsyncTransport> {
     /// (`change_kept_async`), or it would wait in memory and go out with a later push after the person was told it
     /// wasn't saved (or twice, once they try again).
     pub keeps_nothing: bool,
+    /// The person's default URI match detection (`Item::matches_page_with`).
+    pub url_match: plaintext_core::site::MatchMode,
 }
 
 /// Something the last sync couldn't do, in words (which may end with a CLI hint).
@@ -988,6 +990,7 @@ impl<T: AsyncTransport> Session<T> {
             files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty,
             fetched: Some(Box::new(acct.clone())),
             keeps_nothing: false,
+            url_match: plaintext_core::site::MatchMode::Base,
         }
     }
 
@@ -996,7 +999,7 @@ impl<T: AsyncTransport> Session<T> {
     pub async fn resume_async(t: T, token: String, account: Account) -> Result<Self> {
         let acct: AccountResponse = call_async(&t, "GET", "/v1/account", Some(&token), NONE).await?;
         let (keyring, keyring_dirty) = server_keyring(&t, &token, &account, &acct).await?;
-        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty, fetched: Some(Box::new(acct)), keeps_nothing: false })
+        Ok(Session { t, token, account, keyring, keyring_counter: Some(acct.keyring_counter), keyring_dirty, pinned: BTreeSet::new(), admin: acct.admin, plan: acct.plan.clone(), checkout: acct.checkout.clone().filter(|u| plain_link(u)), billed: acct.billed.clone(), manage: acct.manage.clone().filter(|u| plaintext_core::api::manage_page(u)), play: acct.play.clone(), apple: acct.apple.clone(), lapsed: acct.lapsed, notice: safe_notice(acct.notice.as_ref()), vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: acct.quota.is_some(), limited: acct.limited(), files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: keyring_dirty, fetched: Some(Box::new(acct)), keeps_nothing: false, url_match: plaintext_core::site::MatchMode::Base })
     }
 
     /// Pick up a stored session with no network: the token and Account Key plus
@@ -1005,7 +1008,7 @@ impl<T: AsyncTransport> Session<T> {
     pub fn restore(t: T, token: String, account: Account, keyring_blob: &[u8]) -> Result<Self> {
         let keyring = Keyring::open(&account, keyring_blob)?;
         // No counter yet: the first sync or keyring save merges, so pins this copy never sent go up.
-        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false })
+        Ok(Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false, url_match: plaintext_core::site::MatchMode::Base })
     }
 
     pub async fn call_async<R: DeserializeOwned>(&self, method: &str, path: &str, body: Option<&impl Serialize>) -> Result<R> {
@@ -1033,7 +1036,7 @@ impl<T: AsyncTransport> Session<T> {
             .iter()
             .filter(|(vid, v)| v.role(me, now()).is_some_and(|r| r >= Role::Writer) && self.trusted_vault(vid))
             .flat_map(|(vid, v)| v.items().map(move |(iid, it)| (*vid, *iid, it)))
-            .filter(|(_, _, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username));
+            .filter(|(_, _, it)| !it.archived && it.matches_page_with(page, self.url_match) && (username.is_empty() || it.username == username));
         if username.is_empty() {
             let one = found.next()?;
             return found.next().is_none().then_some(one);
@@ -1046,7 +1049,7 @@ impl<T: AsyncTransport> Session<T> {
     /// password for a saved login), `new`, or `none` (no username and no single
     /// login it could be for).
     pub fn save_offer(&self, page: &str, username: &str, password: &str) -> &'static str {
-        let known = self.vaults.values().flat_map(|v| v.items()).any(|(_, it)| !it.archived && it.matches_page(page) && (username.is_empty() || it.username == username) && it.password == password);
+        let known = self.vaults.values().flat_map(|v| v.items()).any(|(_, it)| !it.archived && it.matches_page_with(page, self.url_match) && (username.is_empty() || it.username == username) && it.password == password);
         match (known, self.save_target_item(page, username)) {
             (true, _) => "known",
             (_, Some(_)) => "update",
@@ -1083,7 +1086,7 @@ impl<T: AsyncTransport> Session<T> {
         let origin = page.split(['?', '#']).next().unwrap_or(page);
         let origin = origin.match_indices('/').nth(2).map_or(origin, |(i, _)| &origin[..i]);
         let now = now_ms();
-        let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], exact_host: true, created: now, updated: now, ..Default::default() };
+        let it = Item { kind: "login".into(), title: host, username: username.into(), password: password.into(), urls: vec![origin.into()], created: now, updated: now, ..Default::default() };
         Ok((self.default_vault()?, plaintext_core::new_item_id(), it, true))
     }
 
@@ -4523,7 +4526,7 @@ impl<T: Transport> Session<T> {
     pub fn offline(t: T, token: String, account: Account, dir: &Path) -> Result<Self> {
         let blob = std::fs::read(dir.join("keyring.bin")).map_err(|_| Error::NotFound("this device's saved copy".into()))?;
         let keyring = Keyring::open(&account, &blob)?;
-        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false };
+        let mut s = Session { t, token, account, keyring, keyring_counter: None, keyring_dirty: false, pinned: BTreeSet::new(), admin: false, plan: None, checkout: None, billed: None, manage: None, play: vec![], apple: vec![], lapsed: false, notice: None, vaults: BTreeMap::new(), hidden: BTreeMap::new(), child_vaults: BTreeMap::new(), gone: BTreeMap::new(), keep: BTreeMap::new(), problems: Vec::new(), unsendable: Vec::new(), waiting: Vec::new(), stage_past: STAGE_PAST, quota: true, limited: true, files_listed: BTreeMap::new(), clock_offset: None, keyring_junk: false, fetched: None, keeps_nothing: false, url_match: plaintext_core::site::MatchMode::Base };
         s.load_vaults(dir);
         Ok(s)
     }

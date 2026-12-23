@@ -93,6 +93,7 @@
     <string name="t_6d391e1333d9">Banka Hesabı</string>
     <string name="t_fc040e0aa92c">Banka Hesapları</string>
     <string name="t_6d83c93a905b">Banka adı</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Doğum tarihi</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Sızdırılmış</string>
@@ -204,6 +205,7 @@
     <string name="t_9518425f4174">Doğum tarihi</string>
     <string name="t_b59cf9ed55bb">Reddet</string>
     <string name="t_b85ba68e5ce3">{owner} kişisinin {team} ekibi reddedildi.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Sil</string>
     <string name="t_1753c2061c67">Hesabı sil</string>
     <string name="t_9c02b4c6ff2f">Kalıcı olarak sil</string>
@@ -258,6 +260,7 @@
     <string name="t_ee0137b66e2b">Tüm kasalar</string>
     <string name="t_57010e2e5885">Bu sunucudaki herkes</string>
     <string name="t_59dba69289bd">Görüntüleyebilen biri gibi her şeyi</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Süresi dolmuş veya yakında dolacak</string>
     <string name="t_7cd25a6a9d20">Süresi doldu: {date}</string>
     <string name="t_a99be3da0c9d">Sona erme</string>
@@ -324,7 +327,9 @@
     <string name="t_90ccd6497400">Geçmiş</string>
     <string name="t_9dfa561d1653">Güvenlik anahtarını telefonun arkasına tutun ya da takın ve yanıp söndüğünde ona dokunun.</string>
     <string name="t_765da6aa6646">Güvenlik anahtarınızı telefonun arkasına tutun ya da takın ve yanıp söndüğünde ona dokunun.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Ana makine adı</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Tireler</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Kimlik bilgileri</string>
@@ -821,6 +826,7 @@
     <string name="t_22a35fbebff4">Kaynak kodu</string>
     <string name="t_9b584b52b284">Boşluklar</string>
     <string name="t_f70345192d6e">Hesabınızın bulunduğu sunucuyla başlayın. Acil durum kitinizde yazar.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">Eyalet</string>
     <string name="t_46edb354afc5">{server} sunucusuna hâlâ bağlanılıyor…</string>
     <string name="t_1e7d81963dff">Son dosya hâlâ içe aktarılıyor</string>

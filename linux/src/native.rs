@@ -367,7 +367,7 @@ async fn ask(model: &Rc<Model>, window: &glib::WeakRef<adw::ApplicationWindow>, 
         }
         "addLogin" => {
             let url = str("url");
-            let item = ItemData { title: str("title"), username: str("username"), password: str("password"), urls: if url.is_empty() { vec![] } else { vec![url] }, notes: str("notes"), exact_host: msg["exact"].as_bool().unwrap_or(true), ..plaintext_ffi::item_template("login".into()) };
+            let item = ItemData { title: str("title"), username: str("username"), password: str("password"), urls: if url.is_empty() { vec![] } else { vec![url] }, notes: str("notes"), exact_host: msg["exact"].as_bool().unwrap_or(false), ..plaintext_ffi::item_template("login".into()) };
             // Saved: said even if the app locked meanwhile (only the id goes out), or a Save again would add it twice.
             return Ok(json!({ "id": model.call(move |c| c.put_item(key, vault, None, item)).await? }));
         }

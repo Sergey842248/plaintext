@@ -95,6 +95,7 @@
     <string name="t_6d391e1333d9">Банківський рахунок</string>
     <string name="t_fc040e0aa92c">Банківські рахунки</string>
     <string name="t_6d83c93a905b">Назва банку</string>
+    <string name="t_aa400d328617">Base domain (recommended)</string>
     <string name="t_8e2f412438af">Дата народження</string>
     <string name="t_00def9ca4704">Bitwarden (.json)</string>
     <string name="t_e24f1bebec65">Скомпрометовані</string>
@@ -212,6 +213,7 @@
     <string name="t_9518425f4174">Дата народження</string>
     <string name="t_b59cf9ed55bb">Відхилити</string>
     <string name="t_b85ba68e5ce3">Запрошення до команди {team} користувача {owner} відхилено.</string>
+    <string name="t_ccbe9b6dff1c">Default URI match detection</string>
     <string name="t_f6fdbe48dc54">Видалити</string>
     <string name="t_1753c2061c67">Видалити обліковий запис</string>
     <string name="t_9c02b4c6ff2f">Видалити назавжди</string>
@@ -268,6 +270,7 @@
     <string name="t_ee0137b66e2b">Усі сейфи</string>
     <string name="t_57010e2e5885">Усі на цьому сервері</string>
     <string name="t_59dba69289bd">Усе, як учасник із правом перегляду</string>
+    <string name="t_0cae74747ce9">Exact</string>
     <string name="t_3a0e54982d6e">Прострочені або скоро закінчуються</string>
     <string name="t_7cd25a6a9d20">Закінчився: {date}</string>
     <string name="t_a99be3da0c9d">Діє до</string>
@@ -334,7 +337,9 @@
     <string name="t_90ccd6497400">Історія</string>
     <string name="t_9dfa561d1653">Піднесіть ключ безпеки до задньої панелі телефона або під’єднайте його й торкніться, коли він заблимає.</string>
     <string name="t_765da6aa6646">Піднесіть ключ безпеки до задньої панелі телефона або під’єднайте його й торкніться, коли він заблимає.</string>
+    <string name="t_3960ec4ca5fb">Host</string>
     <string name="t_c983a1551dcb">Ім’я хоста</string>
+    <string name="t_f3b968e3f68b">How Plaintext decides which saved logins to offer on a website.</string>
     <string name="t_6c1d83e2a5a4">Дефіси</string>
     <string name="t_e81566a5d524">IBAN</string>
     <string name="t_9d2c70630887">Ідентифікаційні дані</string>
@@ -857,6 +862,7 @@
     <string name="t_22a35fbebff4">Вихідний код</string>
     <string name="t_9b584b52b284">Пробіли</string>
     <string name="t_f70345192d6e">Почніть із сервера, на якому ваш обліковий запис. Він указаний в аварійному наборі.</string>
+    <string name="t_2a61f51f92e4">Starts with</string>
     <string name="t_a72502067518">Регіон</string>
     <string name="t_46edb354afc5">Досі триває з’єднання з {server}…</string>
     <string name="t_1e7d81963dff">Попередній файл ще імпортується</string>
