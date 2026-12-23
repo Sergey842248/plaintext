@@ -15,6 +15,7 @@ use plaintext_client::plaintext_core::api::{Changes, Contents, Hex, Policy};
 use plaintext_client::{now, now_ms, organize};
 use serde_json::{Value, json};
 
+use crate::mask;
 use crate::state::{self, Res, S};
 
 fn reveal() -> bool {
@@ -143,23 +144,6 @@ fn hide(item: &Item, vault: &str) -> Value {
     })
 }
 
-/// A secret as it may appear in a command's output: as is, base64-encoded (as in
-/// an HTTP Basic header, alone or as `username:secret`), or percent-encoded.
-fn spellings(secret: &str, username: &str) -> Vec<String> {
-    use base64::Engine;
-    let e = base64::engine::general_purpose::STANDARD;
-    let u = base64::engine::general_purpose::URL_SAFE_NO_PAD;
-    let mut out = vec![secret.to_string()];
-    for raw in [secret.to_string(), format!("{username}:{secret}")] {
-        out.push(e.encode(&raw));
-        out.push(e.encode(&raw).trim_end_matches('=').to_string());
-        out.push(u.encode(&raw));
-    }
-    let pct: String = secret.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
-    out.push(pct);
-    out
-}
-
 fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
     let vault = arg(a, "vault").map(|v| s.vault(v)).transpose()?;
     Ok(match name {
@@ -230,17 +214,12 @@ fn call(s: &mut S, name: &str, a: &Value) -> Res<String> {
             let mut secrets = Vec::new();
             for (k, r) in env {
                 let v = crate::resolve(s, &r, Contents::Use)?;
-                let username = crate::resolve(s, &format!("{}/username", r.rsplit_once('/').map_or(r.as_str(), |(item, _)| item)), Contents::Use).unwrap_or_default();
-                secrets.extend(spellings(&v, &username));
+                secrets.extend(mask::hidden(s, &r, &v));
                 c.env(k, v);
             }
             let out = c.output().map_err(|e| crate::spawn_error(prog, e))?;
-            let mut text = format!("exit code {}\n{}{}", out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-            // Longest first, so a secret inside a longer encoded form doesn't break the match.
-            secrets.sort_by_key(|v| std::cmp::Reverse(v.len()));
-            for v in secrets.iter().filter(|v| v.len() >= 4) {
-                text = text.replace(v.as_str(), "[secret]");
-            }
+            let shown = |b: &[u8]| String::from_utf8_lossy(&mask::mask(b, &secrets)).into_owned();
+            let text = format!("exit code {}\n{}{}", out.status.code().unwrap_or(-1), shown(&out.stdout), shown(&out.stderr));
             text.chars().take(20_000).collect()
         }
         "generate_password" => match a.get("words").and_then(Value::as_u64) {
@@ -672,18 +651,5 @@ mod tests {
         assert_eq!(call["isError"], true);
         assert_eq!(call["content"][0]["text"], super::NO_KEY);
         assert!(super::unconfigured("resources/list", &req).is_none());
-    }
-
-    #[test]
-    fn scrubs_encoded_secrets() {
-        let curl_v = "> Authorization: Basic YWxpY2U6aHVudGVyMi1pcy1sb25n\n> GET /?token=s3cr%3At HTTP/1.1";
-        let mut text = curl_v.to_string();
-        let mut all = super::spellings("hunter2-is-long", "alice");
-        all.extend(super::spellings("s3cr:t", ""));
-        all.sort_by_key(|v| std::cmp::Reverse(v.len()));
-        for v in all.iter().filter(|v| v.len() >= 4) {
-            text = text.replace(v.as_str(), "[secret]");
-        }
-        assert!(!text.contains("YWxpY2U6aHVudGVyMi1pcy1sb25n") && !text.contains("s3cr%3At"), "{text}");
     }
 }

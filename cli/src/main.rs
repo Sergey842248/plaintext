@@ -2,6 +2,7 @@
 
 mod app;
 mod child;
+mod mask;
 mod mcp;
 mod seckey;
 mod state;
@@ -373,7 +374,21 @@ enum Cmd {
         to: String,
     },
     /// Run a command with pt:// references in its environment replaced by secrets
+    ///
+    /// Where the command's output isn't a terminal (a pipe, a file, CI, an AI agent), each of those secrets in it is
+    /// replaced with [secret]: as it is, base64-encoded or percent-encoded, and at least 4 characters long. This
+    /// prevents accidents and isn't a wall: a command can change a secret before printing it. A terminal gets the
+    /// output as it is.
+    ///
+    /// To print a secret, use `plaintext read` (an agent needs See there): `plaintext run -- printenv X` in a script
+    /// gives [secret]. For output that must stay exact, such as a database dump, add --no-masking.
+    ///
+    /// While it hides secrets, it ends once nothing holds the output any more, so give a process the command leaves
+    /// in the background an output of its own (`server >server.log 2>&1 &`).
     Run {
+        /// Leave secrets in the command's output
+        #[arg(long)]
+        no_masking: bool,
         /// Also load variables from this file (KEY=value lines)
         #[arg(long)]
         env_file: Option<String>,
@@ -1998,7 +2013,7 @@ fn run(cli: Cli) -> Res<()> {
             s.send(&to, &Content::Request(text), Some(now() + 7 * 86400))?;
             say!("Asked {to}.");
         }
-        Cmd::Run { env_file, cmd } => {
+        Cmd::Run { no_masking, env_file, cmd } => {
             let s = state::open()?;
             let mut vars: Vec<(String, String)> = std::env::vars().collect();
             if let Some(f) = env_file {
@@ -2010,16 +2025,21 @@ fn run(cli: Cli) -> Res<()> {
             }
             let mut c = std::process::Command::new(&cmd[0]);
             c.args(&cmd[1..]);
+            let mut secrets = Vec::new();
             for (k, v) in vars {
                 if v.starts_with("pt://") {
-                    c.env(k, resolve(&s, &v, Contents::Use)?);
+                    let secret = resolve(&s, &v, Contents::Use)?;
+                    if !no_masking {
+                        secrets.extend(mask::hidden(&s, &v, &secret));
+                    }
+                    c.env(k, secret);
                 } else {
                     c.env(k, v);
                 }
             }
             c.env_remove("PLAINTEXT_AGENT_KEY");
             report(&s, "cli:run");
-            std::process::exit(c.status().map_err(|e| spawn_error(&cmd[0], e))?.code().unwrap_or(1));
+            std::process::exit(mask::run(c, &secrets).map_err(|e| spawn_error(&cmd[0], e))?);
         }
         Cmd::Inject { input, output } => {
             let s = state::open()?;
