@@ -1508,6 +1508,15 @@ const handlers = {
     const server = accountsCache.find((x) => x.key === key)?.server
     return serial(() => change(key, (a) => a.linkItem(server, vault, id, parts, expiresIn, !!oneView)))
   },
+  /** The links the account made that still open, newest first: `[{id, title, shows, url, expires, views_left}]`
+   *  (`title` and `url` null when an older version made it). */
+  links({ key }) {
+    return serial(() => change(key, (a) => a.links())).then(JSON.parse)
+  },
+  /** Stop one of the account's links from opening. */
+  deleteLink({ key, id }) {
+    return serial(() => change(key, (a) => a.deleteLink(id)))
+  },
   /** Every unlocked account's Inbox, newest first, each entry with its account's `key`. An account
    *  whose Inbox couldn't be fetched adds `{key, error}` instead. */
   async inbox() {

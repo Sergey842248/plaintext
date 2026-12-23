@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Başka bir cihaz bu kasayı sürekli değiştirdi. Kasa daha sonraki bir eşzamanlamayla sunucuya gider.</string>
     <string name="t_700de107742f">Başka bir tane</string>
     <string name="t_808fd3466098">Güvenlik anahtarlarınızdan herhangi biriyle oturum açılabilir, bu yüzden güvenli bir yerde saklanan yedek bir anahtar kaybolan birinin yerini tutar. Kurtarma kodlarınız aynı kalır.</string>
+    <string name="t_4469891fa074">Bu bağlantılardan birine sahip olan herkes onu açabilir. Bir bağlantıyı sildiğinizde artık açılmaz.</string>
     <string name="t_00be99d2cc90">Bu bağlantıya sahip olan herkes, bağlantı sona erene kadar bu öğeyi görebilir.</string>
     <string name="t_ac6f56a4ad5a">Bu bağlantıya sahip olan herkes, bağlantı sona erene kadar bu öğeyi görebilir. Anahtar bağlantının içindedir, bu yüzden sunucu öğeyi okuyamaz.</string>
     <string name="t_97a628ce7f6e">Bunun yerine sunucumun sayfasında onayla</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Bu sunucuya ulaşılamadı. Adresi kontrol edin; sunucu https kullanmıyorsa başına http:// ekleyin.</string>
     <string name="t_0405efdb34ad">Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="t_856a36f8389a">Plaintext sunucunuza ulaşılamadı.</string>
+    <string name="t_91a5d122957e">Plaintext sunucunuza ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="t_55a5834b129d">Sunucunuza ulaşılamadı, bu yüzden geçiş anahtarı kaydedilmedi. Çevrimiçi olduğunuzda tekrar deneyin.</string>
     <string name="t_e35c777acf50">Sunucunuza ulaşılamadı. Çevrimiçi olduğunuzda tekrar deneyin.</string>
     <string name="t_4b7d422b1b12">Sunucunuza ulaşılamadı. Öğeleriniz hâlâ burada ve sunucu geri geldiğinde değişiklikler eşzamanlanır.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Sil</string>
     <string name="t_1753c2061c67">Hesabı sil</string>
     <string name="t_9c02b4c6ff2f">Kalıcı olarak sil</string>
+    <string name="t_9438458e8efd">Bağlantıyı sil</string>
     <string name="t_a9661e7d084d">Ekibi sil</string>
     <string name="t_aa6962386145">{site} için geçiş anahtarını sil</string>
     <string name="t_cd01127c8e8c">{site} için geçiş anahtarı silinsin mi?</string>
+    <string name="t_7e45f4b0e89d">Bu bağlantı silinsin mi?</string>
     <string name="t_7e48e97344a6">{team} ekibi silinsin mi?</string>
     <string name="t_1828a843f74a">{title} kalıcı olarak silinsin mi?</string>
     <string name="t_6ac1743ec1b5">Silinen öğeler Son Silinenler’e gider</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Bu sunucudaki herkes</string>
     <string name="t_59dba69289bd">Görüntüleyebilen biri gibi her şeyi</string>
     <string name="t_a99be3da0c9d">Sona erme</string>
+    <string name="t_dde25e8fde22">Sona erme: {date}</string>
     <string name="t_6b440cd50680">Son kullanma tarihi</string>
     <string name="t_f3e4fadb9e37">Dışa aktar</string>
     <string name="t_9e0307515e88">Bitwarden dosyasına dışa aktar</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Bundan sonra planınızın ücretini ekip öder. Kendi aboneliğiniz, satın aldığınız yerde iptal edene kadar devam eder.</string>
     <string name="t_1ca7b4aa201c">Yalnızca adları görür, bu yüzden asistana yalnızca Plaintext MCP sunucusunu verin (komut plaintext, argüman mcp, ilk iki değişkenle), yukarıdaki gibi.\n\nOna kabuk veya dosya erişimi vermeyin: bir kabukla anahtarı kullanarak içerikleri okuyabilir.</string>
     <string name="t_83b83cbe891b">İşlediği öğeden sonra durur. O zamana kadar içe aktarılanlar kasalarınızda kalır, bu yüzden bu dosyayı yeniden içe aktarmak o öğeleri iki kez ekler.</string>
+    <string name="t_c4ddf42058bc">Bağlantıya sahip olan hiç kimse onu bir daha açamaz.</string>
     <string name="t_ba954c3b8032">Plaintext’e yeni gelen biri için 7 gün boyunca bir kez çalışır: bununla kaydolan kişi ekibinize davet edilir ve ikiniz birbirinize karşı doğrulanırsınız.</string>
     <string name="t_754caa6b8157">Sahibi olduğunuz kasalardan kalıcı olarak silinir.\n\nHer kasanın kendi etkinliğinde onu sizin temizlediğiniz kaydedilir.</string>
     <string name="t_9c685cd04efe">Ekleri ve geçmişiyle birlikte tüm cihazlardan silinir. Bu işlem geri alınamaz.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Lisans anahtarı</string>
     <string name="t_2c1b95986d39">Lisans sahibi</string>
     <string name="t_d0517071aa37">Bağlantı</string>
+    <string name="t_35860051e668">Bağlantı silindi</string>
     <string name="t_d42e5e86a5fe">Bağlantı sayfası</string>
+    <string name="t_2be4a1bdf915">Başlıksız bağlantı</string>
     <string name="t_dfe60ca92e8c">Daha fazla yükle</string>
     <string name="t_33ce417454bf">Yükleniyor…</string>
     <string name="t_9217b30d55ad">Şimdi kilitle</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Giriş Bilgileri</string>
     <string name="t_c83d0c201562">Sistem ayarlarında “Şifreler, geçiş anahtarları ve hesaplar” seçeneğini bulun ve orada Plaintext’i açın.</string>
     <string name="t_595d824f5a07">Küçük harfler, rakamlar, noktalar, kısa çizgiler veya alt çizgiler. Kişiler kasalarını sizinle bu adla paylaşır.</string>
+    <string name="t_2cacb9081128">Plaintext’in daha eski bir sürümüyle oluşturulduğu için ne gösterdiği bilinmiyor.</string>
     <string name="t_5835f188d452">Ekip oluştur</string>
     <string name="t_c9d9d1a647e2">Bunun yerine davet bağlantısı oluştur</string>
     <string name="t_10c0592387a7">Önce paylaşmak için başka bir kasa oluşturun.\n\nHesap kasanız paylaşılamaz: Plaintext hesabınızın giriş bilgisini barındırır.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">{name} için tek kullanımlık kodu olan bir giriş bilgisi henüz kaydedilmedi. Başka bir giriş bilgisini doldurmak için arayın.</string>
     <string name="t_982419b33724">Hiçbir e-posta uygulaması açılmadı, bu yüzden adres ve ayrıntılar kopyalandı: bunları bir e-postaya yapıştırın.</string>
     <string name="t_50224ddd712e">Koltuk yok</string>
+    <string name="t_0ebedf366f8e">Şu anda açık paylaşım bağlantısı yok. Oluşturmak için bir öğeyi açıp Paylaş’ı seçin.</string>
     <string name="t_7199f93c9cd9">Kasa yok</string>
     <string name="t_26b6d7858054">Bu sunucuda henüz kimsenin hesabı yok, bu yüzden sizinki yönetici hesabı olur.</string>
     <string name="t_7f5db066a3e9">Bu hesabı eklediğinizde bu telefonda zaten bulunan hesapların hiçbirinin kilidi açık değildi, bu yüzden onlardan birinin kilidi bununla birlikte açılana kadar bu hesap parolasıyla açılır. Ondan sonra diğerleri gibi açılır.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Güvenlik anahtarı eklendi</string>
     <string name="t_7eb2e8a93e6b">Oturum açmak için güvenlik anahtarları</string>
     <string name="t_ce3df4d81831">Gör</string>
+    <string name="t_30b0f5b78aaa">Oluşturduklarınızı görün ve silin</string>
     <plurals name="t_364324c91871">
         <item quantity="one">{n} veri sızıntısında görüldü</item>
         <item quantity="other">{n} veri sızıntısında görüldü</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Kodu göster</string>
     <string name="t_4f7efc7a19e2">Oturum açma kodunu göster</string>
     <string name="t_d221a0485c51">{label} alanını büyük yazıyla göster</string>
+    <string name="t_037d382ab4ef">Yalnızca başlığı gösterir</string>
+    <string name="t_fdf6a8d33d0b">Gösterdikleri: {what}</string>
     <string name="t_ada2e9e96fa9">Oturum aç</string>
     <string name="t_b0491da58d88">Başka bir cihazın kodunu tarayarak orada oturum açın ya da kendi kodunuzu gösterin</string>
     <string name="t_c466a514e1b7">Hesabınızda oturum açın</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Bu telefon {name} hesabının gizli anahtarını saklayamadı, bu yüzden gizli anahtar yalnızca Plaintext çalışmayı durdurana kadar tutulur. Bu hesabın acil durum kitini şimdi kaydedin: burada yeniden oturum açmak için ona ihtiyacınız olacak.</string>
     <string name="t_cfc0a43526a8">Bu telefon, uygulamaların otomatik doldurmayı açmasına izin vermiyor. Sistem ayarlarında “Otomatik doldurma hizmeti” seçeneğini arayın.</string>
     <string name="t_75ffd25a36bf">Bu telefonda parmak izi veya yüzle kilit açma ayarlanmamış, bu yüzden kilidi açmak için parolanızı yazacaksınız. Biyometrik kilit açmayı daha sonra Ayarlar’dan etkinleştirebilirsiniz.</string>
+    <string name="t_89984ebce380">Bu sunucu henüz paylaşım bağlantılarını listeleyemiyor: yöneticisinin sunucuyu güncellemesi gerekiyor.</string>
     <string name="t_0de6dfa13dcd">Bu sunucu henüz oturum açma kodu gösteremiyor: yöneticisinin sunucuyu güncellemesi gerekiyor.</string>
     <string name="t_6034682431a9">Bu oturum açma zaten tamamlandı.</string>
     <string name="t_938f109bdb8a">Bu oturum açma çok uzun sürdü. Baştan başlamak için kilidi yeniden açın.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Sunucunuz bir kasanın bu cihazın gördüğünden daha eski bir kopyasını gönderdi, bu yüzden hiçbir şey değiştirilmedi. Sunucunuzu yöneten kişiyle iletişime geçin.</string>
     <string name="t_37b2afa68a96">Sunucunuzdaki bir kasa kopyası, üyelerinin imzaladığıyla eşleşmiyor, bu yüzden hiçbir şey değiştirilmedi. Sunucunuzu yöneten kişiyle iletişime geçin.</string>
     <string name="t_3b4958302623">Oturumunuz sona erdi.</string>
+    <string name="t_6b3318a9e02f">Paylaşım bağlantılarınız</string>
     <string name="t_ec097608b5df">Ekip için olan aboneliğiniz iptal edilir, bu yüzden sahibi abone olmazsa süresi dolar.</string>
     <string name="t_ab44f81632a7">Doğrulama kodunuz</string>
     <string name="t_7afa037bb198">Artık {owner} kişisinin {team} ekibindesiniz.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} kasa</item>
         <item quantity="other">{n} kasa</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">{n} görüntüleme kaldı</item>
+        <item quantity="other">{n} görüntüleme kaldı</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} web sitesi eklendi</item>

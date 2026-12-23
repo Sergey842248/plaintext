@@ -58,7 +58,7 @@
     </ol>
   </nav>
   <article>
-<p class="note">This policy comes from Borodutch Labs Inc. and was last updated on December 18, 2026.</p>
+<p class="note">This policy comes from Borodutch Labs Inc. and was last updated on December 22, 2026.</p>
 <p>Plaintext is built so that the server stores your vaults only as ciphertext, and Plaintext Cloud is that same open-source server, run by us at <code>vault.getplaintext.org</code>. This page lists what we can see or keep when you use it, and what goes to anyone else. There are no ads and no third-party analytics or trackers in the apps, the extension, the web app or this site. The apps and the extension count nothing, and this site counts anonymous visits itself (where you came from, which page and which button), without cookies or IP addresses, as <a href="#site">the section on this site</a> explains.</p>
 
 <h2 id="cannot">What we can't see</h2>
@@ -70,7 +70,7 @@
 <li>The name of each device you sign in on and its session. The apps take that name from the device itself, so on a Mac, an Android phone or a computer running the command line, it's often something like "Anna's MacBook".</li>
 <li>Which devices may sign in without your security key, and when each last did. We also keep the names you give your agents, the names and public keys of security keys you add for signing in, and hashes of your recovery codes.</li>
 <li>Your vaults as encrypted blobs, with who is in each one and their roles, how many items it has, their padded sizes and when they were written, and each vault's audit log of who did what and when.</li>
-<li>Messages are kept as encrypted blobs with who sent them to whom and when, until they're deleted or expire. Share links are kept as encrypted blobs with who made them, when they expire and how many views are left. A share link's key stays in the part of the link after <code>#</code>, which browsers never send to a server.</li>
+<li>Messages are kept as encrypted blobs with who sent them to whom and when, until they're deleted or expire. Share links are kept as encrypted blobs with who made them, when they were made, when they expire and how many views are left. A share link's key is in the part of the link after <code>#</code>, which browsers never send to a server. Beside each link we keep an encrypted note with its title, what it shows and the link itself, so that you can see your links on every device. Only your account can open that note, and it's deleted with the link.</li>
 <li>Your plan: its name, its storage quota and when it ends. If you subscribe, also Stripe's ids for you as a customer and for your subscription, when you checked out, and how far your payments reach. If you subscribe in the App Store or Google Play, the subscription's id in that store (Apple's original transaction id or Google's purchase token), whether it's paid or being retried, and until when.</li>
 </ul>
 <p>Your IP address is used in memory to limit how often each address may sign up or fail to sign in. A sign-in that waits for your security key keeps the address it came from until the sign-in finishes, or for up to about 15 minutes if it doesn't, so you can see where it came from when you approve it. Like the rest of the database, that address can end up in a backup. Neither the server nor the proxy in front of it logs requests. The server's own log records billing events by account id and Stripe's and the stores' ids, so we can fix a payment that went wrong, and those lines are kept for about 30 days.</p>

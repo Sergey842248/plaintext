@@ -41,6 +41,14 @@ internal sealed partial class Model
     /// <summary>A share link's choices: it always expires, after 30 days at most.</summary>
     public static (long Seconds, string Name)[] LinkExpiries => [(3_600, L("In an hour")), (86_400, L("In a day")), (604_800, L("In a week")), (2_592_000, L("In 30 days"))];
 
+    /// <summary>One of the account's share links in its list: its title, what it shows, and when and how often it opens.</summary>
+    public static (string Title, string Shows, string Until) LinkText(SharedLink l) => (
+        l.Title is { } t ? Text.Untitled(t) : L("Link without a title"),
+        l.Title == null ? L("Made by an older version of Plaintext, so what it shows is unknown.")
+            : l.Shows.Length == 0 ? L("Shows only the title")
+            : Lf("Shows {what}", ("what", string.Join(", ", l.Shows.Select(s => s.Length == 0 ? L("Field") : Lookup(s))))),
+        Lf("Expires {date}", ("date", Text.Date(l.Expires * 1000))) + (l.ViewsLeft is { } n ? " · " + Lf("{n} views left", ("n", n)) : ""));
+
     /// <summary>Unix seconds <paramref name="seconds"/> from now, or null for never.</summary>
     public static ulong? ExpiresAt(long seconds) => seconds == 0 ? null : (ulong)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() + seconds);
 }

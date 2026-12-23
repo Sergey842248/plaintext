@@ -1049,7 +1049,29 @@ pub struct NewLink {
     /// Unix seconds.
     pub expires: u64,
     pub max_views: Option<u32>,
+    /// What the creator's own devices list it by (`LinkNote`), sealed with their Account Key. A server from before it
+    /// drops it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<B64>,
 }
+
+/// `GET /v1/links`: one of the caller's own links that still opens, newest first.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct LinkInfo {
+    pub id: Hex,
+    /// Unix seconds. `created`: not known for a link from before the server kept it.
+    #[serde(default)]
+    pub created: Option<u64>,
+    pub expires: u64,
+    /// `None`: no limit.
+    #[serde(default)]
+    pub views_left: Option<u32>,
+    #[serde(default)]
+    pub note: Option<B64>,
+}
+
+/// Most bytes a link's sealed note may have.
+pub const MAX_LINK_NOTE: usize = 64 << 10;
 
 /// `GET /v1/vaults/{id}/files[?after=<file id>]`: the uploaded files by id, and
 /// the server's clock (unix seconds), which times collection so a device's own

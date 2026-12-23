@@ -362,6 +362,17 @@ export class Account {
         return ret;
     }
     /**
+     * See `delete_link`.
+     * @param {string} id
+     * @returns {Promise<void>}
+     */
+    deleteLink(id) {
+        const ptr0 = passStringToWasm0(id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.account_deleteLink(this.__wbg_ptr, ptr0, len0);
+        return ret;
+    }
+    /**
      * See `disable_agent`.
      * @param {string} name
      * @returns {Promise<void>}
@@ -793,6 +804,14 @@ export class Account {
             throw e;
         }
         const ret = wasm.account_linkItem(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, val5, val6);
+        return ret;
+    }
+    /**
+     * See `links`, as JSON.
+     * @returns {Promise<string>}
+     */
+    links() {
+        const ret = wasm.account_links(this.__wbg_ptr);
         return ret;
     }
     /**

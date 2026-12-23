@@ -387,6 +387,14 @@ struct AccountSettings: View {
                     }
                     Button { if secretKey() != nil { changing = true } } label: { Label("Change password", systemImage: "key") }
                 }
+                Section {
+                    NavigationLink { LinksView(account: known.id) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Share links").foregroundStyle(Palette.fg)
+                            Text("See the ones you made, and delete them").font(.caption).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
                 SigninKeysSection(known: known)
                 Section("Devices") {
                     ForEach(sessions, id: \.id) { s in

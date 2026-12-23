@@ -185,7 +185,7 @@
 <p>각 항목은 <a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a>에 자세히 설명되어 있고, 요금제와 Stripe 이벤트가 작동하는 방식은 DESIGN.md의 “Plans” 섹션에서 설명해요.</p>
 
 <h2 id="links">공유 링크</h2>
-<p>공유 링크는 브라우저에서 복호화하는 <code>getplaintext.org/s/</code>의 정적 페이지에서 열리며, 키는 링크의 프래그먼트로만 전달되므로 서버는 키를 절대 보지 못해요. 그 페이지에도 내 도메인을 쓰려면 저장소의 <code>docs/s/</code> 사본을 보관함 서버가 아닌 어디에든 호스팅하고 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>를 설정하세요. 페이지가 자기 옆에서 파일을 불러오므로 끝의 슬래시는 그대로 두세요. 그 페이지의 스크립트를 제공하는 쪽은 키를 읽을 수 있으므로, 보관함 서버여서는 안 돼요.</p>
+<p>공유 링크는 브라우저에서 복호화하는 <code>getplaintext.org/s/</code>의 정적 페이지에서 열리며, 키는 링크의 프래그먼트에 들어 있으므로 서버는 키를 절대 보지 못해요. 그 페이지에도 내 도메인을 쓰려면 저장소의 <code>docs/s/</code> 사본을 보관함 서버가 아닌 어디에든 호스팅하고 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>를 설정하세요. 페이지가 자기 옆에서 파일을 불러오므로 끝의 슬래시는 그대로 두세요. 그 페이지의 스크립트를 제공하는 쪽은 키를 읽을 수 있으므로, 보관함 서버여서는 안 돼요.</p>
 
 <h2 id="backups">백업</h2>
 <p><code>plaintext</code> 볼륨을 백업하세요. 실행 중인 SQLite 데이터베이스를 파일 단위로 복사하면 쓰기 도중의 상태가 담길 수 있으므로, 서버는 시작할 때와 그 뒤 매시간 일관된 사본을 <code>/data/backup/plaintext.db</code>에 기록하고, 이전 사본을 한 번에 교체해요. 따라서 볼륨을 백업하면 그 안의 실행 중 파일이 서로 맞지 않더라도 최대 1시간 전의 온전한 데이터베이스가 언제나 담겨 있어요. 보관함은 암호문으로만 들어 있지만, 사용자 이름, 멤버십, 기기 이름, IP 주소처럼 서버가 볼 수 있는 정보도 들어 있으므로 서버 자체만큼 비공개로 보관하세요.</p>

@@ -185,7 +185,7 @@
 <p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> 详细介绍了每一项设置，DESIGN.md 的“Plans”一节则解释了方案和 Stripe 事件的工作方式。</p>
 
 <h2 id="links">共享链接</h2>
-<p>共享链接会在 <code>getplaintext.org/s/</code> 上的一个静态页面中打开，该页面在浏览器中解密，你的服务器永远看不到密钥，因为密钥只存在于链接的片段部分。如果也想让这个页面使用你自己的域名，请把代码仓库中 <code>docs/s/</code> 的副本托管在保险库服务器之外的任何地方，并设置 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>，保留末尾的斜杠，因为页面会从自身所在的位置加载文件。它不能是保险库服务器，因为提供该页面脚本的人可以读取密钥。</p>
+<p>共享链接会在 <code>getplaintext.org/s/</code> 上的一个静态页面中打开，该页面在浏览器中解密，你的服务器永远看不到密钥，因为密钥放在链接的片段中。如果也想让这个页面使用你自己的域名，请把代码仓库中 <code>docs/s/</code> 的副本托管在保险库服务器之外的任何地方，并设置 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>，保留末尾的斜杠，因为页面会从自身所在的位置加载文件。它不能是保险库服务器，因为提供该页面脚本的人可以读取密钥。</p>
 
 <h2 id="backups">备份</h2>
 <p>请备份 <code>plaintext</code> 数据卷。逐个文件复制正在运行的 SQLite 数据库，可能会恰好赶上写入进行到一半，所以服务器在启动时以及之后每小时，还会把一份一致的自身副本写入 <code>/data/backup/plaintext.db</code>，一步替换上一份副本。因此，即使数据卷中的实时文件彼此不一致，每份备份也都包含一个最多一小时前的完整数据库。你的保险库只以密文形式存在于其中，但它也包含服务器能看到的内容，例如用户名、成员关系、设备名称和 IP 地址，所以请像对待服务器本身一样对它保密。</p>

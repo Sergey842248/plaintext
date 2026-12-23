@@ -339,12 +339,18 @@ enum Cmd {
         #[arg(long)]
         expires: Option<String>,
     },
-    /// Make a link anyone can open (no account needed)
+    /// Make a link anyone can open (no account needed), or list and delete the ones you made
+    #[command(args_conflicts_with_subcommands = true, subcommand_negates_reqs = true)]
     Link {
-        item: String,
+        #[command(subcommand)]
+        cmd: Option<LinkCmd>,
+        /// The item. One called "ls", "rm" or "help": give its id
+        #[arg(required = true)]
+        item: Option<String>,
         #[arg(long, default_value = "7d")]
         expires: String,
-        #[arg(long)]
+        /// How many times it opens
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..))]
         views: Option<u32>,
         /// Share only these: password, totp, username, urls, notes, tags or a field's label (repeat it, or separate with commas)
         #[arg(long, value_delimiter = ',')]
@@ -597,6 +603,21 @@ enum AccountCmd {
     Notice {
         #[arg(long)]
         ok: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum LinkCmd {
+    /// The links you made that still open: what each shows, when it expires and how many views are left
+    Ls {
+        /// Print each link too, to send it again
+        #[arg(long)]
+        urls: bool,
+    },
+    /// Delete a link, so it stops opening
+    Rm {
+        /// Its id, or the start of it (`plaintext link ls`)
+        id: String,
     },
 }
 
@@ -1928,13 +1949,63 @@ fn run(cli: Cli) -> Res<()> {
             s.send(&to, &Content::Item(Box::new(it.clone())), exp)?;
             say!("Sent {} to {to}. {to}'s fingerprint: {}", it.title, s.fingerprint(&to).unwrap_or_default());
         }
-        Cmd::Link { item, expires, views, only } => {
+        Cmd::Link { cmd: Some(LinkCmd::Ls { urls }), .. } => {
+            let list = state::open_account()?.links()?;
+            if list.is_empty() {
+                note!("You have no active share links.");
+            }
+            for l in list {
+                let what = match &l.note {
+                    Some(n) if n.shows.is_empty() => n.title.clone(),
+                    Some(n) => format!("{}: {}", n.title, n.shows.iter().map(|s| if s.is_empty() { "Field" } else { s }).collect::<Vec<_>>().join(", ")),
+                    None => "(made by an older version, title not known)".into(),
+                };
+                let views = match l.views_left {
+                    None => "any number of views".to_string(),
+                    Some(1) => "1 view left".into(),
+                    Some(n) => format!("{n} views left"),
+                };
+                say!("{}  {what}  (expires {}, {views})", l.id, local(l.expires, true));
+                if let Some(n) = l.note.filter(|_| urls) {
+                    say!("    {}", n.url);
+                }
+            }
+        }
+        Cmd::Link { cmd: Some(LinkCmd::Rm { id }), .. } => {
+            let s = state::open_account()?;
+            let id = id.trim().to_lowercase();
+            // A whole id goes to the server even when no list has it: one that can't list links yet, or lists only so many.
+            let whole = id.parse::<Hex>().ok();
+            let list = match s.links() {
+                Err(e) if whole.is_none() => return Err(e.into()),
+                r => r.unwrap_or_default(),
+            };
+            let mut hits: Vec<_> = list.into_iter().filter(|l| !id.is_empty() && l.id.to_string().starts_with(&id)).collect();
+            let link = match (hits.len(), whole) {
+                (1, _) => hits.remove(0),
+                (0, Some(id)) => {
+                    s.delete_link(&id)?;
+                    // The server's answer is the same for a link that was someone else's, or none.
+                    say!("If {id} was your link, it doesn't open any more.");
+                    return Ok(());
+                }
+                (0, None) => return Err(format!("you have no active link {id} (`plaintext link ls` lists them)").into()),
+                (n, _) => return Err(format!("{n} links start with {id}: give more of the id").into()),
+            };
+            s.delete_link(&link.id)?;
+            say!("Deleted the link{}. It doesn't open any more.", link.note.map(|n| format!(" to {}", n.title)).unwrap_or_default());
+        }
+        Cmd::Link { cmd: None, item, expires, views, only } => {
+            let item = item.ok_or("which item?")?;
+            // After an option (`link --account bob ls`) clap takes these for the item, and a loose match would share one.
+            if matches!(item.as_str(), "ls" | "rm" | "help") {
+                return Err(format!("put {item} right after link, and options after it (`plaintext link {item} --account NAME`). For an item called {item}, give its id").into());
+            }
             let s = state::open()?;
             let (vid, _, it) = s.one(&item, None)?;
             s.need(&vid, Contents::See, Changes::None)?;
-            let cfg = state::load_config()?;
             let shared = if only.is_empty() { it.clone() } else { only_parts(&it, &only)? };
-            say!("{}", s.create_link(&std::env::var("PLAINTEXT_LINK_PAGE").unwrap_or_else(|_| plaintext_client::LINK_PAGE.into()), &cfg.server, &shared, now() + duration(&expires)?, views)?);
+            say!("{}", s.create_link(&std::env::var("PLAINTEXT_LINK_PAGE").unwrap_or_else(|_| plaintext_client::LINK_PAGE.into()), &s.t.base, &shared, now() + duration(&expires)?, views)?);
             if only.is_empty() && (!it.files.is_empty() || !it.passkeys.is_empty() || it.extra.contains_key("bitwarden_passkeys") || it.extra.contains_key("cxf_credentials")) {
                 note!("Attachments and passkeys aren't included in share links.");
             }

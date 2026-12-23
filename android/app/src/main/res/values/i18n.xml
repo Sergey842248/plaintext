@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Another device kept changing this vault. It goes to the server with a later sync.</string>
     <string name="t_700de107742f">Another one</string>
     <string name="t_808fd3466098">Any one of your keys will sign in, so a spare kept somewhere safe covers a lost one. Your recovery codes stay the same.</string>
+    <string name="t_4469891fa074">Anyone who has one of these links can open it. Delete a link, and it stops opening.</string>
     <string name="t_00be99d2cc90">Anyone with this link can see this item until it expires.</string>
     <string name="t_ac6f56a4ad5a">Anyone with this link can see this item until it expires. The key is in the link itself, so the server can\'t read it.</string>
     <string name="t_97a628ce7f6e">Approve on my server’s page instead</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Couldn\'t reach that server. Check the address, and add http:// if it doesn\'t use https.</string>
     <string name="t_0405efdb34ad">Couldn\'t reach the server. Check your connection and try again.</string>
     <string name="t_856a36f8389a">Couldn\'t reach your Plaintext server.</string>
+    <string name="t_91a5d122957e">Couldn\'t reach your Plaintext server. Check your connection, then try again.</string>
     <string name="t_55a5834b129d">Couldn\'t reach your server, so the passkey wasn\'t saved. Try again when you\'re online.</string>
     <string name="t_e35c777acf50">Couldn\'t reach your server. Try again when you\'re online.</string>
     <string name="t_4b7d422b1b12">Couldn\'t reach your server. Your items are still here, and changes sync when it\'s back.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Delete</string>
     <string name="t_1753c2061c67">Delete account</string>
     <string name="t_9c02b4c6ff2f">Delete for good</string>
+    <string name="t_9438458e8efd">Delete link</string>
     <string name="t_a9661e7d084d">Delete team</string>
     <string name="t_aa6962386145">Delete the passkey for {site}</string>
     <string name="t_cd01127c8e8c">Delete the passkey for {site}?</string>
+    <string name="t_7e45f4b0e89d">Delete this link?</string>
     <string name="t_7e48e97344a6">Delete {team}?</string>
     <string name="t_1828a843f74a">Delete {title} for good?</string>
     <string name="t_6ac1743ec1b5">Deleted items go to Recently Deleted</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Everyone on this server</string>
     <string name="t_59dba69289bd">Everything, as someone who can view</string>
     <string name="t_a99be3da0c9d">Expires</string>
+    <string name="t_dde25e8fde22">Expires {date}</string>
     <string name="t_6b440cd50680">Expiry date</string>
     <string name="t_f3e4fadb9e37">Export</string>
     <string name="t_9e0307515e88">Export to a Bitwarden file</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">It pays for your plan then. A subscription of your own goes on until you cancel it where you bought it.</string>
     <string name="t_1ca7b4aa201c">It sees names only, so give the assistant only the Plaintext MCP server (command plaintext, argument mcp, with the first two variables), as above.\n\nGive it no shell or file access: with a shell it could use the key to read contents.</string>
     <string name="t_83b83cbe891b">It stops after the item it\'s on. What it imported by then stays in your vaults, so importing this file again would add those items twice.</string>
+    <string name="t_c4ddf42058bc">It stops opening for everyone who has it, for good.</string>
     <string name="t_ba954c3b8032">It works once, for 7 days, for someone new to Plaintext: signing up with it invites them to your team, and verifies the two of you to each other.</string>
     <string name="t_754caa6b8157">It\'s deleted for good from the vaults you own.\n\nEach vault\'s own activity notes that you cleared it.</string>
     <string name="t_9c685cd04efe">It\'s gone from every device, with its attachments and history. This can\'t be undone.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">License key</string>
     <string name="t_2c1b95986d39">Licensed to</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Link deleted</string>
     <string name="t_d42e5e86a5fe">Link page</string>
+    <string name="t_2be4a1bdf915">Link without a title</string>
     <string name="t_dfe60ca92e8c">Load more</string>
     <string name="t_33ce417454bf">Loading…</string>
     <string name="t_9217b30d55ad">Lock now</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Logins</string>
     <string name="t_c83d0c201562">Look for Passwords, passkeys and accounts in the system settings, and turn on Plaintext there.</string>
     <string name="t_595d824f5a07">Lowercase letters, digits, dots, dashes or underscores. People share vaults with you by this name.</string>
+    <string name="t_2cacb9081128">Made by an older version of Plaintext, so what it shows is unknown.</string>
     <string name="t_5835f188d452">Make a team</string>
     <string name="t_c9d9d1a647e2">Make an invite link instead</string>
     <string name="t_10c0592387a7">Make another vault to share first.\n\nYour Account vault can\'t be shared: it holds the login for your Plaintext account.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">No login with a one-time code is saved for {name} yet. Search to fill another login.</string>
     <string name="t_982419b33724">No mail app opened, so the address and details are copied: paste them into an email.</string>
     <string name="t_50224ddd712e">No seat</string>
+    <string name="t_0ebedf366f8e">No share links are open right now. To make one, open an item and choose Share.</string>
     <string name="t_7199f93c9cd9">No vaults</string>
     <string name="t_26b6d7858054">Nobody has an account on this server yet, so yours becomes its admin.</string>
     <string name="t_7f5db066a3e9">None of the accounts already on this phone was unlocked when you added this one, so it opens with its password until one of them is unlocked alongside it. After that, it opens like the others.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Security key added</string>
     <string name="t_7eb2e8a93e6b">Security keys for signing in</string>
     <string name="t_ce3df4d81831">See</string>
+    <string name="t_30b0f5b78aaa">See the ones you made, and delete them</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Seen in {n} breach</item>
         <item quantity="other">Seen in {n} breaches</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Show the code</string>
     <string name="t_4f7efc7a19e2">Show the sign-in code</string>
     <string name="t_d221a0485c51">Show {label} in large type</string>
+    <string name="t_037d382ab4ef">Shows only the title</string>
+    <string name="t_fdf6a8d33d0b">Shows {what}</string>
     <string name="t_ada2e9e96fa9">Sign in</string>
     <string name="t_b0491da58d88">Sign in another device by scanning its code, or show yours</string>
     <string name="t_c466a514e1b7">Sign in to your account</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">This phone couldn\'t store the Secret Key of {name}, so it\'s kept only until Plaintext stops running. Save its Emergency Kit now: you\'ll need it to sign in here again.</string>
     <string name="t_cfc0a43526a8">This phone doesn\'t let apps turn on Autofill. Look for Autofill service in the system settings.</string>
     <string name="t_75ffd25a36bf">This phone has no fingerprint or face unlock set up, so you\'ll type your password to unlock. You can turn biometric unlock on later in Settings.</string>
+    <string name="t_89984ebce380">This server can\'t list share links yet: its operator needs to update it.</string>
     <string name="t_0de6dfa13dcd">This server can\'t show a sign-in code yet: its operator needs to update it.</string>
     <string name="t_6034682431a9">This sign-in is finished already.</string>
     <string name="t_938f109bdb8a">This sign-in took too long. Unlock again to start over.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Your server sent an older copy of a vault than this device has seen, so nothing was changed. Contact whoever runs your server.</string>
     <string name="t_37b2afa68a96">Your server\'s copy of a vault doesn\'t match what its members signed, so nothing was changed. Contact whoever runs your server.</string>
     <string name="t_3b4958302623">Your session ended.</string>
+    <string name="t_6b3318a9e02f">Your share links</string>
     <string name="t_ec097608b5df">Your subscription for it is cancelled, so it runs out unless its owner subscribes.</string>
     <string name="t_ab44f81632a7">Your verification code</string>
     <string name="t_7afa037bb198">You’re in {owner}’s team {team} now.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} vault</item>
         <item quantity="other">{n} vaults</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">{n} view left</item>
+        <item quantity="other">{n} views left</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} website added</item>

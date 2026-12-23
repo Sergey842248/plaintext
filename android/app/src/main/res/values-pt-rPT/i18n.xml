@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Outro dispositivo esteve sempre a alterar este cofre. Segue para o servidor numa sincronização posterior.</string>
     <string name="t_700de107742f">Outra</string>
     <string name="t_808fd3466098">Qualquer uma das suas chaves de segurança inicia sessão, por isso uma chave de reserva guardada num local seguro substitui uma perdida. Os seus códigos de recuperação mantêm-se.</string>
+    <string name="t_4469891fa074">Qualquer pessoa com uma destas ligações pode abri-la. Apague uma ligação e ela deixa de abrir.</string>
     <string name="t_00be99d2cc90">Qualquer pessoa com esta ligação pode ver este item até a ligação expirar.</string>
     <string name="t_ac6f56a4ad5a">Qualquer pessoa com esta ligação pode ver este item até a ligação expirar. A chave está na própria ligação, por isso o servidor não o consegue ler.</string>
     <string name="t_97a628ce7f6e">Aprovar antes na página do meu servidor</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Não foi possível contactar esse servidor. Verifique o endereço e adicione http:// se não usar https.</string>
     <string name="t_0405efdb34ad">Não foi possível contactar o servidor. Verifique a sua ligação e tente novamente.</string>
     <string name="t_856a36f8389a">Não foi possível contactar o seu servidor Plaintext.</string>
+    <string name="t_91a5d122957e">Não foi possível contactar o seu servidor Plaintext. Verifique a sua ligação e tente novamente.</string>
     <string name="t_55a5834b129d">Não foi possível contactar o seu servidor, por isso a chave de acesso não foi guardada. Tente novamente quando estiver online.</string>
     <string name="t_e35c777acf50">Não foi possível contactar o seu servidor. Tente novamente quando estiver online.</string>
     <string name="t_4b7d422b1b12">Não foi possível contactar o seu servidor. Os seus itens continuam aqui, e as alterações são sincronizadas quando voltar a estar disponível.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Apagar</string>
     <string name="t_1753c2061c67">Apagar conta</string>
     <string name="t_9c02b4c6ff2f">Apagar de vez</string>
+    <string name="t_9438458e8efd">Apagar ligação</string>
     <string name="t_a9661e7d084d">Apagar equipa</string>
     <string name="t_aa6962386145">Apagar a chave de acesso de {site}</string>
     <string name="t_cd01127c8e8c">Apagar a chave de acesso de {site}?</string>
+    <string name="t_7e45f4b0e89d">Apagar esta ligação?</string>
     <string name="t_7e48e97344a6">Apagar {team}?</string>
     <string name="t_1828a843f74a">Apagar «{title}» de vez?</string>
     <string name="t_6ac1743ec1b5">Os itens apagados vão para Apagados recentemente</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Todos neste servidor</string>
     <string name="t_59dba69289bd">Tudo, como alguém que pode ver</string>
     <string name="t_a99be3da0c9d">Expira</string>
+    <string name="t_dde25e8fde22">Expira: {date}</string>
     <string name="t_6b440cd50680">Data de validade</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
     <string name="t_9e0307515e88">Exportar para um ficheiro do Bitwarden</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">A partir daí, a equipa paga o seu plano. Uma subscrição própria continua até a cancelar onde a comprou.</string>
     <string name="t_1ca7b4aa201c">Só vê nomes, por isso dê ao assistente apenas o servidor MCP do Plaintext (comando plaintext, argumento mcp, com as duas primeiras variáveis), como acima.\n\nNão lhe dê acesso à shell nem a ficheiros: com uma shell, poderia usar a chave para ler o conteúdo.</string>
     <string name="t_83b83cbe891b">Para depois do item em que está. O que já tiver importado até lá fica nos seus cofres, por isso importar este ficheiro novamente adicionaria esses itens em duplicado.</string>
+    <string name="t_c4ddf42058bc">Deixa de abrir para todos os que a têm, de vez.</string>
     <string name="t_ba954c3b8032">Funciona uma vez, durante 7 dias, para alguém novo no Plaintext: criar conta com ela convida essa pessoa para a sua equipa e verifica-vos um perante o outro.</string>
     <string name="t_754caa6b8157">É apagada de vez dos cofres de que é proprietário.\n\nA atividade de cada cofre regista que a limpou.</string>
     <string name="t_9c685cd04efe">Desaparece de todos os dispositivos, com os anexos e o histórico. Isto não pode ser anulado.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Chave de licença</string>
     <string name="t_2c1b95986d39">Licenciado a</string>
     <string name="t_d0517071aa37">Ligação</string>
+    <string name="t_35860051e668">Ligação apagada</string>
     <string name="t_d42e5e86a5fe">Página das ligações</string>
+    <string name="t_2be4a1bdf915">Ligação sem título</string>
     <string name="t_dfe60ca92e8c">Carregar mais</string>
     <string name="t_33ce417454bf">A carregar…</string>
     <string name="t_9217b30d55ad">Bloquear agora</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Credenciais</string>
     <string name="t_c83d0c201562">Procure Palavras-passe, chaves de acesso e contas nas definições do sistema e ative lá o Plaintext.</string>
     <string name="t_595d824f5a07">Letras minúsculas, algarismos, pontos, hífenes ou traços de sublinhado. É com este nome que as pessoas partilham cofres consigo.</string>
+    <string name="t_2cacb9081128">Criada por uma versão mais antiga do Plaintext, por isso não se sabe o que mostra.</string>
     <string name="t_5835f188d452">Criar uma equipa</string>
     <string name="t_c9d9d1a647e2">Criar antes uma ligação de convite</string>
     <string name="t_10c0592387a7">Crie primeiro outro cofre para partilhar.\n\nO seu cofre da conta não pode ser partilhado: contém a credencial da sua conta Plaintext.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Ainda não há nenhuma credencial com código de utilização única guardada para {name}. Pesquise para preencher outra credencial.</string>
     <string name="t_982419b33724">Não abriu nenhuma aplicação de email, por isso o endereço e os detalhes foram copiados: cole-os num email.</string>
     <string name="t_50224ddd712e">Sem lugar</string>
+    <string name="t_0ebedf366f8e">De momento não há ligações de partilha abertas. Para criar uma, abra um item e escolha Partilhar.</string>
     <string name="t_7199f93c9cd9">Sem cofres</string>
     <string name="t_26b6d7858054">Ainda ninguém tem conta neste servidor, por isso a sua passa a ser a de administrador.</string>
     <string name="t_7f5db066a3e9">Nenhuma das contas que já estavam neste telemóvel estava desbloqueada quando adicionou esta, por isso abre com a respetiva palavra-passe até uma delas ser desbloqueada em conjunto. Depois disso, abre como as outras.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Chave de segurança adicionada</string>
     <string name="t_7eb2e8a93e6b">Chaves de segurança para iniciar sessão</string>
     <string name="t_ce3df4d81831">Ver</string>
+    <string name="t_30b0f5b78aaa">Veja as que criou e apague-as</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Visto em {n} fuga de dados</item>
         <item quantity="other">Visto em {n} fugas de dados</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Mostrar o código</string>
     <string name="t_4f7efc7a19e2">Mostrar o código de início de sessão</string>
     <string name="t_d221a0485c51">Mostrar {label} em letra grande</string>
+    <string name="t_037d382ab4ef">Mostra só o título</string>
+    <string name="t_fdf6a8d33d0b">Mostra: {what}</string>
     <string name="t_ada2e9e96fa9">Iniciar sessão</string>
     <string name="t_b0491da58d88">Inicie sessão noutro dispositivo digitalizando o código dele, ou mostre o seu</string>
     <string name="t_c466a514e1b7">Inicie sessão na sua conta</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Este telemóvel não conseguiu guardar a chave secreta de {name}, por isso só fica guardada até o Plaintext deixar de estar em execução. Guarde já o kit de emergência dessa conta: vai precisar dele para voltar a iniciar sessão aqui.</string>
     <string name="t_cfc0a43526a8">Este telemóvel não permite que as aplicações ativem o preenchimento automático. Procure Preenchimento automático nas definições do sistema.</string>
     <string name="t_75ffd25a36bf">Este telemóvel não tem o desbloqueio por impressão digital ou reconhecimento facial configurado, por isso vai escrever a sua palavra-passe para desbloquear. Pode ativar o desbloqueio biométrico mais tarde nas Definições.</string>
+    <string name="t_89984ebce380">Este servidor ainda não consegue listar ligações de partilha: quem o gere tem de o atualizar.</string>
     <string name="t_0de6dfa13dcd">Este servidor ainda não consegue mostrar um código de início de sessão: quem o gere tem de o atualizar.</string>
     <string name="t_6034682431a9">Este início de sessão já está concluído.</string>
     <string name="t_938f109bdb8a">Este início de sessão demorou demasiado. Desbloqueie novamente para recomeçar.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">O seu servidor enviou uma cópia de um cofre mais antiga do que a que este dispositivo já viu, por isso nada foi alterado. Contacte quem gere o seu servidor.</string>
     <string name="t_37b2afa68a96">A cópia de um cofre no seu servidor não corresponde ao que os respetivos membros assinaram, por isso nada foi alterado. Contacte quem gere o seu servidor.</string>
     <string name="t_3b4958302623">A sua sessão terminou.</string>
+    <string name="t_6b3318a9e02f">As suas ligações de partilha</string>
     <string name="t_ec097608b5df">A sua subscrição para ela é cancelada, por isso termina, a menos que o proprietário a subscreva.</string>
     <string name="t_ab44f81632a7">O seu código de verificação</string>
     <string name="t_7afa037bb198">Já faz parte da equipa {team} de {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} cofre</item>
         <item quantity="other">{n} cofres</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">Resta {n} visualização</item>
+        <item quantity="other">Restam {n} visualizações</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} site adicionado</item>

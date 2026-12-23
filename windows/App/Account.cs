@@ -218,6 +218,10 @@ sealed class AccountPage
                 col.Children.Add(Card(list, 12));
             }
 
+            col.Children.Add(Label(L("Share links")).Also(l => l.Margin = new Thickness(0, 8, 0, 0)));
+            col.Children.Add(Muted(L("See the ones you made, and delete them")));
+            col.Children.Add(Secondary(L("Your share links"), () => Dialogs.Run(model, () => ShareLinks.Show(model, host.XamlRoot, known.Id))).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+
             col.Children.Add(signinKeys.View.Detach());
 
             if (info.Admin) People(col, info);

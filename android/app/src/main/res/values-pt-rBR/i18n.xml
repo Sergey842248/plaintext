@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Outro dispositivo continuou alterando este cofre. Ele vai para o servidor em uma sincronização posterior.</string>
     <string name="t_700de107742f">Outra</string>
     <string name="t_808fd3466098">Qualquer uma das suas chaves de segurança permite entrar, então uma reserva guardada em um lugar seguro cobre uma perdida. Seus códigos de recuperação continuam os mesmos.</string>
+    <string name="t_4469891fa074">Qualquer pessoa com um destes links pode abri-lo. Apague um link e ele deixa de abrir.</string>
     <string name="t_00be99d2cc90">Qualquer pessoa com este link pode ver este item até o link expirar.</string>
     <string name="t_ac6f56a4ad5a">Qualquer pessoa com este link pode ver este item até o link expirar. A chave está no próprio link, então o servidor não consegue ler o item.</string>
     <string name="t_97a628ce7f6e">Aprovar na página do meu servidor</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Não foi possível acessar esse servidor. Confira o endereço e adicione http:// se ele não usar https.</string>
     <string name="t_0405efdb34ad">Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.</string>
     <string name="t_856a36f8389a">Não foi possível acessar seu servidor Plaintext.</string>
+    <string name="t_91a5d122957e">Não foi possível acessar seu servidor Plaintext. Verifique sua conexão e tente de novo.</string>
     <string name="t_55a5834b129d">Não foi possível acessar seu servidor, então a chave de acesso não foi salva. Tente de novo quando estiver online.</string>
     <string name="t_e35c777acf50">Não foi possível acessar seu servidor. Tente de novo quando estiver online.</string>
     <string name="t_4b7d422b1b12">Não foi possível acessar seu servidor. Seus itens continuam aqui, e as alterações são sincronizadas quando ele voltar.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Apagar</string>
     <string name="t_1753c2061c67">Apagar conta</string>
     <string name="t_9c02b4c6ff2f">Apagar de vez</string>
+    <string name="t_9438458e8efd">Apagar link</string>
     <string name="t_a9661e7d084d">Apagar equipe</string>
     <string name="t_aa6962386145">Apagar a chave de acesso de {site}</string>
     <string name="t_cd01127c8e8c">Apagar a chave de acesso de {site}?</string>
+    <string name="t_7e45f4b0e89d">Apagar este link?</string>
     <string name="t_7e48e97344a6">Apagar {team}?</string>
     <string name="t_1828a843f74a">Apagar {title} de vez?</string>
     <string name="t_6ac1743ec1b5">Os itens apagados vão para Apagados recentemente</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Todos neste servidor</string>
     <string name="t_59dba69289bd">Tudo, como alguém que pode ver</string>
     <string name="t_a99be3da0c9d">Expira</string>
+    <string name="t_dde25e8fde22">Expira: {date}</string>
     <string name="t_6b440cd50680">Data de validade</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
     <string name="t_9e0307515e88">Exportar para um arquivo do Bitwarden</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">A partir daí, ela paga o seu plano. Uma assinatura sua continua até você cancelá-la onde a comprou.</string>
     <string name="t_1ca7b4aa201c">Ele só vê nomes, então dê ao assistente apenas o servidor MCP do Plaintext (comando plaintext, argumento mcp, com as duas primeiras variáveis), como acima.\n\nNão dê a ele acesso ao shell nem a arquivos: com um shell, ele poderia usar a chave para ler o conteúdo.</string>
     <string name="t_83b83cbe891b">Ela para depois do item em que está. O que já tiver sido importado até lá fica nos seus cofres, então importar este arquivo de novo adicionaria esses itens duas vezes.</string>
+    <string name="t_c4ddf42058bc">Ele deixa de abrir para todos que o têm, de vez.</string>
     <string name="t_ba954c3b8032">Ele funciona uma vez, por 7 dias, para alguém novo no Plaintext: criar a conta com ele convida a pessoa para sua equipe e verifica vocês dois um para o outro.</string>
     <string name="t_754caa6b8157">Ela é apagada de vez dos cofres que são seus.\n\nA atividade de cada cofre registra que você a limpou.</string>
     <string name="t_9c685cd04efe">Ele some de todos os dispositivos, com os anexos e o histórico. Não é possível desfazer.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Chave de licença</string>
     <string name="t_2c1b95986d39">Licenciado para</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Link apagado</string>
     <string name="t_d42e5e86a5fe">Página dos links</string>
+    <string name="t_2be4a1bdf915">Link sem título</string>
     <string name="t_dfe60ca92e8c">Carregar mais</string>
     <string name="t_33ce417454bf">Carregando…</string>
     <string name="t_9217b30d55ad">Bloquear agora</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Logins</string>
     <string name="t_c83d0c201562">Procure Senhas, chaves de acesso e contas nas configurações do sistema e ative o Plaintext lá.</string>
     <string name="t_595d824f5a07">Letras minúsculas, números, pontos, hifens ou sublinhados. As pessoas compartilham cofres com você por esse nome.</string>
+    <string name="t_2cacb9081128">Criado por uma versão mais antiga do Plaintext, então não se sabe o que ele mostra.</string>
     <string name="t_5835f188d452">Criar uma equipe</string>
     <string name="t_c9d9d1a647e2">Criar um link de convite</string>
     <string name="t_10c0592387a7">Primeiro crie outro cofre para compartilhar.\n\nO cofre da conta não pode ser compartilhado: ele guarda o login da sua conta Plaintext.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Ainda não há login com código de uso único salvo para {name}. Pesquise para preencher outro login.</string>
     <string name="t_982419b33724">Nenhum app de e-mail abriu, então o endereço e os detalhes foram copiados: cole-os em um e-mail.</string>
     <string name="t_50224ddd712e">Sem vaga</string>
+    <string name="t_0ebedf366f8e">Não há links de compartilhamento abertos no momento. Para criar um, abra um item e escolha Compartilhar.</string>
     <string name="t_7199f93c9cd9">Sem cofres</string>
     <string name="t_26b6d7858054">Ninguém tem conta neste servidor ainda, então a sua será a de administrador.</string>
     <string name="t_7f5db066a3e9">Nenhuma das contas que já estavam neste celular estava desbloqueada quando você adicionou esta, então ela abre com a própria senha até que uma delas seja desbloqueada junto com ela. Depois disso, ela abre como as outras.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Chave de segurança adicionada</string>
     <string name="t_7eb2e8a93e6b">Chaves de segurança para entrar</string>
     <string name="t_ce3df4d81831">Ver</string>
+    <string name="t_30b0f5b78aaa">Veja os que você criou e apague-os</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Visto em {n} vazamento de dados</item>
         <item quantity="other">Visto em {n} vazamentos de dados</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Mostrar o código</string>
     <string name="t_4f7efc7a19e2">Mostrar o código de entrada</string>
     <string name="t_d221a0485c51">Mostrar {label} em letras grandes</string>
+    <string name="t_037d382ab4ef">Mostra só o título</string>
+    <string name="t_fdf6a8d33d0b">Mostra: {what}</string>
     <string name="t_ada2e9e96fa9">Entrar</string>
     <string name="t_b0491da58d88">Conecte outro dispositivo escaneando o código dele, ou mostre o seu</string>
     <string name="t_c466a514e1b7">Entre na sua conta</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Este celular não conseguiu guardar a chave secreta de {name}, então ela só fica guardada até o Plaintext parar de rodar. Salve agora o kit de emergência dessa conta: você vai precisar dele para entrar aqui de novo.</string>
     <string name="t_cfc0a43526a8">Este celular não permite que apps ativem o preenchimento automático. Procure Preenchimento automático nas configurações do sistema.</string>
     <string name="t_75ffd25a36bf">Este celular não tem desbloqueio por impressão digital ou reconhecimento facial configurado, então você vai digitar sua senha para desbloquear. Você pode ativar o desbloqueio biométrico depois em Configurações.</string>
+    <string name="t_89984ebce380">Este servidor ainda não consegue listar links de compartilhamento: quem o mantém precisa atualizá-lo.</string>
     <string name="t_0de6dfa13dcd">Este servidor ainda não consegue mostrar um código de entrada: quem o mantém precisa atualizá-lo.</string>
     <string name="t_6034682431a9">Esta entrada já foi concluída.</string>
     <string name="t_938f109bdb8a">Esta entrada demorou demais. Desbloqueie de novo para recomeçar.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Seu servidor enviou uma cópia de um cofre mais antiga do que a que este dispositivo já viu, então nada foi alterado. Fale com quem mantém seu servidor.</string>
     <string name="t_37b2afa68a96">A cópia de um cofre no seu servidor não corresponde ao que os membros dele assinaram, então nada foi alterado. Fale com quem mantém seu servidor.</string>
     <string name="t_3b4958302623">Sua sessão terminou.</string>
+    <string name="t_6b3318a9e02f">Seus links de compartilhamento</string>
     <string name="t_ec097608b5df">Sua assinatura dela foi cancelada, então ela vai vencer, a menos que o proprietário assine.</string>
     <string name="t_ab44f81632a7">Seu código de verificação</string>
     <string name="t_7afa037bb198">Agora você está na equipe {team} de {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} cofre</item>
         <item quantity="other">{n} cofres</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">Resta {n} visualização</item>
+        <item quantity="other">Restam {n} visualizações</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} site adicionado</item>

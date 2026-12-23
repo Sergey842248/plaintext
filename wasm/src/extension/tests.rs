@@ -1163,11 +1163,18 @@ fn the_web_app_shares_and_reads_its_inbox() {
     assert!(parts.iter().any(|p| p == "password"), "{parts:?}");
     let url_ = run(link_item(&alice, &url, &fam, &id, &parts, 3600, true)).unwrap();
     assert!(url_.starts_with(&format!("{}#{url}/", plaintext_client::LINK_PAGE)));
+    let listed = run(links(&alice)).unwrap()[0].clone();
+    assert!(listed["url"] == json!(url_) && listed["views_left"] == 1 && listed["shows"].as_array().unwrap().contains(&json!("Password")), "{listed}");
     let rest: Vec<&str> = url_.split('#').nth(1).unwrap().rsplitn(3, '/').collect();
     let (frag, lid) = (rest[0], rest[1].parse::<Hex>().unwrap());
     let opened = plaintext_client::open_link(&Http::new(&url), &lid, frag).unwrap();
     assert!(opened.password == "hunter3hunter3" && opened.password_history.is_empty() && opened.files.is_empty());
     assert!(plaintext_client::open_link(&Http::new(&url), &lid, frag).is_err(), "one view only");
+    assert_eq!(run(links(&alice)).unwrap(), json!([]), "used up");
+    run(link_item(&alice, &url, &fam, &id, &parts, 3600, false)).unwrap();
+    let left = run(links(&alice)).unwrap()[0]["id"].as_str().unwrap().to_string();
+    run(delete_link(&alice, &left)).unwrap();
+    assert_eq!(run(links(&alice)).unwrap(), json!([]));
 
     // An agent of alice's asks for access: it's in her inbox, said to be from her own agent.
     let sk = SecretKey::parse(&a.secret_key).unwrap();

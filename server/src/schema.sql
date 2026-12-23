@@ -107,7 +107,6 @@ CREATE TABLE IF NOT EXISTS links(
   expires INTEGER NOT NULL,
   views_left INTEGER);
 CREATE INDEX IF NOT EXISTS links_expires ON links(expires);
-CREATE INDEX IF NOT EXISTS links_creator ON links(creator);
 
 CREATE TABLE IF NOT EXISTS audit(
   vault_id BLOB NOT NULL REFERENCES vaults(id) ON DELETE CASCADE,

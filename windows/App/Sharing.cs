@@ -617,6 +617,8 @@ static class ShareItem
         string? found = null;
         var sending = false; // a Find answering or a mode switch meanwhile doesn't turn Send or Create back on under it
         string? finding = null; // the name the latest lookup is for: not looked up twice at once
+        var mine = false; // go on to the account's share links: one dialog at a time
+        ContentDialog d = null!;
         var who = Col(6);
         var person = Col(12, Muted(L("It lands in their Inbox, encrypted to their key. Attachments stay in your vault.")), to, who, expiry.Box);
         var linkExpiry = SharingPage.Choice(L("Expires"), Model.LinkExpiries, e => e.Name);
@@ -627,11 +629,11 @@ static class ShareItem
             .Select(p => (p.Id, Box: new CheckBox { Content = p.Label.Length == 0 ? L("Field") : Lookup(p.Label), IsChecked = true })).ToList();
         var what = Col(0, [Muted(L("What the link shows")), .. parts.Select(p => p.Box)]).Also(c => c.Visibility = parts.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
         bool Picked() => parts.Count == 0 || parts.Any(p => p.Box.IsChecked == true);
-        var link = Col(12, Muted(L("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")), linkExpiry.Box, oneView, what)
+        var link = Col(12, Muted(L("Anyone with this link can see this item until it expires. The key is in the link itself, so the server can't read it.")), linkExpiry.Box, oneView, what,
+                Link(L("Your share links"), () => { if (sending) return; mine = true; d.Hide(); }).Also(l => { l.HorizontalAlignment = HorizontalAlignment.Left; l.Padding = new Thickness(0, 4, 0, 4); }))
             .Also(c => c.Visibility = Visibility.Collapsed);
         var made = Col(12).Also(c => c.Visibility = Visibility.Collapsed);
         string? url = null;
-        ContentDialog d = null!;
         d = SharingPage.Sheet(root, Lf("Share {title}", ("title", Text.Untitled(title))), Col(14, mode, person, link, made, error), L("Send"), error, async () =>
         {
             if (url != null) { model.Copy(url, L("Link")); return false; } // Copy link: the dialog stays
@@ -700,5 +702,89 @@ static class ShareItem
         to.Header = Spread(T(L("Their username")), Link(L("Find"), () => _ = Find(to.Text)).Also(l => l.Padding = new Thickness(4, 0, 4, 0)));
         Update();
         await d.ShowAsync();
+        if (mine && !model.Locked) await ShareLinks.Show(model, root, r.Account);
+    }
+}
+
+/// <summary>The account's own share links that still open (UI.md "Share links"): what each shows, and Delete link.</summary>
+static class ShareLinks
+{
+    public static async Task Show(Model model, XamlRoot root, string account)
+    {
+        var error = SharingPage.ErrorText();
+        var list = Col(12);
+        var (deleting, open) = (false, true);
+        async Task Load()
+        {
+            error.Text = "";
+            list.Children.Clear();
+            list.Children.Add(Skeleton("links/" + account));
+            SharedLink[]? links = null;
+            try { links = [.. await model.Call(c => c.Links(account))]; }
+            catch (Exception e) { error.Text = Text.Error(e); }
+            list.Children.Clear();
+            if (links == null) list.Children.Add(Secondary(L("Try again"), () => _ = Load()).Also(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            else Draw([.. links]);
+        }
+        void Draw(List<SharedLink> links)
+        {
+            list.Children.Clear();
+            if (links.Count == 0)
+            {
+                list.Children.Add(Muted(L("No share links are open right now. To make one, open an item and choose Share.")));
+                return;
+            }
+            list.Children.Add(Muted(L("Anyone who has one of these links can open it. Delete a link, and it stops opening.")));
+            var deletes = new List<Button>();
+            foreach (var l in links)
+            {
+                var (title, shows, until) = Model.LinkText(l);
+                var delete = new Button { Content = T(L("Delete link"), 14, P.Danger), MinHeight = 40, CornerRadius = new CornerRadius(8) };
+                AutomationProperties.SetName(delete, $"{L("Delete link")}, {title}");
+                deletes.Add(delete);
+                // Asked in a flyout: only one dialog can be open.
+                var sure = new Flyout();
+                sure.Content = Col(12, T(L("Delete this link?"), 15, semibold: true), Muted(L("It stops opening for everyone who has it, for good.")),
+                    Secondary(L("Delete link"), () => { sure.Hide(); _ = Delete(); }).Also(b => b.Foreground = P.Danger)).Also(c => { c.MaxWidth = 280; Localize(c); });
+                delete.Flyout = sure;
+                async Task Delete()
+                {
+                    // One at a time, as each redraws the list; the busy one still takes keys.
+                    if (deleting) return;
+                    deleting = true;
+                    error.Text = "";
+                    foreach (var b in deletes) b.IsEnabled = b == delete;
+                    Busy(delete, L("Deleting"), DateTime.UtcNow);
+                    try
+                    {
+                        // Off the list only once the server says it's gone.
+                        await model.Call(c => c.DeleteLink(account, l.Id));
+                        links.Remove(l);
+                        Draw(links);
+                    }
+                    catch (Exception e)
+                    {
+                        Unbusy(delete);
+                        foreach (var b in deletes) b.IsEnabled = true;
+                        // Closed meanwhile: the link still opens, so the banner says so.
+                        if (open) error.Text = Text.Error(e); else model.Show(e);
+                    }
+                    finally { deleting = false; }
+                }
+                list.Children.Add(Card(Col(4, T(title, 15, semibold: true), Muted(shows), Muted(until),
+                    Wrap(8, l.Url is { } url ? Secondary(L("Copy link"), () => model.Copy(url, L("Link")), icon: Symbol.Copy).Also(b => AutomationProperties.SetName(b, $"{L("Copy link")}, {title}")) : null, delete)
+                        .Also(w => w.Margin = new Thickness(0, 6, 0, 0))), 12));
+            }
+        }
+        _ = Load();
+        await new ContentDialog
+        {
+            XamlRoot = root,
+            Title = L("Share links"),
+            Content = new ScrollViewer { Content = Col(12, error, list), MinWidth = 360 },
+            CloseButtonText = L("Done"),
+            DefaultButton = ContentDialogButton.Close,
+        }.Localized().ShowAsync();
+        open = false;
     }
 }

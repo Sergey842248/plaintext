@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">En annan enhet fortsatte att ändra valvet. Det skickas till servern vid en senare synkronisering.</string>
     <string name="t_700de107742f">Ett annat</string>
     <string name="t_808fd3466098">Vilken som helst av dina säkerhetsnycklar kan logga in, så en reservnyckel på ett säkert ställe ersätter en som tappas bort. Dina återställningskoder förblir desamma.</string>
+    <string name="t_4469891fa074">Alla som har någon av länkarna kan öppna den. Radera en länk så går den inte längre att öppna.</string>
     <string name="t_00be99d2cc90">Alla som har länken kan se objektet tills länken går ut.</string>
     <string name="t_ac6f56a4ad5a">Alla som har länken kan se objektet tills länken går ut. Nyckeln finns i själva länken, så servern kan inte läsa det.</string>
     <string name="t_97a628ce7f6e">Godkänn på min servers sida i stället</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Det gick inte att nå servern. Kontrollera adressen och lägg till http:// om den inte använder https.</string>
     <string name="t_0405efdb34ad">Det gick inte att nå servern. Kontrollera anslutningen och försök igen.</string>
     <string name="t_856a36f8389a">Det gick inte att nå din Plaintext-server.</string>
+    <string name="t_91a5d122957e">Det gick inte att nå din Plaintext-server. Kontrollera anslutningen och försök sedan igen.</string>
     <string name="t_55a5834b129d">Det gick inte att nå din server, så lösennyckeln sparades inte. Försök igen när du är online.</string>
     <string name="t_e35c777acf50">Det gick inte att nå din server. Försök igen när du är online.</string>
     <string name="t_4b7d422b1b12">Det gick inte att nå din server. Dina objekt finns kvar här, och ändringar synkroniseras när den är tillbaka.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Radera</string>
     <string name="t_1753c2061c67">Radera konto</string>
     <string name="t_9c02b4c6ff2f">Radera för gott</string>
+    <string name="t_9438458e8efd">Radera länk</string>
     <string name="t_a9661e7d084d">Radera team</string>
     <string name="t_aa6962386145">Radera lösennyckeln för {site}</string>
     <string name="t_cd01127c8e8c">Radera lösennyckeln för {site}?</string>
+    <string name="t_7e45f4b0e89d">Radera länken?</string>
     <string name="t_7e48e97344a6">Radera {team}?</string>
     <string name="t_1828a843f74a">Radera {title} för gott?</string>
     <string name="t_6ac1743ec1b5">Raderade objekt hamnar i Nyligen raderade</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Alla på den här servern</string>
     <string name="t_59dba69289bd">Allt, som någon som kan visa</string>
     <string name="t_a99be3da0c9d">Går ut</string>
+    <string name="t_dde25e8fde22">Går ut: {date}</string>
     <string name="t_6b440cd50680">Utgångsdatum</string>
     <string name="t_f3e4fadb9e37">Exportera</string>
     <string name="t_9e0307515e88">Exportera till en Bitwarden-fil</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Teamet betalar då för ditt abonnemang. En egen prenumeration fortsätter tills du säger upp den där du köpte den.</string>
     <string name="t_1ca7b4aa201c">Den ser bara namn, så ge assistenten bara Plaintexts MCP-server (kommandot plaintext, argumentet mcp, med de två första variablerna), som ovan.\n\nGe den ingen skal- eller filåtkomst: med ett skal kan den använda nyckeln för att läsa innehåll.</string>
     <string name="t_83b83cbe891b">Den stoppar efter objektet den håller på med. Det som har importerats till dess stannar i dina valv, så om du importerar filen igen läggs de objekten till två gånger.</string>
+    <string name="t_c4ddf42058bc">Ingen som har länken kan någonsin öppna den igen.</string>
     <string name="t_ba954c3b8032">Den fungerar en gång, i 7 dagar, för någon som är ny på Plaintext: den som registrerar sig med den bjuds in till ditt team, och ni blir verifierade för varandra.</string>
     <string name="t_754caa6b8157">Den raderas för gott från valven du äger.\n\nVarje valvs egen aktivitet visar att du rensade den.</string>
     <string name="t_9c685cd04efe">Det tas bort från alla enheter, tillsammans med bilagor och historik. Det går inte att ångra.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Licensnyckel</string>
     <string name="t_2c1b95986d39">Licensierad till</string>
     <string name="t_d0517071aa37">Länk</string>
+    <string name="t_35860051e668">Länken raderad</string>
     <string name="t_d42e5e86a5fe">Länksida</string>
+    <string name="t_2be4a1bdf915">Länk utan titel</string>
     <string name="t_dfe60ca92e8c">Läs in fler</string>
     <string name="t_33ce417454bf">Läser in…</string>
     <string name="t_9217b30d55ad">Lås nu</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Inloggningar</string>
     <string name="t_c83d0c201562">Leta efter Lösenord, lösennycklar och konton i systeminställningarna och slå på Plaintext där.</string>
     <string name="t_595d824f5a07">Gemener, siffror, punkter, bindestreck eller understreck. Andra delar valv med dig via det här namnet.</string>
+    <string name="t_2cacb9081128">Skapad av en äldre version av Plaintext, så det är okänt vad den visar.</string>
     <string name="t_5835f188d452">Skapa ett team</string>
     <string name="t_c9d9d1a647e2">Skapa en inbjudningslänk i stället</string>
     <string name="t_10c0592387a7">Skapa först ett annat valv att dela.\n\nDitt kontovalv kan inte delas: det innehåller inloggningen för ditt Plaintext-konto.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Ingen inloggning med engångskod har sparats för {name} än. Sök för att fylla i en annan inloggning.</string>
     <string name="t_982419b33724">Ingen e-postapp öppnades, så adressen och uppgifterna har kopierats: klistra in dem i ett e-postmeddelande.</string>
     <string name="t_50224ddd712e">Ingen plats</string>
+    <string name="t_0ebedf366f8e">Inga delningslänkar är öppna just nu. Öppna ett objekt och välj Dela för att skapa en.</string>
     <string name="t_7199f93c9cd9">Inga valv</string>
     <string name="t_26b6d7858054">Ingen har ett konto på den här servern än, så ditt blir dess administratör.</string>
     <string name="t_7f5db066a3e9">Inget av kontona som redan finns på telefonen var upplåst när du lade till det här, så det öppnas med sitt lösenord tills något av dem låses upp samtidigt. Efter det öppnas det som de andra.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Säkerhetsnyckeln har lagts till</string>
     <string name="t_7eb2e8a93e6b">Säkerhetsnycklar för inloggning</string>
     <string name="t_ce3df4d81831">Se</string>
+    <string name="t_30b0f5b78aaa">Se länkarna du har skapat och radera dem</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Sett i {n} dataläcka</item>
         <item quantity="other">Sett i {n} dataläckor</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Visa koden</string>
     <string name="t_4f7efc7a19e2">Visa inloggningskoden</string>
     <string name="t_d221a0485c51">Visa {label} i stor text</string>
+    <string name="t_037d382ab4ef">Visar bara titeln</string>
+    <string name="t_fdf6a8d33d0b">Visar: {what}</string>
     <string name="t_ada2e9e96fa9">Logga in</string>
     <string name="t_b0491da58d88">Logga in en annan enhet genom att skanna dess kod, eller visa din</string>
     <string name="t_c466a514e1b7">Logga in på ditt konto</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Telefonen kunde inte lagra den hemliga nyckeln för {name}, så den sparas bara tills Plaintext slutar köras. Spara kontots nödkit nu: du behöver det för att logga in här igen.</string>
     <string name="t_cfc0a43526a8">Telefonen låter inte appar slå på autofyll. Leta efter Autofylltjänst i systeminställningarna.</string>
     <string name="t_75ffd25a36bf">Telefonen har ingen upplåsning med fingeravtryck eller ansikte konfigurerad, så du skriver ditt lösenord för att låsa upp. Du kan slå på biometrisk upplåsning senare i Inställningar.</string>
+    <string name="t_89984ebce380">Den här servern kan inte lista delningslänkar än: den som driver den behöver uppdatera den.</string>
     <string name="t_0de6dfa13dcd">Den här servern kan inte visa en inloggningskod än: den som driver den behöver uppdatera den.</string>
     <string name="t_6034682431a9">Den här inloggningsprocessen är redan klar.</string>
     <string name="t_938f109bdb8a">Inloggningen tog för lång tid. Lås upp igen för att börja om.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Din server skickade en äldre kopia av ett valv än den här enheten har sett, så inget ändrades. Kontakta den som driver din server.</string>
     <string name="t_37b2afa68a96">Din servers kopia av ett valv stämmer inte med det som dess medlemmar signerade, så inget ändrades. Kontakta den som driver din server.</string>
     <string name="t_3b4958302623">Din session har upphört.</string>
+    <string name="t_6b3318a9e02f">Dina delningslänkar</string>
     <string name="t_ec097608b5df">Din prenumeration för det är uppsagd, så det löper ut om inte ägaren prenumererar.</string>
     <string name="t_ab44f81632a7">Din verifieringskod</string>
     <string name="t_7afa037bb198">Du är nu med i teamet {team} som tillhör {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} valv</item>
         <item quantity="other">{n} valv</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">{n} visning kvar</item>
+        <item quantity="other">{n} visningar kvar</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} webbplats tillagd</item>

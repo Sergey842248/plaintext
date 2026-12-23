@@ -1129,6 +1129,25 @@ pub async fn link_item<T: AsyncTransport>(s: &Session<T>, server: &str, vault: &
     s.link_item_async("", server.trim().trim_end_matches('/'), &vault_id(vault)?, &item_id(id)?, Some(parts), expires_in, one_view).await
 }
 
+/// The links this account made that still open, newest first (`Session::links_async`): `[{id, title, shows, url,
+/// expires, views_left}]`; `title` and `url` null for one an app from before titles were kept made.
+pub async fn links<T: AsyncTransport>(s: &Session<T>) -> Result<Value, Error> {
+    let list = s.links_async().await?;
+    Ok(json!(
+        list.into_iter()
+            .map(|l| {
+                let n = l.note.as_ref();
+                json!({"id": l.id.to_string(), "title": n.map(|n| &n.title), "shows": n.map(|n| n.shows.as_slice()).unwrap_or_default(), "url": n.map(|n| &n.url), "expires": l.expires, "views_left": l.views_left})
+            })
+            .collect::<Vec<_>>()
+    ))
+}
+
+/// Stop one of this account's links from opening (`Session::delete_link_async`).
+pub async fn delete_link<T: AsyncTransport>(s: &Session<T>, id: &str) -> Result<(), Error> {
+    s.delete_link_async(&item_id(id)?).await
+}
+
 /// The Inbox, newest first (`Session::inbox_entries_async`): `[{id, from, verified, agent, expires,
 /// item | text | unreadable}]`; `agent`: it's from one of your own agents.
 pub async fn inbox<T: AsyncTransport>(s: &mut Session<T>) -> Result<Value, Error> {
@@ -2319,6 +2338,23 @@ impl Account {
     pub async fn link_item(&self, server: String, vault: String, id: String, parts: Vec<String>, expires_in: f64, one_view: bool) -> Result<String, JsValue> {
         let s = self.take()?;
         let r = link_item(&s, &server, &vault, &id, &parts, expires_in as u64, one_view).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map_err(js_err)
+    }
+
+    /// See `links`, as JSON.
+    pub async fn links(&self) -> Result<String, JsValue> {
+        let s = self.take()?;
+        let r = links(&s).await;
+        *self.0.borrow_mut() = Some(s);
+        r.map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// See `delete_link`.
+    #[wasm_bindgen(js_name = deleteLink)]
+    pub async fn delete_link(&self, id: String) -> Result<(), JsValue> {
+        let s = self.take()?;
+        let r = delete_link(&s, &id).await;
         *self.0.borrow_mut() = Some(s);
         r.map_err(js_err)
     }

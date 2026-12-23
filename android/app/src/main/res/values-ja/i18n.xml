@@ -71,6 +71,7 @@
     <string name="t_3977be67f0d4">別のデバイスがこの保管庫を変更し続けていました。後の同期でサーバーに送信されます。</string>
     <string name="t_700de107742f">別の候補</string>
     <string name="t_808fd3466098">どのセキュリティキーでもサインインできるので、予備のキーを安全な場所に保管しておけば、キーをなくしても困りません。リカバリーコードは変わりません。</string>
+    <string name="t_4469891fa074">これらのリンクを知っている人は誰でも開けます。リンクを削除すると、開けなくなります。</string>
     <string name="t_00be99d2cc90">このリンクを知っている人は誰でも、リンクの有効期限までこのアイテムを見られます。</string>
     <string name="t_ac6f56a4ad5a">このリンクを知っている人は誰でも、リンクの有効期限までこのアイテムを見られます。鍵はリンク自体に含まれているため、サーバーは読めません。</string>
     <string name="t_97a628ce7f6e">代わりにサーバーのページで承認</string>
@@ -158,6 +159,7 @@
     <string name="t_064070ee673e">そのサーバーに接続できませんでした。アドレスを確認し、httpsを使っていない場合はhttp://を付けてください。</string>
     <string name="t_0405efdb34ad">サーバーに接続できませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="t_856a36f8389a">Plaintextサーバーに接続できませんでした。</string>
+    <string name="t_91a5d122957e">Plaintextサーバーに接続できませんでした。接続を確認してから、もう一度お試しください。</string>
     <string name="t_55a5834b129d">サーバーに接続できなかったため、パスキーは保存されませんでした。オンラインのときにもう一度お試しください。</string>
     <string name="t_e35c777acf50">サーバーに接続できませんでした。オンラインのときにもう一度お試しください。</string>
     <string name="t_4b7d422b1b12">サーバーに接続できませんでした。アイテムはここに残っており、サーバーが復旧すると変更が同期されます。</string>
@@ -197,9 +199,11 @@
     <string name="t_f6fdbe48dc54">削除</string>
     <string name="t_1753c2061c67">アカウントを削除</string>
     <string name="t_9c02b4c6ff2f">完全に削除</string>
+    <string name="t_9438458e8efd">リンクを削除</string>
     <string name="t_a9661e7d084d">チームを削除</string>
     <string name="t_aa6962386145">{site}のパスキーを削除</string>
     <string name="t_cd01127c8e8c">{site}のパスキーを削除しますか？</string>
+    <string name="t_7e45f4b0e89d">このリンクを削除しますか？</string>
     <string name="t_7e48e97344a6">{team}を削除しますか？</string>
     <string name="t_1828a843f74a">「{title}」を完全に削除しますか？</string>
     <string name="t_6ac1743ec1b5">削除したアイテムは「最近削除した項目」に移動します</string>
@@ -243,6 +247,7 @@
     <string name="t_57010e2e5885">このサーバーのすべてのユーザー</string>
     <string name="t_59dba69289bd">閲覧権限を持つ人と同じく、すべて</string>
     <string name="t_a99be3da0c9d">有効期限</string>
+    <string name="t_dde25e8fde22">有効期限：{date}</string>
     <string name="t_6b440cd50680">有効期限</string>
     <string name="t_f3e4fadb9e37">書き出す</string>
     <string name="t_9e0307515e88">Bitwardenファイルに書き出す</string>
@@ -349,6 +354,7 @@
     <string name="t_a6fa2a9d7b6e">参加後はチームがプランを支払います。ご自身のサブスクリプションは、購入した場所で解約するまで続きます。</string>
     <string name="t_1ca7b4aa201c">名前しか見られない設定なので、アシスタントには上記のとおりPlaintextのMCPサーバー（コマンドはplaintext、引数はmcpで、最初の2つの変数を設定）だけを渡してください。\n\nシェルやファイルへのアクセスは渡さないでください。シェルがあると、キーを使って内容を読めてしまいます。</string>
     <string name="t_83b83cbe891b">処理中のアイテムが終わったところで止まります。それまでに読み込んだものは保管庫に残るため、このファイルをもう一度読み込むと、それらのアイテムが二重に追加されます。</string>
+    <string name="t_c4ddf42058bc">リンクを知っている人は誰も、二度と開けなくなります。</string>
     <string name="t_ba954c3b8032">Plaintextを初めて使う人向けに、7日間・1回だけ使えます。このリンクで登録すると、その人はチームに招待され、2人は互いに確認済みになります。</string>
     <string name="t_754caa6b8157">自分がオーナーの保管庫から完全に削除されます。\n\n各保管庫のアクティビティには、消去したことが記録されます。</string>
     <string name="t_9c685cd04efe">添付ファイルや履歴とともに、すべてのデバイスから削除されます。この操作は取り消せません。</string>
@@ -403,7 +409,9 @@
     <string name="t_f0bd1434fc27">ライセンスキー</string>
     <string name="t_2c1b95986d39">ライセンス所有者</string>
     <string name="t_d0517071aa37">リンク</string>
+    <string name="t_35860051e668">リンクを削除しました</string>
     <string name="t_d42e5e86a5fe">リンクページ</string>
+    <string name="t_2be4a1bdf915">タイトルのないリンク</string>
     <string name="t_dfe60ca92e8c">さらに読み込む</string>
     <string name="t_33ce417454bf">読み込み中…</string>
     <string name="t_9217b30d55ad">今すぐロック</string>
@@ -413,6 +421,7 @@
     <string name="t_9a11f6c8d302">ログイン</string>
     <string name="t_c83d0c201562">システム設定で「パスワード、パスキー、アカウント」を探し、そこでPlaintextをオンにしてください。</string>
     <string name="t_595d824f5a07">小文字の英字、数字、ドット、ハイフン、アンダースコアが使えます。ほかの人はこの名前であなたと保管庫を共有します。</string>
+    <string name="t_2cacb9081128">以前のバージョンのPlaintextで作成されたため、表示される内容は不明です。</string>
     <string name="t_5835f188d452">チームを作成</string>
     <string name="t_c9d9d1a647e2">代わりに招待リンクを作成</string>
     <string name="t_10c0592387a7">先に共有用の保管庫を作成してください。\n\nアカウント保管庫にはPlaintextアカウントのログインが入っているため、共有できません。</string>
@@ -473,6 +482,7 @@
     <string name="t_4eeecae294d4">{name}用のワンタイムコード付きログインはまだ保存されていません。検索して別のログインを入力してください。</string>
     <string name="t_982419b33724">メールアプリが開かなかったため、アドレスと詳細をコピーしました。メールに貼り付けてください。</string>
     <string name="t_50224ddd712e">席なし</string>
+    <string name="t_0ebedf366f8e">現在開ける共有リンクはありません。作成するには、アイテムを開いて「共有」を選びます。</string>
     <string name="t_7199f93c9cd9">保管庫なし</string>
     <string name="t_26b6d7858054">このサーバーにはまだアカウントがないため、あなたのアカウントが管理者になります。</string>
     <string name="t_7f5db066a3e9">このアカウントを追加したとき、このスマートフォンにあるほかのアカウントはどれもロック解除されていませんでした。そのため、いずれかが一緒にロック解除されるまで、このアカウントはパスワードで開きます。その後は、ほかのアカウントと同じように開きます。</string>
@@ -685,6 +695,7 @@
     <string name="t_1ee813270cdb">セキュリティキーを追加しました</string>
     <string name="t_7eb2e8a93e6b">サインイン用のセキュリティキー</string>
     <string name="t_ce3df4d81831">閲覧</string>
+    <string name="t_30b0f5b78aaa">作成したリンクの確認と削除</string>
     <plurals name="t_364324c91871">
         <item quantity="other">{n}件の情報漏洩で検出</item>
     </plurals>
@@ -727,6 +738,8 @@
     <string name="t_ec2cd05235df">コードを表示</string>
     <string name="t_4f7efc7a19e2">サインインコードを表示</string>
     <string name="t_d221a0485c51">{label}を大きく表示</string>
+    <string name="t_037d382ab4ef">タイトルのみ表示</string>
+    <string name="t_fdf6a8d33d0b">表示内容：{what}</string>
     <string name="t_ada2e9e96fa9">サインイン</string>
     <string name="t_b0491da58d88">別のデバイスのコードをスキャンしてサインインさせるか、このデバイスのコードを表示</string>
     <string name="t_c466a514e1b7">アカウントにサインイン</string>
@@ -915,6 +928,7 @@
     <string name="t_694da9ab3b5c">このスマートフォンに{name}のシークレットキーを保存できなかったため、Plaintextが終了するまでしか保持されません。今すぐこのアカウントの緊急キットを保存してください。ここでもう一度サインインするときに必要になります。</string>
     <string name="t_cfc0a43526a8">このスマートフォンでは、アプリから自動入力をオンにできません。システム設定で「自動入力サービス」を探してください。</string>
     <string name="t_75ffd25a36bf">このスマートフォンには指紋や顔によるロック解除が設定されていないため、ロック解除にはパスワードを入力します。生体認証によるロック解除は、あとで「設定」からオンにできます。</string>
+    <string name="t_89984ebce380">このサーバーはまだ共有リンクを一覧表示できません。サーバーの運営者が更新する必要があります。</string>
     <string name="t_0de6dfa13dcd">このサーバーはまだサインインコードを表示できません。サーバーの運営者が更新する必要があります。</string>
     <string name="t_6034682431a9">このサインインはすでに完了しています。</string>
     <string name="t_938f109bdb8a">サインインに時間がかかりすぎました。もう一度ロックを解除して、最初からやり直してください。</string>
@@ -1057,6 +1071,7 @@
     <string name="t_0e85bfbd41a0">サーバーから、このデバイスが確認済みのものより古い保管庫のコピーが送られてきたため、何も変更していません。サーバーの管理者に連絡してください。</string>
     <string name="t_37b2afa68a96">サーバー上の保管庫のコピーがメンバーの署名した内容と一致しないため、何も変更していません。サーバーの管理者に連絡してください。</string>
     <string name="t_3b4958302623">セッションが終了しました。</string>
+    <string name="t_6b3318a9e02f">作成した共有リンク</string>
     <string name="t_ec097608b5df">このチームのあなたのサブスクリプションは解約されるため、オーナーが登録しない限り期限切れになります。</string>
     <string name="t_ab44f81632a7">あなたの確認コード</string>
     <string name="t_7afa037bb198">{owner}のチーム「{team}」に参加しました。</string>
@@ -1214,6 +1229,9 @@
     </plurals>
     <plurals name="t_6fb6ce98560e">
         <item quantity="other">保管庫{n}個</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="other">残り{n}回表示可能</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="other">ウェブサイトを{n}件追加</item>

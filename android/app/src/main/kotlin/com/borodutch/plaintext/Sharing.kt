@@ -60,10 +60,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import uniffi.plaintext_ffi.AuditData
 import uniffi.plaintext_ffi.MemberInfo
 import uniffi.plaintext_ffi.Role
 import uniffi.plaintext_ffi.SharePart
+import uniffi.plaintext_ffi.SharedLink
 
 fun roleName(r: Role?) = when (r) {
     Role.OWNER -> t("Can manage")
@@ -509,6 +511,7 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
                         } catch (e: Exception) { error = errorText(e) } finally { busy = false }
                     }
                 }, enabled = parts?.let { it.isEmpty() || leftOut.size < it.size } == true, busy = busy)
+                TextButton(onClick = { onDismiss(); model.push(Route.Links(ref.account)) }, enabled = !busy) { Text(t("Your share links")) }
             } else {
                 Text(t("Anyone with this link can see this item until it expires."), color = P.muted)
                 CodeBlock(link!!, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr))
@@ -522,5 +525,69 @@ fun ShareItemSheet(ref: ItemRef, title: String, onDismiss: () -> Unit) {
             }
             ErrorNote(error)
         }
+    }
+}
+
+/** The account's own share links that still open (UI.md "Share links"): what each shows, and Delete link. */
+@Composable
+fun LinksScreen(account: String) {
+    val model = LocalContext.current.model
+    if (model.account(account) == null) { model.pop(); return }
+    var links by remember { mutableStateOf<List<SharedLink>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var deleting by remember { mutableStateOf<SharedLink?>(null) }
+    suspend fun load() {
+        error = null
+        try { links = model.call { it.links(account) } } catch (e: CancellationException) { throw e } catch (e: Exception) { error = errorText(e) }
+    }
+    LaunchedEffect(account) { load() }
+    Screen(t("Share links"), onBack = { model.pop() }) { m ->
+        Column(m.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ErrorNote(error)
+            if (error != null) SecondaryButton(t("Try again"), { model.act("links/$account") { load() } }, enabled = "links/$account" !in model.running)
+            val list = links
+            if (list == null) { if (error == null) Loading() }
+            else if (list.isEmpty()) Text(t("No share links are open right now. To make one, open an item and choose Share."), color = P.muted)
+            else {
+                Text(t("Anyone who has one of these links can open it. Delete a link, and it stops opening."), color = P.muted)
+                list.forEach { l ->
+                    Group {
+                        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(l.title?.ifEmpty { t("Untitled") } ?: t("Link without a title"), color = P.fg, fontWeight = FontWeight.SemiBold, style = LocalTextStyle.current.copy(textDirection = TextDirection.Content))
+                            val shows = when {
+                                l.title == null -> t("Made by an older version of Plaintext, so what it shows is unknown.")
+                                l.shows.isEmpty() -> t("Shows only the title")
+                                else -> t("Shows {what}", "what" to l.shows.joinToString(", ") { if (it.isEmpty()) t("Field") else t(it) })
+                            }
+                            Text(shows, color = P.muted, style = MaterialTheme.typography.bodySmall)
+                            Text(listOfNotNull(t("Expires {date}", "date" to dateText(l.expires.toLong() * 1000)), l.viewsLeft?.let { t("{n} views left", "n" to it.coerceAtMost(Int.MAX_VALUE.toUInt()).toInt()) }).joinToString(" · "), color = P.muted, style = MaterialTheme.typography.bodySmall)
+                        }
+                        Row(Modifier.padding(horizontal = 4.dp)) {
+                            l.url?.let { url -> TextButton(onClick = { model.copy(url, t("Link")) }) { Text(t("Copy link")) } }
+                            TextButton(onClick = { deleting = l }, enabled = "link/${l.id}" !in model.running) { Text(t("Delete link"), color = P.danger) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    deleting?.let { l ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(t("Delete this link?")) },
+            text = { Text(t("It stops opening for everyone who has it, for good.")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    model.act("link/${l.id}") {
+                        // Gone from the list only once the server says so.
+                        model.call { it.deleteLink(account, l.id) }
+                        links = links?.filter { it.id != l.id }
+                        model.flash(t("Link deleted"))
+                    }
+                }) { Text(t("Delete link"), color = P.danger) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(t("Cancel")) } },
+        )
     }
 }

@@ -133,7 +133,8 @@ plaintext vault revoke Family carol</code></pre>
 <p><code>plaintext send ITEM --to USER --expires 7d</code>는 항목의 현재 필드 사본을 받는 사람의 고정된 키로 봉인하고, 서명한 뒤 그 사람의 수신함에 넣어요. 받는 사람은 <code>plaintext inbox --save ID</code>로 보관함에 저장하거나 삭제할 수 있어요. 이후의 편집 내용은 사본에 반영되지 않아요.</p>
 
 <h2 id="links">공유 링크</h2>
-<p>계정이 없는 사람에게는 <code>plaintext link ITEM --expires 7d --views N</code>로 링크를 만들어 줄 수 있어요. 비밀번호 기록, 패스키, 첨부 파일을 뺀 항목의 현재 필드가 무작위 키로 봉인되는데, 이 키는 링크의 프래그먼트, 즉 브라우저가 서버로 절대 보내지 않는 <code>#</code> 뒷부분에만 있어요. 서버는 봉인된 사본을 최대 30일 동안 저장하고, 제한을 설정하면 남은 조회 수를 줄여 나가며, 로그인 없이 사본을 제공해요. 링크는 브라우저에서 복호화하는 <code>getplaintext.org/s/</code>의 정적 페이지에서 열려요. 자체 호스팅하는 사람은 <a href="/ko/docs/self-hosting/#links">자체 호스팅 가이드</a>에서 설명하는 것처럼 그 페이지의 사본을 직접 제공할 수 있어요. <code>plaintext open LINK</code>는 터미널에서 링크를 열어요.</p>
+<p>계정이 없는 사람에게는 <code>plaintext link ITEM --expires 7d --views N</code>로 링크를 만들어 줄 수 있어요. 비밀번호 기록, 패스키, 첨부 파일을 뺀 항목의 현재 필드가 무작위 키로 봉인되는데, 이 키는 링크의 프래그먼트, 즉 브라우저가 서버로 절대 보내지 않는 <code>#</code> 뒷부분에 들어가요. 서버는 봉인된 사본을 최대 30일 동안 저장하고, 제한을 설정하면 남은 조회 수를 줄여 나가며, 로그인 없이 사본을 제공해요. 링크는 브라우저에서 복호화하는 <code>getplaintext.org/s/</code>의 정적 페이지에서 열려요. 자체 호스팅하는 사람은 <a href="/ko/docs/self-hosting/#links">자체 호스팅 가이드</a>에서 설명하는 것처럼 그 페이지의 사본을 직접 제공할 수 있어요. <code>plaintext open LINK</code>는 터미널에서 링크를 열어요.</p>
+<p>계정 설정의 <em>공유 링크</em>에서는 내가 만든 링크 중 아직 열리는 링크를 볼 수 있고, 각 링크가 무엇을 보여 주는지, 언제 만료되는지, 조회 수가 몇 번 남았는지도 확인할 수 있어요. <em>링크 삭제</em>를 누르면 그 링크는 더 이상 열리지 않아요. <code>plaintext link ls</code>와 <code>plaintext link rm ID</code>도 같은 일을 해요. 이 목록을 위해 서버는 각 링크 옆에 제목, 보여 주는 내용, 링크 자체가 담긴 메모를 보관해요. 이 메모는 내 계정만 열 수 있도록 봉인되고, 링크와 함께 삭제돼요.</p>
 
 <h2 id="agents">에이전트와 요청</h2>
 <p>AI 에이전트와 스크립트도 사람처럼 보관함의 멤버이며, 자기 계정, 역할, 만료가 있어요. 에이전트가 더 많은 권한이 필요하면 서명되고 봉인된 접근 요청을 보내고, 이 요청은 내 수신함에 도착해요. 그러면 <code>vault share</code>로 권한을 주거나 항목을 보내면 돼요. 자세한 내용은 <a href="/ko/docs/agents/">에이전트 페이지</a>에서 다뤄요.</p>

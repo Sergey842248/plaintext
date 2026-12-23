@@ -11,7 +11,7 @@ use plaintext_core::api::*;
 use plaintext_core::crypto::{Derived, SecretKey, derive};
 use plaintext_core::identity::{Keyring, Me};
 use plaintext_core::item::{FileRef, Item};
-use plaintext_core::{Account, Content, Vault, VaultMeta};
+use plaintext_core::{Account, Content, LinkNote, Vault, VaultMeta};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
@@ -432,6 +432,18 @@ pub struct InboxEntry {
     /// What it holds, or why it couldn't be opened (it failed verification or expired).
     pub content: std::result::Result<Content, String>,
     pub expires: Option<u64>,
+}
+
+/// One of the account's own share links (`Session::links`).
+#[derive(Debug)]
+pub struct SharedLink {
+    pub id: Hex,
+    /// `None`: an app from before notes made it, or it was made on a server from before.
+    pub note: Option<LinkNote>,
+    pub created: Option<u64>,
+    pub expires: u64,
+    /// `None`: no limit.
+    pub views_left: Option<u32>,
 }
 
 /// What a move keeps of the original (`delete_original`): whether it changed since it was copied.
@@ -3914,9 +3926,28 @@ impl<T: AsyncTransport> Session<T> {
 
     /// See `create_link`.
     pub async fn create_link_async(&self, page: &str, server: &str, item: &Item, expires: u64, max_views: Option<u32>) -> Result<String> {
-        let (link, fragment) = plaintext_core::create_link(item, expires, max_views);
+        let (mut link, fragment) = plaintext_core::create_link(item, expires, max_views);
+        let url = format!("{}#{}/{}/{}", page.split('#').next().unwrap_or_default(), server.trim_end_matches('/'), link.id, fragment);
+        link.note = LinkNote::new(item, &url).seal(&self.account, &link.id);
         self.call_async::<()>("POST", "/v1/links", Some(&link)).await?;
-        Ok(format!("{}#{}/{}/{}", page.split('#').next().unwrap_or_default(), server.trim_end_matches('/'), link.id, fragment))
+        Ok(url)
+    }
+
+    /// See `links`.
+    pub async fn links_async(&self) -> Result<Vec<SharedLink>> {
+        let list: Vec<LinkInfo> = match self.call_async("GET", "/v1/links", NONE).await {
+            Err(Error::Server(404 | 405, _)) => return Err(Error::Refused("This server can't list share links yet: its operator needs to update it.".into())),
+            r => r?,
+        };
+        // A link lasts 30 days at most, so nothing a server says makes a date no calendar has.
+        let last = now() + 366 * 86400;
+        let known = |l: &LinkInfo| LinkNote::open(&self.account, &l.id, &l.note.as_ref()?.0).ok();
+        Ok(list.into_iter().map(|l| SharedLink { note: known(&l), id: l.id, created: l.created, expires: l.expires.min(last), views_left: l.views_left }).collect())
+    }
+
+    /// See `delete_link`.
+    pub async fn delete_link_async(&self, id: &Hex) -> Result<()> {
+        self.call_async("DELETE", &format!("/v1/links/{id}"), NONE).await
     }
 
     /// A link to an item that anyone can open until it expires (`expires_in`
@@ -5037,6 +5068,16 @@ impl<T: Transport> Session<T> {
     /// the URL fragment, which browsers never send; `page` is usually `LINK_PAGE`.
     pub fn create_link(&self, page: &str, server: &str, item: &Item, expires: u64, max_views: Option<u32>) -> Result<String> {
         block_on(self.create_link_async(page, server, item, expires, max_views))
+    }
+
+    /// The links this account made that still open, newest first.
+    pub fn links(&self) -> Result<Vec<SharedLink>> {
+        block_on(self.links_async())
+    }
+
+    /// Stop one of this account's links from opening. Only an `Ok` means it did: offline, the link still works.
+    pub fn delete_link(&self, id: &Hex) -> Result<()> {
+        block_on(self.delete_link_async(id))
     }
 
     /// See `link_item_async`.

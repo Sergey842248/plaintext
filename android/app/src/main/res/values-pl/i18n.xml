@@ -74,6 +74,7 @@
     <string name="t_3977be67f0d4">Inne urządzenie wciąż zmieniało ten sejf. Trafi na serwer przy późniejszej synchronizacji.</string>
     <string name="t_700de107742f">Inne</string>
     <string name="t_808fd3466098">Do logowania wystarczy dowolny z Twoich kluczy bezpieczeństwa, więc zapasowy, przechowywany w bezpiecznym miejscu, zastąpi zgubiony. Twoje kody odzyskiwania pozostają bez zmian.</string>
+    <string name="t_4469891fa074">Każdy, kto ma jeden z tych linków, może go otworzyć. Usuń link, a przestanie się otwierać.</string>
     <string name="t_00be99d2cc90">Każdy, kto ma ten link, może zobaczyć ten element, dopóki link nie wygaśnie.</string>
     <string name="t_ac6f56a4ad5a">Każdy, kto ma ten link, może zobaczyć ten element, dopóki link nie wygaśnie. Klucz jest w samym linku, więc serwer nie może odczytać elementu.</string>
     <string name="t_97a628ce7f6e">Zatwierdź zamiast tego na stronie mojego serwera</string>
@@ -167,6 +168,7 @@
     <string name="t_064070ee673e">Nie udało się połączyć z tym serwerem. Sprawdź adres i dodaj http://, jeśli nie używa https.</string>
     <string name="t_0405efdb34ad">Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="t_856a36f8389a">Nie udało się połączyć z serwerem Plaintext.</string>
+    <string name="t_91a5d122957e">Nie udało się połączyć z serwerem Plaintext. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="t_55a5834b129d">Nie udało się połączyć z serwerem, więc klucz dostępu nie został zapisany. Spróbuj ponownie, gdy będziesz online.</string>
     <string name="t_e35c777acf50">Nie udało się połączyć z serwerem. Spróbuj ponownie, gdy będziesz online.</string>
     <string name="t_4b7d422b1b12">Nie udało się połączyć z serwerem. Twoje elementy nadal tu są, a zmiany zsynchronizują się, gdy serwer wróci.</string>
@@ -209,9 +211,11 @@
     <string name="t_f6fdbe48dc54">Usuń</string>
     <string name="t_1753c2061c67">Usuń konto</string>
     <string name="t_9c02b4c6ff2f">Usuń na zawsze</string>
+    <string name="t_9438458e8efd">Usuń link</string>
     <string name="t_a9661e7d084d">Usuń zespół</string>
     <string name="t_aa6962386145">Usuń klucz dostępu do {site}</string>
     <string name="t_cd01127c8e8c">Usunąć klucz dostępu do {site}?</string>
+    <string name="t_7e45f4b0e89d">Usunąć ten link?</string>
     <string name="t_7e48e97344a6">Usunąć zespół {team}?</string>
     <string name="t_1828a843f74a">Usunąć „{title}” na zawsze?</string>
     <string name="t_6ac1743ec1b5">Usunięte elementy trafiają do Ostatnio usuniętych</string>
@@ -258,6 +262,7 @@
     <string name="t_57010e2e5885">Wszyscy na tym serwerze</string>
     <string name="t_59dba69289bd">Wszystko, jak ktoś z prawem przeglądania</string>
     <string name="t_a99be3da0c9d">Wygasa</string>
+    <string name="t_dde25e8fde22">Wygasa: {date}</string>
     <string name="t_6b440cd50680">Data ważności</string>
     <string name="t_f3e4fadb9e37">Eksportuj</string>
     <string name="t_9e0307515e88">Eksportuj do pliku Bitwarden</string>
@@ -367,6 +372,7 @@
     <string name="t_a6fa2a9d7b6e">Zespół będzie wtedy płacić za Twój plan. Twoja własna subskrypcja trwa, dopóki nie anulujesz jej tam, gdzie została kupiona.</string>
     <string name="t_1ca7b4aa201c">Widzi tylko nazwy, więc daj asystentowi wyłącznie serwer MCP Plaintext (polecenie plaintext, argument mcp, z dwiema pierwszymi zmiennymi), jak powyżej.\n\nNie dawaj mu dostępu do powłoki ani plików: z powłoką mógłby użyć klucza do odczytania zawartości.</string>
     <string name="t_83b83cbe891b">Import zatrzyma się po bieżącym elemencie. To, co zaimportowano do tego czasu, zostanie w sejfach, więc ponowny import tego pliku dodałby te elementy dwa razy.</string>
+    <string name="t_c4ddf42058bc">Nikt, kto go ma, już go nie otworzy. Tego nie da się cofnąć.</string>
     <string name="t_ba954c3b8032">Działa raz, przez 7 dni, dla kogoś nowego w Plaintext: rejestracja przez ten link zaprasza tę osobę do Twojego zespołu i weryfikuje was nawzajem.</string>
     <string name="t_754caa6b8157">Zostanie usunięta na zawsze z sejfów, których jesteś właścicielem.\n\nW aktywności każdego z tych sejfów pojawi się informacja, że została przez Ciebie wyczyszczona.</string>
     <string name="t_9c685cd04efe">Zniknie ze wszystkich urządzeń razem z załącznikami i historią. Tego nie można cofnąć.</string>
@@ -427,7 +433,9 @@
     <string name="t_f0bd1434fc27">Klucz licencyjny</string>
     <string name="t_2c1b95986d39">Licencjobiorca</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Usunięto link</string>
     <string name="t_d42e5e86a5fe">Strona linków</string>
+    <string name="t_2be4a1bdf915">Link bez tytułu</string>
     <string name="t_dfe60ca92e8c">Wczytaj więcej</string>
     <string name="t_33ce417454bf">Wczytywanie…</string>
     <string name="t_9217b30d55ad">Zablokuj teraz</string>
@@ -437,6 +445,7 @@
     <string name="t_9a11f6c8d302">Dane logowania</string>
     <string name="t_c83d0c201562">Poszukaj opcji Hasła, klucze dostępu i konta w ustawieniach systemu i włącz tam Plaintext.</string>
     <string name="t_595d824f5a07">Małe litery, cyfry, kropki, myślniki lub podkreślenia. Pod tą nazwą inni udostępniają Ci sejfy.</string>
+    <string name="t_2cacb9081128">Utworzony przez starszą wersję Plaintext, więc nie wiadomo, co pokazuje.</string>
     <string name="t_5835f188d452">Utwórz zespół</string>
     <string name="t_c9d9d1a647e2">Zamiast tego utwórz link z zaproszeniem</string>
     <string name="t_10c0592387a7">Najpierw utwórz inny sejf do udostępnienia.\n\nSejfu konta nie można udostępnić: zawiera dane logowania Twojego konta Plaintext.</string>
@@ -506,6 +515,7 @@
     <string name="t_4eeecae294d4">Dla {name} nie zapisano jeszcze danych logowania z kodem jednorazowym. Wyszukaj inne dane logowania, aby je wypełnić.</string>
     <string name="t_982419b33724">Nie otworzyła się żadna aplikacja pocztowa, więc adres i szczegóły zostały skopiowane: wklej je do wiadomości e-mail.</string>
     <string name="t_50224ddd712e">Brak miejsca</string>
+    <string name="t_0ebedf366f8e">Żaden link do udostępniania nie jest teraz otwarty. Aby utworzyć link, otwórz element i wybierz „Udostępnij”.</string>
     <string name="t_7199f93c9cd9">Brak sejfów</string>
     <string name="t_26b6d7858054">Nikt nie ma jeszcze konta na tym serwerze, więc Twoje zostanie kontem administratora.</string>
     <string name="t_7f5db066a3e9">Gdy dodano to konto, żadne z kont, które były już na tym telefonie, nie było odblokowane, więc otwiera się ono własnym hasłem, dopóki jedno z nich nie zostanie odblokowane razem z nim. Potem będzie się otwierać jak pozostałe.</string>
@@ -730,6 +740,7 @@
     <string name="t_1ee813270cdb">Dodano klucz bezpieczeństwa</string>
     <string name="t_7eb2e8a93e6b">Klucze bezpieczeństwa do logowania</string>
     <string name="t_ce3df4d81831">Pełny wgląd</string>
+    <string name="t_30b0f5b78aaa">Zobacz utworzone przez siebie linki i usuń je</string>
     <plurals name="t_364324c91871">
         <item quantity="few">Wykryto w {n} wyciekach</item>
         <item quantity="many">Wykryto w {n} wyciekach</item>
@@ -775,6 +786,8 @@
     <string name="t_ec2cd05235df">Pokaż kod</string>
     <string name="t_4f7efc7a19e2">Pokaż kod logowania</string>
     <string name="t_d221a0485c51">Pokaż dużą czcionką: {label}</string>
+    <string name="t_037d382ab4ef">Pokazuje tylko tytuł</string>
+    <string name="t_fdf6a8d33d0b">Pokazuje: {what}</string>
     <string name="t_ada2e9e96fa9">Zaloguj się</string>
     <string name="t_b0491da58d88">Zaloguj inne urządzenie, skanując jego kod, albo pokaż swój</string>
     <string name="t_c466a514e1b7">Zaloguj się na swoje konto</string>
@@ -987,6 +1000,7 @@
     <string name="t_694da9ab3b5c">Ten telefon nie mógł zachować tajnego klucza konta {name}, więc jest przechowywany tylko, dopóki Plaintext działa. Zapisz teraz zestaw awaryjny tego konta: będzie potrzebny, aby znów się tu zalogować.</string>
     <string name="t_cfc0a43526a8">Ten telefon nie pozwala aplikacjom włączać autouzupełniania. Poszukaj opcji Usługa autouzupełniania w ustawieniach systemu.</string>
     <string name="t_75ffd25a36bf">Na tym telefonie nie skonfigurowano odblokowywania odciskiem palca ani twarzą, więc do odblokowania będziesz wpisywać hasło. Odblokowywanie biometryczne możesz włączyć później w Ustawieniach.</string>
+    <string name="t_89984ebce380">Ten serwer nie może jeszcze pokazać listy linków do udostępniania: osoba, która go utrzymuje, musi go zaktualizować.</string>
     <string name="t_0de6dfa13dcd">Ten serwer nie może jeszcze pokazać kodu logowania: osoba, która go utrzymuje, musi go zaktualizować.</string>
     <string name="t_6034682431a9">To logowanie zostało już zakończone.</string>
     <string name="t_938f109bdb8a">To logowanie trwało zbyt długo. Odblokuj ponownie, aby zacząć od nowa.</string>
@@ -1135,6 +1149,7 @@
     <string name="t_0e85bfbd41a0">Twój serwer przesłał starszą kopię sejfu niż ta, którą widziało to urządzenie, więc niczego nie zmieniono. Skontaktuj się z osobą, która zarządza Twoim serwerem.</string>
     <string name="t_37b2afa68a96">Kopia sejfu na Twoim serwerze nie zgadza się z tym, co podpisali jego członkowie, więc niczego nie zmieniono. Skontaktuj się z osobą, która zarządza Twoim serwerem.</string>
     <string name="t_3b4958302623">Sesja się zakończyła.</string>
+    <string name="t_6b3318a9e02f">Twoje linki do udostępniania</string>
     <string name="t_ec097608b5df">Twoja subskrypcja zespołu zostanie anulowana, więc wygaśnie, chyba że jego właściciel go zasubskrybuje.</string>
     <string name="t_ab44f81632a7">Twój kod weryfikacyjny</string>
     <string name="t_7afa037bb198">Należysz teraz do zespołu {team} użytkownika {owner}.</string>
@@ -1334,6 +1349,12 @@
         <item quantity="many">{n} sejfów</item>
         <item quantity="one">{n} sejf</item>
         <item quantity="other">{n} sejfu</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="few">Zostały {n} wyświetlenia</item>
+        <item quantity="many">Zostało {n} wyświetleń</item>
+        <item quantity="one">Zostało {n} wyświetlenie</item>
+        <item quantity="other">Zostało {n} wyświetlenia</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="few">Dodano {n} strony</item>

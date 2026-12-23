@@ -185,7 +185,7 @@
 <p><a href="https://git.borodutch.com/backmeupplz/plaintext/src/branch/main/README.md#run-the-server">README</a> 完整說明了這裡的每一項設定，DESIGN.md 的「Plans」一節則說明了方案和 Stripe 事件的運作方式。</p>
 
 <h2 id="links">分享連結</h2>
-<p>分享連結會在 <code>getplaintext.org/s/</code> 上的一個靜態頁面中開啟，並在瀏覽器中解密，而你的伺服器永遠看不到金鑰，因為金鑰只存在於連結的片段（fragment）中。如果也想讓這個頁面使用你自己的網域，請把儲存庫中 <code>docs/s/</code> 的副本架設在保險庫伺服器以外的任何地方，並設定 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>，記得保留結尾的斜線，因為頁面會從它自己所在的位置載入檔案。它不能是保險庫伺服器，因為提供該頁面指令碼的人可以讀取金鑰。</p>
+<p>分享連結會在 <code>getplaintext.org/s/</code> 上的一個靜態頁面中開啟，並在瀏覽器中解密，而你的伺服器永遠看不到金鑰，因為金鑰放在連結的片段（fragment）中。如果也想讓這個頁面使用你自己的網域，請把儲存庫中 <code>docs/s/</code> 的副本架設在保險庫伺服器以外的任何地方，並設定 <code>PLAINTEXT_LINK_PAGE=https://your.page/s/</code>，記得保留結尾的斜線，因為頁面會從它自己所在的位置載入檔案。它不能是保險庫伺服器，因為提供該頁面指令碼的人可以讀取金鑰。</p>
 
 <h2 id="backups">備份</h2>
 <p>請備份 <code>plaintext</code> 磁碟區。逐一複製正在使用中的 SQLite 資料庫檔案，可能會剛好碰上寫入到一半的時候，所以伺服器在啟動時以及之後每小時，也會把自己的一致性副本寫入 <code>/data/backup/plaintext.db</code>，並一次性取代先前的副本。因此，磁碟區的每一份備份都會包含一份最多一小時前的完整資料庫，即使其中正在使用的檔案彼此不一致也一樣。你的保險庫只以密文形式存在其中，但它也包含伺服器看得到的資訊，例如使用者名稱、成員資格、裝置名稱和 IP 位址，所以請像對待伺服器本身一樣，妥善保護它的隱私。</p>

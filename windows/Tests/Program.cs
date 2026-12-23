@@ -781,6 +781,13 @@ Check(s5.Known.Count == 1 && s5.SecretKey(signup.Account.Id) == signup.SecretKey
 // ----- Sharing, the Inbox and agents -----
 var invite = await m.Call(c => c.Invite(acct));
 var mb = new Model(Path.Combine(dir, "bob"), "bob's PC", new FakeProtector(), new FakeHello(), new FakeClipboard());
+// ----- Share links -----
+var linkParts = (await m.Call(c => c.ShareParts(acct, vault, id))).Where(p => p.Id == "username").Select(p => p.Id).ToArray();
+var shareUrl = await m.Call(c => c.CreateLink(acct, vault, id, linkParts, "", 3_600, true));
+var madeLink = (await m.Call(c => c.Links(acct))).Single();
+Check(madeLink.Url == shareUrl && Model.LinkText(madeLink) is (var linkTitle, "Shows Username", var until) && linkTitle == madeLink.Title && until.EndsWith(" · 1 view left"), "a share link is listed with its title, what it shows and its views");
+await m.Call(c => c.DeleteLink(acct, madeLink.Id));
+Check((await m.Call(c => c.Links(acct))).Length == 0, "and gone once deleted");
 var bs = await mb.AddAccount(c => c.Signup(server, "bob", "a long password for bob", invite), r => (r.Account, r.SecretKey, r.Unlock));
 Check(await mb.Added(bs.Account, bs.Unlock, bs.SecretKey, useHello: false), "bob signs up with alex's invite");
 var bob = bs.Account.Id;

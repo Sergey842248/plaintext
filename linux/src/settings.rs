@@ -806,6 +806,16 @@ fn account_content(
         g.add(&change);
         page.add(&g);
         page.add(&sessions_group(model, k));
+        let links = group("");
+        let mine = adw::ActionRow::new();
+        mine.set_title(t("Share links"));
+        mine.set_subtitle(t("See the ones you made, and delete them"));
+        mine.set_activatable(true);
+        mine.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        let (m, id) = (model.clone(), k.id.clone());
+        mine.connect_activated(move |b| crate::sharing::links_dialog(b, &m, &id));
+        links.add(&mine);
+        page.add(&links);
         if info.as_ref().is_some_and(|a| a.admin) {
             page.add(&people_group(model, k));
         }

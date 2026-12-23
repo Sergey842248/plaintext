@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Otro dispositivo no dejaba de cambiar esta bóveda. Se enviará al servidor en una sincronización posterior.</string>
     <string name="t_700de107742f">Otra</string>
     <string name="t_808fd3466098">Cualquiera de tus llaves de seguridad sirve para iniciar sesión, así que una de repuesto guardada en un lugar seguro cubre una perdida. Tus códigos de recuperación no cambian.</string>
+    <string name="t_4469891fa074">Cualquiera que tenga uno de estos enlaces puede abrirlo. Elimina un enlace y dejará de abrirse.</string>
     <string name="t_00be99d2cc90">Cualquiera que tenga este enlace puede ver este elemento hasta que caduque.</string>
     <string name="t_ac6f56a4ad5a">Cualquiera que tenga este enlace puede ver este elemento hasta que caduque. La clave está en el propio enlace, así que el servidor no puede leer el elemento.</string>
     <string name="t_97a628ce7f6e">Aprobar en la página de mi servidor</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">No se pudo conectar con ese servidor. Revisa la dirección y añade http:// si no usa https.</string>
     <string name="t_0405efdb34ad">No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.</string>
     <string name="t_856a36f8389a">No se pudo conectar con tu servidor de Plaintext.</string>
+    <string name="t_91a5d122957e">No se pudo conectar con tu servidor de Plaintext. Revisa tu conexión y vuelve a intentarlo.</string>
     <string name="t_55a5834b129d">No se pudo conectar con tu servidor, así que no se guardó la llave de acceso. Vuelve a intentarlo cuando tengas conexión.</string>
     <string name="t_e35c777acf50">No se pudo conectar con tu servidor. Vuelve a intentarlo cuando tengas conexión.</string>
     <string name="t_4b7d422b1b12">No se pudo conectar con tu servidor. Tus elementos siguen aquí, y los cambios se sincronizarán cuando vuelva.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Eliminar</string>
     <string name="t_1753c2061c67">Eliminar cuenta</string>
     <string name="t_9c02b4c6ff2f">Eliminar definitivamente</string>
+    <string name="t_9438458e8efd">Eliminar enlace</string>
     <string name="t_a9661e7d084d">Eliminar equipo</string>
     <string name="t_aa6962386145">Eliminar la llave de acceso de {site}</string>
     <string name="t_cd01127c8e8c">¿Eliminar la llave de acceso de {site}?</string>
+    <string name="t_7e45f4b0e89d">¿Eliminar este enlace?</string>
     <string name="t_7e48e97344a6">¿Eliminar {team}?</string>
     <string name="t_1828a843f74a">¿Eliminar {title} definitivamente?</string>
     <string name="t_6ac1743ec1b5">Los elementos eliminados van a Eliminados recientemente</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Todas las personas de este servidor</string>
     <string name="t_59dba69289bd">Todo, como alguien que puede ver</string>
     <string name="t_a99be3da0c9d">Caduca</string>
+    <string name="t_dde25e8fde22">Caduca: {date}</string>
     <string name="t_6b440cd50680">Fecha de vencimiento</string>
     <string name="t_f3e4fadb9e37">Exportar</string>
     <string name="t_9e0307515e88">Exportar a un archivo de Bitwarden</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">A partir de entonces, el equipo paga tu plan. Una suscripción propia sigue activa hasta que la canceles donde la compraste.</string>
     <string name="t_1ca7b4aa201c">Solo ve nombres, así que dale al asistente únicamente el servidor MCP de Plaintext (comando plaintext, argumento mcp, con las dos primeras variables), como arriba.\n\nNo le des acceso a una shell ni a archivos: con una shell podría usar la clave para leer el contenido.</string>
     <string name="t_83b83cbe891b">Se detiene después del elemento en el que está. Lo que haya importado hasta entonces se queda en tus bóvedas, así que volver a importar este archivo añadiría esos elementos dos veces.</string>
+    <string name="t_c4ddf42058bc">Deja de abrirse para cualquiera que lo tenga, definitivamente.</string>
     <string name="t_ba954c3b8032">Funciona una sola vez, durante 7 días, para alguien nuevo en Plaintext: al registrarse con él, queda invitado a tu equipo, y los dos quedan verificados entre sí.</string>
     <string name="t_754caa6b8157">Se elimina definitivamente de las bóvedas de tu propiedad.\n\nLa actividad de cada bóveda registra que la borraste.</string>
     <string name="t_9c685cd04efe">Desaparece de todos los dispositivos, con sus archivos adjuntos y su historial. No se puede deshacer.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Clave de licencia</string>
     <string name="t_2c1b95986d39">Con licencia para</string>
     <string name="t_d0517071aa37">Enlace</string>
+    <string name="t_35860051e668">Enlace eliminado</string>
     <string name="t_d42e5e86a5fe">Página de enlaces</string>
+    <string name="t_2be4a1bdf915">Enlace sin título</string>
     <string name="t_dfe60ca92e8c">Cargar más</string>
     <string name="t_33ce417454bf">Cargando…</string>
     <string name="t_9217b30d55ad">Bloquear ahora</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Credenciales</string>
     <string name="t_c83d0c201562">Busca Contraseñas, llaves de acceso y cuentas en la configuración del sistema y activa Plaintext ahí.</string>
     <string name="t_595d824f5a07">Letras minúsculas, números, puntos, guiones o guiones bajos. Otras personas comparten bóvedas contigo con este nombre.</string>
+    <string name="t_2cacb9081128">Lo creó una versión anterior de Plaintext, así que no se sabe qué muestra.</string>
     <string name="t_5835f188d452">Crear un equipo</string>
     <string name="t_c9d9d1a647e2">Crear un enlace de invitación en su lugar</string>
     <string name="t_10c0592387a7">Primero crea otra bóveda para compartir.\n\nTu bóveda de la cuenta no se puede compartir: contiene la credencial de tu cuenta de Plaintext.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Todavía no hay ninguna credencial con código de un solo uso guardada para {name}. Busca para rellenar otra credencial.</string>
     <string name="t_982419b33724">No se abrió ninguna app de correo, así que se copiaron la dirección y los detalles: pégalos en un correo.</string>
     <string name="t_50224ddd712e">Sin puesto</string>
+    <string name="t_0ebedf366f8e">Ahora mismo no hay ningún enlace para compartir abierto. Para crear uno, abre un elemento y elige Compartir.</string>
     <string name="t_7199f93c9cd9">Sin bóvedas</string>
     <string name="t_26b6d7858054">Nadie tiene todavía una cuenta en este servidor, así que la tuya será la de administrador.</string>
     <string name="t_7f5db066a3e9">Ninguna de las cuentas que ya estaban en este teléfono estaba desbloqueada cuando añadiste esta, así que se abre con su contraseña hasta que una de ellas se desbloquee junto con ella. Después, se abre como las demás.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Llave de seguridad añadida</string>
     <string name="t_7eb2e8a93e6b">Llaves de seguridad para iniciar sesión</string>
     <string name="t_ce3df4d81831">Ver</string>
+    <string name="t_30b0f5b78aaa">Mira los que has creado y elimínalos</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Visto en {n} filtración de datos</item>
         <item quantity="other">Visto en {n} filtraciones de datos</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Mostrar el código</string>
     <string name="t_4f7efc7a19e2">Mostrar el código de inicio de sesión</string>
     <string name="t_d221a0485c51">Mostrar {label} en letra grande</string>
+    <string name="t_037d382ab4ef">Muestra solo el título</string>
+    <string name="t_fdf6a8d33d0b">Muestra: {what}</string>
     <string name="t_ada2e9e96fa9">Iniciar sesión</string>
     <string name="t_b0491da58d88">Inicia sesión en otro dispositivo escaneando su código, o muestra el tuyo</string>
     <string name="t_c466a514e1b7">Inicia sesión en tu cuenta</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Este teléfono no pudo almacenar la clave secreta de {name}, así que solo se conserva hasta que Plaintext deje de ejecutarse. Guarda ahora su kit de emergencia: lo necesitarás para volver a iniciar sesión aquí.</string>
     <string name="t_cfc0a43526a8">Este teléfono no permite que las apps activen Autocompletar. Busca Servicio de autocompletado en la configuración del sistema.</string>
     <string name="t_75ffd25a36bf">Este teléfono no tiene configurado el desbloqueo con huella digital o rostro, así que escribirás tu contraseña para desbloquear. Puedes activar el desbloqueo biométrico más tarde en Configuración.</string>
+    <string name="t_89984ebce380">Este servidor todavía no puede mostrar la lista de enlaces para compartir: quien lo gestiona tiene que actualizarlo.</string>
     <string name="t_0de6dfa13dcd">Este servidor todavía no puede mostrar un código de inicio de sesión: quien lo gestiona tiene que actualizarlo.</string>
     <string name="t_6034682431a9">Este inicio de sesión ya terminó.</string>
     <string name="t_938f109bdb8a">Este inicio de sesión tardó demasiado. Vuelve a desbloquear para empezar de nuevo.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Tu servidor envió una copia de una bóveda más antigua que la que ya vio este dispositivo, así que no se cambió nada. Ponte en contacto con quien gestiona tu servidor.</string>
     <string name="t_37b2afa68a96">La copia de una bóveda que tiene tu servidor no coincide con lo que firmaron sus miembros, así que no se cambió nada. Ponte en contacto con quien gestiona tu servidor.</string>
     <string name="t_3b4958302623">Tu sesión terminó.</string>
+    <string name="t_6b3318a9e02f">Tus enlaces para compartir</string>
     <string name="t_ec097608b5df">Tu suscripción se canceló, así que vencerá a menos que su propietario se suscriba.</string>
     <string name="t_ab44f81632a7">Tu código de verificación</string>
     <string name="t_7afa037bb198">Ya estás en el equipo {team} de {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} bóveda</item>
         <item quantity="other">{n} bóvedas</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">Queda {n} visualización</item>
+        <item quantity="other">Quedan {n} visualizaciones</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} sitio web añadido</item>

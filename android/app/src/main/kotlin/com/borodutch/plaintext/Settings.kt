@@ -384,6 +384,7 @@ fun AccountScreen(account: String) {
                         NavRow(t("Copy the Emergency Kit as text"), t("For a password manager")) { model.copy(EmergencyKit.text(sk, known.server, known.username), t("Emergency Kit")) }
                     }
                     NavRow(t("Change password")) { changing = true }
+                    NavRow(t("Share links"), t("See the ones you made, and delete them")) { model.push(Route.Links(account)) }
                     if (info.admin || open) NavRow(t("People"), if (info.admin) t("Invite and disable people") else t("Invite someone")) { model.push(Route.People(account)) }
                     if (teams) NavRow(t("Team"), t("Pay for your family or team")) { model.push(Route.Team(account)) }
                 }

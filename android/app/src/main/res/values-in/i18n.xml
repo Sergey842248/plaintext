@@ -71,6 +71,7 @@
     <string name="t_3977be67f0d4">Perangkat lain terus mengubah brankas ini. Brankas akan dikirim ke server pada sinkronisasi berikutnya.</string>
     <string name="t_700de107742f">Yang lain</string>
     <string name="t_808fd3466098">Kunci keamanan mana pun milik Anda dapat dipakai untuk masuk, jadi kunci cadangan yang disimpan di tempat aman dapat menggantikan kunci yang hilang. Kode pemulihan Anda tetap sama.</string>
+    <string name="t_4469891fa074">Siapa pun yang memiliki salah satu tautan ini dapat membukanya. Hapus sebuah tautan, dan tautan itu tidak bisa dibuka lagi.</string>
     <string name="t_00be99d2cc90">Siapa pun yang memiliki tautan ini dapat melihat item ini sampai tautannya kedaluwarsa.</string>
     <string name="t_ac6f56a4ad5a">Siapa pun yang memiliki tautan ini dapat melihat item ini sampai tautannya kedaluwarsa. Kuncinya ada di dalam tautan itu sendiri, jadi server tidak dapat membaca item ini.</string>
     <string name="t_97a628ce7f6e">Setujui di halaman server saya saja</string>
@@ -158,6 +159,7 @@
     <string name="t_064070ee673e">Tidak dapat menghubungi server itu. Periksa alamatnya, dan tambahkan http:// jika server tidak memakai https.</string>
     <string name="t_0405efdb34ad">Tidak dapat menghubungi server. Periksa koneksi Anda, lalu coba lagi.</string>
     <string name="t_856a36f8389a">Tidak dapat menghubungi server Plaintext Anda.</string>
+    <string name="t_91a5d122957e">Tidak dapat menghubungi server Plaintext Anda. Periksa koneksi Anda, lalu coba lagi.</string>
     <string name="t_55a5834b129d">Tidak dapat menghubungi server Anda, jadi kunci sandi tidak disimpan. Coba lagi saat Anda online.</string>
     <string name="t_e35c777acf50">Tidak dapat menghubungi server Anda. Coba lagi saat Anda online.</string>
     <string name="t_4b7d422b1b12">Tidak dapat menghubungi server Anda. Item Anda tetap ada di sini, dan perubahan akan disinkronkan saat server kembali tersedia.</string>
@@ -197,9 +199,11 @@
     <string name="t_f6fdbe48dc54">Hapus</string>
     <string name="t_1753c2061c67">Hapus akun</string>
     <string name="t_9c02b4c6ff2f">Hapus permanen</string>
+    <string name="t_9438458e8efd">Hapus tautan</string>
     <string name="t_a9661e7d084d">Hapus tim</string>
     <string name="t_aa6962386145">Hapus kunci sandi untuk {site}</string>
     <string name="t_cd01127c8e8c">Hapus kunci sandi untuk {site}?</string>
+    <string name="t_7e45f4b0e89d">Hapus tautan ini?</string>
     <string name="t_7e48e97344a6">Hapus {team}?</string>
     <string name="t_1828a843f74a">Hapus {title} secara permanen?</string>
     <string name="t_6ac1743ec1b5">Item yang dihapus masuk ke Baru Dihapus</string>
@@ -243,6 +247,7 @@
     <string name="t_57010e2e5885">Semua orang di server ini</string>
     <string name="t_59dba69289bd">Semuanya, seperti orang yang bisa melihat</string>
     <string name="t_a99be3da0c9d">Kedaluwarsa</string>
+    <string name="t_dde25e8fde22">Kedaluwarsa {date}</string>
     <string name="t_6b440cd50680">Tanggal kedaluwarsa</string>
     <string name="t_f3e4fadb9e37">Ekspor</string>
     <string name="t_9e0307515e88">Ekspor ke file Bitwarden</string>
@@ -349,6 +354,7 @@
     <string name="t_a6fa2a9d7b6e">Tim itu yang akan membayar paket Anda. Langganan Anda sendiri tetap berjalan sampai Anda membatalkannya di tempat Anda membelinya.</string>
     <string name="t_1ca7b4aa201c">Agen ini hanya melihat nama, jadi berikan asisten hanya server MCP Plaintext (perintah plaintext, argumen mcp, dengan dua variabel pertama), seperti di atas.\n\nJangan beri akses shell atau file: dengan shell, asisten dapat memakai kunci untuk membaca isinya.</string>
     <string name="t_83b83cbe891b">Impor berhenti setelah item yang sedang diproses. Yang sudah diimpor sampai saat itu tetap ada di brankas Anda, jadi mengimpor file ini lagi akan menambahkan item tersebut dua kali.</string>
+    <string name="t_c4ddf42058bc">Tautan ini tidak bisa dibuka lagi oleh siapa pun yang memilikinya, secara permanen.</string>
     <string name="t_ba954c3b8032">Tautan ini berlaku sekali, selama 7 hari, untuk orang yang baru memakai Plaintext: mendaftar dengannya akan mengundang mereka ke tim Anda, dan membuat kalian berdua saling terverifikasi.</string>
     <string name="t_754caa6b8157">Aktivitas ini dihapus secara permanen dari brankas milik Anda.\n\nAktivitas setiap brankas mencatat bahwa Anda menghapusnya.</string>
     <string name="t_9c685cd04efe">Item ini hilang dari setiap perangkat, beserta lampiran dan riwayatnya. Tindakan ini tidak dapat diurungkan.</string>
@@ -403,7 +409,9 @@
     <string name="t_f0bd1434fc27">Kunci lisensi</string>
     <string name="t_2c1b95986d39">Dilisensikan kepada</string>
     <string name="t_d0517071aa37">Tautan</string>
+    <string name="t_35860051e668">Tautan dihapus</string>
     <string name="t_d42e5e86a5fe">Halaman tautan</string>
+    <string name="t_2be4a1bdf915">Tautan tanpa judul</string>
     <string name="t_dfe60ca92e8c">Muat lebih banyak</string>
     <string name="t_33ce417454bf">Memuat…</string>
     <string name="t_9217b30d55ad">Kunci sekarang</string>
@@ -413,6 +421,7 @@
     <string name="t_9a11f6c8d302">Info Masuk</string>
     <string name="t_c83d0c201562">Cari Kata sandi, kunci sandi, dan akun di pengaturan sistem, lalu aktifkan Plaintext di sana.</string>
     <string name="t_595d824f5a07">Huruf kecil, angka, titik, tanda hubung, atau garis bawah. Orang lain membagikan brankas kepada Anda dengan nama ini.</string>
+    <string name="t_2cacb9081128">Dibuat oleh versi Plaintext yang lebih lama, jadi isi yang ditampilkannya tidak diketahui.</string>
     <string name="t_5835f188d452">Buat tim</string>
     <string name="t_c9d9d1a647e2">Buat tautan undangan saja</string>
     <string name="t_10c0592387a7">Buat brankas lain untuk dibagikan terlebih dahulu.\n\nBrankas akun Anda tidak dapat dibagikan: brankas ini menyimpan info masuk akun Plaintext Anda.</string>
@@ -473,6 +482,7 @@
     <string name="t_4eeecae294d4">Belum ada info masuk dengan kode sekali pakai yang disimpan untuk {name}. Cari untuk mengisi info masuk lain.</string>
     <string name="t_982419b33724">Tidak ada aplikasi email yang terbuka, jadi alamat dan detailnya disalin: tempel ke email.</string>
     <string name="t_50224ddd712e">Tanpa kursi</string>
+    <string name="t_0ebedf366f8e">Saat ini tidak ada tautan berbagi yang terbuka. Untuk membuatnya, buka sebuah item lalu pilih Bagikan.</string>
     <string name="t_7199f93c9cd9">Tanpa brankas</string>
     <string name="t_26b6d7858054">Belum ada yang punya akun di server ini, jadi akun Anda akan menjadi admin-nya.</string>
     <string name="t_7f5db066a3e9">Saat Anda menambahkan akun ini, tidak ada akun lain di ponsel ini yang kuncinya sedang terbuka, jadi akun ini dibuka dengan kata sandinya sampai salah satu akun itu dibuka kuncinya bersamaan dengannya. Setelah itu, akun ini terbuka seperti yang lain.</string>
@@ -685,6 +695,7 @@
     <string name="t_1ee813270cdb">Kunci keamanan ditambahkan</string>
     <string name="t_7eb2e8a93e6b">Kunci keamanan untuk masuk</string>
     <string name="t_ce3df4d81831">Lihat</string>
+    <string name="t_30b0f5b78aaa">Lihat tautan yang Anda buat, dan hapus</string>
     <plurals name="t_364324c91871">
         <item quantity="other">Ditemukan di {n} kebocoran data</item>
     </plurals>
@@ -727,6 +738,8 @@
     <string name="t_ec2cd05235df">Tampilkan kode</string>
     <string name="t_4f7efc7a19e2">Tampilkan kode masuk</string>
     <string name="t_d221a0485c51">Tampilkan {label} dalam teks besar</string>
+    <string name="t_037d382ab4ef">Hanya menampilkan judul</string>
+    <string name="t_fdf6a8d33d0b">Menampilkan: {what}</string>
     <string name="t_ada2e9e96fa9">Masuk</string>
     <string name="t_b0491da58d88">Bantu perangkat lain masuk dengan memindai kodenya, atau tampilkan kode Anda</string>
     <string name="t_c466a514e1b7">Masuk ke akun Anda</string>
@@ -915,6 +928,7 @@
     <string name="t_694da9ab3b5c">Ponsel ini tidak dapat menyimpan kunci rahasia {name}, jadi kunci rahasia itu hanya disimpan sampai Plaintext berhenti berjalan. Simpan Kit Darurat akun itu sekarang: Anda akan memerlukannya untuk masuk lagi di sini.</string>
     <string name="t_cfc0a43526a8">Ponsel ini tidak mengizinkan aplikasi mengaktifkan Isi otomatis. Cari Layanan isi otomatis di pengaturan sistem.</string>
     <string name="t_75ffd25a36bf">Ponsel ini belum menyiapkan buka kunci dengan sidik jari atau wajah, jadi Anda akan mengetik kata sandi untuk membuka kunci. Anda dapat mengaktifkan buka kunci biometrik nanti di Pengaturan.</string>
+    <string name="t_89984ebce380">Server ini belum dapat menampilkan daftar tautan berbagi: pengelolanya perlu memperbaruinya.</string>
     <string name="t_0de6dfa13dcd">Server ini belum dapat menampilkan kode masuk: pengelolanya perlu memperbaruinya.</string>
     <string name="t_6034682431a9">Proses masuk ini sudah selesai.</string>
     <string name="t_938f109bdb8a">Proses masuk ini terlalu lama. Buka kunci lagi untuk memulai dari awal.</string>
@@ -1057,6 +1071,7 @@
     <string name="t_0e85bfbd41a0">Server Anda mengirim salinan brankas yang lebih lama daripada yang pernah dilihat perangkat ini, jadi tidak ada yang diubah. Hubungi pengelola server Anda.</string>
     <string name="t_37b2afa68a96">Salinan brankas di server Anda tidak cocok dengan yang ditandatangani anggotanya, jadi tidak ada yang diubah. Hubungi pengelola server Anda.</string>
     <string name="t_3b4958302623">Sesi Anda telah berakhir.</string>
+    <string name="t_6b3318a9e02f">Tautan berbagi Anda</string>
     <string name="t_ec097608b5df">Langganan Anda untuk tim ini dibatalkan, jadi tim ini akan berakhir kecuali pemiliknya berlangganan.</string>
     <string name="t_ab44f81632a7">Kode verifikasi Anda</string>
     <string name="t_7afa037bb198">Anda kini berada di tim {team} milik {owner}.</string>
@@ -1214,6 +1229,9 @@
     </plurals>
     <plurals name="t_6fb6ce98560e">
         <item quantity="other">{n} brankas</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="other">Sisa {n} kali lihat</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="other">{n} situs web ditambahkan</item>

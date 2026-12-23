@@ -434,6 +434,24 @@ fn edit_during_push_stays_dirty_and_snapshot_restores() {
     assert_eq!((r.counter, r.get(&id).unwrap().title.as_str(), r.has_changes()), (2, "v2", true));
 }
 
+/// A link's note opens only for the account that made it and beside its own link, and stays within what the server takes.
+#[test]
+fn link_note() {
+    let me = || Account { id: crypto::random(), account_key: crypto::random_key() };
+    let (alice, id) = (me(), new_item_id());
+    let mut item: Item = serde_json::from_value(serde_json::json!({"kind": "login", "title": "T".repeat(5000), "password": "pw"})).unwrap();
+    let fields: Vec<_> = (0..500).map(|i| serde_json::json!({"label": format!("{i}{}", "é".repeat(500)), "value": "v"})).collect();
+    item.sections = serde_json::from_value(serde_json::json!([{"title": "", "fields": fields}])).unwrap();
+    let note = LinkNote::new(&item, "https://example.com/s/#x");
+    assert_eq!((note.title.chars().count(), note.shows.len(), note.shows.iter().map(|s| s.chars().count()).max()), (201, 61, Some(61)));
+    let sealed = note.seal(&alice, &id).unwrap();
+    assert_eq!(LinkNote::open(&alice, &id, &sealed.0).unwrap(), note);
+    assert!(LinkNote::open(&alice, &new_item_id(), &sealed.0).is_err());
+    let other = Account { id: crypto::random(), account_key: alice.account_key.clone() };
+    assert!(LinkNote::open(&other, &id, &sealed.0).is_err());
+    assert!(LinkNote { url: "x".repeat(api::MAX_LINK_NOTE), ..note }.seal(&alice, &id).is_none());
+}
+
 #[test]
 fn messages_and_links() {
     let (a, b) = pair();

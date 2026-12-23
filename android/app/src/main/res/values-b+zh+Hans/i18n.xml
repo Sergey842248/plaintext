@@ -71,6 +71,7 @@
     <string name="t_3977be67f0d4">另一台设备一直在更改此保险库。它会在之后的同步中发送到服务器。</string>
     <string name="t_700de107742f">换一个</string>
     <string name="t_808fd3466098">你的任何一个安全密钥都能登录，所以在安全的地方存放一个备用密钥，就能应对密钥丢失。你的恢复码保持不变。</string>
+    <string name="t_4469891fa074">任何拥有这些链接之一的人都能打开它。删除链接后，它就无法再打开。</string>
     <string name="t_00be99d2cc90">在链接到期之前，任何拥有此链接的人都能看到此项目。</string>
     <string name="t_ac6f56a4ad5a">在链接到期之前，任何拥有此链接的人都能看到此项目。密钥就在链接本身中，因此服务器无法读取此项目。</string>
     <string name="t_97a628ce7f6e">改为在我的服务器页面上批准</string>
@@ -158,6 +159,7 @@
     <string name="t_064070ee673e">无法连接该服务器。请检查地址；如果它不使用 https，请加上 http://。</string>
     <string name="t_0405efdb34ad">无法连接服务器。请检查网络连接，然后重试。</string>
     <string name="t_856a36f8389a">无法连接你的 Plaintext 服务器。</string>
+    <string name="t_91a5d122957e">无法连接你的 Plaintext 服务器。请检查网络连接，然后重试。</string>
     <string name="t_55a5834b129d">无法连接你的服务器，因此通行密钥未保存。请在联网后重试。</string>
     <string name="t_e35c777acf50">无法连接你的服务器。请在联网后重试。</string>
     <string name="t_4b7d422b1b12">无法连接你的服务器。你的项目仍在这里，服务器恢复后更改会同步。</string>
@@ -197,9 +199,11 @@
     <string name="t_f6fdbe48dc54">删除</string>
     <string name="t_1753c2061c67">删除账户</string>
     <string name="t_9c02b4c6ff2f">永久删除</string>
+    <string name="t_9438458e8efd">删除链接</string>
     <string name="t_a9661e7d084d">删除团队</string>
     <string name="t_aa6962386145">删除 {site} 的通行密钥</string>
     <string name="t_cd01127c8e8c">删除 {site} 的通行密钥？</string>
+    <string name="t_7e45f4b0e89d">删除此链接？</string>
     <string name="t_7e48e97344a6">删除“{team}”？</string>
     <string name="t_1828a843f74a">永久删除“{title}”？</string>
     <string name="t_6ac1743ec1b5">删除的项目会进入“最近删除”</string>
@@ -243,6 +247,7 @@
     <string name="t_57010e2e5885">此服务器上的所有用户</string>
     <string name="t_59dba69289bd">全部内容，与可查看的成员相同</string>
     <string name="t_a99be3da0c9d">到期时间</string>
+    <string name="t_dde25e8fde22">到期时间：{date}</string>
     <string name="t_6b440cd50680">有效期至</string>
     <string name="t_f3e4fadb9e37">导出</string>
     <string name="t_9e0307515e88">导出为 Bitwarden 文件</string>
@@ -349,6 +354,7 @@
     <string name="t_a6fa2a9d7b6e">之后将由该团队为你的方案付费。你自己的订阅会继续，直到你在购买的地方取消它。</string>
     <string name="t_1ca7b4aa201c">它只能看到名称，所以请像上面那样，只为助手提供 Plaintext MCP 服务器（命令 plaintext，参数 mcp，并带上前两个变量）。\n\n不要给它 shell 或文件访问权限：有了 shell，它就可以用密钥读取内容。</string>
     <string name="t_83b83cbe891b">它会在处理完当前项目后停止。届时已导入的内容会留在你的保险库中，因此再次导入此文件会把这些项目添加两次。</string>
+    <string name="t_c4ddf42058bc">任何拥有此链接的人都将永久无法再打开它。</string>
     <string name="t_ba954c3b8032">它只能使用一次，有效期 7 天，供 Plaintext 新用户使用：用它注册会邀请对方加入你的团队，并让你们互相验证。</string>
     <string name="t_754caa6b8157">它会从你拥有的保险库中永久删除。\n\n每个保险库自己的活动中会记录你清除了它。</string>
     <string name="t_9c685cd04efe">它会连同附件和历史记录从所有设备上消失。此操作无法撤销。</string>
@@ -403,7 +409,9 @@
     <string name="t_f0bd1434fc27">许可证密钥</string>
     <string name="t_2c1b95986d39">授权给</string>
     <string name="t_d0517071aa37">链接</string>
+    <string name="t_35860051e668">链接已删除</string>
     <string name="t_d42e5e86a5fe">链接页面</string>
+    <string name="t_2be4a1bdf915">无标题的链接</string>
     <string name="t_dfe60ca92e8c">加载更多</string>
     <string name="t_33ce417454bf">正在加载…</string>
     <string name="t_9217b30d55ad">立即锁定</string>
@@ -413,6 +421,7 @@
     <string name="t_9a11f6c8d302">登录信息</string>
     <string name="t_c83d0c201562">请在系统设置中查找“密码、通行密钥和账号”，并在那里开启 Plaintext。</string>
     <string name="t_595d824f5a07">小写字母、数字、点、短横线或下划线。别人会通过这个名字与你共享保险库。</string>
+    <string name="t_2cacb9081128">由旧版 Plaintext 创建，因此无法得知它显示的内容。</string>
     <string name="t_5835f188d452">创建团队</string>
     <string name="t_c9d9d1a647e2">改为创建邀请链接</string>
     <string name="t_10c0592387a7">请先另建一个用于共享的保险库。\n\n你的账户保险库无法共享：它存有你的 Plaintext 账户的登录信息。</string>
@@ -473,6 +482,7 @@
     <string name="t_4eeecae294d4">还没有为 {name} 保存带一次性验证码的登录信息。可搜索并填充其他登录信息。</string>
     <string name="t_982419b33724">没有打开邮件应用，所以已复制地址和详细信息：请将它们粘贴到邮件中。</string>
     <string name="t_50224ddd712e">无席位</string>
+    <string name="t_0ebedf366f8e">目前没有可打开的共享链接。要创建链接，请打开一个项目并选择“共享”。</string>
     <string name="t_7199f93c9cd9">无保险库</string>
     <string name="t_26b6d7858054">此服务器上还没有任何账户，所以你的账户将成为管理员。</string>
     <string name="t_7f5db066a3e9">添加此账户时，此手机上原有的账户都没有解锁，所以在其中一个账户与它一同解锁之前，它需要用自己的密码打开。之后，它的打开方式就和其他账户一样了。</string>
@@ -685,6 +695,7 @@
     <string name="t_1ee813270cdb">已添加安全密钥</string>
     <string name="t_7eb2e8a93e6b">用于登录的安全密钥</string>
     <string name="t_ce3df4d81831">查看</string>
+    <string name="t_30b0f5b78aaa">查看并删除你创建的链接</string>
     <plurals name="t_364324c91871">
         <item quantity="other">出现在 {n} 次数据泄露中</item>
     </plurals>
@@ -727,6 +738,8 @@
     <string name="t_ec2cd05235df">显示此码</string>
     <string name="t_4f7efc7a19e2">显示登录码</string>
     <string name="t_d221a0485c51">以大字显示{label}</string>
+    <string name="t_037d382ab4ef">仅显示标题</string>
+    <string name="t_fdf6a8d33d0b">显示：{what}</string>
     <string name="t_ada2e9e96fa9">登录</string>
     <string name="t_b0491da58d88">扫描另一台设备的码让它登录，或显示此设备的码</string>
     <string name="t_c466a514e1b7">登录你的账户</string>
@@ -915,6 +928,7 @@
     <string name="t_694da9ab3b5c">此手机无法存储 {name} 的秘密密钥，因此它只会保留到 Plaintext 停止运行为止。请立即保存该账户的紧急工具包：你需要它才能在这里重新登录。</string>
     <string name="t_cfc0a43526a8">此手机不允许应用开启自动填充。请在系统设置中查找“自动填充服务”。</string>
     <string name="t_75ffd25a36bf">此手机尚未设置指纹或人脸解锁，因此你需要输入密码来解锁。你可以稍后在“设置”中开启生物识别解锁。</string>
+    <string name="t_89984ebce380">此服务器还无法列出共享链接：需要由它的运营者更新服务器。</string>
     <string name="t_0de6dfa13dcd">此服务器还无法显示登录码：需要由它的运营者更新服务器。</string>
     <string name="t_6034682431a9">此次登录已完成。</string>
     <string name="t_938f109bdb8a">此次登录耗时太久。请重新解锁以重新开始。</string>
@@ -1057,6 +1071,7 @@
     <string name="t_0e85bfbd41a0">你的服务器发送的保险库副本比此设备见过的更旧，因此未做任何更改。请联系你服务器的运营者。</string>
     <string name="t_37b2afa68a96">你服务器上某个保险库的副本与其成员签名的内容不一致，因此未做任何更改。请联系你服务器的运营者。</string>
     <string name="t_3b4958302623">你的会话已结束。</string>
+    <string name="t_6b3318a9e02f">你的共享链接</string>
     <string name="t_ec097608b5df">你为它购买的订阅已取消，所以除非其所有者订阅，否则它将到期。</string>
     <string name="t_ab44f81632a7">你的验证码</string>
     <string name="t_7afa037bb198">你现在已加入 {owner} 的团队“{team}”。</string>
@@ -1214,6 +1229,9 @@
     </plurals>
     <plurals name="t_6fb6ce98560e">
         <item quantity="other">{n} 个保险库</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="other">还可查看 {n} 次</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="other">已添加 {n} 个网站</item>

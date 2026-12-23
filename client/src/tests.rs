@@ -2734,6 +2734,122 @@ fn exec(path: &std::path::Path, sql: &str) {
     plaintext_server::open_db(path.to_str().unwrap()).unwrap().execute(sql, []).unwrap();
 }
 
+/// A person's own links, on any of their devices: titles and what they show, views counting down, and gone once
+/// deleted. Nobody else can list or delete them, and links without a readable note still show.
+#[test]
+fn share_links_listed() {
+    let (url, path) = server();
+    let (ask, mut alice) = join(Http::new(&url), "alice", "alice pw", Some("first-run-code"), "laptop");
+    let code = alice.invite().unwrap();
+    let (_, bob) = join(Http::new(&url), "bob", "bob pw", Some(&code), "t");
+    let key = plaintext_core::crypto::AgentKey::parse(&alice.create_agent("alice-bot").unwrap().0.encode()).unwrap();
+    let bot = Session::login(Http::new(&url), &plaintext_core::crypto::derive_agent(&key), "bot").unwrap();
+    assert!(alice.links().unwrap().is_empty());
+
+    let mut door = item("Door code", "4711-door");
+    door.notes = "round the back".into();
+    let link = alice.create_link(LINK_PAGE, &url, &door.shareable_parts(&["password".into()]).unwrap(), now() + 600, Some(3)).unwrap();
+    let forever = alice.create_link(LINK_PAGE, &url, &item("Wifi", "hunter2hunter2"), now() + 900, None).unwrap();
+    bot.create_link(LINK_PAGE, &url, &item("Deploy", "s3cret"), now() + 600, None).unwrap();
+    let frag = |l: &str| {
+        let mut p = l.split('#').nth(1).unwrap().rsplitn(3, '/').map(str::to_string);
+        let key = p.next().unwrap();
+        (p.next().unwrap().parse::<Hex>().unwrap(), key)
+    };
+    let (id, key) = frag(&link);
+
+    // Another device of alice's has the title, what it shows and the link itself; each view counts.
+    let phone = Session::login(Http::new(&url), &derive("alice pw", &ask), "phone").unwrap();
+    let find = |s: &Session<Http>, id: &Hex| s.links().unwrap().into_iter().find(|l| l.id == *id);
+    let l = find(&phone, &id).unwrap();
+    let n = l.note.unwrap();
+    assert_eq!((n.title.as_str(), n.shows, n.url, l.views_left), ("Door code", vec!["Password".to_string()], link.clone(), Some(3)));
+    assert!(l.created.unwrap().abs_diff(now()) < 60 && l.expires.abs_diff(now() + 600) < 60);
+    open_link(&Http::new(&url), &id, &key).unwrap();
+    assert_eq!(find(&phone, &id).unwrap().views_left, Some(2));
+    assert_eq!(find(&phone, &frag(&forever).0).unwrap().views_left, None);
+    assert_eq!(phone.links().unwrap().len(), 2, "her agent's isn't hers");
+
+    // What the server keeps holds neither the title nor the key.
+    let seen = count(&path, &format!("SELECT COUNT(*) FROM links WHERE instr(note, 'Door') OR instr(note, '{key}')"));
+    assert_eq!((seen, count(&path, "SELECT COUNT(*) FROM links WHERE note IS NOT NULL")), (0, 3));
+
+    // Nobody else lists them, and deleting one by its id does nothing.
+    for other in [&bob, &bot] {
+        assert!(find(other, &id).is_none());
+        other.delete_link(&id).unwrap();
+        assert!(find(&phone, &id).is_some());
+    }
+    assert_eq!((bob.links().unwrap().len(), bot.links().unwrap().len()), (0, 1));
+    assert!(matches!(call::<_, Vec<LinkInfo>>(&Http::new(&url), "GET", "/v1/links", None, NONE), Err(Error::Server(401, _))));
+
+    // Deleted from the phone: it stops opening and leaves both devices' lists. Offline, nothing says it's gone.
+    let offline = Session::restore(Http::new("http://127.0.0.1:9"), phone.token.clone(), Account { id: phone.account.id, account_key: phone.account.account_key.clone() }, &phone.keyring_snapshot()).unwrap();
+    assert!(matches!(offline.delete_link(&id), Err(Error::Network(_))));
+    phone.delete_link(&id).unwrap();
+    assert_eq!(status(open_link(&Http::new(&url), &id, &key)), 404);
+    assert!(find(&alice, &id).is_none());
+
+    // An older app's link, or a note the server swapped for another link's, lists without a title; an expired one doesn't.
+    let other = alice.create_link(LINK_PAGE, &url, &item("Safe", "0000"), now() + 600, None).unwrap();
+    exec(&path, &format!("UPDATE links SET note = (SELECT note FROM links WHERE id = x'{}') WHERE id = x'{}'", frag(&forever).0, frag(&other).0));
+    assert!(find(&alice, &frag(&other).0).unwrap().note.is_none());
+    exec(&path, &format!("UPDATE links SET note = NULL, created = NULL WHERE id = x'{}'", frag(&other).0));
+    let list = alice.links().unwrap();
+    assert!(list.last().is_some_and(|l| l.id == frag(&other).0 && l.note.is_none() && l.created.is_none()), "{list:?}");
+    exec(&path, &format!("UPDATE links SET expires = 1 WHERE id = x'{}'", frag(&other).0));
+    assert!(find(&alice, &frag(&other).0).is_none());
+
+    // A note past the cap is refused.
+    let (mut big, _) = plaintext_core::create_link(&item("Big", "x"), now() + 600, None);
+    big.note = Some(B64(vec![1; MAX_LINK_NOTE + 1]));
+    let post = |l: &NewLink| call::<_, ()>(&Http::new(&url), "POST", "/v1/links", Some(&alice.token), Some(l));
+    assert_eq!(status(post(&big)), 400);
+    // One at the cap counts against the quota.
+    big.note = Some(B64(vec![1; MAX_LINK_NOTE]));
+    post(&big).unwrap();
+    let (small, _) = server_with(plaintext_server::Config { open_signup: true, quota: Some(100 << 10), ..Default::default() });
+    let (_, carol) = join(Http::new(&small), "carol", "carol pw", None, "t");
+    let mut post = || {
+        big.id = plaintext_core::new_item_id();
+        call::<_, ()>(&Http::new(&small), "POST", "/v1/links", Some(&carol.token), Some(&big))
+    };
+    post().unwrap();
+    assert_eq!(status(post()), 507);
+    // The server lists only so much at once, the newest first.
+    exec(&path, &format!("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 80)
+        INSERT INTO links(id, creator, blob, expires, created, note) SELECT randomblob(16), 'alice', x'00', {}, i, zeroblob({MAX_LINK_NOTE}) FROM n", now() + 600));
+    let list = alice.links().unwrap();
+    assert!((40..70).contains(&list.len()) && list[0].created > list.last().unwrap().created, "{}", list.len());
+}
+
+/// A server from before links could be listed: the list says what to do, and making links still works.
+#[test]
+fn share_links_older_server() {
+    /// `true`: one that lies about when a link expires.
+    struct Old(Http, bool);
+    impl Transport for Old {
+        fn send(&self, method: &str, path: &str, token: Option<&str>, body: Option<Vec<u8>>) -> Result<(u16, Vec<u8>)> {
+            match (method, path) {
+                ("GET", "/v1/links") if self.1 => Ok((200, format!(r#"[{{"id":"{}","expires":{}}}]"#, "ab".repeat(16), u64::MAX).into())),
+                ("GET", "/v1/links") => Ok((405, vec![])),
+                _ => self.0.send(method, path, token, body),
+            }
+        }
+        fn host(&self) -> String {
+            self.0.host()
+        }
+    }
+    let (url, _path) = server();
+    let (_, mut alice) = join(Old(Http::new(&url), false), "alice", "alice pw", Some("first-run-code"), "t");
+    alice.create_link(LINK_PAGE, &url, &item("Door", "4711"), now() + 600, None).unwrap();
+    assert!(matches!(alice.links(), Err(Error::Refused(m)) if m.contains("operator needs to update it")));
+    // No date an app can't show comes through.
+    alice.t.1 = true;
+    let far = alice.links().unwrap()[0].expires;
+    assert!(far > now() && far < now() + 400 * 86400);
+}
+
 /// Whoever a vault ends up counting against can always leave it: even if their
 /// device can't open it, as its only owner, once their membership expired, or
 /// when only an agent of theirs is in it; and a creator someone else removed stops

@@ -5,7 +5,7 @@
 ## What it does
 
 - Stores logins, payment cards, secure notes, passkeys, one-time codes (TOTP), crypto wallets, and file attachments in end-to-end encrypted vaults, with built-in Watchtower checks for weak, reused, or breached passwords.
-- Shares vaults with family, teammates, and AI agents using per-vault roles (`owner`, `writer`, `reader`), expiry dates, signed rosters, audit logs, direct inbox sends, and share links whose decryption key stays in the URL fragment (`#`).
+- Shares vaults with family, teammates, and AI agents using per-vault roles (`owner`, `writer`, `reader`), expiry dates, signed rosters, audit logs, direct inbox sends, and share links whose decryption key is in the URL fragment (`#`).
 - Supports multiple accounts on different servers (such as a self-hosted home server alongside a Plaintext Cloud account) side by side in the same client.
 - Imports from 1Password, Bitwarden, CSV files, and other apps through Credential Exchange (Android, and iOS and macOS 26), and exports to standard unencrypted Bitwarden JSON at any time.
 

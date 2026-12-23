@@ -492,6 +492,9 @@ struct ShareItemSheet: View {
     @State private var parts: [SharePart]?
     @State private var leftOut: Set<String> = []
     @State private var link: String?
+    #if os(macOS)
+    @State private var listing = false
+    #endif
     @State private var busy = false
     @State private var error: String?
 
@@ -553,6 +556,12 @@ struct ShareItemSheet: View {
                             }
                         }
                     }
+                    #if os(macOS)
+                    // Its own sheet: a view pushed in a sheet gets no Back there.
+                    Section { Button("Your share links") { listing = true }.disabled(busy) }
+                    #else
+                    Section { NavigationLink("Your share links") { LinksView(account: ref.account) }.disabled(busy) }
+                    #endif
                 }
                 if let error { Note(text: error, icon: "exclamationmark.circle", color: Palette.danger) }
             }
@@ -578,6 +587,12 @@ struct ShareItemSheet: View {
         }
         #if os(macOS)
         .frame(width: 460, height: 380)
+        .sheet(isPresented: $listing) {
+            NavigationStack {
+                LinksView(account: ref.account) { listing = false }
+            }
+            .frame(width: 460, height: 380)
+        }
         #endif
     }
 
@@ -627,6 +642,104 @@ struct ShareItemSheet: View {
         Task {
             defer { busy = false }
             do { link = try await model.call { try $0.createLink(account: ref.account, vault: ref.vault, id: ref.item, parts: ids, page: page, expiresIn: exp, oneView: one) } } catch { self.error = errorText(error) }
+        }
+    }
+}
+
+/// The account's own share links that still open (UI.md "Share links"): what each shows, and Delete link. Errors show
+/// here, as it's in Settings and in an item's Share sheet, over the app's banner.
+struct LinksView: View {
+    @EnvironmentObject var model: AppModel
+    let account: String
+    /// In a sheet of its own (the Mac's, from Share): what its Done does.
+    var done: (() -> Void)?
+    @State private var links: [SharedLink]?
+    @State private var error: String?
+    @State private var deleting: SharedLink?
+    /// The one being deleted: it leaves the list only once the server says it's gone.
+    @State private var busy: String?
+    /// The list went away while a link was being deleted: a refusal goes to the banner instead.
+    private final class Shown { var now = true }
+    @State private var shown = Shown()
+
+    var body: some View {
+        Form {
+            if let error {
+                Section {
+                    Note(text: error, icon: "exclamationmark.circle", color: Palette.danger)
+                    if links == nil { Button("Try again") { Task { await load() } } }
+                }
+            }
+            if let links {
+                if links.isEmpty {
+                    Section { Text("No share links are open right now. To make one, open an item and choose Share.").foregroundStyle(Palette.muted) }
+                } else {
+                    Section { Text("Anyone who has one of these links can open it. Delete a link, and it stops opening.").foregroundStyle(Palette.muted) }
+                }
+                ForEach(links, id: \.id) { l in
+                    Section {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: l.title.map { $0.isEmpty ? t("Untitled") : $0 } ?? t("Link without a title")).fontWeight(.semibold).foregroundStyle(Palette.fg)
+                            Text(verbatim: shows(l)).font(.caption).foregroundStyle(Palette.muted)
+                            Text(verbatim: ([t("Expires {date}", ["date": date(seconds: l.expires)])] + (l.viewsLeft.map { [t("{n} views left", n: Int($0))] } ?? [])).joined(separator: " · "))
+                                .font(.caption).foregroundStyle(Palette.muted)
+                        }
+                        .accessibilityElement(children: .combine)
+                        if let url = l.url {
+                            Button { model.copy(url, what: t("Link")) } label: { Label("Copy link", systemImage: "doc.on.doc") }
+                        }
+                        Button(role: .destructive) { deleting = l } label: {
+                            Busy(busy == l.id, t("Deleting"), small: true) { Label("Delete link", systemImage: "trash") }
+                        }
+                        .disabled(busy != nil)
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Palette.bg)
+        .overlay { if links == nil && error == nil { Pending() } }
+        .navigationTitle("Share links")
+        .inlineTitle()
+        .task { await load() }
+        // Open until the server answers: a refusal has to be seen.
+        .interactiveDismissDisabled(busy != nil)
+        .navigationBarBackButtonHidden(busy != nil)
+        .toolbar {
+            if let done { ToolbarItem(placement: .confirmationAction) { Button("Done", action: done).disabled(busy != nil) } }
+        }
+        .onAppear { shown.now = true }
+        .onDisappear { shown.now = false }
+        .confirmationDialog(t("Delete this link?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { l in
+            Button("Delete link", role: .destructive) { delete(l) }
+        } message: { _ in
+            Text("It stops opening for everyone who has it, for good.")
+        }
+    }
+
+    private func shows(_ l: SharedLink) -> String {
+        if l.title == nil { return t("Made by an older version of Plaintext, so what it shows is unknown.") }
+        if l.shows.isEmpty { return t("Shows only the title") }
+        return t("Shows {what}", ["what": l.shows.map { $0.isEmpty ? t("Field") : t($0) }.joined(separator: ", ")])
+    }
+
+    private func load() async {
+        error = nil
+        do { links = try await model.call { [account] in try $0.links(account: account) } } catch is CancellationError {} catch { self.error = errorText(error) }
+    }
+
+    private func delete(_ l: SharedLink) {
+        guard busy == nil else { return }
+        busy = l.id
+        error = nil
+        let shown = shown
+        Task {
+            defer { busy = nil }
+            do {
+                try await model.call { [account] in try $0.deleteLink(account: account, id: l.id) }
+                links?.removeAll { $0.id == l.id }
+            } catch { if shown.now { self.error = errorText(error) } else { model.show(error) } }
         }
     }
 }

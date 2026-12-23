@@ -130,6 +130,7 @@ sealed interface Route {
     data object AddAccount : Route
     data class People(val account: String) : Route
     data class Team(val account: String) : Route
+    data class Links(val account: String) : Route
 }
 
 /** The vault the banner's problem ([text]) names: to leave, or whose unsent changes it offers to drop. */

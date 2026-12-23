@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Un autre appareil n’a cessé de modifier ce coffre. Il sera envoyé au serveur lors d’une prochaine synchronisation.</string>
     <string name="t_700de107742f">Un autre</string>
     <string name="t_808fd3466098">N’importe laquelle de vos clés de sécurité permet de se connecter : une clé de secours gardée en lieu sûr remplace une clé perdue. Vos codes de récupération restent les mêmes.</string>
+    <string name="t_4469891fa074">Toute personne disposant d’un de ces liens peut l’ouvrir. Supprimez un lien, et il ne s’ouvre plus.</string>
     <string name="t_00be99d2cc90">Toute personne disposant de ce lien peut voir cet élément jusqu’à son expiration.</string>
     <string name="t_ac6f56a4ad5a">Toute personne disposant de ce lien peut voir cet élément jusqu’à son expiration. La clé se trouve dans le lien lui-même : le serveur ne peut donc pas lire l’élément.</string>
     <string name="t_97a628ce7f6e">Approuver plutôt sur la page de mon serveur</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Impossible de joindre ce serveur. Vérifiez l’adresse, et ajoutez http:// s’il n’utilise pas https.</string>
     <string name="t_0405efdb34ad">Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.</string>
     <string name="t_856a36f8389a">Impossible de joindre votre serveur Plaintext.</string>
+    <string name="t_91a5d122957e">Impossible de joindre votre serveur Plaintext. Vérifiez votre connexion, puis réessayez.</string>
     <string name="t_55a5834b129d">Impossible de joindre votre serveur : la clé d’accès n’a pas été enregistrée. Réessayez quand vous serez en ligne.</string>
     <string name="t_e35c777acf50">Impossible de joindre votre serveur. Réessayez quand vous serez en ligne.</string>
     <string name="t_4b7d422b1b12">Impossible de joindre votre serveur. Vos éléments sont toujours là, et les modifications se synchroniseront à son retour.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Supprimer</string>
     <string name="t_1753c2061c67">Supprimer le compte</string>
     <string name="t_9c02b4c6ff2f">Supprimer définitivement</string>
+    <string name="t_9438458e8efd">Supprimer le lien</string>
     <string name="t_a9661e7d084d">Supprimer l’équipe</string>
     <string name="t_aa6962386145">Supprimer la clé d’accès pour {site}</string>
     <string name="t_cd01127c8e8c">Supprimer la clé d’accès pour {site} ?</string>
+    <string name="t_7e45f4b0e89d">Supprimer ce lien ?</string>
     <string name="t_7e48e97344a6">Supprimer {team} ?</string>
     <string name="t_1828a843f74a">Supprimer {title} définitivement ?</string>
     <string name="t_6ac1743ec1b5">Les éléments supprimés vont dans Suppressions récentes</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Tout le monde sur ce serveur</string>
     <string name="t_59dba69289bd">Tout, comme une personne qui peut consulter</string>
     <string name="t_a99be3da0c9d">Expiration</string>
+    <string name="t_dde25e8fde22">Expire : {date}</string>
     <string name="t_6b440cd50680">Date d’expiration</string>
     <string name="t_f3e4fadb9e37">Exporter</string>
     <string name="t_9e0307515e88">Exporter vers un fichier Bitwarden</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Elle paiera alors votre forfait. Un abonnement personnel continue jusqu’à ce que vous le résiliiez là où vous l’avez souscrit.</string>
     <string name="t_1ca7b4aa201c">Il ne voit que les noms : ne donnez donc à l’assistant que le serveur MCP de Plaintext (commande plaintext, argument mcp, avec les deux premières variables), comme ci-dessus.\n\nNe lui donnez aucun accès au shell ni aux fichiers : avec un shell, il pourrait utiliser la clé pour lire le contenu.</string>
     <string name="t_83b83cbe891b">Il s’arrête après l’élément en cours. Ce qu’il a importé jusque-là reste dans vos coffres : importer à nouveau ce fichier ajouterait donc ces éléments en double.</string>
+    <string name="t_c4ddf42058bc">Il ne s’ouvrira plus pour personne, définitivement.</string>
     <string name="t_ba954c3b8032">Il ne sert qu’une fois, pendant 7 jours, pour une personne qui découvre Plaintext : en s’inscrivant avec ce lien, elle est invitée dans votre équipe, et vous êtes vérifiés l’un pour l’autre.</string>
     <string name="t_754caa6b8157">Elle est supprimée définitivement des coffres dont vous êtes propriétaire.\n\nL’activité de chaque coffre indique que vous l’avez effacée.</string>
     <string name="t_9c685cd04efe">Il disparaît de tous les appareils, avec ses pièces jointes et son historique. Cette action est irréversible.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Clé de licence</string>
     <string name="t_2c1b95986d39">Licence accordée à</string>
     <string name="t_d0517071aa37">Lien</string>
+    <string name="t_35860051e668">Lien supprimé</string>
     <string name="t_d42e5e86a5fe">Page des liens</string>
+    <string name="t_2be4a1bdf915">Lien sans titre</string>
     <string name="t_dfe60ca92e8c">Charger plus</string>
     <string name="t_33ce417454bf">Chargement…</string>
     <string name="t_9217b30d55ad">Verrouiller maintenant</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Identifiants</string>
     <string name="t_c83d0c201562">Cherchez Mots de passe, clés d’accès et comptes dans les paramètres système, puis activez-y Plaintext.</string>
     <string name="t_595d824f5a07">Lettres minuscules, chiffres, points, tirets ou tirets bas. C’est avec ce nom que l’on partage des coffres avec vous.</string>
+    <string name="t_2cacb9081128">Créé par une ancienne version de Plaintext, donc on ne sait pas ce qu’il montre.</string>
     <string name="t_5835f188d452">Créer une équipe</string>
     <string name="t_c9d9d1a647e2">Créer plutôt un lien d’invitation</string>
     <string name="t_10c0592387a7">Créez d’abord un autre coffre à partager.\n\nVotre coffre du compte ne peut pas être partagé : il contient l’identifiant de votre compte Plaintext.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Aucun identifiant avec un code à usage unique n’est encore enregistré pour {name}. Lancez une recherche pour remplir un autre identifiant.</string>
     <string name="t_982419b33724">Aucune app de messagerie ne s’est ouverte : l’adresse et les détails ont été copiés. Collez-les dans un e-mail.</string>
     <string name="t_50224ddd712e">Sans place</string>
+    <string name="t_0ebedf366f8e">Aucun lien de partage n’est ouvert pour le moment. Pour en créer un, ouvrez un élément et choisissez Partager.</string>
     <string name="t_7199f93c9cd9">Aucun coffre</string>
     <string name="t_26b6d7858054">Personne n’a encore de compte sur ce serveur : le vôtre en devient donc l’administrateur.</string>
     <string name="t_7f5db066a3e9">Aucun des comptes déjà présents sur ce téléphone n’était déverrouillé quand vous avez ajouté celui-ci : il s’ouvre donc avec son mot de passe jusqu’à ce que l’un d’eux soit déverrouillé en même temps que lui. Ensuite, il s’ouvre comme les autres.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Clé de sécurité ajoutée</string>
     <string name="t_7eb2e8a93e6b">Clés de sécurité pour se connecter</string>
     <string name="t_ce3df4d81831">Voir</string>
+    <string name="t_30b0f5b78aaa">Voir ceux que vous avez créés et les supprimer</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Vu dans {n} fuite de données</item>
         <item quantity="other">Vu dans {n} fuites de données</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Afficher le code</string>
     <string name="t_4f7efc7a19e2">Afficher le code de connexion</string>
     <string name="t_d221a0485c51">Afficher {label} en grands caractères</string>
+    <string name="t_037d382ab4ef">Montre seulement le titre</string>
+    <string name="t_fdf6a8d33d0b">Montre : {what}</string>
     <string name="t_ada2e9e96fa9">Se connecter</string>
     <string name="t_b0491da58d88">Connectez un autre appareil en scannant son code, ou affichez le vôtre</string>
     <string name="t_c466a514e1b7">Connectez-vous à votre compte</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Ce téléphone n’a pas pu stocker la clé secrète de {name}, elle n’est donc conservée que jusqu’à l’arrêt de Plaintext. Enregistrez maintenant son kit d’urgence : vous en aurez besoin pour vous reconnecter ici.</string>
     <string name="t_cfc0a43526a8">Ce téléphone ne permet pas aux apps d’activer le remplissage automatique. Cherchez Service de saisie automatique dans les paramètres système.</string>
     <string name="t_75ffd25a36bf">Aucun déverrouillage par empreinte digitale ou visage n’est configuré sur ce téléphone : vous saisirez donc votre mot de passe pour déverrouiller. Vous pourrez activer le déverrouillage biométrique plus tard dans Paramètres.</string>
+    <string name="t_89984ebce380">Ce serveur ne peut pas encore afficher la liste des liens de partage : la personne qui le gère doit le mettre à jour.</string>
     <string name="t_0de6dfa13dcd">Ce serveur ne peut pas encore afficher de code de connexion : la personne qui le gère doit le mettre à jour.</string>
     <string name="t_6034682431a9">Cette connexion est déjà terminée.</string>
     <string name="t_938f109bdb8a">Cette connexion a pris trop de temps. Déverrouillez à nouveau pour recommencer.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Votre serveur a envoyé une copie d’un coffre plus ancienne que celle que cet appareil a déjà vue : rien n’a été modifié. Contactez la personne qui gère votre serveur.</string>
     <string name="t_37b2afa68a96">La copie d’un coffre sur votre serveur ne correspond pas à ce que ses membres ont signé : rien n’a été modifié. Contactez la personne qui gère votre serveur.</string>
     <string name="t_3b4958302623">Votre session a pris fin.</string>
+    <string name="t_6b3318a9e02f">Vos liens de partage</string>
     <string name="t_ec097608b5df">Votre abonnement pour celle-ci est résilié : elle expirera sauf si son propriétaire s’abonne.</string>
     <string name="t_ab44f81632a7">Votre code de vérification</string>
     <string name="t_7afa037bb198">Vous faites maintenant partie de l’équipe {team} de {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} coffre</item>
         <item quantity="other">{n} coffres</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">{n} consultation restante</item>
+        <item quantity="other">{n} consultations restantes</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} site web ajouté</item>

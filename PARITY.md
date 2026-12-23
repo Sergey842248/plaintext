@@ -73,6 +73,7 @@ Every feature is in every app, and a release waits until each app has every feat
 | Members, remove with a new vault key | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Verify a person (fingerprints, QR) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: compares fingerprints, no QR. |
 | Choose what a share link shows | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `link --only password,totp`. |
+| List your share links and delete them | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `link ls` (`--urls` prints the links too), `link rm ID`. |
 | Send an item; share links | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Links open on the link page (CLI: `plaintext open`). |
 | Inbox: items and access requests | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `inbox`, then `agent access` / `send`. |
 | Inbox: Ask-me-first approvals | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The CLI: `plaintext inbox`, `--allow` and `--turn-down`. The web app counts them in the tab's title instead of a desktop notification. Windows notifies from its notification-area icon, and Android and the Apple apps once they may post notifications (iPhone and iPad only while Plaintext is open: iOS pauses it in the background; iOS asks once, so where the icon's badge was allowed before, notifications are turned on in its Settings). |

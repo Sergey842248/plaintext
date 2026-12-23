@@ -65,6 +65,8 @@ const MAX_KEYRING: usize = 16 * MAX_BLOB;
 const MAX_MEMBERS: usize = 1000;
 /// Largest inbox response; the rest waits until these are deleted.
 const INBOX_BYTES: usize = 32 << 20;
+/// Largest list of the caller's links.
+const LINKS_BYTES: usize = 4 << 20;
 
 /// Request body limits. Most requests are small; the larger ones need a session,
 /// which is checked before the body is read.
@@ -349,6 +351,14 @@ pub fn open_db(path: &str) -> rusqlite::Result<Connection> {
     if !has_col(&c, "accounts", "campaign")? {
         c.execute_batch("ALTER TABLE accounts ADD COLUMN campaign TEXT;")?;
     }
+    // What a creator's list of links shows (`list_links`): when it was made and its sealed note, NULL for links from
+    // before.
+    if !has_col(&c, "links", "note")? {
+        c.execute_batch("BEGIN; ALTER TABLE links ADD COLUMN created INTEGER; ALTER TABLE links ADD COLUMN note BLOB; COMMIT;")?;
+    }
+    // `LIST_LINKS`' order and all it reads, note included: in the table that comes after the sealed item, up to a
+    // mebibyte to walk past. It stands in for the older index on the creator alone, too.
+    c.execute_batch("CREATE INDEX IF NOT EXISTS links_list ON links(creator, created DESC, expires DESC, id, views_left, note); DROP INDEX IF EXISTS links_creator;")?;
     // Visits to getplaintext.org, as bare counters of how far each got (`count`); nothing about anyone. The stats
     // look up each account's Stripe customer.
     c.execute_batch(
@@ -1083,7 +1093,7 @@ fn app(db: Connection, cfg: Config) -> Router {
         .route("/v1/approvals/{id}", post(answer_approval))
         .route("/v1/messages", get(inbox).post(send_message.layer(big(BLOB_BODY, None))))
         .route("/v1/messages/{id}", axum::routing::delete(delete_message))
-        .route("/v1/links", post(create_link.layer(big(BLOB_BODY, None))))
+        .route("/v1/links", get(list_links).post(create_link.layer(big(BLOB_BODY, None))))
         // HEAD would otherwise run the GET handler and use up a view.
         .route("/v1/links/{id}", get(open_link).head(|| async { StatusCode::METHOD_NOT_ALLOWED }).delete(delete_link))
         .route("/health", get(|| async { "ok" }))
@@ -3795,7 +3805,7 @@ fn usage_sql() -> String {
                      WHERE v.creator = ?1 AND (r.counted OR r.version = v.roster_version))
                   + (SELECT COALESCE(SUM(octet_length(m.signed) + COALESCE(length(m.sealed), 0)), 0) FROM manifests m JOIN vaults v ON v.id = m.vault_id
                      WHERE v.creator = ?1 AND (m.sealed IS NOT NULL OR m.counter = v.counter))
-                  + (SELECT COALESCE(SUM(length(blob)), 0) FROM links WHERE {})
+                  + (SELECT COALESCE(SUM(length(blob) + COALESCE(length(note), 0)), 0) FROM links WHERE {})
                   + (SELECT COALESCE(SUM(octet_length(signed)), 0) FROM messages WHERE {})
                   + (SELECT COALESCE(SUM(IIF(kind = 'agent', length(keyring) + COALESCE(length(keyring_prev), 0) + octet_length(identity) + length(account_key), MAX(length(keyring) - {FREE_KEYRING}, 0))), 0)
                      FROM accounts WHERE {})",
@@ -5195,6 +5205,9 @@ async fn create_link(
     Json(l): Json<NewLink>,
 ) -> R<StatusCode> {
     check_blob(&l.blob)?;
+    if let Some(n) = &l.note {
+        check_size(n, MAX_LINK_NOTE)?;
+    }
     let mut db = lock(&db);
     let c = caller(&db, &h)?;
     if l.expires <= now() || l.expires > now() + 30 * 86400 {
@@ -5203,13 +5216,44 @@ async fn create_link(
     let tx = db.transaction().map_err(db_err)?;
     within_quota(&tx, &cfg, Some(&c.payer), || {
         tx.execute(
-            "INSERT INTO links(id, creator, blob, expires, views_left) VALUES(?,?,?,?,?)",
-            params![&l.id.0[..], c.username, l.blob.0, l.expires, l.max_views],
+            "INSERT INTO links(id, creator, blob, expires, views_left, created, note) VALUES(?,?,?,?,?,?,?)",
+            params![&l.id.0[..], c.username, l.blob.0, l.expires, l.max_views, now(), l.note.as_ref().map(|n| &n.0)],
         )
         .map_err(|_| (StatusCode::CONFLICT, "link exists"))
     })?;
     tx.commit().map_err(db_err)?;
     Ok(StatusCode::CREATED)
+}
+
+/// The creator's (`?1`) links that open at `?2`, newest first, those from before `created` last: read off `links_list`
+/// alone, so an account full of links can't make the server sort them or read what they share.
+const LIST_LINKS: &str = "SELECT id, created, expires, views_left, note FROM links WHERE creator = ?1 AND expires > ?2 AND views_left IS NOT 0
+     ORDER BY created DESC, expires DESC, id";
+
+/// The caller's own links that still open, newest first; nobody else's, not even an agent's of theirs.
+async fn list_links(State(db): State<Db>, h: HeaderMap) -> R<Json<Vec<LinkInfo>>> {
+    let db = lock(&db);
+    let c = caller(&db, &h)?;
+    let mut st = db.prepare(LIST_LINKS).map_err(db_err)?;
+    let mut rows = st.query(params![c.username, now()]).map_err(db_err)?;
+    // At most this much (thousands of links): once some are deleted or expire, the next fetch gets the rest.
+    let (mut list, mut size) = (Vec::new(), 0);
+    while let Some(r) = rows.next().map_err(db_err)? {
+        let id: Vec<u8> = r.get(0).map_err(db_err)?;
+        let note: Option<Vec<u8>> = r.get(4).map_err(db_err)?;
+        size += 200 + note.as_ref().map_or(0, Vec::len);
+        if size > LINKS_BYTES {
+            break;
+        }
+        list.push(LinkInfo {
+            id: Hex(id.try_into().map_err(|_| db_err("link id"))?),
+            created: r.get(1).map_err(db_err)?,
+            expires: r.get(2).map_err(db_err)?,
+            views_left: r.get(3).map_err(db_err)?,
+            note: note.map(B64),
+        });
+    }
+    Ok(Json(list))
 }
 
 /// Public: anyone with the link may fetch the sealed blob (the key is in the
@@ -5916,6 +5960,29 @@ mod tests {
             let db = super::open_db(path.to_str().unwrap()).unwrap();
             let got: (bool, String) = db.query_row("SELECT direct_keys, (SELECT ip FROM pending_logins) FROM accounts", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
             assert_eq!(got, (false, String::new()));
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// Links from before the creators' lists get the columns and keep working.
+    #[test]
+    fn link_columns_migration() {
+        let path = super::testdir::dir().join(format!("plaintext-migrate-links-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let old = super::open_db(path.to_str().unwrap()).unwrap();
+        old.execute_batch(
+            "DROP INDEX links_list; ALTER TABLE links DROP COLUMN created; ALTER TABLE links DROP COLUMN note;
+             INSERT INTO links(id, creator, blob, expires, views_left) VALUES (x'01', 'alice', x'02', 9, 3);",
+        )
+        .unwrap();
+        drop(old);
+        for _ in 0..2 {
+            let db = super::open_db(path.to_str().unwrap()).unwrap();
+            let got: (i64, Option<i64>, Option<Vec<u8>>) = db.query_row("SELECT views_left, created, note FROM links", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap();
+            assert_eq!(got, (3, None, None));
+            // Listing them reads the index alone and sorts nothing.
+            let plan: Vec<String> = db.prepare(&format!("EXPLAIN QUERY PLAN {}", super::LIST_LINKS)).unwrap().query_map(["alice", "0"], |r| r.get(3)).unwrap().map(|r| r.unwrap()).collect();
+            assert!(plan.len() == 1 && plan[0].contains("COVERING INDEX links_list"), "{plan:?}");
         }
         let _ = std::fs::remove_file(&path);
     }

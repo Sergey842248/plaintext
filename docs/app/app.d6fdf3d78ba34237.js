@@ -3096,12 +3096,70 @@ function shareItem(s, it) {
     what,
     el('p', { class: 'note' }, t('Anyone with this link can see this item until it expires. The key is in the link itself, so the server can’t read it. Attachments and old passwords stay out of it.')),
     out,
+    el('button', { type: 'button', class: 'link cancel', onclick: () => (d.close(), linksSheet(s.key)) }, t('Your share links')),
     el('div', { class: 'actions' }, create, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Done'))),
   )
   link.hidden = true
   const tab = (v, label, checked) => el('label', {}, el('input', { type: 'radio', name: 'share-how', value: v, checked, onchange: () => ((person.hidden = v !== 'person'), (link.hidden = v !== 'link'), err.replaceChildren()) }), label)
   const d = sheet(t('Share “{title}”', { title: it.title || t('Untitled') }), el('div', { class: 'segmented', role: 'radiogroup', 'aria-label': t('How to share') }, tab('person', t('Send to a person'), true), tab('link', t('Create a link'), false)), person, link, err)
   f.input.focus()
+}
+
+/** The account's share links that still open (UI.md "Share links"): what each shows, and *Delete link*. */
+function linksSheet(key) {
+  const box = el('div', { class: 'stack' })
+  const err = el('p', { class: 'error', role: 'alert' })
+  const d = sheet(t('Share links'), box, err, el('div', { class: 'actions' }, el('button', { type: 'button', class: 'cancel', onclick: () => d.close() }, t('Done'))))
+  const draw = (list) => {
+    if (!list.length) return box.replaceChildren(el('p', { class: 'note' }, t('No share links are open right now. To make one, open an item and choose Share.')))
+    const row = (l, i) => {
+      const title = `share-link-${i}`
+      const remove = el('button', { type: 'button', class: 'danger', 'aria-describedby': title }, icon('trash-2'), t('Delete link'))
+      remove.onclick = async () => {
+        if (!(await ask2(t('Delete this link?'), t('It stops opening for everyone who has it, for good.'), t('Delete link'), true)) || !d.isConnected) return
+        // One at a time, as each redraws the list.
+        const others = [...box.querySelectorAll('button.danger')].filter((b) => b !== remove)
+        for (const b of others) b.disabled = true
+        busy(remove, true)
+        d.hold(true)
+        err.textContent = ''
+        try {
+          await ask('deleteLink', { key, id: l.id })
+          // Off the list only once the server says it's gone.
+          draw((list = list.filter((x) => x !== l)))
+          box.querySelector('button')?.focus()
+          say(t('Link deleted'))
+        } catch (x) {
+          err.textContent = explain(x)
+          busy(remove, false)
+          for (const b of others) b.disabled = false
+        } finally {
+          d.hold(false)
+        }
+      }
+      const shows = l.title == null ? t('Made by an older version of Plaintext, so what it shows is unknown.') : l.shows.length ? t('Shows {what}', { what: l.shows.map((s) => (s ? t(s) : t('Field'))).join(', ') }) : t('Shows only the title')
+      return el(
+        'li',
+        {},
+        el('strong', { id: title, dir: 'auto' }, l.title == null ? t('Link without a title') : l.title || t('Untitled')),
+        el('span', { class: 'note' }, shows),
+        el('span', { class: 'note' }, [t('Expires {date}', { date: date(l.expires * 1000) }), l.views_left != null && t('{n} views left', { n: l.views_left })].filter(Boolean).join(' · ')),
+        el('div', { class: 'actions' }, l.url && el('button', { type: 'button', 'aria-describedby': title, onclick: () => copy(l.url) }, icon('copy'), t('Copy link')), remove),
+      )
+    }
+    box.replaceChildren(el('p', { class: 'note' }, t('Anyone who has one of these links can open it. Delete a link, and it stops opening.')), el('ul', { class: 'share-links' }, list.map(row)))
+  }
+  const load = async () => {
+    err.textContent = ''
+    box.replaceChildren(el('p', { class: 'note' }, t('Loading…')))
+    try {
+      draw(await ask('links', { key }))
+    } catch (x) {
+      err.textContent = explain(x)
+      box.replaceChildren(el('button', { type: 'button', onclick: load }, t('Try again')))
+    }
+  }
+  load()
 }
 
 // ---------- Inbox (UI.md "Inbox") ----------
@@ -3857,6 +3915,9 @@ function accountPage(key) {
       signinKeys,
       el('h3', {}, t('Devices')),
       devices,
+      el('h3', {}, t('Share links')),
+      el('p', { class: 'note' }, t('See the ones you made, and delete them')),
+      el('button', { type: 'button', onclick: () => linksSheet(a.key) }, icon('link'), t('Your share links')),
       team,
       el('h3', {}, t('Your fingerprint')),
       mine,

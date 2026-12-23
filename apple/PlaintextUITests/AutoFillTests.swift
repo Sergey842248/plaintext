@@ -284,7 +284,7 @@ final class AutoFillTests: XCTestCase {
     }
 
     /// A share link's fields (LINK=1), on iPhone and iPad: all on to begin with, nothing to create with none on, and a
-    /// link made with one left out.
+    /// link made with one left out, then listed under Your share links and deleted there.
     func testShareLinkFields() throws {
         try signIn(autoFill: false)
         wait(app.staticTexts["Local site"]).tap()
@@ -304,6 +304,21 @@ final class AutoFillTests: XCTestCase {
         create.tap()
         _ = wait(app.buttons["Copy link"], 30)
         shot("link-made")
+        // It's in the account's list, with what it shows, until it's deleted there.
+        app.buttons["Done"].tap()
+        if !share.waitForExistence(timeout: 5) { wait(app.buttons["More actions"].firstMatch).tap() }
+        wait(share).tap()
+        wait(app.buttons["Create a link"]).tap()
+        let mine = app.buttons["Your share links"]
+        for _ in 0..<6 where !(mine.exists && mine.isHittable) { app.swipeUp() }
+        mine.tap()
+        _ = wait(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Local site' AND label CONTAINS 'Shows Password'")).firstMatch)
+        shot("links")
+        app.buttons["Delete link"].tap()
+        let sure = app.sheets.buttons["Delete link"]
+        if sure.waitForExistence(timeout: 3) { sure.tap() } else { app.buttons.matching(identifier: "Delete link").allElementsBoundByIndex.last?.tap() }
+        _ = wait(app.staticTexts["No share links are open right now. To make one, open an item and choose Share."])
+        shot("links-deleted")
     }
 
     /// Send feedback (FEEDBACK=1), on iPhone and iPad: from first run and the item list's toolbar (and the iPad's sidebar).

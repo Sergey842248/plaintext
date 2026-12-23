@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Ein anderes Gerät hat diesen Tresor laufend geändert. Er geht bei einer späteren Synchronisierung an den Server.</string>
     <string name="t_700de107742f">Noch eins</string>
     <string name="t_808fd3466098">Jeder deiner Sicherheitsschlüssel reicht zum Anmelden, ein an einem sicheren Ort aufbewahrter Ersatz deckt also einen verlorenen ab. Deine Wiederherstellungscodes bleiben gleich.</string>
+    <string name="t_4469891fa074">Alle, die einen dieser Links haben, können ihn öffnen. Lösche einen Link, und er lässt sich nicht mehr öffnen.</string>
     <string name="t_00be99d2cc90">Alle mit diesem Link können diesen Eintrag sehen, bis er abläuft.</string>
     <string name="t_ac6f56a4ad5a">Alle mit diesem Link können diesen Eintrag sehen, bis er abläuft. Der Schlüssel steckt im Link selbst, deshalb kann der Server den Eintrag nicht lesen.</string>
     <string name="t_97a628ce7f6e">Stattdessen auf der Seite meines Servers freigeben</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Dieser Server ist nicht erreichbar. Prüfe die Adresse und füge http:// hinzu, wenn er kein https verwendet.</string>
     <string name="t_0405efdb34ad">Server nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.</string>
     <string name="t_856a36f8389a">Dein Plaintext-Server ist nicht erreichbar.</string>
+    <string name="t_91a5d122957e">Dein Plaintext-Server ist nicht erreichbar. Prüfe deine Verbindung und versuch es dann noch einmal.</string>
     <string name="t_55a5834b129d">Dein Server war nicht erreichbar, deshalb wurde der Passkey nicht gespeichert. Versuch es noch einmal, wenn du online bist.</string>
     <string name="t_e35c777acf50">Dein Server war nicht erreichbar. Versuch es noch einmal, wenn du online bist.</string>
     <string name="t_4b7d422b1b12">Dein Server war nicht erreichbar. Deine Einträge sind weiterhin hier, und Änderungen werden synchronisiert, sobald er wieder da ist.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Löschen</string>
     <string name="t_1753c2061c67">Konto löschen</string>
     <string name="t_9c02b4c6ff2f">Endgültig löschen</string>
+    <string name="t_9438458e8efd">Link löschen</string>
     <string name="t_a9661e7d084d">Team löschen</string>
     <string name="t_aa6962386145">Passkey für {site} löschen</string>
     <string name="t_cd01127c8e8c">Passkey für {site} löschen?</string>
+    <string name="t_7e45f4b0e89d">Diesen Link löschen?</string>
     <string name="t_7e48e97344a6">{team} löschen?</string>
     <string name="t_1828a843f74a">{title} endgültig löschen?</string>
     <string name="t_6ac1743ec1b5">Gelöschte Einträge kommen in „Zuletzt gelöscht“</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Alle auf diesem Server</string>
     <string name="t_59dba69289bd">Alles, wie jemand, der ansehen kann</string>
     <string name="t_a99be3da0c9d">Läuft ab</string>
+    <string name="t_dde25e8fde22">Läuft ab: {date}</string>
     <string name="t_6b440cd50680">Ablaufdatum</string>
     <string name="t_f3e4fadb9e37">Exportieren</string>
     <string name="t_9e0307515e88">In eine Bitwarden-Datei exportieren</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Es bezahlt dann deinen Tarif. Ein eigenes Abo läuft weiter, bis du es dort kündigst, wo du es abgeschlossen hast.</string>
     <string name="t_1ca7b4aa201c">Er sieht nur Namen, gib dem Assistenten also nur den MCP-Server von Plaintext (Befehl plaintext, Argument mcp, mit den ersten beiden Variablen), wie oben.\n\nGib ihm keinen Shell- oder Dateizugriff: Mit einer Shell könnte er den Schlüssel nutzen, um Inhalte zu lesen.</string>
     <string name="t_83b83cbe891b">Er stoppt nach dem aktuellen Eintrag. Was bis dahin importiert wurde, bleibt in deinen Tresoren, deshalb würde ein erneuter Import dieser Datei diese Einträge doppelt hinzufügen.</string>
+    <string name="t_c4ddf42058bc">Er lässt sich dann von niemandem mehr öffnen, der ihn hat, und zwar endgültig.</string>
     <string name="t_ba954c3b8032">Er funktioniert einmal, 7 Tage lang, für jemanden, der neu bei Plaintext ist: Wer sich damit registriert, wird in dein Team eingeladen, und ihr seid gegenseitig verifiziert.</string>
     <string name="t_754caa6b8157">Sie wird aus den Tresoren, die dir gehören, endgültig gelöscht.\n\nDie Aktivität jedes Tresors vermerkt, dass du sie gelöscht hast.</string>
     <string name="t_9c685cd04efe">Er verschwindet von allen Geräten, samt Anhängen und Verlauf. Das lässt sich nicht rückgängig machen.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Lizenzschlüssel</string>
     <string name="t_2c1b95986d39">Lizenziert für</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Link gelöscht</string>
     <string name="t_d42e5e86a5fe">Link-Seite</string>
+    <string name="t_2be4a1bdf915">Link ohne Titel</string>
     <string name="t_dfe60ca92e8c">Mehr laden</string>
     <string name="t_33ce417454bf">Wird geladen…</string>
     <string name="t_9217b30d55ad">Jetzt sperren</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Logins</string>
     <string name="t_c83d0c201562">Suche in den Systemeinstellungen nach „Passwörter, Passkeys und Konten“ und schalte dort Plaintext ein.</string>
     <string name="t_595d824f5a07">Kleinbuchstaben, Ziffern, Punkte, Bindestriche oder Unterstriche. Unter diesem Namen teilen andere Tresore mit dir.</string>
+    <string name="t_2cacb9081128">Von einer älteren Version von Plaintext erstellt, daher ist unbekannt, was er zeigt.</string>
     <string name="t_5835f188d452">Team erstellen</string>
     <string name="t_c9d9d1a647e2">Stattdessen Einladungslink erstellen</string>
     <string name="t_10c0592387a7">Erstelle zuerst einen weiteren Tresor zum Teilen.\n\nDein Konto-Tresor kann nicht geteilt werden: Er enthält das Login für dein Plaintext-Konto.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Für {name} ist noch kein Login mit Einmalcode gespeichert. Suche, um ein anderes Login auszufüllen.</string>
     <string name="t_982419b33724">Es hat sich keine Mail-App geöffnet, deshalb wurden Adresse und Details kopiert: Füge sie in eine E-Mail ein.</string>
     <string name="t_50224ddd712e">Kein Platz</string>
+    <string name="t_0ebedf366f8e">Gerade sind keine Freigabelinks offen. Um einen zu erstellen, öffne einen Eintrag und wähle „Teilen“.</string>
     <string name="t_7199f93c9cd9">Keine Tresore</string>
     <string name="t_26b6d7858054">Auf diesem Server hat noch niemand ein Konto, deshalb wird deins zum Admin.</string>
     <string name="t_7f5db066a3e9">Als du dieses Konto hinzugefügt hast, war keines der Konten entsperrt, die schon auf diesem Handy sind. Deshalb öffnet es sich mit seinem Passwort, bis eines davon zusammen mit ihm entsperrt wird. Danach öffnet es sich wie die anderen.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Sicherheitsschlüssel hinzugefügt</string>
     <string name="t_7eb2e8a93e6b">Sicherheitsschlüssel zum Anmelden</string>
     <string name="t_ce3df4d81831">Sehen</string>
+    <string name="t_30b0f5b78aaa">Deine erstellten Links ansehen und löschen</string>
     <plurals name="t_364324c91871">
         <item quantity="one">In {n} Datenleck gefunden</item>
         <item quantity="other">In {n} Datenlecks gefunden</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Code anzeigen</string>
     <string name="t_4f7efc7a19e2">Anmeldecode anzeigen</string>
     <string name="t_d221a0485c51">{label} in großer Schrift anzeigen</string>
+    <string name="t_037d382ab4ef">Zeigt nur den Titel</string>
+    <string name="t_fdf6a8d33d0b">Zeigt: {what}</string>
     <string name="t_ada2e9e96fa9">Anmelden</string>
     <string name="t_b0491da58d88">Melde ein anderes Gerät an, indem du seinen Code scannst, oder zeig deinen an</string>
     <string name="t_c466a514e1b7">Bei deinem Konto anmelden</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Dieses Handy konnte den Geheimschlüssel von {name} nicht speichern, deshalb wird er nur aufbewahrt, bis Plaintext beendet wird. Sichere jetzt das zugehörige Notfall-Kit: Du brauchst es, um dich hier erneut anzumelden.</string>
     <string name="t_cfc0a43526a8">Auf diesem Handy können Apps das automatische Ausfüllen nicht einschalten. Suche in den Systemeinstellungen nach „Autofill-Service“.</string>
     <string name="t_75ffd25a36bf">Auf diesem Handy ist kein Entsperren per Fingerabdruck oder Gesicht eingerichtet, deshalb gibst du zum Entsperren dein Passwort ein. Du kannst das biometrische Entsperren später in den Einstellungen einschalten.</string>
+    <string name="t_89984ebce380">Dieser Server kann Freigabelinks noch nicht auflisten: Wer ihn betreibt, muss ihn aktualisieren.</string>
     <string name="t_0de6dfa13dcd">Dieser Server kann noch keinen Anmeldecode anzeigen: Wer ihn betreibt, muss ihn aktualisieren.</string>
     <string name="t_6034682431a9">Diese Anmeldung ist bereits abgeschlossen.</string>
     <string name="t_938f109bdb8a">Diese Anmeldung hat zu lange gedauert. Entsperre erneut, um noch einmal anzufangen.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Dein Server hat eine ältere Kopie eines Tresors gesendet, als dieses Gerät bereits kannte, deshalb wurde nichts geändert. Wende dich an die Person, die deinen Server betreibt.</string>
     <string name="t_37b2afa68a96">Die Kopie eines Tresors auf deinem Server stimmt nicht mit dem überein, was seine Mitglieder signiert haben, deshalb wurde nichts geändert. Wende dich an die Person, die deinen Server betreibt.</string>
     <string name="t_3b4958302623">Deine Sitzung ist beendet.</string>
+    <string name="t_6b3318a9e02f">Deine Freigabelinks</string>
     <string name="t_ec097608b5df">Dein Abo dafür ist gekündigt, es läuft also aus, sofern der Eigentümer kein Abo abschließt.</string>
     <string name="t_ab44f81632a7">Dein Verifizierungscode</string>
     <string name="t_7afa037bb198">Du bist jetzt im Team {team} von {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} Tresor</item>
         <item quantity="other">{n} Tresore</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">noch {n} Aufruf</item>
+        <item quantity="other">noch {n} Aufrufe</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} Website hinzugefügt</item>

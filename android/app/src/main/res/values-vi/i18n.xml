@@ -71,6 +71,7 @@
     <string name="t_3977be67f0d4">Một thiết bị khác liên tục thay đổi kho này. Dữ liệu sẽ được gửi lên máy chủ ở lần đồng bộ sau.</string>
     <string name="t_700de107742f">Tạo cái khác</string>
     <string name="t_808fd3466098">Bất kỳ khóa bảo mật nào của bạn cũng đăng nhập được, nên một khóa dự phòng cất ở nơi an toàn sẽ thay thế khi mất khóa. Mã khôi phục của bạn vẫn giữ nguyên.</string>
+    <string name="t_4469891fa074">Bất kỳ ai có một trong các liên kết này đều mở được liên kết đó. Khi bạn xóa một liên kết, liên kết đó sẽ không mở được nữa.</string>
     <string name="t_00be99d2cc90">Bất kỳ ai có liên kết này đều xem được mục này cho đến khi liên kết hết hạn.</string>
     <string name="t_ac6f56a4ad5a">Bất kỳ ai có liên kết này đều xem được mục này cho đến khi liên kết hết hạn. Khóa nằm ngay trong liên kết, nên máy chủ không đọc được mục.</string>
     <string name="t_97a628ce7f6e">Phê duyệt trên trang của máy chủ</string>
@@ -158,6 +159,7 @@
     <string name="t_064070ee673e">Không kết nối được máy chủ đó. Hãy kiểm tra địa chỉ, và thêm http:// nếu máy chủ không dùng https.</string>
     <string name="t_0405efdb34ad">Không kết nối được máy chủ. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="t_856a36f8389a">Không kết nối được máy chủ Plaintext của bạn.</string>
+    <string name="t_91a5d122957e">Không kết nối được máy chủ Plaintext của bạn. Hãy kiểm tra kết nối, rồi thử lại.</string>
     <string name="t_55a5834b129d">Không kết nối được máy chủ của bạn, nên khóa truy cập chưa được lưu. Hãy thử lại khi bạn có mạng.</string>
     <string name="t_e35c777acf50">Không kết nối được máy chủ của bạn. Hãy thử lại khi bạn có mạng.</string>
     <string name="t_4b7d422b1b12">Không kết nối được máy chủ của bạn. Các mục của bạn vẫn ở đây, và thay đổi sẽ được đồng bộ khi máy chủ hoạt động trở lại.</string>
@@ -197,9 +199,11 @@
     <string name="t_f6fdbe48dc54">Xóa</string>
     <string name="t_1753c2061c67">Xóa tài khoản</string>
     <string name="t_9c02b4c6ff2f">Xóa vĩnh viễn</string>
+    <string name="t_9438458e8efd">Xóa liên kết</string>
     <string name="t_a9661e7d084d">Xóa nhóm</string>
     <string name="t_aa6962386145">Xóa khóa truy cập cho {site}</string>
     <string name="t_cd01127c8e8c">Xóa khóa truy cập cho {site}?</string>
+    <string name="t_7e45f4b0e89d">Xóa liên kết này?</string>
     <string name="t_7e48e97344a6">Xóa {team}?</string>
     <string name="t_1828a843f74a">Xóa vĩnh viễn {title}?</string>
     <string name="t_6ac1743ec1b5">Mục đã xóa chuyển vào Đã xóa gần đây</string>
@@ -243,6 +247,7 @@
     <string name="t_57010e2e5885">Mọi người trên máy chủ này</string>
     <string name="t_59dba69289bd">Mọi thứ, như người có quyền xem</string>
     <string name="t_a99be3da0c9d">Hết hạn</string>
+    <string name="t_dde25e8fde22">Hết hạn: {date}</string>
     <string name="t_6b440cd50680">Ngày hết hạn</string>
     <string name="t_f3e4fadb9e37">Xuất</string>
     <string name="t_9e0307515e88">Xuất ra tệp Bitwarden</string>
@@ -349,6 +354,7 @@
     <string name="t_a6fa2a9d7b6e">Khi đó nhóm sẽ chi trả gói của bạn. Gói đăng ký riêng của bạn vẫn tiếp tục cho đến khi bạn hủy nó ở nơi đã mua.</string>
     <string name="t_1ca7b4aa201c">Tác nhân chỉ xem tên, nên chỉ cấp cho trợ lý máy chủ MCP của Plaintext (lệnh plaintext, đối số mcp, cùng hai biến đầu tiên), như ở trên.\n\nĐừng cấp quyền truy cập shell hay tệp: có shell, trợ lý có thể dùng khóa của tác nhân để đọc nội dung.</string>
     <string name="t_83b83cbe891b">Việc nhập sẽ dừng sau mục đang xử lý. Những gì đã nhập đến lúc đó vẫn ở trong kho của bạn, nên nhập lại tệp này sẽ thêm các mục đó hai lần.</string>
+    <string name="t_c4ddf42058bc">Không ai có liên kết này mở được nó nữa, vĩnh viễn.</string>
     <string name="t_ba954c3b8032">Liên kết dùng được một lần, trong 7 ngày, cho người mới dùng Plaintext: đăng ký bằng liên kết này sẽ mời họ vào nhóm của bạn, và xác minh hai người với nhau.</string>
     <string name="t_754caa6b8157">Hoạt động sẽ bị xóa vĩnh viễn khỏi các kho bạn sở hữu.\n\nHoạt động của mỗi kho sẽ ghi lại việc bạn đã xóa.</string>
     <string name="t_9c685cd04efe">Mục sẽ biến mất khỏi mọi thiết bị, cùng tệp đính kèm và lịch sử. Không thể hoàn tác thao tác này.</string>
@@ -403,7 +409,9 @@
     <string name="t_f0bd1434fc27">Khóa giấy phép</string>
     <string name="t_2c1b95986d39">Cấp phép cho</string>
     <string name="t_d0517071aa37">Liên kết</string>
+    <string name="t_35860051e668">Đã xóa liên kết</string>
     <string name="t_d42e5e86a5fe">Trang liên kết</string>
+    <string name="t_2be4a1bdf915">Liên kết không có tiêu đề</string>
     <string name="t_dfe60ca92e8c">Tải thêm</string>
     <string name="t_33ce417454bf">Đang tải…</string>
     <string name="t_9217b30d55ad">Khóa ngay</string>
@@ -413,6 +421,7 @@
     <string name="t_9a11f6c8d302">Thông tin đăng nhập</string>
     <string name="t_c83d0c201562">Hãy tìm Mật khẩu, khóa truy cập và tài khoản trong phần cài đặt hệ thống, rồi bật Plaintext ở đó.</string>
     <string name="t_595d824f5a07">Chữ thường, chữ số, dấu chấm, gạch ngang hoặc gạch dưới. Mọi người chia sẻ kho với bạn qua tên này.</string>
+    <string name="t_2cacb9081128">Được tạo bằng phiên bản Plaintext cũ hơn nên không rõ liên kết hiển thị những gì.</string>
     <string name="t_5835f188d452">Tạo nhóm</string>
     <string name="t_c9d9d1a647e2">Tạo liên kết mời</string>
     <string name="t_10c0592387a7">Hãy tạo một kho khác để chia sẻ trước.\n\nKho tài khoản không thể chia sẻ: kho này chứa thông tin đăng nhập cho tài khoản Plaintext của bạn.</string>
@@ -473,6 +482,7 @@
     <string name="t_4eeecae294d4">Chưa có thông tin đăng nhập nào kèm mã dùng một lần được lưu cho {name}. Hãy tìm để điền một thông tin đăng nhập khác.</string>
     <string name="t_982419b33724">Không có ứng dụng thư nào mở ra, nên địa chỉ và thông tin chi tiết đã được sao chép: hãy dán vào email.</string>
     <string name="t_50224ddd712e">Không có chỗ</string>
+    <string name="t_0ebedf366f8e">Hiện không có liên kết chia sẻ nào đang mở. Để tạo liên kết, hãy mở một mục rồi chọn Chia sẻ.</string>
     <string name="t_7199f93c9cd9">Không có kho</string>
     <string name="t_26b6d7858054">Chưa ai có tài khoản trên máy chủ này, nên tài khoản của bạn sẽ là quản trị viên.</string>
     <string name="t_7f5db066a3e9">Khi bạn thêm tài khoản này, không tài khoản nào có sẵn trên điện thoại đang được mở khóa, nên tài khoản này sẽ mở bằng mật khẩu riêng cho đến khi một trong số chúng được mở khóa cùng lúc với nó. Sau đó, tài khoản này sẽ mở giống như các tài khoản khác.</string>
@@ -685,6 +695,7 @@
     <string name="t_1ee813270cdb">Đã thêm khóa bảo mật</string>
     <string name="t_7eb2e8a93e6b">Khóa bảo mật để đăng nhập</string>
     <string name="t_ce3df4d81831">Xem</string>
+    <string name="t_30b0f5b78aaa">Xem các liên kết bạn đã tạo và xóa chúng</string>
     <plurals name="t_364324c91871">
         <item quantity="other">Xuất hiện trong {n} vụ rò rỉ dữ liệu</item>
     </plurals>
@@ -727,6 +738,8 @@
     <string name="t_ec2cd05235df">Hiện mã</string>
     <string name="t_4f7efc7a19e2">Hiện mã đăng nhập</string>
     <string name="t_d221a0485c51">Hiện {label} bằng chữ lớn</string>
+    <string name="t_037d382ab4ef">Chỉ hiển thị tiêu đề</string>
+    <string name="t_fdf6a8d33d0b">Hiển thị: {what}</string>
     <string name="t_ada2e9e96fa9">Đăng nhập</string>
     <string name="t_b0491da58d88">Đăng nhập thiết bị khác bằng cách quét mã của thiết bị đó, hoặc hiện mã của bạn</string>
     <string name="t_c466a514e1b7">Đăng nhập vào tài khoản của bạn</string>
@@ -915,6 +928,7 @@
     <string name="t_694da9ab3b5c">Điện thoại này không lưu trữ được khóa bí mật của {name}, nên khóa bí mật chỉ được giữ cho đến khi Plaintext ngừng chạy. Hãy lưu bộ khẩn cấp của tài khoản ngay: bạn sẽ cần nó để đăng nhập lại ở đây.</string>
     <string name="t_cfc0a43526a8">Điện thoại này không cho phép ứng dụng bật tự động điền. Hãy tìm Dịch vụ tự động điền trong phần cài đặt hệ thống.</string>
     <string name="t_75ffd25a36bf">Điện thoại này chưa thiết lập mở khóa bằng vân tay hoặc khuôn mặt, nên bạn sẽ nhập mật khẩu để mở khóa. Bạn có thể bật mở khóa bằng sinh trắc học sau trong Cài đặt.</string>
+    <string name="t_89984ebce380">Máy chủ này chưa thể liệt kê liên kết chia sẻ: người vận hành cần cập nhật máy chủ.</string>
     <string name="t_0de6dfa13dcd">Máy chủ này chưa thể hiện mã đăng nhập: người vận hành cần cập nhật máy chủ.</string>
     <string name="t_6034682431a9">Lần đăng nhập này đã hoàn tất.</string>
     <string name="t_938f109bdb8a">Lần đăng nhập này mất quá nhiều thời gian. Hãy mở khóa lại để bắt đầu lại.</string>
@@ -1057,6 +1071,7 @@
     <string name="t_0e85bfbd41a0">Máy chủ của bạn đã gửi một bản sao kho cũ hơn bản thiết bị này đã thấy, nên không có gì bị thay đổi. Hãy liên hệ người vận hành máy chủ của bạn.</string>
     <string name="t_37b2afa68a96">Bản sao kho trên máy chủ của bạn không khớp với những gì các thành viên đã ký, nên không có gì bị thay đổi. Hãy liên hệ người vận hành máy chủ của bạn.</string>
     <string name="t_3b4958302623">Phiên của bạn đã kết thúc.</string>
+    <string name="t_6b3318a9e02f">Liên kết chia sẻ của bạn</string>
     <string name="t_ec097608b5df">Gói đăng ký của bạn cho nhóm đã bị hủy, nên nhóm sẽ hết hạn trừ khi chủ sở hữu đăng ký.</string>
     <string name="t_ab44f81632a7">Mã xác minh của bạn</string>
     <string name="t_7afa037bb198">Giờ bạn đã ở trong nhóm {team} của {owner}.</string>
@@ -1214,6 +1229,9 @@
     </plurals>
     <plurals name="t_6fb6ce98560e">
         <item quantity="other">{n} kho</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="other">Còn {n} lượt xem</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="other">Đã thêm {n} trang web</item>

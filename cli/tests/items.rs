@@ -166,3 +166,39 @@ fn item_commands_end_to_end() {
     assert!(plan.contains("holds 2 items and 0 attachments") && plan.contains("2 items, 0 attachments → Home") && plan.contains("Nothing is imported"), "{plan}");
     assert!(find(&mut alice, &home, "Old mail").is_none());
 }
+
+/// `link ls` and `link rm`, beside `link ITEM`.
+#[test]
+fn links_listed_and_deleted() {
+    let url = server();
+    let (_, alice) = Session::signup(Http::new(&url), "alice", "correct horse", None, "test").unwrap();
+    let mut alice = alice.unwrap();
+    alice.sync().unwrap();
+    let work = alice.create_vault("Work").unwrap();
+    let all = Policy { contents: Contents::See, changes: Changes::Delete, tags: vec![], ask: false, compare: false };
+    let (key, _) = alice.new_agent_with("helper", &[(work, all)], false, None, |e| e.to_string()).unwrap();
+    assert!(ok(&url, &key, &["link", "ls"]).contains("no active share links"));
+    ok(&url, &key, &["add", "Door", "--vault", "Work", "--username", "ann", "--generate"]);
+    let link = ok(&url, &key, &["link", "Door", "--only", "username", "--views", "2"]).trim().to_string();
+    let list = ok(&url, &key, &["link", "ls"]);
+    assert!(list.contains("Door: Username") && list.contains("2 views left") && !list.contains(&link), "{list}");
+    assert!(ok(&url, &key, &["link", "ls", "--urls"]).contains(&link));
+    ok(&url, &key, &["open", &link]);
+    assert!(ok(&url, &key, &["link", "ls"]).contains("1 view left"));
+
+    let id = list.split_whitespace().next().unwrap();
+    assert!(!cli(&url, &key, &["link", "rm", "zz"]).0);
+    assert!(ok(&url, &key, &["link", "rm", &id[..12]]).contains("Deleted the link to Door"));
+    assert!(!cli(&url, &key, &["open", &link]).0, "it doesn't open any more");
+    assert!(ok(&url, &key, &["link", "rm", id]).contains("If "), "a whole id goes to the server, which never says whose it was");
+    // An option before `ls` or `rm` never shares an item that loosely matches it.
+    ok(&url, &key, &["add", "Tools", "--vault", "Work", "--generate"]);
+    ok(&url, &key, &["add", "Farm", "--vault", "Work", "--generate"]);
+    for word in ["ls", "rm"] {
+        let (fine, out) = cli(&url, &key, &["link", "--views", "1", word]);
+        assert!(!fine && out.contains(&format!("put {word} right after link")), "{out}");
+    }
+    assert!(ok(&url, &key, &["link", "ls"]).contains("no active share links"));
+    // No item, no guess; no views, no link.
+    assert!(!cli(&url, &key, &["link"]).0 && !cli(&url, &key, &["link", "Door", "--views", "0"]).0);
+}

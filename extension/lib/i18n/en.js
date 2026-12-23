@@ -168,6 +168,10 @@ export default {
 "one": "{n} vault",
 "other": "{n} vaults"
 },
+"{n} views left": {
+"one": "{n} view left",
+"other": "{n} views left"
+},
 "{n} websites added": {
 "one": "{n} website added",
 "other": "{n} websites added"

@@ -352,7 +352,41 @@ pub fn create_link(item: &Item, expires: u64, max_views: Option<u32>) -> (NewLin
     let id = Hex(random());
     let key = random_key();
     let blob = seal_json(&key, &ad("link", &[&id.0]), &item.shareable());
-    (NewLink { id, blob: B64(blob), expires, max_views }, hex::encode(&key[..]))
+    (NewLink { id, blob: B64(blob), expires, max_views, note: None }, hex::encode(&key[..]))
+}
+
+/// What a link's creator lists it by on every device of theirs: the server has only the sealed item, whose key is in
+/// the link. Sealed with the Account Key beside the link (`NewLink::note`), so it goes when the link does.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct LinkNote {
+    pub title: String,
+    /// The labels of what it shows besides the title (`SharePart::label`).
+    pub shows: Vec<String>,
+    /// The whole link, key included, to copy again.
+    pub url: String,
+}
+
+impl LinkNote {
+    /// `None` when it's over the server's limit (a giant link page address): the link then lists without a title.
+    pub fn seal(&self, account: &Account, id: &Hex) -> Option<B64> {
+        let blob = seal_json(&account.account_key, &ad("link-note", &[&account.id, &id.0]), self);
+        (blob.len() <= api::MAX_LINK_NOTE).then_some(B64(blob))
+    }
+
+    pub fn open(account: &Account, id: &Hex, note: &[u8]) -> Result<LinkNote, Error> {
+        open_json(&account.account_key, &ad("link-note", &[&account.id, &id.0]), note)
+    }
+
+    /// For a link to `item` (as it goes into the link), with room for any title and labels a person would write.
+    pub fn new(item: &Item, url: &str) -> LinkNote {
+        let cut = |s: &str, n: usize| if s.chars().count() > n { s.chars().take(n).chain(['…']).collect() } else { s.to_string() };
+        let mut shows: Vec<String> = item.share_parts().iter().map(|p| cut(&p.label, 60)).collect();
+        if shows.len() > 60 {
+            shows.truncate(60);
+            shows.push("…".into());
+        }
+        LinkNote { title: cut(&item.title, 200), shows, url: url.into() }
+    }
 }
 
 pub fn open_link(id: &Hex, blob: &[u8], fragment: &str) -> Result<Item, Error> {

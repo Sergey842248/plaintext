@@ -8,7 +8,7 @@ use crate::model::{ItemRef, Model, NEW_VAULT, account_label, date_text, day_text
 use crate::ui::{self, boxed_list, hbox, label, set_note, vbox};
 use adw::prelude::*;
 use gtk::glib;
-use plaintext_ffi::{AuditData, MemberInfo, Role};
+use plaintext_ffi::{AuditData, MemberInfo, Role, SharedLink};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -995,6 +995,15 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
         });
     }
     link.append(&create);
+    let mine = ui::button(t("Your share links"), &["flat"]);
+    mine.set_halign(gtk::Align::Center);
+    let (mw, account) = (Rc::downgrade(m), r.account.clone());
+    mine.connect_clicked(move |b| {
+        if let Some(m) = mw.upgrade() {
+            links_dialog(b, &m, &account);
+        }
+    });
+    link.append(&mine);
     link.set_visible(false);
     body.append(&link);
 
@@ -1139,4 +1148,154 @@ pub fn share_item(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, r: &ItemRef, ti
     }
     ui::focus_when_shown(&body, &to);
     d.present(Some(parent));
+}
+
+/// The account's own share links that still open (UI.md "Share links"): what each shows, and *Delete link*.
+pub fn links_dialog(parent: &impl IsA<gtk::Widget>, m: &Rc<Model>, account: &str) {
+    let body = vbox(14);
+    let d = ui::dialog(t("Share links"), 460, &body);
+    d.set_content_height(520);
+    load_links(&body, m, account);
+    d.present(Some(parent));
+}
+
+fn load_links(body: &gtk::Box, m: &Rc<Model>, account: &str) {
+    ui::clear(body);
+    body.append(&ui::skeleton(3, None));
+    let (m, account, body, e) = (m.clone(), account.to_string(), body.downgrade(), m.epoch());
+    glib::spawn_future_local(async move {
+        let a = account.clone();
+        let r = m.call(move |c| c.links(a)).await;
+        let Some(body) = body.upgrade() else { return };
+        if m.epoch() != e {
+            return;
+        }
+        ui::clear(&body);
+        match r {
+            Ok(links) => show_links(&body, &m, &account, links),
+            Err(x) => {
+                let error = ui::note("error");
+                set_note(&error, Some(&error_text(&x)));
+                body.append(&error);
+                let retry = ui::pill(t("Try again"), false);
+                let (m, b) = (m.clone(), body.downgrade());
+                retry.connect_clicked(move |_| {
+                    if let Some(b) = b.upgrade() {
+                        load_links(&b, &m, &account);
+                    }
+                });
+                body.append(&retry);
+            }
+        }
+    });
+}
+
+fn no_links(body: &gtk::Box) {
+    body.append(&label(t("No share links are open right now. To make one, open an item and choose Share."), &["muted"]));
+}
+
+fn show_links(body: &gtk::Box, m: &Rc<Model>, account: &str, links: Vec<SharedLink>) {
+    if links.is_empty() {
+        return no_links(body);
+    }
+    let intro = label(t("Anyone who has one of these links can open it. Delete a link, and it stops opening."), &["muted"]);
+    body.append(&intro);
+    // Errors show here, as the banner is behind the dialog.
+    let error = ui::note("error");
+    body.append(&error);
+    let left = Rc::new(Cell::new(links.len()));
+    for l in links {
+        let card = boxed_list();
+        let row = adw::ActionRow::new();
+        row.set_use_markup(false);
+        let title = match &l.title {
+            Some(s) if s.is_empty() => t("Untitled").to_string(),
+            Some(s) => s.clone(),
+            None => t("Link without a title").to_string(),
+        };
+        row.set_title(&title);
+        let shows = if l.title.is_none() {
+            t("Made by an older version of Plaintext, so what it shows is unknown.").to_string()
+        } else if l.shows.is_empty() {
+            t("Shows only the title").to_string()
+        } else {
+            let what = l.shows.iter().map(|s| if s.is_empty() { t("Field").to_string() } else { lookup(s) }).collect::<Vec<_>>().join(", ");
+            tf("Shows {what}", &[("what", &what)])
+        };
+        let mut when = tf("Expires {date}", &[("date", &date_text(l.expires.saturating_mul(1000)))]);
+        if let Some(n) = l.views_left {
+            when = format!("{when} · {}", tf("{n} views left", &[("n", &n)]));
+        }
+        row.set_subtitle(&format!("{shows}\n{when}"));
+        row.set_subtitle_lines(0);
+        card.append(&row);
+        let acts = hbox(8);
+        acts.set_margin_top(6);
+        acts.set_margin_bottom(6);
+        acts.set_margin_start(6);
+        if let Some(url) = l.url.clone() {
+            let copy = ui::button(t("Copy link"), &["flat"]);
+            copy.update_property(&[gtk::accessible::Property::Description(&title)]);
+            let m = m.clone();
+            // Sensitive: the link carries the item's key.
+            copy.connect_clicked(move |_| m.copy(&url, t("Link"), true));
+            acts.append(&copy);
+        }
+        let delete = ui::button(t("Delete link"), &["flat", "error"]);
+        delete.update_property(&[gtk::accessible::Property::Description(&title)]);
+        let (m, account, id, left) = (m.clone(), account.to_string(), l.id.clone(), left.clone());
+        let (cw, bw, iw, ew) = (card.downgrade(), body.downgrade(), intro.downgrade(), error.downgrade());
+        delete.connect_clicked(move |b| {
+            let (m, account, id, left, cw, bw, iw, ew, del) = (m.clone(), account.clone(), id.clone(), left.clone(), cw.clone(), bw.clone(), iw.clone(), ew.clone(), b.downgrade());
+            ui::confirm(b, t("Delete this link?"), t("It stops opening for everyone who has it, for good."), t("Delete link"), move || {
+                let Some(b) = del.upgrade() else { return };
+                ui::busy(&b, t("Deleting"));
+                if let Some(e) = ew.upgrade() {
+                    set_note(&e, None);
+                }
+                let (m, account, id, left, cw, bw, iw, ew, del) = (m.clone(), account.clone(), id.clone(), left.clone(), cw.clone(), bw.clone(), iw.clone(), ew.clone(), del.clone());
+                let e = m.epoch();
+                glib::spawn_future_local(async move {
+                    let r = m.call(move |c| c.delete_link(account, id)).await;
+                    if m.epoch() != e {
+                        return;
+                    }
+                    let Some(body) = bw.upgrade() else {
+                        // Closed meanwhile: the link still opens, so the banner says so.
+                        if let Err(x) = r {
+                            m.show(&x);
+                        }
+                        return;
+                    };
+                    match r {
+                        // Off the list only once the server says it's gone.
+                        Ok(()) => {
+                            if let Some(c) = cw.upgrade() {
+                                body.remove(&c);
+                            }
+                            left.set(left.get() - 1);
+                            if left.get() == 0 {
+                                if let Some(i) = iw.upgrade() {
+                                    body.remove(&i);
+                                }
+                                no_links(&body);
+                            }
+                            body.child_focus(gtk::DirectionType::TabForward);
+                        }
+                        Err(x) => {
+                            if let Some(b) = del.upgrade() {
+                                ui::unbusy(&b);
+                            }
+                            if let Some(e) = ew.upgrade() {
+                                set_note(&e, Some(&error_text(&x)));
+                            }
+                        }
+                    }
+                });
+            });
+        });
+        acts.append(&delete);
+        card.append(&acts);
+        body.append(&card);
+    }
 }

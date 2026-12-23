@@ -76,6 +76,7 @@
     <string name="t_3977be67f0d4">ظل جهاز آخر يغيّر هذه الخزنة. ستُرسل إلى الخادم في مزامنة لاحقة.</string>
     <string name="t_700de107742f">غيرها</string>
     <string name="t_808fd3466098">يكفي أي من مفاتيح الأمان لديك لتسجيل الدخول، لذا يُغني مفتاح احتياطي محفوظ في مكان آمن عن مفتاح مفقود. تبقى رموز الاسترداد كما هي.</string>
+    <string name="t_4469891fa074">يستطيع أي شخص لديه أحد هذه الروابط فتحه. احذف رابطًا فيتوقف عن العمل.</string>
     <string name="t_00be99d2cc90">يستطيع أي شخص لديه هذا الرابط رؤية هذا العنصر حتى تنتهي صلاحيته.</string>
     <string name="t_ac6f56a4ad5a">يستطيع أي شخص لديه هذا الرابط رؤية هذا العنصر حتى تنتهي صلاحيته. المفتاح موجود في الرابط نفسه، فلا يستطيع الخادم قراءة العنصر.</string>
     <string name="t_97a628ce7f6e">الموافقة في صفحة خادمي بدلًا من ذلك</string>
@@ -173,6 +174,7 @@
     <string name="t_064070ee673e">تعذّر الوصول إلى ذلك الخادم. تحقّق من العنوان، وأضف http:// إن كان لا يستخدم https.</string>
     <string name="t_0405efdb34ad">تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.</string>
     <string name="t_856a36f8389a">تعذّر الوصول إلى خادم Plaintext الخاص بك.</string>
+    <string name="t_91a5d122957e">تعذّر الوصول إلى خادم Plaintext الخاص بك. تحقّق من اتصالك، ثم حاول مرة أخرى.</string>
     <string name="t_55a5834b129d">تعذّر الوصول إلى خادمك، فلم يُحفظ مفتاح المرور. حاول مرة أخرى عندما تكون متصلًا بالإنترنت.</string>
     <string name="t_e35c777acf50">تعذّر الوصول إلى خادمك. حاول مرة أخرى عندما تكون متصلًا بالإنترنت.</string>
     <string name="t_4b7d422b1b12">تعذّر الوصول إلى خادمك. ما زالت عناصرك هنا، وستُزامَن التغييرات عند عودته.</string>
@@ -217,9 +219,11 @@
     <string name="t_f6fdbe48dc54">حذف</string>
     <string name="t_1753c2061c67">حذف الحساب</string>
     <string name="t_9c02b4c6ff2f">حذف نهائي</string>
+    <string name="t_9438458e8efd">حذف الرابط</string>
     <string name="t_a9661e7d084d">حذف الفريق</string>
     <string name="t_aa6962386145">حذف مفتاح المرور لـ {site}</string>
     <string name="t_cd01127c8e8c">هل تريد حذف مفتاح المرور لـ {site}؟</string>
+    <string name="t_7e45f4b0e89d">هل تريد حذف هذا الرابط؟</string>
     <string name="t_7e48e97344a6">هل تريد حذف {team}؟</string>
     <string name="t_1828a843f74a">هل تريد حذف {title} نهائيًا؟</string>
     <string name="t_6ac1743ec1b5">تذهب العناصر المحذوفة إلى المحذوفة مؤخرًا</string>
@@ -268,6 +272,7 @@
     <string name="t_57010e2e5885">كل من على هذا الخادم</string>
     <string name="t_59dba69289bd">كل شيء، مثل من يمكنه العرض</string>
     <string name="t_a99be3da0c9d">تاريخ الانتهاء</string>
+    <string name="t_dde25e8fde22">تنتهي صلاحيته في {date}</string>
     <string name="t_6b440cd50680">تاريخ الانتهاء</string>
     <string name="t_f3e4fadb9e37">تصدير</string>
     <string name="t_9e0307515e88">التصدير إلى ملف Bitwarden</string>
@@ -379,6 +384,7 @@
     <string name="t_a6fa2a9d7b6e">سيدفع الفريق حينها ثمن خطتك. أما اشتراكك الخاص فيستمر حتى تلغيه حيث اشتريته.</string>
     <string name="t_1ca7b4aa201c">يرى الأسماء فقط، لذا لا تمنح المساعد إلا خادم Plaintext MCP (الأمر plaintext، والوسيط mcp، مع المتغيرين الأولين)، كما في الأعلى.\n\nلا تمنحه وصولًا إلى الطرفية أو الملفات: فمع الطرفية يمكنه استخدام المفتاح لقراءة المحتوى.</string>
     <string name="t_83b83cbe891b">سيتوقف بعد العنصر الذي يعمل عليه. يبقى ما استورده حتى ذلك الحين في خزناتك، لذا فإن استيراد هذا الملف مجددًا سيضيف تلك العناصر مرتين.</string>
+    <string name="t_c4ddf42058bc">لن يُفتح بعد ذلك لدى أي شخص لديه الرابط، نهائيًا.</string>
     <string name="t_ba954c3b8032">يعمل مرة واحدة، لمدة 7 أيام، لشخص جديد على Plaintext: التسجيل به يدعوه إلى فريقك، ويجعل كلًّا منكما قد تحقّق من الآخر.</string>
     <string name="t_754caa6b8157">سيُحذف نهائيًا من الخزنات التي تملكها.\n\nويسجّل نشاط كل خزنة أنك مسحته.</string>
     <string name="t_9c685cd04efe">سيُحذف من كل الأجهزة، مع مرفقاته وسجله. لا يمكن التراجع عن ذلك.</string>
@@ -443,7 +449,9 @@
     <string name="t_f0bd1434fc27">مفتاح الترخيص</string>
     <string name="t_2c1b95986d39">مرخّص لـ</string>
     <string name="t_d0517071aa37">الرابط</string>
+    <string name="t_35860051e668">تم حذف الرابط</string>
     <string name="t_d42e5e86a5fe">صفحة الروابط</string>
+    <string name="t_2be4a1bdf915">رابط بلا عنوان</string>
     <string name="t_dfe60ca92e8c">تحميل المزيد</string>
     <string name="t_33ce417454bf">جارٍ التحميل…</string>
     <string name="t_9217b30d55ad">القفل الآن</string>
@@ -453,6 +461,7 @@
     <string name="t_9a11f6c8d302">بيانات تسجيل الدخول</string>
     <string name="t_c83d0c201562">ابحث عن «كلمات المرور ومفاتيح المرور والحسابات» في إعدادات النظام، وفعّل Plaintext هناك.</string>
     <string name="t_595d824f5a07">أحرف لاتينية صغيرة وأرقام ونقاط وشرطات وشرطات سفلية. يشاركك الآخرون الخزنات بهذا الاسم.</string>
+    <string name="t_2cacb9081128">أنشأه إصدار أقدم من Plaintext، لذا فإن ما يعرضه غير معروف.</string>
     <string name="t_5835f188d452">إنشاء فريق</string>
     <string name="t_c9d9d1a647e2">إنشاء رابط دعوة بدلًا من ذلك</string>
     <string name="t_10c0592387a7">أنشئ خزنة أخرى لمشاركتها أولًا.\n\nلا يمكن مشاركة خزنة الحساب: فهي تحتوي على بيانات تسجيل الدخول إلى حسابك في Plaintext.</string>
@@ -528,6 +537,7 @@
     <string name="t_4eeecae294d4">لا توجد بعد بيانات تسجيل دخول برمز لمرة واحدة محفوظة لـ {name}. ابحث لملء بيانات تسجيل دخول أخرى.</string>
     <string name="t_982419b33724">لم يُفتح أي تطبيق بريد، لذا نُسخ العنوان والتفاصيل: ألصقها في رسالة بريد إلكتروني.</string>
     <string name="t_50224ddd712e">بلا مقعد</string>
+    <string name="t_0ebedf366f8e">لا توجد روابط مشاركة مفتوحة الآن. لإنشاء رابط، افتح عنصرًا واختر «مشاركة».</string>
     <string name="t_7199f93c9cd9">لا خزنات</string>
     <string name="t_26b6d7858054">لا يملك أحد حسابًا على هذا الخادم بعد، لذا يصبح حسابك مسؤوله.</string>
     <string name="t_7f5db066a3e9">لم يكن أي من الحسابات الموجودة على هذا الهاتف مفتوح القفل عند إضافة هذا الحساب، لذا يُفتح بكلمة مروره حتى يُفتح قفل أحدها معه. بعد ذلك، يُفتح مثل الحسابات الأخرى.</string>
@@ -760,6 +770,7 @@
     <string name="t_1ee813270cdb">أُضيف مفتاح الأمان</string>
     <string name="t_7eb2e8a93e6b">مفاتيح الأمان لتسجيل الدخول</string>
     <string name="t_ce3df4d81831">الرؤية</string>
+    <string name="t_30b0f5b78aaa">عرض الروابط التي أنشأتها وحذفها</string>
     <plurals name="t_364324c91871">
         <item quantity="few">ظهرت في {n} تسريبات بيانات</item>
         <item quantity="many">ظهرت في {n} تسريبًا للبيانات</item>
@@ -807,6 +818,8 @@
     <string name="t_ec2cd05235df">إظهار الرمز</string>
     <string name="t_4f7efc7a19e2">إظهار رمز تسجيل الدخول</string>
     <string name="t_d221a0485c51">عرض {label} بخط كبير</string>
+    <string name="t_037d382ab4ef">يعرض العنوان فقط</string>
+    <string name="t_fdf6a8d33d0b">يعرض: {what}</string>
     <string name="t_ada2e9e96fa9">تسجيل الدخول</string>
     <string name="t_b0491da58d88">سجّل الدخول على جهاز آخر بمسح رمزه، أو اعرض رمزك</string>
     <string name="t_c466a514e1b7">سجّل الدخول إلى حسابك</string>
@@ -1035,6 +1048,7 @@
     <string name="t_694da9ab3b5c">تعذّر على هذا الهاتف تخزين المفتاح السري لـ {name}، لذا لن يُحتفظ به إلا حتى يتوقف Plaintext عن العمل. احفظ مجموعة الطوارئ الخاصة به الآن: ستحتاج إليها لتسجيل الدخول هنا مجددًا.</string>
     <string name="t_cfc0a43526a8">لا يسمح هذا الهاتف للتطبيقات بتفعيل الملء التلقائي. ابحث عن «خدمة الملء التلقائي» في إعدادات النظام.</string>
     <string name="t_75ffd25a36bf">لم يُعدّ فتح القفل ببصمة الإصبع أو الوجه على هذا الهاتف، لذا ستكتب كلمة مرورك لفتح القفل. يمكنك تفعيل فتح القفل بالقياسات الحيوية لاحقًا في الإعدادات.</string>
+    <string name="t_89984ebce380">لا يستطيع هذا الخادم عرض قائمة روابط المشاركة بعد: يجب على مشغّله تحديثه.</string>
     <string name="t_0de6dfa13dcd">لا يستطيع هذا الخادم عرض رمز تسجيل الدخول بعد: يجب على مشغّله تحديثه.</string>
     <string name="t_6034682431a9">تسجيل الدخول هذا انتهى بالفعل.</string>
     <string name="t_938f109bdb8a">استغرق تسجيل الدخول هذا وقتًا طويلًا. افتح القفل مجددًا لتبدأ من جديد.</string>
@@ -1187,6 +1201,7 @@
     <string name="t_0e85bfbd41a0">أرسل خادمك نسخة من خزنة أقدم مما رآه هذا الجهاز، لذا لم يُغيَّر شيء. تواصل مع من يدير خادمك.</string>
     <string name="t_37b2afa68a96">نسخة خادمك من إحدى الخزنات لا تطابق ما وقّعه أعضاؤها، لذا لم يُغيَّر شيء. تواصل مع من يدير خادمك.</string>
     <string name="t_3b4958302623">انتهت جلستك.</string>
+    <string name="t_6b3318a9e02f">روابط المشاركة الخاصة بك</string>
     <string name="t_ec097608b5df">أُلغي اشتراكك فيه، لذا سينتهي ما لم يشترك مالكه.</string>
     <string name="t_ab44f81632a7">رمز التحقق الخاص بك</string>
     <string name="t_7afa037bb198">أنت الآن في فريق {team} الخاص بـ {owner}.</string>
@@ -1414,6 +1429,14 @@
         <item quantity="other">{n} خزنة</item>
         <item quantity="two">خزنتان</item>
         <item quantity="zero">لا خزنات</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="few">تبقّت {n} مشاهدات</item>
+        <item quantity="many">تبقّت {n} مشاهدة</item>
+        <item quantity="one">تبقّت مشاهدة واحدة</item>
+        <item quantity="other">تبقّت {n} مشاهدة</item>
+        <item quantity="two">تبقّت مشاهدتان</item>
+        <item quantity="zero">لم تتبقَّ أي مشاهدة</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="few">تمت إضافة {n} مواقع</item>

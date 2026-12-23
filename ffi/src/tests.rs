@@ -456,6 +456,12 @@ fn app_end_to_end() {
     assert!(link.starts_with(&format!("https://vault.family.org/s/#{url}/")), "{link}");
     assert!(alice.create_link(a.clone(), work.clone(), moved.clone(), parts, "".into(), 3600, true).unwrap().starts_with("https://getplaintext.org/s/#"));
     assert!(alice.create_link(a.clone(), work.clone(), moved.clone(), vec!["field/9/9/gone".into()], "".into(), 3600, true).is_err(), "a field that's gone");
+    // Both are in the account's list, until it deletes one.
+    let mine = alice.links(a.clone()).unwrap();
+    let l = mine.iter().find(|l| l.url.as_ref() == Some(&link)).unwrap();
+    assert!(mine.len() == 2 && l.title.is_some() && l.shows.contains(&"Password".into()) && l.views_left == Some(1));
+    alice.delete_link(a.clone(), l.id.clone()).unwrap();
+    assert_eq!(alice.links(a.clone()).unwrap().len(), 1);
 
     // An agent made from the app, and its request in the owner's inbox.
     let made = alice.create_agent(a.clone(), "Deploy-Bot".into(), work.clone(), Role::Reader, Some(now() + 3600)).unwrap();
@@ -477,6 +483,11 @@ fn app_end_to_end() {
     // A move that can't reach the server leaves no copy in the target to go out later.
     let plain = alice.items(Some(a.clone()), Some(personal.clone()), "".into(), false).into_iter().find(|i| alice.item(a.clone(), personal.clone(), i.id.clone()).unwrap().files.is_empty()).unwrap();
     assert!(matches!(alice.move_item(a.clone(), personal.clone(), plain.id.clone(), a.clone(), work.clone()), Err(PlaintextError::Network { .. })));
+    // Share links have no copy here to sync later, so offline doesn't say so.
+    let make = alice.create_link(a.clone(), work.clone(), moved.clone(), vec!["password".into()], "".into(), 3600, true);
+    for e in [alice.delete_link(a.clone(), l.id.clone()).unwrap_err(), alice.links(a.clone()).err().unwrap(), make.unwrap_err()] {
+        assert!(e.to_string().starts_with("Couldn't reach your Plaintext server. Check"), "{e}");
+    }
     assert_eq!(alice.items(None, Some(work.clone()), "".into(), false).len(), 1);
     assert!(alice.item(a.clone(), personal.clone(), plain.id).is_ok());
     alice.set_flags(a.clone(), work.clone(), moved.clone(), false, true).unwrap();

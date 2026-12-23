@@ -125,6 +125,14 @@ fn password_error(e: ClientError) -> PlaintextError {
     }
 }
 
+/// Share links live only on the server: nothing about them waits for the next sync, as `Network` says of items.
+fn online_only(e: ClientError) -> PlaintextError {
+    match e {
+        ClientError::Network(_) => PlaintextError::Invalid { message: "Couldn't reach your Plaintext server. Check your connection, then try again.".into() },
+        e => e.into(),
+    }
+}
+
 /// A damaged copy on this device (`Session::load_local`) is replaced on the next
 /// save, as the CLI does: say so, but don't keep the account locked. Call after
 /// the first sync, which clears `problems`.
@@ -1150,6 +1158,22 @@ pub struct AutofillIdentity {
     /// The item's one-time code, not its password: `user` is then the label the
     /// suggestion shows (the username, or the title without one).
     pub one_time_code: bool,
+}
+
+/// One of the account's own share links (`links`).
+#[derive(uniffi::Record)]
+pub struct SharedLink {
+    pub id: String,
+    /// `None`: not known, as an app from before titles were kept made the link. Then `shows` is empty too.
+    pub title: Option<String>,
+    /// The labels of what it shows besides the title, shown as `share_parts`' are.
+    pub shows: Vec<String>,
+    /// The link itself, to copy again, when `title` is known.
+    pub url: Option<String>,
+    /// Seconds since 1970.
+    pub expires: u64,
+    /// `None`: no limit.
+    pub views_left: Option<u32>,
 }
 
 /// One thing a share link can carry or leave out (`share_parts`).
@@ -2965,8 +2989,28 @@ impl PlaintextApp {
         let server = self.acct(&account)?.server.clone();
         self.with(&account, |s| {
             get_item(s, &vid, &iid)?;
-            Ok(s.link_item(&page, &server, &vid, &iid, Some(&parts), expires_in, one_view)?)
+            s.link_item(&page, &server, &vid, &iid, Some(&parts), expires_in, one_view).map_err(online_only)
         })
+    }
+
+    /// The links this account made that still open, newest first.
+    pub fn links(&self, account: String) -> Res<Vec<SharedLink>> {
+        self.peek(&account, |s| {
+            Ok(s.links()
+                .map_err(online_only)?
+                .into_iter()
+                .map(|l| {
+                    let (title, shows, url) = l.note.map(|n| (Some(n.title), n.shows, Some(n.url))).unwrap_or_default();
+                    SharedLink { id: l.id.to_string(), title, shows, url, expires: l.expires, views_left: l.views_left }
+                })
+                .collect())
+        })
+    }
+
+    /// Stop one of this account's links from opening. Only when it returns: offline, the link still works.
+    pub fn delete_link(&self, account: String, id: String) -> Res<()> {
+        let id = hex_id(&id)?;
+        self.peek(&account, |s| s.delete_link(&id).map_err(online_only))
     }
 
     pub fn inbox(&self, account: String) -> Res<Vec<InboxEntry>> {

@@ -71,6 +71,7 @@
     <string name="t_3977be67f0d4">另一台裝置一直在變更這個保險庫。它會在之後的同步中傳到伺服器。</string>
     <string name="t_700de107742f">換一組</string>
     <string name="t_808fd3466098">你的任何一把安全金鑰都能登入，所以在安全的地方存放一把備用金鑰，就能應付金鑰遺失。你的復原碼維持不變。</string>
+    <string name="t_4469891fa074">任何擁有這些連結之一的人都能開啟它。刪除連結後，它就無法再開啟。</string>
     <string name="t_00be99d2cc90">在連結到期之前，任何擁有這個連結的人都能看到這個項目。</string>
     <string name="t_ac6f56a4ad5a">在連結到期之前，任何擁有這個連結的人都能看到這個項目。金鑰就在連結本身之中，所以伺服器無法讀取這個項目。</string>
     <string name="t_97a628ce7f6e">改為在我的伺服器頁面上核准</string>
@@ -158,6 +159,7 @@
     <string name="t_064070ee673e">無法連線到該伺服器。請檢查位址；如果它不使用 https，請加上 http://。</string>
     <string name="t_0405efdb34ad">無法連線到伺服器。請檢查網路連線，然後再試一次。</string>
     <string name="t_856a36f8389a">無法連線到你的 Plaintext 伺服器。</string>
+    <string name="t_91a5d122957e">無法連線到你的 Plaintext 伺服器。請檢查網路連線，然後再試一次。</string>
     <string name="t_55a5834b129d">無法連線到你的伺服器，所以密碼金鑰沒有儲存。請在連上網路後再試一次。</string>
     <string name="t_e35c777acf50">無法連線到你的伺服器。請在連上網路後再試一次。</string>
     <string name="t_4b7d422b1b12">無法連線到你的伺服器。你的項目仍在這裡，伺服器恢復後變更就會同步。</string>
@@ -197,9 +199,11 @@
     <string name="t_f6fdbe48dc54">刪除</string>
     <string name="t_1753c2061c67">刪除帳號</string>
     <string name="t_9c02b4c6ff2f">永久刪除</string>
+    <string name="t_9438458e8efd">刪除連結</string>
     <string name="t_a9661e7d084d">刪除團隊</string>
     <string name="t_aa6962386145">刪除 {site} 的密碼金鑰</string>
     <string name="t_cd01127c8e8c">要刪除 {site} 的密碼金鑰嗎？</string>
+    <string name="t_7e45f4b0e89d">要刪除這個連結嗎？</string>
     <string name="t_7e48e97344a6">要刪除「{team}」嗎？</string>
     <string name="t_1828a843f74a">要永久刪除「{title}」嗎？</string>
     <string name="t_6ac1743ec1b5">刪除的項目會移到「最近刪除」</string>
@@ -243,6 +247,7 @@
     <string name="t_57010e2e5885">這台伺服器上的所有人</string>
     <string name="t_59dba69289bd">所有內容，就像可檢視的人一樣</string>
     <string name="t_a99be3da0c9d">到期時間</string>
+    <string name="t_dde25e8fde22">到期時間：{date}</string>
     <string name="t_6b440cd50680">到期日</string>
     <string name="t_f3e4fadb9e37">匯出</string>
     <string name="t_9e0307515e88">匯出為 Bitwarden 檔案</string>
@@ -349,6 +354,7 @@
     <string name="t_a6fa2a9d7b6e">之後會由該團隊支付你的方案費用。你自己的訂閱會持續，直到你在購買的地方取消為止。</string>
     <string name="t_1ca7b4aa201c">它只能看到名稱，所以只給助理 Plaintext MCP 伺服器（指令 plaintext，引數 mcp，加上前兩個變數），如上所示。\n\n不要給它 shell 或檔案存取權：有了 shell，它就能用金鑰讀取內容。</string>
     <string name="t_83b83cbe891b">它會在處理完目前的項目後停止。到那時已匯入的內容會留在你的保險庫中，所以再次匯入這個檔案會讓那些項目重複新增。</string>
+    <string name="t_c4ddf42058bc">任何擁有這個連結的人都將永久無法再開啟它。</string>
     <string name="t_ba954c3b8032">它只能使用一次，有效期 7 天，供第一次使用 Plaintext 的人使用：用它註冊會邀請對方加入你的團隊，並讓你們互相驗證。</string>
     <string name="t_754caa6b8157">它會從你擁有的保險庫中永久刪除。\n\n每個保險庫自己的活動記錄會註明是你清除的。</string>
     <string name="t_9c685cd04efe">它會連同附件和記錄從所有裝置上消失。這個動作無法復原。</string>
@@ -403,7 +409,9 @@
     <string name="t_f0bd1434fc27">授權金鑰</string>
     <string name="t_2c1b95986d39">授權對象</string>
     <string name="t_d0517071aa37">連結</string>
+    <string name="t_35860051e668">已刪除連結</string>
     <string name="t_d42e5e86a5fe">連結頁面</string>
+    <string name="t_2be4a1bdf915">沒有標題的連結</string>
     <string name="t_dfe60ca92e8c">載入更多</string>
     <string name="t_33ce417454bf">載入中…</string>
     <string name="t_9217b30d55ad">立即鎖定</string>
@@ -413,6 +421,7 @@
     <string name="t_9a11f6c8d302">登入資料</string>
     <string name="t_c83d0c201562">請在系統設定中尋找「密碼、密碼金鑰和帳戶」，並在那裡開啟 Plaintext。</string>
     <string name="t_595d824f5a07">小寫字母、數字、句點、連字號或底線。別人會用這個名稱和你分享保險庫。</string>
+    <string name="t_2cacb9081128">由舊版 Plaintext 建立，因此無法得知它顯示的內容。</string>
     <string name="t_5835f188d452">建立團隊</string>
     <string name="t_c9d9d1a647e2">改為建立邀請連結</string>
     <string name="t_10c0592387a7">請先另外建立一個要分享的保險庫。\n\n你的帳號保險庫無法分享：裡面存有你 Plaintext 帳號的登入資料。</string>
@@ -473,6 +482,7 @@
     <string name="t_4eeecae294d4">還沒有為 {name} 儲存含一次性驗證碼的登入資料。可以搜尋並填入其他登入資料。</string>
     <string name="t_982419b33724">沒有開啟郵件應用程式，所以已複製地址和詳細資料：請將它們貼到電子郵件中。</string>
     <string name="t_50224ddd712e">無席位</string>
+    <string name="t_0ebedf366f8e">目前沒有可開啟的分享連結。若要建立連結，請開啟一個項目並選擇「分享」。</string>
     <string name="t_7199f93c9cd9">沒有保險庫</string>
     <string name="t_26b6d7858054">這台伺服器上還沒有任何帳號，所以你的帳號會成為管理員。</string>
     <string name="t_7f5db066a3e9">新增這個帳號時，這支手機上原有的帳號都沒有解鎖，所以在其中一個帳號與它一起解鎖之前，它需要用自己的密碼開啟。之後，它的開啟方式就和其他帳號一樣了。</string>
@@ -685,6 +695,7 @@
     <string name="t_1ee813270cdb">已新增安全金鑰</string>
     <string name="t_7eb2e8a93e6b">用於登入的安全金鑰</string>
     <string name="t_ce3df4d81831">查看</string>
+    <string name="t_30b0f5b78aaa">檢視並刪除你建立的連結</string>
     <plurals name="t_364324c91871">
         <item quantity="other">出現在 {n} 起資料外洩中</item>
     </plurals>
@@ -727,6 +738,8 @@
     <string name="t_ec2cd05235df">顯示代碼</string>
     <string name="t_4f7efc7a19e2">顯示登入碼</string>
     <string name="t_d221a0485c51">以大字顯示{label}</string>
+    <string name="t_037d382ab4ef">只顯示標題</string>
+    <string name="t_fdf6a8d33d0b">顯示：{what}</string>
     <string name="t_ada2e9e96fa9">登入</string>
     <string name="t_b0491da58d88">掃描另一台裝置的代碼讓它登入，或顯示這台裝置的代碼</string>
     <string name="t_c466a514e1b7">登入你的帳號</string>
@@ -915,6 +928,7 @@
     <string name="t_694da9ab3b5c">這支手機無法儲存 {name} 的秘密金鑰，所以它只會保留到 Plaintext 停止執行為止。請立即儲存這個帳號的緊急工具包：你需要它才能在這裡重新登入。</string>
     <string name="t_cfc0a43526a8">這支手機不允許應用程式開啟自動填入。請在系統設定中尋找「自動填入服務」。</string>
     <string name="t_75ffd25a36bf">這支手機尚未設定指紋或人臉解鎖，所以你需要輸入密碼來解鎖。你可以稍後在「設定」中開啟生物辨識解鎖。</string>
+    <string name="t_89984ebce380">這台伺服器還無法列出分享連結：需要由它的管理者更新伺服器。</string>
     <string name="t_0de6dfa13dcd">這台伺服器還無法顯示登入碼：需要由它的管理者更新伺服器。</string>
     <string name="t_6034682431a9">這次登入已經完成了。</string>
     <string name="t_938f109bdb8a">這次登入花了太久時間。請重新解鎖以重新開始。</string>
@@ -1057,6 +1071,7 @@
     <string name="t_0e85bfbd41a0">你的伺服器傳來的保險庫副本比這台裝置看過的還舊，所以沒有做任何變更。請聯絡你伺服器的管理者。</string>
     <string name="t_37b2afa68a96">你伺服器上的保險庫副本與其成員簽章的內容不符，所以沒有做任何變更。請聯絡你伺服器的管理者。</string>
     <string name="t_3b4958302623">你的工作階段已結束。</string>
+    <string name="t_6b3318a9e02f">你的分享連結</string>
     <string name="t_ec097608b5df">你為它購買的訂閱已取消，所以除非它的擁有者訂閱，否則會到期。</string>
     <string name="t_ab44f81632a7">你的驗證碼</string>
     <string name="t_7afa037bb198">你現在已加入 {owner} 的團隊「{team}」。</string>
@@ -1214,6 +1229,9 @@
     </plurals>
     <plurals name="t_6fb6ce98560e">
         <item quantity="other">{n} 個保險庫</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="other">還可檢視 {n} 次</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="other">已新增 {n} 個網站</item>

@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Un altro dispositivo continuava a modificare questa cassaforte. Arriverà al server con una sincronizzazione successiva.</string>
     <string name="t_700de107742f">Un’altra</string>
     <string name="t_808fd3466098">Una qualsiasi delle tue chiavi di sicurezza consente l’accesso, quindi una di riserva conservata in un posto sicuro sostituisce una persa. I tuoi codici di recupero restano gli stessi.</string>
+    <string name="t_4469891fa074">Chiunque abbia uno di questi link può aprirlo. Elimina un link e non si aprirà più.</string>
     <string name="t_00be99d2cc90">Chiunque abbia questo link può vedere questo elemento finché non scade.</string>
     <string name="t_ac6f56a4ad5a">Chiunque abbia questo link può vedere questo elemento finché non scade. La chiave è nel link stesso, quindi il server non può leggere l’elemento.</string>
     <string name="t_97a628ce7f6e">Approva invece sulla pagina del mio server</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Impossibile raggiungere quel server. Controlla l’indirizzo e aggiungi http:// se non usa https.</string>
     <string name="t_0405efdb34ad">Impossibile raggiungere il server. Controlla la connessione e riprova.</string>
     <string name="t_856a36f8389a">Impossibile raggiungere il tuo server Plaintext.</string>
+    <string name="t_91a5d122957e">Impossibile raggiungere il tuo server Plaintext. Controlla la connessione, poi riprova.</string>
     <string name="t_55a5834b129d">Impossibile raggiungere il tuo server, quindi la passkey non è stata salvata. Riprova quando sei online.</string>
     <string name="t_e35c777acf50">Impossibile raggiungere il tuo server. Riprova quando sei online.</string>
     <string name="t_4b7d422b1b12">Impossibile raggiungere il tuo server. I tuoi elementi sono ancora qui, e le modifiche si sincronizzano quando torna disponibile.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Elimina</string>
     <string name="t_1753c2061c67">Elimina account</string>
     <string name="t_9c02b4c6ff2f">Elimina per sempre</string>
+    <string name="t_9438458e8efd">Elimina link</string>
     <string name="t_a9661e7d084d">Elimina team</string>
     <string name="t_aa6962386145">Elimina la passkey per {site}</string>
     <string name="t_cd01127c8e8c">Eliminare la passkey per {site}?</string>
+    <string name="t_7e45f4b0e89d">Eliminare questo link?</string>
     <string name="t_7e48e97344a6">Eliminare {team}?</string>
     <string name="t_1828a843f74a">Eliminare {title} per sempre?</string>
     <string name="t_6ac1743ec1b5">Gli elementi eliminati vanno in Eliminati di recente</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Tutti su questo server</string>
     <string name="t_59dba69289bd">Tutto, come chi può visualizzare</string>
     <string name="t_a99be3da0c9d">Scadenza</string>
+    <string name="t_dde25e8fde22">Scade: {date}</string>
     <string name="t_6b440cd50680">Data di scadenza</string>
     <string name="t_f3e4fadb9e37">Esporta</string>
     <string name="t_9e0307515e88">Esporta in un file Bitwarden</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Da allora pagherà il tuo piano. Un tuo abbonamento personale continua finché non lo annulli dove l’hai acquistato.</string>
     <string name="t_1ca7b4aa201c">Vede solo i nomi, quindi dai all’assistente solo il server MCP di Plaintext (comando plaintext, argomento mcp, con le prime due variabili), come sopra.\n\nNon dargli accesso alla shell né ai file: con una shell potrebbe usare la chiave per leggere i contenuti.</string>
     <string name="t_83b83cbe891b">Si ferma dopo l’elemento in corso. Ciò che ha importato fino ad allora resta nelle tue casseforti, quindi importare di nuovo questo file aggiungerebbe quegli elementi due volte.</string>
+    <string name="t_c4ddf42058bc">Non si aprirà più per nessuno di quelli che lo hanno, per sempre.</string>
     <string name="t_ba954c3b8032">Funziona una sola volta, per 7 giorni, per chi è nuovo su Plaintext: registrandosi con questo link entra nel tuo team, e voi due risultate verificati a vicenda.</string>
     <string name="t_754caa6b8157">Viene eliminata per sempre dalle casseforti di cui sei proprietario.\n\nL’attività di ogni cassaforte registra che l’hai cancellata.</string>
     <string name="t_9c685cd04efe">Sparisce da tutti i dispositivi, con i suoi allegati e la cronologia. Non si può annullare.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Chiave di licenza</string>
     <string name="t_2c1b95986d39">Licenziatario</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Link eliminato</string>
     <string name="t_d42e5e86a5fe">Pagina dei link</string>
+    <string name="t_2be4a1bdf915">Link senza titolo</string>
     <string name="t_dfe60ca92e8c">Carica altro</string>
     <string name="t_33ce417454bf">Caricamento…</string>
     <string name="t_9217b30d55ad">Blocca ora</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Login</string>
     <string name="t_c83d0c201562">Cerca Password, passkey e account nelle impostazioni di sistema e attiva lì Plaintext.</string>
     <string name="t_595d824f5a07">Lettere minuscole, cifre, punti, trattini o trattini bassi. Le persone condividono le casseforti con te tramite questo nome.</string>
+    <string name="t_2cacb9081128">Creato da una versione precedente di Plaintext, quindi non si sa cosa mostra.</string>
     <string name="t_5835f188d452">Crea un team</string>
     <string name="t_c9d9d1a647e2">Crea invece un link di invito</string>
     <string name="t_10c0592387a7">Prima crea un’altra cassaforte da condividere.\n\nLa tua cassaforte dell’account non può essere condivisa: contiene il login del tuo account Plaintext.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Non c’è ancora nessun login con codice monouso salvato per {name}. Cerca per compilare un altro login.</string>
     <string name="t_982419b33724">Non si è aperta nessuna app di posta, quindi l’indirizzo e i dettagli sono stati copiati: incollali in un’email.</string>
     <string name="t_50224ddd712e">Nessun posto</string>
+    <string name="t_0ebedf366f8e">In questo momento non ci sono link di condivisione aperti. Per crearne uno, apri un elemento e scegli Condividi.</string>
     <string name="t_7199f93c9cd9">Nessuna cassaforte</string>
     <string name="t_26b6d7858054">Nessuno ha ancora un account su questo server, quindi il tuo ne diventa l’amministratore.</string>
     <string name="t_7f5db066a3e9">Nessuno degli account già presenti su questo telefono era sbloccato quando hai aggiunto questo, quindi si apre con la sua password finché uno di loro non viene sbloccato insieme a lui. Dopodiché si apre come gli altri.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Chiave di sicurezza aggiunta</string>
     <string name="t_7eb2e8a93e6b">Chiavi di sicurezza per l’accesso</string>
     <string name="t_ce3df4d81831">Vede i contenuti</string>
+    <string name="t_30b0f5b78aaa">Guarda quelli che hai creato ed eliminali</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Trovata in {n} violazione di dati</item>
         <item quantity="other">Trovata in {n} violazioni di dati</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Mostra il codice</string>
     <string name="t_4f7efc7a19e2">Mostra il codice di accesso</string>
     <string name="t_d221a0485c51">Mostra {label} in caratteri grandi</string>
+    <string name="t_037d382ab4ef">Mostra solo il titolo</string>
+    <string name="t_fdf6a8d33d0b">Mostra: {what}</string>
     <string name="t_ada2e9e96fa9">Accedi</string>
     <string name="t_b0491da58d88">Fai accedere un altro dispositivo scansionandone il codice, o mostra il tuo</string>
     <string name="t_c466a514e1b7">Accedi al tuo account</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Questo telefono non è riuscito a memorizzare la chiave segreta di {name}, quindi viene conservata solo finché Plaintext resta in esecuzione. Salva subito il suo kit di emergenza: ti servirà per accedere di nuovo qui.</string>
     <string name="t_cfc0a43526a8">Questo telefono non consente alle app di attivare la compilazione automatica. Cerca Servizio di compilazione automatica nelle impostazioni di sistema.</string>
     <string name="t_75ffd25a36bf">Su questo telefono non è configurato lo sblocco con impronta digitale o volto, quindi inserirai la password per sbloccare. Puoi attivare lo sblocco biometrico più tardi in Impostazioni.</string>
+    <string name="t_89984ebce380">Questo server non può ancora elencare i link di condivisione: chi lo gestisce deve aggiornarlo.</string>
     <string name="t_0de6dfa13dcd">Questo server non può ancora mostrare un codice di accesso: chi lo gestisce deve aggiornarlo.</string>
     <string name="t_6034682431a9">Questo accesso è già concluso.</string>
     <string name="t_938f109bdb8a">Questo accesso ha richiesto troppo tempo. Sblocca di nuovo per ricominciare.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Il tuo server ha inviato una copia di una cassaforte più vecchia di quella che questo dispositivo ha già visto, quindi non è stato modificato nulla. Contatta chi gestisce il tuo server.</string>
     <string name="t_37b2afa68a96">La copia di una cassaforte sul tuo server non corrisponde a ciò che i suoi membri hanno firmato, quindi non è stato modificato nulla. Contatta chi gestisce il tuo server.</string>
     <string name="t_3b4958302623">La tua sessione è terminata.</string>
+    <string name="t_6b3318a9e02f">I tuoi link di condivisione</string>
     <string name="t_ec097608b5df">Il tuo abbonamento per questo team viene annullato, quindi scadrà a meno che il proprietario non si abboni.</string>
     <string name="t_ab44f81632a7">Il tuo codice di verifica</string>
     <string name="t_7afa037bb198">Ora fai parte del team {team} di {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} cassaforte</item>
         <item quantity="other">{n} casseforti</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">Resta {n} visualizzazione</item>
+        <item quantity="other">Restano {n} visualizzazioni</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} sito web aggiunto</item>

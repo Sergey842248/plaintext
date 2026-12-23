@@ -72,6 +72,7 @@
     <string name="t_3977be67f0d4">Een ander apparaat bleef deze kluis wijzigen. Hij gaat bij een latere synchronisatie naar de server.</string>
     <string name="t_700de107742f">Nog een</string>
     <string name="t_808fd3466098">Met elk van je beveiligingssleutels kun je inloggen, dus een reservesleutel op een veilige plek vangt een verloren sleutel op. Je herstelcodes blijven hetzelfde.</string>
+    <string name="t_4469891fa074">Iedereen die een van deze links heeft, kan hem openen. Verwijder een link en hij gaat niet meer open.</string>
     <string name="t_00be99d2cc90">Iedereen met deze link kan dit item zien tot de link verloopt.</string>
     <string name="t_ac6f56a4ad5a">Iedereen met deze link kan dit item zien tot de link verloopt. De sleutel zit in de link zelf, dus de server kan het niet lezen.</string>
     <string name="t_97a628ce7f6e">Liever goedkeuren op de pagina van mijn server</string>
@@ -161,6 +162,7 @@
     <string name="t_064070ee673e">Kon die server niet bereiken. Controleer het adres, en zet er http:// voor als de server geen https gebruikt.</string>
     <string name="t_0405efdb34ad">Kon de server niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="t_856a36f8389a">Kon je Plaintext-server niet bereiken.</string>
+    <string name="t_91a5d122957e">Kon je Plaintext-server niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="t_55a5834b129d">Kon je server niet bereiken, dus de toegangssleutel is niet opgeslagen. Probeer het opnieuw als je online bent.</string>
     <string name="t_e35c777acf50">Kon je server niet bereiken. Probeer het opnieuw als je online bent.</string>
     <string name="t_4b7d422b1b12">Kon je server niet bereiken. Je items staan hier nog, en wijzigingen worden gesynchroniseerd zodra hij terug is.</string>
@@ -201,9 +203,11 @@
     <string name="t_f6fdbe48dc54">Verwijderen</string>
     <string name="t_1753c2061c67">Account verwijderen</string>
     <string name="t_9c02b4c6ff2f">Definitief verwijderen</string>
+    <string name="t_9438458e8efd">Link verwijderen</string>
     <string name="t_a9661e7d084d">Team verwijderen</string>
     <string name="t_aa6962386145">De toegangssleutel voor {site} verwijderen</string>
     <string name="t_cd01127c8e8c">De toegangssleutel voor {site} verwijderen?</string>
+    <string name="t_7e45f4b0e89d">Deze link verwijderen?</string>
     <string name="t_7e48e97344a6">{team} verwijderen?</string>
     <string name="t_1828a843f74a">{title} definitief verwijderen?</string>
     <string name="t_6ac1743ec1b5">Verwijderde items gaan naar Recent verwijderd</string>
@@ -248,6 +252,7 @@
     <string name="t_57010e2e5885">Iedereen op deze server</string>
     <string name="t_59dba69289bd">Alles, zoals iemand die kan bekijken</string>
     <string name="t_a99be3da0c9d">Verloopt</string>
+    <string name="t_dde25e8fde22">Verloopt: {date}</string>
     <string name="t_6b440cd50680">Vervaldatum</string>
     <string name="t_f3e4fadb9e37">Exporteren</string>
     <string name="t_9e0307515e88">Exporteren naar een Bitwarden-bestand</string>
@@ -355,6 +360,7 @@
     <string name="t_a6fa2a9d7b6e">Het team betaalt dan voor je plan. Een eigen abonnement loopt door tot je het opzegt waar je het hebt afgesloten.</string>
     <string name="t_1ca7b4aa201c">Hij ziet alleen namen, dus geef de assistent alleen de MCP-server van Plaintext (opdracht plaintext, argument mcp, met de eerste twee variabelen), zoals hierboven.\n\nGeef hem geen shell- of bestandstoegang: met een shell zou hij de sleutel kunnen gebruiken om de inhoud te lezen.</string>
     <string name="t_83b83cbe891b">Het stopt na het item waar het mee bezig is. Wat tot dan is geïmporteerd, blijft in je kluizen, dus als je dit bestand opnieuw importeert, worden die items dubbel toegevoegd.</string>
+    <string name="t_c4ddf42058bc">Niemand die hem heeft, kan hem ooit nog openen.</string>
     <string name="t_ba954c3b8032">Hij werkt één keer, 7 dagen lang, voor iemand die nieuw is bij Plaintext: wie zich ermee aanmeldt, wordt uitgenodigd voor je team, en jullie hebben elkaar dan meteen geverifieerd.</string>
     <string name="t_754caa6b8157">Die wordt definitief verwijderd uit de kluizen waarvan jij eigenaar bent.\n\nIn de activiteit van elke kluis staat dan dat jij die hebt gewist.</string>
     <string name="t_9c685cd04efe">Het verdwijnt van alle apparaten, met de bijlagen en geschiedenis. Dit kan niet ongedaan worden gemaakt.</string>
@@ -411,7 +417,9 @@
     <string name="t_f0bd1434fc27">Licentiesleutel</string>
     <string name="t_2c1b95986d39">Gelicentieerd aan</string>
     <string name="t_d0517071aa37">Link</string>
+    <string name="t_35860051e668">Link verwijderd</string>
     <string name="t_d42e5e86a5fe">Linkpagina</string>
+    <string name="t_2be4a1bdf915">Link zonder titel</string>
     <string name="t_dfe60ca92e8c">Meer laden</string>
     <string name="t_33ce417454bf">Laden…</string>
     <string name="t_9217b30d55ad">Nu vergrendelen</string>
@@ -421,6 +429,7 @@
     <string name="t_9a11f6c8d302">Logins</string>
     <string name="t_c83d0c201562">Zoek naar Wachtwoorden, toegangssleutels en accounts in de systeeminstellingen en zet Plaintext daar aan.</string>
     <string name="t_595d824f5a07">Kleine letters, cijfers, punten, streepjes of underscores. Met deze naam delen anderen kluizen met je.</string>
+    <string name="t_2cacb9081128">Gemaakt door een oudere versie van Plaintext, dus wat hij laat zien is onbekend.</string>
     <string name="t_5835f188d452">Team maken</string>
     <string name="t_c9d9d1a647e2">Liever een uitnodigingslink maken</string>
     <string name="t_10c0592387a7">Maak eerst een andere kluis om te delen.\n\nJe accountkluis kan niet worden gedeeld: hij bevat de login voor je Plaintext-account.</string>
@@ -484,6 +493,7 @@
     <string name="t_4eeecae294d4">Er is nog geen login met een eenmalige code opgeslagen voor {name}. Zoek om een andere login in te vullen.</string>
     <string name="t_982419b33724">Er is geen mail-app geopend, dus het adres en de gegevens zijn gekopieerd: plak ze in een e-mail.</string>
     <string name="t_50224ddd712e">Geen plaats</string>
+    <string name="t_0ebedf366f8e">Er zijn nu geen deellinks open. Open een item en kies Delen om er een te maken.</string>
     <string name="t_7199f93c9cd9">Geen kluizen</string>
     <string name="t_26b6d7858054">Er heeft nog niemand een account op deze server, dus jouw account wordt de beheerder.</string>
     <string name="t_7f5db066a3e9">Geen van de accounts die al op deze telefoon staan, was ontgrendeld toen je dit account toevoegde. Het opent daarom met zijn eigen wachtwoord, tot een van die accounts tegelijk ermee wordt ontgrendeld. Daarna opent het zoals de andere.</string>
@@ -700,6 +710,7 @@
     <string name="t_1ee813270cdb">Beveiligingssleutel toegevoegd</string>
     <string name="t_7eb2e8a93e6b">Beveiligingssleutels om in te loggen</string>
     <string name="t_ce3df4d81831">Zien</string>
+    <string name="t_30b0f5b78aaa">Bekijk de links die je hebt gemaakt en verwijder ze</string>
     <plurals name="t_364324c91871">
         <item quantity="one">Gezien in {n} datalek</item>
         <item quantity="other">Gezien in {n} datalekken</item>
@@ -743,6 +754,8 @@
     <string name="t_ec2cd05235df">Code tonen</string>
     <string name="t_4f7efc7a19e2">Inlogcode tonen</string>
     <string name="t_d221a0485c51">{label} in grote letters tonen</string>
+    <string name="t_037d382ab4ef">Laat alleen de titel zien</string>
+    <string name="t_fdf6a8d33d0b">Laat zien: {what}</string>
     <string name="t_ada2e9e96fa9">Inloggen</string>
     <string name="t_b0491da58d88">Log een ander apparaat in door de code ervan te scannen, of toon die van jou</string>
     <string name="t_c466a514e1b7">Log in op je account</string>
@@ -939,6 +952,7 @@
     <string name="t_694da9ab3b5c">Deze telefoon kon de geheime sleutel van {name} niet bewaren, dus die blijft alleen bewaard tot Plaintext stopt. Bewaar nu de noodkit van dit account: je hebt hem nodig om hier opnieuw in te loggen.</string>
     <string name="t_cfc0a43526a8">Op deze telefoon kunnen apps automatisch invullen niet zelf aanzetten. Zoek naar Service voor automatisch invullen in de systeeminstellingen.</string>
     <string name="t_75ffd25a36bf">Op deze telefoon is geen ontgrendeling met vingerafdruk of gezicht ingesteld, dus je typt je wachtwoord om te ontgrendelen. Je kunt biometrisch ontgrendelen later aanzetten in Instellingen.</string>
+    <string name="t_89984ebce380">Deze server kan nog geen lijst met deellinks tonen: de beheerder moet hem bijwerken.</string>
     <string name="t_0de6dfa13dcd">Deze server kan nog geen inlogcode tonen: de beheerder moet hem bijwerken.</string>
     <string name="t_6034682431a9">Dit inloggen is al afgerond.</string>
     <string name="t_938f109bdb8a">Dit inloggen duurde te lang. Ontgrendel opnieuw om opnieuw te beginnen.</string>
@@ -1083,6 +1097,7 @@
     <string name="t_0e85bfbd41a0">Je server stuurde een oudere kopie van een kluis dan dit apparaat al heeft gezien, dus er is niets gewijzigd. Neem contact op met wie je server beheert.</string>
     <string name="t_37b2afa68a96">De kopie van een kluis op je server komt niet overeen met wat de leden ervan hebben ondertekend, dus er is niets gewijzigd. Neem contact op met wie je server beheert.</string>
     <string name="t_3b4958302623">Je sessie is beëindigd.</string>
+    <string name="t_6b3318a9e02f">Jouw deellinks</string>
     <string name="t_ec097608b5df">Je abonnement ervoor is opgezegd, dus het loopt af tenzij de eigenaar een abonnement neemt.</string>
     <string name="t_ab44f81632a7">Je verificatiecode</string>
     <string name="t_7afa037bb198">Je zit nu in het team {team} van {owner}.</string>
@@ -1254,6 +1269,10 @@
     <plurals name="t_6fb6ce98560e">
         <item quantity="one">{n} kluis</item>
         <item quantity="other">{n} kluizen</item>
+    </plurals>
+    <plurals name="t_cabbefa9aa8d">
+        <item quantity="one">Nog {n} keer te bekijken</item>
+        <item quantity="other">Nog {n} keer te bekijken</item>
     </plurals>
     <plurals name="t_88f2c65faa74">
         <item quantity="one">{n} website toegevoegd</item>
