@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Het team overdragen</string>
     <string name="t_d4c2792a7245">Verborgen</string>
     <string name="t_34d8b60fe253">Verbergen</string>
+    <string name="t_766f17317e82">QR-code verbergen</string>
     <string name="t_b3bbd8383ef3">Notities verbergen tot ze getoond worden</string>
     <string name="t_e40123b4e787">Wachtwoord verbergen</string>
     <string name="t_723d93df3d2d">{label} verbergen</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Alleen namen</string>
     <string name="t_1969ead53749">Nationaliteit</string>
     <string name="t_a5b4702201b4">Netwerknaam</string>
+    <string name="t_dc570f2d19a6">Met netwerken waarop iedereen zelf inlogt (WPA Enterprise) kun je geen verbinding maken via een QR-code.</string>
     <string name="t_80c3052d33cc">Nooit</string>
     <string name="t_0be966cac2e9">Wijzigt of verwijdert nooit een item</string>
     <string name="t_d200d92a331a">Nieuwe agent</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">QR-code scannen</string>
     <string name="t_ca2de0fb8b17">Code op het nieuwe apparaat scannen</string>
     <string name="t_718b9be95577">Inlogcode scannen</string>
+    <string name="t_27497918209b">Scan hem met de camera van een telefoon om verbinding te maken met het netwerk. Iedereen die hem kan zien, kan ook verbinding maken.</string>
     <string name="t_86f44bcb0ece">Scan de QR-code die de website toont als je tweestapsverificatie aanzet.</string>
     <string name="t_0c9167fedc3f">Scan de code op je noodkit, of op een ingelogd apparaat onder Instellingen → Apparaat toevoegen.</string>
     <string name="t_1008f330cb7a">Code van het nieuwe apparaat scannen</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Gedeeld met {name}</string>
     <string name="t_24897bc1ceb8">Delen…</string>
     <string name="t_d97d1ee339e4">Weergeven</string>
+    <string name="t_2df2dd29d7b9">QR-code tonen</string>
     <string name="t_b2209deb9d92">Code tonen om te scannen</string>
     <string name="t_e4e9cfccd8d5">Nieuwe code tonen</string>
     <string name="t_60174b8740a1">Weer tonen</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Wie de kluis heeft gelezen, items heeft opgeslagen of verwijderd, en de toegang heeft gewijzigd</string>
     <string name="t_780ff71c8f1f">Wifi</string>
     <string name="t_25c835a2db6a">Wifi-netwerken</string>
+    <string name="t_45f44a4ed9a6">QR-code voor wifi</string>
     <string name="t_5c83612a439e">Wifi-wachtwoord</string>
     <string name="t_90c2a9ec2462">Via Google Play</string>
     <string name="t_289611081051">Met eigen code kan een agent die een kluis mag wijzigen er ook items uit laten verdwijnen, zoals iedereen die de kluis mag wijzigen dat kan.</string>

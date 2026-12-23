@@ -1355,6 +1355,68 @@ pub fn item_template(kind: String) -> ItemData {
     item_data(&core::item::template(&kind))
 }
 
+/// How a block of notes shows (`notes_blocks`): lines as typed, a heading, a list's item, or code as typed.
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoteKind {
+    Text,
+    Heading,
+    Item,
+    Code,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct NoteBlock {
+    pub kind: NoteKind,
+    /// A heading's (1 to 6), or how deep a list's item is nested (from 0).
+    pub level: u8,
+    /// A list item's bullet or number.
+    pub marker: String,
+    pub spans: Vec<NoteSpan>,
+}
+
+/// A run of text in one style, to show as it is.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct NoteSpan {
+    pub text: String,
+    pub bold: bool,
+    pub italic: bool,
+    pub code: bool,
+    /// The address a tap opens: `https`, `http` or `mailto`, and always in the text, here or right after.
+    pub link: Option<String>,
+}
+
+/// An item's notes as the apps show them (`core::notes`, DESIGN "Notes"). Copying takes the notes themselves.
+#[uniffi::export]
+pub fn notes_blocks(notes: String) -> Vec<NoteBlock> {
+    use core::notes::Kind;
+    let kind = |k| match k {
+        Kind::Text => NoteKind::Text,
+        Kind::Heading => NoteKind::Heading,
+        Kind::Item => NoteKind::Item,
+        Kind::Code => NoteKind::Code,
+    };
+    let span = |s: core::notes::Span| NoteSpan { text: s.text, bold: s.bold, italic: s.italic, code: s.code, link: s.link };
+    core::notes::parse(&notes).into_iter().map(|b| NoteBlock { kind: kind(b.kind), level: b.level, marker: b.marker, spans: b.spans.into_iter().map(span).collect() }).collect()
+}
+
+/// A Wi-Fi item's QR code (`core::wifi`, DESIGN "Wi-Fi codes").
+#[derive(uniffi::Enum, Clone, Debug, PartialEq)]
+pub enum WifiCode {
+    /// The code's text, with the password in it: show it only once asked.
+    Code { text: String },
+    /// The network signs people in one by one, which no code can hold: say so instead.
+    Enterprise,
+}
+
+/// The code a phone's camera joins the item's network with; None when it's no Wi-Fi item, or has no network's name or
+/// password yet.
+#[uniffi::export]
+pub fn wifi_code(item: ItemData) -> Option<WifiCode> {
+    core::wifi::code(&apply(&Item::default(), item)).map(|c| match c {
+        core::wifi::Code::Text(text) => WifiCode::Code { text },
+        core::wifi::Code::Enterprise => WifiCode::Enterprise,
+    })
+}
 
 // ---------- Servers ----------
 

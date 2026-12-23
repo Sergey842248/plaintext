@@ -299,6 +299,7 @@
     <string name="t_843b701e41fa">移交團隊</string>
     <string name="t_d4c2792a7245">已隱藏</string>
     <string name="t_34d8b60fe253">隱藏</string>
+    <string name="t_766f17317e82">隱藏 QR 碼</string>
     <string name="t_b3bbd8383ef3">隱藏備註，直到手動顯示</string>
     <string name="t_e40123b4e787">隱藏密碼</string>
     <string name="t_723d93df3d2d">隱藏{label}</string>
@@ -459,6 +460,7 @@
     <string name="t_eb06690a2cb5">只看名稱</string>
     <string name="t_1969ead53749">國籍</string>
     <string name="t_a5b4702201b4">網路名稱</string>
+    <string name="t_dc570f2d19a6">需要每個人各自登入的網路（WPA Enterprise）無法透過 QR 碼加入。</string>
     <string name="t_80c3052d33cc">永不</string>
     <string name="t_0be966cac2e9">絕不變更或刪除項目</string>
     <string name="t_d200d92a331a">新增代理程式</string>
@@ -675,6 +677,7 @@
     <string name="t_e7d8c30678ab">掃描 QR 碼</string>
     <string name="t_ca2de0fb8b17">在新裝置上掃描代碼</string>
     <string name="t_718b9be95577">掃描登入碼</string>
+    <string name="t_27497918209b">用手機相機掃描即可加入網路。能看到它的人也都能加入。</string>
     <string name="t_86f44bcb0ece">掃描網站在你開啟雙重驗證時顯示的 QR 碼。</string>
     <string name="t_0c9167fedc3f">請掃描緊急工具包上的代碼，或已登入裝置上「設定」→「新增裝置」中的代碼。</string>
     <string name="t_1008f330cb7a">掃描新裝置的代碼</string>
@@ -730,6 +733,7 @@
     <string name="t_a7bb9e6a7ff2">已與 {name} 分享</string>
     <string name="t_24897bc1ceb8">分享…</string>
     <string name="t_d97d1ee339e4">顯示</string>
+    <string name="t_2df2dd29d7b9">顯示 QR 碼</string>
     <string name="t_b2209deb9d92">顯示代碼以供掃描</string>
     <string name="t_e4e9cfccd8d5">顯示新的代碼</string>
     <string name="t_60174b8740a1">重新顯示</string>
@@ -1032,6 +1036,7 @@
     <string name="t_47b45c329e6b">誰讀取了它、儲存或刪除了項目，以及變更了存取權限</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 網路</string>
+    <string name="t_45f44a4ed9a6">Wi-Fi QR 碼</string>
     <string name="t_5c83612a439e">無線網路密碼</string>
     <string name="t_90c2a9ec2462">透過 Google Play</string>
     <string name="t_289611081051">如果使用自己的程式碼，可以變更保險庫的代理程式也能讓項目從中消失，就像任何可以變更它的人一樣。</string>

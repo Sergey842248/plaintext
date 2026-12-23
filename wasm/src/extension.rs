@@ -2746,6 +2746,16 @@ pub fn qr_code(text: String) -> Option<String> {
     qr_path(&text).map(|(size, path)| json!({ "size": size, "path": path }).to_string())
 }
 
+/// A Wi-Fi item's (JSON) code for a phone's camera, as JSON: `{text}` to draw with `qrCode`, or `{}` for a network that
+/// signs people in one by one, which no code can hold. Null when it isn't one, or has no name or password yet.
+#[wasm_bindgen(js_name = wifiCode)]
+pub fn wifi_code(item: &str) -> Option<String> {
+    Some(match core::wifi::code(&serde_json::from_str(item).ok()?)? {
+        core::wifi::Code::Text(text) => json!({ "text": text }),
+        core::wifi::Code::Enterprise => json!({}),
+    }.to_string())
+}
+
 /// The largest file `attachFile` takes, in bytes.
 #[wasm_bindgen(js_name = maxAttachment)]
 pub fn max_attachment() -> f64 {

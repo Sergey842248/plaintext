@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Transferir a equipe</string>
     <string name="t_d4c2792a7245">Oculto</string>
     <string name="t_34d8b60fe253">Ocultar</string>
+    <string name="t_766f17317e82">Ocultar código QR</string>
     <string name="t_b3bbd8383ef3">Ocultar as notas até serem reveladas</string>
     <string name="t_e40123b4e787">Ocultar senha</string>
     <string name="t_723d93df3d2d">Ocultar {label}</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Só nomes</string>
     <string name="t_1969ead53749">Nacionalidade</string>
     <string name="t_a5b4702201b4">Nome da rede</string>
+    <string name="t_dc570f2d19a6">Não é possível entrar com um código QR em redes nas quais cada pessoa faz login (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Nunca</string>
     <string name="t_0be966cac2e9">Nunca altera nem apaga um item</string>
     <string name="t_d200d92a331a">Novo agente</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">Escanear código QR</string>
     <string name="t_ca2de0fb8b17">Escanear um código no dispositivo novo</string>
     <string name="t_718b9be95577">Escanear um código de entrada</string>
+    <string name="t_27497918209b">Escaneie com a câmera de um celular para entrar na rede. Qualquer pessoa que consiga ver o código também pode entrar.</string>
     <string name="t_86f44bcb0ece">Escaneie o código QR que o site mostra quando você ativa a verificação em duas etapas.</string>
     <string name="t_0c9167fedc3f">Escaneie o código do seu kit de emergência ou o de um dispositivo que já entrou, em Configurações → Adicionar um dispositivo.</string>
     <string name="t_1008f330cb7a">Escaneie o código do dispositivo novo</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Compartilhado com {name}</string>
     <string name="t_24897bc1ceb8">Compartilhar…</string>
     <string name="t_d97d1ee339e4">Mostrar</string>
+    <string name="t_2df2dd29d7b9">Mostrar código QR</string>
     <string name="t_b2209deb9d92">Mostrar um código para escanear</string>
     <string name="t_e4e9cfccd8d5">Mostrar um novo código</string>
     <string name="t_60174b8740a1">Mostrar de novo</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Quem o leu, salvou ou apagou itens e mudou quem tem acesso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Código QR do Wi-Fi</string>
     <string name="t_5c83612a439e">Senha da rede sem fio</string>
     <string name="t_90c2a9ec2462">Pelo Google Play</string>
     <string name="t_289611081051">Com um código próprio, um agente que pode alterar um cofre também poderia fazer itens sumirem dele, como qualquer pessoa que pode alterá-lo.</string>

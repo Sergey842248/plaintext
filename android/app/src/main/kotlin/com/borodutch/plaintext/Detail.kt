@@ -24,6 +24,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import uniffi.plaintext_ffi.NoteKind
+import uniffi.plaintext_ffi.WifiCode
+import uniffi.plaintext_ffi.notesBlocks
+import uniffi.plaintext_ffi.wifiCode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -204,15 +221,95 @@ private fun ItemFields(data: ItemData, onLarge: (String) -> Unit) {
             }
         }
     }
-    if (data.notes.isNotEmpty() && data.concealNotes) {
-        Group { FieldRow(t("Notes"), data.notes, secret = true, mono = false, onLarge = null) }
-    } else if (data.notes.isNotEmpty()) {
-        // Plain text only: links in notes are never tappable (audit finding 2).
-        Group { Column(Modifier.padding(12.dp)) { Text(t("Notes"), color = P.muted, style = MaterialTheme.typography.labelLarge); androidx.compose.foundation.text.selection.SelectionContainer { Text(data.notes, color = P.fg) } } }
-    }
+    WifiCodeCard(data)
+    if (data.notes.isNotEmpty()) Group { NotesRow(data.notes, data.concealNotes) }
     if (data.tags.isNotEmpty()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             data.tags.forEach { Text("#$it", color = P.muted, modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(P.surface).padding(horizontal = 8.dp, vertical = 4.dp)) }
+        }
+    }
+}
+
+/** The notes with a button that copies them as typed; [secret] ones are dots until revealed, and never selectable: a
+ *  selection skips the clipboard's auto-clear. */
+@Composable
+private fun NotesRow(notes: String, secret: Boolean) {
+    val model = LocalContext.current.model
+    var shown by remember(notes, secret) { mutableStateOf(!secret) }
+    val label = t("Notes")
+    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 12.dp)) {
+        Column(Modifier.weight(1f).padding(top = 6.dp)) {
+            Text(label, color = P.muted, style = MaterialTheme.typography.labelMedium)
+            if (!shown) Text("••••••••••••", color = P.fg, style = MaterialTheme.typography.bodyLarge)
+            else if (secret) NotesText(notes)
+            else SelectionContainer { NotesText(notes) }
+        }
+        if (secret) IconButton(onClick = { shown = !shown }) { Icon(if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (shown) t("Hide {label}", "label" to lower(label)) else t("Reveal {label}", "label" to lower(label)), tint = P.muted) }
+        IconButton(onClick = { model.copy(notes, label, sensitive = secret) }) { Icon(Icons.Rounded.ContentCopy, t("Copy {label}", "label" to lower(label)), tint = P.accent) }
+    }
+}
+
+/** Notes with their Markdown shown, as the core reads it (`notesBlocks`, DESIGN "Notes"): only styled text, since anyone
+ *  who can write to the vault wrote them. A link's address is always in the text. */
+@Composable
+private fun NotesText(notes: String) {
+    val context = LocalContext.current
+    val blocks = remember(notes) { notesBlocks(notes) }
+    val body = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
+    Column {
+        blocks.forEachIndexed { i, b ->
+            val text = buildAnnotatedString {
+                b.spans.forEach { s ->
+                    val style = SpanStyle(
+                        fontWeight = if (s.bold) FontWeight.Bold else null, fontStyle = if (s.italic) FontStyle.Italic else null,
+                        fontFamily = if (s.code) Mono else null, background = if (s.code) P.code else Color.Unspecified,
+                    )
+                    val run: AnnotatedString.Builder.() -> Unit = { withStyle(style) { append(s.text) } }
+                    s.link?.let { u -> withLink(LinkAnnotation.Clickable(u, TextLinkStyles(SpanStyle(color = P.accent, textDecoration = TextDecoration.Underline))) { openNoteLink(context, u) }, run) } ?: run()
+                }
+            }
+            val top = Modifier.padding(top = if (i == 0) 2.dp else if (b.kind == NoteKind.HEADING) 14.dp else if (b.kind == NoteKind.ITEM && blocks[i - 1].kind == NoteKind.ITEM) 2.dp else 8.dp)
+            when (b.kind) {
+                NoteKind.TEXT -> Text(text, top, color = P.fg, style = body)
+                NoteKind.HEADING -> Text(
+                    text, top.semantics { heading() }, color = P.fg, fontWeight = FontWeight.SemiBold,
+                    style = (if (b.level.toInt() == 1) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).copy(textDirection = TextDirection.Content),
+                )
+                NoteKind.ITEM -> Row(top.padding(start = 18.dp * b.level.toInt()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(b.marker, color = P.muted, style = body)
+                    Text(text, color = P.fg, style = body)
+                }
+                NoteKind.CODE -> Text(text, top.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(P.code).padding(10.dp), color = P.fg, fontFamily = Mono, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Ltr))
+            }
+        }
+    }
+}
+
+/** A link in a note, `https`, `http` or `mailto` only (the core gives no other). */
+private fun openNoteLink(context: Context, url: String) {
+    val action = if (url.startsWith("mailto:")) Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+    runCatching { context.startActivity(Intent(action, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** A Wi-Fi item's code for a phone's camera (DESIGN "Wi-Fi codes"): it holds the password, so it's drawn only on a tap,
+ *  as a password shows, and goes with the item's page. Nothing for any other item. */
+@Composable
+private fun WifiCodeCard(data: ItemData) {
+    val code = remember(data) { wifiCode(data) } ?: return
+    var shown by remember(data) { mutableStateOf(false) }
+    Group {
+        when (code) {
+            is WifiCode.Enterprise -> Text(t("Networks that sign each person in (WPA Enterprise) can't be joined with a QR code."), color = P.muted, modifier = Modifier.padding(12.dp))
+            is WifiCode.Code -> {
+                TextButton(onClick = { shown = !shown }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Icon(Icons.Rounded.QrCode2, null, tint = P.accent)
+                    Text(if (shown) t("Hide QR code") else t("Show QR code"), color = P.accent, modifier = Modifier.padding(start = 8.dp))
+                }
+                if (shown) Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    QrImage(code.text, 240.dp, t("Wi-Fi QR code"))
+                    Text(t("Scan it with a phone's camera to join the network. Anyone who can see it can join too."), color = P.muted)
+                }
+            }
         }
     }
 }

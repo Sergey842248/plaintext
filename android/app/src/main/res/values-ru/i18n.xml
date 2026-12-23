@@ -314,6 +314,7 @@
     <string name="t_843b701e41fa">Передать команду</string>
     <string name="t_d4c2792a7245">Скрыто</string>
     <string name="t_34d8b60fe253">Скрыть</string>
+    <string name="t_766f17317e82">Скрыть QR-код</string>
     <string name="t_b3bbd8383ef3">Скрывать заметки, пока их не откроют</string>
     <string name="t_e40123b4e787">Скрыть пароль</string>
     <string name="t_723d93df3d2d">Скрыть: {label}</string>
@@ -492,6 +493,7 @@
     <string name="t_eb06690a2cb5">Только названия</string>
     <string name="t_1969ead53749">Гражданство</string>
     <string name="t_a5b4702201b4">Имя сети</string>
+    <string name="t_dc570f2d19a6">К сетям, где каждый входит под своей учетной записью (WPA Enterprise), нельзя подключиться по QR-коду.</string>
     <string name="t_80c3052d33cc">Никогда</string>
     <string name="t_0be966cac2e9">Никогда не изменяет и не удаляет записи</string>
     <string name="t_d200d92a331a">Новый агент</string>
@@ -720,6 +722,7 @@
     <string name="t_e7d8c30678ab">Отсканировать QR-код</string>
     <string name="t_ca2de0fb8b17">Отсканировать код на новом устройстве</string>
     <string name="t_718b9be95577">Отсканировать код входа</string>
+    <string name="t_27497918209b">Отсканируйте его камерой телефона, чтобы подключиться к сети. Подключиться сможет и любой, кто его видит.</string>
     <string name="t_86f44bcb0ece">Отсканируйте QR-код, который показывает сайт при включении двухфакторной аутентификации.</string>
     <string name="t_0c9167fedc3f">Отсканируйте код из аварийного набора или с устройства, где уже выполнен вход, в разделе «Настройки» → «Добавить устройство».</string>
     <string name="t_1008f330cb7a">Отсканируйте код нового устройства</string>
@@ -778,6 +781,7 @@
     <string name="t_a7bb9e6a7ff2">Доступ открыт: {name}</string>
     <string name="t_24897bc1ceb8">Поделиться…</string>
     <string name="t_d97d1ee339e4">Показать</string>
+    <string name="t_2df2dd29d7b9">Показать QR-код</string>
     <string name="t_b2209deb9d92">Показать код для сканирования</string>
     <string name="t_e4e9cfccd8d5">Показать новый код</string>
     <string name="t_60174b8740a1">Показать снова</string>
@@ -1110,6 +1114,7 @@
     <string name="t_47b45c329e6b">Кто его читал, сохранял или удалял записи и менял доступ</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Сети Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">QR-код сети Wi-Fi</string>
     <string name="t_5c83612a439e">Пароль сети</string>
     <string name="t_90c2a9ec2462">Через Google Play</string>
     <string name="t_289611081051">С собственным кодом агент, который может изменять сейф, мог бы и удалить из него записи бесследно — как и любой, кто может его изменять.</string>

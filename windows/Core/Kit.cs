@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using QRCoder;
 
 namespace Plaintext;
 
@@ -110,8 +109,7 @@ internal static class Kit
 
     static void Qr(StringBuilder c, string text, float x, float y, float size)
     {
-        using var gen = new QRCodeGenerator();
-        using var data = gen.CreateQrCode(text, QRCodeGenerator.ECCLevel.M);
+        using var data = Plaintext.Qr.Code(text);
         var m = data.ModuleMatrix;
         var cell = size / m.Count;
         c.Append("0 g\n");

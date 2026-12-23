@@ -2806,6 +2806,26 @@ export function newItemId() {
 }
 
 /**
+ * An item's notes as the pages show them, as JSON: see `plaintext_core::notes`.
+ * @param {string} notes
+ * @returns {string}
+ */
+export function notesBlocks(notes) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(notes, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.notesBlocks(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
  * The session state in a security key's copy, for `Account.resume`. Fails
  * with `tampered` if this key's output doesn't open it.
  * @param {string} account_id
@@ -3089,6 +3109,24 @@ export function totp(spec, now_secs) {
         wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     }
     return v3;
+}
+
+/**
+ * A Wi-Fi item's (JSON) code for a phone's camera, as JSON: `{text}` to draw with `qrCode`, or `{}` for a network that
+ * signs people in one by one, which no code can hold. Null when it isn't one, or has no name or password yet.
+ * @param {string} item
+ * @returns {string | undefined}
+ */
+export function wifiCode(item) {
+    const ptr0 = passStringToWasm0(item, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.wifiCode(ptr0, len0);
+    let v2;
+    if (ret[0] !== 0) {
+        v2 = getStringFromWasm0(ret[0], ret[1]);
+        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    }
+    return v2;
 }
 function __wbg_get_imports() {
     const import0 = {

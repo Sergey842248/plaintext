@@ -23,12 +23,12 @@
 // filling and this page. Each call here picks the accounts up from there first, under a lock the background
 // takes too (`shared`), locking and idling are the background's, and reloading or closing the page locks
 // nothing. See DESIGN "The extension's full view".
-import init, { Account, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower } from './pkg/plaintext_wasm.js'
+import init, { Account, Pairing, brandTile, checkPassword, deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemBrand, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, openForKey, openSecretKey, parseDeviceCode, qrCode, readQr, resealSecretKey, sealForKey, strength, totp, Watchtower, wifiCode } from './pkg/plaintext_wasm.js'
 import { send } from './lib/net.js'
 import { b64, useBackend } from './lib/ui.js'
 import { t } from './lib/i18n.js'
 
-export { deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemKinds, itemTemplate, maxAttachment, newItemId, parseDeviceCode, qrCode, readQr, strength, totp }
+export { deviceCode, generate, insecureUrl, isPairingCode, isVerifyCode, itemKinds, itemTemplate, maxAttachment, newItemId, notesBlocks, parseDeviceCode, qrCode, readQr, strength, totp, wifiCode }
 
 /** This page is the browser extension's full view, not the web app. */
 export const EXTENSION = /^(chrome|moz)-extension:$/.test(location.protocol)

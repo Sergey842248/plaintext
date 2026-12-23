@@ -299,6 +299,7 @@
     <string name="t_843b701e41fa">Serahkan tim</string>
     <string name="t_d4c2792a7245">Tersembunyi</string>
     <string name="t_34d8b60fe253">Sembunyikan</string>
+    <string name="t_766f17317e82">Sembunyikan kode QR</string>
     <string name="t_b3bbd8383ef3">Sembunyikan catatan sampai ditampilkan</string>
     <string name="t_e40123b4e787">Sembunyikan kata sandi</string>
     <string name="t_723d93df3d2d">Sembunyikan {label}</string>
@@ -459,6 +460,7 @@
     <string name="t_eb06690a2cb5">Hanya nama</string>
     <string name="t_1969ead53749">Kewarganegaraan</string>
     <string name="t_a5b4702201b4">Nama jaringan</string>
+    <string name="t_dc570f2d19a6">Jaringan yang meminta setiap orang masuk sendiri (WPA Enterprise) tidak dapat dimasuki dengan kode QR.</string>
     <string name="t_80c3052d33cc">Tidak pernah</string>
     <string name="t_0be966cac2e9">Tidak pernah mengubah atau menghapus item</string>
     <string name="t_d200d92a331a">Agen baru</string>
@@ -675,6 +677,7 @@
     <string name="t_e7d8c30678ab">Pindai kode QR</string>
     <string name="t_ca2de0fb8b17">Pindai kode di perangkat baru</string>
     <string name="t_718b9be95577">Pindai kode masuk</string>
+    <string name="t_27497918209b">Pindai dengan kamera ponsel untuk bergabung ke jaringan. Siapa pun yang dapat melihatnya juga dapat bergabung.</string>
     <string name="t_86f44bcb0ece">Pindai kode QR yang ditampilkan situs web saat Anda mengaktifkan autentikasi dua faktor.</string>
     <string name="t_0c9167fedc3f">Pindai kode di Kit Darurat Anda, atau di perangkat yang sudah masuk di Pengaturan → Tambahkan perangkat.</string>
     <string name="t_1008f330cb7a">Pindai kode perangkat baru</string>
@@ -730,6 +733,7 @@
     <string name="t_a7bb9e6a7ff2">Dibagikan dengan {name}</string>
     <string name="t_24897bc1ceb8">Bagikan…</string>
     <string name="t_d97d1ee339e4">Tampilkan</string>
+    <string name="t_2df2dd29d7b9">Tampilkan kode QR</string>
     <string name="t_b2209deb9d92">Tampilkan kode untuk dipindai</string>
     <string name="t_e4e9cfccd8d5">Tampilkan kode baru</string>
     <string name="t_60174b8740a1">Tampilkan lagi</string>
@@ -1032,6 +1036,7 @@
     <string name="t_47b45c329e6b">Siapa yang membacanya, menyimpan atau menghapus item, dan mengubah siapa yang punya akses</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Jaringan Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Kode QR Wi-Fi</string>
     <string name="t_5c83612a439e">Kata sandi nirkabel</string>
     <string name="t_90c2a9ec2462">Melalui Google Play</string>
     <string name="t_289611081051">Dengan kode buatannya sendiri, agen yang boleh mengubah brankas juga dapat membuat item hilang dari brankas itu, sama seperti siapa pun yang boleh mengubahnya.</string>

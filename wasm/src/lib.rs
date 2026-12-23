@@ -40,6 +40,12 @@ pub fn js_totp(spec: &str, now_secs: f64) -> Option<String> {
     totp_json(spec, now_secs as u64)
 }
 
+/// An item's notes as the pages show them, as JSON: see `plaintext_core::notes`.
+#[wasm_bindgen(js_name = notesBlocks)]
+pub fn notes_blocks(notes: &str) -> String {
+    serde_json::to_string(&plaintext_core::notes::parse(notes)).expect("serializable")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -69,6 +75,19 @@ mod tests {
         let raw: [u8; 32] = std::array::from_fn(|i| u8::from_str_radix(&key[2 * i..2 * i + 2], 16).unwrap());
         let junk = seal(&Key::new(raw), &ad("link", &[&link.id.0]), b"[1,2]");
         assert_eq!(open_link_json(&id, &STANDARD.encode(junk), &key), Err("unreadable"));
+    }
+
+    #[test]
+    fn notes_shape() {
+        assert_eq!(
+            notes_blocks("# Hi\n[a](https://a.example/)"),
+            concat!(
+                r#"[{"kind":"heading","level":1,"marker":"","spans":[{"text":"Hi","bold":false,"italic":false,"code":false,"link":null}]},"#,
+                r#"{"kind":"text","level":0,"marker":"","spans":[{"text":"a","bold":false,"italic":false,"code":false,"link":"https://a.example/"},"#,
+                r#"{"text":" (","bold":false,"italic":false,"code":false,"link":null},{"text":"https://a.example/","bold":false,"italic":false,"code":false,"link":"https://a.example/"},"#,
+                r#"{"text":")","bold":false,"italic":false,"code":false,"link":null}]}]"#
+            )
+        );
     }
 
     #[test]

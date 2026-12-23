@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Överlåt teamet</string>
     <string name="t_d4c2792a7245">Dold</string>
     <string name="t_34d8b60fe253">Dölj</string>
+    <string name="t_766f17317e82">Dölj QR-kod</string>
     <string name="t_b3bbd8383ef3">Dölj anteckningar tills de visas</string>
     <string name="t_e40123b4e787">Dölj lösenord</string>
     <string name="t_723d93df3d2d">Dölj {label}</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Bara namn</string>
     <string name="t_1969ead53749">Medborgarskap</string>
     <string name="t_a5b4702201b4">Nätverksnamn</string>
+    <string name="t_dc570f2d19a6">Det går inte att ansluta med QR-kod till nätverk där varje person loggar in (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Aldrig</string>
     <string name="t_0be966cac2e9">Ändrar eller raderar aldrig ett objekt</string>
     <string name="t_d200d92a331a">Ny agent</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">Skanna QR-kod</string>
     <string name="t_ca2de0fb8b17">Skanna en kod på den nya enheten</string>
     <string name="t_718b9be95577">Skanna en inloggningskod</string>
+    <string name="t_27497918209b">Skanna den med en telefons kamera för att ansluta till nätverket. Alla som kan se den kan också ansluta.</string>
     <string name="t_86f44bcb0ece">Skanna QR-koden som webbplatsen visar när du aktiverar tvåstegsverifiering.</string>
     <string name="t_0c9167fedc3f">Skanna koden på ditt nödkit, eller på en inloggad enhet under Inställningar → Lägg till en enhet.</string>
     <string name="t_1008f330cb7a">Skanna den nya enhetens kod</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Delat med {name}</string>
     <string name="t_24897bc1ceb8">Dela…</string>
     <string name="t_d97d1ee339e4">Visa</string>
+    <string name="t_2df2dd29d7b9">Visa QR-kod</string>
     <string name="t_b2209deb9d92">Visa en kod att skanna</string>
     <string name="t_e4e9cfccd8d5">Visa en ny kod</string>
     <string name="t_60174b8740a1">Visa igen</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Vem som läste det, sparade eller raderade objekt och ändrade vem som har åtkomst</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi-nätverk</string>
+    <string name="t_45f44a4ed9a6">QR-kod för Wi-Fi</string>
     <string name="t_5c83612a439e">Wi-Fi-lösenord</string>
     <string name="t_90c2a9ec2462">Via Google Play</string>
     <string name="t_289611081051">Med egen kod kan en agent som får ändra ett valv också få objekt att försvinna från det, precis som alla som får ändra det kan.</string>

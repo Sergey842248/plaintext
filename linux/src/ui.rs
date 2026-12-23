@@ -772,7 +772,7 @@ pub fn field_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool,
     value_row(model, label_text, value, secret, mono, large, false)
 }
 
-/// Notes: selectable text, so part of them can be copied; the button copies them all. Concealed notes never
+/// Notes: selectable text, so part of them can be copied; the button copies them all, as typed. Concealed notes never
 /// are, even revealed: a selection skips the clipboard's auto-clear (`Model::copy`).
 pub fn notes_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool) -> gtk::ListBoxRow {
     value_row(model, label_text, value, secret, false, false, true)
@@ -794,23 +794,39 @@ fn value_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool, mon
     if mono {
         val.add_css_class("monospace");
     }
-    val.set_selectable(select && !secret);
     v.append(&l);
+    // Notes show their Markdown; hidden ones are made when they're revealed.
+    val.set_visible(secret || !select);
     v.append(&val);
+    if select && !secret {
+        v.append(&notes_view(value, true));
+    }
     h.append(&v);
     if secret {
         let shown = Rc::new(Cell::new(false));
         let eye = icon_button("view-reveal-symbolic", &tf("Reveal {label}", &[("label", &label_text)]));
-        let (val2, value2, lt) = (val.clone(), value.to_string(), label_text.to_string());
+        let (v2, val2, value2, lt) = (v.clone(), val.clone(), value.to_string(), label_text.to_string());
         eye.connect_clicked(move |b| {
             let s = !shown.get();
             shown.set(s);
-            val2.set_text(if s { &value2 } else { "••••••••••••" });
+            if select {
+                val2.set_visible(!s);
+                if s {
+                    v2.append(&notes_view(&value2, false));
+                } else if let Some(n) = v2.last_child() {
+                    v2.remove(&n);
+                }
+            } else {
+                val2.set_text(if s { &value2 } else { "••••••••••••" });
+            }
             b.set_icon_name(if s { "view-conceal-symbolic" } else { "view-reveal-symbolic" });
             let tip = if s { tf("Hide {label}", &[("label", &lt)]) } else { tf("Reveal {label}", &[("label", &lt)]) };
             b.set_tooltip_text(Some(&tip));
             b.update_property(&[gtk::accessible::Property::Label(&tip)]);
         });
+        if select {
+            eye.set_valign(gtk::Align::Start);
+        }
         h.append(&eye);
     }
     if secret && large {
@@ -825,12 +841,109 @@ fn value_row(model: &Rc<Model>, label_text: &str, value: &str, secret: bool, mon
     h.append(&copy);
     row.set_child(Some(&h));
     if select {
+        // By the first line of a long note.
+        copy.set_valign(gtk::Align::Start);
         row.set_activatable(false);
         return row;
     }
     let (m, value2, lt) = (model.clone(), value.to_string(), label_text.to_string());
     on_activate(&row, move || m.copy(&value2, &lt, secret));
     row
+}
+
+/// Notes with their Markdown shown, as the core reads it (`notes_blocks`, DESIGN "Notes"): a label a block, its pieces
+/// escaped, since anyone who can write to the vault wrote them. A link's address is always in the text.
+fn notes_view(notes: &str, selectable: bool) -> gtk::Box {
+    use plaintext_ffi::NoteKind;
+    let v = vbox(8);
+    // The list being filled: its items are closer than two paragraphs.
+    let mut list: Option<gtk::Box> = None;
+    for b in plaintext_ffi::notes_blocks(notes.to_string()) {
+        let markup: String = b
+            .spans
+            .iter()
+            .map(|s| {
+                let mut m = glib::markup_escape_text(&s.text).to_string();
+                for (on, tag) in [(s.code, "tt"), (s.italic, "i"), (s.bold, "b")] {
+                    if on {
+                        m = format!("<{tag}>{m}</{tag}>");
+                    }
+                }
+                match &s.link {
+                    Some(u) => format!("<a href=\"{}\">{m}</a>", glib::markup_escape_text(u)),
+                    None => m,
+                }
+            })
+            .collect();
+        let l = label("", &[]);
+        l.set_markup(&markup);
+        l.set_selectable(selectable);
+        l.connect_activate_link(|l, u| {
+            if !appimage_launch(u) {
+                launch(l, u, |_| {});
+            }
+            glib::Propagation::Stop
+        });
+        match b.kind {
+            NoteKind::Item => {
+                let row = hbox(8);
+                row.set_margin_start(20 * b.level.min(5) as i32);
+                let m = label(&b.marker, &["muted"]);
+                m.set_valign(gtk::Align::Start);
+                l.set_hexpand(true);
+                row.append(&m);
+                row.append(&l);
+                list.get_or_insert_with(|| {
+                    let b = vbox(3);
+                    v.append(&b);
+                    b
+                })
+                .append(&row);
+                continue;
+            }
+            NoteKind::Heading => {
+                l.add_css_class(if b.level == 1 { "title-4" } else { "heading" });
+                l.set_accessible_role(gtk::AccessibleRole::Heading);
+            }
+            NoteKind::Code => {
+                l.add_css_class("monospace");
+                l.add_css_class("code");
+            }
+            NoteKind::Text => {}
+        }
+        list = None;
+        v.append(&l);
+    }
+    v
+}
+
+/// A Wi-Fi item's code for a phone's camera (DESIGN "Wi-Fi codes"): it holds the password, so it's drawn only on a
+/// click, as a password shows, and goes with the item's page. None for any other item.
+pub fn wifi_code(d: &plaintext_ffi::ItemData) -> Option<gtk::Box> {
+    let v = vbox(12);
+    match plaintext_ffi::wifi_code(d.clone())? {
+        plaintext_ffi::WifiCode::Enterprise => v.append(&label(t("Networks that sign each person in (WPA Enterprise) can't be joined with a QR code."), &["muted"])),
+        plaintext_ffi::WifiCode::Code { text } => {
+            let b = button(t("Show QR code"), &[]);
+            b.set_halign(gtk::Align::Start);
+            let shown = vbox(8);
+            shown.set_visible(false);
+            let (s, text) = (shown.clone(), zeroize::Zeroizing::new(text));
+            b.connect_clicked(move |b| {
+                let hide = s.first_child().is_some();
+                clear(&s);
+                if !hide {
+                    s.append(&qr(&text, 220, t("Wi-Fi QR code")));
+                    s.append(&label(t("Scan it with a phone's camera to join the network. Anyone who can see it can join too."), &["muted"]));
+                }
+                s.set_visible(!hide);
+                b.set_label(if hide { t("Show QR code") } else { t("Hide QR code") });
+            });
+            v.append(&b);
+            v.append(&shown);
+        }
+    }
+    Some(v)
 }
 
 /// A website: clicking the row copies it, the button opens it in the browser.

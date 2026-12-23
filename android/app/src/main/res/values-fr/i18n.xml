@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Transférer l’équipe</string>
     <string name="t_d4c2792a7245">Masqué</string>
     <string name="t_34d8b60fe253">Masquer</string>
+    <string name="t_766f17317e82">Masquer le code QR</string>
     <string name="t_b3bbd8383ef3">Masquer les notes jusqu’à ce qu’on les affiche</string>
     <string name="t_e40123b4e787">Masquer le mot de passe</string>
     <string name="t_723d93df3d2d">Masquer {label}</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Noms uniquement</string>
     <string name="t_1969ead53749">Nationalité</string>
     <string name="t_a5b4702201b4">Nom du réseau</string>
+    <string name="t_dc570f2d19a6">Un code QR ne permet pas de rejoindre les réseaux où chaque personne se connecte avec ses propres identifiants (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Jamais</string>
     <string name="t_0be966cac2e9">Ne modifie ni ne supprime jamais d’élément</string>
     <string name="t_d200d92a331a">Nouvel agent</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">Scanner le code QR</string>
     <string name="t_ca2de0fb8b17">Scanner un code sur le nouvel appareil</string>
     <string name="t_718b9be95577">Scanner un code de connexion</string>
+    <string name="t_27497918209b">Scannez-le avec l’appareil photo d’un téléphone pour rejoindre le réseau. Toute personne qui peut le voir peut aussi le rejoindre.</string>
     <string name="t_86f44bcb0ece">Scannez le code QR affiché par le site web quand vous activez la double authentification.</string>
     <string name="t_0c9167fedc3f">Scannez le code de votre kit d’urgence, ou celui d’un appareil connecté sous Paramètres → Ajouter un appareil.</string>
     <string name="t_1008f330cb7a">Scannez le code du nouvel appareil</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Partagé avec {name}</string>
     <string name="t_24897bc1ceb8">Partager…</string>
     <string name="t_d97d1ee339e4">Afficher</string>
+    <string name="t_2df2dd29d7b9">Afficher le code QR</string>
     <string name="t_b2209deb9d92">Afficher un code à scanner</string>
     <string name="t_e4e9cfccd8d5">Afficher un nouveau code</string>
     <string name="t_60174b8740a1">Afficher de nouveau</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Qui l’a lu, a enregistré ou supprimé des éléments, et a changé qui y a accès</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Réseaux Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Code QR du réseau Wi-Fi</string>
     <string name="t_5c83612a439e">Mot de passe Wi-Fi</string>
     <string name="t_90c2a9ec2462">Avec Google Play</string>
     <string name="t_289611081051">Avec un code qui lui est propre, un agent qui peut modifier un coffre pourrait aussi en faire disparaître des éléments, comme toute personne qui peut le modifier.</string>

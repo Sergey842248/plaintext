@@ -1,11 +1,21 @@
+using QRCoder;
 using ZXing;
 using ZXing.Common;
 
 namespace Plaintext;
 
-/// <summary>Reads QR codes out of pixels (a camera frame, an image, the screen) with ZXing, as the Android app does.</summary>
+/// <summary>Reads QR codes out of pixels (a camera frame, an image, the screen) with ZXing, as the Android app does, and
+/// makes them with QRCoder.</summary>
 internal static class Qr
 {
+    /// <summary>A code's modules, with their quiet zone. Always UTF-8: QRCoder writes text that fits Latin-1 as that,
+    /// which some readers take for something else ("Café").</summary>
+    public static QRCodeData Code(string text)
+    {
+        using var gen = new QRCodeGenerator();
+        return gen.CreateQrCode(text, QRCodeGenerator.ECCLevel.M, forceUtf8: true);
+    }
+
     /// <summary>
     /// The text of a QR code in BGRA pixels (Windows' Bgra8, rows of <paramref name="width"/> * 4 bytes), or null.
     /// Transparency reads as white, and light-on-dark codes read too. <paramref name="thorough"/>, for an image or the

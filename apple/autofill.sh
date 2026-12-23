@@ -22,6 +22,7 @@
 # dismisses a two-factor finding in Watchtower and on the item, with Undo and Show again.
 # With SELECT=1 it selects two items and deletes them with one Undo, filters by a kind and a tag from the vault menu
 # (the iPad's sidebar) and renames the tag (UI.md "Selecting many on a touch screen").
+# With NOTES=1 it reads a Wi-Fi item's QR code off the screen and checks its notes show their Markdown.
 # With LINK=1 it makes a share link that shows only the password, then deletes it from Your share links.
 # With LANG_PICK=1 it picks Deutsch in Settings → Language and checks the app speaks German when it opens again.
 # With SHOT_LANG=<code> (and STORE=1 for its demo items) it takes screenshots in that language: first run, the items,
@@ -149,6 +150,10 @@ else
     pt edit webauthn.io --notes "first notes" >/dev/null
     pt edit webauthn.io --notes "second notes" >/dev/null
   fi
+  if [ "${NOTES:-}" = 1 ]; then
+    notes=$(printf '# In the hall\nReset it with a **pin**, _slowly_, then type `admin#1*`.\n- [manual](https://router.example/m)\n- lights:\n  green, then blue\n\nOld code: a*b*c_d_e\n<b>not html</b>')
+    pt add "Guest network" --kind wifi --field "Network name=Café; \"5G\"" --field 'Wireless password=p;a:s,s\w"' --field Security=WPA2 --notes "$notes" >/dev/null
+  fi
   if [ "${SELECT:-}" = 1 ]; then
     pt add GitHub --username octo --url https://github.com --generate --tag work >/dev/null
     pt add Figma --username alice --url https://figma.com --generate --tag work >/dev/null
@@ -181,6 +186,7 @@ tests=-only-testing:PlaintextUITests/AutoFillTests/testFillsALoginInSafari
 [ "${LINK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testShareLinkFields
 [ "${FEEDBACK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testFeedback
 [ "${HISTORY:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testHistoryPasskeysAndDismiss
+[ "${NOTES:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testNotesAndWifiCode
 [ "${LANG_PICK:-}" = 1 ] && tests=-only-testing:PlaintextUITests/AutoFillTests/testLanguagePicker
 if [ -n "${STORE_LANGS:-}" ]; then
   # The test writes the next language to PT_RELABEL and waits for the demo items to have its names.

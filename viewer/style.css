@@ -48,6 +48,22 @@ footer p { margin: 6px 0; }
 .label { font-size: 0.8125rem; color: var(--muted); }
 .value { overflow-wrap: anywhere; white-space: pre-wrap; }
 .copyable { cursor: pointer; }
+.notes { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row:has(.notes) { align-items: flex-start; }
+.notes > * { margin: 0 0 8px; white-space: pre-wrap; unicode-bidi: plaintext; }
+.notes > :last-child { margin-bottom: 0; }
+.notes [role=heading] { font-weight: 600; }
+.notes > [role=heading]:not(:first-child) { margin-top: 14px; }
+.notes .size-1 { font-size: 1.25em; }
+.notes .size-2 { font-size: 1.125em; }
+.notes [role=listitem] { padding-inline-start: 1.6em; text-indent: -1.6em; margin-bottom: 2px; }
+.notes .marker { display: inline-block; min-width: 1.6em; text-indent: 0; }
+.notes .depth-1 { margin-inline-start: 1.6em; }
+.notes .depth-2 { margin-inline-start: 3.2em; }
+.notes :is(.depth-3, .depth-4, .depth-5) { margin-inline-start: 4.8em; }
+.notes :is(code, pre) { font-family: var(--mono); font-size: .9375em; background: var(--code); border-radius: 4px; }
+.notes code { padding: 1px 4px; }
+.notes pre { padding: 8px 10px; border-radius: 8px; }
 .mono { font-family: var(--mono); font-size: 0.9375rem; }
 .secret { background: var(--code); border-radius: 6px; padding: 1px 6px; display: inline-block; max-width: 100%; }
 .otp { font: 600 1.375rem var(--mono); letter-spacing: 1px; }
@@ -71,6 +87,6 @@ h1:focus { outline: none; }
 .toast:empty, .toast.quiet { padding: 0; }
 .toast.quiet { clip-path: inset(50%); } /* stays in the accessibility tree so it's announced */
 /* Right-to-left pages (Arabic): values and the wordmark stay left-to-right, isolated from the text around them. */
-[dir=rtl] :is(.mono, .mark) { direction: ltr; unicode-bidi: isolate; }
-[dir=rtl] .mono:not(input) { text-align: right; }
+[dir=rtl] :is(.mono, .mark, code, pre) { direction: ltr; unicode-bidi: isolate; }
+[dir=rtl] :is(.mono, pre):not(input) { text-align: right; }
 [dir=rtl] :is(.value, .title h1) { unicode-bidi: plaintext; }

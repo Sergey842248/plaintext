@@ -777,10 +777,9 @@ fn the_web_app_manages_sign_in_keys() {
     assert_eq!((keys["keys"].as_array().unwrap().len(), &keys["codes_left"], &keys["direct_only"]), (0, &json!(0), &json!(false)));
 }
 
-#[test]
-fn sign_in_codes_draw_and_read_back() {
-    let text = plaintext_client::device_code("https://vault.example.com", "alice", "A1-ABCDEFG-HJKMNPQ-RSTVWXY-Z234567-89ABCDE");
-    let (size, path) = qr_path(&text).unwrap();
+/// What a camera reads off a code `qr_path` draws.
+fn seen(text: &str) -> Option<String> {
+    let (size, path) = qr_path(text).unwrap();
     // Drawn 4 pixels a module, with a quiet zone of 4 modules, as a page shows it.
     let (scale, pad) = (4, 4);
     let w = (size + 2 * pad) * scale;
@@ -793,9 +792,40 @@ fn sign_in_codes_draw_and_read_back() {
             }
         }
     }
-    assert_eq!(read_qr(w, w, &luma).as_deref(), Some(text.as_str()));
-    assert_eq!(read_qr(w, w, &vec![255; w * w]), None);
+    read_qr(w, w, &luma)
+}
+
+#[test]
+fn sign_in_codes_draw_and_read_back() {
+    let text = plaintext_client::device_code("https://vault.example.com", "alice", "A1-ABCDEFG-HJKMNPQ-RSTVWXY-Z234567-89ABCDE");
+    assert_eq!(seen(&text).as_deref(), Some(text.as_str()));
+    assert_eq!(read_qr(148, 148, &[255; 148 * 148]), None);
     assert_eq!(read_qr(3, 3, &[0; 4]), None);
+}
+
+/// A Wi-Fi item's code, drawn and read back whole: marks the format uses, other scripts, the longest name and password.
+#[test]
+fn wifi_codes_draw_and_read_back() {
+    for (name, pw, text) in [
+        (r#"a;b,c:d"e\f"#, r#"p;,:"\"#, r#"WIFI:T:WPA;S:a\;b\,c\:d\"e\\f;P:p\;\,\:\"\\;;"#.to_string()),
+        ("Café 北京 📶", "пароль-ß", "WIFI:T:WPA;S:Café 北京 📶;P:пароль-ß;;".into()),
+        (&"n".repeat(32), &";".repeat(63), format!("WIFI:T:WPA;S:{};P:{};;", "n".repeat(32), "\\;".repeat(63))),
+    ] {
+        let mut it = core::item::template("wifi");
+        for f in it.sections.iter_mut().flat_map(|s| &mut s.fields) {
+            f.value = match f.label.as_str() {
+                "Network name" => name,
+                "Wireless password" => pw,
+                _ => "WPA2",
+            }
+            .into();
+        }
+        let code: Value = serde_json::from_str(&wifi_code(&serde_json::to_string(&it).unwrap()).unwrap()).unwrap();
+        assert_eq!(code["text"], text);
+        assert_eq!(seen(&text).as_deref(), Some(text.as_str()));
+    }
+    assert_eq!(wifi_code(r#"{"kind":"wifi","sections":[{"fields":[{"label":"Network name","value":"n"},{"label":"Security","value":"WPA2 Enterprise"}]}]}"#).as_deref(), Some("{}"));
+    assert_eq!(wifi_code(r#"{"kind":"login"}"#), None);
 }
 
 /// The web app showing a code (DESIGN "Signing in by showing a code"): a signed-in

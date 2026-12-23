@@ -199,6 +199,9 @@ enum Cmd {
         /// Show notes that are hidden until revealed (`--field notes` always shows them)
         #[arg(long)]
         reveal: bool,
+        /// Draw a Wi-Fi item's code, which a phone's camera joins the network with (it holds the password)
+        #[arg(long, conflicts_with_all = ["field", "json", "reveal"])]
+        qr: bool,
     },
     /// Print one secret reference: pt://Vault/Item/field
     Read { reference: String },
@@ -1180,6 +1183,34 @@ fn hide_notes(it: &mut Item, json: bool) {
     }
 }
 
+/// Notes for a terminal, their Markdown as styles (`notes::parse`), each piece made safe first (`clean`). A link's
+/// address is in the text.
+fn styled_notes(notes: &str) -> String {
+    use plaintext_client::plaintext_core::notes::{Kind, parse};
+    let mut out = String::new();
+    let mut last = None;
+    for b in parse(notes) {
+        if let Some(last) = last {
+            out.push_str(if (last, b.kind) == (Kind::Item, Kind::Item) { "\n" } else { "\n\n" });
+        }
+        last = Some(b.kind);
+        // Further lines of an item line up with its first.
+        let indent = "  ".repeat(b.level as usize);
+        let (lead, next) = if b.kind == Kind::Item { (format!("{indent}{} ", b.marker), format!("\n{indent}{}", " ".repeat(b.marker.chars().count() + 1))) } else { (String::new(), "\n".into()) };
+        out.push_str(&lead);
+        for s in &b.spans {
+            let style: String = [(s.bold || b.kind == Kind::Heading, "1"), (s.italic, "3"), (s.link.is_some(), "4"), (s.code || b.kind == Kind::Code, "36")]
+                .iter()
+                .filter(|(on, _)| *on)
+                .map(|(_, code)| format!("\x1b[{code}m"))
+                .collect();
+            let text = clean(&s.text).replace('\n', &next);
+            out.push_str(&if style.is_empty() { text } else { format!("{style}{text}\x1b[0m") });
+        }
+    }
+    out
+}
+
 fn show(item: &Item, vault: &str) {
     say!("{}  ({}, in {vault})", item.title, if item.kind.is_empty() { "item" } else { &item.kind });
     let row = |k: &str, v: &str| {
@@ -1220,7 +1251,13 @@ fn show(item: &Item, vault: &str) {
         // An import may not say when (Bitwarden's history has no date Plaintext keeps).
         row("old password", &if p.changed == 0 { p.password.clone() } else { format!("{}  (replaced {})", p.password, local_day(p.changed / 1000)) });
     }
-    row("notes", &item.notes);
+    // Styled where a terminal shows styles (on Windows that's sure only of Windows Terminal); a pipe or a file gets what was typed.
+    let plain = std::env::var_os("NO_COLOR").is_some() || std::env::var("TERM").is_ok_and(|t| t == "dumb") || (cfg!(windows) && std::env::var_os("WT_SESSION").is_none());
+    if !item.notes.is_empty() && !plain && std::io::IsTerminal::is_terminal(&std::io::stdout()) {
+        println!("  {:<12} {}", "notes", styled_notes(&item.notes));
+    } else {
+        row("notes", &item.notes);
+    }
 }
 
 /// The items Plaintext's own commands and MCP tools read in this run, by vault (no item: it listed them), for the
@@ -1465,7 +1502,7 @@ fn run(cli: Cli) -> Res<()> {
                 }
             }
         }
-        Cmd::Get { item, field, vault, json, reveal } => {
+        Cmd::Get { item, field, vault, json, reveal, qr } => {
             let s = state::open()?;
             let (vid, id, mut it) = s.one(&item, vault_opt(&s, &vault)?.as_ref())?;
             used(vid, Some(id));
@@ -1478,6 +1515,19 @@ fn run(cli: Cli) -> Res<()> {
             }
             s.need(&vid, Contents::See, Changes::None)?;
             report(&s, "cli:get");
+            if qr {
+                use plaintext_client::plaintext_core::wifi::{Code, code};
+                return match code(&it) {
+                    Some(Code::Text(text)) => {
+                        print_qr(&text)?;
+                        note!("Scan it with a phone's camera to join the network. Anyone who can see it can join too.");
+                        Ok(())
+                    }
+                    Some(Code::Enterprise) => Err("networks that sign each person in (WPA Enterprise) can't be joined with a QR code".into()),
+                    None if it.kind == "wifi" => Err(format!("{} has no network name, or no password for it", it.title).into()),
+                    None => Err(format!("{} isn't a Wi-Fi item", it.title).into()),
+                };
+            }
             // has_history and versions as every level shows them, from the item before its hidden notes are taken out.
             let history = organize::with_history(serde_json::json!({}), &it);
             if !reveal && field.is_none() {
@@ -3297,6 +3347,16 @@ mod tests {
         // A change the server will never take isn't kept: it would fail every sync.
         assert!(!super::waits(&Error::Server(400, "blob size".into())));
         let _ = (std::fs::remove_file(db), std::fs::remove_dir_all(dir));
+    }
+
+    /// Notes on a terminal: Markdown as styles, nothing of theirs an escape, and plain ones as they are.
+    #[test]
+    fn notes_get_styles() {
+        assert_eq!(super::styled_notes("a\nb *not one\n\nc_d_e"), "a\nb *not one\n\nc_d_e");
+        assert_eq!(
+            super::styled_notes("# Hi\n- **one**\n  more\n  - [x](https://a.example/)\nend \u{1b}]52;c;AA\u{7} `c`"),
+            "\x1b[1mHi\x1b[0m\n\n• \x1b[1mone\x1b[0m\n  more\n  • \x1b[4mx\x1b[0m (\x1b[4mhttps://a.example/\x1b[0m)\n\nend \\u{1b}]52;c;AA\\u{7} \x1b[36mc\x1b[0m"
+        );
     }
 
     #[test]

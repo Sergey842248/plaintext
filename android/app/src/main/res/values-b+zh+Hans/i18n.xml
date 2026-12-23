@@ -299,6 +299,7 @@
     <string name="t_843b701e41fa">移交团队</string>
     <string name="t_d4c2792a7245">已隐藏</string>
     <string name="t_34d8b60fe253">隐藏</string>
+    <string name="t_766f17317e82">隐藏 QR 码</string>
     <string name="t_b3bbd8383ef3">隐藏备注，直到手动显示</string>
     <string name="t_e40123b4e787">隐藏密码</string>
     <string name="t_723d93df3d2d">隐藏{label}</string>
@@ -459,6 +460,7 @@
     <string name="t_eb06690a2cb5">仅名称</string>
     <string name="t_1969ead53749">国籍</string>
     <string name="t_a5b4702201b4">网络名称</string>
+    <string name="t_dc570f2d19a6">需要每个人单独登录的网络（WPA Enterprise）无法通过 QR 码加入。</string>
     <string name="t_80c3052d33cc">永不</string>
     <string name="t_0be966cac2e9">从不更改或删除项目</string>
     <string name="t_d200d92a331a">新建智能体</string>
@@ -675,6 +677,7 @@
     <string name="t_e7d8c30678ab">扫描 QR 码</string>
     <string name="t_ca2de0fb8b17">在新设备上扫描码</string>
     <string name="t_718b9be95577">扫描登录码</string>
+    <string name="t_27497918209b">用手机相机扫描即可加入网络。能看到它的人也都能加入。</string>
     <string name="t_86f44bcb0ece">扫描网站在你开启双重验证时显示的 QR 码。</string>
     <string name="t_0c9167fedc3f">扫描紧急工具包上的码，或已登录设备上“设置”→“添加设备”中的码。</string>
     <string name="t_1008f330cb7a">扫描新设备的码</string>
@@ -730,6 +733,7 @@
     <string name="t_a7bb9e6a7ff2">已与 {name} 共享</string>
     <string name="t_24897bc1ceb8">共享…</string>
     <string name="t_d97d1ee339e4">显示</string>
+    <string name="t_2df2dd29d7b9">显示 QR 码</string>
     <string name="t_b2209deb9d92">显示一个码供扫描</string>
     <string name="t_e4e9cfccd8d5">显示新码</string>
     <string name="t_60174b8740a1">再次显示</string>
@@ -1032,6 +1036,7 @@
     <string name="t_47b45c329e6b">谁读取了它、保存或删除了项目，以及更改了访问权限</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 网络</string>
+    <string name="t_45f44a4ed9a6">Wi-Fi QR 码</string>
     <string name="t_5c83612a439e">无线网络密码</string>
     <string name="t_90c2a9ec2462">通过 Google Play</string>
     <string name="t_289611081051">借助自己的代码，可以更改保险库的智能体也能让其中的项目消失，就像任何可以更改该保险库的人一样。</string>

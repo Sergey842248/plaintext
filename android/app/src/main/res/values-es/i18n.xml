@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Traspasar el equipo</string>
     <string name="t_d4c2792a7245">Oculto</string>
     <string name="t_34d8b60fe253">Ocultar</string>
+    <string name="t_766f17317e82">Ocultar código QR</string>
     <string name="t_b3bbd8383ef3">Ocultar las notas hasta mostrarlas</string>
     <string name="t_e40123b4e787">Ocultar contraseña</string>
     <string name="t_723d93df3d2d">Ocultar {label}</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Solo nombres</string>
     <string name="t_1969ead53749">Nacionalidad</string>
     <string name="t_a5b4702201b4">Nombre de la red</string>
+    <string name="t_dc570f2d19a6">No es posible conectarse con un código QR a las redes en las que cada persona inicia sesión (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Nunca</string>
     <string name="t_0be966cac2e9">Nunca cambia ni elimina un elemento</string>
     <string name="t_d200d92a331a">Nuevo agente</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">Escanear código QR</string>
     <string name="t_ca2de0fb8b17">Escanear un código en el dispositivo nuevo</string>
     <string name="t_718b9be95577">Escanear un código de inicio de sesión</string>
+    <string name="t_27497918209b">Escanéalo con la cámara de un teléfono para conectarte a la red. Cualquiera que pueda verlo también puede conectarse.</string>
     <string name="t_86f44bcb0ece">Escanea el código QR que muestra el sitio web al activar la autenticación de dos factores.</string>
     <string name="t_0c9167fedc3f">Escanea el código de tu kit de emergencia, o el de un dispositivo con la sesión iniciada en Configuración → Añadir un dispositivo.</string>
     <string name="t_1008f330cb7a">Escanea el código del dispositivo nuevo</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Se compartió con {name}</string>
     <string name="t_24897bc1ceb8">Compartir…</string>
     <string name="t_d97d1ee339e4">Mostrar</string>
+    <string name="t_2df2dd29d7b9">Mostrar código QR</string>
     <string name="t_b2209deb9d92">Mostrar un código para escanear</string>
     <string name="t_e4e9cfccd8d5">Mostrar un código nuevo</string>
     <string name="t_60174b8740a1">Volver a mostrar</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Quién la leyó, guardó o eliminó elementos y cambió quién tiene acceso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Código QR de la red Wi-Fi</string>
     <string name="t_5c83612a439e">Contraseña de la red inalámbrica</string>
     <string name="t_90c2a9ec2462">Con Google Play</string>
     <string name="t_289611081051">Con un código propio, un agente que puede cambiar una bóveda también podría hacer desaparecer elementos de ella, como puede hacerlo cualquiera que pueda cambiarla.</string>

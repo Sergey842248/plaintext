@@ -380,15 +380,19 @@ struct ItemFields: View {
                 }
             }
         }
+        if let code = wifiCode(item: d) { Section { WifiCodeRow(code: code) } }
         if !d.notes.isEmpty && d.concealNotes {
             Section { FieldRow(label: t("notes"), value: d.notes, kind: "concealed", largeType: $largeType, prose: true) }
         } else if !d.notes.isEmpty {
             Section("Notes") {
-                // Plain text: a link in a shared note never acts on its own.
-                Text(verbatim: d.notes)
-                    .foregroundStyle(Palette.fg)
-                    .textSelection(.enabled)
-                    .contextMenu { Button { model.copy(d.notes, what: t("Notes")) } label: { Label("Copy", systemImage: "doc.on.doc") } }
+                HStack(alignment: .top, spacing: 12) {
+                    NotesText(notes: d.notes)
+                    Spacer(minLength: 0)
+                    Button { model.copy(d.notes, what: t("Notes")) } label: { Image(systemName: "doc.on.doc") }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Palette.accent)
+                        .accessibilityLabel(t("Copy {label}", ["label": lower(t("Notes"))]))
+                }
             }
         }
         if !d.tags.isEmpty {
@@ -396,6 +400,181 @@ struct ItemFields: View {
                 Text(d.tags.map { "#\($0)" }.joined(separator: "  ")).foregroundStyle(Palette.accent)
             }
         }
+    }
+}
+
+/// Notes with their Markdown shown, as the core reads it (`notesBlocks`, DESIGN "Notes"): only styled text, since anyone
+/// who can write to the vault wrote them. A link's address is always in the text.
+struct NotesText: View {
+    let notes: String
+    /// Not hidden notes once revealed: what the system copies from a selection isn't cleared from the clipboard.
+    var selectable = true
+
+    var body: some View {
+        let blocks = notesBlocks(notes: notes)
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { i, b in
+                block(b).padding(.top, i == 0 ? 0 : b.kind == .heading ? 14 : b.kind == .item && blocks[i - 1].kind == .item ? 3 : 8)
+            }
+        }
+        .foregroundStyle(Palette.fg)
+        .tint(Palette.accent)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func block(_ b: NoteBlock) -> some View {
+        switch b.kind {
+        case .text: text(b)
+        case .heading: text(b).accessibilityAddTraits(.isHeader)
+        case .item:
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: b.marker).foregroundStyle(Palette.muted)
+                text(b)
+            }
+            .padding(.leading, CGFloat(b.level) * 18)
+        case .code:
+            text(b)
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.code, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+    }
+
+    @ViewBuilder
+    private func text(_ b: NoteBlock) -> some View {
+        if selectable {
+            #if os(iOS)
+            SelectableNote(block: b)
+            #else
+            NoteText(block: b).textSelection(.enabled)
+            #endif
+        } else {
+            NoteText(block: b)
+        }
+    }
+}
+
+#if os(iOS)
+/// A block's text to select, with links to press. A text view: in SwiftUI's own text a link doesn't open once the text,
+/// or any beside it in the row, can be selected.
+private struct SelectableNote: UIViewRepresentable {
+    let block: NoteBlock
+    @Environment(\.dynamicTypeSize) private var size // read, so the fonts follow it
+
+    /// No preview on a long press: that fetches the page.
+    final class Links: NSObject, UITextViewDelegate {
+        @available(iOS 17.0, *)
+        func textView(_ v: UITextView, menuConfigurationFor item: UITextItem, defaultMenu: UIMenu) -> UITextItem.MenuConfiguration? {
+            UITextItem.MenuConfiguration(preview: nil, menu: defaultMenu)
+        }
+
+        func textView(_ v: UITextView, shouldInteractWith url: URL, in range: NSRange, interaction: UITextItemInteraction) -> Bool {
+            interaction == .invokeDefaultAction
+        }
+    }
+
+    func makeCoordinator() -> Links { Links() }
+
+    func makeUIView(context: Context) -> UITextView {
+        let v = UITextView()
+        v.delegate = context.coordinator
+        v.isEditable = false
+        v.isScrollEnabled = false
+        v.backgroundColor = .clear
+        v.textContainerInset = .zero
+        v.textContainer.lineFragmentPadding = 0
+        v.linkTextAttributes = [.foregroundColor: UIColor(Palette.accent)]
+        return v
+    }
+
+    func updateUIView(_ v: UITextView, context: Context) {
+        _ = size
+        let text = styled()
+        if v.attributedText != text { v.attributedText = text }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView v: UITextView, context: Context) -> CGSize? {
+        let fit = v.sizeThatFits(CGSize(width: proposal.width ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+        return CGSize(width: min(fit.width, proposal.width ?? fit.width), height: fit.height)
+    }
+
+    private func styled() -> NSAttributedString {
+        let base = UIFont.preferredFont(forTextStyle: block.kind == .code ? .callout : block.kind == .heading ? (block.level == 1 ? .title3 : .headline) : .body)
+        return block.spans.reduce(into: NSMutableAttributedString()) { all, s in
+            var font = block.kind == .code || s.code ? UIFont.monospacedSystemFont(ofSize: base.pointSize, weight: .regular) : base
+            var traits = font.fontDescriptor.symbolicTraits
+            if s.bold || block.kind == .heading { traits.insert(.traitBold) }
+            if s.italic { traits.insert(.traitItalic) }
+            if let d = font.fontDescriptor.withSymbolicTraits(traits) { font = UIFont(descriptor: d, size: 0) }
+            var a: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor(Palette.fg)]
+            if s.code { a[.backgroundColor] = UIColor(Palette.code) }
+            if let l = s.link.flatMap(URL.init(string:)) { a[.link] = l }
+            all.append(NSAttributedString(string: s.text, attributes: a))
+        }
+    }
+}
+#endif
+
+private struct NoteText: View {
+    let block: NoteBlock
+
+    var body: some View {
+        Text(styled).font(font)
+    }
+
+    private var font: Font {
+        switch block.kind {
+        case .heading: return block.level == 1 ? .title3.bold() : .headline
+        case .code: return .callout.monospaced()
+        default: return .body
+        }
+    }
+
+    private var styled: AttributedString {
+        block.spans.reduce(into: AttributedString()) { all, s in
+            var a = AttributedString(s.text)
+            var style: InlinePresentationIntent = []
+            if s.bold { style.insert(.stronglyEmphasized) }
+            if s.italic { style.insert(.emphasized) }
+            if s.code { style.insert(.code) }
+            if !style.isEmpty { a.inlinePresentationIntent = style }
+            if s.code { a.backgroundColor = Palette.code }
+            if let l = s.link { a.link = URL(string: l) }
+            all.append(a)
+        }
+    }
+}
+
+/// A Wi-Fi item's code for a phone's camera (DESIGN "Wi-Fi codes"): it holds the password, so it's drawn only on a tap,
+/// as a password shows, and for the item it was tapped on (`FieldRow`).
+struct WifiCodeRow: View {
+    let code: WifiCode
+    @State private var shownFor: String?
+    @Environment(\.revealOwner) private var owner
+    private var shown: Bool { shownFor == owner }
+
+    var body: some View {
+        Group {
+            switch code {
+            case .enterprise:
+                Text("Networks that sign each person in (WPA Enterprise) can't be joined with a QR code.").font(.subheadline).foregroundStyle(Palette.muted)
+            case .code(let text):
+                VStack(alignment: .leading, spacing: 12) {
+                    Button { shownFor = shown ? nil : owner } label: { Label(shown ? t("Hide QR code") : t("Show QR code"), systemImage: "qrcode") }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 32)
+                    if shown {
+                        QRImage(text: text).frame(maxWidth: 240).accessibilityLabel("Wi-Fi QR code")
+                        Text("Scan it with a phone's camera to join the network. Anyone who can see it can join too.").font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                }
+            }
+        }
+        .listRowBackground(Palette.surface)
+        // Back on that item later, it's hidden again.
+        .onChanged(of: owner) { _, _ in shownFor = nil }
     }
 }
 
@@ -546,15 +725,17 @@ struct FieldRow: View {
     private var mono: Bool { !prose && (secret || ["otp", "card_number"].contains(kind)) }
     /// Isolated (FSI…PDI), so a value with no letters at its edges, like the password `123!`, keeps its order in
     /// Arabic (UI.md "Right-to-left"); a value in Arabic still reads right to left. Copy takes `value` itself.
-    private var shown: String { prose ? value : "\u{2068}\(value)\u{2069}" }
+    private var shown: String { "\u{2068}\(value)\u{2069}" }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: prose && revealed ? .top : .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(label).font(.caption).foregroundStyle(Palette.muted)
                 Group {
                     if secret && !revealed {
                         Text(String(repeating: "•", count: min(max(value.count, 8), 16))).accessibilityLabel("Hidden")
+                    } else if prose {
+                        NotesText(notes: value, selectable: false)
                     } else if kind == "url" {
                         Text(shown).foregroundStyle(Palette.accent).accessibilityLabel(Text(verbatim: value))
                     } else {
@@ -582,6 +763,8 @@ struct FieldRow: View {
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .onTapGesture {
+            // Revealed notes may have links to tap; the button copies them.
+            if prose && revealed { return }
             if kind == "url", let u = webURL(value) { openURL(u) } else { model.copy(value, what: label.prefix(1).uppercased() + label.dropFirst()) }
         }
         .listRowBackground(Palette.surface)

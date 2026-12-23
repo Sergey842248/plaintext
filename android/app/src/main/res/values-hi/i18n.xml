@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">टीम सौंपें</string>
     <string name="t_d4c2792a7245">छिपा हुआ</string>
     <string name="t_34d8b60fe253">छिपाएं</string>
+    <string name="t_766f17317e82">QR कोड छिपाएं</string>
     <string name="t_b3bbd8383ef3">दिखाने तक नोट छिपाकर रखें</string>
     <string name="t_e40123b4e787">पासवर्ड छिपाएं</string>
     <string name="t_723d93df3d2d">{label} छिपाएं</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">सिर्फ़ नाम</string>
     <string name="t_1969ead53749">राष्ट्रीयता</string>
     <string name="t_a5b4702201b4">नेटवर्क का नाम</string>
+    <string name="t_dc570f2d19a6">जिन नेटवर्क में हर व्यक्ति अलग से साइन इन करता है (WPA Enterprise), उनसे QR कोड से नहीं जुड़ा जा सकता।</string>
     <string name="t_80c3052d33cc">कभी नहीं</string>
     <string name="t_0be966cac2e9">कभी कोई आइटम नहीं बदलता या मिटाता</string>
     <string name="t_d200d92a331a">नया एजेंट</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">QR कोड स्कैन करें</string>
     <string name="t_ca2de0fb8b17">नए डिवाइस पर कोड स्कैन करें</string>
     <string name="t_718b9be95577">साइन-इन कोड स्कैन करें</string>
+    <string name="t_27497918209b">नेटवर्क से जुड़ने के लिए इसे फ़ोन के कैमरे से स्कैन करें। जो भी इसे देख सकता है, वह भी जुड़ सकता है।</string>
     <string name="t_86f44bcb0ece">टू-फ़ैक्टर ऑथेंटिकेशन चालू करने पर वेबसाइट जो QR कोड दिखाती है, उसे स्कैन करें।</string>
     <string name="t_0c9167fedc3f">अपनी इमरजेंसी किट पर दिया कोड स्कैन करें, या साइन इन किए हुए डिवाइस पर सेटिंग → डिवाइस जोड़ें में दिखने वाला कोड।</string>
     <string name="t_1008f330cb7a">नए डिवाइस का कोड स्कैन करें</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">{name} के साथ शेयर किया गया</string>
     <string name="t_24897bc1ceb8">शेयर करें…</string>
     <string name="t_d97d1ee339e4">दिखाएं</string>
+    <string name="t_2df2dd29d7b9">QR कोड दिखाएं</string>
     <string name="t_b2209deb9d92">स्कैन करने के लिए कोड दिखाएं</string>
     <string name="t_e4e9cfccd8d5">नया कोड दिखाएं</string>
     <string name="t_60174b8740a1">फिर से दिखाएं</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">किसने इसे पढ़ा, आइटम सेव किए या मिटाए, और एक्सेस में बदलाव किए</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi नेटवर्क</string>
+    <string name="t_45f44a4ed9a6">Wi-Fi QR कोड</string>
     <string name="t_5c83612a439e">वायरलेस पासवर्ड</string>
     <string name="t_90c2a9ec2462">Google Play से</string>
     <string name="t_289611081051">अपने कोड से, कोई एजेंट जो वॉल्ट बदल सकता है, उसमें से आइटम गायब भी कर सकता है, जैसे वॉल्ट बदल सकने वाला कोई भी कर सकता है।</string>

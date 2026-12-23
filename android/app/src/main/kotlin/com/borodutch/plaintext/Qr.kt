@@ -50,15 +50,21 @@ import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.EncodeHintType
 import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.BitMatrix
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.util.concurrent.Executors
 
+/** A QR code's modules, with one of margin. ZXing writes Latin-1 (and `?` for the rest), so it gets the text's UTF-8
+ *  bytes as that: what readers expect of a code that names no character set, and what the other apps' codes hold. */
+fun qrMatrix(text: String): BitMatrix =
+    QRCodeWriter().encode(String(text.toByteArray(), Charsets.ISO_8859_1), BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 1))
+
 /** A QR code as a bitmap, one pixel per module (scale it up with nearest-neighbour filtering). */
 fun qrBitmap(text: String): Bitmap {
-    val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 1))
+    val m = qrMatrix(text)
     val px = IntArray(m.width * m.height) { if (m.get(it % m.width, it / m.width)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
     return Bitmap.createBitmap(px, m.width, m.height, Bitmap.Config.ARGB_8888)
 }

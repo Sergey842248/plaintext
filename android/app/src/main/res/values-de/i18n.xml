@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Team übergeben</string>
     <string name="t_d4c2792a7245">Verborgen</string>
     <string name="t_34d8b60fe253">Ausblenden</string>
+    <string name="t_766f17317e82">QR-Code ausblenden</string>
     <string name="t_b3bbd8383ef3">Notizen bis zum Aufdecken verbergen</string>
     <string name="t_e40123b4e787">Passwort ausblenden</string>
     <string name="t_723d93df3d2d">{label} ausblenden</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Nur Namen</string>
     <string name="t_1969ead53749">Staatsangehörigkeit</string>
     <string name="t_a5b4702201b4">Netzwerkname</string>
+    <string name="t_dc570f2d19a6">Netzwerken, bei denen sich jede Person einzeln anmeldet (WPA Enterprise), kann man nicht per QR-Code beitreten.</string>
     <string name="t_80c3052d33cc">Nie</string>
     <string name="t_0be966cac2e9">Ändert oder löscht nie einen Eintrag</string>
     <string name="t_d200d92a331a">Neuer Agent</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">QR-Code scannen</string>
     <string name="t_ca2de0fb8b17">Code auf dem neuen Gerät scannen</string>
     <string name="t_718b9be95577">Anmeldecode scannen</string>
+    <string name="t_27497918209b">Scanne ihn mit der Kamera eines Smartphones, um dem Netzwerk beizutreten. Wer ihn sehen kann, kann ebenfalls beitreten.</string>
     <string name="t_86f44bcb0ece">Scanne den QR-Code, den die Website anzeigt, wenn du die Zwei-Faktor-Authentifizierung aktivierst.</string>
     <string name="t_0c9167fedc3f">Scanne den Code auf deinem Notfall-Kit oder auf einem angemeldeten Gerät unter Einstellungen → Gerät hinzufügen.</string>
     <string name="t_1008f330cb7a">Code des neuen Geräts scannen</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Geteilt mit {name}</string>
     <string name="t_24897bc1ceb8">Teilen…</string>
     <string name="t_d97d1ee339e4">Anzeigen</string>
+    <string name="t_2df2dd29d7b9">QR-Code anzeigen</string>
     <string name="t_b2209deb9d92">Code zum Scannen anzeigen</string>
     <string name="t_e4e9cfccd8d5">Neuen Code anzeigen</string>
     <string name="t_60174b8740a1">Wieder anzeigen</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Wer ihn gelesen, Einträge gespeichert oder gelöscht und den Zugriff geändert hat</string>
     <string name="t_780ff71c8f1f">WLAN</string>
     <string name="t_25c835a2db6a">WLAN-Netzwerke</string>
+    <string name="t_45f44a4ed9a6">WLAN-QR-Code</string>
     <string name="t_5c83612a439e">WLAN-Passwort</string>
     <string name="t_90c2a9ec2462">Über Google Play</string>
     <string name="t_289611081051">Mit eigenem Code könnte ein Agent, der einen Tresor ändern darf, auch Einträge daraus verschwinden lassen, wie jeder, der ihn ändern darf.</string>

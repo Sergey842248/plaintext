@@ -1998,6 +1998,9 @@ pub fn fields(model: &Rc<Model>, d: &ItemData, body: &gtk::Box) {
         }
         body.append(&g);
     }
+    if let Some(w) = ui::wifi_code(d) {
+        body.append(&w);
+    }
     if !d.notes.is_empty() {
         let g = boxed_list();
         g.append(&ui::notes_row(model, t("Notes"), &d.notes, d.conceal_notes));

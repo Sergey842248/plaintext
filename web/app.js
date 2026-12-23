@@ -1,6 +1,6 @@
 // The web app's pages (DESIGN "The web app", UI.md). Everything that touches a
 // key happens in Plaintext's core through core.js; this file draws and asks.
-import { appPaired, CLEAR_CHOICES, copyToKeep, DEFAULT_SERVER, deviceCode, EXTENSION, generate, holdTab, holding, isPairingCode, isVerifyCode, itemKinds, itemTemplate, KEY_RP, KEYS, keysFor, maxAttachment, newItemId, parseDeviceCode, qrCode, readQr, ready, SCREEN_LOCK, strength, totp, whenLocked } from './core.js'
+import { appPaired, CLEAR_CHOICES, copyToKeep, DEFAULT_SERVER, deviceCode, EXTENSION, generate, holdTab, holding, isPairingCode, isVerifyCode, itemKinds, itemTemplate, KEY_RP, KEYS, keysFor, maxAttachment, newItemId, notesBlocks, parseDeviceCode, qrCode, readQr, ready, SCREEN_LOCK, strength, totp, whenLocked, wifiCode } from './core.js'
 import { t, LANG, LANGS, LOCALE, lower as lowerWord, chosen, choose as chooseLang } from './lib/i18n.js'
 import { PLATFORM, ask, b64, busy, bytes, copy as copyText, el, explain, forgetPasskey, icon, iconButton, keyError, keySecret, keyStep, makeKey, monogram, named, noun, platformAuthenticator, problemText, sendFeedback, touchKey, unsentText, useKeys } from './lib/ui.js'
 
@@ -1926,9 +1926,60 @@ function itemFields(it) {
     const rows = sec.fields.filter((f) => f.value).map((f) => (SECRET.has(f.type) ? secretRow(f.label, f.value, f.type === 'ssh_key') : f.type === 'url' ? urlRow(f.value, f.label) : valueRow(f.label, f.value)))
     if (rows.length) fields.push(el('div', { class: 'section' }, sec.title && el('h3', {}, t(sec.title)), rows))
   }
-  if (it.notes) fields.push(it.conceal_notes ? secretRow('Notes', it.notes, true, false) : el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Notes')), el('p', { class: 'notes' }, it.notes)))
+  fields.push(wifiQr(it))
+  if (it.notes)
+    fields.push(
+      it.conceal_notes
+        ? secretRow('Notes', it.notes, true, notesView)
+        : el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Notes')), el('div', { class: 'value-row' }, notesView(it.notes), iconButton('copy', t('Copy {label}', { label: lower('Notes') }), () => copy(it.notes)))),
+    )
   if (it.tags?.length) fields.push(el('div', { class: 'field-view' }, el('span', { class: 'label' }, t('Tags')), el('p', { class: 'tags' }, it.tags.map((t) => el('span', { class: 'tag' }, t)))))
   return fields
+}
+
+/** Notes with their Markdown shown, as the core reads it (`notesBlocks`, DESIGN "Notes"): only text in elements made
+ *  here, never HTML, since anyone who can write to the vault wrote them. A link's address is always in the text. */
+function notesView(notes) {
+  const span = (s) => {
+    let n = s.text
+    if (s.code) n = el('code', {}, n)
+    if (s.italic) n = el('em', {}, n)
+    if (s.bold) n = el('strong', {}, n)
+    return s.link ? el('a', { href: s.link, target: s.link.startsWith('mailto:') ? null : '_blank', rel: 'noopener noreferrer' }, n) : n
+  }
+  const box = el('div', { class: 'notes' })
+  let list = null
+  for (const b of JSON.parse(notesBlocks(notes))) {
+    const kids = b.spans.map(span)
+    if (b.kind === 'item') {
+      if (!list) box.append((list = el('div', { role: 'list' })))
+      list.append(el('div', { role: 'listitem', class: `depth-${b.level}` }, el('span', { class: 'marker' }, `${b.marker} `), kids))
+      continue
+    }
+    list = null
+    box.append(b.kind === 'heading' ? el('div', { role: 'heading', 'aria-level': String(Math.min(b.level + 2, 6)), class: `size-${Math.min(b.level, 3)}` }, kids) : el(b.kind === 'code' ? 'pre' : 'p', {}, kids))
+  }
+  return box
+}
+
+/** A Wi-Fi item's code for a phone's camera (DESIGN "Wi-Fi codes"): it holds the password, so it's drawn only on a
+ *  press, as a password shows, and goes with the item's page. */
+function wifiQr(it) {
+  const wifi = JSON.parse(wifiCode(JSON.stringify(it)) ?? 'null')
+  if (!wifi) return null
+  if (!wifi.text) return el('p', { class: 'note' }, t("Networks that sign each person in (WPA Enterprise) can't be joined with a QR code."))
+  const code = el('div', { class: 'wifi-code' })
+  const button = el('button', {
+    type: 'button',
+    'aria-expanded': 'false',
+    onclick: () => {
+      const show = !code.firstChild
+      code.replaceChildren(...(show ? [qr(wifi.text, t('Wi-Fi QR code')), el('p', { class: 'note' }, t("Scan it with a phone's camera to join the network. Anyone who can see it can join too."))] : []))
+      button.replaceChildren(icon('qr-code'), show ? t('Hide QR code') : t('Show QR code'))
+      button.setAttribute('aria-expanded', String(show))
+    },
+  }, icon('qr-code'), t('Show QR code'))
+  return el('div', { class: 'field-view' }, button, code)
 }
 
 /** One line of an item's History in this language: the core's template (`history`), its value put in; a built-in
@@ -2155,12 +2206,13 @@ function valueRow(label, value) {
   return el('div', { class: 'field-view' }, el('span', { class: 'label' }, t(label)), el('div', { class: 'value-row' }, el('span', { class: 'value' }, value), iconButton('copy', t('Copy {label}', { label: lower(label) }), () => copy(value))))
 }
 
-function secretRow(label, value, multiline = false, mono = true) {
-  const v = el('span', { class: `value${mono ? ' mono' : ''}${multiline ? ' multiline' : ''}` }, '••••••••••••')
+/** `view`: what draws the revealed value when it's more than its text (`notesView`). */
+function secretRow(label, value, multiline = false, view = null) {
+  const v = el(view ? 'div' : 'span', { class: `value${view ? '' : ' mono'}${multiline ? ' multiline' : ''}` }, '••••••••••••')
   let shown = false
   const eye = iconButton('eye', t('Show {label}', { label: lower(label) }), () => {
     shown = !shown
-    v.textContent = shown ? value : '••••••••••••'
+    v.replaceChildren(shown ? (view?.(value) ?? value) : '••••••••••••')
     eye.replaceChildren(icon(shown ? 'eye-off' : 'eye'))
     eye.setAttribute('aria-label', shown ? t('Hide {label}', { label: lower(label) }) : t('Show {label}', { label: lower(label) }))
   })

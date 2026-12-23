@@ -314,6 +314,7 @@
     <string name="t_843b701e41fa">Передати команду</string>
     <string name="t_d4c2792a7245">Приховано</string>
     <string name="t_34d8b60fe253">Сховати</string>
+    <string name="t_766f17317e82">Сховати QR-код</string>
     <string name="t_b3bbd8383ef3">Приховувати нотатки, доки їх не відкрито</string>
     <string name="t_e40123b4e787">Сховати пароль</string>
     <string name="t_723d93df3d2d">Сховати: {label}</string>
@@ -492,6 +493,7 @@
     <string name="t_eb06690a2cb5">Лише назви</string>
     <string name="t_1969ead53749">Громадянство</string>
     <string name="t_a5b4702201b4">Назва мережі</string>
+    <string name="t_dc570f2d19a6">До мереж, де кожен входить під своїм обліковим записом (WPA Enterprise), не можна приєднатися за QR-кодом.</string>
     <string name="t_80c3052d33cc">Ніколи</string>
     <string name="t_0be966cac2e9">Ніколи не змінює й не видаляє записи</string>
     <string name="t_d200d92a331a">Новий агент</string>
@@ -720,6 +722,7 @@
     <string name="t_e7d8c30678ab">Сканувати QR-код</string>
     <string name="t_ca2de0fb8b17">Сканувати код на новому пристрої</string>
     <string name="t_718b9be95577">Відсканувати код входу</string>
+    <string name="t_27497918209b">Відскануйте його камерою телефону, щоб приєднатися до мережі. Приєднатися зможе й кожен, хто його бачить.</string>
     <string name="t_86f44bcb0ece">Відскануйте QR-код, який показує вебсайт, коли ви вмикаєте двофакторну автентифікацію.</string>
     <string name="t_0c9167fedc3f">Відскануйте код з аварійного набору або з пристрою, де виконано вхід, у Налаштування → Додати пристрій.</string>
     <string name="t_1008f330cb7a">Відскануйте код нового пристрою</string>
@@ -778,6 +781,7 @@
     <string name="t_a7bb9e6a7ff2">Доступ надано {name}</string>
     <string name="t_24897bc1ceb8">Поділитися…</string>
     <string name="t_d97d1ee339e4">Показати</string>
+    <string name="t_2df2dd29d7b9">Показати QR-код</string>
     <string name="t_b2209deb9d92">Показати код для сканування</string>
     <string name="t_e4e9cfccd8d5">Показати новий код</string>
     <string name="t_60174b8740a1">Показати знову</string>
@@ -1110,6 +1114,7 @@
     <string name="t_47b45c329e6b">Хто його читав, зберігав чи видаляв записи й змінював доступ</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Мережі Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">QR-код мережі Wi-Fi</string>
     <string name="t_5c83612a439e">Пароль Wi-Fi</string>
     <string name="t_90c2a9ec2462">Через Google Play</string>
     <string name="t_289611081051">Власним кодом агент, який може змінювати сейф, міг би й непомітно прибрати з нього записи, як і будь-хто, хто може його змінювати.</string>

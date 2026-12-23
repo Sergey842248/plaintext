@@ -50,6 +50,8 @@ Every feature is in every app, and a release waits until each app has every feat
 | Kind picker with per-kind templates | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `add --kind K` starts from the kind's template, and `--field` fills its fields by label. |
 | Add fields and sections in the editor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Every app (the extension in its full view) and the CLI (`--field 'Section/label=value'`) add a new section. |
 | Hide notes until revealed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| Markdown shown in notes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | The share page shows it too. The extension's popup shows notes as typed (DESIGN "Notes"). The CLI styles them in a terminal and prints them as typed to a pipe. |
+| Wi-Fi item's QR code to join the network | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Ext: in its full view. CLI: `plaintext get ITEM --qr`. |
 | Archive | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `archive`, `unarchive`, `ls --archived`; `ls` leaves archived items out. |
 | Recently Deleted; delete with Undo | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | Move to vault (any account) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | CLI: `mv ITEM VAULT [--to-account A]`. MCP's `move_item` moves within the agent's one account. |

@@ -1,3 +1,4 @@
+import CoreImage
 import XCTest
 
 /// AutoFill and passkeys in Safari on the simulator, run by apple/autofill.sh:
@@ -551,6 +552,35 @@ final class AutoFillTests: XCTestCase {
         XCTAssertTrue(wait(app.staticTexts["alice@example.com"], 5).exists, "unfolding closed the item opened from Watchtower")
         shot("unfolded-watchtower-item")
         fold(false)
+    }
+
+    /// A Wi-Fi item: its QR code only on a tap, holding exactly the name and password (read off the screen as a phone
+    /// would), and its notes with their Markdown shown and everything else as typed.
+    func testNotesAndWifiCode() throws {
+        try signIn(autoFill: false)
+        wait(app.staticTexts["Guest network"], 30).tap()
+        let code = app.images["Wi-Fi QR code"]
+        let show = wait(app.buttons["Show QR code"])
+        XCTAssertFalse(code.exists, "the code holds the password: only on a tap")
+        show.tap()
+        _ = wait(code)
+        // Out from under the tab bar, slowly: a swipe takes it off the top.
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.6))
+        from.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.35)), withVelocity: .slow, thenHoldForDuration: 0.5)
+        shot("wifi-code")
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode, context: nil, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+        let seen = try detector.features(in: XCTUnwrap(CIImage(data: XCUIScreen.main.screenshot().pngRepresentation))).compactMap { ($0 as? CIQRCodeFeature)?.messageString }
+        XCTAssertEqual(seen, [#"WIFI:T:WPA;S:Café\; \"5G\";P:p\;a\:s\,s\\w\";;"#])
+        app.buttons["Hide QR code"].tap()
+        XCTAssertFalse(code.waitForExistence(timeout: 2), "and hidden again")
+
+        for _ in 0..<4 where !app.staticTexts["Old code: a*b*c_d_e\n<b>not html</b>"].isHittable { app.swipeUp() }
+        shot("notes")
+        for text in ["In the hall", "Reset it with a pin, slowly, then type admin#1*.", "manual (https://router.example/m)", "lights:\ngreen, then blue", "Old code: a*b*c_d_e\n<b>not html</b>"] {
+            XCTAssertTrue(app.textViews.matching(NSPredicate(format: "value == %@", text)).firstMatch.exists, text)
+        }
+        app.links["manual"].tap()
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10), "a link opens in the browser")
     }
 
     /// An item's History (what each save changed, an earlier version read-only, Restore… asking first), deleting its

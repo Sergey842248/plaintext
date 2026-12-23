@@ -20,6 +20,25 @@ async Task Until(Func<bool> done, string what)
     Check(done(), what);
 }
 
+// ----- QR codes, any script in them, read back as a camera would -----
+string? Seen(string text)
+{
+    using var code = Qr.Code(text);
+    var side = code.ModuleMatrix.Count * 6;
+    var px = new byte[side * side * 4];
+    for (var i = 0; i < side * side; i++)
+    {
+        var v = code.ModuleMatrix[i / side / 6][i % side / 6] ? (byte)0 : (byte)255;
+        (px[i * 4], px[i * 4 + 1], px[i * 4 + 2], px[i * 4 + 3]) = (v, v, v, 255);
+    }
+    return Qr.Read(px, side, side);
+}
+var network = Ffi.ItemTemplate("wifi");
+string[] typed = ["Café; 北京 \"5G\"", "p;a:s,s\\w", "WPA2"];
+network = network with { Sections = [network.Sections[0] with { Fields = [.. network.Sections[0].Fields.Select((f, i) => f with { Value = typed[i] })] }] };
+var wifi = (Ffi.WifiCode(network) as WifiCode.Code)?.Text;
+Check(wifi == """WIFI:T:WPA;S:Café\; 北京 \"5G\";P:p\;a\:s\,s\\w;;""" && Seen(wifi) == wifi, "a Wi-Fi item's code reads back whole");
+
 // ----- Languages (L10n) -----
 Check(new ulong[] { 0, 1, 2, 3, 10, 11, 99, 100, 103, 111 }.Select(n => L10n.Plural("ar", n)).SequenceEqual(["zero", "one", "two", "few", "few", "many", "many", "other", "few", "many"])
     && new ulong[] { 1, 2, 5, 11, 12, 21, 22, 25, 111 }.Select(n => L10n.Plural("ru", n)).SequenceEqual(["one", "few", "many", "many", "many", "one", "few", "many", "many"])

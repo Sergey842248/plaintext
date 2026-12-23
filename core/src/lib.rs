@@ -7,11 +7,13 @@ pub mod crypto;
 pub mod feedback;
 pub mod identity;
 pub mod item;
+pub mod notes;
 #[cfg(feature = "passkey")]
 pub mod passkey;
 pub mod site;
 pub mod tools;
 pub mod vault;
+pub mod wifi;
 
 use std::fmt;
 

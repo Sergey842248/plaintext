@@ -417,7 +417,7 @@ fn policies_per_vault() {
             history(&got);
         }
     }
-    for args in [&["get", "Blank"][..], &["get", "Blank", "--json", "--reveal"]] {
+    for args in [&["get", "Blank"][..], &["get", "Blank", "--json", "--reveal"], &["get", "Blank", "--qr"]] {
         let (ok, said) = cli(&url, &key, args);
         assert!(!ok && said.contains("may not see secrets"), "{args:?}: {said}");
     }

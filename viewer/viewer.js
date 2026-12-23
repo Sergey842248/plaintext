@@ -1,7 +1,7 @@
 // Share-link viewer. The link is https://getplaintext.org/s/#<server>/<id>/<key>:
 // the fragment never leaves this browser. We fetch the sealed blob from <server>
 // and decrypt it with Plaintext's own core, compiled to WebAssembly.
-import init, { open_link, totp } from './plaintext_wasm.js'
+import init, { notesBlocks, open_link, totp } from './plaintext_wasm.js'
 import { LANG, LOCALE, t } from './i18n.js'
 
 const main = document.getElementById('main')
@@ -300,14 +300,15 @@ function textRow(label, text) {
   return row(label, v, copyB)
 }
 
-function secretRow(label, secret, mono = true) {
+/** `view`: what draws the revealed value when it's more than its text (`notesView`). */
+function secretRow(label, secret, view = null) {
   const dots = '•'.repeat(10) // the same for every secret, so it hides the length
-  const v = el('span', { class: `value${mono ? ' mono' : ''} secret copyable` }, dots)
+  const v = el(view ? 'div' : 'span', { class: `value${view ? '' : ' mono copyable'} secret` }, dots)
   let shown = false
   // A toggle keeps one label; aria-pressed carries the state.
   const eye = el('button', { class: 'icon', type: 'button', 'aria-label': t('Show {what}', { what: lower(t(label)) }), title: t('Show {what}', { what: lower(t(label)) }) })
   const sync = () => {
-    v.textContent = shown ? secret : dots
+    v.replaceChildren(shown ? (view?.(secret) ?? secret) : dots)
     eye.setAttribute('aria-pressed', String(shown))
     eye.replaceChildren(icon(shown ? 'eyeOff' : 'eye'))
   }
@@ -317,8 +318,33 @@ function secretRow(label, secret, mono = true) {
   })
   sync()
   const copyB = copyButton(secret, lower(t(label)))
-  v.addEventListener('click', clickCopy(copyB))
+  if (!view) v.addEventListener('click', clickCopy(copyB)) // notes have links to press and text to select
   return row(label, v, eye, copyB)
+}
+
+// Notes with their Markdown shown, as the core reads it (DESIGN "Notes"): only text in elements made here, never
+// HTML, since the sender wrote them. A link's address is always in the text. The web app has the same (web/app.js).
+function notesView(notes) {
+  const span = (s) => {
+    let n = s.text
+    if (s.code) n = el('code', {}, n)
+    if (s.italic) n = el('em', {}, n)
+    if (s.bold) n = el('strong', {}, n)
+    return s.link ? el('a', { href: s.link, ...(!s.link.startsWith('mailto:') && { target: '_blank' }), rel: 'noopener noreferrer' }, n) : n
+  }
+  const box = el('div', { class: 'notes' })
+  let list = null
+  for (const b of JSON.parse(notesBlocks(notes))) {
+    const kids = b.spans.map(span)
+    if (b.kind === 'item') {
+      if (!list) box.append((list = el('div', { role: 'list' })))
+      list.append(el('div', { role: 'listitem', class: `depth-${b.level}` }, el('span', { class: 'marker' }, `${b.marker} `), ...kids))
+      continue
+    }
+    list = null
+    box.append(b.kind === 'heading' ? el('div', { role: 'heading', 'aria-level': String(Math.min(b.level + 2, 6)), class: `size-${Math.min(b.level, 3)}` }, ...kids) : el(b.kind === 'code' ? 'pre' : 'p', {}, ...kids))
+  }
+  return box
 }
 
 function urlRow(label, url) {
@@ -416,7 +442,7 @@ function render(it) {
     el('p', { class: 'notice' }, t('This link may open only once, so copy what you need now. Once you reload or leave this page, it might not open again.')),
     group(null, main_),
     ...(it.sections || []).map((s) => group(s.title, (s.fields || []).filter((f) => f.value).map(fieldRow))),
-    it.notes && group(null, [it.conceal_notes ? secretRow(/* i18n */ 'Notes', it.notes, false) : textRow(/* i18n */ 'Notes', it.notes)]),
+    it.notes && group(null, [it.conceal_notes ? secretRow(/* i18n */ 'Notes', it.notes, notesView) : row(/* i18n */ 'Notes', notesView(it.notes), copyButton(it.notes, lower(t('Notes'))))]),
     it.tags?.length ? el('p', { class: 'meta' }, t('Tags: {tags}', { tags: it.tags.join(', ') })) : null,
     updated ? el('p', { class: 'meta' }, t('Last changed {date}', { date: new Date(updated).toLocaleDateString(LOCALE, { dateStyle: 'long' }) })) : null,
   ].filter(Boolean))

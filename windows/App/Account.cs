@@ -440,8 +440,7 @@ sealed class AccountPage
     /// <summary>A QR code on white (with its quiet zone), so it reads in the dark theme too.</summary>
     public static Image QrImage(string text, double size, string name)
     {
-        using var gen = new QRCodeGenerator();
-        using var data = gen.CreateQrCode(text, QRCodeGenerator.ECCLevel.M);
+        using var data = Qr.Code(text);
         var png = new PngByteQRCode(data).GetGraphic(8);
         var bmp = new BitmapImage();
         bmp.SetSource(new MemoryStream(png).AsRandomAccessStream());

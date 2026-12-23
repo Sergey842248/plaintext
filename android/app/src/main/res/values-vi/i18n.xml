@@ -299,6 +299,7 @@
     <string name="t_843b701e41fa">Chuyển giao nhóm</string>
     <string name="t_d4c2792a7245">Đã ẩn</string>
     <string name="t_34d8b60fe253">Ẩn</string>
+    <string name="t_766f17317e82">Ẩn mã QR</string>
     <string name="t_b3bbd8383ef3">Ẩn ghi chú cho đến khi hiện</string>
     <string name="t_e40123b4e787">Ẩn mật khẩu</string>
     <string name="t_723d93df3d2d">Ẩn {label}</string>
@@ -459,6 +460,7 @@
     <string name="t_eb06690a2cb5">Chỉ tên</string>
     <string name="t_1969ead53749">Quốc tịch</string>
     <string name="t_a5b4702201b4">Tên mạng</string>
+    <string name="t_dc570f2d19a6">Không thể dùng mã QR để kết nối các mạng mà mỗi người phải tự đăng nhập (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Không bao giờ</string>
     <string name="t_0be966cac2e9">Không bao giờ thay đổi hay xóa mục</string>
     <string name="t_d200d92a331a">Tác nhân mới</string>
@@ -675,6 +677,7 @@
     <string name="t_e7d8c30678ab">Quét mã QR</string>
     <string name="t_ca2de0fb8b17">Quét mã trên thiết bị mới</string>
     <string name="t_718b9be95577">Quét mã đăng nhập</string>
+    <string name="t_27497918209b">Quét bằng camera điện thoại để kết nối mạng. Bất kỳ ai nhìn thấy mã này cũng có thể kết nối.</string>
     <string name="t_86f44bcb0ece">Quét mã QR mà trang web hiển thị khi bạn bật xác thực hai bước.</string>
     <string name="t_0c9167fedc3f">Quét mã trên bộ khẩn cấp, hoặc trên một thiết bị đã đăng nhập tại Cài đặt → Thêm thiết bị.</string>
     <string name="t_1008f330cb7a">Quét mã của thiết bị mới</string>
@@ -730,6 +733,7 @@
     <string name="t_a7bb9e6a7ff2">Đã chia sẻ với {name}</string>
     <string name="t_24897bc1ceb8">Chia sẻ…</string>
     <string name="t_d97d1ee339e4">Hiển thị</string>
+    <string name="t_2df2dd29d7b9">Hiện mã QR</string>
     <string name="t_b2209deb9d92">Hiện mã để quét</string>
     <string name="t_e4e9cfccd8d5">Hiện mã mới</string>
     <string name="t_60174b8740a1">Hiện lại</string>
@@ -1032,6 +1036,7 @@
     <string name="t_47b45c329e6b">Ai đã đọc kho, lưu hoặc xóa mục, và thay đổi quyền truy cập</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Mạng Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Mã QR Wi-Fi</string>
     <string name="t_5c83612a439e">Mật khẩu Wi-Fi</string>
     <string name="t_90c2a9ec2462">Qua Google Play</string>
     <string name="t_289611081051">Với mã riêng, tác nhân được thay đổi kho cũng có thể làm các mục biến mất khỏi kho, như bất kỳ ai được thay đổi kho.</string>

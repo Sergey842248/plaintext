@@ -139,9 +139,8 @@ sealed class ItemDetail
             }
             col.Children.Add(Card(g, 4));
         }
-        // Plain text only: links in notes are never clickable (audit finding 2).
-        if (data.Notes.Length > 0 && data.ConcealNotes) col.Children.Add(Card(FieldRow(L("Notes"), data.Notes, secret: true, mono: false, large: false), 4));
-        else if (data.Notes.Length > 0) col.Children.Add(Card(Col(4, Label(L("Notes")), T(data.Notes).Also(t => t.IsTextSelectionEnabled = true)), 12));
+        if (WifiCodeCard(data) is { } wifi) col.Children.Add(wifi);
+        if (data.Notes.Length > 0) col.Children.Add(Card(NotesRow(data.Notes, data.ConcealNotes), 4));
         if (data.Tags.Length > 0)
         {
             var tags = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -305,6 +304,122 @@ sealed class ItemDetail
         trailing.Add(Icon(Symbol.Copy, Lf("Copy {label}", ("label", label)), () => model.Copy(value, label, sensitive: secret), P.Accent));
         var row = Spread(Col(2, Label(label), text).Also(c => c.VerticalAlignment = VerticalAlignment.Center), [.. trailing]);
         return Clickable(row, () => model.Copy(value, label, sensitive: secret));
+    }
+
+    /// <summary>The notes with a button that copies them as typed; hidden ones are dots until revealed, and never
+    /// selectable (see <see cref="FieldRow"/>).</summary>
+    Grid NotesRow(string notes, bool secret)
+    {
+        var label = L("Notes");
+        var body = new Border { Child = secret ? T("••••••••••••", 15) : NotesText(notes, selectable: true) };
+        var trailing = new List<UIElement?>();
+        if (secret)
+        {
+            var shown = false;
+            Button eye = null!;
+            eye = Icon(Symbol.View, Lf("Reveal {label}", ("label", label)), () =>
+            {
+                shown = !shown;
+                body.Child = shown ? NotesText(notes, selectable: false) : T("••••••••••••", 15);
+                AutomationProperties.SetName(eye, shown ? Lf("Hide {label}", ("label", label)) : Lf("Reveal {label}", ("label", label)));
+                ToolTipService.SetToolTip(eye, shown ? Lf("Hide {label}", ("label", label)) : Lf("Reveal {label}", ("label", label)));
+            });
+            trailing.Add(eye);
+        }
+        trailing.Add(Icon(Symbol.Copy, Lf("Copy {label}", ("label", label)), () => model.Copy(notes, label, sensitive: secret), P.Accent));
+        foreach (var b in trailing) ((FrameworkElement)b!).VerticalAlignment = VerticalAlignment.Top;
+        var row = Spread(Col(4, Label(label), body), [.. trailing]);
+        row.Padding = new Thickness(12, 8, 4, 12);
+        return row;
+    }
+
+    /// <summary>Notes with their Markdown shown, as the core reads it (Ffi.NotesBlocks, DESIGN "Notes"): only styled text,
+    /// since anyone who can write to the vault wrote them. A link's address is always in the text.</summary>
+    static StackPanel NotesText(string notes, bool selectable)
+    {
+        var col = Col(0);
+        var last = NoteKind.Heading;
+        foreach (var b in Ffi.NotesBlocks(notes))
+        {
+            var code = b.Kind == NoteKind.Code;
+            var heading = b.Kind == NoteKind.Heading;
+            var t = T("", heading ? b.Level == 1 ? 18 : 16 : code ? 13 : 15, semibold: heading, mono: code);
+            t.IsTextSelectionEnabled = selectable;
+            foreach (var s in b.Spans)
+            {
+                Microsoft.UI.Xaml.Documents.InlineCollection into = t.Inlines;
+                if (s.Link is { } url)
+                {
+                    var link = new Microsoft.UI.Xaml.Documents.Hyperlink { Foreground = P.Accent };
+                    link.Click += (_, _) => _ = OpenNoteLink(url);
+                    t.Inlines.Add(link);
+                    into = link.Inlines;
+                }
+                var lines = s.Text.Split('\n');
+                for (var i = 0; i < lines.Length; i++)
+                {
+                    if (i > 0) into.Add(new Microsoft.UI.Xaml.Documents.LineBreak());
+                    var run = new Microsoft.UI.Xaml.Documents.Run { Text = lines[i] };
+                    if (s.Bold) run.FontWeight = Microsoft.UI.Text.FontWeights.Bold;
+                    if (s.Italic) run.FontStyle = Windows.UI.Text.FontStyle.Italic;
+                    if (s.Code) run.FontFamily = Mono;
+                    into.Add(run);
+                }
+            }
+            FrameworkElement block = t;
+            if (code) block = new Border { Child = t, Background = P.Code, CornerRadius = new CornerRadius(8), Padding = new Thickness(10) };
+            if (b.Kind == NoteKind.Item)
+            {
+                var g = new Grid { ColumnSpacing = 8 };
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.Children.Add(T(b.Marker, 15, P.Muted));
+                Grid.SetColumn(t, 1);
+                g.Children.Add(t);
+                block = g;
+            }
+            if (heading) AutomationProperties.SetHeadingLevel(t, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level3);
+            var top = col.Children.Count == 0 ? 0 : heading ? 14 : b.Kind == NoteKind.Item && last == NoteKind.Item ? 2 : 8;
+            block.Margin = new Thickness(b.Kind == NoteKind.Item ? 18 * b.Level : 0, top, 0, 0);
+            last = b.Kind;
+            col.Children.Add(block);
+        }
+        return col;
+    }
+
+    /// <summary>A link in a note, https, http or mailto only (the core gives no other).</summary>
+    static async Task OpenNoteLink(string url)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http" or "mailto") await Windows.System.Launcher.LaunchUriAsync(uri);
+    }
+
+    /// <summary>A Wi-Fi item's code for a phone's camera (DESIGN "Wi-Fi codes"): it holds the password, so it's drawn only
+    /// on a click, as a password shows, and goes with the item's page. Null for any other item.</summary>
+    static Border? WifiCodeCard(ItemData data)
+    {
+        switch (Ffi.WifiCode(data))
+        {
+            case WifiCode.Enterprise: return Card(Muted(L("Networks that sign each person in (WPA Enterprise) can't be joined with a QR code.")), 12);
+            case WifiCode.Code code:
+                var shown = Col(12);
+                Button b = null!;
+                b = Secondary(L("Show QR code"), () =>
+                {
+                    var show = shown.Children.Count == 0;
+                    shown.Children.Clear();
+                    if (show)
+                    {
+                        shown.Children.Add(AccountPage.QrImage(code.Text, 240, L("Wi-Fi QR code")).Also(i => i.HorizontalAlignment = HorizontalAlignment.Left));
+                        shown.Children.Add(Muted(L("Scan it with a phone's camera to join the network. Anyone who can see it can join too.")));
+                    }
+                    b.Content = show ? L("Hide QR code") : L("Show QR code");
+                    AutomationProperties.SetName(b, (string)b.Content);
+                    shown.Margin = new Thickness(0, show ? 12 : 0, 0, 0);
+                });
+                b.HorizontalAlignment = HorizontalAlignment.Left;
+                return Card(Col(0, b, shown), 12);
+            default: return null;
+        }
     }
 
     UIElement UrlRow(string url, string label)

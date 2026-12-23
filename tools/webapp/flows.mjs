@@ -1594,8 +1594,30 @@ try {
   await al.locator('form.editor').getByLabel('Title').fill('Garage')
   await al.locator('form.editor').getByLabel('Username').fill('gate-keeper')
   await al.locator('form.editor').getByLabel('Password', { exact: true }).fill('open-sesame-4711')
+  await al.locator('form.editor').getByLabel('Notes', { exact: true }).fill('# The gate\nUse **both** hands, _then_ the `4711#*` code.\n- up\n- [manual](https://evil.example/m)\n\nOld: a*b*c __x__\n<img src=x onerror=alert(1)> [x](javascript:alert(1)) ![i](https://evil.example/i.png)')
   await al.getByRole('button', { name: 'Save' }).click()
   await al.locator('.item h2', { hasText: 'Garage' }).waitFor()
+  // Notes: Markdown shows as such, and nothing else in them does anything (DESIGN "Notes").
+  const notesOf = (p) =>
+    p.locator('.notes').evaluate((n) => ({
+      heading: n.querySelector('[role=heading]')?.textContent,
+      styled: [...n.querySelectorAll('strong, em, code')].map((e) => `${e.localName} ${e.textContent}`).join(', '),
+      items: [...n.querySelectorAll('[role=listitem]')].map((e) => e.textContent),
+      links: [...n.querySelectorAll('a')].map((a) => `${a.textContent}>${a.href}`),
+      last: n.lastChild.textContent,
+      others: [...n.querySelectorAll('*')].filter((e) => !['P', 'DIV', 'SPAN', 'STRONG', 'EM', 'CODE', 'A'].includes(e.tagName)).length,
+    }))
+  const notesShown = {
+    heading: 'The gate',
+    styled: 'strong both, em then, code 4711#*',
+    items: ['• up', '• manual (https://evil.example/m)'],
+    links: ['manual>https://evil.example/m', 'https://evil.example/m>https://evil.example/m', 'https://evil.example/i.png>https://evil.example/i.png'],
+    last: 'Old: a*b*c __x__\n<img src=x onerror=alert(1)> [x](javascript:alert(1)) ![i](https://evil.example/i.png)',
+    others: 0,
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b) || (console.log(JSON.stringify(a)), false)
+  check(same(await notesOf(al), notesShown), 'notes show their Markdown, links their address, and HTML stays text')
+  await shot(al, '22b-notes')
   await al.locator('.item-actions').getByRole('button', { name: 'Share' }).click()
   const si = al.locator('dialog[open]')
   await si.getByRole('textbox', { name: 'Username' }).fill('bob')
@@ -1619,6 +1641,7 @@ try {
   await viewer.getByRole('button', { name: 'Show the item' }).click()
   await viewer.getByText('Garage').waitFor()
   check(!(await viewer.evaluate(() => location.hash)), 'a link opens on the share-link page after a tap, and its key leaves the address bar')
+  check(same(await notesOf(viewer), notesShown), 'and the share-link page shows them the same way')
   await shot(viewer, '23b-share-link-opened-dark')
   const again = await newPage(vctx)
   await again.goto(linkUrl.replace('https://getplaintext.org', pages))
@@ -1639,6 +1662,22 @@ try {
   await part.getByText('Garage').waitFor()
   check((await part.getByText('Password', { exact: true }).count()) && !(await part.getByText('Username', { exact: true }).count()), 'a link leaves out the fields unticked')
   await shot(part, '23d-share-link-fields-opened')
+  // A Wi-Fi item's code: drawn on a press, hidden on another; none for a network a code can't hold.
+  await al.getByRole('button', { name: /New item/ }).first().click()
+  const wf = al.locator('form.editor')
+  await wf.locator('select').first().selectOption('wifi')
+  await wf.getByLabel('Title').fill('Guest network')
+  await wf.getByRole('textbox', { name: 'Network name', exact: true }).fill('Café; "5G"')
+  await wf.getByLabel('Wireless password', { exact: true }).fill('p;a:s,s\\"w')
+  await wf.getByRole('textbox', { name: 'Security', exact: true }).fill('WPA2')
+  await al.getByRole('button', { name: 'Save' }).click()
+  await al.locator('.item h2', { hasText: 'Guest network' }).waitFor()
+  check(!(await al.getByRole('img', { name: 'Wi-Fi QR code' }).count()), 'a Wi-Fi item keeps its code hidden')
+  await al.getByRole('button', { name: 'Show QR code' }).click()
+  check(await al.getByRole('img', { name: 'Wi-Fi QR code' }).isVisible(), 'Show QR code draws it')
+  await shot(al, '23e-wifi-code')
+  await al.getByRole('button', { name: 'Hide QR code' }).click()
+  check(!(await al.getByRole('img', { name: 'Wi-Fi QR code' }).count()), 'and Hide QR code takes it away')
   // Neither page runs inside another one (GitHub Pages sends no frame-ancestors): a page elsewhere framing them gets nothing.
   // From a secure page (another local origin), as an attacker's https:// page would be.
   const framer = await newPage(vctx)

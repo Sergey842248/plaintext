@@ -299,6 +299,7 @@
     <string name="t_843b701e41fa">팀 넘기기</string>
     <string name="t_d4c2792a7245">숨김</string>
     <string name="t_34d8b60fe253">숨기기</string>
+    <string name="t_766f17317e82">QR 코드 숨기기</string>
     <string name="t_b3bbd8383ef3">표시할 때까지 메모 숨기기</string>
     <string name="t_e40123b4e787">비밀번호 숨기기</string>
     <string name="t_723d93df3d2d">{label} 숨기기</string>
@@ -459,6 +460,7 @@
     <string name="t_eb06690a2cb5">이름만</string>
     <string name="t_1969ead53749">국적</string>
     <string name="t_a5b4702201b4">네트워크 이름</string>
+    <string name="t_dc570f2d19a6">사람마다 따로 로그인하는 네트워크(WPA Enterprise)는 QR 코드로 연결할 수 없어요.</string>
     <string name="t_80c3052d33cc">만료 없음</string>
     <string name="t_0be966cac2e9">항목을 절대 변경하거나 삭제하지 않아요</string>
     <string name="t_d200d92a331a">새 에이전트</string>
@@ -675,6 +677,7 @@
     <string name="t_e7d8c30678ab">QR 코드 스캔</string>
     <string name="t_ca2de0fb8b17">새 기기의 코드 스캔</string>
     <string name="t_718b9be95577">로그인 코드 스캔</string>
+    <string name="t_27497918209b">휴대전화 카메라로 스캔하면 네트워크에 연결돼요. 이 코드를 볼 수 있는 사람은 누구나 연결할 수 있어요.</string>
     <string name="t_86f44bcb0ece">2단계 인증을 켤 때 웹사이트에 표시되는 QR 코드를 스캔하세요.</string>
     <string name="t_0c9167fedc3f">비상 키트의 코드나, 로그인된 기기의 설정 → 기기 추가에 있는 코드를 스캔하세요.</string>
     <string name="t_1008f330cb7a">새 기기의 코드를 스캔하세요</string>
@@ -730,6 +733,7 @@
     <string name="t_a7bb9e6a7ff2">{name}와(과) 공유됨</string>
     <string name="t_24897bc1ceb8">공유…</string>
     <string name="t_d97d1ee339e4">보기</string>
+    <string name="t_2df2dd29d7b9">QR 코드 표시</string>
     <string name="t_b2209deb9d92">스캔할 코드 표시</string>
     <string name="t_e4e9cfccd8d5">새 코드 표시</string>
     <string name="t_60174b8740a1">다시 표시</string>
@@ -1032,6 +1036,7 @@
     <string name="t_47b45c329e6b">누가 열람하고, 항목을 저장하거나 삭제하고, 접근 권한을 변경했는지</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Wi-Fi 네트워크</string>
+    <string name="t_45f44a4ed9a6">Wi-Fi QR 코드</string>
     <string name="t_5c83612a439e">무선 비밀번호</string>
     <string name="t_90c2a9ec2462">Google Play로 구입</string>
     <string name="t_289611081051">보관함을 변경할 수 있는 에이전트가 자체 코드를 쓰면, 보관함을 변경할 수 있는 다른 누구와 마찬가지로 항목을 사라지게 할 수도 있어요.</string>

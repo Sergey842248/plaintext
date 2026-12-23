@@ -304,6 +304,7 @@
     <string name="t_843b701e41fa">Transferir a equipa</string>
     <string name="t_d4c2792a7245">Oculto</string>
     <string name="t_34d8b60fe253">Ocultar</string>
+    <string name="t_766f17317e82">Ocultar código QR</string>
     <string name="t_b3bbd8383ef3">Ocultar as notas até serem reveladas</string>
     <string name="t_e40123b4e787">Ocultar palavra-passe</string>
     <string name="t_723d93df3d2d">Ocultar {label}</string>
@@ -470,6 +471,7 @@
     <string name="t_eb06690a2cb5">Só nomes</string>
     <string name="t_1969ead53749">Nacionalidade</string>
     <string name="t_a5b4702201b4">Nome da rede</string>
+    <string name="t_dc570f2d19a6">Não é possível ligar-se com um código QR a redes em que cada pessoa inicia sessão (WPA Enterprise).</string>
     <string name="t_80c3052d33cc">Nunca</string>
     <string name="t_0be966cac2e9">Nunca altera nem apaga um item</string>
     <string name="t_d200d92a331a">Novo agente</string>
@@ -690,6 +692,7 @@
     <string name="t_e7d8c30678ab">Digitalizar código QR</string>
     <string name="t_ca2de0fb8b17">Digitalizar um código no novo dispositivo</string>
     <string name="t_718b9be95577">Digitalizar um código de início de sessão</string>
+    <string name="t_27497918209b">Digitalize-o com a câmara de um telemóvel para se ligar à rede. Qualquer pessoa que o consiga ver também se pode ligar.</string>
     <string name="t_86f44bcb0ece">Digitalize o código QR que o site mostra quando ativa a autenticação de dois fatores.</string>
     <string name="t_0c9167fedc3f">Digitalize o código do seu kit de emergência, ou de um dispositivo com sessão iniciada, em Definições → Adicionar um dispositivo.</string>
     <string name="t_1008f330cb7a">Digitalize o código do novo dispositivo</string>
@@ -746,6 +749,7 @@
     <string name="t_a7bb9e6a7ff2">Partilhado com {name}</string>
     <string name="t_24897bc1ceb8">Partilhar…</string>
     <string name="t_d97d1ee339e4">Mostrar</string>
+    <string name="t_2df2dd29d7b9">Mostrar código QR</string>
     <string name="t_b2209deb9d92">Mostrar um código para digitalizar</string>
     <string name="t_e4e9cfccd8d5">Mostrar um novo código</string>
     <string name="t_60174b8740a1">Mostrar novamente</string>
@@ -1058,6 +1062,7 @@
     <string name="t_47b45c329e6b">Quem o leu, guardou ou apagou itens e alterou quem tem acesso</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Redes Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Código QR do Wi-Fi</string>
     <string name="t_5c83612a439e">Palavra-passe da rede sem fios</string>
     <string name="t_90c2a9ec2462">Através do Google Play</string>
     <string name="t_289611081051">Com código próprio, um agente que pode alterar um cofre também poderia fazer desaparecer itens dele, como qualquer pessoa que o possa alterar.</string>

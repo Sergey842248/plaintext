@@ -314,6 +314,7 @@
     <string name="t_843b701e41fa">Przekaż zespół</string>
     <string name="t_d4c2792a7245">Ukryte</string>
     <string name="t_34d8b60fe253">Ukryj</string>
+    <string name="t_766f17317e82">Ukryj kod QR</string>
     <string name="t_b3bbd8383ef3">Ukrywaj notatki do czasu odsłonięcia</string>
     <string name="t_e40123b4e787">Ukryj hasło</string>
     <string name="t_723d93df3d2d">Ukryj: {label}</string>
@@ -492,6 +493,7 @@
     <string name="t_eb06690a2cb5">Tylko nazwy</string>
     <string name="t_1969ead53749">Obywatelstwo</string>
     <string name="t_a5b4702201b4">Nazwa sieci</string>
+    <string name="t_dc570f2d19a6">Z sieciami, w których każda osoba loguje się osobno (WPA Enterprise), nie można połączyć się kodem QR.</string>
     <string name="t_80c3052d33cc">Nigdy</string>
     <string name="t_0be966cac2e9">Nigdy nie zmienia ani nie usuwa elementów</string>
     <string name="t_d200d92a331a">Nowy agent</string>
@@ -720,6 +722,7 @@
     <string name="t_e7d8c30678ab">Zeskanuj kod QR</string>
     <string name="t_ca2de0fb8b17">Zeskanuj kod na nowym urządzeniu</string>
     <string name="t_718b9be95577">Zeskanuj kod logowania</string>
+    <string name="t_27497918209b">Zeskanuj go aparatem telefonu, aby połączyć się z siecią. Każdy, kto go widzi, też może się połączyć.</string>
     <string name="t_86f44bcb0ece">Zeskanuj kod QR, który strona pokazuje po włączeniu uwierzytelniania dwuskładnikowego.</string>
     <string name="t_0c9167fedc3f">Zeskanuj kod z zestawu awaryjnego albo z zalogowanego urządzenia w Ustawienia → Dodaj urządzenie.</string>
     <string name="t_1008f330cb7a">Zeskanuj kod nowego urządzenia</string>
@@ -778,6 +781,7 @@
     <string name="t_a7bb9e6a7ff2">Udostępniono: {name}</string>
     <string name="t_24897bc1ceb8">Udostępnij…</string>
     <string name="t_d97d1ee339e4">Pokaż</string>
+    <string name="t_2df2dd29d7b9">Pokaż kod QR</string>
     <string name="t_b2209deb9d92">Pokaż kod do zeskanowania</string>
     <string name="t_e4e9cfccd8d5">Pokaż nowy kod</string>
     <string name="t_60174b8740a1">Pokaż ponownie</string>
@@ -1110,6 +1114,7 @@
     <string name="t_47b45c329e6b">Kto go czytał, zapisywał lub usuwał elementy i zmieniał dostęp</string>
     <string name="t_780ff71c8f1f">Wi-Fi</string>
     <string name="t_25c835a2db6a">Sieci Wi-Fi</string>
+    <string name="t_45f44a4ed9a6">Kod QR sieci Wi-Fi</string>
     <string name="t_5c83612a439e">Hasło sieci bezprzewodowej</string>
     <string name="t_90c2a9ec2462">Przez Google Play</string>
     <string name="t_289611081051">Agent, który może zmieniać sejf, mógłby własnym kodem także sprawić, że elementy z niego znikną, tak jak każdy, kto może go zmieniać.</string>

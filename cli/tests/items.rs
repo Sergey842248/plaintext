@@ -57,6 +57,19 @@ fn item_commands_end_to_end() {
     let who = ok(&url, &key, &["whoami"]);
     assert!(who.contains(&format!("server {url}, version ")), "{who}");
 
+    // A Wi-Fi item's code, in the terminal; one that takes a sign-in has none, nor has any other item.
+    ok(&url, &key, &["add", "Guest", "--kind", "wifi", "--vault", "Home", "--field", "Network name=a;b", "--field", "Wireless password=p;w", "--field", "Security=WPA2"]);
+    let out = ok(&url, &key, &["get", "Guest", "--qr"]);
+    assert!(out.contains('█') && out.contains("join the network") && !out.contains("p;w"), "{out}");
+    ok(&url, &key, &["edit", "Guest", "--field", "Security=WPA2 Enterprise"]);
+    let (done, out) = cli(&url, &key, &["get", "Guest", "--qr"]);
+    assert!(!done && out.contains("can't be joined with a QR code"), "{out}");
+    ok(&url, &key, &["add", "Login", "--vault", "Home"]);
+    assert!(!cli(&url, &key, &["get", "Login", "--qr"]).0);
+    for t in ["Guest", "Login"] {
+        ok(&url, &key, &["rm", t]);
+    }
+
     // A kind's fields fill in by label, keeping their kind; Section/label makes a section.
     ok(&url, &key, &["add", "Visa", "--vault", "Work", "--kind", "card", "--field", "Number=4111111111111111", "--field", "Bank/Phone=555", "--tag", "money"]);
     let visa = find(&mut alice, &work, "Visa").unwrap();
